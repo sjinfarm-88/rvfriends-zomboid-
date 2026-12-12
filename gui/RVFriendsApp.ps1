@@ -453,7 +453,10 @@ $xaml = @'
 
         <Border x:Name="CardSettings" Style="{StaticResource Card}">
           <StackPanel>
-            <CheckBox x:Name="StartupBox" Margin="0,2,0,0">
+            <!-- A tick box whose label is more than plain text needs its name spelled out for screen readers
+                 (Name = the label, HelpText = the smaller line under it). Keep them the same as the text shown. -->
+            <CheckBox x:Name="StartupBox" Margin="0,2,0,0" AutomationProperties.Name="Tell me when an update is ready"
+                      AutomationProperties.HelpText="Checks once each time Windows starts and shows a small notification if Trevor changed something. Nothing keeps running afterwards.">
               <StackPanel>
                 <AccessText Text="_Tell me when an update is ready" TextWrapping="Wrap"/>
                 <TextBlock Text="Checks once each time Windows starts and shows a small notification if Trevor changed something. Nothing keeps running afterwards." Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -486,7 +489,8 @@ $xaml = @'
 
         <Border x:Name="InlineSlot">
           <StackPanel x:Name="Actions">
-            <CheckBox x:Name="ApproveBox" IsChecked="True" Margin="2,0,0,16">
+            <CheckBox x:Name="ApproveBox" IsChecked="True" Margin="2,0,0,16" AutomationProperties.Name="Approve the server's mods for me (recommended)"
+                      AutomationProperties.HelpText="Otherwise the game asks you about each of about 60 mods, one pop-up at a time, the first time you start it.">
               <StackPanel>
                 <AccessText Text="_Approve the server's mods for me (recommended)" TextWrapping="Wrap"/>
                 <TextBlock Text="Otherwise the game asks you about each of about 60 mods, one pop-up at a time, the first time you start it." Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -501,6 +505,7 @@ $xaml = @'
         <TextBlock x:Name="FootNote" Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,4,0,6"/>
         <Button x:Name="DetailsBtn" Style="{StaticResource Link}" Content="Show _details" Margin="-4,0,0,0"/>
         <TextBox x:Name="DetailsBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="230" MinHeight="90"
+                 AutomationProperties.Name="Details of what the setup did"
                  FontFamily="Consolas" FontSize="12.5" Padding="8" Margin="0,4,0,0" Visibility="Collapsed"
                  Background="@Card@" Foreground="@Text@" BorderBrush="@Border@" FocusVisualStyle="{StaticResource FocusRing}"/>
       </StackPanel>

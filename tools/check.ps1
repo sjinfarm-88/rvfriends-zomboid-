@@ -221,16 +221,18 @@ namespace RVFTest {
     }
     # What a screen reader gets from a window: every control that Windows reports for it through UI
     # Automation, the interface Narrator and other screen readers use. Only the app's own controls (WPF).
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
     function Get-UiaControls($handle) {
-        Add-Type -AssemblyName UIAutomationClient
-        Add-Type -AssemblyName UIAutomationTypes
         $uiaTop = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
         $uiaAll = $uiaTop.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
         $uiaList = @()
         foreach ($el in $uiaAll) {
             try {
                 $cur = $el.Current
-                if ("$($cur.FrameworkId)" -ne 'WPF') { continue }
+                # Not the title bar (that is Windows' own), and not what this screen doesn't show: the app keeps
+                # the parts of its other screens folded away, and Windows marks those as off screen.
+                if ("$($cur.FrameworkId)" -ne 'WPF' -or $cur.IsOffscreen) { continue }
                 $uiaList += [pscustomobject]@{ Element = $el; Kind = ($cur.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Name = "$($cur.Name)".Trim()
                     Id = "$($cur.AutomationId)"; Keys = "$($cur.AccessKey)"; Focusable = [bool]$cur.IsKeyboardFocusable; Enabled = [bool]$cur.IsEnabled; Help = "$($cur.HelpText)".Trim() }
             } catch {}
@@ -242,7 +244,8 @@ namespace RVFTest {
     # Checks one window: every button, tick box, text box, progress bar and picture must have a name to be
     # read out, and every one you can act on must be reachable with the keyboard. Says what it found.
     function Test-Uia($handle) {
-        $audit = @{ Controls = 0; Texts = 0; Nameless = @(); Unreachable = @(); Said = @(); Focus = ''; Error = '' }
+        $audit = @{ Controls = 0; Texts = 0; Nameless = @(); Unreachable = @(); Clashes = @(); Said = @(); Focus = ''; Error = '' }
+        $keysUsed = @()
         try {
             $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
             foreach ($ctl in @(Get-UiaControls $handle)) {
@@ -255,8 +258,10 @@ namespace RVFTest {
                 $word = $UIA_WORDS[$ctl.Kind]
                 if (-not $ctl.Name) { $audit.Nameless += "a $word (id '$($ctl.Id)')"; continue }
                 if ($UIA_KEYBOARD -contains $ctl.Kind -and $ctl.Enabled -and -not $ctl.Focusable) { $audit.Unreachable += "$word '$($ctl.Name)'" }
+                if ($ctl.Keys -and $ctl.Enabled) { $keysUsed += $ctl.Keys.ToUpper() }
                 $audit.Said += ($word + ' "' + $ctl.Name + '"' + $(if ($ctl.Keys) { ' [' + $ctl.Keys + ']' } else { '' }) + $(if ($ctl.Help) { ' (more: "' + $ctl.Help + '")' } else { '' }))
             }
+            $audit.Clashes = @($keysUsed | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
             try {
                 $focused = [System.Windows.Automation.AutomationElement]::FocusedElement.Current
                 $audit.Focus = (($focused.ControlType.ProgrammaticName -replace '^ControlType\.', '') + ' "' + "$($focused.Name)".Trim() + '"')
@@ -269,8 +274,9 @@ namespace RVFTest {
         if ($audit.Error) { Bad "${what}: couldn't ask Windows about its controls ($($audit.Error))"; return }
         if ($audit.Nameless.Count -gt 0) { Bad "${what}: a screen reader has no name for $($audit.Nameless -join ', ')" }
         elseif ($audit.Unreachable.Count -gt 0) { Bad "${what}: the keyboard can't reach $($audit.Unreachable -join ', ')" }
+        elseif ($audit.Clashes.Count -gt 0) { Bad "${what}: two controls share the shortcut key Alt+$($audit.Clashes -join ', Alt+')" }
         elseif ($audit.Texts -eq 0) { Bad "${what}: a screen reader finds no text at all" }
-        else { Good "${what}: a screen reader gets a name for each of the $($audit.Controls) controls, and the keyboard reaches every one you can act on" }
+        else { Good "${what}: a screen reader gets a name for each of the $($audit.Controls) controls, the keyboard reaches every one you can act on, and no shortcut key is used twice" }
         Write-Host ("        | " + ($audit.Said -join '; '))
         if ($audit.Focus) { Write-Host ("        | the keyboard starts on: " + $audit.Focus) }
     }
