@@ -46,11 +46,29 @@ try {
     if ((Get-Item -LiteralPath $newIco).Length -gt 1000) { Move-Item -LiteralPath $newIco -Destination $icoFile -Force } else { Remove-Item -LiteralPath $newIco -Force }
 } catch { Remove-Item -LiteralPath ($icoFile + '.download') -Force -ErrorAction SilentlyContinue }
 
-# Open the app in its own window, without a console.
+# Open the app in its own window, without a console. It is started through a shortcut kept in the RVFriends
+# folder (the same kind the app puts on the desktop), because Windows then shows the app's own icon and
+# name in the taskbar; started directly, the taskbar would show PowerShell's.
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $a = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $appFile + '"'
-if ($Undo) { $a += ' -Undo' }
-Start-Process -FilePath $ps -ArgumentList $a -WindowStyle Hidden -WorkingDirectory $base
+$opened = $false
+if (-not $Undo) {
+    try {
+        $lnk = Join-Path $base 'RV Friends Zomboid.lnk'
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+        $link.TargetPath = $ps; $link.Arguments = $a; $link.WorkingDirectory = $base
+        $link.WindowStyle = 7       # minimised: PowerShell's console never shows, and -WindowStyle Hidden then takes it off the taskbar
+        $link.Description = 'Update the RV Friends mod setup, then start Project Zomboid'
+        if (Test-Path -LiteralPath $icoFile) { $link.IconLocation = "$icoFile,0" }
+        $link.Save()
+        Start-Process -FilePath $lnk
+        $opened = $true
+    } catch {}
+}
+if (-not $opened) {
+    if ($Undo) { $a += ' -Undo' }
+    Start-Process -FilePath $ps -ArgumentList $a -WindowStyle Hidden -WorkingDirectory $base
+}
 Say "  RV Friends is opening in its own window. You can close this one." 'Green'
 Say "  From now on, use the 'RV Friends Zomboid' shortcut on your desktop or in the Start menu." 'Gray'
 Start-Sleep -Seconds 3

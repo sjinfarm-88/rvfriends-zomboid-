@@ -14,10 +14,16 @@
 #   7. -FirstStart (GitHub's test PC only): what a new player does. It unpacks the download, double-clicks
 #      RVFriends.bat, and checks that the updater and the app arrive from GitHub, the app opens by itself
 #      on its Welcome screen, both shortcuts are made, a second start bows out, closing the window ends
-#      the app, the shortcut opens it again, and RVFriends-Undo.bat opens the Undo question. It makes the
-#      real shortcuts (and removes them again), so it refuses to run anywhere else.
+#      the app, the shortcut opens it again, an update that brings a newer app is downloaded and the app
+#      replaces itself and carries on (Install is pressed by its name, as a screen reader would), and
+#      RVFriends-Undo.bat opens the Undo question. It makes the real shortcuts (and removes them again),
+#      so it refuses to run anywhere else.
 #      -StartShots <folder> keeps pictures of the whole screen from 6 and 7.
-#   8. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
+#   8. -Access: what a screen reader and the keyboard get. It opens every preview screen and asks Windows
+#      (UI Automation, the interface Narrator uses) about each button, tick box, text box, progress bar and
+#      picture: each must have a name to read out, and each one you can act on must be reachable with
+#      the keyboard. It lists what would be read out. Uses the preview screens, so nothing is changed.
+#   9. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
 #      builds a pretend Steam library and a pretend user folder in a temporary folder, then runs: no game
 #      found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo,
 #      and checks every file the setup should have changed or put back. It runs the real setup helper, so
@@ -27,7 +33,7 @@
 #   the user folder of someone called "John Smith".
 #   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
 #   run's pictures from its log when the picture download isn't reachable).
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Helper, [string]$HelperShots = '', [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -123,8 +129,8 @@ if ($Screens) {
     if ($EchoScreens) { Write-Pictures $Screens }
 }
 
-# ---------------------------------------------------------------- windows on screen (used by 6 and 7)
-if ($Starts -or $FirstStart) {
+# ---------------------------------------------------------------- windows on screen (used by 6, 7 and 8)
+if ($Starts -or $FirstStart -or $Access) {
     if (-not ('RVFTest.Win32' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -212,6 +218,68 @@ namespace RVFTest {
         if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
         if ($found.Minimized) { return 'a minimised window' }
         return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
+    }
+    # What a screen reader gets from a window: every control that Windows reports for it through UI
+    # Automation, the interface Narrator and other screen readers use. Only the app's own controls (WPF).
+    function Get-UiaControls($handle) {
+        Add-Type -AssemblyName UIAutomationClient
+        Add-Type -AssemblyName UIAutomationTypes
+        $uiaTop = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+        $uiaAll = $uiaTop.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+        $uiaList = @()
+        foreach ($el in $uiaAll) {
+            try {
+                $cur = $el.Current
+                if ("$($cur.FrameworkId)" -ne 'WPF') { continue }
+                $uiaList += [pscustomobject]@{ Element = $el; Kind = ($cur.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Name = "$($cur.Name)".Trim()
+                    Id = "$($cur.AutomationId)"; Keys = "$($cur.AccessKey)"; Focusable = [bool]$cur.IsKeyboardFocusable; Enabled = [bool]$cur.IsEnabled; Help = "$($cur.HelpText)".Trim() }
+            } catch {}
+        }
+        return $uiaList
+    }
+    $UIA_WORDS = @{ Button = 'button'; CheckBox = 'tick box'; RadioButton = 'choice'; Hyperlink = 'link'; Edit = 'text box'; ComboBox = 'drop-down list'; Slider = 'slider'; ProgressBar = 'progress bar'; Image = 'picture' }
+    $UIA_KEYBOARD = 'Button', 'CheckBox', 'RadioButton', 'Hyperlink', 'Edit', 'ComboBox', 'Slider'
+    # Checks one window: every button, tick box, text box, progress bar and picture must have a name to be
+    # read out, and every one you can act on must be reachable with the keyboard. Says what it found.
+    function Test-Uia($handle) {
+        $audit = @{ Controls = 0; Texts = 0; Nameless = @(); Unreachable = @(); Said = @(); Focus = ''; Error = '' }
+        try {
+            $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+            foreach ($ctl in @(Get-UiaControls $handle)) {
+                if ($ctl.Kind -eq 'Text') { if ($ctl.Name) { $audit.Texts++ }; continue }
+                if (-not $UIA_WORDS.ContainsKey($ctl.Kind)) { continue }
+                $parentKind = ''
+                try { $parentKind = ($walker.GetParent($ctl.Element).Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') } catch {}
+                if ($parentKind -eq 'ScrollBar') { continue }       # the arrows of a scroll bar; the keyboard scrolls without them
+                $audit.Controls++
+                $word = $UIA_WORDS[$ctl.Kind]
+                if (-not $ctl.Name) { $audit.Nameless += "a $word (id '$($ctl.Id)')"; continue }
+                if ($UIA_KEYBOARD -contains $ctl.Kind -and $ctl.Enabled -and -not $ctl.Focusable) { $audit.Unreachable += "$word '$($ctl.Name)'" }
+                $audit.Said += ($word + ' "' + $ctl.Name + '"' + $(if ($ctl.Keys) { ' [' + $ctl.Keys + ']' } else { '' }) + $(if ($ctl.Help) { ' (more: "' + $ctl.Help + '")' } else { '' }))
+            }
+            try {
+                $focused = [System.Windows.Automation.AutomationElement]::FocusedElement.Current
+                $audit.Focus = (($focused.ControlType.ProgrammaticName -replace '^ControlType\.', '') + ' "' + "$($focused.Name)".Trim() + '"')
+            } catch {}
+        } catch { $audit.Error = $_.Exception.Message }
+        return $audit
+    }
+    # Prints the verdict for one window and the list of what a screen reader can say there.
+    function Show-Uia($what, $audit) {
+        if ($audit.Error) { Bad "${what}: couldn't ask Windows about its controls ($($audit.Error))"; return }
+        if ($audit.Nameless.Count -gt 0) { Bad "${what}: a screen reader has no name for $($audit.Nameless -join ', ')" }
+        elseif ($audit.Unreachable.Count -gt 0) { Bad "${what}: the keyboard can't reach $($audit.Unreachable -join ', ')" }
+        elseif ($audit.Texts -eq 0) { Bad "${what}: a screen reader finds no text at all" }
+        else { Good "${what}: a screen reader gets a name for each of the $($audit.Controls) controls, and the keyboard reaches every one you can act on" }
+        Write-Host ("        | " + ($audit.Said -join '; '))
+        if ($audit.Focus) { Write-Host ("        | the keyboard starts on: " + $audit.Focus) }
+    }
+    # Presses a button the way a screen reader or a switch device does (by its name, without the mouse).
+    function Press-Button($handle, $name) {
+        $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Button' -and $_.Name -eq $name -and $_.Enabled })
+        if ($match.Count -eq 0) { return $false }
+        $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        return $true
     }
     # A picture of the whole screen, the way the player sees it (kept only when -StartShots names a folder).
     function Save-Screen($name) {
@@ -378,6 +446,45 @@ if ($FirstStart) {
             }
             Stop-MarkedApps $fsMark
 
+            # ---- an update that brings a newer app: Install, download, the app replaces itself and carries on
+            # The copy in the RVFriends folder is made to differ (as an older app would), and this time the
+            # files come from the branch by its name, the way players get them from main.
+            $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
+            if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
+                $env:RVF_BRANCH = $branchName
+                [IO.File]::AppendAllText($gotApp, "# (made to differ from the newest app file, for the test)`r`n")
+                $olderHash = Hash256 $gotApp
+                $fsLog = Join-Path $fsBase 'app-log.txt'
+                if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
+                $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                Start-Process -FilePath $useLnk
+                $older = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+                if (-not $older.Seen) { Bad ('the older app copy started from the shortcut: ' + (Tell-Window $older)) }
+                else {
+                    Show-Uia 'the real Welcome screen' (Test-Uia $older.Handle)
+                    Check (Press-Button $older.Handle 'Install') 'the Install button can be pressed by its name, without the mouse'
+                    # The setup can't find the game on this PC, so a restarted app that carried on ends on that question.
+                    $newer = Wait-AppWindow $fsMark "RV Friends - We couldn't find Project Zomboid*" 150
+                    $newApp = Join-Path $fsBase 'app\gui\RVFriendsApp.ps1'
+                    Check ((Test-Path -LiteralPath $newApp) -and (Test-Path -LiteralPath (Join-Path $fsBase 'app\installer\RVFriendsAllInOne.ps1'))) 'Install downloaded and unpacked the setup from GitHub'
+                    Check ((Test-Path -LiteralPath $newApp) -and (Hash256 $gotApp) -eq (Hash256 $newApp) -and (Hash256 $gotApp) -ne $olderHash) 'the app replaced its own older copy with the one from the download'
+                    Check ($newer.Seen -and -not $newer.Minimized -and $newer.ProcId -ne $older.ProcId) ('it restarted itself and carried on with the setup, up to the question this PC must end on: ' + (Tell-Window $newer))
+                    $appIds = @(Get-MarkedApps $fsMark | ForEach-Object { [int]$_.ProcessId })
+                    Check ($appIds.Count -eq 1) "one copy of the app is running after the restart ($($appIds.Count) found)"
+                    $ownLnk = Join-Path $fsBase 'RV Friends Zomboid.lnk'
+                    $appNote = ("" + (Read-All $fsLog)).Trim()
+                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -like '* -Continue' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    if ($appNote) { Note ("the app's own notes: " + $appNote) }
+                    $leftOver = @(Get-NewConsoles $thereBefore)
+                    if ($leftOver.Count -eq 0) { Good 'after the restart only the app window shows: no console window on screen or in the taskbar' }
+                    else { Bad ('the restart left behind ' + (Tell-Consoles $leftOver)) }
+                    Save-Screen 'firststart-4-after-update'
+                    if ($newer.Seen) { Show-Uia 'the real "We couldn''t find Project Zomboid" screen' (Test-Uia $newer.Handle) }
+                }
+                $env:RVF_BRANCH = $env:GITHUB_SHA
+            }
+            Stop-MarkedApps $fsMark
+
             # ---- RVFriends-Undo.bat opens the app on its Undo question
             $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
             $ran = Invoke-Bat (Join-Path $root 'RVFriends-Undo.bat') 150
@@ -402,7 +509,33 @@ if ($FirstStart) {
 }
 if (($Starts -or $FirstStart) -and $StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
 
-# ---------------------------------------------------------------- 8. the app and the setup helper, start to finish
+# ---------------------------------------------------------------- 8. what a screen reader and the keyboard get
+if ($Access) {
+    $accDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf access ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $accMark = Split-Path $accDir -Leaf
+    New-Item -ItemType Directory -Path (Join-Path $accDir 'copy') -Force | Out-Null
+    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $accDir 'copy')
+    $accKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    $demoLine = [regex]::Match(("" + (Read-All $appFile)), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value
+    $demoNames = @([regex]::Matches($demoLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+    if ($demoNames.Count -lt 10) { Bad "couldn't read the list of preview screens from the app file (found $($demoNames.Count))" }
+    try {
+        $env:RVF_BASE = (Join-Path $accDir 'base')
+        foreach ($demo in $demoNames) {
+            $accArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $accDir 'copy\RVFriendsApp.ps1') + '" -Demo ' + $demo
+            Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir
+            $shown = Wait-AppWindow $accMark 'RV Friends*' 60
+            if ($shown.Seen) { Show-Uia "screen '$demo'" (Test-Uia $shown.Handle) } else { Bad "screen '$demo': $(Tell-Window $shown)" }
+            Stop-MarkedApps $accMark
+        }
+    } finally {
+        Stop-MarkedApps $accMark
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $accKeep)
+        Remove-Item -LiteralPath $accDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# ---------------------------------------------------------------- 9. the app and the setup helper, start to finish
 if ($Helper) {
     $steamHere = [bool](@('HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') | Where-Object { Test-Path $_ })
     if ($steamHere -and $env:GITHUB_ACTIONS -ne 'true') {

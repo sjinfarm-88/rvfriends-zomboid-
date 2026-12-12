@@ -119,7 +119,16 @@ function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 
 function Test-AtHome {
     try { return ([IO.Path]::GetFullPath($PSCommandPath) -eq [IO.Path]::GetFullPath($selfHome)) } catch { return ($PSCommandPath -eq $selfHome) }
 }
+# Opens the app in a new process of its own. That goes through a shortcut kept in the RVFriends folder,
+# because Windows then shows the app's own icon and name in the taskbar; started directly, the taskbar
+# would show PowerShell's. If the shortcut can't be made or opened, it is started directly after all.
 function Start-Self($extra) {
+    try {
+        $lnk = Join-Path $base 'RV Friends Zomboid.lnk'
+        Set-Shortcut $lnk $extra 'Update the RV Friends mod setup, then start Project Zomboid'
+        Start-Process -FilePath $lnk
+        return
+    } catch { Write-AppLog ("start through the shortcut didn't work: " + $_.Exception.Message) }
     $a = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"'
     if ($extra) { $a += ' ' + $extra }
     Start-Process -FilePath $psExe -ArgumentList $a -WindowStyle Hidden -WorkingDirectory $base

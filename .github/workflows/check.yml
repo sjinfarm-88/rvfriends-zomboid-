@@ -1,7 +1,9 @@
 # Tests every change on one of GitHub's Windows PCs before players get it:
 # the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
-# first start (the download's RVFriends.bat, the app window, the shortcuts) must work, and the whole setup
-# and undo must work against a pretend Steam library. Pictures of every screen are kept with the run ("screens").
+# first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
+# work, every control must have a name for screen readers and be reachable with the keyboard, and the whole
+# setup and undo must work against a pretend Steam library. Pictures of every screen are kept with the run
+# ("screens").
 name: Check the app
 on:
   push:
@@ -28,6 +30,10 @@ jobs:
         run: |
           if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" -EchoScreens }
           else { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" }
+      - name: What a screen reader and the keyboard get on every screen
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./tools/check.ps1 -Access
       - name: Download, whole setup (twice) and undo against a pretend Steam library
         if: ${{ !cancelled() }}
         shell: powershell
