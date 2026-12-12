@@ -91,7 +91,8 @@ $MAIN_MENU_MODS = @(
 # they are on the server's mod list, so every player needs them.
 $LOCAL_MODS = @(
     @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix' },
-    @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' }
+    @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
+    @{ id = 'RVFriendsReloadTrace'; what = 'logs gun reload steps so a reload bug can be traced' }
 )
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'

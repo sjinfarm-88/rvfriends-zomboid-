@@ -1,3 +1,7 @@
+2026.12.12.6  A small diagnostics mod for the gun reload bug
+  - You need this update to join: the new mod "RVFriends Reload Trace" is on the server's list
+  - It only writes lines to the game's log when a gun is loaded, pumped or fired, so Trevor can find out why guns sometimes chamber extra rounds or won't reload. It changes nothing in the game
+  - It will come off the list again once the bug is found
 2026.12.12.5  Hosting no longer gets stuck on "Downloaded X of Y"
   - Nothing changes for players: this update is for the PC that hosts
   - When the server had more than 15 mods to download, it stopped for good on the Host screen and had to be aborted and started again, 15 mods at a time. Host a game now starts the game with a small helper of ours that prevents this

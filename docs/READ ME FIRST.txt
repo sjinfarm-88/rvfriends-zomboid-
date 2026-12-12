@@ -165,6 +165,11 @@ WHAT THE SETUP CHANGES (all backed up first)
        update of True Ballistics can't remove the fix. It isn't on the
        Workshop, and it's on the server's mod list, so every player needs it.
        Its source code is in the same folder. Undo removes it;
+     mods\RVFriendsReloadTrace: our own small diagnostics mod from the
+       download. It only writes lines to the game's log when a gun is
+       loaded, pumped or fired, to track down a reload bug; it changes
+       nothing in the game. It's on the server's mod list, so every player
+       needs it. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;

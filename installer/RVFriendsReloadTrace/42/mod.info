@@ -1,0 +1,6 @@
+name=RVFriends Reload Trace
+id=RVFriendsReloadTrace
+description=Diagnostics only. Writes a line to the game log for every gun load, chamber, pump/rack, unload and shot step, and every change of the held gun's round count, on both the player's game and the server, so a reload going wrong in multiplayer can be traced. Changes no gameplay. Lines start with [RVFReloadTrace].
+author=RVFriends (built by Claude)
+modversion=1.0.0
+versionMin=42.22
