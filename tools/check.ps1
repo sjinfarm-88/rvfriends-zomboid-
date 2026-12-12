@@ -34,18 +34,38 @@
 #      the stand-in Steam also keeps Steam's notes in the registry the way the real one does) and presses
 #      the button by its name: a player's PC has no such button; on the host PC, with someone logged in
 #      to Steam, it starts the game in the game folder with JDK_JAVA_OPTIONS set for that one process
-#      (and a program that the game starts sees it too); it is switched off while the game is open; with
-#      Steam open but nobody logged in the app waits, then asks, and starts only when told; with Steam
-#      closed it opens Steam first, doesn't take what a Steam closed by force left behind for a login,
-#      and starts the game by itself once someone is logged in; and without Steam's program, or without
-#      ZombieBuddy's files in the game folder, it explains instead of starting anything. It writes
-#      stand-in notes into Steam's corner of the registry (and removes them), so it refuses to run on a
-#      PC that has Steam.
+#      (a program that the game starts sees it too) and with the host add-on of 11 on its start line:
+#      one option for Java and then a lone "--", from the app's own copy of the jar; the stand-in game
+#      has a real Java of its own in jre64 (a copy of the Java kit in JAVA_HOME), on which the app tries
+#      the add-on out first, and what the PC itself holds in _JAVA_OPTIONS doesn't mislead that try-out;
+#      with a Java that can't load add-ons, or a jar that isn't ours, the game is started without the
+#      add-on and the screen says what to do if the server stops; it is switched off while the game is
+#      open; with Steam open but nobody logged in the app waits, then asks, and starts only when told;
+#      with Steam closed it opens Steam first, doesn't take what a Steam closed by force left behind for
+#      a login, and starts the game by itself once someone is logged in; without Steam's program, or
+#      without ZombieBuddy's files in the game folder, it explains instead of starting anything; and
+#      last, from the button to a server that gets through: the game is then the stand-in starter with
+#      the stand-in game and server of 11, and hosting in it finishes with the add-on and stops after
+#      15 downloads without it. It writes stand-in notes into Steam's corner of the registry (and
+#      removes them), so it refuses to run on a PC that has Steam.
+#  11. -HostAgent: the small Java add-on that the Host a game button gives the game
+#      (gui\RVFriendsHostAgent.jar, source in hostagent\). The game starts its server as a second
+#      program and reads what that says, but never its error messages; Windows holds 4120 unread bytes of
+#      those, and a server that has written that much stops for good (the Host screen stays on
+#      "Downloaded X of Y"). With a Java kit (JAVA_HOME) this builds a stand-in game and a stand-in
+#      server that talk the way the real ones do, and checks: without the add-on the server stops, and
+#      exactly where the arithmetic says; with it (the jar in here, and one built fresh from the source)
+#      the server gets through, twice in one game; a server that is handed the add-on too leaves it
+#      idle; every error message is kept in a file next to coop-console.txt; the same holds for a
+#      stand-in of ProjectZomboid64.exe, which starts Java inside its own process and takes the add-on
+#      from its start line (what stands in front of a lone "--"), as the real starter does; the add-on
+#      can be loaded into a running game before Host is pressed; and a server that is already stuck is
+#      let go when the add-on is loaded into its game.
 #   The folders these tests make have spaces and brackets in their names, like "Program Files (x86)" and
 #   the user folder of someone called "John Smith".
 #   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
 #   run's pictures from its log when the picture download isn't reachable).
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -95,7 +115,10 @@ try {
 # Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
 # shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its
 # question back for every player. After rebuilding an add-on, put its new SHA-256 here.
-$OUR_JARS = @{ 'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972' }
+$OUR_JARS = @{
+    'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
+    'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # the host PC's add-on, see 11
+}
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     if (-not $OUR_JARS.ContainsKey($rel)) { Bad "$rel is a jar that isn't one of ours: other authors' jars must not be in here" }
@@ -103,6 +126,10 @@ foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {
     else { Good "$rel is our own add-on, byte for byte as tested" }
 }
 foreach ($k in @($OUR_JARS.Keys)) { if (-not (Test-Path -LiteralPath (Join-Path $root $k))) { Bad "$k is missing" } }
+# The app hands the game the host add-on only when the file is the one it expects, byte for byte.
+if ([IO.File]::ReadAllText((Join-Path $root 'gui\RVFriendsApp.ps1')) -match "(?m)^\`$HOST_AGENT_SHA256\s*=\s*'([0-9a-fA-F]{64})'") {
+    Check ($Matches[1].ToLower() -eq $OUR_JARS['gui\RVFriendsHostAgent.jar']) 'the app expects exactly the host add-on that is in gui\ (its fingerprint in gui\RVFriendsApp.ps1)'
+} else { Bad 'gui\RVFriendsApp.ps1 no longer names the fingerprint of the host add-on ($HOST_AGENT_SHA256)' }
 $listedMods = @(([IO.File]::ReadAllText((Join-Path $root 'installer\playset-mods.txt'))).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $setupText = [IO.File]::ReadAllText((Join-Path $root 'installer\RVFriendsAllInOne.ps1'))
 foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
@@ -536,14 +563,58 @@ if ($FirstStart) {
 }
 if (($Starts -or $FirstStart) -and $StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
 
+# ---------------------------------------------------------------- stand-ins for the game's Java side (used by 10 and 11)
+# What a program says goes into files, never through a pipe that this script would have to read in time
+# (that is the very fault the host add-on is for). $outFile gets what it prints, "$outFile.err" its errors.
+function Start-Tool($exe, $argLine, $outFile) {
+    $toolProc = Start-Process -FilePath $exe -ArgumentList $argLine -RedirectStandardOutput $outFile -RedirectStandardError ($outFile + '.err') -PassThru -WindowStyle Hidden
+    $null = $toolProc.Handle
+    return $toolProc
+}
+# Returns the program's exit code, or -999 when it had to be stopped after $waitSec seconds.
+function Run-Tool($exe, $argLine, $outFile, $waitSec) {
+    $toolProc = Start-Tool $exe $argLine $outFile
+    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; return -999 }
+    $toolProc.WaitForExit()      # lets what it said reach the files
+    return $toolProc.ExitCode
+}
+function Count-Text($hay, $needle) { if (-not $hay) { return 0 }; return ([regex]::Matches($hay, [regex]::Escape($needle))).Count }
+function Wait-ForFile($path, $seconds) {
+    $until = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $until -and -not (Test-Path -LiteralPath $path)) { Start-Sleep -Milliseconds 200 }
+    return (Test-Path -LiteralPath $path)
+}
+# Builds the stand-in game and server (Java, from hostagent\stand-in) into $classDir, and the stand-in for
+# ProjectZomboid64.exe (hostagent\stand-in\launcher) as $launcherExe. $jdk: a Java kit. Returns what went
+# wrong, or ''.
+function Build-HostStandIns($jdk, $classDir, $launcherExe, $logDir) {
+    $standSource = Join-Path $root 'hostagent\stand-in'
+    New-Item -ItemType Directory -Path $classDir, $logDir -Force | Out-Null
+    $standFiles = @(Get-ChildItem -LiteralPath $standSource -Recurse -Filter '*.java' | ForEach-Object { '"' + $_.FullName + '"' })
+    $code = Run-Tool (Join-Path $jdk 'bin\javac.exe') ('--release 17 -d "' + $classDir + '" ' + ($standFiles -join ' ')) (Join-Path $logDir 'javac-stand-in.txt') 180
+    if ($code -ne 0) { return ("javac answered $code" + ': ' + (Read-All (Join-Path $logDir 'javac-stand-in.txt.err'))) }
+    Add-Type -TypeDefinition (Read-All (Join-Path $standSource 'launcher\StandInLauncher.cs')) -OutputAssembly $launcherExe -OutputType ConsoleApplication
+    if (-not (Test-Path -LiteralPath $launcherExe)) { return 'the stand-in for ProjectZomboid64.exe was not built' }
+    return ''
+}
+# The settings file of the stand-in for ProjectZomboid64.exe (it stands in for ProjectZomboid64.json).
+# $more: further lines for it.
+function Put-LauncherSettings($path, $classDir, $cacheDir, $more) {
+    $lines = @('mainClass=standin/StandInHost', "classpath=$classDir", "vmArg=-Dstandin.cachedir=$cacheDir") + @($more)
+    Put-File $path (($lines -join "`r`n") + "`r`n")
+}
+
 # ---------------------------------------------------------------- 10. Host a game (the host PC's button)
 if ($HostStart) {
     $valveKey  = 'HKCU:\Software\Valve'
     $steamKey  = 'HKCU:\Software\Valve\Steam'
     $activeKey = 'HKCU:\Software\Valve\Steam\ActiveProcess'
     $hsBusy = @(Get-Process -Name 'steam', 'ProjectZomboid64' -ErrorAction SilentlyContinue)
+    $hsJdk = "$env:JAVA_HOME"
     if ((Test-Path $steamKey) -or $hsBusy.Count -gt 0) {
         Bad '-HostStart starts a stand-in Steam and a stand-in game and writes stand-in notes into Steam''s corner of the registry, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
+    } elseif (-not $hsJdk -or @('bin\java.exe', 'bin\javac.exe', 'bin\instrument.dll', 'bin\server\jvm.dll' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $hsJdk $_)) }).Count -gt 0) {
+        Bad '-HostStart needs a Java development kit (JAVA_HOME): the stand-in game gets a Java of its own from it, as the real game has one, the app tries the host add-on out on that Java, and the last case hosts with it. It was skipped.'
     } else {
         $hadValve = Test-Path $valveKey
         # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
@@ -557,12 +628,21 @@ if ($HostStart) {
         $gameNote = Join-Path $hsGame 'stand-in-game.txt'; $serverNote = Join-Path $hsGame 'stand-in-server.txt'
         $steamNote = Join-Path $hsSteam 'stand-in-steam.txt'; $steamLogin = Join-Path $hsSteam 'stand-in-login.txt'
         $WANT_OPTIONS = '-agentlib:zbNative=policy=deny-new'
+        # The reader for the hosted server's error messages (the host add-on, see 11): the app keeps its own
+        # copy next to itself and puts it on the game's start line as one option for Java, followed by a
+        # lone "--" (the game's starter gives what stands in front of that to Java).
+        $hsJre = Join-Path $hsGame 'jre64'                                  # the stand-in game's own Java
+        $hsJarHome = Join-Path $hsBase 'RVFriendsHostAgent.jar'
+        $hsJarNew  = Join-Path $hsBase 'app\gui\RVFriendsHostAgent.jar'     # where an update of the app puts it
+        $WANT_READER = '-javaagent:' + $hsJarHome
+        $READER_OFF_TEXT = '*Downloaded X of Y*'                            # on the screen only when the reader could not be used
         $hsArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $hsDir 'copy\RVFriendsApp.ps1') + '"'
         $hsKeep = @{}
-        foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH') { $hsKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
-        # The stand-in game: writes down the variable it was given, its folder and its arguments, starts one
-        # more program the way the real game starts its server (which writes down what IT was given), and
-        # then stays open until told to stop, like a game that is running.
+        foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $hsKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        # The stand-in game: writes down the variables it was given, its folder and its start line (whole,
+        # and as the arguments Windows makes of it), starts one more program the way the real game starts
+        # its server (which writes down what IT was given), and then stays open until told to stop, like a
+        # game that is running.
         $gameSource = @'
 using System;
 using System.IO;
@@ -571,17 +651,21 @@ using System.Diagnostics;
 using System.Threading;
 public static class StandInGame {
     static string Told() {
-        string name = "";
+        string name = "", readerName = "";
         foreach (DictionaryEntry e in Environment.GetEnvironmentVariables()) {
             if (string.Equals((string)e.Key, "JDK_JAVA_OPTIONS", StringComparison.OrdinalIgnoreCase)) name = (string)e.Key;
+            if (string.Equals((string)e.Key, "_JAVA_OPTIONS", StringComparison.OrdinalIgnoreCase)) readerName = (string)e.Key;
         }
-        return "name=" + name + "\r\nvalue=" + Environment.GetEnvironmentVariable("JDK_JAVA_OPTIONS") + "\r\nfolder=" + Environment.CurrentDirectory +
+        return "name=" + name + "\r\nvalue=" + Environment.GetEnvironmentVariable("JDK_JAVA_OPTIONS") +
+               "\r\nreadername=" + readerName + "\r\nreader=" + Environment.GetEnvironmentVariable("_JAVA_OPTIONS") + "\r\nfolder=" + Environment.CurrentDirectory +
                "\r\npolicy=" + Environment.GetEnvironmentVariable("PSExecutionPolicyPreference") + "\r\n";
     }
     public static int Main(string[] args) {
         string dir = AppDomain.CurrentDomain.BaseDirectory;
         if (args.Length > 0 && args[0] == "server") { File.WriteAllText(Path.Combine(dir, "stand-in-server.txt"), Told()); return 0; }
-        File.WriteAllText(Path.Combine(dir, "stand-in-game.txt"), Told() + "args=" + string.Join(" ", args) + "\r\n");
+        string told = Told() + "argc=" + args.Length + "\r\n";
+        for (int i = 0; i < args.Length; i++) told += "arg" + (i + 1) + "=" + args[i] + "\r\n";
+        File.WriteAllText(Path.Combine(dir, "stand-in-game.txt"), told + "line=" + Environment.CommandLine + "\r\n");
         ProcessStartInfo child = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "server");
         child.UseShellExecute = false;
         try { Process.Start(child).WaitForExit(20000); } catch (Exception) { }
@@ -653,6 +737,13 @@ public static class StandInSteam {
             Start-Process -FilePath (Join-Path $hsSteam 'steam.exe') -WorkingDirectory $hsSteam
             [void](Wait-File $steamNote 20)
         }
+        # Does something to a file, with a few more tries when it fails: a program that has just ended can
+        # hold on to its files for a moment longer.
+        function Invoke-Soon($what) {
+            foreach ($try in 1..20) {
+                try { & $what; return } catch { if ($try -eq 20) { throw }; Start-Sleep -Milliseconds 500 }
+            }
+        }
         function Read-Note($path) {
             $note = @{}
             foreach ($noteLine in @(("" + (Read-All $path)) -split "\r?\n")) { $at = $noteLine.IndexOf('='); if ($at -gt 0) { $note[$noteLine.Substring(0, $at)] = $noteLine.Substring($at + 1) } }
@@ -671,18 +762,32 @@ public static class StandInSteam {
             Stop-StandIn 'ProjectZomboid64' $hsGame
             Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
         }
-        # What the stand-in game wrote down must be exactly what the real game needs.
-        function Check-GameStart($when) {
+        # What the stand-in game wrote down must be exactly what the real game needs. $wantReader: the option
+        # for Java that must stand on its start line, in front of a lone "--" (the reader), or '' when the
+        # game must be started without the reader, which means with an empty start line. $pcOptions: what
+        # this PC itself holds in the variable _JAVA_OPTIONS; the app must leave that as it is.
+        function Check-GameStart($when, $wantReader, $pcOptions) {
             if (-not (Wait-File $gameNote 30)) { Bad "${when}: the game was not started (the stand-in game left no note)"; return }
             $told = Read-Note $gameNote
             Check ($told.name -ceq 'JDK_JAVA_OPTIONS' -and $told.value -ceq $WANT_OPTIONS) "${when}: the game was started with JDK_JAVA_OPTIONS=$WANT_OPTIONS (it got: $($told.name)=$($told.value))"
+            if ($wantReader) { Check ("$($told.argc)" -eq '2' -and "$($told.arg1)" -ceq $wantReader -and "$($told.arg2)" -ceq '--') "${when}: and with the reader for its server's error messages on its start line: that one option for Java, whole, and then ""--"" (its start line: $($told.line))" }
+            else { Check ("$($told.argc)" -eq '0') "${when}: and without the reader, which could not be used: nothing on its start line (its start line: $($told.line))" }
+            Check ("$($told.reader)" -ceq "$pcOptions") "${when}: the app put nothing into the variable _JAVA_OPTIONS, which the game's starter deletes (the game got: '$($told.reader)')"
             Check (Same-Folder $told.folder $hsGame) "${when}: it was started in the game folder (it was in: $($told.folder))"
-            Check ("$($told.args)" -eq '' -and "$($told.policy)" -eq '') "${when}: with no arguments, and without PowerShell's own start-up note"
+            Check ("$($told.policy)" -eq '') "${when}: without PowerShell's own start-up note"
             if (Wait-File $serverNote 30) {
                 $toldServer = Read-Note $serverNote
-                Check ($toldServer.value -ceq $WANT_OPTIONS) "${when}: a program started by the game, the way the game starts its server, sees the variable too (it got: $($toldServer.value))"
+                Check ($toldServer.value -ceq $WANT_OPTIONS) "${when}: a program started by the game, the way the game starts its server, sees JDK_JAVA_OPTIONS too (it got: $($toldServer.value))"
             } else { Bad "${when}: the stand-in game's own child program left no note" }
             Check (-not [Environment]::GetEnvironmentVariable('JDK_JAVA_OPTIONS', 'User') -and -not [Environment]::GetEnvironmentVariable('JDK_JAVA_OPTIONS', 'Machine')) "${when}: the variable was set for that one game only, not for the rest of the PC"
+        }
+        # The "Starting Project Zomboid for hosting" screen says what to do about a server that stops at
+        # "Downloaded X of Y" only when the reader could not be used, and then it offers the details.
+        function Check-ReaderNote($handle, $when, $readerOn) {
+            $shown = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Text' -and $_.Name -like $READER_OFF_TEXT }).Count
+            $details = @(Get-Buttons $handle | Where-Object { $_.Name -like '*details*' }).Count
+            if ($readerOn) { Check ($shown -eq 0) "${when}: the screen has nothing to say about a server that stops while downloading" }
+            else { Check ($shown -ge 1 -and $details -ge 1) "${when}: the screen says what to do if the server stops at ""Downloaded X of Y"", and offers the details" }
         }
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
@@ -691,6 +796,20 @@ public static class StandInSteam {
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Put-File (Join-Path $hsGame 'ZombieBuddy.jar') 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
+            # The stand-in game gets a Java of its own in jre64, as the real game has one: a copy of the kit's
+            # runtime (a real Java, so the app's try-out of the reader is a real one). And the add-on lies where
+            # an update of the app puts it.
+            foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { [Environment]::SetEnvironmentVariable($n, $null) }
+            foreach ($part in 'bin', 'conf', 'lib') {
+                & robocopy (Join-Path $hsJdk $part) (Join-Path $hsJre $part) /E /MT:8 /XF src.zip ct.sym /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+                if ($LASTEXITCODE -ge 8) { throw "could not copy the Java kit's $part folder for the stand-in game (robocopy answered $LASTEXITCODE)" }
+            }
+            $ownJava = Start-Process -FilePath (Join-Path $hsJre 'bin\java.exe') -ArgumentList '-version' -RedirectStandardOutput (Join-Path $hsDir 'own-java.txt') -RedirectStandardError (Join-Path $hsDir 'own-java-err.txt') -PassThru -WindowStyle Hidden
+            $null = $ownJava.Handle
+            $ownJavaDone = $ownJava.WaitForExit(120000)
+            Check ($ownJavaDone -and $ownJava.ExitCode -eq 0) ('the stand-in game has a Java of its own in jre64 (a copy of the Java kit), and it starts: ' + ((("" + (Read-All (Join-Path $hsDir 'own-java-err.txt'))) -split "`r?`n")[0]))
+            New-Item -ItemType Directory -Path (Split-Path $hsJarNew -Parent) -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $root 'gui\RVFriendsHostAgent.jar') -Destination $hsJarNew
             # The app was set up here before (so it offers Play), knows the game folder, and can't reach GitHub
             # (a branch that doesn't exist), so it opens on "Couldn't check for updates" without running a setup.
             Put-File (Join-Path $hsBase 'installed.txt') $ver
@@ -720,10 +839,12 @@ public static class StandInSteam {
                 Check (Press-Button $win.Handle 'Host a game') 'Host a game can be pressed by its name, without the mouse'
                 $after = Wait-AppWindow $hsMark $hosting 40
                 Check ($after.Seen) ('Steam shows someone logged in, so the app starts the game at once and says so: ' + (Tell-Window $after))
-                Check-GameStart 'Host a game, Steam open'
+                Check-GameStart 'Host a game, Steam open' $WANT_READER ''
+                Check ((Test-Path -LiteralPath $hsJarHome) -and (Hash256 $hsJarHome) -eq $OUR_JARS['gui\RVFriendsHostAgent.jar']) 'the app keeps its own copy of the add-on next to itself (not in app\, which an update replaces while a game may still hold the file)'
                 Check (@(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 1) 'Steam was already open, so the app did not start it again'
-                if ($after.Seen) { Show-Uia 'the "Starting Project Zomboid for hosting" screen' (Test-Uia $after.Handle); Save-Screen 'host-2-starting' }
-                Check (("" + (Read-All (Join-Path $hsBase 'app-log.txt'))) -like '*host: started the game for hosting*') 'the app noted the start in its log'
+                if ($after.Seen) { Show-Uia 'the "Starting Project Zomboid for hosting" screen' (Test-Uia $after.Handle); Save-Screen 'host-2-starting'; Check-ReaderNote $after.Handle 'with the reader in the game' $true }
+                $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                Check ($hsLog -like '*host: started the game for hosting*' -and $hsLog -like '*host: the game got the reader*') 'the app noted the start, and the reader, in its log'
             }
             Stop-MarkedApps $hsMark
 
@@ -745,7 +866,10 @@ public static class StandInSteam {
             }
             Reset-HostCase
 
-            # ---- Steam is open but nobody is logged in: the app waits, then asks, and never starts on a guess
+            # ---- Steam is open but nobody is logged in: the app waits, then asks, and never starts on a guess.
+            #      In this case the game's own Java can't load add-ons (its instrument.dll is gone): the app
+            #      finds that out by trying, starts the game without the reader, and says so.
+            Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll') -NewName 'instrument.dll.off' }
             Stop-StandIn 'steam' $hsSteam
             Start-StandInSteam 'never-login'
             $win = Start-HostApp $offline
@@ -763,10 +887,14 @@ public static class StandInSteam {
                     Check (Press-Button $ask.Handle 'Start the game') 'Start the game is pressed there (the person at the PC says that Steam is ready)'
                     $after = Wait-AppWindow $hsMark $hosting 40
                     Check ($after.Seen) ('the app then starts the game: ' + (Tell-Window $after))
-                    Check-GameStart 'Start the game, on the word of the person at the PC'
+                    Check-GameStart 'Start the game, on the word of the person at the PC, with a Java that can''t load add-ons' '' ''
+                    if ($after.Seen) { Check-ReaderNote $after.Handle 'without the reader' $false; Save-Screen 'host-3b-without-the-reader' }
+                    $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                    Check ($hsLog -like '*host: the game was started WITHOUT the reader*would not start with it*') ('and the app''s log says why: ' + (@($hsLog -split "`r?`n" | Where-Object { $_ -like '*WITHOUT the reader*' }) | Select-Object -Last 1))
                 }
             }
             Reset-HostCase
+            Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll.off') -NewName 'instrument.dll' }
 
             # ---- Steam is closed, and was closed by force the last time (its old notes are still there): the app
             #      opens Steam, doesn't take the old notes for a login, and starts the game once someone is logged in
@@ -776,7 +904,12 @@ public static class StandInSteam {
             if (-not (Test-Path $activeKey)) { New-Item -Path $activeKey -Force | Out-Null }
             Set-ItemProperty -Path $activeKey -Name 'pid' -Value $(if ($oldSteam.Count -gt 0) { [int]$oldSteam[0] } else { 4 }) -Type DWord
             Set-ItemProperty -Path $activeKey -Name 'ActiveUser' -Value 9999 -Type DWord
+            # This PC has something in the variable _JAVA_OPTIONS, and it is something Java can't use. The
+            # game's Java never gets to see that variable (the game's starter deletes it), so the app's
+            # try-out of the reader must not look at it either, and the app must leave it as it is.
+            $env:_JAVA_OPTIONS = '-XX:NoSuchOptionOfJava'
             $win = Start-HostApp $offline
+            Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue
             if (-not $win.Seen) { Bad ('with Steam closed: ' + (Tell-Window $win)) }
             else {
                 Check (Press-Button $win.Handle 'Host a game') 'with Steam closed, Host a game is pressed'
@@ -790,12 +923,29 @@ public static class StandInSteam {
                 Check (-not (Test-Path -LiteralPath $gameNote) -or (Test-Path -LiteralPath $steamLogin)) 'it does not start the game while nobody is logged in: what a Steam closed by force left behind doesn''t count as a login'
                 $after = Wait-AppWindow $hsMark $hosting 90
                 Check ($after.Seen) ('once Steam shows someone logged in, the app starts the game by itself: ' + (Tell-Window $after))
-                Check-GameStart 'Host a game, Steam closed at first'
+                Check-GameStart 'Host a game, Steam closed at first, on a PC whose own _JAVA_OPTIONS holds something Java can''t use' $WANT_READER '-XX:NoSuchOptionOfJava'
                 if ((Test-Path -LiteralPath $gameNote) -and (Test-Path -LiteralPath $steamLogin)) {
                     Check ((Get-Item -LiteralPath $gameNote).LastWriteTimeUtc -gt (Get-Item -LiteralPath $steamLogin).LastWriteTimeUtc) 'and the game was started after Steam showed the login, not before'
                 } else { Bad 'the stand-in Steam never showed a login, or the game was never started' }
             }
             Reset-HostCase
+
+            # ---- the add-on's file is not the one this version of the app expects (and the app has no good copy
+            #      of its own): it is not handed to the game, the game starts without the reader, the app says so
+            Remove-Item -LiteralPath $hsJarHome -Force -ErrorAction SilentlyContinue
+            Put-File $hsJarNew 'this is not the add-on'
+            $win = Start-HostApp $offline
+            if (-not $win.Seen) { Bad ('with a changed add-on file: ' + (Tell-Window $win)) }
+            else {
+                Check (Press-Button $win.Handle 'Host a game') 'with an add-on file that isn''t ours, Host a game is pressed'
+                $after = Wait-AppWindow $hsMark $hosting 40
+                Check ($after.Seen) ('the app starts the game all the same: ' + (Tell-Window $after))
+                Check-GameStart 'Host a game, with an add-on file that isn''t ours' '' ''
+                Check (-not (Test-Path -LiteralPath $hsJarHome)) 'and that file was not copied next to the app'
+                if ($after.Seen) { Check-ReaderNote $after.Handle 'without the reader' $false }
+            }
+            Reset-HostCase
+            Copy-Item -LiteralPath (Join-Path $root 'gui\RVFriendsHostAgent.jar') -Destination $hsJarNew -Force
 
             # ---- Steam is closed and its program isn't where the registry says: say so, start nothing
             Stop-StandIn 'steam' $hsSteam
@@ -831,11 +981,76 @@ public static class StandInSteam {
                     Check ((Press-Button $trouble.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
                 }
             }
+            Reset-HostCase
+            Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
+
+            # ---- from the button to a server that gets through. Until here the stand-in game only wrote down
+            #      how it was started. Now the game is one that does with its start line what the real game
+            #      does: a stand-in for ProjectZomboid64.exe (hostagent\stand-in\launcher) that gives what
+            #      stands in front of "--" to the Java it starts inside its own process (the Java in its own
+            #      jre64), deletes _JAVA_OPTIONS first, and then hosts with the stand-in game and server of
+            #      11. That server stops after 15 downloads unless somebody reads its error messages.
+            $hsClasses = Join-Path $hsDir 'stand-in classes'
+            $hsStarter = Join-Path $hsDir 'StandInLauncher.exe'
+            $hsStarterSays = Join-Path $hsGame 'launcher-says.txt'
+            $buildTrouble = Build-HostStandIns $hsJdk $hsClasses $hsStarter (Join-Path $hsDir 'build notes')
+            if ($buildTrouble) { Bad "the stand-in game with a Java side could not be built: $buildTrouble" }
+            else {
+                Invoke-Soon { Remove-Item -LiteralPath (Join-Path $hsGame 'ProjectZomboid64.exe') -Force }
+                Copy-Item -LiteralPath $hsStarter -Destination (Join-Path $hsGame 'ProjectZomboid64.exe')
+                Start-StandInSteam 'login-now'
+                if (-not (Wait-File $steamLogin 30)) { Bad 'the stand-in Steam did not get as far as "someone is logged in"' }
+                foreach ($hostRun in @(@{ Name = 'hosted'; Reader = $true; Wait = 30 }, @{ Name = 'hosted-plain'; Reader = $false; Wait = 10 })) {
+                    $hsCache = Join-Path $hsDir $hostRun.Name
+                    New-Item -ItemType Directory -Path $hsCache -Force | Out-Null
+                    Remove-Item -LiteralPath $hsStarterSays -Force -ErrorAction SilentlyContinue
+                    # JDK_JAVA_OPTIONS tells the real server to load ZombieBuddy. The stand-in server has no
+                    # ZombieBuddy to load, so the stand-in starter writes down what the variable held and
+                    # then forgets it.
+                    Put-LauncherSettings (Join-Path $hsGame 'ProjectZomboid64.standin.txt') $hsClasses $hsCache @("vmArg=-Dstandin.args=40 1530 $($hostRun.Wait) 1", "says=$hsStarterSays", 'forget=JDK_JAVA_OPTIONS')
+                    if (-not $hostRun.Reader) { Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll') -NewName 'instrument.dll.off' } }
+                    try {
+                        $win = Start-HostApp $offline
+                        if (-not $win.Seen) { Bad ("with a game that has a Java side ($($hostRun.Name)): " + (Tell-Window $win)) }
+                        else {
+                            $pressed = Press-Button $win.Handle 'Host a game'
+                            $after = Wait-AppWindow $hsMark $hosting 40
+                            $ranOut = Wait-ForFile (Join-Path $hsCache 'game-done.txt') ($hostRun.Wait + 90)
+                            $gameSaid = "" + (Read-All (Join-Path $hsCache 'game-says.txt'))
+                            $starterSaid = "" + (Read-All $hsStarterSays)
+                            $starterFolder = $(if ($starterSaid -match '(?m)^LAUNCHER folder: (.+?)\r?$') { $Matches[1] } else { '' })
+                            if ($hostRun.Reader) {
+                                Check ($pressed -and $after.Seen -and $ranOut) ('Host a game with a game that does what the real one does with its start line: the app starts it, and it runs to its end' + $(if (-not $ranOut) { ' (it did not. It said: ' + (($starterSaid + $gameSaid) -replace "`r?`n", ' | ') + ')' } else { '' }))
+                                Check ($starterSaid -match ('LAUNCHER vmArg \(args\) \d+: ' + [regex]::Escape($WANT_READER) + '\r?\n') -and $gameSaid -match ('GAME java-options=.*' + [regex]::Escape($WANT_READER))) '  the stand-in for ProjectZomboid64.exe took the reader from its start line and gave it to its Java as an option'
+                                Check ((Same-Folder $starterFolder $hsGame) -and $starterSaid -match [regex]::Escape("LAUNCHER forgets JDK_JAVA_OPTIONS (it held: $WANT_OPTIONS)") -and $gameSaid -match 'GAME arguments=\r?\n') '  it was started in the game folder, with JDK_JAVA_OPTIONS for its server, and with nothing behind the "--"'
+                                Check ($gameSaid -match 'RESULT 1 finished last=status@Done' -and $gameSaid -match 'GAME agent-threads=1') '  hosting in that game, the server gets through all 40 downloads'
+                                # The stand-in game stays until the reader has written down all it read (a real game
+                                # stays open anyway), so what is in the file now is all there will be.
+                                $hsKept = "" + (Read-All (Join-Path $hsCache 'coop-server-stderr.txt'))
+                                $hsKeptDownloads = Count-Text $hsKept '(2095) : Install library folder not found'
+                                $hsKeptHeading = $hsKept -match 'reading its error output \(agent \d+\.\d+\.\d+, premain\)'
+                                $hsKeptLength = $hsKept.Length
+                                Check ($hsKeptDownloads -eq 40 -and $hsKeptHeading) ('  and its error messages are kept next to coop-console.txt, under a heading that says the reader came in when the game started (premain)' + $(if ($hsKeptDownloads -ne 40 -or -not $hsKeptHeading) { " (kept: $hsKeptDownloads of 40 downloads in $hsKeptLength characters; that heading is " + $(if ($hsKeptHeading) { 'there' } else { 'NOT there' }) + '; the game said: ' + (@($gameSaid -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | ') + ')' } else { '' }))
+                            } else {
+                                Check ($pressed -and $after.Seen -and $ranOut -and $starterSaid -match 'LAUNCHER Java runs inside process' -and $starterSaid -notmatch 'vmArg \(args\)') 'the same game, with a Java that can''t load add-ons: the app starts it with nothing on its start line'
+                                Check ($gameSaid -match 'RESULT 1 stuck last=status@Downloaded 15 of 40' -and $gameSaid -match 'GAME agent-threads=0') ('  and hosting in it stops after 15 downloads, which is what the reader is there to prevent' + $(if ($gameSaid -notmatch 'RESULT 1 stuck') { ' (it said: ' + (($starterSaid + $gameSaid) -replace "`r?`n", ' | ') + ')' } else { '' }))
+                            }
+                        }
+                    } finally {
+                        if (-not $hostRun.Reader) {
+                            Stop-StandIn 'ProjectZomboid64' $hsGame
+                            Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll.off') -NewName 'instrument.dll' }
+                        }
+                    }
+                    Reset-HostCase
+                }
+            }
         } catch {
             Bad "the Host a game test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
         } finally {
             Stop-MarkedApps $hsMark
             Get-StandIns | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process -Name 'java' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Milliseconds 500
             # Only what this test put in the registry (the key wasn't there before; see the check at the top).
             Remove-Item -Path $(if ($hadValve) { $steamKey } else { $valveKey }) -Recurse -Force -ErrorAction SilentlyContinue
@@ -1048,6 +1263,209 @@ if ($Helper) {
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
             foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+        }
+    }
+}
+# ---------------------------------------------------------------- 11. the host agent (reads the hosted server's error messages)
+if ($HostAgent) {
+    $haJdk = "$env:JAVA_HOME"
+    $haTools = @{}
+    foreach ($n in 'java', 'javac', 'jar', 'jcmd') { $haTools[$n] = $(if ($haJdk) { Join-Path $haJdk "bin\$n.exe" } else { '' }) }
+    if (-not $haJdk -or @($haTools.Values | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -gt 0 -or -not (Test-Path -LiteralPath (Join-Path $haJdk 'bin\server\jvm.dll'))) {
+        Bad '-HostAgent needs a Java development kit: JAVA_HOME must name a folder that has bin\java, javac, jar and jcmd. It was skipped.'
+    } else {
+        # A space in the folder's name, like the user folder of someone called "John Smith".
+        $haDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf agent ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $haMark = Split-Path $haDir -Leaf
+        $haBuilt = Join-Path $haDir 'built'; $haStand = Join-Path $haDir 'stand-in'
+        New-Item -ItemType Directory -Path $haDir, (Join-Path $haBuilt 'classes'), (Join-Path $haDir 'app folder') -Force | Out-Null
+        $haSource = Join-Path $root 'hostagent'
+        $haShipped = Join-Path $root 'gui\RVFriendsHostAgent.jar'
+        $haFresh = Join-Path $haBuilt 'RVFriendsHostAgent.jar'
+        $haSpaced = Join-Path $haDir 'app folder\RVFriendsHostAgent.jar'      # the jar in gui\, in a folder with a space in its name
+        $haLauncher = Join-Path $haDir 'StandInLauncher.exe'
+        $haLoose = Join-Path $env:PUBLIC ('rvf-agent-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.jar')     # a path without a space, for jcmd
+        $haKeep = @{}
+        foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $haKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        # What the host PC's server really writes to its error output (measured there on 2026-12-12, game
+        # 42.22.2): 1530 bytes at start-up when the game was started for hosting (566 from Java and Steam,
+        # 964 more from ZombieBuddy and from Java about it), 566 when it was started any other way, and then
+        # 164 bytes for every download.
+        $HA_START_HOSTING = 1530; $HA_START_PLAIN = 566
+        function New-HaCache($runName) {
+            $cache = Join-Path $haDir $runName
+            New-Item -ItemType Directory -Path $cache -Force | Out-Null
+            return $cache
+        }
+        # The command line for java.exe that runs the stand-in game. $waitFor: a file the game waits for
+        # before it hosts (a game that sits at its main menu until Host is pressed), or nothing.
+        # $agentJar: the add-on, as an option for Java, or nothing.
+        function Get-HaHostArgs($runName, $downloads, $startBytes, $waitSec, $times, $waitFor, $agentJar) {
+            $cache = New-HaCache $runName
+            return ($(if ($agentJar) { '"-javaagent:' + $agentJar + '" ' } else { '' }) + '-cp "' + $haStand + '" "-Dstandin.cachedir=' + $cache + '" standin.StandInHost ' + "$downloads $startBytes $waitSec $times" + $(if ($waitFor) { ' 0 "' + $waitFor + '"' } else { '' }))
+        }
+        # Hosts with the stand-in game. $how: how the game is started, and how it gets the add-on $agentJar
+        # (when there is one):
+        #   java              java.exe, the add-on as an option for Java on its command line
+        #   variable          java.exe, the add-on in the variable _JAVA_OPTIONS (java.exe reads that, and so
+        #                     does the server the game starts, which takes the game's variables over)
+        #   starter           the stand-in for ProjectZomboid64.exe, the add-on on its start line in front
+        #                     of "--": what the Host a game button does
+        #   starter-variable  the stand-in for ProjectZomboid64.exe, the add-on in _JAVA_OPTIONS only
+        function Run-HaHost($runName, $downloads, $startBytes, $waitSec, $times, $agentJar, $how) {
+            $outFile = Join-Path $haDir ($runName + '-out.txt')
+            $waitAll = ($waitSec + 5) * $times + 60
+            Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue
+            if ($agentJar -and $how -like '*variable') { $env:_JAVA_OPTIONS = '-javaagent:"' + $agentJar + '"' }
+            try {
+                if ($how -like 'starter*') {
+                    $settings = Join-Path $haDir ($runName + '-settings.txt')
+                    Put-LauncherSettings $settings $haStand (New-HaCache $runName) @("javaHome=$haJdk")
+                    $onLine = $(if ($agentJar -and $how -eq 'starter') { '"-javaagent:' + $agentJar + '" ' } else { '' })
+                    $code = Run-Tool $haLauncher ('-pzexeconfig "' + $settings + '" ' + $onLine + "-- $downloads $startBytes $waitSec $times") $outFile $waitAll
+                } else {
+                    $code = Run-Tool $haTools.java (Get-HaHostArgs $runName $downloads $startBytes $waitSec $times $null $(if ($how -eq 'java') { $agentJar } else { $null })) $outFile $waitAll
+                }
+            } finally { Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue }
+            return ("exit=$code`n" + (Read-All $outFile))
+        }
+        function Get-StoppedAt($said) { if ($said -match 'RESULT 1 stuck last=status@Downloaded (\d+) of 40') { return [int]$Matches[1] }; return -1 }
+        # Checks one hosted run that the add-on took care of. $how: premain (the game got it when it
+        # started) or agentmain (it was loaded into the running game).
+        function Check-HaKept($runName, $said, $how, $what) {
+            Check ($said -match 'RESULT 1 finished last=status@Done') "$what the server gets through all 40 downloads"
+            if ($said -notmatch 'RESULT 1 finished') { Note ($said -replace "`r?`n", ' | '); Note ('' + (Read-All (Join-Path $haDir ($runName + '-out.txt.err')))) }
+            Check ($said -match 'GAME agent-threads=1' -and $said -match 'status@Done agent-threads=0') '  the add-on runs in the game, and nothing of it runs in the server'
+            Check ($said -match '\[RVFriends\] Host agent \d+\.\d+\.\d+: reading the hosted server''s error output') '  the game''s own log gets one line that says so'
+            # The stand-in game stays until the add-on has written down all it read, so the file is whole now.
+            $kept = Read-All (Join-Path $haDir ($runName + '\coop-server-stderr.txt'))
+            $keptWhole = (Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept '(2095) : Install library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20
+            Check $keptWhole '  every error message of the server is kept next to coop-console.txt (coop-server-stderr.txt)'
+            if (-not $keptWhole) {
+                $keptDownloads = Count-Text $kept '(2095) : Install library folder not found'
+                $keptLength = ('' + $kept).Length
+                Note ("kept: $keptDownloads of 40 downloads in $keptLength characters; the game said: " + (@($said -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | '))
+            }
+            Check ((Count-Text $kept 'reading its error output') -eq 1 -and $kept -match ('reading its error output \(agent \d+\.\d+\.\d+, ' + $how + '\)')) "  under one heading, which says how the add-on came into the game ($how)"
+            Check ((Count-Text (Read-All (Join-Path $haDir ($runName + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
+            return $kept
+        }
+        try {
+            foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
+            Write-Host '11. The host agent: the hosted server must not stop on its own unread error messages'
+            Note ('Java kit: ' + $haJdk)
+
+            # --- build: the add-on from its source, the stand-in game and server, and the stand-in starter
+            $code = Run-Tool $haTools.javac ('--release 17 -Xlint:all -d "' + (Join-Path $haBuilt 'classes') + '" "' + (Join-Path $haSource 'src\rvfriends\hostagent\HostAgent.java') + '"') (Join-Path $haDir 'javac-agent.txt') 180
+            $said = ("" + (Read-All (Join-Path $haDir 'javac-agent.txt')) + (Read-All (Join-Path $haDir 'javac-agent.txt.err'))).Trim()
+            Check ($code -eq 0 -and $said -notmatch 'warning') ('the add-on compiles from its source (hostagent\src) with no warning' + $(if ($said) { ': ' + $said } else { '' }))
+            $code = Run-Tool $haTools.jar ('--create --file "' + $haFresh + '" --manifest "' + (Join-Path $haSource 'MANIFEST.MF') + '" -C "' + (Join-Path $haBuilt 'classes') + '" .') (Join-Path $haDir 'jar.txt') 120
+            Check ($code -eq 0 -and (Test-Path -LiteralPath $haFresh)) 'a fresh jar was built from that source'
+            $trouble = Build-HostStandIns $haJdk $haStand $haLauncher $haDir
+            Check (-not $trouble) ('the stand-in game and server compile, and the stand-in for ProjectZomboid64.exe was built' + $(if ($trouble) { ': ' + $trouble } else { '' }))
+            Copy-Item -LiteralPath $haShipped -Destination $haSpaced -Force
+
+            # --- 1. without the add-on the server stops, and where the arithmetic says.
+            # The pipe holds 4120 bytes. Each download writes two lines of 82 bytes to it. After the start-up
+            # text of a game started for hosting, 15 whole downloads fit (1530 + 30 x 82 = 3990) and so does
+            # the first line of the 16th (4072), but not its second (4154): the server stops inside its 16th
+            # download, which is where every stuck start on the host PC stopped since it hosts with
+            # ZombieBuddy. With the shorter start-up text it is the 22nd (566 + 43 x 82 = 4092, then 4174),
+            # where its stuck starts stopped before that.
+            $plain = Run-HaHost 'plain' 40 $HA_START_HOSTING 8 1 $null 'java'
+            $stoppedAt = Get-StoppedAt $plain
+            Check ($stoppedAt -eq 15) "without the add-on the stand-in server stops for good after 15 downloads, inside its 16th ($HA_START_HOSTING bytes of start-up text, as on the host PC): got $stoppedAt"
+            if ($stoppedAt -ne 15) { Note ($plain -replace "`r?`n", ' | ') }
+            $plain2 = Run-HaHost 'plain2' 40 $HA_START_PLAIN 8 1 $null 'java'
+            $stoppedAt2 = Get-StoppedAt $plain2
+            Check ($stoppedAt2 -eq 21) "with the shorter start-up text ($HA_START_PLAIN bytes) it stops after 21 downloads, inside its 22nd: got $stoppedAt2"
+            Check ($plain -match 'GAME agent-threads=0') 'no add-on runs in that game'
+            if ($stoppedAt2 -ne 21) { Note ($plain2 -replace "`r?`n", ' | ') }
+            Check (-not (Test-Path -LiteralPath (Join-Path $haDir 'plain\coop-server-stderr.txt'))) 'and nothing kept a copy of its error messages'
+
+            # --- 2. with the add-on, given to the game's Java as an option
+            foreach ($jarRun in @(@{ Name = 'shipped'; Jar = $haShipped; Says = 'the jar in gui\' }, @{ Name = 'fresh'; Jar = $haFresh; Says = 'the jar built fresh from the source' })) {
+                $with = Run-HaHost $jarRun.Name 40 $HA_START_HOSTING 30 1 $jarRun.Jar 'java'
+                $null = Check-HaKept $jarRun.Name $with 'premain' "with $($jarRun.Says), given to the game's Java as an option,"
+            }
+
+            # --- 3. hosting twice in one game (Abort, or a session that ended, then Host again)
+            $twice = Run-HaHost 'twice' 40 $HA_START_HOSTING 30 2 $haShipped 'java'
+            Check ($twice -match 'RESULT 1 finished last=status@Done' -and $twice -match 'RESULT 2 finished last=status@Done') 'hosting twice in the same game: both servers get through'
+            Check ((Count-Text (Read-All (Join-Path $haDir 'twice\coop-server-stderr.txt')) 'reading its error output') -eq 2) '  and each server''s messages are kept under its own heading'
+
+            # --- 4. a server that is handed the add-on too. That happens when the add-on comes in a variable:
+            #        the server takes the game's variables over. It must leave the add-on idle.
+            $viaVariable = Run-HaHost 'variable' 40 $HA_START_HOSTING 30 1 $haShipped 'variable'
+            $kept = Check-HaKept 'variable' $viaVariable 'premain' 'given in a variable (java.exe reads _JAVA_OPTIONS), which the server takes over from the game,'
+            Check ((Count-Text $kept 'Picked up _JAVA_OPTIONS: -javaagent:') -eq 1) '  the server was handed the add-on too (Java''s own line about the variable is among its error messages), and left it idle'
+
+            # --- 5. a game that is started the way the real one is. ProjectZomboid64.exe is not java.exe: it
+            #        starts Java inside its own process, with the options from its settings file and then the
+            #        ones that stand in front of a lone "--" on its start line, and it deletes _JAVA_OPTIONS
+            #        before Java starts. The stand-in (hostagent\stand-in\launcher) does the same.
+            $starterPlain = Run-HaHost 'starter-plain' 40 $HA_START_HOSTING 8 1 $null 'starter'
+            $stoppedAt3 = Get-StoppedAt $starterPlain
+            Check ($starterPlain -match 'LAUNCHER Java runs inside process' -and $starterPlain -match 'GAME sun\.java\.command=\(not set\)' -and $stoppedAt3 -eq 15) "a game that starts Java inside its own process, as ProjectZomboid64.exe does: without the add-on its server stops after 15 downloads too (got $stoppedAt3)"
+            if ($stoppedAt3 -ne 15) { Note ($starterPlain -replace "`r?`n", ' | '); Note ('' + (Read-All (Join-Path $haDir 'starter-plain-out.txt.err'))) }
+            $starter = Run-HaHost 'starter' 40 $HA_START_HOSTING 30 1 $haSpaced 'starter'
+            $null = Check-HaKept 'starter' $starter 'premain' 'with the add-on on such a game''s start line, in front of "--" (what the Host a game button does),'
+            $wantOption = [regex]::Escape('-javaagent:' + $haSpaced)
+            Check ($starter -match ('LAUNCHER vmArg \(args\) \d+: ' + $wantOption + '\r?\n') -and $starter -match ('GAME java-options=.*' + $wantOption)) '  the starter gave it to Java as one option, whole (the folder it is in has a space in its name)'
+            Check ($starter -match 'GAME sun\.java\.command=\(not set\)' -and $starter -match 'GAME arguments=40 1530 30 1\r?\n') '  and what follows the "--" went to the game'
+            if ($starter -notmatch 'RESULT 1 finished') { Note ('' + (Read-All (Join-Path $haDir 'starter-out.txt.err'))) }
+            # The same add-on in the variable _JAVA_OPTIONS and not on the start line. This is no check of the
+            # add-on: it shows what the starter's deleting of that variable comes to, which is why the Host a
+            # game button does not use the variable.
+            $starterVariable = Run-HaHost 'starter-variable' 40 $HA_START_HOSTING 8 1 $haSpaced 'starter-variable'
+            Check ($starterVariable -match 'LAUNCHER set _JAVA_OPTIONS=') 'handed the add-on in the variable _JAVA_OPTIONS instead, the stand-in starter deletes that variable before it starts Java, as the real starter does'
+            $javaSawIt = (("" + (Read-All (Join-Path $haDir 'starter-variable-out.txt.err'))) -match 'Picked up _JAVA_OPTIONS') -or ($starterVariable -match 'GAME agent-threads=1')
+            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). That is luck, not a way to hand the add-on over.' }
+            else { Check ((Get-StoppedAt $starterVariable) -eq 15 -and $starterVariable -match 'GAME agent-threads=0') "  and Java then starts without the add-on: the server stops after 15 downloads (got $(Get-StoppedAt $starterVariable)). A variable is no way to hand the add-on to the game" }
+
+            # --- 6. loaded into a game that is already running, before Host is pressed. This is how the add-on
+            #        first ran on the host PC (2026-12-12, 1:18 PM: D:\Claude Work\rvfriends-host-fix\Unstick-Host.bat
+            #        loaded it with jcmd, and the server then got through 64 downloads in one start).
+            Copy-Item -LiteralPath $haShipped -Destination $haLoose -Force
+            $earlyGo = Join-Path $haDir 'press-host.txt'
+            $earlyOut = Join-Path $haDir 'early-out.txt'
+            $earlyGame = Start-Tool $haTools.java (Get-HaHostArgs 'early' 40 $HA_START_HOSTING 30 1 $earlyGo $null) $earlyOut
+            if (-not (Wait-ForFile (Join-Path $haDir 'early\game-pid.txt') 30)) { Bad 'the stand-in game did not get as far as its main menu' }
+            $code = Run-Tool $haTools.jcmd ("$($earlyGame.Id) JVMTI.agent_load `"$haLoose`"") (Join-Path $haDir 'jcmd-early.txt') 60
+            Check ($code -eq 0 -and "$(Read-All (Join-Path $haDir 'jcmd-early.txt'))" -match 'return code: 0') ('jcmd loads the add-on into a game that is running (at its main menu)' + $(if ($code -ne 0) { ': ' + (Read-All (Join-Path $haDir 'jcmd-early.txt')) + (Read-All (Join-Path $haDir 'jcmd-early.txt.err')) } else { '' }))
+            Put-File $earlyGo 'host'
+            if (-not $earlyGame.WaitForExit(60000)) { try { $earlyGame.Kill() } catch {} }
+            $earlyGame.WaitForExit()
+            $early = "" + (Read-All $earlyOut)
+            Check ($early -match 'GAME Host was pressed') '  Host is pressed after that'
+            $null = Check-HaKept 'early' $early 'agentmain' '  and'
+
+            # --- 7. loaded into a game whose server is already stuck: the server is let go at once, which shows
+            #        that the unread error output was what held it. (On the host PC the same thing happened at
+            #        1:17 PM that day, and then Steam, inside the server, ended it for having stood still for
+            #        more than 15 seconds. The stand-in has no Steam. So the add-on has to be in the game
+            #        before Host is pressed: it is no rescue for a server that is stuck already.)
+            $stuckOut = Join-Path $haDir 'stuck-out.txt'
+            $stuckGame = Start-Tool $haTools.java (Get-HaHostArgs 'stuck' 40 $HA_START_HOSTING 60 1 $null $null) $stuckOut
+            if (-not (Wait-ForFile (Join-Path $haDir 'stuck\hosting-1.txt') 30)) { Bad 'the stand-in game did not get as far as hosting' }
+            Start-Sleep -Seconds 5
+            Check (-not $stuckGame.HasExited) 'a stand-in game without the add-on is still stuck five seconds after it began to host'
+            $code = Run-Tool $haTools.jcmd ("$($stuckGame.Id) JVMTI.agent_load `"$haLoose`"") (Join-Path $haDir 'jcmd.txt') 60
+            Check ($code -eq 0 -and "$(Read-All (Join-Path $haDir 'jcmd.txt'))" -match 'return code: 0') ('jcmd loads the add-on into that game' + $(if ($code -ne 0) { ': ' + (Read-All (Join-Path $haDir 'jcmd.txt')) + (Read-All (Join-Path $haDir 'jcmd.txt.err')) } else { '' }))
+            $gotGoing = $stuckGame.WaitForExit(30000)
+            if (-not $gotGoing) { try { $stuckGame.Kill() } catch {} }
+            $stuckGame.WaitForExit()
+            Check ($gotGoing -and "$(Read-All $stuckOut)" -match 'RESULT 1 finished last=status@Done') 'and its stuck server is let go at once and finishes'
+            $kept = Read-All (Join-Path $haDir 'stuck\coop-server-stderr.txt')
+            Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  with every error message since the server''s start kept, the ones written before the add-on came too'
+        } catch {
+            Bad "the host agent test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+        } finally {
+            foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $haKeep[$n]) }
+            Get-Process -Name 'java', 'StandInLauncher' -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and ($_.Path.StartsWith($haJdk, [StringComparison]::OrdinalIgnoreCase) -or $_.Path -like "*$haMark*") } catch { $false } } | ForEach-Object { try { $_.Kill() } catch {} }
+            Start-Sleep -Milliseconds 500
+            Remove-Item -LiteralPath $haLoose -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $haDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }
