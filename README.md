@@ -20,6 +20,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 - First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads. If Steam is closed or logged out it says so ("Steam isn't ready yet") and carries on from there once Steam is open.
 - Updates: "An update is ready" with what's new (from `CHANGES.txt`), then Update now. Optional Windows notification at start-up (Settings).
 - Play button, a short guide for joining the server, Undo, and "Copy details for Trevor" when something goes wrong.
+- On the PC that hosts the server: a Host a game button next to Play. It starts the game so that the server it hosts loads ZombieBuddy too, which the game's own Host button leaves out (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
 - Accessibility: every control works from the keyboard (Tab, Enter, Alt + underlined letter, F5 to check again, Ctrl + and Ctrl - for size), has a name for screen readers, and screen changes are announced. Follows Windows' dark mode, contrast themes and text size. Nothing is shown by colour alone.
 
 ## What's in here
@@ -36,7 +37,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `installer/NRE_zz_RVFriends_NoPanelScan.lua` | Our add-on file for Nick's Rideable Elevators (switches off its panel scan under Viewpoint). |
 | `installer/patches/*.json` | A fix for another author's mod (Viewpoint - Interface), stored as a change list only (see below). |
 | `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
-| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, and the whole setup and undo run against a pretend Steam library. `tools/make_icon.py` draws the icon. |
+| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, and Host a game is pressed against a stand-in game. `tools/make_icon.py` draws the icon. |
 | `RVFriends-Undo.bat` | Opens the app on its Undo question (also under Settings in the app). |
 
 ## Other authors' mods
