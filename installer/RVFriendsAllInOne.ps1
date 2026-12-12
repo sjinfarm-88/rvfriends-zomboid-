@@ -14,6 +14,8 @@
 # this folder from GitHub first. The Interface and True Ballistics fixes are no longer shipped as jars:
 # patches\*.json hold only our changed bytes, applied to the player's own Workshop copy after checking
 # it is the exact version the fix was made for.
+# 2026-12-12 app version: -Gui makes it report to the RV Friends app window (gui\RVFriendsApp.ps1) through
+# a log file instead of asking questions in a console. Without -Gui it works in a console as before.
 # Written for Trevor's group, 2026-11-17. Combines RVFriends-Setup (ZombieBuddy) and
 # Interface-Fix-0.1.7 and adds the mod download and first-launch settings.
 #
@@ -47,7 +49,10 @@
 # It never touches saves or Steam settings.
 # Undo: RVFriends-Undo.bat. Trevor only: RVFriendsAllInOne.ps1 -UpdateList refreshes playset-items.txt.
 
-param([switch]$Undo, [switch]$UpdateList, [switch]$NoDownload, [string]$ApproveJava = '', [switch]$FromUpdater)
+param([switch]$Undo, [switch]$UpdateList, [switch]$NoDownload, [string]$ApproveJava = '', [switch]$FromUpdater,
+      # Used by the RV Friends app window: report progress as "TAG|text" lines in -LogFile, never ask a
+      # question, stop waiting for downloads when -StopFile appears, and use -GameDir if the player picked it.
+      [switch]$Gui, [string]$LogFile = '', [string]$StopFile = '', [string]$GameDir = '')
 
 $ErrorActionPreference = 'Stop'
 $PZ_APP   = '108600'
@@ -78,11 +83,21 @@ $LOCAL_MODS = @('RVFriendsFixes')        # bundled next to this script; copied t
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 
-function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
-function Ok($m)   { Say "  [OK] $m" 'Green' }
-function Warn($m) { Say "  [!]  $m" 'Yellow' }
-function Step($m) { Say ""; Say $m 'Cyan' }
+# App window mode: one "TAG|text" line per message. Tags: STEP|key|title, OK, WARN, INFO, FAIL,
+# PROGRESS|done|total, NEED|what, FACT|name|value, DONE|ok or partial or undo.
+function Emit($tag, $m) {
+    if (-not $Gui -or -not $LogFile) { return }
+    $line = "$tag|" + (("$m") -replace '[\r\n]+', ' ').Trim() + "`r`n"
+    for ($try = 0; $try -lt 5; $try++) { try { [IO.File]::AppendAllText($LogFile, $line, $utf8NoBom); return } catch { Start-Sleep -Milliseconds 40 } }
+}
+function Stop-Asked { return [bool]($StopFile -and (Test-Path -LiteralPath $StopFile)) }
+function Out-Line($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
+function Say($m, $c = 'Gray') { Out-Line $m $c; if ($Gui -and "$m".Trim() -and "$m" -notmatch '^\s*=+\s*$') { Emit 'INFO' $m } }
+function Ok($m)   { Out-Line "  [OK] $m" 'Green'; Emit 'OK' $m }
+function Warn($m) { Out-Line "  [!]  $m" 'Yellow'; Emit 'WARN' $m }
+function Step($m, $key = '') { Out-Line ""; Out-Line $m 'Cyan'; Emit 'STEP' "$key|$m" }
 function Fail($m) {
+    if ($Gui) { Emit 'FAIL' $m; exit 1 }
     Say ""
     Say "  [X]  $m" 'Red'
     Say ""
@@ -90,9 +105,14 @@ function Fail($m) {
     Say "Stuck? Send Trevor a screenshot of this whole window." 'Red'
     exit 1
 }
-function AskYes($q) { $a = Read-Host "$q [Y/n]"; return ($a -eq '' -or $a -match '^[Yy]') }
+function AskYes($q) { if ($Gui) { return $true }; $a = Read-Host "$q [Y/n]"; return ($a -eq '' -or $a -match '^[Yy]') }
 function Sha1($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA1).Hash.ToUpper() }
-$RUN_AGAIN = if ($FromUpdater) { 'RVFriends.bat (or the RV Friends desktop shortcut)' } else { 'RVFriends-Install.bat' }
+$RUN_AGAIN = if ($Gui) { 'RV Friends' } elseif ($FromUpdater) { 'RVFriends.bat (or the RV Friends desktop shortcut)' } else { 'RVFriends-Install.bat' }
+# Anything unexpected: tell the app window what and where, instead of dying silently in a hidden process.
+trap {
+    if ($Gui) { Emit 'FAIL' ("Unexpected error: " + $_.Exception.Message + " (setup line " + $_.InvocationInfo.ScriptLineNumber + ")"); exit 1 }
+    break
+}
 
 # ---------------------------------------------------------------- jar fixes from patch files
 # A patch file names one class inside one mod's jar, the SHA-1 of the exact jar it was made for, the
@@ -342,10 +362,10 @@ function Sync-Workshop($pz, $ids) {
         elseif ($outdated -gt 0) { Ok "$outdated mod(s) have updates and $($stale.Count - $outdated) aren't downloaded yet; asked Steam for them." }
 
         Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray'
-        Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray'
+        if (-not $Gui) { Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray' }
         $last = -1; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
         while ($true) {
-            for ($i = 0; $i -lt 20; $i++) { [RVFSteam]::Pump(); Start-Sleep -Milliseconds 250 }
+            for ($i = 0; $i -lt 20; $i++) { [RVFSteam]::Pump(); Start-Sleep -Milliseconds 250; if (Stop-Asked) { break } }
             $done = 0; foreach ($id in $ids) { if (Test-ItemCurrent $id) { $done++ } }
             # Every 45 s, ask again for items Steam has gone quiet on. After 3 asks, if Steam still says
             # its copy is the newest, trust Steam (the Workshop page was edited without a new upload).
@@ -360,10 +380,11 @@ function Sync-Workshop($pz, $ids) {
                     if ($script:tries[$id] -le 3) { [RVFSteam]::Download([uint64]$id) }
                 }
             }
-            if ($done -ne $last) { $last = $done; $lastChange = Get-Date }
+            if ($done -ne $last) { $last = $done; $lastChange = Get-Date; Emit 'PROGRESS' "$done|$($ids.Count)" }
             Write-Host ("`r  Downloaded {0} of {1}   " -f $done, $ids.Count) -NoNewline
             if ($done -ge $ids.Count) { break }
             try { while ([Console]::KeyAvailable) { if ([Console]::ReadKey($true).Key -eq 'S') { $skipped = $true } } } catch {}
+            if (Stop-Asked) { $skipped = $true }
             if ($skipped) { break }
             if (((Get-Date) - $lastChange).TotalMinutes -ge 15) { Say ""; Warn "No progress for 15 minutes."; $skipped = $true; break }
         }
@@ -385,7 +406,7 @@ function Sync-Workshop($pz, $ids) {
 }
 
 # ---------------------------------------------------------------- start
-Clear-Host
+if (-not $Gui) { Clear-Host }
 Say "=============================================================" 'Cyan'
 if ($Undo) { Say "  UNDO: RVFriends all-in-one setup" 'Cyan' } else { Say "  RVFriends all-in-one setup for Project Zomboid $GAME_VERSION" 'Cyan' }
 Say "=============================================================" 'Cyan'
@@ -406,18 +427,22 @@ if ($UpdateList) {
 }
 
 if (Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) {
+    if ($Gui) { Emit 'NEED' 'game-running'; exit 4 }
     Warn "Project Zomboid is running. Close the game completely, then press Enter."
     Read-Host | Out-Null
     if (Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) { Fail "The game is still running." }
 }
 
-Step "Finding Steam and Project Zomboid"
+Step "Finding Steam and Project Zomboid" 'find'
 $steam = Get-SteamPath
 if ($steam) { Ok "Steam: $steam" } else { Warn "Couldn't find Steam in the registry; searching your drives instead." }
 $script:libs = Get-SteamLibraries $steam
-$pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe'
+$pz = $null
+if ($GameDir -and (Test-Path -LiteralPath (Join-Path $GameDir 'ProjectZomboid64.exe'))) { $pz = [IO.Path]::GetFullPath($GameDir) }
+if (-not $pz) { $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
 if (-not $pz) { Say "  Searching all drives (a few seconds)..."; Add-DriveScan $libs; $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
 if (-not $pz) {
+    if ($Gui) { Emit 'NEED' 'game-folder'; exit 3 }
     Warn "Couldn't find Project Zomboid automatically."
     Say  "  In Steam: right-click Project Zomboid > Manage > Browse local files." 'Yellow'
     Say  "  Copy the folder path from the address bar and paste it here (right-click pastes)." 'Yellow'
@@ -426,6 +451,7 @@ if (-not $pz) {
     else { Fail "That folder doesn't contain ProjectZomboid64.exe. Is Project Zomboid installed in Steam?" }
 }
 Ok "Project Zomboid: $pz"
+Emit 'FACT' "game|$pz"
 $pzLib = Split-Path (Split-Path (Split-Path $pz -Parent) -Parent) -Parent
 if ($pzLib) { [void]$libs.Remove($pzLib); $libs.Insert(0, $pzLib) }
 $json = Join-Path $pz 'ProjectZomboid64.json'
@@ -446,7 +472,7 @@ if (Test-Path -LiteralPath $acf) {
 
 # ---------------------------------------------------------------- undo
 if ($Undo) {
-    Step "Putting everything back"
+    Step "Putting everything back" 'undo'
     foreach ($f in $json, $bat, $props, $modsTxt, $modOpts, $zbApprovals) { Restore-One $f }
     foreach ($lm in $LOCAL_MODS) {
         $dst = Join-Path $zomboidDir "mods\$lm"
@@ -486,6 +512,7 @@ if ($Undo) {
         }
     }
     if ($n -gt 0) { Ok "Restored $n original clothing mask image(s)" }
+    Emit 'DONE' 'undo'
     Say ""
     Say "  Done. ZombieBuddy.jar and zbNative.dll stay in the game folder; they do nothing without the launch option." 'Green'
     Say "  Your Workshop subscriptions were left alone. To drop them: Steam > Workshop > Browse > Subscribed items." 'Gray'
@@ -494,20 +521,23 @@ if ($Undo) {
 }
 
 # ---------------------------------------------------------------- the one question
+# (The app window asks this itself, on its welcome screen, and passes the answer in -ApproveJava.)
+if (-not $Gui) {
 Say ""
 Say "  Trevor's server runs about 60 Java mods (Viewpoint and its add-ons). ZombieBuddy normally" 'White'
 Say "  pops up a window for each one before it may run. This setup can approve exactly the" 'White'
 Say "  versions on Trevor's server list in one go, so you get no pop-ups. A jar that changes later" 'White'
 Say "  (a mod update) still gets ZombieBuddy's normal pop-up." 'White'
-if ($ApproveJava -match '^(?i)y') { $approveJava = $true; Say "  (Using your earlier answer: yes.)" 'Gray' }
-elseif ($ApproveJava -match '^(?i)n') { $approveJava = $false; Say "  (Using your earlier answer: no.)" 'Gray' }
+}
+if ($ApproveJava -match '^(?i)y') { $approveJava = $true; if (-not $Gui) { Say "  (Using your earlier answer: yes.)" 'Gray' } }
+elseif ($ApproveJava -match '^(?i)n') { $approveJava = $false; if (-not $Gui) { Say "  (Using your earlier answer: no.)" 'Gray' } }
 else { $approveJava = AskYes "  Approve the server's Java mods now? (Enter = yes)" }
 if ($FromUpdater) { $ansFile = Join-Path $env:LOCALAPPDATA 'RVFriends\approve-java.txt'; [IO.File]::WriteAllText($ansFile, $(if ($approveJava) { 'yes' } else { 'no' }), $utf8NoBom) }
-if (-not $approveJava) { Warn "OK. ZombieBuddy will ask about each one when the game starts: click Yes and tick remember." }
-Say "  That's the only question. The rest runs by itself; it can take a while the first time." 'Gray'
+if (-not $approveJava -and -not $Gui) { Warn "OK. ZombieBuddy will ask about each one when the game starts: click Yes and tick remember." }
+if (-not $Gui) { Say "  That's the only question. The rest runs by itself; it can take a while the first time." 'Gray' }
 
 # ---------------------------------------------------------------- 1. mods
-Step "Step 1 of 7: downloading the server's mods from the Steam Workshop"
+Step "Step 1 of 7: downloading the server's mods from the Steam Workshop" 'mods'
 $listFile = Join-Path $PSScriptRoot 'playset-items.txt'
 if (-not (Test-Path -LiteralPath $listFile)) { Fail "playset-items.txt is missing. Run $RUN_AGAIN again to re-download it." }
 $ids = @((Get-Content -LiteralPath $listFile -Raw) -split '[;\s]+' | Where-Object { $_ -match '^\d+$' } | Select-Object -Unique)
@@ -517,6 +547,8 @@ $serverMods = @((Get-Content -LiteralPath $modsFile -Raw).Trim() -split ';' | Fo
 if ($serverMods -notcontains 'ZombieBuddy') { $serverMods = @('ZombieBuddy') + $serverMods }
 if ($ids -notcontains $ZB_ITEM) { $ids = @($ZB_ITEM) + $ids }
 Say "  The server uses $($ids.Count) Workshop items."
+Emit 'FACT' "items|$($ids.Count)"
+Emit 'FACT' "mods|$($serverMods.Count)"
 $allDownloaded = $false
 if ($NoDownload) { Warn "Skipping downloads (-NoDownload)." } else { $allDownloaded = Sync-Workshop $pz $ids }
 
@@ -551,7 +583,7 @@ foreach ($lm in $LOCAL_MODS) {
 }
 
 # ---------------------------------------------------------------- 2. ZombieBuddy
-Step "Step 2 of 7: ZombieBuddy (lets Viewpoint's Java parts run)"
+Step "Step 2 of 7: ZombieBuddy (lets Viewpoint's Java parts run)" 'loader'
 $zbLibs = Find-InLibraries $libs "steamapps\workshop\content\$PZ_APP\$ZB_ITEM\mods\ZombieBuddy\libs" 'zbNative.dll'
 if (-not $zbLibs) { Fail "ZombieBuddy isn't downloaded yet. Let Steam finish downloading (Steam > Downloads), then run this again." }
 foreach ($f in 'ZombieBuddy.jar', 'zbNative.dll') {
@@ -613,7 +645,7 @@ if (Test-Path -LiteralPath $bat) {
 }
 
 # ---------------------------------------------------------------- 3. Viewpoint signature
-Step "Step 3 of 7: Viewpoint 0.1.7 signature fix"
+Step "Step 3 of 7: Viewpoint 0.1.7 signature fix" 'fixes'
 $vpDir = Item-Dir $VP_ITEM
 if (-not $vpDir) { Warn "Viewpoint isn't downloaded yet; run this again once Steam has finished." }
 else {
@@ -628,7 +660,7 @@ else {
 }
 
 # ---------------------------------------------------------------- 4. Interface patch
-Step "Step 4 of 7: Viewpoint - Interface fix for Viewpoint 0.1.7"
+Step "Step 4 of 7: Viewpoint - Interface fix for Viewpoint 0.1.7" 'fixes'
 $uiDir = Item-Dir $UI_ITEM
 if (-not $uiDir) { Warn "Viewpoint - Interface isn't downloaded yet; run this again once Steam has finished." }
 else {
@@ -665,7 +697,7 @@ else {
 }
 
 # ---------------------------------------------------------------- 5. clothing mask PNGs
-Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)"
+Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)" 'fixes'
 Add-Type -AssemblyName System.Drawing
 $fixed = 0; $failed = 0; $seen = 0
 foreach ($it in $PNG_ITEMS) {
@@ -695,7 +727,7 @@ if ($fixed -gt 0) { Ok "Re-saved $fixed clothing mask image(s) in a format Viewp
 if ($failed -gt 0) { Warn "$failed image(s) couldn't be re-saved. Viewpoint may switch off near some jackets; tell Trevor." }
 
 # ---------------------------------------------------------------- 6. ZombieBuddy approvals
-Step "Step 6 of 7: ZombieBuddy approvals for the server's Java mods"
+Step "Step 6 of 7: ZombieBuddy approvals for the server's Java mods" 'approve'
 function Read-ModInfo($path) {
     $h = @{}
     foreach ($l in [IO.File]::ReadAllLines($path)) { $i = $l.IndexOf('='); if ($i -gt 0) { $k = $l.Substring(0, $i).Trim().ToLower(); if (-not $h.ContainsKey($k)) { $h[$k] = $l.Substring($i + 1).Trim() } } }
@@ -754,7 +786,7 @@ else {
 }
 
 # ---------------------------------------------------------------- 7. settings
-Step "Step 7 of 7: game settings"
+Step "Step 7 of 7: game settings" 'settings'
 # 7a. main-menu mods: the server's whole list, in the server's order, ZombieBuddy first.
 # Body, face and texture mods (Tomb's body, Spongie's customisation, Slop faces) only load when
 # the game starts, so they must be ticked here before joining. Ticking the whole list covers them all.
@@ -821,12 +853,14 @@ $check = $true
 try { if (-not (([IO.File]::ReadAllText($json) | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative')) { $check = $false } } catch { $check = $false }
 if (-not $check) { Fail "ProjectZomboid64.json doesn't start ZombieBuddy. Send Trevor a screenshot." }
 if (-not $allDownloaded -and -not $NoDownload) {
+    if ($Gui) { Emit 'DONE' 'partial'; exit 2 }
     Say "=============================================================" 'Yellow'
     Say "  Partly done. Run $RUN_AGAIN again once Steam has" 'Yellow'
     Say "  finished downloading; it only does what's left." 'Yellow'
     Say "=============================================================" 'Yellow'
     exit 2
 }
+if ($Gui) { Emit 'DONE' 'ok'; exit 0 }
 if ($needSecondRun) {
     Say "=============================================================" 'Green'
     Say "  Almost done. Now:" 'Green'

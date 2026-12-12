@@ -1,0 +1,26 @@
+# Tests every change on one of GitHub's Windows PCs before players get it:
+# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, and the
+# setup helper must report to the app. Pictures of every screen are kept with the run ("screens").
+name: Check the app
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check scripts, draw every screen, test the setup helper
+        shell: powershell
+        run: ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -Helper
+      - name: Keep the pictures of every screen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: warn

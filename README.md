@@ -6,25 +6,37 @@ One-click setup and updater for the RV Friends Project Zomboid server (build 42.
 
 1. Download **[RVFriends-Updater.zip](https://github.com/sjinfarm-88/rvfriends-zomboid-/raw/main/download/RVFriends-Updater.zip)** and unzip it anywhere.
 2. Close Project Zomboid, keep Steam open and logged in.
-3. Double-click **RVFriends.bat**. If Windows says "Windows protected your PC", click *More info > Run anyway*.
+3. Double-click **RVFriends.bat**. If Windows says "Windows protected your PC", click *More info > Run anyway*. The RV Friends app opens.
+4. Press **Install**, wait for "You're ready to play", then press **Play**.
 
-The first run downloads every server mod through Steam (several GB), installs ZombieBuddy, applies our fixes and sets the shared settings. It leaves a **RV Friends Zomboid** shortcut on your desktop: start the game with it every time. It checks this page for changes, applies them, and then starts the game.
+The first install downloads every server mod through Steam (about 12 GB), installs ZombieBuddy, applies our fixes and sets the shared settings. The app leaves a **RV Friends Zomboid** shortcut on your desktop and in the Start menu: open it before you play. It tells you when there is an update, shows what changed, applies it and starts the game.
 
 The full guide (joining the server, what gets changed, undo) is in [docs/READ ME FIRST.txt](docs/READ%20ME%20FIRST.txt).
+
+## The app
+
+A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to install and nothing unsigned to run, so there is no new antivirus or SmartScreen prompt after the first double-click, and every line of it can be read here.
+
+- First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads.
+- Updates: "An update is ready" with what's new (from `CHANGES.txt`), then Update now. Optional Windows notification at start-up (Settings).
+- Play button, a short guide for joining the server, Undo, and "Copy details for Trevor" when something goes wrong.
+- Accessibility: every control works from the keyboard (Tab, Enter, Alt + underlined letter, F5 to check again, Ctrl + and Ctrl - for size), has a name for screen readers, and screen changes are announced. Follows Windows' dark mode, contrast themes and text size. Nothing is shown by colour alone.
 
 ## What's in here
 
 | Path | What |
 |---|---|
-| `RVFriends.bat` | Launcher. Downloads the newest `updater/Update.ps1` and runs it. |
-| `RVFriends-Undo.bat` | Puts back everything the setup changed. |
-| `updater/Update.ps1` | Checks `version.txt`, downloads this repo when it changed, runs the installer, offers to start the game. |
-| `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. |
+| `RVFriends.bat` | First start. Downloads the newest `updater/Update.ps1` and runs it. |
+| `updater/Update.ps1` | Puts the newest app file in `%LOCALAPPDATA%\RVFriends` and opens it. |
+| `gui/RVFriendsApp.ps1`, `gui/rvfriends.ico` | The app: checks `version.txt`, shows what's new, downloads this repo when it changed, runs the installer and shows its progress, starts the game. |
+| `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. `-Gui` makes it report to the app. |
 | `installer/playset-items.txt`, `playset-mods.txt` | The server's Workshop items and mod IDs. |
 | `installer/RVFriendsFixes/` | Our own local fix mod (3D barricades for Viewpoint, right-click menu fix). |
 | `installer/NRE_zz_RVFriends_NoPanelScan.lua` | Our add-on file for Nick's Rideable Elevators (switches off its panel scan under Viewpoint). |
 | `installer/patches/*.json` | Fixes for two other authors' mods, stored as a change list only (see below). |
-| `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. |
+| `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
+| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change. `tools/make_icon.py` draws the icon. |
+| `RVFriends-Undo.bat` | Opens the app on its Undo question (also under Settings in the app). |
 
 ## Other authors' mods
 
