@@ -41,11 +41,21 @@
 #      ZombieBuddy's files in the game folder, it explains instead of starting anything. It writes
 #      stand-in notes into Steam's corner of the registry (and removes them), so it refuses to run on a
 #      PC that has Steam.
+#  11. -HostAgent: the small Java add-on that the Host a game button gives the game
+#      (gui\RVFriendsHostAgent.jar, source in hostagent\). The game starts its server as a second
+#      program and reads what that says, but never its error messages; Windows holds 4120 unread bytes of
+#      those, and a server that has written that much stops for good (the Host screen stays on
+#      "Downloaded X of Y"). With a Java kit (JAVA_HOME) this builds a stand-in game and a stand-in
+#      server that talk the way the real ones do, and checks: without the add-on the server stops, and
+#      exactly where the arithmetic says; with it (the jar in here, and one built fresh from the source)
+#      the server gets through, twice in one game; the server itself, which is given the same variable,
+#      leaves the add-on idle; every error message is kept in a file next to coop-console.txt; and a game
+#      that is already stuck gets going when the add-on is loaded into it while it runs.
 #   The folders these tests make have spaces and brackets in their names, like "Program Files (x86)" and
 #   the user folder of someone called "John Smith".
 #   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
 #   run's pictures from its log when the picture download isn't reachable).
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -95,7 +105,10 @@ try {
 # Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
 # shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its
 # question back for every player. After rebuilding an add-on, put its new SHA-256 here.
-$OUR_JARS = @{ 'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972' }
+$OUR_JARS = @{
+    'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
+    'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # the host PC's add-on, see 11
+}
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     if (-not $OUR_JARS.ContainsKey($rel)) { Bad "$rel is a jar that isn't one of ours: other authors' jars must not be in here" }
@@ -1048,6 +1061,127 @@ if ($Helper) {
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
             foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+        }
+    }
+}
+# ---------------------------------------------------------------- 11. the host agent (reads the hosted server's error messages)
+if ($HostAgent) {
+    $haJdk = "$env:JAVA_HOME"
+    $haTools = @{}
+    foreach ($n in 'java', 'javac', 'jar', 'jcmd') { $haTools[$n] = $(if ($haJdk) { Join-Path $haJdk "bin\$n.exe" } else { '' }) }
+    if (-not $haJdk -or @($haTools.Values | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -gt 0) {
+        Bad '-HostAgent needs a Java development kit: JAVA_HOME must name a folder that has bin\java, javac, jar and jcmd. It was skipped.'
+    } else {
+        # A space in the folder's name, like the user folder of someone called "John Smith".
+        $haDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf agent ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $haBuilt = Join-Path $haDir 'built'; $haStand = Join-Path $haDir 'stand-in'
+        New-Item -ItemType Directory -Path $haDir, (Join-Path $haBuilt 'classes'), $haStand -Force | Out-Null
+        $haSource = Join-Path $root 'hostagent'
+        $haShipped = Join-Path $root 'gui\RVFriendsHostAgent.jar'
+        $haFresh = Join-Path $haBuilt 'RVFriendsHostAgent.jar'
+        $haLoose = Join-Path $env:PUBLIC ('rvf-agent-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.jar')     # a path without a space, for jcmd
+        $haKeep = @{}
+        foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $haKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        # What a program says goes into files, never through a pipe that this script would have to read in
+        # time (that is the very fault under test). Returns the exit code, or -999 when it had to be stopped.
+        function Start-HaTool($exe, $argLine, $outFile) {
+            $toolProc = Start-Process -FilePath $exe -ArgumentList $argLine -RedirectStandardOutput $outFile -RedirectStandardError ($outFile + '.err') -PassThru -WindowStyle Hidden
+            $null = $toolProc.Handle
+            return $toolProc
+        }
+        function Run-HaTool($exe, $argLine, $outFile, $waitSec) {
+            $toolProc = Start-HaTool $exe $argLine $outFile
+            if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; return -999 }
+            return $toolProc.ExitCode
+        }
+        # Hosts with the stand-in game. $agentJar: the add-on to give it the way the Host a game button does
+        # (the _JAVA_OPTIONS variable, which the server it starts gets too), or nothing.
+        function Get-HaHostArgs($runName, $downloads, $startBytes, $waitSec, $times) {
+            $cache = Join-Path $haDir $runName
+            New-Item -ItemType Directory -Path $cache -Force | Out-Null
+            return ('-cp "' + $haStand + '" "-Dstandin.cachedir=' + $cache + '" standin.StandInHost ' + "$downloads $startBytes $waitSec $times")
+        }
+        function Run-HaHost($runName, $downloads, $startBytes, $waitSec, $times, $agentJar) {
+            $outFile = Join-Path $haDir ($runName + '-out.txt')
+            if ($agentJar) { $env:_JAVA_OPTIONS = '-javaagent:"' + $agentJar + '"' } else { Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue }
+            try { $code = Run-HaTool $haTools.java (Get-HaHostArgs $runName $downloads $startBytes $waitSec $times) $outFile (($waitSec + 5) * $times + 60) }
+            finally { Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue }
+            return ("exit=$code`n" + (Read-All $outFile))
+        }
+        function Count-Text($hay, $needle) { if (-not $hay) { return 0 }; return ([regex]::Matches($hay, [regex]::Escape($needle))).Count }
+        try {
+            foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
+            Write-Host '11. The host agent: the hosted server must not stop on its own unread error messages'
+            Note ('Java kit: ' + $haJdk)
+
+            # --- build: the add-on from its source, and the stand-ins
+            $code = Run-HaTool $haTools.javac ('--release 17 -Xlint:all -d "' + (Join-Path $haBuilt 'classes') + '" "' + (Join-Path $haSource 'src\rvfriends\hostagent\HostAgent.java') + '"') (Join-Path $haDir 'javac-agent.txt') 180
+            $said = ("" + (Read-All (Join-Path $haDir 'javac-agent.txt')) + (Read-All (Join-Path $haDir 'javac-agent.txt.err'))).Trim()
+            Check ($code -eq 0 -and $said -notmatch 'warning') ('the add-on compiles from its source (hostagent\src) with no warning' + $(if ($said) { ': ' + $said } else { '' }))
+            $code = Run-HaTool $haTools.jar ('--create --file "' + $haFresh + '" --manifest "' + (Join-Path $haSource 'MANIFEST.MF') + '" -C "' + (Join-Path $haBuilt 'classes') + '" .') (Join-Path $haDir 'jar.txt') 120
+            Check ($code -eq 0 -and (Test-Path -LiteralPath $haFresh)) 'a fresh jar was built from that source'
+            $standFiles = @(Get-ChildItem -LiteralPath (Join-Path $haSource 'stand-in') -Recurse -Filter '*.java' | ForEach-Object { '"' + $_.FullName + '"' })
+            $code = Run-HaTool $haTools.javac ('--release 17 -d "' + $haStand + '" ' + ($standFiles -join ' ')) (Join-Path $haDir 'javac-stand-in.txt') 180
+            Check ($code -eq 0) ('the stand-in game and server compile' + $(if ($code -ne 0) { ': ' + (Read-All (Join-Path $haDir 'javac-stand-in.txt.err')) } else { '' }))
+
+            # --- 1. without the add-on the server stops, and where the arithmetic says.
+            # The pipe holds 4120 bytes. Each download writes two lines of 82 bytes to it. With 1500 bytes of
+            # start-up text, 15 whole downloads fit (1500 + 30 x 82 = 3960) and so does the first line of the
+            # 16th (4042), but not its second (4124): the server stops inside its 16th download, as on the
+            # host PC since the game update of Nov 12. With 520 bytes it is the 22nd (520 + 43 x 82 = 4046).
+            $plain = Run-HaHost 'plain' 40 1500 8 1 $null
+            $stoppedAt = $(if ($plain -match 'RESULT 1 stuck last=status@Downloaded (\d+) of 40') { [int]$Matches[1] } else { -1 })
+            Check ($stoppedAt -eq 15) "without the add-on the stand-in server stops for good after 15 downloads, inside its 16th (1500 bytes of start-up text): got $stoppedAt"
+            if ($stoppedAt -ne 15) { Note ($plain -replace "`r?`n", ' | ') }
+            $plain2 = Run-HaHost 'plain2' 40 520 8 1 $null
+            $stoppedAt2 = $(if ($plain2 -match 'RESULT 1 stuck last=status@Downloaded (\d+) of 40') { [int]$Matches[1] } else { -1 })
+            Check ($stoppedAt2 -eq 21) "with less start-up text (520 bytes) it stops after 21 downloads, inside its 22nd: got $stoppedAt2"
+            Check ($plain -match 'GAME agent-threads=0') 'no add-on runs in that game'
+            if ($stoppedAt2 -ne 21) { Note ($plain2 -replace "`r?`n", ' | ') }
+            Check (-not (Test-Path -LiteralPath (Join-Path $haDir 'plain\coop-server-stderr.txt'))) 'and nothing kept a copy of its error messages'
+
+            # --- 2. with the add-on, given the way the Host a game button gives it
+            foreach ($jarRun in @(@{ Name = 'shipped'; Jar = $haShipped; Says = 'the jar in gui\' }, @{ Name = 'fresh'; Jar = $haFresh; Says = 'the jar built fresh from the source' })) {
+                $with = Run-HaHost $jarRun.Name 40 1500 30 1 $jarRun.Jar
+                Check ($with -match 'RESULT 1 finished last=status@Done') "with $($jarRun.Says) the server gets through all 40 downloads"
+                Check ($with -match 'GAME agent-threads=1' -and $with -match 'status@Done agent-threads=0') '  the add-on runs in the game, and stays idle in the server (which is given the same variable)'
+                if ($with -notmatch 'RESULT 1 finished') { Note ($with -replace "`r?`n", ' | '); Note ('' + (Read-All (Join-Path $haDir ($jarRun.Name + '-out.txt.err')))) }
+                Check ($with -match '\[RVFriends\] Host agent \d+\.\d+\.\d+: reading the hosted server''s error output') '  the game''s own log gets one line that says so'
+                $kept = Read-All (Join-Path $haDir ($jarRun.Name + '\coop-server-stderr.txt'))
+                Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept '(2095) : Install library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  every error message of the server is kept next to coop-console.txt (coop-server-stderr.txt)'
+                Check ((Count-Text $kept 'Picked up _JAVA_OPTIONS: -javaagent:') -eq 1 -and (Count-Text $kept 'reading its error output') -eq 1) '  Java''s own line about that variable, which the server writes to its error output, is in that file too'
+                Check ((Count-Text (Read-All (Join-Path $haDir ($jarRun.Name + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
+            }
+
+            # --- 3. hosting twice in one game (Abort, or a session that ended, then Host again)
+            $twice = Run-HaHost 'twice' 40 1500 30 2 $haShipped
+            Check ($twice -match 'RESULT 1 finished last=status@Done' -and $twice -match 'RESULT 2 finished last=status@Done') 'hosting twice in the same game: both servers get through'
+            Check ((Count-Text (Read-All (Join-Path $haDir 'twice\coop-server-stderr.txt')) 'reading its error output') -eq 2) '  and each server''s messages are kept under its own heading'
+
+            # --- 4. a game that is already stuck (how D:\Claude Work\rvfriends-host-fix\Unstick-Host.bat was used
+            #        on the host PC on 2026-12-12): the add-on is loaded into the running game with jcmd.
+            Copy-Item -LiteralPath $haShipped -Destination $haLoose -Force
+            $stuckOut = Join-Path $haDir 'stuck-out.txt'
+            $stuckGame = Start-HaTool $haTools.java (Get-HaHostArgs 'stuck' 40 1500 60 1) $stuckOut
+            $until = (Get-Date).AddSeconds(30)
+            while ((Get-Date) -lt $until -and "$(Read-All $stuckOut)" -notmatch 'HOST 1 server pid') { Start-Sleep -Milliseconds 300 }
+            Start-Sleep -Seconds 5
+            Check (-not $stuckGame.HasExited -and "$(Read-All $stuckOut)" -notmatch 'RESULT') 'a stand-in game without the add-on is stuck five seconds after hosting'
+            $code = Run-HaTool $haTools.jcmd ("$($stuckGame.Id) JVMTI.agent_load `"$haLoose`"") (Join-Path $haDir 'jcmd.txt') 60
+            Check ($code -eq 0 -and "$(Read-All (Join-Path $haDir 'jcmd.txt'))" -match 'return code: 0') ('jcmd loaded the add-on into the running game' + $(if ($code -ne 0) { ': ' + (Read-All (Join-Path $haDir 'jcmd.txt')) + (Read-All (Join-Path $haDir 'jcmd.txt.err')) } else { '' }))
+            $gotGoing = $stuckGame.WaitForExit(30000)
+            if (-not $gotGoing) { try { $stuckGame.Kill() } catch {} }
+            Check ($gotGoing -and "$(Read-All $stuckOut)" -match 'RESULT 1 finished last=status@Done') 'and the stuck server got going at once and finished'
+            $kept = Read-All (Join-Path $haDir 'stuck\coop-server-stderr.txt')
+            Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  with every error message since the server''s start kept, the ones written before the add-on came too'
+        } catch {
+            Bad ('the host agent test stopped: ' + $_.Exception.Message)
+        } finally {
+            foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $haKeep[$n]) }
+            Get-Process -Name 'java' -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and $_.Path.StartsWith($haJdk, [StringComparison]::OrdinalIgnoreCase) } catch { $false } } | ForEach-Object { try { $_.Kill() } catch {} }
+            Start-Sleep -Milliseconds 500
+            Remove-Item -LiteralPath $haLoose -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $haDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }

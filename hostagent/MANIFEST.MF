@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Premain-Class: rvfriends.hostagent.HostAgent
+Agent-Class: rvfriends.hostagent.HostAgent
+Main-Class: rvfriends.hostagent.HostAgent
+Can-Redefine-Classes: false
+Can-Retransform-Classes: false
+Implementation-Title: RV Friends host agent
+Implementation-Version: 1.0.0

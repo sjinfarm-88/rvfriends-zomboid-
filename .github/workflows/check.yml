@@ -2,8 +2,9 @@
 # the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
 # first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
 # work, every control must have a name for screen readers and be reachable with the keyboard, the whole
-# setup and undo must work against a pretend Steam library, and the host PC's Host a game button must
-# start a stand-in game the right way. Pictures of every screen are kept with the run ("screens").
+# setup and undo must work against a pretend Steam library, the host PC's add-on for the game must keep
+# a stand-in server from stopping on its own unread error messages, and the host PC's Host a game button
+# must start a stand-in game the right way. Pictures of every screen are kept with the run ("screens").
 name: Check the app
 on:
   push:
@@ -40,6 +41,18 @@ jobs:
         run: |
           if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens }
           else { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" }
+      # The host PC's add-on for the game (gui/RVFriendsHostAgent.jar) is a small Java program, so this
+      # step needs a Java kit. The game brings Azul Zulu 25 as its own Java; this takes the same.
+      - name: A Java kit for the next step
+        if: ${{ !cancelled() }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
+      - name: The host agent, against a stand-in game and server with real Windows pipes
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./tools/check.ps1 -HostAgent
       # Last on purpose: it writes stand-in notes into Steam's corner of the registry (and removes them),
       # and the step before it needs a PC without Steam.
       - name: The host PC's Host a game button, against a stand-in game and a stand-in Steam
