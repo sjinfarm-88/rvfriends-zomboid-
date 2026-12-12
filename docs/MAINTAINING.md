@@ -13,11 +13,11 @@ Players pick up any change on `main` the next time they open the RV Friends app,
 3. Bump `version.txt` (date plus a counter, e.g. `2026.12.12.2`).
 4. Commit to `main`. GitHub then runs `tools/check.ps1` on a Windows PC (Actions tab, "Check the app"); see "Tests" below. Pictures of every screen are attached to the run as "screens".
 
-## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`, `installer/RVFriendsReloadTrace`)
+## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`, `installer/RVFriendsHeldItemsFix`, `installer/RVFriendsReloadTrace`)
 
 They are not on the Workshop, so the setup copies them into each player's `Zomboid\mods`, and their ids are on the mod list. When one changes, copy its whole folder from `Zomboid\mods\<name>` (the empty `common` folder can't be stored here; the setup makes it).
 
-- `RVFriendsTBFreezeFix` has a jar. ZombieBuddy approves a jar by its fingerprint and the setup pre-approves exactly the bundled one, so after rebuilding it put the new SHA-256 in `$OUR_JARS` in `tools/check.ps1`. The check fails for a jar it doesn't know: other authors' jars must never be stored here.
+- `RVFriendsTBFreezeFix` and `RVFriendsHeldItemsFix` have a jar. ZombieBuddy approves a jar by its fingerprint and the setup pre-approves exactly the bundled one, so after rebuilding it put the new SHA-256 in `$OUR_JARS` in `tools/check.ps1`. The check fails for a jar it doesn't know: other authors' jars must never be stored here.
 - A new mod of ours needs three things: its folder in `installer/`, a line in `$LOCAL_MODS` at the top of `installer/RVFriendsAllInOne.ps1`, and its id in `installer/playset-mods.txt` (it comes from the server ini). The check looks for all three.
 
 ## The app (`gui/RVFriendsApp.ps1`)
