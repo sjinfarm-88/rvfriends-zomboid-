@@ -20,14 +20,17 @@
 #                        which screen each run ended on (used by tools\check.ps1 on GitHub's test PC,
 #                        together with the RVF_BASE variable, which moves the app's folder).
 # Keep this file plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
+# Naming: PowerShell ignores case and a function sees the variables of whoever called it, so a local
+# $zip would hide a script-wide $ZIP. Script-wide names here are therefore long or end in _URL, and the
+# one-letter tables ($S state, $C controls, $B brushes, $P palette) must never be reused as locals.
 param([switch]$Background, [switch]$Undo, [switch]$Continue, [string]$Demo = '', [string]$Shot = '', [string]$Theme = '', [string]$AutoTest = '')
 
 $ErrorActionPreference = 'Stop'
 $REPO    = 'sjinfarm-88/rvfriends-zomboid-'
-$BRANCH  = 'main'
-$RAW     = "https://raw.githubusercontent.com/$REPO/$BRANCH"
-$ZIP     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
-$PAGE    = "https://github.com/$REPO"
+$BRANCH  = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })     # RVF_BRANCH: test runs only
+$RAW_URL     = "https://raw.githubusercontent.com/$REPO/$BRANCH"
+$ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
+$PAGE_URL    = "https://github.com/$REPO"
 $PZ_APP  = '108600'
 $MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
 $base    = $(if ($env:RVF_BASE) { $env:RVF_BASE } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
@@ -48,14 +51,14 @@ function Read-Text($path) { if (Test-Path -LiteralPath $path) { return ([IO.File
 function Get-LocalVersion { return (Read-Text (Join-Path $app 'version.txt')) }
 function Get-InstalledVersion { return (Read-Text (Join-Path $base 'installed.txt')) }
 function Test-Version($v) { return [bool]($v -and $v.Length -le 40 -and $v -match '^[0-9A-Za-z][0-9A-Za-z.\-]*$') }
-function Compare-Version($a, $b) {
+function Compare-Version($one, $two) {
     # 1 when a is newer than b. Versions look like 2026.12.12.2; anything else just counts as "different".
-    $x = @($a -split '\.'); $y = @($b -split '\.')
+    $x = @($one -split '\.'); $y = @($two -split '\.')
     for ($i = 0; $i -lt [math]::Max($x.Count, $y.Count); $i++) {
-        $p = 0; $q = 0
-        if ($i -lt $x.Count -and -not [int]::TryParse($x[$i], [ref]$p)) { return 1 }
-        if ($i -lt $y.Count -and -not [int]::TryParse($y[$i], [ref]$q)) { return 1 }
-        if ($p -gt $q) { return 1 }; if ($p -lt $q) { return -1 }
+        $m = 0; $n = 0
+        if ($i -lt $x.Count -and -not [int]::TryParse($x[$i], [ref]$m)) { return 1 }
+        if ($i -lt $y.Count -and -not [int]::TryParse($y[$i], [ref]$n)) { return 1 }
+        if ($m -gt $n) { return 1 }; if ($m -lt $n) { return -1 }
     }
     return 0
 }
@@ -65,8 +68,8 @@ function Compare-Version($a, $b) {
 function Read-Changes($text, $newerThan) {
     $entries = New-Object System.Collections.ArrayList
     $cur = $null
-    foreach ($raw in ("$text" -split "\r?\n")) {
-        $line = $raw.TrimEnd()
+    foreach ($rawLine in ("$text" -split "\r?\n")) {
+        $line = $rawLine.TrimEnd()
         if (-not $line.Trim()) { continue }
         $m = [regex]::Match($line, '^(\d{4}\.\d{1,2}\.\d{1,2}\.\d+)\s*[-:]?\s*(.*)$')
         if ($m.Success) {
@@ -87,8 +90,8 @@ function Read-Changes($text, $newerThan) {
 function Get-SteamPath {
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') {
         try {
-            $p = Get-ItemProperty -Path $key -ErrorAction Stop
-            foreach ($n in 'SteamPath', 'InstallPath') { if ($p.$n -and (Test-Path $p.$n)) { return [IO.Path]::GetFullPath(($p.$n -replace '/', '\')) } }
+            $reg = Get-ItemProperty -Path $key -ErrorAction Stop
+            foreach ($n in 'SteamPath', 'InstallPath') { if ($reg.$n -and (Test-Path $reg.$n)) { return [IO.Path]::GetFullPath(($reg.$n -replace '/', '\')) } }
         } catch {}
     }
     return $null
@@ -135,11 +138,11 @@ if ($Background) {
         if (-not $installed) { exit 0 }
         $wc = New-Object Net.WebClient
         $wc.Encoding = [Text.Encoding]::UTF8
-        $remote = ($wc.DownloadString("$RAW/version.txt?t=" + [DateTime]::UtcNow.Ticks)).Trim()
+        $remote = ($wc.DownloadString("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks)).Trim()
         if (-not (Test-Version $remote) -or $remote -eq (Get-LocalVersion)) { exit 0 }
         $what = ''
         try {
-            $ch = @(Read-Changes ($wc.DownloadString("$RAW/CHANGES.txt?t=" + [DateTime]::UtcNow.Ticks)) (Get-LocalVersion))
+            $ch = @(Read-Changes ($wc.DownloadString("$RAW_URL/CHANGES.txt?t=" + [DateTime]::UtcNow.Ticks)) (Get-LocalVersion))
             if ($ch.Count -gt 0 -and $ch[0].Title) { $what = $ch[0].Title + '. ' }
         } catch {}
         Add-Type -AssemblyName System.Windows.Forms
@@ -229,7 +232,7 @@ function Get-Palette {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="RV Friends" Width="840" Height="690" MinWidth="520" MinHeight="440"
+        Title="RV Friends" Width="840" Height="720" MinWidth="520" MinHeight="460"
         WindowStartupLocation="CenterScreen" Background="@Bg@" Foreground="@Text@"
         FontFamily="Segoe UI" FontSize="15" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
@@ -359,7 +362,7 @@ $xaml = @'
     </Style>
   </Window.Resources>
   <Grid x:Name="Root" Background="@Bg@">
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <Border Grid.Row="0" Background="@Card@" BorderBrush="@Border@" BorderThickness="0,0,0,1" Padding="24,12">
       <DockPanel>
         <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="@Muted@" FontSize="13"/>
@@ -424,7 +427,7 @@ $xaml = @'
         <Border x:Name="CardJoin" Style="{StaticResource Card}">
           <StackPanel>
             <StackPanel x:Name="JoinList"/>
-            <Button x:Name="FullGuideBtn" Style="{StaticResource Link}" Content="Open the full guide"/>
+            <Button x:Name="FullGuideBtn" Style="{StaticResource Link}" Content="Open the full guide" Margin="-4,0,0,0"/>
           </StackPanel>
         </Border>
 
@@ -456,30 +459,36 @@ $xaml = @'
               <Button x:Name="UndoBtn" Style="{StaticResource Small}" Content="_Undo the setup..."/>
             </StackPanel>
             <Border Height="1" Background="@Border@" Margin="0,16,0,8"/>
-            <Button x:Name="WhatChangesBtn" Style="{StaticResource Link}" Content="What exactly does the setup change on my PC?"/>
-            <Button x:Name="SourceBtn" Style="{StaticResource Link}" Content="See how this app works (GitHub page)"/>
+            <Button x:Name="WhatChangesBtn" Style="{StaticResource Link}" Content="What exactly does the setup change on my PC?" Margin="-4,0,0,0"/>
+            <Button x:Name="SourceBtn" Style="{StaticResource Link}" Content="See how this app works (GitHub page)" Margin="-4,0,0,0"/>
           </StackPanel>
         </Border>
 
-        <CheckBox x:Name="ApproveBox" IsChecked="True" Margin="2,0,0,20">
-          <StackPanel>
-            <AccessText Text="_Approve the server's mods for me (recommended)" TextWrapping="Wrap"/>
-            <TextBlock Text="Otherwise the game asks you about each of about 60 mods, one pop-up at a time, the first time you start it." Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        <Border x:Name="InlineSlot">
+          <StackPanel x:Name="Actions">
+            <CheckBox x:Name="ApproveBox" IsChecked="True" Margin="2,0,0,16">
+              <StackPanel>
+                <AccessText Text="_Approve the server's mods for me (recommended)" TextWrapping="Wrap"/>
+                <TextBlock Text="Otherwise the game asks you about each of about 60 mods, one pop-up at a time, the first time you start it." Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              </StackPanel>
+            </CheckBox>
+            <WrapPanel x:Name="Buttons">
+              <Button x:Name="PrimaryBtn" Style="{StaticResource Primary}" IsDefault="True"/>
+              <Button x:Name="SecondaryBtn" Style="{StaticResource Secondary}"/>
+            </WrapPanel>
           </StackPanel>
-        </CheckBox>
-
-        <WrapPanel x:Name="Buttons">
-          <Button x:Name="PrimaryBtn" Style="{StaticResource Primary}" IsDefault="True"/>
-          <Button x:Name="SecondaryBtn" Style="{StaticResource Secondary}"/>
-        </WrapPanel>
+        </Border>
         <TextBlock x:Name="FootNote" Foreground="@Muted@" FontSize="14" TextWrapping="Wrap" Margin="0,4,0,6"/>
-        <Button x:Name="DetailsBtn" Style="{StaticResource Link}" Content="Show _details"/>
+        <Button x:Name="DetailsBtn" Style="{StaticResource Link}" Content="Show _details" Margin="-4,0,0,0"/>
         <TextBox x:Name="DetailsBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="230" MinHeight="90"
                  FontFamily="Consolas" FontSize="12.5" Padding="8" Margin="0,4,0,0" Visibility="Collapsed"
                  Background="@Card@" Foreground="@Text@" BorderBrush="@Border@" FocusVisualStyle="{StaticResource FocusRing}"/>
       </StackPanel>
     </ScrollViewer>
-    <Border Grid.Row="2" Background="@Card@" BorderBrush="@Border@" BorderThickness="0,1,0,0" Padding="20,6">
+    <Border x:Name="PinnedBar" Grid.Row="2" Background="@Bg@" BorderBrush="@Border@" BorderThickness="0,1,0,0" Padding="32,14,32,4" Visibility="Collapsed">
+      <Border x:Name="PinnedSlot" MaxWidth="700"/>
+    </Border>
+    <Border Grid.Row="3" Background="@Card@" BorderBrush="@Border@" BorderThickness="0,1,0,0" Padding="20,6">
       <DockPanel LastChildFill="False">
         <Button x:Name="GuideBtn" Style="{StaticResource Link}" Content="_How to join the server" Margin="0,0,18,0"/>
         <Button x:Name="SettingsBtn" Style="{StaticResource Link}" Content="_Settings"/>
@@ -500,7 +509,7 @@ try {
 $C = @{}
 foreach ($n in 'Root', 'VersionText', 'Logo', 'Scroller', 'Page', 'IconBack', 'IconGlyph', 'Headline', 'BodyText', 'CardChanges', 'ChangesList', 'CardChecks', 'ChecksList',
     'CardWhat', 'WhatList', 'CardSteps', 'StepsList', 'Bar', 'BarText', 'BarHint', 'CardNotes', 'NotesTitle', 'NotesList', 'CardJoin', 'JoinList', 'FullGuideBtn', 'CardSettings',
-    'StartupBox', 'ZoomOutBtn', 'ZoomInBtn', 'ZoomText', 'GameDirText', 'GameDirBtn', 'UndoBtn', 'WhatChangesBtn', 'SourceBtn', 'ApproveBox', 'Buttons', 'PrimaryBtn',
+    'StartupBox', 'ZoomOutBtn', 'ZoomInBtn', 'ZoomText', 'GameDirText', 'GameDirBtn', 'UndoBtn', 'WhatChangesBtn', 'SourceBtn', 'InlineSlot', 'Actions', 'PinnedBar', 'PinnedSlot', 'ApproveBox', 'Buttons', 'PrimaryBtn',
     'SecondaryBtn', 'FootNote', 'DetailsBtn', 'DetailsBox', 'GuideBtn', 'SettingsBtn', 'RecheckBtn') {
     $C[$n] = $window.FindName($n)
     if (-not $C[$n]) { Show-Fatal "Window part '$n' is missing."; exit 1 }
@@ -509,8 +518,8 @@ $conv = New-Object System.Windows.Media.BrushConverter
 $B = @{}
 foreach ($k in $P.Keys) { $B[$k] = $conv.ConvertFromString($P[$k]); if ($B[$k].CanFreeze) { $B[$k].Freeze() } }
 $iconFont = New-Object System.Windows.Media.FontFamily('Segoe Fluent Icons, Segoe MDL2 Assets')
-$GLYPH = @{ ok = 0xE73E; warn = 0xE7BA; info = 0xE946; update = 0xE896; play = 0xE768; busy = 0xE895; error = 0xE711; now = 0xE72A; todo = 0xEA3A; dot = 0xE915; settings = 0xE713; help = 0xE897 }
-function Get-Glyph($name) { return [string][char]$GLYPH[$name] }
+$GLYPHS = @{ ok = 0xE73E; warn = 0xE7BA; info = 0xE946; update = 0xE896; play = 0xE768; busy = 0xE895; error = 0xE711; now = 0xE72A; todo = 0xEA3A; dot = 0xE915; settings = 0xE713; help = 0xE897 }
+function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 
 # State. Handlers change it through this one table.
 $S = @{
@@ -542,7 +551,7 @@ function Set-Zoom {
     $C.ZoomText.Text = ('{0}%' -f [int]([math]::Round($S.Settings.zoom * 100)))
     $wa = [System.Windows.SystemParameters]::WorkArea
     $window.Width = [math]::Min($wa.Width, 840 * $z)
-    $window.Height = [math]::Min($wa.Height, 690 * $z)
+    $window.Height = [math]::Min($wa.Height, 720 * $z)
 }
 
 # ---------------------------------------------------------------- building blocks for the screens
@@ -615,8 +624,23 @@ function Show-View($v) {
     $S.LastGame = $null
     $window.Title = "RV Friends - $($v.Title)"
     # Keyboard and screen reader users land on the headline; Enter presses the main button.
+    Place-Actions
     try { [void]$C.Headline.Focus() } catch {}
     Say-Aloud $C.Headline
+}
+# Keep the buttons in view: under the content when everything fits, otherwise in a bar that stays put
+# above the footer while the content scrolls.
+function Place-Actions {
+    if (-not $window.IsLoaded) { return }
+    $window.UpdateLayout()
+    $inline = ($C.InlineSlot.Child -ne $null)
+    $actH = $C.Actions.ActualHeight
+    $pageH = $C.Page.ActualHeight + $C.Page.Margin.Top + $C.Page.Margin.Bottom
+    $avail = $C.Scroller.ActualHeight
+    if ($inline) { $pageH -= $actH } else { $avail += $C.PinnedBar.ActualHeight }
+    $pin = (($pageH + $actH) -gt ($avail + 1)) -and ($actH -gt 0)
+    if ($pin -and $inline) { $C.InlineSlot.Child = $null; $C.PinnedSlot.Child = $C.Actions; Set-Show $C.PinnedBar $true }
+    elseif (-not $pin -and -not $inline) { $C.PinnedSlot.Child = $null; $C.InlineSlot.Child = $C.Actions; Set-Show $C.PinnedBar $false }
 }
 function Set-VersionText {
     $v = $S.Local
@@ -910,7 +934,7 @@ function Start-Check {
         return
     }
     Show-Checking
-    Start-Web ("$RAW/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
+    Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
 }
 function On-Version($text, $err) {
     if ($S.Proc) { return }
@@ -928,7 +952,7 @@ function On-Version($text, $err) {
     if ($Continue -and $haveSetup -and $S.Local -eq $remote) { $script:Continue = $false; Start-Setup; return }
     if (-not $installed) { Show-Welcome; return }
     if ($S.Local -ne $remote -or -not $haveSetup) {
-        Start-Web ("$RAW/CHANGES.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Changes' 25
+        Start-Web ("$RAW_URL/CHANGES.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Changes' 25
         return
     }
     Start-Setup
@@ -950,16 +974,16 @@ function Start-Download {
     Reset-Steps $true
     Show-Working 'Getting the latest setup...' 'Downloading the newest mod list and fixes from Trevor''s page.'
     Enter-Step 'get'
-    $zip = Join-Path $base 'download.zip'
-    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-    Start-Web $ZIP $zip 'On-Download' 240
+    $zipFile = Join-Path $base 'download.zip'
+    if (Test-Path -LiteralPath $zipFile) { Remove-Item -LiteralPath $zipFile -Force }
+    Start-Web $ZIP_URL $zipFile 'On-Download' 240
 }
 function On-Download($ok, $err) {
-    $zip = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
+    $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
     try {
         if (-not $ok) { throw "The download didn't work ($err)." }
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
-        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+        [IO.Compression.ZipFile]::ExtractToDirectory($zipFile, $tmp)
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
         if (-not $top -or -not (Test-Path -LiteralPath (Join-Path $top.FullName 'installer\RVFriendsAllInOne.ps1')) -or -not (Test-Version (Read-Text (Join-Path $top.FullName 'version.txt')))) { throw "The download didn't contain the setup." }
         $old = Join-Path $base 'app.old'
@@ -969,13 +993,13 @@ function On-Download($ok, $err) {
         catch { if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $app)) { Rename-Item -LiteralPath $old -NewName 'app' }; throw }
         Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
     } catch {
-        Remove-Item -LiteralPath $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
         Add-Detail ("Download problem: " + $_.Exception.Message)
         Set-StepState 'get' 'error'
         Show-Problem 'Couldn''t get the update' ('We couldn''t download the latest setup from Trevor''s page. ' + $_.Exception.Message + ' Check your internet connection and try again.') 'Start-Download'
         return
     }
-    Remove-Item -LiteralPath $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
     $S.Local = Get-LocalVersion; Set-VersionText
     Add-Detail "Downloaded version $($S.Local)"
     # Keep the app itself current: the shortcuts start the copy in the RVFriends folder.
@@ -1078,9 +1102,9 @@ function Read-SetupLine($line) {
         'DONE' { $S.Done = $rest }
         'FACT' { $j = $rest.IndexOf('|'); if ($j -gt 0) { $S.Facts[$rest.Substring(0, $j)] = $rest.Substring($j + 1) } }
         'PROGRESS' {
-            $p = $rest -split '\|'
-            if ($p.Count -ge 2) {
-                $S.ProgDone = [int]$p[0]; $S.ProgTotal = [int]$p[1]
+            $nums = $rest -split '\|'
+            if ($nums.Count -ge 2) {
+                $S.ProgDone = [int]$nums[0]; $S.ProgTotal = [int]$nums[1]
                 if ($S.Step -eq 'mods') {
                     if ($S.ProgDone -ge $S.ProgTotal) { Set-Bar $S.ProgDone $S.ProgTotal "All $($S.ProgTotal) mods are downloaded and up to date" '' }
                     else {
@@ -1152,13 +1176,13 @@ function Do-PickGame {
     $dlg.Description = 'Pick the Project Zomboid folder (the one that contains ProjectZomboid64.exe)'
     $dlg.ShowNewFolderButton = $false
     if ($dlg.ShowDialog() -ne 'OK') { return }
-    $p = $dlg.SelectedPath
-    if (-not (Test-Path -LiteralPath (Join-Path $p 'ProjectZomboid64.exe'))) {
+    $picked = $dlg.SelectedPath
+    if (-not (Test-Path -LiteralPath (Join-Path $picked 'ProjectZomboid64.exe'))) {
         [void][System.Windows.MessageBox]::Show($window, "That folder doesn't contain ProjectZomboid64.exe, so it isn't the game folder.`n`nIn Steam: right-click Project Zomboid > Manage > Browse local files. The folder that opens is the right one.", 'RV Friends', 'OK', 'Warning')
         return
     }
-    $S.Settings.gameDir = $p; Save-Settings
-    if ($S.View -and $S.View.Overlay) { $C.GameDirText.Text = $p } else { Start-Setup }
+    $S.Settings.gameDir = $picked; Save-Settings
+    if ($S.View -and $S.View.Overlay) { $C.GameDirText.Text = $picked } else { Start-Setup }
 }
 function Do-Play {
     if ($S.Demo) { return }
@@ -1193,7 +1217,7 @@ function Ensure-Shortcuts {
 }
 function Open-Guide {
     $f = Join-Path $app 'docs\READ ME FIRST.txt'
-    try { if (Test-Path -LiteralPath $f) { Start-Process notepad.exe -ArgumentList ('"' + $f + '"') } else { Start-Process "$PAGE/blob/$BRANCH/docs/READ%20ME%20FIRST.txt" } } catch {}
+    try { if (Test-Path -LiteralPath $f) { Start-Process notepad.exe -ArgumentList ('"' + $f + '"') } else { Start-Process "$PAGE_URL/blob/$BRANCH/docs/READ%20ME%20FIRST.txt" } } catch {}
 }
 
 # ---------------------------------------------------------------- preview screens (made-up data, nothing is changed)
@@ -1224,7 +1248,7 @@ function Show-Demo($name) {
         'gameopen' { Show-GameOpen }
         'offline'  { Show-Offline }
         'problem'  {
-            Reset-Steps $false; $S.Step = 'loader'
+            Reset-Steps $false; $S.Step = 'loader'; $S.Lines.Clear()
             [void]$S.Lines.Add('Step 2 of 7: ZombieBuddy'); [void]$S.Lines.Add("  [X]  ZombieBuddy isn't downloaded yet.")
             Show-Problem 'Something went wrong' "ZombieBuddy isn't downloaded yet. Let Steam finish downloading (Steam > Downloads), then run this again." 'Start-Setup'
         }
@@ -1241,7 +1265,7 @@ function Show-Demo($name) {
 $DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'partial', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
-    Wait-Idle
+    Wait-Idle; Place-Actions; Wait-Idle
     $outer = [System.Windows.Media.VisualTreeHelper]::GetParent($C.Root)
     $target = $(if ($outer) { $outer } else { $C.Root })
     $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap(([int]($target.ActualWidth * 2)), ([int]($target.ActualHeight * 2)), 192, 192, [System.Windows.Media.PixelFormats]::Pbgra32)
@@ -1262,7 +1286,9 @@ function Step-AutoTest {
     }
     $S.TestPhase++
     if ($S.TestPhase -eq 2) { $S.Settings.gameDir = "$env:RVF_TEST_GAME" }
-    if ($S.TestPhase -le 2) { Start-Setup } else { $S.Closing = $true; $window.Close() }
+    if ($S.TestPhase -eq 1 -and $env:RVF_TEST_DOWNLOAD) { Start-Download }
+    elseif ($S.TestPhase -le 2) { Start-Setup }
+    else { $S.Closing = $true; $window.Close() }
 }
 
 # ---------------------------------------------------------------- wiring
@@ -1280,7 +1306,7 @@ $C.SettingsBtn.Add_Click({ Invoke-Safe 'Show-Settings' })
 $C.RecheckBtn.Add_Click({ Invoke-Safe 'Start-Check' })
 $C.FullGuideBtn.Add_Click({ Invoke-Safe 'Open-Guide' })
 $C.WhatChangesBtn.Add_Click({ Invoke-Safe 'Open-Guide' })
-$C.SourceBtn.Add_Click({ try { Start-Process $PAGE } catch {} })
+$C.SourceBtn.Add_Click({ try { Start-Process $PAGE_URL } catch {} })
 $C.UndoBtn.Add_Click({ Invoke-Safe 'Do-Undo' })
 $C.GameDirBtn.Add_Click({ Invoke-Safe 'Do-PickGame' })
 $C.ZoomInBtn.Add_Click({ Step-Zoom 0.1 })
@@ -1313,6 +1339,7 @@ $window.Add_KeyDown({
         elseif ($key -in 'D0', 'NumPad0') { Step-Zoom 0; $ev.Handled = $true }
     }
 })
+$window.Add_SizeChanged({ try { Place-Actions } catch {} })
 $window.Add_Closing({
     param($src, $ev)
     if ($S.Closing -or -not $S.Proc -or $S.Proc.HasExited) { return }
@@ -1335,6 +1362,7 @@ $timer.Add_Tick({
         Step-Web
         Step-Setup
         Step-AutoTest
+        Place-Actions
         if ($S.Tick % 8 -eq 0 -and $S.View -and -not $S.Proc) {
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
             elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Start-Setup }

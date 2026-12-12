@@ -74,7 +74,11 @@ if ($Screens -and $EchoScreens) {
 if ($Helper) {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf-test-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path $tmp, (Join-Path $tmp 'game') -Force | Out-Null
-    Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse
+    # On GitHub's test PC the app first downloads this branch the way a player's app would; elsewhere it
+    # uses a copy of this folder.
+    $branch = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } elseif ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { '' })
+    if ($branch) { $env:RVF_BRANCH = $branch; $env:RVF_TEST_DOWNLOAD = '1'; Write-Host "        downloading branch $branch like a player would" }
+    else { Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse }
     [IO.File]::WriteAllText((Join-Path $tmp 'game\ProjectZomboid64.exe'), 'not a real game')
     $env:RVF_BASE = $tmp; $env:RVF_TEST_GAME = (Join-Path $tmp 'game')
     $out = Join-Path $tmp 'result.txt'
@@ -82,7 +86,12 @@ if ($Helper) {
     if ($Screens) { $a += @('-Shot', $Screens) }
     $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden
     if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {}; Bad 'the app did not finish its test run in 4 minutes' }
-    $env:RVF_BASE = $null; $env:RVF_TEST_GAME = $null
+    $env:RVF_BASE = $null; $env:RVF_TEST_GAME = $null; $env:RVF_BRANCH = $null; $env:RVF_TEST_DOWNLOAD = $null
+    if ($branch) {
+        $got = ''; $vf = Join-Path $tmp 'app\version.txt'
+        if (Test-Path -LiteralPath $vf) { $got = ([IO.File]::ReadAllText($vf)).Trim() }
+        if ($got -eq $ver) { Good "the app downloaded and unpacked version $got from GitHub" } else { Bad "download test: expected version $ver in the app folder, found '$got'" }
+    }
     $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
     $lines | ForEach-Object { Write-Host "        $_" }
     if (Test-Path -LiteralPath ($out + '.details.txt')) { Get-Content -LiteralPath ($out + '.details.txt') | ForEach-Object { Write-Host "        | $_" } }
