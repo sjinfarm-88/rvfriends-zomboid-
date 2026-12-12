@@ -49,6 +49,20 @@ $HOST_FOOT      = 'Hosting for the group? Press Host a game, not Play. It starts
 $HOST_OPEN_FOOT = 'Project Zomboid is open. To host, quit the game first, then press Host a game. Your server gets the mods'' Java parts only when the game was started with that button.'
 $HOST_STEAM_ASK_SEC      = 45      # how long the app waits for a Steam it opened itself before it asks instead
 $HOST_STEAM_ASK_OPEN_SEC = 15      # the same for a Steam that was open already but shows nobody logged in
+# The reader for the hosted server's error messages (host PC only; source and tests: hostagent\ in the
+# repository). The game reads what its server prints, but never what the server writes to its error
+# output. Windows keeps 4120 bytes of that for a reader who never comes, and once they are full the
+# server stops for good. On the host PC that showed as the Host screen staying on "Downloaded X of Y":
+# Java's start-up warnings and two lines from Steam for every download filled it after 15 downloads
+# (2026-12-12). Host a game hands the game this small Java add-on, which does the reading. It goes on
+# the game's start line: ProjectZomboid64.exe gives whatever stands in front of a lone "--" there to the
+# Java it starts, after the options from ProjectZomboid64.json (read from the starter's own code, game
+# 42.22.2; the game's wiki says the same under "Startup parameters"). A variable is no way in: the
+# starter deletes _JAVA_OPTIONS before it starts Java. No file of the game changes, and the add-on
+# changes nothing in the game.
+$HOST_AGENT_FILE    = 'RVFriendsHostAgent.jar'
+$HOST_AGENT_SHA256  = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # gui\RVFriendsHostAgent.jar, byte for byte
+$HOST_AGENT_TRY_SEC = 20      # how long the game's own Java gets to show that it starts with the add-on
 $base    = $(if ($env:RVF_BASE) { $env:RVF_BASE } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
 $app     = Join-Path $base 'app'
 $selfHome = Join-Path $base 'RVFriendsApp.ps1'      # the copy the shortcuts start
@@ -573,7 +587,7 @@ $S = @{
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
-    IsHost = $false; HostFrom = $null; SteamAskAt = $null; SteamOkCount = 0
+    IsHost = $false; HostFrom = $null; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
 }
 function Save-Settings {
     try { [IO.File]::WriteAllText((Join-Path $base 'settings.json'), ($S.Settings | ConvertTo-Json), $utf8NoBom) } catch {}
@@ -1005,15 +1019,17 @@ function Get-GameDirNow {
     return (Get-GameFolder (Get-SteamPath))
 }
 # Starts a program in its own folder. It gets this app's environment without PowerShell's own start-up
-# note (that is of no use to it, and whatever it starts would take the note over too), plus one more
-# variable when one is given. That variable exists for the started program only, nowhere else on the PC.
-function Start-Program($exePath, $inFolder, $varName, $varValue) {
+# note (that is of no use to it, and whatever it starts would take the note over too), plus the variables
+# in $extraVars when there are any (those exist for the started program only, nowhere else on the PC),
+# and $startLine as its arguments when there is one.
+function Start-Program($exePath, $inFolder, $extraVars, $startLine) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $exePath
+    if ($startLine) { $startInfo.Arguments = $startLine }
     $startInfo.WorkingDirectory = $inFolder
     $startInfo.UseShellExecute = $false
     if ($startInfo.EnvironmentVariables.ContainsKey('PSExecutionPolicyPreference')) { $startInfo.EnvironmentVariables.Remove('PSExecutionPolicyPreference') }
-    if ($varName) { $startInfo.EnvironmentVariables[$varName] = $varValue }
+    if ($extraVars) { foreach ($extraName in @($extraVars.Keys)) { $startInfo.EnvironmentVariables[$extraName] = "$($extraVars[$extraName])" } }
     $started = [Diagnostics.Process]::Start($startInfo)
     try { $started.Dispose() } catch {}
 }
@@ -1051,11 +1067,14 @@ function Step-HostSteam {
 function Show-Hosting {
     $C.NotesList.Children.Clear()
     $C.NotesTitle.Text = 'Good to know'
+    if ($S.HostReaderWhy) {
+        [void](Add-Row $C.NotesList 'warn' 'WarnFg' 'If the Host screen stops at "Downloaded X of Y", press ABORT there and host again.' 'The helper that keeps your server from getting stuck there couldn''t be used this time. Show details says why.' $null)
+    }
     [void](Add-Row $C.NotesList 'info' 'InfoFg' 'If a small ZombieBuddy window asks about a mod, choose Yes and tick remember before you host.' 'Your server loads only the Java mods you have approved that way. It never asks by itself.' $null)
     [void](Add-Row $C.NotesList 'info' 'InfoFg' 'Started the game from Steam instead?' 'Then the server you host runs without those parts. Quit the game and press Host a game here.' $null)
     Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid for hosting...'
         Body = 'The game is opening. On the main menu choose Host, pick RVFriendsSPMP and start it, as usual. Because you started the game here, your server loads the mods'' Java parts too (ZombieBuddy).'
-        Cards = @('Notes'); Primary = '_Close this window'; PrimaryDo = 'Do-Close' }
+        Cards = @('Notes'); Primary = '_Close this window'; PrimaryDo = 'Do-Close'; Details = [bool]$S.HostReaderWhy }
 }
 # $openedIt: the app started Steam itself just now (otherwise Steam was open but showed nobody logged in).
 function Show-HostSteam($openedIt) {
@@ -1143,21 +1162,97 @@ function Do-HostAnyway {
     Write-AppLog 'host: starting on the word of the person at the PC that Steam is ready'
     Start-HostGame
 }
+function Test-HostAgentFile($path) {
+    try { return [bool]((Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $HOST_AGENT_SHA256)) } catch { return $false }
+}
+# Lets the game's own Java start once (it only prints its version) with the very option the game is about
+# to get. Answers '' when that went well, otherwise what went wrong. A Java that is handed an add-on it
+# can't load doesn't start at all, and then the game would not start either: so it is tried out first.
+# The try-out gets neither _JAVA_OPTIONS nor JDK_JAVA_OPTIONS, because the game's Java gets neither: the
+# game's starter deletes the first, and the second is read by java.exe only, which the game doesn't use.
+function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $javaExe
+    $startInfo.Arguments = '"' + $readerOption + '" -version'
+    $startInfo.WorkingDirectory = $inFolder
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($notForJava in 'PSExecutionPolicyPreference', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS') {
+        if ($startInfo.EnvironmentVariables.ContainsKey($notForJava)) { $startInfo.EnvironmentVariables.Remove($notForJava) }
+    }
+    $tryProc = [Diagnostics.Process]::Start($startInfo)
+    try {
+        # Both of its outputs are read while it runs: a program whose output nobody reads can stop on it,
+        # which is the very fault this add-on is for.
+        $outTask = $tryProc.StandardOutput.ReadToEndAsync(); $errTask = $tryProc.StandardError.ReadToEndAsync()
+        if (-not $tryProc.WaitForExit($HOST_AGENT_TRY_SEC * 1000)) {
+            try { $tryProc.Kill() } catch {}
+            return "the game's Java did not answer within $HOST_AGENT_TRY_SEC seconds"
+        }
+        $said = ''
+        try { if ($errTask.Wait(3000) -and $outTask.Wait(3000)) { $said = (("" + $errTask.Result + ' ' + $outTask.Result) -replace '\s+', ' ').Trim() } } catch {}
+        if ($tryProc.ExitCode -ne 0) {
+            if ($said.Length -gt 400) { $said = $said.Substring(0, 400) + '...' }
+            return "the game's Java would not start with it (code $($tryProc.ExitCode)): $said"
+        }
+        return ''
+    } finally { try { $tryProc.Dispose() } catch {} }
+}
+# What Host a game puts on the game's start line so that the reader runs: one option for Java, or ''
+# when the reader can't be used. The game is then started without it, as it was before there was one, and
+# $S.HostReaderWhy says why. The add-on must be ours byte for byte. It is used from this app's own folder
+# and not from app\: a running game keeps the file open, and an update must still be able to replace app\.
+function Get-HostAgentOption($gameDir) {
+    $S.HostReaderWhy = ''
+    try {
+        $jarHome = Join-Path $base $HOST_AGENT_FILE
+        if (-not (Test-HostAgentFile $jarHome)) {
+            $jarNew = Join-Path $app ('gui\' + $HOST_AGENT_FILE)
+            if (-not (Test-HostAgentFile $jarNew)) { throw "its file ($HOST_AGENT_FILE) is missing from this app's folder, or is not the one this version of the app expects" }
+            Copy-Item -LiteralPath $jarNew -Destination $jarHome -Force
+            if (-not (Test-HostAgentFile $jarHome)) { throw "its file ($HOST_AGENT_FILE) could not be copied into this app's folder" }
+        }
+        $javaExe = Join-Path $gameDir 'jre64\bin\java.exe'
+        if (-not (Test-Path -LiteralPath $javaExe)) { throw "the game's own Java was not found ($javaExe)" }
+        $readerOption = '-javaagent:' + $jarHome
+        # The game's starter turns its start line into this PC's own set of letters (its ANSI code page)
+        # before Java gets it. A folder name that doesn't survive that would give Java a file that isn't there.
+        $pcLetters = [Text.Encoding]::Default
+        if ($readerOption.Contains('"') -or $pcLetters.GetString($pcLetters.GetBytes($readerOption)) -cne $readerOption) { throw "the name of this app's folder has letters that the game's starter can't pass on to Java ($jarHome)" }
+        $startTrouble = Test-HostAgentStart $javaExe $gameDir $readerOption
+        if ($startTrouble) { throw $startTrouble }
+        return $readerOption
+    } catch {
+        $S.HostReaderWhy = "$($_.Exception.Message)"
+        return ''
+    }
+}
 # Starts the game the way Steam's Play button does (the same program, in the game folder, with the settings
-# from ProjectZomboid64.json), plus the one variable for the server it will host.
+# from ProjectZomboid64.json), plus two things: a variable for the server it will host (ZombieBuddy), and,
+# on its start line, the reader for that server's error messages. The start line is that one option for
+# Java and then a lone "--", which is where the game's starter ends the options for Java.
 function Start-HostGame {
     if ($S.Demo -or $S.Proc) { return }
     if (Test-GameRunning) { Do-HostBack; return }
     $gameDir = Get-HostGameDir
     if (-not $gameDir) { return }
+    $readerOption = Get-HostAgentOption $gameDir
+    $startLine = $(if ($readerOption) { '"' + $readerOption + '" --' } else { '' })
     try {
-        Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir 'JDK_JAVA_OPTIONS' $HOST_JAVA_OPTIONS
+        Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir @{ 'JDK_JAVA_OPTIONS' = $HOST_JAVA_OPTIONS } $startLine
     } catch {
         Add-Detail ("Host a game: couldn't start the game: " + $_.Exception.Message)
         Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $_.Exception.Message) 'Do-Host'
         return
     }
     Write-AppLog "host: started the game for hosting from $gameDir"
+    if ($readerOption) { Write-AppLog "host: the game got the reader for its server's error messages (its start line: $startLine)" }
+    else {
+        Write-AppLog "host: the game was started WITHOUT the reader for its server's error messages: $($S.HostReaderWhy)"
+        Add-Detail ("Host a game: the reader for the server's error messages was left out: " + $S.HostReaderWhy)
+    }
     Show-Hosting
 }
 
@@ -1523,7 +1618,8 @@ function Show-Demo($name) {
         'readynotes' { $S.Local = '2026.12.20.1'; [void]$S.Notes.Add('Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says ''Invalid signature'', tell Trevor.'); Show-Ready }
         'playing'  { Show-Playing }
         'host'     { $S.Local = '2026.12.20.1'; $S.IsHost = $true; Show-Ready }
-        'hosting'  { Show-Hosting }
+        'hosting'  { $S.HostReaderWhy = ''; Show-Hosting }
+        'hostplain' { $S.Lines.Clear(); $S.HostReaderWhy = 'the game''s Java would not start with it (code 1): Error opening zip file or JAR manifest missing'; [void]$S.Lines.Add('Host a game: the reader for the server''s error messages was left out: ' + $S.HostReaderWhy); Show-Hosting }
         'hoststeam' { Show-HostSteam $true }
         'hostask'  { Show-HostSteamAsk }
         'partial'  { $S.ProgDone = 301; $S.ProgTotal = 449; [void]$S.Notes.Add('Steam made no progress for 15 minutes, so the wait was stopped.'); Show-Partial }
@@ -1547,7 +1643,7 @@ function Show-Demo($name) {
         default    { Show-Welcome }
     }
 }
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplain', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle

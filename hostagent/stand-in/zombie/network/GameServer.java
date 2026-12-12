@@ -34,8 +34,8 @@ public class GameServer {
             System.err.flush();
             System.out.println("status@Downloaded " + i + " of " + downloads);
         }
-        // The server is given the same variable as the game, so the add-on is loaded here too.
-        // It must stay idle in a server: say how many of its threads run in this program.
+        // A server that is handed the add-on too (through a variable it takes over from the game)
+        // must leave it idle: say how many of the add-on's threads run in this program.
         int agentThreads = 0;
         for (Thread t : Thread.getAllStackTraces().keySet()) {
             if (t.getName().startsWith("RVFriends host agent")) {

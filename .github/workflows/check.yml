@@ -4,7 +4,8 @@
 # work, every control must have a name for screen readers and be reachable with the keyboard, the whole
 # setup and undo must work against a pretend Steam library, the host PC's add-on for the game must keep
 # a stand-in server from stopping on its own unread error messages, and the host PC's Host a game button
-# must start a stand-in game the right way. Pictures of every screen are kept with the run ("screens").
+# must start a stand-in game the right way, with that add-on. Pictures of every screen are kept with the
+# run ("screens").
 name: Check the app
 on:
   push:
@@ -15,7 +16,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Check the scripts and draw every screen
@@ -41,9 +42,11 @@ jobs:
         run: |
           if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens }
           else { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" }
-      # The host PC's add-on for the game (gui/RVFriendsHostAgent.jar) is a small Java program, so this
-      # step needs a Java kit. The game brings Azul Zulu 25 as its own Java; this takes the same.
-      - name: A Java kit for the next step
+      # The host PC's add-on for the game (gui/RVFriendsHostAgent.jar) is a small Java program, so the
+      # next two steps need a Java kit: one builds and runs the add-on, the other gives the stand-in game
+      # a Java of its own, on which the app tries the add-on out and with which the last case hosts. The
+      # game brings Azul Zulu 25 as its own Java; this takes the same.
+      - name: A Java kit for the next two steps
         if: ${{ !cancelled() }}
         uses: actions/setup-java@v4
         with:
