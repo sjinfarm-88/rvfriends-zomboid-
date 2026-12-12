@@ -232,7 +232,7 @@ function Get-Palette {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="RV Friends" Width="840" Height="720" MinWidth="520" MinHeight="460"
+        Title="RV Friends" Width="840" Height="760" MinWidth="520" MinHeight="460"
         WindowStartupLocation="CenterScreen" Background="@Bg@" Foreground="@Text@"
         FontFamily="Segoe UI" FontSize="15" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
@@ -523,7 +523,7 @@ function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 
 # State. Handlers change it through this one table.
 $S = @{
-    Demo = $isPreview; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
+    Demo = $isPreview; DemoName = ''; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
     Local = ''; Remote = ''; Changes = @(); Offline = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; LogRest = ''; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0
@@ -551,7 +551,7 @@ function Set-Zoom {
     $C.ZoomText.Text = ('{0}%' -f [int]([math]::Round($S.Settings.zoom * 100)))
     $wa = [System.Windows.SystemParameters]::WorkArea
     $window.Width = [math]::Min($wa.Width, 840 * $z)
-    $window.Height = [math]::Min($wa.Height, 720 * $z)
+    $window.Height = [math]::Min($wa.Height, 760 * $z)
 }
 
 # ---------------------------------------------------------------- building blocks for the screens
@@ -566,7 +566,7 @@ function New-Text($text, $size, $brush, $weight) {
 # A line with a small symbol on the left, a sentence, and an optional quieter second line.
 function New-Row($glyph, $brush, $text, $sub, $weight) {
     $d = New-Object System.Windows.Controls.DockPanel
-    $d.Margin = '0,0,0,9'
+    $d.Margin = '0,0,0,8'
     $g = New-Object System.Windows.Controls.TextBlock
     $g.FontFamily = $iconFont; $g.FontSize = 17; $g.Width = 32; $g.Margin = '0,3,0,0'; $g.VerticalAlignment = 'Top'
     $g.Text = (Get-Glyph $glyph); $g.Foreground = $B[$brush]
@@ -622,7 +622,7 @@ function Show-View($v) {
     if (-not $v.Details) { Set-Show $C.DetailsBox $false; $C.DetailsBtn.Content = 'Show _details' }
     $C.Scroller.ScrollToTop()
     $S.LastGame = $null
-    $window.Title = "RV Friends - $($v.Title)"
+    $window.Title = "RV Friends - $($v.Title)" + $(if ($Demo) { '   (preview: F6 shows the next screen, nothing is changed)' } else { '' })
     # Keyboard and screen reader users land on the headline; Enter presses the main button.
     Place-Actions
     try { [void]$C.Headline.Focus() } catch {}
@@ -1332,6 +1332,11 @@ $window.Add_KeyDown({
     param($src, $ev)
     $key = "$($ev.Key)"
     if ($key -eq 'F5') { Invoke-Safe 'Start-Check'; $ev.Handled = $true }
+    elseif ($key -eq 'F6' -and $Demo) {
+        $at = [array]::IndexOf($DEMOS, $S.DemoName)
+        $S.DemoName = $DEMOS[($at + 1) % $DEMOS.Count]
+        Show-Demo $S.DemoName; $ev.Handled = $true
+    }
     elseif ($key -eq 'Escape' -and $S.View -and $S.View.Overlay) { Invoke-Safe 'Do-Back'; $ev.Handled = $true }
     elseif ([System.Windows.Input.Keyboard]::Modifiers -eq [System.Windows.Input.ModifierKeys]::Control) {
         if ($key -in 'OemPlus', 'Add') { Step-Zoom 0.1; $ev.Handled = $true }
@@ -1406,7 +1411,7 @@ try {
         Write-Output ("Saved {0} screens to {1}" -f $names.Count, $Shot)
         exit 0
     }
-    if ($Demo) { Show-Demo $Demo }
+    if ($Demo) { $S.DemoName = $Demo; Show-Demo $Demo }
     else {
         Ensure-Shortcuts
         $timer.Start()

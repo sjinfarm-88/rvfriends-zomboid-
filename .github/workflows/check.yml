@@ -4,7 +4,7 @@
 name: Check the app
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -17,10 +17,11 @@ jobs:
       - name: Check the scripts and draw every screen
         shell: powershell
         run: |
-          if ($env:GITHUB_REF_NAME -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
+          # On branches made by Claude the pictures are also printed into this log, because that is the
+          # only place Claude can read them from.
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
           else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
-      - name: Test the setup helper with the app (takes about 4 minutes)
-        if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
+      - name: Test the download and the setup helper with the app (takes about 4 minutes)
         shell: powershell
         run: ./tools/check.ps1 -Helper
       - name: Keep the pictures of every screen
