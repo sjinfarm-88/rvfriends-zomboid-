@@ -259,7 +259,9 @@ namespace RVFTest {
                 if (-not $ctl.Name) { $audit.Nameless += "a $word (id '$($ctl.Id)')"; continue }
                 if ($UIA_KEYBOARD -contains $ctl.Kind -and $ctl.Enabled -and -not $ctl.Focusable) { $audit.Unreachable += "$word '$($ctl.Name)'" }
                 if ($ctl.Keys -and $ctl.Enabled) { $keysUsed += $ctl.Keys.ToUpper() }
-                $audit.Said += ($word + ' "' + $ctl.Name + '"' + $(if ($ctl.Keys) { ' [' + $ctl.Keys + ']' } else { '' }) + $(if ($ctl.Help) { ' (more: "' + $ctl.Help + '")' } else { '' }))
+                # (Windows reports Enter as the key of the button that Enter presses, and Esc likewise.)
+                $keyText = ($ctl.Keys -replace "`r", 'Enter' -replace [string][char]27, 'Esc')
+                $audit.Said += ($word + ' "' + $ctl.Name + '"' + $(if ($keyText) { ' [' + $keyText + ']' } else { '' }) + $(if ($ctl.Help) { ' (more: "' + $ctl.Help + '")' } else { '' }))
             }
             $audit.Clashes = @($keysUsed | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
             try {

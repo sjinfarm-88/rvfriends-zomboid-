@@ -22,7 +22,7 @@ They are not on the Workshop, so the setup copies them into each player's `Zombo
 
 ## The app (`gui/RVFriendsApp.ps1`)
 
-One PowerShell file that shows a WPF window. The shortcuts start the copy in `%LOCALAPPDATA%\RVFriends`; when an update brings a newer app file, the app replaces that copy and restarts itself before running the setup. Keep the file plain ASCII.
+One PowerShell file that shows a WPF window. The shortcuts start the copy in `%LOCALAPPDATA%\RVFriends`; when an update brings a newer app file, the app replaces that copy and restarts itself before running the setup. The updater and that restart open the app through a shortcut of its own in that folder (`RV Friends Zomboid.lnk`), because Windows then shows the app's icon and name in the taskbar instead of PowerShell's. Keep the file plain ASCII.
 
 - Preview a screen without changing anything: `powershell -File gui\RVFriendsApp.ps1 -Demo welcome` (also `checking`, `update`, `working`, `ready`, `partial`, `steam`, `problem`, `needgame`, `gameopen`, `offline`, `undone`, `settings`, `guide`; F6 steps through them). Add `-Theme dark` or `-Theme contrast`.
 - Save pictures of every screen: `-Shot C:\some\folder`.
