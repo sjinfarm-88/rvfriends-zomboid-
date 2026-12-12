@@ -1,6 +1,7 @@
 # Tests every change on one of GitHub's Windows PCs before players get it:
-# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, and the
-# setup helper must report to the app. Pictures of every screen are kept with the run ("screens").
+# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, its window must
+# really show when it is started the way the shortcut and the updater start it, and the whole setup and
+# undo must work against a pretend Steam library. Pictures of every screen are kept with the run ("screens").
 name: Check the app
 on:
   push:
@@ -21,9 +22,16 @@ jobs:
           # only place Claude can read them from.
           if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
           else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
-      - name: Test the download and the setup helper with the app (takes about 4 minutes)
+      - name: The app window really shows when started hidden or from its shortcut
+        if: ${{ !cancelled() }}
         shell: powershell
-        run: ./tools/check.ps1 -Helper
+        run: ./tools/check.ps1 -Starts
+      - name: Download, whole setup (twice) and undo against a pretend Steam library
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens }
+          else { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" }
       - name: Keep the pictures of every screen
         if: always()
         uses: actions/upload-artifact@v4

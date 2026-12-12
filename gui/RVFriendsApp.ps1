@@ -16,9 +16,10 @@
 #           -Continue    carry on with the setup after the app restarted itself for an update;
 #           -Demo <screen> and -Shot <folder>  preview screens with made-up data, changing nothing
 #                        (used for testing); -Theme light|dark|contrast  force a colour scheme;
-#           -AutoTest <file>  run the real setup helper twice without anyone clicking and write down
-#                        which screen each run ended on (used by tools\check.ps1 on GitHub's test PC,
-#                        together with the RVF_BASE variable, which moves the app's folder).
+#           -AutoTest <file>  run the real setup helper without anyone clicking and write down which
+#                        screen each run ended on (used by tools\check.ps1 on GitHub's test PC, together
+#                        with the RVF_BASE variable, which moves the app's folder, and RVF_TEST_PLAN,
+#                        which lists the runs: bare, download, setup, undo).
 # Keep this file plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
 # Naming: PowerShell ignores case and a function sees the variables of whoever called it, so a local
 # $zip would hide a script-wide $ZIP. Script-wide names here are therefore long or end in _URL, and the
@@ -52,7 +53,8 @@ function Get-LocalVersion { return (Read-Text (Join-Path $app 'version.txt')) }
 function Get-InstalledVersion { return (Read-Text (Join-Path $base 'installed.txt')) }
 function Test-Version($v) { return [bool]($v -and $v.Length -le 40 -and $v -match '^[0-9A-Za-z][0-9A-Za-z.\-]*$') }
 function Compare-Version($one, $two) {
-    # 1 when a is newer than b. Versions look like 2026.12.12.2; anything else just counts as "different".
+    # 1 when the first is newer than the second, -1 when older, 0 when the same. Versions look like
+    # 2026.12.12.2; a part that isn't a number makes the first count as newer.
     $x = @($one -split '\.'); $y = @($two -split '\.')
     for ($i = 0; $i -lt [math]::Max($x.Count, $y.Count); $i++) {
         $m = 0; $n = 0
@@ -123,7 +125,10 @@ function Set-Shortcut($lnk, $arguments, $description) {
     $link.TargetPath = $psExe
     $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"' + $(if ($arguments) { ' ' + $arguments } else { '' })
     $link.WorkingDirectory = $base
-    $link.WindowStyle = 7          # start minimised, so the helper console never shows on screen
+    # Started minimised: Windows then keeps PowerShell's console in its own small host and never passes it
+    # to Windows Terminal (the console host only hands over starts that are neither hidden nor minimised),
+    # and -WindowStyle Hidden takes it off the taskbar a moment later. Nothing shows on screen.
+    $link.WindowStyle = 7
     $link.Description = $description
     if (Test-Path -LiteralPath $icoHome) { $link.IconLocation = "$icoHome,0" }
     $link.Save()
@@ -179,6 +184,23 @@ Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Xaml
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+# The shortcut and the updater start this process "hidden" or "minimised", so that PowerShell's own
+# console window never shows. Windows keeps that wish and applies it to the first normal window the
+# process opens, which would be the app window: it would stay invisible, or sit minimised on the taskbar
+# (Windows does this once per process; see "STARTF_USESHOWWINDOW" in Microsoft's ShowWindow notes).
+# So the wish is used up here, on an empty window that is off the screen and gone again at once.
+function Use-UpStartWish {
+    try {
+        $hp = New-Object System.Windows.Interop.HwndSourceParameters('RV Friends start')
+        $hp.WindowStyle = 0x10C00000            # WS_VISIBLE + WS_CAPTION: the kind of window the wish applies to
+        $hp.ExtendedWindowStyle = 0x08000080    # WS_EX_NOACTIVATE + WS_EX_TOOLWINDOW: no focus, no taskbar button
+        $hp.PositionX = -32000; $hp.PositionY = -32000; $hp.Width = 1; $hp.Height = 1
+        $hs = New-Object System.Windows.Interop.HwndSource($hp)
+        $hs.Dispose()
+    } catch { Write-AppLog ("start wish: " + $_.Exception.Message) }
+}
+if (-not $env:RVF_TEST_KEEP_WISH) { Use-UpStartWish }   # RVF_TEST_KEEP_WISH: test runs only, shows what happens without this
 
 function Show-Fatal($err) {
     $msg = if ($err -is [System.Management.Automation.ErrorRecord]) { $err.Exception.Message + "`n(line " + $err.InvocationInfo.ScriptLineNumber + ")" } else { "$err" }
@@ -384,6 +406,7 @@ $xaml = @'
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock x:Name="Headline" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Focusable="True" FocusVisualStyle="{x:Null}"/>
             <TextBlock x:Name="BodyText" TextWrapping="Wrap" Foreground="@Muted@" FontSize="16" Margin="0,6,0,0"/>
+            <ProgressBar x:Name="BusyBar" Height="6" Width="240" HorizontalAlignment="Left" Margin="0,16,0,0" Visibility="Collapsed" Foreground="@Accent@" Background="@Track@" BorderThickness="0"/>
           </StackPanel>
         </Grid>
 
@@ -492,7 +515,7 @@ $xaml = @'
       <DockPanel LastChildFill="False">
         <Button x:Name="GuideBtn" Style="{StaticResource Link}" Content="_How to join the server" Margin="0,0,18,0"/>
         <Button x:Name="SettingsBtn" Style="{StaticResource Link}" Content="_Settings"/>
-        <Button x:Name="RecheckBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Check for _updates"/>
+        <Button x:Name="RecheckBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Ch_eck for updates"/>
       </DockPanel>
     </Border>
   </Grid>
@@ -507,7 +530,7 @@ try {
 
 # Every named control, as $C.Name
 $C = @{}
-foreach ($n in 'Root', 'VersionText', 'Logo', 'Scroller', 'Page', 'IconBack', 'IconGlyph', 'Headline', 'BodyText', 'CardChanges', 'ChangesList', 'CardChecks', 'ChecksList',
+foreach ($n in 'Root', 'VersionText', 'Logo', 'Scroller', 'Page', 'IconBack', 'IconGlyph', 'Headline', 'BodyText', 'BusyBar', 'CardChanges', 'ChangesList', 'CardChecks', 'ChecksList',
     'CardWhat', 'WhatList', 'CardSteps', 'StepsList', 'Bar', 'BarText', 'BarHint', 'CardNotes', 'NotesTitle', 'NotesList', 'CardJoin', 'JoinList', 'FullGuideBtn', 'CardSettings',
     'StartupBox', 'ZoomOutBtn', 'ZoomInBtn', 'ZoomText', 'GameDirText', 'GameDirBtn', 'UndoBtn', 'WhatChangesBtn', 'SourceBtn', 'InlineSlot', 'Actions', 'PinnedBar', 'PinnedSlot', 'ApproveBox', 'Buttons', 'PrimaryBtn',
     'SecondaryBtn', 'FootNote', 'DetailsBtn', 'DetailsBox', 'GuideBtn', 'SettingsBtn', 'RecheckBtn') {
@@ -525,8 +548,8 @@ function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 $S = @{
     Demo = $isPreview; DemoName = ''; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
     Local = ''; Remote = ''; Changes = @(); Offline = $false
-    Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; LogRest = ''; Lines = (New-Object System.Collections.ArrayList)
-    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0
+    Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
+    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
 }
 function Save-Settings {
@@ -552,6 +575,20 @@ function Set-Zoom {
     $wa = [System.Windows.SystemParameters]::WorkArea
     $window.Width = [math]::Min($wa.Width, 840 * $z)
     $window.Height = [math]::Min($wa.Height, 760 * $z)
+    if ($window.IsLoaded -and "$($window.WindowState)" -eq 'Normal') {
+        # A bigger window must not hang off the edge of the screen.
+        if ($window.Left + $window.Width -gt $wa.Right) { $window.Left = [math]::Max($wa.Left, $wa.Right - $window.Width) }
+        if ($window.Top + $window.Height -gt $wa.Bottom) { $window.Top = [math]::Max($wa.Top, $wa.Bottom - $window.Height) }
+    }
+}
+# The app's button on the taskbar doubles as a progress bar: green while it works, yellow when it waits
+# for the player or for Steam, red on a problem.
+function Set-TaskProgress($state, $value) {
+    try {
+        if (-not $window.TaskbarItemInfo) { return }
+        $window.TaskbarItemInfo.ProgressState = $state
+        if ($state -in 'Normal', 'Paused', 'Error') { $window.TaskbarItemInfo.ProgressValue = [math]::Max(0.0, [math]::Min(1.0, [double]$value)) }
+    } catch {}
 }
 
 # ---------------------------------------------------------------- building blocks for the screens
@@ -598,8 +635,9 @@ $ICONS = @{
     warn = @('warn', 'WarnBg', 'WarnFg'); error = @('error', 'ErrBg', 'ErrFg'); play = @('play', 'OkBg', 'OkFg'); settings = @('settings', 'InfoBg', 'InfoFg'); help = @('help', 'InfoBg', 'InfoFg')
 }
 # Show one screen. $v: Icon, Title, Body, Cards (names), Primary/PrimaryDo, Secondary/SecondaryDo, Foot,
-# Details (offer the details box), Approve (show the approve tick box), Overlay (Settings and the guide:
-# they don't replace the screen to go back to).
+# Details (offer the details box), Approve (show the approve tick box), Busy (show the small "working"
+# bar), Task (what the taskbar button shows: Paused or Error), Overlay (Settings and the guide: they
+# don't replace the screen to go back to).
 function Show-View($v) {
     $S.View = $v
     if (-not $v.Overlay) { $S.MainView = $v }
@@ -608,8 +646,13 @@ function Show-View($v) {
     $C.Headline.Text = $v.Title
     $C.BodyText.Text = "$($v.Body)"
     Set-Show $C.BodyText ([bool]$v.Body)
+    $C.BusyBar.IsIndeterminate = [bool]$v.Busy
+    Set-Show $C.BusyBar ([bool]$v.Busy)
     [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$($v.Title). $($v.Body)"))
     $cards = @($v.Cards)
+    if (-not $v.Overlay) {
+        if ($v.Task) { Set-TaskProgress $v.Task 1 } elseif ($cards -notcontains 'Steps') { Set-TaskProgress 'None' 0 }
+    }
     foreach ($n in 'Changes', 'Checks', 'What', 'Steps', 'Notes', 'Join', 'Settings') { Set-Show $C["Card$n"] ($cards -contains $n) }
     Set-Show $C.ApproveBox ([bool]$v.Approve)
     if ($v.Primary) { $C.PrimaryBtn.Content = $v.Primary; $C.PrimaryBtn.IsEnabled = $true }
@@ -653,6 +696,11 @@ function Fill-Notes($title) {
 }
 function Fill-Changes {
     $C.ChangesList.Children.Clear()
+    if ($S.Remote) {
+        $which = New-Text $(if ($S.Local) { "New: version $($S.Remote). You have version $($S.Local)." } else { "New: version $($S.Remote)." }) 14 'Muted' $null
+        $which.Margin = '0,0,0,10'
+        [void]$C.ChangesList.Children.Add($which)
+    }
     if (@($S.Changes).Count -eq 0) {
         [void](Add-Row $C.ChangesList 'dot' 'Muted' "Trevor updated the server's mod list or fixes." $null $null)
         return
@@ -762,11 +810,12 @@ function Enter-Step($key) {
     Set-StepState $key 'now'
     if ($key -eq 'mods') { Set-Bar -1 0 'Asking Steam which mods you still need...' 'If Steam was closed, it is being started first. Log in if it asks.' }
     else { Set-Bar -1 0 ($STEP_NAMES[$key] + '...') '' }
+    Say-Aloud $C.BarText
 }
 # done < 0 = "working, no number yet"
 function Set-Bar($done, $total, $text, $hint) {
-    if ($done -lt 0 -or $total -le 0) { $C.Bar.IsIndeterminate = $true }
-    else { $C.Bar.IsIndeterminate = $false; $C.Bar.Maximum = $total; $C.Bar.Value = $done }
+    if ($done -lt 0 -or $total -le 0) { $C.Bar.IsIndeterminate = $true; Set-TaskProgress 'Indeterminate' 0 }
+    else { $C.Bar.IsIndeterminate = $false; $C.Bar.Maximum = $total; $C.Bar.Value = $done; Set-TaskProgress 'Normal' ($done / $total) }
     $C.BarText.Text = $text
     $C.BarHint.Text = "$hint"
     Set-Show $C.BarHint ([bool]$hint)
@@ -785,7 +834,7 @@ function Get-DetailsText {
 
 # ---------------------------------------------------------------- screens
 function Show-Checking {
-    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @() }
+    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @(); Busy = $true }
 }
 function Show-Welcome {
     Fill-Checks; Fill-What
@@ -807,10 +856,13 @@ function Show-Working($title, $body) {
     Show-View @{ Icon = 'busy'; Title = $title; Body = $body; Cards = @('Steps'); Details = $true }
 }
 function Show-Ready {
-    $S.Local = Get-LocalVersion; Set-VersionText
+    if (-not $S.Demo) { $S.Local = Get-LocalVersion }
+    Set-VersionText
     $cards = @()
     if ($S.Notes.Count -gt 0) { Fill-Notes 'Good to know'; $cards += 'Notes' }
-    $v = @{ Icon = 'ok'; Title = 'You''re ready to play'; Body = 'Everything is set up and up to date.'
+    $body = 'Everything is set up and up to date.'
+    if ($S.Facts.items) { $body = "All $($S.Facts.items) mods are downloaded and up to date, and the fixes are in place." }
+    $v = @{ Icon = 'ok'; Title = 'You''re ready to play'; Body = $body
         Cards = $cards; Primary = '_Play'; PrimaryDo = 'Do-Play'; Secondary = 'How to _join'; SecondaryDo = 'Show-Guide'; Details = $true
         Foot = 'Open RV Friends before you play each time. It picks up Trevor''s changes and repairs anything a mod update undid.' }
     Show-View $v
@@ -823,22 +875,30 @@ function Show-Playing {
 }
 function Show-Partial {
     Fill-Notes 'What we know'
+    if ($S.Need -eq 'steam') {
+        # The helper couldn't reach Steam at all, so nothing is downloading yet.
+        Show-View @{ Icon = 'warn'; Title = 'Steam isn''t ready yet'
+            Body = 'The mods come through Steam, and the setup couldn''t reach it. Open Steam and log in. When you can see your Library there, press Keep going.'
+            Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Keep going'; PrimaryDo = 'Start-Setup'; Secondary = '_Close'; SecondaryDo = 'Do-Close'; Details = $true; Task = 'Paused'
+            Foot = 'Steam has to stay open while the mods download. This picks up where it left off.' }
+        return
+    }
     $n = ''
     if ($S.ProgTotal -gt 0 -and $S.ProgDone -ge 0) { $n = "$($S.ProgDone) of $($S.ProgTotal) mods are downloaded so far. " }
     Show-View @{ Icon = 'warn'; Title = 'Not finished yet: Steam is still downloading'
         Body = ($n + "Leave Steam open so it can finish (you can watch it in Steam under Downloads), then press Keep going. It only does what's left.")
-        Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Keep going'; PrimaryDo = 'Start-Setup'; Secondary = '_Close'; SecondaryDo = 'Do-Close'; Details = $true
+        Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Keep going'; PrimaryDo = 'Start-Setup'; Secondary = '_Close'; SecondaryDo = 'Do-Close'; Details = $true; Task = 'Paused'
         Foot = 'If Steam looks stuck, start the game once from Steam. It downloads missing mods too. Then quit the game and come back here.' }
 }
 function Show-NeedGame {
     Show-View @{ Icon = 'warn'; Title = 'We couldn''t find Project Zomboid'
         Body = 'If it isn''t installed yet, install it in Steam and press Try again. If it is installed, show us the folder: in Steam, right-click Project Zomboid, then Manage, then Browse local files. That folder is the one to pick.'
-        Cards = @(); Primary = '_Choose the game folder...'; PrimaryDo = 'Do-PickGame'; Secondary = '_Try again'; SecondaryDo = 'Start-Setup'; Details = $true }
+        Cards = @(); Primary = '_Choose the game folder...'; PrimaryDo = 'Do-PickGame'; Secondary = '_Try again'; SecondaryDo = 'Start-Setup'; Details = $true; Task = 'Paused' }
 }
 function Show-GameOpen {
     Show-View @{ Icon = 'warn'; Title = 'Close Project Zomboid first'
         Body = 'The setup can''t change the game while it is running. Quit the game completely. This carries on by itself as soon as the game is closed.'
-        Cards = @(); Primary = '_Try again'; PrimaryDo = 'Start-Setup'; WaitForGameClose = $true }
+        Cards = @(); Primary = '_Try again'; PrimaryDo = 'Start-Setup'; WaitForGameClose = $true; Task = 'Paused' }
 }
 function Show-Offline {
     if (Get-InstalledVersion) {
@@ -855,13 +915,13 @@ function Show-Offline {
 function Show-Problem($title, $body, $retry) {
     Fill-Notes 'What we know'
     Show-View @{ Icon = 'error'; Title = $title; Body = $body
-        Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Try again'; PrimaryDo = $retry; Secondary = '_Copy details for Trevor'; SecondaryDo = 'Do-CopyDetails'; Details = $true
+        Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Try again'; PrimaryDo = $retry; Secondary = '_Copy details for Trevor'; SecondaryDo = 'Do-CopyDetails'; Details = $true; Task = 'Error'
         Foot = 'The steps that finished stay done, so trying again is safe. Still stuck? Press Copy details and paste them in a message to Trevor.' }
 }
 function Show-UndoDone {
     Show-View @{ Icon = 'ok'; Title = 'Everything was put back'
         Body = 'The files the setup changed are back to how they were. Your Steam Workshop subscriptions were left alone; you can drop them in Steam under Workshop > Subscribed items.'
-        Cards = @(); Primary = '_Close'; PrimaryDo = 'Do-Close'; Secondary = '_Set up again'; SecondaryDo = 'Show-Welcome'; Details = $true }
+        Cards = @(); Primary = '_Close'; PrimaryDo = 'Do-Close'; Secondary = 'Set up a_gain'; SecondaryDo = 'Show-Welcome'; Details = $true }
 }
 function Show-Guide {
     Fill-Join
@@ -930,7 +990,7 @@ function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
     $S.Offline = $false
     if (Test-OldHelper) {
-        Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true }
+        Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Busy = $true }
         return
     }
     Show-Checking
@@ -1033,7 +1093,7 @@ function Start-Setup([switch]$UndoMode) {
     $installer = Join-Path $app 'installer\RVFriendsAllInOne.ps1'
     if (-not (Test-Path -LiteralPath $installer)) { Start-Download; return }
     $S.Mode = $(if ($UndoMode) { 'undo' } else { 'setup' })
-    $S.Fail = ''; $S.Need = ''; $S.Done = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.LogRest = ''
+    $S.Fail = ''; $S.Need = ''; $S.Done = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
     $S.Notes.Clear()
     $keepGet = ($S.Steps.ContainsKey('get') -and $S.Steps['get'].State -eq 'now')
     if (-not $keepGet) { $S.Lines.Clear(); $C.DetailsBox.Clear() }
@@ -1077,13 +1137,16 @@ function Read-SetupLog {
             [void]$fs.Seek($S.LogPos, 'Begin')
             $buf = New-Object byte[] ($fs.Length - $S.LogPos)
             $n = $fs.Read($buf, 0, $buf.Length)
-            $S.LogPos += $n
-            $text = $S.LogRest + [Text.Encoding]::UTF8.GetString($buf, 0, $n)
+            if ($n -le 0) { return }
+            # Whole lines only (the helper ends every message with a line break), so a line that is still
+            # being written, or a character of several bytes, is never cut in two.
+            $end = [Array]::LastIndexOf($buf, [byte]10, $n - 1)
+            if ($end -lt 0) { return }
+            $S.LogPos += ($end + 1)
+            $text = [Text.Encoding]::UTF8.GetString($buf, 0, $end + 1)
         } finally { $fs.Dispose() }
     } catch { return }
-    $parts = $text -split "\r?\n"
-    $S.LogRest = $parts[$parts.Count - 1]
-    for ($i = 0; $i -lt $parts.Count - 1; $i++) { if ($parts[$i]) { Read-SetupLine $parts[$i] } }
+    foreach ($part in ($text -split "\r?\n")) { if ($part) { Read-SetupLine $part } }
 }
 function Read-SetupLine($line) {
     $i = $line.IndexOf('|'); if ($i -lt 1) { Add-Detail $line; return }
@@ -1106,6 +1169,7 @@ function Read-SetupLine($line) {
             if ($nums.Count -ge 2) {
                 $S.ProgDone = [int]$nums[0]; $S.ProgTotal = [int]$nums[1]
                 if ($S.Step -eq 'mods') {
+                    $part = [int][math]::Floor(4 * $S.ProgDone / [math]::Max(1, $S.ProgTotal))
                     if ($S.ProgDone -ge $S.ProgTotal) { Set-Bar $S.ProgDone $S.ProgTotal "All $($S.ProgTotal) mods are downloaded and up to date" '' }
                     else {
                         Set-Bar $S.ProgDone $S.ProgTotal "Downloaded $($S.ProgDone) of $($S.ProgTotal) mods" 'Steam is downloading the rest. You can watch the speed in Steam under Downloads. Big mods can sit on one number for a while.'
@@ -1114,6 +1178,8 @@ function Read-SetupLine($line) {
                             $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true
                         }
                     }
+                    # Screen readers hear the count at each quarter, not at every single mod.
+                    if ($part -gt $S.SaidPart) { $S.SaidPart = $part; Say-Aloud $C.BarText }
                 }
             }
         }
@@ -1144,7 +1210,7 @@ function Step-Setup {
     if ($mode -eq 'undo') {
         if ($code -eq 0) {
             Remove-Item -LiteralPath (Join-Path $base 'installed.txt') -Force -ErrorAction SilentlyContinue
-            Remove-Item -LiteralPath (Get-StartupLink) -Force -ErrorAction SilentlyContinue
+            if (-not $AutoTest) { Remove-Item -LiteralPath (Get-StartupLink) -Force -ErrorAction SilentlyContinue }
             Show-UndoDone
         } elseif ($code -eq 4) { Show-View @{ Icon = 'warn'; Title = 'Close Project Zomboid first'; Body = 'Files can''t be put back while the game is running. Quit the game, then try again.'; Cards = @(); Primary = '_Try again'; PrimaryDo = 'Do-UndoNow'; Secondary = '_Cancel'; SecondaryDo = 'Start-Check' } }
         else { Show-Problem 'Undo didn''t finish' $(if ($S.Fail) { $S.Fail } else { 'Something stopped the undo before it finished.' }) 'Do-UndoNow' }
@@ -1166,7 +1232,8 @@ function Step-Setup {
         default {
             if ($S.Step) { Set-StepState $S.Step 'error' }
             $msg = $(if ($S.Fail) { $S.Fail } else { "The setup stopped unexpectedly (code $code)." })
-            Show-Problem 'Something went wrong' $msg 'Start-Setup'
+            # A file of the setup itself is missing: Try again fetches a fresh copy before it runs the setup.
+            Show-Problem 'Something went wrong' $msg $(if ($S.Need -eq 'redownload') { 'Start-Download' } else { 'Start-Setup' })
         }
     }
 }
@@ -1222,8 +1289,8 @@ function Open-Guide {
 
 # ---------------------------------------------------------------- preview screens (made-up data, nothing is changed)
 function Show-Demo($name) {
-    $S.Local = '2026.12.12.1'; $S.Remote = '2026.12.12.2'; Set-VersionText
-    $S.Notes.Clear()
+    $S.Local = '2026.12.12.1'; $S.Remote = '2026.12.20.1'; Set-VersionText
+    $S.Notes.Clear(); $S.Facts = @{ items = '449'; mods = '511' }; $S.Need = ''
     switch ($name) {
         'checking' { Show-Checking }
         'welcome'  { $S.Local = ''; Set-VersionText; Show-Welcome }
@@ -1240,17 +1307,19 @@ function Show-Demo($name) {
             Reset-Steps $false; Show-Working 'Checking your setup...' 'Making sure your mods and fixes are in place and up to date. This usually takes under a minute.'
             Enter-Step 'find'; Enter-Step 'mods'; Enter-Step 'loader'; Enter-Step 'fixes'
         }
-        'ready'    { $S.Local = '2026.12.12.2'; Show-Ready }
-        'readynotes' { $S.Local = '2026.12.12.2'; [void]$S.Notes.Add('Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says ''Invalid signature'', tell Trevor.'); Show-Ready }
+        'ready'    { $S.Local = '2026.12.20.1'; Show-Ready }
+        'readynotes' { $S.Local = '2026.12.20.1'; [void]$S.Notes.Add('Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says ''Invalid signature'', tell Trevor.'); Show-Ready }
         'playing'  { Show-Playing }
-        'partial'  { $S.ProgDone = 301; $S.ProgTotal = 449; [void]$S.Notes.Add('No progress for 15 minutes.'); Show-Partial }
+        'partial'  { $S.ProgDone = 301; $S.ProgTotal = 449; [void]$S.Notes.Add('Steam made no progress for 15 minutes, so the wait was stopped.'); Show-Partial }
+        'steam'    { $S.Need = 'steam'; Show-Partial }
         'needgame' { Show-NeedGame }
         'gameopen' { Show-GameOpen }
         'offline'  { Show-Offline }
         'problem'  {
             Reset-Steps $false; $S.Step = 'loader'; $S.Lines.Clear()
-            [void]$S.Lines.Add('Step 2 of 7: ZombieBuddy'); [void]$S.Lines.Add("  [X]  ZombieBuddy isn't downloaded yet.")
-            Show-Problem 'Something went wrong' "ZombieBuddy isn't downloaded yet. Let Steam finish downloading (Steam > Downloads), then run this again." 'Start-Setup'
+            $demoFail = 'A game file is missing (ProjectZomboid64.json). In Steam, right-click Project Zomboid, choose Properties, then Installed Files, then Verify integrity of game files. When Steam has finished, press Try again.'
+            [void]$S.Lines.Add('Step 2 of 7: ZombieBuddy (lets Viewpoint''s Java parts run)'); [void]$S.Lines.Add('  [OK] ZombieBuddy.jar already up to date'); [void]$S.Lines.Add("  [X]  $demoFail")
+            Show-Problem 'Something went wrong' $demoFail 'Start-Setup'
         }
         'details'  {
             Show-Demo 'problem'
@@ -1262,7 +1331,7 @@ function Show-Demo($name) {
         default    { Show-Welcome }
     }
 }
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'partial', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle
@@ -1276,19 +1345,27 @@ function Save-Shot($file) {
     try { $enc.Save($fs) } finally { $fs.Dispose() }
 }
 
-# Test run without a person: setup helper once as-is, once with the game folder from RVF_TEST_GAME.
+# Test run without a person. The plan lists the runs, in turn: bare = the setup helper with no game folder
+# given; download = fetch the repo first, then the same; setup = the helper with the game folder from
+# RVF_TEST_GAME; undo = the undo helper. After each run the screen it ended on is written to the
+# -AutoTest file as  run<number>|<screen title>|<need>|<failure>|<notes shown>.
+$TEST_PLAN = @($(if ($env:RVF_TEST_PLAN) { $env:RVF_TEST_PLAN -split ',' } else { 'bare', 'setup' }) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 function Step-AutoTest {
-    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -ge 3) { return }
+    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -gt $TEST_PLAN.Count) { return }
     if ($S.TestPhase -ge 1) {
-        [IO.File]::AppendAllText($AutoTest, ("run{0}|{1}|{2}|{3}`r`n" -f $S.TestPhase, $S.View.Title, $S.Need, $S.Fail), $utf8NoBom)
+        [IO.File]::AppendAllText($AutoTest, ("run{0}|{1}|{2}|{3}|{4}`r`n" -f $S.TestPhase, $S.View.Title, $S.Need, $S.Fail, ((@($S.Notes)) -join ' // ')), $utf8NoBom)
         [IO.File]::AppendAllText($AutoTest + '.details.txt', ("==== run $($S.TestPhase)`r`n" + (Get-DetailsText) + "`r`n"), $utf8NoBom)
         if ($Shot) { Save-Shot (Join-Path $Shot "autotest-run$($S.TestPhase).png") }
     }
     $S.TestPhase++
-    if ($S.TestPhase -eq 2) { $S.Settings.gameDir = "$env:RVF_TEST_GAME" }
-    if ($S.TestPhase -eq 1 -and $env:RVF_TEST_DOWNLOAD) { Start-Download }
-    elseif ($S.TestPhase -le 2) { Start-Setup }
-    else { $S.Closing = $true; $window.Close() }
+    if ($S.TestPhase -gt $TEST_PLAN.Count) { $S.Closing = $true; $window.Close(); return }
+    $S.Settings.gameDir = ''
+    switch ($TEST_PLAN[$S.TestPhase - 1]) {
+        'download' { Start-Download }
+        'setup'    { $S.Settings.gameDir = "$env:RVF_TEST_GAME"; Start-Setup }
+        'undo'     { $S.Settings.gameDir = "$env:RVF_TEST_GAME"; Start-Setup -UndoMode }
+        default    { Start-Setup }
+    }
 }
 
 # ---------------------------------------------------------------- wiring
@@ -1345,6 +1422,16 @@ $window.Add_KeyDown({
     }
 })
 $window.Add_SizeChanged({ try { Place-Actions } catch {} })
+# Once the first screen is drawn: make sure the window is really in front of the player.
+$window.Add_ContentRendered({
+    try {
+        if ($window.WindowState -eq 'Minimized') { $window.WindowState = 'Normal' }
+        if (-not $window.IsActive) { [void]$window.Activate() }
+        # Windows sometimes refuses to hand over the keyboard to a program that just started; then at
+        # least put the window on top of the others, so it isn't hiding behind them.
+        if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+    } catch {}
+})
 $window.Add_Closing({
     param($src, $ev)
     if ($S.Closing -or -not $S.Proc -or $S.Proc.HasExited) { return }
@@ -1393,6 +1480,8 @@ try {
         } catch {}
     }
     [System.Windows.Automation.AutomationProperties]::SetName($C.Logo, 'RV Friends')
+    [System.Windows.Automation.AutomationProperties]::SetName($C.BusyBar, 'Working')
+    try { $window.TaskbarItemInfo = New-Object System.Windows.Shell.TaskbarItemInfo } catch {}
     Set-Zoom
     $S.Local = Get-LocalVersion; Set-VersionText
 

@@ -3,6 +3,10 @@
 *.ps1 -text
 *.txt -text
 *.json -text
+# Our own add-on (installer/RVFriendsTBFreezeFix): its jar is approved by fingerprint, so every byte counts.
+*.jar binary
+*.info -text
+*.java -text
 *.png binary
 *.zip binary
 *.ico binary
