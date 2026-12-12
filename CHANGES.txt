@@ -1,0 +1,2 @@
+2026-12-12  First GitHub version: 449 Workshop items, 510 mods (SPMP list with Fallout picks).
+            Interface and True Ballistics fixes now patch your own copy of those mods.

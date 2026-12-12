@@ -1,0 +1,7 @@
+# Keep Windows line endings exactly as committed (cmd.exe needs CRLF in .bat files).
+*.bat -text
+*.ps1 -text
+*.txt -text
+*.json -text
+*.png binary
+*.zip binary
