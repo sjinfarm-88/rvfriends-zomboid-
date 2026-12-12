@@ -1,0 +1,727 @@
+# Checks run before a change goes out to players. GitHub runs all of them on a Windows test PC for every
+# change (.github\workflows\check.yml). The first four also run on your own PC:  powershell -File tools\check.ps1
+#   1. every script parses in this PowerShell, and is plain ASCII (Windows PowerShell 5.1 misreads
+#      other characters in files without a BOM),
+#   2. version.txt and the top entry of CHANGES.txt agree,
+#   3. the download zip holds the current RVFriends.bat,
+#   4. the only jar files in here are our own add-ons, byte for byte as tested (other authors' jars never go
+#      in), and every mod bundled in installer\ is on the mod list and installed by the setup,
+#   5. -Screens <folder>: the app draws every screen in light, dark and contrast colours (pictures saved),
+#   6. -Starts: the app window really shows, as a normal window, when it is started the way the updater
+#      (hidden) and the shortcuts (minimised) start it, and no console window is left on screen or in the
+#      taskbar. Those start-up wishes are meant for PowerShell's console and must not reach the app
+#      window. Uses the preview screens, so nothing is changed.
+#   7. -FirstStart (GitHub's test PC only): what a new player does. It unpacks the download, double-clicks
+#      RVFriends.bat, and checks that the updater and the app arrive from GitHub, the app opens by itself
+#      on its Welcome screen, both shortcuts are made, a second start bows out, closing the window ends
+#      the app, the shortcut opens it again, an update that brings a newer app is downloaded and the app
+#      replaces itself and carries on (Install is pressed by its name, as a screen reader would), and
+#      RVFriends-Undo.bat opens the Undo question. It makes the real shortcuts (and removes them again),
+#      so it refuses to run anywhere else.
+#      -StartShots <folder> keeps pictures of the whole screen from 6 and 7.
+#   8. -Access: what a screen reader and the keyboard get. It opens every preview screen and asks Windows
+#      (UI Automation, the interface Narrator uses) about each button, tick box, text box, progress bar and
+#      picture: each must have a name to read out, and each one you can act on must be reachable with
+#      the keyboard. It lists what would be read out. Uses the preview screens, so nothing is changed.
+#   9. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
+#      builds a pretend Steam library and a pretend user folder in a temporary folder, then runs: no game
+#      found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo,
+#      and checks every file the setup should have changed or put back. It runs the real setup helper, so
+#      it refuses to run on a PC that has Steam (it is meant for GitHub's test PC).
+#      -HelperShots <folder> also saves a picture of the screen each run ended on.
+#   The folders these tests make have spaces and brackets in their names, like "Program Files (x86)" and
+#   the user folder of someone called "John Smith".
+#   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
+#   run's pictures from its log when the picture download isn't reachable).
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$EchoScreens)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$fail = 0
+function Good($m) { Write-Host "  ok    $m" -ForegroundColor Green }
+function Bad($m)  { Write-Host "  FAIL  $m" -ForegroundColor Red; $script:fail++ }
+function Note($m) { Write-Host "  info  $m" -ForegroundColor Gray }
+function Check($ok, $m) { if ($ok) { Good $m } else { Bad $m } }
+function Hash256($path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
+function Read-All($path) { if (Test-Path -LiteralPath $path) { return [IO.File]::ReadAllText($path) }; return $null }
+function Put-File($path, $text) {
+    $dir = Split-Path $path -Parent
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    [IO.File]::WriteAllText($path, $text)
+}
+
+Write-Host "PowerShell $($PSVersionTable.PSVersion)"
+foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
+    $rel = $f.FullName.Substring($root.Length + 1)
+    $bytes = [IO.File]::ReadAllBytes($f.FullName)
+    if ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1) { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
+    if ($f.Extension -eq '.ps1') {
+        $toks = $null; $errs = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$toks, [ref]$errs)
+        if ($errs) { Bad "$rel does not parse: line $($errs[0].Extent.StartLineNumber): $($errs[0].Message)" } else { Good "$rel parses" }
+    }
+}
+
+$ver = ([IO.File]::ReadAllText((Join-Path $root 'version.txt'))).Trim()
+$top = (Get-Content -LiteralPath (Join-Path $root 'CHANGES.txt') -TotalCount 1)
+if ($top -match '^(\d{4}\.\d{1,2}\.\d{1,2}\.\d+)\s+\S' -and $Matches[1] -eq $ver) { Good "version.txt ($ver) matches the top of CHANGES.txt" }
+else { Bad "version.txt says $ver but CHANGES.txt starts with: $top" }
+
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $root 'download\RVFriends-Updater.zip'))
+try {
+    $e = $zip.Entries | Where-Object { $_.Name -eq 'RVFriends.bat' } | Select-Object -First 1
+    if (-not $e) { Bad 'download\RVFriends-Updater.zip has no RVFriends.bat' }
+    else {
+        $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose()
+        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'RVFriends.bat')))
+        if ($same) { Good 'the download zip holds the current RVFriends.bat' } else { Bad 'download\RVFriends-Updater.zip holds an older RVFriends.bat: rebuild the zip' }
+    }
+} finally { $zip.Dispose() }
+
+# Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
+# shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its
+# question back for every player. After rebuilding an add-on, put its new SHA-256 here.
+$OUR_JARS = @{ 'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972' }
+foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
+    $rel = $f.FullName.Substring($root.Length + 1)
+    if (-not $OUR_JARS.ContainsKey($rel)) { Bad "$rel is a jar that isn't one of ours: other authors' jars must not be in here" }
+    elseif ((Hash256 $f.FullName) -ne $OUR_JARS[$rel]) { Bad "$rel has changed: its fingerprint isn't the one written in tools\check.ps1" }
+    else { Good "$rel is our own add-on, byte for byte as tested" }
+}
+foreach ($k in @($OUR_JARS.Keys)) { if (-not (Test-Path -LiteralPath (Join-Path $root $k))) { Bad "$k is missing" } }
+$listedMods = @(([IO.File]::ReadAllText((Join-Path $root 'installer\playset-mods.txt'))).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$setupText = [IO.File]::ReadAllText((Join-Path $root 'installer\RVFriendsAllInOne.ps1'))
+foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+    $mi = Join-Path $d.FullName '42\mod.info'
+    if (-not (Test-Path -LiteralPath $mi)) { continue }
+    $modId = ("" + (Get-Content -LiteralPath $mi | Where-Object { $_ -like 'id=*' } | Select-Object -First 1) -replace '^id=', '').Trim()
+    if ($modId -ne $d.Name) { Bad "installer\$($d.Name): its mod.info says id=$modId, which must be the folder's name" }
+    elseif ($listedMods -notcontains $modId) { Bad "our mod $modId is bundled but isn't on the mod list (installer\playset-mods.txt)" }
+    elseif ($setupText -notmatch ("id\s*=\s*'" + [regex]::Escape($modId) + "'")) { Bad "our mod $modId is bundled but the setup doesn't install it (`$LOCAL_MODS in installer\RVFriendsAllInOne.ps1)" }
+    else { Good "our mod $modId is bundled, on the mod list and installed by the setup" }
+}
+
+$ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
+function Write-Pictures($folder) {
+    Add-Type -AssemblyName System.Drawing
+    $jpg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+    $q = New-Object System.Drawing.Imaging.EncoderParameters(1)
+    $q.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]82)
+    foreach ($png in (Get-ChildItem -LiteralPath $folder -Filter *.png)) {
+        $src = [System.Drawing.Image]::FromFile($png.FullName)
+        $shrink = $(if ($src.Width -gt 1400) { 2 } else { 1 })     # the app's screens are drawn at double size
+        $bmp = New-Object System.Drawing.Bitmap([int]($src.Width / $shrink), [int]($src.Height / $shrink))
+        $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'
+        $g.DrawImage($src, 0, 0, $bmp.Width, $bmp.Height); $g.Dispose(); $src.Dispose()
+        $ms = New-Object IO.MemoryStream; $bmp.Save($ms, $jpg, $q); $bmp.Dispose()
+        $b64 = [Convert]::ToBase64String($ms.ToArray())
+        for ($i = 0; $i -lt $b64.Length; $i += 3000) { Write-Host ("@@IMG|{0}|{1}" -f $png.BaseName, $b64.Substring($i, [math]::Min(3000, $b64.Length - $i))) }
+    }
+}
+if ($Screens) {
+    foreach ($t in 'light', 'dark', 'contrast') {
+        & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
+        if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+    }
+    if ($EchoScreens) { Write-Pictures $Screens }
+}
+
+# ---------------------------------------------------------------- windows on screen (used by 6, 7 and 8)
+if ($Starts -or $FirstStart -or $Access) {
+    if (-not ('RVFTest.Win32' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+namespace RVFTest {
+    public static class Win32 {
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        // Every top-level window that is on screen or in the taskbar, one entry each:
+        //   handle|process id|window class|min or open|front or back|title
+        public static string[] Visible() {
+            List<string> list = new List<string>();
+            IntPtr front = GetForegroundWindow();
+            EnumWindows(delegate(IntPtr h, IntPtr l) {
+                if (!IsWindowVisible(h)) return true;
+                StringBuilder t = new StringBuilder(512); GetWindowText(h, t, 512);
+                StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+                uint pid; GetWindowThreadProcessId(h, out pid);
+                list.Add(h.ToInt64() + "|" + pid + "|" + c + "|" + (IsIconic(h) ? "min" : "open") + "|" + (h == front ? "front" : "back") + "|" + t);
+                return true;
+            }, IntPtr.Zero);
+            return list.ToArray();
+        }
+    }
+}
+'@
+    }
+    function Get-ScreenWindows {
+        return @([RVFTest.Win32]::Visible() | ForEach-Object {
+            $part = $_ -split '\|', 6
+            [pscustomobject]@{ Handle = [long]$part[0]; ProcId = [int]$part[1]; Class = $part[2]; Min = ($part[3] -eq 'min'); Front = ($part[4] -eq 'front'); Title = $part[5] }
+        })
+    }
+    # Console windows (PowerShell's black window, or a Windows Terminal window) that are on screen or in the
+    # taskbar now and weren't there before. The app must never leave one behind.
+    $CONSOLE_KINDS = @{ 'ConsoleWindowClass' = 'a console window'; 'CASCADIA_HOSTING_WINDOW_CLASS' = 'a Windows Terminal window' }
+    function Get-NewConsoles($handlesBefore) {
+        return @(Get-ScreenWindows | Where-Object { $CONSOLE_KINDS.ContainsKey($_.Class) -and $handlesBefore -notcontains $_.Handle })
+    }
+    function Tell-Consoles($list) {
+        return (@($list | ForEach-Object { $CONSOLE_KINDS[$_.Class] + $(if ($_.Min) { ' in the taskbar' } else { ' on screen' }) + " titled '" + $_.Title + "'" }) -join '; ')
+    }
+    # The app's processes, found by a marker in their command line (the name of the test's own folder).
+    function Get-MarkedApps($mark) {
+        return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
+    }
+    function Stop-MarkedApps($mark) {
+        foreach ($proc in (Get-MarkedApps $mark)) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Milliseconds 800
+    }
+    # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
+    # and reports what Windows says about that window.
+    function Wait-AppWindow($mark, $titleLike, $seconds) {
+        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0 }
+        $waitUntil = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $waitUntil) {
+            Start-Sleep -Milliseconds 500
+            $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
+            if ($appIds.Count -eq 0) { continue }
+            $found.Started = $true
+            $own = @(Get-ScreenWindows | Where-Object { $appIds -contains $_.ProcId -and $_.Title -like 'RV Friends*' -and -not $CONSOLE_KINDS.ContainsKey($_.Class) })
+            if ($own.Count -gt 0) { $found.Title = $own[0].Title }
+            $hit = @($own | Where-Object { $_.Title -like $titleLike })
+            if ($hit.Count -eq 0) { continue }
+            Start-Sleep -Milliseconds 2000      # let the window settle before judging it
+            $again = @(Get-ScreenWindows | Where-Object { $_.Handle -eq $hit[0].Handle })
+            if ($again.Count -gt 0) {
+                $found.Seen = $true; $found.Minimized = $again[0].Min; $found.Front = $again[0].Front
+                $found.Title = $again[0].Title; $found.ProcId = $again[0].ProcId; $found.Handle = $again[0].Handle
+            }
+            break
+        }
+        return $found
+    }
+    function Tell-Window($found) {
+        if (-not $found.Started) { return 'the app did not start' }
+        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
+        if ($found.Minimized) { return 'a minimised window' }
+        return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
+    }
+    # What a screen reader gets from a window: every control that Windows reports for it through UI
+    # Automation, the interface Narrator and other screen readers use. Only the app's own controls (WPF).
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+    function Get-UiaControls($handle) {
+        $uiaTop = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+        $uiaAll = $uiaTop.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+        $uiaList = @()
+        foreach ($el in $uiaAll) {
+            try {
+                $cur = $el.Current
+                # Not the title bar (that is Windows' own), and not what this screen doesn't show: the app keeps
+                # the parts of its other screens folded away, and Windows marks those as off screen.
+                if ("$($cur.FrameworkId)" -ne 'WPF' -or $cur.IsOffscreen) { continue }
+                $uiaList += [pscustomobject]@{ Element = $el; Kind = ($cur.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Name = "$($cur.Name)".Trim()
+                    Id = "$($cur.AutomationId)"; Keys = "$($cur.AccessKey)"; Focusable = [bool]$cur.IsKeyboardFocusable; Enabled = [bool]$cur.IsEnabled; Help = "$($cur.HelpText)".Trim() }
+            } catch {}
+        }
+        return $uiaList
+    }
+    $UIA_WORDS = @{ Button = 'button'; CheckBox = 'tick box'; RadioButton = 'choice'; Hyperlink = 'link'; Edit = 'text box'; ComboBox = 'drop-down list'; Slider = 'slider'; ProgressBar = 'progress bar'; Image = 'picture' }
+    $UIA_KEYBOARD = 'Button', 'CheckBox', 'RadioButton', 'Hyperlink', 'Edit', 'ComboBox', 'Slider'
+    # Checks one window: every button, tick box, text box, progress bar and picture must have a name to be
+    # read out, and every one you can act on must be reachable with the keyboard. Says what it found.
+    function Test-Uia($handle) {
+        $audit = @{ Controls = 0; Texts = 0; Nameless = @(); Unreachable = @(); Clashes = @(); Said = @(); Focus = ''; Error = '' }
+        $keysUsed = @()
+        try {
+            $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+            foreach ($ctl in @(Get-UiaControls $handle)) {
+                if ($ctl.Kind -eq 'Text') { if ($ctl.Name) { $audit.Texts++ }; continue }
+                if (-not $UIA_WORDS.ContainsKey($ctl.Kind)) { continue }
+                $parentKind = ''
+                try { $parentKind = ($walker.GetParent($ctl.Element).Current.ControlType.ProgrammaticName -replace '^ControlType\.', '') } catch {}
+                if ($parentKind -eq 'ScrollBar') { continue }       # the arrows of a scroll bar; the keyboard scrolls without them
+                $audit.Controls++
+                $word = $UIA_WORDS[$ctl.Kind]
+                if (-not $ctl.Name) { $audit.Nameless += "a $word (id '$($ctl.Id)')"; continue }
+                if ($UIA_KEYBOARD -contains $ctl.Kind -and $ctl.Enabled -and -not $ctl.Focusable) { $audit.Unreachable += "$word '$($ctl.Name)'" }
+                if ($ctl.Keys -and $ctl.Enabled) { $keysUsed += $ctl.Keys.ToUpper() }
+                # (Windows reports Enter as the key of the button that Enter presses, and Esc likewise.)
+                $keyText = ($ctl.Keys -replace "`r", 'Enter' -replace [string][char]27, 'Esc')
+                $audit.Said += ($word + ' "' + $ctl.Name + '"' + $(if ($keyText) { ' [' + $keyText + ']' } else { '' }) + $(if ($ctl.Help) { ' (more: "' + $ctl.Help + '")' } else { '' }))
+            }
+            $audit.Clashes = @($keysUsed | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+            try {
+                $focused = [System.Windows.Automation.AutomationElement]::FocusedElement.Current
+                $audit.Focus = (($focused.ControlType.ProgrammaticName -replace '^ControlType\.', '') + ' "' + "$($focused.Name)".Trim() + '"')
+            } catch {}
+        } catch { $audit.Error = $_.Exception.Message }
+        return $audit
+    }
+    # Prints the verdict for one window and the list of what a screen reader can say there.
+    function Show-Uia($what, $audit) {
+        if ($audit.Error) { Bad "${what}: couldn't ask Windows about its controls ($($audit.Error))"; return }
+        if ($audit.Nameless.Count -gt 0) { Bad "${what}: a screen reader has no name for $($audit.Nameless -join ', ')" }
+        elseif ($audit.Unreachable.Count -gt 0) { Bad "${what}: the keyboard can't reach $($audit.Unreachable -join ', ')" }
+        elseif ($audit.Clashes.Count -gt 0) { Bad "${what}: two controls share the shortcut key Alt+$($audit.Clashes -join ', Alt+')" }
+        elseif ($audit.Texts -eq 0) { Bad "${what}: a screen reader finds no text at all" }
+        else { Good "${what}: a screen reader gets a name for each of the $($audit.Controls) controls, the keyboard reaches every one you can act on, and no shortcut key is used twice" }
+        Write-Host ("        | " + ($audit.Said -join '; '))
+        if ($audit.Focus) { Write-Host ("        | the keyboard starts on: " + $audit.Focus) }
+    }
+    # Presses a button the way a screen reader or a switch device does (by its name, without the mouse).
+    function Press-Button($handle, $name) {
+        $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Button' -and $_.Name -eq $name -and $_.Enabled })
+        if ($match.Count -eq 0) { return $false }
+        $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        return $true
+    }
+    # A picture of the whole screen, the way the player sees it (kept only when -StartShots names a folder).
+    function Save-Screen($name) {
+        if (-not $StartShots) { return }
+        try {
+            Add-Type -AssemblyName System.Drawing
+            Add-Type -AssemblyName System.Windows.Forms
+            if (-not (Test-Path -LiteralPath $StartShots)) { New-Item -ItemType Directory -Path $StartShots -Force | Out-Null }
+            $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $shot = New-Object System.Drawing.Bitmap($area.Width, $area.Height)
+            $gfx = [System.Drawing.Graphics]::FromImage($shot)
+            $gfx.CopyFromScreen($area.Left, $area.Top, 0, 0, $shot.Size); $gfx.Dispose()
+            $shot.Save((Join-Path $StartShots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png); $shot.Dispose()
+        } catch { Note "couldn't take a picture of the screen ($name): $($_.Exception.Message)" }
+    }
+}
+
+# ---------------------------------------------------------------- 6. the window shows however it is started
+if ($Starts) {
+    # The folder's name has a space in it, like the user folder of a player called "John Smith".
+    $startDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf start ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $startMark = Split-Path $startDir -Leaf
+    New-Item -ItemType Directory -Path (Join-Path $startDir 'copy') -Force | Out-Null
+    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $startDir 'copy')
+    $startArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $startDir 'copy\RVFriendsApp.ps1') + '" -Demo ready'
+    $startLog = Join-Path $startDir 'base\app-log.txt'
+    $startKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    try {
+        $env:RVF_BASE = (Join-Path $startDir 'base')
+        # Starts the app's preview each way, waits for its window, and reports what Windows says about it,
+        # plus anything the app noted about putting its window right.
+        foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
+            if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            if ($way.how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
+            else {
+                $lnk = Join-Path $startDir 'RV Friends test.lnk'
+                $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+                $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
+                Start-Process -FilePath $lnk
+            }
+            $seen = Wait-AppWindow $startMark 'RV Friends*' 60
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($way.how -eq 'shortcut') { Save-Screen 'start-from-shortcut' }
+            Stop-MarkedApps $startMark
+            Check ($seen.Seen -and -not $seen.Minimized) ($way.what + ': ' + (Tell-Window $seen))
+            if ($leftOver.Count -eq 0) { Good ($way.what + ': no console window is left on screen or in the taskbar') }
+            else { Bad ($way.what + ': it left behind ' + (Tell-Consoles $leftOver)) }
+            $appNote = ("" + (Read-All $startLog)).Trim()
+            if ($appNote) { Note ("the app's own note about that start: " + $appNote) } else { Note 'the app had nothing to put right for that start (its window opened normal and in front by itself)' }
+        }
+    } finally {
+        Stop-MarkedApps $startMark
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $startKeep)
+        Remove-Item -LiteralPath $startDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# ---------------------------------------------------------------- 7. the real first start, from the download
+if ($FirstStart) {
+    if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:GITHUB_SHA) {
+        Bad '-FirstStart double-clicks the real RVFriends.bat, which makes the real desktop and Start menu shortcuts, so it is only for GitHub''s test PC. It was skipped on this PC.'
+    } else {
+        # The app's folder for this test: next to where the real one would be, with a space in its name.
+        $fsBase = Join-Path $env:LOCALAPPDATA ('RVFriends test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $fsMark = Split-Path $fsBase -Leaf
+        $fsFrom = $fsBase + ' download'                 # where the player unpacked the download
+        $deskLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
+        $menuLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Programs, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
+        $fsKeep = @{}
+        foreach ($n in 'RVF_BASE', 'RVF_BRANCH') { $fsKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        function Read-Lnk($path) {
+            $l = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
+            return @{ Target = "$($l.TargetPath)"; Args = "$($l.Arguments)"; Style = [int]$l.WindowStyle; Icon = "$($l.IconLocation)" }
+        }
+        # Starts a .bat the way a double-click does (in a console window of its own) and waits for it to end.
+        function Invoke-Bat($bat, $seconds) {
+            $wasThere = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $batProc = Start-Process -FilePath $bat -WorkingDirectory (Split-Path $bat -Parent) -PassThru
+            $null = $batProc.Handle                 # without this, Windows PowerShell can't tell the exit code afterwards
+            Start-Sleep -Milliseconds 1500
+            $batWindows = @(Get-NewConsoles $wasThere)
+            $ran = @{ Ended = $batProc.WaitForExit($seconds * 1000); Code = $null; Console = $(if ($batWindows.Count -gt 0) { $CONSOLE_KINDS[$batWindows[0].Class] } else { '' }) }
+            if ($ran.Ended) { $ran.Code = $batProc.ExitCode } else { & taskkill.exe /PID $batProc.Id /T /F | Out-Null }
+            return $ran
+        }
+        function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
+        # Closes the app's window the way the X button does, and says whether the app then ended.
+        function Close-App($procId) {
+            $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
+            if (-not $running) { return $true }
+            [void]$running.CloseMainWindow()
+            return $running.WaitForExit(15000)
+        }
+        try {
+            # This change's files, by the exact commit under test (a branch name can lag a few minutes on GitHub).
+            $env:RVF_BASE = $fsBase; $env:RVF_BRANCH = $env:GITHUB_SHA
+            $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
+            $reachable = $false
+            foreach ($attempt in 1..12) {
+                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } } catch {}
+                Start-Sleep -Seconds 5
+            }
+            if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
+
+            # ---- what a new player does: unpack the download, double-click RVFriends.bat
+            [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $root 'download\RVFriends-Updater.zip'), $fsFrom)
+            $theBat = @(Get-ChildItem -LiteralPath $fsFrom -Recurse -Filter 'RVFriends.bat')[0].FullName
+            Write-Host "        double-clicking $theBat"
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $ran = Invoke-Bat $theBat 150
+            Check ($ran.Ended -and $ran.Code -eq 0) ('RVFriends.bat from the download ran to its end' + (Tell-Bat $ran))
+            if ($ran.Console) { Note "its own black window was $($ran.Console) on this test PC" }
+            $gotUp = Join-Path $fsBase 'Update.ps1'; $gotApp = Join-Path $fsBase 'RVFriendsApp.ps1'; $gotIco = Join-Path $fsBase 'rvfriends.ico'
+            Check ((Test-Path -LiteralPath $gotUp) -and (Hash256 $gotUp) -eq (Hash256 (Join-Path $root 'updater\Update.ps1'))) 'it fetched the updater file from GitHub, byte for byte the one in this change'
+            Check ((Test-Path -LiteralPath $gotApp) -and (Hash256 $gotApp) -eq (Hash256 $appFile)) 'the updater fetched the app file, byte for byte the one in this change'
+            Check ((Test-Path -LiteralPath $gotIco) -and (Hash256 $gotIco) -eq (Hash256 (Join-Path $root 'gui\rvfriends.ico'))) 'and the app''s icon'
+            $first = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+            Check ($first.Seen -and -not $first.Minimized) ('the app then opened by itself on its Welcome screen: ' + (Tell-Window $first))
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($leftOver.Count -eq 0) { Good 'after the first start only the app window is left: no console window on screen or in the taskbar' }
+            else { Bad ('the first start left behind ' + (Tell-Consoles $leftOver)) }
+            Save-Screen 'firststart-1-welcome'
+
+            # ---- the shortcuts the app made for next time
+            $wantArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '"'
+            foreach ($pair in @(@{ what = 'desktop'; path = $deskLnk }, @{ what = 'Start menu'; path = $menuLnk })) {
+                if (-not (Test-Path -LiteralPath $pair.path)) { Bad "the app made no $($pair.what) shortcut"; continue }
+                $l = Read-Lnk $pair.path
+                Check ($l.Target -like '*\WindowsPowerShell\v1.0\powershell.exe' -and $l.Args -eq $wantArgs -and $l.Style -eq 7 -and $l.Icon -like ($gotIco + ',*')) "the app made its $($pair.what) shortcut: it starts the app file, minimised, with our icon"
+                if ($l.Args -ne $wantArgs) { Note "that shortcut's arguments: $($l.Args)" }
+            }
+            $useLnk = $(if (Test-Path -LiteralPath $deskLnk) { $deskLnk } else { $menuLnk })
+
+            if ($first.Seen -and (Test-Path -LiteralPath $useLnk)) {
+                # ---- the shortcut pressed while the app is open: the second copy must bow out
+                $second = Start-Process -FilePath $useLnk -PassThru
+                if ($second) { $null = $second.Handle; [void]$second.WaitForExit(40000) } else { Start-Sleep -Seconds 15 }
+                Start-Sleep -Milliseconds 700
+                $appIds = @(Get-MarkedApps $fsMark | ForEach-Object { [int]$_.ProcessId })
+                $stillThere = @(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and $_.Title -like 'RV Friends - Welcome*' })
+                Check ($appIds.Count -eq 1 -and $appIds[0] -eq $first.ProcId -and $stillThere.Count -eq 1) "the shortcut pressed while the app is open: the second copy closed itself and the first window stayed ($($appIds.Count) running)"
+                $leftOver = @(Get-NewConsoles $thereBefore)
+                if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
+
+                # ---- closing the window ends the app
+                Check (Close-App $first.ProcId) 'closing the window ends the app (nothing keeps running afterwards)'
+                Stop-MarkedApps $fsMark
+
+                # ---- the next day: the player uses the shortcut
+                $fsLog = Join-Path $fsBase 'app-log.txt'
+                if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
+                $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                Start-Process -FilePath $useLnk
+                $next = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+                Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
+                $leftOver = @(Get-NewConsoles $thereBefore)
+                if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
+                else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
+                $appNote = ("" + (Read-All $fsLog)).Trim()
+                if ($appNote) { Note ("the app's own notes about that start: " + $appNote) }
+                Save-Screen 'firststart-2-shortcut'
+                if ($next.Seen) { [void](Close-App $next.ProcId) }
+            }
+            Stop-MarkedApps $fsMark
+
+            # ---- an update that brings a newer app: Install, download, the app replaces itself and carries on
+            # The copy in the RVFriends folder is made to differ (as an older app would), and this time the
+            # files come from the branch by its name, the way players get them from main.
+            $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
+            if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
+                $env:RVF_BRANCH = $branchName
+                [IO.File]::AppendAllText($gotApp, "# (made to differ from the newest app file, for the test)`r`n")
+                $olderHash = Hash256 $gotApp
+                $fsLog = Join-Path $fsBase 'app-log.txt'
+                if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
+                $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                Start-Process -FilePath $useLnk
+                $older = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+                if (-not $older.Seen) { Bad ('the older app copy started from the shortcut: ' + (Tell-Window $older)) }
+                else {
+                    Show-Uia 'the real Welcome screen' (Test-Uia $older.Handle)
+                    Check (Press-Button $older.Handle 'Install') 'the Install button can be pressed by its name, without the mouse'
+                    # The setup can't find the game on this PC, so a restarted app that carried on ends on that question.
+                    $newer = Wait-AppWindow $fsMark "RV Friends - We couldn't find Project Zomboid*" 150
+                    $newApp = Join-Path $fsBase 'app\gui\RVFriendsApp.ps1'
+                    Check ((Test-Path -LiteralPath $newApp) -and (Test-Path -LiteralPath (Join-Path $fsBase 'app\installer\RVFriendsAllInOne.ps1'))) 'Install downloaded and unpacked the setup from GitHub'
+                    Check ((Test-Path -LiteralPath $newApp) -and (Hash256 $gotApp) -eq (Hash256 $newApp) -and (Hash256 $gotApp) -ne $olderHash) 'the app replaced its own older copy with the one from the download'
+                    Check ($newer.Seen -and -not $newer.Minimized -and $newer.ProcId -ne $older.ProcId) ('it restarted itself and carried on with the setup, up to the question this PC must end on: ' + (Tell-Window $newer))
+                    $appIds = @(Get-MarkedApps $fsMark | ForEach-Object { [int]$_.ProcessId })
+                    Check ($appIds.Count -eq 1) "one copy of the app is running after the restart ($($appIds.Count) found)"
+                    $ownLnk = Join-Path $fsBase 'RV Friends Zomboid.lnk'
+                    $appNote = ("" + (Read-All $fsLog)).Trim()
+                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -like '* -Continue' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    if ($appNote) { Note ("the app's own notes: " + $appNote) }
+                    $leftOver = @(Get-NewConsoles $thereBefore)
+                    if ($leftOver.Count -eq 0) { Good 'after the restart only the app window shows: no console window on screen or in the taskbar' }
+                    else { Bad ('the restart left behind ' + (Tell-Consoles $leftOver)) }
+                    Save-Screen 'firststart-4-after-update'
+                    if ($newer.Seen) { Show-Uia 'the real "We couldn''t find Project Zomboid" screen' (Test-Uia $newer.Handle) }
+                }
+                $env:RVF_BRANCH = $env:GITHUB_SHA
+            }
+            Stop-MarkedApps $fsMark
+
+            # ---- RVFriends-Undo.bat opens the app on its Undo question
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $ran = Invoke-Bat (Join-Path $root 'RVFriends-Undo.bat') 150
+            Check ($ran.Ended -and $ran.Code -eq 0) ('RVFriends-Undo.bat ran to its end' + (Tell-Bat $ran))
+            $undoWin = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 90
+            Check ($undoWin.Seen -and -not $undoWin.Minimized) ('it opened the app on its Undo question: ' + (Tell-Window $undoWin))
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($leftOver.Count -gt 0) { Bad ('RVFriends-Undo.bat left behind ' + (Tell-Consoles $leftOver)) }
+            Save-Screen 'firststart-3-undo'
+        } catch {
+            Bad "the first-start test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+        } finally {
+            Stop-MarkedApps $fsMark
+            foreach ($lnkPath in $deskLnk, $menuLnk) {
+                # Only our test's own shortcuts (they point into the test folder).
+                try { if ((Test-Path -LiteralPath $lnkPath) -and (Read-Lnk $lnkPath).Args -like "*$fsMark*") { Remove-Item -LiteralPath $lnkPath -Force } } catch {}
+            }
+            foreach ($n in $fsKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $fsKeep[$n]) }
+            Remove-Item -LiteralPath $fsBase, $fsFrom -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+if (($Starts -or $FirstStart) -and $StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
+
+# ---------------------------------------------------------------- 8. what a screen reader and the keyboard get
+if ($Access) {
+    $accDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf access ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $accMark = Split-Path $accDir -Leaf
+    New-Item -ItemType Directory -Path (Join-Path $accDir 'copy') -Force | Out-Null
+    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $accDir 'copy')
+    $accKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    $demoLine = [regex]::Match(("" + (Read-All $appFile)), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value
+    $demoNames = @([regex]::Matches($demoLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+    if ($demoNames.Count -lt 10) { Bad "couldn't read the list of preview screens from the app file (found $($demoNames.Count))" }
+    try {
+        $env:RVF_BASE = (Join-Path $accDir 'base')
+        foreach ($demo in $demoNames) {
+            $accArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $accDir 'copy\RVFriendsApp.ps1') + '" -Demo ' + $demo
+            Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir
+            $shown = Wait-AppWindow $accMark 'RV Friends*' 60
+            if ($shown.Seen) { Show-Uia "screen '$demo'" (Test-Uia $shown.Handle) } else { Bad "screen '$demo': $(Tell-Window $shown)" }
+            Stop-MarkedApps $accMark
+        }
+    } finally {
+        Stop-MarkedApps $accMark
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $accKeep)
+        Remove-Item -LiteralPath $accDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# ---------------------------------------------------------------- 9. the app and the setup helper, start to finish
+if ($Helper) {
+    $steamHere = [bool](@('HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') | Where-Object { Test-Path $_ })
+    if ($steamHere -and $env:GITHUB_ACTIONS -ne 'true') {
+        Bad '-Helper runs the real setup helper, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
+    } else {
+        $ADDON = 'RVFriendsTBFreezeFix'
+        $addonHash = $OUR_JARS["installer\$ADDON\42\media\java\$ADDON.jar"]
+        # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
+        $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $fakeHome = Join-Path $tmp 'John Smith'                             # stands in for the player's user folder
+        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam'              # a pretend Steam library
+        $fakeGame = Join-Path $fakeLib 'steamapps\common\ProjectZomboid'
+        $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
+        $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it
+        New-Item -ItemType Directory -Path $tmp, $fakeHome, $fakeGame, $fakeWs, $bareGame -Force | Out-Null
+        function Put-Zip($path, $entryName, $text) {
+            $dir = Split-Path $path -Parent
+            if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+            $zfs = [IO.File]::Create($path)
+            try {
+                $za = New-Object IO.Compression.ZipArchive($zfs, [IO.Compression.ZipArchiveMode]::Create)
+                try { $zw = New-Object IO.StreamWriter(($za.CreateEntry($entryName)).Open()); $zw.Write($text); $zw.Dispose() } finally { $za.Dispose() }
+            } finally { $zfs.Dispose() }
+        }
+        # One run of the app, without anyone clicking: it carries out the plan and writes down the screen
+        # each run ended on as  run<n>|<screen title>|<need>|<failure>|<notes shown>.
+        function Invoke-App($name, $plan, $gameDir) {
+            $out = Join-Path $tmp "result-$name.txt"
+            $env:RVF_TEST_PLAN = $plan; $env:RVF_TEST_GAME = $gameDir
+            $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $appFile + '"'), '-AutoTest', ('"' + $out + '"'))
+            $shotDir = Join-Path $tmp "shots-$name"
+            if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
+            $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes" }
+            $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
+            $lines | ForEach-Object { Write-Host "        [$name] $_" }
+            $details = "" + (Read-All ($out + '.details.txt'))
+            ($details -split "\r?\n") | ForEach-Object { Write-Host "        | $_" }
+            if ($HelperShots -and (Test-Path -LiteralPath $shotDir)) {
+                if (-not (Test-Path -LiteralPath $HelperShots)) { New-Item -ItemType Directory -Path $HelperShots -Force | Out-Null }
+                foreach ($png in (Get-ChildItem -LiteralPath $shotDir -Filter *.png)) { Copy-Item -LiteralPath $png.FullName -Destination (Join-Path $HelperShots ("$name-" + $png.Name.Replace('autotest-', ''))) -Force }
+            }
+            return @{ Lines = $lines; Details = $details }
+        }
+        function Expect-Line($res, $n, $pattern, $what) {
+            $line = $(if ($res.Lines.Count -ge $n) { $res.Lines[$n - 1] } else { '' })
+            if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
+        }
+
+        $keep = @{}
+        foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', 'RVF_TEST_GAME', 'RVF_TEST_PLAN') { $keep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        try {
+            # The setup helper keeps the player's Zomboid folder and ZombieBuddy's approvals under the user
+            # folder; for the test that is a folder of our own, so nothing real is touched.
+            $env:USERPROFILE = $fakeHome; $env:RVF_BASE = $tmp
+            # On GitHub's test PC the app first downloads this branch the way a player's app would; elsewhere
+            # it uses a copy of this folder.
+            $branch = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } elseif ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { '' })
+            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading branch $branch like a player would" }
+            else { Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse }
+
+            # What the player had before: an older main-menu mod list and one ZombieBuddy approval.
+            $modsFile = Join-Path $fakeHome 'Zomboid\mods\default.txt'
+            $modsBefore = "VERSION = 1,`r`n`r`nmods`r`n{`r`n    mod = SomeOldMod,`r`n}`r`n`r`nmaps`r`n{`r`n    map = Muldraugh, KY,`r`n}`r`n"
+            Put-File $modsFile $modsBefore
+            $apprFile = Join-Path $fakeHome '.zombie_buddy\mod_approvals.json'
+            $apprBefore = '{"formatVersion":2,"mods":[{"id":"SomeEarlierMod","workshop_id":1234567890,"jar_hash":"00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa","decision":true,"time":"2026-11-17T20:00:00Z"}]}'
+            Put-File $apprFile $apprBefore
+
+            # ---- first start: nothing on the PC, then a game folder but no Steam
+            [IO.File]::WriteAllText((Join-Path $bareGame 'ProjectZomboid64.exe'), 'not a real game')
+            $res = Invoke-App 'first' $(if ($branch) { 'download,setup' } else { 'bare,setup' }) $bareGame
+            $all = $res.Details
+            if ($branch) {
+                $got = ("" + (Read-All (Join-Path $tmp 'app\version.txt'))).Trim()
+                Check ($got -eq $ver) "the app downloaded and unpacked version $ver from GitHub (found '$got')"
+            }
+            Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
+            Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
+
+            # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)
+            [IO.File]::WriteAllText((Join-Path $fakeGame 'ProjectZomboid64.exe'), 'not a real game')
+            $zbJar = Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\ZombieBuddy.jar'
+            Put-Zip $zbJar 'zb/Standin.class' 'stand-in for ZombieBuddy.jar'
+            Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\zbNative.dll') 'stand-in for zbNative.dll'
+            Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\42\mod.info') "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`n"
+            $tbJar = Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
+            Put-Zip $tbJar 'vtb/aiming/CrosshairOverride.class' 'stand-in for the author''s own class'
+            Put-File (Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\mod.info') "name=True Ballistics stand-in`r`nid=ViewpointTrueBallistics`r`njavaJarFile=media/java/ViewpointTrueBallistics.jar`r`n"
+            Put-File ($tbJar + '.pre-rvfriends-backup') 'a backup left behind by an older setup'
+            $tbHash = Hash256 $tbJar
+            $uiJar = Join-Path $fakeWs '3812616893\mods\ViewpointUI\42\media\java\client\ViewpointUI.jar'
+            Put-Zip $uiJar 'vpui/Standin.class' 'stand-in for a newer Interface'
+            Put-File (Join-Path $fakeWs '3812616893\mods\ViewpointUI\42\mod.info') "name=Interface stand-in`r`nid=ViewpointUI`r`njavaJarFile=media/java/client/ViewpointUI.jar`r`n"
+            $uiHash = Hash256 $uiJar
+
+            # ---- a game file is missing: a real problem, shown with what to do
+            $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Something went wrong|*|A game file is missing (ProjectZomboid64.json). In Steam,*' 'a missing game file: the app shows the problem and how to fix it'
+
+            # ---- a file of the setup itself is missing: Try again downloads a fresh copy
+            $listFile = Join-Path $tmp 'app\installer\playset-mods.txt'
+            Move-Item -LiteralPath $listFile -Destination ($listFile + '.away')
+            $res = Invoke-App 'nosetupfile' 'setup' $fakeGame; $all += $res.Details
+            Move-Item -LiteralPath ($listFile + '.away') -Destination $listFile
+            Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-mods.txt). Press Try again*' 'a missing setup file: the app offers a fresh download'
+
+            # ---- the whole setup, twice
+            $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'
+            $jsonBefore = "{`r`n    `"mainClass`": `"zombie/gameStates/MainScreenState`",`r`n    `"classpath`": [ `".`", `"projectzomboid.jar`" ],`r`n    `"vmArgs`": [`r`n        `"-Djava.awt.headless=true`",`r`n        `"-Xmx3072m`",`r`n        `"-Dzomboid.steam=1`"`r`n    ]`r`n}`r`n"
+            Put-File $jsonFile $jsonBefore
+            $batFile = Join-Path $fakeGame 'ProjectZomboid64.bat'
+            $batBefore = "@setlocal`r`n@cd /d `"%~dp0`"`r`n.\jre64\bin\java.exe -cp projectzomboid.jar zombie.gameStates.MainScreenState %1 %2`r`n"
+            Put-File $batFile $batBefore
+            $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
+
+            $zmods = Join-Path $fakeHome 'Zomboid\mods'
+            $addonJar = Join-Path $zmods "$ADDON\42\media\java\$ADDON.jar"
+            Check ((Test-Path -LiteralPath $addonJar) -and (Hash256 $addonJar) -eq $addonHash) 'the add-on is in Zomboid\mods, byte for byte'
+            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\42\mod.info")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\42\mod.info'))) 'both of our mods have their mod.info'
+            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\common")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\common'))) 'both of our mods have their (empty) common folder'
+
+            $serverList = @(("" + (Read-All $listFile)).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            $modsNow = "" + (Read-All $modsFile)
+            $ticked = @([regex]::Matches($modsNow, '(?m)^\s*mod\s*=\s*([^,\r\n]+),') | ForEach-Object { $_.Groups[1].Value.Trim() })
+            Check ($serverList.Count -gt 400 -and ($ticked -join ';') -eq ($serverList -join ';')) "the main-menu mod list is the server's list ($($ticked.Count) of $($serverList.Count) mods, same order)"
+            Check ([Array]::IndexOf($ticked, $ADDON) -gt [Array]::IndexOf($ticked, 'ViewpointTrueBallistics') -and [Array]::IndexOf($ticked, 'ViewpointTrueBallistics') -ge 0) 'the add-on is ticked, after True Ballistics'
+            Check ($modsNow -like '*map = Muldraugh, KY,*') 'the maps part of the earlier list was kept'
+            Check ((Read-All ($modsFile + '.pre-rvfriends-backup')) -eq $modsBefore) 'the earlier main-menu list is backed up'
+
+            $apprText = "" + (Read-All $apprFile)
+            $appr = $null; try { $appr = $apprText | ConvertFrom-Json } catch {}
+            $am = @(); if ($appr) { $am = @($appr.mods) }
+            $mine = @($am | Where-Object { $_.id -eq $ADDON })
+            Check ($mine.Count -eq 1 -and $mine[0].jar_hash -eq $addonHash -and $mine[0].decision -eq $true) 'ZombieBuddy has the add-on approved, by its exact fingerprint'
+            Check ($mine.Count -eq 1 -and @($mine[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0 -and $apprText -notmatch '"workshop_id"\s*:\s*null') 'the add-on''s approval carries no Workshop number (it isn''t on the Workshop)'
+            $theirs = @($am | Where-Object { $_.jar_hash -eq $tbHash })
+            Check ($theirs.Count -eq 1 -and "$($theirs[0].workshop_id)" -eq '3838190887' -and $theirs[0].decision -eq $true) 'True Ballistics'' own file is approved too, with its Workshop number'
+            Check (@($am | Where-Object { $_.jar_hash -eq $uiHash }).Count -eq 1) 'Interface''s file is approved too'
+            Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
+            Check ($am.Count -eq 4) "the second run added nothing twice ($($am.Count) approvals, 4 expected)"
+            Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
+
+            Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
+            Check (-not (Test-Path -LiteralPath ($tbJar + '.pre-rvfriends-backup'))) 'the stale True Ballistics backup was cleared away'
+            Check ((Hash256 $uiJar) -eq $uiHash) 'an Interface file our patch wasn''t made for was left exactly as it was'
+
+            Check ((Test-Path -LiteralPath (Join-Path $fakeGame 'ZombieBuddy.jar')) -and (Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and (Test-Path -LiteralPath (Join-Path $fakeGame 'zbNative.dll'))) 'ZombieBuddy''s two files are in the game folder'
+            $cfgNow = $null; try { $cfgNow = (Read-All $jsonFile) | ConvertFrom-Json } catch {}
+            Check ($cfgNow -and @($cfgNow.vmArgs)[0] -eq '-agentlib:zbNative') 'the Play button starts ZombieBuddy (ProjectZomboid64.json)'
+            Check ((Read-All ($jsonFile + '.pre-rvfriends-backup')) -eq $jsonBefore) 'the game''s launch file is backed up'
+            Check (("" + (Read-All $batFile)) -like '*zbNative*') 'Alternate Launch starts ZombieBuddy (ProjectZomboid64.bat)'
+            $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
+            Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
+
+            $second = @($res.Details -split '==== run 2')[-1]
+            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*') 'the second run found everything already done'
+
+            # ---- undo
+            $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Everything was put back|*' 'undo ends on "Everything was put back"'
+            Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and -not (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes')) -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) 'undo removed both of our mods'
+            Check ((Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo put the earlier main-menu mod list back'
+            Check ((Read-All $apprFile) -eq $apprBefore -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'undo put the earlier ZombieBuddy approvals back'
+            Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
+            Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
+            Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
+
+            Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
+            if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
+        } finally {
+            foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+        }
+    }
+}
+if ($fail) { Write-Host "$fail check(s) failed." -ForegroundColor Red; exit 1 }
+Write-Host 'All checks passed.' -ForegroundColor Green
+exit 0

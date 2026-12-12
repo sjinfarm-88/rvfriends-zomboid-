@@ -1,0 +1,49 @@
+# Tests every change on one of GitHub's Windows PCs before players get it:
+# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
+# first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
+# work, every control must have a name for screen readers and be reachable with the keyboard, and the whole
+# setup and undo must work against a pretend Steam library. Pictures of every screen are kept with the run
+# ("screens").
+name: Check the app
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the scripts and draw every screen
+        shell: powershell
+        run: |
+          # On branches made by Claude the pictures are also printed into this log, because that is the
+          # only place Claude can read them from.
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
+          else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
+      - name: A new player's first start (the download's RVFriends.bat), the window, the shortcuts
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" -EchoScreens }
+          else { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" }
+      - name: What a screen reader and the keyboard get on every screen
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./tools/check.ps1 -Access
+      - name: Download, whole setup (twice) and undo against a pretend Steam library
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens }
+          else { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" }
+      - name: Keep the pictures of every screen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: warn

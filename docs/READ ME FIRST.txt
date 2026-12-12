@@ -1,15 +1,17 @@
 JOINING TREVOR'S PROJECT ZOMBOID SERVER: "RV Friends SP Multiplayer"
 ====================================================================
 (Setup for Trevor's server RVFriendsSPMP. If you already ran an older zip
-setup, just run RVFriends.bat: it recognises what's done and skips it.)
+setup, just run RVFriends.bat: the app recognises what's done and skips it.)
 
 You need: a Windows PC, Steam, and Project Zomboid. 32 GB of RAM is strongly
 recommended (about 510 mods plus Viewpoint's 3D models). Leave plenty of free disk
 space (tens of GB) on the drive Project Zomboid is installed on, for the mods.
 
-RVFriends.bat does everything that used to be done by hand: it downloads every mod
-on Trevor's server, installs ZombieBuddy (the Java loader Viewpoint needs), applies
-our Viewpoint 0.1.7 fixes and sets the settings the group uses.
+The RV Friends app does everything that used to be done by hand: it downloads
+every mod on Trevor's server, installs ZombieBuddy (the Java loader Viewpoint
+needs), applies our Viewpoint 0.1.7 fixes and sets the settings the group uses.
+It also tells you when Trevor has changed something, shows what changed, and
+starts the game for you.
 
 
 STEP 1. INSTALL THE GAME (about 15 minutes)
@@ -21,32 +23,46 @@ STEP 1. INSTALL THE GAME (about 15 minutes)
  3. You don't need to start the game yet. Leave Steam open and logged in.
 
 
-STEP 2. RUN THE SETUP (one click, then wait)
---------------------------------------------
- 1. Download RVFriends.bat (see the link Trevor sent, or the GitHub page:
-    https://github.com/sjinfarm-88/rvfriends-zomboid- > download folder >
-    RVFriends-Updater.zip). Unzip it anywhere, e.g. your Desktop.
+STEP 2. OPEN THE RV FRIENDS APP AND PRESS INSTALL
+-------------------------------------------------
+ 1. Download RVFriends-Updater.zip (the link Trevor sent, or the GitHub page:
+    https://github.com/sjinfarm-88/rvfriends-zomboid- > download folder).
+    Unzip it anywhere, e.g. your Desktop.
  2. Make sure Project Zomboid is closed and Steam is open and logged in.
  3. Double-click  RVFriends.bat
     - If Windows says "Windows protected your PC": click More info > Run anyway.
-    - It downloads the newest setup from Trevor's GitHub page, then runs it.
-    - It asks ONE question the first time: whether to approve the server's Java
-      mods for ZombieBuddy. Press Enter (= yes). That stops the 50-odd ZombieBuddy
-      pop-ups you'd otherwise click through in game. (Say n if you'd rather click
-      them yourself.) Your answer is remembered.
-    - Then it does everything by itself: subscribes you to all of the server's
-      mods and waits while Steam downloads them (several GB the first time;
-      "Downloaded 120 of 449" counts up), installs ZombieBuddy, sets game memory
-      for your RAM, applies our fixes, ticks every server mod in the main-menu
-      Mods list and sets Viewpoint's settings.
-    - Green [OK] lines are good. A red [X] line means it stopped: send Trevor a
-      screenshot.
-    - It puts a shortcut called "RV Friends Zomboid" on your desktop. From now
-      on, use that shortcut to play: it checks for Trevor's latest changes,
-      applies them, and then offers to start the game.
- 4. Only if it says "Partly done" (Steam was slow or stuck): wait for
-    Steam > Downloads to finish and run the shortcut again.
-    It's always safe to run again; it only does what's left.
+      (You only see this once. After that you use the app's own shortcut.)
+    - A small black window appears for a few seconds, then the RV Friends app
+      opens in a normal window.
+ 4. In the app, press Install.
+    - "Before you start" shows whether Steam and the game were found and how
+      much free space you have. The mods need about 12 GB.
+    - The tick box "Approve the server's mods for me" stops the 60-odd
+      ZombieBuddy pop-ups you'd otherwise click through in game. Leave it
+      ticked unless you'd rather click them yourself.
+    - Then it does everything by itself and shows each step as it goes. The
+      long part is Steam downloading the mods ("Downloaded 120 of 449 mods"
+      counts up). You can keep using your PC.
+    - "Finish later" stops the waiting; Steam keeps downloading. Open the app
+      again later and it carries on with what's left.
+    - If it says "Steam isn't ready yet", open Steam, log in, and press
+      Keep going.
+    - If something goes wrong, the app says what and what to do. "Copy details
+      for Trevor" copies everything he needs; paste it in a message to him.
+ 5. When it says "You're ready to play", press Play.
+
+The app puts a shortcut called "RV Friends Zomboid" on your desktop and in the
+Start menu. From now on, open that before you play: it checks for Trevor's
+latest changes, shows you what's new, applies them and starts the game.
+
+Good to know about the app:
+ - Settings > "Tell me when an update is ready" shows a small Windows
+   notification when Trevor has changed something (it checks once each time
+   Windows starts; nothing keeps running).
+ - Settings > Text size makes everything bigger or smaller (also Ctrl + and
+   Ctrl -). The app follows Windows' dark mode, contrast themes and text size,
+   and works with the keyboard alone and with screen readers.
+ - "How to join the server" at the bottom of the app repeats Step 3 below.
 
 
 STEP 3. PLAY
@@ -79,7 +95,7 @@ STEP 3. PLAY
     click YES and tick remember.
  4. Make your character (HydeCo Character Creator + is on the server).
 
-Next time: double-click the "RV Friends Zomboid" desktop shortcut, then join.
+Next time: open "RV Friends Zomboid" (desktop or Start menu), press Play, then join.
 
 
 GOOD TO KNOW
@@ -88,7 +104,7 @@ GOOD TO KNOW
  - Close heavy apps (lots of browser tabs, video editors) before playing.
  - "Workshop item version is different" when joining = a mod updated on one side.
    Restart Steam and the game so you both have the newest version.
- - Always start through the "RV Friends Zomboid" shortcut. It picks up mod list
+ - Always start through the "RV Friends Zomboid" app. It picks up mod list
    changes and re-applies fixes that a Steam update undid.
  - Interface's "Interaction style" is preset to Vanilla (Viewpoint's own
    interaction menu). Change it in Options > Mods > Viewpoint Interface if you
@@ -97,15 +113,22 @@ GOOD TO KNOW
 
 TO UNDO
 -------
-Double-click RVFriends-Undo.bat (in the same download as RVFriends.bat). It puts back every file the setup changed, from the
-backups it made (files ending in .pre-rvfriends-backup). Your Workshop subscriptions
-stay; to drop them use Steam > Workshop > Browse > Subscribed Items.
+In the app: Settings > Undo the setup. It puts back every file the setup
+changed, from the backups it made (files ending in .pre-rvfriends-backup). Your
+Workshop subscriptions stay; to drop them use Steam > Workshop > Browse >
+Subscribed Items. To remove the app itself afterwards, delete the "RV Friends
+Zomboid" shortcuts and the folder %LOCALAPPDATA%\RVFriends.
 
 
 WHAT THE SETUP CHANGES (all backed up first)
 --------------------------------------------
- - Downloads: the setup itself, from github.com/sjinfarm-88/rvfriends-zomboid-,
+ - Downloads: the app and the setup, from github.com/sjinfarm-88/rvfriends-zomboid-,
    into %LOCALAPPDATA%\RVFriends (it checks for a newer version each time).
+   The app is plain PowerShell showing a window, both part of Windows: there is
+   no program to install.
+ - Shortcuts: "RV Friends Zomboid" on the desktop and in the Start menu. Only if
+   you switch on "Tell me when an update is ready": one more in your Startup
+   folder, "RV Friends update check".
  - Steam Workshop: subscribes to the items in installer\playset-items.txt
    (Trevor's server list). Uses the game's own steam_api64.dll; nothing else is downloaded.
  - Game folder (...\steamapps\common\ProjectZomboid):
@@ -122,10 +145,11 @@ WHAT THE SETUP CHANGES (all backed up first)
      Spongie's Clothing, Spongie's Open Jackets, Every Texture Optimized:
        re-saves about 220 clothing mask images in a format Viewpoint 0.1.7 can
        read (originals kept as .pre-vp017-backup).
-     True Ballistics: changes one file inside your copy of its jar,
-       only in the exact 1.4.9 version (stops a hard game freeze when
-       the gun's kick throws the sight to an impossible spot; original kept
-       next to it; a newer True Ballistics is left alone);
+     True Ballistics: nothing in it is changed any more. If an earlier setup
+       changed one file inside your copy of its jar (our old freeze fix), the
+       jar goes back to the author's original, from the backup made at the
+       time. The freeze fix is now our own small mod (RVFriendsTBFreezeFix,
+       below);
      Nick's Rideable Elevators: adds NRE_zz_RVFriends_NoPanelScan.lua from
        the download (removes two white dots Viewpoint shows on screen near
        elevator buttons, and some lag indoors; elevators still work).
@@ -134,6 +158,13 @@ WHAT THE SETUP CHANGES (all backed up first)
        and door barricades in 3D in the right place, and stops a base-game
        right-click menu error). It isn't on the Workshop, and it's on the
        server's mod list, so every player needs it. Undo removes it;
+     mods\RVFriendsTBFreezeFix: our own small add-on from the download. It
+       stops a hard game freeze that True Ballistics can hit when the gun's
+       kick throws the sight to an impossible spot. ZombieBuddy applies it
+       while the game runs; no file of True Ballistics is changed, so a Steam
+       update of True Ballistics can't remove the fix. It isn't on the
+       Workshop, and it's on the server's mod list, so every player needs it.
+       Its source code is in the same folder. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;
@@ -144,8 +175,9 @@ WHAT THE SETUP CHANGES (all backed up first)
        Elevators floor signs off.
  - ZombieBuddy approvals (only if you answered yes):
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
-     Java mod file on the server list, by its SHA-256 fingerprint (the same
-     fingerprint ZombieBuddy's pop-up shows). Only those exact files are allowed;
-     anything new or changed still pops up. Undo puts the file back.
+     Java mod file on the server list (our own add-on included), by its
+     SHA-256 fingerprint (the same fingerprint ZombieBuddy's pop-up shows).
+     Only those exact files are allowed; anything new or changed still pops
+     up. Undo puts the file back.
  It never touches saves or Steam settings. Every script is plain text; read
  them on the GitHub page or in %LOCALAPPDATA%\RVFriends\app.
