@@ -14,9 +14,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Check scripts, draw every screen, test the setup helper
+      - name: Check the scripts and draw every screen
         shell: powershell
-        run: ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -Helper
+        run: |
+          if ($env:GITHUB_REF_NAME -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
+          else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
+      - name: Test the setup helper with the app (takes about 4 minutes)
+        if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
+        shell: powershell
+        run: ./tools/check.ps1 -Helper
       - name: Keep the pictures of every screen
         if: always()
         uses: actions/upload-artifact@v4

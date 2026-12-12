@@ -9,7 +9,9 @@
 #      first run must end on "couldn't find Project Zomboid", second (with a pretend game folder) on a
 #      clear problem screen. Uses a temporary folder; touches nothing of a real setup, but it does write
 #      the RVFriendsFixes mod into Zomboid\mods, so only use -Helper on a test PC.
-param([string]$Screens = '', [switch]$Helper)
+#   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
+#   run's pictures from its log when the picture download isn't reachable).
+param([string]$Screens = '', [switch]$Helper, [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -18,7 +20,7 @@ function Good($m) { Write-Host "  ok    $m" -ForegroundColor Green }
 function Bad($m)  { Write-Host "  FAIL  $m" -ForegroundColor Red; $script:fail++ }
 
 Write-Host "PowerShell $($PSVersionTable.PSVersion)"
-foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File -Include *.ps1, *.bat | Where-Object { $_.FullName -notmatch '\\\.git\\' })) {
+foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     $bytes = [IO.File]::ReadAllBytes($f.FullName)
     if ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1) { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
@@ -52,6 +54,21 @@ if ($Screens) {
     foreach ($t in 'light', 'dark', 'contrast') {
         & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
         if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+    }
+}
+if ($Screens -and $EchoScreens) {
+    Add-Type -AssemblyName System.Drawing
+    $jpg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+    $q = New-Object System.Drawing.Imaging.EncoderParameters(1)
+    $q.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]82)
+    foreach ($png in (Get-ChildItem -LiteralPath $Screens -Filter *.png)) {
+        $src = [System.Drawing.Image]::FromFile($png.FullName)
+        $bmp = New-Object System.Drawing.Bitmap([int]($src.Width / 2), [int]($src.Height / 2))
+        $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'
+        $g.DrawImage($src, 0, 0, $bmp.Width, $bmp.Height); $g.Dispose(); $src.Dispose()
+        $ms = New-Object IO.MemoryStream; $bmp.Save($ms, $jpg, $q); $bmp.Dispose()
+        $b64 = [Convert]::ToBase64String($ms.ToArray())
+        for ($i = 0; $i -lt $b64.Length; $i += 3000) { Write-Host ("@@IMG|{0}|{1}" -f $png.BaseName, $b64.Substring($i, [math]::Min(3000, $b64.Length - $i))) }
     }
 }
 if ($Helper) {
