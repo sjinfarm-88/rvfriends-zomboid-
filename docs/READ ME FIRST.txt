@@ -156,8 +156,9 @@ WHAT THE SETUP CHANGES (all backed up first)
  - Your Zomboid folder (C:\Users\<you>\Zomboid):
      mods\RVFriendsFixes: Trevor's own fix mod from the download (draws window
        and door barricades in 3D in the right place, and stops a base-game
-       right-click menu error). It isn't on the Workshop, and it's on the
-       server's mod list, so every player needs it. Undo removes it;
+       right-click menu error, and keeps pump shotguns and revolvers from
+       wasting rounds in multiplayer). It isn't on the Workshop, and it's on
+       the server's mod list, so every player needs it. Undo removes it;
      mods\RVFriendsTBFreezeFix: our own small add-on from the download. It
        stops a hard game freeze that True Ballistics can hit when the gun's
        kick throws the sight to an impossible spot. ZombieBuddy applies it

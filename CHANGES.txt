@@ -1,3 +1,7 @@
+2026.12.12.8  Fix for pump shotguns and revolvers wasting rounds in multiplayer
+  - You need this update: the fix is in Trevor's fix mod (RVFriendsFixes), and every player's game needs it
+  - Pump shotguns, lever and bolt actions and revolvers no longer chamber an extra round after each shot, and no longer throw out the shell you just loaded when you close them
+  - The cause was the archery mod Fletcher: it kept the server from knowing whether you were opening or closing the action, so the server did a full rack both times
 2026.12.12.7  Held items look right on the inventory 3D character
   - You need this update to join: the new mod "RVFriends Held Items Fix" is on the server's list
   - In the Viewpoint inventory screen, what your character holds was often drawn at the wrong size or in the wrong place (a giant toolbox, huge knives and swords, bombs, cooking tools), held bags showed the wrong model or nothing, and gun scopes were missing. It now looks the way it does on you in the world
