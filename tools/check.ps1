@@ -1024,8 +1024,13 @@ public static class StandInSteam {
                                 Check ($starterSaid -match ('LAUNCHER vmArg \(args\) \d+: ' + [regex]::Escape($WANT_READER) + '\r?\n') -and $gameSaid -match ('GAME java-options=.*' + [regex]::Escape($WANT_READER))) '  the stand-in for ProjectZomboid64.exe took the reader from its start line and gave it to its Java as an option'
                                 Check ((Same-Folder $starterFolder $hsGame) -and $starterSaid -match [regex]::Escape("LAUNCHER forgets JDK_JAVA_OPTIONS (it held: $WANT_OPTIONS)") -and $gameSaid -match 'GAME arguments=\r?\n') '  it was started in the game folder, with JDK_JAVA_OPTIONS for its server, and with nothing behind the "--"'
                                 Check ($gameSaid -match 'RESULT 1 finished last=status@Done' -and $gameSaid -match 'GAME agent-threads=1') '  hosting in that game, the server gets through all 40 downloads'
+                                # The stand-in game stays until the reader has written down all it read (a real game
+                                # stays open anyway), so what is in the file now is all there will be.
                                 $hsKept = "" + (Read-All (Join-Path $hsCache 'coop-server-stderr.txt'))
-                                Check ((Count-Text $hsKept '(2095) : Install library folder not found') -eq 40 -and $hsKept -match 'reading its error output \(agent \d+\.\d+\.\d+, premain\)') '  and its error messages are kept next to coop-console.txt, under a heading that says the reader came in when the game started (premain)'
+                                $hsKeptDownloads = Count-Text $hsKept '(2095) : Install library folder not found'
+                                $hsKeptHeading = $hsKept -match 'reading its error output \(agent \d+\.\d+\.\d+, premain\)'
+                                $hsKeptLength = $hsKept.Length
+                                Check ($hsKeptDownloads -eq 40 -and $hsKeptHeading) ('  and its error messages are kept next to coop-console.txt, under a heading that says the reader came in when the game started (premain)' + $(if ($hsKeptDownloads -ne 40 -or -not $hsKeptHeading) { " (kept: $hsKeptDownloads of 40 downloads in $hsKeptLength characters; that heading is " + $(if ($hsKeptHeading) { 'there' } else { 'NOT there' }) + '; the game said: ' + (@($gameSaid -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | ') + ')' } else { '' }))
                             } else {
                                 Check ($pressed -and $after.Seen -and $ranOut -and $starterSaid -match 'LAUNCHER Java runs inside process' -and $starterSaid -notmatch 'vmArg \(args\)') 'the same game, with a Java that can''t load add-ons: the app starts it with nothing on its start line'
                                 Check ($gameSaid -match 'RESULT 1 stuck last=status@Downloaded 15 of 40' -and $gameSaid -match 'GAME agent-threads=0') ('  and hosting in it stops after 15 downloads, which is what the reader is there to prevent' + $(if ($gameSaid -notmatch 'RESULT 1 stuck') { ' (it said: ' + (($starterSaid + $gameSaid) -replace "`r?`n", ' | ') + ')' } else { '' }))
@@ -1332,8 +1337,15 @@ if ($HostAgent) {
             if ($said -notmatch 'RESULT 1 finished') { Note ($said -replace "`r?`n", ' | '); Note ('' + (Read-All (Join-Path $haDir ($runName + '-out.txt.err')))) }
             Check ($said -match 'GAME agent-threads=1' -and $said -match 'status@Done agent-threads=0') '  the add-on runs in the game, and nothing of it runs in the server'
             Check ($said -match '\[RVFriends\] Host agent \d+\.\d+\.\d+: reading the hosted server''s error output') '  the game''s own log gets one line that says so'
+            # The stand-in game stays until the add-on has written down all it read, so the file is whole now.
             $kept = Read-All (Join-Path $haDir ($runName + '\coop-server-stderr.txt'))
-            Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept '(2095) : Install library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  every error message of the server is kept next to coop-console.txt (coop-server-stderr.txt)'
+            $keptWhole = (Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept '(2095) : Install library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20
+            Check $keptWhole '  every error message of the server is kept next to coop-console.txt (coop-server-stderr.txt)'
+            if (-not $keptWhole) {
+                $keptDownloads = Count-Text $kept '(2095) : Install library folder not found'
+                $keptLength = ('' + $kept).Length
+                Note ("kept: $keptDownloads of 40 downloads in $keptLength characters; the game said: " + (@($said -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | '))
+            }
             Check ((Count-Text $kept 'reading its error output') -eq 1 -and $kept -match ('reading its error output \(agent \d+\.\d+\.\d+, ' + $how + '\)')) "  under one heading, which says how the add-on came into the game ($how)"
             Check ((Count-Text (Read-All (Join-Path $haDir ($runName + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
             return $kept

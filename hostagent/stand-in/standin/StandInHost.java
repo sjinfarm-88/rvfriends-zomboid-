@@ -22,6 +22,11 @@ import zombie.network.CoopMaster;
  * game-pid.txt once Java runs, hosting-N.txt when the Nth server was started. And everything it
  * says is kept in game-says.txt there as well, for a game whose output nobody collects (one
  * that was started by the app's Host a game button).
+ *
+ * The real game stays open long after its server has started. This stand-in is at its end as
+ * soon as its server is, and a game that ends takes the add-on's threads with it, also the
+ * one that is still writing down what it read from the server. So before it says that it is
+ * done, it stays until the add-on has finished that copy (see readersAtWork).
  */
 public class StandInHost {
     public static void main(String[] args) throws Exception {
@@ -71,6 +76,11 @@ public class StandInHost {
                 say("RESULT " + t + " finished last=" + CoopMaster.instance.lastStatus);
             }
         }
+        long stayedFrom = System.currentTimeMillis();
+        while (readersAtWork() > 0 && System.currentTimeMillis() - stayedFrom < 30000L) {
+            Thread.sleep(20);
+        }
+        say("GAME add-on readers still at work=" + readersAtWork() + " (stayed " + (System.currentTimeMillis() - stayedFrom) + " ms for them)");
         int agentThreads = 0;
         for (Thread t : Thread.getAllStackTraces().keySet()) {
             if (t.getName().equals("RVFriends host agent")) {
@@ -80,6 +90,21 @@ public class StandInHost {
         say("GAME agent-threads=" + agentThreads);
         System.out.flush();
         mark("game-done.txt", "done");
+    }
+
+    /**
+     * How many of the add-on's readers are still at work. The add-on reads each server in a
+     * thread named "RVFriends host agent: server <pid>", which ends when the server's error
+     * output has ended and all of it is written down.
+     */
+    private static int readersAtWork() {
+        int readers = 0;
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            if (t.isAlive() && t.getName().startsWith("RVFriends host agent: server ")) {
+                readers++;
+            }
+        }
+        return readers;
     }
 
     private static void say(String line) {
