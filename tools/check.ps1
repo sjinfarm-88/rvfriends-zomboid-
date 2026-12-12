@@ -1232,7 +1232,10 @@ if ($Helper) {
             Check ($theirs.Count -eq 1 -and "$($theirs[0].workshop_id)" -eq '3838190887' -and $theirs[0].decision -eq $true) 'True Ballistics'' own file is approved too, with its Workshop number'
             Check (@($am | Where-Object { $_.jar_hash -eq $uiHash }).Count -eq 1) 'Interface''s file is approved too'
             Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
-            Check ($am.Count -eq 4) "the second run added nothing twice ($($am.Count) approvals, 4 expected)"
+            $held = @($am | Where-Object { $_.id -eq 'RVFriendsHeldItemsFix' })
+            $heldHash = $OUR_JARS['installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar']
+            Check ($held.Count -eq 1 -and $held[0].jar_hash -eq $heldHash -and $held[0].decision -eq $true -and @($held[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the Held Items Fix approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 5) "the second run added nothing twice ($($am.Count) approvals, 5 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
