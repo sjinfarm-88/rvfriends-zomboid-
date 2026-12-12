@@ -9,6 +9,10 @@
 #      downloads the repo into %LOCALAPPDATA%\RVFriends\app.
 #   3. Runs the setup (installer\RVFriendsAllInOne.ps1 -Gui) as a hidden helper and shows its progress.
 #   4. Offers a Play button (starts the game through Steam).
+#   5. On the PC that hosts the server (the one that has Zomboid\Server\RVFriendsSPMP.ini) it also offers
+#      Host a game. The game's own Host button starts its server as a separate java.exe with a fixed list
+#      of options, and ZombieBuddy isn't on it, so that server would run without the mods' Java parts.
+#      Host a game starts the game with one extra environment variable that only that java.exe reads.
 # Everything stays in %LOCALAPPDATA%\RVFriends. Source: https://github.com/sjinfarm-88/rvfriends-zomboid-
 #
 # Switches: -Background  check quietly and show a Windows notification if an update is ready (optional
@@ -34,6 +38,17 @@ $ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
 $PAGE_URL    = "https://github.com/$REPO"
 $PZ_APP  = '108600'
 $MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
+# Host a game (host PC only). The server that the game's Host button starts is a child java.exe; it takes
+# over the game's environment, and java.exe adds whatever JDK_JAVA_OPTIONS holds to its own options. The
+# game itself (ProjectZomboid64.exe) never reads that variable. So the game is started with it set, for
+# that one process and nowhere else on the PC. deny-new: the server loads only the Java mods that were
+# already approved in the game, and never stops to ask (nobody could answer it).
+$HOST_JAVA_OPTIONS = '-agentlib:zbNative=policy=deny-new'
+$HOST_SERVER_FILE  = 'Zomboid\Server\RVFriendsSPMP.ini'      # under the user folder; only the host PC has it
+$HOST_FOOT      = 'Hosting for the group? Press Host a game, not Play. It starts the game so that the server you host loads the mods'' Java parts too (ZombieBuddy). Then choose Host on the game''s main menu, as usual.'
+$HOST_OPEN_FOOT = 'Project Zomboid is open. To host, quit the game first, then press Host a game. Your server gets the mods'' Java parts only when the game was started with that button.'
+$HOST_STEAM_ASK_SEC      = 45      # how long the app waits for a Steam it opened itself before it asks instead
+$HOST_STEAM_ASK_OPEN_SEC = 15      # the same for a Steam that was open already but shows nobody logged in
 $base    = $(if ($env:RVF_BASE) { $env:RVF_BASE } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
 $app     = Join-Path $base 'app'
 $selfHome = Join-Path $base 'RVFriendsApp.ps1'      # the copy the shortcuts start
@@ -114,6 +129,11 @@ function Get-GameFolder($steam) {
     return $null
 }
 function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) }
+# The PC that hosts the server is the one that has the server's settings file (the setup helper uses the
+# same test). Only there the app offers Host a game.
+function Test-HostPc {
+    try { return [bool](Test-Path -LiteralPath (Join-Path $env:USERPROFILE $HOST_SERVER_FILE)) } catch { return $false }
+}
 # True when this running file is the copy in the RVFriends folder, the one the shortcuts start (and not a
 # test copy somewhere else).
 function Test-AtHome {
@@ -553,6 +573,7 @@ $S = @{
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
+    IsHost = $false; HostFrom = $null; SteamAskAt = $null; SteamOkCount = 0
 }
 function Save-Settings {
     try { [IO.File]::WriteAllText((Join-Path $base 'settings.json'), ($S.Settings | ConvertTo-Json), $utf8NoBom) } catch {}
@@ -650,7 +671,11 @@ function Show-View($v) {
     Set-Show $C.BodyText ([bool]$v.Body)
     $C.BusyBar.IsIndeterminate = [bool]$v.Busy
     Set-Show $C.BusyBar ([bool]$v.Busy)
-    [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$($v.Title). $($v.Body)"))
+    # What a screen reader says for the headline: the title, then the text under it (no second full stop
+    # after a title that already ends its sentence, like "Is Steam ready?" or "Checking for updates...").
+    $headSays = "$($v.Title)"
+    if ($headSays -notmatch '[.?!]$') { $headSays += '.' }
+    [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$headSays $($v.Body)").Trim())
     $cards = @($v.Cards)
     if (-not $v.Overlay) {
         if ($v.Task) { Set-TaskProgress $v.Task 1 } elseif ($cards -notcontains 'Steps') { Set-TaskProgress 'None' 0 }
@@ -858,7 +883,7 @@ function Show-Working($title, $body) {
     Show-View @{ Icon = 'busy'; Title = $title; Body = $body; Cards = @('Steps'); Details = $true }
 }
 function Show-Ready {
-    if (-not $S.Demo) { $S.Local = Get-LocalVersion }
+    if (-not $S.Demo) { $S.Local = Get-LocalVersion; $S.IsHost = Test-HostPc }
     Set-VersionText
     $cards = @()
     if ($S.Notes.Count -gt 0) { Fill-Notes 'Good to know'; $cards += 'Notes' }
@@ -867,13 +892,17 @@ function Show-Ready {
     $v = @{ Icon = 'ok'; Title = 'You''re ready to play'; Body = $body
         Cards = $cards; Primary = '_Play'; PrimaryDo = 'Do-Play'; Secondary = 'How to _join'; SecondaryDo = 'Show-Guide'; Details = $true
         Foot = 'Open RV Friends before you play each time. It picks up Trevor''s changes and repairs anything a mod update undid.' }
+    # On the host PC the second button is Host a game (the guide for joining stays one click away, below).
+    if ($S.IsHost) { $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT }
     Show-View $v
     Update-PlayButton
 }
 function Show-Playing {
-    Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid...'
+    $v = @{ Icon = 'play'; Title = 'Starting Project Zomboid...'
         Body = 'Steam is opening the game. The first start takes a few minutes while about 500 mods load. Then: Join > Favorites > RV Friends SP Multiplayer.'
         Cards = @(); Primary = '_Close this window'; PrimaryDo = 'Do-Close'; Secondary = 'How to _join'; SecondaryDo = 'Show-Guide' }
+    if ($S.IsHost) { $v.Foot = 'Going to host for the group? A game started with Play hosts without the mods'' Java parts. Quit the game, open RV Friends again and press Host a game.' }
+    Show-View $v
 }
 function Show-Partial {
     Fill-Notes 'What we know'
@@ -904,10 +933,15 @@ function Show-GameOpen {
 }
 function Show-Offline {
     if (Get-InstalledVersion) {
-        Show-View @{ Icon = 'warn'; Title = 'Couldn''t check for updates'
+        $v = @{ Icon = 'warn'; Title = 'Couldn''t check for updates'
             Body = 'There is no connection to Trevor''s page right now. You can still play with the setup you already have.'
             Cards = @(); Primary = '_Play'; PrimaryDo = 'Do-Play'; Secondary = '_Try again'; SecondaryDo = 'Start-Check'
             Foot = 'If Trevor changed the server since your last update, you may not be able to join until you are back online.' }
+        if (-not $S.Demo) { $S.IsHost = Test-HostPc }
+        # On the host PC: Host a game takes the place of Try again (Check for updates, below, does the same).
+        if ($S.IsHost) { $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT + ' To look for updates again, press Check for updates below.' }
+        Show-View $v
+        Update-PlayButton
     } else {
         Show-View @{ Icon = 'warn'; Title = 'No internet connection'
             Body = 'The setup has to be downloaded from Trevor''s page first, and we can''t reach it. Check your internet connection, then try again.'
@@ -951,6 +985,180 @@ function Update-PlayButton {
     $S.LastGame = $run
     if ($run) { $C.PrimaryBtn.Content = 'The game is running'; $C.PrimaryBtn.IsEnabled = $false }
     else { $C.PrimaryBtn.Content = $S.View.Primary; $C.PrimaryBtn.IsEnabled = $true }
+    if ($S.View.SecondaryDo -eq 'Do-Host') {
+        # A second copy of the game must not be started, and a game that is already open can't be made
+        # ready for hosting afterwards: say so where the hint for hosting stands.
+        $C.SecondaryBtn.IsEnabled = (-not $run)
+        $C.FootNote.Text = $(if ($run) { $HOST_OPEN_FOOT } else { "$($S.View.Foot)" })
+        Set-Show $C.FootNote ([bool]$C.FootNote.Text)
+    }
+}
+
+# ---------------------------------------------------------------- Host a game (host PC only)
+# The game folder as far as the app knows it now: the one from Settings, the one the last setup run found,
+# or the one Steam's own lists point to.
+function Get-GameDirNow {
+    foreach ($known in "$($S.Settings.gameDir)", "$($S.Facts.game)") {
+        $folder = $known.TrimEnd('\')
+        if ($folder -and (Test-Path -LiteralPath (Join-Path $folder 'ProjectZomboid64.exe'))) { return $folder }
+    }
+    return (Get-GameFolder (Get-SteamPath))
+}
+# Starts a program in its own folder. It gets this app's environment without PowerShell's own start-up
+# note (that is of no use to it, and whatever it starts would take the note over too), plus one more
+# variable when one is given. That variable exists for the started program only, nowhere else on the PC.
+function Start-Program($exePath, $inFolder, $varName, $varValue) {
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $exePath
+    $startInfo.WorkingDirectory = $inFolder
+    $startInfo.UseShellExecute = $false
+    if ($startInfo.EnvironmentVariables.ContainsKey('PSExecutionPolicyPreference')) { $startInfo.EnvironmentVariables.Remove('PSExecutionPolicyPreference') }
+    if ($varName) { $startInfo.EnvironmentVariables[$varName] = $varValue }
+    $started = [Diagnostics.Process]::Start($startInfo)
+    try { $started.Dispose() } catch {}
+}
+# Steam as far as this PC shows it: 'closed' (no Steam program is running), 'ready' (it is running, and its
+# own notes in the registry name that running program and a logged-in user) or 'open' (it is running and
+# nothing more is known: still starting, at its log-in window, or its notes can't be read).
+# Steam keeps those notes under ActiveProcess: pid is its own process, ActiveUser is the account that is
+# logged in and 0 while nobody is. A Steam that was closed by force leaves both behind, which is why the
+# process named there must be one that is running now.
+function Get-SteamState {
+    $steamNow = @(Get-Process -Name 'steam' -ErrorAction SilentlyContinue)
+    if ($steamNow.Count -eq 0) { return 'closed' }
+    try {
+        $act = Get-ItemProperty -Path 'HKCU:\Software\Valve\Steam\ActiveProcess' -ErrorAction Stop
+        if ([int64]$act.ActiveUser -ne 0 -and (@($steamNow | ForEach-Object { [int64]$_.Id }) -contains [int64]$act.pid)) { return 'ready' }
+    } catch {}
+    return 'open'
+}
+# While the app waits for Steam (looked at every two seconds). The game follows by itself once Steam's
+# notes have said three times in a row that someone is logged in: a Steam that is just starting after it
+# was closed by force shows its new process next to the OLD account for a moment, and one look could
+# land on that. The game is never started on a guess: started before Steam is ready it carries on without
+# Steam (SteamUtils.init in the game's code), which means without the Workshop mods. When Steam's notes
+# stay silent, the app asks the person at the PC instead.
+function Step-HostSteam {
+    if ((Get-SteamState) -eq 'ready') { $S.SteamOkCount++ } else { $S.SteamOkCount = 0 }
+    if ($S.SteamOkCount -ge 3) {
+        Write-AppLog 'host: Steam shows someone logged in now'
+        Start-HostGame
+    } elseif (-not $S.View.SteamAsk -and $S.SteamAskAt -and (Get-Date) -ge $S.SteamAskAt) {
+        Write-AppLog 'host: Steam still shows nobody logged in, asking instead'
+        Show-HostSteamAsk
+    }
+}
+function Show-Hosting {
+    $C.NotesList.Children.Clear()
+    $C.NotesTitle.Text = 'Good to know'
+    [void](Add-Row $C.NotesList 'info' 'InfoFg' 'If a small ZombieBuddy window asks about a mod, choose Yes and tick remember before you host.' 'Your server loads only the Java mods you have approved that way. It never asks by itself.' $null)
+    [void](Add-Row $C.NotesList 'info' 'InfoFg' 'Started the game from Steam instead?' 'Then the server you host runs without those parts. Quit the game and press Host a game here.' $null)
+    Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid for hosting...'
+        Body = 'The game is opening. On the main menu choose Host, pick RVFriendsSPMP and start it, as usual. Because you started the game here, your server loads the mods'' Java parts too (ZombieBuddy).'
+        Cards = @('Notes'); Primary = '_Close this window'; PrimaryDo = 'Do-Close' }
+}
+# $openedIt: the app started Steam itself just now (otherwise Steam was open but showed nobody logged in).
+function Show-HostSteam($openedIt) {
+    $v = @{ Icon = 'busy'; Title = 'Opening Steam first...'
+        Body = 'The game needs Steam, and Steam was closed. It is starting now. Log in if it asks. The game starts by itself as soon as Steam is ready.'
+        Cards = @(); Busy = $true; Primary = '_Cancel'; PrimaryDo = 'Do-HostBack'; WaitForSteam = $true; Task = 'Paused' }
+    if (-not $openedIt) {
+        $v.Title = 'Waiting for Steam...'
+        $v.Body = 'The game needs Steam, and Steam doesn''t show anyone logged in yet. Log in to Steam if it asks. The game starts by itself as soon as Steam is ready.'
+    }
+    Show-View $v
+}
+# Steam has been open for a while and its notes don't say that someone is logged in: the person at the
+# PC can see what Steam is doing, so ask. (The game still follows by itself if the notes turn up.)
+function Show-HostSteamAsk {
+    Show-View @{ Icon = 'help'; Title = 'Is Steam ready?'
+        Body = 'We can''t tell whether Steam has finished starting. Look at Steam: when you can see your Library there, press Start the game. If Steam is still loading or asks you to log in, finish that first.'
+        Cards = @(); Primary = 'Start the _game'; PrimaryDo = 'Do-HostAnyway'; Secondary = '_Cancel'; SecondaryDo = 'Do-HostBack'; WaitForSteam = $true; SteamAsk = $true; Task = 'Paused'
+        Foot = 'A game that starts before Steam is ready runs without Steam, and so without the mods.' }
+}
+function Show-HostTrouble($what) {
+    if ($what -eq 'game') {
+        Show-View @{ Icon = 'warn'; Title = 'We couldn''t find the game folder'
+            Body = 'Show us where Project Zomboid is, then press Host a game again. In Steam: right-click Project Zomboid, then Manage, then Browse local files. That folder is the one to pick.'
+            Cards = @(); Primary = '_Choose the game folder...'; PrimaryDo = 'Do-PickGame'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Task = 'Paused' }
+    } elseif ($what -eq 'steam') {
+        Show-View @{ Icon = 'warn'; Title = 'Open Steam first'
+            Body = 'The game needs Steam, and Steam is closed. We couldn''t open it for you. Open Steam and log in. When you can see your Library there, press Try again.'
+            Cards = @(); Primary = '_Try again'; PrimaryDo = 'Do-Host'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Details = $true; Task = 'Paused' }
+    } else {
+        Show-View @{ Icon = 'warn'; Title = 'The mod loader isn''t in the game folder'
+            Body = 'Hosting needs ZombieBuddy''s two files in the game folder (ZombieBuddy.jar and zbNative.dll), and at least one of them is missing. Press Repair and the setup puts them back. Then press Host a game again.'
+            Cards = @(); Primary = '_Repair'; PrimaryDo = 'Start-Setup'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Details = $true; Task = 'Paused' }
+    }
+}
+function Do-HostBack { if ($S.HostFrom) { Show-View $S.HostFrom; Update-PlayButton } else { Start-Check } }
+# The game folder, once ZombieBuddy's two files are in it. Otherwise nothing, after showing what is missing
+# (a server started without them could not start at all). The "$null =" keeps anything those screens
+# might hand back out of this function's answer.
+function Get-HostGameDir {
+    $gameDir = Get-GameDirNow
+    if (-not $gameDir) { $null = Show-HostTrouble 'game'; return $null }
+    $lacking = @('ZombieBuddy.jar', 'zbNative.dll' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $gameDir $_)) })
+    if ($lacking.Count -gt 0) {
+        $null = Add-Detail ("Host a game: not in the game folder: " + ($lacking -join ', ') + "  ($gameDir)")
+        $null = Show-HostTrouble 'loader'
+        return $null
+    }
+    return $gameDir
+}
+# Host a game was pressed (or Try again on a screen that followed it). The game needs Steam with someone
+# logged in. When Steam shows that, the game starts at once. When Steam is closed the app opens it first.
+# In between (Steam is open but shows nobody logged in) it waits, and asks if that lasts.
+function Do-Host {
+    if ($S.Demo -or $S.Proc) { return }
+    if ($S.View -and $S.View.SecondaryDo -eq 'Do-Host') { $S.HostFrom = $S.View }
+    if (Test-GameRunning) { Do-HostBack; return }
+    if (-not (Get-HostGameDir)) { return }
+    $S.SteamOkCount = 0
+    $steamState = Get-SteamState
+    Write-AppLog "host: Host a game was pressed, Steam is $steamState"
+    if ($steamState -eq 'ready') { Start-HostGame; return }
+    if ($steamState -eq 'open') {
+        $S.SteamAskAt = (Get-Date).AddSeconds($HOST_STEAM_ASK_OPEN_SEC)
+        Show-HostSteam $false
+        return
+    }
+    $steamDir = Get-SteamPath
+    $steamExe = $(if ($steamDir) { Join-Path $steamDir 'steam.exe' } else { '' })
+    if ($steamExe -and (Test-Path -LiteralPath $steamExe)) {
+        try {
+            Start-Program $steamExe $steamDir $null $null
+            $S.SteamAskAt = (Get-Date).AddSeconds($HOST_STEAM_ASK_SEC)
+            Write-AppLog 'host: Steam was closed, so it was started first'
+            Show-HostSteam $true
+            return
+        } catch { Add-Detail ("Host a game: Steam is closed and couldn't be started: " + $_.Exception.Message) }
+    } else { Add-Detail 'Host a game: Steam is closed, and steam.exe was not found to start it' }
+    Show-HostTrouble 'steam'
+}
+# Start the game was pressed on the question screen: the person at the PC says that Steam is ready.
+function Do-HostAnyway {
+    if ($S.Demo -or $S.Proc) { return }
+    if ((Get-SteamState) -eq 'closed') { Do-Host; return }      # Steam was closed in the meantime: open it again first
+    Write-AppLog 'host: starting on the word of the person at the PC that Steam is ready'
+    Start-HostGame
+}
+# Starts the game the way Steam's Play button does (the same program, in the game folder, with the settings
+# from ProjectZomboid64.json), plus the one variable for the server it will host.
+function Start-HostGame {
+    if ($S.Demo -or $S.Proc) { return }
+    if (Test-GameRunning) { Do-HostBack; return }
+    $gameDir = Get-HostGameDir
+    if (-not $gameDir) { return }
+    try {
+        Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir 'JDK_JAVA_OPTIONS' $HOST_JAVA_OPTIONS
+    } catch {
+        Add-Detail ("Host a game: couldn't start the game: " + $_.Exception.Message)
+        Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $_.Exception.Message) 'Do-Host'
+        return
+    }
+    Write-AppLog "host: started the game for hosting from $gameDir"
+    Show-Hosting
 }
 
 # ---------------------------------------------------------------- talking to GitHub (never blocks the window)
@@ -1294,7 +1502,7 @@ function Open-Guide {
 # ---------------------------------------------------------------- preview screens (made-up data, nothing is changed)
 function Show-Demo($name) {
     $S.Local = '2026.12.12.1'; $S.Remote = '2026.12.20.1'; Set-VersionText
-    $S.Notes.Clear(); $S.Facts = @{ items = '449'; mods = '511' }; $S.Need = ''
+    $S.Notes.Clear(); $S.Facts = @{ items = '449'; mods = '511' }; $S.Need = ''; $S.IsHost = $false
     switch ($name) {
         'checking' { Show-Checking }
         'welcome'  { $S.Local = ''; Set-VersionText; Show-Welcome }
@@ -1314,6 +1522,10 @@ function Show-Demo($name) {
         'ready'    { $S.Local = '2026.12.20.1'; Show-Ready }
         'readynotes' { $S.Local = '2026.12.20.1'; [void]$S.Notes.Add('Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says ''Invalid signature'', tell Trevor.'); Show-Ready }
         'playing'  { Show-Playing }
+        'host'     { $S.Local = '2026.12.20.1'; $S.IsHost = $true; Show-Ready }
+        'hosting'  { Show-Hosting }
+        'hoststeam' { Show-HostSteam $true }
+        'hostask'  { Show-HostSteamAsk }
         'partial'  { $S.ProgDone = 301; $S.ProgTotal = 449; [void]$S.Notes.Add('Steam made no progress for 15 minutes, so the wait was stopped.'); Show-Partial }
         'steam'    { $S.Need = 'steam'; Show-Partial }
         'needgame' { Show-NeedGame }
@@ -1335,7 +1547,7 @@ function Show-Demo($name) {
         default    { Show-Welcome }
     }
 }
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle
@@ -1468,6 +1680,7 @@ $timer.Add_Tick({
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
             elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Start-Setup }
             elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Start-Check }
+            elseif ($S.View.WaitForSteam) { Step-HostSteam }
             elseif ($S.View.PrimaryDo -eq 'Do-Install' -and $S.Tick % 16 -eq 0) { Fill-Checks }
         }
     } catch {
@@ -1493,6 +1706,7 @@ try {
     try { $window.TaskbarItemInfo = New-Object System.Windows.Shell.TaskbarItemInfo } catch {}
     Set-Zoom
     $S.Local = Get-LocalVersion; Set-VersionText
+    if (-not $isPreview) { $S.IsHost = Test-HostPc }
 
     if ($Shot -and -not (Test-Path -LiteralPath $Shot)) { New-Item -ItemType Directory -Path $Shot -Force | Out-Null }
     if ($AutoTest) {

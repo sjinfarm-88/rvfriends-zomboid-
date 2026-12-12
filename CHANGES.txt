@@ -1,3 +1,7 @@
+2026.12.12.4  A Host a game button for the PC that hosts the server
+  - Nothing changes for players: this update only adds a button on the PC that hosts
+  - On that PC the app now shows Host a game next to Play. It starts the game so that the server it hosts loads the mods' Java parts too (ZombieBuddy), which the game's own Host button leaves out
+  - If Steam is closed, Host a game opens it first and starts the game once Steam is ready
 2026.12.12.3  The True Ballistics freeze fix is now its own small mod
   - You need this update to join: the new mod "RVFriends True Ballistics Freeze Fix" is on the server's list
   - The fix no longer changes True Ballistics itself, so a Steam update of that mod can't undo it
