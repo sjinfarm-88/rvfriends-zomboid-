@@ -92,6 +92,7 @@ $MAIN_MENU_MODS = @(
 $LOCAL_MODS = @(
     @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
+    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
     @{ id = 'RVFriendsReloadTrace'; what = 'logs gun reload steps so a reload bug can be traced' }
 )
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false

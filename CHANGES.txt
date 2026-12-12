@@ -1,3 +1,7 @@
+2026.12.12.7  Held items look right on the inventory 3D character
+  - You need this update to join: the new mod "RVFriends Held Items Fix" is on the server's list
+  - In the Viewpoint inventory screen, what your character holds was often drawn at the wrong size or in the wrong place (a giant toolbox, huge knives and swords, bombs, cooking tools), held bags showed the wrong model or nothing, and gun scopes were missing. It now looks the way it does on you in the world
+  - It only changes that 3D character, nothing in the game itself. ZombieBuddy may ask once about the new mod: choose Yes and tick remember
 2026.12.12.6  A small diagnostics mod for the gun reload bug
   - You need this update to join: the new mod "RVFriends Reload Trace" is on the server's list
   - It only writes lines to the game's log when a gun is loaded, pumped or fired, so Trevor can find out why guns sometimes chamber extra rounds or won't reload. It changes nothing in the game

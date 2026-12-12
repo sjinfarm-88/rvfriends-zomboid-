@@ -165,6 +165,11 @@ WHAT THE SETUP CHANGES (all backed up first)
        update of True Ballistics can't remove the fix. It isn't on the
        Workshop, and it's on the server's mod list, so every player needs it.
        Its source code is in the same folder. Undo removes it;
+     mods\RVFriendsHeldItemsFix: our own small ZombieBuddy add-on from the
+       download. It makes what your character holds look right on the 3D
+       character in the Viewpoint inventory screen (right size and place,
+       held bags, gun scopes). Nothing else in the game changes. It's on
+       the server's mod list, so every player needs it. Undo removes it;
      mods\RVFriendsReloadTrace: our own small diagnostics mod from the
        download. It only writes lines to the game's log when a gun is
        loaded, pumped or fired, to track down a reload bug; it changes
