@@ -185,23 +185,6 @@ Add-Type -AssemblyName System.Xaml
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-# The shortcut and the updater start this process "hidden" or "minimised", so that PowerShell's own
-# console window never shows. Windows keeps that wish and applies it to the first normal window the
-# process opens, which would be the app window: it would stay invisible, or sit minimised on the taskbar
-# (Windows does this once per process; see "STARTF_USESHOWWINDOW" in Microsoft's ShowWindow notes).
-# So the wish is used up here, on an empty window that is off the screen and gone again at once.
-function Use-UpStartWish {
-    try {
-        $hp = New-Object System.Windows.Interop.HwndSourceParameters('RV Friends start')
-        $hp.WindowStyle = 0x10C00000            # WS_VISIBLE + WS_CAPTION: the kind of window the wish applies to
-        $hp.ExtendedWindowStyle = 0x08000080    # WS_EX_NOACTIVATE + WS_EX_TOOLWINDOW: no focus, no taskbar button
-        $hp.PositionX = -32000; $hp.PositionY = -32000; $hp.Width = 1; $hp.Height = 1
-        $hs = New-Object System.Windows.Interop.HwndSource($hp)
-        $hs.Dispose()
-    } catch { Write-AppLog ("start wish: " + $_.Exception.Message) }
-}
-if (-not $env:RVF_TEST_KEEP_WISH) { Use-UpStartWish }   # RVF_TEST_KEEP_WISH: test runs only, shows what happens without this
-
 function Show-Fatal($err) {
     $msg = if ($err -is [System.Management.Automation.ErrorRecord]) { $err.Exception.Message + "`n(line " + $err.InvocationInfo.ScriptLineNumber + ")" } else { "$err" }
     Write-AppLog ("FATAL " + $msg)
@@ -919,9 +902,11 @@ function Show-Problem($title, $body, $retry) {
         Foot = 'The steps that finished stay done, so trying again is safe. Still stuck? Press Copy details and paste them in a message to Trevor.' }
 }
 function Show-UndoDone {
+    $cards = @()
+    if ($S.Notes.Count -gt 0) { Fill-Notes 'Good to know'; $cards += 'Notes' }
     Show-View @{ Icon = 'ok'; Title = 'Everything was put back'
         Body = 'The files the setup changed are back to how they were. Your Steam Workshop subscriptions were left alone; you can drop them in Steam under Workshop > Subscribed items.'
-        Cards = @(); Primary = '_Close'; PrimaryDo = 'Do-Close'; Secondary = 'Set up a_gain'; SecondaryDo = 'Show-Welcome'; Details = $true }
+        Cards = $cards; Primary = '_Close'; PrimaryDo = 'Do-Close'; Secondary = 'Set up a_gain'; SecondaryDo = 'Show-Welcome'; Details = $true }
 }
 function Show-Guide {
     Fill-Join
@@ -1422,14 +1407,19 @@ $window.Add_KeyDown({
     }
 })
 $window.Add_SizeChanged({ try { Place-Actions } catch {} })
-# Once the first screen is drawn: make sure the window is really in front of the player.
+# Once the first screen is drawn: make sure the window is really in front of the player. The shortcut and
+# the updater start this process minimised or hidden (to keep PowerShell's console out of sight). On the
+# Windows versions tested that does not reach this window (tools\check.ps1 -Starts), but Windows doesn't
+# promise it, so a window that opened minimised or behind the others is put right here, and noted in the log.
 $window.Add_ContentRendered({
     try {
-        if ($window.WindowState -eq 'Minimized') { $window.WindowState = 'Normal' }
+        $openedAs = "$($window.WindowState)"; $openedActive = $window.IsActive
+        if ($openedAs -eq 'Minimized') { $window.WindowState = 'Normal' }
         if (-not $window.IsActive) { [void]$window.Activate() }
         # Windows sometimes refuses to hand over the keyboard to a program that just started; then at
         # least put the window on top of the others, so it isn't hiding behind them.
         if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+        if ($openedAs -eq 'Minimized' -or -not $openedActive) { Write-AppLog "start: the window opened as $openedAs, in front: $openedActive; now in front: $($window.IsActive)" }
     } catch {}
 })
 $window.Add_Closing({

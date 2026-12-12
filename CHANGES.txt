@@ -1,3 +1,9 @@
+2026.12.12.3  The True Ballistics freeze fix is now its own small mod
+  - You need this update to join: the new mod "RVFriends True Ballistics Freeze Fix" is on the server's list
+  - The fix no longer changes True Ballistics itself, so a Steam update of that mod can't undo it
+  - Your True Ballistics file goes back to the author's original
+  - If ZombieBuddy asks about "RVFriends True Ballistics Freeze Fix" or "True Ballistics Unofficial Update" when the game starts, choose Yes and tick remember
+  - When Steam is closed or logged out, the app now says "Steam isn't ready yet" instead of showing an error
 2026.12.12.2  RV Friends is now a real app window
   - A window walks you through the first install, with progress you can read
   - It tells you when Trevor has an update and shows what changed before you update

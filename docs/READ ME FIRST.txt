@@ -45,6 +45,8 @@ STEP 2. OPEN THE RV FRIENDS APP AND PRESS INSTALL
       counts up). You can keep using your PC.
     - "Finish later" stops the waiting; Steam keeps downloading. Open the app
       again later and it carries on with what's left.
+    - If it says "Steam isn't ready yet", open Steam, log in, and press
+      Keep going.
     - If something goes wrong, the app says what and what to do. "Copy details
       for Trevor" copies everything he needs; paste it in a message to him.
  5. When it says "You're ready to play", press Play.
@@ -143,10 +145,11 @@ WHAT THE SETUP CHANGES (all backed up first)
      Spongie's Clothing, Spongie's Open Jackets, Every Texture Optimized:
        re-saves about 220 clothing mask images in a format Viewpoint 0.1.7 can
        read (originals kept as .pre-vp017-backup).
-     True Ballistics: changes one file inside your copy of its jar,
-       only in the exact 1.4.9 version (stops a hard game freeze when
-       the gun's kick throws the sight to an impossible spot; original kept
-       next to it; a newer True Ballistics is left alone);
+     True Ballistics: nothing in it is changed any more. If an earlier setup
+       changed one file inside your copy of its jar (our old freeze fix), the
+       jar goes back to the author's original, from the backup made at the
+       time. The freeze fix is now our own small mod (RVFriendsTBFreezeFix,
+       below);
      Nick's Rideable Elevators: adds NRE_zz_RVFriends_NoPanelScan.lua from
        the download (removes two white dots Viewpoint shows on screen near
        elevator buttons, and some lag indoors; elevators still work).
@@ -155,6 +158,13 @@ WHAT THE SETUP CHANGES (all backed up first)
        and door barricades in 3D in the right place, and stops a base-game
        right-click menu error). It isn't on the Workshop, and it's on the
        server's mod list, so every player needs it. Undo removes it;
+     mods\RVFriendsTBFreezeFix: our own small add-on from the download. It
+       stops a hard game freeze that True Ballistics can hit when the gun's
+       kick throws the sight to an impossible spot. ZombieBuddy applies it
+       while the game runs; no file of True Ballistics is changed, so a Steam
+       update of True Ballistics can't remove the fix. It isn't on the
+       Workshop, and it's on the server's mod list, so every player needs it.
+       Its source code is in the same folder. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;
@@ -165,8 +175,9 @@ WHAT THE SETUP CHANGES (all backed up first)
        Elevators floor signs off.
  - ZombieBuddy approvals (only if you answered yes):
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
-     Java mod file on the server list, by its SHA-256 fingerprint (the same
-     fingerprint ZombieBuddy's pop-up shows). Only those exact files are allowed;
-     anything new or changed still pops up. Undo puts the file back.
+     Java mod file on the server list (our own add-on included), by its
+     SHA-256 fingerprint (the same fingerprint ZombieBuddy's pop-up shows).
+     Only those exact files are allowed; anything new or changed still pops
+     up. Undo puts the file back.
  It never touches saves or Steam settings. Every script is plain text; read
  them on the GitHub page or in %LOCALAPPDATA%\RVFriends\app.

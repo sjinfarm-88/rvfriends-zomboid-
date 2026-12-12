@@ -17,7 +17,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to install and nothing unsigned to run, so there is no new antivirus or SmartScreen prompt after the first double-click, and every line of it can be read here.
 
-- First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads.
+- First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads. If Steam is closed or logged out it says so ("Steam isn't ready yet") and carries on from there once Steam is open.
 - Updates: "An update is ready" with what's new (from `CHANGES.txt`), then Update now. Optional Windows notification at start-up (Settings).
 - Play button, a short guide for joining the server, Undo, and "Copy details for Trevor" when something goes wrong.
 - Accessibility: every control works from the keyboard (Tab, Enter, Alt + underlined letter, F5 to check again, Ctrl + and Ctrl - for size), has a name for screen readers, and screen changes are announced. Follows Windows' dark mode, contrast themes and text size. Nothing is shown by colour alone.
@@ -32,14 +32,18 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. `-Gui` makes it report to the app. |
 | `installer/playset-items.txt`, `playset-mods.txt` | The server's Workshop items and mod IDs. |
 | `installer/RVFriendsFixes/` | Our own local fix mod (3D barricades for Viewpoint, right-click menu fix). |
+| `installer/RVFriendsTBFreezeFix/` | Our own ZombieBuddy add-on: stops the True Ballistics aim freeze without changing any file of True Ballistics. The jar and its source. |
 | `installer/NRE_zz_RVFriends_NoPanelScan.lua` | Our add-on file for Nick's Rideable Elevators (switches off its panel scan under Viewpoint). |
-| `installer/patches/*.json` | Fixes for two other authors' mods, stored as a change list only (see below). |
+| `installer/patches/*.json` | A fix for another author's mod (Viewpoint - Interface), stored as a change list only (see below). |
 | `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
-| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change. `tools/make_icon.py` draws the icon. |
+| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, and the whole setup and undo run against a pretend Steam library. `tools/make_icon.py` draws the icon. |
 | `RVFriends-Undo.bat` | Opens the app on its Undo question (also under Settings in the app). |
 
 ## Other authors' mods
 
-No file from another author's mod is stored here. Viewpoint - Interface and True Ballistics (Unofficial Update) don't grant permission to share modified copies, so each fix is a list of steps that changes one class inside the player's own Workshop copy. It is applied only when that copy is the exact version the fix was made for, checked by SHA-1 of the jar and SHA-256 of the class, and the original jar is kept next to it. All mods are downloaded by Steam from the Workshop.
+No file from another author's mod is stored here, and `tools/check.ps1` fails if a jar that isn't ours turns up. All mods are downloaded by Steam from the Workshop.
+
+- **Viewpoint - Interface** doesn't grant permission to share modified copies, so its fix is a list of steps that changes one class inside the player's own Workshop copy. It is applied only when that copy is the exact version the fix was made for, checked by SHA-1 of the jar and SHA-256 of the class, and the original jar is kept next to it.
+- **True Ballistics (Unofficial Update)** is not changed at all. Its aim-freeze fix is our own add-on, `installer/RVFriendsTBFreezeFix`, which ZombieBuddy applies in memory while the game runs. A True Ballistics jar that an earlier version of this setup changed is put back to the author's original from its backup.
 
 Recoil & ADS is never patched (its licence forbids it).

@@ -7,9 +7,9 @@
 #   4. the only jar files in here are our own add-ons, byte for byte as tested (other authors' jars never go
 #      in), and every mod bundled in installer\ is on the mod list and installed by the setup,
 #   5. -Screens <folder>: the app draws every screen in light, dark and contrast colours (pictures saved),
-#   6. -Starts: the app window really shows when it is started the way the updater and the shortcuts start
-#      it (hidden, and minimised). Windows would otherwise keep the window hidden: see Use-UpStartWish in
-#      the app. Uses the preview screens, so nothing is changed.
+#   6. -Starts: the app window really shows, as a normal window, when it is started the way the updater
+#      (hidden) and the shortcuts (minimised) start it. Those start-up wishes are meant for PowerShell's
+#      console and must not reach the app window. Uses the preview screens, so nothing is changed.
 #   7. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
 #      builds a pretend Steam library and a pretend user folder in a temporary folder, then runs: no game
 #      found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo,
@@ -126,10 +126,11 @@ if ($Starts) {
     $startArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $startDir 'copy\RVFriendsApp.ps1') + '" -Demo ready'
     function Get-StartedApps { return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$startMark*" }) }
     # Starts the app's preview the given way, waits for a window titled "RV Friends...", and reports what
-    # Windows says about it. -KeepWish switches the app's workaround off, to show what it is there for.
-    function Test-Start($how, [switch]$KeepWish) {
+    # Windows says about it, plus anything the app noted about putting its window right.
+    function Test-Start($how) {
         $env:RVF_BASE = (Join-Path $startDir 'base')
-        $env:RVF_TEST_KEEP_WISH = $(if ($KeepWish) { '1' } else { $null })
+        $startLog = Join-Path $startDir 'base\app-log.txt'
+        if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
         if ($how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
         else {
             $lnk = Join-Path $startDir 'RV Friends test.lnk'
@@ -137,8 +138,8 @@ if ($Starts) {
             $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
             Start-Process -FilePath $lnk
         }
-        $r = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false }
-        $until = (Get-Date).AddSeconds($(if ($KeepWish) { 20 } else { 60 }))
+        $r = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Log = '' }
+        $until = (Get-Date).AddSeconds(60)
         while ((Get-Date) -lt $until) {
             Start-Sleep -Milliseconds 500
             $apps = Get-StartedApps
@@ -154,17 +155,17 @@ if ($Starts) {
             }
         }
         foreach ($a in (Get-StartedApps)) { Stop-Process -Id $a.ProcessId -Force -ErrorAction SilentlyContinue }
-        $env:RVF_BASE = $null; $env:RVF_TEST_KEEP_WISH = $null
+        $env:RVF_BASE = $null
         Start-Sleep -Milliseconds 800
+        $r.Log = ("" + (Read-All $startLog)).Trim()
         return $r
     }
-    function Tell-Start($r) { return $(if (-not $r.Started) { 'the app did not start' } elseif (-not $r.Seen) { 'no window on screen' } elseif ($r.Minimized) { 'a minimised window' } else { 'a normal window' + $(if ($r.Front) { ', in front' } else { '' }) }) }
-    $s = Test-Start 'hidden'
-    Check ($s.Seen -and -not $s.Minimized) ("started hidden, the way the updater starts it: " + (Tell-Start $s))
-    $s = Test-Start 'shortcut'
-    Check ($s.Seen -and -not $s.Minimized) ("started from a minimised shortcut, like the desktop shortcut: " + (Tell-Start $s))
-    Note ("for comparison, with the app's workaround switched off, a hidden start gives: " + (Tell-Start (Test-Start 'hidden' -KeepWish)))
-    Note ("for comparison, with the app's workaround switched off, the shortcut gives: " + (Tell-Start (Test-Start 'shortcut' -KeepWish)))
+    function Tell-Start($r) { return $(if (-not $r.Started) { 'the app did not start' } elseif (-not $r.Seen) { 'no window on screen' } elseif ($r.Minimized) { 'a minimised window' } else { 'a normal window' + $(if ($r.Front) { ', in front' } else { ', not in front' }) }) }
+    foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
+        $s = Test-Start $way.how
+        Check ($s.Seen -and -not $s.Minimized) ($way.what + ': ' + (Tell-Start $s))
+        if ($s.Log) { Note ("the app's own note about that start: " + $s.Log) } else { Note 'the app had nothing to put right for that start (its window opened normal and in front by itself)' }
+    }
     Remove-Item -LiteralPath $startDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
@@ -246,7 +247,7 @@ if ($Helper) {
                 Check ($got -eq $ver) "the app downloaded and unpacked version $ver from GitHub (found '$got')"
             }
             Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
-            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
             Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
 
             # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)
@@ -267,14 +268,14 @@ if ($Helper) {
 
             # ---- a game file is missing: a real problem, shown with what to do
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
-            Expect-Line $res 1 'run1|Something went wrong||A game file is missing (ProjectZomboid64.json)*' 'a missing game file: the app shows the problem and how to fix it'
+            Expect-Line $res 1 'run1|Something went wrong|*|A game file is missing (ProjectZomboid64.json). In Steam,*' 'a missing game file: the app shows the problem and how to fix it'
 
             # ---- a file of the setup itself is missing: Try again downloads a fresh copy
             $listFile = Join-Path $tmp 'app\installer\playset-mods.txt'
             Move-Item -LiteralPath $listFile -Destination ($listFile + '.away')
             $res = Invoke-App 'nosetupfile' 'setup' $fakeGame; $all += $res.Details
             Move-Item -LiteralPath ($listFile + '.away') -Destination $listFile
-            Expect-Line $res 1 'run1|Something went wrong|redownload|playset-mods.txt is missing from the setup*' 'a missing setup file: the app offers a fresh download'
+            Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-mods.txt). Press Try again*' 'a missing setup file: the app offers a fresh download'
 
             # ---- the whole setup, twice
             $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'

@@ -11,20 +11,39 @@ Players pick up any change on `main` the next time they open the RV Friends app,
      - Fixed doors that looked open when they were shut
    ```
 3. Bump `version.txt` (date plus a counter, e.g. `2026.12.12.2`).
-4. Commit to `main`. GitHub then runs `tools/check.ps1` on a Windows PC (Actions tab, "Check the app"): scripts must parse in Windows PowerShell 5.1, `version.txt` must match the top of `CHANGES.txt`, and the app must draw every screen. Pictures of every screen are attached to the run as "screens".
+4. Commit to `main`. GitHub then runs `tools/check.ps1` on a Windows PC (Actions tab, "Check the app"); see "Tests" below. Pictures of every screen are attached to the run as "screens".
 
-If `installer/RVFriendsFixes` changes, copy the whole folder from `Zomboid\mods\RVFriendsFixes`.
+## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`)
+
+They are not on the Workshop, so the setup copies them into each player's `Zomboid\mods`, and their ids are on the mod list. When one changes, copy its whole folder from `Zomboid\mods\<name>` (the empty `common` folder can't be stored here; the setup makes it).
+
+- `RVFriendsTBFreezeFix` has a jar. ZombieBuddy approves a jar by its fingerprint and the setup pre-approves exactly the bundled one, so after rebuilding it put the new SHA-256 in `$OUR_JARS` in `tools/check.ps1`. The check fails for a jar it doesn't know: other authors' jars must never be stored here.
+- A new mod of ours needs three things: its folder in `installer/`, a line in `$LOCAL_MODS` at the top of `installer/RVFriendsAllInOne.ps1`, and its id in `installer/playset-mods.txt` (it comes from the server ini). The check looks for all three.
 
 ## The app (`gui/RVFriendsApp.ps1`)
 
 One PowerShell file that shows a WPF window. The shortcuts start the copy in `%LOCALAPPDATA%\RVFriends`; when an update brings a newer app file, the app replaces that copy and restarts itself before running the setup. Keep the file plain ASCII.
 
-- Preview a screen without changing anything: `powershell -File gui\RVFriendsApp.ps1 -Demo welcome` (also `update`, `working`, `ready`, `partial`, `problem`, `needgame`, `gameopen`, `offline`, `settings`, `guide`). Add `-Theme dark` or `-Theme contrast`.
+- Preview a screen without changing anything: `powershell -File gui\RVFriendsApp.ps1 -Demo welcome` (also `checking`, `update`, `working`, `ready`, `partial`, `steam`, `problem`, `needgame`, `gameopen`, `offline`, `undone`, `settings`, `guide`; F6 steps through them). Add `-Theme dark` or `-Theme contrast`.
 - Save pictures of every screen: `-Shot C:\some\folder`.
-- The app starts the installer with `-Gui -LogFile ...`; the installer then writes one `TAG|text` line per message (`STEP`, `OK`, `WARN`, `FAIL`, `PROGRESS`, `NEED`, `FACT`, `DONE`) and uses exit codes 0 done, 1 failed, 2 downloads not finished, 3 game folder not found, 4 game is running. Wording of `FAIL` and `WARN` lines is shown to players as-is, so keep them plain.
+- The app starts the installer with `-Gui -LogFile ...`; the installer then writes one `TAG|text` line per message (`STEP`, `OK`, `INFO`, `WARN`, `FAIL`, `PROGRESS`, `NEED`, `FACT`, `DONE`) and uses exit codes 0 done, 1 failed, 2 not finished yet, 3 game folder not found, 4 game is running.
+  - `FAIL` (the problem screen) and `WARN` (the "Good to know" / "What we know" box) are shown to players as-is, so keep them plain and say what to do. Don't name a button in a `WARN`: it can show on any screen. `INFO` and `OK` only go in the details.
+  - `NEED` tells the app which screen fits: `game-folder`, `game-running`, `steam` (Steam can't be reached: "Steam isn't ready yet") and `redownload` (a file of the setup is missing: Try again downloads a fresh copy first).
 - If `RVFriends.bat` changes, rebuild `download/RVFriends-Updater.zip` (folder `RVFriends` with `RVFriends.bat` and `READ ME FIRST.txt`); the check fails when they differ.
 
+## Tests (`tools/check.ps1`)
+
+Run without switches it checks the files (parse, ASCII, version, the zip, jars, our mods); that also works on your own PC. GitHub's Windows PC adds:
+
+- `-Screens <folder>`: draws every screen in light, dark and contrast colours.
+- `-Starts`: starts the app hidden (as the updater does) and from a minimised shortcut (as the desktop shortcut does) and checks that a normal window appears.
+- `-Helper`: builds a pretend Steam library and a pretend user folder in a temporary folder, then lets the app run the real setup helper: no game found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo. After each it checks the screen the app ended on and the files (our mods, the main-menu mod list, ZombieBuddy's approvals, the launch files, the backups). It refuses to run on a PC that has Steam, because it runs the real setup.
+
+The app's side of this is `-AutoTest <file>` with the variables `RVF_BASE` (the app's folder), `RVF_TEST_PLAN` (the runs: `bare`, `download`, `setup`, `undo`) and `RVF_TEST_GAME` (the game folder to use). What no test here can do is talk to a real Steam, so downloads and the final "You're ready to play" are only ever tried on a real PC.
+
 ## Jar patches
+
+True Ballistics no longer has one: its fix is the add-on above, and the setup only puts a jar that an earlier version changed back to the author's original (`Test-TbOurs` in the installer recognises ours).
 
 `installer/patches/*.json` are made from the author's original jar and our fixed jar (one class changed). Ops: `[0, offset, length]` copies bytes of the player's original class, `[1, base64]` adds our bytes. The installer checks `jarSha1Original` before patching, and treats `jarSha1Bundled` (the older zip installers' fixed jar) or `classSha256Fixed` as already done. When an author updates the mod, the fix is skipped and the player is told; a new patch must then be made for the new version, if it still needs one.
 

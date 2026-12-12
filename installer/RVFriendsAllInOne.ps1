@@ -130,8 +130,8 @@ $TELL       = if ($Gui) { 'Press Copy details and send them to Trevor.' } else {
 function Advise($m) { if ($Gui) { Out-Line "  [!]  $m" 'Yellow'; Emit 'INFO' $m } else { Warn $m } }
 # A file that should have come with the download is gone. The app fetches a fresh copy on Try again.
 function Fail-Missing($what) {
-    if ($Gui) { Emit 'NEED' 'redownload'; Fail "$what is missing from the setup. Press Try again to download a fresh copy." }
-    Fail "$what is missing. Run $RUN_AGAIN again to re-download it."
+    if ($Gui) { Emit 'NEED' 'redownload'; Fail "A part of the setup is missing ($what). Press Try again to download a fresh copy." }
+    Fail "A part of the setup is missing ($what). Run $RUN_AGAIN again to re-download it."
 }
 # A mod that a later step works on isn't on disk yet. While Steam is still downloading, the app window
 # says so itself, so there it only goes in the details.
@@ -369,7 +369,7 @@ function Sync-Workshop($pz, $ids) {
             if (-not (Stop-Asked)) { Start-Sleep 20 }
         } else {
             # No Steam on this PC at all: there is nothing to start, so don't wait for it.
-            Warn "Steam wasn't found on this PC. Install Steam, log in and install Project Zomboid, then $KEEP_GOING."
+            Warn "Steam wasn't found on this PC. Install Steam, log in to it and install Project Zomboid first."
         }
     }
     $missing = @($ids | Where-Object { -not (Item-Dir $_) })
@@ -552,11 +552,15 @@ if ($Undo) {
     if ($tbDir) {
         $tbJar = Join-Path $tbDir 'mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
         $tbBak = $tbJar + $SUFFIX
-        if (Test-Path -LiteralPath $tbBak) {
-            # The backup only goes back over a jar we changed; a newer jar from the author stays.
-            if ((Test-Path -LiteralPath $tbJar) -and (Test-TbOurs $tbJar)) { Copy-Item -LiteralPath $tbBak -Destination $tbJar -Force; Ok "Original True Ballistics jar restored" }
-            Remove-Item -LiteralPath $tbBak
+        # A backup only goes back over a jar we changed, and only when it is the author's 1.4.9 file. A newer
+        # jar from the author stays as it is; so does a jar whose saved original is from another version.
+        $tbOurs = ((Test-Path -LiteralPath $tbJar) -and (Test-TbOurs $tbJar))
+        if ($tbOurs -and (Test-Path -LiteralPath $tbBak) -and (Sha1 $tbBak) -eq $TB_ORIGINAL_SHA1) {
+            Copy-Item -LiteralPath $tbBak -Destination $tbJar -Force
+            Ok "Original True Ballistics jar restored"
         }
+        elseif ($tbOurs) { Warn "True Ballistics still has our earlier fix inside, because its saved original wasn't found. To get the author's own file back, unsubscribe from True Ballistics in Steam and subscribe again." }
+        if (Test-Path -LiteralPath $tbBak) { Remove-Item -LiteralPath $tbBak -Force }
     }
     $nreDir = Item-Dir $NRE_ITEM
     if ($nreDir) {
@@ -625,7 +629,7 @@ foreach ($lmod in $LOCAL_MODS) {
     $lm = $lmod.id
     $src = Join-Path $PSScriptRoot $lm
     $dst = Join-Path $zomboidDir "mods\$lm"
-    if (-not (Test-Path -LiteralPath (Join-Path $src '42\mod.info'))) { Fail-Missing "The $lm folder" }
+    if (-not (Test-Path -LiteralPath (Join-Path $src '42\mod.info'))) { Fail-Missing "the $lm folder" }
     if ($isHost -and (Test-Path -LiteralPath $dst)) { Ok "$lm is already in your mods folder (host PC: left as it is)"; continue }
     $same = $false
     if (Test-Path -LiteralPath $dst) {
