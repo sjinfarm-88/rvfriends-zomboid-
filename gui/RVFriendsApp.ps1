@@ -671,7 +671,11 @@ function Show-View($v) {
     Set-Show $C.BodyText ([bool]$v.Body)
     $C.BusyBar.IsIndeterminate = [bool]$v.Busy
     Set-Show $C.BusyBar ([bool]$v.Busy)
-    [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$($v.Title). $($v.Body)"))
+    # What a screen reader says for the headline: the title, then the text under it (no second full stop
+    # after a title that already ends its sentence, like "Is Steam ready?" or "Checking for updates...").
+    $headSays = "$($v.Title)"
+    if ($headSays -notmatch '[.?!]$') { $headSays += '.' }
+    [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$headSays $($v.Body)").Trim())
     $cards = @($v.Cards)
     if (-not $v.Overlay) {
         if ($v.Task) { Set-TaskProgress $v.Task 1 } elseif ($cards -notcontains 'Steps') { Set-TaskProgress 'None' 0 }
