@@ -114,6 +114,11 @@ function Get-GameFolder($steam) {
     return $null
 }
 function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) }
+# True when this running file is the copy in the RVFriends folder, the one the shortcuts start (and not a
+# test copy somewhere else).
+function Test-AtHome {
+    try { return ([IO.Path]::GetFullPath($PSCommandPath) -eq [IO.Path]::GetFullPath($selfHome)) } catch { return ($PSCommandPath -eq $selfHome) }
+}
 function Start-Self($extra) {
     $a = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"'
     if ($extra) { $a += ' ' + $extra }
@@ -1056,7 +1061,7 @@ function On-Download($ok, $err) {
             if ((Get-FileHash -LiteralPath $newApp).Hash -ne (Get-FileHash -LiteralPath $selfHome).Hash) {
                 Copy-Item -LiteralPath $newApp -Destination ($selfHome + '.new') -Force
                 Move-Item -LiteralPath ($selfHome + '.new') -Destination $selfHome -Force
-                $restart = ($PSCommandPath -eq $selfHome)
+                $restart = (Test-AtHome)
             }
         }
     } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message) }
@@ -1257,7 +1262,7 @@ function Do-Undo {
 }
 function Do-UndoNow { Start-Setup -UndoMode }
 function Ensure-Shortcuts {
-    if ($PSCommandPath -ne $selfHome) { return }      # running from somewhere else (a test copy): leave shortcuts alone
+    if (-not (Test-AtHome)) { return }      # running from somewhere else (a test copy): leave shortcuts alone
     try {
         $desc = 'Update the RV Friends mod setup, then start Project Zomboid'
         $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'RV Friends Zomboid.lnk'

@@ -8,17 +8,26 @@
 #      in), and every mod bundled in installer\ is on the mod list and installed by the setup,
 #   5. -Screens <folder>: the app draws every screen in light, dark and contrast colours (pictures saved),
 #   6. -Starts: the app window really shows, as a normal window, when it is started the way the updater
-#      (hidden) and the shortcuts (minimised) start it. Those start-up wishes are meant for PowerShell's
-#      console and must not reach the app window. Uses the preview screens, so nothing is changed.
-#   7. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
+#      (hidden) and the shortcuts (minimised) start it, and no console window is left on screen or in the
+#      taskbar. Those start-up wishes are meant for PowerShell's console and must not reach the app
+#      window. Uses the preview screens, so nothing is changed.
+#   7. -FirstStart (GitHub's test PC only): what a new player does. It unpacks the download, double-clicks
+#      RVFriends.bat, and checks that the updater and the app arrive from GitHub, the app opens by itself
+#      on its Welcome screen, both shortcuts are made, a second start bows out, closing the window ends
+#      the app, the shortcut opens it again, and RVFriends-Undo.bat opens the Undo question. It makes the
+#      real shortcuts (and removes them again), so it refuses to run anywhere else.
+#      -StartShots <folder> keeps pictures of the whole screen from 6 and 7.
+#   8. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
 #      builds a pretend Steam library and a pretend user folder in a temporary folder, then runs: no game
 #      found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo,
 #      and checks every file the setup should have changed or put back. It runs the real setup helper, so
 #      it refuses to run on a PC that has Steam (it is meant for GitHub's test PC).
 #      -HelperShots <folder> also saves a picture of the screen each run ended on.
+#   The folders these tests make have spaces and brackets in their names, like "Program Files (x86)" and
+#   the user folder of someone called "John Smith".
 #   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
 #   run's pictures from its log when the picture download isn't reachable).
-param([string]$Screens = '', [switch]$Starts, [switch]$Helper, [string]$HelperShots = '', [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Helper, [string]$HelperShots = '', [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -97,7 +106,8 @@ function Write-Pictures($folder) {
     $q.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]82)
     foreach ($png in (Get-ChildItem -LiteralPath $folder -Filter *.png)) {
         $src = [System.Drawing.Image]::FromFile($png.FullName)
-        $bmp = New-Object System.Drawing.Bitmap([int]($src.Width / 2), [int]($src.Height / 2))
+        $shrink = $(if ($src.Width -gt 1400) { 2 } else { 1 })     # the app's screens are drawn at double size
+        $bmp = New-Object System.Drawing.Bitmap([int]($src.Width / $shrink), [int]($src.Height / $shrink))
         $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'
         $g.DrawImage($src, 0, 0, $bmp.Width, $bmp.Height); $g.Dispose(); $src.Dispose()
         $ms = New-Object IO.MemoryStream; $bmp.Save($ms, $jpg, $q); $bmp.Dispose()
@@ -113,63 +123,286 @@ if ($Screens) {
     if ($EchoScreens) { Write-Pictures $Screens }
 }
 
+# ---------------------------------------------------------------- windows on screen (used by 6 and 7)
+if ($Starts -or $FirstStart) {
+    if (-not ('RVFTest.Win32' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+namespace RVFTest {
+    public static class Win32 {
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        // Every top-level window that is on screen or in the taskbar, one entry each:
+        //   handle|process id|window class|min or open|front or back|title
+        public static string[] Visible() {
+            List<string> list = new List<string>();
+            IntPtr front = GetForegroundWindow();
+            EnumWindows(delegate(IntPtr h, IntPtr l) {
+                if (!IsWindowVisible(h)) return true;
+                StringBuilder t = new StringBuilder(512); GetWindowText(h, t, 512);
+                StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+                uint pid; GetWindowThreadProcessId(h, out pid);
+                list.Add(h.ToInt64() + "|" + pid + "|" + c + "|" + (IsIconic(h) ? "min" : "open") + "|" + (h == front ? "front" : "back") + "|" + t);
+                return true;
+            }, IntPtr.Zero);
+            return list.ToArray();
+        }
+    }
+}
+'@
+    }
+    function Get-ScreenWindows {
+        return @([RVFTest.Win32]::Visible() | ForEach-Object {
+            $part = $_ -split '\|', 6
+            [pscustomobject]@{ Handle = [long]$part[0]; ProcId = [int]$part[1]; Class = $part[2]; Min = ($part[3] -eq 'min'); Front = ($part[4] -eq 'front'); Title = $part[5] }
+        })
+    }
+    # Console windows (PowerShell's black window, or a Windows Terminal window) that are on screen or in the
+    # taskbar now and weren't there before. The app must never leave one behind.
+    $CONSOLE_KINDS = @{ 'ConsoleWindowClass' = 'a console window'; 'CASCADIA_HOSTING_WINDOW_CLASS' = 'a Windows Terminal window' }
+    function Get-NewConsoles($handlesBefore) {
+        return @(Get-ScreenWindows | Where-Object { $CONSOLE_KINDS.ContainsKey($_.Class) -and $handlesBefore -notcontains $_.Handle })
+    }
+    function Tell-Consoles($list) {
+        return (@($list | ForEach-Object { $CONSOLE_KINDS[$_.Class] + $(if ($_.Min) { ' in the taskbar' } else { ' on screen' }) + " titled '" + $_.Title + "'" }) -join '; ')
+    }
+    # The app's processes, found by a marker in their command line (the name of the test's own folder).
+    function Get-MarkedApps($mark) {
+        return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
+    }
+    function Stop-MarkedApps($mark) {
+        foreach ($proc in (Get-MarkedApps $mark)) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Milliseconds 800
+    }
+    # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
+    # and reports what Windows says about that window.
+    function Wait-AppWindow($mark, $titleLike, $seconds) {
+        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0 }
+        $waitUntil = (Get-Date).AddSeconds($seconds)
+        while ((Get-Date) -lt $waitUntil) {
+            Start-Sleep -Milliseconds 500
+            $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
+            if ($appIds.Count -eq 0) { continue }
+            $found.Started = $true
+            $own = @(Get-ScreenWindows | Where-Object { $appIds -contains $_.ProcId -and $_.Title -like 'RV Friends*' -and -not $CONSOLE_KINDS.ContainsKey($_.Class) })
+            if ($own.Count -gt 0) { $found.Title = $own[0].Title }
+            $hit = @($own | Where-Object { $_.Title -like $titleLike })
+            if ($hit.Count -eq 0) { continue }
+            Start-Sleep -Milliseconds 2000      # let the window settle before judging it
+            $again = @(Get-ScreenWindows | Where-Object { $_.Handle -eq $hit[0].Handle })
+            if ($again.Count -gt 0) {
+                $found.Seen = $true; $found.Minimized = $again[0].Min; $found.Front = $again[0].Front
+                $found.Title = $again[0].Title; $found.ProcId = $again[0].ProcId; $found.Handle = $again[0].Handle
+            }
+            break
+        }
+        return $found
+    }
+    function Tell-Window($found) {
+        if (-not $found.Started) { return 'the app did not start' }
+        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
+        if ($found.Minimized) { return 'a minimised window' }
+        return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
+    }
+    # A picture of the whole screen, the way the player sees it (kept only when -StartShots names a folder).
+    function Save-Screen($name) {
+        if (-not $StartShots) { return }
+        try {
+            Add-Type -AssemblyName System.Drawing
+            Add-Type -AssemblyName System.Windows.Forms
+            if (-not (Test-Path -LiteralPath $StartShots)) { New-Item -ItemType Directory -Path $StartShots -Force | Out-Null }
+            $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $shot = New-Object System.Drawing.Bitmap($area.Width, $area.Height)
+            $gfx = [System.Drawing.Graphics]::FromImage($shot)
+            $gfx.CopyFromScreen($area.Left, $area.Top, 0, 0, $shot.Size); $gfx.Dispose()
+            $shot.Save((Join-Path $StartShots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png); $shot.Dispose()
+        } catch { Note "couldn't take a picture of the screen ($name): $($_.Exception.Message)" }
+    }
+}
+
 # ---------------------------------------------------------------- 6. the window shows however it is started
 if ($Starts) {
-    Add-Type -Namespace RVFTest -Name Win32 -MemberDefinition @'
-[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
-[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-'@
-    $startDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf-start-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    # The folder's name has a space in it, like the user folder of a player called "John Smith".
+    $startDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf start ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $startMark = Split-Path $startDir -Leaf
     New-Item -ItemType Directory -Path (Join-Path $startDir 'copy') -Force | Out-Null
     Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $startDir 'copy')
     $startArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $startDir 'copy\RVFriendsApp.ps1') + '" -Demo ready'
-    function Get-StartedApps { return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$startMark*" }) }
-    # Starts the app's preview the given way, waits for a window titled "RV Friends...", and reports what
-    # Windows says about it, plus anything the app noted about putting its window right.
-    function Test-Start($how) {
+    $startLog = Join-Path $startDir 'base\app-log.txt'
+    $startKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    try {
         $env:RVF_BASE = (Join-Path $startDir 'base')
-        $startLog = Join-Path $startDir 'base\app-log.txt'
-        if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
-        if ($how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
-        else {
-            $lnk = Join-Path $startDir 'RV Friends test.lnk'
-            $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-            $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
-            Start-Process -FilePath $lnk
-        }
-        $r = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Log = '' }
-        $until = (Get-Date).AddSeconds(60)
-        while ((Get-Date) -lt $until) {
-            Start-Sleep -Milliseconds 500
-            $apps = Get-StartedApps
-            if ($apps.Count -eq 0) { continue }
-            $r.Started = $true
-            $gp = Get-Process -Id $apps[0].ProcessId -ErrorAction SilentlyContinue
-            if ($gp -and $gp.MainWindowHandle -ne [IntPtr]::Zero -and $gp.MainWindowTitle -like 'RV Friends*') {
-                Start-Sleep -Milliseconds 2000      # let the window settle before judging it
-                $gp.Refresh()
-                $r.Seen = ($gp.MainWindowHandle -ne [IntPtr]::Zero)
-                if ($r.Seen) { $r.Minimized = [RVFTest.Win32]::IsIconic($gp.MainWindowHandle); $r.Front = ([RVFTest.Win32]::GetForegroundWindow() -eq $gp.MainWindowHandle) }
-                break
+        # Starts the app's preview each way, waits for its window, and reports what Windows says about it,
+        # plus anything the app noted about putting its window right.
+        foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
+            if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            if ($way.how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
+            else {
+                $lnk = Join-Path $startDir 'RV Friends test.lnk'
+                $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+                $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
+                Start-Process -FilePath $lnk
             }
+            $seen = Wait-AppWindow $startMark 'RV Friends*' 60
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($way.how -eq 'shortcut') { Save-Screen 'start-from-shortcut' }
+            Stop-MarkedApps $startMark
+            Check ($seen.Seen -and -not $seen.Minimized) ($way.what + ': ' + (Tell-Window $seen))
+            if ($leftOver.Count -eq 0) { Good ($way.what + ': no console window is left on screen or in the taskbar') }
+            else { Bad ($way.what + ': it left behind ' + (Tell-Consoles $leftOver)) }
+            $appNote = ("" + (Read-All $startLog)).Trim()
+            if ($appNote) { Note ("the app's own note about that start: " + $appNote) } else { Note 'the app had nothing to put right for that start (its window opened normal and in front by itself)' }
         }
-        foreach ($a in (Get-StartedApps)) { Stop-Process -Id $a.ProcessId -Force -ErrorAction SilentlyContinue }
-        $env:RVF_BASE = $null
-        Start-Sleep -Milliseconds 800
-        $r.Log = ("" + (Read-All $startLog)).Trim()
-        return $r
+    } finally {
+        Stop-MarkedApps $startMark
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $startKeep)
+        Remove-Item -LiteralPath $startDir -Recurse -Force -ErrorAction SilentlyContinue
     }
-    function Tell-Start($r) { return $(if (-not $r.Started) { 'the app did not start' } elseif (-not $r.Seen) { 'no window on screen' } elseif ($r.Minimized) { 'a minimised window' } else { 'a normal window' + $(if ($r.Front) { ', in front' } else { ', not in front' }) }) }
-    foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
-        $s = Test-Start $way.how
-        Check ($s.Seen -and -not $s.Minimized) ($way.what + ': ' + (Tell-Start $s))
-        if ($s.Log) { Note ("the app's own note about that start: " + $s.Log) } else { Note 'the app had nothing to put right for that start (its window opened normal and in front by itself)' }
-    }
-    Remove-Item -LiteralPath $startDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# ---------------------------------------------------------------- 7. the app and the setup helper, start to finish
+# ---------------------------------------------------------------- 7. the real first start, from the download
+if ($FirstStart) {
+    if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:GITHUB_SHA) {
+        Bad '-FirstStart double-clicks the real RVFriends.bat, which makes the real desktop and Start menu shortcuts, so it is only for GitHub''s test PC. It was skipped on this PC.'
+    } else {
+        # The app's folder for this test: next to where the real one would be, with a space in its name.
+        $fsBase = Join-Path $env:LOCALAPPDATA ('RVFriends test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $fsMark = Split-Path $fsBase -Leaf
+        $fsFrom = $fsBase + ' download'                 # where the player unpacked the download
+        $deskLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
+        $menuLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Programs, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
+        $fsKeep = @{}
+        foreach ($n in 'RVF_BASE', 'RVF_BRANCH') { $fsKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        function Read-Lnk($path) {
+            $l = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
+            return @{ Target = "$($l.TargetPath)"; Args = "$($l.Arguments)"; Style = [int]$l.WindowStyle; Icon = "$($l.IconLocation)" }
+        }
+        # Starts a .bat the way a double-click does (in a console window of its own) and waits for it to end.
+        function Invoke-Bat($bat, $seconds) {
+            $wasThere = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $batProc = Start-Process -FilePath $bat -WorkingDirectory (Split-Path $bat -Parent) -PassThru
+            $null = $batProc.Handle                 # without this, Windows PowerShell can't tell the exit code afterwards
+            Start-Sleep -Milliseconds 1500
+            $batWindows = @(Get-NewConsoles $wasThere)
+            $ran = @{ Ended = $batProc.WaitForExit($seconds * 1000); Code = $null; Console = $(if ($batWindows.Count -gt 0) { $CONSOLE_KINDS[$batWindows[0].Class] } else { '' }) }
+            if ($ran.Ended) { $ran.Code = $batProc.ExitCode } else { & taskkill.exe /PID $batProc.Id /T /F | Out-Null }
+            return $ran
+        }
+        function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
+        # Closes the app's window the way the X button does, and says whether the app then ended.
+        function Close-App($procId) {
+            $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
+            if (-not $running) { return $true }
+            [void]$running.CloseMainWindow()
+            return $running.WaitForExit(15000)
+        }
+        try {
+            # This change's files, by the exact commit under test (a branch name can lag a few minutes on GitHub).
+            $env:RVF_BASE = $fsBase; $env:RVF_BRANCH = $env:GITHUB_SHA
+            $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
+            $reachable = $false
+            foreach ($attempt in 1..12) {
+                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } } catch {}
+                Start-Sleep -Seconds 5
+            }
+            if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
+
+            # ---- what a new player does: unpack the download, double-click RVFriends.bat
+            [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $root 'download\RVFriends-Updater.zip'), $fsFrom)
+            $theBat = @(Get-ChildItem -LiteralPath $fsFrom -Recurse -Filter 'RVFriends.bat')[0].FullName
+            Write-Host "        double-clicking $theBat"
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $ran = Invoke-Bat $theBat 150
+            Check ($ran.Ended -and $ran.Code -eq 0) ('RVFriends.bat from the download ran to its end' + (Tell-Bat $ran))
+            if ($ran.Console) { Note "its own black window was $($ran.Console) on this test PC" }
+            $gotUp = Join-Path $fsBase 'Update.ps1'; $gotApp = Join-Path $fsBase 'RVFriendsApp.ps1'; $gotIco = Join-Path $fsBase 'rvfriends.ico'
+            Check ((Test-Path -LiteralPath $gotUp) -and (Hash256 $gotUp) -eq (Hash256 (Join-Path $root 'updater\Update.ps1'))) 'it fetched the updater file from GitHub, byte for byte the one in this change'
+            Check ((Test-Path -LiteralPath $gotApp) -and (Hash256 $gotApp) -eq (Hash256 $appFile)) 'the updater fetched the app file, byte for byte the one in this change'
+            Check ((Test-Path -LiteralPath $gotIco) -and (Hash256 $gotIco) -eq (Hash256 (Join-Path $root 'gui\rvfriends.ico'))) 'and the app''s icon'
+            $first = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+            Check ($first.Seen -and -not $first.Minimized) ('the app then opened by itself on its Welcome screen: ' + (Tell-Window $first))
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($leftOver.Count -eq 0) { Good 'after the first start only the app window is left: no console window on screen or in the taskbar' }
+            else { Bad ('the first start left behind ' + (Tell-Consoles $leftOver)) }
+            Save-Screen 'firststart-1-welcome'
+
+            # ---- the shortcuts the app made for next time
+            $wantArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '"'
+            foreach ($pair in @(@{ what = 'desktop'; path = $deskLnk }, @{ what = 'Start menu'; path = $menuLnk })) {
+                if (-not (Test-Path -LiteralPath $pair.path)) { Bad "the app made no $($pair.what) shortcut"; continue }
+                $l = Read-Lnk $pair.path
+                Check ($l.Target -like '*\WindowsPowerShell\v1.0\powershell.exe' -and $l.Args -eq $wantArgs -and $l.Style -eq 7 -and $l.Icon -like ($gotIco + ',*')) "the app made its $($pair.what) shortcut: it starts the app file, minimised, with our icon"
+                if ($l.Args -ne $wantArgs) { Note "that shortcut's arguments: $($l.Args)" }
+            }
+            $useLnk = $(if (Test-Path -LiteralPath $deskLnk) { $deskLnk } else { $menuLnk })
+
+            if ($first.Seen -and (Test-Path -LiteralPath $useLnk)) {
+                # ---- the shortcut pressed while the app is open: the second copy must bow out
+                $second = Start-Process -FilePath $useLnk -PassThru
+                if ($second) { $null = $second.Handle; [void]$second.WaitForExit(40000) } else { Start-Sleep -Seconds 15 }
+                Start-Sleep -Milliseconds 700
+                $appIds = @(Get-MarkedApps $fsMark | ForEach-Object { [int]$_.ProcessId })
+                $stillThere = @(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and $_.Title -like 'RV Friends - Welcome*' })
+                Check ($appIds.Count -eq 1 -and $appIds[0] -eq $first.ProcId -and $stillThere.Count -eq 1) "the shortcut pressed while the app is open: the second copy closed itself and the first window stayed ($($appIds.Count) running)"
+                $leftOver = @(Get-NewConsoles $thereBefore)
+                if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
+
+                # ---- closing the window ends the app
+                Check (Close-App $first.ProcId) 'closing the window ends the app (nothing keeps running afterwards)'
+                Stop-MarkedApps $fsMark
+
+                # ---- the next day: the player uses the shortcut
+                $fsLog = Join-Path $fsBase 'app-log.txt'
+                if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
+                $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                Start-Process -FilePath $useLnk
+                $next = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
+                Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
+                $leftOver = @(Get-NewConsoles $thereBefore)
+                if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
+                else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
+                $appNote = ("" + (Read-All $fsLog)).Trim()
+                if ($appNote) { Note ("the app's own notes about that start: " + $appNote) }
+                Save-Screen 'firststart-2-shortcut'
+                if ($next.Seen) { [void](Close-App $next.ProcId) }
+            }
+            Stop-MarkedApps $fsMark
+
+            # ---- RVFriends-Undo.bat opens the app on its Undo question
+            $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+            $ran = Invoke-Bat (Join-Path $root 'RVFriends-Undo.bat') 150
+            Check ($ran.Ended -and $ran.Code -eq 0) ('RVFriends-Undo.bat ran to its end' + (Tell-Bat $ran))
+            $undoWin = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 90
+            Check ($undoWin.Seen -and -not $undoWin.Minimized) ('it opened the app on its Undo question: ' + (Tell-Window $undoWin))
+            $leftOver = @(Get-NewConsoles $thereBefore)
+            if ($leftOver.Count -gt 0) { Bad ('RVFriends-Undo.bat left behind ' + (Tell-Consoles $leftOver)) }
+            Save-Screen 'firststart-3-undo'
+        } catch {
+            Bad "the first-start test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+        } finally {
+            Stop-MarkedApps $fsMark
+            foreach ($lnkPath in $deskLnk, $menuLnk) {
+                # Only our test's own shortcuts (they point into the test folder).
+                try { if ((Test-Path -LiteralPath $lnkPath) -and (Read-Lnk $lnkPath).Args -like "*$fsMark*") { Remove-Item -LiteralPath $lnkPath -Force } } catch {}
+            }
+            foreach ($n in $fsKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $fsKeep[$n]) }
+            Remove-Item -LiteralPath $fsBase, $fsFrom -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+if (($Starts -or $FirstStart) -and $StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
+
+# ---------------------------------------------------------------- 8. the app and the setup helper, start to finish
 if ($Helper) {
     $steamHere = [bool](@('HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') | Where-Object { Test-Path $_ })
     if ($steamHere -and $env:GITHUB_ACTIONS -ne 'true') {
@@ -177,9 +410,10 @@ if ($Helper) {
     } else {
         $ADDON = 'RVFriendsTBFreezeFix'
         $addonHash = $OUR_JARS["installer\$ADDON\42\media\java\$ADDON.jar"]
-        $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf-test-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-        $fakeHome = Join-Path $tmp 'home'                                   # stands in for the player's user folder
-        $fakeLib  = Join-Path $tmp 'lib'                                    # a pretend Steam library
+        # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
+        $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $fakeHome = Join-Path $tmp 'John Smith'                             # stands in for the player's user folder
+        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam'              # a pretend Steam library
         $fakeGame = Join-Path $fakeLib 'steamapps\common\ProjectZomboid'
         $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
         $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it

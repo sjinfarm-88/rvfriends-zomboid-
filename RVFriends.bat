@@ -6,10 +6,13 @@ rem Source: https://github.com/sjinfarm-88/rvfriends-zomboid-
 title RV Friends
 setlocal
 set "RVF=%LOCALAPPDATA%\RVFriends"
+rem (Only for test runs: RVF_BASE moves that folder, RVF_BRANCH reads another branch than main.)
+if defined RVF_BASE set "RVF=%RVF_BASE%"
+if not defined RVF_BRANCH set "RVF_BRANCH=main"
 if not exist "%RVF%" mkdir "%RVF%"
 echo.
 echo   Getting RV Friends ready...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}; $d = Join-Path $env:LOCALAPPDATA 'RVFriends'; $n = Join-Path $d 'Update.ps1.new'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri ('https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/main/updater/Update.ps1?t=' + [DateTime]::UtcNow.Ticks) -OutFile $n; if ((Get-Content -LiteralPath $n -TotalCount 1) -like '# RV Friends updater*') { Move-Item -LiteralPath $n -Destination (Join-Path $d 'Update.ps1') -Force } else { Remove-Item -LiteralPath $n } } catch { Write-Host '  Could not reach GitHub; using the copy downloaded earlier.' -ForegroundColor Yellow }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}; $d = $env:RVF; $n = Join-Path $d 'Update.ps1.new'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri ('https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/' + $env:RVF_BRANCH + '/updater/Update.ps1?t=' + [DateTime]::UtcNow.Ticks) -OutFile $n; if ((Get-Content -LiteralPath $n -TotalCount 1) -like '# RV Friends updater*') { Move-Item -LiteralPath $n -Destination (Join-Path $d 'Update.ps1') -Force } else { Remove-Item -LiteralPath $n } } catch { Write-Host '  Could not reach GitHub; using the copy downloaded earlier.' -ForegroundColor Yellow }"
 if not exist "%RVF%\Update.ps1" (
   echo.
   echo   Couldn't download RV Friends from GitHub. Check your internet connection and try again.

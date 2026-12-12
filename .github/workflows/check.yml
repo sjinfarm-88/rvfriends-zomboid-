@@ -1,7 +1,7 @@
 # Tests every change on one of GitHub's Windows PCs before players get it:
-# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, its window must
-# really show when it is started the way the shortcut and the updater start it, and the whole setup and
-# undo must work against a pretend Steam library. Pictures of every screen are kept with the run ("screens").
+# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
+# first start (the download's RVFriends.bat, the app window, the shortcuts) must work, and the whole setup
+# and undo must work against a pretend Steam library. Pictures of every screen are kept with the run ("screens").
 name: Check the app
 on:
   push:
@@ -22,10 +22,12 @@ jobs:
           # only place Claude can read them from.
           if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
           else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
-      - name: The app window really shows when started hidden or from its shortcut
+      - name: A new player's first start (the download's RVFriends.bat), the window, the shortcuts
         if: ${{ !cancelled() }}
         shell: powershell
-        run: ./tools/check.ps1 -Starts
+        run: |
+          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" -EchoScreens }
+          else { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" }
       - name: Download, whole setup (twice) and undo against a pretend Steam library
         if: ${{ !cancelled() }}
         shell: powershell

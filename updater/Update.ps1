@@ -8,9 +8,9 @@ param([switch]$Undo, [switch]$NoLaunch)
 
 $ErrorActionPreference = 'Stop'
 $REPO   = 'sjinfarm-88/rvfriends-zomboid-'
-$BRANCH = 'main'
+$BRANCH = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })                                # RVF_BRANCH and RVF_BASE:
 $RAW    = "https://raw.githubusercontent.com/$REPO/$BRANCH"
-$base   = Join-Path $env:LOCALAPPDATA 'RVFriends'
+$base   = $(if ($env:RVF_BASE) { $env:RVF_BASE } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })   # test runs only
 $appFile = Join-Path $base 'RVFriendsApp.ps1'
 $icoFile = Join-Path $base 'rvfriends.ico'
 

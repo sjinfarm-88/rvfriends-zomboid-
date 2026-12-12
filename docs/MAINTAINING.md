@@ -36,10 +36,13 @@ One PowerShell file that shows a WPF window. The shortcuts start the copy in `%L
 Run without switches it checks the files (parse, ASCII, version, the zip, jars, our mods); that also works on your own PC. GitHub's Windows PC adds:
 
 - `-Screens <folder>`: draws every screen in light, dark and contrast colours.
-- `-Starts`: starts the app hidden (as the updater does) and from a minimised shortcut (as the desktop shortcut does) and checks that a normal window appears.
+- `-Starts`: starts the app hidden (as the updater does) and from a minimised shortcut (as the desktop shortcut does) and checks that a normal window appears and that no console window is left on screen or in the taskbar.
+- `-FirstStart`: does what a new player does. It unpacks `download/RVFriends-Updater.zip`, double-clicks `RVFriends.bat`, and checks that the updater and the app arrive from GitHub, the app opens by itself on its Welcome screen, the desktop and Start menu shortcuts are right, a second start closes itself, closing the window ends the app, the shortcut opens it again, and `RVFriends-Undo.bat` opens the Undo question. It makes the real shortcuts (and removes them), so it refuses to run anywhere but on GitHub's test PC. `-StartShots <folder>` keeps pictures of the whole screen.
 - `-Helper`: builds a pretend Steam library and a pretend user folder in a temporary folder, then lets the app run the real setup helper: no game found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo. After each it checks the screen the app ended on and the files (our mods, the main-menu mod list, ZombieBuddy's approvals, the launch files, the backups). It refuses to run on a PC that has Steam, because it runs the real setup.
 
-The app's side of this is `-AutoTest <file>` with the variables `RVF_BASE` (the app's folder), `RVF_TEST_PLAN` (the runs: `bare`, `download`, `setup`, `undo`) and `RVF_TEST_GAME` (the game folder to use). What no test here can do is talk to a real Steam, so downloads and the final "You're ready to play" are only ever tried on a real PC.
+The folders these tests make have spaces and brackets in their names (`John Smith`, `Program Files (x86)`), because players' folders do.
+
+The app's side of this is `-AutoTest <file>` with the variables `RVF_BASE` (the app's folder), `RVF_TEST_PLAN` (the runs: `bare`, `download`, `setup`, `undo`) and `RVF_TEST_GAME` (the game folder to use). `RVFriends.bat`, `RVFriends-Undo.bat` and `updater/Update.ps1` read two variables for the tests as well: `RVF_BASE`, and `RVF_BRANCH` (take the files from another branch or commit than `main`). Players never have these set. What no test here can do is talk to a real Steam, so downloads and the final "You're ready to play" are only ever tried on a real PC.
 
 ## Jar patches
 
