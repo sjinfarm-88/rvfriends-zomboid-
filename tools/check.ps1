@@ -1917,6 +1917,14 @@ if ($Helper) {
             Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
 
+            $answerFile = Join-Path $tmp 'approve-java.txt'
+            Put-File $answerFile 'no'
+            Remove-Item -LiteralPath $apprFile -Force -ErrorAction SilentlyContinue
+            $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
+            Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
+            Put-File $answerFile 'yes'
+
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {

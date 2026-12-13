@@ -598,12 +598,12 @@ Say "  pops up a window for each one before it may run. This setup can approve e
 Say "  versions on Trevor's server list in one go, so you get no pop-ups. A jar that changes later" 'White'
 Say "  (a mod update) still gets ZombieBuddy's normal pop-up." 'White'
 }
-if ($ApproveJava -match '^(?i)y') { $approveJava = $true; if (-not $Gui) { Say "  (Using your earlier answer: yes.)" 'Gray' } }
-elseif ($ApproveJava -match '^(?i)n') { $approveJava = $false; if (-not $Gui) { Say "  (Using your earlier answer: no.)" 'Gray' } }
-else { $approveJava = AskYes "  Approve the server's Java mods now? (Enter = yes)" }
+if ($ApproveJava -match '^(?i)y') { $approve = $true; if (-not $Gui) { Say "  (Using your earlier answer: yes.)" 'Gray' } }
+elseif ($ApproveJava -match '^(?i)n') { $approve = $false; if (-not $Gui) { Say "  (Using your earlier answer: no.)" 'Gray' } }
+else { $approve = AskYes "  Approve the server's Java mods now? (Enter = yes)" }
 # (The app window keeps this answer itself; only the console updater needs it written down here.)
-if ($FromUpdater -and -not $Gui) { $ansFile = Join-Path $env:LOCALAPPDATA 'RVFriends\approve-java.txt'; [IO.File]::WriteAllText($ansFile, $(if ($approveJava) { 'yes' } else { 'no' }), $utf8NoBom) }
-if (-not $approveJava -and -not $Gui) { Warn "OK. ZombieBuddy will ask about each one when the game starts: click Yes and tick remember." }
+if ($FromUpdater -and -not $Gui) { $ansFile = Join-Path $env:LOCALAPPDATA 'RVFriends\approve-java.txt'; [IO.File]::WriteAllText($ansFile, $(if ($approve) { 'yes' } else { 'no' }), $utf8NoBom) }
+if (-not $approve -and -not $Gui) { Warn "OK. ZombieBuddy will ask about each one when the game starts: click Yes and tick remember." }
 if (-not $Gui) { Say "  That's the only question. The rest runs by itself; it can take a while the first time." 'Gray' }
 
 # ---------------------------------------------------------------- 1. mods
@@ -843,7 +843,7 @@ function Read-ModInfo($path) {
     foreach ($l in [IO.File]::ReadAllLines($path)) { $i = $l.IndexOf('='); if ($i -gt 0) { $k = $l.Substring(0, $i).Trim().ToLower(); if (-not $h.ContainsKey($k)) { $h[$k] = $l.Substring($i + 1).Trim() } } }
     return $h
 }
-if (-not $approveJava) {
+if (-not $approve) {
     if ($Gui) { Warn "You chose to approve the server's mods yourself. The game asks about each one the first time: choose Yes and tick remember." }
     else { Warn "Skipped (you said no at the start). ZombieBuddy will ask in game." }
 }
@@ -1010,7 +1010,7 @@ Say "  All set. Now:" 'Green'
 Say "=============================================================" 'Green'
 Say "  1. Start Project Zomboid with Steam's normal Play button."
 Say "     Top-left of the loading screen should say 'ZombieBuddy ... loaded'."
-if (-not $approveJava) {
+if (-not $approve) {
     Say "  2. Small ZombieBuddy windows ask to allow each Java mod. Click YES and tick remember."
 } else {
     Say "  2. The first start takes a few minutes (about 500 mods load). No pop-ups should appear;"
