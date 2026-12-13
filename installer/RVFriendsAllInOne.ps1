@@ -194,24 +194,31 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     if ((Sha256Bytes $new) -ne $p.classSha256Fixed) { Fail "$label`: building the fix gave the wrong result; nothing was changed. Tell Trevor." }
     $haveBackup = $false
     foreach ($s in @($SUFFIX) + @($oldSuffixes)) { if ($s -and (Test-Path -LiteralPath ($jar + $s))) { $haveBackup = $true } }
-    if (-not $haveBackup) { Copy-Item -LiteralPath $jar -Destination ($jar + $SUFFIX) }
-    $touched = $false
+    $newJar = $jar + '.rvfriends-new'; $touched = $false
     try {
-        $fs = [IO.File]::Open($jar, 'Open', 'ReadWrite'); $touched = $true
+        [IO.File]::Open($jar, 'Open', 'ReadWrite', 'None').Dispose()
+        Copy-Item -LiteralPath $jar -Destination $newJar -Force
+        $fs = [IO.File]::Open($newJar, 'Open', 'ReadWrite')
         $z = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Update)
         try {
             $z.GetEntry($p.entry).Delete()
             $e = $z.CreateEntry($p.entry, [IO.Compression.CompressionLevel]::Optimal)
             $w = $e.Open(); try { $w.Write($new, 0, $new.Length) } finally { $w.Dispose() }
         } finally { $z.Dispose(); $fs.Dispose() }
-        $chk = Read-JarEntry $jar $p.entry
+        $chk = Read-JarEntry $newJar $p.entry
         if (-not $chk -or (Sha256Bytes $chk) -ne $p.classSha256Fixed) { throw "check after writing failed" }
+        if (-not $haveBackup) { Copy-Item -LiteralPath $jar -Destination ($jar + $SUFFIX) }
+        $touched = $true
+        Move-Item -LiteralPath $newJar -Destination $jar -Force
     } catch {
         $why = $_.Exception.Message; $intact = -not $touched
+        try { if (Test-Path -LiteralPath $newJar) { Remove-Item -LiteralPath $newJar -Force } } catch {}
         if ($touched) {
             try {
-                foreach ($s in @($SUFFIX) + @($oldSuffixes)) {
-                    if ($s -and (Test-Path -LiteralPath ($jar + $s)) -and (Sha1 ($jar + $s)) -eq $p.jarSha1Original) { Copy-Item -LiteralPath ($jar + $s) -Destination $jar -Force; break }
+                if (-not (Test-Path -LiteralPath $jar) -or (Sha1 $jar) -ne $p.jarSha1Original) {
+                    foreach ($s in @($SUFFIX) + @($oldSuffixes)) {
+                        if ($s -and (Test-Path -LiteralPath ($jar + $s)) -and (Sha1 ($jar + $s)) -eq $p.jarSha1Original) { Copy-Item -LiteralPath ($jar + $s) -Destination $jar -Force; break }
+                    }
                 }
                 $intact = (Sha1 $jar) -eq $p.jarSha1Original
             } catch {}
