@@ -114,7 +114,9 @@ function Out-Line($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 function Say($m, $c = 'Gray') { Out-Line $m $c; if ($Gui -and "$m".Trim() -and "$m" -notmatch '^\s*=+\s*$') { Emit 'INFO' $m } }
 function Ok($m)   { Out-Line "  [OK] $m" 'Green'; Emit 'OK' $m }
 function Warn($m) { Out-Line "  [!]  $m" 'Yellow'; Emit 'WARN' $m }
-function Step($m, $key = '') { Out-Line ""; Out-Line $m 'Cyan'; Emit 'STEP' "$key|$m" }
+$clock = [Diagnostics.Stopwatch]::StartNew(); $part = ''
+function Took { if ($part) { Emit 'INFO' "($part took $([math]::Round($clock.Elapsed.TotalSeconds, 1)) s)" }; $clock.Restart() }
+function Step($m, $key = '') { Took; $script:part = ($m -split ':')[0]; Out-Line ""; Out-Line $m 'Cyan'; Emit 'STEP' "$key|$m" }
 function Fail($m) {
     if ($Gui) { Emit 'FAIL' $m; exit 1 }
     Say ""
@@ -343,6 +345,7 @@ public static class RVFSteam {
 function Get-WorkshopTimes($ids) {
     $times = @{}
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+    [Net.ServicePointManager]::Expect100Continue = $false
     for ($at = 0; $at -lt $ids.Count; $at += 100) {
         $batch = @($ids[$at..([math]::Min($at + 99, $ids.Count - 1))])
         $body = "itemcount=$($batch.Count)"
@@ -409,9 +412,13 @@ function Sync-Workshop($pz, $ids) {
         # Steam's own "needs update" flag is only as fresh as Steam's last look at each item, so it can
         # say "installed" for a copy that is days old. Ask the Workshop when each item was last updated
         # and compare that with the copy on disk; anything older gets downloaded again.
-        $script:webTimes = Get-WorkshopTimes $ids
-        if ($script:webTimes.Count -gt 0 -and [RVFSteam]::HasStamp()) { Ok "Checked the Workshop for the latest version of $($script:webTimes.Count) items." }
-        else { Warn "Couldn't check the Workshop for updates directly; relying on Steam's own update check." }
+        $webClock = [Diagnostics.Stopwatch]::StartNew()
+        $script:webTimes = $(if ([RVFSteam]::HasStamp()) { Get-WorkshopTimes $ids } else { @{} })
+        if ($script:webTimes.Count -gt 0) {
+            Ok "Checked the Workshop for the latest version of $($script:webTimes.Count) items (it answered in $([math]::Round($webClock.Elapsed.TotalSeconds, 1)) s)."
+            $noDetails = @($ids | Where-Object { -not $script:webTimes.ContainsKey("$_") })
+            if ($noDetails.Count -gt 0) { Say "  The Workshop gave no details for $($noDetails.Count) item(s): $($noDetails -join ', '). For those, Steam's own update check is used." }
+        } else { Warn "Couldn't check the Workshop for updates directly; relying on Steam's own update check." }
         $script:tries = @{}
         $stale = @($ids | Where-Object { -not (Test-ItemCurrent $_) })
         foreach ($id in $stale) { [RVFSteam]::Download([uint64]$id); $script:tries[$id] = 1 }
@@ -419,11 +426,12 @@ function Sync-Workshop($pz, $ids) {
         if ($stale.Count -eq 0) { Ok "Every mod on disk is the latest version." }
         elseif ($outdated -gt 0) { Ok "$outdated mod(s) have updates and $($stale.Count - $outdated) aren't downloaded yet; asked Steam for them." }
 
-        Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray'
-        if (-not $Gui) { Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray' }
+        if ($stale.Count -gt 0) {
+            Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray'
+            if (-not $Gui) { Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray' }
+        }
         $last = -1; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
         while ($true) {
-            for ($i = 0; $i -lt 20; $i++) { [RVFSteam]::Pump(); Start-Sleep -Milliseconds 250; if (Stop-Asked) { break } }
             $done = 0; foreach ($id in $ids) { if (Test-ItemCurrent $id) { $done++ } }
             # Every 45 s, ask again for items Steam has gone quiet on. After 3 asks, if Steam still says
             # its copy is the newest, trust Steam (the Workshop page was edited without a new upload).
@@ -445,6 +453,7 @@ function Sync-Workshop($pz, $ids) {
             if (Stop-Asked) { $skipped = $true }
             if ($skipped) { break }
             if (((Get-Date) - $lastChange).TotalMinutes -ge 15) { Say ""; Warn "Steam made no progress for 15 minutes, so the wait was stopped."; $skipped = $true; break }
+            for ($i = 0; $i -lt 20; $i++) { [RVFSteam]::Pump(); Start-Sleep -Milliseconds 250; if (Stop-Asked) { break } }
         }
         Say ""
         if ($skipped) {
@@ -590,6 +599,7 @@ if ($Undo) {
         }
     }
     if ($n -gt 0) { Ok "Restored $n original clothing mask image(s)" }
+    Took
     Emit 'DONE' 'undo'
     Say ""
     Say "  Done. ZombieBuddy.jar and zbNative.dll stay in the game folder; they do nothing without the launch option." 'Green'
@@ -1003,6 +1013,7 @@ else {
 }
 
 # ---------------------------------------------------------------- summary
+Took
 Say ""
 $check = $true
 try { if (-not (([IO.File]::ReadAllText($json) | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative')) { $check = $false } } catch { $check = $false }
