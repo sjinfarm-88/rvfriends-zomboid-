@@ -501,7 +501,7 @@ $pz = $null
 if ($GameDir -and (Test-Path -LiteralPath (Join-Path $GameDir 'ProjectZomboid64.exe'))) { $pz = [IO.Path]::GetFullPath($GameDir) }
 if (-not $pz) { $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
 if (-not $pz) { Say "  Searching all drives (a few seconds)..."; Add-DriveScan $libs; $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
-if (-not $pz) {
+if (-not $pz -and -not $Undo) {
     if ($Gui) { Emit 'NEED' 'game-folder'; exit 3 }
     Warn "Couldn't find Project Zomboid automatically."
     Say  "  In Steam: right-click Project Zomboid > Manage > Browse local files." 'Yellow'
@@ -510,16 +510,18 @@ if (-not $pz) {
     if ($typed -and (Test-Path -LiteralPath (Join-Path $typed 'ProjectZomboid64.exe'))) { $pz = [IO.Path]::GetFullPath($typed) }
     else { Fail "That folder doesn't contain ProjectZomboid64.exe. Is Project Zomboid installed in Steam?" }
 }
-Ok "Project Zomboid: $pz"
-Emit 'FACT' "game|$pz"
 $pzLib = $null
-$commonDir = Split-Path $pz -Parent
-$steamappsDir = $(if ($commonDir) { Split-Path $commonDir -Parent })
-if ($steamappsDir -and (Split-Path $commonDir -Leaf) -eq 'common' -and (Split-Path $steamappsDir -Leaf) -eq 'steamapps') { $pzLib = Split-Path $steamappsDir -Parent }
-if ($pzLib) { [void]$libs.Remove($pzLib); $libs.Insert(0, $pzLib) }
-else { Say "  This game folder isn't inside a Steam library (steamapps\common), so the mods are looked for in Steam's own libraries." }
-$json = Join-Path $pz 'ProjectZomboid64.json'
-$bat  = Join-Path $pz 'ProjectZomboid64.bat'
+if ($pz) {
+    Ok "Project Zomboid: $pz"
+    Emit 'FACT' "game|$pz"
+    $commonDir = Split-Path $pz -Parent
+    $steamappsDir = $(if ($commonDir) { Split-Path $commonDir -Parent })
+    if ($steamappsDir -and (Split-Path $commonDir -Leaf) -eq 'common' -and (Split-Path $steamappsDir -Leaf) -eq 'steamapps') { $pzLib = Split-Path $steamappsDir -Parent }
+    if ($pzLib) { [void]$libs.Remove($pzLib); $libs.Insert(0, $pzLib) }
+    else { Say "  This game folder isn't inside a Steam library (steamapps\common), so the mods are looked for in Steam's own libraries." }
+    $json = Join-Path $pz 'ProjectZomboid64.json'
+    $bat  = Join-Path $pz 'ProjectZomboid64.bat'
+}
 $props = Join-Path $zomboidDir 'viewpoint-live.properties'
 $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
@@ -537,7 +539,9 @@ if ($acf -and (Test-Path -LiteralPath $acf)) {
 # ---------------------------------------------------------------- undo
 if ($Undo) {
     Step "Putting everything back" 'undo'
-    $restore = @($json, $bat)
+    $restore = @()
+    if ($pz) { $restore += $json, $bat }
+    else { Warn "Project Zomboid wasn't found on this PC, so the game's two launch files (ProjectZomboid64.json and ProjectZomboid64.bat) were not put back. If the game is still installed: in Steam, right-click Project Zomboid, choose Properties, then Installed Files, then Verify integrity of game files." }
     if ($isHost) { Ok "Host PC (RVFriendsSPMP.ini found): your main-menu Mods list and your Viewpoint settings were left as they are" }
     else { $restore += $props, $modsTxt }
     $restore += $modOpts, $zbApprovals
