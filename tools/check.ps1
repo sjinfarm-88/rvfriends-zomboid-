@@ -2091,9 +2091,10 @@ if ($Helper) {
 
             $simFile = Join-Path $tmp 'pretend-steam.ps1'
             [IO.File]::WriteAllText($simFile, @'
-param([string]$Installer, [string]$Log, [string]$Game)
+param([string]$Installer, [string]$Log, [string]$Game, [string]$Said)
 $ErrorActionPreference = 'Stop'
 $Gui = $true; $LogFile = $Log; $StopFile = ''; $steam = 'C:\Steam'
+function Put-Line($line) { [IO.File]::AppendAllText($Said, "$line`r`n") }
 try {
     $tokens = $null; $errors = $null
     $top = @([System.Management.Automation.Language.Parser]::ParseFile($Installer, [ref]$tokens, [ref]$errors).EndBlock.Statements)
@@ -2148,8 +2149,8 @@ public static class RVFSteam {
         $returned = Sync-Workshop $Game $ids
         $lines = @([IO.File]::ReadAllLines($Log))
         $warns = @($lines | Where-Object { $_ -like 'WARN|*' } | ForEach-Object { $_.Substring(5) })
-        "$name|$returned|$($script:slept)|$(@([RVFSteam]::Asked | Where-Object { $_ -eq $script:odd }).Count) of $([RVFSteam]::Asked.Count)|" + ($warns -join ' // ')
-        $lines | Where-Object { $_ -notlike 'PROGRESS|*' } | ForEach-Object { "    $_" }
+        Put-Line ("$name|$returned|$($script:slept)|$(@([RVFSteam]::Asked | Where-Object { $_ -eq $script:odd }).Count) of $([RVFSteam]::Asked.Count)|" + ($warns -join ' // '))
+        $lines | Where-Object { $_ -notlike 'PROGRESS|*' } | ForEach-Object { Put-Line "    $_" }
     }
     Run-Case 'unchanged' 230 { }
     Run-Case 'gone' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:web.Remove("$($script:odd)") }
@@ -2163,15 +2164,17 @@ public static class RVFSteam {
         }
     }
     Run-Case 'stalled' 30 { [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0; [RVFSteam]::Bytes[$script:odd] = [uint64]5MB }
-} catch { "ERROR|$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+} catch { Put-Line "ERROR|$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 '@)
-            $simOut = @(& $ps -NoProfile -ExecutionPolicy Bypass -File $simFile -Installer (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1') -Log (Join-Path $tmp 'pretend-steam-log.txt') -Game $fakeGame | ForEach-Object { "$_" })
+            $simSaid = Join-Path $tmp 'pretend-steam-said.txt'
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $simFile -Installer (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1') -Log (Join-Path $tmp 'pretend-steam-log.txt') -Game $fakeGame -Said $simSaid
+            $simOut = @(); if (Test-Path -LiteralPath $simSaid) { $simOut = @(Get-Content -LiteralPath $simSaid) }
             $simOut | ForEach-Object { Write-Host "        [pretend Steam] $_" }
             function Expect-Steam($pattern, $what) {
                 $line = "" + ($simOut | Where-Object { $_ -like (($pattern -split '\|')[0] + '|*') } | Select-Object -First 1)
                 if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
             }
-            Check (@($simOut | Where-Object { $_ -like 'ERROR|*' }).Count -eq 0) 'the setup''s own Workshop wait (Sync-Workshop) runs against a pretend Steam with a clock that can be moved forward'
+            Check ($simOut.Count -gt 0 -and @($simOut | Where-Object { $_ -like 'ERROR|*' }).Count -eq 0) 'the setup''s own Workshop wait (Sync-Workshop) runs against a pretend Steam with a clock that can be moved forward'
             Expect-Steam 'unchanged|True|0|0 of 0|' 'pretend Steam, every mod already the latest: the setup asks for no download and waits 0 seconds'
             Expect-Steam "gone|True|135|3 of 3|Steam can't download 1 Workshop item(s) on the server's list (3000000008): *Tell Trevor." 'pretend Steam, an item the Workshop has no page for and Steam never downloads: after its three requests (135 seconds) the setup carries on without it, with one note that names it'
             Expect-Steam 'quiet|False|900|3 of 3|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, an item the Workshop does show but Steam never downloads: the setup goes on waiting for it, and stops after 15 minutes without progress'
