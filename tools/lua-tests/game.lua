@@ -75,6 +75,46 @@ function require(name)
     end
 end
 
+local Square = {}
+Square.__index = Square
+local function answers(name, answer)
+    Square[name] = function(self, other)
+        G.count("square")
+        local question = other and (name .. " " .. other.x .. "," .. other.y) or name
+        self.asked[question] = (self.asked[question] or 0) + 1
+        return answer(self, other)
+    end
+end
+answers("isFree", function(sq) return sq.ground ~= "solid" end)
+answers("HasStairs", function() return false end)
+answers("getRoom", function(sq) return sq.ground == "room" and {} or nil end)
+answers("isOutside", function(sq) return sq.ground ~= "room" end)
+answers("getVehicleContainer", function() return nil end)
+answers("isBlockedTo", function(sq, other) return G.wall ~= nil and G.wall(sq, other) end)
+answers("isSomethingTo", function() return false end)
+answers("isHoppableTo", function() return false end)
+
+-- ground(x, y) names the square: "open", "solid", "room", or nil for a square that is not loaded
+function G.land(ground)
+    G.squares = {}
+    G.square = function(x, y)
+        local key = x .. "," .. y
+        if G.squares[key] == nil then
+            local kind = ground(x, y)
+            G.squares[key] = kind and setmetatable({ x = x, y = y, ground = kind, asked = {}, lookups = 0 }, Square) or false
+        end
+        local sq = G.squares[key] or nil
+        if sq then sq.lookups = sq.lookups + 1 end
+        return sq
+    end
+end
+
+G.seed = 1
+function ZombRand(n)
+    G.seed = G.seed * 16807 % 2147483647
+    return G.seed % n
+end
+
 function G.list(items)
     return {
         size = function() return #items end,

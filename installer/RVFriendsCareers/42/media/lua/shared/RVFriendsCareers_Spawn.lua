@@ -196,48 +196,60 @@ local function edgeBlocked(a, b)
     return not ok or blocked == true
 end
 
--- a strip `len` long and `wide` across, starting at (x,y) and running along +y (alongY) or +x
-local function stripFits(cell, x, y, z, len, wide, alongY)
-    local w0 = -math.floor(wide / 2)
-    for i = 0, len - 1 do
-        for j = w0, w0 + wide - 1 do
-            local xx, yy = x + j, y + i
-            if not alongY then xx, yy = x + i, y + j end
-            local sq = cell:getGridSquare(xx, yy, z)
-            if not openGround(sq) then return false end
-            if i > 0 then
-                local px, py = xx, yy - 1
-                if not alongY then px, py = xx - 1, yy end
-                if edgeBlocked(cell:getGridSquare(px, py, z), sq) then return false end
-            end
-            if j > w0 then
-                local px, py = xx - 1, yy
-                if not alongY then px, py = xx, yy - 1 end
-                if edgeBlocked(cell:getGridSquare(px, py, z), sq) then return false end
-            end
-        end
-    end
-    return true
-end
-
--- nearest clear strip, as { x, y, alongY }
+-- A strip starts at (x, y), runs len squares toward +y (alongY) or +x, and is wide squares across.
+-- Second result when no strip fits: true when a square that was asked for is not loaded.
 local function findStrip(cx, cy, z, len, wide)
     local cell = getCell and getCell() or nil
-    if not cell then return nil end
+    if not cell then return nil, true end
+    local squares, open, northBlocked, westBlocked, unloaded = {}, {}, {}, {}, false
+    local function square(x, y)
+        local k = x * 100000 + y
+        if squares[k] == nil then
+            squares[k] = cell:getGridSquare(x, y, z) or false
+            unloaded = unloaded or not squares[k]
+        end
+        return squares[k] or nil
+    end
+    local function isOpen(x, y)
+        local k = x * 100000 + y
+        if open[k] == nil then open[k] = openGround(square(x, y)) end
+        return open[k]
+    end
+    local function blocked(asked, x, y, px, py)
+        local k = x * 100000 + y
+        if asked[k] == nil then asked[k] = edgeBlocked(square(px, py), square(x, y)) end
+        return asked[k]
+    end
+    local w0 = -math.floor(wide / 2)
+    local function stripFits(x, y, alongY)
+        for i = 0, len - 1 do
+            for j = w0, w0 + wide - 1 do
+                local xx, yy = x + j, y + i
+                if not alongY then xx, yy = x + i, y + j end
+                if not isOpen(xx, yy) then return false end
+                local north, west = i > 0, j > w0
+                if not alongY then north, west = west, north end
+                if north and blocked(northBlocked, xx, yy, xx, yy - 1) then return false end
+                if west and blocked(westBlocked, xx, yy, xx - 1, yy) then return false end
+            end
+        end
+        return true
+    end
     for r = 2, R.RADIUS do
         for d = -r, r do
-            for _, p in ipairs({ { cx + d, cy - r }, { cx + d, cy + r }, { cx - r, cy + d }, { cx + r, cy + d } }) do
+            for side = 1, 4 do
+                local x, y = cx + d, cy + d
+                if side == 1 then y = cy - r elseif side == 2 then y = cy + r
+                elseif side == 3 then x = cx - r else x = cx + r end
                 local first = ZombRand(2) == 0
                 for k = 0, 1 do
                     local alongY = (k == 0) == first
-                    if stripFits(cell, p[1], p[2], z, len, wide, alongY) then
-                        return { x = p[1], y = p[2], alongY = alongY }
-                    end
+                    if stripFits(x, y, alongY) then return { x = x, y = y, alongY = alongY } end
                 end
             end
         end
     end
-    return nil
+    return nil, unloaded
 end
 R.findStrip = findStrip
 
@@ -286,8 +298,8 @@ R.fillTanks = fillTanks
 function R.parkRig(player, spec, cx, cy)
     local len = spec.length or 6
     local wide = spec.width or 3
-    local strip = findStrip(cx, cy, 0, len, wide)
-    if not strip then return false end
+    local strip, unloaded = findStrip(cx, cy, 0, len, wide)
+    if not strip then return false, not unloaded end
     local cell = getCell()
     -- vehicle body length along the strip, from its script extents (z) when readable
     local truckLen = 10
@@ -365,10 +377,10 @@ function R.everyMinute()
             local spec = R.vehicles[job.key]
             local here = getCell() and getCell():getGridSquare(job.x, job.y, 0)
             if spec and here then
-                local ok, done = pcall(R.parkRig, player, spec, job.x, job.y)
+                local ok, done, noSpace = pcall(R.parkRig, player, spec, job.x, job.y)
                 if not ok then log("parking failed: " .. tostring(done)) end
                 job.tries = (job.tries or 0) - 1
-                if (ok and done) or job.tries <= 0 then
+                if (ok and done) or noSpace or job.tries <= 0 then
                     if not (ok and done) then log(pk .. ": no clear space for the " .. tostring(spec.script)) end
                     p[pk] = nil
                 end
