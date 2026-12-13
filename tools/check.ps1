@@ -182,10 +182,21 @@ function Write-Pictures($folder) {
     }
 }
 if ($Screens) {
-    foreach ($t in 'light', 'dark', 'contrast') {
-        & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
-        if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+    $shotBase = Join-Path ([IO.Path]::GetTempPath()) ('rvf screens ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $shotKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    $ownBase = Join-Path $env:LOCALAPPDATA 'RVFriends'
+    $ownBaseThere = Test-Path -LiteralPath $ownBase
+    try {
+        $env:RVF_BASE = $shotBase
+        foreach ($t in 'light', 'dark', 'contrast') {
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
+            if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+        }
+    } finally {
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $shotKeep)
+        Remove-Item -LiteralPath $shotBase -Recurse -Force -ErrorAction SilentlyContinue
     }
+    if (-not $ownBaseThere) { Check (-not (Test-Path -LiteralPath $ownBase)) "drawing the screens left this PC without the app's own folder, as it was ($ownBase)" }
     if ($EchoScreens) { Write-Pictures $Screens }
 }
 
