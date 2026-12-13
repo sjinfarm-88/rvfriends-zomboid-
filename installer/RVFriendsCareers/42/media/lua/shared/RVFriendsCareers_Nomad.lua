@@ -1,16 +1,8 @@
----@diagnostic disable: undefined-global
--- RVFriendsCareers: Nomad (rvfriendscareers:rvf_nomad). 42.22.2.
--- RV = '86 Fleetwood Bounder (Base.86bounder, RVs Heavy Duty & Trailers 3773998539): the largest motorhome on
--- RVFriendsSP / RVFriendsSPMP; Arcadia RV Interior gives it its full-size room (BounderServerDeal.lua).
--- Start sites = centre of the largest vanilla "TrailerPark" zone of each trailer park (media/maps/Muldraugh, KY/
--- objects.lua). Rosewood, West Point and Fallas Lake have no trailer park within 2,000 tiles: their own
--- vanilla town spawn is used, and the RV is parked on open ground nearby.
--- Long Hauler: the profession shows our placeholder trait rvf_longhauler2; on spawn it is swapped for Job Fair's
--- real hydecojobfair:longhauler (the trait Job Fair's fatigue code checks), the way Job Fair swaps its own.
 require "RVFriendsCareers_Spawn"
 local R = RVFCareers
 local KEY = "rvf_nomad"
 
+-- Sites: centre of the largest vanilla TrailerPark zone of each park (media/maps/Muldraugh, KY/objects.lua)
 R.NOMAD_SITES = {
     { 439, 9648, 0, "Ekron trailer park" },
     { 1574, 5638, 0, "Trailer park NW of Brandenburg" },
@@ -36,7 +28,7 @@ local function trait(id)
     return nil
 end
 
--- placeholder -> Job Fair's Long Hauler
+-- The profession shows our free placeholder rvf_longhauler2; Job Fair's code checks its own trait
 local function swapLongHauler(player)
     local tp, tr = trait("rvfriendscareers:rvf_longhauler2"), trait("hydecojobfair:longhauler")
     if not (tp and tr) then log("Long Hauler swap skipped (Job Fair trait not loaded)") return end
@@ -59,7 +51,6 @@ local function fillFluid(item, fluidName)
     end)
 end
 
--- On the player (OnNewGame, before the server sends the character): a big hiking bag with the personal kit.
 R.registerKit(KEY, function(player)
     swapLongHauler(player)
     local inv = player:getInventory()
@@ -70,11 +61,11 @@ R.registerKit(KEY, function(player)
                          "Base.Multitool", "Base.Lighter", "Base.Matches", "Base.WaterPurificationTablets" }) do
         add(into, t)
     end
+    -- The game makes a canteen with a random fill (InitialPercent 0 to 1) and a jerry can full
     fillFluid(add(into, "Base.Canteen")[1], "Water")
     for _, t in ipairs({ "Base.HandTorch", "Base.WalkieTalkie3" }) do add(inv, t) end
 end)
 
--- What goes in the RV's storage, after it is parked (server in MP: each item is sent to nearby clients).
 local RV_KIT = {
     "NomadBedding.DownQuiltOliveGray", "NomadBedding.SleepingPad",
     "CampingChairsPrototype.HighQualityChairFolded",
@@ -92,13 +83,13 @@ local function storage(vehicle)
     return part
 end
 
+-- Base.86bounder: the '86 Fleetwood Bounder of RVs Heavy Duty & Trailers (Workshop 3773998539)
 R.registerVehicle(KEY, {
     script = "Base.86bounder",
     length = 9, width = 4,
     message = "Your RV is parked nearby. Keys are in your pocket.",
     fill = function(vehicle, trailer, player)
         local bed = storage(vehicle)
-        -- mint: every part installed and at 100, tank full, battery charged, no rust or blood
         local okR, errR = pcall(function() vehicle:repair() end)
         if not okR then log("repair failed: " .. tostring(errR)) end
         local c = nil

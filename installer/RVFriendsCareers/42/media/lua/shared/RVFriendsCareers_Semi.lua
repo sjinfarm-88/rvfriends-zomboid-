@@ -1,11 +1,8 @@
----@diagnostic disable: undefined-global
--- RVFriendsCareers: Semi Truck Driver (rvfriendscareers:rvf_semidriver). 42.22.2, W900 Semi-Truck (rSemiTruck).
--- Start sites = the W900 mod's own truck and trailer lots (rSemiTruck common/media/mapszones/Muldraugh, KY/
--- tsarzones.lua, truckparkinglot / bigtrailerparkinglot), one square per lot (the largest zone's centre).
 require "RVFriendsCareers_Spawn"
 local R = RVFCareers
 local KEY = "rvf_semidriver"
 
+-- Start sites: the W900 mod's own truck and trailer lots (its tsarzones.lua), one square per lot
 R.SEMI_SITES = {
     { 11864, 9805, 0, "T 1" },
     { 11729, 9636, 0, "T Mul JD" },
@@ -45,7 +42,6 @@ R.SEMI_SITES = {
 
 R.registerStart(KEY, R.SEMI_SITES)
 
--- Trailer: set by Trevor's pick on the design card (Container or Dry Van).
 R.SEMI_TRAILER = "Base.SemiTrailerContainer"
 
 R.registerVehicle(KEY, {
@@ -59,11 +55,7 @@ R.registerVehicle(KEY, {
 
 local add = R.add
 
--- Long Hauler is HydeCo Job Fair's trait (hydecojobfair:longhauler, "tires a third more slowly while in a
--- vehicle"; its effect lives in HydeCoJobFair_Traits.lua and checks only that the character has the trait).
--- Given here, in OnNewGame on single player or the server, the way Job Fair adds its own swapped traits
--- (HydeCoJobFair_Start.lua S.swapTraits): getCharacterTraits():add before the character is saved and sent.
--- Skipped when Job Fair is not loaded. A character saved with it needs Job Fair on that world's list for good.
+-- Long Hauler is HydeCo Job Fair's trait; a character saved with it needs Job Fair on that world's list for good
 R.LONG_HAULER = "hydecojobfair:longhauler"
 
 function R.giveLongHauler(player)
@@ -102,13 +94,8 @@ R.registerKit(KEY, function(player)
     end
 end)
 
--- ========================================================== container boxes
--- The W900 Container Trailer is a bare chassis on its own: its three box compartments
--- (TruckBedContainer_1..3) spawn uninstalled (lua create = ATATuning.Create.Chance0), and the boxes
--- normally come from loading a standalone W900_Container onto it. "Installed" just means each part
--- holds the marker item Base.LightBulb. This does what the W900 mod's own server command does
--- (MSW_Common_Commands.lua Commands.loadContainer: setContainerPartsInstalled + applyTrailerContainerSkinModels
--- + updateSkin/updatePartStats/updateTotalMass + its payload mass cap), minus moving cargo from a box.
+-- The W900 container trailer spawns as a bare chassis. A box counts as installed when its part holds the
+-- marker item Base.LightBulb, which is what the W900 mod's own Commands.loadContainer sets
 local CONTAINER_TRAILER = "Base.SemiTrailerContainer"
 local CONTAINER_PARTS = { "TruckBedContainer_1", "TruckBedContainer_2", "TruckBedContainer_3" }
 R.CONTAINER_DONE = "rvfContainersLoaded"
@@ -118,7 +105,8 @@ function R.loadContainers(trailer)
     local okS, name = pcall(function() return trailer:getScript():getFullName() end)
     if not okS or name ~= CONTAINER_TRAILER then return false end
     local md = trailer:getModData()
-    if md.w900ContainerUnloaded or md[R.CONTAINER_DONE] then return false end   -- the player unloaded it, or done
+    -- w900ContainerUnloaded is set by the W900 mod when the player takes the boxes off
+    if md.w900ContainerUnloaded or md[R.CONTAINER_DONE] then return false end
     local first = trailer:getPartById(CONTAINER_PARTS[1])
     if first and first:getInventoryItem() then md[R.CONTAINER_DONE] = true; return false end
     for _, id in ipairs(CONTAINER_PARTS) do
@@ -150,7 +138,7 @@ function R.loadContainers(trailer)
     return true
 end
 
--- Drivers made before 2026.12.13.7 got the bare chassis: load the boxes once on the trailer they tow
+-- Drivers made before 2026.12.13.7 got the bare chassis: the trailer they tow gets its boxes once
 function R.repairDriverTrailers()
     if not R.authority() then return end
     local done, cell = repairDone(), getCell and getCell() or nil
@@ -158,7 +146,7 @@ function R.repairDriverTrailers()
     for _, player in ipairs(R.players()) do
         local pk = R.playerKey(player)
         if not done[pk] and R.professionKey(player) == KEY then
-            -- getVehicles() is a Java Set: it has no get(i), walk it with iterator()
+            -- getVehicles() is a Java Set: it has iterator() and no get(i)
             local it = cell:getVehicles():iterator()
             while not done[pk] and it:hasNext() do
                 local v = it:next()

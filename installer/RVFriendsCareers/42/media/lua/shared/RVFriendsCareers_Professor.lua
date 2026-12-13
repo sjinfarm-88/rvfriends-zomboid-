@@ -1,14 +1,11 @@
----@diagnostic disable: undefined-global
--- RVFriendsCareers: Professor (rvfriendscareers:rvf_professor). 42.22.2, 2026-12-13.
--- Start: the school classroom nearest the player's home start, from HydeCo Job Fair's own list of
--- teacher (school classroom) squares, read while the game runs (no Job Fair data is copied here).
--- Job Fair (3813029846) is on RVFriendsSP and RVFriendsSPMP; without it the professor starts at home.
 require "RVFriendsCareers_Spawn"
 local R = RVFCareers
 local KEY = "rvf_professor"
 
-R.PROF_SITES = R.PROF_SITES or {}   -- same table object stays registered; filled below
+R.PROF_SITES = R.PROF_SITES or {}
 
+-- Classroom squares come from HydeCo Job Fair's SPAWNS[town].teacher (flat x, y, z triples), read while
+-- the game runs: no Job Fair data is copied here. With an empty list the professor starts at home
 local function loadSchools()
     if #R.PROF_SITES > 0 then return #R.PROF_SITES end
     pcall(function() require "HydeCoJobFair_SpawnData" end)
@@ -26,6 +23,7 @@ local function loadSchools()
     return #R.PROF_SITES
 end
 
+-- registerStart keeps this same table, so filling it later (OnGameBoot) still reaches the start list
 R.registerStart(KEY, R.PROF_SITES)
 loadSchools()
 if Events and Events.OnGameBoot then

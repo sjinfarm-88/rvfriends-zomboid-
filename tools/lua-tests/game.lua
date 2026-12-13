@@ -156,8 +156,7 @@ end
 
 G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true,
     ["Base.BigTrunk2"] = true }
--- litres in a new item and its capacity; the game makes a jerry can full, and a mod on our list gives a
--- new canteen a random fill
+-- fluid, litres in a new item, capacity: the game makes a jerry can full and a canteen with a random fill
 G.fluids = { ["Base.JerryCan"] = { "Petrol", 20, 20 }, ["Base.Canteen"] = { "Water", 0, 1 } }
 FluidType = { Petrol = "Petrol", Water = "Water" }
 

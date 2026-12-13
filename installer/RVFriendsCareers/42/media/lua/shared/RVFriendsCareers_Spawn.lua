@@ -1,39 +1,16 @@
----@diagnostic disable: undefined-global
--- RVFriendsCareers: shared start helper for our careers (Semi Truck Driver, Nomad, Professor).
--- Checked against Project Zomboid 42.22.2 (decompiled game + vanilla Lua), 2026-12-13.
---
--- START SPOT. The creation screen picks spawnRegion.points[profession:getName()] and falls back to
--- points.unemployed (client/OptionScreens/CharacterCreationProfession.lua:1092,
--- CoopCharacterCreation.lua:18). getName() is the registry PATH without the namespace, so
--- "rvfriendscareers:rvf_semidriver" reads points.rvf_semidriver. SpawnRegionMgr.getSpawnRegions
--- (shared/SpawnRegions.lua) fires OnSpawnRegionsLoaded with the regions on the machine that loads
--- them: single player, or the server (clients get the server's tables). So we fill points[key] there.
--- Each of the region's own home points is mapped to the career's site nearest to it, so a random
--- start in a big region ("Anywhere") still leads to the site nearest where the player would have been.
---
--- KIT AND VEHICLE. OnNewGame(player, square) fires once for a new character on the machine that builds
--- it (single player, or the server in CreatePlayerPacket) before it is saved and sent; never on a
--- client. Items added there ride that snapshot. The vehicle cannot be placed then (in single player the
--- world round the start is not loaded yet), so it is filed in world mod data and parked from
--- EveryOneMinute once the start square exists (HydeCo Job Fair's tested pattern).
--- addVehicleDebug returns the vehicle even when the engine refused the spot; only a vehicle with a
--- square was placed. A trailer is hitched with addPointConstraint, the call vanilla's own
--- attachTrailer command makes on the server (server/Vehicles/VehicleCommands.lua).
-
 RVFCareers = RVFCareers or {}
 local R = RVFCareers
-R.starts = R.starts or {}     -- key -> { sites = { {x,y,z,name}, ... } }
-R.kits = R.kits or {}         -- key -> function(player)
-R.vehicles = R.vehicles or {} -- key -> spec (see registerVehicle)
-R.TRIES = 15                  -- game minutes to keep trying to park
-R.RADIUS = 45                 -- squares searched round the start for a clear strip
+R.starts = R.starts or {}
+R.kits = R.kits or {}
+R.vehicles = R.vehicles or {}
+R.TRIES = 15
+R.RADIUS = 45
 R.PENDING = "RVFriendsCareers_pending"
 
 local function log(s) print("[RVFriendsCareers] " .. tostring(s)) end
 R.log = log
 
--- ========================================================== registration
--- sites: list of { x, y, z, name }. A site's square is where the player stands at the start.
+-- sites: { { x, y, z, name }, ... }; the player stands on a site's square at the start
 function R.registerStart(key, sites)
     R.starts[key] = { sites = sites }
 end
@@ -42,19 +19,12 @@ function R.registerKit(key, fn)
     R.kits[key] = fn
 end
 
--- spec = {
---   script = "Base.SemiTruck",           vehicle script
---   trailer = "Base.SemiTrailerContainer", optional trailer script
---   hitch = { "trailerTruck", "trailerTruck" }, attachment on the vehicle, attachment on the trailer
---   length = 24, width = 4,               clear strip (squares) needed for the whole rig
---   fill = function(vehicle, trailer, player), optional, after parking
---   message = "Your rig is parked nearby.",
--- }
+-- spec: script, trailer (optional), hitch = { attachment on the vehicle, attachment on the trailer },
+-- length and width of the clear strip in squares for the whole rig, fill(vehicle, trailer, player), message
 function R.registerVehicle(key, spec)
     R.vehicles[key] = spec
 end
 
--- ========================================================== helpers
 function R.professionKey(player)
     local ok, key = pcall(function()
         local desc = player:getDescriptor()
@@ -124,7 +94,6 @@ local function add(container, fullType, n)
 end
 R.add = add
 
--- ========================================================== start spots
 local function nearestSite(sites, x, y)
     local best, bd = nil, nil
     for _, s in ipairs(sites) do
@@ -135,6 +104,7 @@ local function nearestSite(sites, x, y)
     return best
 end
 
+-- The creation screen and the server read points[profession:getName()]: the id without its namespace
 local function fillRegion(region)
     if type(region) ~= "table" or type(region.points) ~= "table" then return 0 end
     local home = region.points.unemployed
@@ -152,7 +122,7 @@ local function fillRegion(region)
             end
         end
         if #list > 0 then
-            -- SquareGrail's note: the server never picks the last entry, so repeat the first at the end
+            -- The server picks with Rand.Next(1, #list), which never returns the last entry: the first is there again
             local f = list[1]
             list[#list + 1] = { posX = f.posX, posY = f.posY, posZ = f.posZ }
             region.points[key] = list
@@ -162,6 +132,7 @@ local function fillRegion(region)
     return n
 end
 
+-- Fires only where the regions are loaded: single player or the server. Clients get the server's tables
 function R.onSpawnRegionsLoaded(regions)
     if type(regions) ~= "table" then return end
     local total = 0
@@ -172,29 +143,30 @@ function R.onSpawnRegionsLoaded(regions)
     log("career start lists set: " .. tostring(total))
 end
 
--- ========================================================== new character
+-- Fires in single player, on the server (before the character is saved and sent; square is nil) and on
+-- an MP client. Only the non-client acts; what it adds here goes out with the character
 function R.onNewGame(player, square)
     if not authority() or not player then return end
     local key = R.professionKey(player)
     if not key then return end
     local p = pending()
     local pk = playerKey(player)
-    if p then p[pk] = nil end                         -- a new character starts with nothing pending
+    if p then p[pk] = nil end
     local kit = R.kits[key]
     if kit then
         local ok, err = pcall(kit, player)
         log(key .. ": kit " .. (ok and "given" or ("failed: " .. tostring(err))))
     end
+    -- The start square may not be loaded yet: the vehicle is filed in world mod data and parked from EveryOneMinute
     if R.vehicles[key] and p then
         p[pk] = { key = key, x = math.floor(player:getX()), y = math.floor(player:getY()), tries = R.TRIES }
         log(key .. ": vehicle to park near " .. p[pk].x .. "," .. p[pk].y)
     end
 end
 
--- ========================================================== parking
--- ground a vehicle body may stand on: a floor and nothing solid, no stairs, no room, outside, no car
 local function openGround(sq)
     if not sq then return false end
+    -- isFree(false) is false on open water too: each water floor tile of 42.22.2 carries solidtrans
     local ok, good = pcall(function()
         return sq:isFree(false) and not sq:HasStairs() and sq:getRoom() == nil and sq:isOutside()
             and sq:getVehicleContainer() == nil
@@ -210,8 +182,7 @@ local function edgeBlocked(a, b)
     return not ok or blocked == true
 end
 
--- A strip starts at (x, y), runs len squares toward +y (alongY) or +x, and is wide squares across.
--- Second result when no strip fits: true when a square that was asked for is not loaded.
+-- A strip starts at (x, y), runs len squares toward +y (alongY) or +x, and is wide squares across
 local function findStrip(cx, cy, z, len, wide)
     local cell = getCell and getCell() or nil
     if not cell then return nil, true end
@@ -267,12 +238,14 @@ local function findStrip(cx, cy, z, len, wide)
 end
 R.findStrip = findStrip
 
+-- addVehicleDebug returns a vehicle even when the engine refused the spot: only one with a square exists
 local function placed(v)
     if not v then return false end
     local ok, sq = pcall(function() return v:getSquare() end)
     return ok and sq ~= nil
 end
 
+-- Script offsets come already multiplied by the model scale; an attachment sits at model offset + its own
 local function attachOffsetZ(scriptName, attachment)
     local ok, z = pcall(function()
         local s = getScriptManager():getVehicle(scriptName)
@@ -308,20 +281,17 @@ local function fillTanks(v)
 end
 R.fillTanks = fillTanks
 
--- Lays the vehicle at the front of the strip facing out of it, the trailer behind, then hitches.
 function R.parkRig(player, spec, cx, cy)
     local len = spec.length or 6
     local wide = spec.width or 3
     local strip, unloaded = findStrip(cx, cy, 0, len, wide)
     if not strip then return false, not unloaded end
     local cell = getCell()
-    -- vehicle body length along the strip, from its script extents (z) when readable
     local truckLen = 10
     pcall(function() truckLen = math.ceil(getScriptManager():getVehicle(spec.script):getExtents():z()) end)
     local dir = strip.alongY and IsoDirections.N or IsoDirections.W
     local half = math.floor(truckLen / 2) + 1
-    -- the truck goes at one end of the strip facing out of it, so the trailer lies along the strip.
-    -- Which way a direction faces is read back from the placed truck, not assumed.
+    -- addVehicleDebug turns a vehicle up to 0.2 rad at random: which way it faces is read from the truck itself
     for _, atLow in ipairs({ true, false }) do
         local t = atLow and half or (len - 1 - half)
         local tx, ty = strip.x, strip.y + t
@@ -334,12 +304,12 @@ function R.parkRig(player, spec, cx, cy)
                 fwd = { f:x(), f:z() }
             end)
             if not fwd then return R.finishRig(player, spec, truck, nil) end
-            local along = strip.alongY and fwd[2] or fwd[1]   -- + means facing toward the strip's high end
+            local along = strip.alongY and fwd[2] or fwd[1]
             local facesOut = (atLow and along < 0) or ((not atLow) and along > 0)
             if facesOut or not atLow then
                 return R.finishRig(player, spec, truck, fwd)
             end
-            pcall(function() truck:permanentlyRemove() end)   -- faced into the strip: put it at the other end
+            pcall(function() truck:permanentlyRemove() end)
         end
     end
     return false
@@ -363,6 +333,8 @@ function R.finishRig(player, spec, truck, fwd)
             end)
             if ok and placed(t) then
                 trailer = t
+                -- The call vanilla's attachTrailer command makes on the server; the server then tells the clients.
+                -- It returns without an error when an attachment is missing: only getVehicleTowing shows the hitch
                 local okA, err = pcall(function() truck:addPointConstraint(nil, trailer, spec.hitch[1], spec.hitch[2]) end)
                 if okA and truck:getVehicleTowing() == trailer then
                     log("trailer " .. spec.trailer .. " hitched")
