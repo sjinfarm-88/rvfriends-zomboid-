@@ -90,7 +90,11 @@ function Bad($m)  { Write-Host "  FAIL  $m" -ForegroundColor Red; $script:fail++
 function Note($m) { Write-Host "  info  $m" -ForegroundColor Gray }
 function Check($ok, $m) { if ($ok) { Good $m } else { Bad $m } }
 function Hash256($path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
-function Read-All($path) { if (Test-Path -LiteralPath $path) { return [IO.File]::ReadAllText($path) }; return $null }
+function Read-All($path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    $stream = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    try { return (New-Object IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
+}
 function Put-File($path, $text) {
     $dir = Split-Path $path -Parent
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -591,7 +595,7 @@ function Start-Tool($exe, $argLine, $outFile) {
 # Returns the program's exit code, or -999 when it had to be stopped after $waitSec seconds.
 function Run-Tool($exe, $argLine, $outFile, $waitSec) {
     $toolProc = Start-Tool $exe $argLine $outFile
-    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; return -999 }
+    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; [void]$toolProc.WaitForExit(5000); return -999 }
     $toolProc.WaitForExit()      # lets what it said reach the files
     return $toolProc.ExitCode
 }
