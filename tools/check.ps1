@@ -777,20 +777,10 @@ public static class ExitHolder {
         return game != IntPtr.Zero && GetExitCodeProcess(game, out exitCode) && exitCode != StillActive
             && GetProcessTimes(game, out created, out exited, out kernel, out user) && exited == 0;
     }
-    static string HowTheGameGotThere() {
-        if (GameHasExitCodeButNoExitTime()) return "its exit code was set before its first thread had gone";
-        DateTime lookUntil = DateTime.UtcNow.AddSeconds(2);
-        while (DateTime.UtcNow < lookUntil) {
-            if (GameHasExitCodeButNoExitTime()) return "its exit code was set while a thread that was going is kept from going";
-            Thread.Yield();
-        }
-        return null;
-    }
     public static int Main(string[] args) {
         int gameProcessId = int.Parse(args[0]);
         int holdMilliseconds = int.Parse(args[1]);
         string noteFile = args[2];
-        string fileThatTellsTheGameToStop = args[3];
         if (!DebugActiveProcess(gameProcessId)) { File.WriteAllText(noteFile, "could not attach, Windows error " + Marshal.GetLastWin32Error()); return 2; }
         DebugSetProcessKillOnExit(false);
         IntPtr debugEvent = Marshal.AllocHGlobal(1024);
@@ -820,11 +810,10 @@ public static class ExitHolder {
                 else answer = ExceptionNotHandled;
             } else if (eventCode == ExitThreadEvent && isTheGame) {
                 otherThreads.Remove(threadId);
-                string howTheGameGotThere = !hasHeld && File.Exists(fileThatTellsTheGameToStop) ? HowTheGameGotThere() : null;
-                if (howTheGameGotThere != null) {
+                if (!hasHeld && GameHasExitCodeButNoExitTime()) {
                     hasHeld = true;
                     foreach (IntPtr thread in otherThreads.Values) SuspendThread(thread);
-                    File.WriteAllText(noteFile, "holding: " + howTheGameGotThere);
+                    File.WriteAllText(noteFile, "holding");
                     Thread.Sleep(holdMilliseconds);
                     File.WriteAllText(noteFile, GameHasExitCodeButNoExitTime() ? "released" : "released, but the game got an exit time while it was held");
                     foreach (IntPtr thread in otherThreads.Values) ResumeThread(thread);
@@ -1048,28 +1037,27 @@ exit /b 0
             $stillToStay = $secondsThatAreNoEarlyExit - ((Get-Date) - $gameStarted).TotalSeconds
             if ($stillToStay -gt 0) { Start-Sleep -Milliseconds ([int]($stillToStay * 1000)) }
 
-            $stopFile = Join-Path $hsGame 'stand-in-stop.txt'
-            $holder = Start-Process -FilePath $hsExitHolder -ArgumentList "$($game.Id) $holdMilliseconds `"$holderNote`" `"$stopFile`"" -PassThru -WindowStyle Hidden
+            $holder = Start-Process -FilePath $hsExitHolder -ArgumentList "$($game.Id) $holdMilliseconds `"$holderNote`"" -PassThru -WindowStyle Hidden
             $attached = Wait-Text $holderNote 'attached' 30
             Check ($attached -and -not $game.HasExited) "a debugger stand-in is attached to the game, and the game runs on (its note: '$(Read-WhileWritten $holderNote)')"
             if (-not $attached) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue; return }
             $stopTold = Get-Date
-            Put-File $stopFile 'stop'
-            $held = Wait-Text $holderNote 'holding: *' 30
-            $howTheGameIsHeld = Read-WhileWritten $holderNote
+            Put-File (Join-Path $hsGame 'stand-in-stop.txt') 'stop'
+            $held = Wait-Text $holderNote 'holding' 30
+            $holderSaidFirst = Read-WhileWritten $holderNote
 
             $windowsCallsItExited = $game.HasExited
             $windowsSignalsItsEnd = $game.WaitForExit(0)
             $exitFileTime = -1
             try { $exitFileTime = $game.ExitTime.ToFileTimeUtc() } catch {}
-            Check ($held -and $windowsCallsItExited -and -not $windowsSignalsItsEnd -and $exitFileTime -eq 0) "the game is quit and held where the host PC's real game spent seconds on 2026-12-13: Windows calls it exited, does not signal its end yet, and has no exit time for it, which reads as the year 1601 (the debugger stand-in: '$howTheGameIsHeld', exited: $windowsCallsItExited, end signalled: $windowsSignalsItsEnd, exit time as a file time: $exitFileTime)"
+            Check ($held -and $windowsCallsItExited -and -not $windowsSignalsItsEnd -and $exitFileTime -eq 0) "the game is quit, and held at the end of the first of its threads to go, in the state the host PC's real game was in when its helper looked on 2026-12-13: Windows calls it exited, does not signal its end yet, and has no exit time for it, which reads as the year 1601 (the debugger stand-in: '$holderSaidFirst', exited: $windowsCallsItExited, end signalled: $windowsSignalsItsEnd, exit time as a file time: $exitFileTime)"
             $lineUntil8 = ''
             try { $null = [int][math]::Max(0, ($game.ExitTime - $gameStarted).TotalSeconds) } catch { $lineUntil8 = $_.Exception.Message }
             Check ($lineUntil8 -like '*for "Max" to type "System.Int32"*') "the line that stopped the helper on the host PC (2026.12.13.5 to 2026.12.13.8) fails on this game with the same words ($lineUntil8)"
             $helperSawTheEnd = Wait-Text $helperLog '*the game has ended, * s after it started*' 15
             $helpersNow = @(Get-Runners).Count
             $exitStepRan = Test-Path -LiteralPath $goneNote
-            $stillHeld = ((Read-WhileWritten $holderNote) -like 'holding: *')
+            $stillHeld = ((Read-WhileWritten $holderNote) -ceq 'holding')
             Check ($helperSawTheEnd -and $helpersNow -eq 1 -and -not $exitStepRan -and $stillHeld) "the helper sees that the game has ended, stays, and keeps the step for the end of the game back while the game is closing down (saw the end: $helperSawTheEnd, helpers: $helpersNow, step ran: $exitStepRan, still held: $stillHeld)"
 
             $released = $holder.WaitForExit($holdMilliseconds + 30000)
@@ -1111,6 +1099,27 @@ exit /b 0
             Check ($ended -and $note.last_session.session -ceq $session -and $note.last_session.counted -eq $false -and $why -like 'the helper that runs the steps stopped with an error:*soon*(line *)' -and [int]$note.sessions_counted -eq 0) "a helper that is stopped by an error nobody foresaw (here: a plan with a mistake in it) still tells the test's author that the session took place and why it has no result ($why)"
             Check ((Read-WhileWritten (Join-Path $logs 'runner.log')) -like '*this helper stopped with an error, so the session is not counted:*soon*' -and (Read-WhileWritten (Join-Path $hsBase 'app-log.txt')) -like '*tests: the helper for a session''s tests stopped:*soon*') 'and its own log and the app''s log say so too'
             Remove-Item -LiteralPath $planFile -Force -ErrorAction SilentlyContinue
+        }
+        function Check-UpdateNoticeTickBox($ready, $readyTitle) {
+            $tickBox = 'Tell me when an update is ready'
+            $startupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'RV Friends update check.lnk'
+            $linkOfThisPc = $(if (Test-Path -LiteralPath $startupLink) { [IO.File]::ReadAllBytes($startupLink) } else { $null })
+            try {
+                Check (Press-Button $ready.Handle 'Settings') 'Settings is pressed'
+                $settings = Wait-AppWindow $hsMark 'RV Friends - Settings*' 30
+                Check ($settings.Seen) ('the settings open: ' + (Tell-Window $settings))
+                if (-not $settings.Seen) { return }
+                if ($linkOfThisPc) { [void](Set-Tick $settings.Handle $tickBox $false) }
+                $isTicked = Set-Tick $settings.Handle $tickBox $true
+                $linkStarts = $(if (Test-Path -LiteralPath $startupLink) { "$((New-Object -ComObject WScript.Shell).CreateShortcut($startupLink).Arguments)" } else { 'no shortcut' })
+                Check ($isTicked -and $linkStarts -like '*RVFriendsApp.ps1" -Background') "`"$tickBox`" is ticked the way a screen reader does that for its user (without a click), and Windows now starts the app's update check when the PC starts ($linkStarts)"
+                $isUnticked = Set-Tick $settings.Handle $tickBox $false
+                Check ($isUnticked -and -not (Test-Path -LiteralPath $startupLink)) 'unticked the same way, and Windows no longer starts it'
+                Check ((Press-Button $settings.Handle 'Back') -and (Wait-AppWindow $hsMark $readyTitle 20).Seen) 'Back returns to the screen with Play and Host a game'
+            } finally {
+                if ($linkOfThisPc) { [IO.File]::WriteAllBytes($startupLink, $linkOfThisPc) }
+                elseif (Test-Path -LiteralPath $startupLink) { Remove-Item -LiteralPath $startupLink -Force }
+            }
         }
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
@@ -1419,6 +1428,7 @@ exit /b 0
                     Check ($kept.ask -eq $false -and $kept.tests.quiet.yes -eq $true -and $kept.tests.quiet.sha256 -ceq (Hash256 (Join-Path $hsTests 'quiet.json'))) 'and the app keeps both answers, the one about the test for the file as it is now'
                     Check ((Press-Button $pick.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
                     Check (@(Get-Said $win.Handle 'Quiet log').Count -eq 1 -and @(Get-Said $win.Handle 'Quiet log was switched off').Count -eq 0) 'where the test is listed as one that starts with the game again'
+                    try { Check-UpdateNoticeTickBox $win $offline } catch { Bad "the tick box for the update check in the settings: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 
                     # ---- with "Ask me" unticked, a new test that only records starts without a question. A new
                     #      test that changes how Java runs asks all the same, and Not this one leaves it out.
