@@ -1796,10 +1796,10 @@ if ($Helper) {
             # The setup helper keeps the player's Zomboid folder and ZombieBuddy's approvals under the user
             # folder; for the test that is a folder of our own, so nothing real is touched.
             $env:USERPROFILE = $fakeHome; $env:RVF_BASE = $tmp
-            # On GitHub's test PC the app first downloads this branch the way a player's app would; elsewhere
-            # it uses a copy of this folder.
-            $branch = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } elseif ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { '' })
-            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading branch $branch like a player would" }
+            # On GitHub's test PC the app first downloads the commit under test the way a player's app would;
+            # elsewhere it uses a copy of this folder.
+            $branch = "$env:GITHUB_SHA"
+            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading commit $branch like a player would" }
             else { Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse }
 
             # What the player had before: an older main-menu mod list and one ZombieBuddy approval.
@@ -1815,8 +1815,8 @@ if ($Helper) {
             $res = Invoke-App 'first' $(if ($branch) { 'download,setup' } else { 'bare,setup' }) $bareGame
             $all = $res.Details
             if ($branch) {
-                $got = ("" + (Read-All (Join-Path $tmp 'app\version.txt'))).Trim()
-                Check ($got -eq $ver) "the app downloaded and unpacked version $ver from GitHub (found '$got')"
+                $notSame = @('version.txt', 'installer\RVFriendsAllInOne.ps1', 'gui\RVFriendsApp.ps1' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $tmp "app\$_")) -or (Hash256 (Join-Path $tmp "app\$_")) -ne (Hash256 (Join-Path $root $_)) })
+                Check ($notSame.Count -eq 0) "the app downloaded and unpacked this very commit from GitHub: version.txt, the setup helper and the app file are byte for byte the ones under test$(if ($notSame) { ' (not the same: ' + ($notSame -join ', ') + ')' })"
             }
             Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
@@ -2044,6 +2044,7 @@ if ($Helper) {
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
             foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }
