@@ -1110,6 +1110,7 @@ function Show-Fatal($err) {
     $msg = if ($err -is [System.Management.Automation.ErrorRecord]) { $err.Exception.Message + "`n(line " + $err.InvocationInfo.ScriptLineNumber + ")" } else { "$err" }
     Write-AppLog ("FATAL " + $msg)
     if ($Shot -or $AutoTest) { [Console]::Error.WriteLine("FATAL " + $msg); exit 1 }
+    if ($S) { $S.Asking = $true }
     [void][System.Windows.MessageBox]::Show("RV Friends ran into a problem and has to close.`n`n$msg`n`nPlease send Trevor a picture of this message.", 'RV Friends', 'OK', 'Error')
 }
 
@@ -1890,9 +1891,7 @@ function Show-Guide {
 }
 function Show-Settings {
     $C.StartupBox.IsChecked = (Test-Path -LiteralPath (Get-StartupLink))
-    $g = $S.Settings.gameDir
-    if (-not $g -and $S.Facts.game) { $g = $S.Facts.game }
-    if (-not $g) { $g = Get-GameFolder (Get-SteamPath) }
+    $g = Get-GameDirNow
     if ($S.Demo) { $g = 'C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid' }
     $C.GameDirText.Text = $(if ($g) { $g } else { 'Not found yet. It is looked for when the setup runs.' })
     $busy = [bool]$S.Proc
@@ -2703,7 +2702,7 @@ function Step-Setup {
     Remove-Item -LiteralPath (Join-Path $base 'setup.pid'), $S.StopFile -Force -ErrorAction SilentlyContinue
     Add-Detail ''; Add-Detail "(setup finished with code $code)"
     Write-AppLog "$($mode): ended with code $code after $([math]::Round(((Get-Date) - $S.WorkStart).TotalSeconds, 1)) s"
-    if ($S.Facts.game -and -not $S.Settings.gameDir) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
+    if ($S.Facts.game -and "$($S.Facts.game)".TrimEnd('\') -ne "$($S.Settings.gameDir)".TrimEnd('\')) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
     if ($mode -eq 'undo') {
         if ($code -eq 0) {
             Remove-Item -LiteralPath (Join-Path $base 'installed.txt') -Force -ErrorAction SilentlyContinue
@@ -2738,8 +2737,10 @@ function Do-PickGame {
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
     $dlg.Description = 'Pick the Project Zomboid folder (the one that contains ProjectZomboid64.exe)'
     $dlg.ShowNewFolderButton = $false
-    if ($dlg.ShowDialog() -ne 'OK') { return }
-    $picked = $dlg.SelectedPath
+    try {
+        if ($dlg.ShowDialog() -ne 'OK') { return }
+        $picked = $dlg.SelectedPath
+    } finally { $dlg.Dispose() }
     if (-not (Test-GameDir $picked)) {
         [void][System.Windows.MessageBox]::Show($window, "That folder doesn't contain ProjectZomboid64.exe, so it isn't the game folder.`n`nIn Steam: right-click Project Zomboid > Manage > Browse local files. The folder that opens is the right one.", 'RV Friends', 'OK', 'Warning')
         return
@@ -2914,7 +2915,7 @@ function Invoke-Safe($what) {
     try { if ($what) { & $what } }
     catch {
         Write-AppLog ("ERROR " + $_.Exception.Message + " line " + $_.InvocationInfo.ScriptLineNumber)
-        try { Add-Detail ("App error: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")"); Show-Problem 'Something went wrong in the app' ($_.Exception.Message) 'Start-Check' } catch { Show-Fatal $_ }
+        try { Add-Detail ("App error: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")"); Show-Problem 'Something went wrong in the app' ($_.Exception.Message) 'Start-Check' } catch { Show-Fatal $_; $window.Close() }
     }
 }
 $C.PrimaryBtn.Add_Click({ Invoke-Safe $S.View.PrimaryDo })
@@ -2995,7 +2996,7 @@ $window.Add_ContentRendered({
 $window.Add_Closing({
     param($src, $ev)
     if ($S.Closing -or -not $S.Proc -or $S.Proc.HasExited) { return }
-    $r = [System.Windows.MessageBox]::Show($window, "The setup is still working.`n`nClose anyway? It stops waiting for downloads, finishes the step it is on in the background, and carries on the next time you open RV Friends. Steam keeps downloading by itself.", 'RV Friends', 'YesNo', 'Question', 'No')
+    $r = [System.Windows.MessageBox]::Show($window, "The setup is still working.`n`nClose anyway? It stops waiting for downloads, finishes the steps that can be done now in the background, and carries on the next time you open RV Friends. Steam keeps downloading by itself.", 'RV Friends', 'YesNo', 'Question', 'No')
     if ($r -ne 'Yes') { $ev.Cancel = $true; return }
     try { [IO.File]::WriteAllText($S.StopFile, 'stop', $utf8NoBom) } catch {}
 })
