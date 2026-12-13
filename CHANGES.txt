@@ -1,3 +1,8 @@
+2026.12.13.3  On the PC that hosts, Play starts the game ready for hosting too
+  - Nothing changes for players: this update is for the PC that hosts
+  - On that PC, Play and Host a game now start the game in the same way. Whichever you press, a server you host from that game loads the mods' Java parts (ZombieBuddy) and doesn't get stuck on "Downloaded X of Y"
+  - Before, only Host a game did that. A game started with Play could host too, but its server ran without those parts
+  - A game started from Steam itself is still not ready for hosting. To host, start the game from RV Friends
 2026.12.13.2  The Franklin New Valuline Cargo Van is the right size again
   - You need this update to join: the fix is in Trevor's fix mod (RVFriendsFixes), and every player's game needs it
   - The Motorious Zone cargo van (Franklin New Valuline Cargo Van) was drawn more than twice its size, towering over other cars and putting giant walls around you when you walked up to it. It now looks like its sister vans

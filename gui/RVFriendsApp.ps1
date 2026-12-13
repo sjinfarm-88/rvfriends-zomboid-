@@ -8,11 +8,13 @@
 #   2. When there is a newer version, shows what changed (CHANGES.txt) and, when the player agrees,
 #      downloads the repo into %LOCALAPPDATA%\RVFriends\app.
 #   3. Runs the setup (installer\RVFriendsAllInOne.ps1 -Gui) as a hidden helper and shows its progress.
-#   4. Offers a Play button (starts the game through Steam).
+#   4. Offers a Play button. On a player's PC it asks Steam to start the game.
 #   5. On the PC that hosts the server (the one that has Zomboid\Server\RVFriendsSPMP.ini) it also offers
 #      Host a game. The game's own Host button starts its server as a separate java.exe with a fixed list
 #      of options, and ZombieBuddy isn't on it, so that server would run without the mods' Java parts.
-#      Host a game starts the game with one extra environment variable that only that java.exe reads.
+#      On that PC both buttons, Play and Host a game, start the game themselves, with one extra
+#      environment variable that only that java.exe reads. So a server hosted from that game is right
+#      whichever of the two was pressed.
 # Everything stays in %LOCALAPPDATA%\RVFriends. Source: https://github.com/sjinfarm-88/rvfriends-zomboid-
 #
 # Switches: -Background  check quietly and show a Windows notification if an update is ready (optional
@@ -38,15 +40,16 @@ $ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
 $PAGE_URL    = "https://github.com/$REPO"
 $PZ_APP  = '108600'
 $MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
-# Host a game (host PC only). The server that the game's Host button starts is a child java.exe; it takes
-# over the game's environment, and java.exe adds whatever JDK_JAVA_OPTIONS holds to its own options. The
-# game itself (ProjectZomboid64.exe) never reads that variable. So the game is started with it set, for
-# that one process and nowhere else on the PC. deny-new: the server loads only the Java mods that were
-# already approved in the game, and never stops to ask (nobody could answer it).
+# Starting the game on the host PC (Play and Host a game there; a player's Play asks Steam). The server
+# that the game's Host button starts is a child java.exe; it takes over the game's environment, and
+# java.exe adds whatever JDK_JAVA_OPTIONS holds to its own options. The game itself
+# (ProjectZomboid64.exe) never reads that variable. So the game is started with it set, for that one
+# process and nowhere else on the PC. deny-new: the server loads only the Java mods that were already
+# approved in the game, and never stops to ask (nobody could answer it).
 $HOST_JAVA_OPTIONS = '-agentlib:zbNative=policy=deny-new'
 $HOST_SERVER_FILE  = 'Zomboid\Server\RVFriendsSPMP.ini'      # under the user folder; only the host PC has it
-$HOST_FOOT      = 'Hosting for the group? Press Host a game, not Play. It starts the game so that the server you host loads the mods'' Java parts too (ZombieBuddy). Then choose Host on the game''s main menu, as usual.'
-$HOST_OPEN_FOOT = 'Project Zomboid is open. To host, quit the game first, then press Host a game. Your server gets the mods'' Java parts only when the game was started with that button.'
+$HOST_FOOT      = 'On this PC, Play and Host a game both start the game ready for hosting: a server you host loads the mods'' Java parts too (ZombieBuddy). To host, choose Host on the game''s main menu, as usual. A game started from Steam itself is not ready for hosting.'
+$HOST_OPEN_FOOT = 'Project Zomboid is open. If you started it here, with Play or Host a game, it is ready for hosting. If it was started from Steam, quit the game first and start it here before you host: otherwise your server runs without the mods'' Java parts.'
 $HOST_STEAM_ASK_SEC      = 45      # how long the app waits for a Steam it opened itself before it asks instead
 $HOST_STEAM_ASK_OPEN_SEC = 15      # the same for a Steam that was open already but shows nobody logged in
 # The reader for the hosted server's error messages (host PC only; source and tests: hostagent\ in the
@@ -54,7 +57,7 @@ $HOST_STEAM_ASK_OPEN_SEC = 15      # the same for a Steam that was open already 
 # output. Windows keeps 4120 bytes of that for a reader who never comes, and once they are full the
 # server stops for good. On the host PC that showed as the Host screen staying on "Downloaded X of Y":
 # Java's start-up warnings and two lines from Steam for every download filled it after 15 downloads
-# (2026-12-12). Host a game hands the game this small Java add-on, which does the reading. It goes on
+# (2026-12-12). The app hands the game this small Java add-on, which does the reading. It goes on
 # the game's start line: ProjectZomboid64.exe gives whatever stands in front of a lone "--" there to the
 # Java it starts, after the options from ProjectZomboid64.json (read from the starter's own code, game
 # 42.22.2; the game's wiki says the same under "Startup parameters"). A variable is no way in: the
@@ -144,7 +147,7 @@ function Get-GameFolder($steam) {
 }
 function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) }
 # The PC that hosts the server is the one that has the server's settings file (the setup helper uses the
-# same test). Only there the app offers Host a game.
+# same test). Only there the app offers Host a game, and starts the game itself when Play is pressed.
 function Test-HostPc {
     try { return [bool](Test-Path -LiteralPath (Join-Path $env:USERPROFILE $HOST_SERVER_FILE)) } catch { return $false }
 }
@@ -587,7 +590,7 @@ $S = @{
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
-    IsHost = $false; HostFrom = $null; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
+    IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
 }
 function Save-Settings {
     try { [IO.File]::WriteAllText((Join-Path $base 'settings.json'), ($S.Settings | ConvertTo-Json), $utf8NoBom) } catch {}
@@ -911,12 +914,11 @@ function Show-Ready {
     Show-View $v
     Update-PlayButton
 }
+# After Play on a player's PC. (On the host PC, Play ends on Show-Hosting: see Do-Play.)
 function Show-Playing {
-    $v = @{ Icon = 'play'; Title = 'Starting Project Zomboid...'
+    Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid...'
         Body = 'Steam is opening the game. The first start takes a few minutes while about 500 mods load. Then: Join > Favorites > RV Friends SP Multiplayer.'
         Cards = @(); Primary = '_Close this window'; PrimaryDo = 'Do-Close'; Secondary = 'How to _join'; SecondaryDo = 'Show-Guide' }
-    if ($S.IsHost) { $v.Foot = 'Going to host for the group? A game started with Play hosts without the mods'' Java parts. Quit the game, open RV Friends again and press Host a game.' }
-    Show-View $v
 }
 function Show-Partial {
     Fill-Notes 'What we know'
@@ -1008,7 +1010,7 @@ function Update-PlayButton {
     }
 }
 
-# ---------------------------------------------------------------- Host a game (host PC only)
+# ---------------------------------------------------------------- starting the game on the host PC (Play and Host a game)
 # The game folder as far as the app knows it now: the one from Settings, the one the last setup run found,
 # or the one Steam's own lists point to.
 function Get-GameDirNow {
@@ -1064,6 +1066,8 @@ function Step-HostSteam {
         Show-HostSteamAsk
     }
 }
+# The game was started on the host PC. After Host a game the screen says how to host. After Play it has
+# the title a player sees after Play, and says that this game is ready for hosting.
 function Show-Hosting {
     $C.NotesList.Children.Clear()
     $C.NotesTitle.Text = 'Good to know'
@@ -1071,10 +1075,15 @@ function Show-Hosting {
         [void](Add-Row $C.NotesList 'warn' 'WarnFg' 'If the Host screen stops at "Downloaded X of Y", press ABORT there and host again.' 'The helper that keeps your server from getting stuck there couldn''t be used this time. Show details says why.' $null)
     }
     [void](Add-Row $C.NotesList 'info' 'InfoFg' 'If a small ZombieBuddy window asks about a mod, choose Yes and tick remember before you host.' 'Your server loads only the Java mods you have approved that way. It never asks by itself.' $null)
-    [void](Add-Row $C.NotesList 'info' 'InfoFg' 'Started the game from Steam instead?' 'Then the server you host runs without those parts. Quit the game and press Host a game here.' $null)
-    Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid for hosting...'
+    [void](Add-Row $C.NotesList 'info' 'InfoFg' 'Started the game from Steam instead?' 'Then the server you host runs without those parts. Quit the game and start it here, with Play or Host a game.' $null)
+    $v = @{ Icon = 'play'; Title = 'Starting Project Zomboid for hosting...'
         Body = 'The game is opening. On the main menu choose Host, pick RVFriendsSPMP and start it, as usual. Because you started the game here, your server loads the mods'' Java parts too (ZombieBuddy).'
         Cards = @('Notes'); Primary = '_Close this window'; PrimaryDo = 'Do-Close'; Details = [bool]$S.HostReaderWhy }
+    if ($S.HostVia -eq 'Play') {
+        $v.Title = 'Starting Project Zomboid...'
+        $v.Body = 'The game is opening, and it is ready for hosting. If you choose Host on the main menu, your server loads the mods'' Java parts too (ZombieBuddy), because you started the game here.'
+    }
+    Show-View $v
 }
 # $openedIt: the app started Steam itself just now (otherwise Steam was open but showed nobody logged in).
 function Show-HostSteam($openedIt) {
@@ -1095,18 +1104,19 @@ function Show-HostSteamAsk {
         Cards = @(); Primary = 'Start the _game'; PrimaryDo = 'Do-HostAnyway'; Secondary = '_Cancel'; SecondaryDo = 'Do-HostBack'; WaitForSteam = $true; SteamAsk = $true; Task = 'Paused'
         Foot = 'A game that starts before Steam is ready runs without Steam, and so without the mods.' }
 }
+# These screens name the button that was pressed ($S.HostVia: Play or Host a game).
 function Show-HostTrouble($what) {
     if ($what -eq 'game') {
         Show-View @{ Icon = 'warn'; Title = 'We couldn''t find the game folder'
-            Body = 'Show us where Project Zomboid is, then press Host a game again. In Steam: right-click Project Zomboid, then Manage, then Browse local files. That folder is the one to pick.'
+            Body = "Show us where Project Zomboid is, then press $($S.HostVia) again. In Steam: right-click Project Zomboid, then Manage, then Browse local files. That folder is the one to pick."
             Cards = @(); Primary = '_Choose the game folder...'; PrimaryDo = 'Do-PickGame'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Task = 'Paused' }
     } elseif ($what -eq 'steam') {
         Show-View @{ Icon = 'warn'; Title = 'Open Steam first'
             Body = 'The game needs Steam, and Steam is closed. We couldn''t open it for you. Open Steam and log in. When you can see your Library there, press Try again.'
-            Cards = @(); Primary = '_Try again'; PrimaryDo = 'Do-Host'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Details = $true; Task = 'Paused' }
+            Cards = @(); Primary = '_Try again'; PrimaryDo = 'Do-HostAgain'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Details = $true; Task = 'Paused' }
     } else {
         Show-View @{ Icon = 'warn'; Title = 'The mod loader isn''t in the game folder'
-            Body = 'Hosting needs ZombieBuddy''s two files in the game folder (ZombieBuddy.jar and zbNative.dll), and at least one of them is missing. Press Repair and the setup puts them back. Then press Host a game again.'
+            Body = "The mods need ZombieBuddy's two files in the game folder (ZombieBuddy.jar and zbNative.dll), and at least one of them is missing. Press Repair and the setup puts them back. Then press $($S.HostVia) again."
             Cards = @(); Primary = '_Repair'; PrimaryDo = 'Start-Setup'; Secondary = '_Back'; SecondaryDo = 'Do-HostBack'; Details = $true; Task = 'Paused' }
     }
 }
@@ -1119,23 +1129,33 @@ function Get-HostGameDir {
     if (-not $gameDir) { $null = Show-HostTrouble 'game'; return $null }
     $lacking = @('ZombieBuddy.jar', 'zbNative.dll' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $gameDir $_)) })
     if ($lacking.Count -gt 0) {
-        $null = Add-Detail ("Host a game: not in the game folder: " + ($lacking -join ', ') + "  ($gameDir)")
+        $null = Add-Detail ("$($S.HostVia): not in the game folder: " + ($lacking -join ', ') + "  ($gameDir)")
         $null = Show-HostTrouble 'loader'
         return $null
     }
     return $gameDir
 }
-# Host a game was pressed (or Try again on a screen that followed it). The game needs Steam with someone
-# logged in. When Steam shows that, the game starts at once. When Steam is closed the app opens it first.
-# In between (Steam is open but shows nobody logged in) it waits, and asks if that lasts.
+# Host a game was pressed. (Play on the host PC goes the same way: see Do-Play.) $S.HostFrom is the screen
+# to go back to, and $S.HostVia the name of the button, for the screens that follow.
 function Do-Host {
     if ($S.Demo -or $S.Proc) { return }
-    if ($S.View -and $S.View.SecondaryDo -eq 'Do-Host') { $S.HostFrom = $S.View }
+    $S.HostFrom = $S.View; $S.HostVia = 'Host a game'
+    Start-HostWay
+}
+# Try again was pressed on a screen that followed Play or Host a game on the host PC.
+function Do-HostAgain {
+    if ($S.Demo -or $S.Proc) { return }
+    Start-HostWay
+}
+# The way from either button to the game on the host PC. The game needs Steam with someone logged in.
+# When Steam shows that, the game starts at once. When Steam is closed the app opens it first. In between
+# (Steam is open but shows nobody logged in) it waits, and asks if that lasts.
+function Start-HostWay {
     if (Test-GameRunning) { Do-HostBack; return }
     if (-not (Get-HostGameDir)) { return }
     $S.SteamOkCount = 0
     $steamState = Get-SteamState
-    Write-AppLog "host: Host a game was pressed, Steam is $steamState"
+    Write-AppLog "host: $($S.HostVia) was pressed, Steam is $steamState"
     if ($steamState -eq 'ready') { Start-HostGame; return }
     if ($steamState -eq 'open') {
         $S.SteamAskAt = (Get-Date).AddSeconds($HOST_STEAM_ASK_OPEN_SEC)
@@ -1151,14 +1171,14 @@ function Do-Host {
             Write-AppLog 'host: Steam was closed, so it was started first'
             Show-HostSteam $true
             return
-        } catch { Add-Detail ("Host a game: Steam is closed and couldn't be started: " + $_.Exception.Message) }
-    } else { Add-Detail 'Host a game: Steam is closed, and steam.exe was not found to start it' }
+        } catch { Add-Detail ("$($S.HostVia): Steam is closed and couldn't be started: " + $_.Exception.Message) }
+    } else { Add-Detail "$($S.HostVia): Steam is closed, and steam.exe was not found to start it" }
     Show-HostTrouble 'steam'
 }
 # Start the game was pressed on the question screen: the person at the PC says that Steam is ready.
 function Do-HostAnyway {
     if ($S.Demo -or $S.Proc) { return }
-    if ((Get-SteamState) -eq 'closed') { Do-Host; return }      # Steam was closed in the meantime: open it again first
+    if ((Get-SteamState) -eq 'closed') { Start-HostWay; return }      # Steam was closed in the meantime: open it again first
     Write-AppLog 'host: starting on the word of the person at the PC that Steam is ready'
     Start-HostGame
 }
@@ -1200,7 +1220,7 @@ function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
         return ''
     } finally { try { $tryProc.Dispose() } catch {} }
 }
-# What Host a game puts on the game's start line so that the reader runs: one option for Java, or ''
+# What the app puts on the game's start line on the host PC so that the reader runs: one option for Java, or ''
 # when the reader can't be used. The game is then started without it, as it was before there was one, and
 # $S.HostReaderWhy says why. The add-on must be ours byte for byte. It is used from this app's own folder
 # and not from app\: a running game keeps the file open, and an update must still be able to replace app\.
@@ -1243,15 +1263,15 @@ function Start-HostGame {
     try {
         Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir @{ 'JDK_JAVA_OPTIONS' = $HOST_JAVA_OPTIONS } $startLine
     } catch {
-        Add-Detail ("Host a game: couldn't start the game: " + $_.Exception.Message)
-        Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $_.Exception.Message) 'Do-Host'
+        Add-Detail ("$($S.HostVia): couldn't start the game: " + $_.Exception.Message)
+        Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $_.Exception.Message) 'Do-HostAgain'
         return
     }
     Write-AppLog "host: started the game for hosting from $gameDir"
     if ($readerOption) { Write-AppLog "host: the game got the reader for its server's error messages (its start line: $startLine)" }
     else {
         Write-AppLog "host: the game was started WITHOUT the reader for its server's error messages: $($S.HostReaderWhy)"
-        Add-Detail ("Host a game: the reader for the server's error messages was left out: " + $S.HostReaderWhy)
+        Add-Detail ("$($S.HostVia): the reader for the server's error messages was left out: " + $S.HostReaderWhy)
     }
     Show-Hosting
 }
@@ -1558,10 +1578,25 @@ function Do-PickGame {
     $S.Settings.gameDir = $picked; Save-Settings
     if ($S.View -and $S.View.Overlay) { $C.GameDirText.Text = $picked } else { Start-Setup }
 }
+# Play was pressed. On a player's PC the app asks Steam to start the game. On the host PC it starts the
+# game itself, the way Host a game does (Start-HostWay). Nothing tells the app whether the person is
+# about to host, and a game that Steam started hosts a server without the mods' Java parts and without
+# the reader for its error messages. On 2026-12-12 a game on the host PC that had been started through
+# Steam (the app's log shows no Host a game for it; most likely it was this Play) was used for hosting,
+# although this screen said to press Host a game for that. So on that PC neither button is the wrong
+# one any more.
 function Do-Play {
     if ($S.Demo) { return }
+    if ($S.IsHost) {
+        if ($S.Proc) { return }
+        $S.HostFrom = $S.View; $S.HostVia = 'Play'
+        Start-HostWay
+        return
+    }
     if (Test-GameRunning) { Update-PlayButton; return }
+    Write-AppLog 'play: Play was pressed, Steam is asked to start the game'
     try { Start-Process 'steam://rungameid/108600' } catch {
+        Write-AppLog ("play: Windows couldn't hand that to Steam: " + $_.Exception.Message)
         [void][System.Windows.MessageBox]::Show($window, "Couldn't ask Steam to start the game. Start Project Zomboid from Steam instead.", 'RV Friends', 'OK', 'Warning'); return
     }
     Show-Playing
@@ -1618,8 +1653,9 @@ function Show-Demo($name) {
         'readynotes' { $S.Local = '2026.12.20.1'; [void]$S.Notes.Add('Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says ''Invalid signature'', tell Trevor.'); Show-Ready }
         'playing'  { Show-Playing }
         'host'     { $S.Local = '2026.12.20.1'; $S.IsHost = $true; Show-Ready }
-        'hosting'  { $S.HostReaderWhy = ''; Show-Hosting }
-        'hostplain' { $S.Lines.Clear(); $S.HostReaderWhy = 'the game''s Java would not start with it (code 1): Error opening zip file or JAR manifest missing'; [void]$S.Lines.Add('Host a game: the reader for the server''s error messages was left out: ' + $S.HostReaderWhy); Show-Hosting }
+        'hosting'  { $S.HostVia = 'Host a game'; $S.HostReaderWhy = ''; Show-Hosting }
+        'hostplay' { $S.HostVia = 'Play'; $S.HostReaderWhy = ''; Show-Hosting }
+        'hostplain' { $S.Lines.Clear(); $S.HostVia = 'Host a game'; $S.HostReaderWhy = 'the game''s Java would not start with it (code 1): Error opening zip file or JAR manifest missing'; [void]$S.Lines.Add('Host a game: the reader for the server''s error messages was left out: ' + $S.HostReaderWhy); Show-Hosting }
         'hoststeam' { Show-HostSteam $true }
         'hostask'  { Show-HostSteamAsk }
         'partial'  { $S.ProgDone = 301; $S.ProgTotal = 449; [void]$S.Notes.Add('Steam made no progress for 15 minutes, so the wait was stopped.'); Show-Partial }
@@ -1643,7 +1679,7 @@ function Show-Demo($name) {
         default    { Show-Welcome }
     }
 }
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplain', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle
