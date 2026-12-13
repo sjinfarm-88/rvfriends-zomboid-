@@ -10,3 +10,6 @@ CharacterTrait.register("rvfriendscareers:rvf_longhauler2")
 CharacterProfession.register("rvfriendscareers:rvf_semidriver")
 CharacterTrait.register("rvfriendscareers:rvf_trucker")
 CharacterTrait.register("rvfriendscareers:rvf_trucker2")
+
+-- Professor
+CharacterProfession.register("rvfriendscareers:rvf_professor")

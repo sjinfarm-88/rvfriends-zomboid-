@@ -1,4 +1,4 @@
-2026.12.13.6  New careers: Nomad, who starts with an RV, and Semi Truck Driver
+2026.12.13.6  New careers: Nomad, who starts with an RV, Semi Truck Driver and Professor
   - You need this update to join: the new career is in our own mod RVFriendsCareers, and every player's game needs the same copy
   - When you make a new character, there is a new career called Nomad. You start at the trailer park nearest the town you pick, with a mint '86 Fleetwood Bounder motorhome parked close by. It has a full tank and a charged battery, and the keys are in your pocket
   - The RV's storage holds camping gear: a down quilt, a sleeping pad, a folding chair, a propane stove, a cooler with ice packs, a lantern, a pot and kettle, fishing gear, an axe, a tarp, rope and road tools. You carry a hiking bag with a map, compass, first aid kit, canteen and multitool
@@ -6,6 +6,8 @@
   - Also new: Semi Truck Driver. You start at the semi truck lot nearest the town you pick, with a W900 sleeper semi and a big container trailer hitched to it, parked close by. Full tank, charged battery, keys in your pocket
   - Semi Truck Drivers are good with Mechanics and Electrical, can repair ordinary and heavy-duty vehicles, know generators, and get tired more slowly in a vehicle (Long Hauler). They carry a mechanic's toolbox, a battery charger and a jerry can of gas
   - Anyone can also buy the new Trucker trait (heavy-duty vehicle repair, +1 Mechanics, +1 Electrical)
+  - Also new: Professor. You start in a school classroom, in the town you pick or the nearest one with a school. Professors are Fast Learners and Fast Readers and start at level 1 in every skill except the physical ones, so every skill learns at full speed. You carry a briefcase with a notebook, pen, pencil and two beginner skill books, plus reading glasses
+  - Professor needs HydeCo Job Fair (already on the server list) to find the schools; without it a Professor starts at home
   - Characters you already have don't change
 2026.12.13.5  On the PC that hosts, tests start by themselves with the game
   - Nothing changes for players: this update is for the PC that hosts

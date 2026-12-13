@@ -1,0 +1,13 @@
+module RVFriendsCareers
+{
+    character_profession_definition rvfriendscareers:rvf_professor
+    {
+        CharacterProfession = rvfriendscareers:rvf_professor,
+        Cost = 0,
+        UIName = UI_prof_rvf_professor,
+        UIDescription = UI_profdesc_rvf_professor,
+        IconPathName = profession_engineer,
+        XPBoosts = Axe=1;Blunt=1;SmallBlunt=1;LongBlade=1;SmallBlade=1;Spear=1;Maintenance=1;Aiming=1;Reloading=1;Woodwork=1;Carving=1;Cooking=1;Electricity=1;Doctor=1;Glassmaking=1;FlintKnapping=1;Masonry=1;Blacksmith=1;Mechanics=1;Pottery=1;Tailoring=1;MetalWelding=1;Fishing=1;PlantScavenging=1;Tracking=1;Trapping=1;Farming=1;Husbandry=1;Butchering=1,
+        GrantedTraits = base:fastlearner;base:fastreader,
+    }
+}
