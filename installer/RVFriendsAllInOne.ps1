@@ -15,7 +15,7 @@
 # patches\*.json hold only our changed bytes, applied to the player's own Workshop copy after checking
 # it is the exact version the fix was made for.
 # 2026-12-12 app version: -Gui makes it report to the RV Friends app window (gui\RVFriendsApp.ps1) through
-# a log file instead of asking questions in a console. Without -Gui it works in a console as before.
+# a log file. It never asks a question; the console setup of the first versions is gone.
 # 2026-12-12 add-on version: the True Ballistics freeze fix is now our own ZombieBuddy add-on
 # (RVFriendsTBFreezeFix, bundled here and copied to Zomboid\mods) instead of a change to True Ballistics'
 # jar. A jar an earlier setup changed is put back to the author's original from its backup.
@@ -120,26 +120,18 @@ function Fail($m) {
     Say "Stuck? Send Trevor a screenshot of this whole window." 'Red'
     exit 1
 }
-function AskYes($q) { if ($Gui) { return $true }; $a = Read-Host "$q [Y/n]"; return ($a -eq '' -or $a -match '^[Yy]') }
 function Sha1($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA1).Hash.ToUpper() }
-$RUN_AGAIN = if ($Gui) { 'RV Friends' } else { 'RVFriends.bat (or the RV Friends desktop shortcut)' }
-# How the player carries on, in the words of the place they read it: a button in the app window, running
-# the file again in the console.
-$AGAIN      = if ($Gui) { 'press Try again' } else { 'run this again' }
-$KEEP_GOING = if ($Gui) { 'press Keep going' } else { 'run this again' }
-$TELL       = if ($Gui) { 'Press Copy details and send them to Trevor.' } else { 'Send Trevor a screenshot.' }
-# Advice the app window already gives in its own words: a warning in the console, details only in the app.
-function Advise($m) { if ($Gui) { Out-Line "  [!]  $m" 'Yellow'; Emit 'INFO' $m } else { Warn $m } }
+$AGAIN      = 'press Try again'
+$KEEP_GOING = 'press Keep going'
+$TELL       = 'Press Copy details and send them to Trevor.'
+# Advice the app window already gives in its own words: details only.
+function Advise($m) { Out-Line "  [!]  $m" 'Yellow'; Emit 'INFO' $m }
 # A file that should have come with the download is gone. The app fetches a fresh copy on Try again.
-function Fail-Missing($what) {
-    if ($Gui) { Emit 'NEED' 'redownload'; Fail "A part of the setup is missing ($what). Press Try again to download a fresh copy." }
-    Fail "A part of the setup is missing ($what). Run $RUN_AGAIN again to re-download it."
-}
+function Fail-Missing($what) { Emit 'NEED' 'redownload'; Fail "A part of the setup is missing ($what). Press Try again to download a fresh copy." }
 # A mod that a later step works on isn't on disk yet. While Steam is still downloading, the app window
 # says so itself, so there it only goes in the details.
 function Warn-NotYet($what) {
-    if (-not $Gui) { Warn "$what isn't downloaded yet; run this again once Steam has finished." }
-    elseif ($allDownloaded) { Warn "$what wasn't found on this PC, so its fix was skipped. Tell Trevor if the game misbehaves." }
+    if ($allDownloaded) { Warn "$what wasn't found on this PC, so its fix was skipped. Tell Trevor if the game misbehaves." }
     else { Emit 'INFO' "$what isn't downloaded yet; its fix is added once Steam has finished." }
 }
 function Mod-Dir($id, $what) {
@@ -445,10 +437,7 @@ function Sync-Workshop($pz, $ids) {
         if ($stale.Count -eq 0) { Ok "Every mod on disk is the latest version." }
         elseif ($outdated -gt 0) { Ok "$outdated mod(s) have updates and $($stale.Count - $outdated) aren't downloaded yet; asked Steam for them." }
 
-        if ($stale.Count -gt 0) {
-            Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray'
-            if (-not $Gui) { Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray' }
-        }
+        if ($stale.Count -gt 0) { Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray' }
         $last = -1; $lastBytes = 0; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
         while ($true) {
             # Every 45 s, ask again for items Steam has gone quiet on. After 3 asks, if Steam still says
@@ -469,15 +458,11 @@ function Sync-Workshop($pz, $ids) {
             foreach ($id in $ids) { if (Test-ItemCurrent $id) { $done++ } else { $bytes += [double][RVFSteam]::Downloaded([uint64]$id) } }
             if ($bytes -ne $lastBytes) { $lastBytes = $bytes; $lastChange = Get-Date }
             if ($done -ne $last) { $last = $done; $lastChange = Get-Date; Emit 'PROGRESS' "$done|$($ids.Count)" }
-            Write-Host ("`r  Downloaded {0} of {1}   " -f $done, $ids.Count) -NoNewline
             if ($done -ge $ids.Count) { break }
-            try { while ([Console]::KeyAvailable) { if ([Console]::ReadKey($true).Key -eq 'S') { $skipped = $true } } } catch {}
-            if (Stop-Asked) { $skipped = $true }
-            if ($skipped) { break }
-            if (((Get-Date) - $lastChange).TotalMinutes -ge 15) { Say ""; Warn "Steam made no progress for 15 minutes, so the wait was stopped."; $skipped = $true; break }
+            if (Stop-Asked) { $skipped = $true; break }
+            if (((Get-Date) - $lastChange).TotalMinutes -ge 15) { Warn "Steam made no progress for 15 minutes, so the wait was stopped."; $skipped = $true; break }
             for ($i = 0; $i -lt 20; $i++) { [RVFSteam]::Pump(); Start-Sleep -Milliseconds 250; if (Stop-Asked) { break } }
         }
-        Say ""
         if ($skipped) {
             Advise "Not everything is downloaded yet ($last of $($ids.Count))."
             $left = @($ids | Where-Object { -not (Test-ItemCurrent $_) })
@@ -519,12 +504,7 @@ if ($UpdateList) {
     exit 0
 }
 
-if (Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) {
-    if ($Gui) { Emit 'NEED' 'game-running'; exit 4 }
-    Warn "Project Zomboid is running. Close the game completely, then press Enter."
-    Read-Host | Out-Null
-    if (Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) { Fail "The game is still running." }
-}
+if (Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) { Emit 'NEED' 'game-running'; exit 4 }
 
 Step "Finding Steam and Project Zomboid" 'find'
 $steam = Get-SteamPath
@@ -534,15 +514,7 @@ $pz = $null
 if ($GameDir -and (Test-Path -LiteralPath (Join-Path $GameDir 'ProjectZomboid64.exe'))) { $pz = [IO.Path]::GetFullPath($GameDir) }
 if (-not $pz) { $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
 if (-not $pz) { Say "  Searching all drives (a few seconds)..."; Add-DriveScan $libs; $pz = Find-InLibraries $libs 'steamapps\common\ProjectZomboid' 'ProjectZomboid64.exe' }
-if (-not $pz -and -not $Undo) {
-    if ($Gui) { Emit 'NEED' 'game-folder'; exit 3 }
-    Warn "Couldn't find Project Zomboid automatically."
-    Say  "  In Steam: right-click Project Zomboid > Manage > Browse local files." 'Yellow'
-    Say  "  Copy the folder path from the address bar and paste it here (right-click pastes)." 'Yellow'
-    $typed = (Read-Host "  Game folder").Trim().Trim('"')
-    if ($typed -and (Test-Path -LiteralPath (Join-Path $typed 'ProjectZomboid64.exe'))) { $pz = [IO.Path]::GetFullPath($typed) }
-    else { Fail "That folder doesn't contain ProjectZomboid64.exe. Is Project Zomboid installed in Steam?" }
-}
+if (-not $pz -and -not $Undo) { Emit 'NEED' 'game-folder'; exit 3 }
 $pzLib = $null
 if ($pz) {
     Ok "Project Zomboid: $pz"
@@ -645,22 +617,8 @@ if ($Undo) {
     exit 0
 }
 
-# ---------------------------------------------------------------- the one question
-# (The app window asks this itself, on its welcome screen, and passes the answer in -ApproveJava.)
-if (-not $Gui) {
-Say ""
-Say "  Trevor's server runs about 60 Java mods (Viewpoint and its add-ons). ZombieBuddy normally" 'White'
-Say "  pops up a window for each one before it may run. This setup can approve exactly the" 'White'
-Say "  versions on Trevor's server list in one go, so you get no pop-ups. A jar that changes later" 'White'
-Say "  (a mod update) still gets ZombieBuddy's normal pop-up." 'White'
-}
-if ($ApproveJava -match '^(?i)y') { $approve = $true; if (-not $Gui) { Say "  (Using your earlier answer: yes.)" 'Gray' } }
-elseif ($ApproveJava -match '^(?i)n') { $approve = $false; if (-not $Gui) { Say "  (Using your earlier answer: no.)" 'Gray' } }
-else { $approve = AskYes "  Approve the server's Java mods now? (Enter = yes)" }
-# (The app window keeps this answer itself; only the console updater needs it written down here.)
-if ($FromUpdater -and -not $Gui) { $ansFile = Join-Path $env:LOCALAPPDATA 'RVFriends\approve-java.txt'; [IO.File]::WriteAllText($ansFile, $(if ($approve) { 'yes' } else { 'no' }), $utf8NoBom) }
-if (-not $approve -and -not $Gui) { Warn "OK. ZombieBuddy will ask about each one when the game starts: click Yes and tick remember." }
-if (-not $Gui) { Say "  That's the only question. The rest runs by itself; it can take a while the first time." 'Gray' }
+# The app asks "Approve the server's mods for me" on its Welcome screen and passes the answer here.
+$approve = $ApproveJava -match '^(?i)y'
 
 # ---------------------------------------------------------------- 1. mods
 Step "Step 1 of 7: downloading the server's mods from the Steam Workshop" 'mods'
@@ -728,7 +686,7 @@ $zbLibs = Find-InLibraries $libs "steamapps\workshop\content\$PZ_APP\$ZB_ITEM\mo
 if (-not $zbLibs) {
     # While Steam is still downloading this is no failure: the app shows its "not finished yet" screen and
     # the next run carries on from here.
-    if ($Gui -and -not $allDownloaded -and -not $NoDownload) {
+    if (-not $allDownloaded -and -not $NoDownload) {
         Emit 'INFO' "ZombieBuddy isn't downloaded yet, so the rest of the setup waits until Steam has finished."
         Emit 'DONE' 'partial'; exit 2
     }
@@ -741,10 +699,7 @@ foreach ($f in 'ZombieBuddy.jar', 'zbNative.dll') {
         if ((Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $src).Hash -eq (Get-FileHash -LiteralPath $dst).Hash)) { Ok "$f already up to date"; continue }
         Copy-Item -LiteralPath $src -Destination $dst -Force
         Ok "Copied $f into the game folder"
-    } catch {
-        if ($Gui) { Fail "Couldn't copy $f into the game folder ($pz). Make sure the game is closed, then press Try again. ($($_.Exception.Message))" }
-        Fail "Couldn't copy $f into $pz. Right-click $RUN_AGAIN > Run as administrator, then try again. ($($_.Exception.Message))"
-    }
+    } catch { Fail "Couldn't copy $f into the game folder ($pz). Make sure the game is closed, then press Try again. ($($_.Exception.Message))" }
 }
 
 $VERIFY = "In Steam, right-click Project Zomboid, choose Properties, then Installed Files, then Verify integrity of game files. When Steam has finished, $AGAIN."
@@ -915,10 +870,7 @@ function Read-ModInfo($path) {
     foreach ($l in [IO.File]::ReadAllLines($path)) { $i = $l.IndexOf('='); if ($i -gt 0) { $k = $l.Substring(0, $i).Trim().ToLower(); if (-not $h.ContainsKey($k)) { $h[$k] = $l.Substring($i + 1).Trim() } } }
     return $h
 }
-if (-not $approve) {
-    if ($Gui) { Warn "You chose to approve the server's mods yourself. The game asks about each one the first time: choose Yes and tick remember." }
-    else { Warn "Skipped (you said no at the start). ZombieBuddy will ask in game." }
-}
+if (-not $approve) { Warn "You chose to approve the server's mods yourself. The game asks about each one the first time: choose Yes and tick remember." }
 else {
     $want = @{}; foreach ($m in $serverMods) { $want[$m] = $true }
     $jars = @()   # each: @{ id; item; hash }
@@ -1057,28 +1009,6 @@ Say ""
 $check = $true
 try { if (-not (([IO.File]::ReadAllText($json) | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative')) { $check = $false } } catch { $check = $false }
 if (-not $check) { Fail "ProjectZomboid64.json doesn't start ZombieBuddy. $TELL" }
-if (-not $allDownloaded -and -not $NoDownload) {
-    if ($Gui) { Emit 'DONE' 'partial'; exit 2 }
-    Say "=============================================================" 'Yellow'
-    Say "  Partly done. Run $RUN_AGAIN again once Steam has" 'Yellow'
-    Say "  finished downloading; it only does what's left." 'Yellow'
-    Say "=============================================================" 'Yellow'
-    exit 2
-}
-if ($Gui) { Emit 'DONE' 'ok'; exit 0 }
-Say "=============================================================" 'Green'
-Say "  All set. Now:" 'Green'
-Say "=============================================================" 'Green'
-Say "  1. Start Project Zomboid with Steam's normal Play button."
-Say "     Top-left of the loading screen should say 'ZombieBuddy ... loaded'."
-if (-not $approve) {
-    Say "  2. Small ZombieBuddy windows ask to allow each Java mod. Click YES and tick remember."
-} else {
-    Say "  2. The first start takes a few minutes (about 500 mods load). No pop-ups should appear;"
-    Say "     if one does (a mod updated since), click YES and tick remember."
-}
-Say "  3. Join Trevor: Join > Favorites > RV Friends SP Multiplayer (first time: see the READ ME)."
-Say ""
-Say "  Run $RUN_AGAIN before you play: it picks up Trevor's latest mod list and fixes."
-Say ""
+if (-not $allDownloaded -and -not $NoDownload) { Emit 'DONE' 'partial'; exit 2 }
+Emit 'DONE' 'ok'
 exit 0
