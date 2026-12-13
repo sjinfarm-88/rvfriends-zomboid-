@@ -181,6 +181,8 @@ Run without switches it checks the files, which also works on your own PC: every
 
 `-EchoScreens` goes with `-Screens`, `-StartShots` and `-HelperShots`: it also prints a small copy of each picture into the log as text (lines that begin with `@@IMG|`, then the picture's name and a piece of a JPEG in base64), so a run's pictures can be read from its log where the download can't be reached. The workflow adds it on branches whose names begin with `claude/`, because the log is the only place Claude can read the pictures from.
 
+A window of the app that a test waits for and that never shows costs that whole wait, up to two and a half minutes. After two in a row, each further wait is cut to 10 seconds until a window shows again, and the log says so. Without that, an app that doesn't start at all would use up a job's 25 minutes in `-Access` alone (28 screens, a minute each) and the steps after it would never report.
+
 The folders these tests make have spaces and brackets in their names (`John Smith`, `Program Files (x86)`), because players' folders do.
 
 The app's side of this is `-AutoTest <file>` with the variables `RVF_BASE` (the app's folder), `RVF_TEST_PLAN` (the runs: `bare`, `download`, `setup`, `undo`) and `RVF_TEST_GAME` (the game folder to use). `RVFriends.bat`, `RVFriends-Undo.bat` and `updater/Update.ps1` read two variables for the tests as well: `RVF_BASE`, and `RVF_BRANCH` (take the files from another branch or commit than `main`). Players never have these set. What no test here can do is talk to a real Steam or start the real game, so downloads, the final "You're ready to play" and a hosted session are only ever tried on a real PC.

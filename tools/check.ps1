@@ -312,10 +312,16 @@ namespace RVFTest {
         foreach ($proc in $stopped) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
         foreach ($proc in $stopped) { try { [void]$proc.WaitForExit(5000) } catch {} }
     }
+    $SHORT_WAIT_SECONDS = 10
+    $script:missedInARow = 0
     # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
     # and reports what Windows says about that window.
     function Wait-AppWindow($mark, $titleLike, $seconds) {
-        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0 }
+        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0; CutShort = '' }
+        if ($script:missedInARow -ge 2 -and $seconds -gt $SHORT_WAIT_SECONDS) {
+            $seconds = $SHORT_WAIT_SECONDS
+            $found.CutShort = " (waited only $SHORT_WAIT_SECONDS seconds for it, because the two windows before it never showed)"
+        }
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
@@ -334,11 +340,16 @@ namespace RVFTest {
             }
             break
         }
+        if ($found.Seen) { $script:missedInARow = 0 }
+        else {
+            $script:missedInARow++
+            if ($script:missedInARow -eq 2) { Note "two windows in a row never showed: until one shows again, each wait for a window is cut to $SHORT_WAIT_SECONDS seconds, so that the later steps still get their turn" }
+        }
         return $found
     }
     function Tell-Window($found) {
-        if (-not $found.Started) { return 'the app did not start' }
-        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
+        if (-not $found.Started) { return 'the app did not start' + $found.CutShort }
+        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) + $found.CutShort }
         if ($found.Minimized) { return 'a minimised window' }
         return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
     }
