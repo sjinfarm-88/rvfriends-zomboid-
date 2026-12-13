@@ -1,0 +1,121 @@
+package rvfriends.recoil;
+
+import java.lang.reflect.InvocationTargetException;
+import java.util.Random;
+
+import viewpoint.input.Look;
+import zombie.GameTime;
+import zombie.characters.IsoGameCharacter;
+import zombie.characters.IsoPlayer;
+import zombie.inventory.types.HandWeapon;
+
+/** Recoil with Recoil & ADS's sights up: the kick turns Viewpoint's look, so gun, sights and bullet go with it. */
+public final class SteadyRecoil {
+    private static final String TAG = "[RVFriendsRecoil] ";
+    private static final long CHECK_SETTING_EVERY_NANOS = 1_000_000_000L;
+    private static final float STEEPEST_LOOK = (float) Math.toRadians(85);
+
+    private static final Climb climb = new Climb();
+    private static final Random random = new Random();
+    private static volatile boolean stopped;
+
+    private static boolean frameTimed, watchingLook;
+    private static long frameNanos;
+    private static long settingCheckedNanos = System.nanoTime() - CHECK_SETTING_EVERY_NANOS;
+    private static float lookYawExpected, lookPitchExpected;
+
+    static void loaded(String version) {
+        try {
+            say(version + " loaded: steady recoil with the sights up is " + (Settings.ON.get() ? "on" : "off")
+                + ", amount " + Settings.AMOUNT.get() + ".");
+        } catch (Throwable problem) {
+            stop("loading", problem);
+        }
+    }
+
+    /** Runs on the game's main thread for every muzzle flash, other players' too. */
+    public static void shot(IsoGameCharacter shooter) {
+        if (stopped || shooter == null || shooter != IsoPlayer.players[0]) return;
+        try {
+            if (!Settings.ON.get()) return;
+            HandWeapon gun = shooter.getUseHandWeapon();
+            String missing = gun == null ? "no gun in hand" : whatIsMissing();
+            if (missing != null) {
+                Trace.noKick(missing);
+                return;
+            }
+            int recoilDelay = gun.getRecoilDelay(shooter);
+            boolean autoFire = "Auto".equals(gun.getFireMode());
+            double up = Kick.climbDegrees(recoilDelay, autoFire) * Settings.AMOUNT.get();
+            if (!(up > 0)) return;
+            double sideways = Kick.driftDegrees(up, random);
+            climb.kick(sideways, up, Settings.SHARE_RETURNED.get());
+            Trace.kick(gun.getFullType(), recoilDelay, autoFire, sideways, up, Math.toDegrees(Look.pitch));
+        } catch (Throwable problem) {
+            stop("a shot", problem);
+        }
+    }
+
+    private static String whatIsMissing() throws ReflectiveOperationException {
+        if (!RecoilAndAds.isThere()) return "Recoil & ADS's sight call pvads.Sight.ray was not found";
+        if (!RecoilAndAds.sightsAreUp()) return "the sights are not up";
+        if (!RecoilAndAds.ownRecoilIsOff()) return "Recoil & ADS's own Recoil amount is not 0";
+        return null;
+    }
+
+    /** Runs on the render thread, the only one that writes the look. Viewpoint switches itself off for the session
+     *  when anything is thrown while it draws, so nothing may leave this method. */
+    public static void beforeLookIsRead() {
+        if (stopped) return;
+        try {
+            frame(System.nanoTime());
+        } catch (Throwable problem) {
+            stop("a frame", problem);
+        }
+    }
+
+    private static void frame(long now) throws ReflectiveOperationException {
+        if (now - settingCheckedNanos >= CHECK_SETTING_EVERY_NANOS) {
+            settingCheckedNanos = now;
+            if (Settings.ON.get()) RecoilAndAds.keepOwnRecoilOff();
+        }
+        double seconds = frameTimed ? (now - frameNanos) * 1e-9 : 0;
+        frameNanos = now;
+        frameTimed = true;
+        if (!climb.moving()) {
+            watchingLook = false;
+            return;
+        }
+        if (GameTime.isGamePaused()) {
+            frameTimed = watchingLook = false;
+            return;
+        }
+
+        float yaw = Look.yaw, pitch = Look.pitch;
+        double movedYaw = watchingLook ? Math.toDegrees(Look.wrap(yaw - lookYawExpected)) : 0;
+        double movedPitch = watchingLook ? Math.toDegrees(pitch - lookPitchExpected) : 0;
+        watchingLook = climb.step(seconds, movedYaw, movedPitch);
+        if (watchingLook) {
+            lookYawExpected = Look.wrap(yaw + (float) Math.toRadians(climb.turnYaw));
+            lookPitchExpected = pitch + (float) Math.toRadians(climb.turnPitch);
+            Look.yaw = lookYawExpected;
+            Look.pitch = Math.max(-STEEPEST_LOOK, Math.min(STEEPEST_LOOK, lookPitchExpected));
+            Trace.frame(seconds, climb.turnPitch, movedPitch);
+        }
+        if (!climb.moving()) Trace.settled(Math.toDegrees(Look.pitch));
+    }
+
+    static void say(String line) {
+        System.out.println(TAG + line);
+    }
+
+    private static void stop(String during, Throwable problem) {
+        stopped = true;
+        boolean wrapped = problem instanceof InvocationTargetException && problem.getCause() != null;
+        Throwable cause = wrapped ? problem.getCause() : problem;
+        say("switched off until the game restarts after a problem during " + during + ": " + cause);
+        cause.printStackTrace(System.out);
+    }
+
+    private SteadyRecoil() {}
+}
