@@ -53,6 +53,7 @@ R.registerVehicle(KEY, {
     trailer = R.SEMI_TRAILER,
     hitch = { "trailerTruck", "trailerTruck" },
     length = 26, width = 4,
+    fill = function(truck, trailer, player) R.loadContainers(trailer) end,
     message = "Your rig is parked nearby. Keys are in your pocket.",
 })
 
@@ -104,3 +105,90 @@ R.registerKit(KEY, function(player)
     end)
     add(inv, "Base.Hat_BaseballCapKY")
 end)
+
+-- ========================================================== container boxes
+-- The W900 Container Trailer is a bare chassis on its own: its three box compartments
+-- (TruckBedContainer_1..3) spawn uninstalled (lua create = ATATuning.Create.Chance0), and the boxes
+-- normally come from loading a standalone W900_Container onto it. "Installed" just means each part
+-- holds the marker item Base.LightBulb. This does what the W900 mod's own server command does
+-- (MSW_Common_Commands.lua Commands.loadContainer: setContainerPartsInstalled + applyTrailerContainerSkinModels
+-- + updateSkin/updatePartStats/updateTotalMass + its payload mass cap), minus moving cargo from a box.
+local CONTAINER_TRAILER = "Base.SemiTrailerContainer"
+local CONTAINER_PARTS = { "TruckBedContainer_1", "TruckBedContainer_2", "TruckBedContainer_3" }
+R.CONTAINER_DONE = "rvfContainersLoaded"
+
+function R.loadContainers(trailer)
+    if not trailer then return false end
+    local okS, name = pcall(function() return trailer:getScript():getFullName() end)
+    if not okS or name ~= CONTAINER_TRAILER then return false end
+    local md = trailer:getModData()
+    if md.w900ContainerUnloaded or md[R.CONTAINER_DONE] then return false end   -- the player unloaded it, or done
+    local first = trailer:getPartById(CONTAINER_PARTS[1])
+    if first and first:getInventoryItem() then md[R.CONTAINER_DONE] = true; return false end
+    for _, id in ipairs(CONTAINER_PARTS) do
+        local part = trailer:getPartById(id)
+        if part and not part:getInventoryItem() then
+            local ok, item = pcall(function() return instanceItem("Base.LightBulb") end)
+            if ok and item then
+                part:setInventoryItem(item)
+                trailer:transmitPartItem(part)
+            end
+        end
+    end
+    pcall(function() trailer:updatePartStats() end)
+    pcall(function() if W900ContainerVisual and W900ContainerVisual.applyForVehicle then W900ContainerVisual.applyForVehicle(trailer, true) end end)
+    pcall(function() trailer:updateSkin() end)
+    pcall(function() trailer:updateTotalMass() end)
+    pcall(function()
+        if MSW_MassUtil and MSW_MassUtil.isTargetVehicle and MSW_MassUtil.isTargetVehicle(trailer) then
+            local factor = 0.65
+            if SandboxVars and SandboxVars.MSW and SandboxVars.MSW.PayloadFactor ~= nil then
+                local v = tonumber(SandboxVars.MSW.PayloadFactor)
+                if v and v >= 0 and v <= 1 then factor = v end
+            end
+            local desired = MSW_MassUtil.desiredMass(trailer, factor)
+            if desired then trailer:setMass(desired) end
+        end
+    end)
+    md[R.CONTAINER_DONE] = true
+    pcall(function() trailer:transmitModData() end)
+    R.log("container boxes loaded on the trailer at " .. math.floor(trailer:getX()) .. "," .. math.floor(trailer:getY()))
+    return true
+end
+
+-- Repair for drivers made before this fix (their trailer came as a bare chassis): once a minute, on the
+-- authority, a Semi Truck Driver near a W900 sleeper whose key they carry gets the boxes loaded on the
+-- container trailer that truck is towing. Only that exact trailer, only if never unloaded, only once.
+function R.repairDriverTrailers()
+    if not R.authority() then return end
+    local cell = getCell and getCell() or nil
+    if not cell then return end
+    local drivers = {}
+    local list = (isServer and isServer() and getOnlinePlayers) and getOnlinePlayers() or nil
+    if list then
+        for i = 0, list:size() - 1 do drivers[#drivers + 1] = list:get(i) end
+    else
+        for i = 0, (getNumActivePlayers and getNumActivePlayers() or 1) - 1 do
+            local p = getSpecificPlayer(i); if p then drivers[#drivers + 1] = p end
+        end
+    end
+    local vehicles = cell:getVehicles()
+    if not vehicles then return end
+    for _, player in ipairs(drivers) do
+        if R.professionKey(player) == KEY then
+            for i = 0, vehicles:size() - 1 do
+                local v = vehicles:get(i)
+                local ok, match = pcall(function()
+                    if v:getScript():getFullName() ~= "Base.SemiTruck" then return false end
+                    local t = v:getVehicleTowing()
+                    if not t or t:getModData()[R.CONTAINER_DONE] then return false end
+                    if math.abs(v:getX() - player:getX()) > 60 or math.abs(v:getY() - player:getY()) > 60 then return false end
+                    return player:getInventory():haveThisKeyId(v:getKeyId()) ~= nil
+                end)
+                if ok and match then R.loadContainers(v:getVehicleTowing()) end
+            end
+        end
+    end
+end
+
+if Events and Events.EveryOneMinute then Events.EveryOneMinute.Add(R.repairDriverTrailers) end
