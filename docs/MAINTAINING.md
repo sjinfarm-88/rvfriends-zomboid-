@@ -13,7 +13,7 @@ Players pick up any change on `main` the next time they open the RV Friends app,
 3. Bump `version.txt` (date plus a counter, e.g. `2026.12.12.2`).
 4. Commit to `main`. GitHub then runs `tools/check.ps1` on a Windows PC (Actions tab, "Check the app"); see "Tests" below. Pictures of every screen are attached to the run as "screens".
 
-## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`, `installer/RVFriendsHeldItemsFix`, `installer/RVFriendsReloadTrace`)
+## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`, `installer/RVFriendsHeldItemsFix`)
 
 They are not on the Workshop, so the setup copies them into each player's `Zomboid\mods`, and their ids are on the mod list. When one changes, copy its whole folder from `Zomboid\mods\<name>` (the empty `common` folder can't be stored here; the setup makes it).
 
