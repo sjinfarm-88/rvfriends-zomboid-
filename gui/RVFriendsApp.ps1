@@ -40,7 +40,7 @@ $ErrorActionPreference = 'Stop'
 $REPO    = 'sjinfarm-88/rvfriends-zomboid-'
 $BRANCH  = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })     # RVF_BRANCH: test runs only
 $RAW_URL     = "https://raw.githubusercontent.com/$REPO/$BRANCH"
-$ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
+$ZIP_URL     = "https://codeload.github.com/$REPO/zip/" + $(if ($BRANCH -match '^[0-9a-f]{40}$') { $BRANCH } else { "refs/heads/$BRANCH" })
 $PAGE_URL    = "https://github.com/$REPO"
 $MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
 # Starting the game on the host PC (Play and Host a game there; a player's Play asks Steam). The server
