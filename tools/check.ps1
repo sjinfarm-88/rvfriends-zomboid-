@@ -752,6 +752,86 @@ public static class StandInLink {
     }
 }
 '@
+        $exitHolderSource = @'
+using System;
+using System.IO;
+using System.Threading;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class ExitHolder {
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool DebugActiveProcess(int processId);
+    [DllImport("kernel32.dll")] static extern bool DebugSetProcessKillOnExit(bool killOnExit);
+    [DllImport("kernel32.dll")] static extern bool WaitForDebugEvent(IntPtr debugEvent, int milliseconds);
+    [DllImport("kernel32.dll")] static extern bool ContinueDebugEvent(int processId, int threadId, uint continueStatus);
+    [DllImport("kernel32.dll")] static extern bool DebugActiveProcessStop(int processId);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+    [DllImport("kernel32.dll")] static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
+    [DllImport("kernel32.dll")] static extern uint SuspendThread(IntPtr thread);
+    [DllImport("kernel32.dll")] static extern uint ResumeThread(IntPtr thread);
+    const int ExceptionEvent = 1, CreateThreadEvent = 2, CreateProcessEvent = 3, ExitThreadEvent = 4, ExitProcessEvent = 5, LoadDllEvent = 6;
+    const uint Continue = 0x00010002, ExceptionNotHandled = 0x80010001, Breakpoint = 0x80000003, Wow64Breakpoint = 0x4000001F, StillActive = 259;
+    static IntPtr game = IntPtr.Zero;
+    static bool GameHasExitCodeButNoExitTime() {
+        uint exitCode; long created, exited, kernel, user;
+        return game != IntPtr.Zero && GetExitCodeProcess(game, out exitCode) && exitCode != StillActive
+            && GetProcessTimes(game, out created, out exited, out kernel, out user) && exited == 0;
+    }
+    public static int Main(string[] args) {
+        int gameProcessId = int.Parse(args[0]);
+        int holdMilliseconds = int.Parse(args[1]);
+        string noteFile = args[2];
+        if (!DebugActiveProcess(gameProcessId)) { File.WriteAllText(noteFile, "could not attach, Windows error " + Marshal.GetLastWin32Error()); return 2; }
+        DebugSetProcessKillOnExit(false);
+        IntPtr debugEvent = Marshal.AllocHGlobal(1024);
+        int eventDetailsOffset = IntPtr.Size == 8 ? 16 : 12;
+        Dictionary<int, IntPtr> otherThreads = new Dictionary<int, IntPtr>();
+        bool hasHeld = false;
+        DateTime giveUpAt = DateTime.UtcNow.AddMinutes(4);
+        while (DateTime.UtcNow < giveUpAt) {
+            if (!WaitForDebugEvent(debugEvent, 500)) continue;
+            int eventCode = Marshal.ReadInt32(debugEvent, 0);
+            int processId = Marshal.ReadInt32(debugEvent, 4);
+            int threadId = Marshal.ReadInt32(debugEvent, 8);
+            bool isTheGame = processId == gameProcessId;
+            uint answer = Continue;
+            if (eventCode == CreateProcessEvent || eventCode == LoadDllEvent) {
+                IntPtr fileHandle = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset);
+                if (fileHandle != IntPtr.Zero) CloseHandle(fileHandle);
+                if (eventCode == CreateProcessEvent && isTheGame) {
+                    game = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset + IntPtr.Size);
+                    otherThreads[threadId] = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset + 2 * IntPtr.Size);
+                }
+            } else if (eventCode == CreateThreadEvent && isTheGame) {
+                otherThreads[threadId] = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset);
+            } else if (eventCode == ExceptionEvent) {
+                uint exceptionCode = (uint)Marshal.ReadInt32(debugEvent, eventDetailsOffset);
+                if (exceptionCode == Breakpoint || exceptionCode == Wow64Breakpoint) File.WriteAllText(noteFile, "attached");
+                else answer = ExceptionNotHandled;
+            } else if (eventCode == ExitThreadEvent && isTheGame) {
+                otherThreads.Remove(threadId);
+                if (!hasHeld && GameHasExitCodeButNoExitTime()) {
+                    hasHeld = true;
+                    foreach (IntPtr thread in otherThreads.Values) SuspendThread(thread);
+                    File.WriteAllText(noteFile, "holding");
+                    Thread.Sleep(holdMilliseconds);
+                    File.WriteAllText(noteFile, GameHasExitCodeButNoExitTime() ? "released" : "released, but the game got an exit time while it was held");
+                    foreach (IntPtr thread in otherThreads.Values) ResumeThread(thread);
+                }
+            } else if (eventCode == ExitProcessEvent && isTheGame) {
+                ContinueDebugEvent(processId, threadId, Continue);
+                if (!hasHeld) File.WriteAllText(noteFile, "the game went, and at no thread's end did it have an exit code without an exit time");
+                return hasHeld ? 0 : 4;
+            }
+            ContinueDebugEvent(processId, threadId, answer);
+        }
+        DebugActiveProcessStop(gameProcessId);
+        File.WriteAllText(noteFile, "gave up");
+        return 3;
+    }
+}
+'@
+        $hsExitHolder = Join-Path $hsDir 'exit-holder.exe'
         function Get-StandIns { return @(Get-Process -Name 'steam', 'ProjectZomboid64' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" }) }
         # Tells a stand-in to end (it looks for a file next to itself) and waits until it has.
         function Stop-StandIn($procName, $folder) {
@@ -925,12 +1005,130 @@ exit /b 0
             if (Wait-File $serverNote 30) { Check ((Read-Note $serverNote).value -ceq $wantValue) "${when}: a program started by the game, the way the game starts its server, sees the same variable" }
             else { Bad "${when}: the stand-in game's own child program left no note" }
         }
+        function Read-WhileWritten($path) { try { return ("" + (Read-All $path)) } catch { return '' } }
+        function Wait-Text($path, $like, $seconds) {
+            $until = (Get-Date).AddSeconds($seconds)
+            while ((Get-Date) -lt $until -and (Read-WhileWritten $path) -notlike $like) { Start-Sleep -Milliseconds 300 }
+            return ((Read-WhileWritten $path) -like $like)
+        }
+        function Get-LastSessionId {
+            $sessionStarts = [regex]::Matches((Read-WhileWritten (Join-Path $hsBase 'app-log.txt')), 'tests: session (\d{8}-\d{6}), started with the game')
+            if ($sessionStarts.Count -eq 0) { return '' }
+            return $sessionStarts[$sessionStarts.Count - 1].Groups[1].Value
+        }
+        function Check-GameThatClosesDownSlowly {
+            $openGames = @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' })
+            if ($openGames.Count -ne 1 -or @(Get-Runners).Count -ne 1) { Bad 'a game that closes down slowly: the game of the case before and the helper for its tests should still be open, and they are not'; return }
+            $game = [Diagnostics.Process]::GetProcessById($openGames[0].Id)
+            $handleThatOutlivesTheGame = $game.Handle
+            $gameStarted = $game.StartTime
+            $session = Get-LastSessionId
+            $helperLog = Join-Path $hsTests "logs\$session\runner.log"
+            $goneNote = Join-Path $hsTools 'gone.txt'
+            $holderNote = Join-Path $hsDir 'exit-holder.txt'
+            $holdMilliseconds = 20000
+            $secondsThatAreNoEarlyExit = 34
+            Remove-Item -LiteralPath $goneNote, $holderNote -Force -ErrorAction SilentlyContinue
+
+            [IO.File]::WriteAllText($hsConsole, "LOG  : General      f:0> one more game starts`r`n")
+            Start-Sleep -Seconds 2
+            [IO.File]::AppendAllText($hsConsole, "LOG  : General      f:1> the world runs`r`n")
+            Check (Wait-Text $helperLog '*the player is in the world*' 30) 'a game that closes down slowly: its helper sees the world first, so that the session can count'
+            $stillToStay = $secondsThatAreNoEarlyExit - ((Get-Date) - $gameStarted).TotalSeconds
+            if ($stillToStay -gt 0) { Start-Sleep -Milliseconds ([int]($stillToStay * 1000)) }
+
+            $holder = Start-Process -FilePath $hsExitHolder -ArgumentList "$($game.Id) $holdMilliseconds `"$holderNote`"" -PassThru -WindowStyle Hidden
+            $attached = Wait-Text $holderNote 'attached' 30
+            Check ($attached -and -not $game.HasExited) "a debugger stand-in is attached to the game, and the game runs on (its note: '$(Read-WhileWritten $holderNote)')"
+            if (-not $attached) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue; return }
+            $stopTold = Get-Date
+            Put-File (Join-Path $hsGame 'stand-in-stop.txt') 'stop'
+            $held = Wait-Text $holderNote 'holding' 30
+            $holderSaidFirst = Read-WhileWritten $holderNote
+
+            $windowsCallsItExited = $game.HasExited
+            $windowsSignalsItsEnd = $game.WaitForExit(0)
+            $exitFileTime = -1
+            try { $exitFileTime = $game.ExitTime.ToFileTimeUtc() } catch {}
+            Check ($held -and $windowsCallsItExited -and -not $windowsSignalsItsEnd -and $exitFileTime -eq 0) "the game is quit, and held at the end of the first of its threads to go, in the state the host PC's real game was in when its helper looked on 2026-12-13: Windows calls it exited, does not signal its end yet, and has no exit time for it, which reads as the year 1601 (the debugger stand-in: '$holderSaidFirst', exited: $windowsCallsItExited, end signalled: $windowsSignalsItsEnd, exit time as a file time: $exitFileTime)"
+            $lineUntil8 = ''
+            try { $null = [int][math]::Max(0, ($game.ExitTime - $gameStarted).TotalSeconds) } catch { $lineUntil8 = $_.Exception.Message }
+            Check ($lineUntil8 -like '*for "Max" to type "System.Int32"*') "the line that stopped the helper on the host PC (2026.12.13.5 to 2026.12.13.8) fails on this game with the same words ($lineUntil8)"
+            $helperSawTheEnd = Wait-Text $helperLog '*the game has ended, * s after it started*' 15
+            $helpersNow = @(Get-Runners).Count
+            $exitStepRan = Test-Path -LiteralPath $goneNote
+            $stillHeld = ((Read-WhileWritten $holderNote) -ceq 'holding')
+            Check ($helperSawTheEnd -and $helpersNow -eq 1 -and -not $exitStepRan -and $stillHeld) "the helper sees that the game has ended, stays, and keeps the step for the end of the game back while the game is closing down (saw the end: $helperSawTheEnd, helpers: $helpersNow, step ran: $exitStepRan, still held: $stillHeld)"
+
+            $released = $holder.WaitForExit($holdMilliseconds + 30000)
+            if (-not $released) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
+            $holderSaidLast = Read-WhileWritten $holderNote
+            Check ($released -and $holderSaidLast -ceq 'released' -and (Wait-NoRunner 90)) "the game stayed like that for the $($holdMilliseconds / 1000) seconds it was held, and when it has closed down completely, the helper finishes and ends by itself (the debugger stand-in: '$holderSaidLast')"
+            $helperSaid = Read-WhileWritten $helperLog
+            $goneSaid = Read-WhileWritten $goneNote
+            $closedDownAt = $helperSaid.IndexOf('the game closed down completely')
+            $exitStepAt = $helperSaid.IndexOf('late step 1 (exit): started')
+            $closedDownSeconds = $(if ($helperSaid -match 'the game closed down completely (\d+) s after it was seen to end') { [int]$Matches[1] } else { -1 })
+            Check ($goneSaid.StartsWith("gone|$session|") -and $closedDownAt -ge 0 -and $exitStepAt -gt $closedDownAt -and $closedDownSeconds -ge 5) "the step for the end of the game ran only then, after the $closedDownSeconds seconds the game took to close down (it was told: $goneSaid)"
+            $lateNote = Read-TestNote 'late'
+            $last = $lateNote.last_session
+            $endedAt = [DateTime]::MinValue
+            [void][DateTime]::TryParse("$($last.ended)", [ref]$endedAt)
+            $endIsTheMomentItWasSeen = ($endedAt -ge $stopTold.AddSeconds(-2) -and $endedAt -le $stopTold.AddSeconds(10))
+            $secondsFitTheEnd = ([math]::Abs([int]$last.game_seconds - ($endedAt - $gameStarted).TotalSeconds) -le 3 -and [int]$last.game_seconds -ge $secondsThatAreNoEarlyExit)
+            Check ($last.session -ceq $session -and $last.counted -eq $true -and $lateNote.sessions_counted -eq 1 -and $last.reached_world -eq $true -and $last.game_pid -eq $game.Id -and $endIsTheMomentItWasSeen -and $secondsFitTheEnd -and @($last.steps)[0].result -ceq 'ok') "the session is written down and counts: it ended at the moment the helper saw it end, and ran the seconds up to then (ended $($last.ended), $($last.game_seconds) s, $($lateNote.sessions_counted) counted, step: $(@($last.steps)[0].result), $($last.why_not_counted))"
+            $quietNote = Read-TestNote 'quiet'
+            Check ($quietNote.last_session.session -ceq $session -and $quietNote.last_session.counted -eq $true -and $quietNote.sessions_counted -eq 2) "for the other test of this game too ($($quietNote.sessions_counted) counted)"
+            $appLog = Read-WhileWritten (Join-Path $hsBase 'app-log.txt')
+            Check ($appLog -like "*tests: session $session is over:*it counts for: late, quiet; not for: none*" -and $appLog -notlike '*the helper for a session''s tests stopped*') ('the app''s log tells the same, and has no line about a helper that stopped: ' + (@($appLog -split "`r?`n" | Where-Object { $_ -like "*$session*" -or $_ -like '*helper for a session*' }) -join ' // '))
+            Remove-Item -LiteralPath $holderNote -Force -ErrorAction SilentlyContinue
+        }
+        function Check-HelperThatStops {
+            $session = '20260101-000000'
+            $logs = Join-Path $hsTests "logs\$session"
+            $planFile = Join-Path $hsDir 'plan-with-a-mistake.json'
+            $stepWithAMistake = [ordered]@{ step = 1; when = 'start'; after_seconds = 'soon'; limit_seconds = 600; has_limit = $false; runs_until_exit = $false; folder = $hsTools; log = (Join-Path $logs 'mistake-step1.log'); line = 'echo never' }
+            $test = [ordered]@{ id = 'mistake'; title = 'A plan with a mistake'; sha256 = 'none'; sessions_wanted = 0; carried_game_options = $false; game_java_options = @(); server_java_options = @(); steps = @($stepWithAMistake) }
+            $plan = [ordered]@{ format = 1; session = $session; button = 'Play'; game_pid = 0; game_started = (Get-Date).ToString('s'); game_dir = $hsGame; zomboid_dir = (Join-Path $hsHome 'Zomboid'); tests_dir = $hsTests; logs_dir = $logs; tests = @($test) }
+            Put-File $planFile ($plan | ConvertTo-Json -Depth 6)
+            $helper = Start-Process -FilePath $ps -ArgumentList ($hsArgs + ' -TestRunner "' + $planFile + '"') -WindowStyle Hidden -WorkingDirectory $hsDir -PassThru
+            $ended = $helper.WaitForExit(60000)
+            if (-not $ended) { Stop-Process -Id $helper.Id -Force -ErrorAction SilentlyContinue }
+            $note = Read-TestNote 'mistake'
+            $why = "$($note.last_session.why_not_counted)"
+            Check ($ended -and $note.last_session.session -ceq $session -and $note.last_session.counted -eq $false -and $why -like 'the helper that runs the steps stopped with an error:*soon*(line *)' -and [int]$note.sessions_counted -eq 0) "a helper that is stopped by an error nobody foresaw (here: a plan with a mistake in it) still tells the test's author that the session took place and why it has no result ($why)"
+            Check ((Read-WhileWritten (Join-Path $logs 'runner.log')) -like '*this helper stopped with an error, so the session is not counted:*soon*' -and (Read-WhileWritten (Join-Path $hsBase 'app-log.txt')) -like '*tests: the helper for a session''s tests stopped:*soon*') 'and its own log and the app''s log say so too'
+            Remove-Item -LiteralPath $planFile -Force -ErrorAction SilentlyContinue
+        }
+        function Check-UpdateNoticeTickBox($ready, $readyTitle) {
+            $tickBox = 'Tell me when an update is ready'
+            $startupLink = Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk'
+            $hasStartupFolder = Test-Path -LiteralPath (Split-Path -Parent $startupLink)
+            $linkOfThisPc = $(if (Test-Path -LiteralPath $startupLink) { [IO.File]::ReadAllBytes($startupLink) } else { $null })
+            try {
+                Check (Press-Button $ready.Handle 'Settings') 'Settings is pressed'
+                $settings = Wait-AppWindow $hsMark 'RV Friends - Settings*' 30
+                Check ($settings.Seen) ("the settings open, here for a user whose Startup folder $(if ($hasStartupFolder) { 'is there' } else { 'is missing' }) ($startupLink): " + (Tell-Window $settings))
+                if (-not $settings.Seen) { return }
+                if ($linkOfThisPc) { [void](Set-Tick $settings.Handle $tickBox $false) }
+                $isTicked = Set-Tick $settings.Handle $tickBox $true
+                $linkStarts = $(if (Test-Path -LiteralPath $startupLink) { "$((New-Object -ComObject WScript.Shell).CreateShortcut($startupLink).Arguments)" } else { 'no shortcut' })
+                Check ($isTicked -and $linkStarts -like '*RVFriendsApp.ps1" -Background') "`"$tickBox`" is ticked the way a screen reader does that for its user (without a click), and Windows now starts the app's update check when the PC starts ($linkStarts)"
+                $isUnticked = Set-Tick $settings.Handle $tickBox $false
+                Check ($isUnticked -and -not (Test-Path -LiteralPath $startupLink)) 'unticked the same way, and Windows no longer starts it'
+                Check ((Press-Button $settings.Handle 'Back') -and (Wait-AppWindow $hsMark $readyTitle 20).Seen) 'Back returns to the screen with Play and Host a game'
+            } finally {
+                if ($linkOfThisPc) { [IO.File]::WriteAllBytes($startupLink, $linkOfThisPc) }
+                elseif (Test-Path -LiteralPath $startupLink) { Remove-Item -LiteralPath $startupLink -Force }
+            }
+        }
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
             Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
+            Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication
             Put-File (Join-Path $hsGame 'ZombieBuddy.jar') 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
             # The stand-in game gets a Java of its own in jre64, as the real game has one: a copy of the kit's
@@ -1231,29 +1429,32 @@ exit /b 0
                     Check ($kept.ask -eq $false -and $kept.tests.quiet.yes -eq $true -and $kept.tests.quiet.sha256 -ceq (Hash256 (Join-Path $hsTests 'quiet.json'))) 'and the app keeps both answers, the one about the test for the file as it is now'
                     Check ((Press-Button $pick.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
                     Check (@(Get-Said $win.Handle 'Quiet log').Count -eq 1 -and @(Get-Said $win.Handle 'Quiet log was switched off').Count -eq 0) 'where the test is listed as one that starts with the game again'
+                    try { Check-UpdateNoticeTickBox $win $offline } catch { Bad "the tick box for the update check in the settings: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 
                     # ---- with "Ask me" unticked, a new test that only records starts without a question. A new
                     #      test that changes how Java runs asks all the same, and Not this one leaves it out.
-                    Put-Test 'late' 'Late log' @{ game_java_options = @('-Xlog:gc+heap:file=gclogs/late-%p.log') }
+                    Put-Test 'late' 'Late log' @{ game_java_options = @('-Xlog:gc+heap:file=gclogs/late-%p.log'); steps = @(@{ when = 'exit'; run = (Join-Path $hsTools 'note.ps1'); args = @('gone', '{session}') }) }
                     Put-Test 'late-change' 'Late change' @{ game_java_options = @('-Drvf.late=yes') }
                     Check (Press-Button $win.Handle 'Play') 'two more tests arrive while the app is open, and Play is pressed'
                     $ask = Wait-AppWindow $hsMark 'RV Friends - Start the new test with the game*' 30
                     Check ($ask.Seen) ('the app asks about one new test: ' + (Tell-Window $ask))
                     if ($ask.Seen) {
                         Show-Uia 'the question about one new test' (Test-Uia $ask.Handle); Save-Screen 'host-12-one-new-test'
-                        Check (@(Get-Said $ask.Handle 'Late change also changes how the game runs').Count -eq 1 -and @(Get-Said $ask.Handle '*Late log*').Count -eq 0 -and -not (Test-Path -LiteralPath $gameNote)) 'it is the one that changes how Java runs; the one that only writes a log is not asked about'
+                        Check (@(Get-Said $ask.Handle 'Late change also changes how the game runs').Count -eq 1 -and @(Get-Said $ask.Handle '*Late log*').Count -eq 0 -and -not (Test-Path -LiteralPath $gameNote)) 'it is the one that changes how Java runs; the one that only records is not asked about'
                         Check (Press-Button $ask.Handle 'Not this one') 'Not this one is pressed'
                         $after = Wait-AppWindow $hsMark $playing 90
                         Check ($after.Seen) ('the game starts all the same: ' + (Tell-Window $after))
                         Check-TestsStart 'Play, after Not this one' @('-Xlog:gc+heap:file=gclogs/late-%p.log', '-Xlog:safepoint:file=gclogs/quiet-%p.log') ''
                         if ($after.Seen) {
-                            Check (@(Get-Said $after.Handle 'A test is running with this game: Late log').Count -eq 1 -and @(Get-Said $after.Handle 'A test is running with this game: Quiet log').Count -eq 1 -and @(Get-Said $after.Handle '*Late change*').Count -eq 0 -and @(Get-Said $after.Handle 'A test was left out*').Count -eq 0) 'with the new test that only writes a log and the one that was ticked again, and without the one that was turned down'
+                            Check (@(Get-Said $after.Handle 'A test is running with this game: Late log').Count -eq 1 -and @(Get-Said $after.Handle 'A test is running with this game: Quiet log').Count -eq 1 -and @(Get-Said $after.Handle '*Late change*').Count -eq 0 -and @(Get-Said $after.Handle 'A test was left out*').Count -eq 0) 'with the new test that only records and the one that was ticked again, and without the one that was turned down'
                         }
                         Check ((Read-TestNote 'late-change').state -ceq 'off' -and (Read-TestNote 'late').state -ceq 'on' -and (Read-TestNote 'quiet').state -ceq 'on') 'and the notes in the tests folder say so: off, on, on'
                     }
                 }
             }
+            try { Check-GameThatClosesDownSlowly } catch { Bad "a game that closes down slowly: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
             Reset-HostCase
+            try { Check-HelperThatStops } catch { Bad "a helper that is stopped by an error: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
             # The cases that follow are about other things: the tests folder is empty again, and "Ask me" stays
             # unticked for the test that goes with the very last case.
             Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
@@ -1493,6 +1694,7 @@ exit /b 0
         } finally {
             Stop-MarkedApps $hsMark
             Get-StandIns | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process -Name 'exit-holder' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" } | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-Process -Name 'java' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" } | Stop-Process -Force -ErrorAction SilentlyContinue
             # And whatever a step of a test may have left running (its programs lie in this test's own folder).
             Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'cmd.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$hsMark*" -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }

@@ -90,6 +90,8 @@ $TESTS_UNTIL_DAYS     = 31        # how far ahead a test's last day may lie
 $TESTS_EARLY_EXIT_SEC = 30        # a game that closes this soon after a start with a test's Java options switches that test off
 $TESTS_STEP_MINUTES   = 10        # a step's time limit when the test names none
 $TESTS_RUNNER_HOURS   = 24        # the helper that runs the steps never stays longer than this
+$TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC = 60
+$TESTS_SAME_PROCESS_START_SLACK_SEC   = 5
 # Options for Java that a test may never add: they load other code into Java, hand it a file of further
 # options, run a program of their own, or make Java print something and end instead of running the game.
 $TESTS_JAVA_REFUSED  = '-javaagent', '-agentlib', '-agentpath', '-Xrun', '-Xdebug', '-Xbootclasspath', '-Xshare:dump', '-Xinternalversion', '-XshowSettings', '-Xdiag', '-Xlog:help',
@@ -219,7 +221,7 @@ function Set-Shortcut($lnk, $arguments, $description) {
     if (Test-Path -LiteralPath $icoHome) { $link.IconLocation = "$icoHome,0" }
     $link.Save()
 }
-function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup')) 'RV Friends update check.lnk') }
+function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk') }
 
 # ---------------------------------------------------------------- tests that start with the game (host PC only; see $TESTS_POINTER_FILE above)
 # Text from a test file or from a program, made fit to show and to write down: one line, not too long.
@@ -863,7 +865,7 @@ function Stop-TestStep($step) {
 }
 # Looks at a step that is running: has it ended, or is its time over?
 function Watch-TestStep($step) {
-    $ran = [int]((Get-Date) - $step.StartedAt).TotalSeconds
+    $ran = Get-WholeSecondsBetween $step.StartedAt (Get-Date)
     if ($step.Proc.HasExited) {
         $step.ExitCode = $step.Proc.ExitCode; $step.Seconds = $ran; $step.State = 'over'
         $step.Good = ($step.ExitCode -eq 0); $step.Result = $(if ($step.Good) { 'ok' } else { 'failed' })
@@ -872,6 +874,48 @@ function Watch-TestStep($step) {
         Stop-TestStep $step
         $step.Seconds = $ran; $step.State = 'over'; $step.Good = [bool]$step.UntilExit; $step.Result = 'ended at its time limit'
         Write-RunnerLog "$($step.Test) step $($step.Number): still running after $ran s, which is its time limit, so it was ended"
+    }
+}
+function Get-WholeSecondsBetween($from, $to) {
+    try {
+        $seconds = ($to - $from).TotalSeconds
+        if ($seconds -le 0) { return 0 }
+        if ($seconds -ge [int]::MaxValue) { return [int]::MaxValue }
+        return [int][math]::Round($seconds)
+    } catch { return 0 }
+}
+function Hold-ProcessHandle($process) { [void]$process.Handle }
+function Get-ProcessStartedAt($processId, $startedAt) {
+    try {
+        $process = [Diagnostics.Process]::GetProcessById([int]$processId)
+        Hold-ProcessHandle $process
+        $startsApartSeconds = [math]::Abs(($process.StartTime - $startedAt).TotalSeconds)
+        if ($startsApartSeconds -gt $TESTS_SAME_PROCESS_START_SLACK_SEC) { return $null }
+        return $process
+    } catch { return $null }
+}
+function Wait-GameFullyExited($game) {
+    $waited = [Diagnostics.Stopwatch]::StartNew()
+    try { $hasFullyExited = [bool]$game.WaitForExit($TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC * 1000) } catch { $hasFullyExited = $true }
+    $waitedSeconds = [int][math]::Round($waited.Elapsed.TotalSeconds)
+    if ($hasFullyExited) { Write-RunnerLog "the game closed down completely $waitedSeconds s after it was seen to end" }
+    else { Write-RunnerLog "the game has not closed down completely $waitedSeconds s after it was seen to end: the steps for its end run now" }
+}
+function Get-StepNotes($steps, $testId) {
+    $notes = New-Object System.Collections.ArrayList
+    foreach ($step in @($steps | Where-Object { $_.Test -eq $testId })) {
+        $result = $(if ($step.State -eq 'running') { 'was running' } else { $step.Result })
+        [void]$notes.Add([ordered]@{ step = $step.Number; when = $step.When; result = $result; exit_code = $step.ExitCode; seconds = $step.Seconds; log = $step.Log })
+    }
+    return $notes.ToArray()
+}
+function Save-NotesOfStoppedHelper($plan, $steps, $testsWithNote, $trouble) {
+    foreach ($planTest in @($plan.tests)) {
+        if (-not $planTest -or $testsWithNote.ContainsKey("$($planTest.id)")) { continue }
+        try {
+            Save-TestStatus "$($plan.tests_dir)" "$($planTest.id)" @{ last_session = [ordered]@{ session = "$($plan.session)"; started = (Get-TimeText $plan.game_started); button = "$($plan.button)"; game_pid = $plan.game_pid
+                steps = @(Get-StepNotes $steps "$($planTest.id)"); counted = $false; why_not_counted = "the helper that runs the steps stopped with an error: $trouble" } }
+        } catch {}
     }
 }
 # The helper. It watches the game it was started for, starts each step when its moment has come (as the
@@ -887,24 +931,19 @@ function Invoke-TestRunner($planFile) {
     $gameStart = Get-Date
     try { $gameStart = [DateTime]::ParseExact((Get-TimeText $plan.game_started), 's', [Globalization.CultureInfo]::InvariantCulture) } catch {}
     $steps = New-Object System.Collections.ArrayList
-    foreach ($planTest in @($plan.tests)) {
-        if (-not $planTest) { continue }
-        foreach ($planStep in @($planTest.steps)) {
-            if (-not $planStep) { continue }
-            [void]$steps.Add(@{ Test = "$($planTest.id)"; Number = [int]$planStep.step; When = "$($planStep.when)"; AfterSec = [double]$planStep.after_seconds; LimitSec = [double]$planStep.limit_seconds
-                                HasLimit = [bool]$planStep.has_limit; UntilExit = [bool]$planStep.runs_until_exit; Folder = "$($planStep.folder)"; Log = "$($planStep.log)"; Line = "$($planStep.line)"
-                                State = 'waiting'; Proc = $null; StartedAt = $null; Result = 'not reached'; Good = $false; ExitCode = $null; Seconds = 0 })
-        }
-    }
+    $testsWithNote = @{}
     try {
+        foreach ($planTest in @($plan.tests)) {
+            if (-not $planTest) { continue }
+            foreach ($planStep in @($planTest.steps)) {
+                if (-not $planStep) { continue }
+                [void]$steps.Add(@{ Test = "$($planTest.id)"; Number = [int]$planStep.step; When = "$($planStep.when)"; AfterSec = [double]$planStep.after_seconds; LimitSec = [double]$planStep.limit_seconds
+                                    HasLimit = [bool]$planStep.has_limit; UntilExit = [bool]$planStep.runs_until_exit; Folder = "$($planStep.folder)"; Log = "$($planStep.log)"; Line = "$($planStep.line)"
+                                    State = 'waiting'; Proc = $null; StartedAt = $null; Result = 'not reached'; Good = $false; ExitCode = $null; Seconds = 0 })
+            }
+        }
         Write-RunnerLog "session $($plan.session): the game (process $($plan.game_pid)) was started with $($plan.button) at $(Get-TimeText $plan.game_started); tests: $((@($plan.tests | ForEach-Object { $_.id }) -join ', ')); $($steps.Count) step(s)"
-        # The game, by its process number. The number must still belong to the program that was started then.
-        $game = $null
-        try {
-            $game = [Diagnostics.Process]::GetProcessById([int]$plan.game_pid)
-            $null = $game.Handle
-            if ([math]::Abs(($game.StartTime - $gameStart).TotalSeconds) -gt 5) { $game = $null }
-        } catch { $game = $null }
+        $game = Get-ProcessStartedAt $plan.game_pid $gameStart
         if (-not $game) { Write-RunnerLog 'the game had ended already when this helper looked for it' }
         $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStart; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
         $worldAt = $null; $gameEnd = $null; $tooLong = $false
@@ -917,7 +956,7 @@ function Invoke-TestRunner($planFile) {
             if ($now -gt $giveUpAt) { $tooLong = $true; $gameEnd = $now; break }
             if (-not $worldAt -and (Read-ConsoleTail $tail)) {
                 $worldAt = $now
-                Write-RunnerLog "the player is in the world ($([int]($now - $gameStart).TotalSeconds) s after the game started)"
+                Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStart $now) s after the game started)"
             }
             foreach ($step in $steps) {
                 if ($step.State -eq 'waiting') {
@@ -927,8 +966,7 @@ function Invoke-TestRunner($planFile) {
             }
             Start-Sleep -Milliseconds 1000
         }
-        try { if ($game -and -not $tooLong) { $gameEnd = $game.ExitTime } } catch {}
-        $gameSeconds = [int][math]::Max(0, ($gameEnd - $gameStart).TotalSeconds)
+        $gameSeconds = Get-WholeSecondsBetween $gameStart $gameEnd
         $early = (-not $tooLong -and $gameSeconds -lt $TESTS_EARLY_EXIT_SEC)
         Write-RunnerLog $(if ($tooLong) { "the game is still open after $TESTS_RUNNER_HOURS hours: this helper ends its steps and stops" } else { "the game has ended, $gameSeconds s after it started" })
         # A game that closed this soon may have been kept from starting by an option for Java: the tests whose
@@ -950,15 +988,16 @@ function Invoke-TestRunner($planFile) {
                 Watch-TestStep $step
                 if ($step.State -eq 'running') {
                     Stop-TestStep $step
-                    $step.Seconds = [int]((Get-Date) - $step.StartedAt).TotalSeconds; $step.State = 'over'
+                    $step.Seconds = Get-WholeSecondsBetween $step.StartedAt (Get-Date); $step.State = 'over'
                     $step.Result = 'ended with the game'; $step.Good = [bool]$step.UntilExit
                     Write-RunnerLog "$($step.Test) step $($step.Number): was running when the game ended, and was ended with it after $($step.Seconds) s"
                 }
             }
         }
         if (-not $tooLong) {
-            foreach ($step in $steps) {
-                if ($step.State -ne 'waiting' -or $step.When -ne 'exit') { continue }
+            $exitSteps = @($steps | Where-Object { $_.State -eq 'waiting' -and $_.When -eq 'exit' })
+            if ($game -and $exitSteps.Count -gt 0) { Wait-GameFullyExited $game }
+            foreach ($step in $exitSteps) {
                 if ($step.AfterSec -gt 0) { Start-Sleep -Milliseconds ([int]($step.AfterSec * 1000)) }
                 Start-TestStep $step $plan
                 while ($step.State -eq 'running') { Start-Sleep -Milliseconds 500; Watch-TestStep $step }
@@ -977,26 +1016,30 @@ function Invoke-TestRunner($planFile) {
                 elseif (-not $worldAt) { $whyNot = 'the game never got as far as the world' }
                 elseif ($bad.Count -gt 0) { $whyNot = "step $($bad[0].Number): $($bad[0].Result)" }
                 $counts = (-not $whyNot)
-                $stepNotes = New-Object System.Collections.ArrayList
-                foreach ($step in $own) { [void]$stepNotes.Add([ordered]@{ step = $step.Number; when = $step.When; result = $step.Result; exit_code = $step.ExitCode; seconds = $step.Seconds; log = $step.Log }) }
                 $session = [ordered]@{ session = "$($plan.session)"; started = (Get-TimeText $plan.game_started); ended = $gameEnd.ToString('s'); button = "$($plan.button)"; game_pid = [int]$plan.game_pid; game_seconds = $gameSeconds
-                                       reached_world = [bool]$worldAt; world_seconds = $(if ($worldAt) { [int][math]::Max(0, ($gameEnd - $worldAt).TotalSeconds) } else { 0 })
+                                       reached_world = [bool]$worldAt; world_seconds = $(if ($worldAt) { Get-WholeSecondsBetween $worldAt $gameEnd } else { 0 })
                                        game_java_options = $(if (@($planTest.game_java_options | Where-Object { $_ }).Count -gt 0) { 'used' } else { 'none' })
                                        server_java_options = $(if (@($planTest.server_java_options | Where-Object { $_ }).Count -gt 0) { 'used' } else { 'none' })
-                                       steps = @($stepNotes.ToArray()); counted = $counts; why_not_counted = $whyNot }
+                                       steps = @(Get-StepNotes $steps $id); counted = $counts; why_not_counted = $whyNot }
                 $status = Read-TestStatus $testsDir $id
                 $total = $(if ("$($status['file_sha256'])" -eq "$($planTest.sha256)") { [int]$status['sessions_counted'] } else { 0 })
                 if ($counts) { $total++ }
                 $changes = @{ title = "$($planTest.title)"; file_sha256 = "$($planTest.sha256)"; sessions_counted = $total; sessions_wanted = [int]$planTest.sessions_wanted; last_session = $session }
                 if ($stoppedIds -notcontains $id -and [int]$planTest.sessions_wanted -gt 0 -and $total -ge [int]$planTest.sessions_wanted) { $changes.state = 'done'; $changes.why = '' }
                 Save-TestStatus $testsDir $id $changes
+                $testsWithNote[$id] = $true
                 if ($counts) { $countedFor += $id } else { $notFor += "$id ($whyNot)" }
             } catch { Write-RunnerLog "${id}: its note could not be written: $($_.Exception.Message)" }
         }
-        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $([int]($worldAt - $gameStart).TotalSeconds) s" } else { 'the world was not reached' }) +
+        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $(Get-WholeSecondsBetween $gameStart $worldAt) s" } else { 'the world was not reached' }) +
             '; it counts for: ' + $(if ($countedFor.Count) { $countedFor -join ', ' } else { 'none' }) + '; not for: ' + $(if ($notFor.Count) { $notFor -join ', ' } else { 'none' })
         Write-RunnerLog $summary
         Write-AppLog "tests: $summary"
+    } catch {
+        $trouble = (Get-PlainText "$($_.Exception.Message)" 300) + " (line $($_.InvocationInfo.ScriptLineNumber))"
+        Write-RunnerLog "this helper stopped with an error, so the session is not counted: $trouble"
+        Save-NotesOfStoppedHelper $plan $steps $testsWithNote $trouble
+        throw
     } finally {
         # Whatever went wrong above: nothing that this helper started is left running.
         foreach ($step in $steps) { if ($step.State -eq 'running' -and $step.Proc) { Stop-TestStep $step } }
@@ -2872,14 +2915,21 @@ $C.DetailsBtn.Add_Click({
     if ($C.DetailsBox.Visibility -eq 'Visible') { Set-Show $C.DetailsBox $false; $C.DetailsBtn.Content = 'Show _details' }
     else { $C.DetailsBox.Text = ((@($S.Lines)) -join "`r`n"); Set-Show $C.DetailsBox $true; $C.DetailsBtn.Content = 'Hide _details'; $C.DetailsBox.ScrollToEnd() }
 })
-$C.StartupBox.Add_Click({
+function Do-StartupBox {
     if ($S.Demo) { return }
+    $link = Get-StartupLink
+    $isWanted = [bool]$C.StartupBox.IsChecked
+    if ($isWanted -eq (Test-Path -LiteralPath $link)) { return }
     try {
-        $lnk = Get-StartupLink
-        if ($C.StartupBox.IsChecked) { Set-Shortcut $lnk '-Background' 'Tells you when an RV Friends update is ready' }
-        elseif (Test-Path -LiteralPath $lnk) { Remove-Item -LiteralPath $lnk -Force }
-    } catch { $C.StartupBox.IsChecked = (Test-Path -LiteralPath (Get-StartupLink)) }
-})
+        if ($isWanted) {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($link))
+            Set-Shortcut $link '-Background' 'Tells you when an RV Friends update is ready'
+        } else { Remove-Item -LiteralPath $link -Force }
+        Write-AppLog ('settings: telling you when an update is ready was switched ' + $(if ($isWanted) { 'on' } else { 'off' }))
+    } catch { $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link) }
+}
+$C.StartupBox.Add_Checked({ Invoke-Safe 'Do-StartupBox' })
+$C.StartupBox.Add_Unchecked({ Invoke-Safe 'Do-StartupBox' })
 function Step-Zoom($by) {
     if ($by -eq 0) { $S.Settings.zoom = 1.0 } else { $S.Settings.zoom = [math]::Min(1.6, [math]::Max(0.9, [math]::Round($S.Settings.zoom + $by, 2))) }
     Set-Zoom; Save-Settings
