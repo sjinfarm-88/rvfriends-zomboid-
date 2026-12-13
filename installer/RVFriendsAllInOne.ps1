@@ -310,7 +310,8 @@ public static class RVFSteam {
   [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate uint St(IntPtr u, ulong id);
   [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] delegate bool Dl(IntPtr u, ulong id, [MarshalAs(UnmanagedType.I1)] bool hi);
   [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] delegate bool Ii(IntPtr u, ulong id, out ulong size, StringBuilder folder, uint cch, out uint stamp);
-  static IntPtr h, ugc; static V rc, sd; static SubF su; static St gs; static Dl dl; static Ii ii;
+  [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] delegate bool Di(IntPtr u, ulong id, out ulong got, out ulong total);
+  static IntPtr h, ugc; static V rc, sd; static SubF su; static St gs; static Dl dl; static Ii ii; static Di di;
   static T F<T>(string n) where T: class { IntPtr p = GetProcAddress(h, n); return p == IntPtr.Zero ? null : (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
   public static string Init(string dll) {
     h = LoadLibrary(dll); if (h == IntPtr.Zero) return "LoadLibrary failed (" + Marshal.GetLastWin32Error() + ")";
@@ -324,7 +325,7 @@ public static class RVFSteam {
     if (ugc == IntPtr.Zero) return "Steam Workshop interface not found";
     rc = F<V>("SteamAPI_RunCallbacks"); sd = F<V>("SteamAPI_Shutdown");
     su = F<SubF>("SteamAPI_ISteamUGC_SubscribeItem"); gs = F<St>("SteamAPI_ISteamUGC_GetItemState"); dl = F<Dl>("SteamAPI_ISteamUGC_DownloadItem");
-    ii = F<Ii>("SteamAPI_ISteamUGC_GetItemInstallInfo");
+    ii = F<Ii>("SteamAPI_ISteamUGC_GetItemInstallInfo"); di = F<Di>("SteamAPI_ISteamUGC_GetItemDownloadInfo");
     if (su == null || gs == null) return "Steam Workshop functions not found";
     return null;
   }
@@ -337,6 +338,7 @@ public static class RVFSteam {
     return ii(ugc, id, out size, sb, 1024, out stamp) ? stamp : 0;
   }
   public static bool HasStamp() { return ii != null; }
+  public static ulong Downloaded(ulong id) { if (di == null) return 0; ulong got, total; return di(ugc, id, out got, out total) ? got : 0; }
   public static void Pump() { rc(); }
   public static void Shutdown() { if (sd != null) sd(); }
 }
@@ -363,6 +365,7 @@ function Get-WorkshopTimes($ids) {
 
 # Installed, nothing pending, and (when we know the Workshop's time) not older than the Workshop's copy.
 function Test-ItemCurrent($id) {
+    if ($script:gone -and $script:gone.ContainsKey("$id")) { return $true }
     $u = [uint64]$id
     $s = [RVFSteam]::State($u)
     if (($s -band 4) -eq 0 -or ($s -band 8) -ne 0 -or ($s -band 48) -ne 0) { return $false }
@@ -421,8 +424,8 @@ function Sync-Workshop($pz, $ids) {
             Ok "Checked the Workshop for the latest version of $($script:webTimes.Count) items (it answered in $([math]::Round($webClock.Elapsed.TotalSeconds, 1)) s)."
             $noDetails = @($ids | Where-Object { -not $script:webTimes.ContainsKey("$_") })
             if ($noDetails.Count -gt 0) { Say "  The Workshop gave no details for $($noDetails.Count) item(s): $($noDetails -join ', '). For those, Steam's own update check is used." }
-        } else { Warn "Couldn't check the Workshop for updates directly; relying on Steam's own update check." }
-        $script:tries = @{}
+        } else { $noDetails = @(); Warn "Couldn't check the Workshop for updates directly; relying on Steam's own update check." }
+        $script:tries = @{}; $script:gone = @{}
         $stale = @($ids | Where-Object { -not (Test-ItemCurrent $_) })
         foreach ($id in $stale) { [RVFSteam]::Download([uint64]$id); $script:tries[$id] = 1 }
         $outdated = @($stale | Where-Object { ([RVFSteam]::State([uint64]$_) -band 4) -ne 0 }).Count
@@ -433,9 +436,8 @@ function Sync-Workshop($pz, $ids) {
             Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray'
             if (-not $Gui) { Say "  You can watch it in Steam > Downloads. Press S to stop waiting (run the setup again later)." 'Gray' }
         }
-        $last = -1; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
+        $last = -1; $lastBytes = 0; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
         while ($true) {
-            $done = 0; foreach ($id in $ids) { if (Test-ItemCurrent $id) { $done++ } }
             # Every 45 s, ask again for items Steam has gone quiet on. After 3 asks, if Steam still says
             # its copy is the newest, trust Steam (the Workshop page was edited without a new upload).
             if (((Get-Date) - $lastRetry).TotalSeconds -ge 45) {
@@ -447,8 +449,12 @@ function Sync-Workshop($pz, $ids) {
                     if (-not $script:tries.ContainsKey($id)) { $script:tries[$id] = 0 }
                     $script:tries[$id]++
                     if ($script:tries[$id] -le 3) { [RVFSteam]::Download([uint64]$id) }
+                    elseif (($s -band 4) -eq 0 -and $noDetails -contains $id) { $script:gone["$id"] = $true }
                 }
             }
+            $done = 0; $bytes = 0.0
+            foreach ($id in $ids) { if (Test-ItemCurrent $id) { $done++ } else { $bytes += [double][RVFSteam]::Downloaded([uint64]$id) } }
+            if ($bytes -ne $lastBytes) { $lastBytes = $bytes; $lastChange = Get-Date }
             if ($done -ne $last) { $last = $done; $lastChange = Get-Date; Emit 'PROGRESS' "$done|$($ids.Count)" }
             Write-Host ("`r  Downloaded {0} of {1}   " -f $done, $ids.Count) -NoNewline
             if ($done -ge $ids.Count) { break }
@@ -467,7 +473,11 @@ function Sync-Workshop($pz, $ids) {
             Advise "If Steam is stuck, start the game once: it downloads missing mods too. Then quit and run this again."
             return $false
         }
-        Ok "All $($ids.Count) mods are downloaded and up to date."
+        $lost = @($ids | Where-Object { $script:gone.ContainsKey("$_") })
+        if ($lost.Count -gt 0) {
+            Warn "Steam can't download $($lost.Count) Workshop item(s) on the server's list ($($lost -join ', ')): the Workshop has no public page for them (removed or hidden), and Steam didn't react to three requests. The setup carried on without them. Tell Trevor."
+            Ok "The other $($ids.Count - $lost.Count) mods are downloaded and up to date."
+        } else { Ok "All $($ids.Count) mods are downloaded and up to date." }
         return $true
     } finally {
         [RVFSteam]::Shutdown()

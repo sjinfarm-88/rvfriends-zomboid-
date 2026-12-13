@@ -2040,6 +2040,96 @@ if ($Helper) {
             }
             Put-File $modsFile $modsBefore
 
+            $simFile = Join-Path $tmp 'pretend-steam.ps1'
+            [IO.File]::WriteAllText($simFile, @'
+param([string]$Installer, [string]$Log, [string]$Game)
+$ErrorActionPreference = 'Stop'
+$Gui = $true; $LogFile = $Log; $StopFile = ''; $steam = 'C:\Steam'
+try {
+    $tokens = $null; $errors = $null
+    $top = @([System.Management.Automation.Language.Parser]::ParseFile($Installer, [ref]$tokens, [ref]$errors).EndBlock.Statements)
+    $upTo = -1
+    for ($i = 0; $i -lt $top.Count; $i++) { if ($top[$i] -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $top[$i].Name -eq 'Sync-Workshop') { $upTo = $i } }
+    if ($upTo -lt 0) { throw 'the setup helper has no Sync-Workshop function' }
+    foreach ($st in $top[0..$upTo]) { . ([scriptblock]::Create($st.Extent.Text)) }
+    Add-Type -TypeDefinition '
+using System; using System.Collections.Generic;
+public static class RVFSteam {
+  public static Dictionary<ulong, uint> States = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, uint> Stamps = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, ulong> Bytes = new Dictionary<ulong, ulong>();
+  public static List<ulong> Asked = new List<ulong>();
+  public static void Reset() { States.Clear(); Stamps.Clear(); Bytes.Clear(); Asked.Clear(); }
+  public static string Init(string dll) { return null; }
+  public static void Subscribe(ulong id) { }
+  public static uint State(ulong id) { uint s; return States.TryGetValue(id, out s) ? s : 0; }
+  public static void Download(ulong id) { Asked.Add(id); }
+  public static uint Stamp(ulong id) { uint s; return Stamps.TryGetValue(id, out s) ? s : 0; }
+  public static bool HasStamp() { return true; }
+  public static ulong Downloaded(ulong id) { ulong b; return Bytes.TryGetValue(id, out b) ? b : 0; }
+  public static void Pump() { }
+  public static void Shutdown() { }
+}
+'
+    function Get-Date { return $script:now }
+    function Start-Sleep($Seconds, $Milliseconds) {
+        $d = $(if ($Milliseconds) { $Milliseconds / 1000.0 } else { [double]$Seconds })
+        $script:slept += $d; $script:now = $script:now.AddSeconds($d)
+        $null = & $script:world
+    }
+    function Get-Process { return 1 }
+    function Write-Host { }
+    function Invoke-RestMethod($Method, $Uri, $Body, $ContentType, $TimeoutSec) {
+        if ($script:webDown) { throw 'The remote name could not be resolved (pretend)' }
+        $details = @([regex]::Matches($Body, 'publishedfileids%5B\d+%5D=(\d+)') | ForEach-Object {
+            $asked = $_.Groups[1].Value
+            if ($script:web.ContainsKey($asked)) { New-Object psobject -Property @{ publishedfileid = $asked; result = 1; time_updated = $script:web[$asked] } }
+            else { New-Object psobject -Property @{ publishedfileid = $asked; result = 9 } }
+        })
+        return (New-Object psobject -Property @{ response = (New-Object psobject -Property @{ result = 1; resultcount = $details.Count; publishedfiledetails = $details }) })
+    }
+    function Run-Case($name, $count, $prepare) {
+        $ids = @(1..$count | ForEach-Object { "$(3000000000 + $_)" })
+        [RVFSteam]::Reset()
+        $script:web = @{}; $script:webDown = $false; $script:world = { }; $script:slept = 0.0; $script:now = [datetime]'2026-12-13T12:00:00'
+        foreach ($id in $ids) { [RVFSteam]::States[[uint64]$id] = [uint32]5; [RVFSteam]::Stamps[[uint64]$id] = [uint32]1000; $script:web[$id] = 1000 }
+        $script:odd = [uint64]$ids[7]
+        $null = & $prepare
+        [IO.File]::WriteAllText($Log, '')
+        $returned = Sync-Workshop $Game $ids
+        $lines = @([IO.File]::ReadAllLines($Log))
+        $warns = @($lines | Where-Object { $_ -like 'WARN|*' } | ForEach-Object { $_.Substring(5) })
+        "$name|$returned|$($script:slept)|$(@([RVFSteam]::Asked | Where-Object { $_ -eq $script:odd }).Count) of $([RVFSteam]::Asked.Count)|" + ($warns -join ' // ')
+        $lines | Where-Object { $_ -notlike 'PROGRESS|*' } | ForEach-Object { "    $_" }
+    }
+    Run-Case 'unchanged' 230 { }
+    Run-Case 'gone' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:web.Remove("$($script:odd)") }
+    Run-Case 'quiet' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0 }
+    Run-Case 'offline' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:webDown = $true }
+    Run-Case 'big' 30 {
+        [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0
+        $script:world = {
+            if ($script:slept -lt 1200) { [RVFSteam]::Bytes[$script:odd] = [uint64]($script:slept * 2MB) }
+            else { [RVFSteam]::States[$script:odd] = [uint32]5; [RVFSteam]::Stamps[$script:odd] = [uint32]1000 }
+        }
+    }
+    Run-Case 'stalled' 30 { [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0; [RVFSteam]::Bytes[$script:odd] = [uint64]5MB }
+} catch { "ERROR|$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+'@)
+            $simOut = @(& $ps -NoProfile -ExecutionPolicy Bypass -File $simFile -Installer (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1') -Log (Join-Path $tmp 'pretend-steam-log.txt') -Game $fakeGame | ForEach-Object { "$_" })
+            $simOut | ForEach-Object { Write-Host "        [pretend Steam] $_" }
+            function Expect-Steam($pattern, $what) {
+                $line = "" + ($simOut | Where-Object { $_ -like (($pattern -split '\|')[0] + '|*') } | Select-Object -First 1)
+                if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
+            }
+            Check (@($simOut | Where-Object { $_ -like 'ERROR|*' }).Count -eq 0) 'the setup''s own Workshop wait (Sync-Workshop) runs against a pretend Steam with a clock that can be moved forward'
+            Expect-Steam 'unchanged|True|0|0 of 0|' 'pretend Steam, every mod already the latest: the setup asks for no download and waits 0 seconds'
+            Expect-Steam "gone|True|135|3 of 3|Steam can't download 1 Workshop item(s) on the server's list (3000000008): *Tell Trevor." 'pretend Steam, an item the Workshop has no page for and Steam never downloads: after its three requests (135 seconds) the setup carries on without it, with one note that names it'
+            Expect-Steam 'quiet|False|900|3 of 3|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, an item the Workshop does show but Steam never downloads: the setup goes on waiting for it, and stops after 15 minutes without progress'
+            Expect-Steam "offline|False|900|3 of 3|Couldn't check the Workshop for updates directly; relying on Steam's own update check. // Steam made no progress for 15 minutes, so the wait was stopped." 'pretend Steam, the Workshop can''t be asked: no item is given up on'
+            Expect-Steam 'big|True|1200|1 of 1|' 'pretend Steam, one download that takes 20 minutes and keeps growing: the growing bytes count as progress, so the wait goes on to the end'
+            Expect-Steam 'stalled|False|900|1 of 1|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, a download that stands still: the wait is stopped after 15 minutes'
+
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
