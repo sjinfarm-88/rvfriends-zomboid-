@@ -187,7 +187,7 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     if ($h -eq $p.jarSha1Bundled) { Ok "$label`: fix already in place"; return }
     $cls = Read-JarEntry $jar $p.entry
     if ($cls -and (Sha256Bytes $cls) -eq $p.classSha256Fixed) { Ok "$label`: fix already in place"; return }
-    if ($h -ne $p.jarSha1Original) { Ok "$label`: the author has updated this mod since our fix was made, so the fix was skipped (tell Trevor)"; return }
+    if ($h -ne $p.jarSha1Original) { Warn "$label`: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor."; return }
     if (-not $cls -or (Sha256Bytes $cls) -ne $p.classSha256Original) { Warn "$label`: unexpected file contents, fix skipped. Tell Trevor."; return }
     $ms = New-Object IO.MemoryStream
     foreach ($op in $p.ops) {

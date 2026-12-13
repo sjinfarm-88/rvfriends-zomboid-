@@ -1901,6 +1901,7 @@ if ($Helper) {
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
             Check (-not (Test-Path -LiteralPath ($tbJar + '.pre-rvfriends-backup'))) 'the stale True Ballistics backup was cleared away'
             Check ((Hash256 $uiJar) -eq $uiHash) 'an Interface file our patch wasn''t made for was left exactly as it was'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.*" 'the screen tells the player that the Interface fix was skipped'
 
             Check ((Test-Path -LiteralPath (Join-Path $fakeGame 'ZombieBuddy.jar')) -and (Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and (Test-Path -LiteralPath (Join-Path $fakeGame 'zbNative.dll'))) 'ZombieBuddy''s two files are in the game folder'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xmx${memMB}m", '-Dzomboid.steam=1', '-Djava.library.path=win64/;.')) "the Play button starts ZombieBuddy: ProjectZomboid64.json has it once, at the front, the game's memory is $memMB MB (this PC has about $ramGB GB), and the rest of the file is as it was"
