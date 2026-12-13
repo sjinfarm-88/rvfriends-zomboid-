@@ -212,6 +212,7 @@ function Start-Self($extra) {
 function Set-Shortcut($lnk, $arguments, $description) {
     $ws = New-Object -ComObject WScript.Shell
     $link = $ws.CreateShortcut($lnk)
+    $asItWas = "$($link.TargetPath)|$($link.Arguments)|$($link.WorkingDirectory)|$($link.WindowStyle)|$($link.Description)|$($link.IconLocation)"
     $link.TargetPath = $psExe
     $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"' + $(if ($arguments) { ' ' + $arguments } else { '' })
     $link.WorkingDirectory = $base
@@ -221,7 +222,8 @@ function Set-Shortcut($lnk, $arguments, $description) {
     $link.WindowStyle = 7
     $link.Description = $description
     if (Test-Path -LiteralPath $icoHome) { $link.IconLocation = "$icoHome,0" }
-    $link.Save()
+    $asItIs = "$($link.TargetPath)|$($link.Arguments)|$($link.WorkingDirectory)|$($link.WindowStyle)|$($link.Description)|$($link.IconLocation)"
+    if ($asItIs -ne $asItWas -or -not (Test-Path -LiteralPath $lnk)) { $link.Save() }
 }
 function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk') }
 
@@ -2713,7 +2715,6 @@ function Step-Setup {
         0 {
             foreach ($k in $S.StepOrder) { if ($S.Steps[$k].State -ne 'done') { Set-StepState $k 'done' '' } }
             try { [IO.File]::WriteAllText((Join-Path $base 'installed.txt'), (Get-LocalVersion), $utf8NoBom) } catch {}
-            Ensure-Shortcuts
             Show-Ready
         }
         2 {
@@ -2791,11 +2792,15 @@ function Ensure-Shortcuts {
     if (-not (Test-AtHome)) { return }      # running from somewhere else (a test copy): leave shortcuts alone
     try {
         $desc = 'Update the RV Friends mod setup, then start Project Zomboid'
-        $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'RV Friends Zomboid.lnk'
+        $menu = Join-Path ([Environment]::GetFolderPath('Programs', 'DoNotVerify')) 'RV Friends Zomboid.lnk'
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($menu))
         Set-Shortcut $menu '' $desc
-        $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'RV Friends Zomboid.lnk'
+        $desk = Join-Path ([Environment]::GetFolderPath('Desktop', 'DoNotVerify')) 'RV Friends Zomboid.lnk'
         # Once on the desktop (and whenever an older shortcut of ours is there); if the player deletes it, it stays gone.
-        if (-not $S.Settings.desktopLink -or (Test-Path -LiteralPath $desk)) { Set-Shortcut $desk '' $desc; $S.Settings.desktopLink = $true; Save-Settings }
+        if (-not $S.Settings.desktopLink -or (Test-Path -LiteralPath $desk)) {
+            Set-Shortcut $desk '' $desc
+            if (-not $S.Settings.desktopLink) { $S.Settings.desktopLink = $true; Save-Settings }
+        }
     } catch { Add-Detail ("Couldn't create the shortcut: " + $_.Exception.Message) }
 }
 function Open-Guide {

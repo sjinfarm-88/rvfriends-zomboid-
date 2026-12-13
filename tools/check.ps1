@@ -505,7 +505,10 @@ if ($FirstStart) {
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
                 $goneDrive = @('Q', 'R', 'T', 'V', 'W', 'X', 'Y', 'Z' | Where-Object { -not (Test-Path -LiteralPath ($_ + ':\')) })[0]
-                if ($goneDrive) { Put-File (Join-Path $fsBase 'settings.json') ('{ "zoom": 1.0, "gameDir": "' + $goneDrive + ':\\SteamLibrary\\steamapps\\common\\ProjectZomboid", "desktopLink": true }') }
+                $fsSettings = Join-Path $fsBase 'settings.json'
+                $fsSettingsText = '{ "zoom": 1.0, "gameDir": "' + $(if ($goneDrive) { $goneDrive } else { 'C' }) + ':\\SteamLibrary\\steamapps\\common\\ProjectZomboid", "desktopLink": true }'
+                Put-File $fsSettings $fsSettingsText
+                $lnkStamp = $(if ($useLnk -ne $menuLnk -and (Test-Path -LiteralPath $menuLnk)) { (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc } else { $null })
                 $fsPid = Join-Path $fsBase 'setup.pid'
                 Put-File $fsPid "$PID"
                 Start-Process -FilePath $useLnk
@@ -513,6 +516,8 @@ if ($FirstStart) {
                 Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
                 if ($goneDrive) { Check $next.Seen "a saved game folder on a drive this PC does not have ($($goneDrive):) did not keep the app from its first screen" }
                 Check ($next.Seen -and -not (Test-Path -LiteralPath $fsPid)) 'a setup.pid left with the number of another PowerShell that is running (this test) did not hold the app up, and the app cleared it away'
+                Check ($next.Seen -and (Read-All $fsSettings) -eq $fsSettingsText) 'that start had nothing new to keep in settings.json and did not write the file again'
+                if ($lnkStamp) { Check ($next.Seen -and (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc -eq $lnkStamp) 'it found its Start menu shortcut as it should be and did not write that again either' }
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
                 else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
