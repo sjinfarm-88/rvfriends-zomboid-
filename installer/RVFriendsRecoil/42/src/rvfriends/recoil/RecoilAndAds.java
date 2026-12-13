@@ -37,7 +37,7 @@ final class RecoilAndAds {
         AddonLive.edited();
         SteadyRecoil.say("Recoil & ADS's own Recoil amount was " + was + " and is now " + amount.get() + ": its recoil shakes "
             + "out of control when the game runs slowly, and this add-on supplies the recoil instead. To have it back, turn off "
-            + "\"Steady recoil with the sights up\" in Viewpoint's settings under RVFriends and raise its Recoil amount again.");
+            + "\"Steady recoil\" in Viewpoint's settings under RVFriends and raise its Recoil amount again.");
     }
 
     /** Null until Recoil & ADS has put its Recoil amount into Viewpoint's settings. */
