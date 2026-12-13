@@ -1,4 +1,4 @@
-# Tests every change on one of GitHub's Windows PCs before players get it:
+# Tests every change on GitHub's own PCs before players get it:
 # the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
 # first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
 # work, every control must have a name for screen readers and be reachable with the keyboard, the whole
@@ -6,7 +6,8 @@
 # a stand-in server from stopping on its own unread error messages, and on the host PC both Play and
 # Host a game must start a stand-in game the right way, with that add-on, while a player's Play must
 # still ask Steam, and the tests that start with the game on the host PC must start with it, end with
-# it and never keep it from starting. Pictures of every screen are kept with the run ("screens").
+# it and never keep it from starting. Pictures of every screen are kept with the run ("screens" and
+# "screens-host"). The Lua of our own mods is tested on a Linux PC.
 name: Check the app
 on:
   push:
@@ -14,25 +15,24 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('commit-{0}', github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # On branches made by Claude the pictures are also printed into the log, because that is the
+      # only place Claude can read them from.
       - name: Check the scripts and draw every screen
         shell: powershell
-        run: |
-          # On branches made by Claude the pictures are also printed into this log, because that is the
-          # only place Claude can read them from.
-          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens }
-          else { ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" }
+        run: ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*')
       - name: A new player's first start (the download's RVFriends.bat), the window, the shortcuts
         if: ${{ !cancelled() }}
         shell: powershell
-        run: |
-          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" -EchoScreens }
-          else { ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" }
+        run: ./tools/check.ps1 -Starts -FirstStart -StartShots "$env:RUNNER_TEMP\screens\starts" -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*')
       - name: What a screen reader and the keyboard get on every screen
         if: ${{ !cancelled() }}
         shell: powershell
@@ -40,15 +40,26 @@ jobs:
       - name: Download, whole setup (twice) and undo against a pretend Steam library
         if: ${{ !cancelled() }}
         shell: powershell
-        run: |
-          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens }
-          else { ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" }
+        run: ./tools/check.ps1 -Helper -HelperShots "$env:RUNNER_TEMP\screens\helper" -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*')
+      - name: Keep the pictures of every screen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: warn
+  # On a PC of its own: its last step writes stand-in notes into Steam's corner of the registry (and
+  # removes them), and the setup's step in the other job needs a PC without Steam.
+  host:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
       # The host PC's add-on for the game (gui/RVFriendsHostAgent.jar) is a small Java program, so the
       # next two steps need a Java kit: one builds and runs the add-on, the other gives the stand-in game
       # a Java of its own, on which the app tries the add-on out and with which the last case hosts. The
       # game brings Azul Zulu 25 as its own Java; this takes the same.
       - name: A Java kit for the next two steps
-        if: ${{ !cancelled() }}
         uses: actions/setup-java@v4
         with:
           distribution: zulu
@@ -57,18 +68,23 @@ jobs:
         if: ${{ !cancelled() }}
         shell: powershell
         run: ./tools/check.ps1 -HostAgent
-      # Last on purpose: it writes stand-in notes into Steam's corner of the registry (and removes them),
-      # and the step before it needs a PC without Steam.
       - name: Play and Host a game on the host PC, and a player's Play, against a stand-in game and a stand-in Steam
         if: ${{ !cancelled() }}
         shell: powershell
-        run: |
-          if ("$env:GITHUB_HEAD_REF" -like 'claude/*') { ./tools/check.ps1 -HostStart -StartShots "$env:RUNNER_TEMP\screens\host" -EchoScreens }
-          else { ./tools/check.ps1 -HostStart -StartShots "$env:RUNNER_TEMP\screens\host" }
-      - name: Keep the pictures of every screen
+        run: ./tools/check.ps1 -HostStart -StartShots "$env:RUNNER_TEMP\screens\host" -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*')
+      - name: Keep the pictures of the host PC's screens
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens
+          name: screens-host
           path: ${{ runner.temp }}/screens
           if-no-files-found: warn
+  lua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lua 5.1 for the next step
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: The tests of our mods' Lua
+        run: sh tools/lua-tests/run.sh

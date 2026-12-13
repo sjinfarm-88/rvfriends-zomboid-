@@ -11,7 +11,7 @@ Players pick up any change on `main` the next time they open the RV Friends app,
      - Fixed doors that looked open when they were shut
    ```
 3. Bump `version.txt` (date plus a counter, e.g. `2026.12.12.2`).
-4. Commit to `main`. GitHub then runs `tools/check.ps1` on a Windows PC (Actions tab, "Check the app"); see "Tests" below. Pictures of every screen are attached to the run as "screens".
+4. Commit to `main`. GitHub then runs the checks (Actions tab, "Check the app"; see "Tests" below): `tools/check.ps1` on two Windows PCs (the jobs `windows` and `host`) and the Lua tests of our mods on a Linux PC (the job `lua`). Pictures of every screen are attached to the run as "screens", and those of the host PC's cases as "screens-host".
 
 ## Our own mods (`installer/RVFriendsFixes`, `installer/RVFriendsTBFreezeFix`, `installer/RVFriendsHeldItemsFix`, `installer/RVFriendsRecoil`)
 
@@ -166,7 +166,7 @@ On the real game so far: one session, on the host PC on 2026-12-13 with app 2026
 
 ## Tests (`tools/check.ps1`)
 
-Run without switches it checks the files (parse, ASCII, version, the zip, jars, our mods); that also works on your own PC. GitHub's Windows PC adds:
+Run without switches it checks the files (parse, ASCII, version, the zip, jars, our mods); that also works on your own PC. On GitHub every change gets three jobs (`.github/workflows/check.yml`), each on a PC of its own: `windows` runs `-Screens`, `-Starts -FirstStart`, `-Access` and `-Helper`; `host` runs `-HostAgent` and `-HostStart`, with a Java kit; `lua` runs `tools/lua-tests/run.sh` on Linux. `-Helper` and `-HostStart` must not share a PC: `-HostStart` writes stand-in notes into Steam's corner of the registry, and `-Helper` needs a PC without Steam. A newer push to a pull request stops the run of the push before it; a run for `main` is never stopped. The switches:
 
 - `-Screens <folder>`: draws every screen in light, dark and contrast colours.
 - `-Starts`: starts the app hidden (as the updater does) and from a minimised shortcut (as the desktop shortcut does) and checks that a normal window appears and that no console window is left on screen or in the taskbar.
