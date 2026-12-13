@@ -849,12 +849,13 @@ foreach ($it in $PNG_ITEMS) {
     if (-not $root) { Warn-NotYet "Workshop item $it"; continue }
     $seen++
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File -Filter *.png -ErrorAction SilentlyContinue)) {
-        if ($f.DirectoryName -notmatch '(?i)mask') { continue }
-        $fs = [IO.File]::OpenRead($f.FullName); $hdr = New-Object byte[] 29; $null = $fs.Read($hdr, 0, 29); $fs.Close()
-        if ($hdr[1] -ne 0x50 -or $hdr[24] -ge 8) { continue }
+        if ($f.DirectoryName.Substring($root.Length) -notmatch '(?i)mask') { continue }
         try {
+            $hdr = New-Object byte[] 29
+            $fs = [IO.File]::OpenRead($f.FullName); try { $null = $fs.Read($hdr, 0, 29) } finally { $fs.Close() }
+            if ($hdr[1] -ne 0x50 -or $hdr[24] -ge 8) { continue }
             $bak = $f.FullName + '.pre-vp017-backup'
-            if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $f.FullName -Destination $bak }
+            Copy-Item -LiteralPath $f.FullName -Destination $bak -Force
             $src = [System.Drawing.Image]::FromFile($bak)
             $bmp = New-Object System.Drawing.Bitmap($src.Width, $src.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
             $g = [System.Drawing.Graphics]::FromImage($bmp)

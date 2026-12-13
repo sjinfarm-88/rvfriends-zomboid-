@@ -1839,6 +1839,17 @@ if ($Helper) {
             Put-Zip $uiJar 'vpui/Standin.class' 'stand-in for a newer Interface'
             Put-File (Join-Path $fakeWs '3812616893\mods\ViewpointUI\42\mod.info') "name=Interface stand-in`r`nid=ViewpointUI`r`njavaJarFile=media/java/client/ViewpointUI.jar`r`n"
             $uiHash = Hash256 $uiJar
+            $picOlder = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAgMAAADUn3btAAAACVBMVEX/AAD///8AAAA6iY86AAAAEElEQVR42mMQZQhliGKIAgADrAEfl6RhuwAAAABJRU5ErkJggg=='
+            $picNewer = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEBAMAAABb34NNAAAADFBMVEUAAP////8AAAAAgAASHzhUAAAAFElEQVR42mNgFGYQFGQQVGIwVAIAAzUAvauKYUwAAAAASUVORK5CYII='
+            $picPlain = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAQMAAACTPww9AAAABlBMVEUAgAD///8UPy9PAAAADklEQVR42mMoYPgAhA8AC3gDMSDk/k4AAAAASUVORK5CYII='
+            $jackets = Join-Path $fakeWs '2684285534\mods\Spongie Clothing\common\media\textures\clothes\Jacket'
+            New-Item -ItemType Directory -Path (Join-Path $jackets 'Masks') -Force | Out-Null
+            $maskPng = Join-Path $jackets 'Masks\Chest.png'; $heldPng = Join-Path $jackets 'Masks\Belt.png'; $plainPng = Join-Path $jackets 'Chest.png'
+            [IO.File]::WriteAllBytes($maskPng, [Convert]::FromBase64String($picNewer))
+            [IO.File]::WriteAllBytes($maskPng + '.pre-vp017-backup', [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($heldPng, [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($plainPng, [Convert]::FromBase64String($picPlain))
+            function Read-Pic($path) { if (Test-Path -LiteralPath $path) { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) }; return '' }
 
             # ---- a game file is missing: a real problem, shown with what to do
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
@@ -1860,7 +1871,8 @@ if ($Helper) {
             Put-File $batFile $batBefore
             $ramGB = 0; try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch {}
             $memMB = $(if ($ramGB -ge 30) { 8192 } elseif ($ramGB -ge 15) { 6144 } else { 3072 })
-            $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details
+            $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
+            try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
 
@@ -1912,6 +1924,14 @@ if ($Helper) {
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
 
+            Add-Type -AssemblyName System.Drawing
+            $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose()
+            Check ([IO.File]::ReadAllBytes($maskPng)[24] -eq 8 -and $topLeft -eq 0xFF0000FF) "a clothing mask picture with 4 bits per colour was saved again with 8, and it is the picture that was there, not the older one in a backup from an earlier setup (bits: $([IO.File]::ReadAllBytes($maskPng)[24]), top left: $('{0:X8}' -f $topLeft))"
+            Check ((Read-Pic ($maskPng + '.pre-vp017-backup')) -eq $picNewer) 'the backup beside it now holds the picture as it was before this setup'
+            Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*1 image(s) couldn't be re-saved*" 'a mask picture that another program holds open: the setup says so and carries on'
+            Check ((Read-Pic $heldPng) -eq $picOlder) 'that picture was left as it was'
+
             $second = @($res.Details -split '==== run 2')[-1]
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
 
@@ -1924,6 +1944,7 @@ if ($Helper) {
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
             Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
+            Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
 
             $answerFile = Join-Path $tmp 'approve-java.txt'
             Put-File $answerFile 'no'
@@ -1936,6 +1957,7 @@ if ($Helper) {
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
             Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
+            Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
