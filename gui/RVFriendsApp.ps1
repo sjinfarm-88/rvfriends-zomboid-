@@ -1479,7 +1479,7 @@ function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 # State. Handlers change it through this one table.
 $S = @{
     Demo = $isPreview; DemoName = ''; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
-    Local = ''; Remote = ''; Changes = @(); Offline = $false
+    Local = ''; Remote = ''; Changes = @(); Offline = $false; UndoAfterDownload = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
@@ -2475,7 +2475,7 @@ function Test-OldHelper {
 }
 function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
-    $S.Offline = $false
+    $S.Offline = $false; $S.UndoAfterDownload = $false
     if (Test-OldHelper) {
         Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Busy = $true }
         return
@@ -2562,7 +2562,7 @@ function On-Download($ok, $err) {
             }
         }
     } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message) }
-    if ($restart) {
+    if ($restart -and -not $S.UndoAfterDownload) {
         # A newer app came with the update: start it and let it carry on with the setup.
         Add-Detail 'The app was updated too; restarting it.'
         $S.Closing = $true
@@ -2571,14 +2571,14 @@ function On-Download($ok, $err) {
         $window.Close()
         return
     }
-    Start-Setup
+    if ($S.UndoAfterDownload) { $S.UndoAfterDownload = $false; Start-Setup -UndoMode } else { Start-Setup }
 }
 
 # ---------------------------------------------------------------- running the setup helper
 function Start-Setup([switch]$UndoMode) {
     if ($S.Demo -or $S.Proc) { return }
     $installer = Join-Path $app 'installer\RVFriendsAllInOne.ps1'
-    if (-not (Test-Path -LiteralPath $installer)) { Start-Download; return }
+    if (-not (Test-Path -LiteralPath $installer)) { $S.UndoAfterDownload = [bool]$UndoMode; Start-Download; return }
     $S.Mode = $(if ($UndoMode) { 'undo' } else { 'setup' })
     $S.Fail = ''; $S.Need = ''; $S.Done = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
     $S.Notes.Clear()
