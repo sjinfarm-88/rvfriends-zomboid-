@@ -1490,7 +1490,7 @@ $S = @{
     Local = ''; Remote = ''; Changes = @(); UndoAfterDownload = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
-    Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
+    Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; CheckAtShow = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
     IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
     Tests = @(); TestsAsked = @(); TestsStart = $null
 }
@@ -1780,7 +1780,7 @@ function Get-DetailsText {
 
 # ---------------------------------------------------------------- screens
 function Show-Checking {
-    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @(); Busy = $true }
+    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @(); Busy = $true; Checking = $true }
 }
 function Show-Welcome {
     Fill-Checks; Fill-What
@@ -2486,7 +2486,8 @@ function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
     $S.UndoAfterDownload = $false
     if (Test-OldHelper) { Show-HelperWait 'Start-Check'; return }
-    Show-Checking
+    if (-not ($S.View -and $S.View.Checking)) { Show-Checking }
+    if (-not $window.IsVisible) { $S.CheckAtShow = $true; return }
     Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
 }
 function On-Version($text, $err) {
@@ -3017,6 +3018,7 @@ $timer.Add_Tick({
     if ($S.Asking) { return }
     try {
         $S.Tick++
+        if ($S.CheckAtShow) { $S.CheckAtShow = $false; Invoke-Safe 'Start-Check' }
         Invoke-Safe 'Step-Web'
         Invoke-Safe 'Step-Setup'
         Invoke-Safe 'Step-AutoTest'
