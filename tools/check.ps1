@@ -1964,6 +1964,8 @@ if ($HostAgent) {
         $haSpaced = Join-Path $haDir 'app folder\RVFriendsHostAgent.jar'      # the jar in gui\, in a folder with a space in its name
         $haLauncher = Join-Path $haDir 'StandInLauncher.exe'
         $haLoose = Join-Path $env:PUBLIC ('rvf-agent-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.jar')     # a path without a space, for jcmd
+        $haOther = Join-Path $env:PUBLIC ('RvfOther' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.java')
+        $haOtherJava = $null
         $haKeep = @{}
         foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $haKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
         # What the host PC's server really writes to its error output (measured there on 2026-12-12, game
@@ -2028,6 +2030,11 @@ if ($HostAgent) {
             Check ((Count-Text $kept 'reading its error output') -eq 1 -and $kept -match ('reading its error output \(agent \d+\.\d+\.\d+, ' + $how + '\)')) "  under one heading, which says how the add-on came into the game ($how)"
             Check ((Count-Text (Read-All (Join-Path $haDir ($runName + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
             return $kept
+        }
+        function Stop-HaPrograms {
+            $mine = @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'StandInLauncher.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$haMark*" } | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+            foreach ($proc in $mine) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+            foreach ($proc in $mine) { try { [void]$proc.WaitForExit(5000) } catch {} }
         }
         try {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
@@ -2137,13 +2144,30 @@ if ($HostAgent) {
             Check ($gotGoing -and "$(Read-All $stuckOut)" -match 'RESULT 1 finished last=status@Done') 'and its stuck server is let go at once and finishes'
             $kept = Read-All (Join-Path $haDir 'stuck\coop-server-stderr.txt')
             Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  with every error message since the server''s start kept, the ones written before the add-on came too'
+
+            Put-File $haOther ('public class ' + [IO.Path]::GetFileNameWithoutExtension($haOther) + ' { public static void main(String[] a) throws Exception { System.out.println("OTHER is running"); Thread.sleep(600000); } }')
+            $otherOut = Join-Path $haDir 'other-out.txt'
+            $haOtherJava = Start-Tool $haTools.java ('"' + $haOther + '"') $otherOut
+            $leftGame = Start-Tool $haTools.java (Get-HaHostArgs 'left' 40 $HA_START_HOSTING 60 1 $null $null) (Join-Path $haDir 'left-out.txt')
+            $until = (Get-Date).AddSeconds(60)
+            do {
+                Start-Sleep -Milliseconds 200
+                $leftServer = ("" + (Read-All (Join-Path $haDir 'left\hosting-1.txt'))).Trim()
+                $otherUp = "$(Read-All $otherOut)" -match 'OTHER is running'
+            } while ((Get-Date) -lt $until -and -not ($leftServer -match '^\d+$' -and $otherUp))
+            if ($leftServer -notmatch '^\d+$' -or -not $otherUp) { Bad 'the stand-in game or the other Java program did not get going, so the clean-up could not be tried' }
+            else {
+                Stop-HaPrograms
+                Check ($leftGame.HasExited -and -not (Get-Process -Id ([int]$leftServer) -ErrorAction SilentlyContinue)) 'the clean-up stops a stand-in game of this test that is still open, and its server'
+                Check (-not $haOtherJava.HasExited) '  and it leaves alone another Java program from the same Java kit that is no part of this test'
+            }
         } catch {
             Bad "the host agent test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
         } finally {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $haKeep[$n]) }
-            Get-Process -Name 'java', 'StandInLauncher' -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and ($_.Path.StartsWith($haJdk, [StringComparison]::OrdinalIgnoreCase) -or $_.Path -like "*$haMark*") } catch { $false } } | ForEach-Object { try { $_.Kill() } catch {} }
-            Start-Sleep -Milliseconds 500
-            Remove-Item -LiteralPath $haLoose -Force -ErrorAction SilentlyContinue
+            if ($haOtherJava) { try { $haOtherJava.Kill() } catch {}; try { [void]$haOtherJava.WaitForExit(5000) } catch {} }
+            Stop-HaPrograms
+            Remove-Item -LiteralPath $haLoose, $haOther -Force -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $haDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
