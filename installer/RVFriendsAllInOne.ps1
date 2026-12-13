@@ -92,9 +92,11 @@ $MAIN_MENU_MODS = @(
 $LOCAL_MODS = @(
     @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
-    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
-    @{ id = 'RVFriendsReloadTrace'; what = 'logs gun reload steps so a reload bug can be traced' }
+    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' }
 )
+# Our own mods that came off the server's list. The setup removes a folder it put there itself (marker
+# file next to it); on the host's PC, or a folder without the marker, it is left as it is.
+$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 
@@ -530,7 +532,7 @@ if (Test-Path -LiteralPath $acf) {
 if ($Undo) {
     Step "Putting everything back" 'undo'
     foreach ($f in $json, $bat, $props, $modsTxt, $modOpts, $zbApprovals) { Restore-One $f }
-    foreach ($lm in $LOCAL_MODS) {
+    foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {
             if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
@@ -651,6 +653,13 @@ foreach ($lmod in $LOCAL_MODS) {
     # an empty folder, so it is made here.
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
+}
+foreach ($rm in $RETIRED_LOCAL_MODS) {
+    $dst = Join-Path $zomboidDir "mods\$rm"
+    if ($isHost -or -not (Test-Path -LiteralPath ($dst + $NONE))) { continue }
+    if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+    Remove-Item -LiteralPath ($dst + $NONE)
+    Ok "Removed the $rm mod: it is no longer on the server's mod list"
 }
 
 # ---------------------------------------------------------------- 2. ZombieBuddy

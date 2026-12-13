@@ -171,11 +171,6 @@ WHAT THE SETUP CHANGES (all backed up first)
        character in the Viewpoint inventory screen (right size and place,
        held bags, gun scopes). Nothing else in the game changes. It's on
        the server's mod list, so every player needs it. Undo removes it;
-     mods\RVFriendsReloadTrace: our own small diagnostics mod from the
-       download. It only writes lines to the game's log when a gun is
-       loaded, pumped or fired, to track down a reload bug; it changes
-       nothing in the game. It's on the server's mod list, so every player
-       needs it. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;

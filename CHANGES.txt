@@ -1,3 +1,7 @@
+2026.12.13.1  The reload diagnostics mod comes off the list
+  - You need this update to join: "RVFriends Reload Trace" is no longer on the server's mod list
+  - It did its job: it found the cause of the pump shotgun rounds bug, which 2026.12.12.8 fixed. The setup removes it from your mods folder
+  - Your game's log no longer fills up with gun lines
 2026.12.12.8  Fix for pump shotguns and revolvers wasting rounds in multiplayer
   - You need this update: the fix is in Trevor's fix mod (RVFriendsFixes), and every player's game needs it
   - Pump shotguns, lever and bolt actions and revolvers no longer chamber an extra round after each shot, and no longer throw out the shell you just loaded when you close them

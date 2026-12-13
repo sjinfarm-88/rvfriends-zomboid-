@@ -33,7 +33,6 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. `-Gui` makes it report to the app. |
 | `installer/playset-items.txt`, `playset-mods.txt` | The server's Workshop items and mod IDs. |
 | `installer/RVFriendsFixes/` | Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multiplayer pump/revolver rack fix). |
-| `installer/RVFriendsReloadTrace/` | Our own diagnostics mod (Lua only): logs every gun load, rack and shot step on the player's game and the server, to trace the multiplayer reload bug. No gameplay change. |
 | `installer/RVFriendsHeldItemsFix/` | Our own ZombieBuddy add-on: held items on Viewpoint Interface's inventory 3D character are drawn the way the game draws them in the world (right size and hold point, held-bag models, gun parts). Only that 3D character changes. The jar and its source. |
 | `installer/RVFriendsTBFreezeFix/` | Our own ZombieBuddy add-on: stops the True Ballistics aim freeze without changing any file of True Ballistics. The jar and its source. |
 | `gui/RVFriendsHostAgent.jar`, `hostagent/` | Our own small Java add-on for the PC that hosts, and its source and test stand-ins. The game never reads the error output of the server it hosts, and a server that has written about 4 KB of it stops for good; the add-on reads it. Host a game hands it to the game. |
