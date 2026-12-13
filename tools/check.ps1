@@ -100,6 +100,7 @@ function Put-File($path, $text) {
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     [IO.File]::WriteAllText($path, $text)
 }
+function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
 
 Write-Host "PowerShell $($PSVersionTable.PSVersion)"
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -167,6 +168,44 @@ foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Direct
     elseif ($setupText -notmatch ("id\s*=\s*'" + [regex]::Escape($modId) + "'")) { Bad "our mod $modId is bundled but the setup doesn't install it (`$LOCAL_MODS in installer\RVFriendsAllInOne.ps1)" }
     else { Good "our mod $modId is bundled, on the mod list and installed by the setup" }
 }
+foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+    $mi = Join-Path $d.FullName '42\mod.info'
+    if (("" + (Read-All $mi)) -notmatch '(?m)^javaJarFile=') { continue }
+    $inInfo = Find-Text $mi '(?m)^modversion=(\S+)'
+    $mains = @(Get-ChildItem -LiteralPath (Join-Path $d.FullName '42\src') -Recurse -File -Filter 'Main.java' -ErrorAction SilentlyContinue)
+    $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
+    if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
+    else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+$agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
+$agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
+if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
+else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
+$fixesAt = [Array]::IndexOf($listedMods, 'RVFriendsFixes')
+foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
+    $at = [Array]::IndexOf($listedMods, $first)
+    if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFriendsFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
+    else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFriendsFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
+}
+$scriptsDir = Join-Path $root 'installer\RVFriendsFixes\42\media\scripts'
+$vanScripts = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Filter '*.txt' | Where-Object { (Read-All $_.FullName) -match '(?m)^\s*model\s+MZL_' })
+if ($vanScripts.Count -eq 0) { Bad 'RVFriendsFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFriendsFixes\42\media\scripts): the cargo van''s size fix is gone' }
+foreach ($f in $vanScripts) {
+    $asGame = $f.FullName.Substring($scriptsDir.Length + 1).Replace('\', '/').ToLowerInvariant()
+    if ([string]::CompareOrdinal($asGame, 'mzinteriorslids_models.txt') -gt 0 -and -not $f.Name.ToLowerInvariant().StartsWith('template_')) { Good "the script $($f.Name) is read after MZInteriorsLids_models.txt, whose models it changes (the game reads all mods' scripts in the order of their names in small letters)" }
+    else { Bad "the script $($f.Name) must be read after MZInteriorsLids_models.txt, whose models it changes: the game reads all mods' scripts in the order of their names in small letters (names that begin with template_ first), so give it a name that sorts after mzinteriorslids_models.txt" }
+}
+$previewLine = [regex]::Match(("" + (Read-All (Join-Path $root 'gui\RVFriendsApp.ps1'))), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value.Trim()
+$previewNames = @([regex]::Matches($previewLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+if ($previewNames.Count -eq 0 -or $previewNames.Count -ne [regex]::Matches($previewLine, "'[^']*'").Count -or $previewLine.EndsWith(',')) {
+    Bad "the app's list of preview screens (`$DEMOS in gui\RVFriendsApp.ps1) must be one line of names in small letters only: -Access reads it that way and would leave any other name out without a word"
+} else { Good "the app's list of preview screens is one line of $($previewNames.Count) names in small letters, as -Access reads it" }
+$docNames = @()
+if (("" + (Read-All (Join-Path $root 'docs\MAINTAINING.md'))) -match '-Demo ([a-z]+)` \(also ([^;)]*)') { $docNames = @($Matches[1]) + @([regex]::Matches($Matches[2], '`([a-z]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+$notInDoc = @($previewNames | Where-Object { $docNames -notcontains $_ })
+$notInApp = @($docNames | Where-Object { $previewNames -notcontains $_ })
+if ($docNames.Count -eq $previewNames.Count -and $notInDoc.Count -eq 0 -and $notInApp.Count -eq 0) { Good "docs\MAINTAINING.md names the same $($previewNames.Count) preview screens as the app" }
+else { Bad ("docs\MAINTAINING.md does not name the app's preview screens as they are (its line with -Demo welcome)" + $(if ($notInDoc) { '; missing there: ' + ($notInDoc -join ', ') } else { '' }) + $(if ($notInApp) { '; not in the app: ' + ($notInApp -join ', ') } else { '' })) }
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
