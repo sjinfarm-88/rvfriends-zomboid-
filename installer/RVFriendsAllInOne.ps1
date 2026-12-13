@@ -201,8 +201,9 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     $haveBackup = $false
     foreach ($s in @($SUFFIX) + @($oldSuffixes)) { if ($s -and (Test-Path -LiteralPath ($jar + $s))) { $haveBackup = $true } }
     if (-not $haveBackup) { Copy-Item -LiteralPath $jar -Destination ($jar + $SUFFIX) }
+    $touched = $false
     try {
-        $fs = [IO.File]::Open($jar, 'Open', 'ReadWrite')
+        $fs = [IO.File]::Open($jar, 'Open', 'ReadWrite'); $touched = $true
         $z = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Update)
         try {
             $z.GetEntry($p.entry).Delete()
@@ -212,9 +213,17 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
         $chk = Read-JarEntry $jar $p.entry
         if (-not $chk -or (Sha256Bytes $chk) -ne $p.classSha256Fixed) { throw "check after writing failed" }
     } catch {
-        $b = if (Test-Path -LiteralPath ($jar + $SUFFIX)) { $jar + $SUFFIX } else { $null }
-        if ($b -and (Sha1 $b) -eq $p.jarSha1Original) { Copy-Item -LiteralPath $b -Destination $jar -Force }
-        Fail "$label`: applying the fix failed, the original was put back. ($($_.Exception.Message))"
+        $why = $_.Exception.Message; $intact = -not $touched
+        if ($touched) {
+            try {
+                foreach ($s in @($SUFFIX) + @($oldSuffixes)) {
+                    if ($s -and (Test-Path -LiteralPath ($jar + $s)) -and (Sha1 ($jar + $s)) -eq $p.jarSha1Original) { Copy-Item -LiteralPath ($jar + $s) -Destination $jar -Force; break }
+                }
+                $intact = (Sha1 $jar) -eq $p.jarSha1Original
+            } catch {}
+        }
+        if ($intact) { Fail "$label`: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then $AGAIN. ($why)" }
+        Fail "$label`: the fix couldn't be applied, and the mod's file couldn't be put back as it was. In Steam, unsubscribe from $label and subscribe again; when Steam has downloaded it, $AGAIN. ($why)"
     }
     Ok "$label`: fix applied to your copy (original kept next to it)"
 }
