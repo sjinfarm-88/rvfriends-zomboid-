@@ -83,6 +83,7 @@ try {
     Assert-Equal 'too short to judge' $sessions['2027-01-06_20-00_DebugLog.txt'].Result 'a session of three minutes'
     Assert-Equal 'hosted, your game' $sessions['2027-01-07_20-00_DebugLog.txt'].Kind 'kind of a hosting game log'
     Assert-Equal 'first of its kind' $sessions['2027-01-07_20-00_DebugLog.txt'].Result 'hosted sessions are not compared with single player'
+    Assert-Equal 0 @($sessions['2027-01-07_20-00_DebugLog.txt'].HandlersThatCostMore).Count 'a first session has no usual to cost more than'
     Assert-Equal 'hosted, server side' $sessions['2027-01-07_20-02_DebugLog-server.txt'].Kind 'kind of a server log'
     Assert-Equal '' $sessions['2027-01-07_20-02_DebugLog-server.txt'].WorkMsPerUpdate 'a server log has no work per update'
 

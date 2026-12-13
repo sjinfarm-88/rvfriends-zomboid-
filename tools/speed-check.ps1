@@ -171,7 +171,7 @@ function Update-Sessions($kept, $logFiles) {
         try { $byLog[$logFile.Name] = Read-Session $logFile }
         catch [IO.IOException] { Write-Output "Left for the next run, the game is moving it: $($logFile.Name)" }
     }
-    return @($byLog.Values | Where-Object { $_.Start } | Sort-Object Start | Select-Object -Last $SessionsKept)
+    return @($byLog.Values | Where-Object { $_.Start } | Sort-Object Start, Log | Select-Object -Last $SessionsKept)
 }
 
 function Get-EarlierSessionsOfTheSameKind($session, $sessions) {
@@ -187,7 +187,7 @@ function Compare-WithTheUsual($session, $earlier) {
         if ($measure.HigherIsBetter) { $worseBy = -$worseBy }
         [pscustomobject]@{
             Name = $measure.Name; Label = $measure.Label; Format = $measure.Format
-            Value = $value; Usual = [math]::Round($usual, 2); WorseBy = [math]::Round($worseBy, 3)
+            Value = [double]$value; Usual = [math]::Round($usual, 2); WorseBy = [math]::Round($worseBy, 3)
             Flagged = ($worseBy -gt $WorseBeyondThisShareIsFlagged)
         }
     }
@@ -200,9 +200,9 @@ function Get-HandlersThatCostMore($session, $earlier) {
                 if ($same.Count) { [double]$same[0].MsPerUpdate } else { 0.0 }
             })
         $usual = Get-Middle $earlierCosts
-        $growth = $handler.MsPerUpdate - $usual
+        $growth = [double]$handler.MsPerUpdate - $usual
         if ($growth -ge $HandlerGrowthWorthNamingMs) {
-            [pscustomobject]@{ Name = $handler.Name; MsPerUpdate = $handler.MsPerUpdate; Usual = [math]::Round($usual, 2); Growth = [math]::Round($growth, 2)
+            [pscustomobject]@{ Name = $handler.Name; MsPerUpdate = [double]$handler.MsPerUpdate; Usual = [math]::Round($usual, 2); Growth = [math]::Round($growth, 2)
                                SeenBefore = [bool](@($earlierCosts | Where-Object { $_ -gt 0 }).Count) }
         }
     }
@@ -228,6 +228,8 @@ function Add-Verdicts($sessions) {
         if ($session.Judged) {
             $earlier = @(Get-EarlierSessionsOfTheSameKind $session $sessions)
             $comparison = @(Compare-WithTheUsual $session $earlier)
+        }
+        if ($earlier.Count) {
             $costlier = @(Get-HandlersThatCostMore $session $earlier | Sort-Object Growth -Descending | Select-Object -First 6)
         }
         $flagged = @($comparison | Where-Object { $_.Flagged })
@@ -322,7 +324,7 @@ function Format-Number($value, [string]$format) {
 }
 
 function Format-Report($sessions) {
-    $newestFirst = @($sessions | Sort-Object Start -Descending)
+    $newestFirst = @($sessions | Sort-Object Start, Log -Descending)
     'SPEED CHECK' + ('written ' + (Get-Date).ToString('ddd d MMM yyyy, h:mm tt', $Invariant)).PadLeft(87)
     ''
     'Every play session is compared with your usual: the middle value of up to 5 earlier sessions of'
