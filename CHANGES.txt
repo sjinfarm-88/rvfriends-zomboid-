@@ -1,3 +1,8 @@
+2026.12.13.5  On the PC that hosts, tests start by themselves with the game
+  - Nothing changes for players: this update is for the PC that hosts
+  - Looking into a problem on that PC sometimes needs a recording of a real play session, such as how smoothly the game runs or how it uses memory. Until now that meant finding and starting files before playing. Now Play and Host a game start those recordings with the game, and they stop by themselves when the game is quit
+  - The screen lists the tests that are waiting. A new one asks once before it runs for the first time, and under Choose tests each one can be switched off and on
+  - A test can't keep the game from starting: the app tries each one out first and leaves out what doesn't work. A game started from Steam itself gets no tests
 2026.12.13.4  Server speed fix and the Service Rifle takes attachments
   - You need this update to join: the fixes are in Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
   - On the server, the mod Let Me Drive was holding back almost all the map setup that other mods do (RV water and pipes, outposts, fences and more). The server now gives that work a small fixed slice of each tick, so it gets done. On your own PC Let Me Drive works as before
