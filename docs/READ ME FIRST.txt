@@ -114,10 +114,13 @@ GOOD TO KNOW
 TO UNDO
 -------
 In the app: Settings > Undo the setup. It puts back every file the setup
-changed, from the backups it made (files ending in .pre-rvfriends-backup). Your
-Workshop subscriptions stay; to drop them use Steam > Workshop > Browse >
-Subscribed Items. To remove the app itself afterwards, delete the "RV Friends
-Zomboid" shortcuts and the folder %LOCALAPPDATA%\RVFriends.
+changed, from the backups it made (files ending in .pre-rvfriends-backup), and
+removes our own mods from your mods folder. ZombieBuddy.jar and zbNative.dll
+stay in the game folder; they do nothing once the game's launch files are back.
+Undo also works when the game is no longer installed. Your Workshop
+subscriptions stay; to drop them use Steam > Workshop > Browse > Subscribed
+Items. To remove the app itself afterwards, delete the "RV Friends Zomboid"
+shortcuts and the folder %LOCALAPPDATA%\RVFriends.
 
 
 WHAT THE SETUP CHANGES (all backed up first)
@@ -134,8 +137,9 @@ WHAT THE SETUP CHANGES (all backed up first)
  - Game folder (...\steamapps\common\ProjectZomboid):
      copies ZombieBuddy.jar + zbNative.dll from your ZombieBuddy Workshop download;
      adds -agentlib:zbNative to ProjectZomboid64.json (Play button) and
-     ProjectZomboid64.bat (Alternate Launch); optionally sets game memory
-     (8 GB on 32 GB PCs, 6 GB on 16 GB PCs).
+     ProjectZomboid64.bat (Alternate Launch); raises the game's memory to
+     8 GB on 32 GB PCs and 6 GB on 16 GB PCs. It never lowers it, and with
+     less than 16 GB it is left as it is.
  - Workshop files:
      Viewpoint: moves aside Viewpoint.jar.zbs (a bad signature file in 0.1.7
        that makes ZombieBuddy block Viewpoint; the author's own fix);
@@ -143,8 +147,8 @@ WHAT THE SETUP CHANGES (all backed up first)
        (a one-line fix so it works with Viewpoint 0.1.7; skipped if the
        author has updated Interface; original jar kept next to it);
      Spongie's Clothing, Spongie's Open Jackets, Every Texture Optimized:
-       re-saves about 220 clothing mask images in a format Viewpoint 0.1.7 can
-       read (originals kept as .pre-vp017-backup).
+       re-saves the clothing mask images Viewpoint 0.1.7 can't read (several
+       hundred) in a format it can read (originals kept as .pre-vp017-backup).
      True Ballistics: nothing in it is changed any more. If an earlier setup
        changed one file inside your copy of its jar (our old freeze fix), the
        jar goes back to the author's original, from the backup made at the
@@ -171,6 +175,18 @@ WHAT THE SETUP CHANGES (all backed up first)
        character in the Viewpoint inventory screen (right size and place,
        held bags, gun scopes). Nothing else in the game changes. It's on
        the server's mod list, so every player needs it. Undo removes it;
+     mods\RVFriendsCareers: our own careers from the download: Nomad (starts
+       with an RV), Semi Truck Driver (starts with a semi and its trailer)
+       and Professor (starts at a school and learns fast). It isn't on the
+       Workshop, and it's on the server's mod list, so every player needs
+       it. Undo removes it;
+     mods\RVFriendsRecoil: our own small ZombieBuddy add-on from the
+       download. It supplies the recoil for shots with Recoil & ADS's
+       sights up, and that recoil stays steady however slowly the game
+       runs. It keeps Recoil & ADS's own "Recoil amount" at 0 so the two
+       don't add up, and changes no file of that mod. It's on the server's
+       mod list, so every player needs it. Its source code is in the same
+       folder. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;
@@ -179,7 +195,7 @@ WHAT THE SETUP CHANGES (all backed up first)
        fills in everything else with its defaults);
      Lua\ModOptions.ini: Viewpoint Interface interaction style = Vanilla,
        Elevators floor signs off.
- - ZombieBuddy approvals (only if you answered yes):
+ - ZombieBuddy approvals (only with "Approve the server's mods for me" ticked):
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
      Java mod file on the server list (our own add-on included), by its
      SHA-256 fingerprint (the same fingerprint ZombieBuddy's pop-up shows).

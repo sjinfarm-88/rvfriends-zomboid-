@@ -1,6 +1,5 @@
 @echo off
-rem Opens the RV Friends app on its Undo question. Undo puts back every file the setup changed (from its
-rem backups). Workshop subscriptions stay. The same thing is in the app under Settings > Undo the setup.
+rem Opens the RV Friends app on its Undo question (same as Settings, Undo the setup, in the app).
 title RV Friends - Undo
 set "RVF=%LOCALAPPDATA%\RVFriends"
 if defined RVF_BASE set "RVF=%RVF_BASE%"

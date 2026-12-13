@@ -1819,19 +1819,29 @@ if ($Helper) {
         # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $fakeHome = Join-Path $tmp 'John Smith'                             # stands in for the player's user folder
-        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam'              # a pretend Steam library
+        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam [masks]'      # a pretend Steam library
         $fakeGame = Join-Path $fakeLib 'steamapps\common\ProjectZomboid'
         $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
         $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it
         New-Item -ItemType Directory -Path $tmp, $fakeHome, $fakeGame, $fakeWs, $bareGame -Force | Out-Null
-        function Put-Zip($path, $entryName, $text) {
+        function Put-Zip($path, $entryName, $text, $more = @{}) {
             $dir = Split-Path $path -Parent
             if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
             $zfs = [IO.File]::Create($path)
             try {
                 $za = New-Object IO.Compression.ZipArchive($zfs, [IO.Compression.ZipArchiveMode]::Create)
-                try { $zw = New-Object IO.StreamWriter(($za.CreateEntry($entryName)).Open()); $zw.Write($text); $zw.Dispose() } finally { $za.Dispose() }
+                try {
+                    foreach ($name in @($entryName) + @($more.Keys)) {
+                        $zw = New-Object IO.StreamWriter(($za.CreateEntry($name)).Open()); $zw.Write($(if ($name -eq $entryName) { $text } else { $more[$name] })); $zw.Dispose()
+                    }
+                } finally { $za.Dispose() }
             } finally { $zfs.Dispose() }
+        }
+        function Read-Zip($path, $entryName) {
+            try {
+                $za = [IO.Compression.ZipFile]::OpenRead($path)
+                try { $zr = New-Object IO.StreamReader(($za.GetEntry($entryName)).Open()); try { return $zr.ReadToEnd() } finally { $zr.Dispose() } } finally { $za.Dispose() }
+            } catch { return '' }
         }
         # One run of the app, without anyone clicking: it carries out the plan and writes down the screen
         # each run ended on as  run<n>|<screen title>|<need>|<failure>|<notes shown>.
@@ -1853,6 +1863,9 @@ if ($Helper) {
             }
             return @{ Lines = $lines; Details = $details }
         }
+        function Game-Json($vmArgs) {
+            return "{`r`n  `"mainClass`" : `"zombie/gameStates/MainScreenState`",`r`n  `"classpath`" : [ `".`", `"projectzomboid.jar`" ],`r`n  `"vmArgs`" : [ " + (($vmArgs | ForEach-Object { '"' + $_ + '"' }) -join ', ') + " ],`r`n  `"windows`" : {`r`n    `"6.1`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseG1GC`" ]`r`n    },`r`n    `"10.0.17134`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseShenandoahGC`", `"-XX:ShenandoahGCMode=generational`" ]`r`n    }`r`n  }`r`n}"
+        }
         function Expect-Line($res, $n, $pattern, $what) {
             $line = $(if ($res.Lines.Count -ge $n) { $res.Lines[$n - 1] } else { '' })
             if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
@@ -1864,10 +1877,10 @@ if ($Helper) {
             # The setup helper keeps the player's Zomboid folder and ZombieBuddy's approvals under the user
             # folder; for the test that is a folder of our own, so nothing real is touched.
             $env:USERPROFILE = $fakeHome; $env:RVF_BASE = $tmp
-            # On GitHub's test PC the app first downloads this branch the way a player's app would; elsewhere
-            # it uses a copy of this folder.
-            $branch = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } elseif ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { '' })
-            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading branch $branch like a player would" }
+            # On GitHub's test PC the app first downloads the commit under test the way a player's app would;
+            # elsewhere it uses a copy of this folder.
+            $branch = "$env:GITHUB_SHA"
+            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading commit $branch like a player would" }
             else { Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse }
 
             # What the player had before: an older main-menu mod list and one ZombieBuddy approval.
@@ -1883,11 +1896,12 @@ if ($Helper) {
             $res = Invoke-App 'first' $(if ($branch) { 'download,setup' } else { 'bare,setup' }) $bareGame
             $all = $res.Details
             if ($branch) {
-                $got = ("" + (Read-All (Join-Path $tmp 'app\version.txt'))).Trim()
-                Check ($got -eq $ver) "the app downloaded and unpacked version $ver from GitHub (found '$got')"
+                $notSame = @('version.txt', 'installer\RVFriendsAllInOne.ps1', 'gui\RVFriendsApp.ps1' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $tmp "app\$_")) -or (Hash256 (Join-Path $tmp "app\$_")) -ne (Hash256 (Join-Path $root $_)) })
+                Check ($notSame.Count -eq 0) "the app downloaded and unpacked this very commit from GitHub: version.txt, the setup helper and the app file are byte for byte the ones under test$(if ($notSame) { ' (not the same: ' + ($notSame -join ', ') + ')' })"
             }
             Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
+            Check ($res.Details -like "*This game folder isn't inside a Steam library*") 'a game folder with no Steam library around it: the setup says so in the details and carries on'
             Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
 
             # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)
@@ -1895,7 +1909,8 @@ if ($Helper) {
             $zbJar = Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\ZombieBuddy.jar'
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\zbNative.dll') 'stand-in for zbNative.dll'
-            Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\42\mod.info') "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`n"
+            foreach ($v in '41', '42') { Put-File (Join-Path $fakeWs "3619862853\mods\ZombieBuddy\$v\mod.info") "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`njavaJarFile=../libs/ZombieBuddy.jar`r`n" }
+            $zbHash = Hash256 $zbJar
             $tbJar = Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
             Put-Zip $tbJar 'vtb/aiming/CrosshairOverride.class' 'stand-in for the author''s own class'
             Put-File (Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\mod.info') "name=True Ballistics stand-in`r`nid=ViewpointTrueBallistics`r`njavaJarFile=media/java/ViewpointTrueBallistics.jar`r`n"
@@ -1905,6 +1920,25 @@ if ($Helper) {
             Put-Zip $uiJar 'vpui/Standin.class' 'stand-in for a newer Interface'
             Put-File (Join-Path $fakeWs '3812616893\mods\ViewpointUI\42\mod.info') "name=Interface stand-in`r`nid=ViewpointUI`r`njavaJarFile=media/java/client/ViewpointUI.jar`r`n"
             $uiHash = Hash256 $uiJar
+            $apprBefore = $apprBefore.Replace('"mods":[', '"notKnownToTheSetup":"kept","mods":[{"id":"ViewpointUI","workshop_id":3812616893,"jar_hash":"' + $uiHash + '","time":"2026-11-18T09:00:00Z"},')
+            Put-File $apprFile $apprBefore
+            $picOlder = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAgMAAADUn3btAAAACVBMVEX/AAD///8AAAA6iY86AAAAEElEQVR42mMQZQhliGKIAgADrAEfl6RhuwAAAABJRU5ErkJggg=='
+            $picNewer = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEBAMAAABb34NNAAAADFBMVEUAAP////8AAAAAgAASHzhUAAAAFElEQVR42mNgFGYQFGQQVGIwVAIAAzUAvauKYUwAAAAASUVORK5CYII='
+            $picPlain = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAQMAAACTPww9AAAABlBMVEUAgAD///8UPy9PAAAADklEQVR42mMoYPgAhA8AC3gDMSDk/k4AAAAASUVORK5CYII='
+            $jackets = Join-Path $fakeWs '2684285534\mods\Spongie Clothing\common\media\textures\clothes\Jacket'
+            New-Item -ItemType Directory -Path (Join-Path $jackets 'Masks') -Force | Out-Null
+            $maskPng = Join-Path $jackets 'Masks\Chest.png'; $heldPng = Join-Path $jackets 'Masks\Belt.png'; $plainPng = Join-Path $jackets 'Chest.png'
+            [IO.File]::WriteAllBytes($maskPng, [Convert]::FromBase64String($picNewer))
+            [IO.File]::WriteAllBytes($maskPng + '.pre-vp017-backup', [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($heldPng, [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($plainPng, [Convert]::FromBase64String($picPlain))
+            function Read-Pic($path) { if (Test-Path -LiteralPath $path) { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) }; return '' }
+            $deepPng = Join-Path $jackets 'Masks\Vest\Front.png'
+            New-Item -ItemType Directory -Path (Split-Path $deepPng -Parent) -Force | Out-Null
+            [IO.File]::WriteAllBytes($deepPng, [Convert]::FromBase64String($picOlder))
+            $nreLua = Join-Path $fakeWs '3790452346\mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.suspended = false`r`nreturn Scan`r`n"
+            $nreOurs = Join-Path $nreLua 'NRE_zz_RVFriends_NoPanelScan.lua'
 
             # ---- a game file is missing: a real problem, shown with what to do
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
@@ -1916,23 +1950,44 @@ if ($Helper) {
             $res = Invoke-App 'nosetupfile' 'setup' $fakeGame; $all += $res.Details
             Move-Item -LiteralPath ($listFile + '.away') -Destination $listFile
             Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-mods.txt). Press Try again*' 'a missing setup file: the app offers a fresh download'
+            $itemsFile = Join-Path $tmp 'app\installer\playset-items.txt'
+            $itemsText = Read-All $itemsFile
+            [IO.File]::WriteAllText($itemsFile, '')
+            $res = Invoke-App 'emptysetupfile' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-items.txt). Press Try again*' 'a setup file that arrived empty: the app offers a fresh download'
 
             # ---- the whole setup, twice
             $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'
-            $jsonBefore = "{`r`n    `"mainClass`": `"zombie/gameStates/MainScreenState`",`r`n    `"classpath`": [ `".`", `"projectzomboid.jar`" ],`r`n    `"vmArgs`": [`r`n        `"-Djava.awt.headless=true`",`r`n        `"-Xmx3072m`",`r`n        `"-Dzomboid.steam=1`"`r`n    ]`r`n}`r`n"
+            $jsonBefore = Game-Json '-Djava.awt.headless=true', '-Xmx3072m', '-Dzomboid.steam=1', '-Djava.library.path=win64/;.'
             Put-File $jsonFile $jsonBefore
             $batFile = Join-Path $fakeGame 'ProjectZomboid64.bat'
-            $batBefore = "@setlocal`r`n@cd /d `"%~dp0`"`r`n.\jre64\bin\java.exe -cp projectzomboid.jar zombie.gameStates.MainScreenState %1 %2`r`n"
+            $batBefore = "@setlocal enableextensions`r`n@cd /d `"%~dp0`"`r`n`r`nSET PZ_CLASSPATH=./;projectzomboid.jar`r`n`".\jre64\bin\java.exe`" -Xmx3072m -cp %PZ_CLASSPATH% zombie.gameStates.MainScreenState %1 %2`r`n`r`nPAUSE`r`n"
             Put-File $batFile $batBefore
-            $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details
+            $ramGB = 0; try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch {}
+            $memMB = $(if ($ramGB -ge 30) { 8192 } elseif ($ramGB -ge 15) { 6144 } else { 3072 })
+            $zmods = Join-Path $fakeHome 'Zomboid\mods'
+            $retired = Join-Path $zmods 'RVFriendsReloadTrace'
+            $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
+            $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
+            try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
 
-            $zmods = Join-Path $fakeHome 'Zomboid\mods'
             $addonJar = Join-Path $zmods "$ADDON\42\media\java\$ADDON.jar"
             Check ((Test-Path -LiteralPath $addonJar) -and (Hash256 $addonJar) -eq $addonHash) 'the add-on is in Zomboid\mods, byte for byte'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\42\mod.info")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\42\mod.info'))) 'both of our mods have their mod.info'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\common")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\common'))) 'both of our mods have their (empty) common folder'
+            function Files-Of($dir) {
+                if (-not (Test-Path -LiteralPath $dir)) { return 'not there' }
+                return (@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($dir.Length) + ' ' + (Hash256 $_.FullName) } | Sort-Object) -join '; ')
+            }
+            $bundled = Join-Path $tmp 'app\installer'
+            $ourMods = @(Get-ChildItem -LiteralPath $bundled -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') } | ForEach-Object { $_.Name })
+            $inRepo = @(Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') })
+            $notWhole = @($ourMods | Where-Object { (Files-Of (Join-Path $zmods $_)) -ne (Files-Of (Join-Path $bundled $_)) -or -not (Test-Path -LiteralPath (Join-Path $zmods "$_\common")) -or -not (Test-Path -LiteralPath (Join-Path $zmods ($_ + '.rvfriends-created'))) })
+            Check ($ourMods.Count -ge 2 -and $ourMods.Count -eq $inRepo.Count -and $notWhole.Count -eq 0) "each of our $($ourMods.Count) mods ($($ourMods -join ', ')) is in Zomboid\mods, file for file and byte for byte, with its (empty) common folder and the marker that undo goes by$(if ($notWhole) { ' (not so: ' + ($notWhole -join ', ') + ')' })"
+            Check (-not (Test-Path -LiteralPath $retired) -and -not (Test-Path -LiteralPath ($retired + '.rvfriends-created')) -and $res.Details -like '*Removed the RVFriendsReloadTrace mod*') 'a mod of ours that came off the server''s list, in a folder an earlier setup had made, was removed'
 
             $serverList = @(("" + (Read-All $listFile)).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
             $modsNow = "" + (Read-All $modsFile)
@@ -1950,7 +2005,9 @@ if ($Helper) {
             Check ($mine.Count -eq 1 -and @($mine[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0 -and $apprText -notmatch '"workshop_id"\s*:\s*null') 'the add-on''s approval carries no Workshop number (it isn''t on the Workshop)'
             $theirs = @($am | Where-Object { $_.jar_hash -eq $tbHash })
             Check ($theirs.Count -eq 1 -and "$($theirs[0].workshop_id)" -eq '3838190887' -and $theirs[0].decision -eq $true) 'True Ballistics'' own file is approved too, with its Workshop number'
-            Check (@($am | Where-Object { $_.jar_hash -eq $uiHash }).Count -eq 1) 'Interface''s file is approved too'
+            $noAnswer = @($am | Where-Object { $_.jar_hash -eq $uiHash })
+            Check ($noAnswer.Count -eq 1 -and @($noAnswer[0].PSObject.Properties | Where-Object { $_.Name -eq 'decision' }).Count -eq 0) 'an entry the player''s file already had for Interface''s file, without a decision, is left as it is'
+            Check ($appr -and $appr.notKnownToTheSetup -eq 'kept') 'a part of the approvals file that the setup doesn''t know is kept'
             Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
             $held = @($am | Where-Object { $_.id -eq 'RVFriendsHeldItemsFix' })
             $heldHash = $OUR_JARS['installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar']
@@ -1960,38 +2017,247 @@ if ($Helper) {
             Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFriendsRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
             $recoil = @($am | Where-Object { $_.id -eq 'RVFriendsRecoil' })
             Check ($recoil.Count -eq 1 -and $recoil[0].jar_hash -eq $recoilHash -and $recoil[0].decision -eq $true -and @($recoil[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Steady Recoil approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 6) "the second run added nothing twice ($($am.Count) approvals, 6 expected)"
+            Check (@($am | Where-Object { $_.jar_hash -eq $zbHash -and $_.id -eq 'ZombieBuddy' }).Count -eq 1) 'ZombieBuddy''s own file, which its two mod.info files both name as ../libs/ZombieBuddy.jar, is approved once'
+            Check ($am.Count -eq 7) "the second run added nothing twice ($($am.Count) approvals, 7 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
             Check (-not (Test-Path -LiteralPath ($tbJar + '.pre-rvfriends-backup'))) 'the stale True Ballistics backup was cleared away'
             Check ((Hash256 $uiJar) -eq $uiHash) 'an Interface file our patch wasn''t made for was left exactly as it was'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.*" 'the screen tells the player that the Interface fix was skipped'
 
             Check ((Test-Path -LiteralPath (Join-Path $fakeGame 'ZombieBuddy.jar')) -and (Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and (Test-Path -LiteralPath (Join-Path $fakeGame 'zbNative.dll'))) 'ZombieBuddy''s two files are in the game folder'
-            $cfgNow = $null; try { $cfgNow = (Read-All $jsonFile) | ConvertFrom-Json } catch {}
-            Check ($cfgNow -and @($cfgNow.vmArgs)[0] -eq '-agentlib:zbNative') 'the Play button starts ZombieBuddy (ProjectZomboid64.json)'
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xmx${memMB}m", '-Dzomboid.steam=1', '-Djava.library.path=win64/;.')) "the Play button starts ZombieBuddy: ProjectZomboid64.json has it once, at the front, the game's memory is $memMB MB (this PC has about $ramGB GB), and the rest of the file is as it was"
             Check ((Read-All ($jsonFile + '.pre-rvfriends-backup')) -eq $jsonBefore) 'the game''s launch file is backed up'
-            Check (("" + (Read-All $batFile)) -like '*zbNative*') 'Alternate Launch starts ZombieBuddy (ProjectZomboid64.bat)'
+            Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
 
+            Add-Type -AssemblyName System.Drawing
+            $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
+            Check ([IO.File]::ReadAllBytes($maskPng)[24] -eq 8 -and $topLeft -eq 0xFF0000FF) "a clothing mask picture with 4 bits per colour was saved again with 8, and it is the picture that was there, not the older one in a backup from an earlier setup (bits: $([IO.File]::ReadAllBytes($maskPng)[24]), top left: $('{0:X8}' -f $topLeft))"
+            Check ((Read-Pic ($maskPng + '.pre-vp017-backup')) -eq $picNewer) 'the backup beside it now holds the picture as it was before this setup'
+            Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*1 image(s) couldn't be re-saved*" 'a mask picture that another program holds open: the setup says so and carries on'
+            Check ((Read-Pic $heldPng) -eq $picOlder) 'that picture was left as it was'
+            Check ([IO.File]::ReadAllBytes($deepPng)[24] -eq 8 -and (Read-Pic ($deepPng + '.pre-vp017-backup')) -eq $picOlder) 'a mask picture in a folder below a mask folder was saved again too'
+            Check ($res.Details -like "*Spongie's Open Jackets isn't downloaded yet*" -and $res.Details -like "*Every Texture Optimized isn't downloaded yet*" -and $res.Details -notmatch 'Workshop item \d+ isn') 'the clothing mods that are not on this PC yet are called by their names in the details'
+
             $second = @($res.Details -split '==== run 2')[-1]
-            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*') 'the second run found everything already done'
+            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
+            Check ((Test-Path -LiteralPath $nreOurs) -and (Hash256 $nreOurs) -eq (Hash256 (Join-Path $tmp 'app\installer\NRE_zz_RVFriends_NoPanelScan.lua')) -and (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created')) -and $second -like '*Elevators panel-scan fix already in place*') 'the elevators fix: our Lua file is in Nick''s Rideable Elevators, and the second run found it there'
+
+            $classBefore = 'ORIGINAL-CLASS-BYTES-0123456789'; $classAfter = 'ORIGINAL-patched!-0123456789'
+            Put-Zip $uiJar 'vpui/VP.class' $classBefore @{ 'vpui/Other.class' = 'another class of the mod' }
+            $uiHash = Hash256 $uiJar
+            function Put-Patch($classAfterPatch) {
+                $sha = [Security.Cryptography.SHA256]::Create()
+                $hashes = @($classBefore, $classAfterPatch | ForEach-Object { ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($_)))).Replace('-', '') })
+                $sha.Dispose()
+                Put-File (Join-Path $tmp 'app\installer\patches\ViewpointUI-for-Viewpoint-0.1.7.json') ('{"jar":"mods/ViewpointUI/42/media/java/client/ViewpointUI.jar","entry":"vpui/VP.class","jarSha1Original":"' + (Get-FileHash -LiteralPath $uiJar -Algorithm SHA1).Hash + '","jarSha1Bundled":"' + ('0' * 40) + '","classSha256Original":"' + $hashes[0] + '","classSha256Fixed":"' + $hashes[1] + '","ops":[[0,0,9],[1,"' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('patched!')) + '"],[0,20,11]]}')
+            }
+            Put-Patch 'what the steps of this patch do not build'
+            $res = Invoke-App 'patchwrong' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Something went wrong|*|Viewpoint - Interface: building the fix gave the wrong result; nothing was changed. Tell Trevor.*' 'a patch file whose steps build something else than it promises: the setup stops and says that nothing was changed'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup'))) 'and the mod''s jar is as it was, with no backup made'
+            Put-Patch $classAfter
+            $holder = [IO.File]::Open($uiJar, 'Open', 'Read', 'Read')
+            try { $res = Invoke-App 'patchheld' 'setup' $fakeGame; $all += $res.Details } finally { $holder.Dispose() }
+            Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
 
             # ---- undo
+            Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'undo ends on "Everything was put back"'
-            Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and -not (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes')) -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) 'undo removed both of our mods'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) "undo removed each of our $($ourMods.Count) mods, and its marker"
             Check ((Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo put the earlier main-menu mod list back'
             Check ((Read-All $apprFile) -eq $apprBefore -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'undo put the earlier ZombieBuddy approvals back'
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
-            Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
+            Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
+            Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
+            Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
+            Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
+
+            $answerFile = Join-Path $tmp 'approve-java.txt'
+            Put-File $answerFile 'no'
+            Remove-Item -LiteralPath $apprFile -Force -ErrorAction SilentlyContinue
+            Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
+            $jsonOwn = Game-Json '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1'
+            Put-File $jsonFile $jsonOwn
+            if (Test-Path -LiteralPath $optsFile) { Remove-Item -LiteralPath $optsFile -Force }
+            $propsOwn = "inventory.screen=false`r`ninventory.vanillaKeys=false`r`nroofs.perBuilding=false`r`nshadows.size=4096`r`n"
+            Put-File $propsFile $propsOwn
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            [IO.File]::WriteAllText($itemsFile, (@($itemsText -split '[;\s]+' | Where-Object { $_ -and $_ -ne '3809306528' }) -join "`n"))
+            $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Check ($res.Details -like "*Viewpoint is no longer on the server's mod list, so nothing was done for it.*" -and $res.Details -notlike "*Viewpoint isn't downloaded yet*") 'a mod the setup has a fix for that came off the server''s list (Viewpoint, taken off playset-items.txt for this run): its step is skipped, and nobody is told to wait for it'
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo -and $res.Details -notlike '*Removed the RVFriendsReloadTrace mod*') 'the same folder without the setup''s marker (the player put it there) was left alone'
+            Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
+            Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
+            Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
+            Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
+            Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
+            Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
+            $uiFixed = Hash256 $uiJar
+            Put-File $answerFile 'yes'
+
+            $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
+            Expect-Line $res 1 "run1|Everything was put back|||Project Zomboid wasn't found on this PC*" 'undo after the game was removed from the PC: it ends on "Everything was put back", with a note about the game''s own files'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and (Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo without the game: our mods and the main-menu mod list in the user folder were put back all the same'
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
+            Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
+            Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
+
+            $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
+            Put-File $hostIni "Mods=ZombieBuddy`r`n"
+            $ownMod = Join-Path $zmods 'RVFriendsFixes'; $newMod = Join-Path $zmods 'RVFriendsCareers'
+            foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created'), $retired) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsFixes') -Destination $ownMod -Recurse
+            $ownFile = Join-Path $ownMod '42\mod.info'
+            $ownText = (Read-All $ownFile) + "changedOnTheHostPc=yes`r`n"
+            Put-File $ownFile $ownText
+            $hostList = "VERSION = 1,`r`n`r`nmods`r`n{`r`n    mod = OnlyOnTheHostPc,`r`n}`r`n`r`nmaps`r`n{`r`n}`r`n"
+            Put-File $modsFile $hostList
+            Put-File ($modsFile + '.pre-rvfriends-backup') $modsBefore
+            Put-File $propsFile "inventory.screen=true`r`nshadows.size=4096`r`n"
+            Put-File ($propsFile + '.pre-rvfriends-backup') "an older copy of the host's Viewpoint settings`r`n"
+            Put-File $jsonFile (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx6144m', '-Dzomboid.steam=1')
+            $apprNewer = '{"formatVersion":3,"trusted":[1,2],"mods":[]}'
+            Put-File $apprFile $apprNewer
+            Put-File $tbJar 'not a jar any more'
+            Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.paused = false`r`nreturn Scan`r`n"
+            $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Nick's Rideable Elevators has changed, so its panel-scan fix may no longer work. Tell Trevor.*" 'Nick''s Rideable Elevators changes while our Lua file is in it: the screen says that the fix may no longer work'
+            Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
+            Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
+            Check ((Hash256 $uiJar) -eq $uiFixed -and $res.Details -like '*Viewpoint - Interface: fix already in place*') 'a later setup finds the Interface fix in place and leaves the jar as it is'
+            $topMB = [Math]::Max(6144, $memMB)
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xms${topMB}m", "-Xmx${topMB}m", '-Dzomboid.steam=1')) "a launch file whose starting memory is above its maximum (-Xms8192m with -Xmx6144m, which Java refuses to start with): the starting memory is lowered to the maximum, $topMB MB"
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFriendsFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
+            Check ((Test-Path -LiteralPath (Join-Path $newMod '42\mod.info')) -and (Test-Path -LiteralPath ($newMod + '.rvfriends-created'))) 'the host PC: a mod of ours that it doesn''t have yet is installed'
+            Check ((Read-All $modsFile) -eq $hostList -and $res.Details -like '*your main-menu Mods list was left as it is*') 'the host PC: its main-menu mod list was left exactly as it was'
+            $hostProps = "" + (Read-All $propsFile)
+            Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
+            $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
+            Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
+            Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and (Read-All $tbJar) -eq 'not a jar any more') 'undo left the True Ballistics file it couldn''t read, and its saved original, as they were'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and $res.Details -like '*Original ViewpointUI.jar restored*') 'undo put the Interface jar back as it was before the fix, byte for byte'
+            foreach ($gone in $hostIni, $ownMod, $propsFile, ($propsFile + '.pre-rvfriends-backup'), ($modsFile + '.pre-rvfriends-backup'), $apprFile) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Put-File $modsFile $modsBefore
+
+            $simFile = Join-Path $tmp 'pretend-steam.ps1'
+            [IO.File]::WriteAllText($simFile, @'
+param([string]$Installer, [string]$Log, [string]$Game, [string]$Said)
+$ErrorActionPreference = 'Stop'
+$Gui = $true; $LogFile = $Log; $StopFile = ''; $steam = 'C:\Steam'
+function Put-Line($line) { [IO.File]::AppendAllText($Said, "$line`r`n") }
+try {
+    $tokens = $null; $errors = $null
+    $top = @([System.Management.Automation.Language.Parser]::ParseFile($Installer, [ref]$tokens, [ref]$errors).EndBlock.Statements)
+    $upTo = -1
+    for ($i = 0; $i -lt $top.Count; $i++) { if ($top[$i] -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $top[$i].Name -eq 'Sync-Workshop') { $upTo = $i } }
+    if ($upTo -lt 0) { throw 'the setup helper has no Sync-Workshop function' }
+    foreach ($st in $top[0..$upTo]) { . ([scriptblock]::Create($st.Extent.Text)) }
+    Add-Type -TypeDefinition '
+using System; using System.Collections.Generic;
+public static class RVFSteam {
+  public static Dictionary<ulong, uint> States = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, uint> Stamps = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, ulong> Bytes = new Dictionary<ulong, ulong>();
+  public static List<ulong> Asked = new List<ulong>();
+  public static void Reset() { States.Clear(); Stamps.Clear(); Bytes.Clear(); Asked.Clear(); }
+  public static string Init(string dll) { return null; }
+  public static void Subscribe(ulong id) { }
+  public static uint State(ulong id) { uint s; return States.TryGetValue(id, out s) ? s : 0; }
+  public static void Download(ulong id) { Asked.Add(id); }
+  public static uint Stamp(ulong id) { uint s; return Stamps.TryGetValue(id, out s) ? s : 0; }
+  public static bool HasStamp() { return true; }
+  public static ulong Downloaded(ulong id) { ulong b; return Bytes.TryGetValue(id, out b) ? b : 0; }
+  public static void Pump() { }
+  public static void Shutdown() { }
+}
+'
+    function Get-Date { return $script:now }
+    function Start-Sleep($Seconds, $Milliseconds) {
+        $d = $(if ($Milliseconds) { $Milliseconds / 1000.0 } else { [double]$Seconds })
+        $script:slept += $d; $script:now = $script:now.AddSeconds($d)
+        $null = & $script:world
+    }
+    function Get-Process { return 1 }
+    function Write-Host { }
+    function Invoke-RestMethod($Method, $Uri, $Body, $ContentType, $TimeoutSec) {
+        if ($script:webDown) { throw 'The remote name could not be resolved (pretend)' }
+        $details = @([regex]::Matches($Body, 'publishedfileids%5B\d+%5D=(\d+)') | ForEach-Object {
+            $asked = $_.Groups[1].Value
+            if ($script:web.ContainsKey($asked)) { New-Object psobject -Property @{ publishedfileid = $asked; result = 1; time_updated = $script:web[$asked] } }
+            else { New-Object psobject -Property @{ publishedfileid = $asked; result = 9 } }
+        })
+        return (New-Object psobject -Property @{ response = (New-Object psobject -Property @{ result = 1; resultcount = $details.Count; publishedfiledetails = $details }) })
+    }
+    function Run-Case($name, $count, $prepare) {
+        $ids = @(1..$count | ForEach-Object { "$(3000000000 + $_)" })
+        [RVFSteam]::Reset()
+        $script:web = @{}; $script:webDown = $false; $script:world = { }; $script:slept = 0.0; $script:now = [datetime]'2026-12-13T12:00:00'
+        foreach ($id in $ids) { [RVFSteam]::States[[uint64]$id] = [uint32]5; [RVFSteam]::Stamps[[uint64]$id] = [uint32]1000; $script:web[$id] = 1000 }
+        $script:odd = [uint64]$ids[7]
+        $null = & $prepare
+        [IO.File]::WriteAllText($Log, '')
+        $returned = Sync-Workshop $Game $ids
+        $lines = @([IO.File]::ReadAllLines($Log))
+        $warns = @($lines | Where-Object { $_ -like 'WARN|*' } | ForEach-Object { $_.Substring(5) })
+        Put-Line ("$name|$returned|$($script:slept)|$(@([RVFSteam]::Asked | Where-Object { $_ -eq $script:odd }).Count) of $([RVFSteam]::Asked.Count)|" + ($warns -join ' // '))
+        $lines | Where-Object { $_ -notlike 'PROGRESS|*' } | ForEach-Object { Put-Line "    $_" }
+    }
+    Run-Case 'unchanged' 230 { }
+    Run-Case 'gone' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:web.Remove("$($script:odd)") }
+    Run-Case 'quiet' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0 }
+    Run-Case 'offline' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:webDown = $true }
+    Run-Case 'big' 30 {
+        [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0
+        $script:world = {
+            if ($script:slept -lt 1200) { [RVFSteam]::Bytes[$script:odd] = [uint64]($script:slept * 2MB) }
+            else { [RVFSteam]::States[$script:odd] = [uint32]5; [RVFSteam]::Stamps[$script:odd] = [uint32]1000 }
+        }
+    }
+    Run-Case 'stalled' 30 { [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0; [RVFSteam]::Bytes[$script:odd] = [uint64]5MB }
+} catch { Put-Line "ERROR|$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+'@)
+            $simSaid = Join-Path $tmp 'pretend-steam-said.txt'
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $simFile -Installer (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1') -Log (Join-Path $tmp 'pretend-steam-log.txt') -Game $fakeGame -Said $simSaid
+            $simOut = @(); if (Test-Path -LiteralPath $simSaid) { $simOut = @(Get-Content -LiteralPath $simSaid) }
+            $simOut | ForEach-Object { Write-Host "        [pretend Steam] $_" }
+            function Expect-Steam($pattern, $what) {
+                $line = "" + ($simOut | Where-Object { $_ -like (($pattern -split '\|')[0] + '|*') } | Select-Object -First 1)
+                if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
+            }
+            Check ($simOut.Count -gt 0 -and @($simOut | Where-Object { $_ -like 'ERROR|*' }).Count -eq 0) 'the setup''s own Workshop wait (Sync-Workshop) runs against a pretend Steam with a clock that can be moved forward'
+            Expect-Steam 'unchanged|True|0|0 of 0|' 'pretend Steam, every mod already the latest: the setup asks for no download and waits 0 seconds'
+            Expect-Steam "gone|True|135|3 of 3|Steam can't download 1 Workshop item(s) on the server's list (3000000008): *Tell Trevor." 'pretend Steam, an item the Workshop has no page for and Steam never downloads: after its three requests (135 seconds) the setup carries on without it, with one note that names it'
+            Expect-Steam 'quiet|False|900|3 of 3|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, an item the Workshop does show but Steam never downloads: the setup goes on waiting for it, and stops after 15 minutes without progress'
+            Expect-Steam "offline|False|900|3 of 3|Couldn't check the Workshop for updates directly; relying on Steam's own update check. // Steam made no progress for 15 minutes, so the wait was stopped." 'pretend Steam, the Workshop can''t be asked: no item is given up on'
+            Expect-Steam 'big|True|1200|1 of 1|' 'pretend Steam, one download that takes 20 minutes and keeps growing: the growing bytes count as progress, so the wait goes on to the end'
+            Expect-Steam 'stalled|False|900|1 of 1|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, a download that stands still: the wait is stopped after 15 minutes'
 
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
             foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }

@@ -1,12 +1,9 @@
 @echo off
-rem RV Friends - Project Zomboid. Double-click this once: it opens the RV Friends app, which sets everything up
-rem and leaves a "RV Friends Zomboid" shortcut on your desktop and in the Start menu for next time.
-rem It downloads two plain-text files from GitHub (updater\Update.ps1 and gui\RVFriendsApp.ps1) and runs them.
-rem Source: https://github.com/sjinfarm-88/rvfriends-zomboid-
+rem Downloads updater\Update.ps1 (plain text) from github.com/sjinfarm-88/rvfriends-zomboid- and runs it.
 title RV Friends
 setlocal
 set "RVF=%LOCALAPPDATA%\RVFriends"
-rem (Only for test runs: RVF_BASE moves that folder, RVF_BRANCH reads another branch than main.)
+rem Test runs only: RVF_BASE moves the folder, RVF_BRANCH reads another branch or commit than main.
 if defined RVF_BASE set "RVF=%RVF_BASE%"
 if not defined RVF_BRANCH set "RVF_BRANCH=main"
 if not exist "%RVF%" mkdir "%RVF%"
