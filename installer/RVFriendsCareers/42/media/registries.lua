@@ -5,3 +5,8 @@
 -- Nomad
 CharacterProfession.register("rvfriendscareers:rvf_nomad")
 CharacterTrait.register("rvfriendscareers:rvf_longhauler2")
+
+-- Semi Truck Driver
+CharacterProfession.register("rvfriendscareers:rvf_semidriver")
+CharacterTrait.register("rvfriendscareers:rvf_trucker")
+CharacterTrait.register("rvfriendscareers:rvf_trucker2")
