@@ -46,7 +46,7 @@ R.SEMI_SITES = {
 R.registerStart(KEY, R.SEMI_SITES)
 
 -- Trailer: set by Trevor's pick on the design card (Container or Dry Van).
-R.SEMI_TRAILER = R.SEMI_TRAILER or "Base.SemiTrailerContainer"
+R.SEMI_TRAILER = "Base.SemiTrailerContainer"
 
 R.registerVehicle(KEY, {
     script = "Base.SemiTruck",
@@ -57,14 +57,7 @@ R.registerVehicle(KEY, {
     message = "Your rig is parked nearby. Keys are in your pocket.",
 })
 
-local function add(inv, fullType, n)
-    local out = {}
-    for _ = 1, n or 1 do
-        local ok, item = pcall(function() return inv:AddItem(fullType) end)
-        if ok and item then out[#out + 1] = item end
-    end
-    return out
-end
+local add = R.add
 
 -- Long Hauler is HydeCo Job Fair's trait (hydecojobfair:longhauler, "tires a third more slowly while in a
 -- vehicle"; its effect lives in HydeCoJobFair_Traits.lua and checks only that the character has the trait).
@@ -103,16 +96,10 @@ R.registerKit(KEY, function(player)
                          "Base.ElectricWire", "Base.ElectronicsScrap", "Base.DuctTape" }) do
         add(into, t)
     end
-    for _, t in ipairs({ "Base.CarBatteryCharger", "Base.HandTorch", "Base.WalkieTalkie2" }) do
+    for _, t in ipairs({ "Base.CarBatteryCharger", "Base.HandTorch", "Base.WalkieTalkie2", "Base.JerryCan",
+                         "Base.Hat_BaseballCapKY" }) do
         add(inv, t)
     end
-    local can = add(inv, "Base.JerryCan")[1]
-    pcall(function()
-        -- B42 fluid containers: fill with petrol when the API is there
-        local fc = can and can:getFluidContainer()
-        if fc then fc:addFluid(FluidType.Petrol, fc:getCapacity()) end
-    end)
-    add(inv, "Base.Hat_BaseballCapKY")
 end)
 
 -- ========================================================== container boxes
@@ -144,10 +131,8 @@ function R.loadContainers(trailer)
             end
         end
     end
-    pcall(function() trailer:updatePartStats() end)
     pcall(function() if W900ContainerVisual and W900ContainerVisual.applyForVehicle then W900ContainerVisual.applyForVehicle(trailer, true) end end)
     pcall(function() trailer:updateSkin() end)
-    pcall(function() trailer:updateTotalMass() end)
     pcall(function()
         if MSW_MassUtil and MSW_MassUtil.isTargetVehicle and MSW_MassUtil.isTargetVehicle(trailer) then
             local factor = 0.65

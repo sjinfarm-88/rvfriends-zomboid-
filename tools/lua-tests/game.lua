@@ -154,10 +154,32 @@ function G.container()
     return c
 end
 
-G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true }
+G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true,
+    ["Base.BigTrunk2"] = true }
+-- litres in a new item and its capacity; the game makes a jerry can full, and a mod on our list gives a
+-- new canteen a random fill
+G.fluids = { ["Base.JerryCan"] = { "Petrol", 20, 20 }, ["Base.Canteen"] = { "Water", 0, 1 } }
+FluidType = { Petrol = "Petrol", Water = "Water" }
+
+local function fluidContainer(made)
+    local fluid = { kind = made[1], litres = made[2] }
+    function fluid:getCapacity() return made[3] end
+    function fluid:addFluid(kind, litres)
+        G.count("addFluid " .. kind)
+        self.kind, self.litres = kind, math.min(made[3], self.litres + litres)
+    end
+    return fluid
+end
+
+function sendAddItemToContainer(container, item) container.sent[#container.sent + 1] = item end
+
+G.traits = {}
+ResourceLocation = { of = function(id) return id end }
+CharacterTrait = { get = function(id) return G.traits[id] end }
 
 function G.item(fullType)
-    local item = { fullType = fullType, inside = G.bags[fullType] and G.container() or nil }
+    local item = { fullType = fullType, inside = G.bags[fullType] and G.container() or nil,
+        fluid = G.fluids[fullType] and fluidContainer(G.fluids[fullType]) or nil }
     function item:getFullType() return self.fullType end
     function item:getItemContainer() return self.inside end
     function item:getFluidContainer() return self.fluid end
@@ -247,6 +269,7 @@ function G.vehicle(spec)
         return nil
     end
     function v:transmitPartItem() G.count("transmitPartItem") end
+    function v:repair() G.count("repair") end
     function v:transmitModData() G.count("transmitModData") end
     function v:updateSkin() end
     return v

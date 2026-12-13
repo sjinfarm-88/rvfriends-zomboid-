@@ -50,15 +50,7 @@ local function swapLongHauler(player)
     log("Long Hauler " .. (ok and "given" or ("swap failed: " .. tostring(err))))
 end
 
-local function add(container, fullType, n)
-    local out = {}
-    if not container then return out end
-    for _ = 1, n or 1 do
-        local ok, item = pcall(function() return container:AddItem(fullType) end)
-        if ok and item then out[#out + 1] = item end
-    end
-    return out
-end
+local add = R.add
 
 local function fillFluid(item, fluidName)
     pcall(function()
@@ -91,7 +83,7 @@ local RV_KIT = {
     "Base.NomadCampingLantern",
     "Base.Pot", "Base.Kettle",
     "Base.FishingRod", "Base.FishingLine", "Base.HandAxe", "Base.Tarp", "Base.Rope",
-    "Base.Wrench", "Base.LugWrench", "Base.TirePump",
+    "Base.Wrench", "Base.LugWrench", "Base.TirePump", "Base.JerryCan",
 }
 
 local function storage(vehicle)
@@ -105,16 +97,7 @@ R.registerVehicle(KEY, {
     length = 9, width = 4,
     message = "Your RV is parked nearby. Keys are in your pocket.",
     fill = function(vehicle, trailer, player)
-        -- best storage box the Bounder can carry (Base.BigTrunk1/2/3 = 70/150/50), only while it is empty
         local bed = storage(vehicle)
-        pcall(function()
-            local item = bed and bed:getInventoryItem()
-            local c = bed and bed:getItemContainer()
-            if item and item:getFullType() ~= "Base.BigTrunk2" and (not c or c:getItems():isEmpty()) then
-                bed:setInventoryItem(instanceItem("Base.BigTrunk2"))
-                vehicle:transmitPartItem(bed)
-            end
-        end)
         -- mint: every part installed and at 100, tank full, battery charged, no rust or blood
         local okR, errR = pcall(function() vehicle:repair() end)
         if not okR then log("repair failed: " .. tostring(errR)) end
@@ -122,11 +105,10 @@ R.registerVehicle(KEY, {
         pcall(function() c = bed and bed:getItemContainer() end)
         if not c then log("no RV storage found; RV kit not given") return end
         local n = 0
-        local function put(fullType, prepare)
+        local function put(fullType)
             local item = add(c, fullType)[1]
             if item then
                 n = n + 1
-                if prepare then prepare(item) end
                 if isServer and isServer() and sendAddItemToContainer then
                     pcall(function() sendAddItemToContainer(c, item) end)
                 end
@@ -134,7 +116,6 @@ R.registerVehicle(KEY, {
             return item
         end
         for _, t in ipairs(RV_KIT) do put(t) end
-        put("Base.JerryCan", function(can) fillFluid(can, "Petrol") end)
-        log("RV kit " .. n .. " of " .. (#RV_KIT + 1) .. " items in the RV")
+        log("RV kit " .. n .. " of " .. #RV_KIT .. " items in the RV")
     end,
 })

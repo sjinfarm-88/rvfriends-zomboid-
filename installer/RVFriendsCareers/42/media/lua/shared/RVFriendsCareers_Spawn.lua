@@ -114,6 +114,16 @@ local function give(player, item)
 end
 R.give = give
 
+local function add(container, fullType, n)
+    local out = {}
+    for _ = 1, n or 1 do
+        local ok, item = pcall(function() return container:AddItem(fullType) end)
+        if ok and item then out[#out + 1] = item end
+    end
+    return out
+end
+R.add = add
+
 -- ========================================================== start spots
 local function nearestSite(sites, x, y)
     local best, bd = nil, nil
@@ -336,7 +346,6 @@ function R.parkRig(player, spec, cx, cy)
 end
 
 function R.finishRig(player, spec, truck, fwd)
-    pcall(function() truck:setRust(0) end)
     fillTanks(truck)
     local key = nil
     pcall(function() key = truck:createVehicleKey() end)
@@ -354,7 +363,6 @@ function R.finishRig(player, spec, truck, fwd)
             end)
             if ok and placed(t) then
                 trailer = t
-                pcall(function() trailer:setRust(0) end)
                 local okA, err = pcall(function() truck:addPointConstraint(nil, trailer, spec.hitch[1], spec.hitch[2]) end)
                 if okA and truck:getVehicleTowing() == trailer then
                     log("trailer " .. spec.trailer .. " hitched")
