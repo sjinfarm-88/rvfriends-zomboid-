@@ -1828,7 +1828,8 @@ if ($Helper) {
             $zbJar = Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\ZombieBuddy.jar'
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\zbNative.dll') 'stand-in for zbNative.dll'
-            Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\42\mod.info') "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`n"
+            foreach ($v in '41', '42') { Put-File (Join-Path $fakeWs "3619862853\mods\ZombieBuddy\$v\mod.info") "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`njavaJarFile=../libs/ZombieBuddy.jar`r`n" }
+            $zbHash = Hash256 $zbJar
             $tbJar = Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
             Put-Zip $tbJar 'vtb/aiming/CrosshairOverride.class' 'stand-in for the author''s own class'
             Put-File (Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\mod.info') "name=True Ballistics stand-in`r`nid=ViewpointTrueBallistics`r`njavaJarFile=media/java/ViewpointTrueBallistics.jar`r`n"
@@ -1895,7 +1896,8 @@ if ($Helper) {
             Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFriendsRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
             $recoil = @($am | Where-Object { $_.id -eq 'RVFriendsRecoil' })
             Check ($recoil.Count -eq 1 -and $recoil[0].jar_hash -eq $recoilHash -and $recoil[0].decision -eq $true -and @($recoil[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Steady Recoil approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 6) "the second run added nothing twice ($($am.Count) approvals, 6 expected)"
+            Check (@($am | Where-Object { $_.jar_hash -eq $zbHash -and $_.id -eq 'ZombieBuddy' }).Count -eq 1) 'ZombieBuddy''s own file, which its two mod.info files both name as ../libs/ZombieBuddy.jar, is approved once'
+            Check ($am.Count -eq 7) "the second run added nothing twice ($($am.Count) approvals, 7 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'

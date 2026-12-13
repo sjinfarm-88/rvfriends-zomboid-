@@ -874,10 +874,11 @@ if (-not $approve) {
 else {
     $want = @{}; foreach ($m in $serverMods) { $want[$m] = $true }
     $jars = @()   # each: @{ id; item; hash }
+    $hashOf = @{}
     foreach ($id in $ids) {
         $root = Item-Dir $id; if (-not $root) { continue }
         $modsRoot = Join-Path $root 'mods'; if (-not (Test-Path -LiteralPath $modsRoot)) { continue }
-        foreach ($mi in (Get-ChildItem -LiteralPath $modsRoot -Recurse -Depth 3 -File -Filter 'mod.info' -ErrorAction SilentlyContinue)) {
+        foreach ($mi in (Get-ChildItem -LiteralPath $modsRoot -Recurse -Depth 2 -File -Filter 'mod.info' -ErrorAction SilentlyContinue)) {
             $info = Read-ModInfo $mi.FullName
             $mid = $info['id']; $jf = $info['javajarfile']
             if (-not $mid -or -not $jf -or -not $want.ContainsKey($mid)) { continue }
@@ -887,10 +888,9 @@ else {
             $top = $modDir; while ((Split-Path $top -Parent) -ne $modsRoot -and (Split-Path $top -Parent)) { $top = Split-Path $top -Parent }
             $cands = @((Join-Path $modDir $jf), (Join-Path $top $jf))
             foreach ($d in (Get-ChildItem -LiteralPath $top -Directory -ErrorAction SilentlyContinue)) { $cands += (Join-Path $d.FullName $jf) }
-            foreach ($c in ($cands | Select-Object -Unique)) {
-                if (Test-Path -LiteralPath $c -PathType Leaf) {
-                    $jars += @{ id = $mid; item = [int64]$id; hash = (Get-FileHash -LiteralPath $c -Algorithm SHA256).Hash.ToLower() }
-                }
+            foreach ($c in ($cands | ForEach-Object { try { [IO.Path]::GetFullPath($_) } catch {} } | Select-Object -Unique)) {
+                if (-not $hashOf.ContainsKey($c)) { $hashOf[$c] = $(if (Test-Path -LiteralPath $c -PathType Leaf) { (Get-FileHash -LiteralPath $c -Algorithm SHA256).Hash.ToLower() }) }
+                if ($hashOf[$c]) { $jars += @{ id = $mid; item = [int64]$id; hash = $hashOf[$c] } }
             }
         }
     }
