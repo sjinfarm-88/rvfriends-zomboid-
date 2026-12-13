@@ -537,7 +537,11 @@ if ($acf -and (Test-Path -LiteralPath $acf)) {
 # ---------------------------------------------------------------- undo
 if ($Undo) {
     Step "Putting everything back" 'undo'
-    foreach ($f in $json, $bat, $props, $modsTxt, $modOpts, $zbApprovals) { Restore-One $f }
+    $restore = @($json, $bat)
+    if ($isHost) { Ok "Host PC (RVFriendsSPMP.ini found): your main-menu Mods list and your Viewpoint settings were left as they are" }
+    else { $restore += $props, $modsTxt }
+    $restore += $modOpts, $zbApprovals
+    foreach ($f in $restore) { Restore-One $f }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {

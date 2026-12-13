@@ -1926,6 +1926,38 @@ if ($Helper) {
             Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
             Put-File $answerFile 'yes'
 
+            $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
+            Put-File $hostIni "Mods=ZombieBuddy`r`n"
+            $ownMod = Join-Path $zmods 'RVFriendsFixes'; $newMod = Join-Path $zmods 'RVFriendsCareers'
+            foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created')) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsFixes') -Destination $ownMod -Recurse
+            $ownFile = Join-Path $ownMod '42\mod.info'
+            $ownText = (Read-All $ownFile) + "changedOnTheHostPc=yes`r`n"
+            Put-File $ownFile $ownText
+            $hostList = "VERSION = 1,`r`n`r`nmods`r`n{`r`n    mod = OnlyOnTheHostPc,`r`n}`r`n`r`nmaps`r`n{`r`n}`r`n"
+            Put-File $modsFile $hostList
+            Put-File ($modsFile + '.pre-rvfriends-backup') $modsBefore
+            Put-File $propsFile "inventory.screen=true`r`nshadows.size=4096`r`n"
+            Put-File ($propsFile + '.pre-rvfriends-backup') "an older copy of the host's Viewpoint settings`r`n"
+            $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFriendsFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
+            Check ((Test-Path -LiteralPath (Join-Path $newMod '42\mod.info')) -and (Test-Path -LiteralPath ($newMod + '.rvfriends-created'))) 'the host PC: a mod of ours that it doesn''t have yet is installed'
+            Check ((Read-All $modsFile) -eq $hostList -and $res.Details -like '*your main-menu Mods list was left as it is*') 'the host PC: its main-menu mod list was left exactly as it was'
+            $hostProps = "" + (Read-All $propsFile)
+            Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
+            $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
+            Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
+            foreach ($gone in $hostIni, $ownMod, $propsFile, ($propsFile + '.pre-rvfriends-backup'), ($modsFile + '.pre-rvfriends-backup')) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Put-File $modsFile $modsBefore
+
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
