@@ -1,3 +1,27 @@
+2026.12.13.10  Recoil with the sights up that can't shake out of control
+  - You need this update to join: our new mod RVFriendsRecoil is on the server list, and the app installs it for you
+  - When a big fight or loading slowed the game down, the recoil from Recoil & ADS could start shaking the aim wildly, and the gun could vanish until a restart. No setting of that mod prevents it and its licence doesn't let us change it, so we wrote our own recoil for shots with the sights up
+  - Each shot kicks the aim up and a little to the side, and most of it comes back. Bigger guns kick harder, and Aiming and Strength soften it. It stays steady however slowly the game runs
+  - Recoil & ADS keeps its sights and scopes. Our mod keeps that mod's own "Recoil amount" at 0, so the two don't add up. Hip fire keeps Viewpoint's own recoil
+  - Too much or too little? Viewpoint's settings window has a new tab, RVFriends, with "Recoil amount" and "How much of the kick comes back". To go back to Recoil & ADS's recoil, turn "Steady recoil with the sights up" off there and raise Recoil & ADS's "Recoil amount" again
+  - This is its first version and it hasn't been through a real session yet, so tell Trevor how the kick feels
+2026.12.13.9  Fix: play sessions with tests are written down again
+  - This update is for the PC that hosts. For players only the last line here changes anything
+  - On that PC, the helper for the tests that start with the game stopped when the game was quit, so the session was never written down or counted. The recordings themselves were complete, and the game was not affected
+  - The cause: while a game closes down, Windows already calls it ended but has no end time for it yet. The helper looked in that moment and took Windows' empty answer for the end of the game. It no longer asks, and a step for the end of the game now waits until the game has closed down completely
+  - If an error ever stops the helper again, the test's own note says so
+  - Settings: the tick box "Tell me when an update is ready" now also works when a screen reader ticks it, and on a PC whose Startup folder is missing
+2026.12.13.8  New trucks, RVs and camping mods
+  - You need this update to join: 25 new mods are on the server list, and the app downloads them for you
+  - Two walk-in 3D RVs made for Viewpoint, the Nomad RV and Dale's Chieftain: cook, sleep and keep your own furniture inside, and ride in the back while a friend drives. The first time you play, the game asks about DeadWorksVehicleFramework: answer Yes and tick remember
+  - A second sleeper semi, the '97 Western Star 4900, a Lowboy trailer that carries vehicles, a bigger W900 box truck, and the Constelar 6x6 motorhome
+  - Hitch Assist shows how far your hitch is from the trailer while you back up, and parked semi trailers no longer creep forward on their own
+  - Road living: hose fuel from one car into another, feed a generator from a barrel, set up and pack away tents and sleeping bags in one click, stay dry under a tent in the rain, less corpse sickness with the car shut, and beds, storage and appliances you can fit into vans, campers and the B700 box truck (Mobile Living)
+  - Also: cooler backpacks, Wash All in one action, refill propane at gas pumps, the Light Fire and Add Fuel options on campfires and stoves are back, and a portable battery jumpstarter
+2026.12.13.7  Fix: the Semi Truck Driver's container trailer comes loaded
+  - You need this update to join: it changes our own mod RVFriendsCareers, and every player's game needs the same copy
+  - A new Semi Truck Driver's container trailer used to arrive as a bare chassis. It now comes with its three container boxes on it
+  - A Semi Truck Driver made before this fix gets the boxes put on their trailer once
 2026.12.13.6  New careers: Nomad, who starts with an RV, Semi Truck Driver and Professor
   - You need this update to join: the new career is in our own mod RVFriendsCareers, and every player's game needs the same copy
   - When you make a new character, there is a new career called Nomad. You start at the trailer park nearest the town you pick, with a mint '86 Fleetwood Bounder motorhome parked close by. It has a full tank and a charged battery, and the keys are in your pocket
