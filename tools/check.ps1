@@ -487,6 +487,12 @@ if ($FirstStart) {
 
             if ($first.Seen -and (Test-Path -LiteralPath $useLnk)) {
                 # ---- the shortcut pressed while the app is open: the second copy must bow out
+                $wasDown = $false
+                try {
+                    [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$first.Handle).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+                    Start-Sleep -Milliseconds 1000
+                    $wasDown = (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and $_.Min }).Count -eq 1)
+                } catch {}
                 $second = Start-Process -FilePath $useLnk -PassThru
                 if ($second) { $null = $second.Handle; [void]$second.WaitForExit(40000) } else { Start-Sleep -Seconds 15 }
                 Start-Sleep -Milliseconds 700
@@ -495,6 +501,12 @@ if ($FirstStart) {
                 Check ($appIds.Count -eq 1 -and $appIds[0] -eq $first.ProcId -and $stillThere.Count -eq 1) "the shortcut pressed while the app is open: the second copy closed itself and the first window stayed ($($appIds.Count) running)"
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
+                if ($wasDown) { Check (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and -not $_.Min }).Count -eq 1) 'the first window was in the taskbar then, and that second start brought it back up' }
+                else { Note 'the first window could not be put into the taskbar here, so whether a second start brings it back up was not checked' }
+                $withUndo = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '" -Undo') -WindowStyle Hidden -PassThru
+                if ($withUndo) { $null = $withUndo.Handle; [void]$withUndo.WaitForExit(40000) }
+                $undoShown = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 15
+                Check ($undoShown.Seen -and $undoShown.Handle -eq $first.Handle) ('a start with -Undo while the app is open (RVFriends-Undo.bat makes one) is not lost: the open window shows the Undo question: ' + (Tell-Window $undoShown))
 
                 # ---- closing the window ends the app
                 Check (Close-App $first.ProcId) 'closing the window ends the app (nothing keeps running afterwards)'

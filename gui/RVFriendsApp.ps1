@@ -1118,16 +1118,24 @@ function Show-Fatal($err) {
 }
 
 # One copy at a time (the preview modes don't count).
-$mutex = $null
+$mutex = $null; $wakeEvent = $null; $undoEvent = $null
 if (-not $isPreview -and -not $AutoTest) {
     if ($Continue -and (Test-AtHome)) { try { $null = Set-OwnShortcut '' } catch {} }
     $mutex = New-Object Threading.Mutex($false, 'Local\RVFriendsApp')
     $got = $false
     try { $got = $mutex.WaitOne($(if ($Continue) { 8000 } else { 0 })) } catch [Threading.AbandonedMutexException] { $got = $true }
     if (-not $got) {
+        try {
+            if ($Undo) { [void]([Threading.EventWaitHandle]::OpenExisting('Local\RVFriendsAppUndo')).Set() }
+            [void]([Threading.EventWaitHandle]::OpenExisting('Local\RVFriendsAppWake')).Set()
+        } catch {}
         try { [void](New-Object -ComObject WScript.Shell).AppActivate('RV Friends') } catch {}
         exit 0
     }
+    try {
+        $wakeEvent = New-Object Threading.EventWaitHandle($false, [Threading.EventResetMode]::AutoReset, 'Local\RVFriendsAppWake')
+        $undoEvent = New-Object Threading.EventWaitHandle($false, [Threading.EventResetMode]::AutoReset, 'Local\RVFriendsAppUndo')
+    } catch {}
 }
 
 # Colours. Light and dark follow the Windows app mode; with a Windows contrast theme on, every colour
@@ -2791,11 +2799,27 @@ function Do-Undo {
     try { $r = [System.Windows.MessageBox]::Show($window, "Put back every file the setup changed?`n`nThe game goes back to how it was before RV Friends. You can't join Trevor's server until you set up again. Your Steam Workshop subscriptions stay.", 'Undo the setup', 'YesNo', 'Question', 'No') }
     finally { $S.Asking = $false }
     if ($r -ne 'Yes') { return }
-    foreach ($j in @($S.Jobs)) { try { $j.Wc.CancelAsync(); $j.Wc.Dispose() } catch {} }
-    $S.Jobs.Clear()
+    Stop-WebJobs
     Do-UndoNow
 }
 function Do-UndoNow { Start-Setup -UndoMode }
+function Stop-WebJobs {
+    foreach ($j in @($S.Jobs)) { try { $j.Wc.CancelAsync(); $j.Wc.Dispose() } catch {} }
+    $S.Jobs.Clear()
+}
+function Show-UndoAsk {
+    Show-View @{ Icon = 'settings'; Title = 'Undo the setup'; Body = 'This puts back every file the setup changed, from the backups it made. Your Steam Workshop subscriptions stay.'
+        Cards = @(); Primary = '_Undo the setup...'; PrimaryDo = 'Do-Undo'; Secondary = '_Cancel'; SecondaryDo = 'Start-Check' }
+}
+function Show-InFront {
+    if ($window.WindowState -eq 'Minimized') { $window.WindowState = 'Normal' }
+    if (-not $window.IsActive) { [void]$window.Activate() }
+    if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+}
+function Do-Wake {
+    Show-InFront
+    if ($undoEvent -and $undoEvent.WaitOne(0) -and -not $S.Proc -and -not ($S.View -and $S.View.Overlay)) { Stop-WebJobs; Show-UndoAsk }
+}
 function Ensure-Shortcuts {
     if (-not (Test-AtHome)) { return }      # running from somewhere else (a test copy): leave shortcuts alone
     try {
@@ -2989,11 +3013,9 @@ $window.Add_SizeChanged({ try { Place-Actions } catch {} })
 $window.Add_ContentRendered({
     try {
         $openedAs = "$($window.WindowState)"; $openedActive = $window.IsActive
-        if ($openedAs -eq 'Minimized') { $window.WindowState = 'Normal' }
-        if (-not $window.IsActive) { [void]$window.Activate() }
         # Windows sometimes refuses to hand over the keyboard to a program that just started; then at
         # least put the window on top of the others, so it isn't hiding behind them.
-        if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+        Show-InFront
         if ($openedAs -eq 'Minimized' -or -not $openedActive) { Write-AppLog "start: the window opened as $openedAs, in front: $openedActive; now in front: $($window.IsActive)" }
         if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(((Get-Date) - (Get-Process -Id $PID).StartTime).TotalSeconds, 1)) s after this process began" }
     } catch {}
@@ -3019,6 +3041,7 @@ $timer.Add_Tick({
     try {
         $S.Tick++
         if ($S.CheckAtShow) { $S.CheckAtShow = $false; Invoke-Safe 'Start-Check' }
+        if ($wakeEvent -and $wakeEvent.WaitOne(0)) { Invoke-Safe 'Do-Wake' }
         Invoke-Safe 'Step-Web'
         Invoke-Safe 'Step-Setup'
         Invoke-Safe 'Step-AutoTest'
@@ -3074,10 +3097,7 @@ try {
     else {
         Ensure-Shortcuts
         $timer.Start()
-        if ($Undo) {
-            Show-View @{ Icon = 'settings'; Title = 'Undo the setup'; Body = 'This puts back every file the setup changed, from the backups it made. Your Steam Workshop subscriptions stay.'
-                Cards = @(); Primary = '_Undo the setup...'; PrimaryDo = 'Do-Undo'; Secondary = '_Cancel'; SecondaryDo = 'Start-Check' }
-        } else { Start-Check }
+        if ($Undo) { Show-UndoAsk } else { Start-Check }
     }
     [void]$window.ShowDialog()
 } catch { Show-Fatal $_ }
