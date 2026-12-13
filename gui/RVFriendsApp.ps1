@@ -2661,9 +2661,9 @@ function Read-SetupLine($line) {
                     if ($S.ProgDone -ge $S.ProgTotal) { Set-Bar $S.ProgDone $S.ProgTotal "All $($S.ProgTotal) mods are downloaded and up to date" '' }
                     else {
                         Set-Bar $S.ProgDone $S.ProgTotal "Downloaded $($S.ProgDone) of $($S.ProgTotal) mods" 'Steam is downloading the rest. You can watch the speed in Steam under Downloads. Big mods can sit on one number for a while.'
-                        if (-not $C.SecondaryBtn.IsVisible -and $S.View -and -not $S.View.Overlay) {
-                            $S.View.Secondary = '_Finish later'; $S.View.SecondaryDo = 'Do-FinishLater'
-                            $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true
+                        if ($S.MainView -and -not $S.MainView.Secondary) {
+                            $S.MainView.Secondary = '_Finish later'; $S.MainView.SecondaryDo = 'Do-FinishLater'
+                            if ([object]::ReferenceEquals($S.View, $S.MainView)) { $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true }
                         }
                     }
                     # Screen readers hear the count at each quarter, not at every single mod.
@@ -2673,8 +2673,9 @@ function Read-SetupLine($line) {
         }
         default { Add-Detail $line }
     }
-    if ($tag -eq 'STEP' -and $S.View -and $S.View.SecondaryDo -eq 'Do-FinishLater' -and $S.Step -ne 'mods') {
-        $S.View.Secondary = $null; $S.View.SecondaryDo = $null; Set-Show $C.SecondaryBtn $false
+    if ($tag -eq 'STEP' -and $S.MainView -and $S.MainView.SecondaryDo -eq 'Do-FinishLater' -and $S.Step -ne 'mods') {
+        $S.MainView.Secondary = $null; $S.MainView.SecondaryDo = $null
+        if ([object]::ReferenceEquals($S.View, $S.MainView)) { Set-Show $C.SecondaryBtn $false }
     }
 }
 function Do-FinishLater {
