@@ -558,7 +558,9 @@ if ($FirstStart) {
                     Check ($appIds.Count -eq 1) "one copy of the app is running after the restart ($($appIds.Count) found)"
                     $ownLnk = Join-Path $fsBase 'RV Friends Zomboid.lnk'
                     $appNote = ("" + (Read-All $fsLog)).Trim()
-                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -like '* -Continue' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    $newerLine = "$(@(Get-MarkedApps $fsMark | Where-Object { [int]$_.ProcessId -eq $newer.ProcId } | ForEach-Object { $_.CommandLine })[0])"
+                    Check ((Test-Path -LiteralPath $ownLnk) -and $newerLine -like '* -Continue*' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -notlike '*-Continue*') 'the restarted app took -Continue out of that shortcut again, so a later start from it begins like any other'
                     if ($appNote) { Note ("the app's own notes: " + $appNote) }
                     $leftOver = @(Get-NewConsoles $thereBefore)
                     if ($leftOver.Count -eq 0) { Good 'after the restart only the app window shows: no console window on screen or in the taskbar' }
