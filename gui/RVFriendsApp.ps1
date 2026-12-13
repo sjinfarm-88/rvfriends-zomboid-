@@ -2494,11 +2494,13 @@ function On-Version($text, $err) {
     if (-not (Test-Version $remote)) {
         $S.Offline = $true; $S.Remote = ''
         Add-Detail "Couldn't reach GitHub: $err"
+        Write-AppLog ('check: no version came from GitHub: ' + (Get-PlainText $err 200))
         Show-Offline
         return
     }
     $S.Remote = $remote
     $installed = Get-InstalledVersion
+    Write-AppLog "check: GitHub has version $remote; on this PC: downloaded $(if ($S.Local) { $S.Local } else { 'none' }), set up $(if ($installed) { $installed } else { 'none' })"
     $haveSetup = Test-Path -LiteralPath (Join-Path $app 'installer\RVFriendsAllInOne.ps1')
     if ($Continue -and $haveSetup -and $S.Local -eq $remote) { $script:Continue = $false; Start-Setup; return }
     if (-not $installed) { Show-Welcome; return }
@@ -2693,7 +2695,6 @@ function Step-Setup {
     if (-not $S.Proc) { return }
     Read-SetupLog
     if (-not $S.Proc.HasExited) { return }
-    Start-Sleep -Milliseconds 80
     Read-SetupLog
     $code = $S.Proc.ExitCode
     $mode = $S.Mode
@@ -2701,6 +2702,7 @@ function Step-Setup {
     $S.Proc = $null
     Remove-Item -LiteralPath (Join-Path $base 'setup.pid'), $S.StopFile -Force -ErrorAction SilentlyContinue
     Add-Detail ''; Add-Detail "(setup finished with code $code)"
+    Write-AppLog "$($mode): ended with code $code after $([math]::Round(((Get-Date) - $S.WorkStart).TotalSeconds, 1)) s"
     if ($S.Facts.game -and -not $S.Settings.gameDir) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
     if ($mode -eq 'undo') {
         if ($code -eq 0) {
@@ -2987,6 +2989,7 @@ $window.Add_ContentRendered({
         # least put the window on top of the others, so it isn't hiding behind them.
         if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
         if ($openedAs -eq 'Minimized' -or -not $openedActive) { Write-AppLog "start: the window opened as $openedAs, in front: $openedActive; now in front: $($window.IsActive)" }
+        if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(((Get-Date) - (Get-Process -Id $PID).StartTime).TotalSeconds, 1)) s after this process began" }
     } catch {}
 })
 $window.Add_Closing({
