@@ -17,7 +17,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to install and nothing unsigned to run, so there is no new antivirus or SmartScreen prompt after the first double-click, and every line of it can be read here.
 
-- First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads. If Steam is closed or logged out it says so ("Steam isn't ready yet") and carries on from there once Steam is open.
+- First install: a "before you start" check (Steam, the game, free space), one Install button, and each step shown in plain words with a progress bar for the downloads. If Steam is closed or logged out it says so ("Steam isn't ready yet") and carries on from there when you press Keep going.
 - Updates: "An update is ready" with what's new (from `CHANGES.txt`), then Update now. Optional Windows notification at start-up (Settings).
 - Play button, a short guide for joining the server, Undo, and "Copy details for Trevor" when something goes wrong.
 - On the PC that hosts the server: a Host a game button next to Play. On that PC both buttons start the game so that the server it hosts loads ZombieBuddy too, which the game's own Host button leaves out, and so that the server can't get stuck on "Downloaded X of Y" while it fetches mods (see [docs/MAINTAINING.md](docs/MAINTAINING.md)). On a player's PC, Play asks Steam to start the game.

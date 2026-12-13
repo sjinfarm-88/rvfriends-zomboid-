@@ -558,6 +558,12 @@ if ($FirstStart) {
 
             if ($first.Seen -and (Test-Path -LiteralPath $useLnk)) {
                 # ---- the shortcut pressed while the app is open: the second copy must bow out
+                $wasDown = $false
+                try {
+                    [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$first.Handle).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+                    Start-Sleep -Milliseconds 1000
+                    $wasDown = (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and $_.Min }).Count -eq 1)
+                } catch {}
                 $second = Start-Process -FilePath $useLnk -PassThru
                 if ($second) { $null = $second.Handle; [void]$second.WaitForExit(40000) } else { Start-Sleep -Seconds 15 }
                 Start-Sleep -Milliseconds 700
@@ -566,6 +572,12 @@ if ($FirstStart) {
                 Check ($appIds.Count -eq 1 -and $appIds[0] -eq $first.ProcId -and $stillThere.Count -eq 1) "the shortcut pressed while the app is open: the second copy closed itself and the first window stayed ($($appIds.Count) running)"
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
+                if ($wasDown) { Check (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and -not $_.Min }).Count -eq 1) 'the first window was in the taskbar then, and that second start brought it back up' }
+                else { Note 'the first window could not be put into the taskbar here, so whether a second start brings it back up was not checked' }
+                $withUndo = Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '" -Undo') -WindowStyle Hidden -PassThru
+                if ($withUndo) { $null = $withUndo.Handle; [void]$withUndo.WaitForExit(40000) }
+                $undoShown = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 15
+                Check ($undoShown.Seen -and $undoShown.Handle -eq $first.Handle) ('a start with -Undo while the app is open (RVFriends-Undo.bat makes one) is not lost: the open window shows the Undo question: ' + (Tell-Window $undoShown))
 
                 # ---- closing the window ends the app
                 Check (Close-App $first.ProcId) 'closing the window ends the app (nothing keeps running afterwards)'
@@ -575,9 +587,20 @@ if ($FirstStart) {
                 $fsLog = Join-Path $fsBase 'app-log.txt'
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                $goneDrive = @('Q', 'R', 'T', 'V', 'W', 'X', 'Y', 'Z' | Where-Object { -not (Test-Path -LiteralPath ($_ + ':\')) })[0]
+                $fsSettings = Join-Path $fsBase 'settings.json'
+                $fsSettingsText = '{ "zoom": 1.0, "gameDir": "' + $(if ($goneDrive) { $goneDrive } else { 'C' }) + ':\\SteamLibrary\\steamapps\\common\\ProjectZomboid", "desktopLink": true }'
+                Put-File $fsSettings $fsSettingsText
+                $lnkStamp = $(if ($useLnk -ne $menuLnk -and (Test-Path -LiteralPath $menuLnk)) { (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc } else { $null })
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID"
                 Start-Process -FilePath $useLnk
                 $next = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
+                if ($goneDrive) { Check $next.Seen "a saved game folder on a drive this PC does not have ($($goneDrive):) did not keep the app from its first screen" }
+                Check ($next.Seen -and -not (Test-Path -LiteralPath $fsPid)) 'a setup.pid left with the number of another PowerShell that is running (this test) did not hold the app up, and the app cleared it away'
+                Check ($next.Seen -and (Read-All $fsSettings) -eq $fsSettingsText) 'that start had nothing new to keep in settings.json and did not write the file again'
+                if ($lnkStamp) { Check ($next.Seen -and (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc -eq $lnkStamp) 'it found its Start menu shortcut as it should be and did not write that again either' }
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
                 else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
@@ -585,6 +608,21 @@ if ($FirstStart) {
                 if ($appNote) { Note ("the app's own notes about that start: " + $appNote) }
                 Save-Screen 'firststart-2-shortcut'
                 if ($next.Seen) { [void](Close-App $next.ProcId) }
+                Stop-MarkedApps $fsMark
+
+                $holder = Start-Process -FilePath $ps -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 600"' -WindowStyle Hidden -PassThru
+                if ($holder) {
+                    try {
+                        Put-File $fsPid ("$($holder.Id)|$($holder.StartTime.ToFileTimeUtc())")
+                        Start-Process -FilePath $useLnk
+                        $held = Wait-AppWindow $fsMark 'RV Friends - Finishing up from last time*' 90
+                        Check ($held.Seen -and (Test-Path -LiteralPath $fsPid)) ('a setup.pid that names a process which is still running, by its number and its start time, holds the next start on "Finishing up from last time": ' + (Tell-Window $held))
+                        Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue
+                        $goesOn = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 60
+                        Check ($goesOn.Seen -and -not (Test-Path -LiteralPath $fsPid)) ('when that process has ended the app carries on by itself, and clears the file away: ' + (Tell-Window $goesOn))
+                        if ($goesOn.Seen) { [void](Close-App $goesOn.ProcId) }
+                    } finally { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
+                }
             }
             Stop-MarkedApps $fsMark
 
@@ -599,10 +637,13 @@ if ($FirstStart) {
                 $fsLog = Join-Path $fsBase 'app-log.txt'
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID|1"
                 Start-Process -FilePath $useLnk
                 $older = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 if (-not $older.Seen) { Bad ('the older app copy started from the shortcut: ' + (Tell-Window $older)) }
                 else {
+                    Check (-not (Test-Path -LiteralPath $fsPid)) 'a setup.pid with that number and a start time that is not that process''s own did not hold the app up either'
                     Show-Uia 'the real Welcome screen' (Test-Uia $older.Handle)
                     Check (Press-Button $older.Handle 'Install') 'the Install button can be pressed by its name, without the mouse'
                     # The setup can't find the game on this PC, so a restarted app that carried on ends on that question.
@@ -615,7 +656,9 @@ if ($FirstStart) {
                     Check ($appIds.Count -eq 1) "one copy of the app is running after the restart ($($appIds.Count) found)"
                     $ownLnk = Join-Path $fsBase 'RV Friends Zomboid.lnk'
                     $appNote = ("" + (Read-All $fsLog)).Trim()
-                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -like '* -Continue' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    $newerLine = "$(@(Get-MarkedApps $fsMark | Where-Object { [int]$_.ProcessId -eq $newer.ProcId } | ForEach-Object { $_.CommandLine })[0])"
+                    Check ((Test-Path -LiteralPath $ownLnk) -and $newerLine -like '* -Continue*' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -notlike '*-Continue*') 'the restarted app took -Continue out of that shortcut again, so a later start from it begins like any other'
                     if ($appNote) { Note ("the app's own notes: " + $appNote) }
                     $leftOver = @(Get-NewConsoles $thereBefore)
                     if ($leftOver.Count -eq 0) { Good 'after the restart only the app window shows: no console window on screen or in the taskbar' }
