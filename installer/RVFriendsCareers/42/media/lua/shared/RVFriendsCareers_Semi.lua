@@ -52,7 +52,7 @@ R.registerVehicle(KEY, {
     script = "Base.SemiTruck",
     trailer = R.SEMI_TRAILER,
     hitch = { "trailerTruck", "trailerTruck" },
-    length = 26, width = 4,
+    length = 18, width = 4,
     fill = function(truck, trailer, player) R.loadContainers(trailer) end,
     message = "Your rig is parked nearby. Keys are in your pocket.",
 })
