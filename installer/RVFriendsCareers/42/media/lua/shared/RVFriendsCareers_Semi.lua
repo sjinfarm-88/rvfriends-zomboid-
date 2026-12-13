@@ -84,7 +84,16 @@ function R.giveLongHauler(player)
     return ok
 end
 
+R.REPAIR_DONE = "RVFriendsCareers_repairDone"
+
+local function repairDone()
+    if not (ModData and ModData.getOrCreate) then return nil end
+    return ModData.getOrCreate(R.REPAIR_DONE)
+end
+
 R.registerKit(KEY, function(player)
+    local done = repairDone()
+    if done then done[R.playerKey(player)] = true end
     R.giveLongHauler(player)
     local inv = player:getInventory()
     local box = add(inv, "Base.Toolbox_Mechanic")[1]
@@ -156,36 +165,27 @@ function R.loadContainers(trailer)
     return true
 end
 
--- Repair for drivers made before this fix (their trailer came as a bare chassis): once a minute, on the
--- authority, a Semi Truck Driver near a W900 sleeper whose key they carry gets the boxes loaded on the
--- container trailer that truck is towing. Only that exact trailer, only if never unloaded, only once.
+-- Drivers made before 2026.12.13.7 got the bare chassis: load the boxes once on the trailer they tow
 function R.repairDriverTrailers()
     if not R.authority() then return end
-    local cell = getCell and getCell() or nil
-    if not cell then return end
-    local drivers = {}
-    local list = (isServer and isServer() and getOnlinePlayers) and getOnlinePlayers() or nil
-    if list then
-        for i = 0, list:size() - 1 do drivers[#drivers + 1] = list:get(i) end
-    else
-        for i = 0, (getNumActivePlayers and getNumActivePlayers() or 1) - 1 do
-            local p = getSpecificPlayer(i); if p then drivers[#drivers + 1] = p end
-        end
-    end
-    local vehicles = cell:getVehicles()
-    if not vehicles then return end
-    for _, player in ipairs(drivers) do
-        if R.professionKey(player) == KEY then
-            for i = 0, vehicles:size() - 1 do
-                local v = vehicles:get(i)
-                local ok, match = pcall(function()
+    local done, cell = repairDone(), getCell and getCell() or nil
+    if not (done and cell) then return end
+    for _, player in ipairs(R.players()) do
+        local pk = R.playerKey(player)
+        if not done[pk] and R.professionKey(player) == KEY then
+            -- getVehicles() is a Java Set: it has no get(i), walk it with iterator()
+            local it = cell:getVehicles():iterator()
+            while not done[pk] and it:hasNext() do
+                local v = it:next()
+                local ok, boxed = pcall(function()
                     if v:getScript():getFullName() ~= "Base.SemiTruck" then return false end
-                    local t = v:getVehicleTowing()
-                    if not t or t:getModData()[R.CONTAINER_DONE] then return false end
+                    local trailer = v:getVehicleTowing()
+                    if not trailer then return false end
                     if math.abs(v:getX() - player:getX()) > 60 or math.abs(v:getY() - player:getY()) > 60 then return false end
-                    return player:getInventory():haveThisKeyId(v:getKeyId()) ~= nil
+                    if player:getInventory():haveThisKeyId(v:getKeyId()) == nil then return false end
+                    return trailer:getModData()[R.CONTAINER_DONE] or R.loadContainers(trailer)
                 end)
-                if ok and match then R.loadContainers(v:getVehicleTowing()) end
+                if ok and boxed then done[pk] = true end
             end
         end
     end

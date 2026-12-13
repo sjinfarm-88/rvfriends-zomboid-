@@ -97,6 +97,7 @@ local function players()
     end
     return out
 end
+R.players = players
 
 local function pending()
     if not (ModData and ModData.getOrCreate) then return nil end

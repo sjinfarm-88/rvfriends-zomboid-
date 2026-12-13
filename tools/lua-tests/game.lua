@@ -1,0 +1,185 @@
+local G = { failed = 0, printed = {}, events = {}, modData = {}, calls = {}, server = false, client = false }
+local say = print
+
+function print(...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
+    G.printed[#G.printed + 1] = table.concat(parts, "\t")
+end
+
+function G.check(ok, what)
+    if not ok then G.failed = G.failed + 1 end
+    say((ok and "ok    " or "FAIL  ") .. what)
+end
+
+function G.same(got, want, what)
+    G.check(got == want, what .. (got == want and "" or (": got " .. tostring(got) .. ", expected " .. tostring(want))))
+end
+
+function G.logged(text)
+    local n = 0
+    for _, line in ipairs(G.printed) do
+        if line:find(text, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+function G.finish()
+    say(G.failed == 0 and "all passed" or (G.failed .. " FAILED"))
+    os.exit(G.failed == 0 and 0 or 1)
+end
+
+function G.count(name)
+    G.calls[name] = (G.calls[name] or 0) + 1
+end
+
+Events = setmetatable({}, { __index = function(events, name)
+    local handlers = {}
+    G.events[name] = handlers
+    local event = { Add = function(handler) handlers[#handlers + 1] = handler end }
+    rawset(events, name, event)
+    return event
+end })
+
+function G.fire(name, ...)
+    for _, handler in ipairs(G.events[name] or {}) do handler(...) end
+end
+
+ModData = {
+    getOrCreate = function(name)
+        G.modData[name] = G.modData[name] or {}
+        return G.modData[name]
+    end,
+}
+
+function isClient() return G.client end
+function isServer() return G.server end
+
+G.players, G.vehicles, G.cell = {}, {}, {}
+function getNumActivePlayers() return #G.players end
+function getSpecificPlayer(i) return G.players[i + 1] end
+function getOnlinePlayers() return G.list(G.players) end
+function getCell() return G.cell end
+function G.cell:getVehicles() return G.set(G.vehicles) end
+function G.cell:getGridSquare(x, y, z)
+    G.count("getGridSquare")
+    return G.square and G.square(x, y, z) or nil
+end
+
+local CAREERS = "installer/RVFriendsCareers/42/media/lua/shared/"
+local required = {}
+function require(name)
+    if name:find("^RVFriendsCareers_") and not required[name] then
+        required[name] = true
+        dofile(CAREERS .. name .. ".lua")
+    end
+end
+
+function G.list(items)
+    return {
+        size = function() return #items end,
+        get = function(_, i) return items[i + 1] end,
+        isEmpty = function() return #items == 0 end,
+    }
+end
+
+-- java.util.HashSet as Lua sees it: size and iterator, no get
+function G.set(items)
+    return {
+        size = function() return #items end,
+        iterator = function()
+            G.count("iterator")
+            local at = 0
+            return {
+                hasNext = function() return at < #items end,
+                next = function() at = at + 1; return items[at] end,
+            }
+        end,
+    }
+end
+
+function G.container()
+    local c = { items = {}, sent = {} }
+    function c:AddItem(item)
+        if type(item) == "string" then item = G.item(item) end
+        self.items[#self.items + 1] = item
+        return item
+    end
+    function c:getItems() return G.list(self.items) end
+    function c:types()
+        local out = {}
+        for i, item in ipairs(self.items) do out[i] = item.fullType end
+        return table.concat(out, " ")
+    end
+    return c
+end
+
+G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true }
+
+function G.item(fullType)
+    local item = { fullType = fullType, inside = G.bags[fullType] and G.container() or nil }
+    function item:getFullType() return self.fullType end
+    function item:getItemContainer() return self.inside end
+    function item:getFluidContainer() return self.fluid end
+    return item
+end
+
+function G.player(spec)
+    local p = { x = spec.x or 0, y = spec.y or 0, inventory = G.container(), keys = spec.keys or {}, traits = {} }
+    local profession = { getName = function() return spec.profession end }
+    local descriptor = { getCharacterProfession = function() return profession end }
+    function p.inventory:haveThisKeyId(id) return p.keys[id] and {} or nil end
+    function p:getDescriptor() return descriptor end
+    function p:getInventory() return self.inventory end
+    function p:getX() return self.x end
+    function p:getY() return self.y end
+    function p:getPlayerNum() return spec.num or 0 end
+    function p:getUsername() return spec.username end
+    function p:hasTrait(t) return self.traits[t] == true end
+    function p:getCharacterTraits()
+        return {
+            add = function(_, t) p.traits[t] = true end,
+            remove = function(_, t) p.traits[t] = nil end,
+        }
+    end
+    return p
+end
+
+function G.part(id, item)
+    local part = { id = id, item = item }
+    function part:getId() return self.id end
+    function part:getInventoryItem() return self.item end
+    function part:setInventoryItem(newItem) self.item = newItem end
+    function part:getItemContainer() return self.item and self.item.inside or nil end
+    function part:isContainer() return false end
+    return part
+end
+
+function G.vehicle(spec)
+    local v = { x = spec.x or 0, y = spec.y or 0, modData = {}, parts = {}, towing = spec.towing }
+    local script = { getFullName = function() return spec.script end }
+    for i, id in ipairs(spec.parts or {}) do v.parts[i] = G.part(id) end
+    function v:getScript() return script end
+    function v:getX() return self.x end
+    function v:getY() return self.y end
+    function v:getSquare() return self.square end
+    function v:getKeyId() return spec.keyId end
+    function v:getModData() return self.modData end
+    function v:getVehicleTowing() return self.towing end
+    function v:getPartCount() return #self.parts end
+    function v:getPartByIndex(i) return self.parts[i + 1] end
+    function v:getPartById(id)
+        for _, part in ipairs(self.parts) do
+            if part.id == id then return part end
+        end
+        return nil
+    end
+    function v:transmitPartItem() G.count("transmitPartItem") end
+    function v:transmitModData() G.count("transmitModData") end
+    function v:updateSkin() end
+    return v
+end
+
+function instanceItem(fullType) return G.item(fullType) end
+
+return G
