@@ -95,7 +95,8 @@ $TESTS_SAME_PROCESS_START_SLACK_SEC   = 5
 # Options for Java that a test may never add: they load other code into Java, hand it a file of further
 # options, run a program of their own, or make Java print something and end instead of running the game.
 $TESTS_JAVA_REFUSED  = '-javaagent', '-agentlib', '-agentpath', '-Xrun', '-Xdebug', '-Xbootclasspath', '-Xshare:dump', '-Xinternalversion', '-XshowSettings', '-Xdiag', '-Xlog:help',
-    '-XX:Flags', '-XX:VMOptionsFile', '-XX:OnError', '-XX:OnOutOfMemoryError', '-XX:+PrintFlagsInitial', '-Djava.class.path', '-Djava.library.path'
+    '-XX:Flags', '-XX:VMOptionsFile', '-XX:OnError', '-XX:OnOutOfMemoryError', '-XX:+PrintFlagsInitial', '-Djava.class.path', '-Djava.library.path',
+    '-XX:SharedArchiveFile', '-XX:AOTCache', '-XX:AOTConfiguration', '-XX:AOTMode', '-XX:CompileCommandFile', '-XX:CompilerDirectivesFile', '-Djava.system.class.loader', '-Dsun.boot.library.path'
 # The options of the form --name=value that Java itself knows when a program starts it the way the game
 # does (the others are for java.exe only, and the game's Java would refuse to start with them).
 $TESTS_JAVA_DASHDASH = 'add-reads', 'add-exports', 'add-opens', 'add-modules', 'enable-native-access', 'illegal-native-access', 'limit-modules', 'sun-misc-unsafe-memory-access', 'finalization'
