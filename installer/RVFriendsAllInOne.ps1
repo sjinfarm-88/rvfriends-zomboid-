@@ -92,7 +92,8 @@ $MAIN_MENU_MODS = @(
 $LOCAL_MODS = @(
     @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
-    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' }
+    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
+    @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV)' }
 )
 # Our own mods that came off the server's list. The setup removes a folder it put there itself (marker
 # file next to it); on the host's PC, or a folder without the marker, it is left as it is.
