@@ -1,3 +1,10 @@
+2026.12.13.8  New trucks, RVs and camping mods
+  - You need this update to join: 25 new mods are on the server list, and the app downloads them for you
+  - Two walk-in 3D RVs made for Viewpoint, the Nomad RV and Dale's Chieftain: cook, sleep and keep your own furniture inside, and ride in the back while a friend drives. The first time you play, the game asks about DeadWorksVehicleFramework: answer Yes and tick remember
+  - A second sleeper semi, the '97 Western Star 4900, a Lowboy trailer that carries vehicles, a bigger W900 box truck, and the Constelar 6x6 motorhome
+  - Hitch Assist shows how far your hitch is from the trailer while you back up, and parked semi trailers no longer creep forward on their own
+  - Road living: hose fuel from one car into another, feed a generator from a barrel, set up and pack away tents and sleeping bags in one click, stay dry under a tent in the rain, less corpse sickness with the car shut, and beds, storage and appliances you can fit into vans, campers and the B700 box truck (Mobile Living)
+  - Also: cooler backpacks, Wash All in one action, refill propane at gas pumps, the Light Fire and Add Fuel options on campfires and stoves are back, and a portable battery jumpstarter
 2026.12.13.7  Fix: the Semi Truck Driver's container trailer comes loaded
   - You need this update to join: it changes our own mod RVFriendsCareers, and every player's game needs the same copy
   - A new Semi Truck Driver's container trailer used to arrive as a bare chassis. It now comes with its three container boxes on it
