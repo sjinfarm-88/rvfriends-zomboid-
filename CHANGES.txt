@@ -5,6 +5,10 @@
   - In Viewpoint's settings window on the RVFriends tab: a new switch "Also when aiming from the hip", "Recoil amount" now goes up to 3, and the main switch is now called "Steady recoil"
   - You can still join without this update. You just keep the weak recoil until you install it
   - It is tested outside the game only, so tell Trevor how the kick feels
+2026.12.13.11  Fix: Semi Truck Drivers made before the trailer fix get their container boxes
+  - You need this update to join
+  - A Semi Truck Driver who started before 2026.12.13.7 has a container trailer with no boxes on it. That update was meant to load the boxes the next time the driver stands near their truck with its key, but it stopped with an error every game minute before it looked at any truck. It now works through the trucks properly
+  - New Semi Truck Drivers were not affected: they already start with the boxes loaded
 2026.12.13.10  Recoil with the sights up that can't shake out of control
   - You need this update to join: our new mod RVFriendsRecoil is on the server list, and the app installs it for you
   - When a big fight or loading slowed the game down, the recoil from Recoil & ADS could start shaking the aim wildly, and the gun could vanish until a restart. No setting of that mod prevents it and its licence doesn't let us change it, so we wrote our own recoil for shots with the sights up
