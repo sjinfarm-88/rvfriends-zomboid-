@@ -356,13 +356,23 @@ function R.finishRig(player, spec, truck, fwd)
                 trailer = t
                 pcall(function() trailer:setRust(0) end)
                 local okA, err = pcall(function() truck:addPointConstraint(nil, trailer, spec.hitch[1], spec.hitch[2]) end)
-                log("trailer " .. spec.trailer .. (okA and " hitched" or (" placed, hitch failed: " .. tostring(err))))
+                if okA and truck:getVehicleTowing() == trailer then
+                    log("trailer " .. spec.trailer .. " hitched")
+                else
+                    log("trailer " .. spec.trailer .. " placed, hitch failed: " .. tostring(okA and "the truck does not tow it" or err))
+                end
             else
                 log("trailer " .. spec.trailer .. " could not be placed behind the truck")
             end
+        else
+            local missing = hz and (spec.hitch[2] .. " of " .. spec.trailer) or (spec.hitch[1] .. " of " .. spec.script)
+            log("trailer " .. spec.trailer .. " left out: attachment " .. missing .. " could not be read")
         end
     end
-    if spec.fill then pcall(spec.fill, truck, trailer, player) end
+    if spec.fill then
+        local okF, errF = pcall(spec.fill, truck, trailer, player)
+        if not okF then log(spec.script .. ": fill failed: " .. tostring(errF)) end
+    end
     log(playerKey(player) .. ": " .. spec.script .. " parked at " .. math.floor(truck:getX()) .. "," .. math.floor(truck:getY()))
     if spec.message then
         pcall(function() HaloTextHelper.addGoodText(player, spec.message) end)

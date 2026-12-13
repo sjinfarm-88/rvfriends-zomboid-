@@ -195,9 +195,41 @@ function G.part(id, item)
     return part
 end
 
+local function vector(x, z)
+    return { x = function() return x end, z = function() return z end }
+end
+
+G.scripts = {}
+function getScriptManager()
+    return { getVehicle = function(_, name) return G.scripts[name] end }
+end
+
+-- long = the body's length; attachments = { name = how far in front of the model }; model = its offset
+function G.script(name, long, attachments, model)
+    G.scripts[name] = {
+        getExtents = function() return vector(0, long) end,
+        getModel = function() return { getOffset = function() return vector(0, model or 0) end } end,
+        getAttachmentById = function(_, id)
+            return attachments[id] and { getOffset = function() return vector(0, attachments[id]) end } or nil
+        end,
+    }
+end
+
+IsoDirections = { N = "N", W = "W" }
+Vector3f = { new = function() return {} end }
+local FORWARD = { N = vector(0, -1), W = vector(-1, 0) }
+
 function G.vehicle(spec)
     local v = { x = spec.x or 0, y = spec.y or 0, modData = {}, parts = {}, towing = spec.towing }
     local script = { getFullName = function() return spec.script end }
+    function v:getDir() return spec.dir end
+    function v:getForwardVector() return FORWARD[spec.dir] end
+    function v:createVehicleKey() return G.item("Base.CarKey") end
+    function v:permanentlyRemove() self.square = nil end
+    function v:addPointConstraint(_, trailer, ...)
+        if G.hitch then return G.hitch(self, trailer, ...) end
+        self.towing = trailer
+    end
     for i, id in ipairs(spec.parts or {}) do v.parts[i] = G.part(id) end
     function v:getScript() return script end
     function v:getX() return self.x end
@@ -221,5 +253,13 @@ function G.vehicle(spec)
 end
 
 function instanceItem(fullType) return G.item(fullType) end
+
+G.placed = {}
+function addVehicleDebug(script, dir, _, sq)
+    local v = G.vehicle({ script = script, dir = dir, x = sq.x, y = sq.y })
+    v.square = sq
+    G.placed[#G.placed + 1] = v
+    return v
+end
 
 return G
