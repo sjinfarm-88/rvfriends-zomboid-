@@ -1,0 +1,12 @@
+{
+  "UI_prof_rvf_nomad": "Nomad",
+  "UI_profdesc_rvf_nomad": "Lives on the road in a motorhome. Starts at the trailer park nearest the chosen town.<br>Has an '86 Fleetwood Bounder in top condition parked nearby, full tank and charged battery, keys in the pocket.<br>The RV is stocked with camping gear: bedding, folding chair, propane stove, cooler, lantern, cookware, fishing gear and road tools.<br>Knows ordinary and heavy-duty vehicle repair. Long Hauler: tires more slowly while in a vehicle.",
+  "UI_trait_rvf_longhauler2": "Long Hauler",
+  "UI_trait_rvf_longhauler2Desc": "Tires more slowly while in a vehicle (Job Fair's Long Hauler, given on spawn).",
+  "UI_prof_rvf_semidriver": "Semi Truck Driver",
+  "UI_profdesc_rvf_semidriver": "Starts at the nearest semi truck lot to the chosen town.<br>Has a W900 sleeper semi with a trailer hitched, parked nearby, keys in the pocket.<br>Knows ordinary and heavy-duty (commercial) vehicle repair, and generators.<br>Long Hauler: tires a third more slowly while in a vehicle.<br>Carries a mechanic's toolbox, a battery charger, a jerry can of gas, a torch and a walkie-talkie.",
+  "UI_trait_rvf_trucker": "Trucker",
+  "UI_trait_rvf_truckerDesc": "Knows ordinary and heavy-duty (commercial) vehicle repair.<br>+1 Mechanics, +1 Electrical.",
+  "UI_prof_rvf_professor": "Professor",
+  "UI_profdesc_rvf_professor": "Starts in a school classroom near the chosen start, in the nearest town that has one.<br>Fast Learner and Fast Reader.<br>Level 1 in every skill except the physical ones, so every skill learns at full speed.<br>Carries a briefcase with a notebook, a pen, a pencil and two beginner skill books, and reading glasses."
+}

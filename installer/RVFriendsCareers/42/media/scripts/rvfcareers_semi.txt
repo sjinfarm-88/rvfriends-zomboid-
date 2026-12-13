@@ -1,0 +1,38 @@
+module RVFriendsCareers
+{
+    character_profession_definition rvfriendscareers:rvf_semidriver
+    {
+        CharacterProfession = rvfriendscareers:rvf_semidriver,
+        Cost = -6,
+        UIName = UI_prof_rvf_semidriver,
+        UIDescription = UI_profdesc_rvf_semidriver,
+        IconPathName = profession_mechanic,
+        XPBoosts = Mechanics=3;Electricity=3;MetalWelding=1,
+        GrantedTraits = rvfriendscareers:rvf_trucker2;base:nightowl,
+        GrantedRecipes = Basic Mechanics;Intermediate Mechanics;Generator,
+    }
+
+    character_trait_definition rvfriendscareers:rvf_trucker
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfriendscareers:rvf_trucker,
+        Cost = 4,
+        UIName = UI_trait_rvf_trucker,
+        UIDescription = UI_trait_rvf_truckerDesc,
+        MutuallyExclusiveTraits = base:mechanics;base:mechanics2;rvfriendscareers:rvf_trucker2,
+        XPBoosts = Mechanics=1;Electricity=1,
+        GrantedRecipes = Basic Mechanics;Intermediate Mechanics,
+    }
+
+    character_trait_definition rvfriendscareers:rvf_trucker2
+    {
+        IsProfessionTrait = true,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfriendscareers:rvf_trucker2,
+        Cost = 0,
+        UIName = UI_trait_rvf_trucker,
+        UIDescription = UI_trait_rvf_truckerDesc,
+        MutuallyExclusiveTraits = base:mechanics;rvfriendscareers:rvf_trucker,
+    }
+}

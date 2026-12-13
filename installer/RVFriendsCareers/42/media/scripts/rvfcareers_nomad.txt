@@ -1,0 +1,25 @@
+module RVFriendsCareers
+{
+    character_profession_definition rvfriendscareers:rvf_nomad
+    {
+        CharacterProfession = rvfriendscareers:rvf_nomad,
+        Cost = -4,
+        UIName = UI_prof_rvf_nomad,
+        UIDescription = UI_profdesc_rvf_nomad,
+        IconPathName = profession_parkranger2,
+        XPBoosts = Mechanics=2;Maintenance=1;Cooking=1;PlantScavenging=1;Fishing=1;Electricity=1,
+        GrantedTraits = base:mechanics2;rvfriendscareers:rvf_longhauler2,
+        GrantedRecipes = Basic Mechanics;Intermediate Mechanics,
+    }
+
+    character_trait_definition rvfriendscareers:rvf_longhauler2
+    {
+        IsProfessionTrait = true,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfriendscareers:rvf_longhauler2,
+        Cost = 0,
+        UIName = UI_trait_rvf_longhauler2,
+        UIDescription = UI_trait_rvf_longhauler2Desc,
+        MutuallyExclusiveTraits = hydecojobfair:longhauler,
+    }
+}
