@@ -270,7 +270,7 @@ function Get-SteamLibraries($steam) {
         $libs.Add($steam)
         foreach ($vdf in (Join-Path $steam 'steamapps\libraryfolders.vdf'), (Join-Path $steam 'config\libraryfolders.vdf')) {
             if (-not (Test-Path -LiteralPath $vdf)) { continue }
-            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) {
+            foreach ($m in [regex]::Matches([IO.File]::ReadAllText($vdf), '"path"\s+"([^"]+)"')) {
                 $p = $m.Groups[1].Value -replace '\\\\', '\'
                 if ((Test-Path -LiteralPath $p) -and -not $libs.Contains($p)) { $libs.Add($p) }
             }
