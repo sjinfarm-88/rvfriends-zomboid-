@@ -91,7 +91,7 @@ try {
 
     $hosted = @{ HostedMark = ' st:108,048,584'; WorkMs = 20 }
     $null = Write-SessionLog @hosted -Name '2027-01-11_20-00_DebugLog.txt' -Start $day.AddDays(10) -Updates 450
-    $null = Write-SessionLog @hosted -Name '2027-01-11_20-02_DebugLog-server.txt' -Start $day.AddDays(10) -Server -Updates 101 -WorkMs 0
+    $null = Write-SessionLog -HostedMark $hosted.HostedMark -Name '2027-01-11_20-02_DebugLog-server.txt' -Start $day.AddDays(10) -Server -Updates 101 -WorkMs 0
     $null = Write-SessionLog @hosted -Name '2027-01-12_20-00_DebugLog.txt' -Start $day.AddDays(11) -Updates 500
     $null = Write-SessionLog @hosted -Name '2027-01-13_20-00_DebugLog.txt' -Start $day.AddDays(12) -Updates 440
     $null = Write-SessionLog @hosted -Name '2027-01-14_20-00_DebugLog.txt' -Start $day.AddDays(13) -Updates 370
