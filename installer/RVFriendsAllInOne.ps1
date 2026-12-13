@@ -62,7 +62,7 @@ $PZ_APP   = '108600'
 $ZB_ITEM  = '3619862853'
 $VP_ITEM  = '3809306528'
 $UI_ITEM  = '3812616893'
-$PNG_ITEMS = '2684285534', '2812326159', '3119788162'
+$PNG_ITEMS = [ordered]@{ '2684285534' = "Spongie's Clothing"; '2812326159' = "Spongie's Open Jackets"; '3119788162' = 'Every Texture Optimized' }
 $ZB_ARG   = '-agentlib:zbNative'
 $SUFFIX   = '.pre-rvfriends-backup'
 $NONE     = '.rvfriends-created'          # marker: the file didn't exist before, undo deletes it
@@ -141,6 +141,12 @@ function Warn-NotYet($what) {
     if (-not $Gui) { Warn "$what isn't downloaded yet; run this again once Steam has finished." }
     elseif ($allDownloaded) { Warn "$what wasn't found on this PC, so its fix was skipped. Tell Trevor if the game misbehaves." }
     else { Emit 'INFO' "$what isn't downloaded yet; its fix is added once Steam has finished." }
+}
+function Mod-Dir($id, $what) {
+    if ($ids -notcontains $id) { Say "  $what is no longer on the server's mod list, so nothing was done for it."; return }
+    $dir = Item-Dir $id
+    if (-not $dir) { Warn-NotYet $what }
+    return $dir
 }
 # Anything unexpected: tell the app window what and where, instead of dying silently in a hidden process.
 trap {
@@ -623,7 +629,7 @@ if ($Undo) {
         Restore-One $nreFile
     }
     $n = 0
-    foreach ($it in $PNG_ITEMS) {
+    foreach ($it in $PNG_ITEMS.Keys) {
         $root = Item-Dir $it; if (-not $root) { continue }
         foreach ($b in (Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.pre-vp017-backup' -ErrorAction SilentlyContinue)) {
             Copy-Item -LiteralPath $b.FullName -Destination ($b.FullName -replace '\.pre-vp017-backup$', '') -Force; Remove-Item -LiteralPath $b.FullName; $n++
@@ -808,9 +814,8 @@ if (Test-Path -LiteralPath $bat) {
 
 # ---------------------------------------------------------------- 3. Viewpoint signature
 Step "Step 3 of 7: Viewpoint 0.1.7 signature fix" 'fixes'
-$vpDir = Item-Dir $VP_ITEM
-if (-not $vpDir) { Warn-NotYet 'Viewpoint' }
-else {
+$vpDir = Mod-Dir $VP_ITEM 'Viewpoint'
+if ($vpDir) {
     $vpJar = Join-Path $vpDir 'mods\Viewpoint\42\media\java\client\Viewpoint.jar'
     $zbs = $vpJar + '.zbs'
     if (-not (Test-Path -LiteralPath $zbs)) { Ok "No Viewpoint.jar.zbs to remove" }
@@ -823,11 +828,8 @@ else {
 
 # ---------------------------------------------------------------- 4. Interface patch
 Step "Step 4 of 7: Viewpoint - Interface fix for Viewpoint 0.1.7" 'fixes'
-$uiDir = Item-Dir $UI_ITEM
-if (-not $uiDir) { Warn-NotYet 'Viewpoint - Interface' }
-else {
-    Apply-JarPatch $uiDir 'ViewpointUI-for-Viewpoint-0.1.7' 'Viewpoint - Interface' @($OLD_UI_SUFFIX)
-}
+$uiDir = Mod-Dir $UI_ITEM 'Viewpoint - Interface'
+if ($uiDir) { Apply-JarPatch $uiDir 'ViewpointUI-for-Viewpoint-0.1.7' 'Viewpoint - Interface' @($OLD_UI_SUFFIX) }
 
 # 4b. True Ballistics: the aim-freeze fix (the game could hang for good when Recoil & ADS's kick threw the
 # gun sight to an impossible spot) used to be a changed class inside True Ballistics' jar. It is now our
@@ -858,9 +860,8 @@ else {
 # 4c. Nick's Rideable Elevators: switch off its panel scan (call-button lights). Under Viewpoint those
 # lights show as two white dots sliding along the screen edge, and the scan costs ~7 ms per update
 # indoors. Calling and riding elevators still work. Only added if the mod still has the switch it uses.
-$nreDir = Item-Dir $NRE_ITEM
-if (-not $nreDir) { Warn-NotYet "Nick's Rideable Elevators" }
-else {
+$nreDir = Mod-Dir $NRE_ITEM "Nick's Rideable Elevators"
+if ($nreDir) {
     $luaDir = Join-Path $nreDir 'mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
     $dst = Join-Path $luaDir $NRE_PATCH
     $src = Join-Path $PSScriptRoot $NRE_PATCH
@@ -880,9 +881,9 @@ else {
 Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)" 'fixes'
 Add-Type -AssemblyName System.Drawing
 $fixed = 0; $failed = 0; $seen = 0
-foreach ($it in $PNG_ITEMS) {
-    $root = Item-Dir $it
-    if (-not $root) { Warn-NotYet "Workshop item $it"; continue }
+foreach ($it in $PNG_ITEMS.Keys) {
+    $root = Mod-Dir $it $PNG_ITEMS[$it]
+    if (-not $root) { continue }
     $seen++
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File -Filter *.png -ErrorAction SilentlyContinue)) {
         if ($f.DirectoryName.Substring($root.Length) -notmatch '(?i)mask') { continue }

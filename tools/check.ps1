@@ -1966,6 +1966,7 @@ if ($Helper) {
             Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*1 image(s) couldn't be re-saved*" 'a mask picture that another program holds open: the setup says so and carries on'
             Check ((Read-Pic $heldPng) -eq $picOlder) 'that picture was left as it was'
+            Check ($res.Details -like "*Spongie's Open Jackets isn't downloaded yet*" -and $res.Details -like "*Every Texture Optimized isn't downloaded yet*" -and $res.Details -notmatch 'Workshop item \d+ isn') 'the clothing mods that are not on this PC yet are called by their names in the details'
 
             $second = @($res.Details -split '==== run 2')[-1]
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
@@ -2014,7 +2015,10 @@ if ($Helper) {
             $propsOwn = "inventory.screen=false`r`ninventory.vanillaKeys=false`r`nroofs.perBuilding=false`r`nshadows.size=4096`r`n"
             Put-File $propsFile $propsOwn
             Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            [IO.File]::WriteAllText($itemsFile, (@($itemsText -split '[;\s]+' | Where-Object { $_ -and $_ -ne '3809306528' }) -join "`n"))
             $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Check ($res.Details -like "*Viewpoint is no longer on the server's mod list, so nothing was done for it.*" -and $res.Details -notlike "*Viewpoint isn't downloaded yet*") 'a mod the setup has a fix for that came off the server''s list (Viewpoint, taken off playset-items.txt for this run): its step is skipped, and nobody is told to wait for it'
             Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo -and $res.Details -notlike '*Removed the RVFriendsReloadTrace mod*') 'the same folder without the setup''s marker (the player put it there) was left alone'
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
