@@ -68,8 +68,6 @@ $SUFFIX   = '.pre-rvfriends-backup'
 $NONE     = '.rvfriends-created'          # marker: the file didn't exist before, undo deletes it
 $GAME_VERSION = '42.22.2'
 $VP017_JAR_SHA1 = '1A7406709BACD46A1E0B0A58C2152F6F1BAEC1A2'
-$UI_ORIGINAL_SHA1 = 'F8446F31B811F94E3874B7EC12FB7523C66FCEF9'
-$UI_PATCHED_SHA1  = '208F69EED2C6BC217CEEDAC6F4683C74E800A158'
 $TB_ITEM  = '3838190887'                    # True Ballistics (Unofficial Update)
 $TB_ORIGINAL_SHA1 = '4DC88F7B2C31D7E17DF951B2C0838BD87E3B2C78'   # 1.4.9 as Steam ships it
 $TB_FIXED_SHA1    = '6CF935104766A4972E4048D73CC4751A02DAB837'   # 1.4.9 + aim-freeze fix (CrosshairOverride only)
@@ -83,12 +81,6 @@ $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
-$MAIN_MENU_MODS = @(
-    @{ id = 'ZombieBuddy'; item = '3619862853' },
-    @{ id = 'Viewpoint';   item = '3809306528' },
-    @{ id = 'TombBody';    item = '3429790870' },
-    @{ id = 'TombBodyTex'; item = '3429790870' }
-)
 # Our own mods: bundled next to this script and copied to Zomboid\mods. They are not on the Workshop and
 # they are on the server's mod list, so every player needs them.
 $LOCAL_MODS = @(
@@ -130,7 +122,7 @@ function Fail($m) {
 }
 function AskYes($q) { if ($Gui) { return $true }; $a = Read-Host "$q [Y/n]"; return ($a -eq '' -or $a -match '^[Yy]') }
 function Sha1($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA1).Hash.ToUpper() }
-$RUN_AGAIN = if ($Gui) { 'RV Friends' } elseif ($FromUpdater) { 'RVFriends.bat (or the RV Friends desktop shortcut)' } else { 'RVFriends-Install.bat' }
+$RUN_AGAIN = if ($Gui) { 'RV Friends' } else { 'RVFriends.bat (or the RV Friends desktop shortcut)' }
 # How the player carries on, in the words of the place they read it: a button in the app window, running
 # the file again in the console.
 $AGAIN      = if ($Gui) { 'press Try again' } else { 'run this again' }
@@ -1016,13 +1008,10 @@ function Set-Prop($file, $key, $value) {
     [IO.File]::WriteAllLines($file, [string[]]$lines, $utf8NoBom)
     return $true
 }
-$needSecondRun = $false
-if ($true) {
-    $c1 = Set-Prop $props 'inventory.screen' 'false'   # may create the file: Viewpoint fills in the rest itself
-    $c2 = Set-Prop $props 'inventory.vanillaKeys' 'false'
-    if ($c1 -or $c2) { Ok "Viewpoint's own inventory screen turned off (Interface's opens instead)" } else { Ok "Viewpoint inventory settings already set" }
-    if (Set-Prop $props 'roofs.perBuilding' 'false') { Ok "Viewpoint Roofs: per-building roofs off (avoids the first-person roof crash)" } else { Ok "Viewpoint roof setting already set" }
-}
+$c1 = Set-Prop $props 'inventory.screen' 'false'   # may create the file: Viewpoint fills in the rest itself
+$c2 = Set-Prop $props 'inventory.vanillaKeys' 'false'
+if ($c1 -or $c2) { Ok "Viewpoint's own inventory screen turned off (Interface's opens instead)" } else { Ok "Viewpoint inventory settings already set" }
+if (Set-Prop $props 'roofs.perBuilding' 'false') { Ok "Viewpoint Roofs: per-building roofs off (avoids the first-person roof crash)" } else { Ok "Viewpoint roof setting already set" }
 
 # 7c. Viewpoint Interface: Interaction style = Vanilla (Viewpoint 0.1.7's own interaction menu)
 $o = @(); if (Test-Path -LiteralPath $modOpts) { $o = @([IO.File]::ReadAllLines($modOpts)) }
@@ -1057,19 +1046,6 @@ if (-not $allDownloaded -and -not $NoDownload) {
     exit 2
 }
 if ($Gui) { Emit 'DONE' 'ok'; exit 0 }
-if ($needSecondRun) {
-    Say "=============================================================" 'Green'
-    Say "  Almost done. Now:" 'Green'
-    Say "=============================================================" 'Green'
-    Say "  1. Start Project Zomboid with Steam's normal Play button."
-    Say "     Top-left of the loading screen should say 'ZombieBuddy ... loaded'."
-    Say "  2. ZombieBuddy windows will ask to allow Java mods: click YES and tick remember."
-    Say "  3. Once you reach the main menu, quit the game (Exit) and run"
-    Say "     $RUN_AGAIN ONE more time. It finishes the last setting."
-    Say "  4. Then start the game again and join Trevor."
-    Say ""
-    exit 0
-}
 Say "=============================================================" 'Green'
 Say "  All set. Now:" 'Green'
 Say "=============================================================" 'Green'
