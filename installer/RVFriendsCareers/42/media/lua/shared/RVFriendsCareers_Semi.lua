@@ -172,8 +172,10 @@ function R.repairDriverTrailers()
             local p = getSpecificPlayer(i); if p then drivers[#drivers + 1] = p end
         end
     end
-    local vehicles = cell:getVehicles()
-    if not vehicles then return end
+    local cellVehicles = cell:getVehicles()
+    if not cellVehicles then return end
+    local vehicles = ArrayList.new()
+    vehicles:addAll(cellVehicles)
     for _, player in ipairs(drivers) do
         if R.professionKey(player) == KEY then
             for i = 0, vehicles:size() - 1 do
