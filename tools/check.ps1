@@ -1879,16 +1879,28 @@ if ($Helper) {
             Put-File $batFile $batBefore
             $ramGB = 0; try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch {}
             $memMB = $(if ($ramGB -ge 30) { 8192 } elseif ($ramGB -ge 15) { 6144 } else { 3072 })
+            $zmods = Join-Path $fakeHome 'Zomboid\mods'
+            $retired = Join-Path $zmods 'RVFriendsReloadTrace'
+            $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
             $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
             try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
 
-            $zmods = Join-Path $fakeHome 'Zomboid\mods'
             $addonJar = Join-Path $zmods "$ADDON\42\media\java\$ADDON.jar"
             Check ((Test-Path -LiteralPath $addonJar) -and (Hash256 $addonJar) -eq $addonHash) 'the add-on is in Zomboid\mods, byte for byte'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\42\mod.info")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\42\mod.info'))) 'both of our mods have their mod.info'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\common")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\common'))) 'both of our mods have their (empty) common folder'
+            function Files-Of($dir) {
+                if (-not (Test-Path -LiteralPath $dir)) { return 'not there' }
+                return (@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($dir.Length) + ' ' + (Hash256 $_.FullName) } | Sort-Object) -join '; ')
+            }
+            $bundled = Join-Path $tmp 'app\installer'
+            $ourMods = @(Get-ChildItem -LiteralPath $bundled -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') } | ForEach-Object { $_.Name })
+            $inRepo = @(Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') })
+            $notWhole = @($ourMods | Where-Object { (Files-Of (Join-Path $zmods $_)) -ne (Files-Of (Join-Path $bundled $_)) -or -not (Test-Path -LiteralPath (Join-Path $zmods "$_\common")) -or -not (Test-Path -LiteralPath (Join-Path $zmods ($_ + '.rvfriends-created'))) })
+            Check ($ourMods.Count -ge 2 -and $ourMods.Count -eq $inRepo.Count -and $notWhole.Count -eq 0) "each of our $($ourMods.Count) mods ($($ourMods -join ', ')) is in Zomboid\mods, file for file and byte for byte, with its (empty) common folder and the marker that undo goes by$(if ($notWhole) { ' (not so: ' + ($notWhole -join ', ') + ')' })"
+            Check (-not (Test-Path -LiteralPath $retired) -and -not (Test-Path -LiteralPath ($retired + '.rvfriends-created')) -and $res.Details -like '*Removed the RVFriendsReloadTrace mod*') 'a mod of ours that came off the server''s list, in a folder an earlier setup had made, was removed'
 
             $serverList = @(("" + (Read-All $listFile)).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
             $modsNow = "" + (Read-All $modsFile)
@@ -1949,7 +1961,7 @@ if ($Helper) {
             Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'undo ends on "Everything was put back"'
-            Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and -not (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes')) -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) 'undo removed both of our mods'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) "undo removed each of our $($ourMods.Count) mods, and its marker"
             Check ((Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo put the earlier main-menu mod list back'
             Check ((Read-All $apprFile) -eq $apprBefore -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'undo put the earlier ZombieBuddy approvals back'
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
@@ -1967,7 +1979,9 @@ if ($Helper) {
             if (Test-Path -LiteralPath $optsFile) { Remove-Item -LiteralPath $optsFile -Force }
             $propsOwn = "inventory.screen=false`r`ninventory.vanillaKeys=false`r`nroofs.perBuilding=false`r`nshadows.size=4096`r`n"
             Put-File $propsFile $propsOwn
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
             $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo -and $res.Details -notlike '*Removed the RVFriendsReloadTrace mod*') 'the same folder without the setup''s marker (the player put it there) was left alone'
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
@@ -1978,14 +1992,15 @@ if ($Helper) {
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
             Expect-Line $res 1 "run1|Everything was put back|||Project Zomboid wasn't found on this PC*" 'undo after the game was removed from the PC: it ends on "Everything was put back", with a note about the game''s own files'
-            Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and (Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo without the game: our mods and the main-menu mod list in the user folder were put back all the same'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and (Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo without the game: our mods and the main-menu mod list in the user folder were put back all the same'
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
             Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
             Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
 
             $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
             Put-File $hostIni "Mods=ZombieBuddy`r`n"
             $ownMod = Join-Path $zmods 'RVFriendsFixes'; $newMod = Join-Path $zmods 'RVFriendsCareers'
-            foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created')) {
+            foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created'), $retired) {
                 if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
             }
             Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsFixes') -Destination $ownMod -Recurse
