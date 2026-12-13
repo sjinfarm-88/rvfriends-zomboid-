@@ -1748,7 +1748,7 @@ if ($Helper) {
         # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $fakeHome = Join-Path $tmp 'John Smith'                             # stands in for the player's user folder
-        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam'              # a pretend Steam library
+        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam [masks]'      # a pretend Steam library
         $fakeGame = Join-Path $fakeLib 'steamapps\common\ProjectZomboid'
         $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
         $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it
@@ -1921,7 +1921,9 @@ if ($Helper) {
             $answerFile = Join-Path $tmp 'approve-java.txt'
             Put-File $answerFile 'no'
             Remove-Item -LiteralPath $apprFile -Force -ErrorAction SilentlyContinue
+            Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
             $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
             Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
             Put-File $answerFile 'yes'

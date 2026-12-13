@@ -246,7 +246,7 @@ function Get-SteamPath {
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') {
         try {
             $p = Get-ItemProperty -Path $key -ErrorAction Stop
-            foreach ($n in 'SteamPath', 'InstallPath') { if ($p.$n -and (Test-Path $p.$n)) { return [IO.Path]::GetFullPath(($p.$n -replace '/', '\')) } }
+            foreach ($n in 'SteamPath', 'InstallPath') { if ($p.$n -and (Test-Path -LiteralPath $p.$n)) { return [IO.Path]::GetFullPath(($p.$n -replace '/', '\')) } }
         } catch {}
     }
     return $null
@@ -380,13 +380,11 @@ function Sync-Workshop($pz, $ids) {
     }
     $missing = @($ids | Where-Object { -not (Item-Dir $_) })
     $env:SteamAppId = $PZ_APP; $env:SteamGameId = $PZ_APP
-    Push-Location $pz   # steam_appid.txt lives here
     try {
         if (-not ('RVFSteam' -as [type])) { Add-Type -TypeDefinition $steamCs -Language CSharp }
         $err = [RVFSteam]::Init((Join-Path $pz 'steam_api64.dll'))
     } catch { $err = $_.Exception.Message }
     if ($err) {
-        Pop-Location
         if ($missing.Count -eq 0) {
             Warn "Couldn't talk to Steam ($err), so mod updates weren't checked this time. The mods already on this PC were used."
             Ok "All $($ids.Count) mods are already on disk, carrying on."
@@ -461,7 +459,6 @@ function Sync-Workshop($pz, $ids) {
         return $true
     } finally {
         [RVFSteam]::Shutdown()
-        Pop-Location
     }
 }
 
@@ -692,7 +689,7 @@ foreach ($f in 'ZombieBuddy.jar', 'zbNative.dll') {
     $src = Join-Path $zbLibs $f; $dst = Join-Path $pz $f
     if (-not (Test-Path -LiteralPath $src)) { Fail "Your ZombieBuddy download is missing $f. Unsubscribe and resubscribe ZombieBuddy in Steam, then $AGAIN." }
     try {
-        if ((Test-Path -LiteralPath $dst) -and ((Get-FileHash $src).Hash -eq (Get-FileHash $dst).Hash)) { Ok "$f already up to date"; continue }
+        if ((Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $src).Hash -eq (Get-FileHash -LiteralPath $dst).Hash)) { Ok "$f already up to date"; continue }
         Copy-Item -LiteralPath $src -Destination $dst -Force
         Ok "Copied $f into the game folder"
     } catch {
