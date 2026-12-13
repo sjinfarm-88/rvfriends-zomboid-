@@ -90,18 +90,23 @@ function Bad($m)  { Write-Host "  FAIL  $m" -ForegroundColor Red; $script:fail++
 function Note($m) { Write-Host "  info  $m" -ForegroundColor Gray }
 function Check($ok, $m) { if ($ok) { Good $m } else { Bad $m } }
 function Hash256($path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
-function Read-All($path) { if (Test-Path -LiteralPath $path) { return [IO.File]::ReadAllText($path) }; return $null }
+function Read-All($path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    $stream = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    try { return (New-Object IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
+}
 function Put-File($path, $text) {
     $dir = Split-Path $path -Parent
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     [IO.File]::WriteAllText($path, $text)
 }
+function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
 
 Write-Host "PowerShell $($PSVersionTable.PSVersion)"
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     $bytes = [IO.File]::ReadAllBytes($f.FullName)
-    if ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1) { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
+    if ([Text.Encoding]::GetEncoding('iso-8859-1').GetString($bytes) -match '[^\x00-\x7F]') { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
     if ($f.Extension -eq '.ps1') {
         $toks = $null; $errs = $null
         [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$toks, [ref]$errs)
@@ -116,16 +121,21 @@ else { Bad "version.txt says $ver but CHANGES.txt starts with: $top" }
 
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$ZIP_HOLDS = @{ 'RVFriends/RVFriends.bat' = 'RVFriends.bat'; 'RVFriends/READ ME FIRST.txt' = 'docs\READ ME FIRST.txt' }
+$zipSeen = @{}
 $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $root 'download\RVFriends-Updater.zip'))
 try {
-    $e = $zip.Entries | Where-Object { $_.Name -eq 'RVFriends.bat' } | Select-Object -First 1
-    if (-not $e) { Bad 'download\RVFriends-Updater.zip has no RVFriends.bat' }
-    else {
+    foreach ($e in $zip.Entries) {
+        $inZip = $e.FullName.Replace('\', '/')
+        if ($inZip -eq 'RVFriends/') { continue }
+        if (-not $ZIP_HOLDS.ContainsKey($inZip)) { Bad "download\RVFriends-Updater.zip holds $inZip, which does not belong in it: rebuild the zip"; continue }
+        $zipSeen[$inZip] = $true
         $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose()
-        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'RVFriends.bat')))
-        if ($same) { Good 'the download zip holds the current RVFriends.bat' } else { Bad 'download\RVFriends-Updater.zip holds an older RVFriends.bat: rebuild the zip' }
+        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root $ZIP_HOLDS[$inZip])))
+        if ($same) { Good "the download zip holds the current $($e.Name)" } else { Bad "download\RVFriends-Updater.zip holds an older $($e.Name): rebuild the zip" }
     }
 } finally { $zip.Dispose() }
+foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey($k)) { Bad "download\RVFriends-Updater.zip has no $k" } }
 
 # Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
 # shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its
@@ -158,6 +168,44 @@ foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Direct
     elseif ($setupText -notmatch ("id\s*=\s*'" + [regex]::Escape($modId) + "'")) { Bad "our mod $modId is bundled but the setup doesn't install it (`$LOCAL_MODS in installer\RVFriendsAllInOne.ps1)" }
     else { Good "our mod $modId is bundled, on the mod list and installed by the setup" }
 }
+foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+    $mi = Join-Path $d.FullName '42\mod.info'
+    if (("" + (Read-All $mi)) -notmatch '(?m)^javaJarFile=') { continue }
+    $inInfo = Find-Text $mi '(?m)^modversion=(\S+)'
+    $mains = @(Get-ChildItem -LiteralPath (Join-Path $d.FullName '42\src') -Recurse -File -Filter 'Main.java' -ErrorAction SilentlyContinue)
+    $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
+    if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
+    else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+$agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
+$agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
+if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
+else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
+$fixesAt = [Array]::IndexOf($listedMods, 'RVFriendsFixes')
+foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
+    $at = [Array]::IndexOf($listedMods, $first)
+    if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFriendsFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
+    else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFriendsFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
+}
+$scriptsDir = Join-Path $root 'installer\RVFriendsFixes\42\media\scripts'
+$vanScripts = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Filter '*.txt' | Where-Object { (Read-All $_.FullName) -match '(?m)^\s*model\s+MZL_' })
+if ($vanScripts.Count -eq 0) { Bad 'RVFriendsFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFriendsFixes\42\media\scripts): the cargo van''s size fix is gone' }
+foreach ($f in $vanScripts) {
+    $asGame = $f.FullName.Substring($scriptsDir.Length + 1).Replace('\', '/').ToLowerInvariant()
+    if ([string]::CompareOrdinal($asGame, 'mzinteriorslids_models.txt') -gt 0 -and -not $f.Name.ToLowerInvariant().StartsWith('template_')) { Good "the script $($f.Name) is read after MZInteriorsLids_models.txt, whose models it changes (the game reads all mods' scripts in the order of their names in small letters)" }
+    else { Bad "the script $($f.Name) must be read after MZInteriorsLids_models.txt, whose models it changes: the game reads all mods' scripts in the order of their names in small letters (names that begin with template_ first), so give it a name that sorts after mzinteriorslids_models.txt" }
+}
+$previewLine = [regex]::Match(("" + (Read-All (Join-Path $root 'gui\RVFriendsApp.ps1'))), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value.Trim()
+$previewNames = @([regex]::Matches($previewLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+if ($previewNames.Count -eq 0 -or $previewNames.Count -ne [regex]::Matches($previewLine, "'[^']*'").Count -or $previewLine.EndsWith(',')) {
+    Bad "the app's list of preview screens (`$DEMOS in gui\RVFriendsApp.ps1) must be one line of names in small letters only: -Access reads it that way and would leave any other name out without a word"
+} else { Good "the app's list of preview screens is one line of $($previewNames.Count) names in small letters, as -Access reads it" }
+$docNames = @()
+if (("" + (Read-All (Join-Path $root 'docs\MAINTAINING.md'))) -match '-Demo ([a-z]+)` \(also ([^;)]*)') { $docNames = @($Matches[1]) + @([regex]::Matches($Matches[2], '`([a-z]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+$notInDoc = @($previewNames | Where-Object { $docNames -notcontains $_ })
+$notInApp = @($docNames | Where-Object { $previewNames -notcontains $_ })
+if ($docNames.Count -eq $previewNames.Count -and $notInDoc.Count -eq 0 -and $notInApp.Count -eq 0) { Good "docs\MAINTAINING.md names the same $($previewNames.Count) preview screens as the app" }
+else { Bad ("docs\MAINTAINING.md does not name the app's preview screens as they are (its line with -Demo welcome)" + $(if ($notInDoc) { '; missing there: ' + ($notInDoc -join ', ') } else { '' }) + $(if ($notInApp) { '; not in the app: ' + ($notInApp -join ', ') } else { '' })) }
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
@@ -178,10 +226,21 @@ function Write-Pictures($folder) {
     }
 }
 if ($Screens) {
-    foreach ($t in 'light', 'dark', 'contrast') {
-        & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
-        if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+    $shotBase = Join-Path ([IO.Path]::GetTempPath()) ('rvf screens ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $shotKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    $ownBase = Join-Path $env:LOCALAPPDATA 'RVFriends'
+    $ownBaseThere = Test-Path -LiteralPath $ownBase
+    try {
+        $env:RVF_BASE = $shotBase
+        foreach ($t in 'light', 'dark', 'contrast') {
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
+            if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+        }
+    } finally {
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $shotKeep)
+        Remove-Item -LiteralPath $shotBase -Recurse -Force -ErrorAction SilentlyContinue
     }
+    if (-not $ownBaseThere) { Check (-not (Test-Path -LiteralPath $ownBase)) "drawing the screens left this PC without the app's own folder, as it was ($ownBase)" }
     if ($EchoScreens) { Write-Pictures $Screens }
 }
 
@@ -249,13 +308,20 @@ namespace RVFTest {
         return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
     }
     function Stop-MarkedApps($mark) {
-        foreach ($proc in (Get-MarkedApps $mark)) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Milliseconds 800
+        $stopped = @(Get-MarkedApps $mark | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+        foreach ($proc in $stopped) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+        foreach ($proc in $stopped) { try { [void]$proc.WaitForExit(5000) } catch {} }
     }
+    $SHORT_WAIT_SECONDS = 10
+    $script:missedInARow = 0
     # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
     # and reports what Windows says about that window.
     function Wait-AppWindow($mark, $titleLike, $seconds) {
-        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0 }
+        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0; CutShort = '' }
+        if ($script:missedInARow -ge 2 -and $seconds -gt $SHORT_WAIT_SECONDS) {
+            $seconds = $SHORT_WAIT_SECONDS
+            $found.CutShort = " (waited only $SHORT_WAIT_SECONDS seconds for it, because the two windows before it never showed)"
+        }
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
@@ -274,11 +340,16 @@ namespace RVFTest {
             }
             break
         }
+        if ($found.Seen) { $script:missedInARow = 0 }
+        else {
+            $script:missedInARow++
+            if ($script:missedInARow -eq 2) { Note "two windows in a row never showed: until one shows again, each wait for a window is cut to $SHORT_WAIT_SECONDS seconds, so that the later steps still get their turn" }
+        }
         return $found
     }
     function Tell-Window($found) {
-        if (-not $found.Started) { return 'the app did not start' }
-        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
+        if (-not $found.Started) { return 'the app did not start' + $found.CutShort }
+        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) + $found.CutShort }
         if ($found.Minimized) { return 'a minimised window' }
         return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
     }
@@ -591,7 +662,7 @@ function Start-Tool($exe, $argLine, $outFile) {
 # Returns the program's exit code, or -999 when it had to be stopped after $waitSec seconds.
 function Run-Tool($exe, $argLine, $outFile, $waitSec) {
     $toolProc = Start-Tool $exe $argLine $outFile
-    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; return -999 }
+    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; [void]$toolProc.WaitForExit(5000); return -999 }
     $toolProc.WaitForExit()      # lets what it said reach the files
     return $toolProc.ExitCode
 }
@@ -1943,6 +2014,8 @@ if ($HostAgent) {
         $haSpaced = Join-Path $haDir 'app folder\RVFriendsHostAgent.jar'      # the jar in gui\, in a folder with a space in its name
         $haLauncher = Join-Path $haDir 'StandInLauncher.exe'
         $haLoose = Join-Path $env:PUBLIC ('rvf-agent-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.jar')     # a path without a space, for jcmd
+        $haOther = Join-Path $env:PUBLIC ('RvfOther' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.java')
+        $haOtherJava = $null
         $haKeep = @{}
         foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $haKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
         # What the host PC's server really writes to its error output (measured there on 2026-12-12, game
@@ -2007,6 +2080,11 @@ if ($HostAgent) {
             Check ((Count-Text $kept 'reading its error output') -eq 1 -and $kept -match ('reading its error output \(agent \d+\.\d+\.\d+, ' + $how + '\)')) "  under one heading, which says how the add-on came into the game ($how)"
             Check ((Count-Text (Read-All (Join-Path $haDir ($runName + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
             return $kept
+        }
+        function Stop-HaPrograms {
+            $mine = @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'StandInLauncher.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$haMark*" } | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+            foreach ($proc in $mine) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+            foreach ($proc in $mine) { try { [void]$proc.WaitForExit(5000) } catch {} }
         }
         try {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
@@ -2078,7 +2156,7 @@ if ($HostAgent) {
             $starterVariable = Run-HaHost 'starter-variable' 40 $HA_START_HOSTING 8 1 $haSpaced 'starter-variable'
             Check ($starterVariable -match 'LAUNCHER set _JAVA_OPTIONS=') 'handed the add-on in the variable _JAVA_OPTIONS instead, the stand-in starter deletes that variable before it starts Java, as the real starter does'
             $javaSawIt = (("" + (Read-All (Join-Path $haDir 'starter-variable-out.txt.err'))) -match 'Picked up _JAVA_OPTIONS') -or ($starterVariable -match 'GAME agent-threads=1')
-            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). That is luck, not a way to hand the add-on over.' }
+            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). Whether the real game''s Java does that too has not been tried, so the Host a game button does not count on it.' }
             else { Check ((Get-StoppedAt $starterVariable) -eq 15 -and $starterVariable -match 'GAME agent-threads=0') "  and Java then starts without the add-on: the server stops after 15 downloads (got $(Get-StoppedAt $starterVariable)). A variable is no way to hand the add-on to the game" }
 
             # --- 6. loaded into a game that is already running, before Host is pressed. This is how the add-on
@@ -2116,13 +2194,30 @@ if ($HostAgent) {
             Check ($gotGoing -and "$(Read-All $stuckOut)" -match 'RESULT 1 finished last=status@Done') 'and its stuck server is let go at once and finishes'
             $kept = Read-All (Join-Path $haDir 'stuck\coop-server-stderr.txt')
             Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  with every error message since the server''s start kept, the ones written before the add-on came too'
+
+            Put-File $haOther ('public class ' + [IO.Path]::GetFileNameWithoutExtension($haOther) + ' { public static void main(String[] a) throws Exception { System.out.println("OTHER is running"); Thread.sleep(600000); } }')
+            $otherOut = Join-Path $haDir 'other-out.txt'
+            $haOtherJava = Start-Tool $haTools.java ('"' + $haOther + '"') $otherOut
+            $leftGame = Start-Tool $haTools.java (Get-HaHostArgs 'left' 40 $HA_START_HOSTING 60 1 $null $null) (Join-Path $haDir 'left-out.txt')
+            $until = (Get-Date).AddSeconds(60)
+            do {
+                Start-Sleep -Milliseconds 200
+                $leftServer = ("" + (Read-All (Join-Path $haDir 'left\hosting-1.txt'))).Trim()
+                $otherUp = "$(Read-All $otherOut)" -match 'OTHER is running'
+            } while ((Get-Date) -lt $until -and -not ($leftServer -match '^\d+$' -and $otherUp))
+            if ($leftServer -notmatch '^\d+$' -or -not $otherUp) { Bad 'the stand-in game or the other Java program did not get going, so the clean-up could not be tried' }
+            else {
+                Stop-HaPrograms
+                Check ($leftGame.HasExited -and -not (Get-Process -Id ([int]$leftServer) -ErrorAction SilentlyContinue)) 'the clean-up stops a stand-in game of this test that is still open, and its server'
+                Check (-not $haOtherJava.HasExited) '  and it leaves alone another Java program from the same Java kit that is no part of this test'
+            }
         } catch {
             Bad "the host agent test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
         } finally {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $haKeep[$n]) }
-            Get-Process -Name 'java', 'StandInLauncher' -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and ($_.Path.StartsWith($haJdk, [StringComparison]::OrdinalIgnoreCase) -or $_.Path -like "*$haMark*") } catch { $false } } | ForEach-Object { try { $_.Kill() } catch {} }
-            Start-Sleep -Milliseconds 500
-            Remove-Item -LiteralPath $haLoose -Force -ErrorAction SilentlyContinue
+            if ($haOtherJava) { try { $haOtherJava.Kill() } catch {}; try { [void]$haOtherJava.WaitForExit(5000) } catch {} }
+            Stop-HaPrograms
+            Remove-Item -LiteralPath $haLoose, $haOther -Force -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $haDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
