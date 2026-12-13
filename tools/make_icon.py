@@ -31,5 +31,4 @@ for cx in (300, 730):
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gui', 'rvfriends.ico')
 img256 = img.resize((256, 256), Image.LANCZOS)
 img256.save(out, format='ICO', sizes=[(256, 256), (64, 64), (48, 48), (40, 40), (32, 32), (24, 24), (20, 20), (16, 16)])
-img256.save('/tmp/icon-preview.png')
 print('wrote', os.path.normpath(out), os.path.getsize(out), 'bytes')
