@@ -1,3 +1,7 @@
+2026.12.13.7  Fix: the Semi Truck Driver's container trailer comes loaded
+  - You need this update to join: it changes our own mod RVFriendsCareers, and every player's game needs the same copy
+  - A new Semi Truck Driver's container trailer used to arrive as a bare chassis. It now comes with its three container boxes on it
+  - A Semi Truck Driver made before this fix gets the boxes put on their trailer once
 2026.12.13.6  New careers: Nomad, who starts with an RV, Semi Truck Driver and Professor
   - You need this update to join: the new career is in our own mod RVFriendsCareers, and every player's game needs the same copy
   - When you make a new character, there is a new career called Nomad. You start at the trailer park nearest the town you pick, with a mint '86 Fleetwood Bounder motorhome parked close by. It has a full tank and a charged battery, and the keys are in your pocket
