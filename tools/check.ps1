@@ -120,16 +120,21 @@ else { Bad "version.txt says $ver but CHANGES.txt starts with: $top" }
 
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$ZIP_HOLDS = @{ 'RVFriends/RVFriends.bat' = 'RVFriends.bat'; 'RVFriends/READ ME FIRST.txt' = 'docs\READ ME FIRST.txt' }
+$zipSeen = @{}
 $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $root 'download\RVFriends-Updater.zip'))
 try {
-    $e = $zip.Entries | Where-Object { $_.Name -eq 'RVFriends.bat' } | Select-Object -First 1
-    if (-not $e) { Bad 'download\RVFriends-Updater.zip has no RVFriends.bat' }
-    else {
+    foreach ($e in $zip.Entries) {
+        $inZip = $e.FullName.Replace('\', '/')
+        if ($inZip -eq 'RVFriends/') { continue }
+        if (-not $ZIP_HOLDS.ContainsKey($inZip)) { Bad "download\RVFriends-Updater.zip holds $inZip, which does not belong in it: rebuild the zip"; continue }
+        $zipSeen[$inZip] = $true
         $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose()
-        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'RVFriends.bat')))
-        if ($same) { Good 'the download zip holds the current RVFriends.bat' } else { Bad 'download\RVFriends-Updater.zip holds an older RVFriends.bat: rebuild the zip' }
+        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root $ZIP_HOLDS[$inZip])))
+        if ($same) { Good "the download zip holds the current $($e.Name)" } else { Bad "download\RVFriends-Updater.zip holds an older $($e.Name): rebuild the zip" }
     }
 } finally { $zip.Dispose() }
+foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey($k)) { Bad "download\RVFriends-Updater.zip has no $k" } }
 
 # Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
 # shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its

@@ -31,7 +31,7 @@ One PowerShell file that shows a WPF window. The shortcuts start the copy in `%L
   - `FAIL` (the problem screen) and `WARN` (the "Good to know" / "What we know" box) are shown to players as-is, so keep them plain and say what to do. Don't name a button in a `WARN`: it can show on any screen. `INFO` and `OK` only go in the details.
   - `NEED` tells the app which screen fits: `game-folder`, `game-running`, `steam` (Steam can't be reached: "Steam isn't ready yet") and `redownload` (a file of the setup is missing: Try again downloads a fresh copy first).
 - A tick box acts on `Checked` and `Unchecked`, not on `Click`: a screen reader ticks a box through UI Automation's Toggle, which raises no click. Its handler does nothing when what it switches is already as the box shows, because setting `IsChecked` from code raises the same two events.
-- If `RVFriends.bat` changes, rebuild `download/RVFriends-Updater.zip` (folder `RVFriends` with `RVFriends.bat` and `READ ME FIRST.txt`); the check fails when they differ.
+- If `RVFriends.bat` or `docs/READ ME FIRST.txt` changes, rebuild `download/RVFriends-Updater.zip`: one folder `RVFriends` that holds `RVFriends.bat` and `READ ME FIRST.txt` and nothing else. The check compares every file in the zip with its source, byte for byte, and fails on one that differs, is missing, or does not belong.
 
 ## Hosting the server (`Play` and `Host a game` on the host PC)
 
