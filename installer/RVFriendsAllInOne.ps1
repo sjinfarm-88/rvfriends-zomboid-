@@ -929,9 +929,14 @@ else {
         $jh = (Get-FileHash -LiteralPath $theirs -Algorithm SHA256).Hash.ToLower()
         if ($jh -eq (Get-FileHash -LiteralPath $ours -Algorithm SHA256).Hash.ToLower()) { $jars += @{ id = $lmod.id; item = $null; hash = $jh } }
     }
-    $data = $null
-    if (Test-Path -LiteralPath $zbApprovals) { try { $data = [IO.File]::ReadAllText($zbApprovals) | ConvertFrom-Json } catch { Warn "Your ZombieBuddy approvals file couldn't be read, so it wasn't changed. ZombieBuddy will ask in game."; $data = 'bad' } }
-    if ($data -ne 'bad') {
+    $data = $null; $leave = $false
+    $raw = $(if (Test-Path -LiteralPath $zbApprovals) { [IO.File]::ReadAllText($zbApprovals) })
+    if ("$raw".Trim()) {
+        try { $data = $raw | ConvertFrom-Json } catch {}
+        if ($data -isnot [System.Management.Automation.PSCustomObject]) { Warn "Your ZombieBuddy approvals file couldn't be read, so it wasn't changed. ZombieBuddy will ask in game."; $leave = $true }
+        elseif (($data.formatVersion -as [int]) -gt 2) { Warn "Your ZombieBuddy approvals file is in a newer form than this setup knows (format $($data.formatVersion)), so it wasn't changed. ZombieBuddy will ask about each mod in game: choose Yes and tick remember. Tell Trevor."; $leave = $true }
+    }
+    if (-not $leave) {
         $entries = New-Object System.Collections.ArrayList
         if ($data -and $data.mods) { foreach ($e in @($data.mods)) { [void]$entries.Add($e) } }
         $added = 0; $flipped = 0; $seenHash = @{}
@@ -939,7 +944,7 @@ else {
             if ($seenHash.ContainsKey($j.hash)) { continue }; $seenHash[$j.hash] = $true
             $old = @($entries | Where-Object { $_.jar_hash -eq $j.hash })
             if ($old.Count -gt 0) {
-                foreach ($o in $old) { if (-not $o.decision) { $o.decision = $true; $flipped++ } }
+                foreach ($o in $old) { if ($o.PSObject.Properties['decision'] -and -not $o.decision) { $o.decision = $true; $flipped++ } }
                 continue
             }
             $entry = [ordered]@{ id = $j.id }
@@ -951,8 +956,9 @@ else {
         if ($added -eq 0 -and $flipped -eq 0) { Ok "All $($seenHash.Count) Java mod files on the server list were already approved" }
         else {
             Backup-Once $zbApprovals
-            $out = [pscustomobject][ordered]@{ formatVersion = 2; mods = @($entries.ToArray()) }
-            $text = $out | ConvertTo-Json -Depth 6
+            $out = $(if ($data) { $data } else { [pscustomobject][ordered]@{ formatVersion = 2 } })
+            $out | Add-Member -NotePropertyName mods -NotePropertyValue @($entries.ToArray()) -Force
+            $text = $out | ConvertTo-Json -Depth 32
             try { $null = $text | ConvertFrom-Json } catch { Fail "A safety check failed, so the ZombieBuddy approvals were NOT changed. $TELL" }
             [IO.File]::WriteAllText($zbApprovals, $text, $utf8NoBom)
             Ok "Approved $added Java mod file(s) for ZombieBuddy$(if ($flipped) { " (and switched $flipped earlier 'No' answer(s) to Yes)" })"
