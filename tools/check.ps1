@@ -264,8 +264,9 @@ namespace RVFTest {
         return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
     }
     function Stop-MarkedApps($mark) {
-        foreach ($proc in (Get-MarkedApps $mark)) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Milliseconds 800
+        $stopped = @(Get-MarkedApps $mark | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+        foreach ($proc in $stopped) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+        foreach ($proc in $stopped) { try { [void]$proc.WaitForExit(5000) } catch {} }
     }
     # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
     # and reports what Windows says about that window.
