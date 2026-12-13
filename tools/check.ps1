@@ -1102,12 +1102,13 @@ exit /b 0
         }
         function Check-UpdateNoticeTickBox($ready, $readyTitle) {
             $tickBox = 'Tell me when an update is ready'
-            $startupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'RV Friends update check.lnk'
+            $startupLink = Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk'
+            $hasStartupFolder = Test-Path -LiteralPath (Split-Path -Parent $startupLink)
             $linkOfThisPc = $(if (Test-Path -LiteralPath $startupLink) { [IO.File]::ReadAllBytes($startupLink) } else { $null })
             try {
                 Check (Press-Button $ready.Handle 'Settings') 'Settings is pressed'
                 $settings = Wait-AppWindow $hsMark 'RV Friends - Settings*' 30
-                Check ($settings.Seen) ('the settings open: ' + (Tell-Window $settings))
+                Check ($settings.Seen) ("the settings open, here for a user whose Startup folder $(if ($hasStartupFolder) { 'is there' } else { 'is missing' }) ($startupLink): " + (Tell-Window $settings))
                 if (-not $settings.Seen) { return }
                 if ($linkOfThisPc) { [void](Set-Tick $settings.Handle $tickBox $false) }
                 $isTicked = Set-Tick $settings.Handle $tickBox $true

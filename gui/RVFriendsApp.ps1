@@ -221,7 +221,7 @@ function Set-Shortcut($lnk, $arguments, $description) {
     if (Test-Path -LiteralPath $icoHome) { $link.IconLocation = "$icoHome,0" }
     $link.Save()
 }
-function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup')) 'RV Friends update check.lnk') }
+function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk') }
 
 # ---------------------------------------------------------------- tests that start with the game (host PC only; see $TESTS_POINTER_FILE above)
 # Text from a test file or from a program, made fit to show and to write down: one line, not too long.
@@ -2921,8 +2921,10 @@ function Do-StartupBox {
     $isWanted = [bool]$C.StartupBox.IsChecked
     if ($isWanted -eq (Test-Path -LiteralPath $link)) { return }
     try {
-        if ($isWanted) { Set-Shortcut $link '-Background' 'Tells you when an RV Friends update is ready' }
-        else { Remove-Item -LiteralPath $link -Force }
+        if ($isWanted) {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($link))
+            Set-Shortcut $link '-Background' 'Tells you when an RV Friends update is ready'
+        } else { Remove-Item -LiteralPath $link -Force }
         Write-AppLog ('settings: telling you when an update is ready was switched ' + $(if ($isWanted) { 'on' } else { 'off' }))
     } catch { $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link) }
 }

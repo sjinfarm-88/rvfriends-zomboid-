@@ -3,7 +3,7 @@
   - On that PC, the helper for the tests that start with the game stopped when the game was quit, so the session was never written down or counted. The recordings themselves were complete, and the game was not affected
   - The cause: while a game closes down, Windows already calls it ended but has no end time for it yet. The helper looked in that moment and took Windows' empty answer for the end of the game. It no longer asks, and a step for the end of the game now waits until the game has closed down completely
   - If an error ever stops the helper again, the test's own note says so
-  - Settings: the tick box "Tell me when an update is ready" now also works when a screen reader ticks it
+  - Settings: the tick box "Tell me when an update is ready" now also works when a screen reader ticks it, and on a PC whose Startup folder is missing
 2026.12.13.8  New trucks, RVs and camping mods
   - You need this update to join: 25 new mods are on the server list, and the app downloads them for you
   - Two walk-in 3D RVs made for Viewpoint, the Nomad RV and Dale's Chieftain: cook, sleep and keep your own furniture inside, and ride in the back while a friend drives. The first time you play, the game asks about DeadWorksVehicleFramework: answer Yes and tick remember
