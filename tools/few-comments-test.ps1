@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
 
-$checker = Join-Path $PSScriptRoot 'no-comments.ps1'
+$checker = Join-Path $PSScriptRoot 'few-comments.ps1'
 $hostProgram = (Get-Process -Id $PID).Path
-$sandbox = Join-Path ([IO.Path]::GetTempPath()) ('no-comments-test-' + [guid]::NewGuid().ToString('N'))
+$sandbox = Join-Path ([IO.Path]::GetTempPath()) ('few-comments-test-' + [guid]::NewGuid().ToString('N'))
 $markupCommentOpen = '<!' + '--'
 
-$Samples = @(
+$CommentSamples = @(
     @{
         Path     = 'clean/tool.ps1'
         Expected = @()
@@ -262,8 +262,50 @@ colour=#336699
     }
 )
 
-function Write-Samples {
-    foreach ($sample in $Samples) {
+function Get-NumberedLines([string]$template, [int]$count) {
+    return (1..$count | ForEach-Object { $template -f $_ }) -join "`n"
+}
+
+$AllowanceSamples = @(
+    @{
+        Path    = 'within/two-apart.ps1'
+        Problem = @()
+        Text    = "# why this file exists`n" + (Get-NumberedLines '$value{0} = {0}' 10) + "`n# why the next line is odd`n" + '$last = 0'
+    }
+    @{
+        Path    = 'within/pair.lua'
+        Problem = @()
+        Text    = "-- first line of a note`n-- second line of it`n" + (Get-NumberedLines 'local value{0} = {0}' 5)
+    }
+    @{
+        Path    = 'within/five-in-a-hundred.py'
+        Problem = @()
+        Text    = (1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 19) }) -join "`n"
+    }
+    @{
+        Path    = 'within/updater/Update.ps1'
+        Problem = @()
+        Text    = "# RV Friends updater`n#Requires -Version 5.1`n# a note`n" + '$ready = $true' + "`n# another note`n" + '$done = $true'
+    }
+    @{
+        Path    = 'over/three-in-a-small-file.lua'
+        Problem = @('3 lines carry a comment, 2 are allowed in a file of 20 lines')
+        Text    = "-- one`n" + (Get-NumberedLines 'local a{0} = {0}' 8) + "`n-- two`n" + (Get-NumberedLines 'local b{0} = {0}' 9) + "`nlocal c = 1 -- three"
+    }
+    @{
+        Path    = 'over/six-in-a-hundred.py'
+        Problem = @('6 lines carry a comment, 5 are allowed in a file of 100 lines')
+        Text    = ((1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 19) }) -join "`n").Replace('value_5_19 = 19', 'value_5_19 = 19  # one too many')
+    }
+    @{
+        Path    = 'over/Block.java'
+        Problem = @('3 lines in a row carry a comment, at most 2 are allowed')
+        Text    = "class Block {`n" + (Get-NumberedLines '    int a{0} = {0};' 50) + "`n    /* a note`n       that runs on`n       for three lines */`n" + (Get-NumberedLines '    int b{0} = {0};' 50) + "`n}"
+    }
+)
+
+function Write-Samples($samples) {
+    foreach ($sample in $samples) {
         $file = Join-Path $sandbox $sample.Path
         New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force | Out-Null
         [IO.File]::WriteAllText($file, $sample.Text)
@@ -273,7 +315,7 @@ function Write-Samples {
 function Get-ReportedLinesByPath([string[]]$output) {
     $reported = @{}
     foreach ($line in $output) {
-        if ($line -match '^(?<path>[^:]+):(?<line>\d+): ') {
+        if ($line -notlike 'TOO MANY*' -and $line -match '^(?<path>[^:]+):(?<line>\d+): ') {
             if (-not $reported.ContainsKey($Matches.path)) { $reported[$Matches.path] = @() }
             $reported[$Matches.path] += [int]$Matches.line
         }
@@ -281,26 +323,45 @@ function Get-ReportedLinesByPath([string[]]$output) {
     return $reported
 }
 
+function Get-ProblemsByPath([string[]]$output) {
+    $problems = @{}
+    foreach ($line in $output) {
+        if ($line -match '^TOO MANY  (?<path>[^:]+):\d+: (?<problem>.+)$') {
+            if (-not $problems.ContainsKey($Matches.path)) { $problems[$Matches.path] = @() }
+            $problems[$Matches.path] += $Matches.problem
+        }
+    }
+    return $problems
+}
+
 $failures = @()
 try {
-    Write-Samples
-    $output = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox)
-    $checkerExitCode = $LASTEXITCODE
+    Write-Samples $CommentSamples
+    $output = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox -ListEveryComment)
     $reported = Get-ReportedLinesByPath $output
-
-    foreach ($sample in $Samples) {
+    foreach ($sample in $CommentSamples) {
         $expected = @($sample.Expected | Sort-Object)
         $actual = @($reported[$sample.Path] | Where-Object { $_ } | Sort-Object)
         if (($expected -join ',') -ne ($actual -join ',')) {
-            $failures += ('{0}: expected comments on lines [{1}], the checker reported [{2}]' -f $sample.Path, ($expected -join ', '), ($actual -join ', '))
+            $failures += ('{0}: expected comments on lines [{1}], the checker saw [{2}]' -f $sample.Path, ($expected -join ', '), ($actual -join ', '))
         }
     }
-    if ($checkerExitCode -ne 1) { $failures += "the checker ended with code $checkerExitCode on files with comments, expected 1" }
-    if (-not ($output -match 'How to fix each one')) { $failures += 'the checker did not print how to fix a comment' }
+    Remove-Item -LiteralPath $sandbox -Recurse -Force
 
-    $cleanOnly = Join-Path $sandbox 'clean'
-    $cleanOutput = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $cleanOnly)
-    if ($LASTEXITCODE -ne 0) { $failures += "the checker ended with code $LASTEXITCODE on a folder without comments, expected 0: $($cleanOutput -join ' | ')" }
+    Write-Samples $AllowanceSamples
+    $withinOutput = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root (Join-Path $sandbox 'within'))
+    if ($LASTEXITCODE -ne 0) { $failures += "files within the allowance: the checker ended with code $LASTEXITCODE, expected 0: $($withinOutput -join ' | ')" }
+
+    $overOutput = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root (Join-Path $sandbox 'over'))
+    if ($LASTEXITCODE -ne 1) { $failures += "files over the allowance: the checker ended with code $LASTEXITCODE, expected 1" }
+    if (-not ($overOutput -match 'without renaming anything')) { $failures += 'the checker did not print how to get a file back under the allowance' }
+    $problems = Get-ProblemsByPath $overOutput
+    foreach ($sample in ($AllowanceSamples | Where-Object { $_.Problem.Count })) {
+        $path = $sample.Path.Substring('over/'.Length)
+        if ((@($sample.Problem) -join ' | ') -ne (@($problems[$path]) -join ' | ')) {
+            $failures += ('{0}: expected [{1}], the checker said [{2}]' -f $sample.Path, ($sample.Problem -join ' | '), (@($problems[$path]) -join ' | '))
+        }
+    }
 }
 finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue
@@ -310,5 +371,5 @@ if ($failures) {
     $failures | ForEach-Object { Write-Output "FAILED  $_" }
     exit 1
 }
-Write-Output ('All {0} sample files were judged correctly.' -f $Samples.Count)
+Write-Output ('All {0} sample files were judged correctly.' -f ($CommentSamples.Count + $AllowanceSamples.Count))
 exit 0

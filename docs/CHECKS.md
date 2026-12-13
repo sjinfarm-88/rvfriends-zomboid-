@@ -1,10 +1,17 @@
 # Checks that run by themselves
 
-## No comments in our code
+## Comments kept to a minimum
 
-GitHub runs `tools/no-comments.ps1` on every pull request and on `main` ("No comments in our code" in the Actions tab). It fails when a file of ours contains a comment, lists each one as `file:line`, and ends with how to fix them. Trevor's rule (2026-12-13): the code has to explain itself, and an instruction in a comment is not one he signed off.
+GitHub runs `tools/few-comments.ps1` on every pull request and on `main` ("Comments kept to a minimum" in the Actions tab). Trevor's rule (2026-12-13): comments are welcome where they help, but they are kept to a minimum, and the code itself has to be clear enough for a developer to see what it does. Nothing in the code needs renaming for this.
 
-What it reads:
+The check fails for a file when either is true:
+
+- More of its lines carry a comment than its allowance: 1 line for every 20 lines of the file that are not blank, and never fewer than 2.
+- More than 2 lines in a row carry a comment.
+
+Both numbers are at the top of the checker. It names each file and place that is over, and ends with how to fix it.
+
+What it counts:
 
 | Files | Counted as a comment |
 | --- | --- |
@@ -19,19 +26,19 @@ What it reads:
 
 Text inside strings is never counted. PowerShell files are read with PowerShell's own parser; the other languages with one pattern each, at the top of the checker.
 
-Two forms are allowed because a program reads them:
+Not counted, because a program reads them:
 
 - `#Requires` in PowerShell.
 - The first line of `updater/Update.ps1` (`# RV Friends updater`) and of `gui/RVFriendsApp.ps1` (`# RV Friends app`), exactly those words. `RVFriends.bat` and the updater accept a download only when it starts with them, and old copies of `RVFriends.bat` on players' PCs will keep asking for them.
 
-How to fix a comment:
+How to get a file back under its allowance:
 
-- It says what the code does: delete it and rename the variable, function or step so the name says it. A block that needed a heading becomes a function with that heading as its name.
-- It says why (a fact about the game, Windows or a past bug): move the sentence into `docs/MAINTAINING.md` or the commit message.
-- It tells whoever edits the file what to do: delete it. Instructions belong in `docs/MAINTAINING.md`.
-- It is code that was switched off: delete it. Git keeps the old version.
+- Delete a comment that repeats what the code next to it already shows.
+- Keep one short line where a reader could not work out why from the code (a fact about the game, Windows or a past bug), and move the long version into `docs/MAINTAINING.md`.
+- Delete a comment that tells whoever edits the file what to do. Instructions belong in `docs/MAINTAINING.md`, where Trevor can sign them off.
+- Delete code that was switched off. Git keeps the old version.
 
-Run it yourself with `pwsh tools/no-comments.ps1`. `tools/no-comments-test.ps1` feeds the checker sample files in every language and fails when it misjudges one; add a sample there before changing a pattern.
+Run it yourself with `pwsh tools/few-comments.ps1`; add `-ListEveryComment` to see each comment as `file:line`. `tools/few-comments-test.ps1` feeds the checker sample files in every language and files within and over the allowance, and fails when it misjudges one; add a sample there before changing a pattern or a number.
 
 ## Speed check (host PC only)
 

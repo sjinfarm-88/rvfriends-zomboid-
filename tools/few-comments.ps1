@@ -1,8 +1,13 @@
 param(
-    [string]$Root = (Split-Path -Parent $PSScriptRoot)
+    [string]$Root = (Split-Path -Parent $PSScriptRoot),
+    [switch]$ListEveryComment
 )
 
 $ErrorActionPreference = 'Stop'
+
+$LinesOfFilePerCommentLine = 20
+$CommentLinesAnyFileMayHave = 2
+$MostCommentLinesInARow = 2
 
 $LanguageByExtension = @{
     '.ps1'           = 'PowerShell'
@@ -69,7 +74,7 @@ function New-Finding([int]$line, [string]$kind, [string]$text) {
     if ($firstLine.Length -gt 110) { $firstLine = $firstLine.Substring(0, 107) + '...' }
     $lineCount = ($text.TrimEnd() -split "`n").Count
     if ($lineCount -gt 1) { $firstLine += "  ($lineCount lines)" }
-    return [pscustomobject]@{ Line = $line; Kind = $kind; Text = $firstLine }
+    return [pscustomobject]@{ Line = $line; LineCount = $lineCount; Kind = $kind; Text = $firstLine }
 }
 
 function Test-StandsAloneAsStatement([string]$text, $match, [int]$bracketDepth) {
@@ -156,41 +161,90 @@ function Get-FilesToCheck([string]$root) {
         ForEach-Object { $_.FullName.Substring($rootWithSeparator.Length).Replace('\', '/') }
 }
 
-$HowToFix = @'
+function Get-LinesThatCarryAComment($findings) {
+    $lines = New-Object System.Collections.Generic.SortedSet[int]
+    foreach ($finding in $findings) {
+        for ($line = $finding.Line; $line -lt $finding.Line + $finding.LineCount; $line++) { [void]$lines.Add($line) }
+    }
+    return , $lines
+}
 
-How to fix each one (our code has to explain itself without comments):
-  - It says WHAT the code does: delete it and rename the variable, function or step so the name says it.
-    A block that needed a heading becomes a function with that heading as its name.
-  - It says WHY (a fact about the game, Windows or a past bug): move the sentence to docs/MAINTAINING.md
-    or to the commit message, then delete it.
-  - It tells whoever edits the file what to do: delete it. Instructions belong in docs/MAINTAINING.md,
-    where Trevor can sign them off.
-  - It is code that was switched off: delete it. Git keeps the old version.
-Check again with:  pwsh tools/no-comments.ps1
-'@
+function Get-RunsOfNeighbouringLines($sortedLines) {
+    $firstLine = $null
+    $previous = $null
+    foreach ($line in $sortedLines) {
+        if ($null -ne $previous -and $line -eq $previous + 1) { $previous = $line; continue }
+        if ($null -ne $firstLine) { [pscustomobject]@{ FirstLine = $firstLine; Length = $previous - $firstLine + 1 } }
+        $firstLine = $line
+        $previous = $line
+    }
+    if ($null -ne $firstLine) { [pscustomobject]@{ FirstLine = $firstLine; Length = $previous - $firstLine + 1 } }
+}
 
-$allFindings = @(
+function Find-TooManyComments([string]$relativePath, [string]$text, $findings) {
+    $commentLines = Get-LinesThatCarryAComment $findings
+    $linesThatAreNotBlank = @($text -split "`n" | Where-Object { $_.Trim() }).Count
+    $allowed = [math]::Max($CommentLinesAnyFileMayHave, [int][math]::Floor($linesThatAreNotBlank / $LinesOfFilePerCommentLine))
+    if ($commentLines.Count -gt $allowed) {
+        [pscustomobject]@{ Path = $relativePath; Line = 1
+                           Problem = "$($commentLines.Count) lines carry a comment, $allowed are allowed in a file of $linesThatAreNotBlank lines" }
+    }
+    foreach ($run in (Get-RunsOfNeighbouringLines $commentLines)) {
+        if ($run.Length -gt $MostCommentLinesInARow) {
+            [pscustomobject]@{ Path = $relativePath; Line = $run.FirstLine
+                               Problem = "$($run.Length) lines in a row carry a comment, at most $MostCommentLinesInARow are allowed" }
+        }
+    }
+}
+
+$HowToFix = @"
+
+Comments are welcome where they help, and they are kept to a minimum:
+  - a file may carry a comment on 1 line for every $LinesOfFilePerCommentLine of its lines (any file may have $CommentLinesAnyFileMayHave),
+  - and on at most $MostCommentLinesInARow lines in a row.
+How to get a file back under that, without renaming anything in the code:
+  - Delete a comment that repeats what the code next to it already shows.
+  - Keep one short line where a reader could not work out WHY from the code (a fact about the game,
+    Windows or a past bug). Move the long version of it to docs/MAINTAINING.md.
+  - Delete a comment that tells whoever edits the file what to do. Instructions belong in
+    docs/MAINTAINING.md, where Trevor can sign them off.
+  - Delete code that was switched off. Git keeps the old version.
+Check again with:    pwsh tools/few-comments.ps1
+See every comment:   pwsh tools/few-comments.ps1 -ListEveryComment
+"@
+
+$commentLineTotal = 0
+$filesWithComments = 0
+$problems = @(
     foreach ($relativePath in (Get-FilesToCheck $Root)) {
         if (-not (Get-LanguageOf $relativePath)) { continue }
         $fullPath = Join-Path $Root $relativePath
         if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) { continue }
-        Find-Comments $relativePath ([IO.File]::ReadAllText($fullPath))
+        $text = [IO.File]::ReadAllText($fullPath)
+        $findings = @(Find-Comments $relativePath $text)
+        if (-not $findings.Count) { continue }
+        $filesWithComments++
+        $commentLineTotal += (Get-LinesThatCarryAComment $findings).Count
+        if ($ListEveryComment) {
+            foreach ($finding in $findings) { Write-Host ('{0}:{1}: {2}: {3}' -f $finding.Path, $finding.Line, $finding.Kind, $finding.Text) }
+        }
+        Find-TooManyComments $relativePath $text $findings
     }
 )
 
-if (-not $allFindings) {
-    Write-Output 'No comments found.'
+Write-Output ('{0} lines carry a comment, in {1} files.' -f $commentLineTotal, $filesWithComments)
+if (-not $problems.Count) {
+    Write-Output 'Every file keeps its comments to a minimum.'
     exit 0
 }
 
-foreach ($finding in $allFindings) {
-    Write-Output ('{0}:{1}: {2}: {3}' -f $finding.Path, $finding.Line, $finding.Kind, $finding.Text)
+foreach ($problem in $problems) {
+    Write-Output ('TOO MANY  {0}:{1}: {2}' -f $problem.Path, $problem.Line, $problem.Problem)
     if ($env:GITHUB_ACTIONS) {
-        Write-Output ('::error file={0},line={1},title=Comment in our code::Delete this {2} and let the code say it. See the end of this log for how.' -f $finding.Path, $finding.Line, $finding.Kind)
+        Write-Output ('::error file={0},line={1},title=Too many comments::{2}. See the end of this log for how to fix it.' -f $problem.Path, $problem.Line, $problem.Problem)
     }
 }
-$fileCount = @($allFindings | Group-Object Path).Count
 Write-Output ''
-Write-Output ('{0} comments in {1} files.' -f $allFindings.Count, $fileCount)
+Write-Output ('{0} places in {1} files have more comments than the minimum.' -f $problems.Count, @($problems | Group-Object Path).Count)
 Write-Output $HowToFix
 exit 1

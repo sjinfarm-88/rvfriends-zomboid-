@@ -1,4 +1,4 @@
-name: No comments in our code
+name: Comments kept to a minimum
 on:
   push:
     branches: [main]
@@ -6,15 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
-  no-comments:
-    name: Our code explains itself without comments
+  few-comments:
+    name: Our code keeps its comments to a minimum
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: The checker judges its own sample files correctly
         shell: pwsh
-        run: ./tools/no-comments-test.ps1
-      - name: No file of ours contains a comment
+        run: ./tools/few-comments-test.ps1
+      - name: No file of ours has more comments than its allowance
         shell: pwsh
-        run: ./tools/no-comments.ps1
+        run: ./tools/few-comments.ps1
