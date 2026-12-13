@@ -503,7 +503,7 @@ if ($FirstStart) {
                 if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
                 if ($wasDown) { Check (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and -not $_.Min }).Count -eq 1) 'the first window was in the taskbar then, and that second start brought it back up' }
                 else { Note 'the first window could not be put into the taskbar here, so whether a second start brings it back up was not checked' }
-                $withUndo = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '" -Undo') -WindowStyle Hidden -PassThru
+                $withUndo = Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '" -Undo') -WindowStyle Hidden -PassThru
                 if ($withUndo) { $null = $withUndo.Handle; [void]$withUndo.WaitForExit(40000) }
                 $undoShown = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 15
                 Check ($undoShown.Seen -and $undoShown.Handle -eq $first.Handle) ('a start with -Undo while the app is open (RVFriends-Undo.bat makes one) is not lost: the open window shows the Undo question: ' + (Tell-Window $undoShown))
@@ -537,6 +537,21 @@ if ($FirstStart) {
                 if ($appNote) { Note ("the app's own notes about that start: " + $appNote) }
                 Save-Screen 'firststart-2-shortcut'
                 if ($next.Seen) { [void](Close-App $next.ProcId) }
+                Stop-MarkedApps $fsMark
+
+                $holder = Start-Process -FilePath $ps -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 600"' -WindowStyle Hidden -PassThru
+                if ($holder) {
+                    try {
+                        Put-File $fsPid ("$($holder.Id)|$($holder.StartTime.ToFileTimeUtc())")
+                        Start-Process -FilePath $useLnk
+                        $held = Wait-AppWindow $fsMark 'RV Friends - Finishing up from last time*' 90
+                        Check ($held.Seen -and (Test-Path -LiteralPath $fsPid)) ('a setup.pid that names a process which is still running, by its number and its start time, holds the next start on "Finishing up from last time": ' + (Tell-Window $held))
+                        Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue
+                        $goesOn = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 60
+                        Check ($goesOn.Seen -and -not (Test-Path -LiteralPath $fsPid)) ('when that process has ended the app carries on by itself, and clears the file away: ' + (Tell-Window $goesOn))
+                        if ($goesOn.Seen) { [void](Close-App $goesOn.ProcId) }
+                    } finally { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
+                }
             }
             Stop-MarkedApps $fsMark
 
