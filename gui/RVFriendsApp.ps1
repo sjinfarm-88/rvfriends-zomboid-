@@ -2476,13 +2476,13 @@ function Test-OldHelper {
     Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
     return $false
 }
+function Show-HelperWait($then) {
+    Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Then = $then; Busy = $true }
+}
 function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
     $S.UndoAfterDownload = $false
-    if (Test-OldHelper) {
-        Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Busy = $true }
-        return
-    }
+    if (Test-OldHelper) { Show-HelperWait 'Start-Check'; return }
     Show-Checking
     Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
 }
@@ -2585,6 +2585,7 @@ function On-Download($ok, $err) {
 # ---------------------------------------------------------------- running the setup helper
 function Start-Setup([switch]$UndoMode) {
     if ($S.Demo -or $S.Proc) { return }
+    if (Test-OldHelper) { Show-HelperWait $(if ($UndoMode) { 'Do-UndoNow' } else { 'Start-Setup' }); return }
     $installer = Join-Path $app 'installer\RVFriendsAllInOne.ps1'
     if (-not (Test-Path -LiteralPath $installer)) { $S.UndoAfterDownload = [bool]$UndoMode; Start-Download; return }
     $S.Mode = $(if ($UndoMode) { 'undo' } else { 'setup' })
@@ -2891,7 +2892,7 @@ function Save-Shot($file) {
 # -AutoTest file as  run<number>|<screen title>|<need>|<failure>|<notes shown>.
 $TEST_PLAN = @($(if ($env:RVF_TEST_PLAN) { $env:RVF_TEST_PLAN -split ',' } else { 'bare', 'setup' }) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 function Step-AutoTest {
-    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -gt $TEST_PLAN.Count) { return }
+    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -gt $TEST_PLAN.Count -or ($S.View -and $S.View.WaitForHelper)) { return }
     if ($S.TestPhase -ge 1) {
         [IO.File]::AppendAllText($AutoTest, ("run{0}|{1}|{2}|{3}|{4}`r`n" -f $S.TestPhase, $S.View.Title, $S.Need, $S.Fail, ((@($S.Notes)) -join ' // ')), $utf8NoBom)
         [IO.File]::AppendAllText($AutoTest + '.details.txt', ("==== run $($S.TestPhase)`r`n" + (Get-DetailsText) + "`r`n"), $utf8NoBom)
@@ -3018,7 +3019,7 @@ $timer.Add_Tick({
         if ($S.Tick % 8 -eq 0 -and $S.View -and -not $S.Proc) {
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
             elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Invoke-Safe 'Start-Setup' }
-            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Invoke-Safe 'Start-Check' }
+            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Invoke-Safe $S.View.Then }
             elseif ($S.View.WaitForSteam) { Invoke-Safe 'Step-HostSteam' }
             elseif ($S.View.PrimaryDo -eq 'Do-Install' -and $S.Tick % 16 -eq 0) { Fill-Checks }
         }
