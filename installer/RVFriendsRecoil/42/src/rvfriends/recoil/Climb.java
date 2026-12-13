@@ -1,0 +1,88 @@
+package rvfriends.recoil;
+
+/** A shot's aim climb and its partial return, in degrees: exact exponential decays, so no frame time can make it grow. */
+final class Climb {
+    static final double RISE_SECONDS = 0.03;
+    static final double RETURN_SECONDS = 0.3;
+    static final double MOST_RISING = 8.0;
+    static final double MOST_OWED = 12.0;
+    static final double LONGEST_FRAME_SECONDS = 0.5;
+    private static final double AT_REST = 0.002;
+
+    private double kickedYaw, kickedPitch;
+    private double risingYaw, risingPitch;
+    private double owedYaw, owedPitch;
+    private double shareReturned;
+    private volatile boolean moving;
+
+    double turnYaw, turnPitch;
+
+    synchronized void kick(double yaw, double pitch, double shareReturned) {
+        if (!Double.isFinite(yaw) || !Double.isFinite(pitch) || !(shareReturned >= 0 && shareReturned <= 1)) return;
+        kickedYaw += yaw;
+        kickedPitch += pitch;
+        this.shareReturned = shareReturned;
+        moving = true;
+    }
+
+    boolean moving() {
+        return moving;
+    }
+
+    /** One frame; moved is how far the player turned the view since the last. False when there is nothing to turn. */
+    synchronized boolean step(double seconds, double movedYaw, double movedPitch) {
+        risingYaw = within(MOST_RISING, risingYaw + kickedYaw);
+        risingPitch = within(MOST_RISING, risingPitch + kickedPitch);
+        kickedYaw = kickedPitch = 0;
+        if (!(seconds >= 0 && seconds <= LONGEST_FRAME_SECONDS)) return rest();
+
+        owedYaw = paidOff(owedYaw, movedYaw);
+        owedPitch = paidOff(owedPitch, movedPitch);
+
+        double risen = shareGoneAfter(seconds, RISE_SECONDS);
+        double upYaw = risingYaw * risen, upPitch = risingPitch * risen;
+        risingYaw -= upYaw;
+        risingPitch -= upPitch;
+        owedYaw = within(MOST_OWED, owedYaw + upYaw * shareReturned);
+        owedPitch = within(MOST_OWED, owedPitch + upPitch * shareReturned);
+
+        double returned = shareGoneAfter(seconds, RETURN_SECONDS);
+        double backYaw = owedYaw * returned, backPitch = owedPitch * returned;
+        owedYaw -= backYaw;
+        owedPitch -= backPitch;
+
+        turnYaw = upYaw - backYaw;
+        turnPitch = upPitch - backPitch;
+        if (!Double.isFinite(turnYaw + turnPitch + risingYaw + risingPitch + owedYaw + owedPitch)) return rest();
+        if (small(risingYaw) && small(risingPitch) && small(owedYaw) && small(owedPitch)) {
+            risingYaw = risingPitch = owedYaw = owedPitch = 0;
+            moving = false;
+        }
+        return true;
+    }
+
+    private boolean rest() {
+        kickedYaw = kickedPitch = risingYaw = risingPitch = owedYaw = owedPitch = turnYaw = turnPitch = 0;
+        moving = false;
+        return false;
+    }
+
+    static double shareGoneAfter(double seconds, double decaySeconds) {
+        return -Math.expm1(-seconds / decaySeconds);
+    }
+
+    /** What is still owed once the player has turned the view against the kick themselves. */
+    static double paidOff(double owed, double moved) {
+        if (owed > 0 && moved < 0) return Math.max(0, owed + moved);
+        if (owed < 0 && moved > 0) return Math.min(0, owed + moved);
+        return owed;
+    }
+
+    private static double within(double limit, double value) {
+        return Math.max(-limit, Math.min(limit, value));
+    }
+
+    private static boolean small(double value) {
+        return Math.abs(value) < AT_REST;
+    }
+}
