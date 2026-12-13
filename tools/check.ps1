@@ -1782,6 +1782,9 @@ if ($Helper) {
             }
             return @{ Lines = $lines; Details = $details }
         }
+        function Game-Json($vmArgs) {
+            return "{`r`n  `"mainClass`" : `"zombie/gameStates/MainScreenState`",`r`n  `"classpath`" : [ `".`", `"projectzomboid.jar`" ],`r`n  `"vmArgs`" : [ " + (($vmArgs | ForEach-Object { '"' + $_ + '"' }) -join ', ') + " ],`r`n  `"windows`" : {`r`n    `"6.1`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseG1GC`" ]`r`n    },`r`n    `"10.0.17134`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseShenandoahGC`", `"-XX:ShenandoahGCMode=generational`" ]`r`n    }`r`n  }`r`n}"
+        }
         function Expect-Line($res, $n, $pattern, $what) {
             $line = $(if ($res.Lines.Count -ge $n) { $res.Lines[$n - 1] } else { '' })
             if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
@@ -1849,11 +1852,13 @@ if ($Helper) {
 
             # ---- the whole setup, twice
             $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'
-            $jsonBefore = "{`r`n    `"mainClass`": `"zombie/gameStates/MainScreenState`",`r`n    `"classpath`": [ `".`", `"projectzomboid.jar`" ],`r`n    `"vmArgs`": [`r`n        `"-Djava.awt.headless=true`",`r`n        `"-Xmx3072m`",`r`n        `"-Dzomboid.steam=1`"`r`n    ]`r`n}`r`n"
+            $jsonBefore = Game-Json '-Djava.awt.headless=true', '-Xmx3072m', '-Dzomboid.steam=1', '-Djava.library.path=win64/;.'
             Put-File $jsonFile $jsonBefore
             $batFile = Join-Path $fakeGame 'ProjectZomboid64.bat'
-            $batBefore = "@setlocal`r`n@cd /d `"%~dp0`"`r`n.\jre64\bin\java.exe -cp projectzomboid.jar zombie.gameStates.MainScreenState %1 %2`r`n"
+            $batBefore = "@setlocal enableextensions`r`n@cd /d `"%~dp0`"`r`n`r`nSET PZ_CLASSPATH=./;projectzomboid.jar`r`n`".\jre64\bin\java.exe`" -Xmx3072m -cp %PZ_CLASSPATH% zombie.gameStates.MainScreenState %1 %2`r`n`r`nPAUSE`r`n"
             Put-File $batFile $batBefore
+            $ramGB = 0; try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch {}
+            $memMB = $(if ($ramGB -ge 30) { 8192 } elseif ($ramGB -ge 15) { 6144 } else { 3072 })
             $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
@@ -1898,15 +1903,14 @@ if ($Helper) {
             Check ((Hash256 $uiJar) -eq $uiHash) 'an Interface file our patch wasn''t made for was left exactly as it was'
 
             Check ((Test-Path -LiteralPath (Join-Path $fakeGame 'ZombieBuddy.jar')) -and (Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and (Test-Path -LiteralPath (Join-Path $fakeGame 'zbNative.dll'))) 'ZombieBuddy''s two files are in the game folder'
-            $cfgNow = $null; try { $cfgNow = (Read-All $jsonFile) | ConvertFrom-Json } catch {}
-            Check ($cfgNow -and @($cfgNow.vmArgs)[0] -eq '-agentlib:zbNative') 'the Play button starts ZombieBuddy (ProjectZomboid64.json)'
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xmx${memMB}m", '-Dzomboid.steam=1', '-Djava.library.path=win64/;.')) "the Play button starts ZombieBuddy: ProjectZomboid64.json has it once, at the front, the game's memory is $memMB MB (this PC has about $ramGB GB), and the rest of the file is as it was"
             Check ((Read-All ($jsonFile + '.pre-rvfriends-backup')) -eq $jsonBefore) 'the game''s launch file is backed up'
-            Check (("" + (Read-All $batFile)) -like '*zbNative*') 'Alternate Launch starts ZombieBuddy (ProjectZomboid64.bat)'
+            Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
 
             $second = @($res.Details -split '==== run 2')[-1]
-            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*') 'the second run found everything already done'
+            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
 
             # ---- undo
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
@@ -1922,7 +1926,10 @@ if ($Helper) {
             Put-File $answerFile 'no'
             Remove-Item -LiteralPath $apprFile -Force -ErrorAction SilentlyContinue
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
+            $jsonOwn = Game-Json '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1'
+            Put-File $jsonFile $jsonOwn
             $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
             Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
@@ -1948,7 +1955,10 @@ if ($Helper) {
             Put-File ($modsFile + '.pre-rvfriends-backup') $modsBefore
             Put-File $propsFile "inventory.screen=true`r`nshadows.size=4096`r`n"
             Put-File ($propsFile + '.pre-rvfriends-backup') "an older copy of the host's Viewpoint settings`r`n"
+            Put-File $jsonFile (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx6144m', '-Dzomboid.steam=1')
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            $topMB = [Math]::Max(6144, $memMB)
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xms${topMB}m", "-Xmx${topMB}m", '-Dzomboid.steam=1')) "a launch file whose starting memory is above its maximum (-Xms8192m with -Xmx6144m, which Java refuses to start with): the starting memory is lowered to the maximum, $topMB MB"
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFriendsFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
             Check ((Test-Path -LiteralPath (Join-Path $newMod '42\mod.info')) -and (Test-Path -LiteralPath ($newMod + '.rvfriends-created'))) 'the host PC: a mod of ours that it doesn''t have yet is installed'
@@ -1959,7 +1969,7 @@ if ($Helper) {
             Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
             Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
-            Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
+            Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
             foreach ($gone in $hostIni, $ownMod, $propsFile, ($propsFile + '.pre-rvfriends-backup'), ($modsFile + '.pre-rvfriends-backup')) {
                 if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
             }

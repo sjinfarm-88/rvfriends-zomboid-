@@ -709,18 +709,33 @@ else {
     if (-not $re.IsMatch($newJson)) { Fail "A game file looks different than expected (ProjectZomboid64.json has no vmArgs list), so nothing in it was changed. $TELL" }
     $newJson = $re.Replace($newJson, ('$1 "' + $ZB_ARG + '",'), 1); $jsonChanged = $true
 }
-$ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
-$cur = ([regex]'-Xmx(\d+)([mMgG])').Match($newJson); $curMB = $null
-if ($cur.Success) { $curMB = [int]$cur.Groups[1].Value; if ($cur.Groups[2].Value -match '[gG]') { $curMB *= 1024 } }
+$ramGB = 0
+try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch { }
+$mem = @{}
+foreach ($k in 'Xmx', 'Xms') {
+    $m = ([regex]"-$k(\d+)([mMgG])").Match($newJson)
+    if ($m.Success) { $mem[$k] = [long]$m.Groups[1].Value * $(if ($m.Groups[2].Value -match 'g') { 1024 } else { 1 }) }
+}
+# Without -Xmx, Java lets the game use at least its starting size (-Xms).
+$curMB = $(if ($mem.Xmx) { $mem.Xmx } else { $mem.Xms }); $maxMB = $mem.Xmx
 if ($ramGB -ge 30) { $wantMB = 8192 } elseif ($ramGB -ge 15) { $wantMB = 6144 } else { $wantMB = $null }
-Say "  Your PC has about $ramGB GB of RAM; game memory is $(if ($curMB) { "$curMB MB" } else { 'the default' })."
-if (-not $wantMB) { Warn "This PC has under 16 GB of memory. The server's mod list is heavy (about 500 mods and Viewpoint's 3D models), so the game will probably struggle." }
-elseif ($curMB -ne $wantMB) {
-    if ($cur.Success) { $newJson = ([regex]'-Xmx\d+[mMgG]').Replace($newJson, "-Xmx${wantMB}m") }
-    else { $newJson = ([regex]'("vmArgs"\s*:\s*\[)').Replace($newJson, ('$1 "-Xmx' + $wantMB + 'm",'), 1) }
-    $jsonChanged = $true
-    Ok "Game memory set to the recommended $wantMB MB" 
-} else { Ok "Game memory already at $wantMB MB" }
+if (-not $ramGB) { Say "  Windows didn't say how much memory this PC has, so the game's memory setting was left as it is." }
+else {
+    Say "  Your PC has about $ramGB GB of RAM; game memory is $(if ($curMB) { "$curMB MB" } else { 'the default' })."
+    if (-not $wantMB) { Warn "This PC has under 16 GB of memory. The server's mod list is heavy (about 500 mods and Viewpoint's 3D models), so the game will probably struggle." }
+    elseif ($curMB -gt $wantMB) { Ok "Game memory left at $curMB MB, which is more than the recommended $wantMB MB" }
+    elseif ($curMB -eq $wantMB) { Ok "Game memory already at $wantMB MB" }
+    else {
+        if ($mem.Xmx) { $newJson = ([regex]'-Xmx\d+[mMgG]').Replace($newJson, "-Xmx${wantMB}m") }
+        else { $newJson = ([regex]'("vmArgs"\s*:\s*\[)').Replace($newJson, ('$1 "-Xmx' + $wantMB + 'm",'), 1) }
+        $jsonChanged = $true; $maxMB = $wantMB
+        Ok "Game memory set to the recommended $wantMB MB"
+    }
+}
+if ($maxMB -and $mem.Xms -gt $maxMB) {
+    $newJson = ([regex]'-Xms\d+[mMgG]').Replace($newJson, "-Xms${maxMB}m"); $jsonChanged = $true
+    Ok "The game's starting memory (-Xms) was above its maximum, and Java doesn't start like that: lowered to $maxMB MB"
+}
 if ($jsonChanged) {
     try { $null = $newJson | ConvertFrom-Json } catch { Fail "A safety check failed, so ProjectZomboid64.json was NOT changed. $TELL" }
     Backup-Once $json
