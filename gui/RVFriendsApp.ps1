@@ -2634,7 +2634,7 @@ function Start-Setup([switch]$UndoMode) {
     }
     try { $S.Proc = [Diagnostics.Process]::Start($psi) }
     catch { $S.Proc = $null; Add-Detail ("Couldn't start the setup: " + $_.Exception.Message); Show-Problem 'The setup couldn''t start' ('Windows wouldn''t start the setup helper. ' + $_.Exception.Message) 'Start-Setup'; return }
-    $S.WorkStart = Get-Date
+    $S.WorkStart = [DateTime]::UtcNow
     try { [IO.File]::WriteAllText((Join-Path $base 'setup.pid'), "$($S.Proc.Id)|$($S.Proc.StartTime.ToFileTimeUtc())", $utf8NoBom) } catch {}
 }
 function Read-SetupLog {
@@ -2716,7 +2716,7 @@ function Step-Setup {
     $S.Proc = $null
     Remove-Item -LiteralPath (Join-Path $base 'setup.pid'), $S.StopFile -Force -ErrorAction SilentlyContinue
     Add-Detail ''; Add-Detail "(setup finished with code $code)"
-    Write-AppLog "$($mode): ended with code $code after $([math]::Round(((Get-Date) - $S.WorkStart).TotalSeconds, 1)) s"
+    Write-AppLog "$($mode): ended with code $code after $([math]::Round(([DateTime]::UtcNow - $S.WorkStart).TotalSeconds, 1)) s"
     if ($S.Facts.game -and "$($S.Facts.game)".TrimEnd('\') -ne "$($S.Settings.gameDir)".TrimEnd('\')) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
     if ($mode -eq 'undo') {
         if ($code -eq 0) {
@@ -3019,7 +3019,7 @@ $window.Add_ContentRendered({
         # least put the window on top of the others, so it isn't hiding behind them.
         Show-InFront
         if ($openedAs -eq 'Minimized' -or -not $openedActive) { Write-AppLog "start: the window opened as $openedAs, in front: $openedActive; now in front: $($window.IsActive)" }
-        if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(((Get-Date) - (Get-Process -Id $PID).StartTime).TotalSeconds, 1)) s after this process began" }
+        if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(([DateTime]::UtcNow - (Get-Process -Id $PID).StartTime.ToUniversalTime()).TotalSeconds, 1)) s after this process began" }
     } catch {}
 })
 $window.Add_Closing({
