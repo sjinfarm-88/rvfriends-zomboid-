@@ -1862,6 +1862,9 @@ if ($Helper) {
             [IO.File]::WriteAllBytes($heldPng, [Convert]::FromBase64String($picOlder))
             [IO.File]::WriteAllBytes($plainPng, [Convert]::FromBase64String($picPlain))
             function Read-Pic($path) { if (Test-Path -LiteralPath $path) { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) }; return '' }
+            $deepPng = Join-Path $jackets 'Masks\Vest\Front.png'
+            New-Item -ItemType Directory -Path (Split-Path $deepPng -Parent) -Force | Out-Null
+            [IO.File]::WriteAllBytes($deepPng, [Convert]::FromBase64String($picOlder))
             $nreLua = Join-Path $fakeWs '3790452346\mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
             Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.suspended = false`r`nreturn Scan`r`n"
             $nreOurs = Join-Path $nreLua 'NRE_zz_RVFriends_NoPanelScan.lua'
@@ -1966,6 +1969,7 @@ if ($Helper) {
             Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*1 image(s) couldn't be re-saved*" 'a mask picture that another program holds open: the setup says so and carries on'
             Check ((Read-Pic $heldPng) -eq $picOlder) 'that picture was left as it was'
+            Check ([IO.File]::ReadAllBytes($deepPng)[24] -eq 8 -and (Read-Pic ($deepPng + '.pre-vp017-backup')) -eq $picOlder) 'a mask picture in a folder below a mask folder was saved again too'
             Check ($res.Details -like "*Spongie's Open Jackets isn't downloaded yet*" -and $res.Details -like "*Every Texture Optimized isn't downloaded yet*" -and $res.Details -notmatch 'Workshop item \d+ isn') 'the clothing mods that are not on this PC yet are called by their names in the details'
 
             $second = @($res.Details -split '==== run 2')[-1]

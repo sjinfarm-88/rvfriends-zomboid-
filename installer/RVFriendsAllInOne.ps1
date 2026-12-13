@@ -885,8 +885,8 @@ foreach ($it in $PNG_ITEMS.Keys) {
     $root = Mod-Dir $it $PNG_ITEMS[$it]
     if (-not $root) { continue }
     $seen++
-    foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File -Filter *.png -ErrorAction SilentlyContinue)) {
-        if ($f.DirectoryName.Substring($root.Length) -notmatch '(?i)mask') { continue }
+    $maskDirs = @(Get-ChildItem -LiteralPath $root -Recurse -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName.Substring($root.Length) -match '(?i)mask' })
+    foreach ($f in @($maskDirs | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -File -Filter *.png -ErrorAction SilentlyContinue })) {
         try {
             $hdr = New-Object byte[] 29
             $fs = [IO.File]::OpenRead($f.FullName); try { $null = $fs.Read($hdr, 0, 29) } finally { $fs.Close() }
