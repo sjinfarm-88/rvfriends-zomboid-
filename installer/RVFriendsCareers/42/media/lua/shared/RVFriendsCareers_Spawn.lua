@@ -118,7 +118,8 @@ R.give = give
 local function nearestSite(sites, x, y)
     local best, bd = nil, nil
     for _, s in ipairs(sites) do
-        local d = (s[1] - x) ^ 2 + (s[2] - y) ^ 2
+        local dx, dy = s[1] - x, s[2] - y
+        local d = dx * dx + dy * dy
         if not bd or d < bd then best, bd = s, d end
     end
     return best
@@ -130,11 +131,14 @@ local function fillRegion(region)
     if type(home) ~= "table" or #home == 0 then return 0 end
     local n = 0
     for key, start in pairs(R.starts) do
-        local list = {}
+        local list, listed = {}, {}
         for _, h in ipairs(home) do
             if type(h) == "table" and h.posX and h.posY and not h.worldX then
                 local s = nearestSite(start.sites, h.posX, h.posY)
-                if s then list[#list + 1] = { posX = s[1], posY = s[2], posZ = s[3] or 0 } end
+                if s and not listed[s] then
+                    listed[s] = true
+                    list[#list + 1] = { posX = s[1], posY = s[2], posZ = s[3] or 0 }
+                end
             end
         end
         if #list > 0 then
