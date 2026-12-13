@@ -162,7 +162,7 @@ function Get-SteamPath {
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') {
         try {
             $reg = Get-ItemProperty -Path $key -ErrorAction Stop
-            foreach ($n in 'SteamPath', 'InstallPath') { if ($reg.$n -and (Test-Path $reg.$n)) { return [IO.Path]::GetFullPath(($reg.$n -replace '/', '\')) } }
+            foreach ($n in 'SteamPath', 'InstallPath') { if ($reg.$n -and (Test-Path -LiteralPath $reg.$n)) { return [IO.Path]::GetFullPath(($reg.$n -replace '/', '\')) } }
         } catch {}
     }
     return $null
@@ -173,7 +173,7 @@ function Get-GameFolder($steam) {
         $libs += $steam
         $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
         if (Test-Path -LiteralPath $vdf) {
-            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) { $libs += ($m.Groups[1].Value -replace '\\\\', '\') }
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) { $libs += ($m.Groups[1].Value -replace '\\\\', '\') }
         }
     }
     foreach ($l in $libs) {
