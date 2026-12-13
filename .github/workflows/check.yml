@@ -3,9 +3,9 @@
 # first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
 # work, every control must have a name for screen readers and be reachable with the keyboard, the whole
 # setup and undo must work against a pretend Steam library, the host PC's add-on for the game must keep
-# a stand-in server from stopping on its own unread error messages, and the host PC's Host a game button
-# must start a stand-in game the right way, with that add-on. Pictures of every screen are kept with the
-# run ("screens").
+# a stand-in server from stopping on its own unread error messages, and on the host PC both Play and
+# Host a game must start a stand-in game the right way, with that add-on, while a player's Play must
+# still ask Steam. Pictures of every screen are kept with the run ("screens").
 name: Check the app
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
         run: ./tools/check.ps1 -HostAgent
       # Last on purpose: it writes stand-in notes into Steam's corner of the registry (and removes them),
       # and the step before it needs a PC without Steam.
-      - name: The host PC's Host a game button, against a stand-in game and a stand-in Steam
+      - name: Play and Host a game on the host PC, and a player's Play, against a stand-in game and a stand-in Steam
         if: ${{ !cancelled() }}
         shell: powershell
         run: |

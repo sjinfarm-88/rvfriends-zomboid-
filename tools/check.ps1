@@ -29,25 +29,29 @@
 #      and checks every file the setup should have changed or put back. It runs the real setup helper, so
 #      it refuses to run on a PC that has Steam (it is meant for GitHub's test PC).
 #      -HelperShots <folder> also saves a picture of the screen each run ended on.
-#  10. -HostStart: the Host a game button of the PC that hosts the server. On a PC without Steam it builds
-#      a stand-in game and a stand-in Steam (two small programs that write down how they were started;
-#      the stand-in Steam also keeps Steam's notes in the registry the way the real one does) and presses
-#      the button by its name: a player's PC has no such button; on the host PC, with someone logged in
-#      to Steam, it starts the game in the game folder with JDK_JAVA_OPTIONS set for that one process
-#      (a program that the game starts sees it too) and with the host add-on of 11 on its start line:
-#      one option for Java and then a lone "--", from the app's own copy of the jar; the stand-in game
-#      has a real Java of its own in jre64 (a copy of the Java kit in JAVA_HOME), on which the app tries
-#      the add-on out first, and what the PC itself holds in _JAVA_OPTIONS doesn't mislead that try-out;
-#      with a Java that can't load add-ons, or a jar that isn't ours, the game is started without the
-#      add-on and the screen says what to do if the server stops; it is switched off while the game is
-#      open; with Steam open but nobody logged in the app waits, then asks, and starts only when told;
-#      with Steam closed it opens Steam first, doesn't take what a Steam closed by force left behind for
-#      a login, and starts the game by itself once someone is logged in; without Steam's program, or
-#      without ZombieBuddy's files in the game folder, it explains instead of starting anything; and
-#      last, from the button to a server that gets through: the game is then the stand-in starter with
-#      the stand-in game and server of 11, and hosting in it finishes with the add-on and stops after
-#      15 downloads without it. It writes stand-in notes into Steam's corner of the registry (and
-#      removes them), so it refuses to run on a PC that has Steam.
+#  10. -HostStart: Play and Host a game on the PC that hosts the server, and Play on a player's PC. On a
+#      PC without Steam it builds a stand-in game and a stand-in Steam (two small programs that write
+#      down how they were started; the stand-in Steam also keeps Steam's notes in the registry the way
+#      the real one does), tells Windows to hand steam:// links to a third stand-in, and presses the
+#      buttons by their names: a player's PC has no Host a game button, and its Play hands Windows the
+#      link steam://rungameid/108600 and starts nothing itself; on the host PC, with someone logged in
+#      to Steam, Host a game starts the game in the game folder with JDK_JAVA_OPTIONS set for that one
+#      process (a program that the game starts sees it too) and with the host add-on of 11 on its start
+#      line: one option for Java and then a lone "--", from the app's own copy of the jar; Play on the
+#      host PC starts the game in exactly that way too, and never through Steam's link; the stand-in
+#      game has a real Java of its own in jre64 (a copy of the Java kit in JAVA_HOME), on which the app
+#      tries the add-on out first, and what the PC itself holds in _JAVA_OPTIONS doesn't mislead that
+#      try-out; with a Java that can't load add-ons, or a jar that isn't ours, the game is started
+#      without the add-on and the screen says what to do if the server stops; both buttons are switched
+#      off while the game is open; with Steam open but nobody logged in the app waits, then asks, and
+#      starts only when told; with Steam closed it opens Steam first, doesn't take what a Steam closed
+#      by force left behind for a login, and starts the game by itself once someone is logged in;
+#      without Steam's program, or without ZombieBuddy's files in the game folder, it explains instead
+#      of starting anything, names the button that was pressed, and Try again goes on with that one;
+#      and last, from the button to a server that gets through: the game is then the stand-in starter
+#      with the stand-in game and server of 11, and hosting in it finishes with the add-on and stops
+#      after 15 downloads without it. It writes stand-in notes into Steam's corner of the registry and
+#      an entry for steam:// links (and removes them), so it refuses to run on a PC that has Steam.
 #  11. -HostAgent: the small Java add-on that the Host a game button gives the game
 #      (gui\RVFriendsHostAgent.jar, source in hostagent\). The game starts its server as a second
 #      program and reads what that says, but never its error messages; Windows holds 4120 unread bytes of
@@ -605,15 +609,16 @@ function Put-LauncherSettings($path, $classDir, $cacheDir, $more) {
     Put-File $path (($lines -join "`r`n") + "`r`n")
 }
 
-# ---------------------------------------------------------------- 10. Host a game (the host PC's button)
+# ---------------------------------------------------------------- 10. Play and Host a game on the host PC, Play on a player's PC
 if ($HostStart) {
     $valveKey  = 'HKCU:\Software\Valve'
     $steamKey  = 'HKCU:\Software\Valve\Steam'
     $activeKey = 'HKCU:\Software\Valve\Steam\ActiveProcess'
+    $linkKey   = 'HKCU:\Software\Classes\steam'      # this user's entry for what Windows starts for a steam:// link
     $hsBusy = @(Get-Process -Name 'steam', 'ProjectZomboid64' -ErrorAction SilentlyContinue)
     $hsJdk = "$env:JAVA_HOME"
-    if ((Test-Path $steamKey) -or $hsBusy.Count -gt 0) {
-        Bad '-HostStart starts a stand-in Steam and a stand-in game and writes stand-in notes into Steam''s corner of the registry, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
+    if ((Test-Path $steamKey) -or (Test-Path 'Registry::HKEY_CLASSES_ROOT\steam') -or $hsBusy.Count -gt 0) {
+        Bad '-HostStart starts a stand-in Steam and a stand-in game, writes stand-in notes into Steam''s corner of the registry and tells Windows to hand steam:// links to a stand-in, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
     } elseif (-not $hsJdk -or @('bin\java.exe', 'bin\javac.exe', 'bin\instrument.dll', 'bin\server\jvm.dll' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $hsJdk $_)) }).Count -gt 0) {
         Bad '-HostStart needs a Java development kit (JAVA_HOME): the stand-in game gets a Java of its own from it, as the real game has one, the app tries the host add-on out on that Java, and the last case hosts with it. It was skipped.'
     } else {
@@ -628,6 +633,14 @@ if ($HostStart) {
         $hsIni   = Join-Path $hsHome 'Zomboid\Server\RVFriendsSPMP.ini'     # what makes a PC the host PC
         $gameNote = Join-Path $hsGame 'stand-in-game.txt'; $serverNote = Join-Path $hsGame 'stand-in-server.txt'
         $steamNote = Join-Path $hsSteam 'stand-in-steam.txt'; $steamLogin = Join-Path $hsSteam 'stand-in-login.txt'
+        # A player's Play hands Windows the link steam://rungameid/108600, and Windows starts the program
+        # that is entered for steam:// links: on a real PC that is Steam, here a third stand-in, which
+        # writes down the link it was handed. It stays entered through every case below, so that a link
+        # from the host PC's app, which must never use one, would show up as well.
+        $hsLink = Join-Path $hsDir 'Steam Link'
+        $linkExe = Join-Path $hsLink 'steam-link.exe'; $linkNote = Join-Path $hsLink 'stand-in-link.txt'
+        $WANT_LINK_LIKE = '^steam://rungameid/108600/?$'
+        $madeLinkKey = $false; $linkWorks = $false
         $WANT_OPTIONS = '-agentlib:zbNative=policy=deny-new'
         # The reader for the hosted server's error messages (the host add-on, see 11): the app keeps its own
         # copy next to itself and puts it on the game's start line as one option for Java, followed by a
@@ -715,6 +728,19 @@ public static class StandInSteam {
     }
 }
 '@
+        # The stand-in for the program Windows starts for a steam:// link: it writes down what it was handed.
+        $linkSource = @'
+using System;
+using System.IO;
+public static class StandInLink {
+    public static int Main(string[] args) {
+        string told = "argc=" + args.Length + "\r\n";
+        for (int i = 0; i < args.Length; i++) told += "arg" + (i + 1) + "=" + args[i] + "\r\n";
+        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "stand-in-link.txt"), told);
+        return 0;
+    }
+}
+'@
         function Get-StandIns { return @(Get-Process -Name 'steam', 'ProjectZomboid64' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" }) }
         # Tells a stand-in to end (it looks for a file next to itself) and waits until it has.
         function Stop-StandIn($procName, $folder) {
@@ -750,6 +776,16 @@ public static class StandInSteam {
             foreach ($noteLine in @(("" + (Read-All $path)) -split "\r?\n")) { $at = $noteLine.IndexOf('='); if ($at -gt 0) { $note[$noteLine.Substring(0, $at)] = $noteLine.Substring($at + 1) } }
             return $note
         }
+        # The link that Windows handed to the stand-in for Steam's link program since the last look ('' when
+        # it was handed none within $seconds). The note is taken away, so that the next look starts clean.
+        function Take-LinkNote($seconds) {
+            $gotLink = ''
+            if (Wait-File $linkNote $seconds) { $gotLink = "$((Read-Note $linkNote).arg1)" }
+            Invoke-Soon { if (Test-Path -LiteralPath $linkNote) { Remove-Item -LiteralPath $linkNote -Force } }
+            return $gotLink
+        }
+        # Every text on a screen that holds $like (a screen reader's view of it).
+        function Get-Said($handle, $like) { return @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Text' -and $_.Name -like $like }) }
         function Same-Folder($one, $two) { return ([RVFTest.Win32]::Long("$one").TrimEnd('\') -ieq [RVFTest.Win32]::Long("$two").TrimEnd('\')) }
         function Get-Buttons($handle) { return @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Button' }) }
         function Has-Button($handle, $name, $enabled) { return (@(Get-Buttons $handle | Where-Object { $_.Name -eq $name -and $_.Enabled -eq $enabled }).Count -eq 1) }
@@ -791,10 +827,11 @@ public static class StandInSteam {
             else { Check ($shown -ge 1 -and $details -ge 1) "${when}: the screen says what to do if the server stops at ""Downloaded X of Y"", and offers the details" }
         }
         try {
-            New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
             Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
+            Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
             Put-File (Join-Path $hsGame 'ZombieBuddy.jar') 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
             # The stand-in game gets a Java of its own in jre64, as the real game has one: a copy of the kit's
@@ -819,12 +856,41 @@ public static class StandInSteam {
             New-Item -Path $steamKey -Force | Out-Null
             Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
             $offline = "RV Friends - Couldn't check for updates*"
-            $hosting = 'RV Friends - Starting Project Zomboid for hosting*'
+            $hosting = 'RV Friends - Starting Project Zomboid for hosting*'      # the screen after Host a game
+            $playing = 'RV Friends - Starting Project Zomboid...*'               # the screen after Play (a player's PC, and the host PC)
+            # From here on Windows hands steam:// links to the stand-in (an entry of this user's own, taken
+            # away again at the end). First of all: does this PC do that at all?
+            New-Item -Path "$linkKey\shell\open\command" -Force | Out-Null
+            $madeLinkKey = $true
+            Set-ItemProperty -Path $linkKey -Name '(default)' -Value 'URL:steam (a stand-in, made by a test of RV Friends)'
+            Set-ItemProperty -Path $linkKey -Name 'URL Protocol' -Value ''
+            Set-ItemProperty -Path "$linkKey\shell\open\command" -Name '(default)' -Value ('"' + $linkExe + '" "%1"')
+            $linkTrouble = ''
+            try { Start-Process 'steam://rvfriends/test'; $linkTrouble = Take-LinkNote 20; $linkWorks = ($linkTrouble -match '^steam://rvfriends/test/?$') } catch { $linkTrouble = $_.Exception.Message }
+            Check $linkWorks "on this test PC, Windows hands a steam:// link to the stand-in for Steam's link program (it got: '$linkTrouble')"
 
-            # ---- a player's PC: no Host a game button
+            # ---- a player's PC: no Host a game button, and Play asks Steam to start the game, as it always did
             $win = Start-HostApp $offline
             if (-not $win.Seen) { Bad ('a player''s PC: the app should open on "Couldn''t check for updates": ' + (Tell-Window $win)) }
-            else { Check ((Has-Button $win.Handle 'Play' $true) -and (Has-Button $win.Handle 'Try again' $true) -and @(Get-Buttons $win.Handle | Where-Object { $_.Name -like '*Host*' }).Count -eq 0) 'a player''s PC (no server settings file): Play and Try again, and no Host a game button' }
+            else {
+                Check ((Has-Button $win.Handle 'Play' $true) -and (Has-Button $win.Handle 'Try again' $true) -and @(Get-Buttons $win.Handle | Where-Object { $_.Name -like '*Host*' }).Count -eq 0) 'a player''s PC (no server settings file): Play and Try again, and no Host a game button'
+                if (-not $linkWorks) { Bad 'a player''s Play was not pressed: with no program for steam:// links the app could only show its message box' }
+                else {
+                    Check (Press-Button $win.Handle 'Play') 'a player''s PC: Play is pressed'
+                    $after = Wait-AppWindow $hsMark $playing 40
+                    Check ($after.Seen) ('the app says that the game is starting: ' + (Tell-Window $after))
+                    $gotLink = Take-LinkNote 20
+                    Check ($gotLink -match $WANT_LINK_LIKE) "a player's Play asks Steam to start the game: Windows was handed the link steam://rungameid/108600 (it got: '$gotLink')"
+                    Start-Sleep -Seconds 2
+                    Check (-not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) 'and the app itself started neither the game nor Steam there'
+                    if ($after.Seen) {
+                        Show-Uia 'a player''s "Starting Project Zomboid" screen' (Test-Uia $after.Handle); Save-Screen 'host-0-a-players-play'
+                        Check (@(Get-Said $after.Handle '*Steam is opening the game*').Count -ge 1 -and @(Get-Said $after.Handle '*hosting*').Count -eq 0 -and (Has-Button $after.Handle 'How to join' $true)) 'the screen after it is the players'' own: Steam is opening the game, How to join, and not a word about hosting'
+                    }
+                    $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                    Check ($hsLog -like '*play: Play was pressed*' -and $hsLog -notlike '*host:*') 'the app noted that press in its log, and nothing about hosting'
+                }
+            }
             Stop-MarkedApps $hsMark
 
             # ---- the host PC, Steam open with someone logged in: the button starts the game for hosting, at once
@@ -837,15 +903,17 @@ public static class StandInSteam {
                 Show-Uia 'the host PC''s screen' (Test-Uia $win.Handle)
                 Save-Screen 'host-1-button'
                 Check ((Has-Button $win.Handle 'Play' $true) -and (Has-Button $win.Handle 'Host a game' $true)) 'the host PC (it has the server settings file): Play and Host a game'
+                Check (@(Get-Said $win.Handle '*Play and Host a game both start the game ready for hosting*').Count -ge 1) 'and the screen says that both of them start the game ready for hosting'
                 Check (Press-Button $win.Handle 'Host a game') 'Host a game can be pressed by its name, without the mouse'
                 $after = Wait-AppWindow $hsMark $hosting 40
                 Check ($after.Seen) ('Steam shows someone logged in, so the app starts the game at once and says so: ' + (Tell-Window $after))
                 Check-GameStart 'Host a game, Steam open' $WANT_READER ''
                 Check ((Test-Path -LiteralPath $hsJarHome) -and (Hash256 $hsJarHome) -eq $OUR_JARS['gui\RVFriendsHostAgent.jar']) 'the app keeps its own copy of the add-on next to itself (not in app\, which an update replaces while a game may still hold the file)'
                 Check (@(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 1) 'Steam was already open, so the app did not start it again'
+                Check ((Take-LinkNote 3) -eq '') 'and the start was not handed to Steam''s link'
                 if ($after.Seen) { Show-Uia 'the "Starting Project Zomboid for hosting" screen' (Test-Uia $after.Handle); Save-Screen 'host-2-starting'; Check-ReaderNote $after.Handle 'with the reader in the game' $true }
                 $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
-                Check ($hsLog -like '*host: started the game for hosting*' -and $hsLog -like '*host: the game got the reader*') 'the app noted the start, and the reader, in its log'
+                Check ($hsLog -like '*host: Host a game was pressed, Steam is ready*' -and $hsLog -like '*host: started the game for hosting*' -and $hsLog -like '*host: the game got the reader*') 'the app noted the button, the start, and the reader, in its log'
             }
             Stop-MarkedApps $hsMark
 
@@ -857,13 +925,38 @@ public static class StandInSteam {
                 else {
                     Start-Sleep -Seconds 3
                     $said = @(Get-UiaControls $win.Handle | Where-Object { $_.Kind -eq 'Text' -and $_.Name -like '*quit the game first*' })
-                    Check ((Has-Button $win.Handle 'The game is running' $false) -and (Has-Button $win.Handle 'Host a game' $false) -and $said.Count -ge 1) 'while the game is open: Play reads "The game is running", Host a game is switched off, and the screen says to quit the game first'
-                    Check (-not (Press-Button $win.Handle 'Host a game')) 'and Host a game can''t be pressed then'
+                    Check ((Has-Button $win.Handle 'The game is running' $false) -and (Has-Button $win.Handle 'Host a game' $false) -and $said.Count -ge 1) 'while the game is open: Play reads "The game is running", Host a game is switched off, and the screen says to quit the game first if it was started from Steam'
+                    Check (-not (Press-Button $win.Handle 'Host a game') -and -not (Press-Button $win.Handle 'The game is running') -and -not (Press-Button $win.Handle 'Play')) 'and neither of the two buttons can be pressed then'
                     Stop-StandIn 'ProjectZomboid64' $hsGame
                     $back = $false
                     foreach ($try in 1..20) { Start-Sleep -Milliseconds 700; if ((Has-Button $win.Handle 'Play' $true) -and (Has-Button $win.Handle 'Host a game' $true)) { $back = $true; break } }
                     Check $back 'when the game is closed, Play and Host a game come back by themselves'
                 }
+            }
+            Reset-HostCase
+
+            # ---- the host PC, Play: it starts the game in the very same way, ready for hosting, and never through
+            #      Steam's link. (Until 2026.12.13.3 Play asked Steam on the host PC too. A server hosted from a
+            #      game that Steam started gets neither the mods' Java parts nor the reader, and on 2026-12-12
+            #      such a game was used for hosting on the host PC.)
+            Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
+            $win = Start-HostApp $offline
+            if (-not $win.Seen) { Bad ('the host PC, for Play: ' + (Tell-Window $win)) }
+            else {
+                Check (Press-Button $win.Handle 'Play') 'on the host PC, Play is pressed'
+                $after = Wait-AppWindow $hsMark $playing 40
+                Check ($after.Seen) ('Steam shows someone logged in, so the app starts the game at once and says so: ' + (Tell-Window $after))
+                Check-GameStart 'Play on the host PC, Steam open' $WANT_READER ''
+                Check ((Take-LinkNote 3) -eq '') 'and it did not hand the start to Steam''s link (a game that Steam starts hosts without the mods'' Java parts and without the reader)'
+                Check (@(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' }).Count -eq 1 -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 1) 'one game is open, and Steam was not started a second time'
+                if ($after.Seen) {
+                    Show-Uia 'the host PC''s "Starting Project Zomboid" screen after Play' (Test-Uia $after.Handle); Save-Screen 'host-2b-after-play'
+                    Check-ReaderNote $after.Handle 'after Play, with the reader in the game' $true
+                    Check (@(Get-Said $after.Handle '*ready for hosting*').Count -ge 1 -and @(Get-Said $after.Handle '*Steam is opening the game*').Count -eq 0) 'the screen says that this game is ready for hosting (and not that Steam is opening it)'
+                }
+                $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                $sincePlay = $(if ($hsLog -match '(?s)^.*host: Play was pressed, Steam is ready(.*)$') { $Matches[1] } else { '' })
+                Check ($sincePlay -like '*host: started the game for hosting*' -and $sincePlay -like '*host: the game got the reader*' -and $sincePlay -notlike '*play: *') 'the app noted in its log that it was Play, the start, and the reader (and no request to Steam)'
             }
             Reset-HostCase
 
@@ -962,9 +1055,33 @@ public static class StandInSteam {
                 if ($trouble.Seen) {
                     Show-Uia 'the "Open Steam first" screen' (Test-Uia $trouble.Handle); Save-Screen 'host-5-open-steam-first'
                     Check ((Press-Button $trouble.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
+                    # The same with Play. Then Steam's program can be found after all, and Try again goes on
+                    # with what was pressed: the app opens Steam, waits for the login and starts the game, and
+                    # the screen after that is the one that follows Play.
+                    Check (Press-Button $win.Handle 'Play') 'there Play is pressed, with Steam still closed and its program not to be found'
+                    $trouble = Wait-AppWindow $hsMark 'RV Friends - Open Steam first*' 30
+                    Start-Sleep -Seconds 2
+                    Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0 -and (Take-LinkNote 1) -eq '') ('Play asks to open Steam first too: no game without Steam, and nothing handed to Steam''s link: ' + (Tell-Window $trouble))
+                    if ($trouble.Seen) {
+                        Remove-Item -LiteralPath $steamNote, $steamLogin, (Join-Path $hsSteam 'never-login.txt') -Force -ErrorAction SilentlyContinue
+                        Put-File (Join-Path $hsSteam 'login-now.txt') 'yes'
+                        Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
+                        Check (Press-Button $trouble.Handle 'Try again') 'Steam''s program is where the registry says again, and Try again is pressed'
+                        $after = Wait-AppWindow $hsMark $playing 90
+                        Check ($after.Seen) ('the app opens Steam, waits for the login and starts the game, and the screen is the one that follows Play: ' + (Tell-Window $after))
+                        Check-GameStart 'Play, then Try again once Steam''s program is found' $WANT_READER ''
+                        if ((Test-Path -LiteralPath $gameNote) -and (Test-Path -LiteralPath $steamLogin)) {
+                            Check ((Get-Item -LiteralPath $gameNote).LastWriteTimeUtc -gt (Get-Item -LiteralPath $steamLogin).LastWriteTimeUtc -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 1) 'the app started Steam itself, once, and the game only after Steam showed the login'
+                        } else { Bad 'after Try again the stand-in Steam never showed a login, or the game was never started' }
+                        Check ((Take-LinkNote 3) -eq '') 'and all the way nothing was handed to Steam''s link'
+                        $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                        $sinceClosed = $(if ($hsLog -match '(?s)^.*host: Play was pressed, Steam is closed(.*)$') { $Matches[1] } else { '' })
+                        Check ($sinceClosed -like '*host: Steam was closed, so it was started first*host: Steam shows someone logged in now*host: the game got the reader*' -and $sinceClosed -notlike '*Host a game was pressed*') 'the app''s log tells it that way, and names Play throughout'
+                    }
                 }
             }
             Reset-HostCase
+            Stop-StandIn 'steam' $hsSteam
             Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
 
             # ---- ZombieBuddy's files are not in the game folder: explain, start nothing (not even Steam)
@@ -979,7 +1096,16 @@ public static class StandInSteam {
                 Check (-not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) 'and it started neither the game (its server could not have started) nor Steam'
                 if ($trouble.Seen) {
                     Show-Uia 'the "mod loader isn''t in the game folder" screen' (Test-Uia $trouble.Handle); Save-Screen 'host-6-no-loader'
+                    Check (@(Get-Said $trouble.Handle '*Then press Host a game again*').Count -ge 1) 'the screen says to press Host a game again after the repair'
                     Check ((Press-Button $trouble.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
+                    Check (Press-Button $win.Handle 'Play') 'there Play is pressed, with the ZombieBuddy file still missing'
+                    $trouble = Wait-AppWindow $hsMark "RV Friends - The mod loader isn't in the game folder*" 30
+                    Start-Sleep -Seconds 2
+                    Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0 -and (Take-LinkNote 1) -eq '') ('Play explains the same, and starts neither the game nor Steam, nor hands anything to Steam''s link: ' + (Tell-Window $trouble))
+                    if ($trouble.Seen) {
+                        Check (@(Get-Said $trouble.Handle '*Then press Play again*').Count -ge 1 -and @(Get-Said $trouble.Handle '*Host a game again*').Count -eq 0) 'and this time the screen says to press Play again'
+                        Check ((Press-Button $trouble.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game from there too'
+                    }
                 }
             }
             Reset-HostCase
@@ -1047,7 +1173,7 @@ public static class StandInSteam {
                 }
             }
         } catch {
-            Bad "the Host a game test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+            Bad "the Play and Host a game test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
         } finally {
             Stop-MarkedApps $hsMark
             Get-StandIns | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -1055,6 +1181,8 @@ public static class StandInSteam {
             Start-Sleep -Milliseconds 500
             # Only what this test put in the registry (the key wasn't there before; see the check at the top).
             Remove-Item -Path $(if ($hadValve) { $steamKey } else { $valveKey }) -Recurse -Force -ErrorAction SilentlyContinue
+            # And the entry for steam:// links, which wasn't there before either (see the check at the top).
+            if ($madeLinkKey) { Remove-Item -Path $linkKey -Recurse -Force -ErrorAction SilentlyContinue }
             foreach ($n in $hsKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $hsKeep[$n]) }
             Remove-Item -LiteralPath $hsDir -Recurse -Force -ErrorAction SilentlyContinue
         }
