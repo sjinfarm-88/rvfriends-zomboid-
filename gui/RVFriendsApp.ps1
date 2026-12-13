@@ -42,7 +42,6 @@ $BRANCH  = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })     # RVF
 $RAW_URL     = "https://raw.githubusercontent.com/$REPO/$BRANCH"
 $ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
 $PAGE_URL    = "https://github.com/$REPO"
-$PZ_APP  = '108600'
 $MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
 # Starting the game on the host PC (Play and Host a game there; a player's Play asks Steam). The server
 # that the game's Host button starts is a child java.exe; it takes over the game's environment, and
@@ -307,7 +306,7 @@ function Expand-TestText($text, $places) {
 # Reads one test file and checks every field of it. Answers a table. Its Trouble is '' when the file is
 # fine, and otherwise says what is wrong with it (the test is then refused as a whole).
 function Read-TestFile($path, $places) {
-    $one = @{ Id = [IO.Path]::GetFileNameWithoutExtension($path); File = [IO.Path]::GetFileName($path); Path = $path; Sha = ''; Trouble = ''; Title = ''; What = ''; From = ''; UntilText = ''
+    $one = @{ Id = [IO.Path]::GetFileNameWithoutExtension($path); File = [IO.Path]::GetFileName($path); Sha = ''; Trouble = ''; Title = ''; What = ''; From = ''; UntilText = ''
               Sessions = 0; AuthorOn = $true; Ended = $false; GameOptions = @(); ServerOptions = @(); Folders = @(); Steps = @(); ChangesGame = $false; ChangesServer = $false }
     try {
         $bytes = [IO.File]::ReadAllBytes($path)
@@ -1483,9 +1482,9 @@ function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 # State. Handlers change it through this one table.
 $S = @{
     Demo = $isPreview; DemoName = ''; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
-    Local = ''; Remote = ''; Changes = @(); Offline = $false; UndoAfterDownload = $false
+    Local = ''; Remote = ''; Changes = @(); UndoAfterDownload = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
-    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
+    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
     Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
     IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
     Tests = @(); TestsAsked = @(); TestsStart = $null
@@ -2479,7 +2478,7 @@ function Test-OldHelper {
 }
 function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
-    $S.Offline = $false; $S.UndoAfterDownload = $false
+    $S.UndoAfterDownload = $false
     if (Test-OldHelper) {
         Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Busy = $true }
         return
@@ -2492,7 +2491,7 @@ function On-Version($text, $err) {
     $remote = "$text".Trim()
     $S.Local = Get-LocalVersion; Set-VersionText
     if (-not (Test-Version $remote)) {
-        $S.Offline = $true; $S.Remote = ''
+        $S.Remote = ''
         Add-Detail "Couldn't reach GitHub: $err"
         Write-AppLog ('check: no version came from GitHub: ' + (Get-PlainText $err 200))
         Show-Offline
@@ -2589,7 +2588,7 @@ function Start-Setup([switch]$UndoMode) {
     $installer = Join-Path $app 'installer\RVFriendsAllInOne.ps1'
     if (-not (Test-Path -LiteralPath $installer)) { $S.UndoAfterDownload = [bool]$UndoMode; Start-Download; return }
     $S.Mode = $(if ($UndoMode) { 'undo' } else { 'setup' })
-    $S.Fail = ''; $S.Need = ''; $S.Done = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
+    $S.Fail = ''; $S.Need = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
     $S.Notes.Clear()
     $keepGet = ($S.Steps.ContainsKey('get') -and $S.Steps['get'].State -eq 'now')
     if (-not $keepGet) { $S.Lines.Clear(); $C.DetailsBox.Clear() }
@@ -2658,7 +2657,7 @@ function Read-SetupLine($line) {
         'WARN' { Add-Detail "  [!]  $rest"; if (-not $S.Notes.Contains($rest)) { [void]$S.Notes.Add($rest) } }
         'FAIL' { Add-Detail "  [X]  $rest"; $S.Fail = $rest }
         'NEED' { $S.Need = $rest }
-        'DONE' { $S.Done = $rest }
+        'DONE' { }
         'FACT' { $j = $rest.IndexOf('|'); if ($j -gt 0) { $S.Facts[$rest.Substring(0, $j)] = $rest.Substring($j + 1) } }
         'PROGRESS' {
             $nums = $rest -split '\|'
