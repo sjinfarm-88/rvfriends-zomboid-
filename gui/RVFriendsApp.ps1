@@ -2987,15 +2987,15 @@ $timer.Interval = [TimeSpan]::FromMilliseconds(250)
 $timer.Add_Tick({
     try {
         $S.Tick++
-        Step-Web
-        Step-Setup
-        Step-AutoTest
+        Invoke-Safe 'Step-Web'
+        Invoke-Safe 'Step-Setup'
+        Invoke-Safe 'Step-AutoTest'
         Place-Actions
         if ($S.Tick % 8 -eq 0 -and $S.View -and -not $S.Proc) {
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
-            elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Start-Setup }
-            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Start-Check }
-            elseif ($S.View.WaitForSteam) { Step-HostSteam }
+            elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Invoke-Safe 'Start-Setup' }
+            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Invoke-Safe 'Start-Check' }
+            elseif ($S.View.WaitForSteam) { Invoke-Safe 'Step-HostSteam' }
             elseif ($S.View.PrimaryDo -eq 'Do-Install' -and $S.Tick % 16 -eq 0) { Fill-Checks }
         }
     } catch {
