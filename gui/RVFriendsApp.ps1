@@ -1788,7 +1788,7 @@ function Show-UpdateReady {
     Fill-Changes
     Show-View @{ Icon = 'update'; Title = 'An update is ready'
         Body = 'Trevor changed the server setup. Update before you play, so your game matches the server.'
-        Cards = @('Changes'); Primary = '_Update now'; PrimaryDo = 'Do-Update'; Secondary = 'Play _without updating'; SecondaryDo = 'Do-PlayAnyway'
+        Cards = @('Changes'); Primary = '_Update now'; PrimaryDo = 'Do-Update'; Secondary = 'Play _without updating'; SecondaryDo = 'Do-Play'
         Foot = "Updating usually takes a minute or two. If you skip it, you may not be able to join until you update." }
 }
 function Show-Working($title, $body) {
@@ -2748,6 +2748,10 @@ function Do-PickGame {
 # one any more.
 function Do-Play {
     if ($S.Demo) { return }
+    if ((Test-GameRunning) -and $S.View.PrimaryDo -ne 'Do-Play') {
+        [void][System.Windows.MessageBox]::Show($window, 'Project Zomboid is already running.', 'RV Friends', 'OK', 'Information')
+        return
+    }
     if ($S.IsHost) {
         if ($S.Proc) { return }
         $S.HostFrom = $S.View; $S.HostVia = 'Play'
@@ -2762,7 +2766,6 @@ function Do-Play {
     }
     Show-Playing
 }
-function Do-PlayAnyway { Do-Play }
 function Do-Close { $window.Close() }
 function Do-CopyDetails {
     try { [System.Windows.Clipboard]::SetText((Get-DetailsText)); $C.SecondaryBtn.Content = 'Copied. Paste it in a message to Trevor' }
