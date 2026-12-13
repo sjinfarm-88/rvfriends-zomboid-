@@ -2557,12 +2557,15 @@ function On-Download($ok, $err) {
         if (Test-Path -LiteralPath $newIco) { Copy-Item -LiteralPath $newIco -Destination $icoHome -Force }
         if ((Test-Path -LiteralPath $newApp) -and (Test-Path -LiteralPath $selfHome)) {
             if ((Get-FileHash -LiteralPath $newApp).Hash -ne (Get-FileHash -LiteralPath $selfHome).Hash) {
+                $parseTokens = $null; $parseErrors = $null
+                [void][Management.Automation.Language.Parser]::ParseFile($newApp, [ref]$parseTokens, [ref]$parseErrors)
+                if ($parseErrors -or "$(Get-Content -LiteralPath $newApp -TotalCount 1)" -notlike '# RV Friends app*') { throw 'the app file in the download is not a working copy, so the one on this PC stays as it is' }
                 Copy-Item -LiteralPath $newApp -Destination ($selfHome + '.new') -Force
-                Move-Item -LiteralPath ($selfHome + '.new') -Destination $selfHome -Force
+                [IO.File]::Replace(($selfHome + '.new'), $selfHome, [NullString]::Value)
                 $restart = (Test-AtHome)
             }
         }
-    } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message) }
+    } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message); Write-AppLog ("update: couldn't refresh the app file: " + $_.Exception.Message) }
     if ($restart -and -not $S.UndoAfterDownload) {
         # A newer app came with the update: start it and let it carry on with the setup.
         Add-Detail 'The app was updated too; restarting it.'
