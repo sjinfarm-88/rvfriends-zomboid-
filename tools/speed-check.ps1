@@ -168,7 +168,8 @@ function Update-Sessions($kept, $logFiles) {
     foreach ($logFile in $logFiles) {
         $known = $byLog[$logFile.Name]
         if ($known -and $known.Bytes -eq $logFile.Length) { continue }
-        $byLog[$logFile.Name] = Read-Session $logFile
+        try { $byLog[$logFile.Name] = Read-Session $logFile }
+        catch [IO.IOException] { Write-Output "Left for the next run, the game is moving it: $($logFile.Name)" }
     }
     return @($byLog.Values | Where-Object { $_.Start } | Sort-Object Start | Select-Object -Last $SessionsKept)
 }
