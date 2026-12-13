@@ -2906,6 +2906,9 @@ function Invoke-Safe($what) {
 }
 $C.PrimaryBtn.Add_Click({ Invoke-Safe $S.View.PrimaryDo })
 $C.SecondaryBtn.Add_Click({ Invoke-Safe $S.View.SecondaryDo })
+$C.PrimaryBtn.Add_PreviewMouseLeftButtonDown({ param($src, $ev) if ($ev.ClickCount -gt 1) { $ev.Handled = $true } })
+$C.SecondaryBtn.Add_PreviewMouseLeftButtonDown({ param($src, $ev) if ($ev.ClickCount -gt 1) { $ev.Handled = $true } })
+$window.Add_PreviewKeyDown({ param($src, $ev) if ($ev.IsRepeat -and $ev.Key -eq [System.Windows.Input.Key]::Enter) { $ev.Handled = $true } })
 $C.GuideBtn.Add_Click({ Invoke-Safe 'Show-Guide' })
 $C.SettingsBtn.Add_Click({ Invoke-Safe 'Show-Settings' })
 $C.RecheckBtn.Add_Click({ Invoke-Safe 'Start-Check' })
