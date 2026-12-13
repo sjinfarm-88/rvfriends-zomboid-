@@ -179,7 +179,7 @@ function Test-TbOurs($jar) {
         if ($sha -eq $TB_ORIGINAL_SHA1) { return $false }
         $cls = Read-JarEntry $jar $TB_OLD_FIX_ENTRY
         return [bool]($cls -and (Sha256Bytes $cls) -eq $TB_OLD_FIX_SHA256)
-    } catch { return $false }
+    } catch { return $null }
 }
 function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     $pf = Join-Path $PSScriptRoot "patches\$patchName.json"
@@ -598,13 +598,14 @@ if ($Undo) {
         $tbBak = $tbJar + $SUFFIX
         # A backup only goes back over a jar we changed, and only when it is the author's 1.4.9 file. A newer
         # jar from the author stays as it is; so does a jar whose saved original is from another version.
-        $tbOurs = ((Test-Path -LiteralPath $tbJar) -and (Test-TbOurs $tbJar))
+        $tbOurs = $(if (Test-Path -LiteralPath $tbJar) { Test-TbOurs $tbJar } else { $false })
         if ($tbOurs -and (Test-Path -LiteralPath $tbBak) -and (Sha1 $tbBak) -eq $TB_ORIGINAL_SHA1) {
             Copy-Item -LiteralPath $tbBak -Destination $tbJar -Force
             Ok "Original True Ballistics jar restored"
         }
         elseif ($tbOurs) { Warn "True Ballistics still has our earlier fix inside, because its saved original wasn't found. To get the author's own file back, unsubscribe from True Ballistics in Steam and subscribe again." }
-        if (Test-Path -LiteralPath $tbBak) { Remove-Item -LiteralPath $tbBak -Force }
+        if ($null -eq $tbOurs) { Warn "True Ballistics: its file couldn't be read, so it and its saved original were left as they are." }
+        elseif (Test-Path -LiteralPath $tbBak) { Remove-Item -LiteralPath $tbBak -Force }
     }
     $nreDir = Item-Dir $NRE_ITEM
     if ($nreDir) {
@@ -825,8 +826,9 @@ $tbDir = Item-Dir $TB_ITEM
 $tbJar = $(if ($tbDir) { Join-Path $tbDir 'mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar' } else { $null })
 if (-not $tbJar -or -not (Test-Path -LiteralPath $tbJar)) { Say "  True Ballistics isn't downloaded yet (nothing to do for it here)." }
 else {
-    $tbBak = $tbJar + $SUFFIX
-    if (-not (Test-TbOurs $tbJar)) {
+    $tbBak = $tbJar + $SUFFIX; $tbOurs = Test-TbOurs $tbJar
+    if ($null -eq $tbOurs) { Warn "True Ballistics: its file couldn't be read, so it was left as it is. If the game has trouble with it, unsubscribe from True Ballistics in Steam and subscribe again." }
+    elseif (-not $tbOurs) {
         # The author's own file (1.4.9 or newer). A leftover backup of ours would only confuse a later undo.
         if (Test-Path -LiteralPath $tbBak) { Remove-Item -LiteralPath $tbBak -Force }
         Ok "True Ballistics: the author's own file is in place (the freeze fix is our separate add-on now)"
