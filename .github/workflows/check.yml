@@ -1,13 +1,4 @@
-# Tests every change on GitHub's own PCs before players get it:
-# the scripts must parse in Windows PowerShell 5.1, the app must draw all of its screens, a new player's
-# first start (the download's RVFriends.bat, the app window, the shortcuts, an update of the app itself) must
-# work, every control must have a name for screen readers and be reachable with the keyboard, the whole
-# setup and undo must work against a pretend Steam library, the host PC's add-on for the game must keep
-# a stand-in server from stopping on its own unread error messages, and on the host PC both Play and
-# Host a game must start a stand-in game the right way, with that add-on, while a player's Play must
-# still ask Steam, and the tests that start with the game on the host PC must start with it, end with
-# it and never keep it from starting. Pictures of every screen are kept with the run ("screens" and
-# "screens-host"). The Lua of our own mods is tested on a Linux PC.
+# Tests every change on GitHub's PCs before players get it; what each step proves: docs/MAINTAINING.md, "Tests".
 name: Check the app
 on:
   push:
@@ -24,8 +15,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      # On branches made by Claude the pictures are also printed into the log, because that is the
-      # only place Claude can read them from.
+      # On branches made by Claude the pictures are also printed into the log (the only place Claude can read them).
       - name: Check the scripts and draw every screen
         shell: powershell
         run: ./tools/check.ps1 -Screens "$env:RUNNER_TEMP\screens" -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*')
@@ -48,17 +38,12 @@ jobs:
           name: screens
           path: ${{ runner.temp }}/screens
           if-no-files-found: warn
-  # On a PC of its own: its last step writes stand-in notes into Steam's corner of the registry (and
-  # removes them), and the setup's step in the other job needs a PC without Steam.
   host:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      # The host PC's add-on for the game (gui/RVFriendsHostAgent.jar) is a small Java program, so the
-      # next two steps need a Java kit: one builds and runs the add-on, the other gives the stand-in game
-      # a Java of its own, on which the app tries the add-on out and with which the last case hosts. The
-      # game brings Azul Zulu 25 as its own Java; this takes the same.
+      # The host add-on is Java, so the next two steps need a Java kit; the game brings Azul Zulu 25, so does this.
       - name: A Java kit for the next two steps
         uses: actions/setup-java@v4
         with:

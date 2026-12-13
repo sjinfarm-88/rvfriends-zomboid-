@@ -12,17 +12,13 @@ img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 d.rounded_rectangle([32, 32, S - 32, S - 32], radius=200, fill=GREEN)
 
-# camper body with a sloped cab at the front (right)
 d.rounded_rectangle([150, 330, 700, 680], radius=56, fill=WHITE)
 d.polygon([(660, 430), (790, 430), (874, 560), (874, 680), (660, 680)], fill=WHITE)
 d.rounded_rectangle([640, 600, 874, 680], radius=30, fill=WHITE)
-# roof vent
 d.rounded_rectangle([300, 290, 470, 345], radius=20, fill=WHITE)
-# windows and door
 d.rounded_rectangle([215, 400, 395, 510], radius=22, fill=GREEN)
 d.rounded_rectangle([450, 400, 590, 640], radius=22, fill=GREEN)
 d.polygon([(690, 462), (772, 462), (832, 556), (690, 556)], fill=GREEN)
-# ground line and wheels
 d.rounded_rectangle([130, 668, 894, 700], radius=16, fill=WHITE)
 for cx in (300, 730):
     d.ellipse([cx - 92, 608, cx + 92, 792], fill=DARK)
