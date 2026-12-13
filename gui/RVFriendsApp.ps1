@@ -2466,10 +2466,10 @@ function Test-OldHelper {
     # A setup helper from a window that was closed mid-way may still be finishing its step.
     $f = Join-Path $base 'setup.pid'
     if (-not (Test-Path -LiteralPath $f)) { return $false }
-    $id = 0
-    if ([int]::TryParse((Read-Text $f), [ref]$id)) {
-        $old = Get-Process -Id $id -ErrorAction SilentlyContinue
-        if ($old -and $old.ProcessName -like 'powershell*') { return $true }
+    $saved = @((Read-Text $f) -split '\|')
+    $id = 0; $began = [long]0
+    if ($saved.Count -eq 2 -and [int]::TryParse($saved[0], [ref]$id) -and [long]::TryParse($saved[1], [ref]$began)) {
+        try { if ((Get-Process -Id $id -ErrorAction Stop).StartTime.ToFileTimeUtc() -eq $began) { return $true } } catch {}
     }
     Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
     return $false
@@ -2613,7 +2613,7 @@ function Start-Setup([switch]$UndoMode) {
     try { $S.Proc = [Diagnostics.Process]::Start($psi) }
     catch { $S.Proc = $null; Add-Detail ("Couldn't start the setup: " + $_.Exception.Message); Show-Problem 'The setup couldn''t start' ('Windows wouldn''t start the setup helper. ' + $_.Exception.Message) 'Start-Setup'; return }
     $S.WorkStart = Get-Date
-    try { [IO.File]::WriteAllText((Join-Path $base 'setup.pid'), "$($S.Proc.Id)", $utf8NoBom) } catch {}
+    try { [IO.File]::WriteAllText((Join-Path $base 'setup.pid'), "$($S.Proc.Id)|$($S.Proc.StartTime.ToFileTimeUtc())", $utf8NoBom) } catch {}
 }
 function Read-SetupLog {
     if (-not (Test-Path -LiteralPath $S.Log)) { return }

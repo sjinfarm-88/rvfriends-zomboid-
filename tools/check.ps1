@@ -506,10 +506,13 @@ if ($FirstStart) {
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
                 $goneDrive = @('Q', 'R', 'T', 'V', 'W', 'X', 'Y', 'Z' | Where-Object { -not (Test-Path -LiteralPath ($_ + ':\')) })[0]
                 if ($goneDrive) { Put-File (Join-Path $fsBase 'settings.json') ('{ "zoom": 1.0, "gameDir": "' + $goneDrive + ':\\SteamLibrary\\steamapps\\common\\ProjectZomboid", "desktopLink": true }') }
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID"
                 Start-Process -FilePath $useLnk
                 $next = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
                 if ($goneDrive) { Check $next.Seen "a saved game folder on a drive this PC does not have ($($goneDrive):) did not keep the app from its first screen" }
+                Check ($next.Seen -and -not (Test-Path -LiteralPath $fsPid)) 'a setup.pid left with the number of another PowerShell that is running (this test) did not hold the app up, and the app cleared it away'
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
                 else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
@@ -531,10 +534,13 @@ if ($FirstStart) {
                 $fsLog = Join-Path $fsBase 'app-log.txt'
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID|1"
                 Start-Process -FilePath $useLnk
                 $older = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 if (-not $older.Seen) { Bad ('the older app copy started from the shortcut: ' + (Tell-Window $older)) }
                 else {
+                    Check (-not (Test-Path -LiteralPath $fsPid)) 'a setup.pid with that number and a start time that is not that process''s own did not hold the app up either'
                     Show-Uia 'the real Welcome screen' (Test-Uia $older.Handle)
                     Check (Press-Button $older.Handle 'Install') 'the Install button can be pressed by its name, without the mouse'
                     # The setup can't find the game on this PC, so a restarted app that carried on ends on that question.
