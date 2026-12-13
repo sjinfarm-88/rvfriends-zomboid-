@@ -1,0 +1,40 @@
+/*
+    RVFriends Fixes: Franklin New Valuline Cargo Van (fhq92EconolinePanel) size fix.
+
+    Motorious Zone Interiors (MZInteriors, Workshop 3826175971, update of 2026-11-28) replaces each
+    Motorious Zone car's body with its own copy (model MZL_<car>_Body, plus _Hood and _Bay parts) and
+    gives that copy the scale of the car's original model. For this one van it used scale 1, but the
+    van's own model in Motorious Zone 42.15 has scale 0.43 (its vehicle script uses 1.82 instead of
+    the 0.79 its sister vans use). So the body, hood and engine bay were drawn 1.82 / 0.79 = 2.3 times
+    too big, while its glass and interior (MZG_073, MZI_073, both 0.43) and its physics were right.
+
+    These blocks load after MZInteriors (RVFriendsFixes is below it on the mod list) and give the three
+    models the van's own scale. Mesh, shader and texture are as in MZInteriors. Only these three
+    models change; all 240 other cars of that mod already had the right scale (checked 2026-12-13).
+*/
+module Base
+{
+	model MZL_fhq92EconolinePanel_Body
+	{
+		mesh = vehicles/MZL_fhq92EconolinePanel_body|Body_mesh,
+		shader = vehicle_multiuv,
+		invertX = FALSE,
+		scale = 0.43,
+	}
+	model MZL_fhq92EconolinePanel_Hood
+	{
+		mesh = vehicles/MZL_fhq92EconolinePanel_hood|Hood_mesh,
+		shader = mzl_multiuv,
+		static = FALSE,
+		invertX = FALSE,
+		scale = 0.43,
+	}
+	model MZL_fhq92EconolinePanel_Bay
+	{
+		mesh = vehicles/MZL_fhq92EconolinePanel_bay|Bay_mesh,
+		texture = vehicles/MZL_Bay_Diesel,
+		shader = basicEffect,
+		invertX = FALSE,
+		scale = 0.43,
+	}
+}

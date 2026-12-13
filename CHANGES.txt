@@ -1,3 +1,7 @@
+2026.12.13.2  The Franklin New Valuline Cargo Van is the right size again
+  - You need this update to join: the fix is in Trevor's fix mod (RVFriendsFixes), and every player's game needs it
+  - The Motorious Zone cargo van (Franklin New Valuline Cargo Van) was drawn more than twice its size, towering over other cars and putting giant walls around you when you walked up to it. It now looks like its sister vans
+  - The cause was the Motorious Zone Interiors mod: it gives every Motorious car its own body copy, and for this one van it used the wrong size. Only how the van looks changes; how it drives and where it bumps into things was already right
 2026.12.13.1  The reload diagnostics mod comes off the list
   - You need this update to join: "RVFriends Reload Trace" is no longer on the server's mod list
   - It did its job: it found the cause of the pump shotgun rounds bug, which 2026.12.12.8 fixed. The setup removes it from your mods folder
