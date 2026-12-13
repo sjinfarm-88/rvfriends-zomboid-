@@ -1862,6 +1862,9 @@ if ($Helper) {
             [IO.File]::WriteAllBytes($heldPng, [Convert]::FromBase64String($picOlder))
             [IO.File]::WriteAllBytes($plainPng, [Convert]::FromBase64String($picPlain))
             function Read-Pic($path) { if (Test-Path -LiteralPath $path) { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) }; return '' }
+            $nreLua = Join-Path $fakeWs '3790452346\mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.suspended = false`r`nreturn Scan`r`n"
+            $nreOurs = Join-Path $nreLua 'NRE_zz_RVFriends_NoPanelScan.lua'
 
             # ---- a game file is missing: a real problem, shown with what to do
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
@@ -1966,6 +1969,7 @@ if ($Helper) {
 
             $second = @($res.Details -split '==== run 2')[-1]
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
+            Check ((Test-Path -LiteralPath $nreOurs) -and (Hash256 $nreOurs) -eq (Hash256 (Join-Path $tmp 'app\installer\NRE_zz_RVFriends_NoPanelScan.lua')) -and (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created')) -and $second -like '*Elevators panel-scan fix already in place*') 'the elevators fix: our Lua file is in Nick''s Rideable Elevators, and the second run found it there'
 
             $classBefore = 'ORIGINAL-CLASS-BYTES-0123456789'; $classAfter = 'ORIGINAL-patched!-0123456789'
             Put-Zip $uiJar 'vpui/VP.class' $classBefore @{ 'vpui/Other.class' = 'another class of the mod' }
@@ -1998,6 +2002,7 @@ if ($Helper) {
             Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
             Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
+            Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
 
             $answerFile = Join-Path $tmp 'approve-java.txt'
             Put-File $answerFile 'no'
@@ -2049,7 +2054,9 @@ if ($Helper) {
             Put-File $apprFile $apprNewer
             Put-File $tbJar 'not a jar any more'
             Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.paused = false`r`nreturn Scan`r`n"
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Nick's Rideable Elevators has changed, so its panel-scan fix may no longer work. Tell Trevor.*" 'Nick''s Rideable Elevators changes while our Lua file is in it: the screen says that the fix may no longer work'
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'

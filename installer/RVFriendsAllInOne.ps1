@@ -866,8 +866,9 @@ else {
     $src = Join-Path $PSScriptRoot $NRE_PATCH
     $scan = Join-Path $luaDir 'NRE_Scan.lua'
     if (-not (Test-Path -LiteralPath $src)) { Fail-Missing $NRE_PATCH }
-    if ((Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $src).Hash)) { Ok "Elevators panel-scan fix already in place" }
-    elseif (-not (Test-Path -LiteralPath $scan) -or -not (Select-String -LiteralPath $scan -SimpleMatch 'Scan.suspended' -Quiet)) { Warn "Nick's Rideable Elevators has changed, so its panel-scan fix was skipped. Tell Trevor." }
+    $inPlace = (Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $src).Hash)
+    if (-not (Test-Path -LiteralPath $scan) -or -not (Select-String -LiteralPath $scan -SimpleMatch 'Scan.suspended' -Quiet)) { Warn "Nick's Rideable Elevators has changed, so its panel-scan fix $(if ($inPlace) { 'may no longer work' } else { 'was skipped' }). Tell Trevor." }
+    elseif ($inPlace) { Ok "Elevators panel-scan fix already in place" }
     else {
         Backup-Once $dst
         Copy-Item -LiteralPath $src -Destination $dst -Force
