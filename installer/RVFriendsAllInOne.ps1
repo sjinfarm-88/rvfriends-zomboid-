@@ -780,7 +780,8 @@ if ($maxMB -and $mem.Xms -gt $maxMB) {
     Ok "The game's starting memory (-Xms) was above its maximum, and Java doesn't start like that: lowered to $maxMB MB"
 }
 if ($jsonChanged) {
-    try { $null = $newJson | ConvertFrom-Json } catch { Fail "A safety check failed, so ProjectZomboid64.json was NOT changed. $TELL" }
+    $sound = $false; try { $sound = [bool](($newJson | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative') } catch { }
+    if (-not $sound) { Fail "A safety check failed, so ProjectZomboid64.json was NOT changed. $TELL" }
     Backup-Once $json
     [IO.File]::WriteAllText($json, $newJson, $utf8NoBom)
     Ok "Updated ProjectZomboid64.json (Play button)"
