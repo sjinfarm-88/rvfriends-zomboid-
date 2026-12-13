@@ -1,60 +1,7 @@
-# RVFriends ALL-IN-ONE setup for Project Zomboid (RVFriendsSPMP playset, Viewpoint 0.1.7)
-# 2026-11-21: copy of the Tomb A-Life installer for Trevor's SP-turned-multiplayer list.
-# 2026-12-12: one-click version. No second run, no ZombieBuddy pop-ups (one question up front),
-# no memory question, and every server mod is ticked in the main-menu Mods list (body and face
-# textures only load at game start). Re-subscribes items Steam dropped on the first try.
-# 2026-12-12 later: also copies the bundled local mod RVFriendsFixes (3D barricades + right-click
-# ashes menu fix, not on the Workshop) into Zomboid\mods, and leaves the main-menu Mods list alone
-# on the host's own PC (the one with Server\RVFriendsSPMP.ini).
-# Also 12-12: True Ballistics 1.4.9 aim-freeze fix jar and the Elevators no-panel-scan file
-# (stops the two white dots Viewpoint shows and ~7 ms per update indoors), plus Elevators floor sign off.
-# Differences: -UpdateList reads RVFriendsSPMP.ini, and step 6b also sets roofs.perBuilding=false
-# (Viewpoint Roofs first-person crash workaround).
-# 2026-12-12 GitHub version: run by RVFriends.bat (updater/Update.ps1), which downloads the newest copy of
-# this folder from GitHub first. The Interface and True Ballistics fixes are no longer shipped as jars:
-# patches\*.json hold only our changed bytes, applied to the player's own Workshop copy after checking
-# it is the exact version the fix was made for.
-# 2026-12-12 app version: -Gui makes it report to the RV Friends app window (gui\RVFriendsApp.ps1) through
-# a log file. It never asks a question; the console setup of the first versions is gone.
-# 2026-12-12 add-on version: the True Ballistics freeze fix is now our own ZombieBuddy add-on
-# (RVFriendsTBFreezeFix, bundled here and copied to Zomboid\mods) instead of a change to True Ballistics'
-# jar. A jar an earlier setup changed is put back to the author's original from its backup.
-# Written for Trevor's group, 2026-11-17. Combines RVFriends-Setup (ZombieBuddy) and
-# Interface-Fix-0.1.7 and adds the mod download and first-launch settings.
-#
-# What it does, step by step (every step is skipped if it is already done, so it is safe
-# to run as many times as you like):
-#   1. Finds Steam and Project Zomboid on any drive.
-#   2. Subscribes you to every Workshop item on Trevor's server (playset-items.txt) and waits
-#      while Steam downloads them. Each item's copy on disk is compared with the Workshop's
-#      "last updated" time (public Steam Web API), so out-of-date copies are re-downloaded even
-#      when Steam hasn't noticed the update yet. It uses the game's own steam_api64.dll, so Steam shows you
-#      as "playing Project Zomboid" while this runs. Nothing else is downloaded.
-#   3. ZombieBuddy (the Java loader Viewpoint needs): copies ZombieBuddy.jar + zbNative.dll from
-#      your Workshop copy into the game folder and adds -agentlib:zbNative to
-#      ProjectZomboid64.json (Play button) and ProjectZomboid64.bat (Alternate Launch).
-#      Optionally sets game memory (-Xmx) to suit your RAM.
-#   4. Viewpoint 0.1.7: moves aside Viewpoint.jar.zbs (a broken signature file that makes
-#      ZombieBuddy block Viewpoint with "Invalid signature"; the author's own advice).
-#   5. Viewpoint - Interface: applies our patch (patches\ViewpointUI-*.json) to your ViewpointUI.jar (one-line
-#      fix for Viewpoint 0.1.7). Skipped if the author has updated Interface since.
-#   6. Re-saves clothing mask PNGs in Spongie's Clothing, Spongie's Open Jackets and Every
-#      Texture Optimized that Viewpoint 0.1.7 can't read (it switches off when it meets one).
-#   7. ZombieBuddy approvals: after one yes from you, records the server's Java mods (by their
-#      exact SHA-256 fingerprint, the same thing ZombieBuddy's pop-up asks about) in
-#      %USERPROFILE%\.zombie_buddy\mod_approvals.json, so no pop-ups appear. A changed or new
-#      jar still gets ZombieBuddy's normal pop-up.
-#   8. Settings: main-menu mods (the server's whole mod list, ZombieBuddy first),
-#      Viewpoint's own inventory screen off (so Interface's opens), and Viewpoint Interface
-#      "Interaction style" = Vanilla.
-#
-# Every file it changes is backed up first (.pre-rvfriends-backup next to it).
-# It never touches saves or Steam settings.
-# Undo: RVFriends-Undo.bat. Trevor only: RVFriendsAllInOne.ps1 -UpdateList refreshes playset-items.txt.
+# RV Friends setup helper. The app (gui\RVFriendsApp.ps1) runs it hidden with -Gui at every start,
+# so every step must be safe to repeat. -UpdateList is Trevor's own tool (docs\MAINTAINING.md).
 
 param([switch]$Undo, [switch]$UpdateList, [switch]$NoDownload, [string]$ApproveJava = '', [switch]$FromUpdater,
-      # Used by the RV Friends app window: report progress as "TAG|text" lines in -LogFile, never ask a
-      # question, stop waiting for downloads when -StopFile appears, and use -GameDir if the player picked it.
       [switch]$Gui, [string]$LogFile = '', [string]$StopFile = '', [string]$GameDir = '')
 
 $ErrorActionPreference = 'Stop'
@@ -68,21 +15,21 @@ $SUFFIX   = '.pre-rvfriends-backup'
 $NONE     = '.rvfriends-created'          # marker: the file didn't exist before, undo deletes it
 $GAME_VERSION = '42.22.2'
 $VP017_JAR_SHA1 = '1A7406709BACD46A1E0B0A58C2152F6F1BAEC1A2'
-$TB_ITEM  = '3838190887'                    # True Ballistics (Unofficial Update)
-$TB_ORIGINAL_SHA1 = '4DC88F7B2C31D7E17DF951B2C0838BD87E3B2C78'   # 1.4.9 as Steam ships it
-$TB_FIXED_SHA1    = '6CF935104766A4972E4048D73CC4751A02DAB837'   # 1.4.9 + aim-freeze fix (CrosshairOverride only)
-# Our earlier fix lived in this one class of True Ballistics' jar. The old zip setups copied a whole fixed
-# jar (the SHA-1 above); the GitHub setup rebuilt the class inside the player's own jar, which gives a
-# different jar on every PC, so the class itself is what tells a jar we changed from the author's.
+# True Ballistics: ORIGINAL is 1.4.9 as Steam ships it, FIXED the whole fixed jar the old zip setups copied.
+# A jar our later setups fixed in place differs on every PC, so it is told by the fixed class's SHA-256.
+$TB_ITEM  = '3838190887'
+$TB_ORIGINAL_SHA1 = '4DC88F7B2C31D7E17DF951B2C0838BD87E3B2C78'
+$TB_FIXED_SHA1    = '6CF935104766A4972E4048D73CC4751A02DAB837'
 $TB_OLD_FIX_ENTRY  = 'vtb/aiming/CrosshairOverride.class'
 $TB_OLD_FIX_SHA256 = '4725C1E0F3871B9B4B5F5634BEF46E18D0AB3F0C0A61E12E3E494824F01166BE'
-$NRE_ITEM = '3790452346'                    # Nick's Rideable Elevators
+$NRE_ITEM = '3790452346'
 $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
+# interactStyle counts the entries of Interface's "Interaction style" box from 1: Hold, Scroll, Vanilla.
+# Nick's Rideable Elevators' floor signs rely on its panel scan, which our NoPanelScan file switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
-# Our own mods: bundled next to this script and copied to Zomboid\mods. They are not on the Workshop and
-# they are on the server's mod list, so every player needs them.
+# Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
     @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
@@ -90,14 +37,12 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
     @{ id = 'RVFriendsRecoil';      what = 'recoil with the sights up that stays steady when the game runs slowly' }
 )
-# Our own mods that came off the server's list. The setup removes a folder it put there itself (marker
-# file next to it); on the host's PC, or a folder without the marker, it is left as it is.
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 
-# App window mode: one "TAG|text" line per message. Tags: STEP|key|title, OK, WARN, INFO, FAIL,
-# PROGRESS|done|total, NEED|what, FACT|name|value, DONE|ok or partial or undo.
+# -Gui: one "TAG|text" line per message, read by the app (Read-SetupLine): STEP|key|title, OK, WARN, INFO,
+# FAIL, PROGRESS|done|total, NEED|what, FACT|name|value, DONE|x.
 function Emit($tag, $m) {
     if (-not $Gui -or -not $LogFile) { return }
     $line = "$tag|" + (("$m") -replace '[\r\n]+', ' ').Trim() + "`r`n"
@@ -106,11 +51,13 @@ function Emit($tag, $m) {
 function Stop-Asked { return [bool]($StopFile -and (Test-Path -LiteralPath $StopFile)) }
 function Out-Line($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 function Say($m, $c = 'Gray') { Out-Line $m $c; if ($Gui -and "$m".Trim() -and "$m" -notmatch '^\s*=+\s*$') { Emit 'INFO' $m } }
+# The app shows WARN and FAIL to the player word for word; OK and INFO only go to the details.
 function Ok($m)   { Out-Line "  [OK] $m" 'Green'; Emit 'OK' $m }
 function Warn($m) { Out-Line "  [!]  $m" 'Yellow'; Emit 'WARN' $m }
 $clock = [Diagnostics.Stopwatch]::StartNew(); $part = ''
 function Took { if ($part) { Emit 'INFO' "($part took $([math]::Round($clock.Elapsed.TotalSeconds, 1)) s)" }; $clock.Restart() }
 function Step($m, $key = '') { Took; $script:part = ($m -split ':')[0]; Out-Line ""; Out-Line $m 'Cyan'; Emit 'STEP' "$key|$m" }
+# Exit codes the app reads: 0 done, 1 failed, 2 not finished yet, 3 game folder not found, 4 game is running.
 function Fail($m) {
     if ($Gui) { Emit 'FAIL' $m; exit 1 }
     Say ""
@@ -124,12 +71,8 @@ function Sha1($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA1).Hash.ToUpper(
 $AGAIN      = 'press Try again'
 $KEEP_GOING = 'press Keep going'
 $TELL       = 'Press Copy details and send them to Trevor.'
-# Advice the app window already gives in its own words: details only.
 function Advise($m) { Out-Line "  [!]  $m" 'Yellow'; Emit 'INFO' $m }
-# A file that should have come with the download is gone. The app fetches a fresh copy on Try again.
 function Fail-Missing($what) { Emit 'NEED' 'redownload'; Fail "A part of the setup is missing ($what). Press Try again to download a fresh copy." }
-# A mod that a later step works on isn't on disk yet. While Steam is still downloading, the app window
-# says so itself, so there it only goes in the details.
 function Warn-NotYet($what) {
     if ($allDownloaded) { Warn "$what wasn't found on this PC, so its fix was skipped. Tell Trevor if the game misbehaves." }
     else { Emit 'INFO' "$what isn't downloaded yet; its fix is added once Steam has finished." }
@@ -140,16 +83,11 @@ function Mod-Dir($id, $what) {
     if (-not $dir) { Warn-NotYet $what }
     return $dir
 }
-# Anything unexpected: tell the app window what and where, instead of dying silently in a hidden process.
 trap {
     if ($Gui) { Emit 'FAIL' ("Unexpected error: " + $_.Exception.Message + " (setup line " + $_.InvocationInfo.ScriptLineNumber + ")"); exit 1 }
     break
 }
 
-# ---------------------------------------------------------------- jar fixes from patch files
-# A patch file names one class inside one mod's jar, the SHA-1 of the exact jar it was made for, the
-# SHA-256 of that class before and after, and a list of steps: [0, offset, length] copies bytes from the
-# player's own original class, [1, base64] adds our new bytes. Nothing of the author's jar is shipped.
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 function Sha256Bytes([byte[]]$b) { $s = [Security.Cryptography.SHA256]::Create(); try { return ([BitConverter]::ToString($s.ComputeHash($b))).Replace('-', '') } finally { $s.Dispose() } }
@@ -161,7 +99,6 @@ function Read-JarEntry($jar, $entry) {
         return ,$ms.ToArray()
     } finally { $z.Dispose() }
 }
-# True when this True Ballistics jar carries our earlier in-jar fix (whichever way it got there).
 function Test-TbOurs($jar) {
     try {
         $sha = Sha1 $jar
@@ -171,6 +108,7 @@ function Test-TbOurs($jar) {
         return [bool]($cls -and (Sha256Bytes $cls) -eq $TB_OLD_FIX_SHA256)
     } catch { return $null }
 }
+# Patch ops: [0, offset, length] copies bytes of the player's own class, [1, base64] adds ours.
 function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     $pf = Join-Path $PSScriptRoot "patches\$patchName.json"
     if (-not (Test-Path -LiteralPath $pf)) { Fail-Missing "patches\$patchName.json" }
@@ -194,7 +132,7 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     foreach ($s in @($SUFFIX) + @($oldSuffixes)) { if ($s -and (Test-Path -LiteralPath ($jar + $s))) { $haveBackup = $true } }
     $newJar = $jar + '.rvfriends-new'; $touched = $false
     try {
-        [IO.File]::Open($jar, 'Open', 'ReadWrite', 'None').Dispose()
+        [IO.File]::Open($jar, 'Open', 'ReadWrite', 'None').Dispose()   # fails here, before anything is written, while another program holds the jar open
         Copy-Item -LiteralPath $jar -Destination $newJar -Force
         $fs = [IO.File]::Open($newJar, 'Open', 'ReadWrite')
         $z = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Update)
@@ -227,7 +165,6 @@ function Apply-JarPatch($itemDir, $patchName, $label, $oldSuffixes) {
     Ok "$label`: fix applied to your copy (original kept next to it)"
 }
 
-# Back up a file once. If it doesn't exist yet, leave a marker so Undo knows to delete it.
 function Backup-Once($path) {
     if (Test-Path -LiteralPath $path) {
         $b = $path + $SUFFIX
@@ -251,7 +188,6 @@ function Restore-One($path) {
     }
 }
 
-# ---------------------------------------------------------------- finding Steam and the game
 function Get-SteamPath {
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') {
         try {
@@ -301,7 +237,7 @@ function Find-InLibraries($libs, $relative, $marker) {
 }
 function Item-Dir($id) { return Find-InLibraries $script:libs "steamapps\workshop\content\$PZ_APP\$id" 'mods' }
 
-# ---------------------------------------------------------------- Steam Workshop (via the game's steam_api64.dll)
+# The game's own steam_api64.dll, as app 108600: Steam shows "playing Project Zomboid" until Shutdown.
 $steamCs = @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public static class RVFSteam {
@@ -326,6 +262,7 @@ public static class RVFSteam {
     if (!ok) { InitB s = F<InitB>("SteamAPI_InitSafe"); if (s != null) ok = s(); }
     if (!ok) { InitB s = F<InitB>("SteamAPI_Init"); if (s != null) ok = s(); }
     if (!ok) return "Steam API init failed " + err;
+    // The accessor's name carries the SDK's interface version (v021 in game build 42.22.2).
     for (int v = 21; v >= 14; v--) { P g = F<P>("SteamAPI_SteamUGC_v0" + v.ToString("00")); if (g != null) { ugc = g(); break; } }
     if (ugc == IntPtr.Zero) return "Steam Workshop interface not found";
     rc = F<V>("SteamAPI_RunCallbacks"); sd = F<V>("SteamAPI_Shutdown");
@@ -349,9 +286,7 @@ public static class RVFSteam {
 }
 '@
 
-# When was each item last updated on the Workshop? Public Steam Web API, no key or login needed.
-# Returns @{ id = unix time }. Empty if Steam's web API can't be reached (the check then falls back
-# to Steam's own flags).
+# Public Steam Web API (no key, no login). Returns @{ id = unix time }; empty when it can't be reached.
 function Get-WorkshopTimes($ids) {
     $times = @{}
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -368,7 +303,7 @@ function Get-WorkshopTimes($ids) {
     return $times
 }
 
-# Installed, nothing pending, and (when we know the Workshop's time) not older than the Workshop's copy.
+# GetItemState bits: 1 subscribed, 4 installed, 8 needs update, 16 downloading, 32 download pending.
 function Test-ItemCurrent($id) {
     if ($script:gone -and $script:gone.ContainsKey("$id")) { return $true }
     $u = [uint64]$id
@@ -388,11 +323,11 @@ function Sync-Workshop($pz, $ids) {
             while (-not (Get-Process -Name 'steam' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline -and -not (Stop-Asked)) { Start-Sleep 3 }
             if (-not (Stop-Asked)) { Start-Sleep 20 }
         } else {
-            # No Steam on this PC at all: there is nothing to start, so don't wait for it.
             Warn "Steam wasn't found on this PC. Install Steam, log in to it and install Project Zomboid first."
         }
     }
     $missing = @($ids | Where-Object { -not (Item-Dir $_) })
+    # The Steam API takes the app from these two variables; no steam_appid.txt is needed in the current folder.
     $env:SteamAppId = $PZ_APP; $env:SteamGameId = $PZ_APP
     try {
         if (-not ('RVFSteam' -as [type])) { Add-Type -TypeDefinition $steamCs -Language CSharp }
@@ -404,8 +339,6 @@ function Sync-Workshop($pz, $ids) {
             Ok "All $($ids.Count) mods are already on disk, carrying on."
             return $true
         }
-        # The app window has a screen of its own for this ("Steam isn't ready yet"), so there these lines
-        # only go in the details.
         Emit 'NEED' 'steam'
         Advise "Couldn't talk to Steam ($err)."
         Advise "$($missing.Count) of $($ids.Count) mods aren't downloaded. Make sure Steam is open and logged in, then $KEEP_GOING."
@@ -420,9 +353,8 @@ function Sync-Workshop($pz, $ids) {
         }
         if ($n -gt 0) { Ok "Subscribed to $n new Workshop item(s)." } else { Ok "Already subscribed to all $($ids.Count) items." }
 
-        # Steam's own "needs update" flag is only as fresh as Steam's last look at each item, so it can
-        # say "installed" for a copy that is days old. Ask the Workshop when each item was last updated
-        # and compare that with the copy on disk; anything older gets downloaded again.
+        # Steam's "needs update" flag is only as fresh as Steam's last look at an item (it can be days behind),
+        # so the stamp of each copy on disk is compared with the Workshop's "last updated" time.
         $webClock = [Diagnostics.Stopwatch]::StartNew()
         $script:webTimes = $(if ([RVFSteam]::HasStamp()) { Get-WorkshopTimes $ids } else { @{} })
         if ($script:webTimes.Count -gt 0) {
@@ -440,8 +372,8 @@ function Sync-Workshop($pz, $ids) {
         if ($stale.Count -gt 0) { Say "  Waiting for Steam to download them. The first time this is several GB and can take a while." 'Gray' }
         $last = -1; $lastBytes = 0; $lastChange = Get-Date; $lastRetry = Get-Date; $skipped = $false
         while ($true) {
-            # Every 45 s, ask again for items Steam has gone quiet on. After 3 asks, if Steam still says
-            # its copy is the newest, trust Steam (the Workshop page was edited without a new upload).
+            # Every 45 s ask again for items Steam has gone quiet on. After 3 asks an installed copy is trusted (the
+            # Workshop page was edited without a new upload), and an item the Workshop has no details for is given up.
             if (((Get-Date) - $lastRetry).TotalSeconds -ge 45) {
                 $lastRetry = Get-Date
                 foreach ($id in $ids) {
@@ -482,13 +414,11 @@ function Sync-Workshop($pz, $ids) {
     }
 }
 
-# ---------------------------------------------------------------- start
 if (-not $Gui) { Clear-Host }
 Say "=============================================================" 'Cyan'
 if ($Undo) { Say "  UNDO: RVFriends all-in-one setup" 'Cyan' } else { Say "  RVFriends all-in-one setup for Project Zomboid $GAME_VERSION" 'Cyan' }
 Say "=============================================================" 'Cyan'
 
-# Trevor only: refresh playset-items.txt from his server settings.
 if ($UpdateList) {
     $ini = Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini'
     if (-not (Test-Path -LiteralPath $ini)) { Fail "Couldn't find $ini" }
@@ -531,6 +461,7 @@ $props = Join-Path $zomboidDir 'viewpoint-live.properties'
 $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
+# The host PC: its own mod folders and main-menu list are left alone (the app uses the same test).
 $isHost = Test-Path -LiteralPath (Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini')
 
 $acf = $(if ($pzLib) { Join-Path $pzLib 'steamapps\appmanifest_108600.acf' })
@@ -541,7 +472,6 @@ if ($acf -and (Test-Path -LiteralPath $acf)) {
     Say "  Steam branch: $branch. Trevor is on $GAME_VERSION; the main menu shows your version bottom-left." 'Gray'
 }
 
-# ---------------------------------------------------------------- undo
 if ($Undo) {
     Step "Putting everything back" 'undo'
     $restore = @()
@@ -584,8 +514,6 @@ if ($Undo) {
     if ($tbDir) {
         $tbJar = Join-Path $tbDir 'mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
         $tbBak = $tbJar + $SUFFIX
-        # A backup only goes back over a jar we changed, and only when it is the author's 1.4.9 file. A newer
-        # jar from the author stays as it is; so does a jar whose saved original is from another version.
         $tbOurs = $(if (Test-Path -LiteralPath $tbJar) { Test-TbOurs $tbJar } else { $false })
         if ($tbOurs -and (Test-Path -LiteralPath $tbBak) -and (Sha1 $tbBak) -eq $TB_ORIGINAL_SHA1) {
             Copy-Item -LiteralPath $tbBak -Destination $tbJar -Force
@@ -617,10 +545,8 @@ if ($Undo) {
     exit 0
 }
 
-# The app asks "Approve the server's mods for me" on its Welcome screen and passes the answer here.
 $approve = $ApproveJava -match '^(?i)y'
 
-# ---------------------------------------------------------------- 1. mods
 Step "Step 1 of 7: downloading the server's mods from the Steam Workshop" 'mods'
 $listFile = Join-Path $PSScriptRoot 'playset-items.txt'
 if (-not (Test-Path -LiteralPath $listFile)) { Fail-Missing 'playset-items.txt' }
@@ -638,8 +564,6 @@ Emit 'FACT' "mods|$($serverMods.Count)"
 $allDownloaded = $false
 if ($NoDownload) { Warn "Skipping downloads (-NoDownload)." } else { $allDownloaded = Sync-Workshop $pz $ids }
 
-# 1b. Trevor's own fix mods: not on the Workshop, so they come in this folder and go to Zomboid\mods.
-# They are on the server's mod list, so every player needs them. On the host's PC they are left as they are.
 function Get-TreeHashes($root) {
     $h = @{}
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File)) {
@@ -667,8 +591,7 @@ foreach ($lmod in $LOCAL_MODS) {
         Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
         Ok "Installed Trevor's $lm mod ($($lmod.what)) in Zomboid\mods"
     }
-    # The game's mod layout has a "common" folder next to "42". Ours are empty, and a download can't carry
-    # an empty folder, so it is made here.
+    # The game wants a "common" folder next to "42". Ours are empty, and git can't store an empty folder.
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
 }
@@ -680,12 +603,9 @@ foreach ($rm in $RETIRED_LOCAL_MODS) {
     Ok "Removed the $rm mod: it is no longer on the server's mod list"
 }
 
-# ---------------------------------------------------------------- 2. ZombieBuddy
 Step "Step 2 of 7: ZombieBuddy (lets Viewpoint's Java parts run)" 'loader'
 $zbLibs = Find-InLibraries $libs "steamapps\workshop\content\$PZ_APP\$ZB_ITEM\mods\ZombieBuddy\libs" 'zbNative.dll'
 if (-not $zbLibs) {
-    # While Steam is still downloading this is no failure: the app shows its "not finished yet" screen and
-    # the next run carries on from here.
     if (-not $allDownloaded -and -not $NoDownload) {
         Emit 'INFO' "ZombieBuddy isn't downloaded yet, so the rest of the setup waits until Steam has finished."
         Emit 'DONE' 'partial'; exit 2
@@ -767,7 +687,6 @@ if (Test-Path -LiteralPath $bat) {
     }
 }
 
-# ---------------------------------------------------------------- 3. Viewpoint signature
 Step "Step 3 of 7: Viewpoint 0.1.7 signature fix" 'fixes'
 $vpDir = Mod-Dir $VP_ITEM 'Viewpoint'
 if ($vpDir) {
@@ -781,17 +700,10 @@ if ($vpDir) {
     } else { Warn "Viewpoint has been updated since 0.1.7, so its signature file was left alone. If ZombieBuddy says 'Invalid signature', tell Trevor." }
 }
 
-# ---------------------------------------------------------------- 4. Interface patch
 Step "Step 4 of 7: Viewpoint - Interface fix for Viewpoint 0.1.7" 'fixes'
 $uiDir = Mod-Dir $UI_ITEM 'Viewpoint - Interface'
 if ($uiDir) { Apply-JarPatch $uiDir 'ViewpointUI-for-Viewpoint-0.1.7' 'Viewpoint - Interface' @($OLD_UI_SUFFIX) }
 
-# 4b. True Ballistics: the aim-freeze fix (the game could hang for good when Recoil & ADS's kick threw the
-# gun sight to an impossible spot) used to be a changed class inside True Ballistics' jar. It is now our
-# own add-on, RVFriendsTBFreezeFix, copied to Zomboid\mods in step 1: it changes no file of True
-# Ballistics, so a Steam update of that mod no longer removes the fix. A jar an earlier setup changed goes
-# back to the author's original, from the backup made at the time and only when that backup is the
-# author's 1.4.9 file. Any other jar is left exactly as it is.
 $tbDir = Item-Dir $TB_ITEM
 $tbJar = $(if ($tbDir) { Join-Path $tbDir 'mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar' } else { $null })
 if (-not $tbJar -or -not (Test-Path -LiteralPath $tbJar)) { Say "  True Ballistics isn't downloaded yet (nothing to do for it here)." }
@@ -799,7 +711,7 @@ else {
     $tbBak = $tbJar + $SUFFIX; $tbOurs = Test-TbOurs $tbJar
     if ($null -eq $tbOurs) { Warn "True Ballistics: its file couldn't be read, so it was left as it is. If the game has trouble with it, unsubscribe from True Ballistics in Steam and subscribe again." }
     elseif (-not $tbOurs) {
-        # The author's own file (1.4.9 or newer). A leftover backup of ours would only confuse a later undo.
+        # The author's own file is in place, so a backup an earlier setup left beside it has nothing to restore.
         if (Test-Path -LiteralPath $tbBak) { Remove-Item -LiteralPath $tbBak -Force }
         Ok "True Ballistics: the author's own file is in place (the freeze fix is our separate add-on now)"
     }
@@ -812,9 +724,7 @@ else {
     else { Ok "True Ballistics: still has our earlier fix inside and there is no original to put back, so it was left as it is (it works the same with the add-on)" }
 }
 
-# 4c. Nick's Rideable Elevators: switch off its panel scan (call-button lights). Under Viewpoint those
-# lights show as two white dots sliding along the screen edge, and the scan costs ~7 ms per update
-# indoors. Calling and riding elevators still work. Only added if the mod still has the switch it uses.
+# Under Viewpoint, the elevators' panel scan shows as two white dots and costs about 7 ms per update indoors.
 $nreDir = Mod-Dir $NRE_ITEM "Nick's Rideable Elevators"
 if ($nreDir) {
     $luaDir = Join-Path $nreDir 'mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
@@ -832,7 +742,6 @@ if ($nreDir) {
     }
 }
 
-# ---------------------------------------------------------------- 5. clothing mask PNGs
 Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)" 'fixes'
 Add-Type -AssemblyName System.Drawing
 $fixed = 0; $failed = 0; $seen = 0
@@ -845,6 +754,7 @@ foreach ($it in $PNG_ITEMS.Keys) {
         try {
             $hdr = New-Object byte[] 29
             $fs = [IO.File]::OpenRead($f.FullName); try { $null = $fs.Read($hdr, 0, 29) } finally { $fs.Close() }
+            # Byte 24 of a PNG is its bit depth. Viewpoint 0.1.7 switches itself off when it meets a mask under 8.
             if ($hdr[1] -ne 0x50 -or $hdr[24] -ge 8) { continue }
             $bak = $f.FullName + '.pre-vp017-backup'
             Copy-Item -LiteralPath $f.FullName -Destination $bak -Force
@@ -863,7 +773,6 @@ foreach ($it in $PNG_ITEMS.Keys) {
 if ($fixed -gt 0) { Ok "Re-saved $fixed clothing mask image(s) in a format Viewpoint can read" } elseif ($seen -gt 0) { Ok "Clothing mask images already OK" }
 if ($failed -gt 0) { Warn "$failed image(s) couldn't be re-saved. Viewpoint may switch off near some jackets; tell Trevor." }
 
-# ---------------------------------------------------------------- 6. ZombieBuddy approvals
 Step "Step 6 of 7: ZombieBuddy approvals for the server's Java mods" 'approve'
 function Read-ModInfo($path) {
     $h = @{}
@@ -873,7 +782,7 @@ function Read-ModInfo($path) {
 if (-not $approve) { Warn "You chose to approve the server's mods yourself. The game asks about each one the first time: choose Yes and tick remember." }
 else {
     $want = @{}; foreach ($m in $serverMods) { $want[$m] = $true }
-    $jars = @()   # each: @{ id; item; hash }
+    $jars = @()
     $hashOf = @{}
     foreach ($id in $ids) {
         $root = Item-Dir $id; if (-not $root) { continue }
@@ -894,9 +803,8 @@ else {
             }
         }
     }
-    # Our own add-ons in Zomboid\mods have no Workshop number. ZombieBuddy (checked in 2.3.4) looks a decision
-    # up by the jar's fingerprint alone, so they get an entry too, without that number, and only when the
-    # jar in the mods folder is exactly the one in this download.
+    # ZombieBuddy 2.3.4 looks a decision up by the jar's SHA-256 alone, so our add-ons (no Workshop number)
+    # get an entry too, but only when the jar in Zomboid\mods is byte for byte the bundled one.
     foreach ($lmod in $LOCAL_MODS) {
         if (-not $want.ContainsKey($lmod.id)) { continue }
         $mi = Join-Path $PSScriptRoot "$($lmod.id)\42\mod.info"
@@ -928,7 +836,7 @@ else {
                 continue
             }
             $entry = [ordered]@{ id = $j.id }
-            if ($j.item) { $entry['workshop_id'] = $j.item }     # our own add-ons have none: the field is left out
+            if ($j.item) { $entry['workshop_id'] = $j.item }
             $entry['jar_hash'] = $j.hash; $entry['decision'] = $true; $entry['time'] = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
             [void]$entries.Add([pscustomobject]$entry)
             $added++
@@ -946,11 +854,9 @@ else {
     }
 }
 
-# ---------------------------------------------------------------- 7. settings
 Step "Step 7 of 7: game settings" 'settings'
-# 7a. main-menu mods: the server's whole list, in the server's order, ZombieBuddy first.
-# Body, face and texture mods (Tomb's body, Spongie's customisation, Slop faces) only load when
-# the game starts, so they must be ticked here before joining. Ticking the whole list covers them all.
+# Body, face and texture mods only load when the game starts, so the server's whole list is ticked in
+# the main-menu Mods list before joining, ZombieBuddy first.
 $want = @($serverMods)
 $existing = @(); $mapsBlock = "maps`r`n{`r`n}"
 if (Test-Path -LiteralPath $modsTxt) {
@@ -970,7 +876,6 @@ else {
     Ok "Ticked all $($want.Count) server mods in the main-menu Mods list (your earlier list is backed up)"
 }
 
-# 7b. Viewpoint: its own inventory screen off, so Interface's opens on Tab
 function Set-Prop($file, $key, $value) {
     $lines = @(); if (Test-Path -LiteralPath $file) { $lines = @([IO.File]::ReadAllLines($file)) }
     $found = $false
@@ -985,7 +890,6 @@ $c2 = Set-Prop $props 'inventory.vanillaKeys' 'false'
 if ($c1 -or $c2) { Ok "Viewpoint's own inventory screen turned off (Interface's opens instead)" } else { Ok "Viewpoint inventory settings already set" }
 if (Set-Prop $props 'roofs.perBuilding' 'false') { Ok "Viewpoint Roofs: per-building roofs off (avoids the first-person roof crash)" } else { Ok "Viewpoint roof setting already set" }
 
-# 7c. Viewpoint Interface: Interaction style = Vanilla (Viewpoint 0.1.7's own interaction menu)
 $o = @(); if (Test-Path -LiteralPath $modOpts) { $o = @([IO.File]::ReadAllLines($modOpts)) }
 if ($o -contains $UI_OPTION) { Ok "Viewpoint Interface interaction style already Vanilla" }
 else {
@@ -994,7 +898,6 @@ else {
     [IO.File]::WriteAllLines($modOpts, [string[]]$o, $utf8NoBom)
     Ok "Viewpoint Interface interaction style set to Vanilla"
 }
-# 7d. Nick's Rideable Elevators: floor signs off (they rely on the panel scan switched off in 4c)
 if ($o -contains $SIGN_OPTION) { Ok "Elevators floor signs already off" }
 else {
     Backup-Once $modOpts
@@ -1003,7 +906,6 @@ else {
     Ok "Elevators floor signs turned off"
 }
 
-# ---------------------------------------------------------------- summary
 Took
 Say ""
 $check = $true
