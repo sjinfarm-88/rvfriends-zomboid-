@@ -2145,7 +2145,7 @@ if ($HostAgent) {
             $starterVariable = Run-HaHost 'starter-variable' 40 $HA_START_HOSTING 8 1 $haSpaced 'starter-variable'
             Check ($starterVariable -match 'LAUNCHER set _JAVA_OPTIONS=') 'handed the add-on in the variable _JAVA_OPTIONS instead, the stand-in starter deletes that variable before it starts Java, as the real starter does'
             $javaSawIt = (("" + (Read-All (Join-Path $haDir 'starter-variable-out.txt.err'))) -match 'Picked up _JAVA_OPTIONS') -or ($starterVariable -match 'GAME agent-threads=1')
-            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). That is luck, not a way to hand the add-on over.' }
+            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). Whether the real game''s Java does that too has not been tried, so the Host a game button does not count on it.' }
             else { Check ((Get-StoppedAt $starterVariable) -eq 15 -and $starterVariable -match 'GAME agent-threads=0') "  and Java then starts without the add-on: the server stops after 15 downloads (got $(Get-StoppedAt $starterVariable)). A variable is no way to hand the add-on to the game" }
 
             # --- 6. loaded into a game that is already running, before Host is pressed. This is how the add-on
