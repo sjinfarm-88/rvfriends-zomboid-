@@ -4,8 +4,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$Root = (Resolve-Path -LiteralPath $Root).Path
 
-$LinesOfFilePerCommentLine = 20
+$LinesOfCodePerCommentLine = 20
 $CommentLinesAnyFileMayHave = 2
 $MostCommentLinesInARow = 2
 
@@ -20,7 +21,7 @@ $LanguageByExtension = @{
     '.py'            = 'Python'
     '.yml'           = 'Yaml'
     '.yaml'          = 'Yaml'
-    '.properties'    = 'HashLines'
+    '.properties'    = 'Properties'
     '.gitattributes' = 'HashLines'
 }
 $ZomboidScriptPath = '(^|/)media/scripts/.+\.txt$'
@@ -40,18 +41,18 @@ $TokenPatternByLanguage = @{
     CSharp        = '(?<comment>//[^\n]*|/\*[\s\S]*?(?:\*/|\z))' +
                     '|(?<text>\$?@\$?"(?:""|[^"])*"?|"""[\s\S]*?(?:"""|\z)|' + $DoubleQuoted + '|' + $SingleQuoted + ')'
     Python        = '(?<comment>#[^\n]*)' +
-                    '|(?<text>(?<quotes>"""|'''''')[\s\S]*?(?:\k<quotes>|\z)|' + $DoubleQuoted + '|' + $SingleQuoted + ')'
+                    '|(?<text>(?:(?<![A-Za-z0-9_])(?i:[rbuf]{1,2}))?(?:(?<quotes>"""|'''''')[\s\S]*?(?:\k<quotes>|\z)|' + $DoubleQuoted + '|' + $SingleQuoted + '))'
     Yaml          = '(?m)(?<comment>(?<=^|[ \t])#[^\n]*)' +
                     '|(?<text>' + $DoubleQuoted + "|(?<!\w)'(?:''|[^'\n])*'?)"
     ZomboidScript = '(?<comment>/\*[\s\S]*?(?:\*/|\z))'
     Batch         = '(?im)^[ \t]*@?[ \t]*(?<comment>(?:rem(?=[ \t\r]|$)|::)[^\n]*)'
     HashLines     = '(?m)^[ \t]*(?<comment>#[^\n]*)'
+    Properties    = '(?m)^[ \t]*(?<comment>[#!][^\n]*)'
 }
 
 function Get-LanguageOf([string]$relativePath) {
     if ($relativePath -match $ZomboidScriptPath) { return 'ZomboidScript' }
     $extension = [IO.Path]::GetExtension($relativePath).ToLowerInvariant()
-    if (-not $extension) { $extension = [IO.Path]::GetFileName($relativePath).ToLowerInvariant() }
     return $LanguageByExtension[$extension]
 }
 
@@ -69,12 +70,12 @@ function Get-LineNumberAt($lineStarts, [int]$offset) {
     return -bnot $found
 }
 
-function New-Finding([int]$line, [string]$kind, [string]$text) {
+function New-Finding([int]$line, [int]$start, [string]$kind, [string]$text) {
     $firstLine = ($text -split "`r?`n")[0].Trim()
     if ($firstLine.Length -gt 110) { $firstLine = $firstLine.Substring(0, 107) + '...' }
     $lineCount = ($text.TrimEnd() -split "`n").Count
     if ($lineCount -gt 1) { $firstLine += "  ($lineCount lines)" }
-    return [pscustomobject]@{ Line = $line; LineCount = $lineCount; Kind = $kind; Text = $firstLine }
+    return [pscustomobject]@{ Line = $line; LineCount = $lineCount; Start = $start; Length = $text.Length; Kind = $kind; Text = $firstLine }
 }
 
 function Test-StandsAloneAsStatement([string]$text, $match, [int]$bracketDepth) {
@@ -96,18 +97,18 @@ function Find-CommentsByPattern([string]$text, [string]$language) {
     $bracketDepth = 0
     $scannedUpTo = 0
     foreach ($match in [regex]::Matches($text, $TokenPatternByLanguage[$language])) {
-        if ($match.Groups['comment'].Success) {
-            $comment = $match.Groups['comment']
-            New-Finding (Get-LineNumberAt $lineStarts $comment.Index) 'comment' $comment.Value
-        }
-        elseif ($language -eq 'Python') {
+        if ($language -eq 'Python') {
             $codeBefore = $text.Substring($scannedUpTo, $match.Index - $scannedUpTo)
             $bracketDepth += ($codeBefore -replace '[^(\[{]', '').Length - ($codeBefore -replace '[^)\]}]', '').Length
-            if (Test-StandsAloneAsStatement $text $match $bracketDepth) {
-                New-Finding (Get-LineNumberAt $lineStarts $match.Index) 'docstring (a comment written as a string)' $match.Value
-            }
+            $scannedUpTo = $match.Index + $match.Length
         }
-        $scannedUpTo = $match.Index + $match.Length
+        if ($match.Groups['comment'].Success) {
+            $comment = $match.Groups['comment']
+            New-Finding (Get-LineNumberAt $lineStarts $comment.Index) $comment.Index 'comment' $comment.Value
+        }
+        elseif ($language -eq 'Python' -and (Test-StandsAloneAsStatement $text $match $bracketDepth)) {
+            New-Finding (Get-LineNumberAt $lineStarts $match.Index) $match.Index 'docstring (a comment written as a string)' $match.Value
+        }
     }
 }
 
@@ -124,14 +125,15 @@ function Find-PowerShellComments([string]$text) {
     [void][System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$tokens, [ref]$parseErrors)
     foreach ($token in (Get-TokensWithNested $tokens)) {
         if ($token.Kind -eq 'Comment') {
-            if ($token.Text -match '^#requires\s') { continue }
-            New-Finding $token.Extent.StartLineNumber 'comment' $token.Text
+            $firstOnItsLine = -not $token.Extent.StartScriptPosition.Line.Substring(0, $token.Extent.StartColumnNumber - 1).Trim()
+            if ($firstOnItsLine -and $token.Text -match '^#requires\s') { continue }
+            New-Finding $token.Extent.StartLineNumber $token.Extent.StartOffset 'comment' $token.Text
         }
         elseif ($token.Kind -in 'HereStringLiteral', 'HereStringExpandable') {
             $lineStarts = Get-LineStarts $token.Text
             foreach ($markupComment in [regex]::Matches($token.Text, '<!--[\s\S]*?-->')) {
                 $line = $token.Extent.StartLineNumber + (Get-LineNumberAt $lineStarts $markupComment.Index) - 1
-                New-Finding $line 'XAML comment inside a here-string' $markupComment.Value
+                New-Finding $line ($token.Extent.StartOffset + $markupComment.Index) 'XAML comment inside a here-string' $markupComment.Value
             }
         }
     }
@@ -143,19 +145,21 @@ function Find-Comments([string]$relativePath, [string]$text) {
     $findings = if ($language -eq 'PowerShell') { Find-PowerShellComments $text } else { Find-CommentsByPattern $text $language }
     $signature = $SignatureLineReadByOurPrograms[$relativePath]
     foreach ($finding in $findings) {
-        if ($signature -and $finding.Line -eq 1 -and $finding.Text -ceq $signature) { continue }
+        if ($signature -and $finding.Start -eq 0 -and $finding.Text.StartsWith($signature, [StringComparison]::Ordinal)) { continue }
         $finding | Add-Member -NotePropertyName Path -NotePropertyValue $relativePath -PassThru
     }
 }
 
 function Get-FilesToCheck([string]$root) {
     $tracked = $null
-    if (Test-Path -LiteralPath (Join-Path $root '.git')) {
-        $tracked = & git -C $root ls-files 2>$null
+    if ((Test-Path -LiteralPath (Join-Path $root '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+        $ErrorActionPreference = 'Continue'
+        $tracked = & git -C $root -c core.quotepath=off ls-files 2>$null
         if ($LASTEXITCODE -ne 0) { $tracked = $null }
+        $ErrorActionPreference = 'Stop'
     }
     if ($tracked) { return $tracked }
-    $rootWithSeparator = (Resolve-Path -LiteralPath $root).Path.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+    $rootWithSeparator = $root.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
     Get-ChildItem -LiteralPath $root -Recurse -File -Force |
         Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
         ForEach-Object { $_.FullName.Substring($rootWithSeparator.Length).Replace('\', '/') }
@@ -181,26 +185,43 @@ function Get-RunsOfNeighbouringLines($sortedLines) {
     if ($null -ne $firstLine) { [pscustomobject]@{ FirstLine = $firstLine; Length = $previous - $firstLine + 1 } }
 }
 
-function Find-TooManyComments([string]$relativePath, [string]$text, $findings) {
-    $commentLines = Get-LinesThatCarryAComment $findings
-    $linesThatAreNotBlank = @($text -split "`n" | Where-Object { $_.Trim() }).Count
-    $allowed = [math]::Max($CommentLinesAnyFileMayHave, [int][math]::Floor($linesThatAreNotBlank / $LinesOfFilePerCommentLine))
+function Get-LinesOfCodeCount([string]$text, $findings) {
+    $code = New-Object System.Text.StringBuilder $text
+    foreach ($finding in $findings) {
+        for ($at = $finding.Start; $at -lt $finding.Start + $finding.Length; $at++) {
+            if ($code[$at] -ne "`n") { $code[$at] = ' ' }
+        }
+    }
+    return @($code.ToString() -split "`n" | Where-Object { $_.Trim() }).Count
+}
+
+function Find-TooManyComments([string]$relativePath, [string]$text, $findings, $commentLines) {
+    $linesOfCode = Get-LinesOfCodeCount $text $findings
+    $allowed = [math]::Max($CommentLinesAnyFileMayHave, [int][math]::Floor($linesOfCode / $LinesOfCodePerCommentLine))
     if ($commentLines.Count -gt $allowed) {
-        [pscustomobject]@{ Path = $relativePath; Line = 1
-                           Problem = "$($commentLines.Count) lines carry a comment, $allowed are allowed in a file of $linesThatAreNotBlank lines" }
+        [pscustomobject]@{ Kind = 'TOO MANY'; Path = $relativePath; Line = 1
+                           Problem = "$($commentLines.Count) lines carry a comment, $allowed are allowed for its $linesOfCode lines of code" }
     }
     foreach ($run in (Get-RunsOfNeighbouringLines $commentLines)) {
         if ($run.Length -gt $MostCommentLinesInARow) {
-            [pscustomobject]@{ Path = $relativePath; Line = $run.FirstLine
+            [pscustomobject]@{ Kind = 'TOO MANY'; Path = $relativePath; Line = $run.FirstLine
                                Problem = "$($run.Length) lines in a row carry a comment, at most $MostCommentLinesInARow are allowed" }
         }
+    }
+}
+
+function Find-MissingSignatureLine([string]$relativePath, [string]$text) {
+    $signature = $SignatureLineReadByOurPrograms[$relativePath]
+    if ($signature -and -not $text.StartsWith($signature, [StringComparison]::Ordinal)) {
+        [pscustomobject]@{ Kind = 'MISSING'; Path = $relativePath; Line = 1
+                           Problem = "line 1 must begin with '$signature', because our programs on players' PCs tell a good download by these words" }
     }
 }
 
 $HowToFix = @"
 
 Comments are welcome where they help, and they are kept to a minimum:
-  - a file may carry a comment on 1 line for every $LinesOfFilePerCommentLine of its lines (any file may have $CommentLinesAnyFileMayHave),
+  - a file may carry a comment on 1 line for every $LinesOfCodePerCommentLine lines of its code (any file may have $CommentLinesAnyFileMayHave),
   - and on at most $MostCommentLinesInARow lines in a row.
 How to get a file back under that, without renaming anything in the code:
   - Delete a comment that repeats what the code next to it already shows.
@@ -221,14 +242,16 @@ $problems = @(
         $fullPath = Join-Path $Root $relativePath
         if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) { continue }
         $text = [IO.File]::ReadAllText($fullPath)
+        Find-MissingSignatureLine $relativePath $text
         $findings = @(Find-Comments $relativePath $text)
         if (-not $findings.Count) { continue }
+        $commentLines = Get-LinesThatCarryAComment $findings
         $filesWithComments++
-        $commentLineTotal += (Get-LinesThatCarryAComment $findings).Count
+        $commentLineTotal += $commentLines.Count
         if ($ListEveryComment) {
             foreach ($finding in $findings) { Write-Host ('{0}:{1}: {2}: {3}' -f $finding.Path, $finding.Line, $finding.Kind, $finding.Text) }
         }
-        Find-TooManyComments $relativePath $text $findings
+        Find-TooManyComments $relativePath $text $findings $commentLines
     }
 )
 
@@ -238,13 +261,19 @@ if (-not $problems.Count) {
     exit 0
 }
 
+$TitleByKind = @{ 'TOO MANY' = 'Too many comments'; 'MISSING' = 'A line our programs read is missing' }
 foreach ($problem in $problems) {
-    Write-Output ('TOO MANY  {0}:{1}: {2}' -f $problem.Path, $problem.Line, $problem.Problem)
+    Write-Output ('{0,-8}  {1}:{2}: {3}' -f $problem.Kind, $problem.Path, $problem.Line, $problem.Problem)
     if ($env:GITHUB_ACTIONS) {
-        Write-Output ('::error file={0},line={1},title=Too many comments::{2}. See the end of this log for how to fix it.' -f $problem.Path, $problem.Line, $problem.Problem)
+        Write-Output ('::error file={0},line={1},title={2}::{3}. See the end of this log.' -f $problem.Path, $problem.Line, $TitleByKind[$problem.Kind], $problem.Problem)
     }
 }
+$tooMany = @($problems | Where-Object { $_.Kind -eq 'TOO MANY' })
+$missing = @($problems | Where-Object { $_.Kind -eq 'MISSING' })
 Write-Output ''
-Write-Output ('{0} places in {1} files have more comments than the minimum.' -f $problems.Count, @($problems | Group-Object Path).Count)
-Write-Output $HowToFix
+if ($missing.Count) { Write-Output ('{0} files have lost the first line that our programs read. Put it back as it was.' -f $missing.Count) }
+if ($tooMany.Count) {
+    Write-Output ('{0} places in {1} files have more comments than the minimum.' -f $tooMany.Count, @($tooMany | Group-Object Path).Count)
+    Write-Output $HowToFix
+}
 exit 1

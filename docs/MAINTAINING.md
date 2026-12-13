@@ -181,6 +181,8 @@ The folders these tests make have spaces and brackets in their names (`John Smit
 
 The app's side of this is `-AutoTest <file>` with the variables `RVF_BASE` (the app's folder), `RVF_TEST_PLAN` (the runs: `bare`, `download`, `setup`, `undo`) and `RVF_TEST_GAME` (the game folder to use). `RVFriends.bat`, `RVFriends-Undo.bat` and `updater/Update.ps1` read two variables for the tests as well: `RVF_BASE`, and `RVF_BRANCH` (take the files from another branch or commit than `main`). Players never have these set. What no test here can do is talk to a real Steam or start the real game, so downloads, the final "You're ready to play" and a hosted session are only ever tried on a real PC.
 
+Two more checks run by themselves and have a page of their own, [CHECKS.md](CHECKS.md): GitHub counts the comments in our code on every pull request, and on the host PC every play session's speed is compared with the sessions before it.
+
 ## Jar patches
 
 True Ballistics no longer has one: its fix is the add-on above, and the setup only puts a jar that an earlier version changed back to the author's original (`Test-TbOurs` in the installer recognises ours).

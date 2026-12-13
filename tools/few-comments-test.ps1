@@ -21,7 +21,7 @@ Write-Output $colour#notacomment
     }
     @{
         Path     = 'dirty/tool.ps1'
-        Expected = @(1, 2, 5, 9)
+        Expected = @(1, 2, 5, 9, 12)
         Text     = @'
 # heading
 <# a block
@@ -34,6 +34,7 @@ $window = @"
   MARKUP a note for the next editor -->
 </Grid>
 "@
+$count = 1 #requires a recount
 '@.Replace('MARKUP', $markupCommentOpen)
     }
     @{
@@ -47,7 +48,7 @@ $ready = $true
     }
     @{
         Path     = 'gui/RVFriendsApp.ps1'
-        Expected = @(1)
+        Expected = @()
         Text     = @'
 # RV Friends app for Project Zomboid.
 $ready = $true
@@ -149,7 +150,7 @@ print(
     }
     @{
         Path     = 'tools/dirty.py'
-        Expected = @(1, 2, 5, 7)
+        Expected = @(1, 2, 5, 7, 8, 12, 14, 15, 16)
         Text     = @'
 # heading
 """Module docstring."""
@@ -158,6 +159,15 @@ def area(width, height):
     """Docstring
     over lines."""
     return width * height  # trailing
+NAMES = [  # which names
+    "first",
+    "second"
+]
+r"""A raw docstring."""
+LABEL = f"{NAMES[0]} # not a comment"
+JOINED = os.path.join("a",  # first part
+    "b")  # second part
+"""A string statement after them."""
 '@
     }
     @{
@@ -202,7 +212,7 @@ goto :eof
     }
     @{
         Path     = 'start-dirty.bat'
-        Expected = @(2, 3, 4, 6, 8)
+        Expected = @(2, 3, 4, 6, 8, 9)
         Text     = @'
 @echo off
 rem heading
@@ -212,6 +222,8 @@ if exist x (
   rem indented
 )
 @rem quiet
+rem
+echo done
 '@
     }
     @{
@@ -253,12 +265,18 @@ module Sample
     }
     @{
         Path     = 'mod/package.properties'
-        Expected = @(2)
+        Expected = @(2, 3)
         Text     = @'
 id=sample
 # heading
+! a heading in the older style
 colour=#336699
 '@
+    }
+    @{
+        Path     = 'mod/media/lua/shared/Caf' + [char]0xE9 + '.lua'
+        Expected = @(1)
+        Text     = "-- a file whose name git would write with escapes`nlocal value = 1"
     }
 )
 
@@ -280,7 +298,12 @@ $AllowanceSamples = @(
     @{
         Path    = 'within/five-in-a-hundred.py'
         Problem = @()
-        Text    = (1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 19) }) -join "`n"
+        Text    = (1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 20) }) -join "`n"
+    }
+    @{
+        Path    = 'within/gui/RVFriendsApp.ps1'
+        Problem = @()
+        Text    = "# RV Friends app for Project Zomboid.`n" + '$ready = $true'
     }
     @{
         Path    = 'within/updater/Update.ps1'
@@ -289,13 +312,23 @@ $AllowanceSamples = @(
     }
     @{
         Path    = 'over/three-in-a-small-file.lua'
-        Problem = @('3 lines carry a comment, 2 are allowed in a file of 20 lines')
+        Problem = @('3 lines carry a comment, 2 are allowed for its 18 lines of code')
         Text    = "-- one`n" + (Get-NumberedLines 'local a{0} = {0}' 8) + "`n-- two`n" + (Get-NumberedLines 'local b{0} = {0}' 9) + "`nlocal c = 1 -- three"
     }
     @{
         Path    = 'over/six-in-a-hundred.py'
-        Problem = @('6 lines carry a comment, 5 are allowed in a file of 100 lines')
-        Text    = ((1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 19) }) -join "`n").Replace('value_5_19 = 19', 'value_5_19 = 19  # one too many')
+        Problem = @('6 lines carry a comment, 5 are allowed for its 100 lines of code')
+        Text    = ((1..5 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "value_${_}_{0} = {0}" 20) }) -join "`n").Replace('value_5_19 = 19', 'value_5_19 = 19  # one too many')
+    }
+    @{
+        Path    = 'over/comments-do-not-earn-comments.ps1'
+        Problem = @('3 lines carry a comment, 2 are allowed for its 57 lines of code')
+        Text    = (1..3 | ForEach-Object { "# note $_`n" + (Get-NumberedLines "`$value_${_}_{0} = {0}" 19) }) -join "`n"
+    }
+    @{
+        Path    = 'over/gui/RVFriendsApp.ps1'
+        Problem = @("line 1 must begin with '# RV Friends app', because our programs on players' PCs tell a good download by these words")
+        Text    = '$ready = $true'
     }
     @{
         Path    = 'over/Block.java'
@@ -304,18 +337,32 @@ $AllowanceSamples = @(
     }
 )
 
-function Write-Samples($samples) {
+function Write-Samples($samples, [string]$lineEnd = "`n") {
     foreach ($sample in $samples) {
         $file = Join-Path $sandbox $sample.Path
         New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force | Out-Null
-        [IO.File]::WriteAllText($file, $sample.Text)
+        [IO.File]::WriteAllText($file, $sample.Text.Replace("`r`n", "`n").Replace("`n", $lineEnd))
     }
+}
+
+function Test-CommentSamples([string]$described) {
+    $output = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox -ListEveryComment)
+    $reported = Get-ReportedLinesByPath $output
+    foreach ($sample in $CommentSamples) {
+        $expected = @($sample.Expected | Sort-Object)
+        $actual = @($reported[$sample.Path] | Where-Object { $_ } | Sort-Object)
+        if (($expected -join ',') -ne ($actual -join ',')) {
+            '{0} ({1}): expected comments on lines [{2}], the checker saw [{3}]' -f $sample.Path, $described, ($expected -join ', '), ($actual -join ', ')
+        }
+    }
+    $unexpected = @($reported.Keys | Where-Object { $_ -notin $CommentSamples.Path })
+    if ($unexpected) { "files that are no sample were checked ($described): $($unexpected -join ', ')" }
 }
 
 function Get-ReportedLinesByPath([string[]]$output) {
     $reported = @{}
     foreach ($line in $output) {
-        if ($line -notlike 'TOO MANY*' -and $line -match '^(?<path>[^:]+):(?<line>\d+): ') {
+        if ($line -notmatch '^(TOO MANY|MISSING) ' -and $line -match '^(?<path>[^:]+):(?<line>\d+): ') {
             if (-not $reported.ContainsKey($Matches.path)) { $reported[$Matches.path] = @() }
             $reported[$Matches.path] += [int]$Matches.line
         }
@@ -326,7 +373,7 @@ function Get-ReportedLinesByPath([string[]]$output) {
 function Get-ProblemsByPath([string[]]$output) {
     $problems = @{}
     foreach ($line in $output) {
-        if ($line -match '^TOO MANY  (?<path>[^:]+):\d+: (?<problem>.+)$') {
+        if ($line -match '^(?:TOO MANY|MISSING)\s+(?<path>[^:]+):\d+: (?<problem>.+)$') {
             if (-not $problems.ContainsKey($Matches.path)) { $problems[$Matches.path] = @() }
             $problems[$Matches.path] += $Matches.problem
         }
@@ -337,15 +384,15 @@ function Get-ProblemsByPath([string[]]$output) {
 $failures = @()
 try {
     Write-Samples $CommentSamples
-    $output = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox -ListEveryComment)
-    $reported = Get-ReportedLinesByPath $output
-    foreach ($sample in $CommentSamples) {
-        $expected = @($sample.Expected | Sort-Object)
-        $actual = @($reported[$sample.Path] | Where-Object { $_ } | Sort-Object)
-        if (($expected -join ',') -ne ($actual -join ',')) {
-            $failures += ('{0}: expected comments on lines [{1}], the checker saw [{2}]' -f $sample.Path, ($expected -join ', '), ($actual -join ', '))
-        }
-    }
+    $failures += @(Test-CommentSamples 'lines end as on Linux')
+
+    Write-Samples $CommentSamples "`r`n"
+    $failures += @(Test-CommentSamples 'lines end as on Windows')
+
+    & git -C $sandbox init --quiet
+    & git -C $sandbox add --all
+    [IO.File]::WriteAllText((Join-Path $sandbox 'not-in-git.lua'), '-- git does not track this file')
+    $failures += @(Test-CommentSamples 'files listed by git')
     Remove-Item -LiteralPath $sandbox -Recurse -Force
 
     Write-Samples $AllowanceSamples
