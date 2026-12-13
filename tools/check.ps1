@@ -101,7 +101,7 @@ Write-Host "PowerShell $($PSVersionTable.PSVersion)"
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     $bytes = [IO.File]::ReadAllBytes($f.FullName)
-    if ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1) { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
+    if ([Text.Encoding]::GetEncoding('iso-8859-1').GetString($bytes) -match '[^\x00-\x7F]') { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
     if ($f.Extension -eq '.ps1') {
         $toks = $null; $errs = $null
         [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$toks, [ref]$errs)
