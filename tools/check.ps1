@@ -1817,6 +1817,7 @@ if ($Helper) {
             }
             Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
+            Check ($res.Details -like "*This game folder isn't inside a Steam library*") 'a game folder with no Steam library around it: the setup says so in the details and carries on'
             Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
 
             # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)

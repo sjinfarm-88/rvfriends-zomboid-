@@ -512,8 +512,12 @@ if (-not $pz) {
 }
 Ok "Project Zomboid: $pz"
 Emit 'FACT' "game|$pz"
-$pzLib = Split-Path (Split-Path (Split-Path $pz -Parent) -Parent) -Parent
+$pzLib = $null
+$commonDir = Split-Path $pz -Parent
+$steamappsDir = $(if ($commonDir) { Split-Path $commonDir -Parent })
+if ($steamappsDir -and (Split-Path $commonDir -Leaf) -eq 'common' -and (Split-Path $steamappsDir -Leaf) -eq 'steamapps') { $pzLib = Split-Path $steamappsDir -Parent }
 if ($pzLib) { [void]$libs.Remove($pzLib); $libs.Insert(0, $pzLib) }
+else { Say "  This game folder isn't inside a Steam library (steamapps\common), so the mods are looked for in Steam's own libraries." }
 $json = Join-Path $pz 'ProjectZomboid64.json'
 $bat  = Join-Path $pz 'ProjectZomboid64.bat'
 $props = Join-Path $zomboidDir 'viewpoint-live.properties'
@@ -522,8 +526,8 @@ $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
 $isHost = Test-Path -LiteralPath (Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini')
 
-$acf = Join-Path $pzLib 'steamapps\appmanifest_108600.acf'
-if (Test-Path -LiteralPath $acf) {
+$acf = $(if ($pzLib) { Join-Path $pzLib 'steamapps\appmanifest_108600.acf' })
+if ($acf -and (Test-Path -LiteralPath $acf)) {
     $acfText = Get-Content -LiteralPath $acf -Raw
     $beta = ([regex]'"BetaKey"\s+"([^"]*)"').Match($acfText)
     $branch = if ($beta.Success -and $beta.Groups[1].Value) { $beta.Groups[1].Value } else { 'public (default)' }
