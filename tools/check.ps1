@@ -1753,14 +1753,24 @@ if ($Helper) {
         $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
         $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it
         New-Item -ItemType Directory -Path $tmp, $fakeHome, $fakeGame, $fakeWs, $bareGame -Force | Out-Null
-        function Put-Zip($path, $entryName, $text) {
+        function Put-Zip($path, $entryName, $text, $more = @{}) {
             $dir = Split-Path $path -Parent
             if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
             $zfs = [IO.File]::Create($path)
             try {
                 $za = New-Object IO.Compression.ZipArchive($zfs, [IO.Compression.ZipArchiveMode]::Create)
-                try { $zw = New-Object IO.StreamWriter(($za.CreateEntry($entryName)).Open()); $zw.Write($text); $zw.Dispose() } finally { $za.Dispose() }
+                try {
+                    foreach ($name in @($entryName) + @($more.Keys)) {
+                        $zw = New-Object IO.StreamWriter(($za.CreateEntry($name)).Open()); $zw.Write($(if ($name -eq $entryName) { $text } else { $more[$name] })); $zw.Dispose()
+                    }
+                } finally { $za.Dispose() }
             } finally { $zfs.Dispose() }
+        }
+        function Read-Zip($path, $entryName) {
+            try {
+                $za = [IO.Compression.ZipFile]::OpenRead($path)
+                try { $zr = New-Object IO.StreamReader(($za.GetEntry($entryName)).Open()); try { return $zr.ReadToEnd() } finally { $zr.Dispose() } } finally { $za.Dispose() }
+            } catch { return '' }
         }
         # One run of the app, without anyone clicking: it carries out the plan and writes down the screen
         # each run ended on as  run<n>|<screen title>|<need>|<failure>|<notes shown>.
@@ -1957,6 +1967,25 @@ if ($Helper) {
             $second = @($res.Details -split '==== run 2')[-1]
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
 
+            $classBefore = 'ORIGINAL-CLASS-BYTES-0123456789'; $classAfter = 'ORIGINAL-patched!-0123456789'
+            Put-Zip $uiJar 'vpui/VP.class' $classBefore @{ 'vpui/Other.class' = 'another class of the mod' }
+            $uiHash = Hash256 $uiJar
+            function Put-Patch($classAfterPatch) {
+                $sha = [Security.Cryptography.SHA256]::Create()
+                $hashes = @($classBefore, $classAfterPatch | ForEach-Object { ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($_)))).Replace('-', '') })
+                $sha.Dispose()
+                Put-File (Join-Path $tmp 'app\installer\patches\ViewpointUI-for-Viewpoint-0.1.7.json') ('{"jar":"mods/ViewpointUI/42/media/java/client/ViewpointUI.jar","entry":"vpui/VP.class","jarSha1Original":"' + (Get-FileHash -LiteralPath $uiJar -Algorithm SHA1).Hash + '","jarSha1Bundled":"' + ('0' * 40) + '","classSha256Original":"' + $hashes[0] + '","classSha256Fixed":"' + $hashes[1] + '","ops":[[0,0,9],[1,"' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('patched!')) + '"],[0,20,11]]}')
+            }
+            Put-Patch 'what the steps of this patch do not build'
+            $res = Invoke-App 'patchwrong' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Something went wrong|*|Viewpoint - Interface: building the fix gave the wrong result; nothing was changed. Tell Trevor.*' 'a patch file whose steps build something else than it promises: the setup stops and says that nothing was changed'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup'))) 'and the mod''s jar is as it was, with no backup made'
+            Put-Patch $classAfter
+            $holder = [IO.File]::Open($uiJar, 'Open', 'Read', 'Read')
+            try { $res = Invoke-App 'patchheld' 'setup' $fakeGame; $all += $res.Details } finally { $holder.Dispose() }
+            Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
+
             # ---- undo
             Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
@@ -1988,6 +2017,9 @@ if ($Helper) {
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
             Check (-not (Test-Path -LiteralPath $apprFile) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup wrote no approvals for ZombieBuddy'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
+            Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
+            Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
+            $uiFixed = Hash256 $uiJar
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
@@ -2021,6 +2053,7 @@ if ($Helper) {
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
+            Check ((Hash256 $uiJar) -eq $uiFixed -and $res.Details -like '*Viewpoint - Interface: fix already in place*') 'a later setup finds the Interface fix in place and leaves the jar as it is'
             $topMB = [Math]::Max(6144, $memMB)
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xms${topMB}m", "-Xmx${topMB}m", '-Dzomboid.steam=1')) "a launch file whose starting memory is above its maximum (-Xms8192m with -Xmx6144m, which Java refuses to start with): the starting memory is lowered to the maximum, $topMB MB"
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
@@ -2035,6 +2068,7 @@ if ($Helper) {
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
             Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and (Read-All $tbJar) -eq 'not a jar any more') 'undo left the True Ballistics file it couldn''t read, and its saved original, as they were'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and $res.Details -like '*Original ViewpointUI.jar restored*') 'undo put the Interface jar back as it was before the fix, byte for byte'
             foreach ($gone in $hostIni, $ownMod, $propsFile, ($propsFile + '.pre-rvfriends-backup'), ($modsFile + '.pre-rvfriends-backup'), $apprFile) {
                 if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
             }
