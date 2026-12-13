@@ -52,6 +52,17 @@
 #      with the stand-in game and server of 11, and hosting in it finishes with the add-on and stops
 #      after 15 downloads without it. It writes stand-in notes into Steam's corner of the registry and
 #      an entry for steam:// links (and removes them), so it refuses to run on a PC that has Steam.
+#      Also here: the tests that start with the game on the host PC (docs\MAINTAINING.md, "Tests that
+#      start with the game"). A player's PC shows and starts nothing of them; with an empty tests
+#      folder the host PC starts the game to the letter as before; new tests ask once, and Yes starts
+#      the game with their options for Java behind the reader and with their options for the server in
+#      the variable; a test whose option can't go with the game's own is found by a try-out on the
+#      game's own Java and left out; the steps run hidden, at the start, once the game's console.txt
+#      shows the world, and when the game has ended, and a step that runs until then is ended with the
+#      game; the helper outlives the app's window; a game that closes within seconds switches the test
+#      off whose option it carried; the tick boxes in the list of tests work without a click; with "Ask
+#      me" unticked only a test that changes how Java runs still asks; and in the last case a test's
+#      option reaches the Java inside the stand-in starter, which names its log after its own process.
 #  11. -HostAgent: the small Java add-on that the Host a game button gives the game
 #      (gui\RVFriendsHostAgent.jar, source in hostagent\). The game starts its server as a second
 #      program and reads what that says, but never its error messages; Windows holds 4120 unread bytes of
@@ -826,6 +837,94 @@ public static class StandInLink {
             if ($readerOn) { Check ($shown -eq 0) "${when}: the screen has nothing to say about a server that stops while downloading" }
             else { Check ($shown -ge 1 -and $details -ge 1) "${when}: the screen says what to do if the server stops at ""Downloaded X of Y"", and offers the details" }
         }
+        # ---- for the tests that start with the game (host PC only)
+        # The stand-in game's own settings file, like the real ProjectZomboid64.json: options for Java of
+        # its own, and two entries for versions of Windows, of which the game's starter takes the newer one.
+        # One of its options loads the mod loader. A try-out must leave that one out (and here it could not
+        # be loaded at all: the stand-in for zbNative.dll is a text file).
+        $hsGameSettings = @'
+{
+    "mainClass": "zombie/gameStates/MainScreenState",
+    "classpath": [".", "projectzomboid.jar"],
+    "vmArgs": ["-agentlib:zbNative", "-Xmx256m", "-Dzomboid.steam=1"],
+    "windows": {
+        "6.1": { "vmArgs": ["-XX:+UseG1GC"] },
+        "10.0.17134": { "vmArgs": ["-XX:+UseSerialGC"] }
+    }
+}
+'@
+        # Three programs for the steps of a test. Each writes down, next to itself, that it ran and what it
+        # was told. The second is a recorder that goes on until somebody ends it.
+        $noteTool = @'
+param([string]$Name = 'note', [string]$Extra = '')
+$told = "$Name|$Extra|pid=$env:RVF_GAME_PID|test=$env:RVF_TEST_ID|session=$env:RVF_SESSION|logs=$env:RVF_LOGS_DIR|game=$env:RVF_GAME_DIR|zomboid=$env:RVF_ZOMBOID_DIR|tests=$env:RVF_TESTS_DIR"
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot "$Name.txt"), $told)
+Write-Output "the stand-in step $Name ran"
+'@
+        $recorderTool = @'
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'recorder-started.txt'), "$PID")
+Write-Output 'the stand-in recorder is recording'
+foreach ($second in 1..240) { Start-Sleep -Seconds 1 }
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'recorder-ended-by-itself.txt'), 'nobody ended it')
+'@
+        $batTool = @'
+@echo off
+> "%~dp0bat-ran.txt" echo bat ran with %~1 policy=[%PSExecutionPolicyPreference%]
+pause
+>> "%~dp0bat-ran.txt" echo after the pause, which left errorlevel %errorlevel%
+echo the stand-in batch file ran
+exit /b 0
+'@
+        $hsTests = Join-Path $hsDir 'My Tests'                              # the tests folder
+        $hsTools = Join-Path $hsDir 'Test Tools (x86)'                      # the programs that the steps run
+        # Writes a test file into the tests folder. $more: what it holds besides what every test must have.
+        function Put-Test($id, $title, $more) {
+            $test = [ordered]@{ format = 1; title = $title; what = "Stands in for a real test ($title)."; from = 'The checks on GitHub'; until = (Get-Date).AddDays(5).ToString('yyyy-MM-dd') }
+            foreach ($name in @($more.Keys)) { $test[$name] = $more[$name] }
+            Put-File (Join-Path $hsTests "$id.json") ($test | ConvertTo-Json -Depth 6)
+        }
+        function Read-Json($path) { try { return ((Read-All $path) | ConvertFrom-Json) } catch { return $null } }
+        # What the app wrote down about a test, for whoever wrote the test (status\<id>.json in the tests folder).
+        function Read-TestNote($id) { return (Read-Json (Join-Path $hsTests "status\$id.json")) }
+        # The helper that runs a session's tests beside the game: the app's own file, started with -TestRunner.
+        function Get-Runners { return @(Get-MarkedApps $hsMark | Where-Object { $_.CommandLine -like '*-TestRunner*' }) }
+        function Wait-NoRunner($seconds) {
+            $until = (Get-Date).AddSeconds($seconds)
+            while ((Get-Date) -lt $until -and @(Get-Runners).Count -gt 0) { Start-Sleep -Milliseconds 500 }
+            return (@(Get-Runners).Count -eq 0)
+        }
+        # A tick box, by its name: 'On', 'Off', or '' when there is no such box.
+        function Get-Tick($handle, $name) {
+            $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'CheckBox' -and $_.Name -eq $name })
+            if ($match.Count -ne 1) { return '' }
+            return "$($match[0].Element.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState)"
+        }
+        # Ticks or unticks a tick box the way a screen reader does it for its user (by its name, without the
+        # mouse and without a key press). Answers whether the box then shows what was wanted.
+        function Set-Tick($handle, $name, $on) {
+            $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'CheckBox' -and $_.Name -eq $name -and $_.Enabled })
+            if ($match.Count -ne 1) { return $false }
+            $toggle = $match[0].Element.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+            $want = $(if ($on) { 'On' } else { 'Off' })
+            if ("$($toggle.Current.ToggleState)" -ne $want) { $toggle.Toggle(); Start-Sleep -Milliseconds 700 }
+            return ("$($toggle.Current.ToggleState)" -eq $want)
+        }
+        # Like Check-GameStart, for a start that tests go with. $wantJava: the options for Java that must
+        # stand behind the reader on the game's start line, in that order. $wantServer: what must follow
+        # ZombieBuddy's option in the variable for the hosted server ('' for nothing).
+        function Check-TestsStart($when, $wantJava, $wantServer) {
+            if (-not (Wait-File $gameNote 30)) { Bad "${when}: the game was not started (the stand-in game left no note)"; return }
+            $told = Read-Note $gameNote
+            $gotWords = @()
+            for ($at = 1; $at -le [int]"0$($told.argc)"; $at++) { $gotWords += "$($told["arg$at"])" }
+            $wantWords = @($WANT_READER) + @($wantJava) + @('--')
+            Check (($gotWords -join ' | ') -ceq ($wantWords -join ' | ')) "${when}: on the game's start line stand the reader, then the tests' options for Java, each one whole, and then ""--"" (its start line: $($told.line))"
+            $wantValue = $WANT_OPTIONS + $(if ($wantServer) { ' ' + $wantServer } else { '' })
+            Check ($told.name -ceq 'JDK_JAVA_OPTIONS' -and $told.value -ceq $wantValue) "${when}: the variable for the hosted server holds ZombieBuddy's option$(if ($wantServer) { ', and behind it what the tests add for the server' } else { ' and nothing more' }) (it got: $($told.value))"
+            Check ((Same-Folder $told.folder $hsGame) -and "$($told.policy)" -eq '' -and "$($told.reader)" -eq '') "${when}: the game was started in the game folder, without PowerShell's own start-up note, and with nothing in _JAVA_OPTIONS"
+            if (Wait-File $serverNote 30) { Check ((Read-Note $serverNote).value -ceq $wantValue) "${when}: a program started by the game, the way the game starts its server, sees the same variable" }
+            else { Bad "${when}: the stand-in game's own child program left no note" }
+        }
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
@@ -852,6 +951,15 @@ public static class StandInLink {
             # (a branch that doesn't exist), so it opens on "Couldn't check for updates" without running a setup.
             Put-File (Join-Path $hsBase 'installed.txt') $ver
             Put-File (Join-Path $hsBase 'settings.json') (@{ zoom = 1.0; gameDir = $hsGame; desktopLink = $true } | ConvertTo-Json)
+            # Tests that start with the game: the app finds the tests folder through tests-folder.txt in its
+            # own folder. One test lies in it from the start, for the player's PC below.
+            New-Item -ItemType Directory -Path $hsTests, $hsTools -Force | Out-Null
+            Put-File (Join-Path $hsBase 'tests-folder.txt') ($hsTests + "`r`n")
+            Put-File (Join-Path $hsGame 'ProjectZomboid64.json') $hsGameSettings
+            Put-File (Join-Path $hsTools 'note.ps1') $noteTool
+            Put-File (Join-Path $hsTools 'recorder.ps1') $recorderTool
+            Put-File (Join-Path $hsTools 'note.bat') $batTool
+            Put-Test 'quiet' 'Quiet log' @{ game_java_options = @('-Xlog:safepoint:file=gclogs/quiet-%p.log') }
             $env:RVF_BASE = $hsBase; $env:USERPROFILE = $hsHome; $env:RVF_BRANCH = 'no-such-branch-for-the-host-test'
             New-Item -Path $steamKey -Force | Out-Null
             Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
@@ -874,6 +982,7 @@ public static class StandInLink {
             if (-not $win.Seen) { Bad ('a player''s PC: the app should open on "Couldn''t check for updates": ' + (Tell-Window $win)) }
             else {
                 Check ((Has-Button $win.Handle 'Play' $true) -and (Has-Button $win.Handle 'Try again' $true) -and @(Get-Buttons $win.Handle | Where-Object { $_.Name -like '*Host*' }).Count -eq 0) 'a player''s PC (no server settings file): Play and Try again, and no Host a game button'
+                Check (@(Get-Buttons $win.Handle | Where-Object { $_.Name -like '*tests*' }).Count -eq 0 -and @(Get-Said $win.Handle '*Quiet log*').Count -eq 0) 'and nothing about tests, although a tests folder with a test in it is there'
                 if (-not $linkWorks) { Bad 'a player''s Play was not pressed: with no program for steam:// links the app could only show its message box' }
                 else {
                     Check (Press-Button $win.Handle 'Play') 'a player''s PC: Play is pressed'
@@ -883,6 +992,7 @@ public static class StandInLink {
                     Check ($gotLink -match $WANT_LINK_LIKE) "a player's Play asks Steam to start the game: Windows was handed the link steam://rungameid/108600 (it got: '$gotLink')"
                     Start-Sleep -Seconds 2
                     Check (-not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) 'and the app itself started neither the game nor Steam there'
+                    Check (-not (Test-Path -LiteralPath (Join-Path $hsTests 'status')) -and -not (Test-Path -LiteralPath (Join-Path $hsBase 'tests-run')) -and @(Get-Runners).Count -eq 0) 'nor anything for the test in the tests folder: a player''s PC never looks at tests'
                     if ($after.Seen) {
                         Show-Uia 'a player''s "Starting Project Zomboid" screen' (Test-Uia $after.Handle); Save-Screen 'host-0-a-players-play'
                         Check (@(Get-Said $after.Handle '*Steam is opening the game*').Count -ge 1 -and @(Get-Said $after.Handle '*hosting*').Count -eq 0 -and (Has-Button $after.Handle 'How to join' $true)) 'the screen after it is the players'' own: Steam is opening the game, How to join, and not a word about hosting'
@@ -892,6 +1002,10 @@ public static class StandInLink {
                 }
             }
             Stop-MarkedApps $hsMark
+            # From here to the cases about tests further down, the tests folder is there and empty. So every
+            # case in between also shows that the app then starts the game exactly as it did before there
+            # were tests (Check-GameStart wants the start line and the variable to the letter).
+            Remove-Item -LiteralPath (Join-Path $hsTests 'quiet.json') -Force
 
             # ---- the host PC, Steam open with someone logged in: the button starts the game for hosting, at once
             Put-File $hsIni "PVP=false`r`n"
@@ -959,6 +1073,191 @@ public static class StandInLink {
                 Check ($sincePlay -like '*host: started the game for hosting*' -and $sincePlay -like '*host: the game got the reader*' -and $sincePlay -notlike '*play: *') 'the app noted in its log that it was Play, the start, and the reader (and no request to Steam)'
             }
             Reset-HostCase
+
+            # ---- tests that start with the game. Looking into a problem on the host PC often needs a recording
+            #      of a real play session, and nobody should have to find and start files for that before
+            #      playing. A test is one small file in the tests folder, and the app starts what it names
+            #      when Play or Host a game is pressed. (Steam is still open with someone logged in.)
+            #      Three tests that can run: one with everything a test can have (an option that changes how
+            #      Java runs, one that only writes a log, one for the hosted server, a folder to make, and
+            #      four steps), one whose option can't go together with the game's own (the game's settings
+            #      file picks another memory cleaner for this Windows), and one that only writes a log.
+            #      And four files that must not run.
+            $hsUntilDay = (Get-Date).AddDays(5).ToString('MMMM d', [Globalization.CultureInfo]::InvariantCulture)
+            Put-Test 'check-all' 'Check everything' @{ sessions = 1
+                game_java_options = @('-Drvf.test=one two', '-Xlog:gc:file=gclogs/client-%p.log'); server_java_options = @('-Drvf.server=yes'); folders = @('{game}\gclogs')
+                steps = @(
+                    @{ when = 'start'; run = (Join-Path $hsTools 'note.ps1'); args = @('start', '{logs} and {pid}') },
+                    @{ when = 'in-world'; after_minutes = 0.05; run = (Join-Path $hsTools 'recorder.ps1'); runs_until_exit = $true },
+                    @{ when = 'in-world'; run = (Join-Path $hsTools 'note.bat'); args = @('in the world') },
+                    @{ when = 'exit'; run = (Join-Path $hsTools 'note.ps1'); args = @('exit', '{session}') }) }
+            Put-Test 'clash' 'Second memory cleaner' @{ game_java_options = @('-XX:+UseG1GC') }
+            Put-Test 'quiet' 'Quiet log' @{ game_java_options = @('-Xlog:safepoint:file=gclogs/quiet-%p.log') }
+            Put-Test 'Bad Name' 'A file with a wrong name' @{ game_java_options = @('-Xlog:gc') }
+            Put-Test 'loads-code' 'Loads other code' @{ game_java_options = @('-javaagent:other.jar') }
+            Put-Test 'too-late' 'Past its last day' @{ until = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd'); game_java_options = @('-Xlog:gc') }
+            Put-Test 'put-off' 'Switched off by its author' @{ on = $false; game_java_options = @('-Xlog:gc') }
+            # The console.txt of the game before is still there, and it shows a world.
+            $hsConsole = Join-Path $hsHome 'Zomboid\console.txt'
+            Put-File $hsConsole "LOG  : General      f:0> the game before this one`r`nLOG  : General      f:900> its world`r`n"
+            (Get-Item -LiteralPath $hsConsole).LastWriteTime = (Get-Date).AddMinutes(-20)
+            Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
+            $hsSession = ''; $hsLogs = ''; $hsGamePid = -1
+            $win = Start-HostApp $offline
+            if (-not $win.Seen) { Bad ('the host PC, with tests in its tests folder: ' + (Tell-Window $win)) }
+            else {
+                Check (@(Get-Said $win.Handle 'New: Check everything').Count -eq 1 -and @(Get-Said $win.Handle 'New: Second memory cleaner').Count -eq 1 -and @(Get-Said $win.Handle 'New: Quiet log').Count -eq 1 -and (Has-Button $win.Handle 'Choose tests...' $true)) 'the host PC, with tests in its tests folder: the screen lists the three tests that can run, as new ones, and offers Choose tests'
+                Check ((@(Get-Said $win.Handle '*wrong name*').Count + @(Get-Said $win.Handle '*Bad Name*').Count + @(Get-Said $win.Handle '*Loads other code*').Count + @(Get-Said $win.Handle '*Past its last day*').Count + @(Get-Said $win.Handle '*Switched off by its author*').Count) -eq 0) 'and says nothing about the four files that must not run'
+                Show-Uia 'the host PC''s screen with tests' (Test-Uia $win.Handle); Save-Screen 'host-7-tests-listed'
+                $badName = Read-TestNote 'Bad Name'; $loadsCode = Read-TestNote 'loads-code'; $tooLate = Read-TestNote 'too-late'; $putOff = Read-TestNote 'put-off'
+                Check ($badName.state -ceq 'refused' -and $loadsCode.state -ceq 'refused' -and "$($loadsCode.why)" -like '*-javaagent*' -and $tooLate.state -ceq 'ended' -and $putOff.state -ceq 'author-off') ("for whoever wrote them, the app notes in the tests folder why each of those four does not run (wrong name: $($badName.state), $($badName.why); loads code: $($loadsCode.state), $($loadsCode.why); past its day: $($tooLate.state); put off: $($putOff.state))")
+                Check (Press-Button $win.Handle 'Play') 'Play is pressed'
+                $ask = Wait-AppWindow $hsMark 'RV Friends - Start the 3 new tests with the game*' 30
+                Check ($ask.Seen) ('the app asks first whether the three new tests may start with the game: ' + (Tell-Window $ask))
+                Check (-not (Test-Path -LiteralPath $gameNote)) 'and it has not started the game yet'
+                if ($ask.Seen) {
+                    Show-Uia 'the question about new tests' (Test-Uia $ask.Handle); Save-Screen 'host-8-tests-question'
+                    Check (@(Get-Said $ask.Handle 'Check everything also changes how the game runs').Count -eq 1 -and @(Get-Said $ask.Handle 'Second memory cleaner also changes how the game runs').Count -eq 1 -and @(Get-Said $ask.Handle 'Quiet log also changes*').Count -eq 0) 'the question says which of them do more than record: the two with an option that changes how Java runs, and not the one that only writes a log'
+                    $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                    Check (Press-Button $ask.Handle 'Yes, start them too') 'Yes, start them too is pressed'
+                    $after = Wait-AppWindow $hsMark $playing 120
+                    Check ($after.Seen) ('the app tries the tests'' options out on the game''s own Java, starts the game and says so: ' + (Tell-Window $after))
+                    Check-TestsStart 'Play with tests' @('-Drvf.test=one two', '-Xlog:gc:file=gclogs/client-%p.log', '-Xlog:safepoint:file=gclogs/quiet-%p.log') '"-Drvf.server=yes"'
+                    # (The program that the stand-in game starts the way the real game starts its server has the
+                    # same name. It ends at once, and this waits until it has, so that one process is left.)
+                    $gameProc = @()
+                    foreach ($look in 1..20) {
+                        $gameProc = @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' })
+                        if ($gameProc.Count -le 1) { break }
+                        Start-Sleep -Milliseconds 250
+                    }
+                    $gameStarted = Get-Date
+                    if ($gameProc.Count -eq 1) { $hsGamePid = [int]$gameProc[0].Id; try { $gameStarted = $gameProc[0].StartTime } catch {} }
+                    $leftOut = "$((Read-TestNote 'clash').last_session.left_out)"
+                    Check ($leftOut -like '*would not start with it*' -and $leftOut -notlike '*could not be tried out*') "the test whose option can't go together with the game's own was found by trying, and left out of this start. That also shows the try-out used the game's own options: the entry for this Windows from its settings file, and not the option that loads the mod loader (its note says: $leftOut)"
+                    Check ((Test-Path -LiteralPath (Join-Path $hsGame 'gclogs')) -and @(Get-ChildItem -LiteralPath (Join-Path $hsGame 'gclogs') -Filter 'client-*.log' -ErrorAction SilentlyContinue).Count -ge 1) 'the folder a test asked for was made in the game folder before the try-out, which ran there with the test''s own option (it left a small log of its own)'
+                    if ($after.Seen) {
+                        Show-Uia 'the "Starting Project Zomboid" screen with tests' (Test-Uia $after.Handle); Save-Screen 'host-9-tests-running'
+                        Check (@(Get-Said $after.Handle 'A test is running with this game: Check everything').Count -eq 1 -and @(Get-Said $after.Handle 'A test is running with this game: Quiet log').Count -eq 1 -and @(Get-Said $after.Handle 'A test was left out this time: Second memory cleaner').Count -eq 1 -and (Has-Button $after.Handle 'Show details' $true)) 'the screen names the two tests that run with this game and the one that was left out, and offers the details'
+                    }
+                    # The step for the start of the game.
+                    $startNote = Join-Path $hsTools 'start.txt'
+                    if (-not (Wait-File $startNote 45)) { Bad 'the step for the start of the game did not run (its program left no note)' }
+                    else {
+                        $startSaid = "" + (Read-All $startNote)
+                        if ($startSaid -match '\|session=(\d{8}-\d{6})\|') { $hsSession = $Matches[1]; $hsLogs = Join-Path $hsTests "logs\$hsSession" }
+                        $startWant = "start|$hsLogs and $hsGamePid|pid=$hsGamePid|test=check-all|session=$hsSession|logs=$hsLogs|game=$hsGame|zomboid=$(Join-Path $hsHome 'Zomboid')|tests=$hsTests"
+                        Check ($hsSession -and $startSaid -ceq $startWant) "the step for the start of the game ran: a PowerShell file in a folder with a space and brackets in its name, with both of its arguments whole, the game's process number in place of {pid}, and the variables that tell it the game, the test and this session's folders (it was told: $startSaid)"
+                        Check (@(Get-NewConsoles $thereBefore).Count -eq 0) ('and neither the helper nor the step put a console window on screen or in the taskbar' + $(if (@(Get-NewConsoles $thereBefore).Count -gt 0) { ' (' + (Tell-Consoles (Get-NewConsoles $thereBefore)) + ')' } else { '' }))
+                    }
+                    # The steps for "in the world" wait until the game's own log shows that the world runs.
+                    $recNote = Join-Path $hsTools 'recorder-started.txt'; $batNote = Join-Path $hsTools 'bat-ran.txt'
+                    Start-Sleep -Seconds 3
+                    Check (-not (Test-Path -LiteralPath $recNote) -and -not (Test-Path -LiteralPath $batNote)) 'the steps for "in the world" wait: the console.txt of the game before, which shows a world, does not count'
+                    [IO.File]::WriteAllText($hsConsole, "LOG  : General      f:0> a new game starts`r`nLOG  : Mod          f:0> loading the mods`r`n")
+                    Start-Sleep -Seconds 4
+                    Check (-not (Test-Path -LiteralPath $recNote) -and -not (Test-Path -LiteralPath $batNote)) 'nor do the start, the main menu and the loading of this game (frame 0 in its console.txt)'
+                    [IO.File]::AppendAllText($hsConsole, "LOG  : General      f:1> the world runs`r`n")
+                    $batRan = Wait-File $batNote 30; $recRan = Wait-File $recNote 30
+                    Check ($batRan -and $recRan) 'once the game''s console.txt shows a frame above 0, the steps for "in the world" start, the one that waits three more seconds too'
+                    Start-Sleep -Seconds 1
+                    $batSaid = "" + (Read-All $batNote)
+                    Check ($batSaid -like 'bat ran with in the world policy=`[`]*after the pause*') ('a batch file runs with its argument and without PowerShell''s own start-up note, and a "pause" in it does not hold it up, because a step has no keyboard (it wrote: ' + (($batSaid.Trim()) -replace "`r?`n", ' / ') + ')')
+                    # Closing the app's window ends neither the game nor the helper for its tests.
+                    if ($after.Seen) {
+                        Check (Press-Button $after.Handle 'Close this window') 'Close this window is pressed'
+                        $until = (Get-Date).AddSeconds(20)
+                        while ((Get-Date) -lt $until -and @(Get-MarkedApps $hsMark | Where-Object { $_.ProcessId -eq $after.ProcId }).Count -gt 0) { Start-Sleep -Milliseconds 400 }
+                        Check (@(Get-MarkedApps $hsMark | Where-Object { $_.ProcessId -eq $after.ProcId }).Count -eq 0 -and @(Get-Runners).Count -eq 1 -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' }).Count -eq 1) 'the app is closed, and the game and the helper for its tests carry on without it'
+                    }
+                    # The game is quit after more than half a minute (a game that closes sooner is the next case).
+                    $stay = 34 - ((Get-Date) - $gameStarted).TotalSeconds
+                    if ($stay -gt 0) { Start-Sleep -Milliseconds ([int]($stay * 1000)) }
+                    $recPid = 0; [void][int]::TryParse(("" + (Read-All $recNote)).Trim(), [ref]$recPid)
+                    Stop-StandIn 'ProjectZomboid64' $hsGame
+                    Check (Wait-NoRunner 90) 'when the game is quit, the helper finishes and ends by itself'
+                    Check ($recPid -gt 0 -and -not (Get-Process -Id $recPid -ErrorAction SilentlyContinue) -and -not (Test-Path -LiteralPath (Join-Path $hsTools 'recorder-ended-by-itself.txt'))) 'the step that runs until the game ends was ended with the game (its program is gone, and it did not get to its own end)'
+                    $exitSaid = "" + (Read-All (Join-Path $hsTools 'exit.txt'))
+                    Check ($hsSession -and $exitSaid.StartsWith("exit|$hsSession|")) "and the step for the end of the game ran after that (it was told: $exitSaid)"
+                    $allNote = Read-TestNote 'check-all'
+                    $stepResults = (@($allNote.last_session.steps | ForEach-Object { "$($_.when)=$($_.result)" }) -join ', ')
+                    Check ($allNote.state -ceq 'done' -and $allNote.sessions_counted -eq 1 -and $allNote.last_session.counted -eq $true -and $allNote.last_session.reached_world -eq $true -and $allNote.last_session.game_pid -eq $hsGamePid -and $stepResults -ceq 'start=ok, in-world=ended with the game, in-world=ok, exit=ok') ("the test's note in the tests folder tells its author all of it: the session counts, with one session wanted the test is done, the world was reached, and what became of each step (state $($allNote.state), $($allNote.sessions_counted) counted, $($allNote.last_session.why_not_counted); steps: $stepResults)")
+                    $quietNote = Read-TestNote 'quiet'
+                    Check ($quietNote.state -ceq 'on' -and $quietNote.sessions_counted -eq 1 -and $quietNote.last_session.game_java_options -ceq 'used') "the test that only writes a log has one session counted too, and stays on for the next one (state $($quietNote.state), $($quietNote.sessions_counted) counted)"
+                    $stepPrinted = "" + $(if ($hsLogs) { Read-All (Join-Path $hsLogs 'check-all-step1.log') } else { '' })
+                    Check ($stepPrinted -like '*the stand-in step start ran*' -and $hsLogs -and (Test-Path -LiteralPath (Join-Path $hsLogs 'runner.log'))) 'what a step prints is kept in this session''s folder of logs, next to the helper''s own log'
+                    $hsLog = "" + (Read-All (Join-Path $hsBase 'app-log.txt'))
+                    Check ($hsLog -like "*tests: session $hsSession, started with the game: check-all, quiet; their helper is process*" -and $hsLog -like '*tests: clash was left out of this start:*' -and $hsLog -like "*tests: session $hsSession is over:*it counts for: check-all, quiet; not for: none*") ('the app''s log tells the same: ' + (@($hsLog -split "`r?`n" | Where-Object { $_ -like '*tests: session*' }) -join ' // '))
+                }
+            }
+            Stop-MarkedApps $hsMark
+            Stop-StandIn 'ProjectZomboid64' $hsGame
+            Remove-Item -LiteralPath $gameNote, $serverNote, (Join-Path $hsTests 'clash.json') -Force -ErrorAction SilentlyContinue
+
+            # ---- a game that closes right after a start that carried a test's options for Java: the app can't
+            #      know that the test was not the cause, so that test is switched off, and the next start is
+            #      one without it. The person at the PC can switch it on again in the list of tests.
+            $win = Start-HostApp $offline
+            if (-not $win.Seen) { Bad ('the host PC, the second time with tests: ' + (Tell-Window $win)) }
+            else {
+                Check (@(Get-Said $win.Handle 'Quiet log').Count -eq 1 -and @(Get-Said $win.Handle "*It runs with every play session until $hsUntilDay.").Count -eq 1 -and @(Get-Said $win.Handle '*Check everything*').Count -eq 0) 'the next time the screen lists the test that goes on, with its last day, and no longer the one that is finished'
+                Check (Press-Button $win.Handle 'Host a game') 'Host a game is pressed'
+                $after = Wait-AppWindow $hsMark $hosting 90
+                Check ($after.Seen) ('there is no question this time, because it was answered, and the game starts: ' + (Tell-Window $after))
+                Check-TestsStart 'Host a game with the test that goes on' @('-Xlog:safepoint:file=gclogs/quiet-%p.log') ''
+                Stop-StandIn 'ProjectZomboid64' $hsGame      # the game "closes" a few seconds after its start
+                Check (Wait-NoRunner 90) 'the game closes a few seconds after its start, and the helper ends'
+                $quietNote = Read-TestNote 'quiet'
+                Check ($quietNote.state -ceq 'stopped' -and $quietNote.stopped_sha256 -ceq (Hash256 (Join-Path $hsTests 'quiet.json')) -and "$($quietNote.why)" -like 'the game closed * seconds after a start that carried this test*' -and $quietNote.sessions_counted -eq 1 -and $quietNote.last_session.counted -eq $false) "the test whose option that game carried is switched off, for the file as it is now, and the session does not count (state $($quietNote.state): $($quietNote.why))"
+            }
+            Stop-MarkedApps $hsMark
+            Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
+            $win = Start-HostApp $offline
+            if (-not $win.Seen) { Bad ('the host PC, after a test was switched off: ' + (Tell-Window $win)) }
+            else {
+                Check (@(Get-Said $win.Handle 'Quiet log was switched off').Count -eq 1) 'the next time the screen says that this test was switched off, and where to switch it on again'
+                Save-Screen 'host-10-a-test-was-switched-off'
+                Check (Press-Button $win.Handle 'Choose tests...') 'Choose tests is pressed'
+                $pick = Wait-AppWindow $hsMark 'RV Friends - Tests that start with the game*' 30
+                Check ($pick.Seen) ('the list of tests opens: ' + (Tell-Window $pick))
+                if ($pick.Seen) {
+                    Show-Uia 'the list of tests' (Test-Uia $pick.Handle); Save-Screen 'host-11-choose-tests'
+                    Check ((Get-Tick $pick.Handle 'Quiet log') -eq 'Off' -and (Get-Tick $pick.Handle 'Ask me before a new test runs for the first time') -eq 'On') 'it has a tick box for the test that was switched off, without a tick, and "Ask me before a new test runs for the first time" is ticked'
+                    Check (@(Get-Said $pick.Handle 'Not running: *Check everything (finished)*Loads other code (its file has a mistake)*').Count -eq 1) ('and one line names the tests that can''t run any more, with the reason: ' + (@(Get-Said $pick.Handle 'Not running:*' | ForEach-Object { $_.Name }) -join ' '))
+                    $tickedOn = Set-Tick $pick.Handle 'Quiet log' $true
+                    $askOff = Set-Tick $pick.Handle 'Ask me before a new test runs for the first time' $false
+                    Check ($tickedOn -and $askOff) 'the test is ticked and "Ask me" is unticked, the way a screen reader does that for its user (without a click)'
+                    $kept = Read-Json (Join-Path $hsBase 'tests-answers.json')
+                    Check ($kept.ask -eq $false -and $kept.tests.quiet.yes -eq $true -and $kept.tests.quiet.sha256 -ceq (Hash256 (Join-Path $hsTests 'quiet.json'))) 'and the app keeps both answers, the one about the test for the file as it is now'
+                    Check ((Press-Button $pick.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
+                    Check (@(Get-Said $win.Handle 'Quiet log').Count -eq 1 -and @(Get-Said $win.Handle 'Quiet log was switched off').Count -eq 0) 'where the test is listed as one that starts with the game again'
+
+                    # ---- with "Ask me" unticked, a new test that only records starts without a question. A new
+                    #      test that changes how Java runs asks all the same, and Not this one leaves it out.
+                    Put-Test 'late' 'Late log' @{ game_java_options = @('-Xlog:gc+heap:file=gclogs/late-%p.log') }
+                    Put-Test 'late-change' 'Late change' @{ game_java_options = @('-Drvf.late=yes') }
+                    Check (Press-Button $win.Handle 'Play') 'two more tests arrive while the app is open, and Play is pressed'
+                    $ask = Wait-AppWindow $hsMark 'RV Friends - Start the new test with the game*' 30
+                    Check ($ask.Seen) ('the app asks about one new test: ' + (Tell-Window $ask))
+                    if ($ask.Seen) {
+                        Show-Uia 'the question about one new test' (Test-Uia $ask.Handle); Save-Screen 'host-12-one-new-test'
+                        Check (@(Get-Said $ask.Handle 'Late change also changes how the game runs').Count -eq 1 -and @(Get-Said $ask.Handle '*Late log*').Count -eq 0 -and -not (Test-Path -LiteralPath $gameNote)) 'it is the one that changes how Java runs; the one that only writes a log is not asked about'
+                        Check (Press-Button $ask.Handle 'Not this one') 'Not this one is pressed'
+                        $after = Wait-AppWindow $hsMark $playing 90
+                        Check ($after.Seen) ('the game starts all the same: ' + (Tell-Window $after))
+                        Check-TestsStart 'Play, after Not this one' @('-Xlog:gc+heap:file=gclogs/late-%p.log', '-Xlog:safepoint:file=gclogs/quiet-%p.log') ''
+                        if ($after.Seen) {
+                            Check (@(Get-Said $after.Handle 'A test is running with this game: Late log').Count -eq 1 -and @(Get-Said $after.Handle 'A test is running with this game: Quiet log').Count -eq 1 -and @(Get-Said $after.Handle '*Late change*').Count -eq 0 -and @(Get-Said $after.Handle 'A test was left out*').Count -eq 0) 'with the new test that only writes a log and the one that was ticked again, and without the one that was turned down'
+                        }
+                        Check ((Read-TestNote 'late-change').state -ceq 'off' -and (Read-TestNote 'late').state -ceq 'on' -and (Read-TestNote 'quiet').state -ceq 'on') 'and the notes in the tests folder say so: off, on, on'
+                    }
+                }
+            }
+            Reset-HostCase
+            # The cases that follow are about other things: the tests folder is empty again, and "Ask me" stays
+            # unticked for the test that goes with the very last case.
+            Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
+            Put-File (Join-Path $hsBase 'tests-answers.json') '{ "ask": false, "tests": {} }'
 
             # ---- Steam is open but nobody is logged in: the app waits, then asks, and never starts on a guess.
             #      In this case the game's own Java can't load add-ons (its instrument.dll is gone): the app
@@ -1131,6 +1430,11 @@ public static class StandInLink {
                     $hsCache = Join-Path $hsDir $hostRun.Name
                     New-Item -ItemType Directory -Path $hsCache -Force | Out-Null
                     Remove-Item -LiteralPath $hsStarterSays -Force -ErrorAction SilentlyContinue
+                    # In the first run a test goes with the game ("Ask me" is unticked, and it only writes a
+                    # log, so there is no question). Its option must reach the Java that the starter starts
+                    # inside its own process, and the %p in it must come out as the game's own process number.
+                    Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
+                    if ($hostRun.Reader) { Put-Test 'starter-log' 'Starter log' @{ game_java_options = @('-Xlog:gc:file=gclogs/starter-%p.log'); folders = @('{game}\gclogs') } }
                     # JDK_JAVA_OPTIONS tells the real server to load ZombieBuddy. The stand-in server has no
                     # ZombieBuddy to load, so the stand-in starter writes down what the variable held and
                     # then forgets it.
@@ -1158,6 +1462,18 @@ public static class StandInLink {
                                 $hsKeptHeading = $hsKept -match 'reading its error output \(agent \d+\.\d+\.\d+, premain\)'
                                 $hsKeptLength = $hsKept.Length
                                 Check ($hsKeptDownloads -eq 40 -and $hsKeptHeading) ('  and its error messages are kept next to coop-console.txt, under a heading that says the reader came in when the game started (premain)' + $(if ($hsKeptDownloads -ne 40 -or -not $hsKeptHeading) { " (kept: $hsKeptDownloads of 40 downloads in $hsKeptLength characters; that heading is " + $(if ($hsKeptHeading) { 'there' } else { 'NOT there' }) + '; the game said: ' + (@($gameSaid -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | ') + ')' } else { '' }))
+                                # The test that went with this game.
+                                $javaPid = $(if ($starterSaid -match 'LAUNCHER Java runs inside process (\d+)') { $Matches[1] } else { '' })
+                                $ownLog = Join-Path $hsGame "gclogs\starter-$javaPid.log"
+                                $ownLogSaid = ''
+                                try {
+                                    $ownLogFile = New-Object IO.FileStream($ownLog, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+                                    try { $ownLogSaid = (New-Object IO.StreamReader($ownLogFile)).ReadToEnd() } finally { $ownLogFile.Dispose() }
+                                } catch {}
+                                $lastPlan = @(Get-ChildItem -LiteralPath (Join-Path $hsBase 'tests-run') -Filter '*.json' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1)
+                                $planPid = $(if ($lastPlan.Count -eq 1) { "$((Read-Json $lastPlan[0].FullName).game_pid)" } else { '' })
+                                Check ($javaPid -and $starterSaid -match ('LAUNCHER vmArg \(args\) \d+: ' + [regex]::Escape('-Xlog:gc:file=gclogs/starter-%p.log') + '\r?\n') -and $ownLogSaid -match 'Using \w+') ("  a test's option for Java went the same way, behind the reader, and that Java wrote the log the test asked for, named after the game's own process (gclogs\starter-$javaPid.log" + $(if ($ownLogSaid) { ': ' + (($ownLogSaid -split "`r?`n")[0]) } else { ' is not there or is empty' }) + ')')
+                                Check ($javaPid -and $planPid -ceq $javaPid) "  and the helper for the tests was told that same process to watch (it was told: $planPid)"
                             } else {
                                 Check ($pressed -and $after.Seen -and $ranOut -and $starterSaid -match 'LAUNCHER Java runs inside process' -and $starterSaid -notmatch 'vmArg \(args\)') 'the same game, with a Java that can''t load add-ons: the app starts it with nothing on its start line'
                                 Check ($gameSaid -match 'RESULT 1 stuck last=status@Downloaded 15 of 40' -and $gameSaid -match 'GAME agent-threads=0') ('  and hosting in it stops after 15 downloads, which is what the reader is there to prevent' + $(if ($gameSaid -notmatch 'RESULT 1 stuck') { ' (it said: ' + (($starterSaid + $gameSaid) -replace "`r?`n", ' | ') + ')' } else { '' }))
@@ -1178,6 +1494,8 @@ public static class StandInLink {
             Stop-MarkedApps $hsMark
             Get-StandIns | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-Process -Name 'java' -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "*$hsMark*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+            # And whatever a step of a test may have left running (its programs lie in this test's own folder).
+            Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'cmd.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$hsMark*" -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
             Start-Sleep -Milliseconds 500
             # Only what this test put in the registry (the key wasn't there before; see the check at the top).
             Remove-Item -Path $(if ($hadValve) { $steamKey } else { $valveKey }) -Recurse -Force -ErrorAction SilentlyContinue

@@ -5,7 +5,8 @@
 # setup and undo must work against a pretend Steam library, the host PC's add-on for the game must keep
 # a stand-in server from stopping on its own unread error messages, and on the host PC both Play and
 # Host a game must start a stand-in game the right way, with that add-on, while a player's Play must
-# still ask Steam. Pictures of every screen are kept with the run ("screens").
+# still ask Steam, and the tests that start with the game on the host PC must start with it, end with
+# it and never keep it from starting. Pictures of every screen are kept with the run ("screens").
 name: Check the app
 on:
   push:

@@ -21,6 +21,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 - Updates: "An update is ready" with what's new (from `CHANGES.txt`), then Update now. Optional Windows notification at start-up (Settings).
 - Play button, a short guide for joining the server, Undo, and "Copy details for Trevor" when something goes wrong.
 - On the PC that hosts the server: a Host a game button next to Play. On that PC both buttons start the game so that the server it hosts loads ZombieBuddy too, which the game's own Host button leaves out, and so that the server can't get stuck on "Downloaded X of Y" while it fetches mods (see [docs/MAINTAINING.md](docs/MAINTAINING.md)). On a player's PC, Play asks Steam to start the game.
+- Also on the PC that hosts: tests that start with the game. Looking into a problem there sometimes needs a recording of a real play session (a log of Java's memory, a recorder for frame times). A test is one small file in a tests folder on that PC. The app lists the tests that are waiting, asks once before a new one runs, starts them with Play or Host a game and ends them when the game is quit, and it tries each one out first so that none can keep the game from starting. No player's PC has a tests folder, and nothing of this shows there (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
 - Accessibility: every control works from the keyboard (Tab, Enter, Alt + underlined letter, F5 to check again, Ctrl + and Ctrl - for size), has a name for screen readers, and screen changes are announced. Follows Windows' dark mode, contrast themes and text size. Nothing is shown by colour alone.
 
 ## What's in here
@@ -39,7 +40,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `installer/NRE_zz_RVFriends_NoPanelScan.lua` | Our add-on file for Nick's Rideable Elevators (switches off its panel scan under Viewpoint). |
 | `installer/patches/*.json` | A fix for another author's mod (Viewpoint - Interface), stored as a change list only (see below). |
 | `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
-| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, the host add-on is run against a stand-in game and server, and Play and Host a game are pressed against a stand-in game and a stand-in Steam. `tools/make_icon.py` draws the icon. |
+| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, the host add-on is run against a stand-in game and server, and Play and Host a game are pressed against a stand-in game and a stand-in Steam, with and without tests that start with the game. `tools/make_icon.py` draws the icon. |
 | `RVFriends-Undo.bat` | Opens the app on its Undo question (also under Settings in the app). |
 
 ## Other authors' mods
