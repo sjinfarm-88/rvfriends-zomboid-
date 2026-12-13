@@ -1,4 +1,4 @@
-2026.12.13.11  Recoil you can feel: a stronger kick, and from the hip too
+2026.12.13.12  Recoil you can feel: a stronger kick, and from the hip too
   - The new recoil from the last update was far too weak in its first real session, and it only worked with the sights up. Both are fixed
   - Why it was weak: it took the size of the kick from a number that the framework under Guns of Marz sets to almost nothing while it runs a gun's fire rate, so those guns barely moved. The kick now comes from the value in each gun's own script, so a carbine kicks a little and a shotgun a lot. Aiming and Strength still soften it
   - Shots from the hip kick now as well, not only shots with the sights up. From the hip Viewpoint's own camera and weapon recoil play on top, as before
