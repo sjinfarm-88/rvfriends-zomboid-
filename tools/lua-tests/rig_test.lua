@@ -51,7 +51,7 @@ G.same(G.logged("trailer Base.Wagon left out: attachment ball of Base.Tractor co
 G.same(park(nil, nil, function() error("the kit broke") end), true, "a fill that throws leaves the rig parked")
 G.check(G.logged("Base.Tractor: fill failed: ") == 1 and G.logged("the kit broke") == 1, "and the log gives its error")
 local filled
-park(nil, nil, function(truck, trailer, player) filled = truck == G.placed[1] and trailer == G.placed[2] and player == driver end)
+park(nil, nil, function(first, second, player) filled = first == G.placed[1] and second == G.placed[2] and player == driver end)
 G.same(filled, true, "the fill gets the truck, the trailer and the player")
 G.same(G.logged("fill failed"), 0, "a fill that works logs no failure")
 
