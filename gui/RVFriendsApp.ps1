@@ -2490,7 +2490,7 @@ function Test-OldHelper {
     return $false
 }
 function Show-HelperWait($then) {
-    Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Then = $then; Busy = $true }
+    Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is still finishing in the background. This carries on by itself when it is done.'; Cards = @(); WaitForHelper = $true; Then = $then; Busy = $true }
 }
 function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
