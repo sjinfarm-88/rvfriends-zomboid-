@@ -1483,7 +1483,7 @@ $S = @{
     Local = ''; Remote = ''; Changes = @(); Offline = $false; UndoAfterDownload = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
     Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
-    Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
+    Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
     IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
     Tests = @(); TestsAsked = @(); TestsStart = $null
 }
@@ -2777,8 +2777,13 @@ function Do-CopyDetails {
 }
 function Do-Undo {
     if ($S.Demo -or $S.Proc) { return }
-    $r = [System.Windows.MessageBox]::Show($window, "Put back every file the setup changed?`n`nThe game goes back to how it was before RV Friends. You can't join Trevor's server until you set up again. Your Steam Workshop subscriptions stay.", 'Undo the setup', 'YesNo', 'Question', 'No')
-    if ($r -eq 'Yes') { Do-UndoNow }
+    $S.Asking = $true
+    try { $r = [System.Windows.MessageBox]::Show($window, "Put back every file the setup changed?`n`nThe game goes back to how it was before RV Friends. You can't join Trevor's server until you set up again. Your Steam Workshop subscriptions stay.", 'Undo the setup', 'YesNo', 'Question', 'No') }
+    finally { $S.Asking = $false }
+    if ($r -ne 'Yes') { return }
+    foreach ($j in @($S.Jobs)) { try { $j.Wc.CancelAsync(); $j.Wc.Dispose() } catch {} }
+    $S.Jobs.Clear()
+    Do-UndoNow
 }
 function Do-UndoNow { Start-Setup -UndoMode }
 function Ensure-Shortcuts {
@@ -2995,6 +3000,7 @@ $window.Dispatcher.add_UnhandledException({
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(250)
 $timer.Add_Tick({
+    if ($S.Asking) { return }
     try {
         $S.Tick++
         Invoke-Safe 'Step-Web'
