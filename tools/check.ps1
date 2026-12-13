@@ -756,6 +756,7 @@ public static class StandInLink {
 using System;
 using System.IO;
 using System.Threading;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public static class ExitHolder {
     [DllImport("kernel32.dll", SetLastError = true)] static extern bool DebugActiveProcess(int processId);
@@ -764,36 +765,74 @@ public static class ExitHolder {
     [DllImport("kernel32.dll")] static extern bool ContinueDebugEvent(int processId, int threadId, uint continueStatus);
     [DllImport("kernel32.dll")] static extern bool DebugActiveProcessStop(int processId);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
-    const int ExceptionEvent = 1, CreateProcessEvent = 3, ExitProcessEvent = 5, LoadDllEvent = 6;
-    const uint Continue = 0x00010002, ExceptionNotHandled = 0x80010001, Breakpoint = 0x80000003, Wow64Breakpoint = 0x4000001F;
+    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+    [DllImport("kernel32.dll")] static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
+    [DllImport("kernel32.dll")] static extern uint SuspendThread(IntPtr thread);
+    [DllImport("kernel32.dll")] static extern uint ResumeThread(IntPtr thread);
+    const int ExceptionEvent = 1, CreateThreadEvent = 2, CreateProcessEvent = 3, ExitThreadEvent = 4, ExitProcessEvent = 5, LoadDllEvent = 6;
+    const uint Continue = 0x00010002, ExceptionNotHandled = 0x80010001, Breakpoint = 0x80000003, Wow64Breakpoint = 0x4000001F, StillActive = 259;
+    static IntPtr game = IntPtr.Zero;
+    static bool GameHasExitCodeButNoExitTime() {
+        uint exitCode; long created, exited, kernel, user;
+        return game != IntPtr.Zero && GetExitCodeProcess(game, out exitCode) && exitCode != StillActive
+            && GetProcessTimes(game, out created, out exited, out kernel, out user) && exited == 0;
+    }
+    static string HowTheGameGotThere() {
+        if (GameHasExitCodeButNoExitTime()) return "its exit code was set before its first thread had gone";
+        DateTime lookUntil = DateTime.UtcNow.AddSeconds(2);
+        while (DateTime.UtcNow < lookUntil) {
+            if (GameHasExitCodeButNoExitTime()) return "its exit code was set while a thread that was going is kept from going";
+            Thread.Yield();
+        }
+        return null;
+    }
     public static int Main(string[] args) {
         int gameProcessId = int.Parse(args[0]);
         int holdMilliseconds = int.Parse(args[1]);
         string noteFile = args[2];
+        string fileThatTellsTheGameToStop = args[3];
         if (!DebugActiveProcess(gameProcessId)) { File.WriteAllText(noteFile, "could not attach, Windows error " + Marshal.GetLastWin32Error()); return 2; }
         DebugSetProcessKillOnExit(false);
         IntPtr debugEvent = Marshal.AllocHGlobal(1024);
         int eventDetailsOffset = IntPtr.Size == 8 ? 16 : 12;
+        Dictionary<int, IntPtr> otherThreads = new Dictionary<int, IntPtr>();
+        bool hasHeld = false;
         DateTime giveUpAt = DateTime.UtcNow.AddMinutes(4);
         while (DateTime.UtcNow < giveUpAt) {
             if (!WaitForDebugEvent(debugEvent, 500)) continue;
             int eventCode = Marshal.ReadInt32(debugEvent, 0);
             int processId = Marshal.ReadInt32(debugEvent, 4);
             int threadId = Marshal.ReadInt32(debugEvent, 8);
+            bool isTheGame = processId == gameProcessId;
             uint answer = Continue;
             if (eventCode == CreateProcessEvent || eventCode == LoadDllEvent) {
                 IntPtr fileHandle = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset);
                 if (fileHandle != IntPtr.Zero) CloseHandle(fileHandle);
+                if (eventCode == CreateProcessEvent && isTheGame) {
+                    game = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset + IntPtr.Size);
+                    otherThreads[threadId] = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset + 2 * IntPtr.Size);
+                }
+            } else if (eventCode == CreateThreadEvent && isTheGame) {
+                otherThreads[threadId] = Marshal.ReadIntPtr(debugEvent, eventDetailsOffset);
             } else if (eventCode == ExceptionEvent) {
                 uint exceptionCode = (uint)Marshal.ReadInt32(debugEvent, eventDetailsOffset);
                 if (exceptionCode == Breakpoint || exceptionCode == Wow64Breakpoint) File.WriteAllText(noteFile, "attached");
                 else answer = ExceptionNotHandled;
-            } else if (eventCode == ExitProcessEvent && processId == gameProcessId) {
-                File.WriteAllText(noteFile, "holding");
-                Thread.Sleep(holdMilliseconds);
-                File.WriteAllText(noteFile, "released");
+            } else if (eventCode == ExitThreadEvent && isTheGame) {
+                otherThreads.Remove(threadId);
+                string howTheGameGotThere = !hasHeld && File.Exists(fileThatTellsTheGameToStop) ? HowTheGameGotThere() : null;
+                if (howTheGameGotThere != null) {
+                    hasHeld = true;
+                    foreach (IntPtr thread in otherThreads.Values) SuspendThread(thread);
+                    File.WriteAllText(noteFile, "holding: " + howTheGameGotThere);
+                    Thread.Sleep(holdMilliseconds);
+                    File.WriteAllText(noteFile, GameHasExitCodeButNoExitTime() ? "released" : "released, but the game got an exit time while it was held");
+                    foreach (IntPtr thread in otherThreads.Values) ResumeThread(thread);
+                }
+            } else if (eventCode == ExitProcessEvent && isTheGame) {
                 ContinueDebugEvent(processId, threadId, Continue);
-                return 0;
+                if (!hasHeld) File.WriteAllText(noteFile, "the game went, and at no thread's end did it have an exit code without an exit time");
+                return hasHeld ? 0 : 4;
             }
             ContinueDebugEvent(processId, threadId, answer);
         }
@@ -1009,31 +1048,34 @@ exit /b 0
             $stillToStay = $secondsThatAreNoEarlyExit - ((Get-Date) - $gameStarted).TotalSeconds
             if ($stillToStay -gt 0) { Start-Sleep -Milliseconds ([int]($stillToStay * 1000)) }
 
-            $holder = Start-Process -FilePath $hsExitHolder -ArgumentList "$($game.Id) $holdMilliseconds `"$holderNote`"" -PassThru -WindowStyle Hidden
+            $stopFile = Join-Path $hsGame 'stand-in-stop.txt'
+            $holder = Start-Process -FilePath $hsExitHolder -ArgumentList "$($game.Id) $holdMilliseconds `"$holderNote`" `"$stopFile`"" -PassThru -WindowStyle Hidden
             $attached = Wait-Text $holderNote 'attached' 30
             Check ($attached -and -not $game.HasExited) "a debugger stand-in is attached to the game, and the game runs on (its note: '$(Read-WhileWritten $holderNote)')"
             if (-not $attached) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue; return }
             $stopTold = Get-Date
-            Put-File (Join-Path $hsGame 'stand-in-stop.txt') 'stop'
-            $held = Wait-Text $holderNote 'holding' 30
+            Put-File $stopFile 'stop'
+            $held = Wait-Text $holderNote 'holding: *' 30
+            $howTheGameIsHeld = Read-WhileWritten $holderNote
 
             $windowsCallsItExited = $game.HasExited
             $windowsSignalsItsEnd = $game.WaitForExit(0)
             $exitFileTime = -1
             try { $exitFileTime = $game.ExitTime.ToFileTimeUtc() } catch {}
-            Check ($held -and $windowsCallsItExited -and -not $windowsSignalsItsEnd -and $exitFileTime -eq 0) "the game is quit and held where the host PC's real game spent seconds on 2026-12-13: Windows calls it exited, does not signal its end yet, and has no exit time for it, which reads as the year 1601 (holder: '$(Read-WhileWritten $holderNote)', exited: $windowsCallsItExited, end signalled: $windowsSignalsItsEnd, exit time as a file time: $exitFileTime)"
+            Check ($held -and $windowsCallsItExited -and -not $windowsSignalsItsEnd -and $exitFileTime -eq 0) "the game is quit and held where the host PC's real game spent seconds on 2026-12-13: Windows calls it exited, does not signal its end yet, and has no exit time for it, which reads as the year 1601 (the debugger stand-in: '$howTheGameIsHeld', exited: $windowsCallsItExited, end signalled: $windowsSignalsItsEnd, exit time as a file time: $exitFileTime)"
             $lineUntil8 = ''
             try { $null = [int][math]::Max(0, ($game.ExitTime - $gameStarted).TotalSeconds) } catch { $lineUntil8 = $_.Exception.Message }
             Check ($lineUntil8 -like '*for "Max" to type "System.Int32"*') "the line that stopped the helper on the host PC (2026.12.13.5 to 2026.12.13.8) fails on this game with the same words ($lineUntil8)"
             $helperSawTheEnd = Wait-Text $helperLog '*the game has ended, * s after it started*' 15
             $helpersNow = @(Get-Runners).Count
             $exitStepRan = Test-Path -LiteralPath $goneNote
-            $stillHeld = ((Read-WhileWritten $holderNote) -eq 'holding')
+            $stillHeld = ((Read-WhileWritten $holderNote) -like 'holding: *')
             Check ($helperSawTheEnd -and $helpersNow -eq 1 -and -not $exitStepRan -and $stillHeld) "the helper sees that the game has ended, stays, and keeps the step for the end of the game back while the game is closing down (saw the end: $helperSawTheEnd, helpers: $helpersNow, step ran: $exitStepRan, still held: $stillHeld)"
 
             $released = $holder.WaitForExit($holdMilliseconds + 30000)
             if (-not $released) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
-            Check ($released -and (Wait-NoRunner 90)) 'when the game has closed down completely, the helper finishes and ends by itself'
+            $holderSaidLast = Read-WhileWritten $holderNote
+            Check ($released -and $holderSaidLast -ceq 'released' -and (Wait-NoRunner 90)) "the game stayed like that for the $($holdMilliseconds / 1000) seconds it was held, and when it has closed down completely, the helper finishes and ends by itself (the debugger stand-in: '$holderSaidLast')"
             $helperSaid = Read-WhileWritten $helperLog
             $goneSaid = Read-WhileWritten $goneNote
             $closedDownAt = $helperSaid.IndexOf('the game closed down completely')
