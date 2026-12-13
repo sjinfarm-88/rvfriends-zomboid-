@@ -1929,7 +1929,7 @@ if ($Helper) {
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
 
             Add-Type -AssemblyName System.Drawing
-            $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose()
+            $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
             Check ([IO.File]::ReadAllBytes($maskPng)[24] -eq 8 -and $topLeft -eq 0xFF0000FF) "a clothing mask picture with 4 bits per colour was saved again with 8, and it is the picture that was there, not the older one in a backup from an earlier setup (bits: $([IO.File]::ReadAllBytes($maskPng)[24]), top left: $('{0:X8}' -f $topLeft))"
             Check ((Read-Pic ($maskPng + '.pre-vp017-backup')) -eq $picNewer) 'the backup beside it now holds the picture as it was before this setup'
             Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
@@ -1940,13 +1940,15 @@ if ($Helper) {
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
 
             # ---- undo
+            Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'undo ends on "Everything was put back"'
             Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and -not (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes')) -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) 'undo removed both of our mods'
             Check ((Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo put the earlier main-menu mod list back'
             Check ((Read-All $apprFile) -eq $apprBefore -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'undo put the earlier ZombieBuddy approvals back'
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
-            Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
+            Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
+            Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
             Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
 
@@ -1956,7 +1958,11 @@ if ($Helper) {
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
             $jsonOwn = Game-Json '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1'
             Put-File $jsonFile $jsonOwn
+            if (Test-Path -LiteralPath $optsFile) { Remove-Item -LiteralPath $optsFile -Force }
+            $propsOwn = "inventory.screen=false`r`ninventory.vanillaKeys=false`r`nroofs.perBuilding=false`r`nshadows.size=4096`r`n"
+            Put-File $propsFile $propsOwn
             $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself*" 'a No to "Approve the server''s mods for me": the player is told that the game will ask about each one'
@@ -1968,6 +1974,7 @@ if ($Helper) {
             Expect-Line $res 1 "run1|Everything was put back|||Project Zomboid wasn't found on this PC*" 'undo after the game was removed from the PC: it ends on "Everything was put back", with a note about the game''s own files'
             Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and (Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo without the game: our mods and the main-menu mod list in the user folder were put back all the same'
             Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
+            Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
 
             $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
             Put-File $hostIni "Mods=ZombieBuddy`r`n"

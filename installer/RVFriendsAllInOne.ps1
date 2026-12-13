@@ -80,6 +80,8 @@ $TB_OLD_FIX_ENTRY  = 'vtb/aiming/CrosshairOverride.class'
 $TB_OLD_FIX_SHA256 = '4725C1E0F3871B9B4B5F5634BEF46E18D0AB3F0C0A61E12E3E494824F01166BE'
 $NRE_ITEM = '3790452346'                    # Nick's Rideable Elevators
 $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
+$UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
+$SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 $MAIN_MENU_MODS = @(
     @{ id = 'ZombieBuddy'; item = '3619862853' },
@@ -559,8 +561,17 @@ if ($Undo) {
     else { Warn "Project Zomboid wasn't found on this PC, so the game's two launch files (ProjectZomboid64.json and ProjectZomboid64.bat) were not put back. If the game is still installed: in Steam, right-click Project Zomboid, choose Properties, then Installed Files, then Verify integrity of game files." }
     if ($isHost) { Ok "Host PC (RVFriendsSPMP.ini found): your main-menu Mods list and your Viewpoint settings were left as they are" }
     else { $restore += $props, $modsTxt }
-    $restore += $modOpts, $zbApprovals
+    $restore += $zbApprovals
     foreach ($f in $restore) { Restore-One $f }
+    if ((Test-Path -LiteralPath ($modOpts + $NONE)) -and (Test-Path -LiteralPath $modOpts)) {
+        $others = @([IO.File]::ReadAllLines($modOpts) | Where-Object { $_ -ne $UI_OPTION -and $_ -ne $SIGN_OPTION })
+        if (@($others | Where-Object { $_.Trim() }).Count -gt 0) {
+            [IO.File]::WriteAllLines($modOpts, [string[]]$others, $utf8NoBom)
+            Remove-Item -LiteralPath ($modOpts + $NONE)
+            Ok "Took the setup's two settings out of ModOptions.ini (your other mod options are still there)"
+        }
+    }
+    Restore-One $modOpts
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {
@@ -996,34 +1007,32 @@ function Set-Prop($file, $key, $value) {
     $found = $false
     for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$([regex]::Escape($key))=") { if ($lines[$i] -eq "$key=$value") { return $false }; $lines[$i] = "$key=$value"; $found = $true } }
     if (-not $found) { $lines += "$key=$value" }
+    Backup-Once $file
     [IO.File]::WriteAllLines($file, [string[]]$lines, $utf8NoBom)
     return $true
 }
 $needSecondRun = $false
 if ($true) {
-    Backup-Once $props   # if Viewpoint hasn't started yet the file is created here; Viewpoint fills in the rest itself
-    $c1 = Set-Prop $props 'inventory.screen' 'false'
+    $c1 = Set-Prop $props 'inventory.screen' 'false'   # may create the file: Viewpoint fills in the rest itself
     $c2 = Set-Prop $props 'inventory.vanillaKeys' 'false'
     if ($c1 -or $c2) { Ok "Viewpoint's own inventory screen turned off (Interface's opens instead)" } else { Ok "Viewpoint inventory settings already set" }
     if (Set-Prop $props 'roofs.perBuilding' 'false') { Ok "Viewpoint Roofs: per-building roofs off (avoids the first-person roof crash)" } else { Ok "Viewpoint roof setting already set" }
 }
 
 # 7c. Viewpoint Interface: Interaction style = Vanilla (Viewpoint 0.1.7's own interaction menu)
-$optLine = 'combobox|VPInterface|interactStyle|3'
 $o = @(); if (Test-Path -LiteralPath $modOpts) { $o = @([IO.File]::ReadAllLines($modOpts)) }
-if ($o -contains $optLine) { Ok "Viewpoint Interface interaction style already Vanilla" }
+if ($o -contains $UI_OPTION) { Ok "Viewpoint Interface interaction style already Vanilla" }
 else {
     Backup-Once $modOpts
-    $o = @($o | Where-Object { $_ -notlike 'combobox|VPInterface|interactStyle|*' }) + $optLine
+    $o = @($o | Where-Object { $_ -notlike 'combobox|VPInterface|interactStyle|*' }) + $UI_OPTION
     [IO.File]::WriteAllLines($modOpts, [string[]]$o, $utf8NoBom)
     Ok "Viewpoint Interface interaction style set to Vanilla"
 }
 # 7d. Nick's Rideable Elevators: floor signs off (they rely on the panel scan switched off in 4c)
-$signLine = 'tickbox|NicksRideableElevators|floorSign|false'
-if ($o -contains $signLine) { Ok "Elevators floor signs already off" }
+if ($o -contains $SIGN_OPTION) { Ok "Elevators floor signs already off" }
 else {
     Backup-Once $modOpts
-    $o = @($o | Where-Object { $_ -notlike 'tickbox|NicksRideableElevators|floorSign|*' }) + $signLine
+    $o = @($o | Where-Object { $_ -notlike 'tickbox|NicksRideableElevators|floorSign|*' }) + $SIGN_OPTION
     [IO.File]::WriteAllLines($modOpts, [string[]]$o, $utf8NoBom)
     Ok "Elevators floor signs turned off"
 }
