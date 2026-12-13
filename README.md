@@ -33,6 +33,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `gui/RVFriendsApp.ps1`, `gui/rvfriends.ico` | The app: checks `version.txt`, shows what's new, downloads this repo when it changed, runs the installer and shows its progress, starts the game. |
 | `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. `-Gui` makes it report to the app. |
 | `installer/playset-items.txt`, `playset-mods.txt` | The server's Workshop items and mod IDs. |
+| `installer/RVFriendsCareers/` | Our own local mod with the group's careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi and a container trailer) and Professor (starts at a school and learns fast), and the Trucker trait. |
 | `installer/RVFriendsFixes/` | Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multiplayer pump/revolver rack fix, Motorious cargo van size fix). |
 | `installer/RVFriendsHeldItemsFix/` | Our own ZombieBuddy add-on: held items on Viewpoint Interface's inventory 3D character are drawn the way the game draws them in the world (right size and hold point, held-bag models, gun parts). Only that 3D character changes. The jar and its source. |
 | `installer/RVFriendsRecoil/` | Our own ZombieBuddy add-on: recoil for shots with Recoil & ADS's sights up that stays steady however slowly the game runs. It keeps that mod's own "Recoil amount" at 0 and changes none of its files. The jar and its source. |
