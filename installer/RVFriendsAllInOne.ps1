@@ -90,7 +90,7 @@ $MAIN_MENU_MODS = @(
 # Our own mods: bundled next to this script and copied to Zomboid\mods. They are not on the Workshop and
 # they are on the server's mod list, so every player needs them.
 $LOCAL_MODS = @(
-    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix' },
+    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
     @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' }
 )

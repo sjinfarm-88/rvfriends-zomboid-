@@ -1,3 +1,7 @@
+2026.12.13.4  Server speed fix and the Service Rifle takes attachments
+  - You need this update to join: the fixes are in Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
+  - On the server, the mod Let Me Drive was holding back almost all the map setup that other mods do (RV water and pipes, outposts, fences and more). The server now gives that work a small fixed slice of each tick, so it gets done. On your own PC Let Me Drive works as before
+  - The Fallout Service Rifle now takes the same scopes, grips and other parts as the M16. Before, the mod meant to do this failed on this game version and wrote thousands of error lines every time the game started
 2026.12.13.3  On the PC that hosts, Play starts the game ready for hosting too
   - Nothing changes for players: this update is for the PC that hosts
   - On that PC, Play and Host a game now start the game in the same way. Whichever you press, a server you host from that game loads the mods' Java parts (ZombieBuddy) and doesn't get stuck on "Downloaded X of Y"
