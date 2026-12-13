@@ -177,11 +177,12 @@ function Get-GameFolder($steam) {
         }
     }
     foreach ($l in $libs) {
-        $g = Join-Path $l 'steamapps\common\ProjectZomboid'
-        if (Test-Path -LiteralPath (Join-Path $g 'ProjectZomboid64.exe')) { return $g }
+        $g = "$l".TrimEnd('\') + '\steamapps\common\ProjectZomboid'
+        if (Test-GameDir $g) { return $g }
     }
     return $null
 }
+function Test-GameDir($folder) { return ("$folder" -and (Test-Path -LiteralPath ("$folder".TrimEnd('\') + '\ProjectZomboid64.exe'))) }
 function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) }
 # The PC that hosts the server is the one that has the server's settings file (the setup helper uses the
 # same test). Only there the app offers Host a game, and starts the game itself when Play is pressed.
@@ -1665,7 +1666,7 @@ function Fill-Checks {
     if ($steam) { $rows += ,@('ok', 'Steam is installed', '') }
     else { $rows += ,@('warn', "Steam wasn't found on this PC", 'Install Steam and log in first. You can still press Install: we will look harder for it.') }
     $game = $null
-    if ($S.Settings.gameDir -and (Test-Path -LiteralPath (Join-Path $S.Settings.gameDir 'ProjectZomboid64.exe'))) { $game = $S.Settings.gameDir }
+    if (Test-GameDir $S.Settings.gameDir) { $game = $S.Settings.gameDir }
     if (-not $game) { $game = Get-GameFolder $steam }
     if ($S.Demo) { $game = 'C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid' }
     if ($game) {
@@ -1925,7 +1926,7 @@ function Update-PlayButton {
 function Get-GameDirNow {
     foreach ($known in "$($S.Settings.gameDir)", "$($S.Facts.game)") {
         $folder = $known.TrimEnd('\')
-        if ($folder -and (Test-Path -LiteralPath (Join-Path $folder 'ProjectZomboid64.exe'))) { return $folder }
+        if (Test-GameDir $folder) { return $folder }
     }
     return (Get-GameFolder (Get-SteamPath))
 }
@@ -2595,7 +2596,7 @@ function Start-Setup([switch]$UndoMode) {
         $a += $(if ($ans -match '^(?i)n') { ' -ApproveJava no' } else { ' -ApproveJava yes' })
     }
     $gd = "$($S.Settings.gameDir)".TrimEnd('\')
-    if ($gd -and (Test-Path -LiteralPath (Join-Path $gd 'ProjectZomboid64.exe'))) { $a += ' -GameDir "{0}"' -f $gd }
+    if (Test-GameDir $gd) { $a += ' -GameDir "{0}"' -f $gd }
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $psExe; $psi.Arguments = $a; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = $base
     if ($UndoMode) {
@@ -2731,7 +2732,7 @@ function Do-PickGame {
     $dlg.ShowNewFolderButton = $false
     if ($dlg.ShowDialog() -ne 'OK') { return }
     $picked = $dlg.SelectedPath
-    if (-not (Test-Path -LiteralPath (Join-Path $picked 'ProjectZomboid64.exe'))) {
+    if (-not (Test-GameDir $picked)) {
         [void][System.Windows.MessageBox]::Show($window, "That folder doesn't contain ProjectZomboid64.exe, so it isn't the game folder.`n`nIn Steam: right-click Project Zomboid > Manage > Browse local files. The folder that opens is the right one.", 'RV Friends', 'OK', 'Warning')
         return
     }
