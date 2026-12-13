@@ -756,7 +756,7 @@ function Start-TestsRunner($start, $gameRun, $button) {
         [void]$planTests.Add([ordered]@{ id = $one.Id; title = $one.Title; sha256 = $one.Sha; sessions_wanted = $one.Sessions; carried_game_options = ($one.GameOptions.Count -gt 0)
                                          game_java_options = @($one.GameOptions); server_java_options = @($one.ServerOptions); steps = @($planSteps.ToArray()) })
     }
-    $plan = [ordered]@{ format = 1; session = $start.Session; button = "$button"; game_pid = [int]$gameRun.Id; game_started = $startedText; game_dir = $start.GameDir
+    $plan = [ordered]@{ format = 1; session = $start.Session; button = "$button"; game_pid = [int]$gameRun.Id; game_started = $startedText; game_started_utc = $gameRun.StartTime.ToUniversalTime().ToString('s'); game_dir = $start.GameDir
                         zomboid_dir = (Join-Path $env:USERPROFILE 'Zomboid'); tests_dir = $start.TestsDir; logs_dir = $start.LogsDir; tests = @($planTests.ToArray()) }
     $planDir = Join-Path $base $TESTS_PLAN_FOLDER
     if (-not (Test-Path -LiteralPath $planDir)) { New-Item -ItemType Directory -Path $planDir -Force | Out-Null }
@@ -796,7 +796,7 @@ function Read-ConsoleTail($tail) {
         if (-not $tail.Looked) {
             $tail.Looked = $true
             $old = $false
-            try { $old = ([IO.File]::GetLastWriteTime($tail.Path) -lt $tail.GameStart) } catch {}
+            try { $old = ([IO.File]::GetLastWriteTimeUtc($tail.Path) -lt $tail.GameStart) } catch {}
             if (-not $old) { $tail.Offset = 0 }
             else {
                 $head = New-Object byte[] ([int][math]::Min(256, $length))
@@ -884,7 +884,7 @@ function Watch-TestStep($step) {
 }
 function Get-WholeSecondsBetween($from, $to) {
     try {
-        $seconds = ($to - $from).TotalSeconds
+        $seconds = ($to.ToUniversalTime() - $from.ToUniversalTime()).TotalSeconds
         if ($seconds -le 0) { return 0 }
         if ($seconds -ge [int]::MaxValue) { return [int]::MaxValue }
         return [int][math]::Round($seconds)
@@ -936,6 +936,8 @@ function Invoke-TestRunner($planFile) {
     try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' } catch {}
     $gameStart = Get-Date
     try { $gameStart = [DateTime]::ParseExact((Get-TimeText $plan.game_started), 's', [Globalization.CultureInfo]::InvariantCulture) } catch {}
+    $gameStartUtc = $gameStart.ToUniversalTime()
+    try { $gameStartUtc = [DateTime]::SpecifyKind([DateTime]::ParseExact((Get-TimeText $plan.game_started_utc), 's', [Globalization.CultureInfo]::InvariantCulture), 'Utc') } catch {}
     $steps = New-Object System.Collections.ArrayList
     $testsWithNote = @{}
     try {
@@ -951,7 +953,7 @@ function Invoke-TestRunner($planFile) {
         Write-RunnerLog "session $($plan.session): the game (process $($plan.game_pid)) was started with $($plan.button) at $(Get-TimeText $plan.game_started); tests: $((@($plan.tests | ForEach-Object { $_.id }) -join ', ')); $($steps.Count) step(s)"
         $game = Get-ProcessStartedAt $plan.game_pid $gameStart
         if (-not $game) { Write-RunnerLog 'the game had ended already when this helper looked for it' }
-        $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStart; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
+        $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStartUtc; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
         $worldAt = $null; $gameEnd = $null; $tooLong = $false
         $giveUpAt = (Get-Date).AddHours($TESTS_RUNNER_HOURS)
         while ($true) {
@@ -962,17 +964,17 @@ function Invoke-TestRunner($planFile) {
             if ($now -gt $giveUpAt) { $tooLong = $true; $gameEnd = $now; break }
             if (-not $worldAt -and (Read-ConsoleTail $tail)) {
                 $worldAt = $now
-                Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStart $now) s after the game started)"
+                Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStartUtc $now) s after the game started)"
             }
             foreach ($step in $steps) {
                 if ($step.State -eq 'waiting') {
-                    if ($step.When -eq 'start' -and ($now - $gameStart).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
-                    elseif ($step.When -eq 'in-world' -and $worldAt -and ($now - $worldAt).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
+                    if ($step.When -eq 'start' -and ($now.ToUniversalTime() - $gameStartUtc).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
+                    elseif ($step.When -eq 'in-world' -and $worldAt -and ($now.ToUniversalTime() - $worldAt.ToUniversalTime()).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
                 } elseif ($step.State -eq 'running') { Watch-TestStep $step }
             }
             Start-Sleep -Milliseconds 1000
         }
-        $gameSeconds = Get-WholeSecondsBetween $gameStart $gameEnd
+        $gameSeconds = Get-WholeSecondsBetween $gameStartUtc $gameEnd
         $early = (-not $tooLong -and $gameSeconds -lt $TESTS_EARLY_EXIT_SEC)
         Write-RunnerLog $(if ($tooLong) { "the game is still open after $TESTS_RUNNER_HOURS hours: this helper ends its steps and stops" } else { "the game has ended, $gameSeconds s after it started" })
         # A game that closed this soon may have been kept from starting by an option for Java: the tests whose
@@ -1037,7 +1039,7 @@ function Invoke-TestRunner($planFile) {
                 if ($counts) { $countedFor += $id } else { $notFor += "$id ($whyNot)" }
             } catch { Write-RunnerLog "${id}: its note could not be written: $($_.Exception.Message)" }
         }
-        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $(Get-WholeSecondsBetween $gameStart $worldAt) s" } else { 'the world was not reached' }) +
+        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $(Get-WholeSecondsBetween $gameStartUtc $worldAt) s" } else { 'the world was not reached' }) +
             '; it counts for: ' + $(if ($countedFor.Count) { $countedFor -join ', ' } else { 'none' }) + '; not for: ' + $(if ($notFor.Count) { $notFor -join ', ' } else { 'none' })
         Write-RunnerLog $summary
         Write-AppLog "tests: $summary"
