@@ -1863,6 +1863,12 @@ if ($Helper) {
             $res = Invoke-App 'nosetupfile' 'setup' $fakeGame; $all += $res.Details
             Move-Item -LiteralPath ($listFile + '.away') -Destination $listFile
             Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-mods.txt). Press Try again*' 'a missing setup file: the app offers a fresh download'
+            $itemsFile = Join-Path $tmp 'app\installer\playset-items.txt'
+            $itemsText = Read-All $itemsFile
+            [IO.File]::WriteAllText($itemsFile, '')
+            $res = Invoke-App 'emptysetupfile' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-items.txt). Press Try again*' 'a setup file that arrived empty: the app offers a fresh download'
 
             # ---- the whole setup, twice
             $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'

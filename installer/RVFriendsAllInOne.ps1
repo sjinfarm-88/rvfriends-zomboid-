@@ -493,10 +493,11 @@ if ($UpdateList) {
     $ini = Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini'
     if (-not (Test-Path -LiteralPath $ini)) { Fail "Couldn't find $ini" }
     $line = (Get-Content -LiteralPath $ini | Where-Object { $_ -like 'WorkshopItems=*' } | Select-Object -First 1)
-    $list = ($line -replace '^WorkshopItems=', '').Trim()
-    [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'playset-items.txt'), $list, $utf8NoBom)
+    $list = ("$line" -replace '^WorkshopItems=', '').Trim()
     $mline = (Get-Content -LiteralPath $ini | Where-Object { $_ -like 'Mods=*' } | Select-Object -First 1)
-    $mlist = ($mline -replace '^Mods=', '').Trim()
+    $mlist = ("$mline" -replace '^Mods=', '').Trim()
+    if (-not $list -or -not $mlist) { Fail "$ini has no WorkshopItems= line or no Mods= line with anything in it, so playset-items.txt and playset-mods.txt were not changed." }
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'playset-items.txt'), $list, $utf8NoBom)
     [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'playset-mods.txt'), $mlist, $utf8NoBom)
     Ok "playset-mods.txt now has $(@($mlist -split ';' | Where-Object { $_ }).Count) mods."
     Ok "playset-items.txt now has $(@($list -split ';' | Where-Object { $_ }).Count) items from RVFriendsSPMP.ini. Send them to Claude to publish on GitHub."
@@ -650,10 +651,12 @@ if (-not $Gui) { Say "  That's the only question. The rest runs by itself; it ca
 Step "Step 1 of 7: downloading the server's mods from the Steam Workshop" 'mods'
 $listFile = Join-Path $PSScriptRoot 'playset-items.txt'
 if (-not (Test-Path -LiteralPath $listFile)) { Fail-Missing 'playset-items.txt' }
-$ids = @((Get-Content -LiteralPath $listFile -Raw) -split '[;\s]+' | Where-Object { $_ -match '^\d+$' } | Select-Object -Unique)
+$ids = @("$(Get-Content -LiteralPath $listFile -Raw)" -split '[;\s]+' | Where-Object { $_ -match '^\d+$' } | Select-Object -Unique)
+if ($ids.Count -eq 0) { Fail-Missing 'playset-items.txt' }
 $modsFile = Join-Path $PSScriptRoot 'playset-mods.txt'
 if (-not (Test-Path -LiteralPath $modsFile)) { Fail-Missing 'playset-mods.txt' }
-$serverMods = @((Get-Content -LiteralPath $modsFile -Raw).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$serverMods = @("$(Get-Content -LiteralPath $modsFile -Raw)" -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($serverMods.Count -eq 0) { Fail-Missing 'playset-mods.txt' }
 if ($serverMods -notcontains 'ZombieBuddy') { $serverMods = @('ZombieBuddy') + $serverMods }
 if ($ids -notcontains $ZB_ITEM) { $ids = @($ZB_ITEM) + $ids }
 Say "  The server uses $($ids.Count) Workshop items."
