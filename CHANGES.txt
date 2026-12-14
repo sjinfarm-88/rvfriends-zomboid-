@@ -6,6 +6,13 @@
   - The setup: a Workshop item that Steam can't download (removed or hidden) no longer keeps the setup waiting for good. After about two minutes it carries on and names the item. It never lowers the game's memory when you gave it more than it recommends. Undo works when the game is no longer installed, and keeps other mods' settings in ModOptions.ini
   - Steam libraries in folders with [ ] or accented letters in their names are found
   - Careers: a Semi Truck Driver's rig needs 18 clear squares instead of 26, so it fits the truck stops it starts at, and the game no longer hitches every game minute while it looks for room that isn't there. The career start lists the server sends to each joining player are 16 times shorter. On Trevor's server these two take effect once his own copy of the mod is updated
+2026.12.13.14  Clearer iron sights on the M16 rifles and the 1873 rifle and carbine
+  - You need this update to join: it changes Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
+  - M16A1 with the sights up: the aim point sat on the upper edge of the rear ring. You now look through the middle of the ring, with the tip of the front post in its centre
+  - M16A2 and M16A3: the aim point was inside the ring but above its middle. It is centred the same way
+  - 1873 lever-action rifle and short carbine with the sights up: the eye sat right behind the hammer, which filled the view under the aim point and covered it each time the lever was worked. The eye is now further back and a little higher, so the front blade stands clear above the rear sight and the hammer stays below the aim point
+  - Only the view with the sights up changes. Nothing of Guns of Marz or Recoil & ADS was changed: the new eye positions go in through a call Recoil & ADS offers other mods
+  - The new positions were worked out from the gun models, two screenshots and the game's log and have not been played yet, so tell Trevor how the sights look
 2026.12.13.11  Fix: Semi Truck Drivers made before the trailer fix get their container boxes
   - You need this update to join
   - A Semi Truck Driver who started before 2026.12.13.7 has a container trailer with no boxes on it. That update was meant to load the boxes the next time the driver stands near their truck with its key, but it stopped with an error every game minute before it looked at any truck. It now works through the trucks properly
