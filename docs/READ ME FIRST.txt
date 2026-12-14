@@ -187,6 +187,16 @@ WHAT THE SETUP CHANGES (all backed up first)
        amount" at 0 so the two don't add up, and changes no file of that
        mod. It's on the server's mod list, so every player needs it. Its
        source code is in the same folder. Undo removes it;
+     mods\RVFriendsDrivingView: our own small ZombieBuddy add-on from the
+       download. It makes it easier to see while driving under Viewpoint:
+       a trailer that hides your vehicle from the third-person camera
+       turns see-through, first person gets a seat height for each kind
+       of vehicle, and a look-back key (backslash) shows the view back
+       along the side of your vehicle. It changes no file of any other
+       mod. It's on the server's mod list, so every player needs it. Its
+       source code is in the same folder. Undo removes it. A seat height
+       you set in the game is kept in rvfriends-driving-view.properties
+       in your Zomboid folder, which Undo leaves there;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;
