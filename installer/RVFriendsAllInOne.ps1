@@ -36,7 +36,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
     @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
     @{ id = 'RVFriendsRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
-    @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' }
+    @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
+    @{ id = 'RVFriendsGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
