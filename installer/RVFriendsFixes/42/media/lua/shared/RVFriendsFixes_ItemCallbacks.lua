@@ -1,5 +1,3 @@
--- Item scripts in four mods name create and eat functions that nothing loaded defines on 42.22.
-
 -- Authentic Z and Special Emergency Vehicles: the game's former names for these.
 if ItemCodeOnCreate then
   SpecialLootSpawns = SpecialLootSpawns or {}
@@ -8,7 +6,6 @@ if ItemCodeOnCreate then
   SpecialLootSpawns.OnCreateSodaCan = SpecialLootSpawns.OnCreateSodaCan or ItemCodeOnCreate.onCreateSodaCan
 end
 
--- Butchering Animals Plus caustic soda: the game's former name for eating rat poison.
 if RecipeCodeOnEat then
   OnEat_RatPoison = OnEat_RatPoison or RecipeCodeOnEat.consumeRatPoison
 end
