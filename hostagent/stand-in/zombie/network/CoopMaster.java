@@ -5,12 +5,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.List;
 
-/**
- * Stand-in for the game's class of the same name, for tools\check.ps1 -HostAgent.
- * It starts and reads its server the way the game does in 42.22.2: a ProcessBuilder with
- * nothing redirected, one thread that reads the server's standard output line by line, and
- * nobody who reads its standard error. The field names are the game's.
- */
+/** Stand-in for the game's class (42.22.2): a ProcessBuilder with nothing redirected, one thread that reads
+ *  the server's standard output, nobody who reads its standard error. The agent finds the fields by type. */
 public class CoopMaster {
     private Process serverProcess;
     private Thread serverThread;
@@ -40,7 +36,6 @@ public class CoopMaster {
                 try {
                     line = serverOutput.readLine();
                 } catch (IOException ex) {
-                    // as the game does: carry on
                 }
                 if (line != null) {
                     this.lastLine = line;

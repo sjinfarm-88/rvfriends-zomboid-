@@ -1,14 +1,7 @@
 package zombie.network;
 
-/**
- * Stand-in for the hosted server, for tools\check.ps1 -HostAgent.
- * It first writes some start-up text to its standard error (the real one gets Java's own warnings
- * there). Then, for every "download", it says on its standard output how far it is, and writes
- * the two lines that Steam prints for a download to both outputs. The game reads the standard
- * output only, so the standard error fills up.
- *
- * Arguments: downloads, bytes of start-up text, pause in ms inside each download.
- */
+/** Stand-in for the hosted server: start-up text to standard error, then for every "download" the two lines
+ *  Steam prints, to both outputs. Arguments: downloads, bytes of start-up text, pause in ms per download. */
 public class GameServer {
     public static void main(String[] args) throws Exception {
         int downloads = Integer.parseInt(args[0]);
@@ -34,8 +27,6 @@ public class GameServer {
             System.err.flush();
             System.out.println("status@Downloaded " + i + " of " + downloads);
         }
-        // A server that is handed the add-on too (through a variable it takes over from the game)
-        // must leave it idle: say how many of the add-on's threads run in this program.
         int agentThreads = 0;
         for (Thread t : Thread.getAllStackTraces().keySet()) {
             if (t.getName().startsWith("RVFriends host agent")) {

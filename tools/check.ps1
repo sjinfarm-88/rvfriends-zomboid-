@@ -1,85 +1,5 @@
-# Checks run before a change goes out to players. GitHub runs all of them on a Windows test PC for every
-# change (.github\workflows\check.yml). The first four also run on your own PC:  powershell -File tools\check.ps1
-#   1. every script parses in this PowerShell, and is plain ASCII (Windows PowerShell 5.1 misreads
-#      other characters in files without a BOM),
-#   2. version.txt and the top entry of CHANGES.txt agree,
-#   3. the download zip holds the current RVFriends.bat,
-#   4. the only jar files in here are our own add-ons, byte for byte as tested (other authors' jars never go
-#      in), and every mod bundled in installer\ is on the mod list and installed by the setup,
-#   5. -Screens <folder>: the app draws every screen in light, dark and contrast colours (pictures saved),
-#   6. -Starts: the app window really shows, as a normal window, when it is started the way the updater
-#      (hidden) and the shortcuts (minimised) start it, and no console window is left on screen or in the
-#      taskbar. Those start-up wishes are meant for PowerShell's console and must not reach the app
-#      window. Uses the preview screens, so nothing is changed.
-#   7. -FirstStart (GitHub's test PC only): what a new player does. It unpacks the download, double-clicks
-#      RVFriends.bat, and checks that the updater and the app arrive from GitHub, the app opens by itself
-#      on its Welcome screen, both shortcuts are made, a second start bows out, closing the window ends
-#      the app, the shortcut opens it again, an update that brings a newer app is downloaded and the app
-#      replaces itself and carries on (Install is pressed by its name, as a screen reader would), and
-#      RVFriends-Undo.bat opens the Undo question. It makes the real shortcuts (and removes them again),
-#      so it refuses to run anywhere else.
-#      -StartShots <folder> keeps pictures of the whole screen from 6 and 7.
-#   8. -Access: what a screen reader and the keyboard get. It opens every preview screen and asks Windows
-#      (UI Automation, the interface Narrator uses) about each button, tick box, text box, progress bar and
-#      picture: each must have a name to read out, and each one you can act on must be reachable with
-#      the keyboard. It lists what would be read out. Uses the preview screens, so nothing is changed.
-#   9. -Helper: the app and the setup helper work together from start to finish. On a PC without Steam it
-#      builds a pretend Steam library and a pretend user folder in a temporary folder, then runs: no game
-#      found, Steam not ready, a missing game file, a missing setup file, the whole setup twice, and undo,
-#      and checks every file the setup should have changed or put back. It runs the real setup helper, so
-#      it refuses to run on a PC that has Steam (it is meant for GitHub's test PC).
-#      -HelperShots <folder> also saves a picture of the screen each run ended on.
-#  10. -HostStart: Play and Host a game on the PC that hosts the server, and Play on a player's PC. On a
-#      PC without Steam it builds a stand-in game and a stand-in Steam (two small programs that write
-#      down how they were started; the stand-in Steam also keeps Steam's notes in the registry the way
-#      the real one does), tells Windows to hand steam:// links to a third stand-in, and presses the
-#      buttons by their names: a player's PC has no Host a game button, and its Play hands Windows the
-#      link steam://rungameid/108600 and starts nothing itself; on the host PC, with someone logged in
-#      to Steam, Host a game starts the game in the game folder with JDK_JAVA_OPTIONS set for that one
-#      process (a program that the game starts sees it too) and with the host add-on of 11 on its start
-#      line: one option for Java and then a lone "--", from the app's own copy of the jar; Play on the
-#      host PC starts the game in exactly that way too, and never through Steam's link; the stand-in
-#      game has a real Java of its own in jre64 (a copy of the Java kit in JAVA_HOME), on which the app
-#      tries the add-on out first, and what the PC itself holds in _JAVA_OPTIONS doesn't mislead that
-#      try-out; with a Java that can't load add-ons, or a jar that isn't ours, the game is started
-#      without the add-on and the screen says what to do if the server stops; both buttons are switched
-#      off while the game is open; with Steam open but nobody logged in the app waits, then asks, and
-#      starts only when told; with Steam closed it opens Steam first, doesn't take what a Steam closed
-#      by force left behind for a login, and starts the game by itself once someone is logged in;
-#      without Steam's program, or without ZombieBuddy's files in the game folder, it explains instead
-#      of starting anything, names the button that was pressed, and Try again goes on with that one;
-#      and last, from the button to a server that gets through: the game is then the stand-in starter
-#      with the stand-in game and server of 11, and hosting in it finishes with the add-on and stops
-#      after 15 downloads without it. It writes stand-in notes into Steam's corner of the registry and
-#      an entry for steam:// links (and removes them), so it refuses to run on a PC that has Steam.
-#      Also here: the tests that start with the game on the host PC (docs\MAINTAINING.md, "Tests that
-#      start with the game"). A player's PC shows and starts nothing of them; with an empty tests
-#      folder the host PC starts the game to the letter as before; new tests ask once, and Yes starts
-#      the game with their options for Java behind the reader and with their options for the server in
-#      the variable; a test whose option can't go with the game's own is found by a try-out on the
-#      game's own Java and left out; the steps run hidden, at the start, once the game's console.txt
-#      shows the world, and when the game has ended, and a step that runs until then is ended with the
-#      game; the helper outlives the app's window; a game that closes within seconds switches the test
-#      off whose option it carried; the tick boxes in the list of tests work without a click; with "Ask
-#      me" unticked only a test that changes how Java runs still asks; and in the last case a test's
-#      option reaches the Java inside the stand-in starter, which names its log after its own process.
-#  11. -HostAgent: the small Java add-on that the Host a game button gives the game
-#      (gui\RVFriendsHostAgent.jar, source in hostagent\). The game starts its server as a second
-#      program and reads what that says, but never its error messages; Windows holds 4120 unread bytes of
-#      those, and a server that has written that much stops for good (the Host screen stays on
-#      "Downloaded X of Y"). With a Java kit (JAVA_HOME) this builds a stand-in game and a stand-in
-#      server that talk the way the real ones do, and checks: without the add-on the server stops, and
-#      exactly where the arithmetic says; with it (the jar in here, and one built fresh from the source)
-#      the server gets through, twice in one game; a server that is handed the add-on too leaves it
-#      idle; every error message is kept in a file next to coop-console.txt; the same holds for a
-#      stand-in of ProjectZomboid64.exe, which starts Java inside its own process and takes the add-on
-#      from its start line (what stands in front of a lone "--"), as the real starter does; the add-on
-#      can be loaded into a running game before Host is pressed; and a server that is already stuck is
-#      let go when the add-on is loaded into its game.
-#   The folders these tests make have spaces and brackets in their names, like "Program Files (x86)" and
-#   the user folder of someone called "John Smith".
-#   -EchoScreens also prints small copies of the pictures into the output as text (for reading a test
-#   run's pictures from its log when the picture download isn't reachable).
+# Checks run before a change goes out to players; GitHub runs all of them (.github\workflows\check.yml).
+# What each switch proves, and where it may run: docs\MAINTAINING.md, "Tests (tools/check.ps1)".
 param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
@@ -90,18 +10,24 @@ function Bad($m)  { Write-Host "  FAIL  $m" -ForegroundColor Red; $script:fail++
 function Note($m) { Write-Host "  info  $m" -ForegroundColor Gray }
 function Check($ok, $m) { if ($ok) { Good $m } else { Bad $m } }
 function Hash256($path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
-function Read-All($path) { if (Test-Path -LiteralPath $path) { return [IO.File]::ReadAllText($path) }; return $null }
+function Read-All($path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    $stream = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    try { return (New-Object IO.StreamReader($stream)).ReadToEnd() } finally { $stream.Dispose() }
+}
 function Put-File($path, $text) {
     $dir = Split-Path $path -Parent
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     [IO.File]::WriteAllText($path, $text)
 }
+function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
 
 Write-Host "PowerShell $($PSVersionTable.PSVersion)"
+# Plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.bat' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
     $bytes = [IO.File]::ReadAllBytes($f.FullName)
-    if ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1) { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
+    if ([Text.Encoding]::GetEncoding('iso-8859-1').GetString($bytes) -match '[^\x00-\x7F]') { Bad "$rel has non-ASCII characters" } else { Good "$rel is plain ASCII" }
     if ($f.Extension -eq '.ps1') {
         $toks = $null; $errs = $null
         [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$toks, [ref]$errs)
@@ -116,26 +42,29 @@ else { Bad "version.txt says $ver but CHANGES.txt starts with: $top" }
 
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$ZIP_HOLDS = @{ 'RVFriends/RVFriends.bat' = 'RVFriends.bat'; 'RVFriends/READ ME FIRST.txt' = 'docs\READ ME FIRST.txt' }
+$zipSeen = @{}
 $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $root 'download\RVFriends-Updater.zip'))
 try {
-    $e = $zip.Entries | Where-Object { $_.Name -eq 'RVFriends.bat' } | Select-Object -First 1
-    if (-not $e) { Bad 'download\RVFriends-Updater.zip has no RVFriends.bat' }
-    else {
+    foreach ($e in $zip.Entries) {
+        $inZip = $e.FullName.Replace('\', '/')
+        if ($inZip -eq 'RVFriends/') { continue }
+        if (-not $ZIP_HOLDS.ContainsKey($inZip)) { Bad "download\RVFriends-Updater.zip holds $inZip, which does not belong in it: rebuild the zip"; continue }
+        $zipSeen[$inZip] = $true
         $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose()
-        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'RVFriends.bat')))
-        if ($same) { Good 'the download zip holds the current RVFriends.bat' } else { Bad 'download\RVFriends-Updater.zip holds an older RVFriends.bat: rebuild the zip' }
+        $same = [Convert]::ToBase64String($ms.ToArray()) -eq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root $ZIP_HOLDS[$inZip])))
+        if ($same) { Good "the download zip holds the current $($e.Name)" } else { Bad "download\RVFriends-Updater.zip holds an older $($e.Name): rebuild the zip" }
     }
 } finally { $zip.Dispose() }
+foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey($k)) { Bad "download\RVFriends-Updater.zip has no $k" } }
 
-# Our own add-ons are the only jar files allowed in here: other authors' jars never go in (their fixes are
-# shipped as patches). ZombieBuddy approves a jar by its fingerprint, so one changed byte would bring its
-# question back for every player. After rebuilding an add-on, put its new SHA-256 here.
+# Other authors' jars never go in. ZombieBuddy approves a jar by its SHA-256, so each of ours is pinned here.
 $OUR_JARS = @{
     'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
     'installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar' = '363095f9d86dfdd9f728eee8107202e865a25de4684896a056a53429b2c593f1'
     'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '0527e38abdab3a50fd60100b0dbd58ed8824603e0e5adf2e5a5cd5023b6b76f7'
     'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = 'fcf9a2a8d4f71b3e54e9e43973bdf14d63386fcad63c1d353b8f4294576450ef'
-    'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # the host PC's add-on, see 11
+    'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
     $rel = $f.FullName.Substring($root.Length + 1)
@@ -144,7 +73,6 @@ foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {
     else { Good "$rel is our own add-on, byte for byte as tested" }
 }
 foreach ($k in @($OUR_JARS.Keys)) { if (-not (Test-Path -LiteralPath (Join-Path $root $k))) { Bad "$k is missing" } }
-# The app hands the game the host add-on only when the file is the one it expects, byte for byte.
 if ([IO.File]::ReadAllText((Join-Path $root 'gui\RVFriendsApp.ps1')) -match "(?m)^\`$HOST_AGENT_SHA256\s*=\s*'([0-9a-fA-F]{64})'") {
     Check ($Matches[1].ToLower() -eq $OUR_JARS['gui\RVFriendsHostAgent.jar']) 'the app expects exactly the host add-on that is in gui\ (its fingerprint in gui\RVFriendsApp.ps1)'
 } else { Bad 'gui\RVFriendsApp.ps1 no longer names the fingerprint of the host add-on ($HOST_AGENT_SHA256)' }
@@ -159,6 +87,44 @@ foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Direct
     elseif ($setupText -notmatch ("id\s*=\s*'" + [regex]::Escape($modId) + "'")) { Bad "our mod $modId is bundled but the setup doesn't install it (`$LOCAL_MODS in installer\RVFriendsAllInOne.ps1)" }
     else { Good "our mod $modId is bundled, on the mod list and installed by the setup" }
 }
+foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+    $mi = Join-Path $d.FullName '42\mod.info'
+    if (("" + (Read-All $mi)) -notmatch '(?m)^javaJarFile=') { continue }
+    $inInfo = Find-Text $mi '(?m)^modversion=(\S+)'
+    $mains = @(Get-ChildItem -LiteralPath (Join-Path $d.FullName '42\src') -Recurse -File -Filter 'Main.java' -ErrorAction SilentlyContinue)
+    $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
+    if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
+    else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+$agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
+$agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
+if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
+else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
+$fixesAt = [Array]::IndexOf($listedMods, 'RVFriendsFixes')
+foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
+    $at = [Array]::IndexOf($listedMods, $first)
+    if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFriendsFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
+    else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFriendsFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
+}
+$scriptsDir = Join-Path $root 'installer\RVFriendsFixes\42\media\scripts'
+$vanScripts = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Filter '*.txt' | Where-Object { (Read-All $_.FullName) -match '(?m)^\s*model\s+MZL_' })
+if ($vanScripts.Count -eq 0) { Bad 'RVFriendsFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFriendsFixes\42\media\scripts): the cargo van''s size fix is gone' }
+foreach ($f in $vanScripts) {
+    $asGame = $f.FullName.Substring($scriptsDir.Length + 1).Replace('\', '/').ToLowerInvariant()
+    if ([string]::CompareOrdinal($asGame, 'mzinteriorslids_models.txt') -gt 0 -and -not $f.Name.ToLowerInvariant().StartsWith('template_')) { Good "the script $($f.Name) is read after MZInteriorsLids_models.txt, whose models it changes (the game reads all mods' scripts in the order of their names in small letters)" }
+    else { Bad "the script $($f.Name) must be read after MZInteriorsLids_models.txt, whose models it changes: the game reads all mods' scripts in the order of their names in small letters (names that begin with template_ first), so give it a name that sorts after mzinteriorslids_models.txt" }
+}
+$previewLine = [regex]::Match(("" + (Read-All (Join-Path $root 'gui\RVFriendsApp.ps1'))), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value.Trim()
+$previewNames = @([regex]::Matches($previewLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+if ($previewNames.Count -eq 0 -or $previewNames.Count -ne [regex]::Matches($previewLine, "'[^']*'").Count -or $previewLine.EndsWith(',')) {
+    Bad "the app's list of preview screens (`$DEMOS in gui\RVFriendsApp.ps1) must be one line of names in small letters only: -Access reads it that way and would leave any other name out without a word"
+} else { Good "the app's list of preview screens is one line of $($previewNames.Count) names in small letters, as -Access reads it" }
+$docNames = @()
+if (("" + (Read-All (Join-Path $root 'docs\MAINTAINING.md'))) -match '-Demo ([a-z]+)` \(also ([^;)]*)') { $docNames = @($Matches[1]) + @([regex]::Matches($Matches[2], '`([a-z]+)`') | ForEach-Object { $_.Groups[1].Value }) }
+$notInDoc = @($previewNames | Where-Object { $docNames -notcontains $_ })
+$notInApp = @($docNames | Where-Object { $previewNames -notcontains $_ })
+if ($docNames.Count -eq $previewNames.Count -and $notInDoc.Count -eq 0 -and $notInApp.Count -eq 0) { Good "docs\MAINTAINING.md names the same $($previewNames.Count) preview screens as the app" }
+else { Bad ("docs\MAINTAINING.md does not name the app's preview screens as they are (its line with -Demo welcome)" + $(if ($notInDoc) { '; missing there: ' + ($notInDoc -join ', ') } else { '' }) + $(if ($notInApp) { '; not in the app: ' + ($notInApp -join ', ') } else { '' })) }
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
@@ -179,14 +145,25 @@ function Write-Pictures($folder) {
     }
 }
 if ($Screens) {
-    foreach ($t in 'light', 'dark', 'contrast') {
-        & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
-        if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+    $shotBase = Join-Path ([IO.Path]::GetTempPath()) ('rvf screens ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $shotKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
+    $ownBase = Join-Path $env:LOCALAPPDATA 'RVFriends'
+    $ownBaseThere = Test-Path -LiteralPath $ownBase
+    try {
+        $env:RVF_BASE = $shotBase
+        foreach ($t in 'light', 'dark', 'contrast') {
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
+            if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+        }
+    } finally {
+        [Environment]::SetEnvironmentVariable('RVF_BASE', $shotKeep)
+        Remove-Item -LiteralPath $shotBase -Recurse -Force -ErrorAction SilentlyContinue
     }
+    if (-not $ownBaseThere) { Check (-not (Test-Path -LiteralPath $ownBase)) "drawing the screens left this PC without the app's own folder, as it was ($ownBase)" }
     if ($EchoScreens) { Write-Pictures $Screens }
 }
 
-# ---------------------------------------------------------------- windows on screen (used by 6, 7, 8 and 10)
+# ---- windows on screen (used by -Starts, -FirstStart, -Access and -HostStart)
 if ($Starts -or $FirstStart -or $Access -or $HostStart) {
     if (-not ('RVFTest.Win32' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -236,8 +213,7 @@ namespace RVFTest {
             [pscustomobject]@{ Handle = [long]$part[0]; ProcId = [int]$part[1]; Class = $part[2]; Min = ($part[3] -eq 'min'); Front = ($part[4] -eq 'front'); Title = $part[5] }
         })
     }
-    # Console windows (PowerShell's black window, or a Windows Terminal window) that are on screen or in the
-    # taskbar now and weren't there before. The app must never leave one behind.
+    # Console or Windows Terminal windows that weren't there before: the app must never leave one behind.
     $CONSOLE_KINDS = @{ 'ConsoleWindowClass' = 'a console window'; 'CASCADIA_HOSTING_WINDOW_CLASS' = 'a Windows Terminal window' }
     function Get-NewConsoles($handlesBefore) {
         return @(Get-ScreenWindows | Where-Object { $CONSOLE_KINDS.ContainsKey($_.Class) -and $handlesBefore -notcontains $_.Handle })
@@ -245,18 +221,22 @@ namespace RVFTest {
     function Tell-Consoles($list) {
         return (@($list | ForEach-Object { $CONSOLE_KINDS[$_.Class] + $(if ($_.Min) { ' in the taskbar' } else { ' on screen' }) + " titled '" + $_.Title + "'" }) -join '; ')
     }
-    # The app's processes, found by a marker in their command line (the name of the test's own folder).
     function Get-MarkedApps($mark) {
         return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
     }
     function Stop-MarkedApps($mark) {
-        foreach ($proc in (Get-MarkedApps $mark)) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Milliseconds 800
+        $stopped = @(Get-MarkedApps $mark | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+        foreach ($proc in $stopped) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+        foreach ($proc in $stopped) { try { [void]$proc.WaitForExit(5000) } catch {} }
     }
-    # Waits until the app has a window of its own (not its console) with the given title, lets it settle,
-    # and reports what Windows says about that window.
+    $SHORT_WAIT_SECONDS = 10
+    $script:missedInARow = 0
     function Wait-AppWindow($mark, $titleLike, $seconds) {
-        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0 }
+        $found = @{ Started = $false; Seen = $false; Minimized = $false; Front = $false; Title = ''; ProcId = 0; Handle = [long]0; CutShort = '' }
+        if ($script:missedInARow -ge 2 -and $seconds -gt $SHORT_WAIT_SECONDS) {
+            $seconds = $SHORT_WAIT_SECONDS
+            $found.CutShort = " (waited only $SHORT_WAIT_SECONDS seconds for it, because the two windows before it never showed)"
+        }
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
@@ -275,16 +255,20 @@ namespace RVFTest {
             }
             break
         }
+        if ($found.Seen) { $script:missedInARow = 0 }
+        else {
+            $script:missedInARow++
+            if ($script:missedInARow -eq 2) { Note "two windows in a row never showed: until one shows again, each wait for a window is cut to $SHORT_WAIT_SECONDS seconds, so that the later steps still get their turn" }
+        }
         return $found
     }
     function Tell-Window($found) {
-        if (-not $found.Started) { return 'the app did not start' }
-        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) }
+        if (-not $found.Started) { return 'the app did not start' + $found.CutShort }
+        if (-not $found.Seen) { return 'that window never showed' + $(if ($found.Title) { " (the app's window said: '$($found.Title)')" } else { ' (the app had no window at all)' }) + $found.CutShort }
         if ($found.Minimized) { return 'a minimised window' }
         return 'a normal window' + $(if ($found.Front) { ', in front' } else { ', not in front' })
     }
-    # What a screen reader gets from a window: every control that Windows reports for it through UI
-    # Automation, the interface Narrator and other screen readers use. Only the app's own controls (WPF).
+    # What a screen reader gets: every control Windows reports through UI Automation; the app's own (WPF) only.
     Add-Type -AssemblyName UIAutomationClient
     Add-Type -AssemblyName UIAutomationTypes
     function Get-UiaControls($handle) {
@@ -294,8 +278,7 @@ namespace RVFTest {
         foreach ($el in $uiaAll) {
             try {
                 $cur = $el.Current
-                # Not the title bar (that is Windows' own), and not what this screen doesn't show: the app keeps
-                # the parts of its other screens folded away, and Windows marks those as off screen.
+                # Not the title bar, and not the folded-away parts of other screens (Windows marks those as off screen).
                 if ("$($cur.FrameworkId)" -ne 'WPF' -or $cur.IsOffscreen) { continue }
                 $uiaList += [pscustomobject]@{ Element = $el; Kind = ($cur.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Name = "$($cur.Name)".Trim()
                     Id = "$($cur.AutomationId)"; Keys = "$($cur.AccessKey)"; Focusable = [bool]$cur.IsKeyboardFocusable; Enabled = [bool]$cur.IsEnabled; Help = "$($cur.HelpText)".Trim() }
@@ -305,8 +288,6 @@ namespace RVFTest {
     }
     $UIA_WORDS = @{ Button = 'button'; CheckBox = 'tick box'; RadioButton = 'choice'; Hyperlink = 'link'; Edit = 'text box'; ComboBox = 'drop-down list'; Slider = 'slider'; ProgressBar = 'progress bar'; Image = 'picture' }
     $UIA_KEYBOARD = 'Button', 'CheckBox', 'RadioButton', 'Hyperlink', 'Edit', 'ComboBox', 'Slider'
-    # Checks one window: every button, tick box, text box, progress bar and picture must have a name to be
-    # read out, and every one you can act on must be reachable with the keyboard. Says what it found.
     function Test-Uia($handle) {
         $audit = @{ Controls = 0; Texts = 0; Nameless = @(); Unreachable = @(); Clashes = @(); Said = @(); Focus = ''; Error = '' }
         $keysUsed = @()
@@ -335,7 +316,6 @@ namespace RVFTest {
         } catch { $audit.Error = $_.Exception.Message }
         return $audit
     }
-    # Prints the verdict for one window and the list of what a screen reader can say there.
     function Show-Uia($what, $audit) {
         if ($audit.Error) { Bad "${what}: couldn't ask Windows about its controls ($($audit.Error))"; return }
         if ($audit.Nameless.Count -gt 0) { Bad "${what}: a screen reader has no name for $($audit.Nameless -join ', ')" }
@@ -346,14 +326,12 @@ namespace RVFTest {
         Write-Host ("        | " + ($audit.Said -join '; '))
         if ($audit.Focus) { Write-Host ("        | the keyboard starts on: " + $audit.Focus) }
     }
-    # Presses a button the way a screen reader or a switch device does (by its name, without the mouse).
     function Press-Button($handle, $name) {
         $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Button' -and $_.Name -eq $name -and $_.Enabled })
         if ($match.Count -eq 0) { return $false }
         $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         return $true
     }
-    # A picture of the whole screen, the way the player sees it (kept only when -StartShots names a folder).
     function Save-Screen($name) {
         if (-not $StartShots) { return }
         try {
@@ -369,9 +347,8 @@ namespace RVFTest {
     }
 }
 
-# ---------------------------------------------------------------- 6. the window shows however it is started
+# ---- -Starts: the window shows however the app is started
 if ($Starts) {
-    # The folder's name has a space in it, like the user folder of a player called "John Smith".
     $startDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf start ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $startMark = Split-Path $startDir -Leaf
     New-Item -ItemType Directory -Path (Join-Path $startDir 'copy') -Force | Out-Null
@@ -381,8 +358,6 @@ if ($Starts) {
     $startKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     try {
         $env:RVF_BASE = (Join-Path $startDir 'base')
-        # Starts the app's preview each way, waits for its window, and reports what Windows says about it,
-        # plus anything the app noted about putting its window right.
         foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
             if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
             $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
@@ -410,15 +385,14 @@ if ($Starts) {
     }
 }
 
-# ---------------------------------------------------------------- 7. the real first start, from the download
+# ---- -FirstStart: the real first start, from the download (GitHub's test PC only)
 if ($FirstStart) {
     if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:GITHUB_SHA) {
         Bad '-FirstStart double-clicks the real RVFriends.bat, which makes the real desktop and Start menu shortcuts, so it is only for GitHub''s test PC. It was skipped on this PC.'
     } else {
-        # The app's folder for this test: next to where the real one would be, with a space in its name.
         $fsBase = Join-Path $env:LOCALAPPDATA ('RVFriends test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $fsMark = Split-Path $fsBase -Leaf
-        $fsFrom = $fsBase + ' download'                 # where the player unpacked the download
+        $fsFrom = $fsBase + ' download'
         $deskLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
         $menuLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Programs, [Environment+SpecialFolderOption]::Create)) 'RV Friends Zomboid.lnk'
         $fsKeep = @{}
@@ -427,7 +401,6 @@ if ($FirstStart) {
             $l = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
             return @{ Target = "$($l.TargetPath)"; Args = "$($l.Arguments)"; Style = [int]$l.WindowStyle; Icon = "$($l.IconLocation)" }
         }
-        # Starts a .bat the way a double-click does (in a console window of its own) and waits for it to end.
         function Invoke-Bat($bat, $seconds) {
             $wasThere = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
             $batProc = Start-Process -FilePath $bat -WorkingDirectory (Split-Path $bat -Parent) -PassThru
@@ -439,7 +412,6 @@ if ($FirstStart) {
             return $ran
         }
         function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
-        # Closes the app's window the way the X button does, and says whether the app then ended.
         function Close-App($procId) {
             $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
             if (-not $running) { return $true }
@@ -476,7 +448,6 @@ if ($FirstStart) {
             else { Bad ('the first start left behind ' + (Tell-Consoles $leftOver)) }
             Save-Screen 'firststart-1-welcome'
 
-            # ---- the shortcuts the app made for next time
             $wantArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '"'
             foreach ($pair in @(@{ what = 'desktop'; path = $deskLnk }, @{ what = 'Start menu'; path = $menuLnk })) {
                 if (-not (Test-Path -LiteralPath $pair.path)) { Bad "the app made no $($pair.what) shortcut"; continue }
@@ -487,7 +458,12 @@ if ($FirstStart) {
             $useLnk = $(if (Test-Path -LiteralPath $deskLnk) { $deskLnk } else { $menuLnk })
 
             if ($first.Seen -and (Test-Path -LiteralPath $useLnk)) {
-                # ---- the shortcut pressed while the app is open: the second copy must bow out
+                $wasDown = $false
+                try {
+                    [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$first.Handle).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+                    Start-Sleep -Milliseconds 1000
+                    $wasDown = (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and $_.Min }).Count -eq 1)
+                } catch {}
                 $second = Start-Process -FilePath $useLnk -PassThru
                 if ($second) { $null = $second.Handle; [void]$second.WaitForExit(40000) } else { Start-Sleep -Seconds 15 }
                 Start-Sleep -Milliseconds 700
@@ -496,18 +472,33 @@ if ($FirstStart) {
                 Check ($appIds.Count -eq 1 -and $appIds[0] -eq $first.ProcId -and $stillThere.Count -eq 1) "the shortcut pressed while the app is open: the second copy closed itself and the first window stayed ($($appIds.Count) running)"
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -gt 0) { Bad ('that second start left behind ' + (Tell-Consoles $leftOver)) }
+                if ($wasDown) { Check (@(Get-ScreenWindows | Where-Object { $_.Handle -eq $first.Handle -and -not $_.Min }).Count -eq 1) 'the first window was in the taskbar then, and that second start brought it back up' }
+                else { Note 'the first window could not be put into the taskbar here, so whether a second start brings it back up was not checked' }
+                $withUndo = Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $gotApp + '" -Undo') -WindowStyle Hidden -PassThru
+                if ($withUndo) { $null = $withUndo.Handle; [void]$withUndo.WaitForExit(40000) }
+                $undoShown = Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 15
+                Check ($undoShown.Seen -and $undoShown.Handle -eq $first.Handle) ('a start with -Undo while the app is open (RVFriends-Undo.bat makes one) is not lost: the open window shows the Undo question: ' + (Tell-Window $undoShown))
 
-                # ---- closing the window ends the app
                 Check (Close-App $first.ProcId) 'closing the window ends the app (nothing keeps running afterwards)'
                 Stop-MarkedApps $fsMark
 
-                # ---- the next day: the player uses the shortcut
                 $fsLog = Join-Path $fsBase 'app-log.txt'
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                $goneDrive = @('Q', 'R', 'T', 'V', 'W', 'X', 'Y', 'Z' | Where-Object { -not (Test-Path -LiteralPath ($_ + ':\')) })[0]
+                $fsSettings = Join-Path $fsBase 'settings.json'
+                $fsSettingsText = '{ "zoom": 1.0, "gameDir": "' + $(if ($goneDrive) { $goneDrive } else { 'C' }) + ':\\SteamLibrary\\steamapps\\common\\ProjectZomboid", "desktopLink": true }'
+                Put-File $fsSettings $fsSettingsText
+                $lnkStamp = $(if ($useLnk -ne $menuLnk -and (Test-Path -LiteralPath $menuLnk)) { (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc } else { $null })
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID"
                 Start-Process -FilePath $useLnk
                 $next = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 Check ($next.Seen -and -not $next.Minimized) ('the app started from its own shortcut: ' + (Tell-Window $next))
+                if ($goneDrive) { Check $next.Seen "a saved game folder on a drive this PC does not have ($($goneDrive):) did not keep the app from its first screen" }
+                Check ($next.Seen -and -not (Test-Path -LiteralPath $fsPid)) 'a setup.pid left with the number of another PowerShell that is running (this test) did not hold the app up, and the app cleared it away'
+                Check ($next.Seen -and (Read-All $fsSettings) -eq $fsSettingsText) 'that start had nothing new to keep in settings.json and did not write the file again'
+                if ($lnkStamp) { Check ($next.Seen -and (Get-Item -LiteralPath $menuLnk).LastWriteTimeUtc -eq $lnkStamp) 'it found its Start menu shortcut as it should be and did not write that again either' }
                 $leftOver = @(Get-NewConsoles $thereBefore)
                 if ($leftOver.Count -eq 0) { Good 'started from its shortcut, only the app window shows: no console window on screen or in the taskbar' }
                 else { Bad ('the shortcut start left behind ' + (Tell-Consoles $leftOver)) }
@@ -515,12 +506,26 @@ if ($FirstStart) {
                 if ($appNote) { Note ("the app's own notes about that start: " + $appNote) }
                 Save-Screen 'firststart-2-shortcut'
                 if ($next.Seen) { [void](Close-App $next.ProcId) }
+                Stop-MarkedApps $fsMark
+
+                $holder = Start-Process -FilePath $ps -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 600"' -WindowStyle Hidden -PassThru
+                if ($holder) {
+                    try {
+                        Put-File $fsPid ("$($holder.Id)|$($holder.StartTime.ToFileTimeUtc())")
+                        Start-Process -FilePath $useLnk
+                        $held = Wait-AppWindow $fsMark 'RV Friends - Finishing up from last time*' 90
+                        Check ($held.Seen -and (Test-Path -LiteralPath $fsPid)) ('a setup.pid that names a process which is still running, by its number and its start time, holds the next start on "Finishing up from last time": ' + (Tell-Window $held))
+                        Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue
+                        $goesOn = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 60
+                        Check ($goesOn.Seen -and -not (Test-Path -LiteralPath $fsPid)) ('when that process has ended the app carries on by itself, and clears the file away: ' + (Tell-Window $goesOn))
+                        if ($goesOn.Seen) { [void](Close-App $goesOn.ProcId) }
+                    } finally { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
+                }
             }
             Stop-MarkedApps $fsMark
 
             # ---- an update that brings a newer app: Install, download, the app replaces itself and carries on
-            # The copy in the RVFriends folder is made to differ (as an older app would), and this time the
-            # files come from the branch by its name, the way players get them from main.
+            # The installed copy is made to differ; this time the files come by the branch's name, as players get main.
             $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
             if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
                 $env:RVF_BRANCH = $branchName
@@ -529,10 +534,13 @@ if ($FirstStart) {
                 $fsLog = Join-Path $fsBase 'app-log.txt'
                 if (Test-Path -LiteralPath $fsLog) { Remove-Item -LiteralPath $fsLog -Force }
                 $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
+                $fsPid = Join-Path $fsBase 'setup.pid'
+                Put-File $fsPid "$PID|1"
                 Start-Process -FilePath $useLnk
                 $older = Wait-AppWindow $fsMark 'RV Friends - Welcome*' 90
                 if (-not $older.Seen) { Bad ('the older app copy started from the shortcut: ' + (Tell-Window $older)) }
                 else {
+                    Check (-not (Test-Path -LiteralPath $fsPid)) 'a setup.pid with that number and a start time that is not that process''s own did not hold the app up either'
                     Show-Uia 'the real Welcome screen' (Test-Uia $older.Handle)
                     Check (Press-Button $older.Handle 'Install') 'the Install button can be pressed by its name, without the mouse'
                     # The setup can't find the game on this PC, so a restarted app that carried on ends on that question.
@@ -545,7 +553,9 @@ if ($FirstStart) {
                     Check ($appIds.Count -eq 1) "one copy of the app is running after the restart ($($appIds.Count) found)"
                     $ownLnk = Join-Path $fsBase 'RV Friends Zomboid.lnk'
                     $appNote = ("" + (Read-All $fsLog)).Trim()
-                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -like '* -Continue' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    $newerLine = "$(@(Get-MarkedApps $fsMark | Where-Object { [int]$_.ProcessId -eq $newer.ProcId } | ForEach-Object { $_.CommandLine })[0])"
+                    Check ((Test-Path -LiteralPath $ownLnk) -and $newerLine -like '* -Continue*' -and $appNote -notlike '*through the shortcut*') 'the restart went through the app''s own shortcut (so the taskbar shows the app''s icon)'
+                    Check ((Test-Path -LiteralPath $ownLnk) -and (Read-Lnk $ownLnk).Args -notlike '*-Continue*') 'the restarted app took -Continue out of that shortcut again, so a later start from it begins like any other'
                     if ($appNote) { Note ("the app's own notes: " + $appNote) }
                     $leftOver = @(Get-NewConsoles $thereBefore)
                     if ($leftOver.Count -eq 0) { Good 'after the restart only the app window shows: no console window on screen or in the taskbar' }
@@ -581,9 +591,8 @@ if ($FirstStart) {
 }
 if (($Starts -or $FirstStart) -and $StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
 
-# ---------------------------------------------------------------- stand-ins for the game's Java side (used by 10 and 11)
-# What a program says goes into files, never through a pipe that this script would have to read in time
-# (that is the very fault the host add-on is for). $outFile gets what it prints, "$outFile.err" its errors.
+# ---- stand-ins for the game's Java side (used by -HostStart and -HostAgent)
+# What a program says goes into files ($outFile, "$outFile.err"), never a pipe this script must read in time.
 function Start-Tool($exe, $argLine, $outFile) {
     $toolProc = Start-Process -FilePath $exe -ArgumentList $argLine -RedirectStandardOutput $outFile -RedirectStandardError ($outFile + '.err') -PassThru -WindowStyle Hidden
     $null = $toolProc.Handle
@@ -592,7 +601,7 @@ function Start-Tool($exe, $argLine, $outFile) {
 # Returns the program's exit code, or -999 when it had to be stopped after $waitSec seconds.
 function Run-Tool($exe, $argLine, $outFile, $waitSec) {
     $toolProc = Start-Tool $exe $argLine $outFile
-    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; return -999 }
+    if (-not $toolProc.WaitForExit($waitSec * 1000)) { try { $toolProc.Kill() } catch {}; [void]$toolProc.WaitForExit(5000); return -999 }
     $toolProc.WaitForExit()      # lets what it said reach the files
     return $toolProc.ExitCode
 }
@@ -602,9 +611,6 @@ function Wait-ForFile($path, $seconds) {
     while ((Get-Date) -lt $until -and -not (Test-Path -LiteralPath $path)) { Start-Sleep -Milliseconds 200 }
     return (Test-Path -LiteralPath $path)
 }
-# Builds the stand-in game and server (Java, from hostagent\stand-in) into $classDir, and the stand-in for
-# ProjectZomboid64.exe (hostagent\stand-in\launcher) as $launcherExe. $jdk: a Java kit. Returns what went
-# wrong, or ''.
 function Build-HostStandIns($jdk, $classDir, $launcherExe, $logDir) {
     $standSource = Join-Path $root 'hostagent\stand-in'
     New-Item -ItemType Directory -Path $classDir, $logDir -Force | Out-Null
@@ -615,19 +621,17 @@ function Build-HostStandIns($jdk, $classDir, $launcherExe, $logDir) {
     if (-not (Test-Path -LiteralPath $launcherExe)) { return 'the stand-in for ProjectZomboid64.exe was not built' }
     return ''
 }
-# The settings file of the stand-in for ProjectZomboid64.exe (it stands in for ProjectZomboid64.json).
-# $more: further lines for it.
 function Put-LauncherSettings($path, $classDir, $cacheDir, $more) {
     $lines = @('mainClass=standin/StandInHost', "classpath=$classDir", "vmArg=-Dstandin.cachedir=$cacheDir") + @($more)
     Put-File $path (($lines -join "`r`n") + "`r`n")
 }
 
-# ---------------------------------------------------------------- 10. Play and Host a game on the host PC, Play on a player's PC
+# ---- -HostStart: Play and Host a game on the host PC, Play on a player's PC (a PC without Steam only)
 if ($HostStart) {
     $valveKey  = 'HKCU:\Software\Valve'
     $steamKey  = 'HKCU:\Software\Valve\Steam'
     $activeKey = 'HKCU:\Software\Valve\Steam\ActiveProcess'
-    $linkKey   = 'HKCU:\Software\Classes\steam'      # this user's entry for what Windows starts for a steam:// link
+    $linkKey   = 'HKCU:\Software\Classes\steam'
     $hsBusy = @(Get-Process -Name 'steam', 'ProjectZomboid64' -ErrorAction SilentlyContinue)
     $hsJdk = "$env:JAVA_HOME"
     if ((Test-Path $steamKey) -or (Test-Path 'Registry::HKEY_CLASSES_ROOT\steam') -or $hsBusy.Count -gt 0) {
@@ -636,40 +640,31 @@ if ($HostStart) {
         Bad '-HostStart needs a Java development kit (JAVA_HOME): the stand-in game gets a Java of its own from it, as the real game has one, the app tries the host add-on out on that Java, and the last case hosts with it. It was skipped.'
     } else {
         $hadValve = Test-Path $valveKey
-        # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
         $hsDir = Join-Path ([RVFTest.Win32]::Long([IO.Path]::GetTempPath())) ('rvf host ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $hsMark  = Split-Path $hsDir -Leaf
-        $hsBase  = Join-Path $hsDir 'base'                                  # the app's own folder for this test
-        $hsHome  = Join-Path $hsDir 'Trevor Example'                        # stands in for the user folder
+        $hsBase  = Join-Path $hsDir 'base'
+        $hsHome  = Join-Path $hsDir 'Trevor Example'
         $hsSteam = Join-Path $hsDir 'Program Files (x86)\Steam'
         $hsGame  = Join-Path $hsSteam 'steamapps\common\ProjectZomboid'
-        $hsIni   = Join-Path $hsHome 'Zomboid\Server\RVFriendsSPMP.ini'     # what makes a PC the host PC
+        $hsIni   = Join-Path $hsHome 'Zomboid\Server\RVFriendsSPMP.ini'
         $gameNote = Join-Path $hsGame 'stand-in-game.txt'; $serverNote = Join-Path $hsGame 'stand-in-server.txt'
         $steamNote = Join-Path $hsSteam 'stand-in-steam.txt'; $steamLogin = Join-Path $hsSteam 'stand-in-login.txt'
-        # A player's Play hands Windows the link steam://rungameid/108600, and Windows starts the program
-        # that is entered for steam:// links: on a real PC that is Steam, here a third stand-in, which
-        # writes down the link it was handed. It stays entered through every case below, so that a link
-        # from the host PC's app, which must never use one, would show up as well.
+        # A player's Play hands Windows steam://rungameid/108600. A third stand-in is entered for steam:// links and
+        # notes what it gets; it stays entered for every case, so a link from the host PC's app would show up too.
         $hsLink = Join-Path $hsDir 'Steam Link'
         $linkExe = Join-Path $hsLink 'steam-link.exe'; $linkNote = Join-Path $hsLink 'stand-in-link.txt'
         $WANT_LINK_LIKE = '^steam://rungameid/108600/?$'
         $madeLinkKey = $false; $linkWorks = $false
         $WANT_OPTIONS = '-agentlib:zbNative=policy=deny-new'
-        # The reader for the hosted server's error messages (the host add-on, see 11): the app keeps its own
-        # copy next to itself and puts it on the game's start line as one option for Java, followed by a
-        # lone "--" (the game's starter gives what stands in front of that to Java).
-        $hsJre = Join-Path $hsGame 'jre64'                                  # the stand-in game's own Java
+        $hsJre = Join-Path $hsGame 'jre64'
         $hsJarHome = Join-Path $hsBase 'RVFriendsHostAgent.jar'
-        $hsJarNew  = Join-Path $hsBase 'app\gui\RVFriendsHostAgent.jar'     # where an update of the app puts it
+        $hsJarNew  = Join-Path $hsBase 'app\gui\RVFriendsHostAgent.jar'
         $WANT_READER = '-javaagent:' + $hsJarHome
-        $READER_OFF_TEXT = '*Downloaded X of Y*'                            # on the screen only when the reader could not be used
+        $READER_OFF_TEXT = '*Downloaded X of Y*'
         $hsArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $hsDir 'copy\RVFriendsApp.ps1') + '"'
         $hsKeep = @{}
         foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $hsKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
-        # The stand-in game: writes down the variables it was given, its folder and its start line (whole,
-        # and as the arguments Windows makes of it), starts one more program the way the real game starts
-        # its server (which writes down what IT was given), and then stays open until told to stop, like a
-        # game that is running.
+        # Stand-in game: notes its variables, folder and start line, starts a child like the server, then stays open.
         $gameSource = @'
 using System;
 using System.IO;
@@ -702,14 +697,8 @@ public static class StandInGame {
     }
 }
 '@
-        # The stand-in Steam keeps Steam's notes in the registry the way the real one does (ActiveProcess:
-        # pid = its own process, ActiveUser = the account that is logged in, 0 while nobody is), in the
-        # order the real one writes them when it starts after it was closed by force: for a moment the
-        # notes of the Steam before it stay, then its own process shows next to the OLD account, and only
-        # then the account is cleared. The real one clears it about a tenth of a second later; this one
-        # takes 2.5 seconds, to be harder on the app. Someone "logs in" 16 seconds after that: at once
-        # when a file named login-now.txt lies next to it, never with never-login.txt. Told to stop, it
-        # clears its notes, like a Steam that was closed properly.
+        # Stand-in Steam, like the real one after a forced close: its pid shows beside the OLD account for a while
+        # (real: about 0.1 s; here 2.5 s), then 0. Login 16 s later; login-now.txt: at once; never-login.txt: never.
         $steamSource = @'
 using System;
 using System.IO;
@@ -741,7 +730,6 @@ public static class StandInSteam {
     }
 }
 '@
-        # The stand-in for the program Windows starts for a steam:// link: it writes down what it was handed.
         $linkSource = @'
 using System;
 using System.IO;
@@ -849,16 +837,13 @@ public static class ExitHolder {
             Start-Sleep -Milliseconds 400
             return (Test-Path -LiteralPath $path)
         }
-        # Starts the stand-in Steam by hand, as a Steam that was open before the app: 'login-now' (someone
-        # is logged in a few seconds after it starts) or 'never-login' (it stays at its log-in window).
         function Start-StandInSteam($how) {
             Remove-Item -LiteralPath $steamNote, $steamLogin, (Join-Path $hsSteam 'login-now.txt'), (Join-Path $hsSteam 'never-login.txt') -Force -ErrorAction SilentlyContinue
             Put-File (Join-Path $hsSteam "$how.txt") 'yes'
             Start-Process -FilePath (Join-Path $hsSteam 'steam.exe') -WorkingDirectory $hsSteam
             [void](Wait-File $steamNote 20)
         }
-        # Does something to a file, with a few more tries when it fails: a program that has just ended can
-        # hold on to its files for a moment longer.
+        # Retries a file operation: a program that has just ended can hold on to its files a moment longer.
         function Invoke-Soon($what) {
             foreach ($try in 1..20) {
                 try { & $what; return } catch { if ($try -eq 20) { throw }; Start-Sleep -Milliseconds 500 }
@@ -869,15 +854,13 @@ public static class ExitHolder {
             foreach ($noteLine in @(("" + (Read-All $path)) -split "\r?\n")) { $at = $noteLine.IndexOf('='); if ($at -gt 0) { $note[$noteLine.Substring(0, $at)] = $noteLine.Substring($at + 1) } }
             return $note
         }
-        # The link that Windows handed to the stand-in for Steam's link program since the last look ('' when
-        # it was handed none within $seconds). The note is taken away, so that the next look starts clean.
+        # The link the link stand-in was handed since the last look ('' if none in $seconds); the note is removed.
         function Take-LinkNote($seconds) {
             $gotLink = ''
             if (Wait-File $linkNote $seconds) { $gotLink = "$((Read-Note $linkNote).arg1)" }
             Invoke-Soon { if (Test-Path -LiteralPath $linkNote) { Remove-Item -LiteralPath $linkNote -Force } }
             return $gotLink
         }
-        # Every text on a screen that holds $like (a screen reader's view of it).
         function Get-Said($handle, $like) { return @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Text' -and $_.Name -like $like }) }
         function Same-Folder($one, $two) { return ([RVFTest.Win32]::Long("$one").TrimEnd('\') -ieq [RVFTest.Win32]::Long("$two").TrimEnd('\')) }
         function Get-Buttons($handle) { return @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Button' }) }
@@ -886,16 +869,13 @@ public static class ExitHolder {
             Start-Process -FilePath $ps -ArgumentList $hsArgs -WindowStyle Hidden -WorkingDirectory $hsDir
             return (Wait-AppWindow $hsMark $titleLike 90)
         }
-        # Closes the app and the stand-in game, and clears the game's notes, before the next case.
         function Reset-HostCase {
             Stop-MarkedApps $hsMark
             Stop-StandIn 'ProjectZomboid64' $hsGame
             Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
         }
-        # What the stand-in game wrote down must be exactly what the real game needs. $wantReader: the option
-        # for Java that must stand on its start line, in front of a lone "--" (the reader), or '' when the
-        # game must be started without the reader, which means with an empty start line. $pcOptions: what
-        # this PC itself holds in the variable _JAVA_OPTIONS; the app must leave that as it is.
+        # $wantReader: the Java option that must stand in front of a lone "--"; '' means an empty start line.
+        # $pcOptions: what this PC itself holds in _JAVA_OPTIONS; the app must leave that as it is.
         function Check-GameStart($when, $wantReader, $pcOptions) {
             if (-not (Wait-File $gameNote 30)) { Bad "${when}: the game was not started (the stand-in game left no note)"; return }
             $told = Read-Note $gameNote
@@ -911,19 +891,14 @@ public static class ExitHolder {
             } else { Bad "${when}: the stand-in game's own child program left no note" }
             Check (-not [Environment]::GetEnvironmentVariable('JDK_JAVA_OPTIONS', 'User') -and -not [Environment]::GetEnvironmentVariable('JDK_JAVA_OPTIONS', 'Machine')) "${when}: the variable was set for that one game only, not for the rest of the PC"
         }
-        # The "Starting Project Zomboid for hosting" screen says what to do about a server that stops at
-        # "Downloaded X of Y" only when the reader could not be used, and then it offers the details.
         function Check-ReaderNote($handle, $when, $readerOn) {
             $shown = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'Text' -and $_.Name -like $READER_OFF_TEXT }).Count
             $details = @(Get-Buttons $handle | Where-Object { $_.Name -like '*details*' }).Count
             if ($readerOn) { Check ($shown -eq 0) "${when}: the screen has nothing to say about a server that stops while downloading" }
             else { Check ($shown -ge 1 -and $details -ge 1) "${when}: the screen says what to do if the server stops at ""Downloaded X of Y"", and offers the details" }
         }
-        # ---- for the tests that start with the game (host PC only)
-        # The stand-in game's own settings file, like the real ProjectZomboid64.json: options for Java of
-        # its own, and two entries for versions of Windows, of which the game's starter takes the newer one.
-        # One of its options loads the mod loader. A try-out must leave that one out (and here it could not
-        # be loaded at all: the stand-in for zbNative.dll is a text file).
+        # Like the real ProjectZomboid64.json: Java options of its own, and two Windows entries (the newer counts).
+        # One option loads the mod loader; a try-out must leave it out (here zbNative.dll is only a text file).
         $hsGameSettings = @'
 {
     "mainClass": "zombie/gameStates/MainScreenState",
@@ -935,8 +910,6 @@ public static class ExitHolder {
     }
 }
 '@
-        # Three programs for the steps of a test. Each writes down, next to itself, that it ran and what it
-        # was told. The second is a recorder that goes on until somebody ends it.
         $noteTool = @'
 param([string]$Name = 'note', [string]$Extra = '')
 $told = "$Name|$Extra|pid=$env:RVF_GAME_PID|test=$env:RVF_TEST_ID|session=$env:RVF_SESSION|logs=$env:RVF_LOGS_DIR|game=$env:RVF_GAME_DIR|zomboid=$env:RVF_ZOMBOID_DIR|tests=$env:RVF_TESTS_DIR"
@@ -957,32 +930,27 @@ pause
 echo the stand-in batch file ran
 exit /b 0
 '@
-        $hsTests = Join-Path $hsDir 'My Tests'                              # the tests folder
-        $hsTools = Join-Path $hsDir 'Test Tools (x86)'                      # the programs that the steps run
-        # Writes a test file into the tests folder. $more: what it holds besides what every test must have.
+        $hsTests = Join-Path $hsDir 'My Tests'
+        $hsTools = Join-Path $hsDir 'Test Tools (x86)'
         function Put-Test($id, $title, $more) {
             $test = [ordered]@{ format = 1; title = $title; what = "Stands in for a real test ($title)."; from = 'The checks on GitHub'; until = (Get-Date).AddDays(5).ToString('yyyy-MM-dd') }
             foreach ($name in @($more.Keys)) { $test[$name] = $more[$name] }
             Put-File (Join-Path $hsTests "$id.json") ($test | ConvertTo-Json -Depth 6)
         }
         function Read-Json($path) { try { return ((Read-All $path) | ConvertFrom-Json) } catch { return $null } }
-        # What the app wrote down about a test, for whoever wrote the test (status\<id>.json in the tests folder).
         function Read-TestNote($id) { return (Read-Json (Join-Path $hsTests "status\$id.json")) }
-        # The helper that runs a session's tests beside the game: the app's own file, started with -TestRunner.
         function Get-Runners { return @(Get-MarkedApps $hsMark | Where-Object { $_.CommandLine -like '*-TestRunner*' }) }
         function Wait-NoRunner($seconds) {
             $until = (Get-Date).AddSeconds($seconds)
             while ((Get-Date) -lt $until -and @(Get-Runners).Count -gt 0) { Start-Sleep -Milliseconds 500 }
             return (@(Get-Runners).Count -eq 0)
         }
-        # A tick box, by its name: 'On', 'Off', or '' when there is no such box.
         function Get-Tick($handle, $name) {
             $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'CheckBox' -and $_.Name -eq $name })
             if ($match.Count -ne 1) { return '' }
             return "$($match[0].Element.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState)"
         }
-        # Ticks or unticks a tick box the way a screen reader does it for its user (by its name, without the
-        # mouse and without a key press). Answers whether the box then shows what was wanted.
+        # Ticks a box the way a screen reader does (by its name); answers whether it then shows what was wanted.
         function Set-Tick($handle, $name, $on) {
             $match = @(Get-UiaControls $handle | Where-Object { $_.Kind -eq 'CheckBox' -and $_.Name -eq $name -and $_.Enabled })
             if ($match.Count -ne 1) { return $false }
@@ -991,9 +959,7 @@ exit /b 0
             if ("$($toggle.Current.ToggleState)" -ne $want) { $toggle.Toggle(); Start-Sleep -Milliseconds 700 }
             return ("$($toggle.Current.ToggleState)" -eq $want)
         }
-        # Like Check-GameStart, for a start that tests go with. $wantJava: the options for Java that must
-        # stand behind the reader on the game's start line, in that order. $wantServer: what must follow
-        # ZombieBuddy's option in the variable for the hosted server ('' for nothing).
+        # With tests: $wantJava must follow the reader, $wantServer must follow ZombieBuddy's option ('' for nothing).
         function Check-TestsStart($when, $wantJava, $wantServer) {
             if (-not (Wait-File $gameNote 30)) { Bad "${when}: the game was not started (the stand-in game left no note)"; return }
             $told = Read-Note $gameNote
@@ -1133,9 +1099,6 @@ exit /b 0
             Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication
             Put-File (Join-Path $hsGame 'ZombieBuddy.jar') 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
-            # The stand-in game gets a Java of its own in jre64, as the real game has one: a copy of the kit's
-            # runtime (a real Java, so the app's try-out of the reader is a real one). And the add-on lies where
-            # an update of the app puts it.
             foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { [Environment]::SetEnvironmentVariable($n, $null) }
             foreach ($part in 'bin', 'conf', 'lib') {
                 & robocopy (Join-Path $hsJdk $part) (Join-Path $hsJre $part) /E /MT:8 /XF src.zip ct.sym /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
@@ -1147,12 +1110,9 @@ exit /b 0
             Check ($ownJavaDone -and $ownJava.ExitCode -eq 0) ('the stand-in game has a Java of its own in jre64 (a copy of the Java kit), and it starts: ' + ((("" + (Read-All (Join-Path $hsDir 'own-java-err.txt'))) -split "`r?`n")[0]))
             New-Item -ItemType Directory -Path (Split-Path $hsJarNew -Parent) -Force | Out-Null
             Copy-Item -LiteralPath (Join-Path $root 'gui\RVFriendsHostAgent.jar') -Destination $hsJarNew
-            # The app was set up here before (so it offers Play), knows the game folder, and can't reach GitHub
-            # (a branch that doesn't exist), so it opens on "Couldn't check for updates" without running a setup.
+            # Set up before (so it offers Play); RVF_BRANCH names no branch, so it opens on "Couldn't check for updates".
             Put-File (Join-Path $hsBase 'installed.txt') $ver
             Put-File (Join-Path $hsBase 'settings.json') (@{ zoom = 1.0; gameDir = $hsGame; desktopLink = $true } | ConvertTo-Json)
-            # Tests that start with the game: the app finds the tests folder through tests-folder.txt in its
-            # own folder. One test lies in it from the start, for the player's PC below.
             New-Item -ItemType Directory -Path $hsTests, $hsTools -Force | Out-Null
             Put-File (Join-Path $hsBase 'tests-folder.txt') ($hsTests + "`r`n")
             Put-File (Join-Path $hsGame 'ProjectZomboid64.json') $hsGameSettings
@@ -1164,10 +1124,8 @@ exit /b 0
             New-Item -Path $steamKey -Force | Out-Null
             Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
             $offline = "RV Friends - Couldn't check for updates*"
-            $hosting = 'RV Friends - Starting Project Zomboid for hosting*'      # the screen after Host a game
-            $playing = 'RV Friends - Starting Project Zomboid...*'               # the screen after Play (a player's PC, and the host PC)
-            # From here on Windows hands steam:// links to the stand-in (an entry of this user's own, taken
-            # away again at the end). First of all: does this PC do that at all?
+            $hosting = 'RV Friends - Starting Project Zomboid for hosting*'
+            $playing = 'RV Friends - Starting Project Zomboid...*'
             New-Item -Path "$linkKey\shell\open\command" -Force | Out-Null
             $madeLinkKey = $true
             Set-ItemProperty -Path $linkKey -Name '(default)' -Value 'URL:steam (a stand-in, made by a test of RV Friends)'
@@ -1202,9 +1160,8 @@ exit /b 0
                 }
             }
             Stop-MarkedApps $hsMark
-            # From here to the cases about tests further down, the tests folder is there and empty. So every
-            # case in between also shows that the app then starts the game exactly as it did before there
-            # were tests (Check-GameStart wants the start line and the variable to the letter).
+            # Until the cases about tests the tests folder is there and empty, so every case in between also shows that
+            # the app then starts the game exactly as before there were tests (Check-GameStart compares to the letter).
             Remove-Item -LiteralPath (Join-Path $hsTests 'quiet.json') -Force
 
             # ---- the host PC, Steam open with someone logged in: the button starts the game for hosting, at once
@@ -1249,10 +1206,7 @@ exit /b 0
             }
             Reset-HostCase
 
-            # ---- the host PC, Play: it starts the game in the very same way, ready for hosting, and never through
-            #      Steam's link. (Until 2026.12.13.3 Play asked Steam on the host PC too. A server hosted from a
-            #      game that Steam started gets neither the mods' Java parts nor the reader, and on 2026-12-12
-            #      such a game was used for hosting on the host PC.)
+            # ---- the host PC, Play: the very same start, and never through Steam's link
             Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
             $win = Start-HostApp $offline
             if (-not $win.Seen) { Bad ('the host PC, for Play: ' + (Tell-Window $win)) }
@@ -1274,15 +1228,8 @@ exit /b 0
             }
             Reset-HostCase
 
-            # ---- tests that start with the game. Looking into a problem on the host PC often needs a recording
-            #      of a real play session, and nobody should have to find and start files for that before
-            #      playing. A test is one small file in the tests folder, and the app starts what it names
-            #      when Play or Host a game is pressed. (Steam is still open with someone logged in.)
-            #      Three tests that can run: one with everything a test can have (an option that changes how
-            #      Java runs, one that only writes a log, one for the hosted server, a folder to make, and
-            #      four steps), one whose option can't go together with the game's own (the game's settings
-            #      file picks another memory cleaner for this Windows), and one that only writes a log.
-            #      And four files that must not run.
+            # ---- tests that start with the game: three that can run (everything a test can have; an option that can't
+            #      go with the game's own; one that only writes a log) and four files that must not run
             $hsUntilDay = (Get-Date).AddDays(5).ToString('MMMM d', [Globalization.CultureInfo]::InvariantCulture)
             Put-Test 'check-all' 'Check everything' @{ sessions = 1
                 game_java_options = @('-Drvf.test=one two', '-Xlog:gc:file=gclogs/client-%p.log'); server_java_options = @('-Drvf.server=yes'); folders = @('{game}\gclogs')
@@ -1323,8 +1270,7 @@ exit /b 0
                     $after = Wait-AppWindow $hsMark $playing 120
                     Check ($after.Seen) ('the app tries the tests'' options out on the game''s own Java, starts the game and says so: ' + (Tell-Window $after))
                     Check-TestsStart 'Play with tests' @('-Drvf.test=one two', '-Xlog:gc:file=gclogs/client-%p.log', '-Xlog:safepoint:file=gclogs/quiet-%p.log') '"-Drvf.server=yes"'
-                    # (The program that the stand-in game starts the way the real game starts its server has the
-                    # same name. It ends at once, and this waits until it has, so that one process is left.)
+                    # (The stand-in game's child has the same name and ends at once; this waits until one process is left.)
                     $gameProc = @()
                     foreach ($look in 1..20) {
                         $gameProc = @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' })
@@ -1340,7 +1286,6 @@ exit /b 0
                         Show-Uia 'the "Starting Project Zomboid" screen with tests' (Test-Uia $after.Handle); Save-Screen 'host-9-tests-running'
                         Check (@(Get-Said $after.Handle 'A test is running with this game: Check everything').Count -eq 1 -and @(Get-Said $after.Handle 'A test is running with this game: Quiet log').Count -eq 1 -and @(Get-Said $after.Handle 'A test was left out this time: Second memory cleaner').Count -eq 1 -and (Has-Button $after.Handle 'Show details' $true)) 'the screen names the two tests that run with this game and the one that was left out, and offers the details'
                     }
-                    # The step for the start of the game.
                     $startNote = Join-Path $hsTools 'start.txt'
                     if (-not (Wait-File $startNote 45)) { Bad 'the step for the start of the game did not run (its program left no note)' }
                     else {
@@ -1350,7 +1295,6 @@ exit /b 0
                         Check ($hsSession -and $startSaid -ceq $startWant) "the step for the start of the game ran: a PowerShell file in a folder with a space and brackets in its name, with both of its arguments whole, the game's process number in place of {pid}, and the variables that tell it the game, the test and this session's folders (it was told: $startSaid)"
                         Check (@(Get-NewConsoles $thereBefore).Count -eq 0) ('and neither the helper nor the step put a console window on screen or in the taskbar' + $(if (@(Get-NewConsoles $thereBefore).Count -gt 0) { ' (' + (Tell-Consoles (Get-NewConsoles $thereBefore)) + ')' } else { '' }))
                     }
-                    # The steps for "in the world" wait until the game's own log shows that the world runs.
                     $recNote = Join-Path $hsTools 'recorder-started.txt'; $batNote = Join-Path $hsTools 'bat-ran.txt'
                     Start-Sleep -Seconds 3
                     Check (-not (Test-Path -LiteralPath $recNote) -and -not (Test-Path -LiteralPath $batNote)) 'the steps for "in the world" wait: the console.txt of the game before, which shows a world, does not count'
@@ -1363,7 +1307,6 @@ exit /b 0
                     Start-Sleep -Seconds 1
                     $batSaid = "" + (Read-All $batNote)
                     Check ($batSaid -like 'bat ran with in the world policy=`[`]*after the pause*') ('a batch file runs with its argument and without PowerShell''s own start-up note, and a "pause" in it does not hold it up, because a step has no keyboard (it wrote: ' + (($batSaid.Trim()) -replace "`r?`n", ' / ') + ')')
-                    # Closing the app's window ends neither the game nor the helper for its tests.
                     if ($after.Seen) {
                         Check (Press-Button $after.Handle 'Close this window') 'Close this window is pressed'
                         $until = (Get-Date).AddSeconds(20)
@@ -1394,9 +1337,8 @@ exit /b 0
             Stop-StandIn 'ProjectZomboid64' $hsGame
             Remove-Item -LiteralPath $gameNote, $serverNote, (Join-Path $hsTests 'clash.json') -Force -ErrorAction SilentlyContinue
 
-            # ---- a game that closes right after a start that carried a test's options for Java: the app can't
-            #      know that the test was not the cause, so that test is switched off, and the next start is
-            #      one without it. The person at the PC can switch it on again in the list of tests.
+            # ---- a game that closes right after a start with a test's Java options: that test is switched off (the app
+            #      can't know that it was not the cause), and the next start goes without it
             $win = Start-HostApp $offline
             if (-not $win.Seen) { Bad ('the host PC, the second time with tests: ' + (Tell-Window $win)) }
             else {
@@ -1405,7 +1347,7 @@ exit /b 0
                 $after = Wait-AppWindow $hsMark $hosting 90
                 Check ($after.Seen) ('there is no question this time, because it was answered, and the game starts: ' + (Tell-Window $after))
                 Check-TestsStart 'Host a game with the test that goes on' @('-Xlog:safepoint:file=gclogs/quiet-%p.log') ''
-                Stop-StandIn 'ProjectZomboid64' $hsGame      # the game "closes" a few seconds after its start
+                Stop-StandIn 'ProjectZomboid64' $hsGame
                 Check (Wait-NoRunner 90) 'the game closes a few seconds after its start, and the helper ends'
                 $quietNote = Read-TestNote 'quiet'
                 Check ($quietNote.state -ceq 'stopped' -and $quietNote.stopped_sha256 -ceq (Hash256 (Join-Path $hsTests 'quiet.json')) -and "$($quietNote.why)" -like 'the game closed * seconds after a start that carried this test*' -and $quietNote.sessions_counted -eq 1 -and $quietNote.last_session.counted -eq $false) "the test whose option that game carried is switched off, for the file as it is now, and the session does not count (state $($quietNote.state): $($quietNote.why))"
@@ -1433,8 +1375,7 @@ exit /b 0
                     Check (@(Get-Said $win.Handle 'Quiet log').Count -eq 1 -and @(Get-Said $win.Handle 'Quiet log was switched off').Count -eq 0) 'where the test is listed as one that starts with the game again'
                     try { Check-UpdateNoticeTickBox $win $offline } catch { Bad "the tick box for the update check in the settings: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 
-                    # ---- with "Ask me" unticked, a new test that only records starts without a question. A new
-                    #      test that changes how Java runs asks all the same, and Not this one leaves it out.
+                    # ---- "Ask me" unticked: a test that only records starts unasked; one that changes how Java runs still asks
                     Put-Test 'late' 'Late log' @{ game_java_options = @('-Xlog:gc+heap:file=gclogs/late-%p.log'); steps = @(@{ when = 'exit'; run = (Join-Path $hsTools 'note.ps1'); args = @('gone', '{session}') }) }
                     Put-Test 'late-change' 'Late change' @{ game_java_options = @('-Drvf.late=yes') }
                     Check (Press-Button $win.Handle 'Play') 'two more tests arrive while the app is open, and Play is pressed'
@@ -1457,14 +1398,12 @@ exit /b 0
             try { Check-GameThatClosesDownSlowly } catch { Bad "a game that closes down slowly: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
             Reset-HostCase
             try { Check-HelperThatStops } catch { Bad "a helper that is stopped by an error: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
-            # The cases that follow are about other things: the tests folder is empty again, and "Ask me" stays
-            # unticked for the test that goes with the very last case.
+            # From here on the tests folder is empty again; "Ask me" stays unticked for the test of the very last case.
             Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
             Put-File (Join-Path $hsBase 'tests-answers.json') '{ "ask": false, "tests": {} }'
 
             # ---- Steam is open but nobody is logged in: the app waits, then asks, and never starts on a guess.
-            #      In this case the game's own Java can't load add-ons (its instrument.dll is gone): the app
-            #      finds that out by trying, starts the game without the reader, and says so.
+            #      Here the game's Java can't load add-ons (no instrument.dll): the app finds that out by trying.
             Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll') -NewName 'instrument.dll.off' }
             Stop-StandIn 'steam' $hsSteam
             Start-StandInSteam 'never-login'
@@ -1500,9 +1439,7 @@ exit /b 0
             if (-not (Test-Path $activeKey)) { New-Item -Path $activeKey -Force | Out-Null }
             Set-ItemProperty -Path $activeKey -Name 'pid' -Value $(if ($oldSteam.Count -gt 0) { [int]$oldSteam[0] } else { 4 }) -Type DWord
             Set-ItemProperty -Path $activeKey -Name 'ActiveUser' -Value 9999 -Type DWord
-            # This PC has something in the variable _JAVA_OPTIONS, and it is something Java can't use. The
-            # game's Java never gets to see that variable (the game's starter deletes it), so the app's
-            # try-out of the reader must not look at it either, and the app must leave it as it is.
+            # _JAVA_OPTIONS on this PC holds what Java can't use: the try-out must ignore it, the app must leave it.
             $env:_JAVA_OPTIONS = '-XX:NoSuchOptionOfJava'
             $win = Start-HostApp $offline
             Remove-Item Env:\_JAVA_OPTIONS -ErrorAction SilentlyContinue
@@ -1557,9 +1494,7 @@ exit /b 0
                 if ($trouble.Seen) {
                     Show-Uia 'the "Open Steam first" screen' (Test-Uia $trouble.Handle); Save-Screen 'host-5-open-steam-first'
                     Check ((Press-Button $trouble.Handle 'Back') -and (Wait-AppWindow $hsMark $offline 20).Seen) 'Back returns to the screen with Play and Host a game'
-                    # The same with Play. Then Steam's program can be found after all, and Try again goes on
-                    # with what was pressed: the app opens Steam, waits for the login and starts the game, and
-                    # the screen after that is the one that follows Play.
+                    # The same with Play; then Steam's program is found, and Try again goes on with the button that was pressed.
                     Check (Press-Button $win.Handle 'Play') 'there Play is pressed, with Steam still closed and its program not to be found'
                     $trouble = Wait-AppWindow $hsMark 'RV Friends - Open Steam first*' 30
                     Start-Sleep -Seconds 2
@@ -1613,12 +1548,8 @@ exit /b 0
             Reset-HostCase
             Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
 
-            # ---- from the button to a server that gets through. Until here the stand-in game only wrote down
-            #      how it was started. Now the game is one that does with its start line what the real game
-            #      does: a stand-in for ProjectZomboid64.exe (hostagent\stand-in\launcher) that gives what
-            #      stands in front of "--" to the Java it starts inside its own process (the Java in its own
-            #      jre64), deletes _JAVA_OPTIONS first, and then hosts with the stand-in game and server of
-            #      11. That server stops after 15 downloads unless somebody reads its error messages.
+            # ---- from the button to a server that gets through: the game is now the stand-in starter, which gives what
+            #      stands in front of "--" to its own Java and hosts with the stand-in server (15 downloads if unread)
             $hsClasses = Join-Path $hsDir 'stand-in classes'
             $hsStarter = Join-Path $hsDir 'StandInLauncher.exe'
             $hsStarterSays = Join-Path $hsGame 'launcher-says.txt'
@@ -1633,14 +1564,9 @@ exit /b 0
                     $hsCache = Join-Path $hsDir $hostRun.Name
                     New-Item -ItemType Directory -Path $hsCache -Force | Out-Null
                     Remove-Item -LiteralPath $hsStarterSays -Force -ErrorAction SilentlyContinue
-                    # In the first run a test goes with the game ("Ask me" is unticked, and it only writes a
-                    # log, so there is no question). Its option must reach the Java that the starter starts
-                    # inside its own process, and the %p in it must come out as the game's own process number.
                     Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
                     if ($hostRun.Reader) { Put-Test 'starter-log' 'Starter log' @{ game_java_options = @('-Xlog:gc:file=gclogs/starter-%p.log'); folders = @('{game}\gclogs') } }
-                    # JDK_JAVA_OPTIONS tells the real server to load ZombieBuddy. The stand-in server has no
-                    # ZombieBuddy to load, so the stand-in starter writes down what the variable held and
-                    # then forgets it.
+                    # The stand-in server has no ZombieBuddy to load: the starter notes what JDK_JAVA_OPTIONS held and drops it.
                     Put-LauncherSettings (Join-Path $hsGame 'ProjectZomboid64.standin.txt') $hsClasses $hsCache @("vmArg=-Dstandin.args=40 1530 $($hostRun.Wait) 1", "says=$hsStarterSays", 'forget=JDK_JAVA_OPTIONS')
                     if (-not $hostRun.Reader) { Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll') -NewName 'instrument.dll.off' } }
                     try {
@@ -1658,14 +1584,12 @@ exit /b 0
                                 Check ($starterSaid -match ('LAUNCHER vmArg \(args\) \d+: ' + [regex]::Escape($WANT_READER) + '\r?\n') -and $gameSaid -match ('GAME java-options=.*' + [regex]::Escape($WANT_READER))) '  the stand-in for ProjectZomboid64.exe took the reader from its start line and gave it to its Java as an option'
                                 Check ((Same-Folder $starterFolder $hsGame) -and $starterSaid -match [regex]::Escape("LAUNCHER forgets JDK_JAVA_OPTIONS (it held: $WANT_OPTIONS)") -and $gameSaid -match 'GAME arguments=\r?\n') '  it was started in the game folder, with JDK_JAVA_OPTIONS for its server, and with nothing behind the "--"'
                                 Check ($gameSaid -match 'RESULT 1 finished last=status@Done' -and $gameSaid -match 'GAME agent-threads=1') '  hosting in that game, the server gets through all 40 downloads'
-                                # The stand-in game stays until the reader has written down all it read (a real game
-                                # stays open anyway), so what is in the file now is all there will be.
+                                # The stand-in game stays until the reader has written down all it read, so the file is whole now.
                                 $hsKept = "" + (Read-All (Join-Path $hsCache 'coop-server-stderr.txt'))
                                 $hsKeptDownloads = Count-Text $hsKept '(2095) : Install library folder not found'
                                 $hsKeptHeading = $hsKept -match 'reading its error output \(agent \d+\.\d+\.\d+, premain\)'
                                 $hsKeptLength = $hsKept.Length
                                 Check ($hsKeptDownloads -eq 40 -and $hsKeptHeading) ('  and its error messages are kept next to coop-console.txt, under a heading that says the reader came in when the game started (premain)' + $(if ($hsKeptDownloads -ne 40 -or -not $hsKeptHeading) { " (kept: $hsKeptDownloads of 40 downloads in $hsKeptLength characters; that heading is " + $(if ($hsKeptHeading) { 'there' } else { 'NOT there' }) + '; the game said: ' + (@($gameSaid -split "`r?`n" | Where-Object { $_ -match '^(RESULT|GAME (agent|add-on))' }) -join ' | ') + ')' } else { '' }))
-                                # The test that went with this game.
                                 $javaPid = $(if ($starterSaid -match 'LAUNCHER Java runs inside process (\d+)') { $Matches[1] } else { '' })
                                 $ownLog = Join-Path $hsGame "gclogs\starter-$javaPid.log"
                                 $ownLogSaid = ''
@@ -1701,9 +1625,8 @@ exit /b 0
             # And whatever a step of a test may have left running (its programs lie in this test's own folder).
             Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe' OR Name = 'cmd.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$hsMark*" -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
             Start-Sleep -Milliseconds 500
-            # Only what this test put in the registry (the key wasn't there before; see the check at the top).
+            # Only what this test put in the registry: neither key was there before (see the check at the top).
             Remove-Item -Path $(if ($hadValve) { $steamKey } else { $valveKey }) -Recurse -Force -ErrorAction SilentlyContinue
-            # And the entry for steam:// links, which wasn't there before either (see the check at the top).
             if ($madeLinkKey) { Remove-Item -Path $linkKey -Recurse -Force -ErrorAction SilentlyContinue }
             foreach ($n in $hsKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $hsKeep[$n]) }
             Remove-Item -LiteralPath $hsDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -1712,7 +1635,7 @@ exit /b 0
     }
 }
 
-# ---------------------------------------------------------------- 8. what a screen reader and the keyboard get
+# ---- -Access: what a screen reader and the keyboard get on every preview screen
 if ($Access) {
     $accDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf access ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $accMark = Split-Path $accDir -Leaf
@@ -1738,7 +1661,7 @@ if ($Access) {
     }
 }
 
-# ---------------------------------------------------------------- 9. the app and the setup helper, start to finish
+# ---- -Helper: the app and the setup helper, start to finish (not on a PC that has Steam)
 if ($Helper) {
     $steamHere = [bool](@('HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') | Where-Object { Test-Path $_ })
     if ($steamHere -and $env:GITHUB_ACTIONS -ne 'true') {
@@ -1746,22 +1669,31 @@ if ($Helper) {
     } else {
         $ADDON = 'RVFriendsTBFreezeFix'
         $addonHash = $OUR_JARS["installer\$ADDON\42\media\java\$ADDON.jar"]
-        # Folder names like the real ones: a user folder with a space, and Steam under "Program Files (x86)".
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-        $fakeHome = Join-Path $tmp 'John Smith'                             # stands in for the player's user folder
-        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam'              # a pretend Steam library
+        $fakeHome = Join-Path $tmp 'John Smith'
+        $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam [masks]'
         $fakeGame = Join-Path $fakeLib 'steamapps\common\ProjectZomboid'
         $fakeWs   = Join-Path $fakeLib 'steamapps\workshop\content\108600'
-        $bareGame = Join-Path $tmp 'game'                                   # a game folder with no library around it
+        $bareGame = Join-Path $tmp 'game'
         New-Item -ItemType Directory -Path $tmp, $fakeHome, $fakeGame, $fakeWs, $bareGame -Force | Out-Null
-        function Put-Zip($path, $entryName, $text) {
+        function Put-Zip($path, $entryName, $text, $more = @{}) {
             $dir = Split-Path $path -Parent
             if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
             $zfs = [IO.File]::Create($path)
             try {
                 $za = New-Object IO.Compression.ZipArchive($zfs, [IO.Compression.ZipArchiveMode]::Create)
-                try { $zw = New-Object IO.StreamWriter(($za.CreateEntry($entryName)).Open()); $zw.Write($text); $zw.Dispose() } finally { $za.Dispose() }
+                try {
+                    foreach ($name in @($entryName) + @($more.Keys)) {
+                        $zw = New-Object IO.StreamWriter(($za.CreateEntry($name)).Open()); $zw.Write($(if ($name -eq $entryName) { $text } else { $more[$name] })); $zw.Dispose()
+                    }
+                } finally { $za.Dispose() }
             } finally { $zfs.Dispose() }
+        }
+        function Read-Zip($path, $entryName) {
+            try {
+                $za = [IO.Compression.ZipFile]::OpenRead($path)
+                try { $zr = New-Object IO.StreamReader(($za.GetEntry($entryName)).Open()); try { return $zr.ReadToEnd() } finally { $zr.Dispose() } } finally { $za.Dispose() }
+            } catch { return '' }
         }
         # One run of the app, without anyone clicking: it carries out the plan and writes down the screen
         # each run ended on as  run<n>|<screen title>|<need>|<failure>|<notes shown>.
@@ -1783,6 +1715,9 @@ if ($Helper) {
             }
             return @{ Lines = $lines; Details = $details }
         }
+        function Game-Json($vmArgs) {
+            return "{`r`n  `"mainClass`" : `"zombie/gameStates/MainScreenState`",`r`n  `"classpath`" : [ `".`", `"projectzomboid.jar`" ],`r`n  `"vmArgs`" : [ " + (($vmArgs | ForEach-Object { '"' + $_ + '"' }) -join ', ') + " ],`r`n  `"windows`" : {`r`n    `"6.1`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseG1GC`" ]`r`n    },`r`n    `"10.0.17134`" : {`r`n      `"vmArgs`" : [ `"-XX:+UseShenandoahGC`", `"-XX:ShenandoahGCMode=generational`" ]`r`n    }`r`n  }`r`n}"
+        }
         function Expect-Line($res, $n, $pattern, $what) {
             $line = $(if ($res.Lines.Count -ge $n) { $res.Lines[$n - 1] } else { '' })
             if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
@@ -1791,16 +1726,12 @@ if ($Helper) {
         $keep = @{}
         foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', 'RVF_TEST_GAME', 'RVF_TEST_PLAN') { $keep[$n] = [Environment]::GetEnvironmentVariable($n) }
         try {
-            # The setup helper keeps the player's Zomboid folder and ZombieBuddy's approvals under the user
-            # folder; for the test that is a folder of our own, so nothing real is touched.
+            # USERPROFILE is a folder of our own: the setup's Zomboid folder and ZombieBuddy's approvals live under it.
             $env:USERPROFILE = $fakeHome; $env:RVF_BASE = $tmp
-            # On GitHub's test PC the app first downloads this branch the way a player's app would; elsewhere
-            # it uses a copy of this folder.
-            $branch = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } elseif ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { '' })
-            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading branch $branch like a player would" }
+            $branch = "$env:GITHUB_SHA"
+            if ($branch) { $env:RVF_BRANCH = $branch; Write-Host "        downloading commit $branch like a player would" }
             else { Copy-Item -LiteralPath $root -Destination (Join-Path $tmp 'app') -Recurse }
 
-            # What the player had before: an older main-menu mod list and one ZombieBuddy approval.
             $modsFile = Join-Path $fakeHome 'Zomboid\mods\default.txt'
             $modsBefore = "VERSION = 1,`r`n`r`nmods`r`n{`r`n    mod = SomeOldMod,`r`n}`r`n`r`nmaps`r`n{`r`n    map = Muldraugh, KY,`r`n}`r`n"
             Put-File $modsFile $modsBefore
@@ -1813,11 +1744,12 @@ if ($Helper) {
             $res = Invoke-App 'first' $(if ($branch) { 'download,setup' } else { 'bare,setup' }) $bareGame
             $all = $res.Details
             if ($branch) {
-                $got = ("" + (Read-All (Join-Path $tmp 'app\version.txt'))).Trim()
-                Check ($got -eq $ver) "the app downloaded and unpacked version $ver from GitHub (found '$got')"
+                $notSame = @('version.txt', 'installer\RVFriendsAllInOne.ps1', 'gui\RVFriendsApp.ps1' | Where-Object { -not (Test-Path -LiteralPath (Join-Path $tmp "app\$_")) -or (Hash256 (Join-Path $tmp "app\$_")) -ne (Hash256 (Join-Path $root $_)) })
+                Check ($notSame.Count -eq 0) "the app downloaded and unpacked this very commit from GitHub: version.txt, the setup helper and the app file are byte for byte the ones under test$(if ($notSame) { ' (not the same: ' + ($notSame -join ', ') + ')' })"
             }
             Expect-Line $res 1 "run1|We couldn't find Project Zomboid|game-folder|*" 'no game on the PC: the app asks for the game folder'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
+            Check ($res.Details -like "*This game folder isn't inside a Steam library*") 'a game folder with no Steam library around it: the setup says so in the details and carries on'
             Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
 
             # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)
@@ -1825,7 +1757,8 @@ if ($Helper) {
             $zbJar = Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\ZombieBuddy.jar'
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for ZombieBuddy.jar'
             Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\libs\zbNative.dll') 'stand-in for zbNative.dll'
-            Put-File (Join-Path $fakeWs '3619862853\mods\ZombieBuddy\42\mod.info') "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`n"
+            foreach ($v in '41', '42') { Put-File (Join-Path $fakeWs "3619862853\mods\ZombieBuddy\$v\mod.info") "name=ZombieBuddy stand-in`r`nid=ZombieBuddy`r`njavaJarFile=../libs/ZombieBuddy.jar`r`n" }
+            $zbHash = Hash256 $zbJar
             $tbJar = Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\media\java\ViewpointTrueBallistics.jar'
             Put-Zip $tbJar 'vtb/aiming/CrosshairOverride.class' 'stand-in for the author''s own class'
             Put-File (Join-Path $fakeWs '3838190887\mods\ViewpointTrueBallistics\42\mod.info') "name=True Ballistics stand-in`r`nid=ViewpointTrueBallistics`r`njavaJarFile=media/java/ViewpointTrueBallistics.jar`r`n"
@@ -1835,34 +1768,72 @@ if ($Helper) {
             Put-Zip $uiJar 'vpui/Standin.class' 'stand-in for a newer Interface'
             Put-File (Join-Path $fakeWs '3812616893\mods\ViewpointUI\42\mod.info') "name=Interface stand-in`r`nid=ViewpointUI`r`njavaJarFile=media/java/client/ViewpointUI.jar`r`n"
             $uiHash = Hash256 $uiJar
+            $apprBefore = $apprBefore.Replace('"mods":[', '"notKnownToTheSetup":"kept","mods":[{"id":"ViewpointUI","workshop_id":3812616893,"jar_hash":"' + $uiHash + '","time":"2026-11-18T09:00:00Z"},')
+            Put-File $apprFile $apprBefore
+            $picOlder = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAgMAAADUn3btAAAACVBMVEX/AAD///8AAAA6iY86AAAAEElEQVR42mMQZQhliGKIAgADrAEfl6RhuwAAAABJRU5ErkJggg=='
+            $picNewer = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEBAMAAABb34NNAAAADFBMVEUAAP////8AAAAAgAASHzhUAAAAFElEQVR42mNgFGYQFGQQVGIwVAIAAzUAvauKYUwAAAAASUVORK5CYII='
+            $picPlain = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAQMAAACTPww9AAAABlBMVEUAgAD///8UPy9PAAAADklEQVR42mMoYPgAhA8AC3gDMSDk/k4AAAAASUVORK5CYII='
+            $jackets = Join-Path $fakeWs '2684285534\mods\Spongie Clothing\common\media\textures\clothes\Jacket'
+            New-Item -ItemType Directory -Path (Join-Path $jackets 'Masks') -Force | Out-Null
+            $maskPng = Join-Path $jackets 'Masks\Chest.png'; $heldPng = Join-Path $jackets 'Masks\Belt.png'; $plainPng = Join-Path $jackets 'Chest.png'
+            [IO.File]::WriteAllBytes($maskPng, [Convert]::FromBase64String($picNewer))
+            [IO.File]::WriteAllBytes($maskPng + '.pre-vp017-backup', [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($heldPng, [Convert]::FromBase64String($picOlder))
+            [IO.File]::WriteAllBytes($plainPng, [Convert]::FromBase64String($picPlain))
+            function Read-Pic($path) { if (Test-Path -LiteralPath $path) { return [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) }; return '' }
+            $deepPng = Join-Path $jackets 'Masks\Vest\Front.png'
+            New-Item -ItemType Directory -Path (Split-Path $deepPng -Parent) -Force | Out-Null
+            [IO.File]::WriteAllBytes($deepPng, [Convert]::FromBase64String($picOlder))
+            $nreLua = Join-Path $fakeWs '3790452346\mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.suspended = false`r`nreturn Scan`r`n"
+            $nreOurs = Join-Path $nreLua 'NRE_zz_RVFriends_NoPanelScan.lua'
 
-            # ---- a game file is missing: a real problem, shown with what to do
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Something went wrong|*|A game file is missing (ProjectZomboid64.json). In Steam,*' 'a missing game file: the app shows the problem and how to fix it'
 
-            # ---- a file of the setup itself is missing: Try again downloads a fresh copy
             $listFile = Join-Path $tmp 'app\installer\playset-mods.txt'
             Move-Item -LiteralPath $listFile -Destination ($listFile + '.away')
             $res = Invoke-App 'nosetupfile' 'setup' $fakeGame; $all += $res.Details
             Move-Item -LiteralPath ($listFile + '.away') -Destination $listFile
             Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-mods.txt). Press Try again*' 'a missing setup file: the app offers a fresh download'
+            $itemsFile = Join-Path $tmp 'app\installer\playset-items.txt'
+            $itemsText = Read-All $itemsFile
+            [IO.File]::WriteAllText($itemsFile, '')
+            $res = Invoke-App 'emptysetupfile' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Expect-Line $res 1 'run1|Something went wrong|redownload|A part of the setup is missing (playset-items.txt). Press Try again*' 'a setup file that arrived empty: the app offers a fresh download'
 
             # ---- the whole setup, twice
             $jsonFile = Join-Path $fakeGame 'ProjectZomboid64.json'
-            $jsonBefore = "{`r`n    `"mainClass`": `"zombie/gameStates/MainScreenState`",`r`n    `"classpath`": [ `".`", `"projectzomboid.jar`" ],`r`n    `"vmArgs`": [`r`n        `"-Djava.awt.headless=true`",`r`n        `"-Xmx3072m`",`r`n        `"-Dzomboid.steam=1`"`r`n    ]`r`n}`r`n"
+            $jsonBefore = Game-Json '-Djava.awt.headless=true', '-Xmx3072m', '-Dzomboid.steam=1', '-Djava.library.path=win64/;.'
             Put-File $jsonFile $jsonBefore
             $batFile = Join-Path $fakeGame 'ProjectZomboid64.bat'
-            $batBefore = "@setlocal`r`n@cd /d `"%~dp0`"`r`n.\jre64\bin\java.exe -cp projectzomboid.jar zombie.gameStates.MainScreenState %1 %2`r`n"
+            $batBefore = "@setlocal enableextensions`r`n@cd /d `"%~dp0`"`r`n`r`nSET PZ_CLASSPATH=./;projectzomboid.jar`r`n`".\jre64\bin\java.exe`" -Xmx3072m -cp %PZ_CLASSPATH% zombie.gameStates.MainScreenState %1 %2`r`n`r`nPAUSE`r`n"
             Put-File $batFile $batBefore
-            $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details
+            $ramGB = 0; try { $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch {}
+            $memMB = $(if ($ramGB -ge 30) { 8192 } elseif ($ramGB -ge 15) { 6144 } else { 3072 })
+            $zmods = Join-Path $fakeHome 'Zomboid\mods'
+            $retired = Join-Path $zmods 'RVFriendsReloadTrace'
+            $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
+            $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
+            try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*" 'a second setup runs the same way'
 
-            $zmods = Join-Path $fakeHome 'Zomboid\mods'
             $addonJar = Join-Path $zmods "$ADDON\42\media\java\$ADDON.jar"
             Check ((Test-Path -LiteralPath $addonJar) -and (Hash256 $addonJar) -eq $addonHash) 'the add-on is in Zomboid\mods, byte for byte'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\42\mod.info")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\42\mod.info'))) 'both of our mods have their mod.info'
-            Check ((Test-Path -LiteralPath (Join-Path $zmods "$ADDON\common")) -and (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes\common'))) 'both of our mods have their (empty) common folder'
+            function Files-Of($dir) {
+                if (-not (Test-Path -LiteralPath $dir)) { return 'not there' }
+                return (@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($dir.Length) + ' ' + (Hash256 $_.FullName) } | Sort-Object) -join '; ')
+            }
+            $bundled = Join-Path $tmp 'app\installer'
+            $ourMods = @(Get-ChildItem -LiteralPath $bundled -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') } | ForEach-Object { $_.Name })
+            $inRepo = @(Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') })
+            $notWhole = @($ourMods | Where-Object { (Files-Of (Join-Path $zmods $_)) -ne (Files-Of (Join-Path $bundled $_)) -or -not (Test-Path -LiteralPath (Join-Path $zmods "$_\common")) -or -not (Test-Path -LiteralPath (Join-Path $zmods ($_ + '.rvfriends-created'))) })
+            Check ($ourMods.Count -ge 2 -and $ourMods.Count -eq $inRepo.Count -and $notWhole.Count -eq 0) "each of our $($ourMods.Count) mods ($($ourMods -join ', ')) is in Zomboid\mods, file for file and byte for byte, with its (empty) common folder and the marker that undo goes by$(if ($notWhole) { ' (not so: ' + ($notWhole -join ', ') + ')' })"
+            Check (-not (Test-Path -LiteralPath $retired) -and -not (Test-Path -LiteralPath ($retired + '.rvfriends-created')) -and $res.Details -like '*Removed the RVFriendsReloadTrace mod*') 'a mod of ours that came off the server''s list, in a folder an earlier setup had made, was removed'
 
             $serverList = @(("" + (Read-All $listFile)).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
             $modsNow = "" + (Read-All $modsFile)
@@ -1880,7 +1851,9 @@ if ($Helper) {
             Check ($mine.Count -eq 1 -and @($mine[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0 -and $apprText -notmatch '"workshop_id"\s*:\s*null') 'the add-on''s approval carries no Workshop number (it isn''t on the Workshop)'
             $theirs = @($am | Where-Object { $_.jar_hash -eq $tbHash })
             Check ($theirs.Count -eq 1 -and "$($theirs[0].workshop_id)" -eq '3838190887' -and $theirs[0].decision -eq $true) 'True Ballistics'' own file is approved too, with its Workshop number'
-            Check (@($am | Where-Object { $_.jar_hash -eq $uiHash }).Count -eq 1) 'Interface''s file is approved too'
+            $noAnswer = @($am | Where-Object { $_.jar_hash -eq $uiHash })
+            Check ($noAnswer.Count -eq 1 -and @($noAnswer[0].PSObject.Properties | Where-Object { $_.Name -eq 'decision' }).Count -eq 0) 'an entry the player''s file already had for Interface''s file, without a decision, is left as it is'
+            Check ($appr -and $appr.notKnownToTheSetup -eq 'kept') 'a part of the approvals file that the setup doesn''t know is kept'
             Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
             $held = @($am | Where-Object { $_.id -eq 'RVFriendsHeldItemsFix' })
             $heldHash = $OUR_JARS['installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar']
@@ -1895,42 +1868,264 @@ if ($Helper) {
             Check ((Test-Path -LiteralPath $drivingJar) -and (Hash256 $drivingJar) -eq $drivingHash -and [Array]::IndexOf($ticked, 'RVFriendsDrivingView') -gt [Array]::IndexOf($ticked, 'Viewpoint') -and [Array]::IndexOf($ticked, 'Viewpoint') -ge 0) 'Driving View is in Zomboid\mods, byte for byte, and ticked after Viewpoint'
             $driving = @($am | Where-Object { $_.id -eq 'RVFriendsDrivingView' })
             Check ($driving.Count -eq 1 -and $driving[0].jar_hash -eq $drivingHash -and $driving[0].decision -eq $true -and @($driving[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Driving View approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 7) "the second run added nothing twice ($($am.Count) approvals, 7 expected)"
+            Check (@($am | Where-Object { $_.jar_hash -eq $zbHash -and $_.id -eq 'ZombieBuddy' }).Count -eq 1) 'ZombieBuddy''s own file, which its two mod.info files both name as ../libs/ZombieBuddy.jar, is approved once'
+            Check ($am.Count -eq 8) "the second run added nothing twice ($($am.Count) approvals, 8 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
             Check (-not (Test-Path -LiteralPath ($tbJar + '.pre-rvfriends-backup'))) 'the stale True Ballistics backup was cleared away'
             Check ((Hash256 $uiJar) -eq $uiHash) 'an Interface file our patch wasn''t made for was left exactly as it was'
+            Expect-Line $res 2 "run2|Steam isn't ready yet|steam||*Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.*" 'the screen tells the player that the Interface fix was skipped'
 
             Check ((Test-Path -LiteralPath (Join-Path $fakeGame 'ZombieBuddy.jar')) -and (Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and (Test-Path -LiteralPath (Join-Path $fakeGame 'zbNative.dll'))) 'ZombieBuddy''s two files are in the game folder'
-            $cfgNow = $null; try { $cfgNow = (Read-All $jsonFile) | ConvertFrom-Json } catch {}
-            Check ($cfgNow -and @($cfgNow.vmArgs)[0] -eq '-agentlib:zbNative') 'the Play button starts ZombieBuddy (ProjectZomboid64.json)'
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xmx${memMB}m", '-Dzomboid.steam=1', '-Djava.library.path=win64/;.')) "the Play button starts ZombieBuddy: ProjectZomboid64.json has it once, at the front, the game's memory is $memMB MB (this PC has about $ramGB GB), and the rest of the file is as it was"
             Check ((Read-All ($jsonFile + '.pre-rvfriends-backup')) -eq $jsonBefore) 'the game''s launch file is backed up'
-            Check (("" + (Read-All $batFile)) -like '*zbNative*') 'Alternate Launch starts ZombieBuddy (ProjectZomboid64.bat)'
+            Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
 
+            Add-Type -AssemblyName System.Drawing
+            $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
+            Check ([IO.File]::ReadAllBytes($maskPng)[24] -eq 8 -and $topLeft -eq 0xFF0000FF) "a clothing mask picture with 4 bits per colour was saved again with 8, and it is the picture that was there, not the older one in a backup from an earlier setup (bits: $([IO.File]::ReadAllBytes($maskPng)[24]), top left: $('{0:X8}' -f $topLeft))"
+            Check ((Read-Pic ($maskPng + '.pre-vp017-backup')) -eq $picNewer) 'the backup beside it now holds the picture as it was before this setup'
+            Check ((Read-Pic $plainPng) -eq $picPlain -and -not (Test-Path -LiteralPath ($plainPng + '.pre-vp017-backup'))) 'a picture outside the mask folders was left alone, though the library folder has "masks" in its name'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*1 image(s) couldn't be re-saved*" 'a mask picture that another program holds open: the setup says so and carries on'
+            Check ((Read-Pic $heldPng) -eq $picOlder) 'that picture was left as it was'
+            Check ([IO.File]::ReadAllBytes($deepPng)[24] -eq 8 -and (Read-Pic ($deepPng + '.pre-vp017-backup')) -eq $picOlder) 'a mask picture in a folder below a mask folder was saved again too'
+            Check ($res.Details -like "*Spongie's Open Jackets isn't downloaded yet*" -and $res.Details -like "*Every Texture Optimized isn't downloaded yet*" -and $res.Details -notmatch 'Workshop item \d+ isn') 'the clothing mods that are not on this PC yet are called by their names in the details'
+
             $second = @($res.Details -split '==== run 2')[-1]
-            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*') 'the second run found everything already done'
+            Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
+            Check ((Test-Path -LiteralPath $nreOurs) -and (Hash256 $nreOurs) -eq (Hash256 (Join-Path $tmp 'app\installer\NRE_zz_RVFriends_NoPanelScan.lua')) -and (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created')) -and $second -like '*Elevators panel-scan fix already in place*') 'the elevators fix: our Lua file is in Nick''s Rideable Elevators, and the second run found it there'
+
+            $classBefore = 'ORIGINAL-CLASS-BYTES-0123456789'; $classAfter = 'ORIGINAL-patched!-0123456789'
+            Put-Zip $uiJar 'vpui/VP.class' $classBefore @{ 'vpui/Other.class' = 'another class of the mod' }
+            $uiHash = Hash256 $uiJar
+            function Put-Patch($classAfterPatch) {
+                $sha = [Security.Cryptography.SHA256]::Create()
+                $hashes = @($classBefore, $classAfterPatch | ForEach-Object { ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($_)))).Replace('-', '') })
+                $sha.Dispose()
+                Put-File (Join-Path $tmp 'app\installer\patches\ViewpointUI-for-Viewpoint-0.1.7.json') ('{"jar":"mods/ViewpointUI/42/media/java/client/ViewpointUI.jar","entry":"vpui/VP.class","jarSha1Original":"' + (Get-FileHash -LiteralPath $uiJar -Algorithm SHA1).Hash + '","jarSha1Bundled":"' + ('0' * 40) + '","classSha256Original":"' + $hashes[0] + '","classSha256Fixed":"' + $hashes[1] + '","ops":[[0,0,9],[1,"' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('patched!')) + '"],[0,20,11]]}')
+            }
+            Put-Patch 'what the steps of this patch do not build'
+            $res = Invoke-App 'patchwrong' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Something went wrong|*|Viewpoint - Interface: building the fix gave the wrong result; nothing was changed. Tell Trevor.*' 'a patch file whose steps build something else than it promises: the setup stops and says that nothing was changed'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup'))) 'and the mod''s jar is as it was, with no backup made'
+            Put-Patch $classAfter
+            $holder = [IO.File]::Open($uiJar, 'Open', 'Read', 'Read')
+            try { $res = Invoke-App 'patchheld' 'setup' $fakeGame; $all += $res.Details } finally { $holder.Dispose() }
+            Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
 
             # ---- undo
+            Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'undo ends on "Everything was put back"'
-            Check (-not (Test-Path -LiteralPath (Join-Path $zmods $ADDON)) -and -not (Test-Path -LiteralPath (Join-Path $zmods 'RVFriendsFixes')) -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) 'undo removed both of our mods'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and @(Get-ChildItem -LiteralPath $zmods -Filter '*.rvfriends-created').Count -eq 0) "undo removed each of our $($ourMods.Count) mods, and its marker"
             Check ((Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo put the earlier main-menu mod list back'
             Check ((Read-All $apprFile) -eq $apprBefore -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'undo put the earlier ZombieBuddy approvals back'
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
-            Check (-not (Test-Path -LiteralPath $propsFile) -and -not (Test-Path -LiteralPath $optsFile)) 'undo removed the settings files the setup had created'
+            Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
+            Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
+            Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
+            Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
+
+            $answerFile = Join-Path $tmp 'approve-java.txt'
+            Put-File $answerFile 'no'
+            $apprOwn = '{"formatVersion":2,"mods":[{"id":"ViewpointTrueBallistics","workshop_id":3838190887,"jar_hash":"' + $tbHash + '","decision":true,"time":"2026-12-01T10:00:00Z"},{"id":"RVFriendsRecoil","jar_hash":"' + $recoilHash + '","decision":false,"time":"2026-12-01T10:00:05Z"}]}'
+            Put-File $apprFile $apprOwn
+            Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
+            $jsonOwn = Game-Json '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1'
+            Put-File $jsonFile $jsonOwn
+            if (Test-Path -LiteralPath $optsFile) { Remove-Item -LiteralPath $optsFile -Force }
+            $propsOwn = "inventory.screen=false`r`ninventory.vanillaKeys=false`r`nroofs.perBuilding=false`r`nshadows.size=4096`r`n"
+            Put-File $propsFile $propsOwn
+            Put-File (Join-Path $retired '42\mod.info') $retiredInfo
+            [IO.File]::WriteAllText($itemsFile, (@($itemsText -split '[;\s]+' | Where-Object { $_ -and $_ -ne '3809306528' }) -join "`n"))
+            $res = Invoke-App 'approveno' 'setup' $fakeGame; $all += $res.Details
+            [IO.File]::WriteAllText($itemsFile, $itemsText)
+            Check ($res.Details -like "*Viewpoint is no longer on the server's mod list, so nothing was done for it.*" -and $res.Details -notlike "*Viewpoint isn't downloaded yet*") 'a mod the setup has a fix for that came off the server''s list (Viewpoint, taken off playset-items.txt for this run): its step is skipped, and nobody is told to wait for it'
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo -and $res.Details -notlike '*Removed the RVFriendsReloadTrace mod*') 'the same folder without the setup''s marker (the player put it there) was left alone'
+            Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
+            Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 5 of its 7 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 5 of the 7'
+            Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
+            Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
+            Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
+            Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
+            Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
+            $uiFixed = Hash256 $uiJar
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            Put-File $apprFile $apprAllYes
+            $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 7 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 7 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Put-File $answerFile 'yes'
+
+            $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
+            Expect-Line $res 1 "run1|Everything was put back|||Project Zomboid wasn't found on this PC*" 'undo after the game was removed from the PC: it ends on "Everything was put back", with a note about the game''s own files'
+            Check (@($ourMods | Where-Object { Test-Path -LiteralPath (Join-Path $zmods $_) }).Count -eq 0 -and (Read-All $modsFile) -eq $modsBefore -and -not (Test-Path -LiteralPath ($modsFile + '.pre-rvfriends-backup'))) 'undo without the game: our mods and the main-menu mod list in the user folder were put back all the same'
+            Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
+            Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
+            Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
+
+            $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
+            Put-File $hostIni "Mods=ZombieBuddy`r`n"
+            $ownMod = Join-Path $zmods 'RVFriendsFixes'; $newMod = Join-Path $zmods 'RVFriendsCareers'
+            foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created'), $retired) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsFixes') -Destination $ownMod -Recurse
+            $ownFile = Join-Path $ownMod '42\mod.info'
+            $ownText = (Read-All $ownFile) + "changedOnTheHostPc=yes`r`n"
+            Put-File $ownFile $ownText
+            $hostList = "VERSION = 1,`r`n`r`nmods`r`n{`r`n    mod = OnlyOnTheHostPc,`r`n}`r`n`r`nmaps`r`n{`r`n}`r`n"
+            Put-File $modsFile $hostList
+            Put-File ($modsFile + '.pre-rvfriends-backup') $modsBefore
+            Put-File $propsFile "inventory.screen=true`r`nshadows.size=4096`r`n"
+            Put-File ($propsFile + '.pre-rvfriends-backup') "an older copy of the host's Viewpoint settings`r`n"
+            Put-File $jsonFile (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx6144m', '-Dzomboid.steam=1')
+            $apprNewer = '{"formatVersion":3,"trusted":[1,2],"mods":[]}'
+            Put-File $apprFile $apprNewer
+            Put-File $tbJar 'not a jar any more'
+            Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.paused = false`r`nreturn Scan`r`n"
+            $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Nick's Rideable Elevators has changed, so its panel-scan fix may no longer work. Tell Trevor.*" 'Nick''s Rideable Elevators changes while our Lua file is in it: the screen says that the fix may no longer work'
+            Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
+            Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
+            Check ((Hash256 $uiJar) -eq $uiFixed -and $res.Details -like '*Viewpoint - Interface: fix already in place*') 'a later setup finds the Interface fix in place and leaves the jar as it is'
+            $topMB = [Math]::Max(6144, $memMB)
+            Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xms${topMB}m", "-Xmx${topMB}m", '-Dzomboid.steam=1')) "a launch file whose starting memory is above its maximum (-Xms8192m with -Xmx6144m, which Java refuses to start with): the starting memory is lowered to the maximum, $topMB MB"
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFriendsFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
+            Check ((Test-Path -LiteralPath (Join-Path $newMod '42\mod.info')) -and (Test-Path -LiteralPath ($newMod + '.rvfriends-created'))) 'the host PC: a mod of ours that it doesn''t have yet is installed'
+            Check ((Read-All $modsFile) -eq $hostList -and $res.Details -like '*your main-menu Mods list was left as it is*') 'the host PC: its main-menu mod list was left exactly as it was'
+            $hostProps = "" + (Read-All $propsFile)
+            Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
+            $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
+            Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
+            Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
+            Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and (Read-All $tbJar) -eq 'not a jar any more') 'undo left the True Ballistics file it couldn''t read, and its saved original, as they were'
+            Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and $res.Details -like '*Original ViewpointUI.jar restored*') 'undo put the Interface jar back as it was before the fix, byte for byte'
+            foreach ($gone in $hostIni, $ownMod, $propsFile, ($propsFile + '.pre-rvfriends-backup'), ($modsFile + '.pre-rvfriends-backup'), $apprFile) {
+                if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
+            }
+            Put-File $modsFile $modsBefore
+
+            $simFile = Join-Path $tmp 'pretend-steam.ps1'
+            [IO.File]::WriteAllText($simFile, @'
+param([string]$Installer, [string]$Log, [string]$Game, [string]$Said)
+$ErrorActionPreference = 'Stop'
+$Gui = $true; $LogFile = $Log; $StopFile = ''; $steam = 'C:\Steam'
+function Put-Line($line) { [IO.File]::AppendAllText($Said, "$line`r`n") }
+try {
+    $tokens = $null; $errors = $null
+    $top = @([System.Management.Automation.Language.Parser]::ParseFile($Installer, [ref]$tokens, [ref]$errors).EndBlock.Statements)
+    $upTo = -1
+    for ($i = 0; $i -lt $top.Count; $i++) { if ($top[$i] -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $top[$i].Name -eq 'Sync-Workshop') { $upTo = $i } }
+    if ($upTo -lt 0) { throw 'the setup helper has no Sync-Workshop function' }
+    foreach ($st in $top[0..$upTo]) { . ([scriptblock]::Create($st.Extent.Text)) }
+    Add-Type -TypeDefinition '
+using System; using System.Collections.Generic;
+public static class RVFSteam {
+  public static Dictionary<ulong, uint> States = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, uint> Stamps = new Dictionary<ulong, uint>();
+  public static Dictionary<ulong, ulong> Bytes = new Dictionary<ulong, ulong>();
+  public static List<ulong> Asked = new List<ulong>();
+  public static void Reset() { States.Clear(); Stamps.Clear(); Bytes.Clear(); Asked.Clear(); }
+  public static string Init(string dll) { return null; }
+  public static void Subscribe(ulong id) { }
+  public static uint State(ulong id) { uint s; return States.TryGetValue(id, out s) ? s : 0; }
+  public static void Download(ulong id) { Asked.Add(id); }
+  public static uint Stamp(ulong id) { uint s; return Stamps.TryGetValue(id, out s) ? s : 0; }
+  public static bool HasStamp() { return true; }
+  public static ulong Downloaded(ulong id) { ulong b; return Bytes.TryGetValue(id, out b) ? b : 0; }
+  public static void Pump() { }
+  public static void Shutdown() { }
+}
+'
+    function Get-Date { return $script:now }
+    function Start-Sleep($Seconds, $Milliseconds) {
+        $d = $(if ($Milliseconds) { $Milliseconds / 1000.0 } else { [double]$Seconds })
+        $script:slept += $d; $script:now = $script:now.AddSeconds($d)
+        $null = & $script:world
+    }
+    function Get-Process { return 1 }
+    function Write-Host { }
+    function Invoke-RestMethod($Method, $Uri, $Body, $ContentType, $TimeoutSec) {
+        if ($script:webDown) { throw 'The remote name could not be resolved (pretend)' }
+        $details = @([regex]::Matches($Body, 'publishedfileids%5B\d+%5D=(\d+)') | ForEach-Object {
+            $asked = $_.Groups[1].Value
+            if ($script:web.ContainsKey($asked)) { New-Object psobject -Property @{ publishedfileid = $asked; result = 1; time_updated = $script:web[$asked] } }
+            else { New-Object psobject -Property @{ publishedfileid = $asked; result = 9 } }
+        })
+        return (New-Object psobject -Property @{ response = (New-Object psobject -Property @{ result = 1; resultcount = $details.Count; publishedfiledetails = $details }) })
+    }
+    function Run-Case($name, $count, $prepare) {
+        $ids = @(1..$count | ForEach-Object { "$(3000000000 + $_)" })
+        [RVFSteam]::Reset()
+        $script:web = @{}; $script:webDown = $false; $script:world = { }; $script:slept = 0.0; $script:now = [datetime]'2026-12-13T12:00:00'
+        foreach ($id in $ids) { [RVFSteam]::States[[uint64]$id] = [uint32]5; [RVFSteam]::Stamps[[uint64]$id] = [uint32]1000; $script:web[$id] = 1000 }
+        $script:odd = [uint64]$ids[7]
+        $null = & $prepare
+        [IO.File]::WriteAllText($Log, '')
+        $returned = Sync-Workshop $Game $ids
+        $lines = @([IO.File]::ReadAllLines($Log))
+        $warns = @($lines | Where-Object { $_ -like 'WARN|*' } | ForEach-Object { $_.Substring(5) })
+        Put-Line ("$name|$returned|$($script:slept)|$(@([RVFSteam]::Asked | Where-Object { $_ -eq $script:odd }).Count) of $([RVFSteam]::Asked.Count)|" + ($warns -join ' // '))
+        $lines | Where-Object { $_ -notlike 'PROGRESS|*' } | ForEach-Object { Put-Line "    $_" }
+    }
+    Run-Case 'unchanged' 230 { }
+    Run-Case 'gone' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:web.Remove("$($script:odd)") }
+    Run-Case 'quiet' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0 }
+    Run-Case 'offline' 30 { [RVFSteam]::States[$script:odd] = [uint32]1; [RVFSteam]::Stamps[$script:odd] = [uint32]0; $script:webDown = $true }
+    Run-Case 'big' 30 {
+        [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0
+        $script:world = {
+            if ($script:slept -lt 1200) { [RVFSteam]::Bytes[$script:odd] = [uint64]($script:slept * 2MB) }
+            else { [RVFSteam]::States[$script:odd] = [uint32]5; [RVFSteam]::Stamps[$script:odd] = [uint32]1000 }
+        }
+    }
+    Run-Case 'stalled' 30 { [RVFSteam]::States[$script:odd] = [uint32]17; [RVFSteam]::Stamps[$script:odd] = [uint32]0; [RVFSteam]::Bytes[$script:odd] = [uint64]5MB }
+} catch { Put-Line "ERROR|$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+'@)
+            $simSaid = Join-Path $tmp 'pretend-steam-said.txt'
+            & $ps -NoProfile -ExecutionPolicy Bypass -File $simFile -Installer (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1') -Log (Join-Path $tmp 'pretend-steam-log.txt') -Game $fakeGame -Said $simSaid
+            $simOut = @(); if (Test-Path -LiteralPath $simSaid) { $simOut = @(Get-Content -LiteralPath $simSaid) }
+            $simOut | ForEach-Object { Write-Host "        [pretend Steam] $_" }
+            function Expect-Steam($pattern, $what) {
+                $line = "" + ($simOut | Where-Object { $_ -like (($pattern -split '\|')[0] + '|*') } | Select-Object -First 1)
+                if ($line -like $pattern) { Good $what } else { Bad "$what (got: $line)" }
+            }
+            Check ($simOut.Count -gt 0 -and @($simOut | Where-Object { $_ -like 'ERROR|*' }).Count -eq 0) 'the setup''s own Workshop wait (Sync-Workshop) runs against a pretend Steam with a clock that can be moved forward'
+            Expect-Steam 'unchanged|True|0|0 of 0|' 'pretend Steam, every mod already the latest: the setup asks for no download and waits 0 seconds'
+            Expect-Steam "gone|True|135|3 of 3|Steam can't download 1 Workshop item(s) on the server's list (3000000008): *Tell Trevor." 'pretend Steam, an item the Workshop has no page for and Steam never downloads: after its three requests (135 seconds) the setup carries on without it, with one note that names it'
+            Expect-Steam 'quiet|False|900|3 of 3|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, an item the Workshop does show but Steam never downloads: the setup goes on waiting for it, and stops after 15 minutes without progress'
+            Expect-Steam "offline|False|900|3 of 3|Couldn't check the Workshop for updates directly; relying on Steam's own update check. // Steam made no progress for 15 minutes, so the wait was stopped." 'pretend Steam, the Workshop can''t be asked: no item is given up on'
+            Expect-Steam 'big|True|1200|1 of 1|' 'pretend Steam, one download that takes 20 minutes and keeps growing: the growing bytes count as progress, so the wait goes on to the end'
+            Expect-Steam 'stalled|False|900|1 of 1|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, a download that stands still: the wait is stopped after 15 minutes'
+
+            if ($branch) {
+                Remove-Item -LiteralPath (Join-Path $tmp 'app') -Recurse -Force
+                $res = Invoke-App 'undo-nofiles' 'undo' $fakeGame; $all += $res.Details
+                Expect-Line $res 1 'run1|Everything was put back|*' 'undo on a PC that no longer has the setup files: the app fetches them and ends on "Everything was put back"'
+                Check ($res.Details -like '*Downloaded version*' -and $res.Details -notlike '*Step 1 of 7*' -and (Test-Path -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1'))) 'that run downloaded the setup files and then ran the undo, not a setup'
+            }
 
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {
             foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }
-# ---------------------------------------------------------------- 11. the host agent (reads the hosted server's error messages)
+# ---- -HostAgent: the host add-on reads the hosted server's error messages (needs JAVA_HOME)
 if ($HostAgent) {
     $haJdk = "$env:JAVA_HOME"
     $haTools = @{}
@@ -1938,7 +2133,6 @@ if ($HostAgent) {
     if (-not $haJdk -or @($haTools.Values | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -gt 0 -or -not (Test-Path -LiteralPath (Join-Path $haJdk 'bin\server\jvm.dll'))) {
         Bad '-HostAgent needs a Java development kit: JAVA_HOME must name a folder that has bin\java, javac, jar and jcmd. It was skipped.'
     } else {
-        # A space in the folder's name, like the user folder of someone called "John Smith".
         $haDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf agent ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $haMark = Split-Path $haDir -Leaf
         $haBuilt = Join-Path $haDir 'built'; $haStand = Join-Path $haDir 'stand-in'
@@ -1946,36 +2140,25 @@ if ($HostAgent) {
         $haSource = Join-Path $root 'hostagent'
         $haShipped = Join-Path $root 'gui\RVFriendsHostAgent.jar'
         $haFresh = Join-Path $haBuilt 'RVFriendsHostAgent.jar'
-        $haSpaced = Join-Path $haDir 'app folder\RVFriendsHostAgent.jar'      # the jar in gui\, in a folder with a space in its name
+        $haSpaced = Join-Path $haDir 'app folder\RVFriendsHostAgent.jar'
         $haLauncher = Join-Path $haDir 'StandInLauncher.exe'
         $haLoose = Join-Path $env:PUBLIC ('rvf-agent-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.jar')     # a path without a space, for jcmd
+        $haOther = Join-Path $env:PUBLIC ('RvfOther' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.java')
+        $haOtherJava = $null
         $haKeep = @{}
         foreach ($n in '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS') { $haKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
-        # What the host PC's server really writes to its error output (measured there on 2026-12-12, game
-        # 42.22.2): 1530 bytes at start-up when the game was started for hosting (566 from Java and Steam,
-        # 964 more from ZombieBuddy and from Java about it), 566 when it was started any other way, and then
-        # 164 bytes for every download.
         $HA_START_HOSTING = 1530; $HA_START_PLAIN = 566
         function New-HaCache($runName) {
             $cache = Join-Path $haDir $runName
             New-Item -ItemType Directory -Path $cache -Force | Out-Null
             return $cache
         }
-        # The command line for java.exe that runs the stand-in game. $waitFor: a file the game waits for
-        # before it hosts (a game that sits at its main menu until Host is pressed), or nothing.
-        # $agentJar: the add-on, as an option for Java, or nothing.
         function Get-HaHostArgs($runName, $downloads, $startBytes, $waitSec, $times, $waitFor, $agentJar) {
             $cache = New-HaCache $runName
             return ($(if ($agentJar) { '"-javaagent:' + $agentJar + '" ' } else { '' }) + '-cp "' + $haStand + '" "-Dstandin.cachedir=' + $cache + '" standin.StandInHost ' + "$downloads $startBytes $waitSec $times" + $(if ($waitFor) { ' 0 "' + $waitFor + '"' } else { '' }))
         }
-        # Hosts with the stand-in game. $how: how the game is started, and how it gets the add-on $agentJar
-        # (when there is one):
-        #   java              java.exe, the add-on as an option for Java on its command line
-        #   variable          java.exe, the add-on in the variable _JAVA_OPTIONS (java.exe reads that, and so
-        #                     does the server the game starts, which takes the game's variables over)
-        #   starter           the stand-in for ProjectZomboid64.exe, the add-on on its start line in front
-        #                     of "--": what the Host a game button does
-        #   starter-variable  the stand-in for ProjectZomboid64.exe, the add-on in _JAVA_OPTIONS only
+        # $how: java (add-on as a Java option), variable (in _JAVA_OPTIONS, which the server takes over too),
+        # starter (stand-in starter, add-on in front of "--": what Host a game does), starter-variable (variable only)
         function Run-HaHost($runName, $downloads, $startBytes, $waitSec, $times, $agentJar, $how) {
             $outFile = Join-Path $haDir ($runName + '-out.txt')
             $waitAll = ($waitSec + 5) * $times + 60
@@ -1994,8 +2177,6 @@ if ($HostAgent) {
             return ("exit=$code`n" + (Read-All $outFile))
         }
         function Get-StoppedAt($said) { if ($said -match 'RESULT 1 stuck last=status@Downloaded (\d+) of 40') { return [int]$Matches[1] }; return -1 }
-        # Checks one hosted run that the add-on took care of. $how: premain (the game got it when it
-        # started) or agentmain (it was loaded into the running game).
         function Check-HaKept($runName, $said, $how, $what) {
             Check ($said -match 'RESULT 1 finished last=status@Done') "$what the server gets through all 40 downloads"
             if ($said -notmatch 'RESULT 1 finished') { Note ($said -replace "`r?`n", ' | '); Note ('' + (Read-All (Join-Path $haDir ($runName + '-out.txt.err')))) }
@@ -2014,12 +2195,16 @@ if ($HostAgent) {
             Check ((Count-Text (Read-All (Join-Path $haDir ($runName + '\coop-server-stderr-times.txt'))) ' bytes (from byte ') -ge 1) '  and when each piece arrived is kept too (coop-server-stderr-times.txt)'
             return $kept
         }
+        function Stop-HaPrograms {
+            $mine = @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'StandInLauncher.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$haMark*" } | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+            foreach ($proc in $mine) { try { $null = $proc.Handle } catch {}; try { $proc.Kill() } catch {} }
+            foreach ($proc in $mine) { try { [void]$proc.WaitForExit(5000) } catch {} }
+        }
         try {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
-            Write-Host '11. The host agent: the hosted server must not stop on its own unread error messages'
+            Write-Host 'The host agent: the hosted server must not stop on its own unread error messages'
             Note ('Java kit: ' + $haJdk)
 
-            # --- build: the add-on from its source, the stand-in game and server, and the stand-in starter
             $code = Run-Tool $haTools.javac ('--release 17 -Xlint:all -d "' + (Join-Path $haBuilt 'classes') + '" "' + (Join-Path $haSource 'src\rvfriends\hostagent\HostAgent.java') + '"') (Join-Path $haDir 'javac-agent.txt') 180
             $said = ("" + (Read-All (Join-Path $haDir 'javac-agent.txt')) + (Read-All (Join-Path $haDir 'javac-agent.txt.err'))).Trim()
             Check ($code -eq 0 -and $said -notmatch 'warning') ('the add-on compiles from its source (hostagent\src) with no warning' + $(if ($said) { ': ' + $said } else { '' }))
@@ -2029,13 +2214,8 @@ if ($HostAgent) {
             Check (-not $trouble) ('the stand-in game and server compile, and the stand-in for ProjectZomboid64.exe was built' + $(if ($trouble) { ': ' + $trouble } else { '' }))
             Copy-Item -LiteralPath $haShipped -Destination $haSpaced -Force
 
-            # --- 1. without the add-on the server stops, and where the arithmetic says.
-            # The pipe holds 4120 bytes. Each download writes two lines of 82 bytes to it. After the start-up
-            # text of a game started for hosting, 15 whole downloads fit (1530 + 30 x 82 = 3990) and so does
-            # the first line of the 16th (4072), but not its second (4154): the server stops inside its 16th
-            # download, which is where every stuck start on the host PC stopped since it hosts with
-            # ZombieBuddy. With the shorter start-up text it is the 22nd (566 + 43 x 82 = 4092, then 4174),
-            # where its stuck starts stopped before that.
+            # ---- without the add-on the server stops where the arithmetic says: the pipe holds 4120 bytes, a download
+            #      writes 2 lines of 82: 1530+30x82=3990, 4072 fits, 4154 not (16th); 566+43x82=4092, 4174 not (22nd)
             $plain = Run-HaHost 'plain' 40 $HA_START_HOSTING 8 1 $null 'java'
             $stoppedAt = Get-StoppedAt $plain
             Check ($stoppedAt -eq 15) "without the add-on the stand-in server stops for good after 15 downloads, inside its 16th ($HA_START_HOSTING bytes of start-up text, as on the host PC): got $stoppedAt"
@@ -2047,27 +2227,22 @@ if ($HostAgent) {
             if ($stoppedAt2 -ne 21) { Note ($plain2 -replace "`r?`n", ' | ') }
             Check (-not (Test-Path -LiteralPath (Join-Path $haDir 'plain\coop-server-stderr.txt'))) 'and nothing kept a copy of its error messages'
 
-            # --- 2. with the add-on, given to the game's Java as an option
             foreach ($jarRun in @(@{ Name = 'shipped'; Jar = $haShipped; Says = 'the jar in gui\' }, @{ Name = 'fresh'; Jar = $haFresh; Says = 'the jar built fresh from the source' })) {
                 $with = Run-HaHost $jarRun.Name 40 $HA_START_HOSTING 30 1 $jarRun.Jar 'java'
                 $null = Check-HaKept $jarRun.Name $with 'premain' "with $($jarRun.Says), given to the game's Java as an option,"
             }
 
-            # --- 3. hosting twice in one game (Abort, or a session that ended, then Host again)
             $twice = Run-HaHost 'twice' 40 $HA_START_HOSTING 30 2 $haShipped 'java'
             Check ($twice -match 'RESULT 1 finished last=status@Done' -and $twice -match 'RESULT 2 finished last=status@Done') 'hosting twice in the same game: both servers get through'
             Check ((Count-Text (Read-All (Join-Path $haDir 'twice\coop-server-stderr.txt')) 'reading its error output') -eq 2) '  and each server''s messages are kept under its own heading'
 
-            # --- 4. a server that is handed the add-on too. That happens when the add-on comes in a variable:
-            #        the server takes the game's variables over. It must leave the add-on idle.
+            # ---- the add-on in a variable: the server takes the game's variables over, and must leave the add-on idle
             $viaVariable = Run-HaHost 'variable' 40 $HA_START_HOSTING 30 1 $haShipped 'variable'
             $kept = Check-HaKept 'variable' $viaVariable 'premain' 'given in a variable (java.exe reads _JAVA_OPTIONS), which the server takes over from the game,'
             Check ((Count-Text $kept 'Picked up _JAVA_OPTIONS: -javaagent:') -eq 1) '  the server was handed the add-on too (Java''s own line about the variable is among its error messages), and left it idle'
 
-            # --- 5. a game that is started the way the real one is. ProjectZomboid64.exe is not java.exe: it
-            #        starts Java inside its own process, with the options from its settings file and then the
-            #        ones that stand in front of a lone "--" on its start line, and it deletes _JAVA_OPTIONS
-            #        before Java starts. The stand-in (hostagent\stand-in\launcher) does the same.
+            # ---- a game started the way the real one is: ProjectZomboid64.exe starts Java inside its own process, with
+            #      its settings file's options and then those in front of a lone "--"; the stand-in starter does the same
             $starterPlain = Run-HaHost 'starter-plain' 40 $HA_START_HOSTING 8 1 $null 'starter'
             $stoppedAt3 = Get-StoppedAt $starterPlain
             Check ($starterPlain -match 'LAUNCHER Java runs inside process' -and $starterPlain -match 'GAME sun\.java\.command=\(not set\)' -and $stoppedAt3 -eq 15) "a game that starts Java inside its own process, as ProjectZomboid64.exe does: without the add-on its server stops after 15 downloads too (got $stoppedAt3)"
@@ -2078,18 +2253,14 @@ if ($HostAgent) {
             Check ($starter -match ('LAUNCHER vmArg \(args\) \d+: ' + $wantOption + '\r?\n') -and $starter -match ('GAME java-options=.*' + $wantOption)) '  the starter gave it to Java as one option, whole (the folder it is in has a space in its name)'
             Check ($starter -match 'GAME sun\.java\.command=\(not set\)' -and $starter -match 'GAME arguments=40 1530 30 1\r?\n') '  and what follows the "--" went to the game'
             if ($starter -notmatch 'RESULT 1 finished') { Note ('' + (Read-All (Join-Path $haDir 'starter-out.txt.err'))) }
-            # The same add-on in the variable _JAVA_OPTIONS and not on the start line. This is no check of the
-            # add-on: it shows what the starter's deleting of that variable comes to, which is why the Host a
-            # game button does not use the variable.
+            # The add-on in _JAVA_OPTIONS only: shows whether Java still reads the variable after the starter's delete.
             $starterVariable = Run-HaHost 'starter-variable' 40 $HA_START_HOSTING 8 1 $haSpaced 'starter-variable'
             Check ($starterVariable -match 'LAUNCHER set _JAVA_OPTIONS=') 'handed the add-on in the variable _JAVA_OPTIONS instead, the stand-in starter deletes that variable before it starts Java, as the real starter does'
             $javaSawIt = (("" + (Read-All (Join-Path $haDir 'starter-variable-out.txt.err'))) -match 'Picked up _JAVA_OPTIONS') -or ($starterVariable -match 'GAME agent-threads=1')
-            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). That is luck, not a way to hand the add-on over.' }
+            if ($javaSawIt) { Note 'on this PC, Java in that process read the variable all the same (it keeps its own copy of the variables from before the starter deleted this one). Whether the real game''s Java does that too has not been tried, so the Host a game button does not count on it.' }
             else { Check ((Get-StoppedAt $starterVariable) -eq 15 -and $starterVariable -match 'GAME agent-threads=0') "  and Java then starts without the add-on: the server stops after 15 downloads (got $(Get-StoppedAt $starterVariable)). A variable is no way to hand the add-on to the game" }
 
-            # --- 6. loaded into a game that is already running, before Host is pressed. This is how the add-on
-            #        first ran on the host PC (2026-12-12, 1:18 PM: D:\Claude Work\rvfriends-host-fix\Unstick-Host.bat
-            #        loaded it with jcmd, and the server then got through 64 downloads in one start).
+            # ---- loaded with jcmd into a running game before Host is pressed (how it first ran on the host PC)
             Copy-Item -LiteralPath $haShipped -Destination $haLoose -Force
             $earlyGo = Join-Path $haDir 'press-host.txt'
             $earlyOut = Join-Path $haDir 'early-out.txt'
@@ -2104,11 +2275,8 @@ if ($HostAgent) {
             Check ($early -match 'GAME Host was pressed') '  Host is pressed after that'
             $null = Check-HaKept 'early' $early 'agentmain' '  and'
 
-            # --- 7. loaded into a game whose server is already stuck: the server is let go at once, which shows
-            #        that the unread error output was what held it. (On the host PC the same thing happened at
-            #        1:17 PM that day, and then Steam, inside the server, ended it for having stood still for
-            #        more than 15 seconds. The stand-in has no Steam. So the add-on has to be in the game
-            #        before Host is pressed: it is no rescue for a server that is stuck already.)
+            # ---- loaded into a game whose server is already stuck: the server is let go at once. (On the host PC Steam
+            #      then ended it for standing still over 15 s, so the add-on must be in before Host: it is no rescue.)
             $stuckOut = Join-Path $haDir 'stuck-out.txt'
             $stuckGame = Start-Tool $haTools.java (Get-HaHostArgs 'stuck' 40 $HA_START_HOSTING 60 1 $null $null) $stuckOut
             if (-not (Wait-ForFile (Join-Path $haDir 'stuck\hosting-1.txt') 30)) { Bad 'the stand-in game did not get as far as hosting' }
@@ -2122,13 +2290,30 @@ if ($HostAgent) {
             Check ($gotGoing -and "$(Read-All $stuckOut)" -match 'RESULT 1 finished last=status@Done') 'and its stuck server is let go at once and finishes'
             $kept = Read-All (Join-Path $haDir 'stuck\coop-server-stderr.txt')
             Check ((Count-Text $kept '(2094) : Staging library folder not found') -eq 40 -and (Count-Text $kept 'WARNING: a line of start-up text') -ge 20) '  with every error message since the server''s start kept, the ones written before the add-on came too'
+
+            Put-File $haOther ('public class ' + [IO.Path]::GetFileNameWithoutExtension($haOther) + ' { public static void main(String[] a) throws Exception { System.out.println("OTHER is running"); Thread.sleep(600000); } }')
+            $otherOut = Join-Path $haDir 'other-out.txt'
+            $haOtherJava = Start-Tool $haTools.java ('"' + $haOther + '"') $otherOut
+            $leftGame = Start-Tool $haTools.java (Get-HaHostArgs 'left' 40 $HA_START_HOSTING 60 1 $null $null) (Join-Path $haDir 'left-out.txt')
+            $until = (Get-Date).AddSeconds(60)
+            do {
+                Start-Sleep -Milliseconds 200
+                $leftServer = ("" + (Read-All (Join-Path $haDir 'left\hosting-1.txt'))).Trim()
+                $otherUp = "$(Read-All $otherOut)" -match 'OTHER is running'
+            } while ((Get-Date) -lt $until -and -not ($leftServer -match '^\d+$' -and $otherUp))
+            if ($leftServer -notmatch '^\d+$' -or -not $otherUp) { Bad 'the stand-in game or the other Java program did not get going, so the clean-up could not be tried' }
+            else {
+                Stop-HaPrograms
+                Check ($leftGame.HasExited -and -not (Get-Process -Id ([int]$leftServer) -ErrorAction SilentlyContinue)) 'the clean-up stops a stand-in game of this test that is still open, and its server'
+                Check (-not $haOtherJava.HasExited) '  and it leaves alone another Java program from the same Java kit that is no part of this test'
+            }
         } catch {
             Bad "the host agent test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
         } finally {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $haKeep[$n]) }
-            Get-Process -Name 'java', 'StandInLauncher' -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -and ($_.Path.StartsWith($haJdk, [StringComparison]::OrdinalIgnoreCase) -or $_.Path -like "*$haMark*") } catch { $false } } | ForEach-Object { try { $_.Kill() } catch {} }
-            Start-Sleep -Milliseconds 500
-            Remove-Item -LiteralPath $haLoose -Force -ErrorAction SilentlyContinue
+            if ($haOtherJava) { try { $haOtherJava.Kill() } catch {}; try { [void]$haOtherJava.WaitForExit(5000) } catch {} }
+            Stop-HaPrograms
+            Remove-Item -LiteralPath $haLoose, $haOther -Force -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $haDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     }

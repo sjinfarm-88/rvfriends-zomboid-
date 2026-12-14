@@ -4,31 +4,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-// Stand-in for ProjectZomboid64.exe, for tools\check.ps1 -HostAgent and -HostStart.
-//
-// The game's starter is not java.exe: it starts Java inside its own process (JNI_CreateJavaVM in
-// jre64\bin\server\jvm.dll) and then runs the game's main class. This program does the same with the
-// stand-in game, and it treats its start line and the variable _JAVA_OPTIONS the way the real starter
-// does. That was read from the code of ProjectZomboid64.exe (game 42.22.2) on 2026-12-12:
-//   * its arguments are what CommandLineToArgvW makes of the start line, each one turned into the PC's
-//     own set of letters (the ANSI code page; a letter that isn't in it becomes a space);
-//   * "-pzexeconfig <file>" names another settings file, and both words are taken out;
-//   * "+connect <address>" is moved to the end;
-//   * a lone "--" may stand there once (with two it says so and answers 1). What stands in front of
-//     it are more options for Java, added after the ones from the settings file. What follows it is
-//     for the game. With no "--" at all, everything is for the game;
-//   * just before Java is started, the variable _JAVA_OPTIONS is deleted.
-// The game's wiki describes the "--" under "Startup parameters".
-//
-// The settings file stands in for ProjectZomboid64.json. It is "<this program's name>.standin.txt"
-// next to this program, or the file that -pzexeconfig names, with one "name=value" on each line:
-//   mainClass=   the class to run, with slashes
-//   classpath=   Java's class path
-//   vmArg=       an option for Java (any number of these lines, in their order)
-//   javaHome=    where Java is (left out: jre64 in the current folder, as in the real game)
-//   says=        a file that gets a copy of everything this program says
-//   forget=      a variable to delete before Java starts (it says what the variable held)
-// What it says starts with LAUNCHER. It answers 0 when the main class ran to its end.
+// Stand-in for ProjectZomboid64.exe (check.ps1 -HostAgent, -HostStart): it starts Java inside its own process
+// (JNI_CreateJavaVM) and treats its start line and _JAVA_OPTIONS as the real starter does (its code, 42.22.2).
 public static class StandInLauncher {
     [StructLayout(LayoutKind.Sequential)]
     struct JavaVMOption { public IntPtr optionString; public IntPtr extraInfo; }
@@ -108,8 +85,8 @@ public static class StandInLauncher {
         }
     }
 
-    // The arguments as the real starter gets them: what CommandLineToArgvW makes of the start line,
-    // without the program's own name, each one through the ANSI code page.
+    // The arguments as the real starter gets them: what CommandLineToArgvW makes of the start line, without
+    // the program's own name, each through the ANSI code page (a letter that isn't in it becomes a space).
     static List<string> OwnArguments() {
         List<string> list = new List<string>();
         int count;
@@ -143,6 +120,7 @@ public static class StandInLauncher {
             List<string> args = OwnArguments();
             string own = System.Reflection.Assembly.GetEntryAssembly().Location;
             string settingsFile = Path.Combine(Path.GetDirectoryName(own), Path.GetFileNameWithoutExtension(own) + ".standin.txt");
+            // "-pzexeconfig <file>" names another settings file (it stands in for ProjectZomboid64.json).
             for (int i = 0; i < args.Count; i++) {
                 if (args[i] == "-pzexeconfig") {
                     if (i < args.Count - 1) { settingsFile = args[i + 1]; args.RemoveAt(i + 1); }
@@ -153,6 +131,7 @@ public static class StandInLauncher {
             string mainClass = null, classPath = null, javaHome = null;
             List<string> vmArgs = new List<string>();
             List<string> forget = new List<string>();
+            // One name=value per line. With no javaHome, Java is jre64 in the current folder, as in the real game.
             foreach (string raw in File.ReadAllLines(settingsFile)) {
                 string line = raw.Trim();
                 int at = line.IndexOf('=');
@@ -171,7 +150,6 @@ public static class StandInLauncher {
             if (IntPtr.Size != 8) { Say("this is not a 64-bit process"); return 3; }
             if (mainClass == null || classPath == null) { Say("the settings file must name mainClass and classpath"); return 3; }
 
-            // "+connect <address>" goes to the end.
             string connectTo = null;
             for (int i = 0; i < args.Count - 1; i++) {
                 if (args[i] == "+connect") {
@@ -183,7 +161,8 @@ public static class StandInLauncher {
             }
             if (connectTo != null) { args.Add("+connect"); args.Add(connectTo); }
 
-            // A lone "--": in front of it, options for Java; after it, what is for the game.
+            // A lone "--": in front of it, options for Java (after the settings file's); after it, what is for
+            // the game. With two "--" it says so and answers 1; with none, everything is for the game.
             int dashes = -1;
             for (int i = 0; i < args.Count; i++) {
                 if (args[i] == "--") {
