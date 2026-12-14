@@ -1,6 +1,5 @@
--- When two mods (or a mod and the game) write the same 3D model, the game keeps the last copy but loses its name,
--- and an item that names the model without its module is left with "<module>.null": no model in the hand or on the ground.
--- Each such item gets the model's full name back, read from the item's own script.
+-- A 3D model written twice (two mods, or a mod and the game) loses its name, so an item that names it without
+-- its module is left with "<module>.null" and shows no model in the hand or on the ground.
 
 local MODEL_SETTINGS = { "StaticModel", "WorldStaticModel" }
 
