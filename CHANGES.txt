@@ -1,3 +1,9 @@
+2026.12.13.21  Flashlights, lanterns, candles and gloves show their 3D models again
+  - Some items had no 3D model: nothing showed in your hand, and on the ground they lay as a flat picture. It happens when two mods (or a mod and the game) both describe the same model: the game keeps the last one but loses its name. Our fix mod (RVFriendsFixes 1.5.0) gives those items the name back
+  - On our list that is 87 items, among them flashlights, the pen light, hurricane and propane lanterns, candles, ammo straps and 41 kinds of gloves on the ground
+  - With Detailed Vanilla Models on the list, flashlights, lanterns and candles now show its more detailed models, which never showed before
+  - You can still join without this update. You just keep seeing those items without their models until you install it
+  - It was checked against the game's own code outside the game and has not been played yet, so tell Trevor if one of these items still looks wrong
 2026.12.13.18  Fixes from a check of every mod on the server list
   - You need this update: the server's mod list changed, and the fixes below are in our fix mod (RVFriendsFixes), which your game needs as well as the server
   - We now have a reviewer that reads every mod on the list and looks for mods that overwrite each other and for code the game can't run. These are the first fixes from it
