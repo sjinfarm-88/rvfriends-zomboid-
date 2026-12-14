@@ -1,3 +1,10 @@
+2026.12.13.20  Small fixes for the tests that start with the game
+  - Nothing changes for players: this update is for the PC that hosts
+  - They come from a review of the app's code. None of these problems has shown on that PC so far
+  - A helper that starts while the game is already closing down now waits for the game to close completely before it runs the steps for the end of the game, like any other helper
+  - A step for the end of the game now starts its set time after the game ended, also when another such step ran before it, and steps that are due sooner run first
+  - An app window that is open while a session ends can no longer undo that session's count
+  - A change of the clock, such as the end of summer time, no longer moves the helper's timing
 2026.12.13.18  Fixes from a check of every mod on the server list
   - You need this update: the server's mod list changed, and the fixes below are in our fix mod (RVFriendsFixes), which your game needs as well as the server
   - We now have a reviewer that reads every mod on the list and looks for mods that overwrite each other and for code the game can't run. These are the first fixes from it
