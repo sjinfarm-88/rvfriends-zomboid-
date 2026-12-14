@@ -1,5 +1,5 @@
-2026.12.13.13  Fixes from a check of every mod on the server list
-  - You need this update to join: the server's mod list changed and so did our own mod RVFriendsFixes, and every player's game needs the same copy
+2026.12.13.18  Fixes from a check of every mod on the server list
+  - You need this update: the server's mod list changed, and the fixes below are in our fix mod (RVFriendsFixes), which your game needs as well as the server
   - We now have a reviewer that reads every mod on the list and looks for mods that overwrite each other and for code the game can't run. These are the first fixes from it
   - The map grid mod (MGRS) was on the list under a wrong name, so it never loaded. It loads now. Tick CellGrid in the map's options: the map then draws its grid and shows the name of the cell under your mouse, such as AM34. The minimap shows the cell you are in while your mouse is over it. Handy for telling friends where you are
   - Rolling Refuge's own seat screen and NeatUI Mechanics' changes to the mechanics window were being overwritten by mods that load after them. Both now load later, so they show again
@@ -14,6 +14,13 @@
   - Making a tire for the 80s pickups asked for three times the materials and made three tires, and an ISO container door asked for twice the materials and made two. Each now takes one set of materials and makes one
   - Authentic Z's cigars and cigarette holder gave an error when smoked and did not count as smoking. They now work like the game's own cigar
   - All of this was checked against the game's own code outside the game. None of it has been through a play session yet, so tell Trevor if something here still looks wrong
+2026.12.13.14  Clearer iron sights on the M16 rifles and the 1873 rifle and carbine
+  - You need this update to join: it changes Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
+  - M16A1 with the sights up: the aim point sat on the upper edge of the rear ring. You now look through the middle of the ring, with the tip of the front post in its centre
+  - M16A2 and M16A3: the aim point was inside the ring but above its middle. It is centred the same way
+  - 1873 lever-action rifle and short carbine with the sights up: the eye sat right behind the hammer, which filled the view under the aim point and covered it each time the lever was worked. The eye is now further back and a little higher, so the front blade stands clear above the rear sight and the hammer stays below the aim point
+  - Only the view with the sights up changes. Nothing of Guns of Marz or Recoil & ADS was changed: the new eye positions go in through a call Recoil & ADS offers other mods
+  - The new positions were worked out from the gun models, two screenshots and the game's log and have not been played yet, so tell Trevor how the sights look
 2026.12.13.11  Fix: Semi Truck Drivers made before the trailer fix get their container boxes
   - You need this update to join
   - A Semi Truck Driver who started before 2026.12.13.7 has a container trailer with no boxes on it. That update was meant to load the boxes the next time the driver stands near their truck with its key, but it stopped with an error every game minute before it looked at any truck. It now works through the trucks properly
