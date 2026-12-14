@@ -4,6 +4,13 @@
   - A step for the end of the game now starts its set time after the game ended, also when another such step ran before it, and steps that are due sooner run first
   - An app window that is open while a session ends can no longer undo that session's count
   - A change of the clock, such as the end of summer time, no longer moves the helper's timing
+2026.12.13.19  Easier to see while driving: see-through trailers, a higher seat and a look-back key
+  - You need this update to join: our new mod RVFriendsDrivingView is on the server list, and the app installs it for you
+  - In third person, a trailer that gets between the camera and your truck turns see-through around your vehicle, so you can see the truck and the road. It works while Viewpoint's "Models near the camera dissolve" setting is on
+  - In first person you sit higher in the W900 trucks, and a new slider sets the seat height of whatever vehicle you are in. Each kind of vehicle remembers its own
+  - A new look-back key, backslash: it shows the view back along the side of your vehicle, from about where the door mirror hangs. Tap it to switch the view on and off, or hold it for a glance. Real working mirrors aren't possible in this setup, so this stands in for them
+  - The settings and the key are in Viewpoint's settings window (Delete key) under RVFriends, "Driving view"
+  - This is its first version and it hasn't been through a real session yet, so tell Trevor how it looks
 2026.12.13.18  Fixes from a check of every mod on the server list
   - You need this update: the server's mod list changed, and the fixes below are in our fix mod (RVFriendsFixes), which your game needs as well as the server
   - We now have a reviewer that reads every mod on the list and looks for mods that overwrite each other and for code the game can't run. These are the first fixes from it
