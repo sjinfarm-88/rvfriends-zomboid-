@@ -1,3 +1,8 @@
+2026.12.14.1  Health, skills and character windows that match the rest
+  - Added NeatUI Character Info. It restyles the game's character window (Info, Skills, Health, Protection, Temperature) and the Fitness popup in the same style as the Neat crafting, building, equipment and mechanics windows we already use
+  - Skills: one bar per skill with a card that shows what each level unlocks. Health: a body view with wounds you can hover and right-click to treat. With enough First Aid it also shows what is under your bandages
+  - In first person the Health key already opened that window. Our fix mod (RVFriendsFixes 1.6.0) now makes the Skills key and the Skills icon open it too. Press the key again to close it. The Character key keeps Viewpoint Interface's own tab with its PvP, literature and zones buttons
+  - You need this update: the mod is on the server's list
 2026.12.13.24  A small tidy-up in our fix mod
   - Nothing changes in play: our fix mod (RVFriendsFixes 1.5.1) now also reads the tags of the 80s pickup tire and ISO container door recipes as one copy, as it already did with their materials
   - You can still join without this update
