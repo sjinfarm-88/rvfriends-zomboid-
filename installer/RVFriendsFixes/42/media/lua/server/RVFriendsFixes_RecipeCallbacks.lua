@@ -1,4 +1,3 @@
--- Recipes in three mods name create functions that nothing loaded defines on 42.22.
 -- Server Lua, so these load after the server files of the mods they complete.
 
 local function firstOfType(items, fullType)
@@ -68,7 +67,6 @@ if DAMN and DAMN.OnCreate then
   DAMN.OnCreate.PlasticWeldingGunBatteryInsert = DAMN.OnCreate.PlasticWeldingGunBatteryInsert or putBatteryIn
 end
 
--- Vanilla Foods Expanded: its stuffed pepper recipe leaves the "VFX." off this name.
 if VFX and VFX.TransferHungerNutrition and not TransferHungerNutrition then
   function TransferHungerNutrition(craftRecipeData, character)
     VFX.TransferHungerNutrition(craftRecipeData, character)
