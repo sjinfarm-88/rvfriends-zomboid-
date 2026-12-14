@@ -199,7 +199,10 @@ WHAT THE SETUP CHANGES (all backed up first)
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
      Java mod file on the server list (our own add-on included), by its
      SHA-256 fingerprint (the same fingerprint ZombieBuddy's pop-up shows).
-     Only those exact files are allowed; anything new or changed still pops
-     up. Undo puts the file back.
+     Only those exact files are allowed. When a mod on the server list is
+     updated, the app allows its new file the next time it starts; a mod
+     that isn't on the list still pops up. Undo puts the file back.
+     With the tick box unticked the file is never changed, and the app tells
+     you how many of the server's mods the game will still ask about.
  It never touches saves or Steam settings. Every script is plain text; read
  them on the GitHub page or in %LOCALAPPDATA%\RVFriends\app.

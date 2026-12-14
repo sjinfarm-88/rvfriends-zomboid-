@@ -2302,6 +2302,13 @@ public static class RVFSteam {
             Expect-Steam 'big|True|1200|1 of 1|' 'pretend Steam, one download that takes 20 minutes and keeps growing: the growing bytes count as progress, so the wait goes on to the end'
             Expect-Steam 'stalled|False|900|1 of 1|Steam made no progress for 15 minutes, so the wait was stopped.' 'pretend Steam, a download that stands still: the wait is stopped after 15 minutes'
 
+            if ($branch) {
+                Remove-Item -LiteralPath (Join-Path $tmp 'app') -Recurse -Force
+                $res = Invoke-App 'undo-nofiles' 'undo' $fakeGame; $all += $res.Details
+                Expect-Line $res 1 'run1|Everything was put back|*' 'undo on a PC that no longer has the setup files: the app fetches them and ends on "Everything was put back"'
+                Check ($res.Details -like '*Downloaded version*' -and $res.Details -notlike '*Step 1 of 7*' -and (Test-Path -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1'))) 'that run downloaded the setup files and then ran the undo, not a setup'
+            }
+
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'
             if ($HelperShots -and $EchoScreens -and (Test-Path -LiteralPath $HelperShots)) { Write-Pictures $HelperShots }
         } finally {

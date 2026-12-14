@@ -43,7 +43,7 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `installer/NRE_zz_RVFriends_NoPanelScan.lua` | Our add-on file for Nick's Rideable Elevators (switches off its panel scan under Viewpoint). |
 | `installer/patches/*.json` | A fix for another author's mod (Viewpoint - Interface), stored as a change list only (see below). |
 | `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
-| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on a GitHub Windows PC for every change: every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, the host add-on is run against a stand-in game and server, and Play and Host a game are pressed against a stand-in game and a stand-in Steam, with and without tests that start with the game. `tools/make_icon.py` draws the icon. |
+| `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on GitHub's PCs for every change (two with Windows, one with Linux for the Lua tests): every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, the host add-on is run against a stand-in game and server, and Play and Host a game are pressed against a stand-in game and a stand-in Steam, with and without tests that start with the game. `tools/make_icon.py` draws the icon. |
 | `RVFriends-Undo.bat` | Opens the app on its Undo question (also under Settings in the app). |
 
 ## Other authors' mods
