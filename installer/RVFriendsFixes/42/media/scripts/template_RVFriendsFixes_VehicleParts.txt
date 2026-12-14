@@ -1,0 +1,30 @@
+/* Three KI5 vehicle scripts ask for a part template their mod no longer ships. Each one here hands on to the template the mod ships now.
+   If a mod ships one of these again, its own is used: this file is read before those in media/scripts/vehicles, and the later template wins. */
+module Base
+{
+	/* '87 Chevrolet Suburban Offroad Pack: the gun rack its loot table already fills. */
+	template vehicle SUB87Gunrack
+	{
+		template = DAMNGunrack,
+	}
+
+	/* Airstream Bambi 16 and Flying Cloud 22: the hidden rear tires the other single-axle campers have. A wheel without a tire part counts as bare. */
+	template vehicle KI5CRStabilizerB16
+	{
+		template = KI5CRStabilizer,
+	}
+
+	/* '87 Ford B700 buses: the long F700 mudflaps. A bus has no trunk door, so that install condition is cleared. */
+	template vehicle B700Mudflaps
+	{
+		template! = F700MudflapsX,
+
+		part DAMNMudflaps
+		{
+			table install
+			{
+				requireInstalled = ,
+			}
+		}
+	}
+}
