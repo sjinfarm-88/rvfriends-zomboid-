@@ -10,8 +10,8 @@ import viewpoint.platform.GlProgram;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
-/** What the patches call. Viewpoint switches itself off for the session when anything is thrown while it takes or
- *  draws a frame, so a problem here ends this add-on instead and leaves Viewpoint as it is without it. */
+/** What the patches call. Anything thrown here lands in Viewpoint, which then switches itself off for the session, or
+ *  in the game's own update of the player, so a problem ends this add-on instead and leaves both as they were. */
 public final class DrivingView {
     private static final String TAG = "[RVFriendsDrivingView] ";
     private static volatile boolean stopped;
@@ -58,7 +58,12 @@ public final class DrivingView {
     }
 
     public static void hearing(boolean asks) {
-        LookBack.hearing(asks);
+        if (stopped) return;
+        try {
+            LookBack.hearing(asks);
+        } catch (Throwable problem) {
+            stop("marking that the hearing asks", problem);
+        }
     }
 
     public static float claim(CameraShot shot, float fieldOfItsHolder) {
@@ -72,7 +77,12 @@ public final class DrivingView {
     }
 
     public static void vehicleBegins(BaseVehicle vehicle) {
-        if (!stopped) Towed.vehicleBegins(vehicle);
+        if (stopped) return;
+        try {
+            Towed.vehicleBegins(vehicle);
+        } catch (Throwable problem) {
+            stop("marking which vehicle is placed", problem);
+        }
     }
 
     public static void modelPlaced(Matrix4f placed, Vector3f meshLow, Vector3f meshHigh) {
@@ -85,13 +95,23 @@ public final class DrivingView {
     }
 
     public static void vehicleEnds() {
-        if (!stopped) Towed.vehicleEnds();
+        if (stopped) return;
+        try {
+            Towed.vehicleEnds();
+        } catch (Throwable problem) {
+            stop("marking which vehicle is placed", problem);
+        }
     }
 
     // From here on: called on the render thread, as Viewpoint draws a frame.
 
     public static void betweenSteps(float share) {
-        if (!stopped) Carry.betweenSteps(share);
+        if (stopped) return;
+        try {
+            Carry.betweenSteps(share);
+        } catch (Throwable problem) {
+            stop("noting where between two game steps the frame is drawn", problem);
+        }
     }
 
     public static void claimDrawn(Frame frame, float[] eye, float[] direction) {
