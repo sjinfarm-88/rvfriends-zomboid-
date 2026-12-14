@@ -773,12 +773,12 @@ function Get-WholeSecondsBetween($from, $to) {
         return [int][math]::Round($seconds)
     } catch { return 0 }
 }
-# .NET gives no handle to a process that already has its exit code: such a game is watched by its number alone (docs\MAINTAINING.md).
-function Hold-ProcessHandleIfGiven($process) { try { [void]$process.Handle } catch {} }
+# For a game that already has its exit code .NET refuses the handle, and PowerShell reads that as $null, not as an error (docs\MAINTAINING.md).
+function Hold-ProcessHandle($process) { [void]$process.Handle }
 function Get-ProcessStartedAt($processId, $startedAtUtc) {
     try {
         $process = [Diagnostics.Process]::GetProcessById([int]$processId)
-        Hold-ProcessHandleIfGiven $process
+        Hold-ProcessHandle $process
         $startsApartSeconds = [math]::Abs(($process.StartTime.ToUniversalTime() - $startedAtUtc).TotalSeconds)
         if ($startsApartSeconds -gt $TESTS_SAME_PROCESS_START_SLACK_SEC) { return $null }
         return $process

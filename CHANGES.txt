@@ -1,7 +1,6 @@
 2026.12.13.20  Small fixes for the tests that start with the game
   - Nothing changes for players: this update is for the PC that hosts
   - They come from a review of the app's code. None of these problems has shown on that PC so far
-  - A helper that starts while the game is already closing down now waits for the game to close completely before it runs the steps for the end of the game, like any other helper
   - A step for the end of the game now starts its set time after the game ended, also when another such step ran before it, and steps that are due sooner run first
   - An app window that is open while a session ends can no longer undo that session's count
   - A change of the clock, such as the end of summer time, no longer moves the helper's timing

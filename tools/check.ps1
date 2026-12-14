@@ -1038,9 +1038,10 @@ Write-Output 'the stand-in step that takes six seconds ran'
             Check ($helperSawTheEnd -and $helpersNow -eq 1 -and -not $exitStepRan -and $stillHeld) "the helper sees that the game has ended, stays, and keeps the step for the end of the game back while the game is closing down (saw the end: $helperSawTheEnd, helpers: $helpersNow, step ran: $exitStepRan, still held: $stillHeld)"
 
             $gameLookedUpNow = [Diagnostics.Process]::GetProcessById($game.Id)
-            $handleRefused = ''
-            try { [void]$gameLookedUpNow.Handle } catch { $handleRefused = $_.Exception.Message }
-            Check ($handleRefused -and $gameLookedUpNow.StartTime -eq $gameStarted -and $gameLookedUpNow.HasExited -and -not $gameLookedUpNow.WaitForExit(0)) "looked up by its number now, the game is still found, with its start time, exited and its end not signalled; only a handle to it is refused, because it has its exit code. That is what a helper that starts this late gets ($handleRefused)"
+            $handleRead = $gameLookedUpNow.Handle
+            $handleRefusedWith = ''
+            try { [void]$gameLookedUpNow.get_Handle() } catch { $handleRefusedWith = $_.Exception.Message }
+            Check ($handleRefusedWith -and $null -eq $handleRead -and $gameLookedUpNow.StartTime -eq $gameStarted -and $gameLookedUpNow.HasExited -and -not $gameLookedUpNow.WaitForExit(0)) "looked up by its number now, the game is still found, with its start time, exited and its end not signalled. .NET refuses a handle to it, because it has its exit code ($handleRefusedWith), and PowerShell reads that property as nothing instead of raising the error (it read: $(if ($null -eq $handleRead) { 'nothing' } else { $handleRead })), so a helper that starts this late goes on and watches the game by its number"
             $lateSession = '20260101-000100'
             $lateLogs = Join-Path $hsTests "logs\$lateSession"
             $lateHelperLog = Join-Path $lateLogs 'runner.log'
