@@ -1,3 +1,8 @@
+2026.12.14.3  Legendary Naginata, and a fix so it works beside NWMF Weaponry
+  - You need this update to join: Legendary Naginata (a new Workshop mod) and our new add-on RVFriendsScriptFiles are on the server list. The app downloads the one and installs the other for you
+  - Legendary Naginata adds ten painted legendary naginatas to find (police, army, fire stations, hospitals, hunting places, antiques, survivor houses) and a magazine with recipes to forge them, plus a wooden one you can only forge
+  - NWMF Weaponry, already on the list, was built from that mod's files and kept three of the same file names. The game reads only one file per name, so without our add-on every naginata, its magazine and its recipes would be missing. The add-on reads both mods' files, so both keep everything
+  - The add-on is new and has only been tested outside the game so far, so tell Trevor if a naginata or an NWMF weapon looks wrong
 2026.12.13.24  A small tidy-up in our fix mod
   - Nothing changes in play: our fix mod (RVFriendsFixes 1.5.1) now also reads the tags of the 80s pickup tire and ISO container door recipes as one copy, as it already did with their materials
   - You can still join without this update

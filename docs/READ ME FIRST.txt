@@ -197,6 +197,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        source code is in the same folder. Undo removes it. A seat height
        you set in the game is kept in rvfriends-driving-view.properties
        in your Zomboid folder, which Undo leaves there;
+     mods\RVFriendsScriptFiles: our own small ZombieBuddy add-on from
+       the download. Legendary Naginata and NWMF Weaponry ship script
+       files with the same names and the game reads only one of each, so
+       one of the two lost its items. This reads both. It changes no file
+       of any other mod. It's on the server's mod list, so every player
+       needs it. Its source code is in the same folder. Undo removes it;
      mods\default.txt: ticks every mod on Trevor's server in the main-menu Mods
        list (ZombieBuddy first). Your previous list is backed up. Skipped on
        Trevor's own PC, so his single-player list stays as it is;
