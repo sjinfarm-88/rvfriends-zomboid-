@@ -1,23 +1,5 @@
--- RVFriendsFixes_ServiceRifleMounts.lua
--- Makes Vanilla Friendly Service Rifle's attachment patch work on 42.22.
---
--- That mod (Workshop 3852650312, ServiceRifle_Attachments.lua) walks every
--- item script and calls item:getMountOn() to find the parts that fit the
--- vanilla M16, then adds its rifle to their list. Item scripts in 42.22
--- have no getMountOn() (only a part's inventory item has it), so each of
--- the ~2,265 scripts threw a caught error at every game and server start
--- (about 29,000 log lines, ~0.4 s) and the patch ended "attachments added: 0":
--- no part fit the Service Rifle.
---
--- This file gives item scripts that one method before the mod's file runs
--- (shared Lua loads before server Lua). For anything that is not a weapon
--- part it returns nil, which the mod skips without an error. For a weapon
--- part it returns the part's real mount list, read from a fresh copy of
--- the part; when the mod adds its rifle, the part's script gets the new
--- list (MountOn), so parts made from then on fit the rifle.
--- Does nothing if the game ever gets its own getMountOn(), or if the class
--- table can't be reached. Changes no other item and no game rule.
-
+-- 42.22 item scripts have no getMountOn() (only a part's inventory item has), so Vanilla Friendly Service
+-- Rifle's patch fitted nothing. Shared Lua runs before its server file; the list below has size, get, add
 local function itemClassIndex()
   local ok, idx = pcall(function()
     local cls = zombie.scripting.objects.Item.class
@@ -32,7 +14,6 @@ local idx = itemClassIndex()
 local WEAPON_PART = ItemType and ItemType.WEAPON_PART
 
 if idx ~= nil and WEAPON_PART ~= nil and rawget(idx, "getMountOn") == nil then
-  -- A small stand-in for the Java list the mod expects: size(), get(i), add(v).
   local function mountList(script, names)
     local list = { names = names }
     function list:size() return #self.names end

@@ -1,106 +1,48 @@
-# RV Friends app for Project Zomboid.
-# A normal window (no console) that sets up a friend's PC for the RV Friends server, tells them when
-# an update is ready and what changed, applies it, and starts the game.
-#
-# It is plain PowerShell showing a WPF window, both of which are part of Windows, so there is no
-# program to install and nothing unsigned to run. What it does:
-#   1. Reads version.txt on GitHub and compares it with the copy on this PC.
-#   2. When there is a newer version, shows what changed (CHANGES.txt) and, when the player agrees,
-#      downloads the repo into %LOCALAPPDATA%\RVFriends\app.
-#   3. Runs the setup (installer\RVFriendsAllInOne.ps1 -Gui) as a hidden helper and shows its progress.
-#   4. Offers a Play button. On a player's PC it asks Steam to start the game.
-#   5. On the PC that hosts the server (the one that has Zomboid\Server\RVFriendsSPMP.ini) it also offers
-#      Host a game. The game's own Host button starts its server as a separate java.exe with a fixed list
-#      of options, and ZombieBuddy isn't on it, so that server would run without the mods' Java parts.
-#      On that PC both buttons, Play and Host a game, start the game themselves, with one extra
-#      environment variable that only that java.exe reads. So a server hosted from that game is right
-#      whichever of the two was pressed.
-#   6. On that PC it can also start tests with the game: recordings of a play session that someone who is
-#      looking into a problem there has asked for. See $TESTS_POINTER_FILE below.
-# Everything stays in %LOCALAPPDATA%\RVFriends. Source: https://github.com/sjinfarm-88/rvfriends-zomboid-
-#
-# Switches: -Background  check quietly and show a Windows notification if an update is ready (optional
-#                        "tell me when Windows starts" setting); -Undo  open on the undo question;
-#           -Continue    carry on with the setup after the app restarted itself for an update;
-#           -Demo <screen> and -Shot <folder>  preview screens with made-up data, changing nothing
-#                        (used for testing); -Theme light|dark|contrast  force a colour scheme;
-#           -AutoTest <file>  run the real setup helper without anyone clicking and write down which
-#                        screen each run ended on (used by tools\check.ps1 on GitHub's test PC, together
-#                        with the RVF_BASE variable, which moves the app's folder, and RVF_TEST_PLAN,
-#                        which lists the runs: bare, download, setup, undo);
-#           -TestRunner <file>  no window: the hidden helper for the tests that started with a game on the
-#                        host PC. The app starts it itself, right after the game (see Invoke-TestRunner).
-# Keep this file plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
-# Naming: PowerShell ignores case and a function sees the variables of whoever called it, so a local
-# $zip would hide a script-wide $ZIP. Script-wide names here are therefore long or end in _URL, and the
-# one-letter tables ($S state, $C controls, $B brushes, $P palette) must never be reused as locals.
+# RV Friends app
+# Line 1 is read by pattern: Update.ps1 and this app take a downloaded app file only when it begins so.
+# Plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
 param([switch]$Background, [switch]$Undo, [switch]$Continue, [string]$Demo = '', [string]$Shot = '', [string]$Theme = '', [string]$AutoTest = '', [string]$TestRunner = '')
 
 $ErrorActionPreference = 'Stop'
 $REPO    = 'sjinfarm-88/rvfriends-zomboid-'
-$BRANCH  = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })     # RVF_BRANCH: test runs only
+$BRANCH  = $(if ($env:RVF_BRANCH) { $env:RVF_BRANCH } else { 'main' })     # RVF_BRANCH and RVF_BASE: test runs only
 $RAW_URL     = "https://raw.githubusercontent.com/$REPO/$BRANCH"
-$ZIP_URL     = "https://codeload.github.com/$REPO/zip/refs/heads/$BRANCH"
+$ZIP_URL     = "https://codeload.github.com/$REPO/zip/" + $(if ($BRANCH -match '^[0-9a-f]{40}$') { $BRANCH } else { "refs/heads/$BRANCH" })
 $PAGE_URL    = "https://github.com/$REPO"
-$PZ_APP  = '108600'
-$MODS_GB = 12                      # size of the server's Workshop items on disk (measured 2026-12-12)
-# Starting the game on the host PC (Play and Host a game there; a player's Play asks Steam). The server
-# that the game's Host button starts is a child java.exe; it takes over the game's environment, and
-# java.exe adds whatever JDK_JAVA_OPTIONS holds to its own options. The game itself
-# (ProjectZomboid64.exe) never reads that variable. So the game is started with it set, for that one
-# process and nowhere else on the PC. deny-new: the server loads only the Java mods that were already
-# approved in the game, and never stops to ask (nobody could answer it).
+$MODS_GB = 12                      # GB of Workshop items on disk (measured 2026-12-12)
+# The hosted server is a child java.exe; only java.exe reads JDK_JAVA_OPTIONS. deny-new: approved Java mods only.
 $HOST_JAVA_OPTIONS = '-agentlib:zbNative=policy=deny-new'
-$HOST_SERVER_FILE  = 'Zomboid\Server\RVFriendsSPMP.ini'      # under the user folder; only the host PC has it
+$HOST_SERVER_FILE  = 'Zomboid\Server\RVFriendsSPMP.ini'
 $HOST_FOOT      = 'On this PC, Play and Host a game both start the game ready for hosting: a server you host loads the mods'' Java parts too (ZombieBuddy). To host, choose Host on the game''s main menu, as usual. A game started from Steam itself is not ready for hosting.'
 $HOST_OPEN_FOOT = 'Project Zomboid is open. If you started it here, with Play or Host a game, it is ready for hosting. If it was started from Steam, quit the game first and start it here before you host: otherwise your server runs without the mods'' Java parts.'
-$HOST_STEAM_ASK_SEC      = 45      # how long the app waits for a Steam it opened itself before it asks instead
-$HOST_STEAM_ASK_OPEN_SEC = 15      # the same for a Steam that was open already but shows nobody logged in
-# The reader for the hosted server's error messages (host PC only; source and tests: hostagent\ in the
-# repository). The game reads what its server prints, but never what the server writes to its error
-# output. Windows keeps 4120 bytes of that for a reader who never comes, and once they are full the
-# server stops for good. On the host PC that showed as the Host screen staying on "Downloaded X of Y":
-# Java's start-up warnings and two lines from Steam for every download filled it after 15 downloads
-# (2026-12-12). The app hands the game this small Java add-on, which does the reading. It goes on
-# the game's start line: ProjectZomboid64.exe gives whatever stands in front of a lone "--" there to the
-# Java it starts, after the options from ProjectZomboid64.json (read from the starter's own code, game
-# 42.22.2; the game's wiki says the same under "Startup parameters"). A variable is no way in: the
-# starter deletes _JAVA_OPTIONS before it starts Java. No file of the game changes, and the add-on
-# changes nothing in the game.
+$HOST_STEAM_ASK_SEC      = 45
+$HOST_STEAM_ASK_OPEN_SEC = 15
+# Host agent: Windows keeps 4120 bytes of a server's unread error output; once full the server stops for good
+# (2026-12-12: Host screen stuck on "Downloaded X of Y"). The agent reads it. See docs\MAINTAINING.md.
 $HOST_AGENT_FILE    = 'RVFriendsHostAgent.jar'
-$HOST_AGENT_SHA256  = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # gui\RVFriendsHostAgent.jar, byte for byte
-$HOST_AGENT_TRY_SEC = 20      # how long the game's own Java gets to show that it starts with the add-on
-# Tests that start with the game (host PC only). Looking into a problem on the host PC often needs a
-# recording of a real play session: a log of Java's memory, a recorder for frame times, and the like. So
-# that nobody has to find and start files for that before playing, the app starts them with the game. A
-# test is one small JSON file in the tests folder, and the file tests-folder.txt in this app's folder says
-# where that folder is. Without that file there are no tests and nothing of this shows: no player's PC has
-# it, and neither the folder nor any test is part of this repository. What a test file may hold, and what
-# the app writes back, is in docs\MAINTAINING.md ("Tests that start with the game"). In short: a test can
-# add options for Java to the game's start line and to the variable for the hosted server, for that one
-# start, and it can name programs that run hidden beside the game. A new or changed test asks once before
-# it runs. And no test can keep the game from starting: every option is tried out on the game's own Java
-# first, and a test whose options went into a start that ended within half a minute is switched off.
+$HOST_AGENT_SHA256  = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # tools\check.ps1 reads this line and compares it with the jar in gui\
+$HOST_AGENT_TRY_SEC = 20
+# Tests that start with the game (host PC only). tests-folder.txt in this app's folder names their folder;
+# without it nothing of this shows. Rules and file format: docs\MAINTAINING.md.
 $TESTS_POINTER_FILE   = 'tests-folder.txt'
-$TESTS_ANSWERS_FILE   = 'tests-answers.json'      # which tests the person at the PC said yes or no to
-$TESTS_PLAN_FOLDER    = 'tests-run'               # what the helper that runs a session's steps is told
-$TESTS_MOST           = 12        # test files looked at; any more are left alone
-$TESTS_FILE_BYTES     = 20000     # a test file is small
-$TESTS_UNTIL_DAYS     = 31        # how far ahead a test's last day may lie
-$TESTS_EARLY_EXIT_SEC = 30        # a game that closes this soon after a start with a test's Java options switches that test off
-$TESTS_STEP_MINUTES   = 10        # a step's time limit when the test names none
-$TESTS_RUNNER_HOURS   = 24        # the helper that runs the steps never stays longer than this
+$TESTS_ANSWERS_FILE   = 'tests-answers.json'
+$TESTS_PLAN_FOLDER    = 'tests-run'
+$TESTS_MOST           = 12
+$TESTS_FILE_BYTES     = 20000
+$TESTS_UNTIL_DAYS     = 31
+$TESTS_EARLY_EXIT_SEC = 30
+$TESTS_STEP_MINUTES   = 10
+$TESTS_RUNNER_HOURS   = 24
 $TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC = 60
 $TESTS_SAME_PROCESS_START_SLACK_SEC   = 5
-# Options for Java that a test may never add: they load other code into Java, hand it a file of further
-# options, run a program of their own, or make Java print something and end instead of running the game.
+# Refused in a test: options that load other code, read more options from a file, run a program, or make
+# Java print and end. The same list is in docs\MAINTAINING.md ("What a test may hand to Java").
 $TESTS_JAVA_REFUSED  = '-javaagent', '-agentlib', '-agentpath', '-Xrun', '-Xdebug', '-Xbootclasspath', '-Xshare:dump', '-Xinternalversion', '-XshowSettings', '-Xdiag', '-Xlog:help',
-    '-XX:Flags', '-XX:VMOptionsFile', '-XX:OnError', '-XX:OnOutOfMemoryError', '-XX:+PrintFlagsInitial', '-Djava.class.path', '-Djava.library.path'
-# The options of the form --name=value that Java itself knows when a program starts it the way the game
-# does (the others are for java.exe only, and the game's Java would refuse to start with them).
+    '-XX:Flags', '-XX:VMOptionsFile', '-XX:OnError', '-XX:OnOutOfMemoryError', '-XX:+PrintFlagsInitial', '-Djava.class.path', '-Djava.library.path',
+    '-XX:SharedArchiveFile', '-XX:AOTCache', '-XX:AOTConfiguration', '-XX:AOTMode', '-XX:CompileCommandFile', '-XX:CompilerDirectivesFile', '-Djava.system.class.loader', '-Dsun.boot.library.path'
+# The only --name=value options the game's own Java knows; java.exe's others would keep it from starting.
 $TESTS_JAVA_DASHDASH = 'add-reads', 'add-exports', 'add-opens', 'add-modules', 'enable-native-access', 'illegal-native-access', 'limit-modules', 'sun-misc-unsafe-memory-access', 'finalization'
-# Options that only watch and write down. A test with any other option is shown as one that changes how
-# the game runs.
+# Options that only record. Any other option makes a test one that "changes how the game runs".
 $TESTS_JAVA_WATCHING = '-Xlog', '-verbose:', '-XX:StartFlightRecording', '-XX:FlightRecorderOptions', '-XX:NativeMemoryTracking', '-XX:+HeapDumpOnOutOfMemoryError', '-XX:HeapDumpPath', '-XX:ErrorFile',
     '-XX:+UnlockDiagnosticVMOptions', '-XX:+PrintFlagsFinal', '-XX:+PrintCommandLineFlags'
 $base    = $(if ($env:RVF_BASE) { $env:RVF_BASE } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
@@ -113,7 +55,7 @@ $isPreview = [bool]($Demo -or ($Shot -and -not $AutoTest))
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 if (-not (Test-Path -LiteralPath $base)) { New-Item -ItemType Directory -Path $base -Force | Out-Null }
 
-# ---------------------------------------------------------------- small helpers (no window needed)
+# ---- small helpers (no window needed)
 function Write-AppLog($m) {
     try { [IO.File]::AppendAllText((Join-Path $base 'app-log.txt'), ((Get-Date).ToString('s') + '  ' + $m + "`r`n"), $utf8NoBom) } catch {}
 }
@@ -122,8 +64,7 @@ function Get-LocalVersion { return (Read-Text (Join-Path $app 'version.txt')) }
 function Get-InstalledVersion { return (Read-Text (Join-Path $base 'installed.txt')) }
 function Test-Version($v) { return [bool]($v -and $v.Length -le 40 -and $v -match '^[0-9A-Za-z][0-9A-Za-z.\-]*$') }
 function Compare-Version($one, $two) {
-    # 1 when the first is newer than the second, -1 when older, 0 when the same. Versions look like
-    # 2026.12.12.2; a part that isn't a number makes the first count as newer.
+    # 1: first is newer, -1: older, 0: same. A part that isn't a number makes the first count as newer.
     $x = @($one -split '\.'); $y = @($two -split '\.')
     for ($i = 0; $i -lt [math]::Max($x.Count, $y.Count); $i++) {
         $m = 0; $n = 0
@@ -133,9 +74,7 @@ function Compare-Version($one, $two) {
     }
     return 0
 }
-# CHANGES.txt: a line starting with a version number begins an entry, the lines under it are its points.
-#   2026.12.12.2  New app window
-#     - Shows what changed before you update
+# CHANGES.txt: a line starting with a version (2026.12.12.2 Title) begins an entry; "- text" lines follow.
 function Read-Changes($text, $newerThan) {
     $entries = New-Object System.Collections.ArrayList
     $cur = $null
@@ -162,7 +101,7 @@ function Get-SteamPath {
     foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam', 'HKLM:\SOFTWARE\Valve\Steam') {
         try {
             $reg = Get-ItemProperty -Path $key -ErrorAction Stop
-            foreach ($n in 'SteamPath', 'InstallPath') { if ($reg.$n -and (Test-Path $reg.$n)) { return [IO.Path]::GetFullPath(($reg.$n -replace '/', '\')) } }
+            foreach ($n in 'SteamPath', 'InstallPath') { if ($reg.$n -and (Test-Path -LiteralPath $reg.$n)) { return [IO.Path]::GetFullPath(($reg.$n -replace '/', '\')) } }
         } catch {}
     }
     return $null
@@ -173,34 +112,33 @@ function Get-GameFolder($steam) {
         $libs += $steam
         $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
         if (Test-Path -LiteralPath $vdf) {
-            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) { $libs += ($m.Groups[1].Value -replace '\\\\', '\') }
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) { $libs += ($m.Groups[1].Value -replace '\\\\', '\') }
         }
     }
     foreach ($l in $libs) {
-        $g = Join-Path $l 'steamapps\common\ProjectZomboid'
-        if (Test-Path -LiteralPath (Join-Path $g 'ProjectZomboid64.exe')) { return $g }
+        $g = "$l".TrimEnd('\') + '\steamapps\common\ProjectZomboid'
+        if (Test-GameDir $g) { return $g }
     }
     return $null
 }
+function Test-GameDir($folder) { return ("$folder" -and (Test-Path -LiteralPath ("$folder".TrimEnd('\') + '\ProjectZomboid64.exe'))) }
 function Test-GameRunning { return [bool](Get-Process -Name 'ProjectZomboid64', 'ProjectZomboid32' -ErrorAction SilentlyContinue) }
-# The PC that hosts the server is the one that has the server's settings file (the setup helper uses the
-# same test). Only there the app offers Host a game, and starts the game itself when Play is pressed.
+# The host PC is the one with the server's settings file (the setup helper uses the same test).
 function Test-HostPc {
     try { return [bool](Test-Path -LiteralPath (Join-Path $env:USERPROFILE $HOST_SERVER_FILE)) } catch { return $false }
 }
-# True when this running file is the copy in the RVFriends folder, the one the shortcuts start (and not a
-# test copy somewhere else).
 function Test-AtHome {
     try { return ([IO.Path]::GetFullPath($PSCommandPath) -eq [IO.Path]::GetFullPath($selfHome)) } catch { return ($PSCommandPath -eq $selfHome) }
 }
-# Opens the app in a new process of its own. That goes through a shortcut kept in the RVFriends folder,
-# because Windows then shows the app's own icon and name in the taskbar; started directly, the taskbar
-# would show PowerShell's. If the shortcut can't be made or opened, it is started directly after all.
+function Set-OwnShortcut($extra) {
+    $lnk = Join-Path $base 'RV Friends Zomboid.lnk'
+    Set-Shortcut $lnk $extra 'Update the RV Friends mod setup, then start Project Zomboid'
+    return $lnk
+}
+# Started through a shortcut, the app shows its own icon and name on the taskbar; started directly, PowerShell's.
 function Start-Self($extra) {
     try {
-        $lnk = Join-Path $base 'RV Friends Zomboid.lnk'
-        Set-Shortcut $lnk $extra 'Update the RV Friends mod setup, then start Project Zomboid'
-        Start-Process -FilePath $lnk
+        Start-Process -FilePath (Set-OwnShortcut $extra)
         return
     } catch { Write-AppLog ("start through the shortcut didn't work: " + $_.Exception.Message) }
     $a = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"'
@@ -210,28 +148,27 @@ function Start-Self($extra) {
 function Set-Shortcut($lnk, $arguments, $description) {
     $ws = New-Object -ComObject WScript.Shell
     $link = $ws.CreateShortcut($lnk)
+    $asItWas = "$($link.TargetPath)|$($link.Arguments)|$($link.WorkingDirectory)|$($link.WindowStyle)|$($link.Description)|$($link.IconLocation)"
     $link.TargetPath = $psExe
     $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $selfHome + '"' + $(if ($arguments) { ' ' + $arguments } else { '' })
     $link.WorkingDirectory = $base
-    # Started minimised: Windows then keeps PowerShell's console in its own small host and never passes it
-    # to Windows Terminal (the console host only hands over starts that are neither hidden nor minimised),
-    # and -WindowStyle Hidden takes it off the taskbar a moment later. Nothing shows on screen.
+    # 7 = minimised: then Windows never hands PowerShell's console to Windows Terminal (it takes over only starts
+    # that are neither hidden nor minimised); -WindowStyle Hidden takes it off the taskbar a moment later.
     $link.WindowStyle = 7
     $link.Description = $description
     if (Test-Path -LiteralPath $icoHome) { $link.IconLocation = "$icoHome,0" }
-    $link.Save()
+    $asItIs = "$($link.TargetPath)|$($link.Arguments)|$($link.WorkingDirectory)|$($link.WindowStyle)|$($link.Description)|$($link.IconLocation)"
+    if ($asItIs -ne $asItWas -or -not (Test-Path -LiteralPath $lnk)) { $link.Save() }
 }
 function Get-StartupLink { return (Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk') }
 
-# ---------------------------------------------------------------- tests that start with the game (host PC only; see $TESTS_POINTER_FILE above)
-# Text from a test file or from a program, made fit to show and to write down: one line, not too long.
+# ---- tests that start with the game (host PC only)
 function Get-PlainText($text, $most) {
     $plain = ("$text" -replace '[\x00-\x1F\x7F]+', ' ').Trim()
     if ($plain.Length -gt $most) { $plain = $plain.Substring(0, $most) + '...' }
     return $plain
 }
-# A time read back from one of our own files, as the text it was written as (some PowerShell versions hand
-# such a text back as a date).
+# Newer PowerShell versions hand a time from a JSON file back as a date; this gives back the text.
 function Get-TimeText($value) { if ($value -is [DateTime]) { return $value.ToString('s') }; return "$value" }
 function Get-Sha256Text([byte[]]$bytes) {
     $hasher = [Security.Cryptography.SHA256]::Create()
@@ -243,8 +180,7 @@ function Write-JsonFile($path, $table) {
     [IO.File]::WriteAllText(($path + '.new'), (($table | ConvertTo-Json -Depth 8) + "`r`n"), $utf8NoBom)
     Move-Item -LiteralPath ($path + '.new') -Destination $path -Force
 }
-# '' for a path a test may name (a folder to make, a program to run): a full one, with its drive letter.
-# Otherwise what is wrong with it.
+# The ...Trouble functions and the try-outs answer '' when all is well, otherwise the reason as text.
 function Get-TestPathTrouble($path) {
     $full = "$path"
     if ($full.Length -lt 4 -or $full.Length -gt 240) { return 'a path must be 4 to 240 characters long' }
@@ -253,8 +189,7 @@ function Get-TestPathTrouble($path) {
     if ($full -match '\\\.{1,2}(\\|$)') { return 'a path must not go through . or ..: ' + (Get-PlainText $full 120) }
     return ''
 }
-# The folder that holds the tests: the one named in tests-folder.txt in this app's folder, when both are
-# there. Otherwise '', and then there are no tests. (No % in its name: a step's line goes through cmd.exe.)
+# No % in the tests folder's name: every step's line goes through cmd.exe.
 function Get-TestsDir {
     try {
         $pointer = Join-Path $base $TESTS_POINTER_FILE
@@ -266,10 +201,8 @@ function Get-TestsDir {
         return $named
     } catch { return '' }
 }
-# '' for an option for Java that a test may add, otherwise why not. The game's starter cuts its start line
-# into arguments the way Windows does and turns each into this PC's own set of letters (its ANSI code
-# page), so an option must survive both: no double quote in it, no backslash at its end, no letter from
-# outside that set.
+# The game's starter splits its start line as Windows does and turns each word into the ANSI code page: so no
+# double quote, no backslash at the end, no letter outside that code page.
 function Get-JavaOptionTrouble($javaOption) {
     $option = "$javaOption"
     $shown = Get-PlainText $option 120
@@ -293,17 +226,14 @@ function Test-JavaOptionWatches($javaOption) {
     foreach ($watching in $TESTS_JAVA_WATCHING) { if ("$javaOption".StartsWith($watching, [StringComparison]::Ordinal)) { return $true } }
     return $false
 }
-# Puts the folders of this start into a text from a test file: {game}, {zomboid}, {tests}, {logs}, {session}.
-# ({pid}, the game's process number, is known only once the game runs, and stays for later.)
+# {pid} stays as it is here: the game's process number is known only once the game runs.
 function Expand-TestText($text, $places) {
     $expanded = "$text"
     foreach ($placeName in @($places.Keys)) { $expanded = $expanded.Replace('{' + $placeName + '}', "$($places[$placeName])") }
     return $expanded
 }
-# Reads one test file and checks every field of it. Answers a table. Its Trouble is '' when the file is
-# fine, and otherwise says what is wrong with it (the test is then refused as a whole).
 function Read-TestFile($path, $places) {
-    $one = @{ Id = [IO.Path]::GetFileNameWithoutExtension($path); File = [IO.Path]::GetFileName($path); Path = $path; Sha = ''; Trouble = ''; Title = ''; What = ''; From = ''; UntilText = ''
+    $one = @{ Id = [IO.Path]::GetFileNameWithoutExtension($path); File = [IO.Path]::GetFileName($path); Sha = ''; Trouble = ''; Title = ''; What = ''; From = ''; UntilText = ''
               Sessions = 0; AuthorOn = $true; Ended = $false; GameOptions = @(); ServerOptions = @(); Folders = @(); Steps = @(); ChangesGame = $false; ChangesServer = $false }
     try {
         $bytes = [IO.File]::ReadAllBytes($path)
@@ -427,7 +357,6 @@ function Read-TestFile($path, $places) {
     } catch { $one.Trouble = Get-PlainText "$($_.Exception.Message)" 400 }
     return $one
 }
-# What the app wrote down about a test the last time (status\<id>.json in the tests folder), or a fresh note.
 function Read-TestStatus($testsDir, $id) {
     $status = [ordered]@{ id = "$id"; title = ''; file_sha256 = ''; state = ''; why = ''; state_since = ''; sessions_counted = 0; sessions_wanted = 0; stopped_sha256 = ''; stopped_at = ''; last_session = $null }
     try {
@@ -446,8 +375,7 @@ function Read-TestStatus($testsDir, $id) {
     } catch {}
     return $status
 }
-# Changes some lines of that note and writes it back. The file is read again first, because the app and the
-# helper that runs a session's steps both write it.
+# Read again before every write: the app and the -TestRunner helper both write this file.
 function Save-TestStatus($testsDir, $id, $changes) {
     $status = Read-TestStatus $testsDir $id
     $stateWas = "$($status['state'])|$($status['why'])"
@@ -455,8 +383,6 @@ function Save-TestStatus($testsDir, $id, $changes) {
     if ("$($status['state'])|$($status['why'])" -ne $stateWas -or -not $status['state_since']) { $status['state_since'] = (Get-Date).ToString('s') }
     Write-JsonFile (Join-Path (Join-Path $testsDir 'status') ("$id" + '.json')) $status
 }
-# What the person at the PC answered: ask = ask before a new test runs for the first time; tests = for each
-# test the file it was about (its SHA-256), yes or no, and when.
 function Load-TestAnswers {
     $answers = [ordered]@{ ask = $true; tests = @{} }
     try {
@@ -479,13 +405,7 @@ function Set-TestAnswer($id, $sha, $yes) {
     $answers.tests["$id"] = @{ sha256 = "$sha"; yes = [bool]$yes; at = (Get-Date).ToString('s') }
     Save-TestAnswers $answers
 }
-# Every test in the tests folder, with what the app makes of it. State: new (asks before its first run), on,
-# off (the person at the PC said no), author-off (whoever wrote it switched it off), done (it ran the
-# sessions it wanted), ended (past its last day), refused (something is wrong with its file) or stopped (the
-# game closed right after a start that carried its options for Java). A test that only watches can be let
-# off the question (the person at the PC unticks "ask me"). A test that changes how Java runs always asks.
-# With $record the state is also written to the test's status file, where whoever wrote the test reads
-# what became of it.
+# $record: each test's state also goes to status\<id>.json, where whoever wrote the test reads it.
 function Get-Tests($gameDir, $sessionName, $record) {
     $testsDir = Get-TestsDir
     if (-not $testsDir) { return @() }
@@ -520,12 +440,8 @@ function Get-Tests($gameDir, $sessionName, $record) {
     }
     return $found
 }
-# The options for Java that the game's starter takes from the game's settings file (ProjectZomboid64.json;
-# a ProjectZomboid64.site.json comes first when there is one), with the ones for this version of Windows:
-# the starter takes the entry under "windows" with the highest version that is not above this Windows
-# (read from the starter's own code, game 42.22.2). The options that load an add-on into Java are left
-# out: this list is only for trying a test's options out next to the game's own, and a try-out must not
-# start the mod loader.
+# Like the game's starter (its code, 42.22.2): ProjectZomboid64.site.json wins, and of the "windows" entries
+# the highest version not above this Windows is added. Agent options are left out: a try-out loads no mods.
 function Get-GameJavaOptions($gameDir) {
     $settingsFile = Join-Path $gameDir 'ProjectZomboid64.site.json'
     if (-not (Test-Path -LiteralPath $settingsFile)) { $settingsFile = Join-Path $gameDir 'ProjectZomboid64.json' }
@@ -549,10 +465,8 @@ function Get-GameJavaOptions($gameDir) {
     }
     return @($own | Where-Object { $_ -notmatch '^-(javaagent|agentlib|agentpath)' })
 }
-# Lets the game's own Java start once with the given options (it only prints its version). Answers '' when
-# Java started and got as far as printing that version, otherwise what went wrong. $serverOptions, when
-# there are any, go into JDK_JAVA_OPTIONS, which is how the hosted server gets its extra options; the
-# try-out gets no _JAVA_OPTIONS, because the game's starter deletes that variable.
+# The try-out runs without this PC's _JAVA_OPTIONS. The game's starter clears that variable (its code, 42.22.2);
+# whether the game's Java reads it all the same is open: the stand-in's Java in tools\check.ps1 did.
 function Test-JavaStart($javaExe, $inFolder, $javaOptions, $serverOptions) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $javaExe
@@ -582,17 +496,14 @@ function Test-JavaStart($javaExe, $inFolder, $javaOptions, $serverOptions) {
         return ''
     } finally { try { $tryProc.Dispose() } catch {} }
 }
-# Options for Java the way JDK_JAVA_OPTIONS wants them: java.exe cuts that variable at spaces, and takes
-# what stands between two double quotes as one piece.
+# java.exe cuts JDK_JAVA_OPTIONS at spaces and takes what stands between two double quotes as one piece.
 function Get-ServerOptionsText($javaOptions) {
     $quoted = @()
     foreach ($javaOption in @($javaOptions)) { if ("$javaOption") { $quoted += ('"' + $javaOption + '"') } }
     return ($quoted -join ' ')
 }
-# Java would not start with the options of the tests in $set. With one test in it, that one is to blame.
-# With several, each is tried alone and the ones that fail are left out; when each works alone, they don't
-# go together, and all of them are left out. A Java that gave no answer at all is not asked again: every
-# test in the set is left out.
+# One test in $set: it is to blame. Several: each is tried alone; if each works alone, all are left out.
+# A Java that gave no answer is not asked again (each try waits $HOST_AGENT_TRY_SEC seconds).
 function Remove-TestsJavaTrouble($javaExe, $gameDir, $fixed, $set, $forServer, $trouble) {
     if ($set.Count -eq 1 -or $trouble -like '*did not answer within*') { foreach ($one in $set) { $one.Left = $trouble }; return }
     $failed = 0
@@ -603,10 +514,7 @@ function Remove-TestsJavaTrouble($javaExe, $gameDir, $fixed, $set, $forServer, $
     }
     if ($failed -eq 0) { foreach ($one in $set) { $one.Left = "its options for Java work alone, but not together with those of the other tests: $trouble" } }
 }
-# When the game's Java gave no answer to one try-out, it is not asked again for this start (each try waits
-# $HOST_AGENT_TRY_SEC seconds for it, and the person at the PC is waiting for the game). Then only the
-# tests stay in whose options Java has started with, in the very set that is left; every other test is
-# left out. Answers whether Java gave no answer.
+# After a try-out without an answer, only tests stay whose exact set of options Java has started with.
 function Stop-TestsJavaTries($withJava, $gameGood, $serverGood) {
     if (@($withJava | Where-Object { $_.Left -like '*did not answer within*' }).Count -eq 0) { return $false }
     do {
@@ -623,11 +531,7 @@ function Stop-TestsJavaTries($withJava, $gameGood, $serverGood) {
     } while ($more)
     return $true
 }
-# Tries the tests' options for Java out before the game gets them: on the game's own Java, in the game
-# folder, next to the game's own options and the reader. A test that Java would not start with gets the
-# reason in its Left, and is then left out of this start as a whole. The options for the hosted server are
-# tried the way that server gets them (in JDK_JAVA_OPTIONS), without the options the game itself gives its
-# server: those are fixed in the game's code and can't be seen from here.
+# Server options are tried without the ones the game gives its server (fixed in the game's code, not visible).
 function Resolve-TestsJava($gameDir, $readerOption, $tests) {
     $withJava = @($tests | Where-Object { -not $_.Left -and ($_.GameOptions.Count + $_.ServerOptions.Count) -gt 0 })
     if ($withJava.Count -eq 0) { return }
@@ -644,8 +548,7 @@ function Resolve-TestsJava($gameDir, $readerOption, $tests) {
     $gameGood = $null; $serverGood = $null
     foreach ($round in 1..20) {
         if ($fixedTrouble) {
-            # The game's own options can't be tried out on this PC. An option that only watches can't clash
-            # with them, so those are tried without them. A test that changes how Java runs is left out.
+            # The game's own options can't be tried here: recording-only options go without them, the rest is left out.
             foreach ($one in $withJava) {
                 if (-not $one.Left -and $one.ChangesGame) { $one.Left = "the game's own options for Java could not be tried out on this PC, and this test changes how the game's Java runs: " + (Get-PlainText $fixedTrouble 200) }
             }
@@ -683,13 +586,8 @@ function Resolve-TestsJava($gameDir, $readerOption, $tests) {
         }
         return
     }
-    # Still no set that Java starts with (with at most 12 tests it can't get here): none of them goes in.
     foreach ($one in $withJava) { if (-not $one.Left) { $one.Left = 'its options for Java could not be tried out to the end' } }
 }
-# Everything a start of the game needs to know about the tests that go with it, or nothing when no test is
-# on. It makes the folders the tests ask for and tries their options for Java out. Running: the tests that
-# start with the game. LeftOut: tests that are on but are left out of this start, each with the reason in
-# its Left. GameOptions and ServerOptions: what the tests in Running add for Java.
 function New-TestsStart($gameDir, $readerOption) {
     $testsDir = Get-TestsDir
     if (-not $testsDir) { return $null }
@@ -715,10 +613,8 @@ function New-TestsStart($gameDir, $readerOption) {
     }
     return $start
 }
-# The line for cmd.exe that runs one step: the program with its arguments, what it prints into the step's
-# log, and no keyboard (a "pause" or a question in it returns at once). A .ps1 runs in Windows PowerShell.
-# Paths and arguments hold neither a double quote nor a percent sign, and no argument ends in a backslash
-# (checked when the test file is read), so between their quotes cmd.exe and the program take them as they are.
+# Runs through cmd.exe /s /c: output into the step's log, no keyboard (a pause or a question returns at once).
+# Safe between quotes: Read-TestFile refuses ", % and a trailing backslash in paths and arguments.
 function Get-TestStepLine($step, $stepLog) {
     $kind = [IO.Path]::GetExtension($step.Run).ToLowerInvariant()
     if ($kind -eq '.ps1') { $line = '"' + $psExe + '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $step.Run + '"' }
@@ -727,10 +623,7 @@ function Get-TestStepLine($step, $stepLog) {
     foreach ($word in @($step.Words)) { $line += ' "' + $word + '"' }
     return ($line + ' > "' + $stepLog + '" 2>&1 < nul')
 }
-# The game runs: write down what this session's helper has to do (the plan), and start the helper. It is
-# this same file with -TestRunner, hidden, as a process of its own, so closing the app's window does not
-# end it. The tests that were left out get their note at once. Answers the helper's process number, or 0
-# when no helper was needed.
+# The helper is this same file with -TestRunner in its own process, so closing the window doesn't end it.
 function Start-TestsRunner($start, $gameRun, $button) {
     $startedText = $gameRun.StartTime.ToString('s')
     foreach ($one in @($start.LeftOut)) {
@@ -750,7 +643,7 @@ function Start-TestsRunner($start, $gameRun, $button) {
         [void]$planTests.Add([ordered]@{ id = $one.Id; title = $one.Title; sha256 = $one.Sha; sessions_wanted = $one.Sessions; carried_game_options = ($one.GameOptions.Count -gt 0)
                                          game_java_options = @($one.GameOptions); server_java_options = @($one.ServerOptions); steps = @($planSteps.ToArray()) })
     }
-    $plan = [ordered]@{ format = 1; session = $start.Session; button = "$button"; game_pid = [int]$gameRun.Id; game_started = $startedText; game_dir = $start.GameDir
+    $plan = [ordered]@{ format = 1; session = $start.Session; button = "$button"; game_pid = [int]$gameRun.Id; game_started = $startedText; game_started_utc = $gameRun.StartTime.ToUniversalTime().ToString('s'); game_dir = $start.GameDir
                         zomboid_dir = (Join-Path $env:USERPROFILE 'Zomboid'); tests_dir = $start.TestsDir; logs_dir = $start.LogsDir; tests = @($planTests.ToArray()) }
     $planDir = Join-Path $base $TESTS_PLAN_FOLDER
     if (-not (Test-Path -LiteralPath $planDir)) { New-Item -ItemType Directory -Path $planDir -Force | Out-Null }
@@ -769,28 +662,23 @@ function Start-TestsRunner($start, $gameRun, $button) {
     return $runnerId
 }
 
-# ---------------------------------------------------------------- the helper that runs a session's steps (-TestRunner)
+# ---- the helper that runs a session's steps (-TestRunner)
 function Write-RunnerLog($line) {
     try { [IO.File]::AppendAllText($script:RunnerLogFile, ((Get-Date).ToString('s') + '  ' + $line + "`r`n"), $utf8NoBom) } catch {}
 }
-# Has the player reached the world? The game's own log says so: every line in console.txt carries the
-# number of the frame it was written in, like "LOG  : General      f:0> ...", and that number stays 0
-# through the start, the main menu and the loading, and counts up once the world runs (seen in the host
-# PC's logs, game 42.22.2). This reads what is new in the file since the last look and answers yes when a
-# line carries a frame above 0. The file of the game before may still be there when this starts: such a
-# file is left alone until it changes, and then only what is new in it counts. The game also starts the
-# file afresh in the middle of a session (it packs the old part away); a file that got shorter is read
-# from its beginning.
+# console.txt: every line carries its frame number ("LOG  : General      f:0> ..."). It stays 0 through start,
+# menu and loading, and counts once the world runs (42.22.2). The game restarts the file mid-session.
 function Read-ConsoleTail($tail) {
     if (-not (Test-Path -LiteralPath $tail.Path)) { return $false }
     $stream = $null
     try {
         $stream = New-Object IO.FileStream($tail.Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
         $length = $stream.Length
+        # A file left by the game before is ignored until it changes; then only what is new in it counts.
         if (-not $tail.Looked) {
             $tail.Looked = $true
             $old = $false
-            try { $old = ([IO.File]::GetLastWriteTime($tail.Path) -lt $tail.GameStart) } catch {}
+            try { $old = ([IO.File]::GetLastWriteTimeUtc($tail.Path) -lt $tail.GameStart) } catch {}
             if (-not $old) { $tail.Offset = 0 }
             else {
                 $head = New-Object byte[] ([int][math]::Min(256, $length))
@@ -817,7 +705,7 @@ function Read-ConsoleTail($tail) {
         [void]$stream.Seek($tail.Offset, 'Begin')
         $got = $stream.Read($buffer, 0, $want)
         if ($got -le 0) { return $false }
-        # Whole lines only, so a line that is still being written is read the next time.
+        # Whole lines only: a line that is still being written is read at the next look.
         $end = [Array]::LastIndexOf($buffer, [byte]10, $got - 1)
         if ($end -lt 0) { if ($got -ge 4MB) { $tail.Offset += $got }; return $false }
         $tail.Offset += ($end + 1)
@@ -848,7 +736,7 @@ function Start-TestStep($step, $plan) {
         Write-RunnerLog "$($step.Test) step $($step.Number) ($($step.When)): could not be started: $($_.Exception.Message)"
     }
 }
-# Ends a step together with everything it started (taskkill /T takes the whole tree of processes).
+# taskkill /T ends the step together with everything it started.
 function Stop-TestStep($step) {
     try {
         $killInfo = New-Object Diagnostics.ProcessStartInfo
@@ -863,7 +751,6 @@ function Stop-TestStep($step) {
     try { if (-not $step.Proc.HasExited) { $step.Proc.Kill() } } catch {}
     try { [void]$step.Proc.WaitForExit(5000) } catch {}
 }
-# Looks at a step that is running: has it ended, or is its time over?
 function Watch-TestStep($step) {
     $ran = Get-WholeSecondsBetween $step.StartedAt (Get-Date)
     if ($step.Proc.HasExited) {
@@ -878,7 +765,7 @@ function Watch-TestStep($step) {
 }
 function Get-WholeSecondsBetween($from, $to) {
     try {
-        $seconds = ($to - $from).TotalSeconds
+        $seconds = ($to.ToUniversalTime() - $from.ToUniversalTime()).TotalSeconds
         if ($seconds -le 0) { return 0 }
         if ($seconds -ge [int]::MaxValue) { return [int]::MaxValue }
         return [int][math]::Round($seconds)
@@ -894,6 +781,7 @@ function Get-ProcessStartedAt($processId, $startedAt) {
         return $process
     } catch { return $null }
 }
+# HasExited turns true when the exit code is set; only WaitForExit waits for the real end (docs\MAINTAINING.md).
 function Wait-GameFullyExited($game) {
     $waited = [Diagnostics.Stopwatch]::StartNew()
     try { $hasFullyExited = [bool]$game.WaitForExit($TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC * 1000) } catch { $hasFullyExited = $true }
@@ -918,10 +806,7 @@ function Save-NotesOfStoppedHelper($plan, $steps, $testsWithNote, $trouble) {
         } catch {}
     }
 }
-# The helper. It watches the game it was started for, starts each step when its moment has come (as the
-# game starts, once the player is in the world, when the game has ended), ends what is still running when
-# the game ends, and writes down what became of every test: status\<id>.json and logs\<session>\ in the
-# tests folder. It works at below-normal priority, and so does everything it starts.
+# -TestRunner helper: runs at below-normal priority, and so does everything it starts.
 function Invoke-TestRunner($planFile) {
     $plan = [IO.File]::ReadAllText($planFile) | ConvertFrom-Json
     $testsDir = "$($plan.tests_dir)"; $logsDir = "$($plan.logs_dir)"
@@ -930,6 +815,8 @@ function Invoke-TestRunner($planFile) {
     try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' } catch {}
     $gameStart = Get-Date
     try { $gameStart = [DateTime]::ParseExact((Get-TimeText $plan.game_started), 's', [Globalization.CultureInfo]::InvariantCulture) } catch {}
+    $gameStartUtc = $gameStart.ToUniversalTime()
+    try { $gameStartUtc = [DateTime]::SpecifyKind([DateTime]::ParseExact((Get-TimeText $plan.game_started_utc), 's', [Globalization.CultureInfo]::InvariantCulture), 'Utc') } catch {}
     $steps = New-Object System.Collections.ArrayList
     $testsWithNote = @{}
     try {
@@ -945,7 +832,7 @@ function Invoke-TestRunner($planFile) {
         Write-RunnerLog "session $($plan.session): the game (process $($plan.game_pid)) was started with $($plan.button) at $(Get-TimeText $plan.game_started); tests: $((@($plan.tests | ForEach-Object { $_.id }) -join ', ')); $($steps.Count) step(s)"
         $game = Get-ProcessStartedAt $plan.game_pid $gameStart
         if (-not $game) { Write-RunnerLog 'the game had ended already when this helper looked for it' }
-        $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStart; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
+        $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStartUtc; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
         $worldAt = $null; $gameEnd = $null; $tooLong = $false
         $giveUpAt = (Get-Date).AddHours($TESTS_RUNNER_HOURS)
         while ($true) {
@@ -956,21 +843,20 @@ function Invoke-TestRunner($planFile) {
             if ($now -gt $giveUpAt) { $tooLong = $true; $gameEnd = $now; break }
             if (-not $worldAt -and (Read-ConsoleTail $tail)) {
                 $worldAt = $now
-                Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStart $now) s after the game started)"
+                Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStartUtc $now) s after the game started)"
             }
             foreach ($step in $steps) {
                 if ($step.State -eq 'waiting') {
-                    if ($step.When -eq 'start' -and ($now - $gameStart).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
-                    elseif ($step.When -eq 'in-world' -and $worldAt -and ($now - $worldAt).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
+                    if ($step.When -eq 'start' -and ($now.ToUniversalTime() - $gameStartUtc).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
+                    elseif ($step.When -eq 'in-world' -and $worldAt -and ($now.ToUniversalTime() - $worldAt.ToUniversalTime()).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
                 } elseif ($step.State -eq 'running') { Watch-TestStep $step }
             }
             Start-Sleep -Milliseconds 1000
         }
-        $gameSeconds = Get-WholeSecondsBetween $gameStart $gameEnd
+        $gameSeconds = Get-WholeSecondsBetween $gameStartUtc $gameEnd
         $early = (-not $tooLong -and $gameSeconds -lt $TESTS_EARLY_EXIT_SEC)
         Write-RunnerLog $(if ($tooLong) { "the game is still open after $TESTS_RUNNER_HOURS hours: this helper ends its steps and stops" } else { "the game has ended, $gameSeconds s after it started" })
-        # A game that closed this soon may have been kept from starting by an option for Java: the tests whose
-        # options it carried are switched off at once, before anything else that takes time.
+        # A game that closed this soon may have been kept from starting by a Java option: those tests go off first.
         $stoppedIds = @()
         if ($early) {
             foreach ($planTest in @($plan.tests)) {
@@ -1031,7 +917,7 @@ function Invoke-TestRunner($planFile) {
                 if ($counts) { $countedFor += $id } else { $notFor += "$id ($whyNot)" }
             } catch { Write-RunnerLog "${id}: its note could not be written: $($_.Exception.Message)" }
         }
-        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $(Get-WholeSecondsBetween $gameStart $worldAt) s" } else { 'the world was not reached' }) +
+        $summary = "session $($plan.session) is over: the game ran $gameSeconds s, " + $(if ($worldAt) { "the world was reached after $(Get-WholeSecondsBetween $gameStartUtc $worldAt) s" } else { 'the world was not reached' }) +
             '; it counts for: ' + $(if ($countedFor.Count) { $countedFor -join ', ' } else { 'none' }) + '; not for: ' + $(if ($notFor.Count) { $notFor -join ', ' } else { 'none' })
         Write-RunnerLog $summary
         Write-AppLog "tests: $summary"
@@ -1041,12 +927,12 @@ function Invoke-TestRunner($planFile) {
         Save-NotesOfStoppedHelper $plan $steps $testsWithNote $trouble
         throw
     } finally {
-        # Whatever went wrong above: nothing that this helper started is left running.
+        # Whatever went wrong above: nothing this helper started is left running.
         foreach ($step in $steps) { if ($step.State -eq 'running' -and $step.Proc) { Stop-TestStep $step } }
     }
 }
 
-# ---------------------------------------------------------------- quiet check at Windows start (optional)
+# ---- quiet check at Windows start (optional)
 if ($Background) {
     try {
         Start-Sleep -Seconds 40      # let the PC finish starting and get online
@@ -1081,16 +967,14 @@ if ($Background) {
     exit 0
 }
 
-# ---------------------------------------------------------------- the helper for the tests that started with a game (no window)
 if ($TestRunner) {
     try { Invoke-TestRunner $TestRunner }
     catch { Write-AppLog ("tests: the helper for a session's tests stopped: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")") }
     exit 0
 }
 
-# ---------------------------------------------------------------- the window
+# ---- the window
 if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
-    # WPF needs a single-threaded apartment; Windows PowerShell has one by default, but make sure.
     $a = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $PSCommandPath + '"'
     foreach ($k in $PSBoundParameters.Keys) { $v = $PSBoundParameters[$k]; if ($v -is [switch]) { if ($v) { $a += " -$k" } } else { $a += " -$k `"$v`"" } }
     Start-Process -FilePath $psExe -ArgumentList $a -WindowStyle Hidden
@@ -1107,23 +991,32 @@ function Show-Fatal($err) {
     $msg = if ($err -is [System.Management.Automation.ErrorRecord]) { $err.Exception.Message + "`n(line " + $err.InvocationInfo.ScriptLineNumber + ")" } else { "$err" }
     Write-AppLog ("FATAL " + $msg)
     if ($Shot -or $AutoTest) { [Console]::Error.WriteLine("FATAL " + $msg); exit 1 }
+    if ($S) { $S.Asking = $true }
     [void][System.Windows.MessageBox]::Show("RV Friends ran into a problem and has to close.`n`n$msg`n`nPlease send Trevor a picture of this message.", 'RV Friends', 'OK', 'Error')
 }
 
-# One copy at a time (the preview modes don't count).
-$mutex = $null
+$mutex = $null; $wakeEvent = $null; $undoEvent = $null
 if (-not $isPreview -and -not $AutoTest) {
+    if ($Continue -and (Test-AtHome)) { try { $null = Set-OwnShortcut '' } catch {} }
     $mutex = New-Object Threading.Mutex($false, 'Local\RVFriendsApp')
     $got = $false
     try { $got = $mutex.WaitOne($(if ($Continue) { 8000 } else { 0 })) } catch [Threading.AbandonedMutexException] { $got = $true }
+    # AppActivate neither restores a minimised window nor is sure to pick this app's: the events tell the open copy.
     if (-not $got) {
+        try {
+            if ($Undo) { [void]([Threading.EventWaitHandle]::OpenExisting('Local\RVFriendsAppUndo')).Set() }
+            [void]([Threading.EventWaitHandle]::OpenExisting('Local\RVFriendsAppWake')).Set()
+        } catch {}
         try { [void](New-Object -ComObject WScript.Shell).AppActivate('RV Friends') } catch {}
         exit 0
     }
+    try {
+        $wakeEvent = New-Object Threading.EventWaitHandle($false, [Threading.EventResetMode]::AutoReset, 'Local\RVFriendsAppWake')
+        $undoEvent = New-Object Threading.EventWaitHandle($false, [Threading.EventResetMode]::AutoReset, 'Local\RVFriendsAppUndo')
+    } catch {}
 }
 
-# Colours. Light and dark follow the Windows app mode; with a Windows contrast theme on, every colour
-# comes from that theme. All text/background pairs below are at least 4.5:1.
+# Every text/background pair is at least 4.5:1. With a Windows contrast theme all colours come from the theme.
 $palettes = @{
     light = @{ Bg = '#F4F6F4'; Card = '#FFFFFF'; Text = '#18201C'; Muted = '#4B5650'; Border = '#C9D1CC'; Accent = '#1E6B43'; AccentHover = '#17553A'; AccentText = '#FFFFFF'
                Link = '#14539A'; Focus = '#0B57D0'; OkBg = '#DDF1E4'; OkFg = '#17603A'; InfoBg = '#DCE9F8'; InfoFg = '#154E91'; WarnBg = '#FFF0C7'; WarnFg = '#6B4A00'
@@ -1366,8 +1259,7 @@ $xaml = @'
 
         <Border x:Name="CardSettings" Style="{StaticResource Card}">
           <StackPanel>
-            <!-- A tick box whose label is more than plain text needs its name spelled out for screen readers
-                 (Name = the label, HelpText = the smaller line under it). Keep them the same as the text shown. -->
+            <!-- A tick box whose label is more than plain text needs AutomationProperties.Name (screen readers) -->
             <CheckBox x:Name="StartupBox" Margin="0,2,0,0" AutomationProperties.Name="Tell me when an update is ready"
                       AutomationProperties.HelpText="Checks once each time Windows starts and shows a small notification if Trevor changed something. Nothing keeps running afterwards.">
               <StackPanel>
@@ -1402,8 +1294,6 @@ $xaml = @'
 
         <Border x:Name="CardTestsPick" Style="{StaticResource Card}">
           <StackPanel>
-            <!-- One tick box for each test goes into TestsPickList (Fill-TestsPick), with its name spelled out for
-                 screen readers in the same way as the tick boxes above. -->
             <StackPanel x:Name="TestsPickList"/>
             <Border Height="1" Background="@Border@" Margin="0,2,0,14"/>
             <CheckBox x:Name="TestsAskBox" Margin="0,2,0,0" AutomationProperties.Name="Ask me before a new test runs for the first time"
@@ -1459,7 +1349,6 @@ try {
     $window = [Windows.Markup.XamlReader]::Parse($xaml)
 } catch { Show-Fatal $_; exit 1 }
 
-# Every named control, as $C.Name
 $C = @{}
 foreach ($n in 'Root', 'VersionText', 'Logo', 'Scroller', 'Page', 'IconBack', 'IconGlyph', 'Headline', 'BodyText', 'BusyBar', 'CardChanges', 'ChangesList', 'CardChecks', 'ChecksList',
     'CardWhat', 'WhatList', 'CardSteps', 'StepsList', 'Bar', 'BarText', 'BarHint', 'CardNotes', 'NotesTitle', 'NotesList', 'CardTests', 'TestsList', 'TestsBtn', 'CardJoin', 'JoinList', 'FullGuideBtn', 'CardSettings',
@@ -1476,13 +1365,14 @@ $iconFont = New-Object System.Windows.Media.FontFamily('Segoe Fluent Icons, Sego
 $GLYPHS = @{ ok = 0xE73E; warn = 0xE7BA; info = 0xE946; update = 0xE896; play = 0xE768; busy = 0xE895; error = 0xE711; now = 0xE72A; todo = 0xEA3A; dot = 0xE915; settings = 0xE713; help = 0xE897 }
 function Get-Glyph($name) { return [string][char]$GLYPHS[$name] }
 
-# State. Handlers change it through this one table.
+# $S state, $C controls, $B brushes, $P palette. PowerShell ignores case and a function sees its caller's
+# variables: a local $s would hide $S, and a local $zip a script-wide $ZIP.
 $S = @{
     Demo = $isPreview; DemoName = ''; ChecksSig = ''; TestPhase = 0; View = $null; MainView = $null; Jobs = (New-Object System.Collections.ArrayList)
-    Local = ''; Remote = ''; Changes = @(); Offline = $false
+    Local = ''; Remote = ''; Changes = @(); UndoAfterDownload = $false
     Proc = $null; Log = (Join-Path $base 'setup-log.txt'); StopFile = (Join-Path $base 'stop-waiting.flag'); LogPos = 0; Lines = (New-Object System.Collections.ArrayList)
-    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; Done = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
-    Facts = @{}; WorkStart = $null; Tick = 0; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
+    Mode = ''; Step = ''; Steps = @{}; StepOrder = @(); Notes = (New-Object System.Collections.ArrayList); Fail = ''; Need = ''; ProgDone = -1; ProgTotal = 0; SaidPart = 0
+    Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; CheckAtShow = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
     IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
     Tests = @(); TestsAsked = @(); TestsStart = $null
 }
@@ -1499,7 +1389,7 @@ function Load-Settings {
             if ($j.desktopLink) { $S.Settings.desktopLink = $true }
         }
     } catch {}
-    # Windows' own "make text bigger" setting (Settings > Accessibility > Text size)
+    # Windows' own "make text bigger" setting (Settings > Accessibility > Text size): 100 to 225.
     try { $ts = (Get-ItemProperty 'HKCU:\Software\Microsoft\Accessibility' -ErrorAction Stop).TextScaleFactor; if ($ts -ge 100 -and $ts -le 225) { $S.WinScale = $ts / 100.0 } } catch {}
 }
 function Set-Zoom {
@@ -1510,13 +1400,10 @@ function Set-Zoom {
     $window.Width = [math]::Min($wa.Width, 840 * $z)
     $window.Height = [math]::Min($wa.Height, 760 * $z)
     if ($window.IsLoaded -and "$($window.WindowState)" -eq 'Normal') {
-        # A bigger window must not hang off the edge of the screen.
         if ($window.Left + $window.Width -gt $wa.Right) { $window.Left = [math]::Max($wa.Left, $wa.Right - $window.Width) }
         if ($window.Top + $window.Height -gt $wa.Bottom) { $window.Top = [math]::Max($wa.Top, $wa.Bottom - $window.Height) }
     }
 }
-# The app's button on the taskbar doubles as a progress bar: green while it works, yellow when it waits
-# for the player or for Steam, red on a problem.
 function Set-TaskProgress($state, $value) {
     try {
         if (-not $window.TaskbarItemInfo) { return }
@@ -1525,7 +1412,7 @@ function Set-TaskProgress($state, $value) {
     } catch {}
 }
 
-# ---------------------------------------------------------------- building blocks for the screens
+# ---- building blocks for the screens
 function New-Text($text, $size, $brush, $weight) {
     $t = New-Object System.Windows.Controls.TextBlock
     $t.Text = "$text"; $t.TextWrapping = 'Wrap'
@@ -1534,7 +1421,6 @@ function New-Text($text, $size, $brush, $weight) {
     if ($weight) { $t.FontWeight = $weight }
     return $t
 }
-# A line with a small symbol on the left, a sentence, and an optional quieter second line.
 function New-Row($glyph, $brush, $text, $sub, $weight) {
     $d = New-Object System.Windows.Controls.DockPanel
     $d.Margin = '0,0,0,8'
@@ -1556,7 +1442,7 @@ function New-Row($glyph, $brush, $text, $sub, $weight) {
 function Add-Row($list, $glyph, $brush, $text, $sub, $weight) { $r = New-Row $glyph $brush $text $sub $weight; [void]$list.Children.Add($r.Panel); return $r }
 function Set-Show($el, $on) { $el.Visibility = $(if ($on) { 'Visible' } else { 'Collapsed' }) }
 function Say-Aloud($el) {
-    # Tell screen readers that the text changed (needs .NET 4.7.1 or newer; quietly skipped on older).
+    # Tells screen readers that the text changed. Needs .NET 4.7.1; on older versions it is skipped.
     try {
         [System.Windows.Automation.AutomationProperties]::SetLiveSetting($el, 'Polite')
         $peer = [System.Windows.Automation.Peers.UIElementAutomationPeer]::CreatePeerForElement($el)
@@ -1568,10 +1454,8 @@ $ICONS = @{
     ok = @('ok', 'OkBg', 'OkFg'); info = @('info', 'InfoBg', 'InfoFg'); update = @('update', 'InfoBg', 'InfoFg'); busy = @('busy', 'InfoBg', 'InfoFg')
     warn = @('warn', 'WarnBg', 'WarnFg'); error = @('error', 'ErrBg', 'ErrFg'); play = @('play', 'OkBg', 'OkFg'); settings = @('settings', 'InfoBg', 'InfoFg'); help = @('help', 'InfoBg', 'InfoFg')
 }
-# Show one screen. $v: Icon, Title, Body, Cards (names), Primary/PrimaryDo, Secondary/SecondaryDo, Foot,
-# Details (offer the details box), Approve (show the approve tick box), Busy (show the small "working"
-# bar), Task (what the taskbar button shows: Paused or Error), Overlay (Settings and the guide: they
-# don't replace the screen to go back to).
+# $v: Icon, Title, Body, Cards, Primary/PrimaryDo, Secondary/SecondaryDo (function names), Foot, Details,
+# Approve, Busy, Task (Paused or Error), Overlay (Back returns to $S.MainView), WaitFor... (the timer's cues).
 function Show-View($v) {
     $S.View = $v
     if (-not $v.Overlay) { $S.MainView = $v }
@@ -1582,8 +1466,6 @@ function Show-View($v) {
     Set-Show $C.BodyText ([bool]$v.Body)
     $C.BusyBar.IsIndeterminate = [bool]$v.Busy
     Set-Show $C.BusyBar ([bool]$v.Busy)
-    # What a screen reader says for the headline: the title, then the text under it (no second full stop
-    # after a title that already ends its sentence, like "Is Steam ready?" or "Checking for updates...").
     $headSays = "$($v.Title)"
     if ($headSays -notmatch '[.?!]$') { $headSays += '.' }
     [System.Windows.Automation.AutomationProperties]::SetName($C.Headline, ("$headSays $($v.Body)").Trim())
@@ -1604,13 +1486,12 @@ function Show-View($v) {
     $C.Scroller.ScrollToTop()
     $S.LastGame = $null
     $window.Title = "RV Friends - $($v.Title)" + $(if ($Demo) { '   (preview: F6 shows the next screen, nothing is changed)' } else { '' })
-    # Keyboard and screen reader users land on the headline; Enter presses the main button.
+    # Focus goes to the headline so a screen reader reads the new screen; Enter still presses the main button.
     Place-Actions
     try { [void]$C.Headline.Focus() } catch {}
     Say-Aloud $C.Headline
 }
-# Keep the buttons in view: under the content when everything fits, otherwise in a bar that stays put
-# above the footer while the content scrolls.
+# Buttons stand under the content when it fits, otherwise in a bar that stays above the footer.
 function Place-Actions {
     if (-not $window.IsLoaded) { return }
     $window.UpdateLayout()
@@ -1665,7 +1546,7 @@ function Fill-Checks {
     if ($steam) { $rows += ,@('ok', 'Steam is installed', '') }
     else { $rows += ,@('warn', "Steam wasn't found on this PC", 'Install Steam and log in first. You can still press Install: we will look harder for it.') }
     $game = $null
-    if ($S.Settings.gameDir -and (Test-Path -LiteralPath (Join-Path $S.Settings.gameDir 'ProjectZomboid64.exe'))) { $game = $S.Settings.gameDir }
+    if (Test-GameDir $S.Settings.gameDir) { $game = $S.Settings.gameDir }
     if (-not $game) { $game = Get-GameFolder $steam }
     if ($S.Demo) { $game = 'C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid' }
     if ($game) {
@@ -1706,7 +1587,7 @@ function Fill-Join {
     }
 }
 
-# ---------------------------------------------------------------- the progress list
+# ---- the progress list
 $STEP_NAMES = [ordered]@{
     get      = 'Get the latest setup from Trevor'
     find     = 'Find Steam and Project Zomboid'
@@ -1750,7 +1631,7 @@ function Enter-Step($key) {
     else { Set-Bar -1 0 ($STEP_NAMES[$key] + '...') '' }
     Say-Aloud $C.BarText
 }
-# done < 0 = "working, no number yet"
+# $done below 0 = working, no number yet
 function Set-Bar($done, $total, $text, $hint) {
     if ($done -lt 0 -or $total -le 0) { $C.Bar.IsIndeterminate = $true; Set-TaskProgress 'Indeterminate' 0 }
     else { $C.Bar.IsIndeterminate = $false; $C.Bar.Maximum = $total; $C.Bar.Value = $done; Set-TaskProgress 'Normal' ($done / $total) }
@@ -1770,9 +1651,9 @@ function Get-DetailsText {
     return (($head + @($S.Lines)) -join "`r`n")
 }
 
-# ---------------------------------------------------------------- screens
+# ---- screens
 function Show-Checking {
-    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @(); Busy = $true }
+    Show-View @{ Icon = 'busy'; Title = 'Checking for updates...'; Body = "Looking at Trevor's page for anything new. This takes a few seconds."; Cards = @(); Busy = $true; Checking = $true }
 }
 function Show-Welcome {
     Fill-Checks; Fill-What
@@ -1787,7 +1668,7 @@ function Show-UpdateReady {
     Fill-Changes
     Show-View @{ Icon = 'update'; Title = 'An update is ready'
         Body = 'Trevor changed the server setup. Update before you play, so your game matches the server.'
-        Cards = @('Changes'); Primary = '_Update now'; PrimaryDo = 'Do-Update'; Secondary = 'Play _without updating'; SecondaryDo = 'Do-PlayAnyway'
+        Cards = @('Changes'); Primary = '_Update now'; PrimaryDo = 'Do-Update'; Secondary = 'Play _without updating'; SecondaryDo = 'Do-Play'
         Foot = "Updating usually takes a minute or two. If you skip it, you may not be able to join until you update." }
 }
 function Show-Working($title, $body) {
@@ -1803,8 +1684,6 @@ function Show-Ready {
     $v = @{ Icon = 'ok'; Title = 'You''re ready to play'; Body = $body
         Cards = $cards; Primary = '_Play'; PrimaryDo = 'Do-Play'; Secondary = 'How to _join'; SecondaryDo = 'Show-Guide'; Details = $true
         Foot = 'Open RV Friends before you play each time. It picks up Trevor''s changes and repairs anything a mod update undid.' }
-    # On the host PC the second button is Host a game (the guide for joining stays one click away, below),
-    # and the tests that start with the game are listed, when there are any.
     if ($S.IsHost) {
         $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT
         Load-Tests
@@ -1813,7 +1692,6 @@ function Show-Ready {
     Show-View $v
     Update-PlayButton
 }
-# After Play on a player's PC. (On the host PC, Play ends on Show-Hosting: see Do-Play.)
 function Show-Playing {
     Show-View @{ Icon = 'play'; Title = 'Starting Project Zomboid...'
         Body = 'Steam is opening the game. The first start takes a few minutes while about 500 mods load. Then: Join > Favorites > RV Friends SP Multiplayer.'
@@ -1822,7 +1700,6 @@ function Show-Playing {
 function Show-Partial {
     Fill-Notes 'What we know'
     if ($S.Need -eq 'steam') {
-        # The helper couldn't reach Steam at all, so nothing is downloading yet.
         Show-View @{ Icon = 'warn'; Title = 'Steam isn''t ready yet'
             Body = 'The mods come through Steam, and the setup couldn''t reach it. Open Steam and log in. When you can see your Library there, press Keep going.'
             Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Keep going'; PrimaryDo = 'Start-Setup'; Secondary = '_Close'; SecondaryDo = 'Do-Close'; Details = $true; Task = 'Paused'
@@ -1853,7 +1730,6 @@ function Show-Offline {
             Cards = @(); Primary = '_Play'; PrimaryDo = 'Do-Play'; Secondary = '_Try again'; SecondaryDo = 'Start-Check'
             Foot = 'If Trevor changed the server since your last update, you may not be able to join until you are back online.' }
         if (-not $S.Demo) { $S.IsHost = Test-HostPc }
-        # On the host PC: Host a game takes the place of Try again (Check for updates, below, does the same).
         if ($S.IsHost) {
             $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT + ' To look for updates again, press Check for updates below.'
             Load-Tests
@@ -1887,9 +1763,7 @@ function Show-Guide {
 }
 function Show-Settings {
     $C.StartupBox.IsChecked = (Test-Path -LiteralPath (Get-StartupLink))
-    $g = $S.Settings.gameDir
-    if (-not $g -and $S.Facts.game) { $g = $S.Facts.game }
-    if (-not $g) { $g = Get-GameFolder (Get-SteamPath) }
+    $g = Get-GameDirNow
     if ($S.Demo) { $g = 'C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid' }
     $C.GameDirText.Text = $(if ($g) { $g } else { 'Not found yet. It is looked for when the setup runs.' })
     $busy = [bool]$S.Proc
@@ -1898,7 +1772,6 @@ function Show-Settings {
 }
 function Do-Back {
     if (-not $S.MainView) { return }
-    # Back from the list of tests: what was ticked there shows on the screen behind it.
     if ($S.View -and @($S.View.Cards) -contains 'TestsPick' -and @($S.MainView.Cards) -contains 'Tests') { Load-Tests; Fill-Tests }
     Show-View $S.MainView
     if ($S.MainView.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
@@ -1911,29 +1784,23 @@ function Update-PlayButton {
     if ($run) { $C.PrimaryBtn.Content = 'The game is running'; $C.PrimaryBtn.IsEnabled = $false }
     else { $C.PrimaryBtn.Content = $S.View.Primary; $C.PrimaryBtn.IsEnabled = $true }
     if ($S.View.SecondaryDo -eq 'Do-Host') {
-        # A second copy of the game must not be started, and a game that is already open can't be made
-        # ready for hosting afterwards: say so where the hint for hosting stands.
+        # A game that is open can't be made ready for hosting afterwards: Host a game is switched off too.
         $C.SecondaryBtn.IsEnabled = (-not $run)
         $C.FootNote.Text = $(if ($run) { $HOST_OPEN_FOOT } else { "$($S.View.Foot)" })
         Set-Show $C.FootNote ([bool]$C.FootNote.Text)
     }
 }
 
-# ---------------------------------------------------------------- starting the game on the host PC (Play and Host a game)
-# The game folder as far as the app knows it now: the one from Settings, the one the last setup run found,
-# or the one Steam's own lists point to.
+# ---- starting the game on the host PC (Play and Host a game)
 function Get-GameDirNow {
     foreach ($known in "$($S.Settings.gameDir)", "$($S.Facts.game)") {
         $folder = $known.TrimEnd('\')
-        if ($folder -and (Test-Path -LiteralPath (Join-Path $folder 'ProjectZomboid64.exe'))) { return $folder }
+        if (Test-GameDir $folder) { return $folder }
     }
     return (Get-GameFolder (Get-SteamPath))
 }
-# Starts a program in its own folder. It gets this app's environment without PowerShell's own start-up
-# note (that is of no use to it, and whatever it starts would take the note over too), plus the variables
-# in $extraVars when there are any (those exist for the started program only, nowhere else on the PC),
-# and $startLine as its arguments when there is one. Answers the number of the process it started and the
-# moment it started (the two together name one process for good; a number alone is used again later).
+# PowerShell's own PSExecutionPolicyPreference is taken out: whatever the program starts would inherit it.
+# Answers process number and start time: together they name one process for good, a number alone is reused.
 function Start-Program($exePath, $inFolder, $extraVars, $startLine) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $exePath
@@ -1948,12 +1815,8 @@ function Start-Program($exePath, $inFolder, $extraVars, $startLine) {
     try { $started.Dispose() } catch {}
     return $run
 }
-# Steam as far as this PC shows it: 'closed' (no Steam program is running), 'ready' (it is running, and its
-# own notes in the registry name that running program and a logged-in user) or 'open' (it is running and
-# nothing more is known: still starting, at its log-in window, or its notes can't be read).
-# Steam keeps those notes under ActiveProcess: pid is its own process, ActiveUser is the account that is
-# logged in and 0 while nobody is. A Steam that was closed by force leaves both behind, which is why the
-# process named there must be one that is running now.
+# HKCU ...\Valve\Steam\ActiveProcess: pid = Steam's own process, ActiveUser = logged-in account (0 = nobody).
+# A Steam that was closed by force leaves both behind, so that pid must be a steam process running now.
 function Get-SteamState {
     $steamNow = @(Get-Process -Name 'steam' -ErrorAction SilentlyContinue)
     if ($steamNow.Count -eq 0) { return 'closed' }
@@ -1963,12 +1826,8 @@ function Get-SteamState {
     } catch {}
     return 'open'
 }
-# While the app waits for Steam (looked at every two seconds). The game follows by itself once Steam's
-# notes have said three times in a row that someone is logged in: a Steam that is just starting after it
-# was closed by force shows its new process next to the OLD account for a moment, and one look could
-# land on that. The game is never started on a guess: started before Steam is ready it carries on without
-# Steam (SteamUtils.init in the game's code), which means without the Workshop mods. When Steam's notes
-# stay silent, the app asks the person at the PC instead.
+# Three "ready" looks in a row: a Steam restarting after a forced close shows its new pid next to the OLD
+# account for a moment. A game started before Steam is ready runs without the Workshop mods (SteamUtils.init).
 function Step-HostSteam {
     if ((Get-SteamState) -eq 'ready') { $S.SteamOkCount++ } else { $S.SteamOkCount = 0 }
     if ($S.SteamOkCount -ge 3) {
@@ -1979,13 +1838,10 @@ function Step-HostSteam {
         Show-HostSteamAsk
     }
 }
-# The game was started on the host PC. After Host a game the screen says how to host. After Play it has
-# the title a player sees after Play, and says that this game is ready for hosting.
 function Show-Hosting {
     $C.NotesList.Children.Clear()
     $C.NotesTitle.Text = 'Good to know'
     $offerDetails = [bool]$S.HostReaderWhy
-    # The tests that started with this game, when there are any, and the ones that had to be left out.
     if ($S.TestsStart) {
         if ($S.TestsStart.HelperTrouble) {
             [void](Add-Row $C.NotesList 'warn' 'WarnFg' 'The tests could not be looked after this time' 'The helper that runs them beside the game could not be started. The game itself is fine. Show details says why.' $null)
@@ -2014,7 +1870,6 @@ function Show-Hosting {
     }
     Show-View $v
 }
-# $openedIt: the app started Steam itself just now (otherwise Steam was open but showed nobody logged in).
 function Show-HostSteam($openedIt) {
     $v = @{ Icon = 'busy'; Title = 'Opening Steam first...'
         Body = 'The game needs Steam, and Steam was closed. It is starting now. Log in if it asks. The game starts by itself as soon as Steam is ready.'
@@ -2025,15 +1880,12 @@ function Show-HostSteam($openedIt) {
     }
     Show-View $v
 }
-# Steam has been open for a while and its notes don't say that someone is logged in: the person at the
-# PC can see what Steam is doing, so ask. (The game still follows by itself if the notes turn up.)
 function Show-HostSteamAsk {
     Show-View @{ Icon = 'help'; Title = 'Is Steam ready?'
         Body = 'We can''t tell whether Steam has finished starting. Look at Steam: when you can see your Library there, press Start the game. If Steam is still loading or asks you to log in, finish that first.'
         Cards = @(); Primary = 'Start the _game'; PrimaryDo = 'Do-HostAnyway'; Secondary = '_Cancel'; SecondaryDo = 'Do-HostBack'; WaitForSteam = $true; SteamAsk = $true; Task = 'Paused'
         Foot = 'A game that starts before Steam is ready runs without Steam, and so without the mods.' }
 }
-# These screens name the button that was pressed ($S.HostVia: Play or Host a game).
 function Show-HostTrouble($what) {
     if ($what -eq 'game') {
         Show-View @{ Icon = 'warn'; Title = 'We couldn''t find the game folder'
@@ -2051,13 +1903,11 @@ function Show-HostTrouble($what) {
 }
 function Do-HostBack {
     if (-not $S.HostFrom) { Start-Check; return }
-    if (@($S.HostFrom.Cards) -contains 'Tests') { Load-Tests; Fill-Tests }      # an answer about a new test may have been given since
+    if (@($S.HostFrom.Cards) -contains 'Tests') { Load-Tests; Fill-Tests }
     Show-View $S.HostFrom
     Update-PlayButton
 }
-# The game folder, once ZombieBuddy's two files are in it. Otherwise nothing, after showing what is missing
-# (a server started without them could not start at all). The "$null =" keeps anything those screens
-# might hand back out of this function's answer.
+# "$null =" keeps whatever those screens hand back out of this function's answer.
 function Get-HostGameDir {
     $gameDir = Get-GameDirNow
     if (-not $gameDir) { $null = Show-HostTrouble 'game'; return $null }
@@ -2069,21 +1919,16 @@ function Get-HostGameDir {
     }
     return $gameDir
 }
-# Host a game was pressed. (Play on the host PC goes the same way: see Do-Play.) $S.HostFrom is the screen
-# to go back to, and $S.HostVia the name of the button, for the screens that follow.
+# $S.HostFrom: the screen to go back to. $S.HostVia: the name of the button pressed, for the screens after it.
 function Do-Host {
     if ($S.Demo -or $S.Proc) { return }
     $S.HostFrom = $S.View; $S.HostVia = 'Host a game'
     Start-HostAsk
 }
-# Try again was pressed on a screen that followed Play or Host a game on the host PC.
 function Do-HostAgain {
     if ($S.Demo -or $S.Proc) { return }
     Start-HostWay
 }
-# The way from either button to the game on the host PC. The game needs Steam with someone logged in.
-# When Steam shows that, the game starts at once. When Steam is closed the app opens it first. In between
-# (Steam is open but shows nobody logged in) it waits, and asks if that lasts.
 function Start-HostWay {
     if (Test-GameRunning) { Do-HostBack; return }
     if (-not (Get-HostGameDir)) { return }
@@ -2109,21 +1954,16 @@ function Start-HostWay {
     } else { Add-Detail "$($S.HostVia): Steam is closed, and steam.exe was not found to start it" }
     Show-HostTrouble 'steam'
 }
-# Start the game was pressed on the question screen: the person at the PC says that Steam is ready.
 function Do-HostAnyway {
     if ($S.Demo -or $S.Proc) { return }
-    if ((Get-SteamState) -eq 'closed') { Start-HostWay; return }      # Steam was closed in the meantime: open it again first
+    if ((Get-SteamState) -eq 'closed') { Start-HostWay; return }
     Write-AppLog 'host: starting on the word of the person at the PC that Steam is ready'
     Start-HostGame
 }
 function Test-HostAgentFile($path) {
     try { return [bool]((Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $HOST_AGENT_SHA256)) } catch { return $false }
 }
-# Lets the game's own Java start once (it only prints its version) with the very option the game is about
-# to get. Answers '' when that went well, otherwise what went wrong. A Java that is handed an add-on it
-# can't load doesn't start at all, and then the game would not start either: so it is tried out first.
-# The try-out gets neither _JAVA_OPTIONS nor JDK_JAVA_OPTIONS, because the game's Java gets neither: the
-# game's starter deletes the first, and the second is read by java.exe only, which the game doesn't use.
+# A Java handed an add-on it can't load doesn't start, and the game with it: so the option is tried out first.
 function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $javaExe
@@ -2138,8 +1978,7 @@ function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
     }
     $tryProc = [Diagnostics.Process]::Start($startInfo)
     try {
-        # Both of its outputs are read while it runs: a program whose output nobody reads can stop on it,
-        # which is the very fault this add-on is for.
+        # Both outputs are read while it runs: a program whose output nobody reads can stop on a full pipe.
         $outTask = $tryProc.StandardOutput.ReadToEndAsync(); $errTask = $tryProc.StandardError.ReadToEndAsync()
         if (-not $tryProc.WaitForExit($HOST_AGENT_TRY_SEC * 1000)) {
             try { $tryProc.Kill() } catch {}
@@ -2154,10 +1993,8 @@ function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
         return ''
     } finally { try { $tryProc.Dispose() } catch {} }
 }
-# What the app puts on the game's start line on the host PC so that the reader runs: one option for Java, or ''
-# when the reader can't be used. The game is then started without it, as it was before there was one, and
-# $S.HostReaderWhy says why. The add-on must be ours byte for byte. It is used from this app's own folder
-# and not from app\: a running game keeps the file open, and an update must still be able to replace app\.
+# The jar is used only when it is ours byte for byte, and from this app's own folder, not app\: a running
+# game keeps the file open, and an update must still be able to replace app\.
 function Get-HostAgentOption($gameDir) {
     $S.HostReaderWhy = ''
     try {
@@ -2171,8 +2008,7 @@ function Get-HostAgentOption($gameDir) {
         $javaExe = Join-Path $gameDir 'jre64\bin\java.exe'
         if (-not (Test-Path -LiteralPath $javaExe)) { throw "the game's own Java was not found ($javaExe)" }
         $readerOption = '-javaagent:' + $jarHome
-        # The game's starter turns its start line into this PC's own set of letters (its ANSI code page)
-        # before Java gets it. A folder name that doesn't survive that would give Java a file that isn't there.
+        # The same ANSI rule as for a test's options: a folder name that doesn't survive gives Java a missing file.
         $pcLetters = [Text.Encoding]::Default
         if ($readerOption.Contains('"') -or $pcLetters.GetString($pcLetters.GetBytes($readerOption)) -cne $readerOption) { throw "the name of this app's folder has letters that the game's starter can't pass on to Java ($jarHome)" }
         $startTrouble = Test-HostAgentStart $javaExe $gameDir $readerOption
@@ -2183,12 +2019,8 @@ function Get-HostAgentOption($gameDir) {
         return ''
     }
 }
-# Starts the game the way Steam's Play button does (the same program, in the game folder, with the settings
-# from ProjectZomboid64.json), plus two things: a variable for the server it will host (ZombieBuddy), and,
-# on its start line, the reader for that server's error messages. The start line is that one option for
-# Java and then a lone "--", which is where the game's starter ends the options for Java. When tests start
-# with this game (New-TestsStart), the options for Java that they add follow the reader in front of the
-# "--", and the ones for the hosted server follow ZombieBuddy's in the variable.
+# ProjectZomboid64.exe gives what stands before a lone "--" on its start line to Java, after the options from
+# ProjectZomboid64.json (the starter's code, 42.22.2; the game's wiki says the same under "Startup parameters").
 function Start-HostGame {
     if ($S.Demo -or $S.Proc) { return }
     if (Test-GameRunning) { Do-HostBack; return }
@@ -2228,8 +2060,7 @@ function Start-HostGame {
     Show-Hosting
 }
 
-# ---------------------------------------------------------------- tests that start with the game: the screens (host PC only)
-# Looks the tests up afresh (the tests folder can change while the app is open) and keeps them in $S.Tests.
+# ---- tests that start with the game: the screens (host PC only)
 function Load-Tests {
     if ($S.Demo) { return }
     $S.Tests = @()
@@ -2239,9 +2070,7 @@ function Load-Tests {
         $S.Tests = @(Get-Tests $gameNow '00000000-000000' ([bool]$gameNow))
     } catch { Write-AppLog ("tests: the tests could not be looked up: " + $_.Exception.Message) }
 }
-# The card with the tests shows when there is a test the person at the PC can do something about.
 function Test-TestsCard { return (@($S.Tests | Where-Object { ('on', 'new', 'off', 'stopped') -contains $_.State }).Count -gt 0) }
-# A test's last day the way a person says it: December 27.
 function Get-TestDayText($untilText) {
     try { return ([DateTime]::ParseExact("$untilText", 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)).ToString('MMMM d', [Globalization.CultureInfo]::InvariantCulture) } catch { return "$untilText" }
 }
@@ -2269,9 +2098,6 @@ function Fill-Tests {
         [void]$C.TestsList.Children.Add($offText)
     }
 }
-# The list to tick: one tick box for each test that can run. Its label is the test's name, and the smaller
-# line under it says what the test does, who asked for it and until when (for a screen reader: the name
-# and the "more" of the tick box). Tests that can't run any more are named in one line under the boxes.
 function Fill-TestsPick {
     $C.TestsPickList.Children.Clear()
     $notRunning = @()
@@ -2297,8 +2123,8 @@ function Fill-TestsPick {
         $box.Content = $panel
         [System.Windows.Automation.AutomationProperties]::SetName($box, "$($one.Title)")
         [System.Windows.Automation.AutomationProperties]::SetHelpText($box, $more)
-        # (Checked and Unchecked, not Click: a screen reader that flips a tick box for its user changes
-        # the tick without a click. They are added after the tick is set, so setting it here stays silent.)
+        # Checked/Unchecked, not Click: a screen reader flips a tick box without a click. Added after IsChecked is
+        # set, so setting it here stays silent.
         $box.Add_Checked({ param($src, $ev) try { Do-TestToggle $src } catch { Write-AppLog ("tests: a tick in the list of tests could not be kept: " + $_.Exception.Message) } })
         $box.Add_Unchecked({ param($src, $ev) try { Do-TestToggle $src } catch { Write-AppLog ("tests: a tick in the list of tests could not be kept: " + $_.Exception.Message) } })
         [void]$C.TestsPickList.Children.Add($box)
@@ -2309,19 +2135,17 @@ function Fill-TestsPick {
         [void]$C.TestsPickList.Children.Add($restText)
     }
 }
-# A tick box in that list was ticked or unticked: keep the answer for that test (for the file it is now).
 function Do-TestToggle($box) {
     if ($S.Demo) { return }
     $ticked = [bool]$box.IsChecked
     foreach ($one in @($S.Tests)) {
         if ("$($one.Id)" -ne "$($box.Tag)") { continue }
-        if (($one.State -eq 'on') -eq $ticked) { continue }      # it shows what is kept already
+        if (($one.State -eq 'on') -eq $ticked) { continue }
         Set-TestAnswer $one.Id $one.Sha $ticked
         $one.State = $(if ($ticked) { 'on' } else { 'off' })
         Write-AppLog ("tests: $($one.Id) was switched " + $(if ($ticked) { 'on' } else { 'off' }) + ' in the list of tests')
     }
 }
-# The "Ask me" tick box changed (by the person at the PC, or because Show-Tests set it to what is kept).
 function Do-TestsAskBox {
     if ($S.Demo) { return }
     $answers = Load-TestAnswers
@@ -2339,7 +2163,6 @@ function Show-Tests {
         Body = 'A test is a recording that runs beside the game while you play, so that a problem can be looked into afterwards. Tick the ones that may start with the game. Each one stops by itself when you quit the game.'
         Cards = @('TestsPick'); Primary = '_Back'; PrimaryDo = 'Do-Back'; Overlay = $true }
 }
-# What a test adds and runs, word for word, for Show details.
 function Add-TestDetails($one) {
     Add-Detail ''
     Add-Detail ("Test ""$($one.Title)"" (file $($one.File)), asked for by: $($one.From). Its last day is $($one.UntilText)" + $(if ($one.Sessions -gt 0) { ", and it wants $($one.Sessions) play session(s)." } else { '.' }))
@@ -2352,8 +2175,6 @@ function Add-TestDetails($one) {
         Add-Detail ("  runs $moment" + $(if ($step.UntilExit) { ', until you quit the game' } else { '' }) + ": $($step.Run) " + (@($step.Words) -join ' '))
     }
 }
-# Play or Host a game was pressed, and there is a test that has not run before (or whose file has changed
-# since): ask, once. Either answer goes on to the game.
 function Show-TestsAsk {
     $asked = @($S.TestsAsked)
     $single = ($asked.Count -eq 1)
@@ -2381,7 +2202,6 @@ function Save-AskedTests($yes) {
 }
 function Do-TestsYes { if ($S.Demo -or $S.Proc) { return }; Save-AskedTests $true; Start-HostWay }
 function Do-TestsNo { if ($S.Demo -or $S.Proc) { return }; Save-AskedTests $false; Start-HostWay }
-# The first stop on the way from Play or Host a game to the game, on the host PC: a new test asks first.
 function Start-HostAsk {
     if (-not (Test-GameRunning)) {
         Load-Tests
@@ -2394,7 +2214,6 @@ function Start-HostAsk {
     }
     Start-HostWay
 }
-# The game runs: hand the tests of this start to their helper, and note what went with the game.
 function Start-HostTests($testsStart, $gameRun) {
     $testsStart.HelperTrouble = ''
     $helperId = 0
@@ -2412,7 +2231,6 @@ function Start-HostTests($testsStart, $gameRun) {
         Add-Detail ("$($S.HostVia): the test ""$($one.Title)"" was left out of this start: $($one.Left)")
     }
 }
-# Made-up tests for the preview screens.
 function Get-DemoTests {
     $recorder = @{ Number = 1; When = 'in-world'; AfterSec = 60; UntilExit = $true; Run = 'D:\Tests\Record-Fps.ps1'; Words = @() }
     $snapshot = @{ Number = 1; When = 'start'; AfterSec = 0; UntilExit = $false; Run = 'D:\Tests\Memory-Check.ps1'; Words = @() }
@@ -2436,7 +2254,8 @@ function Get-DemoTests {
     return $made
 }
 
-# ---------------------------------------------------------------- talking to GitHub (never blocks the window)
+# ---- talking to GitHub
+# WebClient's async calls do DNS, proxy detection and the connect on the calling thread, which is this window's.
 function Start-Web($url, $toFile, $then, $timeoutSec) {
     $wc = New-Object Net.WebClient
     $wc.Encoding = [Text.Encoding]::UTF8
@@ -2462,25 +2281,26 @@ function Step-Web {
     }
 }
 function Test-OldHelper {
-    # A setup helper from a window that was closed mid-way may still be finishing its step.
+    # A setup helper from a window that was closed mid-way may still be running.
     $f = Join-Path $base 'setup.pid'
     if (-not (Test-Path -LiteralPath $f)) { return $false }
-    $id = 0
-    if ([int]::TryParse((Read-Text $f), [ref]$id)) {
-        $old = Get-Process -Id $id -ErrorAction SilentlyContinue
-        if ($old -and $old.ProcessName -like 'powershell*') { return $true }
+    $saved = @((Read-Text $f) -split '\|')
+    $id = 0; $began = [long]0
+    if ($saved.Count -eq 2 -and [int]::TryParse($saved[0], [ref]$id) -and [long]::TryParse($saved[1], [ref]$began)) {
+        try { if ((Get-Process -Id $id -ErrorAction Stop).StartTime.ToFileTimeUtc() -eq $began) { return $true } } catch {}
     }
     Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
     return $false
 }
+function Show-HelperWait($then) {
+    Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is still finishing in the background. This carries on by itself when it is done.'; Cards = @(); WaitForHelper = $true; Then = $then; Busy = $true }
+}
 function Start-Check {
     if ($S.Demo -or $S.Proc -or $S.Jobs.Count -gt 0) { return }
-    $S.Offline = $false
-    if (Test-OldHelper) {
-        Show-View @{ Icon = 'busy'; Title = 'Finishing up from last time...'; Body = 'The setup you closed earlier is completing its last step. This carries on by itself in a moment.'; Cards = @(); WaitForHelper = $true; Busy = $true }
-        return
-    }
-    Show-Checking
+    $S.UndoAfterDownload = $false
+    if (Test-OldHelper) { Show-HelperWait 'Start-Check'; return }
+    if (-not ($S.View -and $S.View.Checking)) { Show-Checking }
+    if (-not $window.IsVisible) { $S.CheckAtShow = $true; return }
     Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
 }
 function On-Version($text, $err) {
@@ -2488,13 +2308,15 @@ function On-Version($text, $err) {
     $remote = "$text".Trim()
     $S.Local = Get-LocalVersion; Set-VersionText
     if (-not (Test-Version $remote)) {
-        $S.Offline = $true; $S.Remote = ''
+        $S.Remote = ''
         Add-Detail "Couldn't reach GitHub: $err"
+        Write-AppLog ('check: no version came from GitHub: ' + (Get-PlainText $err 200))
         Show-Offline
         return
     }
     $S.Remote = $remote
     $installed = Get-InstalledVersion
+    Write-AppLog "check: GitHub has version $remote; on this PC: downloaded $(if ($S.Local) { $S.Local } else { 'none' }), set up $(if ($installed) { $installed } else { 'none' })"
     $haveSetup = Test-Path -LiteralPath (Join-Path $app 'installer\RVFriendsAllInOne.ps1')
     if ($Continue -and $haveSetup -and $S.Local -eq $remote) { $script:Continue = $false; Start-Setup; return }
     if (-not $installed) { Show-Welcome; return }
@@ -2549,21 +2371,23 @@ function On-Download($ok, $err) {
     Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
     $S.Local = Get-LocalVersion; Set-VersionText
     Add-Detail "Downloaded version $($S.Local)"
-    # Keep the app itself current: the shortcuts start the copy in the RVFriends folder.
+    # The shortcuts start the copy in the RVFriends folder: a newer app file from the download replaces it here.
     $restart = $false
     try {
         $newApp = Join-Path $app 'gui\RVFriendsApp.ps1'; $newIco = Join-Path $app 'gui\rvfriends.ico'
         if (Test-Path -LiteralPath $newIco) { Copy-Item -LiteralPath $newIco -Destination $icoHome -Force }
         if ((Test-Path -LiteralPath $newApp) -and (Test-Path -LiteralPath $selfHome)) {
             if ((Get-FileHash -LiteralPath $newApp).Hash -ne (Get-FileHash -LiteralPath $selfHome).Hash) {
+                $parseTokens = $null; $parseErrors = $null
+                [void][Management.Automation.Language.Parser]::ParseFile($newApp, [ref]$parseTokens, [ref]$parseErrors)
+                if ($parseErrors -or "$(Get-Content -LiteralPath $newApp -TotalCount 1)" -notlike '# RV Friends app*') { throw 'the app file in the download is not a working copy, so the one on this PC stays as it is' }
                 Copy-Item -LiteralPath $newApp -Destination ($selfHome + '.new') -Force
-                Move-Item -LiteralPath ($selfHome + '.new') -Destination $selfHome -Force
+                [IO.File]::Replace(($selfHome + '.new'), $selfHome, [NullString]::Value)
                 $restart = (Test-AtHome)
             }
         }
-    } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message) }
-    if ($restart) {
-        # A newer app came with the update: start it and let it carry on with the setup.
+    } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message); Write-AppLog ("update: couldn't refresh the app file: " + $_.Exception.Message) }
+    if ($restart -and -not $S.UndoAfterDownload) {
         Add-Detail 'The app was updated too; restarting it.'
         $S.Closing = $true
         try { if ($mutex) { $mutex.ReleaseMutex(); $mutex.Dispose(); $script:mutex = $null } } catch {}
@@ -2571,16 +2395,17 @@ function On-Download($ok, $err) {
         $window.Close()
         return
     }
-    Start-Setup
+    if ($S.UndoAfterDownload) { $S.UndoAfterDownload = $false; Start-Setup -UndoMode } else { Start-Setup }
 }
 
-# ---------------------------------------------------------------- running the setup helper
+# ---- running the setup helper
 function Start-Setup([switch]$UndoMode) {
     if ($S.Demo -or $S.Proc) { return }
+    if (Test-OldHelper) { Show-HelperWait $(if ($UndoMode) { 'Do-UndoNow' } else { 'Start-Setup' }); return }
     $installer = Join-Path $app 'installer\RVFriendsAllInOne.ps1'
-    if (-not (Test-Path -LiteralPath $installer)) { Start-Download; return }
+    if (-not (Test-Path -LiteralPath $installer)) { $S.UndoAfterDownload = [bool]$UndoMode; Start-Download; return }
     $S.Mode = $(if ($UndoMode) { 'undo' } else { 'setup' })
-    $S.Fail = ''; $S.Need = ''; $S.Done = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
+    $S.Fail = ''; $S.Need = ''; $S.ProgDone = -1; $S.ProgTotal = 0; $S.LogPos = 0; $S.SaidPart = 0
     $S.Notes.Clear()
     $keepGet = ($S.Steps.ContainsKey('get') -and $S.Steps['get'].State -eq 'now')
     if (-not $keepGet) { $S.Lines.Clear(); $C.DetailsBox.Clear() }
@@ -2595,7 +2420,7 @@ function Start-Setup([switch]$UndoMode) {
         $a += $(if ($ans -match '^(?i)n') { ' -ApproveJava no' } else { ' -ApproveJava yes' })
     }
     $gd = "$($S.Settings.gameDir)".TrimEnd('\')
-    if ($gd -and (Test-Path -LiteralPath (Join-Path $gd 'ProjectZomboid64.exe'))) { $a += ' -GameDir "{0}"' -f $gd }
+    if (Test-GameDir $gd) { $a += ' -GameDir "{0}"' -f $gd }
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $psExe; $psi.Arguments = $a; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = $base
     if ($UndoMode) {
@@ -2611,8 +2436,8 @@ function Start-Setup([switch]$UndoMode) {
     }
     try { $S.Proc = [Diagnostics.Process]::Start($psi) }
     catch { $S.Proc = $null; Add-Detail ("Couldn't start the setup: " + $_.Exception.Message); Show-Problem 'The setup couldn''t start' ('Windows wouldn''t start the setup helper. ' + $_.Exception.Message) 'Start-Setup'; return }
-    $S.WorkStart = Get-Date
-    try { [IO.File]::WriteAllText((Join-Path $base 'setup.pid'), "$($S.Proc.Id)", $utf8NoBom) } catch {}
+    $S.WorkStart = [DateTime]::UtcNow
+    try { [IO.File]::WriteAllText((Join-Path $base 'setup.pid'), "$($S.Proc.Id)|$($S.Proc.StartTime.ToFileTimeUtc())", $utf8NoBom) } catch {}
 }
 function Read-SetupLog {
     if (-not (Test-Path -LiteralPath $S.Log)) { return }
@@ -2625,8 +2450,7 @@ function Read-SetupLog {
             $buf = New-Object byte[] ($fs.Length - $S.LogPos)
             $n = $fs.Read($buf, 0, $buf.Length)
             if ($n -le 0) { return }
-            # Whole lines only (the helper ends every message with a line break), so a line that is still
-            # being written, or a character of several bytes, is never cut in two.
+            # Whole lines only (the helper ends every message with a line break): no half line, no split character.
             $end = [Array]::LastIndexOf($buf, [byte]10, $n - 1)
             if ($end -lt 0) { return }
             $S.LogPos += ($end + 1)
@@ -2649,7 +2473,7 @@ function Read-SetupLine($line) {
         'WARN' { Add-Detail "  [!]  $rest"; if (-not $S.Notes.Contains($rest)) { [void]$S.Notes.Add($rest) } }
         'FAIL' { Add-Detail "  [X]  $rest"; $S.Fail = $rest }
         'NEED' { $S.Need = $rest }
-        'DONE' { $S.Done = $rest }
+        'DONE' { }
         'FACT' { $j = $rest.IndexOf('|'); if ($j -gt 0) { $S.Facts[$rest.Substring(0, $j)] = $rest.Substring($j + 1) } }
         'PROGRESS' {
             $nums = $rest -split '\|'
@@ -2660,9 +2484,9 @@ function Read-SetupLine($line) {
                     if ($S.ProgDone -ge $S.ProgTotal) { Set-Bar $S.ProgDone $S.ProgTotal "All $($S.ProgTotal) mods are downloaded and up to date" '' }
                     else {
                         Set-Bar $S.ProgDone $S.ProgTotal "Downloaded $($S.ProgDone) of $($S.ProgTotal) mods" 'Steam is downloading the rest. You can watch the speed in Steam under Downloads. Big mods can sit on one number for a while.'
-                        if (-not $C.SecondaryBtn.IsVisible -and $S.View -and -not $S.View.Overlay) {
-                            $S.View.Secondary = '_Finish later'; $S.View.SecondaryDo = 'Do-FinishLater'
-                            $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true
+                        if ($S.MainView -and -not $S.MainView.Secondary) {
+                            $S.MainView.Secondary = '_Finish later'; $S.MainView.SecondaryDo = 'Do-FinishLater'
+                            if ([object]::ReferenceEquals($S.View, $S.MainView)) { $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true }
                         }
                     }
                     # Screen readers hear the count at each quarter, not at every single mod.
@@ -2672,8 +2496,9 @@ function Read-SetupLine($line) {
         }
         default { Add-Detail $line }
     }
-    if ($tag -eq 'STEP' -and $S.View -and $S.View.SecondaryDo -eq 'Do-FinishLater' -and $S.Step -ne 'mods') {
-        $S.View.Secondary = $null; $S.View.SecondaryDo = $null; Set-Show $C.SecondaryBtn $false
+    if ($tag -eq 'STEP' -and $S.MainView -and $S.MainView.SecondaryDo -eq 'Do-FinishLater' -and $S.Step -ne 'mods') {
+        $S.MainView.Secondary = $null; $S.MainView.SecondaryDo = $null
+        if ([object]::ReferenceEquals($S.View, $S.MainView)) { Set-Show $C.SecondaryBtn $false }
     }
 }
 function Do-FinishLater {
@@ -2685,7 +2510,6 @@ function Step-Setup {
     if (-not $S.Proc) { return }
     Read-SetupLog
     if (-not $S.Proc.HasExited) { return }
-    Start-Sleep -Milliseconds 80
     Read-SetupLog
     $code = $S.Proc.ExitCode
     $mode = $S.Mode
@@ -2693,7 +2517,8 @@ function Step-Setup {
     $S.Proc = $null
     Remove-Item -LiteralPath (Join-Path $base 'setup.pid'), $S.StopFile -Force -ErrorAction SilentlyContinue
     Add-Detail ''; Add-Detail "(setup finished with code $code)"
-    if ($S.Facts.game -and -not $S.Settings.gameDir) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
+    Write-AppLog "$($mode): ended with code $code after $([math]::Round(([DateTime]::UtcNow - $S.WorkStart).TotalSeconds, 1)) s"
+    if ($S.Facts.game -and "$($S.Facts.game)".TrimEnd('\') -ne "$($S.Settings.gameDir)".TrimEnd('\')) { $S.Settings.gameDir = $S.Facts.game; Save-Settings }
     if ($mode -eq 'undo') {
         if ($code -eq 0) {
             Remove-Item -LiteralPath (Join-Path $base 'installed.txt') -Force -ErrorAction SilentlyContinue
@@ -2707,7 +2532,6 @@ function Step-Setup {
         0 {
             foreach ($k in $S.StepOrder) { if ($S.Steps[$k].State -ne 'done') { Set-StepState $k 'done' '' } }
             try { [IO.File]::WriteAllText((Join-Path $base 'installed.txt'), (Get-LocalVersion), $utf8NoBom) } catch {}
-            Ensure-Shortcuts
             Show-Ready
         }
         2 {
@@ -2719,7 +2543,7 @@ function Step-Setup {
         default {
             if ($S.Step) { Set-StepState $S.Step 'error' }
             $msg = $(if ($S.Fail) { $S.Fail } else { "The setup stopped unexpectedly (code $code)." })
-            # A file of the setup itself is missing: Try again fetches a fresh copy before it runs the setup.
+            # NEED redownload: a file of the setup itself is missing, so Try again fetches a fresh copy first.
             Show-Problem 'Something went wrong' $msg $(if ($S.Need -eq 'redownload') { 'Start-Download' } else { 'Start-Setup' })
         }
     }
@@ -2729,24 +2553,25 @@ function Do-PickGame {
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
     $dlg.Description = 'Pick the Project Zomboid folder (the one that contains ProjectZomboid64.exe)'
     $dlg.ShowNewFolderButton = $false
-    if ($dlg.ShowDialog() -ne 'OK') { return }
-    $picked = $dlg.SelectedPath
-    if (-not (Test-Path -LiteralPath (Join-Path $picked 'ProjectZomboid64.exe'))) {
+    try {
+        if ($dlg.ShowDialog() -ne 'OK') { return }
+        $picked = $dlg.SelectedPath
+    } finally { $dlg.Dispose() }
+    if (-not (Test-GameDir $picked)) {
         [void][System.Windows.MessageBox]::Show($window, "That folder doesn't contain ProjectZomboid64.exe, so it isn't the game folder.`n`nIn Steam: right-click Project Zomboid > Manage > Browse local files. The folder that opens is the right one.", 'RV Friends', 'OK', 'Warning')
         return
     }
     $S.Settings.gameDir = $picked; Save-Settings
     if ($S.View -and $S.View.Overlay) { $C.GameDirText.Text = $picked } else { Start-Setup }
 }
-# Play was pressed. On a player's PC the app asks Steam to start the game. On the host PC it starts the
-# game itself, the way Host a game does (Start-HostWay). Nothing tells the app whether the person is
-# about to host, and a game that Steam started hosts a server without the mods' Java parts and without
-# the reader for its error messages. On 2026-12-12 a game on the host PC that had been started through
-# Steam (the app's log shows no Host a game for it; most likely it was this Play) was used for hosting,
-# although this screen said to press Host a game for that. So on that PC neither button is the wrong
-# one any more.
+# Host PC: Play starts the game itself, like Host a game. A game Steam started hosts without the mods' Java
+# parts and without the agent, and on 2026-12-12 such a game was used for hosting.
 function Do-Play {
     if ($S.Demo) { return }
+    if ((Test-GameRunning) -and $S.View.PrimaryDo -ne 'Do-Play') {
+        [void][System.Windows.MessageBox]::Show($window, 'Project Zomboid is already running.', 'RV Friends', 'OK', 'Information')
+        return
+    }
     if ($S.IsHost) {
         if ($S.Proc) { return }
         $S.HostFrom = $S.View; $S.HostVia = 'Play'
@@ -2761,7 +2586,6 @@ function Do-Play {
     }
     Show-Playing
 }
-function Do-PlayAnyway { Do-Play }
 function Do-Close { $window.Close() }
 function Do-CopyDetails {
     try { [System.Windows.Clipboard]::SetText((Get-DetailsText)); $C.SecondaryBtn.Content = 'Copied. Paste it in a message to Trevor' }
@@ -2769,19 +2593,45 @@ function Do-CopyDetails {
 }
 function Do-Undo {
     if ($S.Demo -or $S.Proc) { return }
-    $r = [System.Windows.MessageBox]::Show($window, "Put back every file the setup changed?`n`nThe game goes back to how it was before RV Friends. You can't join Trevor's server until you set up again. Your Steam Workshop subscriptions stay.", 'Undo the setup', 'YesNo', 'Question', 'No')
-    if ($r -eq 'Yes') { Do-UndoNow }
+    $S.Asking = $true
+    try { $r = [System.Windows.MessageBox]::Show($window, "Put back every file the setup changed?`n`nThe game goes back to how it was before RV Friends. You can't join Trevor's server until you set up again. Your Steam Workshop subscriptions stay.", 'Undo the setup', 'YesNo', 'Question', 'No') }
+    finally { $S.Asking = $false }
+    if ($r -ne 'Yes') { return }
+    Stop-WebJobs
+    Do-UndoNow
 }
 function Do-UndoNow { Start-Setup -UndoMode }
+function Stop-WebJobs {
+    foreach ($j in @($S.Jobs)) { try { $j.Wc.CancelAsync(); $j.Wc.Dispose() } catch {} }
+    $S.Jobs.Clear()
+}
+function Show-UndoAsk {
+    Show-View @{ Icon = 'settings'; Title = 'Undo the setup'; Body = 'This puts back every file the setup changed, from the backups it made. Your Steam Workshop subscriptions stay.'
+        Cards = @(); Primary = '_Undo the setup...'; PrimaryDo = 'Do-Undo'; Secondary = '_Cancel'; SecondaryDo = 'Start-Check' }
+}
+function Show-InFront {
+    if ($window.WindowState -eq 'Minimized') { $window.WindowState = 'Normal' }
+    if (-not $window.IsActive) { [void]$window.Activate() }
+    # Windows may refuse the keyboard to a program that just started: Topmost on and off still raises the window.
+    if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+}
+function Do-Wake {
+    Show-InFront
+    if ($undoEvent -and $undoEvent.WaitOne(0) -and -not $S.Proc -and -not ($S.View -and $S.View.Overlay)) { Stop-WebJobs; Show-UndoAsk }
+}
 function Ensure-Shortcuts {
-    if (-not (Test-AtHome)) { return }      # running from somewhere else (a test copy): leave shortcuts alone
+    if (-not (Test-AtHome)) { return }      # a test copy somewhere else touches no shortcut
     try {
         $desc = 'Update the RV Friends mod setup, then start Project Zomboid'
-        $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'RV Friends Zomboid.lnk'
+        $menu = Join-Path ([Environment]::GetFolderPath('Programs', 'DoNotVerify')) 'RV Friends Zomboid.lnk'
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($menu))
         Set-Shortcut $menu '' $desc
-        $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'RV Friends Zomboid.lnk'
-        # Once on the desktop (and whenever an older shortcut of ours is there); if the player deletes it, it stays gone.
-        if (-not $S.Settings.desktopLink -or (Test-Path -LiteralPath $desk)) { Set-Shortcut $desk '' $desc; $S.Settings.desktopLink = $true; Save-Settings }
+        $desk = Join-Path ([Environment]::GetFolderPath('Desktop', 'DoNotVerify')) 'RV Friends Zomboid.lnk'
+        # Desktop shortcut: made once, refreshed while it exists; if the player deletes it, it stays gone.
+        if (-not $S.Settings.desktopLink -or (Test-Path -LiteralPath $desk)) {
+            Set-Shortcut $desk '' $desc
+            if (-not $S.Settings.desktopLink) { $S.Settings.desktopLink = $true; Save-Settings }
+        }
     } catch { Add-Detail ("Couldn't create the shortcut: " + $_.Exception.Message) }
 }
 function Open-Guide {
@@ -2789,7 +2639,7 @@ function Open-Guide {
     try { if (Test-Path -LiteralPath $f) { Start-Process notepad.exe -ArgumentList ('"' + $f + '"') } else { Start-Process "$PAGE_URL/blob/$BRANCH/docs/READ%20ME%20FIRST.txt" } } catch {}
 }
 
-# ---------------------------------------------------------------- preview screens (made-up data, nothing is changed)
+# ---- preview screens (made-up data, nothing is changed)
 function Show-Demo($name) {
     $S.Local = '2026.12.12.1'; $S.Remote = '2026.12.20.1'; Set-VersionText
     $S.Notes.Clear(); $S.Facts = @{ items = '449'; mods = '511' }; $S.Need = ''; $S.IsHost = $false
@@ -2851,6 +2701,7 @@ function Show-Demo($name) {
         default    { Show-Welcome }
     }
 }
+# tools\check.ps1 reads the next line by pattern (the names between quotes), so $DEMOS stands on one line.
 $DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hosttests', 'testsask', 'tests', 'hostingtests', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
@@ -2865,13 +2716,11 @@ function Save-Shot($file) {
     try { $enc.Save($fs) } finally { $fs.Dispose() }
 }
 
-# Test run without a person. The plan lists the runs, in turn: bare = the setup helper with no game folder
-# given; download = fetch the repo first, then the same; setup = the helper with the game folder from
-# RVF_TEST_GAME; undo = the undo helper. After each run the screen it ended on is written to the
-# -AutoTest file as  run<number>|<screen title>|<need>|<failure>|<notes shown>.
+# -AutoTest: runs the RVF_TEST_PLAN list (bare, download, setup, undo) without clicks; tools\check.ps1 reads
+# each result line: run<number>|<screen title>|<need>|<failure>|<notes shown>
 $TEST_PLAN = @($(if ($env:RVF_TEST_PLAN) { $env:RVF_TEST_PLAN -split ',' } else { 'bare', 'setup' }) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 function Step-AutoTest {
-    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -gt $TEST_PLAN.Count) { return }
+    if (-not $AutoTest -or $S.Proc -or $S.Jobs.Count -gt 0 -or $S.TestPhase -gt $TEST_PLAN.Count -or ($S.View -and $S.View.WaitForHelper)) { return }
     if ($S.TestPhase -ge 1) {
         [IO.File]::AppendAllText($AutoTest, ("run{0}|{1}|{2}|{3}|{4}`r`n" -f $S.TestPhase, $S.View.Title, $S.Need, $S.Fail, ((@($S.Notes)) -join ' // ')), $utf8NoBom)
         [IO.File]::AppendAllText($AutoTest + '.details.txt', ("==== run $($S.TestPhase)`r`n" + (Get-DetailsText) + "`r`n"), $utf8NoBom)
@@ -2888,16 +2737,20 @@ function Step-AutoTest {
     }
 }
 
-# ---------------------------------------------------------------- wiring
+# ---- wiring
 function Invoke-Safe($what) {
     try { if ($what) { & $what } }
     catch {
         Write-AppLog ("ERROR " + $_.Exception.Message + " line " + $_.InvocationInfo.ScriptLineNumber)
-        try { Add-Detail ("App error: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")"); Show-Problem 'Something went wrong in the app' ($_.Exception.Message) 'Start-Check' } catch { Show-Fatal $_ }
+        try { Add-Detail ("App error: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")"); Show-Problem 'Something went wrong in the app' ($_.Exception.Message) 'Start-Check' } catch { Show-Fatal $_; $window.Close() }
     }
 }
 $C.PrimaryBtn.Add_Click({ Invoke-Safe $S.View.PrimaryDo })
 $C.SecondaryBtn.Add_Click({ Invoke-Safe $S.View.SecondaryDo })
+# The second click of a double-click, or a held Enter, would press the button of the screen the first one opened.
+$C.PrimaryBtn.Add_PreviewMouseLeftButtonDown({ param($src, $ev) if ($ev.ClickCount -gt 1) { $ev.Handled = $true } })
+$C.SecondaryBtn.Add_PreviewMouseLeftButtonDown({ param($src, $ev) if ($ev.ClickCount -gt 1) { $ev.Handled = $true } })
+$window.Add_PreviewKeyDown({ param($src, $ev) if ($ev.IsRepeat -and $ev.Key -eq [System.Windows.Input.Key]::Enter) { $ev.Handled = $true } })
 $C.GuideBtn.Add_Click({ Invoke-Safe 'Show-Guide' })
 $C.SettingsBtn.Add_Click({ Invoke-Safe 'Show-Settings' })
 $C.RecheckBtn.Add_Click({ Invoke-Safe 'Start-Check' })
@@ -2926,7 +2779,10 @@ function Do-StartupBox {
             Set-Shortcut $link '-Background' 'Tells you when an RV Friends update is ready'
         } else { Remove-Item -LiteralPath $link -Force }
         Write-AppLog ('settings: telling you when an update is ready was switched ' + $(if ($isWanted) { 'on' } else { 'off' }))
-    } catch { $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link) }
+    } catch {
+        Write-AppLog ('settings: telling you when an update is ready could not be switched ' + $(if ($isWanted) { 'on' } else { 'off' }) + ': ' + $_.Exception.Message)
+        $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link)
+    }
 }
 $C.StartupBox.Add_Checked({ Invoke-Safe 'Do-StartupBox' })
 $C.StartupBox.Add_Unchecked({ Invoke-Safe 'Do-StartupBox' })
@@ -2934,7 +2790,7 @@ function Step-Zoom($by) {
     if ($by -eq 0) { $S.Settings.zoom = 1.0 } else { $S.Settings.zoom = [math]::Min(1.6, [math]::Max(0.9, [math]::Round($S.Settings.zoom + $by, 2))) }
     Set-Zoom; Save-Settings
 }
-# (Handler arguments are named $src and $ev on purpose: PowerShell ignores case, so $s would hide $S.)
+# Handler arguments are named $src and $ev on purpose: $s would hide $S.
 $window.Add_KeyDown({
     param($src, $ev)
     $key = "$($ev.Key)"
@@ -2952,25 +2808,20 @@ $window.Add_KeyDown({
     }
 })
 $window.Add_SizeChanged({ try { Place-Actions } catch {} })
-# Once the first screen is drawn: make sure the window is really in front of the player. The shortcut and
-# the updater start this process minimised or hidden (to keep PowerShell's console out of sight). On the
-# Windows versions tested that does not reach this window (tools\check.ps1 -Starts), but Windows doesn't
-# promise it, so a window that opened minimised or behind the others is put right here, and noted in the log.
+# The shortcut starts this process minimised or hidden. That shouldn't reach this window (check.ps1 -Starts),
+# but Windows doesn't promise it: a window that opened minimised or behind others is put right and logged.
 $window.Add_ContentRendered({
     try {
         $openedAs = "$($window.WindowState)"; $openedActive = $window.IsActive
-        if ($openedAs -eq 'Minimized') { $window.WindowState = 'Normal' }
-        if (-not $window.IsActive) { [void]$window.Activate() }
-        # Windows sometimes refuses to hand over the keyboard to a program that just started; then at
-        # least put the window on top of the others, so it isn't hiding behind them.
-        if (-not $window.IsActive) { $window.Topmost = $true; $window.Topmost = $false }
+        Show-InFront
         if ($openedAs -eq 'Minimized' -or -not $openedActive) { Write-AppLog "start: the window opened as $openedAs, in front: $openedActive; now in front: $($window.IsActive)" }
+        if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(([DateTime]::UtcNow - (Get-Process -Id $PID).StartTime.ToUniversalTime()).TotalSeconds, 1)) s after this process began" }
     } catch {}
 })
 $window.Add_Closing({
     param($src, $ev)
     if ($S.Closing -or -not $S.Proc -or $S.Proc.HasExited) { return }
-    $r = [System.Windows.MessageBox]::Show($window, "The setup is still working.`n`nClose anyway? It stops waiting for downloads, finishes the step it is on in the background, and carries on the next time you open RV Friends. Steam keeps downloading by itself.", 'RV Friends', 'YesNo', 'Question', 'No')
+    $r = [System.Windows.MessageBox]::Show($window, "The setup is still working.`n`nClose anyway? It stops waiting for downloads, finishes the steps that can be done now in the background, and carries on the next time you open RV Friends. Steam keeps downloading by itself.", 'RV Friends', 'YesNo', 'Question', 'No')
     if ($r -ne 'Yes') { $ev.Cancel = $true; return }
     try { [IO.File]::WriteAllText($S.StopFile, 'stop', $utf8NoBom) } catch {}
 })
@@ -2984,17 +2835,20 @@ $window.Dispatcher.add_UnhandledException({
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(250)
 $timer.Add_Tick({
+    if ($S.Asking) { return }
     try {
         $S.Tick++
-        Step-Web
-        Step-Setup
-        Step-AutoTest
+        if ($S.CheckAtShow) { $S.CheckAtShow = $false; Invoke-Safe 'Start-Check' }
+        if ($wakeEvent -and $wakeEvent.WaitOne(0)) { Invoke-Safe 'Do-Wake' }
+        Invoke-Safe 'Step-Web'
+        Invoke-Safe 'Step-Setup'
+        Invoke-Safe 'Step-AutoTest'
         Place-Actions
         if ($S.Tick % 8 -eq 0 -and $S.View -and -not $S.Proc) {
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
-            elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Start-Setup }
-            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Start-Check }
-            elseif ($S.View.WaitForSteam) { Step-HostSteam }
+            elseif ($S.View.WaitForGameClose -and -not (Test-GameRunning)) { Invoke-Safe 'Start-Setup' }
+            elseif ($S.View.WaitForHelper -and -not (Test-OldHelper)) { Invoke-Safe $S.View.Then }
+            elseif ($S.View.WaitForSteam) { Invoke-Safe 'Step-HostSteam' }
             elseif ($S.View.PrimaryDo -eq 'Do-Install' -and $S.Tick % 16 -eq 0) { Fill-Checks }
         }
     } catch {
@@ -3005,7 +2859,6 @@ $timer.Add_Tick({
 
 try {
     Load-Settings
-    # Icon: next to this file (repo copy) or in the RVFriends folder.
     foreach ($ico in (Join-Path $PSScriptRoot 'rvfriends.ico'), $icoHome) {
         if (-not (Test-Path -LiteralPath $ico)) { continue }
         try {
@@ -3041,10 +2894,7 @@ try {
     else {
         Ensure-Shortcuts
         $timer.Start()
-        if ($Undo) {
-            Show-View @{ Icon = 'settings'; Title = 'Undo the setup'; Body = 'This puts back every file the setup changed, from the backups it made. Your Steam Workshop subscriptions stay.'
-                Cards = @(); Primary = '_Undo the setup...'; PrimaryDo = 'Do-Undo'; Secondary = '_Cancel'; SecondaryDo = 'Start-Check' }
-        } else { Start-Check }
+        if ($Undo) { Show-UndoAsk } else { Start-Check }
     }
     [void]$window.ShowDialog()
 } catch { Show-Fatal $_ }

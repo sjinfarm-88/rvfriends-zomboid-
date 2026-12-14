@@ -1,9 +1,5 @@
--- RVFriends local patch (added 2026-12-06 at Trevor's request, not part of the mod).
--- Switches off the shared panel/doorway discovery sweep (NRE_Scan), which feeds only the
--- call-panel status lights and floor signs. Under Project Viewpoint's 3D camera the status
--- lights are drawn at the wrong screen spot (two white dots sliding along the screen edge),
--- and the sweep cost ~7 ms per tick indoors. Elevators, calling and riding are unaffected.
--- Undo: delete this file.
+-- Local patch, not part of Nick's Rideable Elevators: the setup copies it into that mod's folder.
+-- Scan.suspended is the mod's own switch, read at the top of each sweep step; riding is not affected
 NicksRideableElevators = NicksRideableElevators or {}
 NicksRideableElevators.Scan = NicksRideableElevators.Scan or { panels = {}, signs = {} }
 NicksRideableElevators.Scan.suspended = true

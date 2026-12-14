@@ -1,21 +1,9 @@
--- RVFriends Fixes, part 2: the base game's right-click menu error (42.22.2).
---
--- ISWorldObjectContextMenuLogic.fetch (Java) runs once for every object on the clicked square. When
--- the player carries a tool that can clear ashes, it reads the object's sprite name to look for
--- burnt-floor tiles and calls .equals on it without checking for null. An object whose sprite has no
--- name (and that has no sprite name of its own) then throws a NullPointerException, and the whole
--- right-click menu for that square is lost.
---
--- This file puts a small Lua function in front of that Java function. For an object that would hit
--- the null name, the sprite gets an empty name for the length of the one call (an empty name
--- matches no tile, so the game simply finds "not ashes"), and the name is cleared again straight
--- after. Everything else goes to the game's function untouched.
+-- 42.22.2: fetch (Java) calls .equals on a null sprite name when an ash-clearing tool is carried: the menu is lost
 local TAG = "[RVFriendsFixes] "
 local original = nil
 local reports = 0
 local MAX_REPORTS = 5
 
--- The object's sprite, if the game's ashes check would trip over it; nil otherwise.
 local function namelessSprite(v)
     local sprite = v:getSprite()
     if sprite ~= nil and sprite:getName() == nil and v:getSpriteName() == nil then
@@ -46,10 +34,11 @@ local function guarded(fetch, v, player, doSquare, ...)
         return original(fetch, v, player, doSquare, ...)
     end
     local tilename = fetch.tilename
+    -- An empty name matches no tile; nil and the menu's own tile name go back straight after the call
     sprite:setName("")
     local ok, err = pcall(original, fetch, v, player, doSquare, ...)
     sprite:setName(nil)
-    fetch.tilename = tilename      -- the empty name must not reach the menu's tile name
+    fetch.tilename = tilename
     report(v)
     if not ok then error(err, 0) end
 end
@@ -72,6 +61,5 @@ end
 
 install()
 Events.OnGameStart.Add(function()
-    -- a later file may have put its own function in place; ours stays inside it, nothing to redo
     if original == nil then install() end
 end)

@@ -5,6 +5,14 @@
   - In Viewpoint's settings window on the RVFriends tab: a new switch "Also when aiming from the hip", "Recoil amount" now goes up to 3, and the main switch is now called "Steady recoil"
   - You can still join without this update. You just keep the weak recoil until you install it
   - It is tested outside the game only, so tell Trevor how the kick feels
+2026.12.13.15  A full check of our code: many small fixes in the app, the setup and our mods
+  - Nothing new to download from Steam. Everything here came out of a review of the whole app, the setup and our own mods
+  - The app: Undo also works when its setup files are gone from the PC (it fetches them first). A saved game folder on a drive that isn't plugged in no longer holds the start up. A double-click or a held Enter no longer presses the button of the next screen as well. Opening the app while it is already open brings its window up, also out of the taskbar
+  - It starts a little faster: the window shows before the app asks GitHub for news, and the setup no longer waits 5 seconds when no mod needs an update
+  - "Approve the server's mods for me": unticking it had no effect, the setup approved them anyway. Now it leaves ZombieBuddy's list alone, and tells you how many mods the game will still ask about until every one has your answer
+  - The setup: a Workshop item that Steam can't download (removed or hidden) no longer keeps the setup waiting for good. After about two minutes it carries on and names the item. It never lowers the game's memory when you gave it more than it recommends. Undo works when the game is no longer installed, and keeps other mods' settings in ModOptions.ini
+  - Steam libraries in folders with [ ] or accented letters in their names are found
+  - Careers: a Semi Truck Driver's rig needs 18 clear squares instead of 26, so it fits the truck stops it starts at, and the game no longer hitches every game minute while it looks for room that isn't there. The career start lists the server sends to each joining player are 16 times shorter. On Trevor's server these two take effect once his own copy of the mod is updated
 2026.12.13.14  Clearer iron sights on the M16 rifles and the 1873 rifle and carbine
   - You need this update to join: it changes Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
   - M16A1 with the sights up: the aim point sat on the upper edge of the rear ring. You now look through the middle of the ring, with the tip of the front post in its centre
