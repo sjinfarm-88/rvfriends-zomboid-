@@ -1,0 +1,19 @@
+name: Speed check tool
+on:
+  push:
+    branches: [main]
+    paths: ['tools/speed-check*.ps1', '.github/workflows/speed-check.yml']
+  pull_request:
+    paths: ['tools/speed-check*.ps1', '.github/workflows/speed-check.yml']
+permissions:
+  contents: read
+jobs:
+  sample-sessions:
+    name: The speed check judges sample sessions correctly in Windows PowerShell 5.1
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Judge the sample sessions
+        shell: powershell
+        run: ./tools/speed-check-test.ps1
