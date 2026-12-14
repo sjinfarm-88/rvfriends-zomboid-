@@ -5,6 +5,22 @@
   - A new look-back key, backslash: it shows the view back along the side of your vehicle, from about where the door mirror hangs. Tap it to switch the view on and off, or hold it for a glance. Real working mirrors aren't possible in this setup, so this stands in for them
   - The settings and the key are in Viewpoint's settings window (Delete key) under RVFriends, "Driving view"
   - This is its first version and it hasn't been through a real session yet, so tell Trevor how it looks
+2026.12.13.18  Fixes from a check of every mod on the server list
+  - You need this update: the server's mod list changed, and the fixes below are in our fix mod (RVFriendsFixes), which your game needs as well as the server
+  - We now have a reviewer that reads every mod on the list and looks for mods that overwrite each other and for code the game can't run. These are the first fixes from it
+  - The map grid mod (MGRS) was on the list under a wrong name, so it never loaded. It loads now. Tick CellGrid in the map's options: the map then draws its grid and shows the name of the cell under your mouse, such as AM34. The minimap shows the cell you are in while your mouse is over it. Handy for telling friends where you are
+  - Rolling Refuge's own seat screen and NeatUI Mechanics' changes to the mechanics window were being overwritten by mods that load after them. Both now load later, so they show again
+  - Nuka-Cola: two mods made the same six drinks and the game mixed the two versions. Fallout Food now owns them, and Nuka Cola (Fhersinki) is off the server list. Full and open bottles stay. Fhersinki's empty bottles and bottle caps disappear from the world
+  - Gas masks from Authentic Z come with a filter and the hazmat suits from Special Emergency Vehicles with an air tank, like the game's own. Authentic Z's soda cans take the colour of their drink
+  - A tallow candle from Butchering Animals Plus goes into your hand and gives light when you light it, like the game's own candles
+  - Caustic soda from Butchering Animals Plus is poison again if you eat it, as its poison sign says. Until now eating it did nothing
+  - The plastic welding gun's charge follows its battery: a battery you take out has the charge the gun had, and the gun takes the charge of the battery you put in
+  - Stuffed bell peppers get the nutrition of what went into them
+  - Three vehicle parts are back: the gun rack of the '87 Suburban Offroad Pack, the mudflaps of the '87 Ford B700 buses, and the hidden rear tires of the Airstream Bambi 16 and Flying Cloud 22 trailers. Without those tires the game treated both trailers as having two bare wheels
+  - Washing bandages at a sink: after a right-click near a Mobile Living water tank, clean bandages stopped going back into the bag they came from. They go back again
+  - Making a tire for the 80s pickups asked for three times the materials and made three tires, and an ISO container door asked for twice the materials and made two. Each now takes one set of materials and makes one
+  - Authentic Z's cigars and cigarette holder gave an error when smoked and did not count as smoking. They now work like the game's own cigar
+  - All of this was checked against the game's own code outside the game. None of it has been through a play session yet, so tell Trevor if something here still looks wrong
 2026.12.13.17  Recoil you can feel: a stronger kick, and from the hip too
   - Our new recoil from update 2026.12.13.10 was far too weak in its first real session, and it only worked with the sights up. Both are fixed
   - Why it was weak: it took the size of the kick from a number that the framework under Guns of Marz sets to almost nothing while it runs a gun's fire rate, so those guns barely moved. The kick now comes from the value in each gun's own script, so a carbine kicks a little and a shotgun a lot. Aiming and Strength still soften it

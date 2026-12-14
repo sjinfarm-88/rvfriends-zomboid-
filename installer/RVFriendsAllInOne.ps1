@@ -31,7 +31,7 @@ $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
-    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes' },
+    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
     @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
     @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
