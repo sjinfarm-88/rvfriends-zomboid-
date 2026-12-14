@@ -2779,7 +2779,10 @@ function Do-StartupBox {
             Set-Shortcut $link '-Background' 'Tells you when an RV Friends update is ready'
         } else { Remove-Item -LiteralPath $link -Force }
         Write-AppLog ('settings: telling you when an update is ready was switched ' + $(if ($isWanted) { 'on' } else { 'off' }))
-    } catch { $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link) }
+    } catch {
+        Write-AppLog ('settings: telling you when an update is ready could not be switched ' + $(if ($isWanted) { 'on' } else { 'off' }) + ': ' + $_.Exception.Message)
+        $C.StartupBox.IsChecked = (Test-Path -LiteralPath $link)
+    }
 }
 $C.StartupBox.Add_Checked({ Invoke-Safe 'Do-StartupBox' })
 $C.StartupBox.Add_Unchecked({ Invoke-Safe 'Do-StartupBox' })
