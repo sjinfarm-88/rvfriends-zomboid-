@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import viewpoint.platform.AddonLive;
 import viewpoint.platform.LiveSettings;
 
-/** The mod Recoil & ADS, used only as it offers itself to other mods: its sight call and its Recoil amount setting. */
+/** Recoil & ADS, never patched: the sight call it has for other mods, and its Recoil amount in Viewpoint's settings. */
 final class RecoilAndAds {
     private static final String OWN_RECOIL_AMOUNT = "pvads.recoilAmount";
     private static final double[] sightLine = new double[7];
