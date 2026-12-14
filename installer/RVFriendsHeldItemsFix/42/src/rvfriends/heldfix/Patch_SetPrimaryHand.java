@@ -2,7 +2,7 @@ package rvfriends.heldfix;
 
 import me.zed_0xff.zombie_buddy.Patch;
 
-/** Notes that a caller wants held items on this AnimatedModel (Viewpoint Interface's ModelMirror sets both hands on every copy). */
+// Notes that a caller wants held items on this model (Viewpoint Interface sets both hands on every copy).
 @Patch(className = "zombie.core.skinnedmodel.advancedanimation.AnimatedModel", methodName = "setPrimaryHandModelName")
 public class Patch_SetPrimaryHand {
     @Patch.OnEnter

@@ -9,27 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import zombie.network.CoopMaster;
 
-/**
- * Stand-in for the game with its Host button pressed, for tools\check.ps1 -HostAgent and -HostStart.
- * It hosts through the stand-in CoopMaster and says whether the server got through.
- *
- * Arguments: downloads, bytes of start-up text, seconds to wait, how many times to host,
- * pause in ms inside each download, and (optional) a file to wait for before hosting: a game
- * that sits at its main menu until somebody presses Host. Started with no arguments at all (as
- * the Host a game button starts the game), it takes them from the property standin.args.
- *
- * It also leaves small files in its cache folder (standin.cachedir) that say how far it is:
- * game-pid.txt once Java runs, hosting-N.txt when the Nth server was started. And everything it
- * says is kept in game-says.txt there as well, for a game whose output nobody collects (one
- * that was started by the app's Host a game button).
- *
- * The real game stays open long after its server has started. This stand-in is at its end as
- * soon as its server is, and a game that ends takes the add-on's threads with it, also the
- * one that is still writing down what it read from the server. So before it says that it is
- * done, it stays until the add-on has finished that copy (see readersAtWork).
- */
+/** Stand-in for the game with Host pressed (check.ps1 -HostAgent, -HostStart); hosts through CoopMaster. */
 public class StandInHost {
     public static void main(String[] args) throws Exception {
+        // Arguments: downloads, bytes of start-up text, seconds to wait, times to host, pause in ms per download,
+        // and (optional) a file to wait for before hosting. With no arguments: from the property standin.args.
         String given = String.join(" ", args);
         if (args.length == 0 && System.getProperty("standin.args") != null) {
             args = System.getProperty("standin.args").trim().split("\\s+");
@@ -76,6 +60,8 @@ public class StandInHost {
                 say("RESULT " + t + " finished last=" + CoopMaster.instance.lastStatus);
             }
         }
+        // A game that ends takes the add-on's threads with it, so stay until the add-on has written down all it read
+        // (a real game stays open anyway).
         long stayedFrom = System.currentTimeMillis();
         while (readersAtWork() > 0 && System.currentTimeMillis() - stayedFrom < 30000L) {
             Thread.sleep(20);
@@ -92,11 +78,6 @@ public class StandInHost {
         mark("game-done.txt", "done");
     }
 
-    /**
-     * How many of the add-on's readers are still at work. The add-on reads each server in a
-     * thread named "RVFriends host agent: server <pid>", which ends when the server's error
-     * output has ended and all of it is written down.
-     */
     private static int readersAtWork() {
         int readers = 0;
         for (Thread t : Thread.getAllStackTraces().keySet()) {
@@ -116,7 +97,6 @@ public class StandInHost {
                         StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             }
         } catch (Exception e) {
-            // only a note for the test
         }
     }
 
@@ -127,7 +107,6 @@ public class StandInHost {
                 Files.write(new File(dir, name).toPath(), text.getBytes(StandardCharsets.US_ASCII));
             }
         } catch (Exception e) {
-            // only a note for the test
         }
     }
 }
