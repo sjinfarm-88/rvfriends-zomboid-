@@ -64,7 +64,7 @@ public final class SteadyRecoil {
     }
 
     /** Runs on the render thread, the only one that writes the look. Viewpoint switches itself off for the session
-     *  when anything is thrown while it draws, so nothing may leave this method. */
+     *  when anything is thrown while it draws, which is why everything is caught here. */
     public static void beforeLookIsRead() {
         if (stopped) return;
         try {

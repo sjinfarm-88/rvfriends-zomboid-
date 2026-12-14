@@ -1,16 +1,3 @@
--- RVFriends Fixes, part 1: barricades in Project Viewpoint.
---
--- The game picks a barricade's sprite from its side and material (IsoBarricade.chooseSprite):
---   welded sheet  constructedobjects_01_24 (W) 25 (N) 28 (E) 29 (S), +2 when badly damaged
---   metal bars    constructedobjects_01_55 (W) 53 (N) 52 (E) 54 (S)
---   planks        carpentry_01_0..15 (side and how many planks)
--- Viewpoint draws a model for a sprite when a model pack binds that sprite. The pack in this mod
--- (media/rvf_barricades_3d) binds all 28 of them to pieces that sit just in front of the window or
--- door trim on the barricaded side. The call below is written out in full on purpose: Viewpoint's
--- add-on list finds packs by reading mod Lua for exactly this call, and lists this one as
--- "legacy.RVFriendsFixes". It must stay above the 6282 3D models pack in that list, whose binds for
--- sprites 24 to 27 put the sheet about a tile away from the window.
--- Without Viewpoint this file does nothing.
 local TAG = "[RVFriendsFixes] "
 local done = false
 
@@ -20,6 +7,8 @@ local function register()
             or type(Viewpoint.ModelPacks.register) ~= "function" then
         return
     end
+    -- Viewpoint's add-on list finds a pack by scanning mod Lua for ModelPacks.register and, inside its brackets,
+    -- the manifest path as a quoted string with no other call; a call shaped otherwise is listed only once it has run
     local ok, res = pcall(function()
         return Viewpoint.ModelPacks.register("RVFriendsFixes", "media/rvf_barricades_3d/package.properties")
     end)
