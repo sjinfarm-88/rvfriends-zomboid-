@@ -134,6 +134,7 @@ $OUR_JARS = @{
     'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
     'installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar' = '363095f9d86dfdd9f728eee8107202e865a25de4684896a056a53429b2c593f1'
     'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '0527e38abdab3a50fd60100b0dbd58ed8824603e0e5adf2e5a5cd5023b6b76f7'
+    'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = 'fcf9a2a8d4f71b3e54e9e43973bdf14d63386fcad63c1d353b8f4294576450ef'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'      # the host PC's add-on, see 11
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -1889,7 +1890,12 @@ if ($Helper) {
             Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFriendsRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
             $recoil = @($am | Where-Object { $_.id -eq 'RVFriendsRecoil' })
             Check ($recoil.Count -eq 1 -and $recoil[0].jar_hash -eq $recoilHash -and $recoil[0].decision -eq $true -and @($recoil[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Steady Recoil approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 6) "the second run added nothing twice ($($am.Count) approvals, 6 expected)"
+            $drivingJar = Join-Path $zmods 'RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar'
+            $drivingHash = $OUR_JARS['installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar']
+            Check ((Test-Path -LiteralPath $drivingJar) -and (Hash256 $drivingJar) -eq $drivingHash -and [Array]::IndexOf($ticked, 'RVFriendsDrivingView') -gt [Array]::IndexOf($ticked, 'Viewpoint') -and [Array]::IndexOf($ticked, 'Viewpoint') -ge 0) 'Driving View is in Zomboid\mods, byte for byte, and ticked after Viewpoint'
+            $driving = @($am | Where-Object { $_.id -eq 'RVFriendsDrivingView' })
+            Check ($driving.Count -eq 1 -and $driving[0].jar_hash -eq $drivingHash -and $driving[0].decision -eq $true -and @($driving[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Driving View approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 7) "the second run added nothing twice ($($am.Count) approvals, 7 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'

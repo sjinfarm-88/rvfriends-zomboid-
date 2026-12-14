@@ -94,7 +94,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
     @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
     @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
-    @{ id = 'RVFriendsRecoil';      what = 'recoil with the sights up that stays steady when the game runs slowly' }
+    @{ id = 'RVFriendsRecoil';      what = 'recoil with the sights up that stays steady when the game runs slowly' },
+    @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' }
 )
 # Our own mods that came off the server's list. The setup removes a folder it put there itself (marker
 # file next to it); on the host's PC, or a folder without the marker, it is left as it is.
