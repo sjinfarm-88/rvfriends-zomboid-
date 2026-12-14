@@ -1,4 +1,4 @@
--- Several KI5 mods each write out the same recipe in full, and the game adds every copy's inputs and outputs together.
+-- Several KI5 mods each write out the same recipe in full, and the game adds every copy's inputs, outputs and tags together.
 -- Each recipe named here goes back to one copy: the last one the game read.
 
 local writtenOutByMoreThanOneMod = {
@@ -22,6 +22,7 @@ local function keepLastCopy(recipe)
   recipe:getInputs():clear()
   recipe:getOutputs():clear()
   recipe:getIoLines():clear()
+  recipe:getModTags():clear()
   recipe:Load(recipe:getName(), modAndBodyPairs:get(modAndBodyPairs:size() - 1))
   print("[RVFriendsFixes] recipe " .. recipe:getName() .. ": " .. copies .. " copies read as one")
 end

@@ -6,7 +6,7 @@ for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do
     at[id] = n
 end
 -- The game loads Lua mod by mod in list order: a file sees what the mods above its own have set
-for _, id in ipairs({ "SWMG", "Fletcher", "LetMeDrive" }) do
+for _, id in ipairs({ "SWMG", "Fletcher", "LetMeDrive", "damnlib", "VanillaFoodsExpanded" }) do
     G.check(at[id] ~= nil and at[id] < at.RVFriendsFixes, id .. " is above RVFriendsFixes on the setup's mod list")
 end
 

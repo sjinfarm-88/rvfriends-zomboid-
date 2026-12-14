@@ -1,3 +1,6 @@
+2026.12.13.24  A small tidy-up in our fix mod
+  - Nothing changes in play: our fix mod (RVFriendsFixes 1.5.1) now also reads the tags of the 80s pickup tire and ISO container door recipes as one copy, as it already did with their materials
+  - You can still join without this update
 2026.12.13.22  Small fixes for the tests that start with the game
   - Nothing changes for players: this update is for the PC that hosts
   - They come from a review of the app's code. None of these problems has shown on that PC so far
