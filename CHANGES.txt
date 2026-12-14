@@ -1,6 +1,11 @@
 2026.12.13.24  A small tidy-up in our fix mod
   - Nothing changes in play: our fix mod (RVFriendsFixes 1.5.1) now also reads the tags of the 80s pickup tire and ISO container door recipes as one copy, as it already did with their materials
   - You can still join without this update
+2026.12.13.23  Driving view 1.0.1: it stays out of the game's way if Viewpoint changes
+  - A code review of our driving view add-on (RVFriendsDrivingView) found four places that did not catch their own errors. If a later Viewpoint update ever broke the look-back view, one of them would have kept throwing an error into the game's update of your character on every tick, even after the add-on said it had switched itself off
+  - Those four now do what the rest of the add-on already did: on a problem only the add-on switches off, and Viewpoint and the game carry on as they would without it
+  - Nothing changes in how the see-through trailer, the seat height or the look-back key work today
+  - You can still join without this update
 2026.12.13.22  Small fixes for the tests that start with the game
   - Nothing changes for players: this update is for the PC that hosts
   - They come from a review of the app's code. None of these problems has shown on that PC so far

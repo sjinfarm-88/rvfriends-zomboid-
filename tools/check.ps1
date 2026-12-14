@@ -63,7 +63,7 @@ $OUR_JARS = @{
     'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
     'installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar' = '363095f9d86dfdd9f728eee8107202e865a25de4684896a056a53429b2c593f1'
     'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '400226645738ae3b6e5a4e29a26de4a612b640c853291cfc0cddbc65a5069722'
-    'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = 'fcf9a2a8d4f71b3e54e9e43973bdf14d63386fcad63c1d353b8f4294576450ef'
+    'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = '2bbbebf371f78ad20f342d8a2b8870a479165eebca10bf5c6137d9e6c23311b1'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
