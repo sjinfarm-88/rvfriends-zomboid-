@@ -930,6 +930,10 @@ pause
 echo the stand-in batch file ran
 exit /b 0
 '@
+        $slowTool = @'
+Start-Sleep -Seconds 6
+Write-Output 'the stand-in step that takes six seconds ran'
+'@
         $hsTests = Join-Path $hsDir 'My Tests'
         $hsTools = Join-Path $hsDir 'Test Tools (x86)'
         function Put-Test($id, $title, $more) {
@@ -984,6 +988,12 @@ exit /b 0
             if ($sessionStarts.Count -eq 0) { return '' }
             return $sessionStarts[$sessionStarts.Count - 1].Groups[1].Value
         }
+        function Get-LoggedAt($runnerLog, $text) {
+            foreach ($logLine in @("$runnerLog" -split "`r?`n")) {
+                if ($logLine.Length -gt 21 -and $logLine.Substring(21).StartsWith($text)) { return [DateTime]::ParseExact($logLine.Substring(0, 19), 's', [Globalization.CultureInfo]::InvariantCulture) }
+            }
+            return [DateTime]::MaxValue
+        }
         function Check-GameThatClosesDownSlowly {
             $openGames = @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' })
             if ($openGames.Count -ne 1 -or @(Get-Runners).Count -ne 1) { Bad 'a game that closes down slowly: the game of the case before and the helper for its tests should still be open, and they are not'; return }
@@ -994,7 +1004,7 @@ exit /b 0
             $helperLog = Join-Path $hsTests "logs\$session\runner.log"
             $goneNote = Join-Path $hsTools 'gone.txt'
             $holderNote = Join-Path $hsDir 'exit-holder.txt'
-            $holdMilliseconds = 20000
+            $holdMilliseconds = 30000
             $secondsThatAreNoEarlyExit = 34
             Remove-Item -LiteralPath $goneNote, $holderNote -Force -ErrorAction SilentlyContinue
 
@@ -1028,6 +1038,31 @@ exit /b 0
             $stillHeld = ((Read-WhileWritten $holderNote) -ceq 'holding')
             Check ($helperSawTheEnd -and $helpersNow -eq 1 -and -not $exitStepRan -and $stillHeld) "the helper sees that the game has ended, stays, and keeps the step for the end of the game back while the game is closing down (saw the end: $helperSawTheEnd, helpers: $helpersNow, step ran: $exitStepRan, still held: $stillHeld)"
 
+            $gameLookedUpNow = [Diagnostics.Process]::GetProcessById($game.Id)
+            $handleRead = $gameLookedUpNow.Handle
+            $handleRefusedWith = ''
+            try { [void]$gameLookedUpNow.get_Handle() } catch { $handleRefusedWith = $_.Exception.Message }
+            Check ($handleRefusedWith -and $null -eq $handleRead -and $gameLookedUpNow.StartTime -eq $gameStarted -and $gameLookedUpNow.HasExited -and -not $gameLookedUpNow.WaitForExit(0)) "looked up by its number now, the game is still found, with its start time, exited and its end not signalled. .NET refuses a handle to it, because it has its exit code ($handleRefusedWith), and PowerShell reads that property as nothing instead of raising the error (it read: $(if ($null -eq $handleRead) { 'nothing' } else { $handleRead })), so a helper that starts this late goes on and watches the game by its number"
+            $lateSession = '20260101-000100'
+            $lateLogs = Join-Path $hsTests "logs\$lateSession"
+            $lateHelperLog = Join-Path $lateLogs 'runner.log'
+            $latecomerNote = Join-Path $hsTools 'latecomer.txt'
+            $latePlanFile = Join-Path $hsDir 'plan-of-a-late-helper.json'
+            $lateStepLog = Join-Path $lateLogs 'latecomer-step1.log'
+            $lateStep = [ordered]@{ step = 1; when = 'exit'; after_seconds = 0; limit_seconds = 600; has_limit = $false; runs_until_exit = $false; folder = $hsTools; log = $lateStepLog
+                line = ('"' + $ps + '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + (Join-Path $hsTools 'note.ps1') + '" "latecomer" "' + $lateSession + '" > "' + $lateStepLog + '" 2>&1 < nul') }
+            $lateTest = [ordered]@{ id = 'latecomer'; title = 'A helper that starts late'; sha256 = 'none'; sessions_wanted = 0; carried_game_options = $false; game_java_options = @(); server_java_options = @(); steps = @($lateStep) }
+            $latePlan = [ordered]@{ format = 1; session = $lateSession; button = 'Play'; game_pid = $game.Id; game_started = $gameStarted.ToString('s'); game_started_utc = $gameStarted.ToUniversalTime().ToString('s')
+                game_dir = $hsGame; zomboid_dir = (Join-Path $hsHome 'Zomboid'); tests_dir = $hsTests; logs_dir = $lateLogs; tests = @($lateTest) }
+            Remove-Item -LiteralPath $latecomerNote -Force -ErrorAction SilentlyContinue
+            Put-File $latePlanFile ($latePlan | ConvertTo-Json -Depth 6)
+            Start-Process -FilePath $ps -ArgumentList ($hsArgs + ' -TestRunner "' + $latePlanFile + '"') -WindowStyle Hidden -WorkingDirectory $hsDir
+            $lateHelperSawTheEnd = Wait-Text $lateHelperLog '*the game has ended, * s after it started*' 20
+            Start-Sleep -Seconds 2
+            $lateHelperSaid = Read-WhileWritten $lateHelperLog
+            $lateStepRan = Test-Path -LiteralPath $latecomerNote
+            Check ($lateHelperSawTheEnd -and $lateHelperSaid -notlike '*the game had ended already*' -and -not $lateStepRan -and (Read-WhileWritten $holderNote) -ceq 'holding') "a second helper, started while the game is closing down, finds the game all the same, sees that it has ended, and keeps its own step for the end of the game back too (saw the end: $lateHelperSawTheEnd, its step ran: $lateStepRan, its log: $((($lateHelperSaid.Trim()) -split "`r?`n") -join ' / '))"
+
             $released = $holder.WaitForExit($holdMilliseconds + 30000)
             if (-not $released) { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue }
             $holderSaidLast = Read-WhileWritten $holderNote
@@ -1038,6 +1073,14 @@ exit /b 0
             $exitStepAt = $helperSaid.IndexOf('late step 1 (exit): started')
             $closedDownSeconds = $(if ($helperSaid -match 'the game closed down completely (\d+) s after it was seen to end') { [int]$Matches[1] } else { -1 })
             Check ($goneSaid.StartsWith("gone|$session|") -and $closedDownAt -ge 0 -and $exitStepAt -gt $closedDownAt -and $closedDownSeconds -ge 5) "the step for the end of the game ran only then, after the $closedDownSeconds seconds the game took to close down (it was told: $goneSaid)"
+            $lateHelperSaid = Read-WhileWritten $lateHelperLog
+            $lateClosedDownAt = $lateHelperSaid.IndexOf('the game closed down completely')
+            $lateStepAt = $lateHelperSaid.IndexOf('latecomer step 1 (exit): started')
+            $lateClosedDownSeconds = $(if ($lateHelperSaid -match 'the game closed down completely (\d+) s after it was seen to end') { [int]$Matches[1] } else { -1 })
+            $latecomerSaid = Read-WhileWritten $latecomerNote
+            Check ($lateClosedDownAt -ge 0 -and $lateStepAt -gt $lateClosedDownAt -and $lateClosedDownSeconds -ge 5 -and $latecomerSaid.StartsWith("latecomer|$lateSession|")) "the second helper, too, ran its step only once the game had closed down completely, $lateClosedDownSeconds seconds after it saw the end (it was told: $latecomerSaid)"
+            $latecomerNoteOfTest = Read-TestNote 'latecomer'
+            Check ($latecomerNoteOfTest.last_session.session -ceq $lateSession -and $latecomerNoteOfTest.last_session.game_pid -eq $game.Id -and @($latecomerNoteOfTest.last_session.steps)[0].result -ceq 'ok' -and $latecomerNoteOfTest.last_session.why_not_counted -ceq 'the game never got as far as the world') "its note names that game and a step that went well, and the session does not count for it, because that helper never saw the world ($($latecomerNoteOfTest.last_session.why_not_counted))"
             $lateNote = Read-TestNote 'late'
             $last = $lateNote.last_session
             $endedAt = [DateTime]::MinValue
@@ -1049,7 +1092,7 @@ exit /b 0
             Check ($quietNote.last_session.session -ceq $session -and $quietNote.last_session.counted -eq $true -and $quietNote.sessions_counted -eq 2) "for the other test of this game too ($($quietNote.sessions_counted) counted)"
             $appLog = Read-WhileWritten (Join-Path $hsBase 'app-log.txt')
             Check ($appLog -like "*tests: session $session is over:*it counts for: late, quiet; not for: none*" -and $appLog -notlike '*the helper for a session''s tests stopped*') ('the app''s log tells the same, and has no line about a helper that stopped: ' + (@($appLog -split "`r?`n" | Where-Object { $_ -like "*$session*" -or $_ -like '*helper for a session*' }) -join ' // '))
-            Remove-Item -LiteralPath $holderNote -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $holderNote, $latePlanFile -Force -ErrorAction SilentlyContinue
         }
         function Check-HelperThatStops {
             $session = '20260101-000000'
@@ -1119,6 +1162,7 @@ exit /b 0
             Put-File (Join-Path $hsTools 'note.ps1') $noteTool
             Put-File (Join-Path $hsTools 'recorder.ps1') $recorderTool
             Put-File (Join-Path $hsTools 'note.bat') $batTool
+            Put-File (Join-Path $hsTools 'slow.ps1') $slowTool
             Put-Test 'quiet' 'Quiet log' @{ game_java_options = @('-Xlog:safepoint:file=gclogs/quiet-%p.log') }
             $env:RVF_BASE = $hsBase; $env:USERPROFILE = $hsHome; $env:RVF_BRANCH = 'no-such-branch-for-the-host-test'
             New-Item -Path $steamKey -Force | Out-Null
@@ -1237,7 +1281,8 @@ exit /b 0
                     @{ when = 'start'; run = (Join-Path $hsTools 'note.ps1'); args = @('start', '{logs} and {pid}') },
                     @{ when = 'in-world'; after_minutes = 0.05; run = (Join-Path $hsTools 'recorder.ps1'); runs_until_exit = $true },
                     @{ when = 'in-world'; run = (Join-Path $hsTools 'note.bat'); args = @('in the world') },
-                    @{ when = 'exit'; run = (Join-Path $hsTools 'note.ps1'); args = @('exit', '{session}') }) }
+                    @{ when = 'exit'; after_minutes = 0.25; run = (Join-Path $hsTools 'note.ps1'); args = @('exit', '{session}') },
+                    @{ when = 'exit'; run = (Join-Path $hsTools 'slow.ps1') }) }
             Put-Test 'clash' 'Second memory cleaner' @{ game_java_options = @('-XX:+UseG1GC') }
             Put-Test 'quiet' 'Quiet log' @{ game_java_options = @('-Xlog:safepoint:file=gclogs/quiet-%p.log') }
             Put-Test 'Bad Name' 'A file with a wrong name' @{ game_java_options = @('-Xlog:gc') }
@@ -1322,9 +1367,15 @@ exit /b 0
                     Check ($recPid -gt 0 -and -not (Get-Process -Id $recPid -ErrorAction SilentlyContinue) -and -not (Test-Path -LiteralPath (Join-Path $hsTools 'recorder-ended-by-itself.txt'))) 'the step that runs until the game ends was ended with the game (its program is gone, and it did not get to its own end)'
                     $exitSaid = "" + (Read-All (Join-Path $hsTools 'exit.txt'))
                     Check ($hsSession -and $exitSaid.StartsWith("exit|$hsSession|")) "and the step for the end of the game ran after that (it was told: $exitSaid)"
+                    $helperSaid = "" + $(if ($hsLogs) { Read-All (Join-Path $hsLogs 'runner.log') } else { '' })
+                    $endSeenAt = Get-LoggedAt $helperSaid 'the game has ended, '
+                    $dueAtOnceAt = Get-LoggedAt $helperSaid 'check-all step 5 (exit): started'
+                    $dueLaterAt = Get-LoggedAt $helperSaid 'check-all step 4 (exit): started'
+                    $dueLaterAfter = ($dueLaterAt - $endSeenAt).TotalSeconds
+                    Check ($dueAtOnceAt -lt $dueLaterAt -and $dueLaterAfter -ge 13 -and $dueLaterAfter -le 19) "the two steps for the end of the game run one after another, each at its own time counted from the end: step 5, due at once, first, though it stands after step 4; then step 4, due a quarter of a minute after the end, $dueLaterAfter s after it, and not a quarter of a minute after step 5, which takes six seconds"
                     $allNote = Read-TestNote 'check-all'
                     $stepResults = (@($allNote.last_session.steps | ForEach-Object { "$($_.when)=$($_.result)" }) -join ', ')
-                    Check ($allNote.state -ceq 'done' -and $allNote.sessions_counted -eq 1 -and $allNote.last_session.counted -eq $true -and $allNote.last_session.reached_world -eq $true -and $allNote.last_session.game_pid -eq $hsGamePid -and $stepResults -ceq 'start=ok, in-world=ended with the game, in-world=ok, exit=ok') ("the test's note in the tests folder tells its author all of it: the session counts, with one session wanted the test is done, the world was reached, and what became of each step (state $($allNote.state), $($allNote.sessions_counted) counted, $($allNote.last_session.why_not_counted); steps: $stepResults)")
+                    Check ($allNote.state -ceq 'done' -and $allNote.sessions_counted -eq 1 -and $allNote.last_session.counted -eq $true -and $allNote.last_session.reached_world -eq $true -and $allNote.last_session.game_pid -eq $hsGamePid -and $stepResults -ceq 'start=ok, in-world=ended with the game, in-world=ok, exit=ok, exit=ok') ("the test's note in the tests folder tells its author all of it: the session counts, with one session wanted the test is done, the world was reached, and what became of each step (state $($allNote.state), $($allNote.sessions_counted) counted, $($allNote.last_session.why_not_counted); steps: $stepResults)")
                     $quietNote = Read-TestNote 'quiet'
                     Check ($quietNote.state -ceq 'on' -and $quietNote.sessions_counted -eq 1 -and $quietNote.last_session.game_java_options -ceq 'used') "the test that only writes a log has one session counted too, and stays on for the next one (state $($quietNote.state), $($quietNote.sessions_counted) counted)"
                     $stepPrinted = "" + $(if ($hsLogs) { Read-All (Join-Path $hsLogs 'check-all-step1.log') } else { '' })

@@ -417,7 +417,8 @@ function Get-Tests($gameDir, $sessionName, $record) {
     foreach ($file in $files) {
         $one = Read-TestFile $file.FullName $places
         $status = Read-TestStatus $testsDir $one.Id
-        $one.Counted = $(if ("$($status['file_sha256'])" -eq $one.Sha) { [int]$status['sessions_counted'] } else { 0 })
+        $hasCountForThisFile = ("$($status['file_sha256'])" -eq $one.Sha)
+        $one.Counted = $(if ($hasCountForThisFile) { [int]$status['sessions_counted'] } else { 0 })
         $answer = $answers.tests[$one.Id]
         $said = ($answer -and $answer.sha256 -eq $one.Sha)
         $one.State = ''; $one.Why = ''
@@ -431,7 +432,8 @@ function Get-Tests($gameDir, $sessionName, $record) {
         else { $one.State = 'on' }
         if (-not $one.Title) { $one.Title = $one.File }
         if ($record) {
-            $want = @{ title = $one.Title; file_sha256 = $one.Sha; state = $one.State; why = $one.Why; sessions_wanted = $one.Sessions; sessions_counted = $one.Counted }
+            $want = @{ title = $one.Title; file_sha256 = $one.Sha; state = $one.State; why = $one.Why; sessions_wanted = $one.Sessions }
+            if (-not $hasCountForThisFile) { $want.sessions_counted = 0 }
             $differs = $false
             foreach ($name in @($want.Keys)) { if ("$($status[$name])" -cne "$($want[$name])") { $differs = $true } }
             if ($differs) { try { Save-TestStatus $testsDir $one.Id $want } catch {} }
@@ -771,12 +773,13 @@ function Get-WholeSecondsBetween($from, $to) {
         return [int][math]::Round($seconds)
     } catch { return 0 }
 }
+# For a game that already has its exit code .NET refuses the handle, and PowerShell reads that as $null, not as an error (docs\MAINTAINING.md).
 function Hold-ProcessHandle($process) { [void]$process.Handle }
-function Get-ProcessStartedAt($processId, $startedAt) {
+function Get-ProcessStartedAt($processId, $startedAtUtc) {
     try {
         $process = [Diagnostics.Process]::GetProcessById([int]$processId)
         Hold-ProcessHandle $process
-        $startsApartSeconds = [math]::Abs(($process.StartTime - $startedAt).TotalSeconds)
+        $startsApartSeconds = [math]::Abs(($process.StartTime.ToUniversalTime() - $startedAtUtc).TotalSeconds)
         if ($startsApartSeconds -gt $TESTS_SAME_PROCESS_START_SLACK_SEC) { return $null }
         return $process
     } catch { return $null }
@@ -784,9 +787,11 @@ function Get-ProcessStartedAt($processId, $startedAt) {
 # HasExited turns true when the exit code is set; only WaitForExit waits for the real end (docs\MAINTAINING.md).
 function Wait-GameFullyExited($game) {
     $waited = [Diagnostics.Stopwatch]::StartNew()
-    try { $hasFullyExited = [bool]$game.WaitForExit($TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC * 1000) } catch { $hasFullyExited = $true }
+    $waitError = $null
+    try { $hasFullyExited = [bool]$game.WaitForExit($TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC * 1000) } catch { $hasFullyExited = $false; $waitError = $_.Exception }
     $waitedSeconds = [int][math]::Round($waited.Elapsed.TotalSeconds)
     if ($hasFullyExited) { Write-RunnerLog "the game closed down completely $waitedSeconds s after it was seen to end" }
+    elseif ($waitError) { Write-RunnerLog "whether the game has closed down completely could not be seen ($(Get-PlainText "$($waitError.Message)" 200)): the steps for its end run now" }
     else { Write-RunnerLog "the game has not closed down completely $waitedSeconds s after it was seen to end: the steps for its end run now" }
 }
 function Get-StepNotes($steps, $testId) {
@@ -826,21 +831,21 @@ function Invoke-TestRunner($planFile) {
                 if (-not $planStep) { continue }
                 [void]$steps.Add(@{ Test = "$($planTest.id)"; Number = [int]$planStep.step; When = "$($planStep.when)"; AfterSec = [double]$planStep.after_seconds; LimitSec = [double]$planStep.limit_seconds
                                     HasLimit = [bool]$planStep.has_limit; UntilExit = [bool]$planStep.runs_until_exit; Folder = "$($planStep.folder)"; Log = "$($planStep.log)"; Line = "$($planStep.line)"
-                                    State = 'waiting'; Proc = $null; StartedAt = $null; Result = 'not reached'; Good = $false; ExitCode = $null; Seconds = 0 })
+                                    State = 'waiting'; Proc = $null; StartedAt = $null; Result = 'not reached'; Good = $false; ExitCode = $null; Seconds = 0; PlanOrder = $steps.Count })
             }
         }
         Write-RunnerLog "session $($plan.session): the game (process $($plan.game_pid)) was started with $($plan.button) at $(Get-TimeText $plan.game_started); tests: $((@($plan.tests | ForEach-Object { $_.id }) -join ', ')); $($steps.Count) step(s)"
-        $game = Get-ProcessStartedAt $plan.game_pid $gameStart
+        $game = Get-ProcessStartedAt $plan.game_pid $gameStartUtc
         if (-not $game) { Write-RunnerLog 'the game had ended already when this helper looked for it' }
         $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStartUtc; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
         $worldAt = $null; $gameEnd = $null; $tooLong = $false
-        $giveUpAt = (Get-Date).AddHours($TESTS_RUNNER_HOURS)
+        $helperRuns = [Diagnostics.Stopwatch]::StartNew()
         while ($true) {
             $now = Get-Date
             $gone = $true
             if ($game) { try { $gone = $game.HasExited } catch { $gone = $true } }
             if ($gone) { $gameEnd = $now; break }
-            if ($now -gt $giveUpAt) { $tooLong = $true; $gameEnd = $now; break }
+            if ($helperRuns.Elapsed.TotalHours -ge $TESTS_RUNNER_HOURS) { $tooLong = $true; $gameEnd = $now; break }
             if (-not $worldAt -and (Read-ConsoleTail $tail)) {
                 $worldAt = $now
                 Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStartUtc $now) s after the game started)"
@@ -853,6 +858,7 @@ function Invoke-TestRunner($planFile) {
             }
             Start-Sleep -Milliseconds 1000
         }
+        $sinceGameEnd = [Diagnostics.Stopwatch]::StartNew()
         $gameSeconds = Get-WholeSecondsBetween $gameStartUtc $gameEnd
         $early = (-not $tooLong -and $gameSeconds -lt $TESTS_EARLY_EXIT_SEC)
         Write-RunnerLog $(if ($tooLong) { "the game is still open after $TESTS_RUNNER_HOURS hours: this helper ends its steps and stops" } else { "the game has ended, $gameSeconds s after it started" })
@@ -881,10 +887,11 @@ function Invoke-TestRunner($planFile) {
             }
         }
         if (-not $tooLong) {
-            $exitSteps = @($steps | Where-Object { $_.State -eq 'waiting' -and $_.When -eq 'exit' })
+            $exitSteps = @($steps | Where-Object { $_.State -eq 'waiting' -and $_.When -eq 'exit' } | Sort-Object { $_.AfterSec }, { $_.PlanOrder })
             if ($game -and $exitSteps.Count -gt 0) { Wait-GameFullyExited $game }
             foreach ($step in $exitSteps) {
-                if ($step.AfterSec -gt 0) { Start-Sleep -Milliseconds ([int]($step.AfterSec * 1000)) }
+                $secondsUntilDue = $step.AfterSec - $sinceGameEnd.Elapsed.TotalSeconds
+                if ($secondsUntilDue -gt 0) { Start-Sleep -Milliseconds ([int]($secondsUntilDue * 1000)) }
                 Start-TestStep $step $plan
                 while ($step.State -eq 'running') { Start-Sleep -Milliseconds 500; Watch-TestStep $step }
             }
