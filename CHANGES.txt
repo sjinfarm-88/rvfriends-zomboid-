@@ -1,9 +1,15 @@
-2026.12.13.20  Small fixes for the tests that start with the game
+2026.12.13.22  Small fixes for the tests that start with the game
   - Nothing changes for players: this update is for the PC that hosts
   - They come from a review of the app's code. None of these problems has shown on that PC so far
   - A step for the end of the game now starts its set time after the game ended, also when another such step ran before it, and steps that are due sooner run first
   - An app window that is open while a session ends can no longer undo that session's count
   - A change of the clock, such as the end of summer time, no longer moves the helper's timing
+2026.12.13.21  Flashlights, lanterns, candles and gloves show their 3D models again
+  - Some items had no 3D model: nothing showed in your hand, and on the ground they lay as a flat picture. It happens when two mods (or a mod and the game) both describe the same model: the game keeps the last one but loses its name. Our fix mod (RVFriendsFixes 1.5.0) gives those items the name back
+  - On our list that is 87 items, among them flashlights, the pen light, hurricane and propane lanterns, candles, ammo straps and 41 kinds of gloves on the ground
+  - With Detailed Vanilla Models on the list, flashlights, lanterns and candles now show its more detailed models, which never showed before
+  - You can still join without this update. You just keep seeing those items without their models until you install it
+  - It was checked against the game's own code outside the game and has not been played yet, so tell Trevor if one of these items still looks wrong
 2026.12.13.19  Easier to see while driving: see-through trailers, a higher seat and a look-back key
   - You need this update to join: our new mod RVFriendsDrivingView is on the server list, and the app installs it for you
   - In third person, a trailer that gets between the camera and your truck turns see-through around your vehicle, so you can see the truck and the road. It works while Viewpoint's "Models near the camera dissolve" setting is on
