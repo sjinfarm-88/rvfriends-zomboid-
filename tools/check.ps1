@@ -2196,7 +2196,7 @@ if ($HostAgent) {
         }
         try {
             foreach ($n in $haKeep.Keys) { [Environment]::SetEnvironmentVariable($n, $null) }
-            Write-Host '11. The host agent: the hosted server must not stop on its own unread error messages'
+            Write-Host 'The host agent: the hosted server must not stop on its own unread error messages'
             Note ('Java kit: ' + $haJdk)
 
             $code = Run-Tool $haTools.javac ('--release 17 -Xlint:all -d "' + (Join-Path $haBuilt 'classes') + '" "' + (Join-Path $haSource 'src\rvfriends\hostagent\HostAgent.java') + '"') (Join-Path $haDir 'javac-agent.txt') 180
