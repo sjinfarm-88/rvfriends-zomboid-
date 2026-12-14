@@ -1,10 +1,17 @@
-2026.12.13.12  Recoil you can feel: a stronger kick, and from the hip too
-  - The new recoil from the last update was far too weak in its first real session, and it only worked with the sights up. Both are fixed
+2026.12.13.17  Recoil you can feel: a stronger kick, and from the hip too
+  - Our new recoil from update 2026.12.13.10 was far too weak in its first real session, and it only worked with the sights up. Both are fixed
   - Why it was weak: it took the size of the kick from a number that the framework under Guns of Marz sets to almost nothing while it runs a gun's fire rate, so those guns barely moved. The kick now comes from the value in each gun's own script, so a carbine kicks a little and a shotgun a lot. Aiming and Strength still soften it
   - Shots from the hip kick now as well, not only shots with the sights up. From the hip Viewpoint's own camera and weapon recoil play on top, as before
   - In Viewpoint's settings window on the RVFriends tab: a new switch "Also when aiming from the hip", "Recoil amount" now goes up to 3, and the main switch is now called "Steady recoil"
   - You can still join without this update. You just keep the weak recoil until you install it
   - It is tested outside the game only, so tell Trevor how the kick feels
+2026.12.13.14  Clearer iron sights on the M16 rifles and the 1873 rifle and carbine
+  - You need this update to join: it changes Trevor's fix mod (RVFriendsFixes), and every player's game needs the same copy
+  - M16A1 with the sights up: the aim point sat on the upper edge of the rear ring. You now look through the middle of the ring, with the tip of the front post in its centre
+  - M16A2 and M16A3: the aim point was inside the ring but above its middle. It is centred the same way
+  - 1873 lever-action rifle and short carbine with the sights up: the eye sat right behind the hammer, which filled the view under the aim point and covered it each time the lever was worked. The eye is now further back and a little higher, so the front blade stands clear above the rear sight and the hammer stays below the aim point
+  - Only the view with the sights up changes. Nothing of Guns of Marz or Recoil & ADS was changed: the new eye positions go in through a call Recoil & ADS offers other mods
+  - The new positions were worked out from the gun models, two screenshots and the game's log and have not been played yet, so tell Trevor how the sights look
 2026.12.13.11  Fix: Semi Truck Drivers made before the trailer fix get their container boxes
   - You need this update to join
   - A Semi Truck Driver who started before 2026.12.13.7 has a container trailer with no boxes on it. That update was meant to load the boxes the next time the driver stands near their truck with its key, but it stopped with an error every game minute before it looked at any truck. It now works through the trucks properly
