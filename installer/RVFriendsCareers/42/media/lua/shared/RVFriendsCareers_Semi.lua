@@ -1,11 +1,8 @@
----@diagnostic disable: undefined-global
--- RVFriendsCareers: Semi Truck Driver (rvfriendscareers:rvf_semidriver). 42.22.2, W900 Semi-Truck (rSemiTruck).
--- Start sites = the W900 mod's own truck and trailer lots (rSemiTruck common/media/mapszones/Muldraugh, KY/
--- tsarzones.lua, truckparkinglot / bigtrailerparkinglot), one square per lot (the largest zone's centre).
 require "RVFriendsCareers_Spawn"
 local R = RVFCareers
 local KEY = "rvf_semidriver"
 
+-- Start sites: the W900 mod's own truck and trailer lots (its tsarzones.lua), one square per lot
 R.SEMI_SITES = {
     { 11864, 9805, 0, "T 1" },
     { 11729, 9636, 0, "T Mul JD" },
@@ -45,32 +42,20 @@ R.SEMI_SITES = {
 
 R.registerStart(KEY, R.SEMI_SITES)
 
--- Trailer: set by Trevor's pick on the design card (Container or Dry Van).
-R.SEMI_TRAILER = R.SEMI_TRAILER or "Base.SemiTrailerContainer"
+R.SEMI_TRAILER = "Base.SemiTrailerContainer"
 
 R.registerVehicle(KEY, {
     script = "Base.SemiTruck",
     trailer = R.SEMI_TRAILER,
     hitch = { "trailerTruck", "trailerTruck" },
-    length = 26, width = 4,
+    length = 18, width = 4,
     fill = function(truck, trailer, player) R.loadContainers(trailer) end,
     message = "Your rig is parked nearby. Keys are in your pocket.",
 })
 
-local function add(inv, fullType, n)
-    local out = {}
-    for _ = 1, n or 1 do
-        local ok, item = pcall(function() return inv:AddItem(fullType) end)
-        if ok and item then out[#out + 1] = item end
-    end
-    return out
-end
+local add = R.add
 
--- Long Hauler is HydeCo Job Fair's trait (hydecojobfair:longhauler, "tires a third more slowly while in a
--- vehicle"; its effect lives in HydeCoJobFair_Traits.lua and checks only that the character has the trait).
--- Given here, in OnNewGame on single player or the server, the way Job Fair adds its own swapped traits
--- (HydeCoJobFair_Start.lua S.swapTraits): getCharacterTraits():add before the character is saved and sent.
--- Skipped when Job Fair is not loaded. A character saved with it needs Job Fair on that world's list for good.
+-- Long Hauler is HydeCo Job Fair's trait; a character saved with it needs Job Fair on that world's list for good
 R.LONG_HAULER = "hydecojobfair:longhauler"
 
 function R.giveLongHauler(player)
@@ -84,7 +69,16 @@ function R.giveLongHauler(player)
     return ok
 end
 
+R.REPAIR_DONE = "RVFriendsCareers_repairDone"
+
+local function repairDone()
+    if not (ModData and ModData.getOrCreate) then return nil end
+    return ModData.getOrCreate(R.REPAIR_DONE)
+end
+
 R.registerKit(KEY, function(player)
+    local done = repairDone()
+    if done then done[R.playerKey(player)] = true end
     R.giveLongHauler(player)
     local inv = player:getInventory()
     local box = add(inv, "Base.Toolbox_Mechanic")[1]
@@ -94,25 +88,14 @@ R.registerKit(KEY, function(player)
                          "Base.ElectricWire", "Base.ElectronicsScrap", "Base.DuctTape" }) do
         add(into, t)
     end
-    for _, t in ipairs({ "Base.CarBatteryCharger", "Base.HandTorch", "Base.WalkieTalkie2" }) do
+    for _, t in ipairs({ "Base.CarBatteryCharger", "Base.HandTorch", "Base.WalkieTalkie2", "Base.JerryCan",
+                         "Base.Hat_BaseballCapKY" }) do
         add(inv, t)
     end
-    local can = add(inv, "Base.JerryCan")[1]
-    pcall(function()
-        -- B42 fluid containers: fill with petrol when the API is there
-        local fc = can and can:getFluidContainer()
-        if fc then fc:addFluid(FluidType.Petrol, fc:getCapacity()) end
-    end)
-    add(inv, "Base.Hat_BaseballCapKY")
 end)
 
--- ========================================================== container boxes
--- The W900 Container Trailer is a bare chassis on its own: its three box compartments
--- (TruckBedContainer_1..3) spawn uninstalled (lua create = ATATuning.Create.Chance0), and the boxes
--- normally come from loading a standalone W900_Container onto it. "Installed" just means each part
--- holds the marker item Base.LightBulb. This does what the W900 mod's own server command does
--- (MSW_Common_Commands.lua Commands.loadContainer: setContainerPartsInstalled + applyTrailerContainerSkinModels
--- + updateSkin/updatePartStats/updateTotalMass + its payload mass cap), minus moving cargo from a box.
+-- The W900 container trailer spawns as a bare chassis. A box counts as installed when its part holds the
+-- marker item Base.LightBulb, which is what the W900 mod's own Commands.loadContainer sets
 local CONTAINER_TRAILER = "Base.SemiTrailerContainer"
 local CONTAINER_PARTS = { "TruckBedContainer_1", "TruckBedContainer_2", "TruckBedContainer_3" }
 R.CONTAINER_DONE = "rvfContainersLoaded"
@@ -122,7 +105,8 @@ function R.loadContainers(trailer)
     local okS, name = pcall(function() return trailer:getScript():getFullName() end)
     if not okS or name ~= CONTAINER_TRAILER then return false end
     local md = trailer:getModData()
-    if md.w900ContainerUnloaded or md[R.CONTAINER_DONE] then return false end   -- the player unloaded it, or done
+    -- w900ContainerUnloaded is set by the W900 mod when the player takes the boxes off
+    if md.w900ContainerUnloaded or md[R.CONTAINER_DONE] then return false end
     local first = trailer:getPartById(CONTAINER_PARTS[1])
     if first and first:getInventoryItem() then md[R.CONTAINER_DONE] = true; return false end
     for _, id in ipairs(CONTAINER_PARTS) do
@@ -135,10 +119,8 @@ function R.loadContainers(trailer)
             end
         end
     end
-    pcall(function() trailer:updatePartStats() end)
     pcall(function() if W900ContainerVisual and W900ContainerVisual.applyForVehicle then W900ContainerVisual.applyForVehicle(trailer, true) end end)
     pcall(function() trailer:updateSkin() end)
-    pcall(function() trailer:updateTotalMass() end)
     pcall(function()
         if MSW_MassUtil and MSW_MassUtil.isTargetVehicle and MSW_MassUtil.isTargetVehicle(trailer) then
             local factor = 0.65
@@ -156,38 +138,27 @@ function R.loadContainers(trailer)
     return true
 end
 
--- Repair for drivers made before this fix (their trailer came as a bare chassis): once a minute, on the
--- authority, a Semi Truck Driver near a W900 sleeper whose key they carry gets the boxes loaded on the
--- container trailer that truck is towing. Only that exact trailer, only if never unloaded, only once.
+-- Drivers made before 2026.12.13.7 got the bare chassis: the trailer they tow gets its boxes once
 function R.repairDriverTrailers()
     if not R.authority() then return end
-    local cell = getCell and getCell() or nil
-    if not cell then return end
-    local drivers = {}
-    local list = (isServer and isServer() and getOnlinePlayers) and getOnlinePlayers() or nil
-    if list then
-        for i = 0, list:size() - 1 do drivers[#drivers + 1] = list:get(i) end
-    else
-        for i = 0, (getNumActivePlayers and getNumActivePlayers() or 1) - 1 do
-            local p = getSpecificPlayer(i); if p then drivers[#drivers + 1] = p end
-        end
-    end
-    local cellVehicles = cell:getVehicles()
-    if not cellVehicles then return end
-    local vehicles = ArrayList.new()
-    vehicles:addAll(cellVehicles)
-    for _, player in ipairs(drivers) do
-        if R.professionKey(player) == KEY then
-            for i = 0, vehicles:size() - 1 do
-                local v = vehicles:get(i)
-                local ok, match = pcall(function()
+    local done, cell = repairDone(), getCell and getCell() or nil
+    if not (done and cell) then return end
+    for _, player in ipairs(R.players()) do
+        local pk = R.playerKey(player)
+        if not done[pk] and R.professionKey(player) == KEY then
+            -- getVehicles() is a Java Set: it has iterator() and no get(i)
+            local it = cell:getVehicles():iterator()
+            while not done[pk] and it:hasNext() do
+                local v = it:next()
+                local ok, boxed = pcall(function()
                     if v:getScript():getFullName() ~= "Base.SemiTruck" then return false end
-                    local t = v:getVehicleTowing()
-                    if not t or t:getModData()[R.CONTAINER_DONE] then return false end
+                    local trailer = v:getVehicleTowing()
+                    if not trailer then return false end
                     if math.abs(v:getX() - player:getX()) > 60 or math.abs(v:getY() - player:getY()) > 60 then return false end
-                    return player:getInventory():haveThisKeyId(v:getKeyId()) ~= nil
+                    if player:getInventory():haveThisKeyId(v:getKeyId()) == nil then return false end
+                    return trailer:getModData()[R.CONTAINER_DONE] or R.loadContainers(trailer)
                 end)
-                if ok and match then R.loadContainers(v:getVehicleTowing()) end
+                if ok and boxed then done[pk] = true end
             end
         end
     end

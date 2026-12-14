@@ -17,20 +17,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * RV Friends host agent.
- *
- * Project Zomboid's in-game Host starts the server as a child process
- * (zombie.network.CoopMaster.launchServer) and reads the child's standard
- * output, but never its standard error. On Windows that error pipe holds
- * 4120 bytes. Once the server has written that much to it, the next write
- * waits for ever and the server stops (seen as the Host screen staying on
- * "Downloaded X of Y").
- *
- * This agent does the one thing the game leaves out: it reads the hosted
- * server's error output to the end, and keeps a copy next to
- * coop-console.txt. It changes no class and no file of the game.
- */
+// Runs inside the game. The game never reads its hosted server's error output; once Windows holds
+// 4120 unread bytes the server's next write waits for ever. This reads it and keeps a copy.
 public final class HostAgent {
     public static final String VERSION = "1.0.0";
 
@@ -39,7 +27,7 @@ public final class HostAgent {
     private static final String OUT_NAME = "coop-server-stderr.txt";
     private static final String TIMES_NAME = "coop-server-stderr-times.txt";
     private static final long KEEP_PER_SERVER = 512L * 1024L;
-    private static final long FRESH_FILE_ABOVE = 4L * 1024L * 1024L;
+    private static final long FRESH_FILE_ABOVE = 4L * 1024L * 1024L; // a larger copy file starts again from empty
     private static final int GIVE_UP_AFTER_LOOKS = 60;
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
@@ -112,7 +100,6 @@ public final class HostAgent {
             } catch (InterruptedException e) {
                 return;
             } catch (Throwable ignored) {
-                // keep watching
             }
         }
     }
@@ -189,8 +176,6 @@ public final class HostAgent {
         reader.start();
     }
 
-    // ---- the copy on disk ------------------------------------------------
-
     private static File outDir() {
         String option = outDirOption;
         if (option != null && !option.isEmpty()) {
@@ -209,7 +194,6 @@ public final class HostAgent {
                 return new File((String) dir);
             }
         } catch (Throwable ignored) {
-            // fall through
         }
         File home = new File(System.getProperty("user.home", "."), "Zomboid");
         if (home.isDirectory()) {
