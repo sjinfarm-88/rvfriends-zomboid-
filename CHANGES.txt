@@ -1,3 +1,8 @@
+2026.12.13.23  Driving view 1.0.1: it stays out of the game's way if Viewpoint changes
+  - A code review of our driving view add-on (RVFriendsDrivingView) found four places that did not catch their own errors. If a later Viewpoint update ever broke the look-back view, one of them would have kept throwing an error into the game's update of your character on every tick, even after the add-on said it had switched itself off
+  - Those four now do what the rest of the add-on already did: on a problem only the add-on switches off, and Viewpoint and the game carry on as they would without it
+  - Nothing changes in how the see-through trailer, the seat height or the look-back key work today
+  - You can still join without this update
 2026.12.13.21  Flashlights, lanterns, candles and gloves show their 3D models again
   - Some items had no 3D model: nothing showed in your hand, and on the ground they lay as a flat picture. It happens when two mods (or a mod and the game) both describe the same model: the game keeps the last one but loses its name. Our fix mod (RVFriendsFixes 1.5.0) gives those items the name back
   - On our list that is 87 items, among them flashlights, the pen light, hurricane and propane lanterns, candles, ammo straps and 41 kinds of gloves on the ground
