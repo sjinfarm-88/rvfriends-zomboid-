@@ -181,12 +181,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        Workshop, and it's on the server's mod list, so every player needs
        it. Undo removes it;
      mods\RVFriendsRecoil: our own small ZombieBuddy add-on from the
-       download. It supplies the recoil for shots with Recoil & ADS's
-       sights up, and that recoil stays steady however slowly the game
-       runs. It keeps Recoil & ADS's own "Recoil amount" at 0 so the two
-       don't add up, and changes no file of that mod. It's on the server's
-       mod list, so every player needs it. Its source code is in the same
-       folder. Undo removes it;
+       download. It supplies the recoil for your own shots, from the hip
+       and with Recoil & ADS's sights up, and that recoil stays steady
+       however slowly the game runs. It keeps Recoil & ADS's own "Recoil
+       amount" at 0 so the two don't add up, and changes no file of that
+       mod. It's on the server's mod list, so every player needs it. Its
+       source code is in the same folder. Undo removes it;
      mods\RVFriendsDrivingView: our own small ZombieBuddy add-on from the
        download. It makes it easier to see while driving under Viewpoint:
        a trailer that hides your vehicle from the third-person camera

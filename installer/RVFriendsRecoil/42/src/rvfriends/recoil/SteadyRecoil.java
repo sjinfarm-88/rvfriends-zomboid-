@@ -3,13 +3,18 @@ package rvfriends.recoil;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Random;
 
+import viewpoint.core.View;
 import viewpoint.input.Look;
 import zombie.GameTime;
 import zombie.characters.IsoGameCharacter;
 import zombie.characters.IsoPlayer;
+import zombie.characters.skills.PerkFactory;
+import zombie.inventory.InventoryItem;
 import zombie.inventory.types.HandWeapon;
+import zombie.inventory.types.WeaponPart;
+import zombie.scripting.objects.Item;
 
-/** Recoil with Recoil & ADS's sights up: the kick turns Viewpoint's look, so gun, sights and bullet go with it. */
+/** Recoil for the player's own shots: the kick turns Viewpoint's look, so gun, sights and bullet go with it. */
 public final class SteadyRecoil {
     private static final String TAG = "[RVFriendsRecoil] ";
     private static final long CHECK_SETTING_EVERY_NANOS = 1_000_000_000L;
@@ -26,8 +31,8 @@ public final class SteadyRecoil {
 
     static void loaded(String version) {
         try {
-            say(version + " loaded: steady recoil with the sights up is " + (Settings.ON.get() ? "on" : "off")
-                + ", amount " + Settings.AMOUNT.get() + ".");
+            say(version + " loaded: steady recoil is " + (Settings.ON.get() ? "on" : "off") + ", amount "
+                + Settings.AMOUNT.get() + ", from the hip " + (Settings.FROM_THE_HIP.get() ? "too" : "not") + ".");
         } catch (Throwable problem) {
             stop("loading", problem);
         }
@@ -39,28 +44,47 @@ public final class SteadyRecoil {
         try {
             if (!Settings.ON.get()) return;
             HandWeapon gun = shooter.getUseHandWeapon();
-            String missing = gun == null ? "no gun in hand" : whatIsMissing();
+            boolean sightsUp = gun != null && RecoilAndAds.sightsAreUp();
+            String missing = gun == null ? "no gun in hand" : whatIsMissing(sightsUp);
             if (missing != null) {
                 Trace.noKick(missing);
                 return;
             }
-            int recoilDelay = gun.getRecoilDelay(shooter);
-            boolean autoFire = "Auto".equals(gun.getFireMode());
-            double up = Kick.climbDegrees(recoilDelay, autoFire) * Settings.AMOUNT.get();
+            double recoilDelay = recoilDelayFromScript(gun);
+            boolean rapidFire = Kick.rapidFire(gun.getFireMode());
+            double kick = Kick.climbDegrees(recoilDelay, shareOf(shooter, gun), rapidFire) * Settings.AMOUNT.get();
+            double up = Math.min(Climb.MOST_RISING, kick);
             if (!(up > 0)) return;
             double sideways = Kick.driftDegrees(up, random);
             climb.kick(sideways, up, Settings.SHARE_RETURNED.get());
-            Trace.kick(gun.getFullType(), recoilDelay, autoFire, sideways, up, Math.toDegrees(Look.pitch));
+            Trace.kick(gun, sightsUp, recoilDelay, rapidFire, sideways, up, Math.toDegrees(Look.pitch));
         } catch (Throwable problem) {
             stop("a shot", problem);
         }
     }
 
-    private static String whatIsMissing() throws ReflectiveOperationException {
+    private static String whatIsMissing(boolean sightsUp) throws ReflectiveOperationException {
+        if (!View.enabled) return "Viewpoint's 3D view is off";
         if (!RecoilAndAds.isThere()) return "Recoil & ADS's sight call pvads.Sight.ray was not found";
-        if (!RecoilAndAds.sightsAreUp()) return "the sights are not up";
         if (!RecoilAndAds.ownRecoilIsOff()) return "Recoil & ADS's own Recoil amount is not 0";
+        if (!sightsUp && !Settings.FROM_THE_HIP.get()) return "the sights are not up, and recoil from the hip is off";
         return null;
+    }
+
+    /** Gunworks sets a gun's own recoil delay to 1 while it runs the fire rate, so the script's value is the one used. */
+    private static double recoilDelayFromScript(HandWeapon gun) {
+        Item script = gun.getScriptItem();
+        if (script == null) return gun.getRecoilDelay();
+        double delay = script.recoilDelay;
+        for (WeaponPart part : gun.getAllWeaponParts()) delay += part.getRecoilDelay();
+        return delay;
+    }
+
+    private static double shareOf(IsoGameCharacter shooter, HandWeapon gun) {
+        InventoryItem otherHand = shooter.getSecondaryHandItem();
+        boolean otherHandFull = shooter.getPrimaryHandItem() == gun && otherHand != null && otherHand != gun;
+        int aiming = shooter.getPerkLevel(PerkFactory.Perks.Aiming);
+        return Kick.shooterShare(aiming, shooter.getPerkLevel(PerkFactory.Perks.Strength), otherHandFull);
     }
 
     /** Runs on the render thread, the only one that writes the look. Viewpoint switches itself off for the session
