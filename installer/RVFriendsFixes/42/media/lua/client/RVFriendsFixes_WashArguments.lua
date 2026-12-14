@@ -1,5 +1,4 @@
--- Mobile Living puts its own ISWashClothing.new in place on the first right-click near one of its water tanks.
--- That one names six arguments, so the two Washing Menus Improved adds are dropped here and never sent to the server.
+-- Mobile Living's own ISWashClothing.new names six arguments and so dropped the two Washing Menus Improved adds.
 
 local function keepWashingMenusArguments()
   local mobileLivingNew = ISWashClothing.new

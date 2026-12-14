@@ -1,0 +1,20 @@
+name: Comments kept to a minimum
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  few-comments:
+    name: Our code keeps its comments to a minimum
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: The checker judges its own sample files correctly
+        shell: pwsh
+        run: ./tools/few-comments-test.ps1
+      - name: No file of ours has more comments than its allowance
+        shell: pwsh
+        run: ./tools/few-comments.ps1
