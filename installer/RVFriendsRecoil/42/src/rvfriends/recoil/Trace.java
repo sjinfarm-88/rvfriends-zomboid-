@@ -2,16 +2,21 @@ package rvfriends.recoil;
 
 import java.util.Locale;
 
+import zombie.inventory.types.HandWeapon;
+
 /** With "Write every shot to the log" on: one line per shot of the player's, and one when the aim has settled again. */
 final class Trace {
     private static int kicks, frames;
     private static double pitchAtFirstKick, turnedUp, turnedBack, movedByPlayer, slowestFrame, seconds;
 
-    static synchronized void kick(String gun, int recoilDelay, boolean autoFire, double drift, double climb, double pitchNow) {
+    static synchronized void kick(HandWeapon gun, boolean sightsUp, double recoilDelay, boolean rapidFire, double drift,
+            double climb, double pitchNow) {
         if (!Settings.LOG.get()) return;
         if (kicks++ == 0) pitchAtFirstKick = pitchNow;
-        SteadyRecoil.say(String.format(Locale.ROOT, "kick %.2f up, %.2f sideways (%s, recoil delay %d%s)",
-            climb, drift, gun, recoilDelay, autoFire ? ", auto fire" : ""));
+        SteadyRecoil.say(String.format(Locale.ROOT,
+            "kick %.2f up, %.2f sideways (%s, %s, recoil delay %.0f in its script and parts, %d on the gun now%s)",
+            climb, drift, gun.getFullType(), sightsUp ? "sights up" : "from the hip", recoilDelay, gun.getRecoilDelay(),
+            rapidFire ? ", rapid fire" : ""));
     }
 
     static void noKick(String missing) {

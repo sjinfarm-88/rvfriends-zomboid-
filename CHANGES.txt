@@ -14,6 +14,13 @@
   - Making a tire for the 80s pickups asked for three times the materials and made three tires, and an ISO container door asked for twice the materials and made two. Each now takes one set of materials and makes one
   - Authentic Z's cigars and cigarette holder gave an error when smoked and did not count as smoking. They now work like the game's own cigar
   - All of this was checked against the game's own code outside the game. None of it has been through a play session yet, so tell Trevor if something here still looks wrong
+2026.12.13.17  Recoil you can feel: a stronger kick, and from the hip too
+  - Our new recoil from update 2026.12.13.10 was far too weak in its first real session, and it only worked with the sights up. Both are fixed
+  - Why it was weak: it took the size of the kick from a number that the framework under Guns of Marz sets to almost nothing while it runs a gun's fire rate, so those guns barely moved. The kick now comes from the value in each gun's own script, so a carbine kicks a little and a shotgun a lot. Aiming and Strength still soften it
+  - Shots from the hip kick now as well, not only shots with the sights up. From the hip Viewpoint's own camera and weapon recoil play on top, as before
+  - In Viewpoint's settings window on the RVFriends tab: a new switch "Also when aiming from the hip", "Recoil amount" now goes up to 3, and the main switch is now called "Steady recoil"
+  - You can still join without this update. You just keep the weak recoil until you install it
+  - It is tested outside the game only, so tell Trevor how the kick feels
 2026.12.13.15  A full check of our code: many small fixes in the app, the setup and our mods
   - Nothing new to download from Steam. Everything here came out of a review of the whole app, the setup and our own mods
   - The app: Undo also works when its setup files are gone from the PC (it fetches them first). A saved game folder on a drive that isn't plugged in no longer holds the start up. A double-click or a held Enter no longer presses the button of the next screen as well. Opening the app while it is already open brings its window up, also out of the taskbar
