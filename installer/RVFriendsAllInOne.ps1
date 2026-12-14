@@ -779,54 +779,62 @@ function Read-ModInfo($path) {
     foreach ($l in [IO.File]::ReadAllLines($path)) { $i = $l.IndexOf('='); if ($i -gt 0) { $k = $l.Substring(0, $i).Trim().ToLower(); if (-not $h.ContainsKey($k)) { $h[$k] = $l.Substring($i + 1).Trim() } } }
     return $h
 }
-if (-not $approve) { Warn "You chose to approve the server's mods yourself. The game asks about each one the first time: choose Yes and tick remember." }
-else {
-    $want = @{}; foreach ($m in $serverMods) { $want[$m] = $true }
-    $jars = @()
-    $hashOf = @{}
-    foreach ($id in $ids) {
-        $root = Item-Dir $id; if (-not $root) { continue }
-        $modsRoot = Join-Path $root 'mods'; if (-not (Test-Path -LiteralPath $modsRoot)) { continue }
-        foreach ($mi in (Get-ChildItem -LiteralPath $modsRoot -Recurse -Depth 2 -File -Filter 'mod.info' -ErrorAction SilentlyContinue)) {
-            $info = Read-ModInfo $mi.FullName
-            $mid = $info['id']; $jf = $info['javajarfile']
-            if (-not $mid -or -not $jf -or -not $want.ContainsKey($mid)) { continue }
-            $jf = $jf.Replace('/', '\').TrimStart('\')
-            # The jar can sit next to this mod.info or in a sibling version folder (42, 42.x, common).
-            $modDir = $mi.Directory.FullName
-            $top = $modDir; while ((Split-Path $top -Parent) -ne $modsRoot -and (Split-Path $top -Parent)) { $top = Split-Path $top -Parent }
-            $cands = @((Join-Path $modDir $jf), (Join-Path $top $jf))
-            foreach ($d in (Get-ChildItem -LiteralPath $top -Directory -ErrorAction SilentlyContinue)) { $cands += (Join-Path $d.FullName $jf) }
-            foreach ($c in ($cands | ForEach-Object { try { [IO.Path]::GetFullPath($_) } catch {} } | Select-Object -Unique)) {
-                if (-not $hashOf.ContainsKey($c)) { $hashOf[$c] = $(if (Test-Path -LiteralPath $c -PathType Leaf) { (Get-FileHash -LiteralPath $c -Algorithm SHA256).Hash.ToLower() }) }
-                if ($hashOf[$c]) { $jars += @{ id = $mid; item = [int64]$id; hash = $hashOf[$c] } }
-            }
+$want = @{}; foreach ($m in $serverMods) { $want[$m] = $true }
+$jars = @()
+$hashOf = @{}
+foreach ($id in $ids) {
+    $root = Item-Dir $id; if (-not $root) { continue }
+    $modsRoot = Join-Path $root 'mods'; if (-not (Test-Path -LiteralPath $modsRoot)) { continue }
+    foreach ($mi in (Get-ChildItem -LiteralPath $modsRoot -Recurse -Depth 2 -File -Filter 'mod.info' -ErrorAction SilentlyContinue)) {
+        $info = Read-ModInfo $mi.FullName
+        $mid = $info['id']; $jf = $info['javajarfile']
+        if (-not $mid -or -not $jf -or -not $want.ContainsKey($mid)) { continue }
+        $jf = $jf.Replace('/', '\').TrimStart('\')
+        # The jar can sit next to this mod.info or in a sibling version folder (42, 42.x, common).
+        $modDir = $mi.Directory.FullName
+        $top = $modDir; while ((Split-Path $top -Parent) -ne $modsRoot -and (Split-Path $top -Parent)) { $top = Split-Path $top -Parent }
+        $cands = @((Join-Path $modDir $jf), (Join-Path $top $jf))
+        foreach ($d in (Get-ChildItem -LiteralPath $top -Directory -ErrorAction SilentlyContinue)) { $cands += (Join-Path $d.FullName $jf) }
+        foreach ($c in ($cands | ForEach-Object { try { [IO.Path]::GetFullPath($_) } catch {} } | Select-Object -Unique)) {
+            if (-not $hashOf.ContainsKey($c)) { $hashOf[$c] = $(if (Test-Path -LiteralPath $c -PathType Leaf) { (Get-FileHash -LiteralPath $c -Algorithm SHA256).Hash.ToLower() }) }
+            if ($hashOf[$c]) { $jars += @{ id = $mid; item = [int64]$id; hash = $hashOf[$c] } }
         }
     }
-    # ZombieBuddy 2.3.4 looks a decision up by the jar's SHA-256 alone, so our add-ons (no Workshop number)
-    # get an entry too, but only when the jar in Zomboid\mods is byte for byte the bundled one.
-    foreach ($lmod in $LOCAL_MODS) {
-        if (-not $want.ContainsKey($lmod.id)) { continue }
-        $mi = Join-Path $PSScriptRoot "$($lmod.id)\42\mod.info"
-        if (-not (Test-Path -LiteralPath $mi)) { continue }
-        $jf = (Read-ModInfo $mi)['javajarfile']; if (-not $jf) { continue }
-        $jf = $jf.Replace('/', '\').TrimStart('\')
-        $ours = Join-Path $PSScriptRoot "$($lmod.id)\42\$jf"
-        $theirs = Join-Path $zomboidDir "mods\$($lmod.id)\42\$jf"
-        if (-not (Test-Path -LiteralPath $ours -PathType Leaf) -or -not (Test-Path -LiteralPath $theirs -PathType Leaf)) { continue }
-        $jh = (Get-FileHash -LiteralPath $theirs -Algorithm SHA256).Hash.ToLower()
-        if ($jh -eq (Get-FileHash -LiteralPath $ours -Algorithm SHA256).Hash.ToLower()) { $jars += @{ id = $lmod.id; item = $null; hash = $jh } }
-    }
-    $data = $null; $leave = $false
-    $raw = $(if (Test-Path -LiteralPath $zbApprovals) { [IO.File]::ReadAllText($zbApprovals) })
-    if ("$raw".Trim()) {
-        try { $data = $raw | ConvertFrom-Json } catch {}
-        if ($data -isnot [System.Management.Automation.PSCustomObject]) { Warn "Your ZombieBuddy approvals file couldn't be read, so it wasn't changed. ZombieBuddy will ask in game."; $leave = $true }
-        elseif (($data.formatVersion -as [int]) -gt 2) { Warn "Your ZombieBuddy approvals file is in a newer form than this setup knows (format $($data.formatVersion)), so it wasn't changed. ZombieBuddy will ask about each mod in game: choose Yes and tick remember. Tell Trevor."; $leave = $true }
-    }
-    if (-not $leave) {
-        $entries = New-Object System.Collections.ArrayList
-        if ($data -and $data.mods) { foreach ($e in @($data.mods)) { [void]$entries.Add($e) } }
+}
+# ZombieBuddy 2.3.4 looks a decision up by the jar's SHA-256 alone, so our add-ons (no Workshop number)
+# get an entry too, but only when the jar in Zomboid\mods is byte for byte the bundled one.
+foreach ($lmod in $LOCAL_MODS) {
+    if (-not $want.ContainsKey($lmod.id)) { continue }
+    $mi = Join-Path $PSScriptRoot "$($lmod.id)\42\mod.info"
+    if (-not (Test-Path -LiteralPath $mi)) { continue }
+    $jf = (Read-ModInfo $mi)['javajarfile']; if (-not $jf) { continue }
+    $jf = $jf.Replace('/', '\').TrimStart('\')
+    $ours = Join-Path $PSScriptRoot "$($lmod.id)\42\$jf"
+    $theirs = Join-Path $zomboidDir "mods\$($lmod.id)\42\$jf"
+    if (-not (Test-Path -LiteralPath $ours -PathType Leaf) -or -not (Test-Path -LiteralPath $theirs -PathType Leaf)) { continue }
+    $jh = (Get-FileHash -LiteralPath $theirs -Algorithm SHA256).Hash.ToLower()
+    if ($jh -eq (Get-FileHash -LiteralPath $ours -Algorithm SHA256).Hash.ToLower()) { $jars += @{ id = $lmod.id; item = $null; hash = $jh } }
+}
+$data = $null; $leave = $false
+$raw = $(if (Test-Path -LiteralPath $zbApprovals) { [IO.File]::ReadAllText($zbApprovals) })
+if ("$raw".Trim()) {
+    try { $data = $raw | ConvertFrom-Json } catch {}
+    if ($data -isnot [System.Management.Automation.PSCustomObject]) { Warn "Your ZombieBuddy approvals file couldn't be read, so it wasn't changed. ZombieBuddy will ask in game."; $leave = $true }
+    elseif (($data.formatVersion -as [int]) -gt 2) { Warn "Your ZombieBuddy approvals file is in a newer form than this setup knows (format $($data.formatVersion)), so it wasn't changed. ZombieBuddy will ask about each mod in game: choose Yes and tick remember. Tell Trevor."; $leave = $true }
+}
+if (-not $leave) {
+    $entries = New-Object System.Collections.ArrayList
+    if ($data -and $data.mods) { foreach ($e in @($data.mods)) { [void]$entries.Add($e) } }
+    if (-not $approve) {
+        $answer = @{}
+        foreach ($e in $entries) { if ($e -and $e.PSObject.Properties['decision']) { $answer["$($e.jar_hash)"] = [bool]$e.decision -or [bool]$answer["$($e.jar_hash)"] } }
+        $hashes = @($jars | ForEach-Object { $_.hash } | Select-Object -Unique)
+        $open = @($hashes | Where-Object { -not $answer.ContainsKey($_) }).Count
+        $refused = @($hashes | Where-Object { $answer.ContainsKey($_) -and -not $answer[$_] }).Count
+        if ($open -gt 0) { Warn "You chose to approve the server's mods yourself, and $open of its $($hashes.Count) Java mod files have no answer yet. The game asks about each one the first time: choose Yes and tick remember." }
+        if ($refused -gt 0) { Warn "ZombieBuddy remembers a No for $refused of the server's Java mod files, which the game then runs without. To change that: Settings, Undo the setup, then install again with ""Approve the server's mods for me"" ticked." }
+        if ($open -eq 0 -and $refused -eq 0) { Ok "You approve the server's mods yourself: all $($hashes.Count) Java mod files on the server list have your Yes" }
+    } else {
         $added = 0; $flipped = 0; $seenHash = @{}
         foreach ($j in $jars) {
             if ($seenHash.ContainsKey($j.hash)) { continue }; $seenHash[$j.hash] = $true
