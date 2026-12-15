@@ -1,3 +1,10 @@
+2026.12.14.4  Fallout guns fit in with Guns of Marz and Guns of Tien
+  - You need this update to join: our new mod RVFriendsGunBalance is on the server list, and the app installs it for you
+  - Fallout guns now load the Guns of Marz ammo of their calibre (5.56, .308, 9mm, .45, .44, .357, 12 gauge), which is the ammo the world gives. Before, most of them only took the game's own rounds, and Guns of Marz turns those into its own as they spawn. Fallout's .45-70 and Marz's .45-70 now share rounds
+  - Fallout guns no longer pile up on police and gun store ammo shelves. They turn up the way Guns of Marz guns do, with a few magazines and boxes of ammo, so they are a fair share of the guns you find instead of most of them
+  - Loose 10mm and .50 MG boxes still turn up, a little less often. Loose Fallout magazines no longer spawn, but they can still be crafted
+  - Trevor also switched on Guns of Tien's One Gun Pool and Extend Loot Areas on the server: every gun has the same chance wherever a gun turns up, so AK-47s, AA-12s, RPDs and PPSh-41s are as likely as any other, and police, soldiers and bandits carry guns much more often. Only containers nobody has opened yet change
+  - It was checked against the real mod files outside the game and hasn't been played yet, so tell Trevor if a Fallout gun won't take its ammo
 2026.12.14.2  Health, skills and character windows that match the rest
   - Added NeatUI Character Info. It restyles the game's character window (Info, Skills, Health, Protection, Temperature) and the Fitness popup in the same style as the Neat crafting, building, equipment and mechanics windows we already use
   - Skills: one bar per skill with a card that shows what each level unlocks. Health: a body view with wounds you can hover and right-click to treat. With enough First Aid it also shows what is under your bandages
