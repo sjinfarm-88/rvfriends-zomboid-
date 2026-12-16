@@ -65,6 +65,7 @@ $OUR_JARS = @{
     'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '400226645738ae3b6e5a4e29a26de4a612b640c853291cfc0cddbc65a5069722'
     'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = '2bbbebf371f78ad20f342d8a2b8870a479165eebca10bf5c6137d9e6c23311b1'
     'installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar' = 'e54a92c4f17ade8b5ae7278de031f081498daa7996fe3426c2dbb42bba999d58'
+    'installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar' = 'a0b1321c522cd3eef14c92b58c436fe4aa6cc1e9fdc3e517b6d46ad3fc1ef3ff'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -1924,7 +1925,10 @@ if ($Helper) {
             $scriptFilesHash = $OUR_JARS['installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar']
             $scriptFiles = @($am | Where-Object { $_.id -eq 'RVFriendsScriptFiles' })
             Check ($scriptFiles.Count -eq 1 -and $scriptFiles[0].jar_hash -eq $scriptFilesHash -and $scriptFiles[0].decision -eq $true -and @($scriptFiles[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Script Files approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 9) "the second run added nothing twice ($($am.Count) approvals, 9 expected)"
+            $compatHash = $OUR_JARS['installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar']
+            $compat = @($am | Where-Object { $_.id -eq 'RVFriendsCompat' })
+            Check ($compat.Count -eq 1 -and $compat[0].jar_hash -eq $compatHash -and $compat[0].decision -eq $true -and @($compat[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the 42.23 Compat add-on approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 10) "the second run added nothing twice ($($am.Count) approvals, 10 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2005,17 +2009,17 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 6 of its 8 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 6 of the 8'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 7 of its 9 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 7 of the 9'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 8 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 8 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 9 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 9 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details

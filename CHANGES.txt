@@ -1,3 +1,9 @@
+2026.12.15.2  Fixes for game 42.23
+  - You need this update to join: our new add-on RVFriendsCompat is on the server list, and the app installs it for you. The game asks once whether to allow its Java file: say Yes
+  - Game 42.23 changed a few game methods that True Ballistics and Recoil & ADS call, and neither has an update for 42.23 yet. Without a fix, True Ballistics' own hits fail and Recoil & ADS can't show where other players aim. The add-on points those calls at the new methods while the game runs. It changes no file of either mod and does nothing once they are updated
+  - 42.23 also throws away the file paths PatchBundle uses for some animations, so a hosted server lost reload, slicing and vehicle aim animations. The add-on keeps those paths
+  - Viewpoint Crop Visibility, Shelf Contents 3D and 3D Doors, Gates & Garages are back. Their authors marked them as made for 42.22 only, so 42.23 left them out. Their code uses nothing 42.23 removed, so the add-on lets them load. Viewpoint Visual Fixes stays off: it no longer fits the new Viewpoint
+  - Jordan's Tailoring Buff changed its mod id. The list uses the new one
 2026.12.14.5  Legendary Naginata, and a fix so it works beside NWMF Weaponry
   - You need this update to join: Legendary Naginata (a new Workshop mod) and our new add-on RVFriendsScriptFiles are on the server list. The app downloads the one and installs the other for you
   - Legendary Naginata adds ten painted legendary naginatas to find (police, army, fire stations, hospitals, hunting places, antiques, survivor houses) and a magazine with recipes to forge them, plus a wooden one you can only forge
