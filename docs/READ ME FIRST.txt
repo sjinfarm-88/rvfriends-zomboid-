@@ -206,7 +206,8 @@ WHAT THE SETUP CHANGES (all backed up first)
        download. Game 42.23 changed some game methods that True
        Ballistics and Recoil & ADS call, and drops the file paths
        PatchBundle uses for some animations. This points those calls at
-       the new methods and keeps those paths. It changes no file of any
+       the new methods and keeps those paths. It also lets three Viewpoint
+       add-ons made for 42.22 load on 42.23. It changes no file of any
        other mod. It's on the server's mod list, so every player needs
        it. Its source code is in the same folder. Undo removes it;
      mods\RVFriendsScriptFiles: our own small ZombieBuddy add-on from
