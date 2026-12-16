@@ -202,6 +202,13 @@ WHAT THE SETUP CHANGES (all backed up first)
        they turn up through Guns of Marz's gun spawns, with magazines
        and ammo, instead of piling up on ammo shelves. It's on the
        server's mod list, so every player needs it. Undo removes it;
+     mods\RVFriendsCompat: our own small ZombieBuddy add-on from the
+       download. Game 42.23 changed some game methods that True
+       Ballistics and Recoil & ADS call, and drops the file paths
+       PatchBundle uses for some animations. This points those calls at
+       the new methods and keeps those paths. It changes no file of any
+       other mod. It's on the server's mod list, so every player needs
+       it. Its source code is in the same folder. Undo removes it;
      mods\RVFriendsScriptFiles: our own small ZombieBuddy add-on from
        the download. Legendary Naginata and NWMF Weaponry ship script
        files with the same names and the game reads only one of each, so
