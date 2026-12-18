@@ -1,3 +1,7 @@
+2026.12.18.3  Every gun's tooltip looks like a Guns of Marz tooltip
+  - You need this update to join: our new mod RVFriendsGunTooltips is on the server list, and the app installs it for you
+  - Hover over a Fallout gun, the Service Rifle, a bow or any other gun that isn't from Guns of Marz: under "Information" it now says which rounds it uses (worded like Marz's own) and which attachments fit it. Its magazines say which rounds and guns they take
+  - Fallout pistols and revolvers, and the game's own pistols, now have the Single fire mode like Marz's pistols, so their tooltip shows it and the fire rate the Fallout author set for each one applies
 2026.12.18.1  Viewpoint Visual Fixes is back, and a mod id fix
   - You need this update to join: our add-on RVFriendsCompat now lets one more mod load, and the server lists it. The game asks once whether to allow RVFriendsCompat's new Java file and Visual Fixes' Java file: say Yes to both
   - Viewpoint Visual Fixes stops 3D furniture from poking through walls and sets wall-mounted props flat against the wall. Its author marked it as made for 42.22 only, so 42.23 left it out. Its code uses nothing 42.23 or Viewpoint 0.1.7.2 removed, so the add-on lets it load
