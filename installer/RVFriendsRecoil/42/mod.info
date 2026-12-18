@@ -1,8 +1,8 @@
 name=RVFriends Steady Recoil
 id=RVFriendsRecoil
-description=Recoil for your own shots in Viewpoint, from the hip and with Recoil & ADS's sights up, that stays steady however slowly the game runs. Recoil & ADS's own recoil shakes out of control when a fight or loading slows the game below about 16 updates a second, and no setting of it prevents that. So this add-on keeps that mod's "Recoil amount" at 0 and supplies the kick itself: each shot throws the aim up and a little sideways, and most of it comes back. Bigger guns kick harder, by the recoil delay their script gives them, and Aiming and Strength soften it. Recoil & ADS's sights, scopes and everything else stay as they are. From the hip, Viewpoint's own camera and weapon recoil play as well. Its settings are in Viewpoint's settings window under RVFriends, with a switch to go back to Recoil & ADS's recoil. A ZombieBuddy add-on written from scratch: it changes no file of any other mod. Client side only, no game rules change.
+description=Recoil for your own shots in Viewpoint, from the hip and with Recoil & ADS's sights up, that stays steady however slowly the game runs. Recoil & ADS's own recoil shakes out of control when a fight or loading slows the game below about 16 updates a second, and no setting of it prevents that. So this add-on keeps that mod's "Recoil amount" at 0 and supplies the kick itself: each shot throws the aim up and a little sideways, and most of it comes back. Bigger guns kick harder, by the recoil delay their script gives them, each shot of automatic and burst fire kicks less, and Aiming and Strength soften it. Recoil & ADS's sights, scopes and everything else stay as they are. From the hip, Viewpoint's own camera and weapon recoil play as well. Its settings are in Viewpoint's settings window under RVFriends, with a switch to go back to Recoil & ADS's recoil. A ZombieBuddy add-on written from scratch: it changes no file of any other mod. Client side only, no game rules change.
 author=RVFriends (built by Claude)
-modversion=1.1.0
+modversion=1.2.0
 versionMin=42.22
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=Viewpoint,ProjectViewpointADS

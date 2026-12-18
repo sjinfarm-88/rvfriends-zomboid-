@@ -62,7 +62,7 @@ foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey
 $OUR_JARS = @{
     'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
     'installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar' = '363095f9d86dfdd9f728eee8107202e865a25de4684896a056a53429b2c593f1'
-    'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '400226645738ae3b6e5a4e29a26de4a612b640c853291cfc0cddbc65a5069722'
+    'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = 'c6fc5d40a6ca2648ffe93470bec25ee8400c8332086a5f27956de2223e79ba18'
     'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = '2bbbebf371f78ad20f342d8a2b8870a479165eebca10bf5c6137d9e6c23311b1'
     'installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar' = 'e54a92c4f17ade8b5ae7278de031f081498daa7996fe3426c2dbb42bba999d58'
     'installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar' = '5ec707a1816b25e7844091fc334399ca7f2fde8745e510fd6a489187068a04fe'
