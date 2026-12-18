@@ -1,3 +1,6 @@
+2026.12.18.6  Clean 3D welded crates, lockers and counters
+  - In the 3D view, the welded metal crates, the big and small welded lockers and the welded counters had smeared, stretched sides. Our add-on RVFriendsFixes (1.9.0) now gives them new detailed models: weld seams, bolts, hinges, handles, latches and lids, with sharp painted-metal textures in the game's colours
+  - Nothing to do: the app updates RVFriendsFixes for you, and it changes how these look on your screen only
 2026.12.18.5  Windshield wipers on the vehicle menu
   - You need this update to join: our new mod RVFriendsWiperMenu is on the server list, and the app installs it for you
   - Sitting in a car, press V: "Wipers: Auto" (or whichever mode is on) switches to the next mode, Off, Auto, Slow, Fast, and "Wash windshield" runs the washer. It does what a tap or a hold of the wiper key does, and the other players see your wipers change as before
