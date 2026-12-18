@@ -1,3 +1,6 @@
+2026.12.18.2  Clean 3D welded crates, lockers and counters
+  - In the 3D view, the welded metal crates, the big and small welded lockers and the welded counters had smeared, stretched sides. Our add-on RVFriendsFixes now gives them clean models made from the game's own art, with the right size, a proper lid and the doors on the right side
+  - Nothing to do: the app updates RVFriendsFixes for you, and it changes how these look on your screen only
 2026.12.18.1  Viewpoint Visual Fixes is back, and a mod id fix
   - You need this update to join: our add-on RVFriendsCompat now lets one more mod load, and the server lists it. The game asks once whether to allow RVFriendsCompat's new Java file and Visual Fixes' Java file: say Yes to both
   - Viewpoint Visual Fixes stops 3D furniture from poking through walls and sets wall-mounted props flat against the wall. Its author marked it as made for 42.22 only, so 42.23 left it out. Its code uses nothing 42.23 or Viewpoint 0.1.7.2 removed, so the add-on lets it load
