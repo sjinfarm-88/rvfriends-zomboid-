@@ -3,6 +3,9 @@
   - Sitting in a car, press V: "Wipers: Auto" (or whichever mode is on) switches to the next mode, Off, Auto, Slow, Fast, and "Wash windshield" runs the washer. It does what a tap or a hold of the wiper key does, and the other players see your wipers change as before
   - The wiper key still works. To use only the menu, clear the key in Options, Mods, Viewpoint - Wipers & Wet Glass
   - It was checked against the real wiper mod outside the game and hasn't been played yet, so tell Trevor if a wiper slice does nothing
+2026.12.18.4  Backslash only looks back from the driver's seat
+  - Knox Aquarium opened its beta-tools menu (spawn fish, starter kits, test tools) on backslash, the same key our driving view uses to look back. Our fix mod (RVFriendsFixes 1.8.0) takes that menu off backslash, so backslash only looks back
+  - The beta tools are still on the aquarium's right-click menu for whoever could use them before. Pick another key for them under Options, Mods, Knox Aquarium if you want one
 2026.12.18.3  Every gun's tooltip looks like a Guns of Marz tooltip
   - You need this update to join: our new mod RVFriendsGunTooltips is on the server list, and the app installs it for you
   - Hover over a Fallout gun, the Service Rifle, a bow or any other gun that isn't from Guns of Marz: under "Information" it now says which rounds it uses (worded like Marz's own) and which attachments fit it. Its magazines say which rounds and guns they take
