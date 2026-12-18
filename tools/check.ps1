@@ -1157,6 +1157,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
                 $report = Read-Json (Join-Path $gameFolder 'report.json')
                 Check ($report -and $report.ending -ceq 'clean' -and $report.button -ceq 'Host a game' -and $report.reached_world -eq $true -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.game_log.error_lines -eq 1 -and (@($report.add_ons_that_said_so | ForEach-Object { $_.name }) -join ', ') -ceq 'RVFriendsCompat, RVFriendsFixes') ("the report of that game is in the desk's folder: Host a game, the world reached, a clean ending, the server saved, 1 error, both add-ons said they work (ending: $($report.ending); the helper's log: " + ((Read-WhileWritten (Join-Path $gameFolder 'runner.log')) -replace "`r?`n", ' / ') + ')')
                 Check ((Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog.txt")) -ceq (Hash256 $clientLog) -and (Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog-server.txt")) -ceq (Hash256 $serverLog)) 'and the game''s and the server''s logs are kept next to it, whole'
+                Stop-MarkedApps $hsMark
                 $again = Start-HostApp $offline
                 $shown = $false
                 if ($again.Seen) { foreach ($look in 1..20) { if (@(Get-Said $again.Handle 'It ended cleanly').Count -eq 1) { $shown = $true; break }; Start-Sleep -Milliseconds 500 } }
