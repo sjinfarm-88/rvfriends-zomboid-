@@ -10,7 +10,7 @@ $DESK_KEEP_LOGS_DAYS    = 30
 $DESK_TOP_SOURCES       = 5
 $DESK_SHOW_IDS          = 6
 $DESK_FIRST_MOD_VERSION = 42000000
-$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'BasileDoors3D'      # tools\check.ps1: the same as RVFriendsCompat's VersionCaps.MOD_IDS
+$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'BasileDoors3D', 'ViewpointVisualFixes'      # tools\check.ps1: the same as RVFriendsCompat's VersionCaps.MOD_IDS
 $DESK_UTF8              = New-Object System.Text.UTF8Encoding $false
 $DESK_INVARIANT         = [Globalization.CultureInfo]::InvariantCulture
 $DESK_EMPTIED_MARK      = '==== RV Friends host desk: the game emptied this log here and wrote it again from the start (it does so past 10,000 KB) ===='

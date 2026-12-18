@@ -1,3 +1,7 @@
+2026.12.18.1  Viewpoint Visual Fixes is back, and a mod id fix
+  - You need this update to join: our add-on RVFriendsCompat now lets one more mod load, and the server lists it. The game asks once whether to allow RVFriendsCompat's new Java file and Visual Fixes' Java file: say Yes to both
+  - Viewpoint Visual Fixes stops 3D furniture from poking through walls and sets wall-mounted props flat against the wall. Its author marked it as made for 42.22 only, so 42.23 left it out. Its code uses nothing 42.23 or Viewpoint 0.1.7.2 removed, so the add-on lets it load
+  - [J&G] Umbrella Corp Uniform changed its mod id in its last update. The list uses the new one
 2026.12.17.1  On the PC that hosts, the start screen checks the mods and reports on the last game
   - Nothing changes for players: this update is for the PC that hosts
   - Before you host: the app checks whether Steam updated the game or still has mods to download, whether every mod on the server list is on disk and fits this game version, and whether the mod review is due
