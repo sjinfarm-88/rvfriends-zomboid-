@@ -1,0 +1,7 @@
+name=RVFriends Gun Tooltips
+id=RVFriendsGunTooltips
+description=Gives every gun that isn't from Guns of Marz or Guns of Tien the same "Information" section in its tooltip that Marz guns have: the rounds it uses (worded like Marz's own, e.g. "Uses .44 rounds"), the attachments that fit it and whether it takes a bayonet. Its magazines say which rounds they take and which guns they fit. Guns with no fire mode get Single, like Marz's pistols, so the tooltip shows it and Gunworks applies the fire rate their author set. Needs Guns of Marz; does nothing without it.
+author=RVFriends (built by Claude)
+modversion=1.0.0
+versionMin=42.22
+loadModAfter=GunsOfMarz,GoMExtensionGunsOfTien,RVFriendsGunBalance
