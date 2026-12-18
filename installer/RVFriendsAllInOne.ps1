@@ -38,6 +38,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
     @{ id = 'RVFriendsGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' },
+    @{ id = 'RVFriendsGunTooltips'; what = 'every gun''s tooltip gets the Information section Guns of Marz guns have: rounds, attachments, fire mode' },
     @{ id = 'RVFriendsScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
     @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' }
