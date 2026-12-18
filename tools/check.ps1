@@ -65,7 +65,7 @@ $OUR_JARS = @{
     'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = '400226645738ae3b6e5a4e29a26de4a612b640c853291cfc0cddbc65a5069722'
     'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = '2bbbebf371f78ad20f342d8a2b8870a479165eebca10bf5c6137d9e6c23311b1'
     'installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar' = 'e54a92c4f17ade8b5ae7278de031f081498daa7996fe3426c2dbb42bba999d58'
-    'installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar' = 'a0b1321c522cd3eef14c92b58c436fe4aa6cc1e9fdc3e517b6d46ad3fc1ef3ff'
+    'installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar' = '5ec707a1816b25e7844091fc334399ca7f2fde8745e510fd6a489187068a04fe'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {

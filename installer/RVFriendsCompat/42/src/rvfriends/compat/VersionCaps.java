@@ -10,9 +10,9 @@ import zombie.core.GameVersion;
 import zombie.gameStates.ChooseGameInfo;
 import zombie.network.GameServer;
 
-/** Lets three Viewpoint add-ons that stop at 42.22 load on 42.23; their code uses nothing 42.23 removed. */
+/** Lets four Viewpoint add-ons that stop at 42.22 load on 42.23; their code uses nothing 42.23 removed. */
 public final class VersionCaps {
-    static final Set<String> MOD_IDS = Set.of("ViewpointCropVisibility", "ShelfContents3D", "BasileDoors3D");
+    static final Set<String> MOD_IDS = Set.of("ViewpointCropVisibility", "ShelfContents3D", "BasileDoors3D", "ViewpointVisualFixes");
 
     private static volatile boolean on;
     private static boolean javaLoaded;
