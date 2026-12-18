@@ -1,0 +1,8 @@
+name=RVFriends Wiper Menu
+id=RVFriendsWiperMenu
+description=Puts the windshield wipers of Viewpoint - Wipers & Wet Glass on the vehicle menu (V). "Wipers: <mode>" switches to the next mode (Off, Auto, Slow, Fast) like a tap of the wiper key, and "Wash windshield" runs the washer like holding it. The wiper key still works unless you clear it in Options > Mods. It changes no file of the wiper mod: it sends the same messages the wiper mod's own key sends. Client side only.
+author=RVFriends (built by Claude)
+modversion=1.0.0
+versionMin=42.22
+require=\ViewpointWindshield
+loadModAfter=ViewpointWindshield
