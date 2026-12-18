@@ -27,8 +27,9 @@ $LanguageByExtension = @{
 $ZomboidScriptPath = '(^|/)media/scripts/.+\.txt$'
 
 $SignatureLineReadByOurPrograms = @{
-    'updater/Update.ps1'   = '# RV Friends updater'
-    'gui/RVFriendsApp.ps1' = '# RV Friends app'
+    'updater/Update.ps1'    = '# RV Friends updater'
+    'gui/RVFriendsApp.ps1'  = '# RV Friends app'
+    'gui/RVFriendsHost.ps1' = '# RV Friends host desk'
 }
 
 $DoubleQuoted = '"(?:\\[\s\S]|[^"\\\n])*"?'

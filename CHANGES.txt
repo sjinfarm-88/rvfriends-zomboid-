@@ -1,3 +1,8 @@
+2026.12.17.1  On the PC that hosts, the start screen checks the mods and reports on the last game
+  - Nothing changes for players: this update is for the PC that hosts
+  - Before you host: the app checks whether Steam updated the game or still has mods to download, whether every mod on the server list is on disk and fits this game version, and whether the mod review is due
+  - Your last game: every game started there with Play or Host a game gets a report when you quit. It says how the game ended, how many errors were logged, which mods the game could not use, and whether our add-ons loaded. The game's logs are kept, also the parts the game itself empties once a log gets big
+  - Both cards have a button that copies what they say, ready to paste in a message to Claude
 2026.12.15.2  Fixes for game 42.23
   - You need this update to join: our new add-on RVFriendsCompat is on the server list, and the app installs it for you. The game asks once whether to allow its Java file: say Yes
   - Game 42.23 changed a few game methods that True Ballistics and Recoil & ADS call, and neither has an update for 42.23 yet. Without a fix, True Ballistics' own hits fail and Recoil & ADS can't show where other players aim. The add-on points those calls at the new methods while the game runs. It changes no file of either mod and does nothing once they are updated

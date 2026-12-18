@@ -1,6 +1,6 @@
 # Checks run before a change goes out to players; GitHub runs all of them (.github\workflows\check.yml).
 # What each switch proves, and where it may run: docs\MAINTAINING.md, "Tests (tools/check.ps1)".
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$HostDesk, [switch]$EchoScreens)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -102,6 +102,10 @@ $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\Hos
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
 if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
 else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
+$liftsInJar = @([regex]::Matches((Find-Text (Join-Path $root 'installer\RVFriendsCompat\42\src\rvfriends\compat\VersionCaps.java') 'MOD_IDS = Set\.of\(([^)]*)\)'), '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$liftsInDesk = @([regex]::Matches((Find-Text (Join-Path $root 'gui\RVFriendsHost.ps1') '(?m)^\$DESK_COMPAT_LIFTS\s*=\s*([^#\r\n]*)'), "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+if ($liftsInJar.Count -gt 0 -and ($liftsInJar -join ', ') -ceq ($liftsInDesk -join ', ')) { Good "the host desk expects RVFriendsCompat to load the same $($liftsInJar.Count) mods its jar lets load ($($liftsInJar -join ', '))" }
+else { Bad "the host desk (`$DESK_COMPAT_LIFTS in gui\RVFriendsHost.ps1) must name the mods that RVFriendsCompat lets load (MOD_IDS in VersionCaps.java): the desk names '$($liftsInDesk -join ', ')', the jar '$($liftsInJar -join ', ')'" }
 $fixesAt = [Array]::IndexOf($listedMods, 'RVFriendsFixes')
 foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
     $at = [Array]::IndexOf($listedMods, $first)
@@ -1113,6 +1117,65 @@ Write-Output 'the stand-in step that takes six seconds ran'
             Check ((Read-WhileWritten (Join-Path $logs 'runner.log')) -like '*this helper stopped with an error, so the session is not counted:*soon*' -and (Read-WhileWritten (Join-Path $hsBase 'app-log.txt')) -like '*tests: the helper for a session''s tests stopped:*soon*') 'and its own log and the app''s log say so too'
             Remove-Item -LiteralPath $planFile -Force -ErrorAction SilentlyContinue
         }
+        # The desk on (its folder named next to the app): its two cards, Host a game, the stand-in game's logs kept,
+        # a report when the game ends, and that report on the start screen the next time.
+        function Check-HostDesk {
+            $deskDir = Join-Path $hsDir 'Host Desk'
+            $pointer = Join-Path $hsBase 'host-desk-folder.txt'
+            $logsDir = Join-Path $hsHome 'Zomboid\Logs'
+            $console = Join-Path $hsHome 'Zomboid\console.txt'
+            New-Item -ItemType Directory -Path $deskDir, $logsDir -Force | Out-Null
+            Put-File $pointer ($deskDir + "`r`n")
+            try {
+                Remove-Item -LiteralPath $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
+                $win = Start-HostApp $offline
+                if (-not $win.Seen) { Bad ('the host desk: the app should open on "Couldn''t check for updates": ' + (Tell-Window $win)); return }
+                $filled = $false
+                foreach ($look in 1..30) {
+                    if (@(Get-Said $win.Handle 'Game version not known yet').Count -eq 1) { $filled = $true; break }
+                    Start-Sleep -Milliseconds 500
+                }
+                Check ($filled -and @(Get-Said $win.Handle 'Before you host').Count -eq 1 -and @(Get-Said $win.Handle 'Your last game').Count -eq 1 -and @(Get-Said $win.Handle 'No game report yet').Count -eq 1) 'the host desk: with its folder named, the host PC''s screen has "Before you host", filled in by the checks that run beside the window (this stand-in game has never written down its version), and "Your last game", with no report yet'
+                Show-Uia 'the host PC''s screen with the host desk' (Test-Uia $win.Handle); Save-Screen 'host-13-desk'
+                Check (Press-Button $win.Handle 'Host a game') 'Host a game is pressed'
+                $after = Wait-AppWindow $hsMark $hosting 90
+                Check ($after.Seen -and @(Get-Said $after.Handle 'This game gets a report').Count -eq 1) ('the game starts, and the screen says that it gets a report: ' + (Tell-Window $after))
+                $session = Get-LastSessionId
+                Check ($session -and (Read-WhileWritten (Join-Path $hsBase 'app-log.txt')) -like "*tests: session $session, started with the game: none, and the host desk; their helper is process*") "with no test to run, the helper starts for the desk alone (session $session)"
+                $stamp = (Get-Date).ToString('yyyy-MM-dd_HH-mm')
+                $clientLog = Join-Path $logsDir "${stamp}_DebugLog.txt"; $serverLog = Join-Path $logsDir "${stamp}_DebugLog-server.txt"
+                Put-File $clientLog ("[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFriendsFixes.`r`n[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFriendsCompat.`r`n" +
+                    "[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFriendsFixes] 1.5.0 loaded.`r`n[17-12-26 21:10:03.000] ERROR: General      f:12> ImportedSkeleton.collectBoneFrames> bone not found`r`n")
+                [IO.File]::WriteAllText($console, "LOG  : General      f:0> a game with the host desk`r`nLOG  : General      f:1> the world runs`r`n")
+                Put-File $serverLog ("[17-12-26 21:10:30.000] LOG  : Mod          f:0 st:1,000> loading RVFriendsCompat.`r`n[17-12-26 21:10:30.500] LOG  : General      f:0 st:1,001> [RVFriendsCompat] 1.1.0 loaded.`r`n" +
+                    "[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server`r`n[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish`r`n")
+                Start-Sleep -Seconds 3
+                [IO.File]::AppendAllText($clientLog, "[17-12-26 21:31:00.000] LOG  : General      f:1500> GameThread exited.`r`n")
+                Stop-StandIn 'ProjectZomboid64' $hsGame
+                Check (Wait-NoRunner 90) 'the game is quit; the helper keeps the last of its logs, writes the report and ends'
+                $gameFolder = Join-Path $deskDir "games\$session"
+                $report = Read-Json (Join-Path $gameFolder 'report.json')
+                Check ($report -and $report.ending -ceq 'clean' -and $report.button -ceq 'Host a game' -and $report.reached_world -eq $true -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.game_log.error_lines -eq 1 -and (@($report.add_ons_that_said_so | ForEach-Object { $_.name }) -join ', ') -ceq 'RVFriendsCompat, RVFriendsFixes') ("the report of that game is in the desk's folder: Host a game, the world reached, a clean ending, the server saved, 1 error, both add-ons said they work (ending: $($report.ending); the helper's log: " + ((Read-WhileWritten (Join-Path $gameFolder 'runner.log')) -replace "`r?`n", ' / ') + ')')
+                Check ((Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog.txt")) -ceq (Hash256 $clientLog) -and (Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog-server.txt")) -ceq (Hash256 $serverLog)) 'and the game''s and the server''s logs are kept next to it, whole'
+                $again = Start-HostApp $offline
+                $shown = $false
+                if ($again.Seen) { foreach ($look in 1..20) { if (@(Get-Said $again.Handle 'It ended cleanly').Count -eq 1) { $shown = $true; break }; Start-Sleep -Milliseconds 500 } }
+                Check ($shown -and @(Get-Said $again.Handle 'Your last game').Count -eq 1 -and @(Get-Said $again.Handle 'No game report yet').Count -eq 0) ('the next time, the card "Your last game" tells how that game went: ' + (Tell-Window $again))
+                if ($again.Seen) {
+                    Show-Uia 'the host PC''s screen with the report of the last game' (Test-Uia $again.Handle); Save-Screen 'host-14-desk-last-game'
+                    $laterGame = Join-Path $deskDir ('games\' + (Get-Date).AddMinutes(1).ToString('yyyyMMdd-HHmmss'))
+                    New-Item -ItemType Directory -Path $laterGame -Force | Out-Null
+                    Put-File (Join-Path $laterGame 'report.json') ((Read-All (Join-Path $gameFolder 'report.json')) -replace '"ending":\s*"clean"', '"ending": "still-open"')
+                    $refreshed = $false
+                    foreach ($look in 1..30) { if (@(Get-Said $again.Handle 'It was still open after 24 hours').Count -eq 1) { $refreshed = $true; break }; Start-Sleep -Milliseconds 500 }
+                    Check $refreshed 'a report written while the app is open, as when the app is opened right after a game, shows on the card within seconds'
+                }
+            } finally {
+                Stop-MarkedApps $hsMark
+                Stop-StandIn 'ProjectZomboid64' $hsGame
+                Remove-Item -LiteralPath $pointer, $gameNote, $serverNote -Force -ErrorAction SilentlyContinue
+            }
+        }
         function Check-UpdateNoticeTickBox($ready, $readyTitle) {
             $tickBox = 'Tell me when an update is ready'
             $startupLink = Join-Path ([Environment]::GetFolderPath('Startup', 'DoNotVerify')) 'RV Friends update check.lnk'
@@ -1137,7 +1200,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
         }
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
-            Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
+            Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
             Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
@@ -1454,6 +1517,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
             # From here on the tests folder is empty again; "Ask me" stays unticked for the test of the very last case.
             Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
             Put-File (Join-Path $hsBase 'tests-answers.json') '{ "ask": false, "tests": {} }'
+            try { Check-HostDesk } catch { Bad "the host desk: the check itself stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 
             # ---- Steam is open but nobody is logged in: the app waits, then asks, and never starts on a guess.
             #      Here the game's Java can't load add-ons (no instrument.dll): the app finds that out by trying.
@@ -1693,7 +1757,7 @@ if ($Access) {
     $accDir = Join-Path ([IO.Path]::GetTempPath()) ('rvf access ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $accMark = Split-Path $accDir -Leaf
     New-Item -ItemType Directory -Path (Join-Path $accDir 'copy') -Force | Out-Null
-    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $accDir 'copy')
+    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $accDir 'copy')
     $accKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     $demoLine = [regex]::Match(("" + (Read-All $appFile)), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value
     $demoNames = @([regex]::Matches($demoLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
@@ -2377,6 +2441,256 @@ if ($HostAgent) {
         }
     }
 }
+# ---- -HostDesk: the host desk's checks before hosting and its report of a game, against stand-in mod folders and logs
+if ($HostDesk) {
+    $hdDir = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'rvf desk ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    try {
+        . ([IO.Path]::Combine($root, 'gui', 'RVFriendsHost.ps1'))
+        $hdHome = [IO.Path]::Combine($hdDir, 'home', 'Zomboid')
+        $hdLib = [IO.Path]::Combine($hdDir, 'Steam Library', 'steamapps')
+        $hdGame = [IO.Path]::Combine($hdLib, 'common', 'ProjectZomboid')
+        $hdContent = [IO.Path]::Combine($hdLib, 'workshop', 'content', '108600')
+        $hdReview = Join-Path $hdDir 'pz-review'
+        $hdDesk = Join-Path $hdDir 'Host Desk'
+        New-Item -ItemType Directory -Path $hdDesk -Force | Out-Null
+        function Put-DeskFile([string[]]$parts, $lines) { Put-File ([IO.Path]::Combine([string[]](@($hdDir) + $parts))) ((@($lines) -join "`r`n") + "`r`n") }
+        function Get-Rows($checks) { return @($checks.Rows | ForEach-Object { "[$($_.Glyph)] $($_.Text) | $($_.Sub)" }) }
+        function Find-Row($rows, $like) { return @($rows | Where-Object { $_ -clike $like }).Count -eq 1 }
+        function Get-DeskRequest($list) {
+            return @{ ZomboidDir = $hdHome; GameDir = $hdGame; ServerFile = [IO.Path]::Combine($hdHome, 'Server', "$list.ini"); ReviewDir = $hdReview; DeskDir = $hdDesk }
+        }
+
+        # One Workshop item each; the game reads mod.info from the newest version folder it may use, else from common.
+        $standIns = [ordered]@{
+            '100' = @{ Good = @{ '42' = 'id=Good', 'versionMin=42.13' } }
+            '101' = @{ Capped = @{ '42' = 'id=Capped', 'versionMax=42.22' } }
+            '102' = @{ BasileDoors3D = @{ '42' = 'id=BasileDoors3D', 'versionMin=42.21', 'versionMax=42.22', 'require=\Good' } }
+            '103' = @{ NeedsCapped = @{ '42' = 'id=NeedsCapped', 'require=\Capped,\Good' } }
+            '104' = @{ NewName = @{ common = 'id=NewName', 'renamedFromId=OldName' } }
+            '105' = @{ Dup = @{ '42' = 'id=Dup' } }
+            '106' = @{ Dup = @{ '42' = 'id=Dup', 'versionMax=42.22.0' } }
+            '108' = @{ BadVer = @{ '42' = 'id=BadVer', 'versionMin=42.16.+' } }
+            '109' = @{ Future = @{ '42' = 'id=Future', 'versionMin=42.24' } }
+            '110' = @{ Layers = @{ '42' = 'id=Layers', 'versionMax=42.20'; '42.13' = 'id=Layers', 'versionMax=42.22'; '42.23' = 'id=Layers', 'versionMin=42.23'; '42.30' = 'id=Layers', 'versionMin=42.30' } }
+            '111' = @{ LetMeDrive = @{ '42' = 'id=LetMeDrive' } }
+        }
+        foreach ($item in $standIns.Keys) {
+            foreach ($modName in $standIns[$item].Keys) {
+                foreach ($folder in $standIns[$item][$modName].Keys) { Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', $item, 'mods', $modName, $folder, 'mod.info') (@("name=$modName stand-in") + $standIns[$item][$modName][$folder]) }
+            }
+        }
+        Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', '111', 'mods', 'LetMeDrive', '42', 'media', 'lua', 'shared', 'LetMeDrive.lua') 'LetMeDrive.Scheduler = {}', 'function S.budget(state, config, paused, inGame, lastFrameMs, arrivals)', '  if arrivalGate then return 0 end', '  return config.maxBudgetMs', 'end'
+        Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', '101', 'mods', 'Capped', '42', 'media', 'java', 'Capped.jar') 'stand-in for a jar'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFriendsCompat', '42', 'mod.info') 'name=RV Friends Compat', 'id=RVFriendsCompat'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFriendsFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFriendsFixes'
+        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsSPMP.ini') 'Public=false', 'Mods=Good;Capped;BasileDoors3D;NeedsCapped;OldName;Dup;Ghost;BadVer;Future;Layers;LetMeDrive;RVFriendsCompat;RVFriendsFixes', 'WorkshopItems=100;101;102;103;104;105;106;107;108;109;110;111'
+        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsFine.ini') 'Mods=Layers;LetMeDrive;RVFriendsFixes', 'WorkshopItems=110;111'
+        Put-DeskFile @('home', 'Zomboid', 'version.txt') '42.23.0'
+        Put-DeskFile @('Steam Library', 'steamapps', 'common', 'ProjectZomboid', 'projectzomboid.jar') 'stand-in for the game'
+        $hdJar = Join-Path $hdGame 'projectzomboid.jar'
+        $hdVersion = Join-Path $hdHome 'version.txt'
+        (Get-Item -LiteralPath $hdJar).LastWriteTime = (Get-Date).AddDays(-3)
+        (Get-Item -LiteralPath $hdVersion).LastWriteTime = (Get-Date).AddDays(-2)
+        $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $installedLines = @(); $detailLines = @()
+        foreach ($item in $standIns.Keys) {
+            $updated = $(if ($item -eq '101' -or $item -eq '111') { $now - 3600 } else { $now - 10 * 86400 })
+            $latest = $(if ($item -eq '100') { $updated + 500 } else { $updated })
+            $installedLines += "`t`t""$item""", "`t`t{", "`t`t`t""size""`t`t""10""", "`t`t`t""timeupdated""`t`t""$updated""", "`t`t}"
+            $detailLines += "`t`t""$item""", "`t`t{", "`t`t`t""timeupdated""`t`t""$updated""", "`t`t`t""latest_timeupdated""`t`t""$latest""", "`t`t}"
+        }
+        Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'appworkshop_108600.acf') (@('"AppWorkshop"', '{', "`t""appid""`t`t""108600""", "`t""NeedsUpdate""`t`t""0""", "`t""NeedsDownload""`t`t""0""",
+            "`t""WorkshopItemsInstalled""", "`t{") + $installedLines + @("`t}", "`t""WorkshopItemDetails""", "`t{") + $detailLines + @("`t}", '}'))
+        Put-DeskFile @('pz-review', 'reports', 'RVFriendsSPMP-2026-12-14', 'review.md') '# Mod review: RVFriendsSPMP', '', 'Date 2026-12-14. Game 42.22.2. List read from the server settings.'
+        (Get-Item -LiteralPath ([IO.Path]::Combine($hdReview, 'reports', 'RVFriendsSPMP-2026-12-14', 'review.md'))).LastWriteTime = (Get-Date).AddDays(-4)
+        Put-DeskFile @('pz-review', 'reports', 'RVFriendsFine-2026-12-17', 'review.md') '# Mod review: RVFriendsFine', '', 'Date 2026-12-17. Game 42.23.0.'
+        (Get-Item -LiteralPath ([IO.Path]::Combine($hdReview, 'reports', 'RVFriendsFine-2026-12-17', 'review.md'))).LastWriteTime = (Get-Date).AddMinutes(-10)
+        $anchors = @{ anchors = @(
+            @{ fix = 'RVFriendsFixes'; file = 'media/lua/shared/RVFriendsFixes_LetMeDrive.lua'; target = 'LetMeDrive'; needs = @('function S\.budget\(state, config, paused, inGame, lastFrameMs, arrivals\)', 'LetMeDrive\.Scheduler\s*=', 'maxBudgetMs', 'arrivalGate'); why = 'stand-in' },
+            @{ fix = 'RVFriendsTickTrims'; file = 'media/lua/shared/RVFriendsTickTrims.lua'; target = 'Good'; needs = @('not on the list, so never looked for'); why = 'stand-in' },
+            @{ fix = 'RVFriendsFixes'; file = 'media/scripts/RVFriendsFixes_Good.txt'; target = 'Good'; in = 'scripts'; needs = @('module Base'); why = 'stand-in' },
+            @{ fix = 'RVFriendsFixes'; file = 'media/lua/client/RVFriendsFixes_Capped.lua'; target = 'Capped'; needs = @('Capped\.hook'); why = 'stand-in' }) }
+        Put-DeskFile @('pz-review', 'rules', 'known-problems.json') ($anchors | ConvertTo-Json -Depth 5)
+
+        # ---- before hosting, on a list with something of every kind wrong
+        $checks = Get-DeskChecks (Get-DeskRequest 'RVFriendsSPMP')
+        $rows = Get-Rows $checks
+        Note ('the checks said: ' + ($rows -join ' // '))
+        Check (Find-Row $rows '`[ok`] Game 42.23.0 | Unchanged since your last start (*).') 'the game''s version, and that Steam has not updated the game since its last start (the game file is older than the version the game wrote down)'
+        Check (Find-Row $rows '`[warn`] Steam still has 1 mod on your list to download | *') 'a Workshop item whose newer version Steam has not downloaded yet'
+        Check (Find-Row $rows '`[warn`] 1 Workshop item on your list is not on disk | Item 107. *') 'a Workshop item on the list that is not on disk'
+        Check (Find-Row $rows '`[warn`] 1 mod on your list can''t be found | Ghost: *') 'a mod id on the list that no mod on disk has'
+        Check (Find-Row $rows ('`[warn`] The game skips 4 mods on your list | Capped: it says it stops at 42.22; NeedsCapped: it needs Capped, which the game skips or doesn''t have; ' +
+            'BadVer: its versionMin "42.16.+" is not a version the game can read; Future: it needs game 42.24 or newer.')) 'the four mods the game skips, each with its reason, by the game''s own rules: versionMax 42.22 stops before 42.23, a mod is skipped with one it needs, "42.16.+" is no version, and versionMin above the game'
+        Check (Find-Row $rows '`[warn`] Two copies of 1 mod are on disk, and one of them doesn''t fit | Dup (the copy in item 106: it says it stops at 42.22.0). *') 'two Workshop items with the same mod id, one of them stopped at 42.22.0 (the case of 12-15)'
+        Check (Find-Row $rows '`[info`] RVFriendsCompat loads 1 mod all the same | BasileDoors3D (it says it stops at 42.22). *') 'a mod stopped at 42.22 that RVFriendsCompat lets load, as it is on the list'
+        Check (Find-Row $rows '`[info`] 1 mod on your list was renamed, and the game follows | OldName (now NewName)') 'a mod whose author renamed it, and that names its old id (renamedFromId)'
+        Check (@($rows | Where-Object { $_ -clike '*Layers*' -or $_ -clike '*Good*:*' }).Count -eq 0) 'nothing about the mods that fit: one with version folders (42.23 is read, not 42, 42.13 or 42.30) and one with a versionMin below the game'
+        Check (Find-Row $rows '`[warn`] The mod review is due | Last run *. 2 mods on your list changed since then (1 with Java files). It judged game 42.22.2; the game is 42.23.0 now.') 'the mod review is due: two items changed since it ran (one with a jar), and it judged another version of the game'
+        Check (Find-Row $rows '`[warn`] 2 hooks of our fixes no longer fit | Capped (for RVFriendsFixes_Capped.lua), Good (for RVFriendsFixes_Good.txt). A mod they lean on changed.') 'our fixes'' hooks were checked again because the game changed, in Lua and in scripts, and only for our mods on the list: two are gone'
+        Check ((@($checks.Skipped) -join ', ') -ceq 'BadVer, Capped, Future, Ghost, NeedsCapped' -and @($checks.Asks).Count -eq 6) "what the game skips is noted for the next start, and Copy this for Claude has an ask for each kind of trouble (skipped: $(@($checks.Skipped) -join ', '); asks: $(@($checks.Asks).Count))"
+        $copyText = Get-DeskChecksText $checks
+        Check ($copyText -clike 'RV Friends host desk, before hosting (*):*- (needs a look) The game skips 4 mods on your list.*Ask: On game 42.23.0 the game skips these mods of RVFriendsSPMP: Capped (it says it stops at 42.22);*') 'Copy this for Claude gives every row and every ask as text'
+
+        $job = Start-DeskCheck ([IO.Path]::Combine($root, 'gui', 'RVFriendsHost.ps1')) (Get-DeskRequest 'RVFriendsSPMP')
+        $jobClock = [Diagnostics.Stopwatch]::StartNew()
+        while (-not $job.Handle.IsCompleted -and $jobClock.Elapsed.TotalSeconds -lt 60) { Start-Sleep -Milliseconds 100 }
+        $inBackground = Receive-DeskCheck $job
+        Check (((Get-Rows $inBackground) -join "`n") -ceq ($rows -join "`n")) "the same checks, run beside the window as the app runs them, give the same rows ($([int]$jobClock.Elapsed.TotalMilliseconds) ms)"
+
+        Save-DeskSkipped $hdDesk $checks.Skipped
+        $again = Get-DeskChecks (Get-DeskRequest 'RVFriendsSPMP')
+        Check ((Find-Row (Get-Rows $again) '`[info`] The game skips 4 mods on your list | * The same as at your last game.') -and @($again.Asks | Where-Object { $_ -clike '*skips these mods*' }).Count -eq 0) 'the next time, the same skipped mods are a note, not a warning, and are not asked about again'
+        Save-DeskSkipped $hdDesk @('BadVer', 'Capped', 'Ghost', 'NeedsCapped')
+        $newOne = Get-DeskChecks (Get-DeskRequest 'RVFriendsSPMP')
+        Check ((Find-Row (Get-Rows $newOne) '`[warn`] The game skips 4 mods on your list | *Future: it needs game 42.24 or newer (new).') -and @($newOne.Asks | Where-Object { $_ -clike '*skips these mods*' }).Count -eq 1) 'a mod skipped since the last game is marked new, and asked about'
+
+        # ---- a list where all is well
+        $fine = Get-DeskChecks (Get-DeskRequest 'RVFriendsFine')
+        $fineRows = Get-Rows $fine
+        $fineWant = '[ok] Game 42.23.0 | Unchanged since your last start (*).', '[ok] Steam has nothing waiting to download | For the mods on your server list.', '[ok] All 2 Workshop items on your list are on disk | ',
+            '[ok] No mod on your list is skipped by the game | All 3 read the way 42.23.0 reads them.', '[ok] The mod review is up to date | Last run *; nothing on your list changed since.',
+            '[ok] Our fixes'' hooks still fit | None of the mods they lean on changed since the review.'
+        $fineSame = ($fineRows.Count -eq $fineWant.Count)
+        for ($at = 0; $fineSame -and $at -lt $fineWant.Count; $at++) { $fineSame = ($fineRows[$at] -clike $fineWant[$at].Replace('[', '`[').Replace(']', '`]')) }
+        Check ($fineSame -and @($fine.Asks).Count -eq 0) ('a list where all is well gets six good rows and nothing to ask: ' + ($fineRows -join ' // '))
+
+        # ---- Steam updated the game after its last start; then a game that has never written its version
+        (Get-Item -LiteralPath $hdJar).LastWriteTime = (Get-Date).AddMinutes(-5)
+        $updatedRows = Get-Rows (Get-DeskChecks (Get-DeskRequest 'RVFriendsFine'))
+        Check ((Find-Row $updatedRows '`[warn`] Steam updated the game after your last start | Updated *. Your last start (*) had 42.23.0, and the checks below still go by it.') -and (Find-Row $updatedRows '`[warn`] The mod review is due | Last run *. Steam updated the game since then.') -and
+            (Find-Row $updatedRows '`[ok`] Our fixes'' hooks still fit | The game changed since the review, so all 4 hooks, in 1 mod, were checked again.')) ('a game file newer than the last start means Steam updated the game: the review is due, and every hook into a mod on the list is checked again (' + ($updatedRows -join ' // ') + ')')
+        Remove-Item -LiteralPath $hdVersion -Force
+        $unknownRows = Get-Rows (Get-DeskChecks (Get-DeskRequest 'RVFriendsFine'))
+        Check ($unknownRows.Count -eq 3 -and (Find-Row $unknownRows '`[info`] Game version not known yet | *')) ('without the version the game writes at its start, the mods are not judged (' + ($unknownRows -join ' // ') + ')')
+
+        # ---- where the desk's folder is named (host-desk-folder.txt next to the app)
+        $hdApp = Join-Path $hdDir 'app base'
+        New-Item -ItemType Directory -Path $hdApp -Force | Out-Null
+        $noPointer = Get-DeskDir $hdApp
+        Put-File (Join-Path $hdApp 'host-desk-folder.txt') ("`r`n" + $hdDesk + "\`r`n")
+        $named = Get-DeskDir $hdApp
+        Put-File (Join-Path $hdApp 'host-desk-folder.txt') 'Host Desk'
+        $relative = Get-DeskDir $hdApp
+        Put-File (Join-Path $hdApp 'host-desk-folder.txt') (Join-Path $hdDir 'not there')
+        $missing = Get-DeskDir $hdApp
+        Check ($noPointer -eq '' -and $named -ceq $hdDesk -and $relative -eq '' -and $missing -eq '') "the desk is on only when the file next to the app names a folder that is there, by its full path (none: '$noPointer'; named: '$named'; a relative name: '$relative'; a folder that is not there: '$missing')"
+        Put-File (Join-Path $hdDesk 'desk.json') (@{ review_folder = $hdReview + '\'; speed_check_file = (Join-Path $hdDir 'Speed-check.txt') } | ConvertTo-Json)
+        $settings = Read-DeskSettings $hdDesk
+        Check ($settings.ReviewDir -ceq $hdReview -and $settings.SpeedCheckFile -ceq (Join-Path $hdDir 'Speed-check.txt')) 'desk.json names the mod review''s folder and the speed check''s file'
+
+        # ---- the game's logs, kept while the game runs: the game empties a log past 10,000 KB and writes it again
+        $hdLogs = Join-Path $hdHome 'Logs'
+        New-Item -ItemType Directory -Path $hdLogs -Force | Out-Null
+        $before = Join-Path $hdLogs '2026-12-01_20-00_DebugLog.txt'
+        Put-File $before '[01-12-26 20:00:00.000] LOG  : General      f:0> a game of before'
+        (Get-Item -LiteralPath $before).LastWriteTimeUtc = [DateTime]::UtcNow.AddHours(-3)
+        $oldGame = [IO.Path]::Combine($hdDesk, 'games', '20200101-000000')
+        Put-File (Join-Path $oldGame 'report.json') '{ "format": 1 }'
+        Put-File ([IO.Path]::Combine($oldGame, 'logs', 'old_DebugLog.txt')) 'old'
+        $startedAt = (Get-Date).AddSeconds(-2)
+        $session = $startedAt.ToString('yyyyMMdd-HHmmss')
+        $keeper = New-DeskKeeper $hdDesk $session $hdHome $startedAt.ToUniversalTime()
+        $utf8 = New-Object Text.UTF8Encoding $false
+        $partOne = $utf8.GetBytes((@(
+            '[17-12-26 21:10:00.000] LOG  : General      f:0> version=42.23.0',
+            '[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFriendsFixes.',
+            '[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFriendsCompat.',
+            '[17-12-26 21:10:01.200] LOG  : Mod          f:0> loading RVFriendsSilent.',
+            '[17-12-26 21:10:01.300] WARN : Mod          f:0> Mod at ZomboidFileSystem.loadModAndRequired> required mod "PZVoxelStudioViewpoint" not found.',
+            '[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFriendsFixes] 1.5.0 loaded: player 76561198000000001 at 203.0.113.7:16261.',
+            '[17-12-26 21:10:02.500] LOG  : General      f:0> [RVFriends] Host agent 1.0.0: reading the hosted server''s error output (process 4242)',
+            '[17-12-26 21:10:03.000] ERROR: General      f:12> ImportedSkeleton.collectBoneFrames> bone not found') -join "`r`n") + "`r`n")
+        $partTwo = $utf8.GetBytes((@(
+            '[17-12-26 21:20:00.000] ERROR: General      f:900> ImportedSkeleton.collectBoneFrames> bone not found',
+            '[17-12-26 21:20:01.000] ERROR: Lua          f:901> LuaManager.getFunctionObject> no such function',
+            '[17-12-26 21:31:00.000] LOG  : General      f:1500> GameThread exited.') -join "`r`n") + "`r`n")
+        $clientLog = Join-Path $hdLogs ($startedAt.ToString('yyyy-MM-dd_HH-mm') + '_DebugLog.txt')
+        $serverLog = Join-Path $hdLogs ($startedAt.ToString('yyyy-MM-dd_HH-mm') + '_DebugLog-server.txt')
+        $writing = [IO.File]::Open($clientLog, 'Create', 'Write', 'ReadWrite')
+        try {
+            $writing.Write($partOne, 0, 300); $writing.Flush()
+            Step-DeskKeeper $keeper -Now
+            $writing.Write($partOne, 300, $partOne.Length - 300); $writing.Flush()
+            Step-DeskKeeper $keeper -Now
+            $writing.SetLength(0); $writing.Write($partTwo, 0, $partTwo.Length); $writing.Flush()
+            Step-DeskKeeper $keeper -Now
+        } finally { $writing.Dispose() }
+        Put-File $serverLog ((@(
+            '[17-12-26 21:10:30.000] LOG  : Mod          f:0 st:1,000> loading PZVoxelStudioViewpoint.',
+            '[17-12-26 21:10:30.100] LOG  : Mod          f:0 st:1,000> loading RVFriendsFixes.',
+            '[17-12-26 21:10:30.200] LOG  : Mod          f:0 st:1,000> loading RVFriendsCompat.',
+            '[17-12-26 21:10:30.300] WARN : Mod          f:0 st:1,000> Mod at ZomboidFileSystem.loadModAndRequired> required mod "BadOld" not found.',
+            '[17-12-26 21:10:31.000] LOG  : General      f:0 st:1,001> [RVFriendsCompat] loading BasileDoors3D on 42.23.0 although it says it stops at 42.22',
+            '[17-12-26 21:15:00.000] ERROR: Network      f:0 st:5,000> GameServer.receivePacket> a stand-in error',
+            '[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server',
+            '[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish') -join "`r`n") + "`r`n")
+        Put-File (Join-Path $hdHome 'console.txt') 'LOG  : General      f:1> the world runs'
+        Close-DeskKeeper $keeper $hdGame $false
+        $mark = $utf8.GetBytes("`r`n$DESK_EMPTIED_MARK`r`n")
+        $wantKept = New-Object byte[] ($partOne.Length + $mark.Length + $partTwo.Length)
+        [Array]::Copy($partOne, 0, $wantKept, 0, $partOne.Length); [Array]::Copy($mark, 0, $wantKept, $partOne.Length, $mark.Length); [Array]::Copy($partTwo, 0, $wantKept, $partOne.Length + $mark.Length, $partTwo.Length)
+        $keptClient = [IO.File]::ReadAllBytes((Join-Path $keeper.KeptDir ([IO.Path]::GetFileName($clientLog))))
+        Check ([Convert]::ToBase64String($keptClient) -ceq [Convert]::ToBase64String($wantKept)) 'the kept copy of the game''s log has all of it: what the game wrote before it emptied the log, a line that says so, and what it wrote after'
+        Check ((Hash256 (Join-Path $keeper.KeptDir ([IO.Path]::GetFileName($serverLog)))) -ceq (Hash256 $serverLog) -and (Test-Path -LiteralPath (Join-Path $keeper.KeptDir 'console.txt')) -and -not (Test-Path -LiteralPath (Join-Path $keeper.KeptDir ([IO.Path]::GetFileName($before))))) 'the server''s log and console.txt are kept too, and the log of a game before this one is not'
+        Check ($keeper.ServerWaited -eq 0) 'with no server of this game left running, nothing is waited for'
+
+        # ---- the report, once the game has ended
+        $endedAt = Get-Date
+        $speedStart = (Get-Date).AddMinutes(-1)
+        Put-File (Join-Path $hdDir 'Speed-check.txt') ((@(
+            'LATEST SESSION, SINGLE PLAYER', '  Mon 7 Dec 2026, 8:00 PM to 9:00 PM (60 min)', '  RESULT: AS USUAL', '',
+            'LATEST SESSION, HOSTED, YOUR GAME', ('  ' + $speedStart.ToString('ddd d MMM yyyy, h:mm tt', [Globalization.CultureInfo]::InvariantCulture) + ' to ' + $endedAt.ToString('h:mm tt', [Globalization.CultureInfo]::InvariantCulture)),
+            '  RESULT: SLOWER THAN USUAL (mod scripts per update (ms) 23% worse)') -join "`r`n") + "`r`n")
+        $game = @{ Session = $session; Button = 'Host a game'; Started = $startedAt; Ended = $endedAt; GameSeconds = 1301; ReachedWorld = $true; WorldAfterSeconds = 142; WorldSeconds = 1159
+                   StillOpen = $false; GameDir = $hdGame; CountedFor = @('speed-check'); NotCountedFor = @() }
+        [void](Save-DeskReport $keeper $game)
+        $last = Get-DeskLastReport $hdDesk
+        $report = $last.Report
+        Check ((Split-Path (Split-Path $last.File -Parent) -Leaf) -ceq $session -and (Split-Path $last.File -Leaf) -ceq 'report.json' -and (Get-DeskLastReportFile $hdDesk) -ceq $last.File) 'the start screen finds this game''s report as the last one'
+        Check ($report.ending -ceq 'clean' -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.server_stopped_as_host_left -eq $true -and $report.button -ceq 'Host a game') "the report: the game ended cleanly (its log has the game's goodbye line), it hosted, and its server saved and stopped as the host left (ending: $($report.ending))"
+        Check ($report.mods_loaded.game -eq 3 -and $report.mods_loaded.server -eq 3 -and (@($report.game_lacks_server_mods) -join ', ') -ceq 'PZVoxelStudioViewpoint' -and (@($report.skipped_by_game) -join ', ') -ceq 'BadOld, PZVoxelStudioViewpoint') "the mods: 3 loaded by each, the one the game could not use but its server loads (the 12-15 case), and every skipped one (lacking: $(@($report.game_lacks_server_mods) -join ', '); skipped: $(@($report.skipped_by_game) -join ', '))"
+        $fixesSaid = "$(@($report.add_ons_that_said_so | Where-Object { $_.name -ceq 'RVFriendsFixes' })[0].said)"
+        Check ((@($report.add_ons_loaded) -join ', ') -ceq 'RVFriendsCompat, RVFriendsFixes, RVFriendsSilent' -and (@($report.add_ons_silent) -join ', ') -ceq 'RVFriendsSilent' -and $fixesSaid -ceq '1.5.0 loaded: player <steam id> at <address>' -and $report.host_agent_said -clike 'Host agent 1.0.0: *') "our add-ons: which loaded, what each said first, with a Steam id and an address taken out, and the one that said nothing (RVFriendsFixes said: $fixesSaid)"
+        Check ($report.game_log.error_lines -eq 3 -and "$(@($report.game_log.most_errors)[0].source)" -ceq 'ImportedSkeleton.collectBoneFrames' -and @($report.game_log.most_errors)[0].lines -eq 2 -and $report.server_log.error_lines -eq 1 -and (Get-DeskTimeText $report.game_log.last_line_at) -ceq '2026-12-17T21:31:00') "the errors in both logs, counted over every part of a log, by where they came from (game: $($report.game_log.error_lines), server: $($report.server_log.error_lines))"
+        $partsOf = @{}; foreach ($part in @($report.log_parts)) { $partsOf["$($part.file)"] = [int]$part.parts }
+        Check ($partsOf.Count -eq 2 -and $partsOf[[IO.Path]::GetFileName($clientLog)] -eq 2 -and $partsOf[[IO.Path]::GetFileName($serverLog)] -eq 1) 'and how many parts each log had: two for the game''s, which the game emptied once'
+        Check (@($report.speed_check).Count -eq 1 -and "$(@($report.speed_check)[0].session)" -ceq 'HOSTED, YOUR GAME' -and (@($report.tests_counted) -join ', ') -ceq 'speed-check') 'the speed check''s verdict on this game (and not on an older one), and the tests this game counted for'
+        Check (-not (Test-Path -LiteralPath (Join-Path $oldGame 'logs')) -and (Test-Path -LiteralPath (Join-Path $oldGame 'report.json'))) 'the kept logs of a game more than 30 days ago are let go; its report stays'
+        $gameRows = @(Get-DeskGameRows $report | ForEach-Object { "[$($_.Glyph)] $($_.Text) | $($_.Sub)" })
+        Note ('the card "Your last game" said: ' + ($gameRows -join ' // '))
+        $gameWant = '[info] *, with Host a game: 21 min | In the world after 2 min, for 19 min.', '[ok] It ended cleanly | *', '[warn] Your game could not use 1 mod that your server loads | PZVoxelStudioViewpoint. *',
+            '[ok] Your server saved before it stopped | It stopped when your game left it, as a hosted server does.', '[info] Errors logged: 3 by your game, 1 by your server | Most in your game: ImportedSkeleton.collectBoneFrames (2), LuaManager.getFunctionObject (1).',
+            '[info] The game skipped 2 mods it could not use | BadOld, PZVoxelStudioViewpoint.', '[warn] 1 add-on of ours loaded but said nothing | Silent: RVFriendsSilent. 2 others said they were working.', '[warn] Speed check | hosted, your game: slower than usual'
+        $gameSame = ($gameRows.Count -eq $gameWant.Count)
+        for ($at = 0; $gameSame -and $at -lt $gameWant.Count; $at++) { $gameSame = ($gameRows[$at] -clike $gameWant[$at].Replace('[', '`[').Replace(']', '`]')) }
+        Check $gameSame 'the card "Your last game" says all of that in eight rows, read back from the report file'
+        $reportText = "" + (Read-All (Join-Path $keeper.GameFolder 'report.txt'))
+        Check ($reportText -clike 'RV Friends host desk: the game started * with Host a game (session *)*- Mods loaded: 3 by your game, 3 by your server.*- The game emptied * 1 time; the kept copy has every part.*Full report: *report.json*' -and $reportText -cnotlike '*Please find out why*' -and $reportText -cnotlike '*76561198000000001*') 'report.txt, the text Copy the report for Claude gives, has it all, without the Steam id, and asks nothing about a clean ending'
+
+        # ---- a game that ends without its goodbye line
+        $suddenAt = (Get-Date).AddMinutes(1)
+        $suddenKeeper = New-DeskKeeper $hdDesk $suddenAt.ToString('yyyyMMdd-HHmmss') $hdHome ([DateTime]::UtcNow)
+        Start-Sleep -Milliseconds 50
+        Put-File (Join-Path $hdLogs ($suddenAt.ToString('yyyy-MM-dd_HH-mm') + '_DebugLog.txt')) '[17-12-26 22:31:12.811] LOG  : General      f:417> the last line'
+        Close-DeskKeeper $suddenKeeper $hdGame $false
+        [void](Save-DeskReport $suddenKeeper @{ Session = $suddenAt.ToString('yyyyMMdd-HHmmss'); Button = 'Play'; Started = $suddenAt; Ended = $suddenAt.AddSeconds(90); GameSeconds = 90; ReachedWorld = $false; WorldAfterSeconds = 0; WorldSeconds = 0
+                                                StillOpen = $false; GameDir = $hdGame; CountedFor = @(); NotCountedFor = @() })
+        $suddenReport = (Get-DeskLastReport $hdDesk).Report
+        $suddenRows = @(Get-DeskGameRows $suddenReport | ForEach-Object { "[$($_.Glyph)] $($_.Text) | $($_.Sub)" })
+        $suddenText = "" + (Read-All (Join-Path $suddenKeeper.GameFolder 'report.txt'))
+        Check ($suddenReport.ending -ceq 'sudden' -and (Find-Row $suddenRows '`[warn`] It ended suddenly | The game''s log stops at 10:31:12 PM without its goodbye line, and Windows recorded no crash. Java left no crash file.') -and $suddenText -clike '*Please find out why this game ended the way it did.*') ('a game whose log stops without the goodbye line ended suddenly, and Copy the report for Claude asks why (' + ($suddenRows -join ' // ') + ')')
+
+        $demo = Get-DeskDemo
+        $demoText = (Get-DeskReportText $demo.Report '') -join "`n"
+        Check (@($demo.Checks.Rows).Count -eq 7 -and @(Get-DeskGameRows $demo.Report).Count -ge 6 -and $demoText -clike '*- Mods loaded: 537 by your game, 538 by your server.*') 'the preview screen''s made-up desk has every field the cards and the copied text read'
+    } catch {
+        Bad "the host desk test stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+    } finally {
+        Remove-Item -LiteralPath $hdDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 if ($fail) { Write-Host "$fail check(s) failed." -ForegroundColor Red; exit 1 }
 Write-Host 'All checks passed.' -ForegroundColor Green
 exit 0
