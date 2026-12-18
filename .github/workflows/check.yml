@@ -43,6 +43,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: The host desk's checks before hosting and its game report, against stand-in mods and logs
+        shell: powershell
+        run: ./tools/check.ps1 -HostDesk
       # The host add-on is Java, so the next two steps need a Java kit; the game brings Azul Zulu 25, so does this.
       - name: A Java kit for the next two steps
         uses: actions/setup-java@v4

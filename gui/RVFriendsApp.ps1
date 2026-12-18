@@ -35,6 +35,7 @@ $TESTS_STEP_MINUTES   = 10
 $TESTS_RUNNER_HOURS   = 24
 $TESTS_WAIT_FOR_GAME_FULLY_EXITED_SEC = 60
 $TESTS_SAME_PROCESS_START_SLACK_SEC   = 5
+$DESK_FILE_NAME = 'RVFriendsHost.ps1'
 # Refused in a test: options that load other code, read more options from a file, run a program, or make
 # Java print and end. The same list is in docs\MAINTAINING.md ("What a test may hand to Java").
 $TESTS_JAVA_REFUSED  = '-javaagent', '-agentlib', '-agentpath', '-Xrun', '-Xdebug', '-Xbootclasspath', '-Xshare:dump', '-Xinternalversion', '-XshowSettings', '-Xdiag', '-Xlog:help',
@@ -615,6 +616,10 @@ function New-TestsStart($gameDir, $readerOption) {
     }
     return $start
 }
+function New-DeskOnlyStart($gameDir) {
+    $sessionName = (Get-Date).ToString('yyyyMMdd-HHmmss')
+    return @{ Session = $sessionName; TestsDir = ''; LogsDir = [IO.Path]::Combine($S.DeskDir, 'games', $sessionName); GameDir = "$gameDir"; Running = @(); LeftOut = @(); GameOptions = @(); ServerOptions = @() }
+}
 # Runs through cmd.exe /s /c: output into the step's log, no keyboard (a pause or a question returns at once).
 # Safe between quotes: Read-TestFile refuses ", % and a trailing backslash in paths and arguments.
 function Get-TestStepLine($step, $stepLog) {
@@ -633,7 +638,7 @@ function Start-TestsRunner($start, $gameRun, $button) {
             Save-TestStatus $start.TestsDir $one.Id @{ last_session = [ordered]@{ session = $start.Session; started = $startedText; button = "$button"; left_out = "$($one.Left)"; counted = $false; why_not_counted = 'it was left out of this start' } }
         } catch {}
     }
-    if (@($start.Running).Count -eq 0) { return 0 }
+    if (@($start.Running).Count -eq 0 -and -not $start.DeskDir) { return 0 }
     $planTests = New-Object System.Collections.ArrayList
     foreach ($one in @($start.Running)) {
         $planSteps = New-Object System.Collections.ArrayList
@@ -646,7 +651,7 @@ function Start-TestsRunner($start, $gameRun, $button) {
                                          game_java_options = @($one.GameOptions); server_java_options = @($one.ServerOptions); steps = @($planSteps.ToArray()) })
     }
     $plan = [ordered]@{ format = 1; session = $start.Session; button = "$button"; game_pid = [int]$gameRun.Id; game_started = $startedText; game_started_utc = $gameRun.StartTime.ToUniversalTime().ToString('s'); game_dir = $start.GameDir
-                        zomboid_dir = (Join-Path $env:USERPROFILE 'Zomboid'); tests_dir = $start.TestsDir; logs_dir = $start.LogsDir; tests = @($planTests.ToArray()) }
+                        zomboid_dir = (Join-Path $env:USERPROFILE 'Zomboid'); tests_dir = $start.TestsDir; logs_dir = $start.LogsDir; desk_dir = "$($start.DeskDir)"; tests = @($planTests.ToArray()) }
     $planDir = Join-Path $base $TESTS_PLAN_FOLDER
     if (-not (Test-Path -LiteralPath $planDir)) { New-Item -ItemType Directory -Path $planDir -Force | Out-Null }
     Get-ChildItem -LiteralPath $planDir -Filter '*.json' -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -838,6 +843,11 @@ function Invoke-TestRunner($planFile) {
         $game = Get-ProcessStartedAt $plan.game_pid $gameStartUtc
         if (-not $game) { Write-RunnerLog 'the game had ended already when this helper looked for it' }
         $tail = @{ Path = (Join-Path "$($plan.zomboid_dir)" 'console.txt'); GameStart = $gameStartUtc; Looked = $false; Offset = -1; OldLength = 0; OldHead = '' }
+        $keeper = $null
+        if ("$($plan.desk_dir)" -and $deskLoaded) {
+            try { $keeper = New-DeskKeeper "$($plan.desk_dir)" "$($plan.session)" "$($plan.zomboid_dir)" $gameStartUtc }
+            catch { Write-RunnerLog "host desk: the game's logs can't be kept this time: $($_.Exception.Message)" }
+        }
         $worldAt = $null; $gameEnd = $null; $tooLong = $false
         $helperRuns = [Diagnostics.Stopwatch]::StartNew()
         while ($true) {
@@ -850,6 +860,7 @@ function Invoke-TestRunner($planFile) {
                 $worldAt = $now
                 Write-RunnerLog "the player is in the world ($(Get-WholeSecondsBetween $gameStartUtc $now) s after the game started)"
             }
+            if ($keeper) { Step-DeskKeeper $keeper }
             foreach ($step in $steps) {
                 if ($step.State -eq 'waiting') {
                     if ($step.When -eq 'start' -and ($now.ToUniversalTime() - $gameStartUtc).TotalSeconds -ge $step.AfterSec) { Start-TestStep $step $plan }
@@ -885,6 +896,12 @@ function Invoke-TestRunner($planFile) {
                     Write-RunnerLog "$($step.Test) step $($step.Number): was running when the game ended, and was ended with it after $($step.Seconds) s"
                 }
             }
+        }
+        if ($keeper) {
+            try {
+                Close-DeskKeeper $keeper "$($plan.game_dir)" $tooLong
+                Write-RunnerLog ('host desk: the last of the game''s logs is kept' + $(if ($keeper.ServerWaited -lt 0) { "; your server was still running $DESK_SERVER_WAIT_SEC s after the game" } elseif ($keeper.ServerWaited -gt 0) { ", after your server stopped $($keeper.ServerWaited) s after the game" } else { '' }))
+            } catch { Write-RunnerLog "host desk: the last of the game's logs could not be kept: $($_.Exception.Message)" }
         }
         if (-not $tooLong) {
             $exitSteps = @($steps | Where-Object { $_.State -eq 'waiting' -and $_.When -eq 'exit' } | Sort-Object { $_.AfterSec }, { $_.PlanOrder })
@@ -928,6 +945,15 @@ function Invoke-TestRunner($planFile) {
             '; it counts for: ' + $(if ($countedFor.Count) { $countedFor -join ', ' } else { 'none' }) + '; not for: ' + $(if ($notFor.Count) { $notFor -join ', ' } else { 'none' })
         Write-RunnerLog $summary
         Write-AppLog "tests: $summary"
+        if ($keeper) {
+            try {
+                $deskGame = @{ Session = "$($plan.session)"; Button = "$($plan.button)"; Started = $gameStart; Ended = $gameEnd; GameSeconds = $gameSeconds; ReachedWorld = [bool]$worldAt; StillOpen = $tooLong
+                               WorldAfterSeconds = $(if ($worldAt) { Get-WholeSecondsBetween $gameStartUtc $worldAt } else { 0 }); WorldSeconds = $(if ($worldAt) { Get-WholeSecondsBetween $worldAt $gameEnd } else { 0 })
+                               GameDir = "$($plan.game_dir)"; CountedFor = $countedFor; NotCountedFor = $notFor }
+                $deskReport = Save-DeskReport $keeper $deskGame
+                Write-RunnerLog "host desk: the game report is written (the game's ending: $($deskReport.ending)): $(Join-Path $keeper.GameFolder 'report.json')"
+            } catch { Write-RunnerLog "host desk: the game report could not be written: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+        }
     } catch {
         $trouble = (Get-PlainText "$($_.Exception.Message)" 300) + " (line $($_.InvocationInfo.ScriptLineNumber))"
         Write-RunnerLog "this helper stopped with an error, so the session is not counted: $trouble"
@@ -937,6 +963,32 @@ function Invoke-TestRunner($planFile) {
         # Whatever went wrong above: nothing this helper started is left running.
         foreach ($step in $steps) { if ($step.State -eq 'running' -and $step.Proc) { Stop-TestStep $step } }
     }
+}
+
+# ---- the host desk (host PC only): its own file beside this one, so that a change to it can't break a friend's app.
+# The copy here comes from the same download as the app file that runs, so the two always fit (docs\MAINTAINING.md).
+function Update-DeskFile {
+    try {
+        $deskNew = Join-Path $app "gui\$DESK_FILE_NAME"
+        $deskHome = Join-Path $base $DESK_FILE_NAME
+        if (-not (Test-Path -LiteralPath $deskNew) -or -not (Test-Path -LiteralPath $selfHome)) { return $false }
+        if ((Get-FileHash -LiteralPath (Join-Path $app 'gui\RVFriendsApp.ps1')).Hash -ne (Get-FileHash -LiteralPath $selfHome).Hash) { return $false }
+        if ((Test-Path -LiteralPath $deskHome) -and (Get-FileHash -LiteralPath $deskHome).Hash -eq (Get-FileHash -LiteralPath $deskNew).Hash) { return $false }
+        $parseTokens = $null; $parseErrors = $null
+        [void][Management.Automation.Language.Parser]::ParseFile($deskNew, [ref]$parseTokens, [ref]$parseErrors)
+        if ($parseErrors -or "$(Get-Content -LiteralPath $deskNew -TotalCount 1)" -notlike '# RV Friends host desk*') { Write-AppLog 'desk: the desk file in the download is not a working copy, so the one on this PC stays'; return $false }
+        Copy-Item -LiteralPath $deskNew -Destination ($deskHome + '.new') -Force
+        Move-Item -LiteralPath ($deskHome + '.new') -Destination $deskHome -Force
+        Write-AppLog 'desk: took the desk file of this version'
+        return $true
+    } catch { Write-AppLog "desk: the desk file could not be updated: $($_.Exception.Message)"; return $false }
+}
+$deskFile = Join-Path $PSScriptRoot $DESK_FILE_NAME
+$deskLoaded = $false
+if (-not $Background -and ($isPreview -or (Test-HostPc))) {
+    if (-not $isPreview -and -not $TestRunner -and (Test-AtHome)) { [void](Update-DeskFile) }
+    try { if (Test-Path -LiteralPath $deskFile) { . $deskFile; $deskLoaded = $true } }
+    catch { Write-AppLog "desk: its file could not be loaded: $($_.Exception.Message)" }
 }
 
 # ---- quiet check at Windows start (optional)
@@ -1248,6 +1300,22 @@ $xaml = @'
           </StackPanel>
         </Border>
 
+        <Border x:Name="CardDesk" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Before you host" Style="{StaticResource CardTitle}"/>
+            <StackPanel x:Name="DeskList"/>
+            <Button x:Name="DeskCopyBtn" Style="{StaticResource Link}" Content="_Copy this for Claude" Margin="-4,0,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="CardGameReport" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Your last game" Style="{StaticResource CardTitle}"/>
+            <StackPanel x:Name="GameReportList"/>
+            <Button x:Name="GameReportCopyBtn" Style="{StaticResource Link}" Content="Copy the _report for Claude" Margin="-4,0,0,0"/>
+          </StackPanel>
+        </Border>
+
         <Border x:Name="CardTests" Style="{StaticResource Card}">
           <StackPanel>
             <TextBlock Text="Tests that start with the game" Style="{StaticResource CardTitle}"/>
@@ -1358,7 +1426,7 @@ try {
 
 $C = @{}
 foreach ($n in 'Root', 'VersionText', 'Logo', 'Scroller', 'Page', 'IconBack', 'IconGlyph', 'Headline', 'BodyText', 'BusyBar', 'CardChanges', 'ChangesList', 'CardChecks', 'ChecksList',
-    'CardWhat', 'WhatList', 'CardSteps', 'StepsList', 'Bar', 'BarText', 'BarHint', 'CardNotes', 'NotesTitle', 'NotesList', 'CardTests', 'TestsList', 'TestsBtn', 'CardJoin', 'JoinList', 'FullGuideBtn', 'CardSettings',
+    'CardWhat', 'WhatList', 'CardSteps', 'StepsList', 'Bar', 'BarText', 'BarHint', 'CardNotes', 'NotesTitle', 'NotesList', 'CardDesk', 'DeskList', 'DeskCopyBtn', 'CardGameReport', 'GameReportList', 'GameReportCopyBtn', 'CardTests', 'TestsList', 'TestsBtn', 'CardJoin', 'JoinList', 'FullGuideBtn', 'CardSettings',
     'CardTestsPick', 'TestsPickList', 'TestsAskBox',
     'StartupBox', 'ZoomOutBtn', 'ZoomInBtn', 'ZoomText', 'GameDirText', 'GameDirBtn', 'UndoBtn', 'WhatChangesBtn', 'SourceBtn', 'InlineSlot', 'Actions', 'PinnedBar', 'PinnedSlot', 'ApproveBox', 'Buttons', 'PrimaryBtn',
     'SecondaryBtn', 'FootNote', 'DetailsBtn', 'DetailsBox', 'GuideBtn', 'SettingsBtn', 'RecheckBtn') {
@@ -1382,6 +1450,7 @@ $S = @{
     Facts = @{}; WorkStart = $null; Tick = 0; Asking = $false; CheckAtShow = $false; Settings = @{ zoom = 1.0; gameDir = ''; desktopLink = $false }; WinScale = 1.0; Closing = $false; LastGame = $null
     IsHost = $false; HostFrom = $null; HostVia = 'Host a game'; SteamAskAt = $null; SteamOkCount = 0; HostReaderWhy = ''
     Tests = @(); TestsAsked = @(); TestsStart = $null
+    DeskDir = ''; DeskSettings = @{}; DeskJob = $null; DeskChecks = $null; DeskReport = $null; DeskDemo = $null
 }
 function Save-Settings {
     try { [IO.File]::WriteAllText((Join-Path $base 'settings.json'), ($S.Settings | ConvertTo-Json), $utf8NoBom) } catch {}
@@ -1480,7 +1549,7 @@ function Show-View($v) {
     if (-not $v.Overlay) {
         if ($v.Task) { Set-TaskProgress $v.Task 1 } elseif ($cards -notcontains 'Steps') { Set-TaskProgress 'None' 0 }
     }
-    foreach ($n in 'Changes', 'Checks', 'What', 'Steps', 'Notes', 'Tests', 'Join', 'Settings', 'TestsPick') { Set-Show $C["Card$n"] ($cards -contains $n) }
+    foreach ($n in 'Changes', 'Checks', 'What', 'Steps', 'Notes', 'Desk', 'GameReport', 'Tests', 'Join', 'Settings', 'TestsPick') { Set-Show $C["Card$n"] ($cards -contains $n) }
     Set-Show $C.ApproveBox ([bool]$v.Approve)
     if ($v.Primary) { $C.PrimaryBtn.Content = $v.Primary; $C.PrimaryBtn.IsEnabled = $true }
     Set-Show $C.PrimaryBtn ([bool]$v.Primary)
@@ -1693,8 +1762,9 @@ function Show-Ready {
         Foot = 'Open RV Friends before you play each time. It picks up Trevor''s changes and repairs anything a mod update undid.' }
     if ($S.IsHost) {
         $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT
+        $v.Cards = @($cards) + @(Get-DeskCards)
         Load-Tests
-        if (Test-TestsCard) { Fill-Tests; $v.Cards = @($cards) + 'Tests' }
+        if (Test-TestsCard) { Fill-Tests; $v.Cards = @($v.Cards) + 'Tests' }
     }
     Show-View $v
     Update-PlayButton
@@ -1739,8 +1809,9 @@ function Show-Offline {
         if (-not $S.Demo) { $S.IsHost = Test-HostPc }
         if ($S.IsHost) {
             $v.Secondary = 'H_ost a game'; $v.SecondaryDo = 'Do-Host'; $v.Foot = $HOST_FOOT + ' To look for updates again, press Check for updates below.'
+            $v.Cards = @(Get-DeskCards)
             Load-Tests
-            if (Test-TestsCard) { Fill-Tests; $v.Cards = @('Tests') }
+            if (Test-TestsCard) { Fill-Tests; $v.Cards = @($v.Cards) + 'Tests' }
         }
         Show-View $v
         Update-PlayButton
@@ -1851,9 +1922,11 @@ function Show-Hosting {
     $offerDetails = [bool]$S.HostReaderWhy
     if ($S.TestsStart) {
         if ($S.TestsStart.HelperTrouble) {
-            [void](Add-Row $C.NotesList 'warn' 'WarnFg' 'The tests could not be looked after this time' 'The helper that runs them beside the game could not be started. The game itself is fine. Show details says why.' $null)
+            $notLookedAfter = $(if (@($S.TestsStart.Running).Count -gt 0) { 'The tests could not be looked after this time' } else { 'This game gets no report this time' })
+            [void](Add-Row $C.NotesList 'warn' 'WarnFg' $notLookedAfter 'The helper that runs beside the game could not be started. The game itself is fine. Show details says why.' $null)
             $offerDetails = $true
         } else {
+            if ($S.TestsStart.DeskDir) { [void](Add-Row $C.NotesList 'ok' 'OkFg' 'This game gets a report' "When you quit, the start screen shows how it went: how it ended, its errors and our add-ons. Its logs are kept in $($S.TestsStart.DeskDir)." $null) }
             foreach ($one in @($S.TestsStart.Running)) {
                 [void](Add-Row $C.NotesList 'ok' 'OkFg' "A test is running with this game: $($one.Title)" "$($one.What) It stops by itself when you quit the game." $null)
             }
@@ -1910,6 +1983,7 @@ function Show-HostTrouble($what) {
 }
 function Do-HostBack {
     if (-not $S.HostFrom) { Start-Check; return }
+    if (@($S.HostFrom.Cards) -contains 'Desk') { [void](Get-DeskCards) }
     if (@($S.HostFrom.Cards) -contains 'Tests') { Load-Tests; Fill-Tests }
     Show-View $S.HostFrom
     Update-PlayButton
@@ -2043,6 +2117,11 @@ function Start-HostGame {
         Write-AppLog ("tests: left out of this start, because they could not be made ready: " + $_.Exception.Message)
         Add-Detail ("$($S.HostVia): the tests were left out of this start: " + $_.Exception.Message)
     }
+    if (Test-DeskOn) {
+        if (-not $testsStart) { $testsStart = New-DeskOnlyStart $gameDir }
+        $testsStart.DeskDir = $S.DeskDir
+        if ($S.DeskChecks) { try { Save-DeskSkipped $S.DeskDir $S.DeskChecks.Skipped } catch { Write-AppLog "desk: the mods skipped at this start could not be noted: $($_.Exception.Message)" } }
+    }
     $javaWords = @()
     if ($readerOption) { $javaWords += ('"' + $readerOption + '"') }
     if ($testsStart) { foreach ($testOption in @($testsStart.GameOptions)) { $javaWords += ('"' + $testOption + '"') } }
@@ -2065,6 +2144,70 @@ function Start-HostGame {
     }
     if ($testsStart) { Start-HostTests $testsStart $gameRun }
     Show-Hosting
+}
+
+# ---- the host desk on the start screen (host PC only): before you host, and your last game
+function Test-DeskOn { return ($deskLoaded -and $S.IsHost -and [bool]$S.DeskDir) }
+function Get-DeskCards {
+    if ($S.DeskDemo) { $S.DeskChecks = $S.DeskDemo.Checks; Fill-Desk; Fill-GameReport $S.DeskDemo.Report; return @('Desk', 'GameReport') }
+    if (-not (Test-DeskOn)) { return @() }
+    Start-DeskJob
+    Fill-Desk
+    $S.DeskReport = Get-DeskLastReport $S.DeskDir
+    Fill-GameReport $(if ($S.DeskReport) { $S.DeskReport.Report } else { $null })
+    return @('Desk', 'GameReport')
+}
+function Start-DeskJob {
+    if ($S.DeskJob) { return }
+    $request = @{ ZomboidDir = (Join-Path $env:USERPROFILE 'Zomboid'); GameDir = "$(Get-GameDirNow)"; ServerFile = (Join-Path $env:USERPROFILE $HOST_SERVER_FILE); ReviewDir = $S.DeskSettings.ReviewDir; DeskDir = $S.DeskDir }
+    try { $S.DeskJob = Start-DeskCheck $deskFile $request }
+    catch { $S.DeskChecks = @{ Rows = @(New-DeskRow 'warn' 'The checks before hosting could not start' "$($_.Exception.Message)"); Asks = @(); Skipped = @() } }
+}
+function Step-Desk {
+    if ($S.DeskJob -and $S.DeskJob.Handle.IsCompleted) {
+        $S.DeskChecks = Receive-DeskCheck $S.DeskJob
+        $S.DeskJob = $null
+        if (@($S.View.Cards) -contains 'Desk') { Fill-Desk }
+    }
+    if ($S.Tick % 20 -ne 0 -or @($S.View.Cards) -notcontains 'GameReport' -or -not (Test-DeskOn)) { return }
+    $newestFile = Get-DeskLastReportFile $S.DeskDir
+    if (-not $newestFile -or $newestFile -eq "$($S.DeskReport.File)") { return }
+    $newest = Get-DeskLastReport $S.DeskDir
+    if ($newest -and $newest.File -ne "$($S.DeskReport.File)") { $S.DeskReport = $newest; Fill-GameReport $newest.Report }
+}
+function Fill-Desk {
+    $C.DeskList.Children.Clear()
+    $C.DeskCopyBtn.Content = '_Copy this for Claude'
+    if (-not $S.DeskChecks) {
+        [void](Add-Row $C.DeskList 'busy' 'InfoFg' 'Checking the game and your mods...' 'This takes a few seconds. You can press Play or Host a game already.' $null)
+        Set-Show $C.DeskCopyBtn $false
+        return
+    }
+    foreach ($row in @($S.DeskChecks.Rows)) { [void](Add-Row $C.DeskList $row.Glyph $row.Brush $row.Text $row.Sub $null) }
+    Set-Show $C.DeskCopyBtn (@($S.DeskChecks.Asks).Count -gt 0)
+}
+function Fill-GameReport($report) {
+    $C.GameReportList.Children.Clear()
+    $C.GameReportCopyBtn.Content = 'Copy the _report for Claude'
+    if (-not $report) {
+        [void](Add-Row $C.GameReportList 'info' 'InfoFg' 'No game report yet' 'The next game you start here, with Play or Host a game, gets one when you quit.' $null)
+        Set-Show $C.GameReportCopyBtn $false
+        return
+    }
+    foreach ($row in @(Get-DeskGameRows $report)) { [void](Add-Row $C.GameReportList $row.Glyph $row.Brush $row.Text $row.Sub $null) }
+    Set-Show $C.GameReportCopyBtn $true
+}
+function Do-DeskCopy {
+    if (-not $S.DeskChecks) { return }
+    try { [System.Windows.Clipboard]::SetText((Get-DeskChecksText $S.DeskChecks)); $C.DeskCopyBtn.Content = 'Copied. Paste it in a message to Claude' }
+    catch { $C.DeskCopyBtn.Content = 'Couldn''t copy. Try again' }
+}
+function Do-GameReportCopy {
+    $report = $(if ($S.DeskDemo) { $S.DeskDemo.Report } elseif ($S.DeskReport) { $S.DeskReport.Report } else { $null })
+    if (-not $report) { return }
+    $reportFile = $(if ($S.DeskReport) { $S.DeskReport.File } else { '' })
+    try { [System.Windows.Clipboard]::SetText(((Get-DeskReportText $report $reportFile) -join "`r`n")); $C.GameReportCopyBtn.Content = 'Copied. Paste it in a message to Claude' }
+    catch { $C.GameReportCopyBtn.Content = 'Couldn''t copy. Try again' }
 }
 
 # ---- tests that start with the game: the screens (host PC only)
@@ -2231,7 +2374,7 @@ function Start-HostTests($testsStart, $gameRun) {
     }
     $S.TestsStart = $testsStart
     $withGame = (@($testsStart.Running | ForEach-Object { $_.Id }) -join ', ')
-    Write-AppLog ("tests: session $($testsStart.Session), started with the game: " + $(if ($withGame) { $withGame } else { 'none' }) +
+    Write-AppLog ("tests: session $($testsStart.Session), started with the game: " + $(if ($withGame) { $withGame } else { 'none' }) + $(if ($testsStart.DeskDir) { ', and the host desk' } else { '' }) +
         $(if ($testsStart.HelperTrouble) { '; their helper could NOT be started: ' + $testsStart.HelperTrouble } elseif ($helperId) { "; their helper is process $helperId" } else { '' }))
     foreach ($one in @($testsStart.LeftOut)) {
         Write-AppLog "tests: $($one.Id) was left out of this start: $($one.Left)"
@@ -2394,6 +2537,7 @@ function On-Download($ok, $err) {
             }
         }
     } catch { Add-Detail ("Couldn't refresh the app file: " + $_.Exception.Message); Write-AppLog ("update: couldn't refresh the app file: " + $_.Exception.Message) }
+    if ((Test-HostPc) -and (Test-AtHome) -and (Update-DeskFile)) { $restart = $true }
     if ($restart -and -not $S.UndoAfterDownload) {
         Add-Detail 'The app was updated too; restarting it.'
         $S.Closing = $true
@@ -2650,7 +2794,7 @@ function Open-Guide {
 function Show-Demo($name) {
     $S.Local = '2026.12.12.1'; $S.Remote = '2026.12.20.1'; Set-VersionText
     $S.Notes.Clear(); $S.Facts = @{ items = '449'; mods = '511' }; $S.Need = ''; $S.IsHost = $false
-    $S.Tests = @(); $S.TestsAsked = @(); $S.TestsStart = $null
+    $S.Tests = @(); $S.TestsAsked = @(); $S.TestsStart = $null; $S.DeskDemo = $null; $S.DeskChecks = $null
     switch ($name) {
         'checking' { Show-Checking }
         'welcome'  { $S.Local = ''; Set-VersionText; Show-Welcome }
@@ -2675,6 +2819,7 @@ function Show-Demo($name) {
         'hostplay' { $S.HostVia = 'Play'; $S.HostReaderWhy = ''; Show-Hosting }
         'hostplain' { $S.Lines.Clear(); $S.HostVia = 'Host a game'; $S.HostReaderWhy = 'the game''s Java would not start with it (code 1): Error opening zip file or JAR manifest missing'; [void]$S.Lines.Add('Host a game: the reader for the server''s error messages was left out: ' + $S.HostReaderWhy); Show-Hosting }
         'hosttests' { $S.Local = '2026.12.20.1'; $S.IsHost = $true; $S.Tests = @(Get-DemoTests); Show-Ready }
+        'hostdesk' { $S.Local = '2026.12.20.1'; $S.IsHost = $true; if ($deskLoaded) { $S.DeskDemo = Get-DeskDemo }; $S.Tests = @(Get-DemoTests | Select-Object -First 1); Show-Ready }
         'testsask' { $S.IsHost = $true; $S.Lines.Clear(); $S.Tests = @(Get-DemoTests); $S.TestsAsked = @($S.Tests | Where-Object { $_.State -eq 'new' }); Show-TestsAsk }
         'tests' { $S.IsHost = $true; $S.Tests = @(Get-DemoTests); $S.MainView = @{ Icon = 'ok'; Title = 'You''re ready to play'; Cards = @(); Primary = '_Play'; PrimaryDo = 'Do-Play' }; Show-Tests }
         'hostingtests' {
@@ -2709,7 +2854,7 @@ function Show-Demo($name) {
     }
 }
 # tools\check.ps1 reads the next line by pattern (the names between quotes), so $DEMOS stands on one line.
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hosttests', 'testsask', 'tests', 'hostingtests', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hosttests', 'hostdesk', 'testsask', 'tests', 'hostingtests', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle
@@ -2767,6 +2912,8 @@ $C.SourceBtn.Add_Click({ try { Start-Process $PAGE_URL } catch {} })
 $C.UndoBtn.Add_Click({ Invoke-Safe 'Do-Undo' })
 $C.GameDirBtn.Add_Click({ Invoke-Safe 'Do-PickGame' })
 $C.TestsBtn.Add_Click({ Invoke-Safe 'Show-Tests' })
+$C.DeskCopyBtn.Add_Click({ Invoke-Safe 'Do-DeskCopy' })
+$C.GameReportCopyBtn.Add_Click({ Invoke-Safe 'Do-GameReportCopy' })
 $C.TestsAskBox.Add_Checked({ Invoke-Safe 'Do-TestsAskBox' })
 $C.TestsAskBox.Add_Unchecked({ Invoke-Safe 'Do-TestsAskBox' })
 $C.ZoomInBtn.Add_Click({ Step-Zoom 0.1 })
@@ -2850,6 +2997,7 @@ $timer.Add_Tick({
         Invoke-Safe 'Step-Web'
         Invoke-Safe 'Step-Setup'
         Invoke-Safe 'Step-AutoTest'
+        Invoke-Safe 'Step-Desk'
         Place-Actions
         if ($S.Tick % 8 -eq 0 -and $S.View -and -not $S.Proc) {
             if ($S.View.PrimaryDo -eq 'Do-Play') { Update-PlayButton }
@@ -2881,6 +3029,7 @@ try {
     Set-Zoom
     $S.Local = Get-LocalVersion; Set-VersionText
     if (-not $isPreview) { $S.IsHost = Test-HostPc }
+    if ($deskLoaded -and $S.IsHost -and -not $isPreview) { $S.DeskDir = Get-DeskDir $base; if ($S.DeskDir) { $S.DeskSettings = Read-DeskSettings $S.DeskDir } }
 
     if ($Shot -and -not (Test-Path -LiteralPath $Shot)) { New-Item -ItemType Directory -Path $Shot -Force | Out-Null }
     if ($AutoTest) {
