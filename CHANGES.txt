@@ -2,6 +2,13 @@
   - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
   - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
   - Checked against the real Guns of Marz, Gunworks and Vorpally files outside the game and not played yet
+2026.12.19.8  A radial menu on Caps Lock for everything right-click does
+  - You need this update to join: our new mod RVFRadial is on the server list, and the app installs it for you
+  - Press Caps Lock and a round menu opens on whatever you look at (the thing Viewpoint outlines), with everything the right-click list offers for it. It opens every time, unlike the right-click list with Viewpoint
+  - Hold Caps Lock, move the mouse toward an action and let go. Or tap Caps Lock to keep it open and click an action. Right click goes back, clicking the middle or Caps Lock again closes it
+  - The thing's own actions come first (open the door, turn on the stove), and "Everything here" holds the whole right-click list, in rings. A greyed out action shows the game's tooltip with the reason
+  - In a car it holds the vehicle menu, wipers included. Right click itself is unchanged. Options, Mods, RVF Radial changes the key, and can make right click open it too
+  - It hasn't been played yet, so tell Trevor if a slice does nothing or the menu doesn't open
 2026.12.19.7  Lighter work when map squares load
   - Tick Fix: quick checks in front of the square-loading work of Arcadia RV
     Interior, A-Life Living Factions, DGV Windows 3D and LiveWire. The original
