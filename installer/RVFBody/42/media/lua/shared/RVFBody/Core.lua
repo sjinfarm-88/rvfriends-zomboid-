@@ -30,6 +30,11 @@ function B.sandbox(name, default)
     return v
 end
 
+function B.sandboxOn(name)
+    local sv = SandboxVars and SandboxVars.RVFBody
+    return not (sv and sv[name] == false)
+end
+
 function B.registerSlot(id, def)
     def.id = id
     if not B.slots[id] then table.insert(B.slotOrder, id) end
@@ -103,10 +108,15 @@ B.TIERS = {
     grown = { eff = 1, wear = 1, order = 5 },
 }
 B.TIER_ITEM_KEY = "RVFBodyTier"
+B.FAULT_ITEM_KEY = "RVFBodyFault"
 
 function B.tierOf(def, tierId)
     if def and def.kind == "bio" then return "grown" end
     return B.TIERS[tierId or ""] and tierId or "medical"
+end
+
+function B.needsPower(def)
+    return def ~= nil and def.kind == "cyber" and not def.source and not def.wornItem
 end
 
 function B.itemTier(item)
@@ -148,6 +158,7 @@ function B.isWorking(entry)
     local def = entry and B.implants[entry.item]
     if not def or entry.off or (entry.cond or 0) <= 0 then return false end
     if def.kind == "bio" then return (entry.settle or 0) >= 100 end
+    if def.source or def.wornItem then return true end
     return (entry.power or 0) > 0
 end
 

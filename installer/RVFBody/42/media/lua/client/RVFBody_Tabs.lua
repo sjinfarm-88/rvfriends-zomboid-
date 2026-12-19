@@ -190,7 +190,7 @@ function RVFBodyPanel:drawLoad(rec, x, y, w)
     local over = used > cap
     self:text(getText("UI_rvfbody_capacityHead"), x, y, COL.natural, FM)
     y = y + fh(FM) + 4
-    self:text(getText("UI_rvfbody_capacityUsed", tostring(used), tostring(cap)), x + 10, y, over and COL.bad or COL.dim)
+    self:text(getText("UI_rvfbody_capacityUsed", tostring(used), tostring(cap)), x + 10, y, over and COL.bad)
     y = y + fh(FS) + 4
     self:bar(x + 10, y, w - 20, cap > 0 and used / cap or 1, over and COL.bad or COL.cyber)
     y = y + 12
@@ -349,14 +349,23 @@ function RVFBodyPanel:drawImplants(rec)
                 local bx = pad + 10
                 bx = bx + self:button(getText(e.off and "UI_rvfbody_turnOn" or "UI_rvfbody_turnOff"), bx, y, onToggle, slotId) + 6
                 local kit = self.player:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
-                if kit and kit:getCurrentUsesFloat() > 0 and (e.cond or 0) < 100 then
+                if kit and kit:getCurrentUsesFloat() > 0 and ((e.cond or 0) < 100 or e.fault) then
                     self:button(getText("UI_rvfbody_repair"), bx, y, onRepair, slotId)
                 end
                 y = y + lh + 8
-                anyCyber = true
-                self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
-                self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)
-                y = y + lh
+                if e.fault then
+                    self:text(getText("UI_rvfbody_fault_" .. e.fault), pad + 10, y, COL.bad)
+                    y = y + lh
+                end
+                if B.needsPower(def) then
+                    anyCyber = true
+                    self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
+                    self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)
+                    y = y + lh
+                elseif def.source then
+                    self:text(getText("UI_rvfbody_source_" .. def.source), pad + 10, y, COL.dim)
+                    y = y + lh
+                end
                 self:text(getText("UI_rvfbody_condition", pct(e.cond)), pad + 10, y, COL.dim)
                 self:bar(pad + 120, y + 5, w - 140, (e.cond or 0) / 100, COL.bio)
                 y = y + lh

@@ -1,3 +1,10 @@
+2026.12.19.12  RVF Body: 20 more implants, power sources, faulty implants
+  - Update before you play: the new implants are items, and a game without this update can't show them
+  - 20 more implants and grafts: zoom optic, threat lens (warns of zombies close behind you), audio enhancer, noise dampener, memory chip, pain editor, second heart (heals you once when your health falls very low), toxin filter, dialysis kidneys, bio stomach, nutrient sac, load spine (carry 3 more), subdermal armour (bite and scratch protection on the torso), barkskin graft, bone lacing (fractures heal twice as fast), clotting nanites, marrow graft, and three power sources in a new power slot: the kinetic core charges your implants while you walk, the metabolic cell from food (you get hungrier), the charge port near a running generator or in a car with the engine on
+  - Faulty implants: a failed operation can still seat a machine implant, and crude parts can come out faulty, with a power leak, painful twitches or static loud enough to draw zombies. A repair kit fixes the fault at Electrical 4
+  - Soaked through, machine implants lose charge and can short out, so keep a coat on in the rain (a sandbox switch turns this off)
+  - The character creator can start a character with implants, within body capacity (sandbox switch, on by default)
+  - Checked outside the game and not played yet, so tell Trevor if something looks wrong
 2026.12.19.6  Elves, implants and the Body tab
   - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
   - Four elf lineages to pick as a character trait: High Elf (7 points), Wood Elf (6), Dark Elf (6) and Half-Elf (3). All have Keen Hearing and Cat's Eyes; each lineage adds its own gifts (High: needs less sleep, fast learner and reader; Wood: outdoorsman and herbalist; Dark: inconspicuous)

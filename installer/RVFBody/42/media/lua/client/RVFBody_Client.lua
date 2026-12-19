@@ -96,6 +96,8 @@ function C.installNote(patient, rec, item)
     local text = getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), tostring(math.floor(B.TIERS[tier].eff * 100 + 0.5)) .. "%")
         .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(def.load or 0), tostring(used), tostring(cap))
     if used + (def.load or 0) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
+    local fault = item:getModData()[B.FAULT_ITEM_KEY]
+    if fault then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_fault_" .. fault) end
     return text
 end
 
@@ -119,7 +121,7 @@ local function onInventoryMenu(playerIndex, context, items)
                 local rec = C.get(player)
                 for _, e in pairs(rec and rec.slots or {}) do
                     local d = B.implants[e.item]
-                    if d and d.kind == "cyber" then
+                    if B.needsPower(d) then
                         context:addOption(getText("UI_rvfbody_charge"), player, C.charge)
                         return
                     end
@@ -189,6 +191,76 @@ local function onWorldMenu(playerIndex, context, worldobjects, test)
     end
 end
 
+function C.lookOf(player)
+    local rec = C.get(player)
+    return rec and rec.look or {}
+end
+
+function C.setLook(player, look)
+    if B.isSingle() then
+        B.Server.setLook(player, look)
+    else
+        sendClientCommand(player, B.MODULE, "look", look)
+    end
+end
+
+local function requestOthers()
+    if B.isSingle() then return end
+    local list = getOnlinePlayers()
+    for i = 0, (list and list:size() or 0) - 1 do
+        local o = list:get(i)
+        local key = o and B.key(o:getUsername())
+        if key and not C.cache[key] then ModData.request(key) end
+    end
+end
+
+local carryApplied = 0
+
+local function clientCarry()
+    local p = getPlayer()
+    local rec = p and C.get(p)
+    if B.isSingle() or not rec then return end
+    local fx = B.collect(rec)
+    local want = math.floor((fx.carry or 0) + 0.5)
+    if want == carryApplied then return end
+    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - carryApplied + want))
+    carryApplied = want
+end
+
+local LENS_RANGE = 8
+local LENS_EVERY_MS = 4000
+local LENS_BEHIND = -0.3
+local lastLens = 0
+
+function C.zombiesBehind(p)
+    local zs = getCell():getZombieList()
+    local fwd = p:getForwardDirection()
+    local n = 0
+    for i = 0, (zs and zs:size() or 0) - 1 do
+        local z = zs:get(i)
+        local dx, dy = z:getX() - p:getX(), z:getY() - p:getY()
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d > 0.5 and d <= LENS_RANGE and math.floor(z:getZ()) == math.floor(p:getZ()) and not z:isDead()
+            and (dx * fwd:getX() + dy * fwd:getY()) / d < LENS_BEHIND then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+local function threatLens()
+    local now = getTimestampMs()
+    if now - lastLens < LENS_EVERY_MS then return end
+    lastLens = now
+    local p = getPlayer()
+    local rec = p and not p:isDead() and C.get(p)
+    local e = rec and rec.slots.eyes
+    local def = e and B.implants[e.item]
+    if not (def and def.effects and def.effects.threatLens and not e.off and B.isWorking(e)) then return end
+    local n = C.zombiesBehind(p)
+    if n > 0 then HaloTextHelper.addBadText(p, getText("UI_rvfbody_threatBehind", tostring(n))) end
+end
+
 function C.open(player)
     if B.UI and B.UI.open then B.UI.open(player) end
 end
@@ -198,3 +270,6 @@ Events.OnCreatePlayer.Add(hello)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnFillInventoryObjectContextMenu.Add(onInventoryMenu)
 Events.OnFillWorldObjectContextMenu.Add(onWorldMenu)
+Events.EveryOneMinute.Add(clientCarry)
+Events.EveryTenMinutes.Add(requestOthers)
+Events.OnTick.Add(threatLens)

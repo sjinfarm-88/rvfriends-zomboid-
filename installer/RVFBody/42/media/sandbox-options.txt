@@ -51,3 +51,19 @@ option RVFBody.StartingImplants {
     page = RVFBody,
     translation = RVFBody_StartingImplants,
 }
+
+option RVFBody.FaultChance {
+    type = integer,
+    default = 40,
+    min = 0,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_FaultChance,
+}
+
+option RVFBody.WaterShorts {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_WaterShorts,
+}
