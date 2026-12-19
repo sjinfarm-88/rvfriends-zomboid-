@@ -1,3 +1,10 @@
+2026.12.19.7  Lighter work when map squares load
+  - Tick Fix: quick checks in front of the square-loading work of Arcadia RV
+    Interior, A-Life Living Factions, DGV Windows 3D and LiveWire. The original
+    still runs whenever it would do something. Loads right after Let Me Drive.
+  - Server Performance Patch: KillCount shares kill stats every 15 s, not 2 s.
+  You need this update to join: the server's mod list changed.
+
 2026.12.19.3  Tailoring bench, shared map notes and six fixes
   - You need this update to join: 14 mods join the server list, and the app downloads them for you
   - Tailor's Bench: two buildable sewing benches (Carpentry 2 + Tailoring 1, and an electric one) with 57 recipes: summer or winter lining, waterproofing, reinforcing, lighter clothing, refurbishing and shoe resoling. Its patches cover Authentic Z, KATTAJ1 Military, Tomb's Wardrobe, Ellies Outfits, Vanilla Gear and Outfits Expanded and Spongie's clothing. Empty the benches before anyone asks to remove it later
