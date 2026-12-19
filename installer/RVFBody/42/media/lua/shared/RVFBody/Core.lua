@@ -142,7 +142,7 @@ function B.findTools(character)
     return t
 end
 
-function B.chance(surgeon, patient, slotId, implantType, tools, patientHeritage)
+function B.chance(surgeon, patient, slotId, implantType, tools)
     local c = 35 + 6 * surgeon:getPerkLevel(Perks.Doctor) + B.sandbox("SurgeryBonus", 0)
     c = c + (tools.kitBonus or 0) + (tools.sterile and 5 or 0)
     local slot = B.slots[slotId]
@@ -151,8 +151,6 @@ function B.chance(surgeon, patient, slotId, implantType, tools, patientHeritage)
     elseif slot and slot.critical then
         c = c - 20
     end
-    local def = implantType and B.implants[implantType]
-    if def and def.elven and patientHeritage == "elf" then c = c + 10 end
     return math.max(5, math.min(95, c))
 end
 
@@ -161,7 +159,7 @@ function B.canInstall(rec, implantType)
     if not def then return false, "UI_rvfbody_unknown" end
     if rec.slots[def.slot] then return false, "UI_rvfbody_slotTaken" end
     local h = B.heritages[rec.heritage]
-    if def.notFor and h and def.notFor[rec.heritage] then return false, "UI_rvfbody_nativeAlready" end
+    if h and h.noImplants then return false, "UI_rvfbody_noImplants" end
     return true
 end
 

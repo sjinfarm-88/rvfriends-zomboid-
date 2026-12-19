@@ -37,11 +37,11 @@ B.registerImplant("RVFBody.SpinalDampener", {
     effects = { painRelief = 1 },
 })
 B.registerImplant("RVFBody.ElvenEarGraft", {
-    slot = "ears", kind = "bio", elven = true, settleHours = 72,
-    traits = { "base:keenhearing" }, notFor = { elf = true },
+    slot = "ears", kind = "bio", settleHours = 72,
+    traits = { "base:keenhearing" },
 })
 B.registerImplant("RVFBody.ElvenEyeGraft", {
-    slot = "eyes", kind = "bio", elven = true, settleHours = 72,
+    slot = "eyes", kind = "bio", settleHours = 72,
     traits = { "base:eagleeyed" },
 })
 B.registerImplant("RVFBody.RegenerativeGraft", {
@@ -63,7 +63,5 @@ B.registerHeritage("elf", {
         local slow = 1 - 0.02 * level
         return { hungerMul = slow, thirstMul = slow, panicMul = 1 - 0.05 * level }, traits
     end,
-    noRejection = function(level, implantDef)
-        return level >= 10 or (implantDef and implantDef.elven)
-    end,
+    noImplants = true,
 })

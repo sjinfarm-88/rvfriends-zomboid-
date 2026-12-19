@@ -249,7 +249,8 @@ function RVFBodyPanel:drawImplants(rec)
         end
     end
     if not any then
-        self:text(getText("UI_rvfbody_noneInstalled"), pad, y, COL.dim)
+        local h = B.heritages[rec.heritage]
+        self:text(getText(h and h.noImplants and "UI_rvfbody_noImplants" or "UI_rvfbody_noneInstalled"), pad, y, COL.dim)
         y = y + lh
     end
     if anyCyber then

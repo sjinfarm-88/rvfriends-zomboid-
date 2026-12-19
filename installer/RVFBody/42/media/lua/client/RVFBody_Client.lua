@@ -83,7 +83,7 @@ local function surgeryOption(menu, player, patient, item, slotId, mode, label)
             return
         end
     end
-    local chance = B.chance(player, patient, slotId, implantType, tools, rec.heritage)
+    local chance = B.chance(player, patient, slotId, implantType, tools)
     toolTip(opt, getText("UI_rvfbody_chance", tostring(chance)) .. (tools.sterile and "" or (" <LINE> " .. getText("UI_rvfbody_noSterile"))))
 end
 

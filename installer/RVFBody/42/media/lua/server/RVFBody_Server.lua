@@ -193,7 +193,6 @@ local function everyHour()
     local speed = B.sandbox("GeneticsSpeed", 1)
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
-        local h = B.heritages[rec.heritage]
         for slotId, entry in pairs(rec.slots) do
             local def = B.implants[entry.item]
             if not def then
@@ -206,9 +205,8 @@ local function everyHour()
             elseif (entry.settle or 0) < 100 then
                 entry.hrs = (entry.hrs or 0) + 1
                 entry.settle = math.min(100, entry.hrs * 100 / (def.settleHours or 72))
-                local safe = h and h.noRejection and h.noRejection(rec.genes.level, def)
                 local risk = rejectPct * (1 - (entry.q or 0.5))
-                if not safe and ZombRandFloat(0, 100) < risk then
+                if ZombRandFloat(0, 100) < risk then
                     reject(p, rec, slotId, entry)
                 elseif entry.settle >= 100 then
                     S.tell(p, "UI_rvfbody_settled", true, getItemNameFromFullType(entry.item))
@@ -273,7 +271,7 @@ function S.operate(surgeon, patient, item, slotId, mode)
         if not B.canInstall(rec, implantType) then return false end
         slotId = B.implants[implantType].slot
     end
-    local chance = B.chance(surgeon, patient, slotId, implantType, tools, rec.heritage)
+    local chance = B.chance(surgeon, patient, slotId, implantType, tools)
     local ok = ZombRand(100) < chance
     useTools(tools)
     wound(patient, slotId, not ok, tools.sterile ~= nil)

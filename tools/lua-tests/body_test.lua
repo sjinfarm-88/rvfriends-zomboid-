@@ -76,7 +76,9 @@ local function makePlayer(nameStr, traits)
 end
 
 local P = makePlayer("trevor", { "rvfbody:elf", "base:keenhearing", "base:nightvision" })
-function getSpecificPlayer() return P end
+local H = makePlayer("sam", {})
+local cur = P
+function getSpecificPlayer() return cur end
 dofile(ROOT .. "/media/lua/server/RVFBody_Server.lua")
 local B = RVFBody
 local failed = 0
@@ -87,44 +89,21 @@ end
 
 local rec = B.Server.record(P)
 check(rec.heritage == "elf", "elf trait gives elf heritage")
-table.insert(P.inv, item("Base.Scalpel")); table.insert(P.inv, item("Base.SutureNeedle")); table.insert(P.inv, item("Base.AlcoholWipes"))
-local t = B.findTools(P)
-check(t.ok and t.sterile, "tools found")
-check(B.chance(P, P, "heart", "RVFBody.SyntheticHeart", t, "elf") == 38, "self heart chance 35+18+5-20 = 38")
-check(B.chance(P, P, "ears", "RVFBody.ElvenEarGraft", t, "elf") == 68, "elven graft on elf ears 35+18+5+10 = 68")
-check(not B.canInstall(rec, "RVFBody.ElvenEarGraft"), "elves cannot take ear graft")
+for _, t in ipairs({ "RVFBody.SyntheticHeart", "RVFBody.ElvenEarGraft", "RVFBody.RegenerativeGraft" }) do
+    check(not B.canInstall(rec, t), "elves cannot take " .. t)
+end
+table.insert(P.inv, item("Base.Scalpel")); table.insert(P.inv, item("Base.SutureNeedle"))
+local elfHeart = item("RVFBody.SyntheticHeart"); table.insert(P.inv, elfHeart)
+check(B.Server.operate(P, P, elfHeart, nil, "install") == false and next(ModData.get("RVFBody_trevor").slots) == nil, "server refuses an implant for an elf")
 
-local heart = item("RVFBody.SyntheticHeart", 90); table.insert(P.inv, heart)
-rolls = { 10, 3 }
-check(B.Server.operate(P, P, heart, nil, "install") == true, "install succeeds on roll 10 < 38")
-rec = ModData.get("RVFBody_trevor")
-check(rec.slots.heart and rec.slots.heart.power == 50 and rec.slots.heart.cond == 90, "heart slot filled, power 50, cond 90")
-check(P.parts.Torso_Upper.cut and P.parts.Torso_Upper.pain == 30, "surgery cut and pain on upper torso")
-check(not P.parts.Torso_Upper.infected, "sterile: no infection")
-local sutureUsed = P.inv[2].used == 1
-check(sutureUsed, "suture needle used")
-
-local eye = item("RVFBody.OpticImplant"); table.insert(P.inv, eye)
-rolls = { 99, 0 }
-P.parts.Head.infected = false
-SandboxVars.RVFBody.SurgeryBonus = 0
-local okEye = B.Server.operate(P, P, eye, nil, "install")
-check(okEye == false, "eye install fails on roll 99")
-check(P.parts.Head.deep and P.parts.Head.pain == 60, "failure: deep wound and pain 60")
-local back = nil; for _, it in ipairs(P.inv) do if it.ft == "RVFBody.OpticImplant" then back = it end end
-check(back and back.cond == 60, "failed implant returned with 60 condition")
-
-P.stats.HUNGER = 0.2; P.stats.PANIC = 0; P.stats.ENDURANCE = 0.4
+P.stats.HUNGER = 0.2; P.stats.PANIC = 0
 fire("EveryOneMinute")
 P.stats.HUNGER = 0.3; P.stats.PANIC = 40
 fire("EveryOneMinute")
 check(math.abs(P.stats.HUNGER - (0.2 + 0.1 * 0.98)) < 1e-9, "elf level 1 slows hunger 2%")
 check(math.abs(P.stats.PANIC - 40 * 0.95) < 1e-9, "elf level 1 cuts new panic 5%")
-check(P.stats.ENDURANCE > 0.4, "synthetic heart adds endurance")
-
 for i = 1, 3 do fire("EveryHours") end
 rec = ModData.get("RVFBody_trevor")
-check(rec.slots.heart.power == 44, "heart drains 2 per hour")
 check(rec.genes.level == 1 and rec.genes.xp == 3, "elf gains 1 xp per hour")
 for i = 1, 20 do fire("EveryTenMinutes") end
 rec = ModData.get("RVFBody_trevor")
@@ -137,30 +116,66 @@ fire("EveryOneMinute")
 check(not P.traits[CharacterTrait.get("base:graceful")] and not rec.granted["base:graceful"], "Graceful taken back when no longer earned")
 check(P.traits[CharacterTrait.get("base:keenhearing")], "birth trait Keen Hearing never touched")
 
-table.insert(P.inv, item("Base.Battery"))
-B.Server.charge(P)
-rec = ModData.get("RVFBody_trevor")
+cur = H
+rec = B.Server.record(H)
+check(rec.heritage == "human", "no elf trait gives human heritage")
+table.insert(H.inv, item("Base.Scalpel")); table.insert(H.inv, item("Base.SutureNeedle")); table.insert(H.inv, item("Base.AlcoholWipes"))
+local t = B.findTools(H)
+check(t.ok and t.sterile, "tools found")
+check(B.chance(H, H, "heart", "RVFBody.SyntheticHeart", t) == 38, "self heart chance 35+18+5-20 = 38")
+check(B.chance(H, H, "ears", "RVFBody.ElvenEarGraft", t) == 58, "elven graft on own ears 35+18+5 = 58")
+check(B.canInstall(rec, "RVFBody.ElvenEarGraft"), "humans can take the elven ear graft")
+
+local heart = item("RVFBody.SyntheticHeart", 90); table.insert(H.inv, heart)
+rolls = { 10, 3 }
+check(B.Server.operate(H, H, heart, nil, "install") == true, "install succeeds on roll 10 < 38")
+rec = ModData.get("RVFBody_sam")
+check(rec.slots.heart and rec.slots.heart.power == 50 and rec.slots.heart.cond == 90, "heart slot filled, power 50, cond 90")
+check(H.parts.Torso_Upper.cut and H.parts.Torso_Upper.pain == 30, "surgery cut and pain on upper torso")
+check(not H.parts.Torso_Upper.infected, "sterile: no infection")
+check(H.inv[2].used == 1, "suture needle used")
+
+local eye = item("RVFBody.OpticImplant"); table.insert(H.inv, eye)
+rolls = { 99, 0 }
+H.parts.Head.infected = false
+local okEye = B.Server.operate(H, H, eye, nil, "install")
+check(okEye == false, "eye install fails on roll 99")
+check(H.parts.Head.deep and H.parts.Head.pain == 60, "failure: deep wound and pain 60")
+local back = nil; for _, it in ipairs(H.inv) do if it.ft == "RVFBody.OpticImplant" then back = it end end
+check(back and back.cond == 60, "failed implant returned with 60 condition")
+
+H.stats.ENDURANCE = 0.4
+fire("EveryOneMinute")
+check(H.stats.ENDURANCE > 0.4, "synthetic heart adds endurance")
+for i = 1, 3 do fire("EveryHours") end
+rec = ModData.get("RVFBody_sam")
+check(rec.slots.heart.power == 44, "heart drains 2 per hour")
+check(rec.genes.xp == 0, "humans gain no genetics xp")
+
+table.insert(H.inv, item("Base.Battery"))
+B.Server.charge(H)
+rec = ModData.get("RVFBody_sam")
 check(rec.slots.heart.power == 100, "battery charges heart to 100")
 
 rolls = { 0 }
-check(B.Server.operate(P, P, nil, "heart", "remove") == true, "removal succeeds")
-rec = ModData.get("RVFBody_trevor")
+check(B.Server.operate(H, H, nil, "heart", "remove") == true, "removal succeeds")
+rec = ModData.get("RVFBody_sam")
 check(rec.slots.heart == nil, "heart slot empty after removal")
-local got = false; for _, it in ipairs(P.inv) do if it.ft == "RVFBody.SyntheticHeart" then got = true end end
+local got = false; for _, it in ipairs(H.inv) do if it.ft == "RVFBody.SyntheticHeart" then got = true end end
 check(got, "heart returned to inventory")
 
-local graft = item("RVFBody.RegenerativeGraft"); table.insert(P.inv, graft); table.insert(P.inv, item("Base.SutureNeedle"))
+local graft = item("RVFBody.RegenerativeGraft"); table.insert(H.inv, graft); table.insert(H.inv, item("Base.SutureNeedle"))
 rolls = { 0, 3 }
-B.Server.operate(P, P, graft, nil, "install")
+B.Server.operate(H, H, graft, nil, "install")
 for i = 1, 72 do fire("EveryHours") end
-rec = ModData.get("RVFBody_trevor")
+rec = ModData.get("RVFBody_sam")
 check(rec.slots.skin and rec.slots.skin.settle == 100, "graft settles in 72 hours (rejection roll at max float never hits)")
 fire("EveryOneMinute")
 check(rec.granted["base:fasthealer"], "settled graft grants Fast Healer")
 
-P.hours = 1
-rec = B.Server.record(P)
-check(rec.slots.skin == nil and rec.genes.level == 1, "new character (hours went back) gets a fresh record")
+H.hours = 1
+rec = B.Server.record(H)
+check(rec.slots.skin == nil, "new character (hours went back) gets a fresh record")
 check(xp == 85, "First Aid XP for 3 good and 1 failed operations")
 
 local at, n = {}, 0
