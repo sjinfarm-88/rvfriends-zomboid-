@@ -1,0 +1,88 @@
+require "RVFUI/Core"
+
+local UI = RVFUI
+if UI.Theme then return end
+
+local Theme = {}
+UI.Theme = Theme
+
+Theme.tex = {
+    window = "media/ui/NeatUI/DefaultPanel/MainPanelBG_RoundTop.png",
+    title = "media/ui/NeatUI/DefaultPanel/MainTitle_BG.png",
+    content = "media/ui/NeatUI/DefaultPanel/ContentPanel_BG.png",
+    inner = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png",
+    innerTitle = "media/ui/NeatUI/DefaultPanel/InnerTitle_BG.png",
+    star = "media/ui/FavoriteStar.png",
+}
+
+Theme.color = {
+    accent = { r = 0.95, g = 0.55, b = 0.15 },
+    text = { r = 0.92, g = 0.91, b = 0.88 },
+    dim = { r = 0.62, g = 0.60, b = 0.56 },
+    faint = { r = 0.40, g = 0.38, b = 0.35 },
+    panel = { r = 0.10, g = 0.095, b = 0.09 },
+    row = { r = 0.16, g = 0.15, b = 0.14 },
+    select = { r = 0.42, g = 0.28, b = 0.12 },
+    good = { r = 0.45, g = 0.80, b = 0.40 },
+    warn = { r = 0.92, g = 0.38, b = 0.28 },
+}
+
+Theme.category = {
+    all = { r = 0.70, g = 0.68, b = 0.64 },
+    starred = { r = 0.95, g = 0.75, b = 0.25 },
+    weapons = { r = 0.85, g = 0.33, b = 0.28 },
+    ammo = { r = 0.80, g = 0.64, b = 0.24 },
+    wear = { r = 0.45, g = 0.58, b = 0.85 },
+    food = { r = 0.40, g = 0.72, b = 0.40 },
+    medical = { r = 0.92, g = 0.45, b = 0.55 },
+    tools = { r = 0.58, g = 0.60, b = 0.64 },
+    materials = { r = 0.66, g = 0.52, b = 0.36 },
+    books = { r = 0.55, g = 0.45, b = 0.80 },
+    other = { r = 0.50, g = 0.48, b = 0.45 },
+}
+
+local cache = {}
+local function texture(path)
+    if cache[path] == nil then
+        local ok, tex = pcall(getTexture, path)
+        cache[path] = (ok and tex) or false
+    end
+    return cache[path] or nil
+end
+Theme.texture = texture
+
+function Theme.panel(ui, path, x, y, w, h, a, c)
+    if w <= 0 or h <= 0 then return end
+    c = c or Theme.color.panel
+    local nine = NinePatchTexture and NinePatchTexture.getSharedTexture(path)
+    if nine then
+        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, 1, 1, 1, a)
+    else
+        ui:drawRect(x, y, w, h, a, c.r, c.g, c.b)
+    end
+end
+
+function Theme.fontHeight(font)
+    return getTextManager():getFontHeight(font or UIFont.Small)
+end
+
+function Theme.textWidth(text, font)
+    return getTextManager():MeasureStringX(font or UIFont.Small, tostring(text))
+end
+
+function Theme.fit(text, maxWidth, font)
+    text = tostring(text)
+    if NeatTool and NeatTool.truncateText then
+        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or UIFont.Small, "...")
+        if ok and fitted then return fitted end
+    end
+    return text
+end
+
+function Theme.text(ui, text, x, y, c, a, font)
+    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+end
+
+function Theme.textRight(ui, text, x, y, c, a, font)
+    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+end

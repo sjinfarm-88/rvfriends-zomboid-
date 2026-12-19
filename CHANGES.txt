@@ -1,3 +1,9 @@
+2026.12.19.4  The RVF inventory on Tab
+  - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
+  - Press Tab for the RVF inventory: category tabs across the top (Weapons, Ammo and mags, Wear, Food and drink, Medical, Tools, Materials, Books, Other) with how many stacks each has, a Starred tab for what you star, a search box, and what's around you on the left next to what you carry on the right
+  - Click selects, Ctrl+click or double-click moves the whole stack, Alt+click equips or wears, right-click gives every action the game offers plus Take one and Star. Take all and Put loose in are at the top
+  - In first and third person it opens on the Interface screen as a new icon under Interface's own inventory, so I still opens that one. Options, Mods, RVF UI can make I open ours too, or move it off Tab
+  - It hasn't been played yet, so tell Trevor what feels wrong
 2026.12.19.2  Less recoil for automatic guns
   - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
   - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
