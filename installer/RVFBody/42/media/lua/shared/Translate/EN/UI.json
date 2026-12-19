@@ -176,5 +176,6 @@
   "UI_rvfbody_w_prosthesis": "Prosthesis",
   "UI_rvfbody_w_working": "Working",
   "UI_rvfbody_w_notWorking": "Not working",
-  "UI_rvfbody_figureHelp": "Hover a glow for details, click to pin. Wheel to zoom, drag to move, double-click to reset."
+  "UI_rvfbody_figureHelp": "Hover a glow for details, click to pin. Wheel to zoom, drag to move, double-click to reset.",
+  "UI_rvfbody_lineage_human": "Human"
 }

@@ -85,6 +85,7 @@ local function registerElf(id, def)
 end
 
 registerElf("highelf", {
+    cost = 7, gifts = { "base:keenhearing", "base:nightvision", "base:needslesssleep", "base:fastlearner", "base:fastreader" },
     maxLevel = 10, noImplants = true, drawback = "fading", reverie = true,
     extraUnlocks = { { 4, "base:inventive" }, { 9, "base:dextrous" } },
     branches = {
@@ -93,6 +94,7 @@ registerElf("highelf", {
     },
 })
 registerElf("woodelf", {
+    cost = 6, gifts = { "base:keenhearing", "base:nightvision", "base:needslesssleep", "base:outdoorsman", "base:herbalist" },
     maxLevel = 10, noImplants = true, drawback = "ironsick", reverie = true,
     extraUnlocks = { { 4, "base:hunter" }, { 9, "base:wildernessknowledge" } },
     branches = {
@@ -101,6 +103,7 @@ registerElf("woodelf", {
     },
 })
 registerElf("darkelf", {
+    cost = 6, gifts = { "base:keenhearing", "base:nightvision", "base:needslesssleep", "base:inconspicuous" },
     maxLevel = 10, noImplants = true, drawback = "sunsore", reverie = true,
     extraUnlocks = { { 4, "base:nightowl" }, { 9, "base:burglar" } },
     branches = {
@@ -109,5 +112,6 @@ registerElf("darkelf", {
     },
 })
 registerElf("halfelf", {
+    cost = 3, gifts = { "base:keenhearing", "base:nightvision" },
     maxLevel = 5, strength = 0.5, reverie = true,
 })

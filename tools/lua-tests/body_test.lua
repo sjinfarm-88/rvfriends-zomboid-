@@ -299,6 +299,16 @@ local back2
 for _, it in ipairs(H.inv) do if it.ft == "RVFBody.SyntheticHeart" and it.md[B.TIER_ITEM_KEY] then back2 = it end end
 check(back2 and back2.md[B.TIER_ITEM_KEY] == "military" and back2.name == "RVFBody.SyntheticHeart (UI_rvfbody_tier_military)", "removed heart keeps its tier and name")
 
+local L = B.lineages()
+check(L[1].id == "human" and L[2].id == "highelf" and L[2].cost == 7 and not L[2].implants and #L[2].paths == 2, "lineage table: human first, high elf 7 points, no implants, two paths")
+check(B.canStartWith("halfelf", "RVFBody.SyntheticHeart") and not B.canStartWith("woodelf", "RVFBody.SyntheticHeart"), "half-elves may start with implants, wood elves not")
+local N = makePlayer("nia", {})
+cur = N
+N.hours = 0
+local got1 = B.Server.grantStartingImplants(N, { "RVFBody.SyntheticHeart", "RVFBody.OpticImplant", "RVFBody.NeuralRegulator" })
+check(#got1 == 2 and ModData.get("RVFBody_nia").slots.heart.power == 100, "start: heart 6 + optic 4 fit capacity 12, regulator 5 refused")
+check(#B.Server.grantStartingImplants(N, { "RVFBody.SpinalDampener" }) == 0, "starting implants only once")
+cur = H
 H.hours = 1
 rec = B.Server.record(H)
 check(rec.slots.skin == nil, "new character (hours went back) gets a fresh record")

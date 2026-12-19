@@ -44,3 +44,10 @@ option RVFBody.LootAmount {
     page = RVFBody,
     translation = RVFBody_LootAmount,
 }
+
+option RVFBody.StartingImplants {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_StartingImplants,
+}

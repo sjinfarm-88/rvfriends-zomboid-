@@ -229,6 +229,31 @@ function B.canInstall(rec, implantType)
     return true
 end
 
+function B.lineages()
+    local out = { { id = "human", cost = 0, gifts = {}, implants = true, nameKey = "UI_rvfbody_lineage_human" } }
+    local ids = {}
+    for id in pairs(B.heritages) do table.insert(ids, id) end
+    table.sort(ids, function(a, b) return (B.heritages[a].cost or 0) > (B.heritages[b].cost or 0) or ((B.heritages[a].cost or 0) == (B.heritages[b].cost or 0) and a < b) end)
+    for _, id in ipairs(ids) do
+        local h = B.heritages[id]
+        local paths = {}
+        for _, br in ipairs(h.branches or {}) do table.insert(paths, br.id) end
+        table.insert(out, { id = id, trait = h.trait, cost = h.cost or 0, gifts = h.gifts or {}, drawback = h.drawback,
+            maxLevel = h.maxLevel, paths = paths, implants = not h.noImplants, reverie = h.reverie == true,
+            nameKey = "UI_rvfbody_lineage_" .. id, bornKey = "UI_rvfbody_born_" .. id,
+            drawbackKey = h.drawback and ("UI_rvfbody_drawback_" .. h.drawback) or nil })
+    end
+    return out
+end
+
+function B.canStartWith(heritageId, implantType)
+    local def = B.implants[implantType]
+    local h = B.heritages[heritageId or "human"]
+    local sv = SandboxVars and SandboxVars.RVFBody
+    if not def or (sv and sv.StartingImplants == false) then return false end
+    return not (h and h.noImplants)
+end
+
 function B.bodyPartFor(patient, slotId)
     local slot = B.slots[slotId]
     local bpt = slot and BodyPartType[slot.part]

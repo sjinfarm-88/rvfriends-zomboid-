@@ -529,6 +529,28 @@ function RVFBody_OnAntiRejection(item, character)
     S.save(user(character), rec)
 end
 
+B.START_WINDOW_HOURS = 1
+
+function S.grantStartingImplants(p, types)
+    local rec = S.record(p)
+    if rec.started or p:getHoursSurvived() > B.START_WINDOW_HOURS then return {} end
+    rec.started = true
+    local done, limbs, cap = {}, B.tocLimbs(p), B.capacity(p)
+    for _, t in ipairs(type(types) == "table" and types or {}) do
+        local def = B.implants[tostring(t)]
+        if def and B.canStartWith(rec.heritage, def.item) and B.canInstall(rec, def.item)
+            and B.load(rec, limbs) + (def.load or 0) <= cap then
+            rec.slots[def.slot] = { item = def.item, cond = 100, tier = B.tierOf(def), q = 1,
+                power = def.kind == "cyber" and 100 or nil, settle = def.kind == "bio" and 100 or nil,
+                at = getGameTime():getWorldAgeHours() }
+            table.insert(done, def.item)
+        end
+    end
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+    return done
+end
+
 local function onClientCommand(module, command, p, args)
     if module ~= B.MODULE or not p then return end
     if command == "hello" then
@@ -540,6 +562,8 @@ local function onClientCommand(module, command, p, args)
         S.chooseBranch(p, tostring(args.id))
     elseif command == "reverie" then
         S.startReverie(p)
+    elseif command == "startImplants" and type(args) == "table" then
+        S.grantStartingImplants(p, args.types)
     elseif command == "toggle" and type(args) == "table" then
         S.toggle(p, tostring(args.slot))
     end
