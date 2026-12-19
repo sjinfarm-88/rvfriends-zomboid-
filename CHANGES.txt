@@ -1,3 +1,12 @@
+2026.12.19.3  Tailoring bench, shared map notes and six fixes
+  - You need this update to join: 14 mods join the server list, and the app downloads them for you
+  - Tailor's Bench: two buildable sewing benches (Carpentry 2 + Tailoring 1, and an electric one) with 57 recipes: summer or winter lining, waterproofing, reinforcing, lighter clothing, refurbishing and shoe resoling. Its patches cover Authentic Z, KATTAJ1 Military, Tomb's Wardrobe, Ellies Outfits, Vanilla Gear and Outfits Expanded and Spongie's clothing. Empty the benches before anyone asks to remove it later
+  - Map notes and symbols you place are shared with everyone by default (Auto Share Map Markers), and shared notes you delete stay deleted after a reconnect
+  - The Only Cure+: a prosthesis no longer falls off right after you put it on in multiplayer
+  - School's Out blazers and short skirts now fit Tomb's body
+  - Options window: one search box finds any game or mod option (NeatUI Game Options)
+  - 3D doors, gates and garages now use the copy made for game 42.23. If you are subscribed to an older copy of it, unsubscribe that one: two items with the same mod id can stop the game loading the right one
+  - IB Profiler is on the list for Trevor's speed checks. It does nothing until someone presses F8 and starts recording
 2026.12.19.2  Less recoil for automatic guns
   - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
   - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
