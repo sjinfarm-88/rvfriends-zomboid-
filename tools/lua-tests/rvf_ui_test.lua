@@ -106,11 +106,13 @@ local function makeItem(name, fullType, display, extra)
     function it:getMaxAmmo() return self.maxAmmo or 0 end
     function it:getCurrentAmmoCount() return self.ammo or 0 end
     function it:getID() return 1 end
+    function it:getContainer() return self.container end
     return it
 end
 
 local function makeContainer(kind, items)
     local c = { kind = kind, list = items }
+    for _, it in ipairs(items) do it.container = c end
     function c:getItems() return G.list(self.list) end
     function c:getType() return self.kind end
     function c:getCapacityWeight() return #self.list end
@@ -127,7 +129,10 @@ local fridge = makeContainer("fridge", {
 local floor = makeContainer("floor", { makeItem("STANAG mag", "Base.Mag", "Weird", { maxAmmo = 30, ammo = 30 }) })
 local gun = makeItem("M16A2", "Base.M16", "Weapon", { classes = { HandWeapon = true } })
 gun.fav = true
-local main = makeContainer("none", { gun, makeItem("Rare thing", "Mod.Thing", "Shiny") })
+local pouch = makeContainer("none", { makeItem("Lighter", "Base.Lighter", "FireSource") })
+local pouchItem = makeItem("Pouch", "Base.Pouch", "Bag", { classes = { InventoryContainer = true } })
+function pouchItem:getInventory() return pouch end
+local main = makeContainer("none", { gun, makeItem("Rare thing", "Mod.Thing", "Shiny"), pouchItem })
 
 local player = { num = 0 }
 function player:getPlayerNum() return 0 end
@@ -265,6 +270,43 @@ for _, h in ipairs(panel.hits) do
 end
 G.same(#panel.sides.you.rows, 1, "Starred shows the starred gun")
 G.same(#panel.sides.near.rows, 0, "and nothing nearby")
+
+panel.category = "all"
+panel:rebuild(false)
+local you = panel.sides.you.entries
+G.same(you[#you].container, pouch, "a bag inside your inventory gets its own chip")
+G.same(you[#you].depth, 1, "marked one level in")
+
+moved = {}
+panel.sides.near.chip = 1
+panel:rebuild(false)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
+panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+local r = panel.sides.you.listRect
+G.mouseX, G.mouseY = r.x + 20, r.y + 20
+panel:onMouseMove(1, 1)
+panel:onMouseUp(r.x + 20, r.y + 20)
+G.same(#moved, 1, "dragging a row onto your column moves it")
+G.same(moved[1] and moved[1].dest, main, "into your main inventory")
+
+local chipHit
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "chip" and h.data.container == pouch then chipHit = h end end
+panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+G.mouseX, G.mouseY = chipHit.x + 2, chipHit.y + 2
+panel:onMouseMove(1, 1)
+panel:onMouseUp(chipHit.x + 2, chipHit.y + 2)
+G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's chip puts it in that bag")
+
+moved = {}
+panel:openAmount("near", rowHit.data.group)
+G.same(panel.amount.n, 1, "the amount picker starts at half the stack")
+panel:onMouseWheel(-1)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
+G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
+G.same(panel.amount, nil, "then closes")
 
 RVFUI.openWindow()
 local win

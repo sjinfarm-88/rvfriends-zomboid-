@@ -84,15 +84,46 @@ local function fromPage(page, player, refresh, nested)
     return out
 end
 
+local MAX_DEPTH = 3
+
+local function addNested(out, entry, seen, depth)
+    if depth > MAX_DEPTH or entry.floor or entry.locked then return end
+    local items = entry.container:getItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if instanceof(item, "InventoryContainer") then
+            local inner = item:getInventory()
+            if inner and not seen[inner] then
+                seen[inner] = true
+                local child = { container = inner, title = item:getName(), icon = item:getTex(), depth = depth }
+                table.insert(out, child)
+                addNested(out, child, seen, depth + 1)
+            end
+        end
+    end
+end
+
+local function withNested(list)
+    local seen, out = {}, {}
+    for _, e in ipairs(list) do seen[e.container] = true end
+    for _, e in ipairs(list) do
+        table.insert(out, e)
+        addNested(out, e, seen, (e.depth or 0) + 1)
+    end
+    return out
+end
+
 function Model.containers(player, side, refresh)
     local pn = player:getPlayerNum()
     if side == "you" then
         local list = fromPage(getPlayerInventory(pn), player, refresh)
         if #list == 0 then list = { { container = player:getInventory(), title = "Main" } } end
         list[1].main = true
-        return list
+        return withNested(list)
     end
-    return fromPage(getPlayerLoot(pn), player, refresh)
+    local list = fromPage(getPlayerLoot(pn), player, refresh)
+    if isClient() then return list end
+    return withNested(list)
 end
 
 local function stateKey(item)

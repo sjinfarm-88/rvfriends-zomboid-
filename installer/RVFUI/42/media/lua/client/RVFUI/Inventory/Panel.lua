@@ -210,7 +210,10 @@ function Panel:drawChips(side, x, y, w)
     local h = self.fontH + 4
     local cx = x
     local list = { { title = side == "near" and "All nearby" or "All yours", index = 0 } }
-    for i, e in ipairs(s.entries) do table.insert(list, { title = e.title, index = i, locked = e.locked }) end
+    for i, e in ipairs(s.entries) do
+        local title = e.depth and (string.rep(">", e.depth) .. " " .. e.title) or e.title
+        table.insert(list, { title = title, index = i, locked = e.locked })
+    end
     for _, chip in ipairs(list) do
         local label = Theme.fit(chip.title, 140)
         local cw = Theme.textWidth(label) + 14
@@ -222,7 +225,11 @@ function Panel:drawChips(side, x, y, w)
         local bg = on and C.select or C.row
         self:drawRect(cx, y, cw, h, on and 1 or 0.8, bg.r, bg.g, bg.b)
         Theme.text(self, label, cx + 7, y + 2, chip.locked and C.faint or (on and C.text or C.dim))
-        self:hit("chip", cx, y, cw, h, { side = side, index = chip.index })
+        local target = chip.index > 0 and s.entries[chip.index].container or nil
+        if self.drag and self.drag.active and target and not chip.locked and self:hitIsUnderMouse(cx, y, cw, h) then
+            self:drawRectBorder(cx, y, cw, h, 1, C.accent.r, C.accent.g, C.accent.b)
+        end
+        self:hit("chip", cx, y, cw, h, { side = side, index = chip.index, container = target })
         cx = cx + cw + 4
     end
     return y + h + 6
@@ -307,7 +314,7 @@ end
 
 function Panel:drawFooter(y)
     local g = self.hover
-    local text = "Click selects, Ctrl+click or double-click moves the stack, Alt+click equips or wears, right-click for every action"
+    local text = "Drag to a column or a container, Ctrl+click or double-click moves the stack, Alt+click equips or wears, right-click for every action"
     if g then
         local item = g.first
         local parts = { item:getDisplayName() }
@@ -336,6 +343,67 @@ function Panel:render()
     self:drawColumn("near", 0, y, colW, bottom)
     self:drawColumn("you", colW + PAD, y, self.width - colW - PAD, bottom)
     self:drawFooter(bottom + 4)
+    self:drawDrag()
+    self:drawAmount()
+end
+
+function Panel:drawDrag()
+    local d = self.drag
+    if not d or not d.active then return end
+    local mx, my = self:getMouseX(), self:getMouseY()
+    local label = d.group.name .. (#d.items > 1 and ("  x" .. #d.items) or "")
+    local w = Theme.textWidth(label) + 34
+    self:drawRect(mx + 12, my + 6, w, self.rowH, 0.9, C.select.r, C.select.g, C.select.b)
+    local icon = d.group.first:getTex()
+    if icon then self:drawTextureScaledAspect(icon, mx + 14, my + 8, self.rowH - 4, self.rowH - 4, 1, 1, 1, 1) end
+    Theme.text(self, label, mx + 18 + self.rowH, my + 6 + (self.rowH - self.fontH) / 2, C.text)
+end
+
+local AMOUNT_W, AMOUNT_H = 300, 110
+
+function Panel:amountRect()
+    return math.floor((self.width - AMOUNT_W) / 2), math.floor((self.height - AMOUNT_H) / 2), AMOUNT_W, AMOUNT_H
+end
+
+function Panel:drawAmount()
+    local a = self.amount
+    if not a then return end
+    self.hits = {}
+    local x, y, w, h = self:amountRect()
+    self:drawRect(0, 0, self.width, self.height, 0.35, 0, 0, 0)
+    Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.97)
+    self:drawRectBorder(x, y, w, h, 1, C.accent.r, C.accent.g, C.accent.b)
+    Theme.text(self, Theme.fit(a.verb .. " how many " .. a.group.name .. "?", w - 20), x + 10, y + 8, C.text)
+    local bx, by, bw = x + 10, y + 34, w - 20
+    self:drawRect(bx, by, bw, 10, 1, C.row.r, C.row.g, C.row.b)
+    self:drawRect(bx, by, math.floor(bw * a.n / a.max), 10, 1, C.accent.r, C.accent.g, C.accent.b)
+    self:hit("amountBar", bx, by - 6, bw, 22, nil)
+    Theme.text(self, a.n .. " of " .. a.max, bx, by + 16, C.dim)
+    local ok = a.verb .. " " .. a.n
+    local okW = Theme.textWidth(ok) + 20
+    self:button("Cancel", x + w - 10 - okW - 8 - (Theme.textWidth("Cancel") + 20), y + h - self.fontH - 18, "amountCancel")
+    self:button(ok, x + w - 10 - okW, y + h - self.fontH - 18, "amountOk", nil, true)
+end
+
+function Panel:openAmount(side, group)
+    if #group.items < 2 then return end
+    self.amount = { side = side, group = group, n = math.max(1, math.floor(#group.items / 2)), max = #group.items,
+                    verb = side == "near" and "Take" or "Move" }
+end
+
+function Panel:amountClick(h, x)
+    local a = self.amount
+    if h and h.kind == "amountBar" then
+        a.n = math.max(1, math.min(a.max, math.floor((x - h.x) / h.w * a.max + 0.5)))
+    elseif h and h.kind == "amountOk" then
+        local items = {}
+        for i = 1, a.n do items[i] = a.group.items[i] end
+        Moves.move(self.player, items, self:destinationFor(a.side))
+        self.amount = nil
+        self.lastRebuild = 0
+    elseif h and h.kind == "amountCancel" then
+        self.amount = nil
+    end
 end
 
 function Panel:itemsOf(side, group, one)
@@ -360,6 +428,10 @@ end
 
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
+    if self.amount then
+        self:amountClick(h, x)
+        return true
+    end
     if not h then return true end
     if h.kind == "tab" then
         self.category = h.data
@@ -399,14 +471,65 @@ function Panel:onMouseDown(x, y)
         elseif isShiftKeyDown() then
             s.selected[g.key] = not s.selected[g.key] or nil
         else
-            local only = s.selected[g.key] and next(s.selected, next(s.selected)) == nil
+            self.drag = { side = side, group = g, items = self:itemsOf(side, g, false), x = x, y = y, active = false }
+            if s.selected[g.key] then return true end
             s.selected = {}
-            if not only then s.selected[g.key] = true end
+            s.selected[g.key] = true
             for _, other in ipairs(SIDES) do
                 if other ~= side then self.sides[other].selected = {} end
             end
         end
     end
+    return true
+end
+
+local DRAG_START = 6
+
+function Panel:onMouseMove(dx, dy)
+    local d = self.drag
+    if d and not d.active then
+        local mx, my = self:getMouseX(), self:getMouseY()
+        if math.abs(mx - d.x) + math.abs(my - d.y) >= DRAG_START then d.active = true end
+    end
+    return true
+end
+
+function Panel:onMouseMoveOutside(dx, dy)
+    return self:onMouseMove(dx, dy)
+end
+
+function Panel:dropTarget(x, y, d)
+    local h = self:hitAt(x, y)
+    if h and h.kind == "chip" and h.data.container then return h.data.container, h.data.side end
+    for _, side in ipairs(SIDES) do
+        local r = self.sides[side].listRect
+        if r and x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
+            if side ~= d.side then return self:destinationFor(d.side), side end
+            return nil, side
+        end
+    end
+    return nil, nil
+end
+
+function Panel:onMouseUp(x, y)
+    local d = self.drag
+    self.drag = nil
+    if not d or not d.active then return true end
+    local dest = self:dropTarget(x, y, d)
+    if dest then
+        local moving = {}
+        for _, item in ipairs(d.items) do
+            if item:getContainer() ~= dest then table.insert(moving, item) end
+        end
+        Moves.move(self.player, moving, dest)
+        self.sides[d.side].selected = {}
+        self.lastRebuild = 0
+    end
+    return true
+end
+
+function Panel:onMouseUpOutside(x, y)
+    self.drag = nil
     return true
 end
 
@@ -435,6 +558,9 @@ function Panel:onRightMouseUp(x, y)
     if #items > 1 then
         table.insert(extra, { label = verb .. " one", run = function() self:moveGroup(side, g, true) end })
     end
+    if #g.items > 2 then
+        table.insert(extra, { label = verb .. " some...", run = function() self:openAmount(side, g) end })
+    end
     table.insert(extra, { label = g.favorite and "Unstar" or "Star", run = function()
         Moves.toggleStar(g.items)
         self.lastRebuild = 0
@@ -444,6 +570,10 @@ function Panel:onRightMouseUp(x, y)
 end
 
 function Panel:onMouseWheel(del)
+    if self.amount then
+        self.amount.n = math.max(1, math.min(self.amount.max, self.amount.n - del))
+        return true
+    end
     local mx, my = self:getMouseX(), self:getMouseY()
     for _, side in ipairs(SIDES) do
         local r = self.sides[side].listRect
