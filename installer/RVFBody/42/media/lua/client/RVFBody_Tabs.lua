@@ -1,6 +1,7 @@
 require "ISUI/ISPanel"
 require "ISUI/ISCollapsableWindow"
 require "RVFBody_Client"
+require "RVFBody_Figure"
 
 local B = RVFBody
 local UI = {}
@@ -108,28 +109,20 @@ local function slotState(rec, slotId)
     return getText("UI_rvfbody_statePower", name(e.item), pct(e.power)), COL.cyber
 end
 
-local FIGURE = {
-    { 0.42, 0.00, 0.16, 0.13 }, { 0.36, 0.15, 0.28, 0.33 }, { 0.22, 0.16, 0.12, 0.34 }, { 0.66, 0.16, 0.12, 0.34 },
-    { 0.37, 0.49, 0.12, 0.48 }, { 0.51, 0.49, 0.12, 0.48 },
-}
-local PIN = {
-    brain = { 0.50, 0.03 }, eyes = { 0.46, 0.07 }, ears = { 0.57, 0.08 }, heart = { 0.45, 0.22 }, lungs = { 0.56, 0.21 },
-    liver = { 0.56, 0.33 }, kidneys = { 0.44, 0.38 }, stomach = { 0.50, 0.30 }, spine = { 0.50, 0.42 }, skin = { 0.40, 0.45 },
-}
-
 function RVFBodyPanel:drawBody(rec)
     local pad = 12
-    local figW = math.min(150, math.floor(self.width * 0.3))
-    local figH = math.floor(figW * 2.3)
+    local figW = math.max(180, math.floor((self.width - pad * 2) * 0.48))
+    local figH = math.floor(figW * 1.9)
     local fx, fy = pad, pad + fh(FM) + 8
     self:text(getText("UI_rvfbody_tabBody"), pad, pad, COL.natural, FM)
-    for _, r in ipairs(FIGURE) do
-        self:box(fx + r[1] * figW, fy + r[2] * figH, r[3] * figW, r[4] * figH, { 0.14, 0.30, 0.28 }, 0.9)
+    if not self.figure then
+        self.figure = RVFBodyFigure:new(fx, fy, figW, figH, self.player)
+        self.figure:initialise()
+        self:addChild(self.figure)
     end
-    for slotId, p in pairs(PIN) do
-        local _, c = slotState(rec, slotId)
-        self:box(fx + p[1] * figW - 4, fy + p[2] * figH - 4, 8, 8, c)
-    end
+    local f = self.figure
+    f:setX(fx); f:setY(fy - self.scroll); f:setWidth(figW); f:setHeight(figH)
+    f:setVisible(fy - self.scroll + figH > 0 and fy - self.scroll < self.height)
     local x = fx + figW + 16
     local y = fy
     local lh = fh(FS) + 6
@@ -137,10 +130,13 @@ function RVFBodyPanel:drawBody(rec)
         local s, c = slotState(rec, slotId)
         self:box(x, y + 4, 8, 8, c)
         self:text(getText("UI_rvfbody_slot_" .. slotId), x + 14, y, COL.dim)
-        self:text(s, x + 104, y, c)
+        y = y + lh - 4
+        self:text(s, x + 14, y, c)
         y = y + lh
     end
-    y = math.max(y, fy + figH) + 10
+    y = math.max(y, fy + figH) + 4
+    self:text(getText("UI_rvfbody_figureHelp"), pad, y, COL.dim)
+    y = y + lh + 6
     local limbs = B.tocLimbs(self.player)
     y = self:drawCapacities(rec, limbs, pad, y, self.width - pad * 2)
     self:text(getText("UI_rvfbody_limbs"), pad, y, COL.natural, FM)

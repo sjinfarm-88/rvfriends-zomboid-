@@ -11,6 +11,7 @@
   - Implants come in tiers: Crude (works at 60%), Medical (90%), Military (115%, army storage) and Prototype (140%, labs and army). The tier shows in the item's name and in the install tooltip
   - The Body tab shows nine bars for how your body works (sight, hearing, breathing, blood pumping, filtering, digestion, moving, manipulation, consciousness), from your wounds, missing limbs, prostheses and implants
   - Turn single implants off to save power, fix them with an Implant Repair Kit (army and electronics stores) and take Anti-Rejection Pills (pharmacies and hospitals) while a graft settles
+  - The Body tab shows a shaded human figure with Skin, Bones and Organs views: wounds glow where they are (bleeding pulses red, broken bones show on the skeleton), implants glow on their organ. Hover a glow for the details, click to pin them, use the wheel to zoom and drag to move
   - Right-click the ground, Body and implants: a Body tab with every organ, sense and limb (limbs from The Only Cure+) and an Implants and Genetics tab with your heritage, level, implants, their power and a Remove button
   - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
 2026.12.19.4  The RVF inventory on Tab
