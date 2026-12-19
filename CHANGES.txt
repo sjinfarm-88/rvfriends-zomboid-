@@ -1,3 +1,10 @@
+2026.12.19.1  More for the Survivor PDA
+  - You need this update to join: our new mod RVFriendsPDA is on the server list, and the app installs it for you
+  - Road missions: 12 new survivor mails. Accept one and the place is marked on your map (a star for supplies, a target for a car). Get within a few houses of it and the supplies are in a cupboard there, or the car is parked outside; walk up to the car and its key is in your pocket. Wait more than three days and someone else gets there first
+  - Career mail: a Semi Truck Driver, Nomad or Professor gets two jobs of their own by mail, a few days apart
+  - Traders: Gus, Hank, Dusty and the Major now also stock things from our other mods (jump starters, semi tires, camping gear, solar parts) and have a few new jobs
+  - Right-click your PDA: Convoy shows where everyone online is, what they drive, their speed, fuel and health. Crew board lists every survivor's PDA level, kills, days alive, kilometres driven and missions done
+  - It was checked against the real PDA mission code outside the game and hasn't been played yet, so tell Trevor if a mission mail or a page looks wrong
 2026.12.18.6  Clean 3D welded crates, lockers and counters
   - In the 3D view, the welded metal crates, the big and small welded lockers and the welded counters had smeared, stretched sides. Our add-on RVFriendsFixes (1.9.0) now gives them new detailed models: weld seams, bolts, hinges, handles, latches and lids, with sharp painted-metal textures in the game's colours
   - Nothing to do: the app updates RVFriendsFixes for you, and it changes how these look on your screen only
