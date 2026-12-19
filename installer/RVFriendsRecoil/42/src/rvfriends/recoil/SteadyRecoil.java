@@ -52,7 +52,8 @@ public final class SteadyRecoil {
             }
             double recoilDelay = recoilDelayFromScript(gun);
             boolean rapidFire = Kick.rapidFire(gun.getFireMode());
-            double kick = Kick.climbDegrees(recoilDelay, shareOf(shooter, gun), rapidFire) * Settings.AMOUNT.get();
+            double fireModeShare = rapidFire ? Settings.RAPID_FIRE.get() : 1;
+            double kick = Kick.climbDegrees(recoilDelay, shareOf(shooter, gun), fireModeShare) * Settings.AMOUNT.get();
             double up = Math.min(Climb.MOST_RISING, kick);
             if (!(up > 0)) return;
             double sideways = Kick.driftDegrees(up, random);

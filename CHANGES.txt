@@ -1,3 +1,7 @@
+2026.12.19.2  Less recoil for automatic guns
+  - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
+  - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
+  - The game asks once whether to allow RVFriendsRecoil's new Java file: say Yes and tick remember. The app updates the mod for you. Players on the old and new version can play together
 2026.12.19.1  More for the Survivor PDA
   - You need this update to join: our new mod RVFriendsPDA is on the server list, and the app installs it for you
   - Road missions: 12 new survivor mails. Accept one and the place is marked on your map (a star for supplies, a target for a car). Get within a few houses of it and the supplies are in a cupboard there, or the car is parked outside; walk up to the car and its key is in your pocket. Wait more than three days and someone else gets there first

@@ -5,15 +5,13 @@ import java.util.Random;
 /** How far one shot throws the aim, from the recoil delay the gun's script gives it and from its shooter. */
 final class Kick {
     static final double DEGREES_PER_RECOIL_DELAY = 0.12;
-    static final double RAPID_FIRE_SHARE = 0.6;
     static final double MOST_DRIFT_SHARE = 0.35;
     static final double LEAST_RECOIL_DELAY = 10;
     static final double MOST_RECOIL_DELAY = 40;
 
-    static double climbDegrees(double recoilDelay, double shooterShare, boolean rapidFire) {
+    static double climbDegrees(double recoilDelay, double shooterShare, double fireModeShare) {
         double delay = Math.max(LEAST_RECOIL_DELAY, Math.min(MOST_RECOIL_DELAY, recoilDelay));
-        double climb = delay * shooterShare * DEGREES_PER_RECOIL_DELAY;
-        return rapidFire ? climb * RAPID_FIRE_SHARE : climb;
+        return delay * shooterShare * DEGREES_PER_RECOIL_DELAY * fireModeShare;
     }
 
     /** The game's own rule, in HandWeapon.getRecoilDelay, for what Aiming, Strength and a full other hand do. */

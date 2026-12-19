@@ -6,7 +6,7 @@ final class Climb {
     static final double RETURN_SECONDS = 0.3;
     static final double MOST_RISING = 8.0;
     static final double MOST_OWED = 12.0;
-    static final double LONGEST_FRAME_SECONDS = 0.5;
+    static final double LONGEST_FRAME_SECONDS = 5.0;
     private static final double AT_REST = 0.002;
 
     private double kickedYaw, kickedPitch;
