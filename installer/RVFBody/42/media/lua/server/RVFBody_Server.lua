@@ -1,0 +1,342 @@
+if isClient() then return end
+require "RVFBody/Content"
+
+local B = RVFBody
+local S = {}
+B.Server = S
+
+local lastSeen = {}
+local ALL_PART_FLAGS = 0xFFFFFFFFFFF
+
+local function user(p) return p and tostring(p:getUsername() or "") or "" end
+
+function S.players()
+    local out = {}
+    if B.isSingle() then
+        for i = 0, getNumActivePlayers() - 1 do
+            local p = getSpecificPlayer(i)
+            if p and not p:isDead() then table.insert(out, p) end
+        end
+        return out
+    end
+    local list = getOnlinePlayers()
+    for i = 0, (list and list:size() or 0) - 1 do
+        local p = list:get(i)
+        if p and not p:isDead() then table.insert(out, p) end
+    end
+    return out
+end
+
+function S.save(username, rec)
+    local key = B.key(username)
+    ModData.add(key, rec)
+    if isServer() then ModData.transmit(key) end
+end
+
+function S.record(p)
+    local u = user(p)
+    local key = B.key(u)
+    local rec = ModData.get(key)
+    local hours = p:getHoursSurvived()
+    if type(rec) ~= "table" or rec.v ~= B.VERSION or (rec.seen and hours + 0.5 < rec.seen) then
+        rec = B.newRecord()
+        lastSeen[u] = nil
+        ModData.add(key, rec)
+    end
+    rec.seen = hours
+    rec.heritage = B.heritageOf(p)
+    return rec
+end
+
+function S.tell(p, textKey, good, arg)
+    if B.isSingle() then
+        local text = getText(textKey, arg)
+        if good then HaloTextHelper.addGoodText(p, text) else HaloTextHelper.addBadText(p, text) end
+    else
+        sendServerCommand(p, B.MODULE, "msg", { key = textKey, good = good, arg = arg })
+    end
+end
+
+local function syncStats(p, bits)
+    if not isServer() then return end
+    local mask = 0
+    for name in pairs(bits) do mask = mask + B.statMask(name) end
+    if mask > 0 then syncPlayerStats(p, mask) end
+end
+
+local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
+
+local MUL_STATS = { HUNGER = "hungerMul", THIRST = "thirstMul", PANIC = "panicMul" }
+
+local function applyStats(p, fx)
+    local st = p:getStats()
+    local u = user(p)
+    local seen = lastSeen[u] or {}
+    lastSeen[u] = seen
+    local bits = {}
+    for stat, key in pairs(MUL_STATS) do
+        local cs = CharacterStat[stat]
+        local cur = st:get(cs)
+        local mul = fx[key]
+        if mul and mul < 1 and seen[stat] and cur > seen[stat] then
+            cur = seen[stat] + (cur - seen[stat]) * math.max(0, mul)
+            st:set(cs, cur)
+            bits[stat] = true
+        end
+        seen[stat] = cur
+    end
+    local endu = st:get(CharacterStat.ENDURANCE)
+    local add = (fx.endurance or 0) + ((endu < 0.5) and (fx.enduranceLow or 0) or 0)
+    if add > 0 and endu < 1 then
+        st:set(CharacterStat.ENDURANCE, clamp(endu + add, 0, 1))
+        bits.ENDURANCE = true
+    end
+    if (fx.stress or 0) > 0 then
+        local v = st:get(CharacterStat.STRESS)
+        if v > 0 then
+            st:set(CharacterStat.STRESS, math.max(0, v - fx.stress))
+            bits.STRESS = true
+        end
+    end
+    for stat, amount in pairs(fx.clear or {}) do
+        local cs = CharacterStat[stat]
+        local v = cs and st:get(cs) or 0
+        if v > 0 then
+            st:set(cs, math.max(0, v - amount))
+            bits[stat] = true
+        end
+    end
+    syncStats(p, bits)
+    if (fx.painRelief or 0) > 0 then
+        local parts = p:getBodyDamage():getBodyParts()
+        for i = 0, parts:size() - 1 do
+            local part = parts:get(i)
+            local ap = part:getAdditionalPain()
+            if ap > 0 then
+                part:setAdditionalPain(math.max(0, ap - fx.painRelief))
+                if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+            end
+        end
+    end
+end
+
+local function applyTraits(p, rec, wanted)
+    local changed = false
+    for id in pairs(wanted) do
+        local t = B.trait(id)
+        if t and not rec.granted[id] and not p:hasTrait(t) then
+            p:getCharacterTraits():add(t)
+            rec.granted[id] = true
+            changed = true
+        end
+    end
+    for id in pairs(rec.granted) do
+        if not wanted[id] then
+            local t = B.trait(id)
+            if t and p:hasTrait(t) then p:getCharacterTraits():remove(t) end
+            rec.granted[id] = nil
+            changed = true
+        end
+    end
+    if changed and isServer() then sendSyncPlayerFields(p, 2) end
+    return changed
+end
+
+function S.refresh(p, rec)
+    local fx, traits = B.collect(rec)
+    applyStats(p, fx)
+    return applyTraits(p, rec, traits)
+end
+
+local function everyMinute()
+    for _, p in ipairs(S.players()) do
+        local rec = S.record(p)
+        if S.refresh(p, rec) then S.save(user(p), rec) end
+    end
+end
+
+local function addGenes(p, rec, amount)
+    local h = B.heritages[rec.heritage]
+    if not h or not h.maxLevel or amount <= 0 then return end
+    local g = rec.genes
+    if g.level >= h.maxLevel then return end
+    g.xp = g.xp + amount
+    while g.level < h.maxLevel and g.xp >= B.levelNeed(g.level) do
+        g.xp = g.xp - B.levelNeed(g.level)
+        g.level = g.level + 1
+        S.tell(p, "UI_rvfbody_levelUp", true, tostring(g.level))
+    end
+end
+
+local function everyTenMinutes()
+    local speed = B.sandbox("GeneticsSpeed", 1)
+    for _, p in ipairs(S.players()) do
+        if p:isOutside() then addGenes(p, S.record(p), speed) end
+    end
+end
+
+local function reject(p, rec, slotId, entry)
+    rec.slots[slotId] = nil
+    local part = B.bodyPartFor(p, slotId)
+    if part then
+        part:setAdditionalPain(part:getAdditionalPain() + 40)
+        part:setInfectedWound(true)
+        part:setWoundInfectionLevel(math.max(part:getWoundInfectionLevel(), 2))
+        if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+    end
+    S.tell(p, "UI_rvfbody_rejected", false, getItemNameFromFullType(entry.item))
+end
+
+local function everyHour()
+    local drainMul = B.sandbox("PowerDrain", 1)
+    local rejectPct = B.sandbox("RejectionChance", 0.5)
+    local speed = B.sandbox("GeneticsSpeed", 1)
+    for _, p in ipairs(S.players()) do
+        local rec = S.record(p)
+        local h = B.heritages[rec.heritage]
+        for slotId, entry in pairs(rec.slots) do
+            local def = B.implants[entry.item]
+            if not def then
+                rec.slots[slotId] = nil
+            elseif def.kind == "cyber" then
+                local before = entry.power or 0
+                entry.power = clamp(before - (def.drain or 1) * drainMul, 0, 100)
+                entry.cond = clamp((entry.cond or 100) - (def.wear or 0), 0, 100)
+                if before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
+            elseif (entry.settle or 0) < 100 then
+                entry.hrs = (entry.hrs or 0) + 1
+                entry.settle = math.min(100, entry.hrs * 100 / (def.settleHours or 72))
+                local safe = h and h.noRejection and h.noRejection(rec.genes.level, def)
+                local risk = rejectPct * (1 - (entry.q or 0.5))
+                if not safe and ZombRandFloat(0, 100) < risk then
+                    reject(p, rec, slotId, entry)
+                elseif entry.settle >= 100 then
+                    S.tell(p, "UI_rvfbody_settled", true, getItemNameFromFullType(entry.item))
+                end
+            end
+        end
+        addGenes(p, rec, speed)
+        S.refresh(p, rec)
+        S.save(user(p), rec)
+    end
+end
+
+local function takeItem(character, item)
+    local inv = item:getContainer() or character:getInventory()
+    inv:Remove(item)
+    if isServer() then sendRemoveItemFromContainer(inv, item) end
+end
+
+local function giveItem(character, fullType, cond)
+    local inv = character:getInventory()
+    local item = inv:AddItem(fullType)
+    if item then
+        item:setCondition(math.floor(clamp(cond or 100, 0, 100)))
+        if isServer() then sendAddItemToContainer(inv, item) end
+    end
+    return item
+end
+
+local function useTools(tools)
+    if tools.kit then
+        tools.kit:UseAndSync()
+    elseif tools.suture then
+        tools.suture:UseAndSync()
+    end
+    if tools.sterile and tools.sterile:getType() == "AlcoholWipes" then tools.sterile:UseAndSync() end
+end
+
+local function wound(patient, slotId, failed, sterile)
+    local part = B.bodyPartFor(patient, slotId)
+    if not part then return end
+    if failed then
+        part:generateDeepWound()
+        part:setAdditionalPain(part:getAdditionalPain() + 60)
+    else
+        part:setCut(true)
+        part:setAdditionalPain(part:getAdditionalPain() + 30)
+    end
+    if not sterile and ZombRand(4) == 0 then
+        part:setInfectedWound(true)
+        part:setWoundInfectionLevel(math.max(part:getWoundInfectionLevel(), 1))
+    end
+    if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+end
+
+function S.operate(surgeon, patient, item, slotId, mode)
+    local tools = B.findTools(surgeon)
+    if not tools.ok then return false end
+    local rec = S.record(patient)
+    local implantType = mode == "install" and item and item:getFullType() or (rec.slots[slotId] and rec.slots[slotId].item)
+    if not implantType then return false end
+    if mode == "install" then
+        if not B.canInstall(rec, implantType) then return false end
+        slotId = B.implants[implantType].slot
+    end
+    local chance = B.chance(surgeon, patient, slotId, implantType, tools, rec.heritage)
+    local ok = ZombRand(100) < chance
+    useTools(tools)
+    wound(patient, slotId, not ok, tools.sterile ~= nil)
+    addXp(surgeon, Perks.Doctor, ok and 25 or 10)
+    local def = B.implants[implantType]
+    if mode == "install" then
+        local cond = item:getCondition()
+        takeItem(surgeon, item)
+        if ok then
+            rec.slots[slotId] = { item = implantType, cond = cond, power = def.kind == "cyber" and 50 or nil,
+                settle = def.kind == "bio" and 0 or nil, q = chance / 100, at = getGameTime():getWorldAgeHours() }
+            S.tell(patient, "UI_rvfbody_installed", true, getItemNameFromFullType(implantType))
+        else
+            if cond > 40 then giveItem(surgeon, implantType, cond - 40) end
+            S.tell(patient, "UI_rvfbody_failed", false, getItemNameFromFullType(implantType))
+        end
+    else
+        local entry = rec.slots[slotId]
+        rec.slots[slotId] = nil
+        local cond = (entry.cond or 100) - (ok and 0 or 40)
+        if cond > 0 then giveItem(surgeon, implantType, cond) end
+        S.tell(patient, ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok, getItemNameFromFullType(implantType))
+    end
+    S.refresh(patient, rec)
+    S.save(user(patient), rec)
+    return ok
+end
+
+function S.charge(p)
+    local inv = p:getInventory()
+    local battery = inv:getFirstTypeRecurse("Battery")
+    if not battery or battery:getCurrentUsesFloat() <= 0 then
+        S.tell(p, "UI_rvfbody_noBattery", false)
+        return
+    end
+    local rec = S.record(p)
+    local gain = 60 * battery:getCurrentUsesFloat()
+    local any = false
+    for _, entry in pairs(rec.slots) do
+        local def = B.implants[entry.item]
+        if def and def.kind == "cyber" and (entry.power or 0) < 100 then
+            entry.power = clamp((entry.power or 0) + gain, 0, 100)
+            any = true
+        end
+    end
+    if not any then return end
+    takeItem(p, battery)
+    S.tell(p, "UI_rvfbody_charged", true)
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+end
+
+local function onClientCommand(module, command, p, args)
+    if module ~= B.MODULE or not p then return end
+    if command == "hello" then
+        local rec = S.record(p)
+        S.save(user(p), rec)
+    elseif command == "charge" then
+        S.charge(p)
+    end
+end
+
+Events.OnClientCommand.Add(onClientCommand)
+Events.EveryOneMinute.Add(everyMinute)
+Events.EveryTenMinutes.Add(everyTenMinutes)
+Events.EveryHours.Add(everyHour)

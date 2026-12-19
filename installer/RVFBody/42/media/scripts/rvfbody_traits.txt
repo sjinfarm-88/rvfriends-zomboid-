@@ -1,0 +1,14 @@
+module RVFBody
+{
+    character_trait_definition rvfbody:elf
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfbody:elf,
+        Cost = 6,
+        UIName = UI_trait_rvfbody_elf,
+        UIDescription = UI_trait_rvfbody_elfDesc,
+        GrantedTraits = base:keenhearing;base:nightvision;base:pronetoillness,
+        MutuallyExclusiveTraits = base:keenhearing;base:nightvision;base:pronetoillness;base:hardofhearing;base:deaf;base:shortsighted;base:resilient,
+    }
+}

@@ -1,0 +1,175 @@
+local ROOT = "installer/RVFBody/42"
+local loaded = {}
+function require(name)
+    if loaded[name] then return loaded[name] end
+    local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
+        ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua" }
+    if not map[name] then error("no module " .. name) end
+    local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
+    loaded[name] = r
+    return r
+end
+local handlers = {}
+Events = setmetatable({}, { __index = function(t, k) local e = { Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end }; rawset(t, k, e); return e end })
+local function fire(name, ...) for _, f in ipairs(handlers[name] or {}) do f(...) end end
+function isClient() return false end
+function isServer() return false end
+SandboxVars = { RVFBody = { SurgeryBonus = 0, GeneticsSpeed = 1, PowerDrain = 1, RejectionChance = 0.5 } }
+local traitObjs = {}
+ResourceLocation = { of = function(id) return id end }
+CharacterTrait = { get = function(id) traitObjs[id] = traitObjs[id] or { id = id }; return traitObjs[id] end }
+CharacterStat = {}
+for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN" }) do CharacterStat[n] = n end
+BodyPartType = { Head = "Head", Torso_Upper = "Torso_Upper", Torso_Lower = "Torso_Lower" }
+Perks = { Doctor = "Doctor" }
+local store = {}
+ModData = { get = function(k) return store[k] end, add = function(k, v) store[k] = v end, transmit = function() error("transmit in SP") end }
+local rolls = {}
+function ZombRand(n) return table.remove(rolls, 1) or 0 end
+function ZombRandFloat(a, b) return b end
+local said = {}
+function getText(k, a) return k .. (a and ("(" .. a .. ")") or "") end
+HaloTextHelper = { addGoodText = function(p, t) table.insert(said, "+" .. t) end, addBadText = function(p, t) table.insert(said, "-" .. t) end }
+function getItemNameFromFullType(t) return t end
+local xp = 0
+function addXp(p, perk, n) xp = xp + n end
+function getGameTime() return { getWorldAgeHours = function() return 100 end } end
+function getNumActivePlayers() return 1 end
+
+local function part(name)
+    return { name = name, pain = 0, cut = false, deep = false, infected = false, lvl = 0,
+        getAdditionalPain = function(s) return s.pain end, setAdditionalPain = function(s, v) s.pain = v end,
+        setCut = function(s, v) s.cut = v end, generateDeepWound = function(s) s.deep = true end,
+        setInfectedWound = function(s, v) s.infected = v end, getWoundInfectionLevel = function(s) return s.lvl end,
+        setWoundInfectionLevel = function(s, v) s.lvl = v end }
+end
+local function item(fullType, cond)
+    local it = { ft = fullType, cond = cond or 100, uses = 1, used = 0 }
+    function it:getFullType() return self.ft end
+    function it:getType() return self.ft:gsub("^.-%.", "") end
+    function it:getCondition() return self.cond end
+    function it:setCondition(c) self.cond = c end
+    function it:UseAndSync() self.used = self.used + 1 end
+    function it:getCurrentUsesFloat() return self.uses end
+    function it:getContainer() return nil end
+    return it
+end
+local function makePlayer(nameStr, traits)
+    local p = { traits = {}, stats = { HUNGER = 0.2, THIRST = 0.2, PANIC = 0, ENDURANCE = 0.4, STRESS = 0.1, FOOD_SICKNESS = 10, POISON = 0, INTOXICATION = 0 },
+        parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true }
+    for _, t in ipairs(traits or {}) do p.traits[CharacterTrait.get(t)] = true end
+    function p:getUsername() return nameStr end
+    function p:isDead() return false end
+    function p:getHoursSurvived() return self.hours end
+    function p:hasTrait(t) return self.traits[t] == true end
+    function p:getCharacterTraits() local s = self; return { add = function(_, t) s.traits[t] = true end, remove = function(_, t) s.traits[t] = nil end } end
+    function p:getStats() local s = self; return { get = function(_, k) return s.stats[k] end, set = function(_, k, v) s.stats[k] = v end } end
+    function p:getBodyDamage() local s = self; return { getBodyPart = function(_, k) return s.parts[k] end,
+        getBodyParts = function() local l = {}; for _, v in pairs(s.parts) do table.insert(l, v) end; return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end
+    function p:getPerkLevel() return self.doctor end
+    function p:isOutside() return self.outside end
+    function p:getInventory() local s = self; return {
+        getFirstTypeRecurse = function(_, t) for _, it in ipairs(s.inv) do if it:getType() == t then return it end end end,
+        AddItem = function(_, ft) local it = item(ft); table.insert(s.inv, it); return it end,
+        Remove = function(_, it) for i, x in ipairs(s.inv) do if x == it then table.remove(s.inv, i) return end end end } end
+    return p
+end
+
+local P = makePlayer("trevor", { "rvfbody:elf", "base:keenhearing", "base:nightvision" })
+function getSpecificPlayer() return P end
+dofile(ROOT .. "/media/lua/server/RVFBody_Server.lua")
+local B = RVFBody
+local failed = 0
+local function check(c, msg)
+    if not c then failed = failed + 1 end
+    print((c and "ok    " or "FAIL  ") .. msg)
+end
+
+local rec = B.Server.record(P)
+check(rec.heritage == "elf", "elf trait gives elf heritage")
+table.insert(P.inv, item("Base.Scalpel")); table.insert(P.inv, item("Base.SutureNeedle")); table.insert(P.inv, item("Base.AlcoholWipes"))
+local t = B.findTools(P)
+check(t.ok and t.sterile, "tools found")
+check(B.chance(P, P, "heart", "RVFBody.SyntheticHeart", t, "elf") == 38, "self heart chance 35+18+5-20 = 38")
+check(B.chance(P, P, "ears", "RVFBody.ElvenEarGraft", t, "elf") == 68, "elven graft on elf ears 35+18+5+10 = 68")
+check(not B.canInstall(rec, "RVFBody.ElvenEarGraft"), "elves cannot take ear graft")
+
+local heart = item("RVFBody.SyntheticHeart", 90); table.insert(P.inv, heart)
+rolls = { 10, 3 }
+check(B.Server.operate(P, P, heart, nil, "install") == true, "install succeeds on roll 10 < 38")
+rec = ModData.get("RVFBody_trevor")
+check(rec.slots.heart and rec.slots.heart.power == 50 and rec.slots.heart.cond == 90, "heart slot filled, power 50, cond 90")
+check(P.parts.Torso_Upper.cut and P.parts.Torso_Upper.pain == 30, "surgery cut and pain on upper torso")
+check(not P.parts.Torso_Upper.infected, "sterile: no infection")
+local sutureUsed = P.inv[2].used == 1
+check(sutureUsed, "suture needle used")
+
+local eye = item("RVFBody.OpticImplant"); table.insert(P.inv, eye)
+rolls = { 99, 0 }
+P.parts.Head.infected = false
+SandboxVars.RVFBody.SurgeryBonus = 0
+local okEye = B.Server.operate(P, P, eye, nil, "install")
+check(okEye == false, "eye install fails on roll 99")
+check(P.parts.Head.deep and P.parts.Head.pain == 60, "failure: deep wound and pain 60")
+local back = nil; for _, it in ipairs(P.inv) do if it.ft == "RVFBody.OpticImplant" then back = it end end
+check(back and back.cond == 60, "failed implant returned with 60 condition")
+
+P.stats.HUNGER = 0.2; P.stats.PANIC = 0; P.stats.ENDURANCE = 0.4
+fire("EveryOneMinute")
+P.stats.HUNGER = 0.3; P.stats.PANIC = 40
+fire("EveryOneMinute")
+check(math.abs(P.stats.HUNGER - (0.2 + 0.1 * 0.98)) < 1e-9, "elf level 1 slows hunger 2%")
+check(math.abs(P.stats.PANIC - 40 * 0.95) < 1e-9, "elf level 1 cuts new panic 5%")
+check(P.stats.ENDURANCE > 0.4, "synthetic heart adds endurance")
+
+for i = 1, 3 do fire("EveryHours") end
+rec = ModData.get("RVFBody_trevor")
+check(rec.slots.heart.power == 44, "heart drains 2 per hour")
+check(rec.genes.level == 1 and rec.genes.xp == 3, "elf gains 1 xp per hour")
+for i = 1, 20 do fire("EveryTenMinutes") end
+rec = ModData.get("RVFBody_trevor")
+check(rec.genes.level == 2 and rec.genes.xp == 3, "level 2 after 23 xp (need 20)")
+rec.genes.level = 3; rec.genes.xp = 0
+fire("EveryOneMinute")
+check(P.traits[CharacterTrait.get("base:graceful")] and rec.granted["base:graceful"], "level 3 grants Graceful")
+rec.genes.level = 2
+fire("EveryOneMinute")
+check(not P.traits[CharacterTrait.get("base:graceful")] and not rec.granted["base:graceful"], "Graceful taken back when no longer earned")
+check(P.traits[CharacterTrait.get("base:keenhearing")], "birth trait Keen Hearing never touched")
+
+table.insert(P.inv, item("Base.Battery"))
+B.Server.charge(P)
+rec = ModData.get("RVFBody_trevor")
+check(rec.slots.heart.power == 100, "battery charges heart to 100")
+
+rolls = { 0 }
+check(B.Server.operate(P, P, nil, "heart", "remove") == true, "removal succeeds")
+rec = ModData.get("RVFBody_trevor")
+check(rec.slots.heart == nil, "heart slot empty after removal")
+local got = false; for _, it in ipairs(P.inv) do if it.ft == "RVFBody.SyntheticHeart" then got = true end end
+check(got, "heart returned to inventory")
+
+local graft = item("RVFBody.RegenerativeGraft"); table.insert(P.inv, graft); table.insert(P.inv, item("Base.SutureNeedle"))
+rolls = { 0, 3 }
+B.Server.operate(P, P, graft, nil, "install")
+for i = 1, 72 do fire("EveryHours") end
+rec = ModData.get("RVFBody_trevor")
+check(rec.slots.skin and rec.slots.skin.settle == 100, "graft settles in 72 hours (rejection roll at max float never hits)")
+fire("EveryOneMinute")
+check(rec.granted["base:fasthealer"], "settled graft grants Fast Healer")
+
+P.hours = 1
+rec = B.Server.record(P)
+check(rec.slots.skin == nil and rec.genes.level == 1, "new character (hours went back) gets a fresh record")
+check(xp == 85, "First Aid XP for 3 good and 1 failed operations")
+
+local at, n = {}, 0
+for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do
+    n = n + 1
+    at[id] = n
+end
+for _, id in ipairs({ "TheOnlyCurePlus", "FieldMedicine" }) do
+    check(at[id] and at.RVFBody and at[id] < at.RVFBody, id .. " is above RVFBody on the setup's mod list")
+end
+print(failed == 0 and "all passed" or (failed .. " FAILED"))
+os.exit(failed == 0 and 0 or 1)

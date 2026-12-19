@@ -1,0 +1,354 @@
+require "ISUI/ISPanel"
+require "ISUI/ISCollapsableWindow"
+require "RVFBody_Client"
+
+local B = RVFBody
+local UI = {}
+B.UI = UI
+
+local COL = {
+    natural = { 0.85, 0.88, 0.87 }, cyber = { 0.18, 0.78, 0.75 }, bio = { 0.47, 0.70, 0.35 },
+    elf = { 0.85, 0.70, 0.29 }, off = { 0.45, 0.48, 0.47 }, bad = { 1.0, 0.44, 0.35 }, dim = { 0.62, 0.68, 0.66 },
+}
+local FS, FM = UIFont.Small, UIFont.Medium
+
+local function fh(font) return getTextManager():getFontHeight(font) end
+local function pct(v) return tostring(math.floor((v or 0) + 0.5)) .. "%" end
+local function name(fullType) return getItemNameFromFullType(fullType) end
+
+RVFBodyPanel = ISPanel:derive("RVFBodyPanel")
+
+function RVFBodyPanel:new(x, y, w, h, player, view)
+    local o = ISPanel.new(self, x, y, w, h)
+    o.player = player
+    o.view = view
+    o.scroll = 0
+    o.contentH = h
+    o.hits = {}
+    o.backgroundColor = { r = 0, g = 0, b = 0, a = 0.35 }
+    o.borderColor = { r = 0.3, g = 0.35, b = 0.34, a = 0.6 }
+    return o
+end
+
+function RVFBodyPanel:text(t, x, y, c, font)
+    c = c or COL.natural
+    self:drawText(t, x, y - self.scroll, c[1], c[2], c[3], 1, font or FS)
+end
+
+function RVFBodyPanel:box(x, y, w, h, c, a)
+    self:drawRect(x, y - self.scroll, w, h, a or 1, c[1], c[2], c[3])
+end
+
+function RVFBodyPanel:bar(x, y, w, v, c)
+    self:box(x, y, w, 6, { 0.2, 0.24, 0.23 })
+    self:box(x, y, math.max(0, math.min(1, v)) * w, 6, c)
+end
+
+local function buttonW(label) return getTextManager():MeasureStringX(FS, label) + 16 end
+
+function RVFBodyPanel:button(label, x, y, fn, arg)
+    local w = buttonW(label)
+    local h = fh(FS) + 6
+    self:box(x, y, w, h, { 0.18, 0.23, 0.22 })
+    self:drawRectBorder(x, y - self.scroll, w, h, 1, 0.35, 0.42, 0.40)
+    self:text(label, x + 8, y + 3)
+    table.insert(self.hits, { x = x, y = y, w = w, h = h, fn = fn, arg = arg })
+    return w
+end
+
+function RVFBodyPanel:onMouseUp(x, y)
+    for _, hit in ipairs(self.hits) do
+        local hy = hit.y - self.scroll
+        if x >= hit.x and x <= hit.x + hit.w and y >= hy and y <= hy + hit.h then
+            hit.fn(self, hit.arg)
+            return true
+        end
+    end
+    return false
+end
+
+function RVFBodyPanel:onMouseWheel(del)
+    local maxScroll = math.max(0, self.contentH - self.height)
+    self.scroll = math.max(0, math.min(maxScroll, self.scroll + del * 40))
+    return true
+end
+
+function RVFBodyPanel:prerender()
+    ISPanel.prerender(self)
+end
+
+function RVFBodyPanel:render()
+    self.hits = {}
+    self:setStencilRect(0, 0, self.width, self.height)
+    local rec = B.Client.get(self.player) or B.newRecord()
+    local y = self.view == "body" and self:drawBody(rec) or self:drawImplants(rec)
+    self.contentH = y + 10
+    self:clearStencilRect()
+end
+
+local function slotState(rec, slotId)
+    local e = rec.slots[slotId]
+    if not e then
+        if rec.heritage == "elf" and (slotId == "ears" or slotId == "eyes") then
+            return getText("UI_rvfbody_stateElven"), COL.elf
+        end
+        return getText("UI_rvfbody_stateNatural"), COL.natural
+    end
+    local def = B.implants[e.item]
+    if not def then return name(e.item), COL.off end
+    if def.kind == "bio" then
+        if (e.settle or 0) < 100 then
+            return getText("UI_rvfbody_stateSettling", name(e.item), pct(e.settle)), COL.bio
+        end
+        return name(e.item), COL.bio
+    end
+    if not B.isWorking(e) then return getText("UI_rvfbody_stateOff", name(e.item)), COL.off end
+    return getText("UI_rvfbody_statePower", name(e.item), pct(e.power)), COL.cyber
+end
+
+local FIGURE = {
+    { 0.42, 0.00, 0.16, 0.13 }, { 0.36, 0.15, 0.28, 0.33 }, { 0.22, 0.16, 0.12, 0.34 }, { 0.66, 0.16, 0.12, 0.34 },
+    { 0.37, 0.49, 0.12, 0.48 }, { 0.51, 0.49, 0.12, 0.48 },
+}
+local PIN = {
+    brain = { 0.50, 0.03 }, eyes = { 0.46, 0.07 }, ears = { 0.57, 0.08 }, heart = { 0.45, 0.22 }, lungs = { 0.56, 0.21 },
+    liver = { 0.56, 0.33 }, kidneys = { 0.44, 0.38 }, stomach = { 0.50, 0.30 }, spine = { 0.50, 0.42 }, skin = { 0.40, 0.45 },
+}
+
+function RVFBodyPanel:drawBody(rec)
+    local pad = 12
+    local figW = math.min(150, math.floor(self.width * 0.3))
+    local figH = math.floor(figW * 2.3)
+    local fx, fy = pad, pad + fh(FM) + 8
+    self:text(getText("UI_rvfbody_tabBody"), pad, pad, COL.natural, FM)
+    for _, r in ipairs(FIGURE) do
+        self:box(fx + r[1] * figW, fy + r[2] * figH, r[3] * figW, r[4] * figH, { 0.14, 0.30, 0.28 }, 0.9)
+    end
+    for slotId, p in pairs(PIN) do
+        local _, c = slotState(rec, slotId)
+        self:box(fx + p[1] * figW - 4, fy + p[2] * figH - 4, 8, 8, c)
+    end
+    local x = fx + figW + 16
+    local y = fy
+    local lh = fh(FS) + 6
+    for _, slotId in ipairs(B.slotOrder) do
+        local s, c = slotState(rec, slotId)
+        self:box(x, y + 4, 8, 8, c)
+        self:text(getText("UI_rvfbody_slot_" .. slotId), x + 14, y, COL.dim)
+        self:text(s, x + 104, y, c)
+        y = y + lh
+    end
+    y = math.max(y, fy + figH) + 10
+    self:text(getText("UI_rvfbody_limbs"), pad, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    local limbs = B.tocLimbs(self.player)
+    if not limbs then
+        self:text(getText("UI_rvfbody_noToc"), pad, y, COL.dim)
+        return y + lh
+    end
+    for _, limb in ipairs(B.TOC_LIMBS) do
+        local l = limbs[limb]
+        local s, c = getText("UI_rvfbody_stateNatural"), COL.natural
+        if l.cut and l.prosthesis then
+            s, c = getText("UI_rvfbody_stateProsthesis", l.prostType and name(l.prostType) or "?"), COL.cyber
+        elseif l.cut then
+            s, c = getText("UI_rvfbody_stateMissing"), COL.bad
+        end
+        self:box(pad, y + 4, 8, 8, c)
+        self:text(getText("UI_rvfbody_limb_" .. limb), pad + 14, y, COL.dim)
+        self:text(s, pad + 140, y, c)
+        y = y + lh
+    end
+    return y
+end
+
+local function onRemove(panel, slotId)
+    B.Client.queueSurgery(panel.player, panel.player, nil, slotId, "remove")
+end
+
+local function onCharge(panel)
+    B.Client.charge(panel.player)
+end
+
+function RVFBodyPanel:drawHeritage(rec, x, y, w)
+    local h = B.heritages[rec.heritage]
+    local lh = fh(FS) + 4
+    if not h then
+        self:text(getText("UI_rvfbody_human"), x, y, COL.natural, FM)
+        self:text(getText("UI_rvfbody_humanDesc"), x, y + fh(FM) + 2, COL.dim)
+        return y + fh(FM) + lh + 8
+    end
+    local g = rec.genes or { level = 1, xp = 0 }
+    local top = y
+    self:box(x, y, w, 10, { 0.16, 0.14, 0.06 }, 0.9)
+    y = y + 8
+    self:text(getText("UI_rvfbody_elfLevel", tostring(g.level), tostring(h.maxLevel)), x + 10, y, COL.elf, FM)
+    y = y + fh(FM) + 4
+    if g.level < h.maxLevel then
+        self:bar(x + 10, y, w - 20, g.xp / B.levelNeed(g.level), COL.elf)
+        y = y + 10
+        self:text(getText("UI_rvfbody_elfXp", tostring(math.floor(g.xp)), tostring(B.levelNeed(g.level))), x + 10, y, COL.dim)
+        y = y + lh
+    end
+    local fx = h.atLevel(g.level)
+    self:text(getText("UI_rvfbody_elfNow", pct((1 - fx.hungerMul) * 100), pct((1 - fx.panicMul) * 100)), x + 10, y, COL.natural)
+    y = y + lh
+    self:text(getText("UI_rvfbody_elfBorn"), x + 10, y, COL.dim)
+    y = y + lh
+    for _, u in ipairs(h.unlocks) do
+        local done = g.level >= u[1]
+        local tName = getText("UI_rvfbody_trait_" .. u[2]:gsub("base:", ""))
+        self:text(getText(done and "UI_rvfbody_unlockDone" or "UI_rvfbody_unlockAt", tostring(u[1]), tName), x + 10, y, done and COL.elf or COL.dim)
+        y = y + lh
+    end
+    self:drawRectBorder(x, top - self.scroll, w, y - top + 6, 0.8, 0.55, 0.45, 0.18)
+    return y + 14
+end
+
+function RVFBodyPanel:drawImplants(rec)
+    local pad = 12
+    local w = self.width - pad * 2
+    local lh = fh(FS) + 4
+    local y = pad
+    self:text(getText("UI_rvfbody_tabImplants"), pad, y, COL.natural, FM)
+    y = y + fh(FM) + 8
+    y = self:drawHeritage(rec, pad, y, w)
+    self:text(getText("UI_rvfbody_installedHead"), pad, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    local any, anyCyber = false, false
+    for _, slotId in ipairs(B.slotOrder) do
+        local e = rec.slots[slotId]
+        local def = e and B.implants[e.item]
+        if def then
+            any = true
+            local top = y
+            local c = def.kind == "bio" and COL.bio or COL.cyber
+            self:text(name(e.item), pad + 10, y + 6, c, FM)
+            local label = getText("UI_rvfbody_remove")
+            self:button(label, pad + w - buttonW(label) - 8, y + 6, onRemove, slotId)
+            y = y + fh(FM) + 10
+            self:text(getText("UI_rvfbody_slot_" .. slotId) .. " - " .. getText(def.kind == "bio" and "UI_rvfbody_kindBio" or "UI_rvfbody_kindCyber"), pad + 10, y, COL.dim)
+            y = y + lh
+            self:text(getText("UI_rvfbody_fx_" .. e.item:gsub("^RVFBody%.", "")), pad + 10, y, COL.natural)
+            y = y + lh
+            if def.kind == "cyber" then
+                anyCyber = true
+                self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
+                self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)
+                y = y + lh
+                self:text(getText("UI_rvfbody_condition", pct(e.cond)), pad + 10, y, COL.dim)
+                self:bar(pad + 120, y + 5, w - 140, (e.cond or 0) / 100, COL.bio)
+                y = y + lh
+            else
+                self:text(getText("UI_rvfbody_settle", pct(e.settle)), pad + 10, y, COL.dim)
+                self:bar(pad + 120, y + 5, w - 140, (e.settle or 0) / 100, COL.bio)
+                y = y + lh
+            end
+            self:drawRectBorder(pad, top - self.scroll, w, y - top + 4, 0.8, c[1] * 0.6, c[2] * 0.6, c[3] * 0.6)
+            y = y + 10
+        end
+    end
+    if not any then
+        self:text(getText("UI_rvfbody_noneInstalled"), pad, y, COL.dim)
+        y = y + lh
+    end
+    if anyCyber then
+        self:button(getText("UI_rvfbody_charge"), pad, y, onCharge)
+        y = y + lh + 10
+    end
+    y = y + 6
+    self:text(getText("UI_rvfbody_catalogue"), pad, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    local types = {}
+    for t in pairs(B.implants) do table.insert(types, t) end
+    table.sort(types, function(a, b) return (B.slots[B.implants[a].slot].order or 0) < (B.slots[B.implants[b].slot].order or 0) end)
+    local inv = self.player:getInventory()
+    for _, t in ipairs(types) do
+        local def = B.implants[t]
+        local c = def.kind == "bio" and COL.bio or COL.cyber
+        local have = inv:containsTypeRecurse((t:gsub("^RVFBody%.", ""))) and ("  " .. getText("UI_rvfbody_carried")) or ""
+        self:box(pad, y + 4, 8, 8, c)
+        self:text(name(t) .. have, pad + 14, y, c)
+        y = y + lh
+        self:text(getText("UI_rvfbody_slot_" .. def.slot) .. ": " .. getText("UI_rvfbody_fx_" .. t:gsub("^RVFBody%.", "")), pad + 14, y, COL.dim)
+        y = y + lh + 2
+    end
+    return y
+end
+
+RVFBodyWindow = ISCollapsableWindow:derive("RVFBodyWindow")
+
+function RVFBodyWindow:new(player)
+    local w, h = 560, 620
+    local o = ISCollapsableWindow.new(self, getCore():getScreenWidth() / 2 - w / 2, getCore():getScreenHeight() / 2 - h / 2, w, h)
+    o.player = player
+    o.title = getText("UI_rvfbody_window")
+    o.resizable = false
+    return o
+end
+
+function RVFBodyWindow:createChildren()
+    ISCollapsableWindow.createChildren(self)
+    local top = self:titleBarHeight() + 6
+    local bh = fh(FS) + 8
+    self.tabs = {}
+    local x = 8
+    for _, v in ipairs({ "body", "implants" }) do
+        local label = getText(v == "body" and "UI_rvfbody_tabBody" or "UI_rvfbody_tabImplants")
+        local bw = getTextManager():MeasureStringX(FS, label) + 20
+        local b = ISButton:new(x, top, bw, bh, label, self, RVFBodyWindow.onTab)
+        b.internal = v
+        b:initialise()
+        self:addChild(b)
+        self.tabs[v] = b
+        x = x + bw + 6
+    end
+    local py = top + bh + 6
+    self.panel = RVFBodyPanel:new(8, py, self.width - 16, self.height - py - 8, self.player, "body")
+    self.panel:initialise()
+    self:addChild(self.panel)
+    self:onTab(self.tabs.body)
+end
+
+function RVFBodyWindow:onTab(button)
+    self.panel.view = button.internal
+    self.panel.scroll = 0
+    for v, b in pairs(self.tabs) do
+        b.backgroundColor = v == button.internal and { r = 0.18, g = 0.35, b = 0.33, a = 1 } or { r = 0, g = 0, b = 0, a = 0.6 }
+    end
+end
+
+function RVFBodyWindow:close()
+    ISCollapsableWindow.close(self)
+    self:removeFromUIManager()
+    UI.window = nil
+end
+
+function UI.open(player)
+    if UI.window then
+        UI.window:close()
+        return
+    end
+    UI.window = RVFBodyWindow:new(player)
+    UI.window:initialise()
+    UI.window:addToUIManager()
+end
+
+local function makeTab(view)
+    return function(player, x, y, w, h)
+        local p = RVFBodyPanel:new(x, y, w, h, player, view)
+        p:initialise()
+        p:instantiate()
+        return p
+    end
+end
+
+local function registerTabs()
+    if type(RVFUI) ~= "table" or type(RVFUI.registerTab) ~= "function" then return end
+    RVFUI.registerTab({ id = "body", title = getText("UI_rvfbody_tabBody"), order = 20, create = makeTab("body"),
+        layout = function(panel, w, h) panel:setWidth(w) panel:setHeight(h) end })
+    RVFUI.registerTab({ id = "implants", title = getText("UI_rvfbody_tabImplants"), order = 25, create = makeTab("implants"),
+        layout = function(panel, w, h) panel:setWidth(w) panel:setHeight(h) end })
+end
+
+registerTabs()

@@ -1,3 +1,10 @@
+2026.12.19.6  Elves, implants and the Body tab
+  - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
+  - New character trait Elf (6 points): Keen Hearing and Cat's Eyes from birth, Prone to Illness as the price. Elves grow through 10 genetics levels with time outdoors: food and water last longer, panic comes less, and Graceful, Inconspicuous, Eagle Eyed and Fast Healer wake at levels 3, 5, 7 and 10
+  - 9 implants turn up in hospitals, labs and army storage: optic implant, neural regulator, synthetic heart, respirator lungs, filtration liver, spinal dampener, and elven ear, elven eye and regenerative grafts. Right-click one to install it on yourself or a friend next to you. You need a scalpel and a suture needle, or a surgical kit; disinfectant or alcohol wipes keep the wound clean. First Aid raises the chance, and a failed operation leaves a deep wound
+  - Machine implants run on power: right-click a battery to charge them. Grown grafts take three days to settle and can be rejected on the way
+  - Right-click the ground, Body and implants: a Body tab with every organ, sense and limb (limbs from The Only Cure+) and an Implants and Genetics tab with your heritage, level, implants, their power and a Remove button
+  - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
 2026.12.19.2  Less recoil for automatic guns
   - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
   - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
