@@ -308,6 +308,79 @@ for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown
 G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
 G.same(panel.amount, nil, "then closes")
 
+local function makeSymbol(t)
+    local sym = t
+    function sym:isUserDefined() return self.user ~= false end
+    function sym:isText() return self.textValue ~= nil end
+    function sym:isTexture() return self.id ~= nil end
+    function sym:getUntranslatedText() return self.textValue end
+    function sym:getTranslatedText() return self.textValue end
+    function sym:getSymbolID() return self.id end
+    function sym:getAuthor() return self.author end
+    function sym:isAuthorLocalPlayer() return self.author == "me" end
+    function sym:isShared() return self.shared == true end
+    function sym:getWorldX() return self.x end
+    function sym:getWorldY() return self.y end
+    function sym:getRed() return 0 end
+    function sym:getGreen() return 0 end
+    function sym:getBlue() return 0 end
+    return sym
+end
+local symbols = {
+    makeSymbol({ textValue = "Water<br>tower", author = "me", x = 1000, y = 900 }),
+    makeSymbol({ id = "DollarSign", author = "Jordan", shared = true, x = 1000, y = 3100 }),
+    makeSymbol({ textValue = "Muldraugh", user = false, x = 0, y = 0 }),
+    makeSymbol({ id = "FaceDead", author = "Hidden", shared = true, x = 0, y = 0 }),
+}
+local symbolsApi = {
+    getSymbolCount = function() return #symbols end,
+    getSymbolByIndex = function(_, i) return symbols[i + 1] end,
+    isAuthorHidden = function(_, name) return name == "Hidden" end,
+}
+MapItem = { getSingleton = function() return {} end }
+UIWorldMap = { new = function() return { getAPIv3 = function() return {
+    setMapItem = function() end,
+    getSymbolsAPIv2 = function() return symbolsApi end,
+} end } end }
+MapSymbolDefinitions = { getInstance = function() return { getSymbolById = function(_, id)
+    return { getTexturePath = function() return "media/ui/LootableMaps/map_" .. id:lower() .. ".png" end }
+end } end }
+local centered
+ISWorldMap = {
+    IsAllowed = function() return true end,
+    ToggleWorldMap = function()
+        ISWorldMap_instance = { isVisible = function() return true end, mapAPI = {
+            centerOn = function(_, x, y) centered = { x, y } end,
+            setZoom = function() end,
+            getSymbolsAPIv2 = function() return symbolsApi end,
+        } }
+    end,
+}
+function player:getX() return 1000 end
+function player:getY() return 1000 end
+dofile(ROOT .. "RVFUI/MapNotes.lua")
+local Notes = RVFUI.MapNotes
+local notes = Notes.collect(player)
+G.same(#notes, 2, "map notes skip the map's own place names and hidden authors")
+G.same(notes[1].label, "Water tower", "a note's line breaks become spaces")
+G.same(notes[2].label, "Dollar Sign", "a symbol is named after its picture")
+G.same(notes[1].heading, "N", "a note to the north reads N")
+G.same(Notes.distanceText(notes[2].distance), "2.1 km", "distance in km past 1000 m")
+G.same(notes[1].color.r > 0.2, true, "a black note is lightened to read on the dark panel")
+local mine, c = Notes.filter(notes, "mine", "", "nearest")
+G.same(#mine, 1, "Mine shows only your notes")
+G.same(c.others, 1, "and counts the shared one")
+G.same(#Notes.filter(notes, "all", "jordan", "nearest"), 1, "search matches the author")
+hubOpenId = "rvf_mapnotes"
+local mp = Notes.Panel:new(0, 0, 800, 600, player)
+mp.rvf = { host = "hub", addControl = function() end, placeControl = function() end }
+mp:onShow()
+mp:render()
+for _, h in ipairs(mp.hits) do if h.kind == "row" and h.data.label == "Dollar Sign" then mp:onMouseDown(h.x + 1, h.y + 1) end end
+G.same(centered and centered[2], 3100, "clicking a note opens the map on it")
+G.same(hubOpenId, nil, "after closing the hub")
+G.same(ViewpointUI.Hub.byId.rvf_mapnotes ~= nil, true, "the Map notes tab is on the hub")
+
 RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end
