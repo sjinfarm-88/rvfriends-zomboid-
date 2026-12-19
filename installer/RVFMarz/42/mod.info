@@ -1,0 +1,7 @@
+name=RVF Marz
+id=RVFMarz
+description=Brings the guns that Guns of Marz and Guns of Tien didn't make up to the Guns of Marz standard. 1) Guns that take only one of the game's own magazines (Service Rifle, Mythic Inferno, Mythic Phantom) also take the Guns of Marz magazines those are swapped for. 2) Guns with no Gunworks fire rate copy their Guns of Marz twin's (Service Rifle and A-Life's service rifle as the M16A1, JS-5 as the MP5, A-Life's M60 as the M60, the RPG Expanded mythic guns and three Gunsmithing guns as their nearest Marz gun); any other single-shot gun gets Marz's 600 rpm. 3) The Service Rifle, the XM556 minigun and the Black Powder Gunsmithing guns spawn as kits with their magazines and ammo through Guns of Marz's spawners instead of straight in loot lists. 4) A-Life NPCs that would carry A-Life's JS-5 SMG or service rifle get a Guns of Marz gun, as A-Life - Guns of Marz Loadouts does for the game's guns. Each part does nothing when the mods it serves are missing.
+author=RVFriends (built by Claude)
+modversion=1.0.0
+versionMin=42.22
+loadModAfter=GunsOfMarz,GoMExtensionGunsOfTien,goldsfalloutfirearms,VanillaFriendlyServiceRifle,BlackPowderGunsmithing,BobrMinigun,ProjectALifeNPCs,ALifeGunsOfMarz,ProjectRPGExpanded,RVFriendsGunBalance,RVFriendsGunTooltips

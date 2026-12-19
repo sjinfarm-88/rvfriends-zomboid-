@@ -1,3 +1,10 @@
+2026.12.19.4  Every gun up to the Guns of Marz standard, part 1
+  - You need this update to join: our new mod RVFMarz is on the server list, and the app installs it for you
+  - The Service Rifle, the Mythic Inferno and the Mythic Phantom only took the game's own 5.56 and 9mm clips, which Guns of Marz swaps for its own magazines as they spawn, so no spare magazine ever fit. They now take the Marz STANAG and M92FS magazines too
+  - Guns that had no fire rate now fire like their Guns of Marz twin: the Service Rifle and A-Life's service rifle like the M16A1 (800 a minute), A-Life's JS-5 like the MP5, A-Life's M60 like Marz's M60, the RPG Expanded mythic guns and three black powder guns like their nearest Marz gun. Their single fire is one shot per click, as on Marz guns
+  - The Service Rifle (it was in every rifle case), the XM556 minigun and the black powder guns no longer lie loose in gun lists: they come as kits with magazines or their own ammo through Marz's gun spawners, like Marz's own guns, so they are rarer
+  - A-Life survivors who would carry A-Life's JS-5 or service rifle get a Marz MP5 or M16 instead
+  - Checked against the real gun mods' files outside the game and not played yet, so tell Trevor if a gun won't take a magazine
 2026.12.19.2  Less recoil for automatic guns
   - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
   - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
