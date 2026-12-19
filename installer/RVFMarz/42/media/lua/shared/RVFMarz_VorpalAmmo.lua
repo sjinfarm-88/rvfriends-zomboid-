@@ -1,6 +1,5 @@
--- Vorpally Sauced puts a perk gun's damage and crit back to their no-ammo values each time it re-applies its perks
--- (every equip), so a special round's bonus was lost until Gunworks next re-applied the gun. Gunworks now re-applies
--- right after it; Vorpally's own Gunworks layer puts the perks back on top of the round.
+-- Vorpally Sauced puts a perk gun's damage back to its plain-ammo value on every equip, dropping a special round's
+-- bonus; Gunworks now re-applies right after, and Vorpally's own Gunworks layer adds the perks on top of the round.
 local okFactory, StatsFactory = pcall(require, "WeaponSystems/Utils/StatsFactory")
 if not okFactory or type(StatsFactory) ~= "table" or not StatsFactory.ReapplyAllModifiers then return end
 
