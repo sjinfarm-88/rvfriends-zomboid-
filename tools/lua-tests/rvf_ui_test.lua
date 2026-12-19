@@ -1,0 +1,390 @@
+local G = dofile("tools/lua-tests/game.lua")
+local ROOT = "installer/RVFUI/42/media/lua/client/"
+
+local loaded = {}
+function require(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    if name:find("^RVFUI/") then dofile(ROOT .. name .. ".lua") end
+end
+
+local Base = { Type = "Base" }
+Base.__index = Base
+function Base:derive(name)
+    local cls = setmetatable({}, self)
+    cls.__index = cls
+    cls.Type = name
+    return cls
+end
+function Base.new(cls, x, y, w, h)
+    local o = setmetatable({}, cls)
+    o.x, o.y, o.width, o.height, o.visible, o.children = x or 0, y or 0, w or 0, h or 0, true, {}
+    return o
+end
+function Base:initialise() end
+function Base:instantiate() self.javaObject = {} end
+function Base:addChild(c) c.parent = self; table.insert(self.children, c) end
+function Base:removeChild(c) end
+function Base:setX(v) self.x = v end
+function Base:setY(v) self.y = v end
+function Base:setWidth(v) self.width = v end
+function Base:setHeight(v) self.height = v end
+function Base:getX() return self.x end
+function Base:getY() return self.y end
+function Base:getWidth() return self.width end
+function Base:getHeight() return self.height end
+function Base:setVisible(v) self.visible = v end
+function Base:getIsVisible() return self.visible end
+function Base:getAbsoluteX() return self.x + (self.parent and self.parent:getAbsoluteX() or 0) end
+function Base:getAbsoluteY() return self.y + (self.parent and self.parent:getAbsoluteY() or 0) end
+function Base:getMouseX() return G.mouseX or 0 end
+function Base:getMouseY() return G.mouseY or 0 end
+function Base:isMouseOver() return true end
+function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1 end
+function Base:removeFromUIManager() end
+function Base:bringToTop() end
+function Base:update() end
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
+    Base[f] = function() end
+end
+function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
+function Base:drawTextRight(t) G.drawn = (G.drawn or "") .. "|" .. t end
+ISUIElement = Base
+ISPanel = Base:derive("ISPanel")
+ISTextEntryBox = Base:derive("ISTextEntryBox")
+function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y, w, h); o.text = text; return o end
+function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:getInternalText() return self.text end
+ISCollapsableWindow = Base:derive("ISCollapsableWindow")
+function ISCollapsableWindow:setTitle(t) self.title = t end
+function ISCollapsableWindow:setResizable(r) self.resizable = r end
+function ISCollapsableWindow:titleBarHeight() return 16 end
+function ISCollapsableWindow:resizeWidgetHeight() return 8 end
+function ISCollapsableWindow:render() end
+function ISCollapsableWindow:onMouseDown() return true end
+
+UIFont = { Small = "S", Medium = "M" }
+Keyboard = { KEY_TAB = 15 }
+KeybindId = { TOGGLE_INVENTORY = "inv" }
+function getTexture(p) return { path = p } end
+function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
+function getCore() return { getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getKey = function() return 23 end } end
+function getTimestampMs() G.now = (G.now or 0) + 1000; return G.now end
+function isCtrlKeyDown() return G.ctrl == true end
+function isShiftKeyDown() return false end
+function isAltKeyDown() return false end
+function getPlayerHotbar() return nil end
+function instanceof(o, cls) return o.classes and o.classes[cls] == true end
+Events.OnMainMenuEnter = Events.OnMainMenuEnter
+local modOptions = {}
+PZAPI = { ModOptions = {
+    create = function(_, id)
+        local o = { dict = {} }
+        function o:addKeyBind(oid, _, key) self.dict[oid] = { getValue = function() return key end } end
+        function o:addTickBox(oid, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:getOption(oid) return self.dict[oid] end
+        modOptions[id] = o
+        return o
+    end,
+    getOptions = function(_, id) return modOptions[id] end,
+} }
+
+local function makeItem(name, fullType, display, extra)
+    local it = { name = name, fullType = fullType, display = display, fav = false, classes = {} }
+    for k, v in pairs(extra or {}) do it[k] = v end
+    function it:getName() return self.name end
+    function it:getDisplayName() return self.name end
+    function it:getFullType() return self.fullType end
+    function it:getDisplayCategory() return self.display end
+    function it:isHidden() return false end
+    function it:getUnequippedWeight() return 1 end
+    function it:isFavorite() return self.fav end
+    function it:setFavorite(v) self.fav = v end
+    function it:getTex() return nil end
+    function it:getConditionMax() return 0 end
+    function it:getCondition() return 0 end
+    function it:getMaxAmmo() return self.maxAmmo or 0 end
+    function it:getCurrentAmmoCount() return self.ammo or 0 end
+    function it:getID() return 1 end
+    function it:getContainer() return self.container end
+    return it
+end
+
+local function makeContainer(kind, items)
+    local c = { kind = kind, list = items }
+    for _, it in ipairs(items) do it.container = c end
+    function c:getItems() return G.list(self.list) end
+    function c:getType() return self.kind end
+    function c:getCapacityWeight() return #self.list end
+    function c:getEffectiveCapacity() return 50 end
+    return c
+end
+
+local fridge = makeContainer("fridge", {
+    makeItem("Canned beans", "Base.CannedBeans", "Food"),
+    makeItem("Canned beans", "Base.CannedBeans", "Food"),
+    makeItem("Bandage", "Base.Bandage", "Bandage"),
+    makeItem("Hammer", "Base.Hammer", "ToolWeapon"),
+})
+local floor = makeContainer("floor", { makeItem("STANAG mag", "Base.Mag", "Weird", { maxAmmo = 30, ammo = 30 }) })
+local gun = makeItem("M16A2", "Base.M16", "Weapon", { classes = { HandWeapon = true } })
+gun.fav = true
+local pouch = makeContainer("none", { makeItem("Lighter", "Base.Lighter", "FireSource") })
+local pouchItem = makeItem("Pouch", "Base.Pouch", "Bag", { classes = { InventoryContainer = true } })
+function pouchItem:getInventory() return pouch end
+local main = makeContainer("none", { gun, makeItem("Rare thing", "Mod.Thing", "Shiny"), pouchItem })
+
+local player = { num = 0 }
+function player:getPlayerNum() return 0 end
+function player:getInventory() return main end
+function player:isPrimaryHandItem(i) return i == gun end
+function player:isSecondaryHandItem() return false end
+function player:isEquippedClothing() return false end
+function player:isAttachedItem() return false end
+function player:getInventoryWeight() return 21 end
+function player:getMaxWeight() return 24 end
+function player:isDead() return false end
+G.players = { player }
+
+local lootPage = { backpacks = { { inventory = fridge, name = "Fridge", onclick = true }, { inventory = floor, name = "Floor", onclick = true } }, inventory = fridge }
+local invPage = { backpacks = { { inventory = main, name = "Main", onclick = true } } }
+function getPlayerLoot() return lootPage end
+function getPlayerInventory() return invPage end
+ISInventoryPage = { GetFloorContainer = function() return floor end }
+G.cell.drag = nil
+function G.cell:getDrag() return self.drag end
+
+local moved, menus = {}, {}
+local hubTabs, hubById, hubOpenId, resets = {}, {}, nil, 0
+local interfaceInventory = { id = "inventory", label = "Inventory", create = function() return {} end }
+local screen = { content = { x = 100, y = 80, w = 1600, h = 900 }, children = {} }
+function screen:addChild(c) c.parent = nil; table.insert(self.children, c) end
+function screen:openMenu(x, y, title, actions) menus[#menus + 1] = { title = title, actions = actions } end
+ViewpointUI = {
+    Legacy = { active = false },
+    Inventory = { Actions = {
+        move = function(p, items, dest) moved[#moved + 1] = { n = #items, dest = dest } end,
+        itemMenu = function() return { { label = "Inspect", run = function() end } } end,
+    } },
+    Hub = {
+        tabs = hubTabs, byId = hubById,
+        register = function(def)
+            for i = #hubTabs, 1, -1 do if hubTabs[i].id == def.id then table.remove(hubTabs, i) end end
+            hubById[def.id] = def
+            table.insert(hubTabs, def)
+        end,
+        isOpen = function() return hubOpenId ~= nil end,
+        open = function(id) hubOpenId = id end,
+        close = function() hubOpenId = nil end,
+        reset = function() resets = resets + 1 end,
+    },
+}
+hubById.inventory = interfaceInventory
+table.insert(hubTabs, interfaceInventory)
+
+dofile(ROOT .. "RVFUI/Core.lua")
+dofile(ROOT .. "RVFUI/Theme.lua")
+dofile(ROOT .. "RVFUI/Window.lua")
+dofile(ROOT .. "RVFUI/HubBridge.lua")
+dofile(ROOT .. "RVFUI/Inventory/Panel.lua")
+
+local Model = RVFUI.Inventory.Model
+G.same(Model.categoryOf(fridge.list[1]), "food", "Food goes to Food and drink")
+G.same(Model.categoryOf(fridge.list[3]), "medical", "Bandage goes to Medical")
+G.same(Model.categoryOf(fridge.list[4]), "tools", "a ToolWeapon (hammer) goes to Tools")
+G.same(Model.categoryOf(floor.list[1]), "ammo", "an unknown category that holds rounds goes to Ammo and mags")
+G.same(Model.categoryOf(gun), "weapons", "Weapon goes to Weapons")
+G.same(Model.categoryOf(main.list[2]), "other", "an unknown mod category goes to Other")
+
+local groups, counts = Model.collect(player, { { container = fridge } })
+G.same(#groups, 3, "two cans stack into one row")
+G.same(counts.food, 1, "food count")
+local all = Model.filter(groups, "all", "BEA", "name")
+G.same(#all, 1, "search is case-blind")
+
+G.same(hubById.rvf_inventory ~= nil, true, "our inventory is a tab on Interface's hub")
+G.same(hubById.inventory, interfaceInventory, "Interface keeps the I key by default")
+
+modOptions.RVFUI.dict.takeOverInventoryKey.value = true
+RVFUI.readOptions()
+RVFUI.applyOptions()
+G.same(hubById.inventory.rvfriends, true, "with the option on, ours answers the I key")
+G.same(hubById.rvf_inventory, nil, "and the extra icon goes away")
+modOptions.RVFUI.dict.takeOverInventoryKey.value = false
+RVFUI.readOptions()
+RVFUI.applyOptions()
+G.same(hubById.inventory, interfaceInventory, "turning it off gives Interface its inventory back")
+G.same(resets > 0, true, "the hub is rebuilt after a switch")
+
+G.same(RVFUI.options.windowKey, 15, "Tab is the default key")
+G.fire("OnKeyPressed", 15)
+G.same(RVFUI.windowOpen(), true, "Tab opens our window in isometric view")
+G.fire("OnKeyPressed", 15)
+G.same(RVFUI.windowOpen(), false, "Tab again closes it")
+G.cell.drag = { isMoveableCursor = true }
+G.fire("OnKeyPressed", 15)
+G.same(RVFUI.windowOpen(), false, "Tab is left to the furniture cursor while it is active")
+G.cell.drag = nil
+ViewpointUI.Legacy.active = true
+G.fire("OnKeyPressed", 15)
+G.same(hubOpenId, "rvf_inventory", "in Viewpoint view Tab opens our tab on Interface's hub")
+hubOpenId = nil
+ViewpointUI.Legacy.active = false
+
+local inst = hubById.rvf_inventory.create(screen)
+local panel = inst.panel
+G.same(panel.rvf.host, "hub", "the hub panel knows its host")
+inst:layout(100, 80, 1600, 900)
+inst:open({ containers = { floor } })
+G.same(panel.sides.near.chip, 2, "quick loot's container is picked on open")
+G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
+G.drawn = ""
+panel:render()
+G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
+G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
+
+panel.sides.near.chip = 1
+panel:rebuild(false)
+panel:render()
+local rowHit
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
+G.same(rowHit ~= nil, true, "the beans row is drawn")
+G.ctrl = true
+panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+G.ctrl = false
+G.same(#moved, 1, "Ctrl+click moves")
+G.same(moved[1].n, 2, "the whole stack")
+G.same(moved[1].dest, main, "into your main inventory")
+
+panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2)
+G.same(#menus, 1, "right-click opens Interface's menu in the hub")
+G.same(menus[1].actions[1].label, "Take (2)", "our quick move comes first")
+G.same(menus[1].actions[#menus[1].actions].label, "Inspect", "the game's actions follow")
+
+screen.popup = {}
+G.same(panel:onMouseDown(1, 1), false, "clicks go to Interface while its menu is open")
+screen.popup = nil
+
+for _, h in ipairs(panel.hits) do
+    if h.kind == "tab" and h.data == "starred" then panel:onMouseDown(h.x + 1, h.y + 1) end
+end
+G.same(#panel.sides.you.rows, 1, "Starred shows the starred gun")
+G.same(#panel.sides.near.rows, 0, "and nothing nearby")
+
+panel.category = "all"
+panel:rebuild(false)
+local you = panel.sides.you.entries
+G.same(you[#you].container, pouch, "a bag inside your inventory gets its own chip")
+G.same(you[#you].depth, 1, "marked one level in")
+
+moved = {}
+panel.sides.near.chip = 1
+panel:rebuild(false)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
+panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+local r = panel.sides.you.listRect
+G.mouseX, G.mouseY = r.x + 20, r.y + 20
+panel:onMouseMove(1, 1)
+panel:onMouseUp(r.x + 20, r.y + 20)
+G.same(#moved, 1, "dragging a row onto your column moves it")
+G.same(moved[1] and moved[1].dest, main, "into your main inventory")
+
+local chipHit
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "chip" and h.data.container == pouch then chipHit = h end end
+panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+G.mouseX, G.mouseY = chipHit.x + 2, chipHit.y + 2
+panel:onMouseMove(1, 1)
+panel:onMouseUp(chipHit.x + 2, chipHit.y + 2)
+G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's chip puts it in that bag")
+
+moved = {}
+panel:openAmount("near", rowHit.data.group)
+G.same(panel.amount.n, 1, "the amount picker starts at half the stack")
+panel:onMouseWheel(-1)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
+G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
+G.same(panel.amount, nil, "then closes")
+
+local function makeSymbol(t)
+    local sym = t
+    function sym:isUserDefined() return self.user ~= false end
+    function sym:isText() return self.textValue ~= nil end
+    function sym:isTexture() return self.id ~= nil end
+    function sym:getUntranslatedText() return self.textValue end
+    function sym:getTranslatedText() return self.textValue end
+    function sym:getSymbolID() return self.id end
+    function sym:getAuthor() return self.author end
+    function sym:isAuthorLocalPlayer() return self.author == "me" end
+    function sym:isShared() return self.shared == true end
+    function sym:getWorldX() return self.x end
+    function sym:getWorldY() return self.y end
+    function sym:getRed() return 0 end
+    function sym:getGreen() return 0 end
+    function sym:getBlue() return 0 end
+    return sym
+end
+local symbols = {
+    makeSymbol({ textValue = "Water<br>tower", author = "me", x = 1000, y = 900 }),
+    makeSymbol({ id = "DollarSign", author = "Jordan", shared = true, x = 1000, y = 3100 }),
+    makeSymbol({ textValue = "Muldraugh", user = false, x = 0, y = 0 }),
+    makeSymbol({ id = "FaceDead", author = "Hidden", shared = true, x = 0, y = 0 }),
+}
+local symbolsApi = {
+    getSymbolCount = function() return #symbols end,
+    getSymbolByIndex = function(_, i) return symbols[i + 1] end,
+    isAuthorHidden = function(_, name) return name == "Hidden" end,
+}
+MapItem = { getSingleton = function() return {} end }
+UIWorldMap = { new = function() return { getAPIv3 = function() return {
+    setMapItem = function() end,
+    getSymbolsAPIv2 = function() return symbolsApi end,
+} end } end }
+MapSymbolDefinitions = { getInstance = function() return { getSymbolById = function(_, id)
+    return { getTexturePath = function() return "media/ui/LootableMaps/map_" .. id:lower() .. ".png" end }
+end } end }
+local centered
+ISWorldMap = {
+    IsAllowed = function() return true end,
+    ToggleWorldMap = function()
+        ISWorldMap_instance = { isVisible = function() return true end, mapAPI = {
+            centerOn = function(_, x, y) centered = { x, y } end,
+            setZoom = function() end,
+            getSymbolsAPIv2 = function() return symbolsApi end,
+        } }
+    end,
+}
+function player:getX() return 1000 end
+function player:getY() return 1000 end
+dofile(ROOT .. "RVFUI/MapNotes.lua")
+local Notes = RVFUI.MapNotes
+local notes = Notes.collect(player)
+G.same(#notes, 2, "map notes skip the map's own place names and hidden authors")
+G.same(notes[1].label, "Water tower", "a note's line breaks become spaces")
+G.same(notes[2].label, "Dollar Sign", "a symbol is named after its picture")
+G.same(notes[1].heading, "N", "a note to the north reads N")
+G.same(Notes.distanceText(notes[2].distance), "2.1 km", "distance in km past 1000 m")
+G.same(notes[1].color.r > 0.2, true, "a black note is lightened to read on the dark panel")
+local mine, c = Notes.filter(notes, "mine", "", "nearest")
+G.same(#mine, 1, "Mine shows only your notes")
+G.same(c.others, 1, "and counts the shared one")
+G.same(#Notes.filter(notes, "all", "jordan", "nearest"), 1, "search matches the author")
+hubOpenId = "rvf_mapnotes"
+local mp = Notes.Panel:new(0, 0, 800, 600, player)
+mp.rvf = { host = "hub", addControl = function() end, placeControl = function() end }
+mp:onShow()
+mp:render()
+for _, h in ipairs(mp.hits) do if h.kind == "row" and h.data.label == "Dollar Sign" then mp:onMouseDown(h.x + 1, h.y + 1) end end
+G.same(centered and centered[2], 3100, "clicking a note opens the map on it")
+G.same(hubOpenId, nil, "after closing the hub")
+G.same(ViewpointUI.Hub.byId.rvf_mapnotes ~= nil, true, "the Map notes tab is on the hub")
+
+RVFUI.openWindow()
+local win
+for _, c in ipairs(G.windowsSeen or {}) do win = c end
+G.same(RVFUI.windowOpen(), true, "the window opens on its first tab")
+RVFUI.closeWindow()
+
+G.finish()

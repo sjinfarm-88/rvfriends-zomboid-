@@ -202,8 +202,8 @@ WHAT THE SETUP CHANGES (all backed up first)
        they turn up through Guns of Marz's gun spawns, with magazines
        and ammo, instead of piling up on ammo shelves. It's on the
        server's mod list, so every player needs it. Undo removes it;
-     mods\RVFBody: our own small mod from the download. It adds the
-       Elf trait to character creation, implants and grafts you install
+     mods\RVFBody: our own small mod from the download. It adds four
+       elf lineages to character creation, implants and grafts you install
        by surgery (right-click one in your inventory), and Body and
        Implants tabs (right-click the ground, Body and implants). It
        changes no file of any other mod. It's on the server's mod list,
@@ -213,6 +213,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        or a car) is marked on your map, mail jobs for our three
        careers, more trader stock, and Convoy and Crew board pages
        (right-click your PDA). It's on the server's mod list, so every
+       player needs it. Undo removes it;
+     mods\RVFUI: our own small mod from the download. Press Tab for the
+       RVF inventory: tabs for weapons, ammo, wear, food, medical, tools
+       and more, a Starred tab, a search box, and the things around you
+       next to yours. In first person it sits on the Interface screen
+       beside its own inventory. It's on the server's mod list, so every
        player needs it. Undo removes it;
      mods\RVFriendsWiperMenu: our own small mod from the download. It
        puts the windshield wipers (Off, Auto, Slow, Fast) and the washer

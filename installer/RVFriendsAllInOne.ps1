@@ -43,7 +43,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
-    @{ id = 'RVFBody';              what = 'our body framework: Elf heritage with genetics levels, implants and grafts installed by surgery, Body and Implants tabs' }
+    @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
+    @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false

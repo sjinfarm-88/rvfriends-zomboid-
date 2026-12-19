@@ -13,6 +13,14 @@
   - Turn single implants off to save power, fix them with an Implant Repair Kit (army and electronics stores) and take Anti-Rejection Pills (pharmacies and hospitals) while a graft settles
   - Right-click the ground, Body and implants: a Body tab with every organ, sense and limb (limbs from The Only Cure+) and an Implants and Genetics tab with your heritage, level, implants, their power and a Remove button
   - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
+2026.12.19.4  The RVF inventory on Tab
+  - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
+  - Press Tab for the RVF inventory: category tabs across the top (Weapons, Ammo and mags, Wear, Food and drink, Medical, Tools, Materials, Books, Other) with how many stacks each has, a Starred tab for what you star, a search box, and what's around you on the left next to what you carry on the right
+  - Drag a stack to the other column, or onto a container's name above it (a bag, the floor, a bag inside your backpack), to move it. Ctrl+click or double-click moves the whole stack, Alt+click equips or wears, right-click gives every action the game offers plus Take one, Take some (a slider for how many) and Star. Take all and Put loose in are at the top
+  - Bags inside your bags show up as their own containers, so you can open and fill them without taking them out
+  - A second tab, Map notes, lists every note and symbol on your map, yours and the ones friends share with you: how far and which way, who made it, and a search box. Click one and the map opens on it
+  - In first and third person it opens on the Interface screen as a new icon under Interface's own inventory, so I still opens that one. Options, Mods, RVF UI can make I open ours too, or move it off Tab
+  - It hasn't been played yet, so tell Trevor what feels wrong
 2026.12.19.3  Tailoring bench, shared map notes and six fixes
   - You need this update to join: 14 mods join the server list, and the app downloads them for you
   - Tailor's Bench: two buildable sewing benches (Carpentry 2 + Tailoring 1, and an electric one) with 57 recipes: summer or winter lining, waterproofing, reinforcing, lighter clothing, refurbishing and shoe resoling. Its patches cover Authentic Z, KATTAJ1 Military, Tomb's Wardrobe, Ellies Outfits, Vanilla Gear and Outfits Expanded and Spongie's clothing. Empty the benches before anyone asks to remove it later
