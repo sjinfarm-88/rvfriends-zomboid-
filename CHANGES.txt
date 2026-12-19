@@ -16,6 +16,14 @@
   - The server puts on the injuries, mood, pocket items and implants once per new character, so they hold in multiplayer. Each has a sandbox switch under RVF Creator
   - Body builds come in a later update, once our own body model has them
   - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
+2026.12.19.9  RVF status bars, moodle cards, hotbar, minimap frame and a new inventory layout
+  - The Tab inventory now shows your character in the middle (drag to turn it) with your gear around it: head, body, legs, feet, hands, back, waist and belt. Drop clothing on your character to wear it. Your hotbar slots sit under it, so drop an item on a slot to attach it
+  - Every container nearby and every bag you carry is open at once, one under another, so you never click between bags. Click a title to fold it, drop a stack on a title or into its list to put it there
+  - Top left: health, food, water, energy, stamina and load bars with the time of day
+  - Top right: every moodle as a card with its level and what it means, the game's own and the ones mods add (Moodle Framework). The game's moodle column is hidden while the cards are on
+  - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
+  - The minimap gets the RVF frame, with your two nearest map notes (distance and direction) under it
+  - Each piece can be switched off in Options, Mods, RVF UI. Nothing to do: the app updates RVFUI for you. It hasn't been played yet, so tell Trevor what looks wrong
 2026.12.19.8  A radial menu on Caps Lock for everything right-click does
   - You need this update to join: our new mod RVFRadial is on the server list, and the app installs it for you
   - Press Caps Lock and a round menu opens on whatever you look at (the thing Viewpoint outlines), with everything the right-click list offers for it. It opens every time, unlike the right-click list with Viewpoint
