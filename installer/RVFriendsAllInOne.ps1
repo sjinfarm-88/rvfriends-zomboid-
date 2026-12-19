@@ -44,7 +44,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
-    @{ id = 'RVFRadial';            what = 'a radial menu on right click in first and third person, in place of the right-click menu that often does not open with Viewpoint' }
+    @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false

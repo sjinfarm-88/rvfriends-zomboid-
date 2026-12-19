@@ -6,9 +6,9 @@ R.version = "1.0.0"
 R.providers = {}
 R.options = {
     key = Keyboard.KEY_CAPITAL,
-    rightClickCrosshair = true,
+    rightClickCrosshair = false,
     gunsAim = true,
-    rightClickFreeCursor = true,
+    rightClickFreeCursor = false,
     rightClickIsometric = false,
     holdMs = 220,
 }
@@ -56,10 +56,10 @@ R.readOptions = readOptions
 
 if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFRadial", "RVF Radial")
-    opts:addKeyBind("key", "Radial menu key (hold, flick, let go; or tap and click)", Keyboard.KEY_CAPITAL)
-    opts:addTickBox("rightClickCrosshair", "Right click opens the radial in first and third person", true)
+    opts:addKeyBind("key", "Radial menu (hold, flick, let go; or tap and click)", Keyboard.KEY_CAPITAL)
+    opts:addTickBox("rightClickCrosshair", "Right click opens the radial in first and third person", false)
     opts:addTickBox("gunsAim", "With a gun in hand, right click aims instead", true)
-    opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", true)
+    opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", false)
     opts:addTickBox("rightClickIsometric", "Right click opens the radial in isometric view", false)
     opts.apply = readOptions
 end

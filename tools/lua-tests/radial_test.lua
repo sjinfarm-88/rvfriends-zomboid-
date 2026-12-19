@@ -335,7 +335,15 @@ R.close()
 local clicks = 0
 ISObjectClickHandler = { doRClick = function() clicks = clicks + 1 end, doRDoubleClick = function() end }
 G.fire("OnGameStart")
-VFA_VpView, VFA_VpMouse = true, true
+VFA_VpView, VFA_VpMouse = true, false
+clock = 8000
+G.fire("OnRightMouseDown", 960, 540)
+G.fire("OnRightMouseUp", 960, 540)
+ISObjectClickHandler.doRClick(door, 960, 540)
+G.check(R.current == nil and clicks == 1, "right click is left as it is unless turned on in Mod Options")
+clicks = 0
+R.options.rightClickCrosshair, R.options.rightClickFreeCursor = true, true
+VFA_VpMouse = true
 ViewpointUI = nil
 clock = 9000
 G.fire("OnRightMouseDown", 500, 400)

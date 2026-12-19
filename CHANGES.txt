@@ -1,10 +1,9 @@
-2026.12.19.8  Right click opens a radial menu
+2026.12.19.8  A radial menu on Caps Lock for everything right-click does
   - You need this update to join: our new mod RVFRadial is on the server list, and the app installs it for you
-  - In first and third person, right click now opens a round menu on whatever you look at (the thing Viewpoint outlines), instead of the right-click list that often didn't open
-  - Hold right click, move the mouse toward an action and let go. Or click once to keep it open and click an action. Right click again goes back, clicking the middle closes it
+  - Press Caps Lock and a round menu opens on whatever you look at (the thing Viewpoint outlines), with everything the right-click list offers for it. It opens every time, unlike the right-click list with Viewpoint
+  - Hold Caps Lock, move the mouse toward an action and let go. Or tap Caps Lock to keep it open and click an action. Right click goes back, clicking the middle or Caps Lock again closes it
   - The thing's own actions come first (open the door, turn on the stove), and "Everything here" holds the whole right-click list, in rings. A greyed out action shows the game's tooltip with the reason
-  - With a gun in your hands right click still aims and uses the sights as before. Caps Lock opens the menu any time, also with a gun and in a car (Options, Mods, RVF Radial to change the key or turn parts off)
-  - With Viewpoint's free cursor (middle mouse), right click opens it on what is under the mouse
+  - In a car it holds the vehicle menu, wipers included. Right click itself is unchanged. Options, Mods, RVF Radial changes the key, and can make right click open it too
   - It hasn't been played yet, so tell Trevor if a slice does nothing or the menu doesn't open
 2026.12.19.4  The RVF inventory on Tab
   - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
