@@ -137,6 +137,8 @@ end
 function Screen:select(section)
     self.section = section
     self.scroll = 0
+    self.clothingSlot = nil
+    self.pendingDelete = nil
     self.search = ""
     self.searchBox:setText("")
     self.searchBox:setVisible(section.search == true)

@@ -1,10 +1,13 @@
 require "RVFCreator/Core"
 require "RVFCreator/Model"
 require "RVFCreator/Draw"
+require "RVFCreator/Looks"
+require "RVFCreator/Presets"
 
 local C = RVFCreator
 local M = C.Model
 local D = C.Draw
+local L = C.Looks
 local S = {}
 C.Sections = S
 
@@ -331,12 +334,132 @@ function S.look(screen)
     return rows
 end
 
+local function faceRows(rows, screen, list, onPick, title)
+    if #list == 0 then return end
+    table.insert(rows, header(title))
+    for _, o in ipairs(list) do
+        local tip = o.vision and C.text("UI_RVFCreator_vision", "Changes how well you see.") or nil
+        table.insert(rows, listRow(o.label, o.picked and C.text("UI_RVFCreator_on", "on") or nil, col.good, o.picked,
+            function() onPick(o.name); screen:changed() end, tip, o.icon))
+    end
+end
+
+function S.face(screen)
+    local rows = {}
+    if not L.available() then
+        table.insert(rows, note(C.text("UI_RVFCreator_noFaces", "Faces and markings come from Spongie's Character Customisation, which isn't on this mod list.")))
+        return rows
+    end
+    faceRows(rows, screen, L.faces(), L.setFace, C.text("UI_characreation_face", "Face"))
+    faceRows(rows, screen, L.details(), L.toggleDetail, C.text("UI_RVFCreator_markings", "Markings and details"))
+    return rows
+end
+
+local function matches(label, search)
+    return search == nil or search == "" or string.find(string.lower(label), string.lower(search), 1, true) ~= nil
+end
+
+function S.clothes(screen)
+    local rows = {}
+    local outfits = M.outfits()
+    if #outfits > 0 then
+        table.insert(rows, header(C.text("UI_RVFCreator_outfits", "Outfits")))
+        table.insert(rows, buttonRow(C.text("UI_RVFCreator_randomOutfit", "Random outfit"), function() M.randomOutfit(); screen:changed() end))
+        for _, o in ipairs(outfits) do
+            if matches(o.label, screen.search) then
+                table.insert(rows, listRow(o.label, nil, nil, false, function() M.setOutfit(o.index); screen:changed() end))
+            end
+        end
+    end
+    local slot = screen.clothingSlot
+    if slot then
+        table.insert(rows, header(C.text("UI_ClothingType_" .. slot, slot)))
+        table.insert(rows, buttonRow(C.text("UI_RVFCreator_allSlots", "Back to all slots"), function() screen.clothingSlot = nil; screen:rebuild() end))
+        if M.canTint(slot) then
+            table.insert(rows, swatchRow(extraHairColors(), function() return false end,
+                function(_, c) M.setTint(slot, c); screen:changed() end))
+        end
+        local count, current = M.textureChoices(slot)
+        if count > 1 then
+            local options = {}
+            for i = 0, count - 1 do table.insert(options, { label = tostring(i + 1), index = i }) end
+            table.insert(rows, choiceRow(options, function(o) return o.index == current end,
+                function(o) M.setTexture(slot, o.index); screen:changed() end))
+        end
+        for _, c in ipairs(M.clothingChoices(slot)) do
+            if matches(c.label, screen.search) then
+                table.insert(rows, listRow(c.label, nil, nil, c.picked, function() M.setClothing(slot, c.index); screen:changed() end))
+            end
+        end
+        return rows
+    end
+    table.insert(rows, header(C.text("UI_RVFCreator_slots", "What you're wearing")))
+    for _, s in ipairs(M.clothingSlots()) do
+        if matches(s.label, screen.search) or (s.current and matches(s.current, screen.search)) then
+            table.insert(rows, listRow(s.label, s.current or C.text("UI_RVFCreator_none", "nothing"), s.current and col.text or col.faint, false,
+                function() screen.clothingSlot = s.loc; screen.scroll = 0; screen:rebuild() end))
+        end
+    end
+    return rows
+end
+
+local function presetRow(screen, preset)
+    local bw = 70
+    return {
+        h = 34,
+        draw = function(ui, x, y, w, hh, hot)
+            D.rect(ui, x, y, w, hh - 2, hot and col.rowHover or col.row)
+            D.text(ui, preset.name, x + PAD, y + (hh - 2 - D.height(D.FONT_SMALL)) / 2, col.text)
+            D.button(ui, x + w - 2 * bw - 6, y + 2, bw, hh - 6, C.text("UI_RVFCreator_load", "Load"), false)
+            local confirm = screen.pendingDelete == preset.name
+            D.button(ui, x + w - bw, y + 2, bw, hh - 6, confirm and C.text("UI_RVFCreator_sure", "Sure?") or C.text("UI_RVFCreator_delete", "Delete"), confirm)
+        end,
+        click = function(mx, _, w)
+            if mx >= w - bw then
+                if screen.pendingDelete == preset.name then
+                    C.Presets.delete(preset.name)
+                    screen.pendingDelete = nil
+                else
+                    screen.pendingDelete = preset.name
+                end
+                screen:rebuild()
+            elseif mx >= w - 2 * bw - 6 then
+                local skipped = C.Presets.apply(preset)
+                screen:syncNames()
+                screen:changed()
+                if #skipped > 0 then
+                    screen:flash(C.text("UI_RVFCreator_skipped", "Some parts aren't on this mod list and were left out: ") .. table.concat(skipped, ", "))
+                end
+            end
+        end,
+    }
+end
+
+function S.presets(screen)
+    local rows = {}
+    local first, last = M.name()
+    local name = ((first or "") .. " " .. (last or "")):gsub("^%s+", ""):gsub("%s+$", "")
+    table.insert(rows, note(C.text("UI_RVFCreator_presetNote", "Saves everything on this screen under the character's name. Saving the same name again replaces it.")))
+    table.insert(rows, buttonRow(C.text("UI_RVFCreator_save", "Save as") .. " " .. name, function()
+        if name == "" then return end
+        if C.Presets.save(name) then screen:flash(C.text("UI_RVFCreator_saved", "Saved.")) end
+        screen:rebuild()
+    end))
+    local list = C.Presets.load()
+    if #list > 0 then table.insert(rows, header(C.text("UI_RVFCreator_presets", "Saved characters"))) end
+    for _, p in ipairs(list) do table.insert(rows, presetRow(screen, p)) end
+    return rows
+end
+
 S.list = {
     { id = "heritage", title = "UI_RVFCreator_heritage", fallback = "Heritage", build = S.heritage },
     { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true },
     { id = "traits", title = "UI_RVFCreator_traits", fallback = "Traits", build = S.traits, search = true },
     { id = "identity", title = "UI_RVFCreator_identity", fallback = "Name and voice", build = S.identity, names = true },
     { id = "look", title = "UI_RVFCreator_look", fallback = "Skin and hair", build = S.look, face = true },
+    { id = "face", title = "UI_RVFCreator_face", fallback = "Face and markings", build = S.face, face = true },
+    { id = "clothes", title = "UI_RVFCreator_clothes", fallback = "Clothes", build = S.clothes, search = true },
+    { id = "presets", title = "UI_RVFCreator_presetsTab", fallback = "Saved characters", build = S.presets },
 }
 
 return S

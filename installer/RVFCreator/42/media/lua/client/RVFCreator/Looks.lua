@@ -1,0 +1,91 @@
+require "RVFCreator/Core"
+
+local C = RVFCreator
+local L = {}
+C.Looks = L
+
+local function main()
+    return MainScreen.instance.charCreationMain
+end
+
+local function panel()
+    local m = main()
+    return m and m.characterCustomisationPanel
+end
+
+function L.available()
+    local p = panel()
+    return p ~= nil and p.faceMenu ~= nil and main().spn_update_character_customisation ~= nil
+end
+
+local function sorted(options, selected)
+    local out = {}
+    local showLocked = isDebugEnabled and isDebugEnabled()
+    for name, v in pairs(options or {}) do
+        if showLocked or not v.locked then
+            table.insert(out, { name = name, label = v.display or name, sort = v.sort or "b", icon = v.icon,
+                picked = selected[name] == true, vision = v.visionModifier == true })
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.sort ~= b.sort then return a.sort < b.sort end
+        return a.label < b.label
+    end)
+    return out
+end
+
+function L.faces()
+    if not L.available() then return {} end
+    local menu = panel().faceMenu
+    return sorted(menu.options, menu.selectedOptions or {})
+end
+
+function L.details()
+    if not L.available() or not panel().bodyDetailMenu then return {} end
+    local menu = panel().bodyDetailMenu
+    return sorted(menu.options, menu.selectedOptions or {})
+end
+
+local function apply()
+    main():spn_update_character_customisation()
+end
+
+function L.setFace(name)
+    panel():setSelectedFace(name)
+    apply()
+end
+
+function L.toggleDetail(name)
+    local menu = panel().bodyDetailMenu
+    if menu.selectedOptions and menu.selectedOptions[name] then
+        menu:removeSelectedOption(name)
+    else
+        menu:setSelectedOption(name)
+    end
+    apply()
+end
+
+function L.state()
+    if not L.available() then return nil end
+    local face = panel().faceMenu:getSelectedOption()
+    local details = {}
+    for name in pairs(panel().bodyDetailMenu and panel().bodyDetailMenu.selectedOptions or {}) do table.insert(details, name) end
+    table.sort(details)
+    return { face = face and face.name or nil, details = details }
+end
+
+function L.restore(state)
+    if not state or not L.available() then return end
+    local p = panel()
+    if state.face and p.faceMenu.options[state.face] then p:setSelectedFace(state.face) end
+    if p.bodyDetailMenu then
+        local names = {}
+        for _, n in ipairs(state.details or {}) do
+            if p.bodyDetailMenu.options[n] then table.insert(names, n) end
+        end
+        p:setSelectedBodyDetails(names)
+    end
+    apply()
+end
+
+return L

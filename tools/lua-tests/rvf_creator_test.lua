@@ -177,6 +177,9 @@ function main:onHairTypeSelected(c) desc.hair = c:getOptionData(c.selected) end
 function main:onSkinColorPicked() hv.skin = self.colorPickerSkin.index - 1 end
 function main:onHairColorPicked(c) G.hairColor = c end
 function main:onVoiceTypeSelected() G.count("voice") end
+function main:onShavedHairSelected(_, v) G.shaved = v end
+function main:onChestHairSelected() end
+function main:onBeardStubbleSelected() end
 function main:onRandomCharacter() G.count("random") end
 function main:onOptionMouseDown(b) G.count("main" .. b.internal) end
 
@@ -219,6 +222,75 @@ function getHairStylesInstance()
     return { FindFemaleStyle = function() return style end, FindMaleStyle = function() return style end }
 end
 SurvivorFactory = { randomName = function(d) d.first, d.last = "Sam", "Lee" end }
+
+ResourceLocation = { of = function(s) return s end }
+ItemBodyLocation = { get = function(s) return s end }
+local worn = {}
+local function clothing(fullType, name, tint, textures)
+    local visual = { tint = { r = 0.5, g = 0.5, b = 0.5 }, choice = 0 }
+    function visual:getTint() local t = self.tint; return { getRedFloat = function() return t.r end, getGreenFloat = function() return t.g end, getBlueFloat = function() return t.b end } end
+    function visual:getTextureChoice() return self.choice end
+    function visual:setTextureChoice(i) self.choice = i end
+    function visual:getBaseTexture() return self.choice end
+    function visual:setBaseTexture(i) self.choice = i end
+    local ci = {}
+    function ci:getAllowRandomTint() return tint end
+    function ci:hasModel() return true end
+    function ci:getTextureChoices() return list(textures or {}) end
+    function ci:getBaseTextures() return list({}) end
+    local item = { visual = visual }
+    function item:getFullType() return fullType end
+    function item:getDisplayName() return name end
+    function item:getClothingItem() return ci end
+    function item:getVisual() return self.visual end
+    return item
+end
+local catalogue = { ["Base.Tshirt"] = { "T-shirt", true, { "a", "b", "c" } }, ["Base.Hoodie"] = { "Hoodie", false } }
+function desc:getWornItem(loc) return worn[loc] end
+function desc:setWornItem(loc, item) worn[loc] = item end
+main.clothingCombo = { TShirt = combo({ { "None" }, { "T-shirt", "Base.Tshirt" }, { "Hoodie", "Base.Hoodie" } }), Hat = combo({ { "None" } }) }
+main.clothingTextureCombo = { TShirt = combo({ { "1", "a" }, { "2", "b" }, { "3", "c" } }) }
+main.clothingColorBtn = { TShirt = {} }
+main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" } })
+function main:onClothingComboSelected(c, loc)
+    local t = c:getOptionData(c.selected)
+    worn[loc] = t and clothing(t, catalogue[t][1], catalogue[t][2], catalogue[t][3]) or nil
+end
+function main:onClothingColorPicked(color, _, loc) if worn[loc] then worn[loc].visual.tint = { r = color.r, g = color.g, b = color.b } end end
+function main:onClothingTextureComboSelected(c, loc) if worn[loc] then worn[loc].visual.choice = c.selected - 1 end end
+function main:onOutfitSelected(c) G.count("outfit" .. tostring(c:getOptionData(c.selected))) end
+function main:onRandomizeOutfitClicked() G.count("randomOutfit") end
+
+local function menu(opts, isFace)
+    local m = { options = opts, selectedOptions = {}, isFacePanel = isFace }
+    function m:setSelectedOption(n) if self.isFacePanel then self.selectedOptions = {} end self.selectedOptions[n] = true end
+    function m:removeSelectedOption(n) self.selectedOptions[n] = nil end
+    function m:getSelectedOption() for n in pairs(self.selectedOptions) do return self.options[n] end end
+    return m
+end
+local spn = {
+    faceMenu = menu({ Default = { name = "Default", display = "Default", sort = "a" }, Scar = { name = "Scar", display = "Scarred", sort = "b" },
+        Hidden = { name = "Hidden", display = "Hidden", locked = true } }, true),
+    bodyDetailMenu = menu({ Freckles = { name = "Freckles", display = "Freckles" }, ElfMark = { name = "ElfMark", display = "Elf marking" } }, false),
+}
+function spn:setSelectedFace(n) self.faceMenu:setSelectedOption(n) end
+function spn:setSelectedBodyDetails(names) self.bodyDetailMenu.selectedOptions = {}; for _, n in ipairs(names) do self.bodyDetailMenu.selectedOptions[n] = true end end
+main.characterCustomisationPanel = spn
+function main:spn_update_character_customisation() G.count("spnUpdate") end
+spn:setSelectedFace("Default")
+
+local files = {}
+function getFileWriter(name)
+    local buf = {}
+    return { write = function(_, t) buf[#buf + 1] = t end, close = function() files[name] = table.concat(buf) end }
+end
+function getFileReader(name)
+    if not files[name] then return nil end
+    local lines = {}
+    for l in files[name]:gmatch("[^\n]+") do lines[#lines + 1] = l end
+    local i = 0
+    return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
 
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
@@ -305,11 +377,69 @@ G.same(hv.skin, 1, "skin tone goes through the game's picker")
 M.setVoice(2, 30)
 G.check(main.voiceTypeCombo.selected == 2 and main.voicePitchSlider.v == 30, "voice and pitch are set on the game's controls")
 
+local Lk = C.Looks
+G.check(Lk.available(), "Spongie's faces are found on the game's look screen")
+local faceNames = {}
+for _, f in ipairs(Lk.faces()) do faceNames[#faceNames + 1] = f.name end
+G.same(table.concat(faceNames, ","), "Default,Scar", "faces are sorted and locked ones stay hidden")
+Lk.setFace("Scar")
+G.same(Lk.state().face, "Scar", "picking a face goes through Spongie's panel")
+Lk.toggleDetail("ElfMark")
+Lk.toggleDetail("Freckles")
+Lk.toggleDetail("Freckles")
+G.same(table.concat(Lk.state().details, ","), "ElfMark", "markings toggle on and off")
+
+local slots = M.clothingSlots()
+G.same(#slots, 1, "slots with only 'None' are left out")
+M.setClothing("TShirt", 2)
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Tshirt", "clothes go through the game's combo")
+G.check(M.canTint("TShirt"), "a tintable item offers colours")
+M.setTint("TShirt", { r = 0.9, g = 0.1, b = 0.2 })
+G.same(M.wornAt("TShirt").visual.tint.r, 0.9, "tint goes through the game's colour handler")
+M.setTexture("TShirt", 2)
+local count, current = M.textureChoices("TShirt")
+G.check(count == 3 and current == 2, "texture choice goes through the game's combo")
+M.setOutfit(2)
+G.same(G.calls["outfitFormal"], 1, "outfits go through the game's handler")
+
+local P = C.Presets
+G.check(P.save("Ash Rowe"), "a preset saves")
+G.same(#P.load(), 1, "and loads back")
+local saved = P.load()[1]
+G.same(saved.face, "Scar", "the preset keeps the face")
+G.same(saved.details, "ElfMark", "the preset keeps markings")
+G.check(saved.clothes:find("Base.Tshirt", 1, true) ~= nil, "the preset keeps clothes")
+G.same(P.decode(P.encode(saved)).clothes, saved.clothes, "encode and decode round-trip")
+M.setClothing("TShirt", 1)
+Lk.setFace("Default")
+M.setHair("Long")
+local skipped = P.apply(saved)
+G.same(#skipped, 0, "loading the preset skips nothing")
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Tshirt", "loading puts the clothes back")
+G.same(M.wornAt("TShirt").visual.tint.r, 0.9, "loading puts the tint back")
+G.same(Lk.state().face, "Scar", "loading puts the face back")
+G.same(desc.hair, "Short", "loading puts the hair back")
+saved.clothes = "TShirt~Mod.Gone~0~1~1~1"
+G.same(P.apply(saved)[1], "Mod.Gone", "clothes from a missing mod are reported, not fatal")
+P.save("Second")
+P.delete("Ash Rowe")
+G.same(#P.load(), 1, "a preset deletes")
+
 for _, section in ipairs(C.Sections.list) do
     S:select(section)
     local okDraw, err = pcall(function() S:prerender(); S:render() end)
     G.check(okDraw, "section " .. section.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
     G.check(#S.rows > 0, "section " .. section.id .. " has rows")
+end
+
+for _, section in ipairs(C.Sections.list) do
+    if section.id == "clothes" then
+        S:select(section)
+        S.clothingSlot = "TShirt"
+        S:rebuild()
+        local okSlot = pcall(function() S:prerender(); S:render() end)
+        G.check(okSlot and #S.rows > 3, "one clothing slot's items, colours and textures draw")
+    end
 end
 
 S:select(C.Sections.list[1])

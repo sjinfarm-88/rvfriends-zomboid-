@@ -375,6 +375,102 @@ function M.randomLook()
     main:onRandomCharacter()
 end
 
+local function location(loc)
+    return ItemBodyLocation.get(ResourceLocation.of(loc))
+end
+
+function M.wornAt(loc)
+    local _, _, desc = screens()
+    return desc:getWornItem(location(loc))
+end
+
+function M.clothingSlots()
+    local main = screens()
+    local out = {}
+    for loc, combo in pairs(main.clothingCombo or {}) do
+        if #combo.options > 1 then
+            local item = M.wornAt(loc)
+            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil })
+        end
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+end
+
+function M.clothingChoices(loc)
+    local main = screens()
+    local combo = main.clothingCombo and main.clothingCombo[loc]
+    local out = {}
+    if not combo then return out end
+    local worn = M.wornAt(loc)
+    local wornType = worn and worn:getFullType()
+    for i = 1, #combo.options do
+        local data = combo:getOptionData(i)
+        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil) })
+    end
+    return out
+end
+
+function M.setClothing(loc, index)
+    local main = screens()
+    local combo = main.clothingCombo[loc]
+    combo.selected = index
+    main:onClothingComboSelected(combo, loc)
+end
+
+function M.canTint(loc)
+    local item = M.wornAt(loc)
+    return item ~= nil and item:getClothingItem():getAllowRandomTint()
+end
+
+function M.setTint(loc, color)
+    local main = screens()
+    main:onClothingColorPicked(color, true, loc)
+end
+
+function M.textureChoices(loc)
+    local item = M.wornAt(loc)
+    if not item then return 0, 0 end
+    local ci = item:getClothingItem()
+    local choices = ci:hasModel() and ci:getTextureChoices() or ci:getBaseTextures()
+    local current = ci:hasModel() and item:getVisual():getTextureChoice() or item:getVisual():getBaseTexture()
+    return choices and choices:size() or 0, current
+end
+
+function M.setTexture(loc, index)
+    local main = screens()
+    local combo = main.clothingTextureCombo and main.clothingTextureCombo[loc]
+    if combo and #combo.options >= index + 1 then
+        combo.selected = index + 1
+        main:onClothingTextureComboSelected(combo, loc)
+        return
+    end
+    local item = M.wornAt(loc)
+    if not item then return end
+    if item:getClothingItem():hasModel() then item:getVisual():setTextureChoice(index) else item:getVisual():setBaseTexture(index) end
+end
+
+function M.outfits()
+    local main = screens()
+    local out = {}
+    local combo = main.outfitCombo
+    for i = 1, #(combo and combo.options or {}) do
+        table.insert(out, { index = i, label = combo.options[i].text })
+    end
+    return out
+end
+
+function M.setOutfit(index)
+    local main = screens()
+    main.outfitCombo.selected = index
+    main:onOutfitSelected(main.outfitCombo)
+end
+
+function M.randomOutfit()
+    local main = screens()
+    main:onRandomizeOutfitClicked()
+end
+
 function M.canPlay()
     return M.points() >= 0
 end
