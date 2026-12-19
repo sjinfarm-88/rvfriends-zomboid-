@@ -6,6 +6,13 @@
   - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
   - The minimap gets the RVF frame, with your two nearest map notes (distance and direction) under it
   - Each piece can be switched off in Options, Mods, RVF UI. Nothing to do: the app updates RVFUI for you. It hasn't been played yet, so tell Trevor what looks wrong
+2026.12.19.7  Lighter work when map squares load
+  - Tick Fix: quick checks in front of the square-loading work of Arcadia RV
+    Interior, A-Life Living Factions, DGV Windows 3D and LiveWire. The original
+    still runs whenever it would do something. Loads right after Let Me Drive.
+  - Server Performance Patch: KillCount shares kill stats every 15 s, not 2 s.
+  You need this update to join: the server's mod list changed.
+
 2026.12.19.6  Elves, implants and the Body tab
   - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
   - Four elf lineages to pick as a character trait: High Elf (7 points), Wood Elf (6), Dark Elf (6) and Half-Elf (3). All have Keen Hearing and Cat's Eyes; each lineage adds its own gifts (High: needs less sleep, fast learner and reader; Wood: outdoorsman and herbalist; Dark: inconspicuous)
