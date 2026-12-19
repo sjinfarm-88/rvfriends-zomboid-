@@ -381,6 +381,48 @@ G.same(centered and centered[2], 3100, "clicking a note opens the map on it")
 G.same(hubOpenId, nil, "after closing the hub")
 G.same(ViewpointUI.Hub.byId.rvf_mapnotes ~= nil, true, "the Map notes tab is on the hub")
 
+CharacterStat = { HUNGER = "h", THIRST = "t", FATIGUE = "f", ENDURANCE = "e" }
+MoodleType = { BLEEDING = "bleed", HUNGRY = "hungry", FOOD_EATEN = "fed" }
+local levels = { bleed = 2, hungry = 1, fed = 1 }
+function player:getStats() return { get = function(_, k) return ({ h = 0.42, t = 0.29, f = 0.6, e = 0.9 })[k] end } end
+function player:getBodyDamage() return { getHealth = function() return 86.4 end } end
+function player:getMoodles() return {
+    getMoodleLevel = function(_, t) return levels[t] or 0 end,
+    getGoodBadNeutral = function(_, t) return t == "fed" and 1 or 2 end,
+    getMoodleDisplayString = function(_, t) return ({ bleed = "Bleeding", hungry = "Hungry", fed = "Well fed" })[t] end,
+    getMoodleDescriptionString = function(_, t) return "Line one<br>line two" end,
+} end
+local elfMoodle = { name = "ElfSight", visible = true }
+function elfMoodle:getGoodBadNeutral() return 1 end
+function elfMoodle:getLevel() return 3 end
+function elfMoodle:getTitle() return "Elf sight" end
+function elfMoodle:getDescription() return "See far" end
+function elfMoodle:getIsVisible() return self.visible end
+function elfMoodle:setVisible(v) self.visible = v end
+MF = { MoodlesStorage = { [0] = { ElfSight = elfMoodle } } }
+local gameMoodles = { shown = true }
+function gameMoodles:isVisible() return self.shown end
+function gameMoodles:setVisible(v) self.shown = v end
+UIManager = { getMoodleUI = function() return gameMoodles end }
+dofile(ROOT .. "RVFUI/HUD.lua")
+local HUD = RVFUI.HUD
+local bars = HUD.readBars(player)
+G.same(bars.health.text, "86", "health reads the body's health")
+G.same(math.floor(bars.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
+G.same(bars.load.text, "21.0/24", "load shows carried weight against the limit")
+G.same(HUD.clockText(19.75, false), "7:45 PM", "12 hour clock")
+G.same(HUD.clockText(0.25, true), "00:15", "24 hour clock")
+local cards = HUD.readMoodles(player, 0)
+G.same(#cards, 4, "game moodles and Moodle Framework moodles in one list")
+G.same(cards[1].title, "Bleeding", "bad moodles first, highest level first")
+G.same(cards[1].text, "Line one", "a card shows the first line of the description")
+G.same(cards[#cards].good, true, "good moodles last")
+HUD.hideGameMoodles(0, true)
+G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
+G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
+HUD.giveBackCustomMoodles()
+G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
+
 RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end
