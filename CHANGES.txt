@@ -2,6 +2,13 @@
   - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
   - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
   - Checked against the real Guns of Marz, Gunworks and Vorpally files outside the game and not played yet
+2026.12.19.7  Lighter work when map squares load
+  - Tick Fix: quick checks in front of the square-loading work of Arcadia RV
+    Interior, A-Life Living Factions, DGV Windows 3D and LiveWire. The original
+    still runs whenever it would do something. Loads right after Let Me Drive.
+  - Server Performance Patch: KillCount shares kill stats every 15 s, not 2 s.
+  You need this update to join: the server's mod list changed.
+
 2026.12.19.6  Elves, implants and the Body tab
   - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
   - Four elf lineages to pick as a character trait: High Elf (7 points), Wood Elf (6), Dark Elf (6) and Half-Elf (3). All have Keen Hearing and Cat's Eyes; each lineage adds its own gifts (High: needs less sleep, fast learner and reader; Wood: outdoorsman and herbalist; Dark: inconspicuous)
