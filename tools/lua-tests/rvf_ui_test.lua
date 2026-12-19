@@ -423,6 +423,37 @@ G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
 HUD.giveBackCustomMoodles()
 G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
 
+ISHotbar = { render = function() G.vanillaBar = true end }
+loaded["Hotbar/ISHotbar"] = true
+local m4 = makeItem("M4", "Base.M4", "Weapon", { classes = { HandWeapon = true } })
+function m4:isAimedFirearm() return true end
+function m4:getMaxAmmo() return 30 end
+function m4:getCurrentAmmoCount() return 24 end
+function m4:isRoundChambered() return true end
+function m4:isJammed() return false end
+function m4:getFireMode() return "Auto" end
+local hotbar = { playerNum = 0, availableSlot = { [2] = {}, [1] = {} }, attachedItems = { [1] = m4 } }
+function getPlayerHotbar() return hotbar end
+function player:getPrimaryHandItem() return m4 end
+dofile(ROOT .. "RVFUI/Hotbar.lua")
+local Bar = RVFUI.Hotbar
+local info = Bar.weaponInfo(m4)
+G.same(info.rounds, "24+1 / 30", "rounds loaded, chambered and capacity")
+G.same(info.mode, "Auto", "fire mode")
+local slots = Bar.slots(hotbar, player)
+G.same(#slots, 2, "one entry per hotbar slot")
+G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
+G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
+G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
+Bar.ensure()
+G.vanillaBar = false
+ISHotbar.render(hotbar)
+G.same(G.vanillaBar, false, "the game's hotbar is not drawn while ours is on")
+RVFUI.options.hudHotbar = false
+Bar.ensure()
+ISHotbar.render(hotbar)
+G.same(G.vanillaBar, true, "and comes back when ours is switched off")
+
 RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end

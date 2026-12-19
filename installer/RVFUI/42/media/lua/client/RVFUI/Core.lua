@@ -86,7 +86,7 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = false, hudBars = true, hudMoodles = true }
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = false, hudBars = true, hudMoodles = true, hudHotbar = true }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -103,6 +103,7 @@ local function readOptions()
     tick(opts, "takeOverInventoryKey")
     tick(opts, "hudBars")
     tick(opts, "hudMoodles")
+    tick(opts, "hudHotbar")
 end
 
 local function applyOptions()
@@ -117,6 +118,7 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", false)
     opts:addTickBox("hudBars", "RVF status bars (top left)", true)
     opts:addTickBox("hudMoodles", "RVF moodle cards (top right, hides the game's moodle column)", true)
+    opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
     opts.apply = function()
         readOptions()
         applyOptions()
