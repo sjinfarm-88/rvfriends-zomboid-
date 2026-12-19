@@ -1,0 +1,128 @@
+module RVFBody
+{
+    item OpticImplant
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_OpticImplant,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_OpticImplant,
+    }
+
+    item NeuralRegulator
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_NeuralRegulator,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_NeuralRegulator,
+    }
+
+    item SyntheticHeart
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = RVFBody_SyntheticHeart,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_SyntheticHeart,
+    }
+
+    item RespiratorLungs
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = RVFBody_RespiratorLungs,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_RespiratorLungs,
+    }
+
+    item FiltrationLiver
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFBody_FiltrationLiver,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_FiltrationLiver,
+    }
+
+    item SpinalDampener
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFBody_SpinalDampener,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_SpinalDampener,
+    }
+
+    item ElvenEarGraft
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_ElvenEarGraft,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ElvenEarGraft,
+    }
+
+    item ElvenEyeGraft
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_ElvenEyeGraft,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ElvenEyeGraft,
+    }
+
+    item RegenerativeGraft
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_RegenerativeGraft,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_RegenerativeGraft,
+    }
+
+    item AntiRejectionPills
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        Weight = 0.2,
+        Icon = RVFBody_AntiRejectionPills,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_AntiRejectionPills,
+        UseDelta = 0.1,
+        UseWhileEquipped = false,
+        StaticModel = PillBottle,
+        WorldStaticModel = PillBottleGround,
+        Tags = base:consumable,
+        OnEat = RVFBody_OnAntiRejection,
+    }
+
+    item ImplantRepairKit
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        Weight = 0.8,
+        Icon = RVFBody_ImplantRepairKit,
+        Tooltip = Tooltip_RVFBody_ImplantRepairKit,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+    }
+}

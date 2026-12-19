@@ -1,0 +1,15 @@
+{
+  "Sandbox_RVFBody": "RVF Body",
+  "Sandbox_RVFBody_SurgeryBonus": "Surgery chance bonus",
+  "Sandbox_RVFBody_SurgeryBonus_tooltip": "Added to every implant operation's chance, in percent.",
+  "Sandbox_RVFBody_GeneticsSpeed": "Elf genetics speed",
+  "Sandbox_RVFBody_GeneticsSpeed_tooltip": "Multiplies how fast elves gain genetics levels. 0 stops it.",
+  "Sandbox_RVFBody_PowerDrain": "Implant power drain",
+  "Sandbox_RVFBody_PowerDrain_tooltip": "Multiplies how fast machine implants use power.",
+  "Sandbox_RVFBody_RejectionChance": "Graft rejection chance",
+  "Sandbox_RVFBody_RejectionChance_tooltip": "Percent chance each hour, while a grown graft settles, before surgery quality lowers it.",
+  "Sandbox_RVFBody_LootAmount": "Implant loot amount",
+  "Sandbox_RVFBody_LootAmount_tooltip": "Multiplies how often implants are found in hospitals, labs and army storage. 0 turns loot off.",
+  "Sandbox_RVFBody_StartingImplants": "Implants at character creation",
+  "Sandbox_RVFBody_StartingImplants_tooltip": "Lets the character creator start a character with implants, within body capacity. Elves still can't take any."
+}
