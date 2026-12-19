@@ -74,6 +74,15 @@ function isCtrlKeyDown() return G.ctrl == true end
 function isShiftKeyDown() return false end
 function isAltKeyDown() return false end
 function getPlayerHotbar() return nil end
+ISUI3DModel = Base:derive("ISUI3DModel")
+function ISUI3DModel:setState(v) self.state = v end
+function ISUI3DModel:setDirection(v) self.dir = v end
+function ISUI3DModel:getDirection() return self.dir end
+function ISUI3DModel:setIsometric() end
+function ISUI3DModel:setCharacter(c) self.character = c end
+IsoDirections = { S = 0 }
+IsoDirectionSet = { rotate = function(d, n) return d + n end }
+ItemBodyLocation = { HAT = "hat", JACKET = "jacket", BACK = "back", SHOES = "shoes" }
 function instanceof(o, cls) return o.classes and o.classes[cls] == true end
 Events.OnMainMenuEnter = Events.OnMainMenuEnter
 local modOptions = {}
@@ -141,6 +150,19 @@ function player:isPrimaryHandItem(i) return i == gun end
 function player:isSecondaryHandItem() return false end
 function player:isEquippedClothing() return false end
 function player:isAttachedItem() return false end
+function player:isEquipped(i) return i == gun end
+function player:getPrimaryHandItem() return gun end
+function player:getSecondaryHandItem() return nil end
+local cap = makeItem("Cap", "Base.Hat_Cap", "Clothing", { classes = { Clothing = true } })
+local jacket = makeItem("Combat jacket", "Base.Jacket", "Clothing", { classes = { Clothing = true } })
+function player:getWornItems()
+    local worn = { { loc = "hat", item = cap }, { loc = "jacket", item = jacket } }
+    for _, w in ipairs(worn) do
+        function w:getLocation() return self.loc end
+        function w:getItem() return self.item end
+    end
+    return G.list(worn)
+end
 function player:getInventoryWeight() return 21 end
 function player:getMaxWeight() return 24 end
 function player:isDead() return false end
@@ -236,16 +258,21 @@ local panel = inst.panel
 G.same(panel.rvf.host, "hub", "the hub panel knows its host")
 inst:layout(100, 80, 1600, 900)
 inst:open({ containers = { floor } })
-G.same(panel.sides.near.chip, 2, "quick loot's container is picked on open")
+G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
 G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
 G.drawn = ""
 panel:render()
 G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
 G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
 
-panel.sides.near.chip = 1
-panel:rebuild(false)
 panel:render()
+G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
+G.same(panel.avatar.visible, true, "and shows on a wide screen")
+G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
+G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the Hands slot")
+local heads = {}
+for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
+G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
 local rowHit
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 G.same(rowHit ~= nil, true, "the beans row is drawn")
@@ -274,12 +301,10 @@ G.same(#panel.sides.near.rows, 0, "and nothing nearby")
 panel.category = "all"
 panel:rebuild(false)
 local you = panel.sides.you.entries
-G.same(you[#you].container, pouch, "a bag inside your inventory gets its own chip")
+G.same(you[#you].container, pouch, "a bag inside your inventory gets its own section")
 G.same(you[#you].depth, 1, "marked one level in")
 
 moved = {}
-panel.sides.near.chip = 1
-panel:rebuild(false)
 panel:render()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
@@ -290,14 +315,63 @@ panel:onMouseUp(r.x + 20, r.y + 20)
 G.same(#moved, 1, "dragging a row onto your column moves it")
 G.same(moved[1] and moved[1].dest, main, "into your main inventory")
 
-local chipHit
+local pouchHead
 panel:render()
-for _, h in ipairs(panel.hits) do if h.kind == "chip" and h.data.container == pouch then chipHit = h end end
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchHead = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-G.mouseX, G.mouseY = chipHit.x + 2, chipHit.y + 2
+G.mouseX, G.mouseY = pouchHead.x + 2, pouchHead.y + 2
 panel:onMouseMove(1, 1)
-panel:onMouseUp(chipHit.x + 2, chipHit.y + 2)
-G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's chip puts it in that bag")
+panel:onMouseUp(pouchHead.x + 2, pouchHead.y + 2)
+G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's title puts it in that bag")
+
+local worn = {}
+ISInventoryPaneContextMenu = { wearItem = function(item) worn[#worn + 1] = item end }
+local figureHit
+for _, h in ipairs(panel.hits) do if h.kind == "figure" then figureHit = h end end
+local hatHit
+local hat = makeItem("Beanie", "Base.Hat_Beanie", "Clothing", { classes = { Clothing = true } })
+hat.container = fridge
+table.insert(fridge.list, hat)
+panel:rebuild(false)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.group.name == "Beanie" then hatHit = h end end
+panel:onMouseDown(hatHit.x + 60, hatHit.y + 2)
+G.mouseX, G.mouseY = figureHit.x + 5, figureHit.y + 5
+panel:onMouseMove(1, 1)
+panel:onMouseUp(figureHit.x + 5, figureHit.y + 5)
+G.same(worn[1], hat, "dropping clothing on your character wears it")
+table.remove(fridge.list)
+panel:rebuild(false)
+
+panel:onMouseDown(figureHit.x + 5, figureHit.y + 5)
+G.mouseX = figureHit.x + 60
+panel:onMouseMove(1, 0)
+panel:onMouseUp(figureHit.x + 60, figureHit.y + 5)
+G.same(panel.avatar.dir, 1, "dragging across your character turns it")
+
+local fridgeHead
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == fridge then fridgeHead = h end end
+panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
+local fridgeRows = 0
+for _, line in ipairs(panel.sides.near.lines) do if line.group and line.entry.container == fridge then fridgeRows = fridgeRows + 1 end end
+G.same(fridgeRows, 0, "clicking a title folds that container")
+panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
+
+local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
+narrow.rvf = panel.rvf
+narrow:onShow()
+narrow:render()
+G.same(narrow.avatar.visible, false, "a narrow window leaves the character out")
+local attachedTo
+local knife = makeItem("Knife", "Base.Knife", "Weapon")
+function knife:getAttachmentType() return "Knife" end
+local fakeBar = { attachedItems = {}, availableSlot = { [2] = { def = { attachments = { Knife = "Belt Left" } } } } }
+function fakeBar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
+function fakeBar:attachItem(item, slot, index) attachedTo = { item = item, slot = slot, index = index } end
+G.same(RVFUI.Inventory.Gear.attach(fakeBar, 2, { knife }), true, "an item that fits goes on the hotbar slot")
+G.same(attachedTo and attachedTo.slot, "Belt Left", "through the game's own attach step")
+G.same(RVFUI.Inventory.Gear.attach(fakeBar, 3, { knife }), false, "a slot you don't have takes nothing")
 
 moved = {}
 panel:openAmount("near", rowHit.data.group)

@@ -1,4 +1,6 @@
-2026.12.19.9  RVF status bars, moodle cards, hotbar and minimap frame
+2026.12.19.9  RVF status bars, moodle cards, hotbar, minimap frame and a new inventory layout
+  - The Tab inventory now shows your character in the middle (drag to turn it) with your gear around it: head, body, legs, feet, hands, back, waist and belt. Drop clothing on your character to wear it. Your hotbar slots sit under it, so drop an item on a slot to attach it
+  - Every container nearby and every bag you carry is open at once, one under another, so you never click between bags. Click a title to fold it, drop a stack on a title or into its list to put it there
   - Top left: health, food, water, energy, stamina and load bars with the time of day
   - Top right: every moodle as a card with its level and what it means, the game's own and the ones mods add (Moodle Framework). The game's moodle column is hidden while the cards are on
   - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
