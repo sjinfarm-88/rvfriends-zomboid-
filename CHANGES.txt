@@ -1,3 +1,13 @@
+2026.12.19.11  Our own character creator
+  - You need this update to join: our new mod RVFCreator is on the server list, and the app installs it for you
+  - Character creation is now one RVF screen instead of two: Heritage, Job, Traits, Name and voice, and Skin and hair down the left, your character in the middle, and the choices on the right
+  - Heritage shows Human and the four elf lineages as cards with their cost, gifts, price and level 5 paths. Picking an elf swaps out any trait that clashes with it
+  - Jobs and traits come from every job and trait mod we run. Search either list, hover one to read it, click to add or remove it, and the points left show at the top. Play stays off while you've spent too many points
+  - Drag your character to turn them; the Skin and hair page zooms to the face
+  - Play still runs the game's own start, so Job Fair's "start at work" question, spawn picking and Spongie's faces work as before
+  - Want the old screens back? Options > Mods > RVF Creator. A controller player gets the old screens for now
+  - Faces, markings, clothes, presets, starting implants, starting injuries, pocket contents and mood come in the next updates
+  - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
 2026.12.19.6  Elves, implants and the Body tab
   - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
   - Four elf lineages to pick as a character trait: High Elf (7 points), Wood Elf (6), Dark Elf (6) and Half-Elf (3). All have Keen Hearing and Cat's Eyes; each lineage adds its own gifts (High: needs less sleep, fast learner and reader; Wood: outdoorsman and herbalist; Dark: inconspicuous)

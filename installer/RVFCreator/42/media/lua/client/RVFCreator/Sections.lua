@@ -1,0 +1,342 @@
+require "RVFCreator/Core"
+require "RVFCreator/Model"
+require "RVFCreator/Draw"
+
+local C = RVFCreator
+local M = C.Model
+local D = C.Draw
+local S = {}
+C.Sections = S
+
+local PAD = 10
+local col = C.color
+
+local function header(title)
+    return { h = D.height(D.FONT_MEDIUM) + 14, draw = function(ui, x, y, w)
+        D.text(ui, title, x, y + 8, col.accent, D.FONT_MEDIUM)
+    end }
+end
+
+local function note(text)
+    local lines
+    return { measure = function(w)
+        lines = D.wrap(text, D.FONT_SMALL, w - 4)
+        return #lines * D.height(D.FONT_SMALL) + 6
+    end, draw = function(ui, x, y)
+        for i, line in ipairs(lines) do D.text(ui, line, x, y + (i - 1) * D.height(D.FONT_SMALL), col.dim) end
+    end }
+end
+
+local function costText(cost)
+    if cost == 0 then return C.text("UI_RVFCreator_free", "free") end
+    return string.format("%+d", -cost)
+end
+
+local function costColor(cost)
+    if cost > 0 then return col.bad end
+    if cost < 0 then return col.good end
+    return col.dim
+end
+
+local function heritageCard(h, current, onPick)
+    local lines
+    local lh = D.height(D.FONT_SMALL)
+    local picked = current and current.id == h.id
+    return {
+        measure = function(w)
+            lines = {}
+            for _, part in ipairs({ { h.born, col.elf }, { h.drawback, col.bad } }) do
+                if part[1] then
+                    for _, l in ipairs(D.wrap(part[1], D.FONT_SMALL, w - 2 * PAD)) do table.insert(lines, { l, part[2] }) end
+                end
+            end
+            if #h.paths > 0 then
+                local names = {}
+                for _, p in ipairs(h.paths) do table.insert(names, C.text("UI_rvfbody_branch_" .. p, p)) end
+                local t = C.text("UI_RVFCreator_paths", "Paths at level 5: ") .. table.concat(names, ", ")
+                for _, l in ipairs(D.wrap(t, D.FONT_SMALL, w - 2 * PAD)) do table.insert(lines, { l, col.dim }) end
+            end
+            local implants = h.implants and C.text("UI_RVFCreator_implantsYes", "Can take implants") or C.text("UI_RVFCreator_implantsNo", "No implants or grafts")
+            table.insert(lines, { implants, col.dim })
+            return D.height(D.FONT_MEDIUM) + #lines * lh + 2 * PAD + 6
+        end,
+        draw = function(ui, x, y, w, hh, hot)
+            D.rect(ui, x, y, w, hh - 6, picked and { r = 0.07, g = 0.19, b = 0.18 } or (hot and col.rowHover or col.row))
+            D.border(ui, x, y, w, hh - 6, picked and col.elf or col.line)
+            D.text(ui, h.name, x + PAD, y + PAD, col.text, D.FONT_MEDIUM)
+            D.textRight(ui, costText(h.cost), x + w - PAD, y + PAD, costColor(h.cost), D.FONT_MEDIUM)
+            local ty = y + PAD + D.height(D.FONT_MEDIUM)
+            for i, l in ipairs(lines) do D.text(ui, l[1], x + PAD, ty + (i - 1) * lh, l[2]) end
+        end,
+        click = function() onPick(h) end,
+    }
+end
+
+function S.heritage(screen)
+    local rows = {}
+    local list = M.heritages()
+    if #list == 0 then
+        table.insert(rows, note(C.text("UI_RVFCreator_noBody", "RVF Body isn't on this mod list, so every character is human.")))
+        return rows
+    end
+    local current = M.heritage()
+    for _, h in ipairs(list) do
+        table.insert(rows, heritageCard(h, current, function(pick)
+            local ok, clashes = M.setHeritage(pick)
+            if not ok and clashes then screen:flash(C.text("UI_RVFCreator_heritageBlocked", "Your job gives a trait this heritage can't have.")) end
+            screen:changed()
+        end))
+    end
+    return rows
+end
+
+local function listRow(label, right, rightColor, picked, onClick, tip, icon, dim)
+    local rh = math.max(D.height(D.FONT_SMALL) + 12, icon and 36 or 0)
+    return {
+        h = rh,
+        tip = tip,
+        draw = function(ui, x, y, w, hh, hot)
+            D.rect(ui, x, y, w, hh - 2, picked and col.select or (hot and col.rowHover or col.row))
+            local tx = x + PAD
+            if icon then
+                ui:drawTextureScaledAspect(icon, x + 4, y + 2, hh - 6, hh - 6, 1, 1, 1, 1)
+                tx = x + hh + 4
+            end
+            D.text(ui, label, tx, y + (hh - 2 - D.height(D.FONT_SMALL)) / 2, dim and col.faint or col.text)
+            if right then D.textRight(ui, right, x + w - PAD, y + (hh - 2 - D.height(D.FONT_SMALL)) / 2, rightColor or col.dim) end
+        end,
+        click = onClick,
+    }
+end
+
+function S.job(screen)
+    local rows = {}
+    local current = M.profession()
+    if current then
+        table.insert(rows, header(current:getUIName()))
+        table.insert(rows, note(D.plain(current:getDescription())))
+        local skills = M.skills()
+        if #skills > 0 then
+            local parts = {}
+            for _, s in ipairs(skills) do table.insert(parts, s.name .. " " .. s.level) end
+            table.insert(rows, note(C.text("UI_RVFCreator_skills", "Starting skills: ") .. table.concat(parts, ", ")))
+        end
+    end
+    table.insert(rows, header(C.text("UI_RVFCreator_allJobs", "All jobs")))
+    for _, def in ipairs(M.professions(screen.search)) do
+        local cost = def:getCost()
+        table.insert(rows, listRow(def:getUIName(), costText(-cost), costColor(-cost), def == current,
+            function() M.setProfession(def); screen:changed() end, D.plain(def:getDescription()), def:getTexture()))
+    end
+    return rows
+end
+
+local function traitRow(screen, t)
+    local def = t.def
+    local cost = def:getCost()
+    local tip = D.plain(def:getDescription())
+    if t.blocked and not t.picked then
+        local names = {}
+        for _, c in ipairs(M.clashes(def)) do table.insert(names, c:getLabel()) end
+        tip = tip .. "\n" .. C.text("UI_RVFCreator_clashes", "Click to swap out: ") .. table.concat(names, ", ")
+    end
+    return listRow(def:getLabel(), costText(cost), costColor(cost), t.picked, function()
+        if t.picked then
+            M.removeTrait(def)
+        else
+            local ok, clashes = M.addTrait(def, true)
+            if not ok and clashes then screen:flash(C.text("UI_RVFCreator_lockedClash", "A trait from your job or heritage rules this one out.")) end
+        end
+        screen:changed()
+    end, tip, def:getTexture(), t.blocked and not t.picked)
+end
+
+function S.traits(screen)
+    local rows = {}
+    local picked = M.selectedTraits()
+    if #picked > 0 then
+        table.insert(rows, header(C.text("UI_RVFCreator_yourTraits", "Your traits")))
+        for _, def in ipairs(picked) do
+            local locked = def:isFree() or M.isHeritage(def) ~= nil
+            table.insert(rows, listRow(def:getLabel(), locked and C.text("UI_RVFCreator_given", "given") or costText(def:getCost()),
+                locked and col.elf or costColor(def:getCost()), true,
+                function() if not locked then M.removeTrait(def); screen:changed() end end, D.plain(def:getDescription()), def:getTexture()))
+        end
+    end
+    table.insert(rows, header(C.text("UI_RVFCreator_goodTraits", "Good traits")))
+    for _, t in ipairs(M.traits(true, screen.search)) do
+        if not t.picked then table.insert(rows, traitRow(screen, t)) end
+    end
+    table.insert(rows, header(C.text("UI_RVFCreator_badTraits", "Bad traits")))
+    for _, t in ipairs(M.traits(false, screen.search)) do
+        if not t.picked then table.insert(rows, traitRow(screen, t)) end
+    end
+    return rows
+end
+
+local function choiceRow(options, isOn, onPick)
+    return {
+        h = 34,
+        draw = function(ui, x, y, w, hh)
+            local bw = (w - (#options - 1) * 6) / #options
+            for i, o in ipairs(options) do
+                local bx = x + (i - 1) * (bw + 6)
+                local on = isOn(o)
+                D.rect(ui, bx, y, bw, hh - 6, on and col.select or col.row)
+                D.border(ui, bx, y, bw, hh - 6, on and col.accent or col.line)
+                D.textCentre(ui, o.label, bx + bw / 2, y + (hh - 6 - D.height(D.FONT_SMALL)) / 2, col.text)
+            end
+        end,
+        click = function(mx, _, w)
+            local bw = (w - (#options - 1) * 6) / #options
+            local i = math.floor(mx / (bw + 6)) + 1
+            if options[i] then onPick(options[i]) end
+        end,
+    }
+end
+
+local function swatchRow(colors, isOn, onPick)
+    local size = 30
+    return {
+        measure = function(w)
+            local per = math.max(1, math.floor(w / (size + 6)))
+            return math.ceil(#colors / per) * (size + 6) + 4
+        end,
+        draw = function(ui, x, y, w)
+            local per = math.max(1, math.floor(w / (size + 6)))
+            for i, c in ipairs(colors) do
+                local cx = x + ((i - 1) % per) * (size + 6)
+                local cy = y + math.floor((i - 1) / per) * (size + 6)
+                D.rect(ui, cx, cy, size, size, c)
+                if isOn(i, c) then D.border(ui, cx - 2, cy - 2, size + 4, size + 4, col.accent) end
+            end
+        end,
+        click = function(mx, my, w)
+            local per = math.max(1, math.floor(w / (size + 6)))
+            local i = math.floor(my / (size + 6)) * per + math.floor(mx / (size + 6)) + 1
+            if colors[i] and (mx % (size + 6)) < size then onPick(i, colors[i]) end
+        end,
+    }
+end
+
+local function stepper(label, value, onStep)
+    return {
+        h = 34,
+        draw = function(ui, x, y, w, hh)
+            D.text(ui, label, x, y + (hh - 6 - D.height(D.FONT_SMALL)) / 2, col.text)
+            D.button(ui, x + w - 150, y, 40, hh - 6, "-", false)
+            D.textCentre(ui, tostring(value), x + w - 85, y + (hh - 6 - D.height(D.FONT_SMALL)) / 2, col.text)
+            D.button(ui, x + w - 40, y, 40, hh - 6, "+", false)
+        end,
+        click = function(mx, _, w)
+            if mx >= w - 150 and mx < w - 110 then onStep(-10) elseif mx >= w - 40 then onStep(10) end
+        end,
+    }
+end
+
+local function buttonRow(label, onClick)
+    return {
+        h = 36,
+        draw = function(ui, x, y, w, hh, hot) D.button(ui, x, y, w, hh - 6, label, hot) end,
+        click = onClick,
+    }
+end
+
+function S.identity(screen)
+    local rows = {}
+    table.insert(rows, header(C.text("UI_RVFCreator_sex", "Body")))
+    table.insert(rows, choiceRow({ { label = C.text("IGUI_char_Female", "Female"), female = true }, { label = C.text("IGUI_char_Male", "Male"), female = false } },
+        function(o) return M.isFemale() == o.female end,
+        function(o) M.setFemale(o.female); screen:syncNames(); screen:changed() end))
+    table.insert(rows, buttonRow(C.text("UI_RVFCreator_randomName", "Random name"), function()
+        SurvivorFactory.randomName(MainScreen.instance.desc)
+        M.setName(MainScreen.instance.desc:getForename(), MainScreen.instance.desc:getSurname())
+        screen:syncNames()
+        screen:changed()
+    end))
+    table.insert(rows, header(C.text("UI_characreation_voice", "Voice")))
+    local voiceIndex, pitch = M.voice()
+    for _, v in ipairs(M.voices()) do
+        table.insert(rows, listRow(v.label, nil, nil, v.index == voiceIndex, function() M.setVoice(v.index); screen:changed() end))
+    end
+    table.insert(rows, stepper(C.text("UI_characreation_voicepitch", "Pitch"), math.floor(pitch + 0.5), function(step)
+        M.setVoice(nil, math.max(-100, math.min(100, pitch + step)))
+        screen:changed()
+    end))
+    table.insert(rows, buttonRow(C.text("UI_characreation_playdemovoice", "Test voice"), function() M.playVoice() end))
+    return rows
+end
+
+local function hsv(h, s, v)
+    local i = math.floor(h * 6)
+    local f = h * 6 - i
+    local p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
+    local m = i % 6
+    if m == 0 then return { r = v, g = t, b = p } elseif m == 1 then return { r = q, g = v, b = p }
+    elseif m == 2 then return { r = p, g = v, b = t } elseif m == 3 then return { r = p, g = q, b = v }
+    elseif m == 4 then return { r = t, g = p, b = v } end
+    return { r = v, g = p, b = q }
+end
+
+local function extraHairColors()
+    local out = {}
+    for _, v in ipairs({ 0.95, 0.7, 0.45 }) do
+        for i = 0, 11 do table.insert(out, hsv(i / 12, 0.65, v)) end
+    end
+    for _, g in ipairs({ 0.05, 0.25, 0.5, 0.75, 0.95 }) do table.insert(out, { r = g, g = g, b = g }) end
+    return out
+end
+
+local function near(a, b)
+    return a and b and math.abs(a.r - b.r) < 0.02 and math.abs(a.g - b.g) < 0.02 and math.abs(a.b - b.b) < 0.02
+end
+
+function S.look(screen)
+    local rows = {}
+    table.insert(rows, header(C.text("UI_SkinColor", "Skin")))
+    local skinIndex = M.skinIndex()
+    table.insert(rows, swatchRow(M.skinColors(), function(i) return i == skinIndex end,
+        function(i) M.setSkin(i); screen:changed() end))
+    table.insert(rows, header(C.text("UI_RVFCreator_hairColour", "Hair colour")))
+    local current = M.hairColor()
+    local naturals = M.hairColors()
+    table.insert(rows, swatchRow(naturals, function(_, c) return near(c, current) end,
+        function(_, c) M.setHairColor(c); screen:changed() end))
+    local extras = extraHairColors()
+    table.insert(rows, swatchRow(extras, function(_, c) return near(c, current) end,
+        function(_, c) M.setHairColor(c); screen:changed() end))
+    local looks = M.looks()
+    local toggles = { { key = "hairStubble", label = C.text("UI_RVFCreator_hairStubble", "Shaved head stubble") } }
+    if not M.isFemale() then
+        table.insert(toggles, { key = "beardStubble", label = C.text("UI_RVFCreator_beardStubble", "Beard stubble") })
+        table.insert(toggles, { key = "chestHair", label = C.text("UI_ChestHair", "Chest hair") })
+    end
+    for _, t in ipairs(toggles) do
+        table.insert(rows, listRow(t.label, looks[t.key] and C.text("UI_RVFCreator_on", "on") or C.text("UI_RVFCreator_off", "off"),
+            looks[t.key] and col.good or col.dim, looks[t.key], function() M.setLook(t.key, not looks[t.key]); screen:changed() end))
+    end
+    table.insert(rows, header(C.text("UI_characreation_hair", "Hair")))
+    local hair = M.hair()
+    for _, s in ipairs(M.hairStyles()) do
+        table.insert(rows, listRow(s.label, nil, nil, s.id == hair, function() M.setHair(s.id); screen:changed() end))
+    end
+    local beards = M.beardStyles()
+    if #beards > 0 then
+        table.insert(rows, header(C.text("UI_characreation_beard", "Beard")))
+        local beard = M.beard()
+        for _, s in ipairs(beards) do
+            table.insert(rows, listRow(s.label, nil, nil, s.id == beard, function() M.setBeard(s.id); screen:changed() end))
+        end
+    end
+    return rows
+end
+
+S.list = {
+    { id = "heritage", title = "UI_RVFCreator_heritage", fallback = "Heritage", build = S.heritage },
+    { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true },
+    { id = "traits", title = "UI_RVFCreator_traits", fallback = "Traits", build = S.traits, search = true },
+    { id = "identity", title = "UI_RVFCreator_identity", fallback = "Name and voice", build = S.identity, names = true },
+    { id = "look", title = "UI_RVFCreator_look", fallback = "Skin and hair", build = S.look, face = true },
+}
+
+return S
