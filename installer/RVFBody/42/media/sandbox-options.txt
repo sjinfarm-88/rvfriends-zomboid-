@@ -1,0 +1,53 @@
+VERSION = 1,
+
+option RVFBody.SurgeryBonus {
+    type = integer,
+    default = 0,
+    min = -30,
+    max = 30,
+    page = RVFBody,
+    translation = RVFBody_SurgeryBonus,
+}
+
+option RVFBody.GeneticsSpeed {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 10,
+    page = RVFBody,
+    translation = RVFBody_GeneticsSpeed,
+}
+
+option RVFBody.PowerDrain {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 10,
+    page = RVFBody,
+    translation = RVFBody_PowerDrain,
+}
+
+option RVFBody.RejectionChance {
+    type = double,
+    default = 0.5,
+    min = 0,
+    max = 20,
+    page = RVFBody,
+    translation = RVFBody_RejectionChance,
+}
+
+option RVFBody.LootAmount {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 10,
+    page = RVFBody,
+    translation = RVFBody_LootAmount,
+}
+
+option RVFBody.StartingImplants {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_StartingImplants,
+}

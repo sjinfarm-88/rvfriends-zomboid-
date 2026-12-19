@@ -6,6 +6,31 @@
   - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
   - The minimap gets the RVF frame, with your two nearest map notes (distance and direction) under it
   - Each piece can be switched off in Options, Mods, RVF UI. Nothing to do: the app updates RVFUI for you. It hasn't been played yet, so tell Trevor what looks wrong
+2026.12.19.6  Elves, implants and the Body tab
+  - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you
+  - Four elf lineages to pick as a character trait: High Elf (7 points), Wood Elf (6), Dark Elf (6) and Half-Elf (3). All have Keen Hearing and Cat's Eyes; each lineage adds its own gifts (High: needs less sleep, fast learner and reader; Wood: outdoorsman and herbalist; Dark: inconspicuous)
+  - Elves grow through genetics levels with time outdoors (Half-Elves stop at 5, at half strength): food and water last longer, panic rises slower, and new traits come at set levels. At level 5 a full elf picks a path for life, such as Bladesinger (twice the long blade XP) or Warden (twice the archery, foraging and trapping XP)
+  - Each full lineage has a price instead of Prone to Illness: High Elves grow sad after 8 hours indoors, Wood Elves are worn down by heavy metal armour, Dark Elves are bothered by bright daylight unless they wear glasses
+  - Reverie: an elf can rest awake (right-click the ground). It takes away tiredness while you sit still and ends if you move or a zombie comes close
+  - Elves can't take implants or grafts. Half-Elves and humans can
+  - 9 implants turn up in hospitals, labs and army storage: optic implant, neural regulator, synthetic heart, respirator lungs, filtration liver, spinal dampener, and elven ear, elven eye and regenerative grafts. Right-click one to install it on yourself or a friend next to you. You need a scalpel and a suture needle, or a surgical kit; disinfectant or alcohol wipes keep the wound clean. First Aid raises the chance, and a failed operation leaves a deep wound
+  - Machine implants run on power: right-click a battery to charge them. Grown grafts take three days to settle and can be rejected on the way
+  - Body capacity: Fitness and Strength set how much your body can carry (2 per level of each). Every implant uses some, a cyber limb from The Only Cure+ uses 3. Going over is allowed but brings stress, pain flare-ups and more graft rejection
+  - Implants come in tiers: Crude (works at 60%), Medical (90%), Military (115%, army storage) and Prototype (140%, labs and army). The tier shows in the item's name and in the install tooltip
+  - The Body tab shows nine bars for how your body works (sight, hearing, breathing, blood pumping, filtering, digestion, moving, manipulation, consciousness), from your wounds, missing limbs, prostheses and implants
+  - Turn single implants off to save power, fix them with an Implant Repair Kit (army and electronics stores) and take Anti-Rejection Pills (pharmacies and hospitals) while a graft settles
+  - The Body tab shows a shaded human figure with Skin, Bones and Organs views: wounds glow where they are (bleeding pulses red, broken bones show on the skeleton), implants glow on their organ. Hover a glow for the details, click to pin them, use the wheel to zoom and drag to move
+  - Right-click the ground, Body and implants: a Body tab with every organ, sense and limb (limbs from The Only Cure+) and an Implants and Genetics tab with your heritage, level, implants, their power and a Remove button
+  - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
+2026.12.19.5  Every gun up to the Guns of Marz standard: magazines, fire rates, sights and rails
+  - You need this update to join: our new mod RVFMarz is on the server list, and the app installs it for you
+  - The Service Rifle, the Mythic Inferno and the Mythic Phantom only took the game's own 5.56 and 9mm clips, which Guns of Marz swaps for its own magazines as they spawn, so no spare magazine ever fit. They now take the Marz STANAG and M92FS magazines too
+  - Guns that had no fire rate now fire like their Guns of Marz twin: the Service Rifle and A-Life's service rifle like the M16A1 (800 a minute), A-Life's JS-5 like the MP5, A-Life's M60 like Marz's M60, the RPG Expanded mythic guns and three black powder guns like their nearest Marz gun. Their single fire is one shot per click, as on Marz guns
+  - The Service Rifle (it was in every rifle case), the XM556 minigun and the black powder guns no longer lie loose in gun lists: they come as kits with magazines or their own ammo through Marz's gun spawners, like Marz's own guns, so they are rarer
+  - A-Life survivors who would carry A-Life's JS-5 or service rifle get a Marz MP5 or M16 instead
+  - Sights up on the Fallout and black powder guns now looks down their own sights. Recoil & ADS couldn't measure those models and aimed them on a guess; the rear and front sight of all 48 were measured on each model and handed to it
+  - 21 long guns (the Fallout rifles, SMGs and shotguns, the Service Rifle and the Mythic Inferno) take the Guns of Marz Picatinny rail, and on the rail any of its 14 red dots, holo sights and scopes, the same way a Marz gun does
+  - Checked against the real gun mods' files outside the game and not played yet, so tell Trevor if a gun won't take a magazine or a sight sits wrong
 2026.12.19.4  The RVF inventory on Tab
   - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
   - Press Tab for the RVF inventory: category tabs across the top (Weapons, Ammo and mags, Wear, Food and drink, Medical, Tools, Materials, Books, Other) with how many stacks each has, a Starred tab for what you star, a search box, and what's around you on the left next to what you carry on the right
