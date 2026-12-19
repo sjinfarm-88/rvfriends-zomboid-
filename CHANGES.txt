@@ -1,9 +1,15 @@
-2026.12.19.12  RVF Body: 20 more implants, power sources, faulty implants
+2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them
   - 20 more implants and grafts: zoom optic, threat lens (warns of zombies close behind you), audio enhancer, noise dampener, memory chip, pain editor, second heart (heals you once when your health falls very low), toxin filter, dialysis kidneys, bio stomach, nutrient sac, load spine (carry 3 more), subdermal armour (bite and scratch protection on the torso), barkskin graft, bone lacing (fractures heal twice as fast), clotting nanites, marrow graft, and three power sources in a new power slot: the kinetic core charges your implants while you walk, the metabolic cell from food (you get hungrier), the charge port near a running generator or in a car with the engine on
   - Faulty implants: a failed operation can still seat a machine implant, and crude parts can come out faulty, with a power leak, painful twitches or static loud enough to draw zombies. A repair kit fixes the fault at Electrical 4
   - Soaked through, machine implants lose charge and can short out, so keep a coat on in the rain (a sandbox switch turns this off)
   - The character creator can start a character with implants, within body capacity (sandbox switch, on by default)
+  - Blood: everyone has 5 litres and a blood type (see the Body tab). Bleeding drains it, food and water refill it. Low blood makes you tired and weak, and very low blood can make you black out
+  - Give blood: right-click an Empty Blood Bag (hospitals, clinics, army medical) to draw 450 ml from yourself or a friend, then right-click the full bag to give a transfusion. The wrong blood type makes the patient very sick: O- can go to anyone, AB+ can take any type
+  - Heavy hits to the chest or belly can bruise an organ (heart, lungs, liver, kidneys, stomach). It weakens that part of the body until it heals, which takes days. An implant in that slot takes the hit instead
+  - A hard blow to the head, a car crash or a bad fall gives a concussion for some hours: tired, stressed, less clear-headed. The neural regulator halves it
+  - Shock blackouts: very low blood or a huge hit knocks you down and the screen goes dark for a minute (sandbox switches for on and off and for the length)
+  - New moodles for blood loss, concussion, graft rejection, low implant power and implant overload
   - Checked outside the game and not played yet, so tell Trevor if something looks wrong
 2026.12.19.6  Elves, implants and the Body tab
   - You need this update to join: our new mod RVFBody is on the server list, and the app installs it for you

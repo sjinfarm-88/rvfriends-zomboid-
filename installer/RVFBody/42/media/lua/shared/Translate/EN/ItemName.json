@@ -30,5 +30,7 @@
   "RVFBody.KineticCore": "Kinetic Core",
   "RVFBody.MetabolicCell": "Metabolic Cell",
   "RVFBody.ChargePort": "Charge Port",
-  "RVFBody.SubdermalPlating": "Subdermal Plating"
+  "RVFBody.SubdermalPlating": "Subdermal Plating",
+  "RVFBody.BloodBagEmpty": "Empty Blood Bag",
+  "RVFBody.BloodBag": "Blood Bag"
 }

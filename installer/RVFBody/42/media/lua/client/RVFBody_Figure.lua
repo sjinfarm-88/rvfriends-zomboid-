@@ -95,6 +95,12 @@ function RVFBodyFigure:collect(rec, limbs)
                 layers = SLOT_LAYERS[slotId] or { organs = true, auto = true } })
         end
     end
+    for organ, dmg in pairs(rec.organs or {}) do
+        if SLOT_AT[organ] and not rec.slots[organ] then
+            table.insert(out, { at = SLOT_AT[organ], colour = COLOURS.wound, title = getText("UI_rvfbody_slot_" .. organ),
+                lines = { getText("UI_rvfbody_stateBruised", tostring(math.floor(dmg + 0.5)) .. "%") }, layers = { organs = true, auto = true } })
+        end
+    end
     return out
 end
 

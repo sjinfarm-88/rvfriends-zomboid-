@@ -45,6 +45,8 @@ function S.record(p)
     end
     rec.seen = hours
     rec.heritage = B.heritageOf(p)
+    rec.organs = rec.organs or {}
+    rec.blood = rec.blood or { ml = B.BLOOD_FULL, type = B.rollBloodType(ZombRand(100)) }
     return rec
 end
 
@@ -416,6 +418,122 @@ local function bodyTick(p, rec, fx)
     return S.secondHeart(p, rec) or changed
 end
 
+local BLEED_ML = 4
+local DEEP_BLEED_ML = 8
+local REFILL_ML = 2
+local REFILL_MAX_NEED = 0.6
+local ORGAN_HIT = 20
+local ORGAN_HIT_CHANCE = 50
+local HEAD_HIT = 15
+local HUGE_HIT = 40
+local CONCUSSION_HOURS = { 4, 8 }
+local BLACKOUT_COOLDOWN_HOURS = 0.5
+local ORGANS_OF = { Torso_Upper = { "heart", "lungs" }, Torso_Lower = { "liver", "kidneys", "stomach" } }
+local lastHealth = {}
+
+function S.blackout(p, rec)
+    if not B.sandboxOn("Blackouts") then return false end
+    local now = getGameTime():getWorldAgeHours()
+    if (rec.blackoutAt or -1) + BLACKOUT_COOLDOWN_HOURS > now then return false end
+    rec.blackoutAt = now
+    local secs = B.sandbox("BlackoutSeconds", 60)
+    if B.isSingle() then
+        if B.Client and B.Client.blackout then B.Client.blackout(p, secs) end
+    else
+        sendServerCommand(p, B.MODULE, "blackout", { secs = secs })
+    end
+    return true
+end
+
+function S.concuss(p, rec)
+    local hours = CONCUSSION_HOURS[1] + ZombRand(CONCUSSION_HOURS[2] - CONCUSSION_HOURS[1] + 1)
+    local brain = rec.slots.brain
+    if brain and brain.item == "RVFBody.NeuralRegulator" and B.isWorking(brain) then hours = hours / 2 end
+    rec.concussion = math.max(rec.concussion or 0, getGameTime():getWorldAgeHours() + hours)
+    S.tell(p, "UI_rvfbody_concussed", false)
+end
+
+local function bloodMinute(p, rec, fx, st, bits)
+    local b = rec.blood
+    local before = b.ml
+    local parts = p:getBodyDamage():getBodyParts()
+    local loss = 0
+    for i = 0, parts:size() - 1 do
+        local part = parts:get(i)
+        if part:bleeding() and not part:bandaged() then loss = loss + (part:isDeepWounded() and DEEP_BLEED_ML or BLEED_ML) end
+    end
+    if loss > 0 then
+        b.ml = math.max(0, b.ml - loss)
+    elseif b.ml < B.BLOOD_FULL and st:get(CharacterStat.HUNGER) < REFILL_MAX_NEED and st:get(CharacterStat.THIRST) < REFILL_MAX_NEED then
+        b.ml = math.min(B.BLOOD_FULL, b.ml + REFILL_ML * (1 + (fx.bloodRegen or 0)))
+    end
+    local pct = B.bloodPct(rec)
+    if pct < 0.85 then addStat(st, bits, "ENDURANCE", -0.001) end
+    if pct < 0.7 then addStat(st, bits, "FATIGUE", 0.001) end
+    if pct < 0.4 and ZombRand(100) < 25 or pct < 0.55 and ZombRand(100) < 5 then S.blackout(p, rec) end
+    return b.ml ~= before
+end
+
+local function hitMinute(p, rec)
+    local u = user(p)
+    local seen = lastHealth[u] or {}
+    lastHealth[u] = seen
+    local changed = false
+    for _, name in ipairs({ "Head", "Torso_Upper", "Torso_Lower" }) do
+        local part = p:getBodyDamage():getBodyPart(BodyPartType[name])
+        local h = part and part:getHealth() or 100
+        local drop = (seen[name] or h) - h
+        seen[name] = h
+        if drop >= HUGE_HIT and S.blackout(p, rec) then changed = true end
+        if name == "Head" and drop >= HEAD_HIT and not (part:bitten() or part:scratched() or part:isCut()) then
+            S.concuss(p, rec)
+            changed = true
+        elseif ORGANS_OF[name] and drop >= ORGAN_HIT and ZombRand(100) < ORGAN_HIT_CHANCE then
+            local list = ORGANS_OF[name]
+            local organ = list[ZombRand(#list) + 1]
+            local entry = rec.slots[organ]
+            if entry then
+                entry.cond = clamp((entry.cond or 100) - drop / 2, 0, 100)
+            else
+                rec.organs[organ] = clamp((rec.organs[organ] or 0) + drop, 0, 100)
+                S.tell(p, "UI_rvfbody_organHurt", false, getText("UI_rvfbody_slot_" .. organ))
+            end
+            changed = true
+        end
+    end
+    return changed
+end
+
+local function organMinute(rec, st, bits)
+    local o = rec.organs
+    if ((o.heart or 0) >= 50 and not rec.slots.heart) or ((o.lungs or 0) >= 50 and not rec.slots.lungs) then addStat(st, bits, "ENDURANCE", -0.002) end
+    if ((o.liver or 0) >= 50 and not rec.slots.liver) or ((o.kidneys or 0) >= 50 and not rec.slots.kidneys) then addStat(st, bits, "FOOD_SICKNESS", 0.3) end
+    if rec.concussion then
+        if rec.concussion <= getGameTime():getWorldAgeHours() then
+            rec.concussion = nil
+            return true
+        end
+        addStat(st, bits, "FATIGUE", 0.0015)
+        addStat(st, bits, "STRESS", 0.001)
+    end
+    return false
+end
+
+function S.healthMinute(p, rec, fx)
+    local st, bits = p:getStats(), {}
+    local changed = bloodMinute(p, rec, fx, st, bits)
+    changed = hitMinute(p, rec) or changed
+    changed = organMinute(rec, st, bits) or changed
+    syncStats(p, bits)
+    return changed
+end
+
+local function organHour(rec)
+    for organ, dmg in pairs(rec.organs) do
+        rec.organs[organ] = dmg > 1 and dmg - 1 or nil
+    end
+end
+
 local function everyMinute()
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
@@ -427,12 +545,22 @@ local function everyMinute()
         syncStats(p, bits)
         local changed, fx = S.refresh(p, rec)
         if next(rec.slots) and bodyTick(p, rec, fx) then changed = true end
+        if S.healthMinute(p, rec, fx) then changed = true end
         if changed or ended or rec.reverie then S.save(user(p), rec) end
     end
 end
 
+local CRASH_HIT = 10
+local CONCUSSING = { CARHITDAMAGE = true, FALLDOWN = true }
+
 local function onPlayerGetDamage(character, damageType, damage)
-    if not instanceof(character, "IsoPlayer") or character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
+    if not instanceof(character, "IsoPlayer") then return end
+    if CONCUSSING[damageType] and (damage or 0) >= CRASH_HIT then
+        local rec = S.record(character)
+        S.concuss(character, rec)
+        S.save(user(character), rec)
+    end
+    if character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
     S.secondHeart(character, S.record(character))
 end
 
@@ -628,6 +756,7 @@ local function everyHour()
         end
         if over > 0 then overloadHour(p, rec, over) end
         metabolicHour(p, rec)
+        organHour(rec)
         addGenes(p, rec, speed)
         local h = B.heritages[rec.heritage]
         if h and h.drawback == "fading" then fadingHour(p, rec) end
@@ -796,6 +925,50 @@ function RVFBody_OnAntiRejection(item, character)
     rec.antiRej = getGameTime():getWorldAgeHours() + ANTI_REJECTION_HOURS
     S.tell(character, "UI_rvfbody_antiRejection", true)
     S.save(user(character), rec)
+end
+
+local DRAW_MIN_PCT = 0.8
+local REACTION_SICKNESS = 40
+
+function S.drawBlood(surgeon, patient, bag)
+    local rec = S.record(patient)
+    if not bag or bag:getType() ~= B.BLOOD_BAG_EMPTY_TYPE or B.bloodPct(rec) < DRAW_MIN_PCT then
+        S.tell(surgeon, "UI_rvfbody_cantDraw", false)
+        return false
+    end
+    rec.blood.ml = rec.blood.ml - B.BLOOD_BAG_ML
+    takeItem(surgeon, bag)
+    local inv = surgeon:getInventory()
+    local full = inv:AddItem(B.BLOOD_BAG_FULL_TYPE)
+    if full then
+        full:getModData().RVFBodyBloodType = rec.blood.type
+        full:setName(getItemNameFromFullType(B.BLOOD_BAG_FULL_TYPE) .. " (" .. rec.blood.type .. ")")
+        full:setCustomName(true)
+        if isServer() then sendAddItemToContainer(inv, full) end
+    end
+    addXp(surgeon, Perks.Doctor, 5)
+    S.tell(patient, "UI_rvfbody_bloodDrawn", true, rec.blood.type)
+    S.save(user(patient), rec)
+    return true
+end
+
+function S.transfuse(surgeon, patient, bag)
+    local donor = bag and bag:getFullType() == B.BLOOD_BAG_FULL_TYPE and bag:getModData().RVFBodyBloodType
+    if not donor then return false end
+    local rec = S.record(patient)
+    takeItem(surgeon, bag)
+    addXp(surgeon, Perks.Doctor, 5)
+    if B.canGiveBlood(donor, rec.blood.type) then
+        rec.blood.ml = math.min(B.BLOOD_FULL, rec.blood.ml + B.BLOOD_BAG_ML)
+        S.tell(patient, "UI_rvfbody_transfused", true, donor)
+    else
+        local st, bits = patient:getStats(), {}
+        addStat(st, bits, "FOOD_SICKNESS", REACTION_SICKNESS)
+        syncStats(patient, bits)
+        S.tell(patient, "UI_rvfbody_transfusionReaction", false, donor)
+    end
+    S.save(user(patient), rec)
+    return true
 end
 
 B.START_WINDOW_HOURS = 1

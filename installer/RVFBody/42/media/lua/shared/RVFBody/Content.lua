@@ -89,6 +89,8 @@ cyber("RVFBody.ChargePort", { slot = "power", drain = 0, load = 2, source = "por
 B.FAULTS = { "leak", "twitch", "static" }
 
 B.REPAIR_KIT_TYPE = "ImplantRepairKit"
+B.BLOOD_BAG_EMPTY_TYPE = "BloodBagEmpty"
+B.BLOOD_BAG_FULL_TYPE = "RVFBody.BloodBag"
 B.ANTI_REJECTION_TYPE = "AntiRejectionPills"
 
 local COMMON_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }

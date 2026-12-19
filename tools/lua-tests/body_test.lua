@@ -43,6 +43,7 @@ function ZombRand(n) return table.remove(rolls, 1) or 0 end
 function ZombRandFloat(a, b) return b end
 local said = {}
 function getText(k, a) return k .. (a and ("(" .. a .. ")") or "") end
+function sendServerCommand() error("server command in SP") end
 HaloTextHelper = { addGoodText = function(p, t) table.insert(said, "+" .. t) end, addBadText = function(p, t) table.insert(said, "-" .. t) end }
 function getItemNameFromFullType(t) return t end
 local xp = 0
@@ -55,6 +56,8 @@ local function part(name)
         getFractureTime = function(s) return s.frac end, setFractureTime = function(s, v) s.frac = v end,
         getBleedingTime = function(s) return s.bleed end, setBleedingTime = function(s, v) s.bleed = v end, setBleeding = function() end,
         AddHealth = function(s, v) s.health = s.health + v end,
+        bleeding = function(s) return s.bleedOn == true end, bandaged = function(s) return s.band == true end, isDeepWounded = function(s) return s.deep end,
+        bitten = function() return false end, scratched = function() return false end, isCut = function(s) return s.cut end,
         getAdditionalPain = function(s) return s.pain end, setAdditionalPain = function(s, v) s.pain = v end,
         setCut = function(s, v) s.cut = v end, generateDeepWound = function(s) s.deep = true end,
         setInfectedWound = function(s, v) s.infected = v end, getWoundInfectionLevel = function(s) return s.lvl end,
@@ -438,6 +441,107 @@ fire("EveryOneMinute")
 check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn == 0, "plating taken off with the implant")
 
 check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
+
+
+local G = makePlayer("gil", {})
+cur = G
+rolls = { 0 }
+local gr = B.Server.record(G)
+check(gr.blood.ml == 5000 and gr.blood.type == "O+", "new record: 5 litres of blood and a blood type")
+fire("EveryOneMinute")
+G.parts.Torso_Lower.bleedOn = true
+fire("EveryOneMinute")
+check(gr.blood.ml == 4996, "one bleeding wound loses 4 ml a minute")
+G.parts.Torso_Lower.deep = true
+fire("EveryOneMinute")
+check(gr.blood.ml == 4988, "a deep wound loses 8 ml a minute")
+G.parts.Torso_Lower.band = true
+G.stats.HUNGER, G.stats.THIRST = 0.2, 0.2
+fire("EveryOneMinute")
+check(gr.blood.ml == 4990, "bandaged: no loss, blood refills 2 ml a minute when fed and watered")
+gr.slots.blood = { item = "RVFBody.MarrowGraft", cond = 100, settle = 100, q = 1 }
+fire("EveryOneMinute")
+check(gr.blood.ml == 4994, "marrow graft doubles the refill")
+gr.slots.blood = nil
+G.parts.Torso_Lower.bleedOn, G.parts.Torso_Lower.deep, G.parts.Torso_Lower.band = false, false, false
+
+gr.blood.ml = 3000
+G.stats.ENDURANCE, G.stats.FATIGUE = 0.5, 0
+fire("EveryOneMinute")
+check(G.stats.ENDURANCE < 0.5 and G.stats.FATIGUE > 0, "60% blood: endurance drains, tiredness grows")
+check(math.abs(B.capacities(G, gr, nil).pumping - 100 * gr.blood.ml / 5000 / 0.8) < 1e-6, "low blood lowers blood pumping")
+gr.blood.ml = 5000
+
+rolls = { 0, 0 }
+G.parts.Torso_Upper.health = 70
+fire("EveryOneMinute")
+check(gr.organs.heart == 30, "a 30 point hit to the chest bruises the heart")
+check(math.abs(B.capacities(G, gr, nil).pumping - 70 * (1 - 0.6 * 0.3)) < 1e-6, "bruised heart: pumping 82% of the hurt chest's 70%")
+fire("EveryHours")
+check(gr.organs.heart == 29, "organs heal 1 a hour")
+gr.slots.lungs = { item = "RVFBody.RespiratorLungs", cond = 100, power = 50, tier = "medical", q = 1 }
+rolls = { 0, 1 }
+G.parts.Torso_Upper.health = 40
+fire("EveryOneMinute")
+check(gr.slots.lungs.cond == 85 and gr.organs.lungs == nil, "a hit on an implant slot wears the implant instead")
+gr.slots.lungs = nil
+G.parts.Torso_Upper.health = 100
+fire("EveryOneMinute")
+
+rolls = { 0 }
+G.parts.Head.health = 80
+fire("EveryOneMinute")
+check(gr.concussion == 100 + 4, "a 20 point blow to the head: concussion for 4 to 8 hours")
+gr.concussion = nil
+gr.slots.brain = { item = "RVFBody.NeuralRegulator", cond = 100, power = 50, tier = "medical", q = 1 }
+rolls = { 0 }
+G.parts.Head.health = 60
+fire("EveryOneMinute")
+check(gr.concussion == 100 + 2, "neural regulator halves a concussion")
+gr.slots.brain = nil
+G.parts.Head.health = 100
+fire("EveryOneMinute")
+gr.concussion = nil
+rolls = { 0 }
+fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
+check(gr.concussion == 104, "a car crash concusses")
+gr.concussion = nil
+
+gr.blackoutAt = nil
+check(B.Server.blackout(G, gr) and not B.Server.blackout(G, gr), "blackout, then not again within half an hour")
+gr.blackoutAt = nil
+SandboxVars.RVFBody.Blackouts = false
+check(not B.Server.blackout(G, gr), "sandbox switch turns blackouts off")
+SandboxVars.RVFBody.Blackouts = nil
+
+check(B.canGiveBlood("O-", "AB+") and B.canGiveBlood("B+", "AB+") and B.canGiveBlood("A-", "A+"), "blood types: O- to anyone, B+ to AB+, A- to A+")
+check(not B.canGiveBlood("A+", "A-") and not B.canGiveBlood("A-", "B+") and not B.canGiveBlood("AB-", "O-"), "blood types: no A+ to A-, A- to B+, AB- to O-")
+check(B.rollBloodType(37) == "O+" and B.rollBloodType(38) == "A+" and B.rollBloodType(99) == "AB-", "blood type rolls follow the table")
+
+local bagE = item("RVFBody.BloodBagEmpty"); table.insert(G.inv, bagE)
+check(B.Server.drawBlood(G, G, bagE) and gr.blood.ml == 4550, "drawing blood takes 450 ml")
+local full
+for _, it in ipairs(G.inv) do if it.ft == "RVFBody.BloodBag" then full = it end end
+check(full and full.md.RVFBodyBloodType == "O+" and full.name == "RVFBody.BloodBag (O+)", "the bag carries the donor's type")
+local R = makePlayer("rae", {})
+cur = R
+rolls = { 38 }
+local rr = B.Server.record(R)
+rr.blood.ml = 3000
+cur = G
+check(B.Server.transfuse(G, R, full) and rr.blood.ml == 3450, "O+ blood into A+: 450 ml more")
+local bad = item("RVFBody.BloodBag"); bad.md.RVFBodyBloodType = "B+"; table.insert(G.inv, bad)
+R.stats.FOOD_SICKNESS = 0
+check(B.Server.transfuse(G, R, bad) and rr.blood.ml == 3450 and R.stats.FOOD_SICKNESS == 40, "B+ into A+: no blood, a bad reaction")
+gr.blood.ml = 3500
+check(not B.Server.drawBlood(G, G, item("RVFBody.BloodBagEmpty")), "no drawing below 80% blood")
+
+MF = { createMoodle = function() end, getMoodle = function() return nil end }
+dofile(ROOT .. "/media/lua/client/RVFBody_Moodles.lua")
+gr.blood.ml = 2000; gr.concussion = 103
+gr.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, power = 5, tier = "medical", q = 1 }
+local lv = B.Moodles.levels(G, gr)
+check(lv.RVFBloodLoss == 4 and lv.RVFConcussion == 2 and lv.RVFLowPower == 2 and lv.RVFOverload == 0 and lv.RVFRejection == 0, "moodle levels: bleeding out, concussion, low power")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

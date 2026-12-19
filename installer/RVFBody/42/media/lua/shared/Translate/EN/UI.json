@@ -213,5 +213,19 @@
   "UI_rvfbody_threatBehind": "Threat lens: %1 behind you",
   "UI_rvfbody_source_walk": "Charges your implants while you walk",
   "UI_rvfbody_source_food": "Charges your implants from food each hour",
-  "UI_rvfbody_source_port": "Charges near a running generator or engine"
+  "UI_rvfbody_source_port": "Charges near a running generator or engine",
+  "UI_rvfbody_concussed": "Concussion",
+  "UI_rvfbody_organHurt": "Your %1 took a heavy blow",
+  "UI_rvfbody_blackout": "You black out",
+  "UI_rvfbody_cantDraw": "Too little blood to give",
+  "UI_rvfbody_bloodDrawn": "Gave a bag of %1 blood",
+  "UI_rvfbody_transfused": "Transfusion of %1 blood",
+  "UI_rvfbody_transfusionReaction": "%1 blood: the body fights it",
+  "UI_rvfbody_drawBlood": "Draw blood from",
+  "UI_rvfbody_giveBlood": "Give transfusion to",
+  "UI_rvfbody_stateBruised": "Bruised, %1",
+  "UI_rvfbody_bloodHead": "Blood and organs",
+  "UI_rvfbody_bloodLine": "Blood type %1, %2 ml",
+  "UI_rvfbody_organLine": "%1 bruised: %2",
+  "UI_rvfbody_concussionLine": "Concussion, about %1 more hours"
 }

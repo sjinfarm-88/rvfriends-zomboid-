@@ -57,8 +57,34 @@ function B.key(username)
 end
 
 function B.newRecord()
-    return { v = B.VERSION, heritage = "human", genes = { level = 1, xp = 0 }, slots = {}, granted = {} }
+    return { v = B.VERSION, heritage = "human", genes = { level = 1, xp = 0 }, slots = {}, granted = {}, organs = {} }
 end
+
+B.BLOOD_FULL = 5000
+B.BLOOD_BAG_ML = 450
+B.BLOOD_TYPES = { { "O+", 38 }, { "A+", 34 }, { "B+", 9 }, { "AB+", 3 }, { "O-", 7 }, { "A-", 6 }, { "B-", 2 }, { "AB-", 1 } }
+
+function B.rollBloodType(roll)
+    for _, t in ipairs(B.BLOOD_TYPES) do
+        if roll < t[2] then return t[1] end
+        roll = roll - t[2]
+    end
+    return "O+"
+end
+
+function B.canGiveBlood(donor, recipient)
+    local dABO, dRh = donor:sub(1, -2), donor:sub(-1)
+    local rABO, rRh = recipient:sub(1, -2), recipient:sub(-1)
+    if dRh == "+" and rRh == "-" then return false end
+    return dABO == "O" or dABO == rABO or rABO == "AB"
+end
+
+function B.bloodPct(rec)
+    return (rec.blood and rec.blood.ml or B.BLOOD_FULL) / B.BLOOD_FULL
+end
+
+B.ORGANS = { heart = "pumping", lungs = "breathing", liver = "filtering", kidneys = "filtering", stomach = "digestion" }
+B.ORGAN_LOSS = 0.6
 
 local traitCache = {}
 function B.trait(id)
@@ -318,6 +344,13 @@ function B.capacities(player, rec, limbs)
             out[cap] = 100 * f
         end
     end
+    for organ, cap in pairs(B.ORGANS) do
+        local dmg = rec.organs and rec.organs[organ] or 0
+        if dmg > 0 and not rec.slots[organ] then out[cap] = out[cap] * (1 - B.ORGAN_LOSS * dmg / 100) end
+    end
+    local blood = math.min(1, B.bloodPct(rec) / 0.8)
+    out.pumping = out.pumping * blood
+    out.consciousness = out.consciousness * math.min(1, B.bloodPct(rec) / 0.6) * (rec.concussion and 0.7 or 1)
     local h = B.heritages[rec.heritage]
     for cap, v in pairs(h and h.capacity or {}) do out[cap] = out[cap] + v end
     for _, entry in pairs(rec.slots) do

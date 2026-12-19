@@ -360,4 +360,24 @@ module RVFBody
         WorldRender = false,
         hidden = true,
     }
+
+    item BloodBagEmpty
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_BloodBagEmpty,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BloodBagEmpty,
+    }
+
+    item BloodBag
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFBody_BloodBag,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BloodBag,
+    }
 }

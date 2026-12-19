@@ -67,3 +67,19 @@ option RVFBody.WaterShorts {
     page = RVFBody,
     translation = RVFBody_WaterShorts,
 }
+
+option RVFBody.Blackouts {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_Blackouts,
+}
+
+option RVFBody.BlackoutSeconds {
+    type = integer,
+    default = 60,
+    min = 10,
+    max = 120,
+    page = RVFBody,
+    translation = RVFBody_BlackoutSeconds,
+}

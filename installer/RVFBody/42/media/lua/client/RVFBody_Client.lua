@@ -25,10 +25,46 @@ local function hello(playerIndex, player)
     ModData.request(B.key(player:getUsername()))
 end
 
+RVFBodyBlackout = ISUIElement:derive("RVFBodyBlackout")
+
+function RVFBodyBlackout:render()
+    local t = (getTimestampMs() - self.start) / 1000
+    local fade = 2
+    local a = math.min(1, t / fade, (self.secs - t) / fade)
+    self:drawRect(0, 0, self.width, self.height, math.max(0, math.min(0.97, a)), 0, 0, 0)
+    if t >= self.secs then
+        self.player:setBlockMovement(false)
+        self:removeFromUIManager()
+        C.blackoutUI = nil
+    end
+end
+
+function C.blackout(player, secs)
+    if not player or player:isDead() or C.blackoutUI then return end
+    if not player:getVehicle() then
+        player:setBumpType("stagger")
+        player:setVariable("BumpDone", false)
+        player:setVariable("BumpFall", true)
+        player:setVariable("BumpFallType", "pushedFront")
+    end
+    player:setBlockMovement(true)
+    local ui = RVFBodyBlackout:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
+    ui.player, ui.secs, ui.start = player, math.max(5, secs or 60), getTimestampMs()
+    ui:initialise()
+    ui:addToUIManager()
+    C.blackoutUI = ui
+    HaloTextHelper.addBadText(player, getText("UI_rvfbody_blackout"))
+end
+
 local function onServerCommand(module, command, args)
-    if module ~= B.MODULE or command ~= "msg" then return end
+    if module ~= B.MODULE then return end
     local p = getPlayer()
     if not p then return end
+    if command == "blackout" then
+        C.blackout(p, args and args.secs)
+        return
+    end
+    if command ~= "msg" then return end
     local text = getText(args.key, args.arg)
     if args.good then HaloTextHelper.addGoodText(p, text) else HaloTextHelper.addBadText(p, text) end
 end
@@ -114,6 +150,16 @@ local function onInventoryMenu(playerIndex, context, items)
                 context:addSubMenu(parent, sub)
                 for _, patient in ipairs(C.nearbyPatients(player)) do
                     surgeryOption(sub, player, patient, item, def.slot, "install", patientName(player, patient))
+                end
+                return
+            end
+            if item:getType() == B.BLOOD_BAG_EMPTY_TYPE or item:getFullType() == B.BLOOD_BAG_FULL_TYPE then
+                local draw = item:getType() == B.BLOOD_BAG_EMPTY_TYPE
+                local parent = context:addOption(getText(draw and "UI_rvfbody_drawBlood" or "UI_rvfbody_giveBlood"))
+                local sub = ISContextMenu:getNew(context)
+                context:addSubMenu(parent, sub)
+                for _, patient in ipairs(C.nearbyPatients(player)) do
+                    sub:addOption(patientName(player, patient), player, C.queueSurgery, patient, item, "blood", draw and "draw" or "transfuse")
                 end
                 return
             end
