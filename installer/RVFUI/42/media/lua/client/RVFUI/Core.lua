@@ -1,0 +1,116 @@
+RVFUI = RVFUI or {}
+local UI = RVFUI
+if UI.registerTab then return end
+
+UI.version = "1.0.0"
+UI.tabs = {}
+UI.byId = {}
+UI.listeners = {}
+
+function UI.log(text)
+    print("[RVFUI] " .. tostring(text))
+end
+
+function UI.registerTab(def)
+    if type(def) ~= "table" or type(def.id) ~= "string" or type(def.create) ~= "function" then
+        UI.log("registerTab needs { id, title, create }")
+        return false
+    end
+    def.title = def.title or def.id
+    def.order = def.order or 100
+    if UI.byId[def.id] then
+        for i = #UI.tabs, 1, -1 do
+            if UI.tabs[i].id == def.id then table.remove(UI.tabs, i) end
+        end
+    end
+    UI.byId[def.id] = def
+    table.insert(UI.tabs, def)
+    table.sort(UI.tabs, function(a, b) return a.order < b.order end)
+    for _, fn in ipairs(UI.listeners) do pcall(fn, def) end
+    return true
+end
+
+function UI.onTabRegistered(fn)
+    table.insert(UI.listeners, fn)
+    for _, def in ipairs(UI.tabs) do pcall(fn, def) end
+end
+
+function UI.visibleTabs(player)
+    local out = {}
+    for _, def in ipairs(UI.tabs) do
+        local show = true
+        if def.isVisible then
+            local ok, v = pcall(def.isVisible, player)
+            show = ok and v ~= false
+        end
+        if show then table.insert(out, def) end
+    end
+    return out
+end
+
+function UI.player()
+    return getSpecificPlayer(0)
+end
+
+function UI.call(def, name, ...)
+    local fn = def and def[name]
+    if type(fn) ~= "function" then return nil end
+    local ok, result = pcall(fn, ...)
+    if not ok then UI.log("tab " .. tostring(def.id) .. " " .. name .. " failed: " .. tostring(result)) end
+    return result
+end
+
+function UI.buildPanel(def, player, x, y, w, h)
+    local ok, panel = pcall(def.create, player, x, y, w, h)
+    if not ok or type(panel) ~= "table" then
+        UI.log("tab " .. def.id .. " failed to build: " .. tostring(panel))
+        return nil
+    end
+    if not panel.javaObject then
+        panel:initialise()
+        panel:instantiate()
+    end
+    return panel
+end
+
+function UI.resizePanel(def, panel, x, y, w, h)
+    panel:setX(x)
+    panel:setY(y)
+    panel:setWidth(w)
+    panel:setHeight(h)
+    UI.call(def, "layout", panel, w, h)
+end
+
+function UI.viewpointView()
+    local legacy = ViewpointUI and ViewpointUI.Legacy
+    return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
+end
+
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = false }
+
+local function readOptions()
+    local api = PZAPI and PZAPI.ModOptions
+    local opts = api and api:getOptions("RVFUI")
+    if not opts then return end
+    local key = opts:getOption("windowKey")
+    local take = opts:getOption("takeOverInventoryKey")
+    if key and key.getValue then UI.options.windowKey = key:getValue() end
+    if take and take.getValue then UI.options.takeOverInventoryKey = take:getValue() == true end
+end
+UI.readOptions = readOptions
+
+if PZAPI and PZAPI.ModOptions then
+    local opts = PZAPI.ModOptions:create("RVFUI", "RVF UI")
+    opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
+    opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", false)
+    opts.apply = function()
+        readOptions()
+        if UI.applyOptions then UI.applyOptions() end
+    end
+end
+
+Events.OnMainMenuEnter.Add(readOptions)
+Events.OnGameStart.Add(function()
+    readOptions()
+    if UI.applyOptions then UI.applyOptions() end
+end)
