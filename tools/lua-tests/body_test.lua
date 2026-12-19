@@ -24,7 +24,7 @@ for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_S
     CharacterStat[n] = { name = n, getMinimumValue = function() return 0 end, getMaximumValue = function() return MAX[n] or 1 end }
 end
 BodyPartType = { Head = "Head", Torso_Upper = "Torso_Upper", Torso_Lower = "Torso_Lower" }
-Perks = { Doctor = "Doctor", LongBlade = "LongBlade", Nimble = "Nimble", SmallBlade = "SmallBlade", Sneak = "Sneak" }
+Perks = { Doctor = "Doctor", Fitness = "Fitness", Strength = "Strength", Electricity = "Electricity", LongBlade = "LongBlade", Nimble = "Nimble", SmallBlade = "SmallBlade", Sneak = "Sneak" }
 ItemTag = { HAS_METAL = "hasmetal" }
 ItemBodyLocation = { EYES = "Eyes" }
 local multipliers = {}
@@ -51,26 +51,29 @@ function getGameTime() return { getWorldAgeHours = function() return 100 end } e
 function getNumActivePlayers() return 1 end
 
 local function part(name)
-    return { name = name, pain = 0, cut = false, deep = false, infected = false, lvl = 0,
+    return { name = name, pain = 0, health = 100, getHealth = function(s) return s.health end, getFractureTime = function() return 0 end, cut = false, deep = false, infected = false, lvl = 0,
         getAdditionalPain = function(s) return s.pain end, setAdditionalPain = function(s, v) s.pain = v end,
         setCut = function(s, v) s.cut = v end, generateDeepWound = function(s) s.deep = true end,
         setInfectedWound = function(s, v) s.infected = v end, getWoundInfectionLevel = function(s) return s.lvl end,
         setWoundInfectionLevel = function(s, v) s.lvl = v end }
 end
 local function item(fullType, cond)
-    local it = { ft = fullType, cond = cond or 100, uses = 1, used = 0 }
+    local it = { ft = fullType, cond = cond or 100, uses = 1, used = 0, md = {} }
+    function it:getModData() return self.md end
+    function it:setName(n) self.name = n end
+    function it:setCustomName(v) self.custom = v end
     function it:getFullType() return self.ft end
     function it:getType() return self.ft:gsub("^.-%.", "") end
     function it:getCondition() return self.cond end
     function it:setCondition(c) self.cond = c end
-    function it:UseAndSync() self.used = self.used + 1 end
+    function it:UseAndSync() self.used = self.used + 1; self.uses = self.uses - 0.25 end
     function it:getCurrentUsesFloat() return self.uses end
     function it:getContainer() return nil end
     return it
 end
 local function makePlayer(nameStr, traits)
     local p = { traits = {}, stats = { HUNGER = 0.2, THIRST = 0.2, PANIC = 0, ENDURANCE = 0.4, STRESS = 0.1, FOOD_SICKNESS = 10, POISON = 0, INTOXICATION = 0 },
-        parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true, x = 10.5, y = 10.5, worn = {} }
+        parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true, x = 10.5, y = 10.5, worn = {}, perks = {} }
     for _, t in ipairs(traits or {}) do p.traits[CharacterTrait.get(t)] = true end
     function p:getUsername() return nameStr end
     function p:isDead() return false end
@@ -85,7 +88,7 @@ local function makePlayer(nameStr, traits)
         getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end } end
     function p:getBodyDamage() local s = self; return { getBodyPart = function(_, k) return s.parts[k] end,
         getBodyParts = function() local l = {}; for _, v in pairs(s.parts) do table.insert(l, v) end; return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end
-    function p:getPerkLevel() return self.doctor end
+    function p:getPerkLevel(perk) return self.perks[perk] or self.doctor end
     function p:isOutside() return self.outside end
     function p:getInventory() local s = self; return {
         getFirstTypeRecurse = function(_, t) for _, it in ipairs(s.inv) do if it:getType() == t then return it end end end,
@@ -245,10 +248,61 @@ check(rec.slots.skin and rec.slots.skin.settle == 100, "graft settles in 72 hour
 fire("EveryOneMinute")
 check(rec.granted["base:fasthealer"], "settled graft grants Fast Healer")
 
+local function heart(tier, cond)
+    local it = item("RVFBody.SyntheticHeart", cond)
+    if tier then it.md[B.TIER_ITEM_KEY] = tier end
+    return it
+end
+local mil = heart("military"); table.insert(H.inv, mil); table.insert(H.inv, item("Base.SutureNeedle"))
+check(B.itemTier(mil) == "military" and B.itemTier(heart()) == "medical", "tier read from the item, medical when unmarked")
+rolls = { 0, 3 }
+B.Server.operate(H, H, mil, nil, "install")
+rec = ModData.get("RVFBody_sam")
+check(rec.slots.heart and rec.slots.heart.tier == "military", "installed heart keeps its Military tier")
+local fx = B.collect(rec)
+check(math.abs(fx.endurance - 0.003 * 1.15) < 1e-9, "Military heart works at 115%")
+local caps = B.capacities(H, rec, nil)
+check(math.abs(caps.pumping - (100 + 15 * 1.15)) < 1e-9 and caps.sight == 100, "blood pumping 117%, sight 100%")
+H.parts.Torso_Upper.health = 50
+check(math.abs(B.capacities(H, rec, nil).breathing - 50) < 1e-9, "a hurt upper torso halves breathing")
+H.parts.Torso_Upper.health = 100
+
+check(B.Server.toggle(H, "heart") and rec.slots.heart.off, "heart switched off")
+check(B.collect(ModData.get("RVFBody_sam")).endurance == nil, "a switched-off implant does nothing")
+local p0 = ModData.get("RVFBody_sam").slots.heart.power
+fire("EveryHours")
+check(ModData.get("RVFBody_sam").slots.heart.power == p0, "a switched-off implant uses no power")
+B.Server.toggle(H, "heart")
+check(not ModData.get("RVFBody_sam").slots.heart.off, "heart switched back on")
+
+ModData.get("RVFBody_sam").slots.heart.cond = 50
+local kit = item("RVFBody.ImplantRepairKit"); table.insert(H.inv, kit)
+H.perks.Electricity = 2
+check(B.Server.repair(H, "heart") and ModData.get("RVFBody_sam").slots.heart.cond == 50 + 15 + 10 + 6, "repair kit: 15 + 5 x Electrical + 2 x First Aid")
+check(kit.used == 1, "repair uses one charge of the kit")
+
+H.perks.Fitness = 1; H.perks.Strength = 1
+rec = ModData.get("RVFBody_sam")
+check(B.capacity(H) == 4 and B.Server.overCapacity(H, rec) == 8 - 4, "capacity 4, load 8 (heart 6 + graft 2)")
+H.stats.STRESS = 0
+rolls = { 0, 0 }
+fire("EveryHours")
+check(math.abs(H.stats.STRESS - 0.08) < 1e-9, "over capacity by 4: stress +0.08 an hour")
+H.perks.Fitness = nil; H.perks.Strength = nil
+
+RVFBody_OnAntiRejection(item("RVFBody.AntiRejectionPills"), H)
+check(ModData.get("RVFBody_sam").antiRej == 124, "anti-rejection pills last 24 hours")
+
+rolls = { 0 }
+B.Server.operate(H, H, nil, "heart", "remove")
+local back2
+for _, it in ipairs(H.inv) do if it.ft == "RVFBody.SyntheticHeart" and it.md[B.TIER_ITEM_KEY] then back2 = it end end
+check(back2 and back2.md[B.TIER_ITEM_KEY] == "military" and back2.name == "RVFBody.SyntheticHeart (UI_rvfbody_tier_military)", "removed heart keeps its tier and name")
+
 H.hours = 1
 rec = B.Server.record(H)
 check(rec.slots.skin == nil, "new character (hours went back) gets a fresh record")
-check(xp == 85, "First Aid XP for 3 good and 1 failed operations")
+check(xp == 140, "XP: 5 good and 1 failed operations (First Aid) and one repair (Electrical 5)")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

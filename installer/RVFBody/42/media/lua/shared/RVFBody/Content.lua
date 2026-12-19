@@ -13,41 +13,44 @@ B.registerSlot("spine", { group = "torso", part = "Torso_Upper", order = 9 })
 B.registerSlot("skin", { group = "torso", part = "Torso_Lower", order = 10 })
 
 B.registerImplant("RVFBody.OpticImplant", {
-    slot = "eyes", kind = "cyber", drain = 1, wear = 0.02,
+    slot = "eyes", kind = "cyber", drain = 1, wear = 0.02, load = 4, capacity = { sight = 15 },
     traits = { "base:nightvision" },
 })
 B.registerImplant("RVFBody.NeuralRegulator", {
-    slot = "brain", kind = "cyber", drain = 1, wear = 0.02,
+    slot = "brain", kind = "cyber", drain = 1, wear = 0.02, load = 5, capacity = { consciousness = 5 },
     effects = { panicMul = 0.5, stress = 0.002 },
 })
 B.registerImplant("RVFBody.SyntheticHeart", {
-    slot = "heart", kind = "cyber", drain = 2, wear = 0.02,
+    slot = "heart", kind = "cyber", drain = 2, wear = 0.02, load = 6, capacity = { pumping = 15 },
     effects = { endurance = 0.003 },
 })
 B.registerImplant("RVFBody.RespiratorLungs", {
-    slot = "lungs", kind = "cyber", drain = 1, wear = 0.02,
+    slot = "lungs", kind = "cyber", drain = 1, wear = 0.02, load = 4, capacity = { breathing = 15 },
     effects = { enduranceLow = 0.004 },
 })
 B.registerImplant("RVFBody.FiltrationLiver", {
-    slot = "liver", kind = "cyber", drain = 1, wear = 0.02,
+    slot = "liver", kind = "cyber", drain = 1, wear = 0.02, load = 4, capacity = { filtering = 20 },
     effects = { clear = { FOOD_SICKNESS = 2, POISON = 2, INTOXICATION = 1 } },
 })
 B.registerImplant("RVFBody.SpinalDampener", {
-    slot = "spine", kind = "cyber", drain = 1, wear = 0.02,
+    slot = "spine", kind = "cyber", drain = 1, wear = 0.02, load = 5, capacity = { moving = 5 },
     effects = { painRelief = 1 },
 })
 B.registerImplant("RVFBody.ElvenEarGraft", {
-    slot = "ears", kind = "bio", settleHours = 72,
+    slot = "ears", kind = "bio", settleHours = 72, load = 1, capacity = { hearing = 10 },
     traits = { "base:keenhearing" },
 })
 B.registerImplant("RVFBody.ElvenEyeGraft", {
-    slot = "eyes", kind = "bio", settleHours = 72,
+    slot = "eyes", kind = "bio", settleHours = 72, load = 1, capacity = { sight = 10 },
     traits = { "base:eagleeyed" },
 })
 B.registerImplant("RVFBody.RegenerativeGraft", {
-    slot = "skin", kind = "bio", settleHours = 72,
+    slot = "skin", kind = "bio", settleHours = 72, load = 2,
     traits = { "base:fasthealer" },
 })
+
+B.REPAIR_KIT_TYPE = "ImplantRepairKit"
+B.ANTI_REJECTION_TYPE = "AntiRejectionPills"
 
 local COMMON_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }
 
@@ -64,6 +67,7 @@ local function registerElf(id, def)
     def.elven = true
     def.unlocks = unlockList(def.extraUnlocks)
     local strength = def.strength or 1
+    def.capacity = { sight = 10 * strength, hearing = 10 * strength }
     def.atLevel = function(level, branchId)
         local traits = {}
         for _, u in ipairs(def.unlocks) do

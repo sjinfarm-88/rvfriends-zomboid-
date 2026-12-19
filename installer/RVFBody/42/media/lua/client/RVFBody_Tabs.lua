@@ -103,6 +103,7 @@ local function slotState(rec, slotId)
         end
         return name(e.item), COL.bio
     end
+    if e.off then return getText("UI_rvfbody_stateSwitchedOff", name(e.item)), COL.off end
     if not B.isWorking(e) then return getText("UI_rvfbody_stateOff", name(e.item)), COL.off end
     return getText("UI_rvfbody_statePower", name(e.item), pct(e.power)), COL.cyber
 end
@@ -140,9 +141,10 @@ function RVFBodyPanel:drawBody(rec)
         y = y + lh
     end
     y = math.max(y, fy + figH) + 10
+    local limbs = B.tocLimbs(self.player)
+    y = self:drawCapacities(rec, limbs, pad, y, self.width - pad * 2)
     self:text(getText("UI_rvfbody_limbs"), pad, y, COL.natural, FM)
     y = y + fh(FM) + 4
-    local limbs = B.tocLimbs(self.player)
     if not limbs then
         self:text(getText("UI_rvfbody_noToc"), pad, y, COL.dim)
         return y + lh
@@ -161,6 +163,58 @@ function RVFBodyPanel:drawBody(rec)
         y = y + lh
     end
     return y
+end
+
+local function capColour(v)
+    if v >= 100 then return COL.cyber end
+    if v >= 70 then return COL.elf end
+    return COL.bad
+end
+
+function RVFBodyPanel:drawCapacities(rec, limbs, x, y, w)
+    self:text(getText("UI_rvfbody_capacitiesHead"), x, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    local caps = B.capacities(self.player, rec, limbs)
+    local lh = fh(FS) + 4
+    local barX = x + 130
+    local barW = w - 190
+    for _, cap in ipairs(B.CAPACITIES) do
+        local v = caps[cap]
+        self:text(getText("UI_rvfbody_cap_" .. cap), x, y, COL.dim)
+        self:bar(barX, y + 5, barW, v / 150, capColour(v))
+        self:box(barX + barW * 100 / 150, y + 3, 1, 10, COL.natural)
+        self:text(pct(v), barX + barW + 8, y, capColour(v))
+        y = y + lh
+    end
+    return y + 10
+end
+
+function RVFBodyPanel:drawLoad(rec, x, y, w)
+    local used, cap = B.load(rec, B.tocLimbs(self.player)), B.capacity(self.player)
+    local over = used > cap
+    self:text(getText("UI_rvfbody_capacityHead"), x, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    self:text(getText("UI_rvfbody_capacityUsed", tostring(used), tostring(cap)), x + 10, y, over and COL.bad or COL.dim)
+    y = y + fh(FS) + 4
+    self:bar(x + 10, y, w - 20, cap > 0 and used / cap or 1, over and COL.bad or COL.cyber)
+    y = y + 12
+    if over then
+        self:text(getText("UI_rvfbody_capacityOver"), x + 10, y, COL.bad)
+        y = y + fh(FS) + 4
+    end
+    if (rec.antiRej or 0) > getGameTime():getWorldAgeHours() then
+        self:text(getText("UI_rvfbody_antiRejectionOn"), x + 10, y, COL.bio)
+        y = y + fh(FS) + 4
+    end
+    return y + 10
+end
+
+local function onToggle(panel, slotId)
+    B.Client.toggle(panel.player, slotId)
+end
+
+local function onRepair(panel, slotId)
+    B.Client.repair(panel.player, slotId)
 end
 
 local function onRemove(panel, slotId)
@@ -272,6 +326,8 @@ function RVFBodyPanel:drawImplants(rec)
     self:text(getText("UI_rvfbody_tabImplants"), pad, y, COL.natural, FM)
     y = y + fh(FM) + 8
     y = self:drawHeritage(rec, pad, y, w)
+    local h0 = B.heritages[rec.heritage]
+    if not (h0 and h0.noImplants) then y = self:drawLoad(rec, pad, y, w) end
     self:text(getText("UI_rvfbody_installedHead"), pad, y, COL.natural, FM)
     y = y + fh(FM) + 4
     local any, anyCyber = false, false
@@ -290,7 +346,17 @@ function RVFBodyPanel:drawImplants(rec)
             y = y + lh
             self:text(getText("UI_rvfbody_fx_" .. e.item:gsub("^RVFBody%.", "")), pad + 10, y, COL.natural)
             y = y + lh
+            local tier = B.tierOf(def, e.tier)
+            self:text(getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), pct(B.TIERS[tier].eff * 100)), pad + 10, y, COL.dim)
+            y = y + lh
             if def.kind == "cyber" then
+                local bx = pad + 10
+                bx = bx + self:button(getText(e.off and "UI_rvfbody_turnOn" or "UI_rvfbody_turnOff"), bx, y, onToggle, slotId) + 6
+                local kit = self.player:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
+                if kit and kit:getCurrentUsesFloat() > 0 and (e.cond or 0) < 100 then
+                    self:button(getText("UI_rvfbody_repair"), bx, y, onRepair, slotId)
+                end
+                y = y + lh + 8
                 anyCyber = true
                 self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
                 self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)

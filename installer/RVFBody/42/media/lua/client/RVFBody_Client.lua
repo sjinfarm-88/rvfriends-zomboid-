@@ -84,7 +84,19 @@ local function surgeryOption(menu, player, patient, item, slotId, mode, label)
         end
     end
     local chance = B.chance(player, patient, slotId, implantType, tools)
-    toolTip(opt, getText("UI_rvfbody_chance", tostring(chance)) .. (tools.sterile and "" or (" <LINE> " .. getText("UI_rvfbody_noSterile"))))
+    local text = getText("UI_rvfbody_chance", tostring(chance)) .. (tools.sterile and "" or (" <LINE> " .. getText("UI_rvfbody_noSterile")))
+    if mode == "install" then text = text .. " <LINE> " .. C.installNote(patient, rec, item) end
+    toolTip(opt, text)
+end
+
+function C.installNote(patient, rec, item)
+    local def = B.implants[item:getFullType()]
+    local tier = B.itemTier(item)
+    local used, cap = B.load(rec, B.tocLimbs(patient)), B.capacity(patient)
+    local text = getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), tostring(math.floor(B.TIERS[tier].eff * 100 + 0.5)) .. "%")
+        .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(def.load or 0), tostring(used), tostring(cap))
+    if used + (def.load or 0) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
+    return text
 end
 
 local function onInventoryMenu(playerIndex, context, items)
@@ -132,6 +144,18 @@ function C.reverie(player)
     else
         sendClientCommand(player, B.MODULE, "reverie", {})
     end
+end
+
+function C.toggle(player, slotId)
+    if B.isSingle() then
+        B.Server.toggle(player, slotId)
+    else
+        sendClientCommand(player, B.MODULE, "toggle", { slot = slotId })
+    end
+end
+
+function C.repair(player, slotId)
+    ISTimedActionQueue.add(RVFBodySurgery:new(player, player, nil, slotId, "repair"))
 end
 
 function C.chooseBranch(player, branchId)

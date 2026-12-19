@@ -11,6 +11,21 @@ local LOOT = {
     ArmyStorageElectronics = { cyber = 0.4, bio = 0 },
 }
 
+local EXTRA_LOOT = {
+    AntiRejectionPills = { MedicalClinicDrugs = 1, MedicalStorageDrugs = 2, HospitalRoomShelves = 0.5, StoreShelfMedical = 0.3, TestingLab = 1 },
+    ImplantRepairKit = { ArmyStorageElectronics = 1, TestingLab = 0.5, MedicalStorageTools = 0.3, ElectronicStoreMisc = 0.3, CrateElectronics = 0.3 },
+}
+
+local function addEntry(listName, fullType, weight)
+    local list = ProceduralDistributions.list[listName]
+    if not (list and list.items) then
+        print("[RVFBody] loot list not found: " .. listName)
+        return
+    end
+    table.insert(list.items, fullType)
+    table.insert(list.items, weight)
+end
+
 local function addLoot()
     local amount = SandboxVars and SandboxVars.RVFBody and SandboxVars.RVFBody.LootAmount or 1
     if amount <= 0 then return end
@@ -28,7 +43,33 @@ local function addLoot()
             print("[RVFBody] loot list not found: " .. listName)
         end
     end
+    for itemType, lists in pairs(EXTRA_LOOT) do
+        for listName, w in pairs(lists) do addEntry(listName, "RVFBody." .. itemType, w * amount) end
+    end
+end
+
+local function rollTier(roomName)
+    local room = string.lower(tostring(roomName or ""))
+    local r = ZombRand(100)
+    if room:find("army") or room:find("military") or room:find("bunker") then
+        return r < 15 and "prototype" or "military"
+    elseif room:find("lab") then
+        return r < 35 and "prototype" or "medical"
+    end
+    return r < 15 and "crude" or "medical"
+end
+
+local function onFill(roomName, containerType, container)
+    local items = container and container:getItems()
+    for i = 0, (items and items:size() or 0) - 1 do
+        local item = items:get(i)
+        local def = RVFBody.implants[item:getFullType()]
+        if def and def.kind == "cyber" and not item:getModData()[RVFBody.TIER_ITEM_KEY] then
+            RVFBody.markTier(item, rollTier(roomName))
+        end
+    end
 end
 
 require "RVFBody/Content"
 Events.OnPreDistributionMerge.Add(addLoot)
+Events.OnFillContainer.Add(onFill)

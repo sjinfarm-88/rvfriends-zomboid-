@@ -300,6 +300,36 @@ local function everyTenMinutes()
     end
 end
 
+local OVER_STRESS = 0.02
+local OVER_PAIN = 5
+local ANTI_REJECTION_HOURS = 24
+
+function S.overCapacity(p, rec)
+    return B.load(rec, B.tocLimbs(p)) - B.capacity(p)
+end
+
+local function overloadHour(p, rec, over)
+    local st, bits = p:getStats(), {}
+    addStat(st, bits, "STRESS", OVER_STRESS * over)
+    syncStats(p, bits)
+    if ZombRand(4) ~= 0 then return end
+    local slots = {}
+    for slotId in pairs(rec.slots) do table.insert(slots, slotId) end
+    if #slots == 0 then return end
+    local part = B.bodyPartFor(p, slots[ZombRand(#slots) + 1])
+    if not part then return end
+    part:setAdditionalPain(part:getAdditionalPain() + OVER_PAIN * over)
+    if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+    S.tell(p, "UI_rvfbody_overloaded", false)
+end
+
+local function rejectionRisk(rec, entry, over)
+    local risk = B.sandbox("RejectionChance", 0.5) * (1 - (entry.q or 0.5))
+    if over > 0 then risk = risk * (1 + over / 4) end
+    if (rec.antiRej or 0) > getGameTime():getWorldAgeHours() then risk = risk / 3 end
+    return risk
+end
+
 local function reject(p, rec, slotId, entry)
     rec.slots[slotId] = nil
     local part = B.bodyPartFor(p, slotId)
@@ -314,30 +344,32 @@ end
 
 local function everyHour()
     local drainMul = B.sandbox("PowerDrain", 1)
-    local rejectPct = B.sandbox("RejectionChance", 0.5)
     local speed = B.sandbox("GeneticsSpeed", 1)
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
+        local over = S.overCapacity(p, rec)
         for slotId, entry in pairs(rec.slots) do
             local def = B.implants[entry.item]
             if not def then
                 rec.slots[slotId] = nil
             elseif def.kind == "cyber" then
-                local before = entry.power or 0
-                entry.power = clamp(before - (def.drain or 1) * drainMul, 0, 100)
-                entry.cond = clamp((entry.cond or 100) - (def.wear or 0), 0, 100)
-                if before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
+                if not entry.off then
+                    local before = entry.power or 0
+                    entry.power = clamp(before - (def.drain or 1) * drainMul, 0, 100)
+                    entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * B.TIERS[B.tierOf(def, entry.tier)].wear, 0, 100)
+                    if before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
+                end
             elseif (entry.settle or 0) < 100 then
                 entry.hrs = (entry.hrs or 0) + 1
                 entry.settle = math.min(100, entry.hrs * 100 / (def.settleHours or 72))
-                local risk = rejectPct * (1 - (entry.q or 0.5))
-                if ZombRandFloat(0, 100) < risk then
+                if ZombRandFloat(0, 100) < rejectionRisk(rec, entry, over) then
                     reject(p, rec, slotId, entry)
                 elseif entry.settle >= 100 then
                     S.tell(p, "UI_rvfbody_settled", true, getItemNameFromFullType(entry.item))
                 end
             end
         end
+        if over > 0 then overloadHour(p, rec, over) end
         addGenes(p, rec, speed)
         local h = B.heritages[rec.heritage]
         if h and h.drawback == "fading" then fadingHour(p, rec) end
@@ -352,11 +384,20 @@ local function takeItem(character, item)
     if isServer() then sendRemoveItemFromContainer(inv, item) end
 end
 
-local function giveItem(character, fullType, cond)
+function B.markTier(item, tier)
+    local def = B.implants[item:getFullType()]
+    if not def or def.kind == "bio" then return end
+    item:getModData()[B.TIER_ITEM_KEY] = tier
+    item:setName(getItemNameFromFullType(item:getFullType()) .. " (" .. getText("UI_rvfbody_tier_" .. tier) .. ")")
+    item:setCustomName(true)
+end
+
+local function giveItem(character, fullType, cond, tier)
     local inv = character:getInventory()
     local item = inv:AddItem(fullType)
     if item then
         item:setCondition(math.floor(clamp(cond or 100, 0, 100)))
+        if tier then B.markTier(item, tier) end
         if isServer() then sendAddItemToContainer(inv, item) end
     end
     return item
@@ -406,20 +447,21 @@ function S.operate(surgeon, patient, item, slotId, mode)
     local def = B.implants[implantType]
     if mode == "install" then
         local cond = item:getCondition()
+        local tier = B.itemTier(item)
         takeItem(surgeon, item)
         if ok then
-            rec.slots[slotId] = { item = implantType, cond = cond, power = def.kind == "cyber" and 50 or nil,
+            rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
                 settle = def.kind == "bio" and 0 or nil, q = chance / 100, at = getGameTime():getWorldAgeHours() }
             S.tell(patient, "UI_rvfbody_installed", true, getItemNameFromFullType(implantType))
         else
-            if cond > 40 then giveItem(surgeon, implantType, cond - 40) end
+            if cond > 40 then giveItem(surgeon, implantType, cond - 40, tier) end
             S.tell(patient, "UI_rvfbody_failed", false, getItemNameFromFullType(implantType))
         end
     else
         local entry = rec.slots[slotId]
         rec.slots[slotId] = nil
         local cond = (entry.cond or 100) - (ok and 0 or 40)
-        if cond > 0 then giveItem(surgeon, implantType, cond) end
+        if cond > 0 then giveItem(surgeon, implantType, cond, entry.tier) end
         S.tell(patient, ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok, getItemNameFromFullType(implantType))
     end
     S.refresh(patient, rec)
@@ -451,6 +493,42 @@ function S.charge(p)
     S.save(user(p), rec)
 end
 
+function S.toggle(p, slotId)
+    local rec = S.record(p)
+    local entry = rec.slots[slotId]
+    local def = entry and B.implants[entry.item]
+    if not def or def.kind ~= "cyber" then return false end
+    entry.off = not entry.off or nil
+    S.tell(p, entry.off and "UI_rvfbody_turnedOff" or "UI_rvfbody_turnedOn", not entry.off, getItemNameFromFullType(entry.item))
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+    return true
+end
+
+function S.repair(p, slotId)
+    local rec = S.record(p)
+    local entry = rec.slots[slotId]
+    local def = entry and B.implants[entry.item]
+    local kit = p:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
+    if not def or def.kind ~= "cyber" or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
+    local gain = 15 + 5 * p:getPerkLevel(Perks.Electricity) + 2 * p:getPerkLevel(Perks.Doctor)
+    entry.cond = clamp((entry.cond or 0) + gain, 0, 100)
+    kit:UseAndSync()
+    addXp(p, Perks.Electricity, 5)
+    S.tell(p, "UI_rvfbody_repaired", true, getItemNameFromFullType(entry.item))
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+    return true
+end
+
+function RVFBody_OnAntiRejection(item, character)
+    if not character then return end
+    local rec = S.record(character)
+    rec.antiRej = getGameTime():getWorldAgeHours() + ANTI_REJECTION_HOURS
+    S.tell(character, "UI_rvfbody_antiRejection", true)
+    S.save(user(character), rec)
+end
+
 local function onClientCommand(module, command, p, args)
     if module ~= B.MODULE or not p then return end
     if command == "hello" then
@@ -462,6 +540,8 @@ local function onClientCommand(module, command, p, args)
         S.chooseBranch(p, tostring(args.id))
     elseif command == "reverie" then
         S.startReverie(p)
+    elseif command == "toggle" and type(args) == "table" then
+        S.toggle(p, tostring(args.slot))
     end
 end
 

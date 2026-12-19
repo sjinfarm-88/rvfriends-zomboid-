@@ -98,4 +98,31 @@ module RVFBody
         Medical = true,
         Tooltip = Tooltip_RVFBody_RegenerativeGraft,
     }
+
+    item AntiRejectionPills
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        Weight = 0.2,
+        Icon = RVFBody_AntiRejectionPills,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_AntiRejectionPills,
+        UseDelta = 0.1,
+        UseWhileEquipped = false,
+        StaticModel = PillBottle,
+        WorldStaticModel = PillBottleGround,
+        Tags = base:consumable,
+        OnEat = RVFBody_OnAntiRejection,
+    }
+
+    item ImplantRepairKit
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        Weight = 0.8,
+        Icon = RVFBody_ImplantRepairKit,
+        Tooltip = Tooltip_RVFBody_ImplantRepairKit,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+    }
 }
