@@ -4,12 +4,14 @@ require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Inventory/Model"
 require "RVFUI/Inventory/Moves"
+require "RVFUI/Inventory/Gear"
 
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
 local Model = UI.Inventory.Model
 local Moves = UI.Inventory.Moves
+local Gear = UI.Inventory.Gear
 if UI.Inventory.Panel then return end
 
 local Panel = ISPanel:derive("RVFUIInventory")
@@ -19,6 +21,8 @@ local PAD = 8
 local SIDES = { "near", "you" }
 local REBUILD_MS = 500
 local BACKPACKS_MS = 1000
+local FIGURE_FROM_W = 980
+local TURN_STEP = 40
 
 function Panel:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
@@ -28,11 +32,13 @@ function Panel:new(x, y, w, h, player)
     o.search = ""
     o.sortIndex = 1
     o.sides = {
-        near = { chip = 0, scroll = 0, selected = {}, rows = {}, entries = {}, title = "Nearby" },
-        you = { chip = 0, scroll = 0, selected = {}, rows = {}, entries = {}, title = "You" },
+        near = { scroll = 0, selected = {}, rows = {}, lines = {}, entries = {}, collapsed = {}, title = "Nearby" },
+        you = { scroll = 0, selected = {}, rows = {}, lines = {}, entries = {}, collapsed = {}, title = "Your bags" },
     }
     o.counts = {}
     o.hits = {}
+    o.gear = {}
+    o.hotbarSlots = {}
     o.lastRebuild = 0
     o.lastBackpacks = 0
     o.fontH = Theme.fontHeight(UIFont.Small)
@@ -51,63 +57,79 @@ function Panel:ensureControls()
     self.rvf.addControl(box)
     box:setClearButton(true)
     self.searchBox = box
+    local ok, avatar = pcall(function()
+        local a = Gear.Avatar:new(self)
+        self.rvf.addControl(a)
+        a:show(self.player)
+        return a
+    end)
+    if ok then self.avatar = avatar else UI.log("character view unavailable: " .. tostring(avatar)) end
     self:placeControls()
 end
 
 function Panel:placeControls()
     if not self.searchBox or not self.rvf then return end
     self.rvf.placeControl(self.searchBox, 0, 0, math.floor(self.width * 0.38), self.fontH + 8)
+    self.avatarRect = nil
 end
 
 function Panel:layout()
     self:placeControls()
 end
 
-function Panel:entryOf(side)
-    local s = self.sides[side]
-    return s.chip > 0 and s.entries[s.chip] or nil
+function Panel:showsFigure()
+    return self.width >= FIGURE_FROM_W
 end
 
 function Panel:destinationFor(fromSide)
-    local pn = self.player:getPlayerNum()
-    if fromSide == "near" then
-        local e = self:entryOf("you")
-        return e and e.container or self.player:getInventory()
+    if fromSide == "near" then return self.player:getInventory() end
+    local near = self.sides.near
+    for _, e in ipairs(near.entries) do
+        if e.container == near.focus and not e.locked then return e.container end
     end
-    local e = self:entryOf("near")
-    if e then return e.container end
-    local loot = getPlayerLoot(pn)
+    local loot = getPlayerLoot(self.player:getPlayerNum())
     if loot and loot.inventory then return loot.inventory end
-    return ISInventoryPage.GetFloorContainer(pn)
+    return ISInventoryPage.GetFloorContainer(self.player:getPlayerNum())
+end
+
+local function filtering(self)
+    return self.category ~= "all" or self.search ~= ""
+end
+
+function Panel:rebuildSide(side, refreshPages)
+    local s = self.sides[side]
+    s.entries = Model.containers(self.player, side, refreshPages)
+    s.rows, s.lines, s.counts = {}, {}, {}
+    for _, c in ipairs(Model.categories) do s.counts[c.id] = 0 end
+    for _, entry in ipairs(s.entries) do
+        local groups, counts = Model.collect(self.player, { entry })
+        for id, n in pairs(counts) do s.counts[id] = (s.counts[id] or 0) + n end
+        local rows = Model.filter(groups, self.category, self.search, Model.sortModes[self.sortIndex])
+        if #rows > 0 or not filtering(self) then
+            local open = not s.collapsed[entry.container]
+            table.insert(s.lines, { head = true, entry = entry, count = #rows, open = open })
+            for _, g in ipairs(rows) do
+                table.insert(s.rows, g)
+                if open then table.insert(s.lines, { group = g, entry = entry }) end
+            end
+        end
+    end
+    local keep = {}
+    for _, g in ipairs(s.rows) do
+        if s.selected[g.key] then keep[g.key] = true end
+    end
+    s.selected = keep
 end
 
 function Panel:rebuild(refreshPages)
-    local player = self.player
-    if not player then return end
-    for _, side in ipairs(SIDES) do
-        local s = self.sides[side]
-        local previous = s.chip > 0 and s.entries[s.chip] and s.entries[s.chip].container or nil
-        s.entries = Model.containers(player, side, refreshPages)
-        s.chip = 0
-        if previous then
-            for i, e in ipairs(s.entries) do
-                if e.container == previous then s.chip = i end
-            end
-        end
-        local source = s.chip > 0 and { s.entries[s.chip] } or s.entries
-        local groups, counts = Model.collect(player, source)
-        s.counts = counts
-        s.rows = Model.filter(groups, self.category, self.search, Model.sortModes[self.sortIndex])
-        local keep = {}
-        for _, g in ipairs(s.rows) do
-            if s.selected[g.key] then keep[g.key] = true end
-        end
-        s.selected = keep
-    end
+    if not self.player then return end
+    for _, side in ipairs(SIDES) do self:rebuildSide(side, refreshPages) end
     self.counts = {}
     for _, c in ipairs(Model.categories) do
         self.counts[c.id] = (self.sides.near.counts[c.id] or 0) + (self.sides.you.counts[c.id] or 0)
     end
+    self.gear = Gear.read(self.player)
+    self.hotbarSlots, self.hotbar = Gear.hotbar(self.player)
     self.lastRebuild = getTimestampMs()
 end
 
@@ -121,6 +143,16 @@ function Panel:refresh()
     self:rebuild(pages)
 end
 
+function Panel:scrollTo(side, container)
+    local s = self.sides[side]
+    for i, line in ipairs(s.lines) do
+        if line.head and line.entry.container == container then
+            s.scroll = (i - 1) * self.rowH
+            return
+        end
+    end
+end
+
 function Panel:onShow(args)
     self:ensureControls()
     self:rebuild(true)
@@ -128,10 +160,8 @@ function Panel:onShow(args)
     local wanted = args and args.containers and args.containers[1]
     if wanted then
         wanted = wanted.container or wanted
-        for i, e in ipairs(self.sides.near.entries) do
-            if e.container == wanted then self.sides.near.chip = i end
-        end
-        self:rebuild(false)
+        self.sides.near.focus = wanted
+        self:scrollTo("near", wanted)
     end
 end
 
@@ -147,6 +177,21 @@ function Panel:hitAt(x, y)
     return nil
 end
 
+function Panel:hitIsUnderMouse(x, y, w, h)
+    local mx, my = self:getMouseX(), self:getMouseY()
+    return mx >= x and mx < x + w and my >= y and my < y + h
+end
+
+function Panel:dragging()
+    return self.drag ~= nil and self.drag.active
+end
+
+function Panel:dropGlow(x, y, w, h)
+    if self:dragging() and self:hitIsUnderMouse(x, y, w, h) then
+        self:drawRectBorder(x, y, w, h, 1, C.accent.r, C.accent.g, C.accent.b)
+    end
+end
+
 function Panel:button(label, x, y, kind, data, on)
     local w = Theme.textWidth(label) + 20
     local h = self.fontH + 8
@@ -157,11 +202,6 @@ function Panel:button(label, x, y, kind, data, on)
     Theme.text(self, label, x + 10, y + 4, on and C.text or C.dim)
     self:hit(kind, x, y, w, h, data)
     return w
-end
-
-function Panel:hitIsUnderMouse(x, y, w, h)
-    local mx, my = self:getMouseX(), self:getMouseY()
-    return mx >= x and mx < x + w and my >= y and my < y + h
 end
 
 function Panel:drawTopBar()
@@ -205,116 +245,210 @@ function Panel:drawTabs(y)
     return y + h + 8
 end
 
-function Panel:drawChips(side, x, y, w)
-    local s = self.sides[side]
-    local h = self.fontH + 4
-    local cx = x
-    local list = { { title = side == "near" and "All nearby" or "All yours", index = 0 } }
-    for i, e in ipairs(s.entries) do
-        local title = e.depth and (string.rep(">", e.depth) .. " " .. e.title) or e.title
-        table.insert(list, { title = title, index = i, locked = e.locked })
-    end
-    for _, chip in ipairs(list) do
-        local label = Theme.fit(chip.title, 140)
-        local cw = Theme.textWidth(label) + 14
-        if cx + cw > x + w and cx > x then
-            cx = x
-            y = y + h + 3
-        end
-        local on = s.chip == chip.index
-        local bg = on and C.select or C.row
-        self:drawRect(cx, y, cw, h, on and 1 or 0.8, bg.r, bg.g, bg.b)
-        Theme.text(self, label, cx + 7, y + 2, chip.locked and C.faint or (on and C.text or C.dim))
-        local target = chip.index > 0 and s.entries[chip.index].container or nil
-        if self.drag and self.drag.active and target and not chip.locked and self:hitIsUnderMouse(cx, y, cw, h) then
-            self:drawRectBorder(cx, y, cw, h, 1, C.accent.r, C.accent.g, C.accent.b)
-        end
-        self:hit("chip", cx, y, cw, h, { side = side, index = chip.index, container = target })
-        cx = cx + cw + 4
-    end
-    return y + h + 6
-end
-
 local function weightText(v)
     return string.format("%.1f", v or 0)
 end
 
-function Panel:drawColumn(side, x, y, w, bottom)
+function Panel:weightBar(x, y, w, used, cap)
+    if not cap or cap <= 0 then return end
+    local bar = used > cap and C.warn or C.accent
+    self:drawRect(x, y, w, 5, 0.8, C.row.r, C.row.g, C.row.b)
+    self:drawRect(x, y, math.floor(w * math.min(1, used / cap)), 5, 1, bar.r, bar.g, bar.b)
+end
+
+function Panel:drawSide(side, x, y, w, bottom, withWeight)
     local s = self.sides[side]
     Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.8)
     local ix, iw = x + PAD, w - PAD * 2
     local cy = y + PAD
-    Theme.text(self, s.title, ix, cy, C.text, 1, UIFont.Medium)
-    local used, cap = Model.weightLine(self.player, side, self:entryOf(side))
     local mh = Theme.fontHeight(UIFont.Medium)
-    if cap and cap > 0 then
-        Theme.textRight(self, weightText(used) .. " / " .. weightText(cap), ix + iw, cy + mh - self.fontH, C.dim)
-    else
-        Theme.textRight(self, #s.rows .. " stacks", ix + iw, cy + mh - self.fontH, C.dim)
-    end
+    Theme.text(self, s.title, ix, cy, C.text, 1, UIFont.Medium)
+    local used, cap = self.player:getInventoryWeight(), self.player:getMaxWeight()
+    local right = withWeight and (weightText(used) .. " / " .. weightText(cap)) or (#s.entries .. (side == "near" and " containers" or " bags, all open"))
+    Theme.textRight(self, right, ix + iw, cy + mh - self.fontH, C.dim)
     cy = cy + mh + 4
-    if cap and cap > 0 then
-        local f = math.min(1, used / cap)
-        local bar = used > cap and C.warn or C.accent
-        self:drawRect(ix, cy, iw, 5, 0.8, C.row.r, C.row.g, C.row.b)
-        self:drawRect(ix, cy, math.floor(iw * f), 5, 1, bar.r, bar.g, bar.b)
-    end
+    if withWeight then self:weightBar(ix, cy, iw, used, cap) end
     cy = cy + 10
-    cy = self:drawChips(side, ix, cy, iw)
-    self:drawRows(side, ix, cy, iw, bottom - PAD - cy)
+    self:drawLines(side, ix, cy, iw, bottom - PAD - cy)
 end
 
-function Panel:drawRows(side, x, y, w, h)
+function Panel:drawHead(side, line, x, y, w)
+    local e = line.entry
+    local rowH = self.rowH
+    self:drawRect(x, y + 1, w, rowH - 2, 0.95, C.row.r, C.row.g, C.row.b)
+    local indent = (e.depth or 0) * 12
+    Theme.text(self, line.open and "-" or "+", x + 6 + indent, y + (rowH - self.fontH) / 2, C.dim)
+    local title = e.main and "On you" or e.title
+    local used, cap = Model.weightLine(self.player, side, e)
+    local right = e.locked and "locked" or (cap and cap > 0 and (weightText(used) .. " / " .. weightText(cap)) or "")
+    if not line.open and line.count > 0 then right = line.count .. " stacks  " .. right end
+    local rw = Theme.textWidth(right) + 8
+    Theme.text(self, Theme.fit(title, w - rw - 24 - indent), x + 20 + indent, y + (rowH - self.fontH) / 2, e.locked and C.faint or C.text)
+    Theme.textRight(self, right, x + w - 6, y + (rowH - self.fontH) / 2, C.dim)
+    if e.container == self.sides[side].focus then
+        self:drawRect(x, y + rowH - 3, w, 2, 0.8, C.accent.r, C.accent.g, C.accent.b)
+    end
+end
+
+function Panel:drawRow(side, line, x, y, w, mx, my, top, h)
+    local s = self.sides[side]
+    local g = line.group
+    local rowH = self.rowH
+    local over = mx >= x and mx < x + w and my >= y and my < y + rowH and my >= top and my < top + h
+    if over then self.hover = g end
+    if s.selected[g.key] then
+        self:drawRect(x, y, w, rowH - 1, 0.9, C.select.r, C.select.g, C.select.b)
+    elseif over then
+        self:drawRect(x, y, w, rowH - 1, 0.6, C.row.r, C.row.g, C.row.b)
+    end
+    local cc = Theme.category[g.category] or C.dim
+    local indent = ((line.entry.depth or 0) + 1) * 6
+    self:drawRect(x + indent, y + 2, 4, rowH - 5, 1, cc.r, cc.g, cc.b)
+    local icon = g.first:getTex()
+    local is = rowH - 4
+    if icon then self:drawTextureScaledAspect(icon, x + indent + 8, y + 2, is, is, 1, 1, 1, 1) end
+    local tx = x + indent + 12 + is
+    local starX = tx
+    if g.favorite then
+        local star = Theme.texture(Theme.tex.star)
+        if star then self:drawTextureScaledAspect(star, tx, y + (rowH - 12) / 2, 12, 12, 1, 1, 1, 1) end
+        tx = tx + 15
+    end
+    local weight = weightText(g.weight)
+    local ww = Theme.textWidth(weight) + 6
+    local label = g.name
+    if #g.items > 1 then label = label .. "  x" .. #g.items end
+    if g.state then label = label .. "  (" .. g.state .. ")" end
+    Theme.text(self, Theme.fit(label, x + w - ww - tx - 4), tx, y + (rowH - self.fontH) / 2, g.state and C.accent or C.text)
+    Theme.textRight(self, weight, x + w - 4, y + (rowH - self.fontH) / 2, C.dim)
+    return starX
+end
+
+function Panel:drawLines(side, x, y, w, h)
     local s = self.sides[side]
     local rowH = self.rowH
-    local total = #s.rows * rowH
-    s.scroll = math.max(0, math.min(s.scroll, total - h))
+    s.scroll = math.max(0, math.min(s.scroll, #s.lines * rowH - h))
     s.listRect = { x = x, y = y, w = w, h = h }
     self:setStencilRect(x, y, w, h)
     local first = math.floor(s.scroll / rowH) + 1
-    local last = math.min(#s.rows, first + math.ceil(h / rowH) + 1)
+    local last = math.min(#s.lines, first + math.ceil(h / rowH) + 1)
     local mx, my = self:getMouseX(), self:getMouseY()
     for i = first, last do
-        local g = s.rows[i]
+        local line = s.lines[i]
         local ry = y + (i - 1) * rowH - s.scroll
-        local sel = s.selected[g.key]
-        local over = mx >= x and mx < x + w and my >= ry and my < ry + rowH and my >= y and my < y + h
-        if over then self.hover = g end
-        if sel then
-            self:drawRect(x, ry, w, rowH - 1, 0.9, C.select.r, C.select.g, C.select.b)
-        elseif over or i % 2 == 0 then
-            self:drawRect(x, ry, w, rowH - 1, over and 0.6 or 0.35, C.row.r, C.row.g, C.row.b)
+        local top, bottom = math.max(ry, y), math.min(ry + rowH, y + h)
+        if line.head then
+            self:drawHead(side, line, x, ry, w)
+            self:hit("head", x, top, w, bottom - top, { side = side, entry = line.entry })
+        else
+            local starX = self:drawRow(side, line, x, ry, w, mx, my, y, h)
+            self:hit("row", x, top, w, bottom - top, { side = side, group = line.group, entry = line.entry, starX = starX })
         end
-        local cc = Theme.category[g.category] or C.dim
-        self:drawRect(x, ry + 2, 4, rowH - 5, 1, cc.r, cc.g, cc.b)
-        local icon = g.first:getTex()
-        local is = rowH - 4
-        if icon then self:drawTextureScaledAspect(icon, x + 8, ry + 2, is, is, 1, 1, 1, 1) end
-        local tx = x + 12 + is
-        if g.favorite then
-            local star = Theme.texture(Theme.tex.star)
-            if star then self:drawTextureScaledAspect(star, tx, ry + (rowH - 12) / 2, 12, 12, 1, 1, 1, 1) end
-            tx = tx + 15
-        end
-        local weight = weightText(g.weight)
-        local ww = Theme.textWidth(weight) + 6
-        local label = g.name
-        if #g.items > 1 then label = label .. "  x" .. #g.items end
-        if g.state then label = label .. "  (" .. g.state .. ")" end
-        Theme.text(self, Theme.fit(label, x + w - ww - tx - 4), tx, ry + (rowH - self.fontH) / 2, g.state and C.accent or C.text)
-        Theme.textRight(self, weight, x + w - 4, ry + (rowH - self.fontH) / 2, C.dim)
-        self:hit("row", x, math.max(ry, y), w, math.min(ry + rowH, y + h) - math.max(ry, y), { side = side, group = g, starX = x + 12 + is })
     end
     self:clearStencilRect()
-    if #s.rows == 0 then
+    local target = self:dragging() and self:hitAt(mx, my)
+    if target and (target.kind == "head" or target.kind == "row") and target.data.side == side and not target.data.entry.locked then
+        self:outlineSection(side, target.data.entry, x, y, w, h)
+    end
+    if #s.lines == 0 then
         local text = self.search ~= "" and "Nothing matches the search" or "Nothing here"
         Theme.text(self, text, x + 8, y + 6, C.faint)
     end
 end
 
+function Panel:outlineSection(side, entry, x, y, w, h)
+    local s = self.sides[side]
+    local from, to
+    for i, line in ipairs(s.lines) do
+        if line.entry == entry then
+            from = from or i
+            to = i
+        end
+    end
+    if not from then return end
+    local top = math.max(y, y + (from - 1) * self.rowH - s.scroll)
+    local bottom = math.min(y + h, y + to * self.rowH - s.scroll)
+    if bottom > top then self:drawRectBorder(x, top, w, bottom - top, 1, C.accent.r, C.accent.g, C.accent.b) end
+end
+
+function Panel:drawGearSlot(slot, x, y, w, h)
+    local item = self.gear[slot.id]
+    self:drawRect(x, y, w, h, 0.9, C.row.r, C.row.g, C.row.b)
+    self:drawRectBorder(x, y, w, h, 0.5, C.faint.r, C.faint.g, C.faint.b)
+    Theme.text(self, slot.title, x + 6, y + 3, C.faint)
+    local name = item and item:getDisplayName() or "-"
+    Theme.text(self, Theme.fit(name, w - 10), x + 6, y + 3 + self.fontH, item and C.text or C.faint)
+    self:dropGlow(x, y, w, h)
+    self:hit("gear", x, y, w, h, { slot = slot, item = item })
+end
+
+function Panel:placeAvatar(x, y, w, h)
+    local a = self.avatar
+    if not a then return end
+    a:setVisible(self.amount == nil)
+    local key = x .. "," .. y .. "," .. w .. "," .. h
+    if self.avatarRect == key then return end
+    self.avatarRect = key
+    self.rvf.placeControl(a, x, y, w, h)
+end
+
+function Panel:drawHotbar(x, y, w)
+    Theme.text(self, "Hotbar: drop an item on a slot to attach it", x, y, C.faint)
+    y = y + self.fontH + 4
+    local n = #self.hotbarSlots
+    if n == 0 then
+        Theme.text(self, "Wear a belt, holster or sling to get slots", x, y + 4, C.faint)
+        return
+    end
+    local gap = 4
+    local sw = math.min(90, math.floor((w - gap * (n - 1)) / n))
+    local sh = self.fontH * 2 + 8
+    for i, s in ipairs(self.hotbarSlots) do
+        local sx = x + (i - 1) * (sw + gap)
+        local c = s.inHand and C.select or C.row
+        self:drawRect(sx, y, sw, sh, 0.9, c.r, c.g, c.b)
+        self:drawRectBorder(sx, y, sw, sh, 0.5, C.faint.r, C.faint.g, C.faint.b)
+        Theme.text(self, Theme.fit(s.number .. " " .. s.title, sw - 8), sx + 4, y + 3, C.faint)
+        Theme.text(self, Theme.fit(s.item and s.name or "Empty", sw - 8), sx + 4, y + 3 + self.fontH, s.item and C.text or C.faint)
+        self:dropGlow(sx, y, sw, sh)
+        self:hit("hot", sx, y, sw, sh, { index = s.number, item = s.item })
+    end
+end
+
+function Panel:drawFigure(x, y, w, bottom)
+    Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.8)
+    local ix, iw = x + PAD, w - PAD * 2
+    local cy = y + PAD
+    local mh = Theme.fontHeight(UIFont.Medium)
+    Theme.text(self, "You", ix, cy, C.text, 1, UIFont.Medium)
+    local used, cap = self.player:getInventoryWeight(), self.player:getMaxWeight()
+    Theme.textRight(self, weightText(used) .. " / " .. weightText(cap), ix + iw, cy + mh - self.fontH, C.dim)
+    cy = cy + mh + 4
+    self:weightBar(ix, cy, iw, used, cap)
+    cy = cy + 12
+    local hotH = self.fontH * 3 + 16
+    local areaBottom = bottom - PAD - hotH
+    local slotW = math.min(110, math.floor(iw * 0.3))
+    local slotH = self.fontH * 2 + 8
+    local rows = { 0, 0 }
+    for _, slot in ipairs(Gear.slots) do
+        local col = slot.column
+        local sx = col == 1 and ix or ix + iw - slotW
+        self:drawGearSlot(slot, sx, cy + rows[col] * (slotH + 6), slotW, slotH)
+        rows[col] = rows[col] + 1
+    end
+    local ax, aw = ix + slotW + 6, iw - (slotW + 6) * 2
+    local ah = areaBottom - cy - self.fontH - 6
+    self:hit("figure", ax, cy, aw, ah, nil)
+    self:dropGlow(ax, cy, aw, ah)
+    self:placeAvatar(ax, cy, aw, ah)
+    Theme.text(self, Theme.fit("Drag to turn, drop clothing to wear it", aw), ax, areaBottom - self.fontH - 2, C.faint)
+    self:drawHotbar(ix, areaBottom + 4, iw)
+end
+
 function Panel:drawFooter(y)
     local g = self.hover
-    local text = "Drag to a column or a container, Ctrl+click or double-click moves the stack, Alt+click equips or wears, right-click for every action"
+    local text = "Drag to any bag, your body or a hotbar slot. Ctrl+click or double-click moves the stack, Alt+click equips or wears, click a title to fold it, right-click for every action"
     if g then
         local item = g.first
         local parts = { item:getDisplayName() }
@@ -339,9 +473,18 @@ function Panel:render()
     y = self:drawTabs(y)
     local footerH = self.fontH + 6
     local bottom = self.height - footerH
-    local colW = math.floor((self.width - PAD) / 2)
-    self:drawColumn("near", 0, y, colW, bottom)
-    self:drawColumn("you", colW + PAD, y, self.width - colW - PAD, bottom)
+    if self:showsFigure() then
+        local figW = math.max(320, math.min(400, math.floor(self.width * 0.3)))
+        local colW = math.floor((self.width - figW - PAD * 2) / 2)
+        self:drawSide("near", 0, y, colW, bottom)
+        self:drawFigure(colW + PAD, y, figW, bottom)
+        self:drawSide("you", colW + figW + PAD * 2, y, self.width - colW - figW - PAD * 2, bottom)
+    else
+        if self.avatar then self.avatar:setVisible(false) end
+        local colW = math.floor((self.width - PAD) / 2)
+        self:drawSide("near", 0, y, colW, bottom)
+        self:drawSide("you", colW + PAD, y, self.width - colW - PAD, bottom, true)
+    end
     self:drawFooter(bottom + 4)
     self:drawDrag()
     self:drawAmount()
@@ -426,6 +569,37 @@ function Panel:moveGroup(side, group, one)
     self.lastRebuild = 0
 end
 
+local function single(item)
+    return { key = "single", name = item:getName(), first = item, items = { item } }
+end
+
+function Panel:startDrag(side, group, items, x, y)
+    self.drag = { side = side, group = group, items = items, x = x, y = y, active = false }
+end
+
+function Panel:clickRow(h, x, y)
+    local side, g = h.data.side, h.data.group
+    local s = self.sides[side]
+    if x >= h.data.starX - 2 and x < h.data.starX + 14 and g.favorite then
+        Moves.toggleStar(g.items)
+        self.lastRebuild = 0
+    elseif isAltKeyDown and isAltKeyDown() then
+        Moves.use(self.player, g.items[1])
+    elseif isCtrlKeyDown() then
+        self:moveGroup(side, g, false)
+    elseif isShiftKeyDown() then
+        s.selected[g.key] = not s.selected[g.key] or nil
+    else
+        self:startDrag(side, g, self:itemsOf(side, g, false), x, y)
+        if s.selected[g.key] then return end
+        s.selected = {}
+        s.selected[g.key] = true
+        for _, other in ipairs(SIDES) do
+            if other ~= side then self.sides[other].selected = {} end
+        end
+    end
+end
+
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if self.amount then
@@ -437,48 +611,29 @@ function Panel:onMouseDown(x, y)
         self.category = h.data
         for _, side in ipairs(SIDES) do self.sides[side].scroll = 0 end
         self:rebuild(false)
-    elseif h.kind == "chip" then
+    elseif h.kind == "head" then
         local s = self.sides[h.data.side]
-        s.chip = h.data.index
-        s.scroll = 0
-        s.selected = {}
+        local c = h.data.entry.container
+        s.collapsed[c] = not s.collapsed[c] or nil
         self:rebuild(false)
     elseif h.kind == "sort" then
         self.sortIndex = self.sortIndex % #Model.sortModes + 1
         self:rebuild(false)
     elseif h.kind == "takeAll" then
-        local e = self:entryOf("near")
-        if e then Moves.takeAll(self.player, e.container)
-        else
-            for _, entry in ipairs(self.sides.near.entries) do
-                if not entry.locked then Moves.takeAll(self.player, entry.container) end
-            end
+        local focus = self.sides.near.focus
+        for _, entry in ipairs(self.sides.near.entries) do
+            if not entry.locked and (focus == nil or entry.container == focus) then Moves.takeAll(self.player, entry.container) end
         end
         self.lastRebuild = 0
     elseif h.kind == "storeAll" then
         Moves.storeAll(self.player, self:destinationFor("you"))
         self.lastRebuild = 0
     elseif h.kind == "row" then
-        local side, g = h.data.side, h.data.group
-        local s = self.sides[side]
-        if x >= h.data.starX - 2 and x < h.data.starX + 14 and g.favorite then
-            Moves.toggleStar(g.items)
-            self.lastRebuild = 0
-        elseif isAltKeyDown and isAltKeyDown() then
-            Moves.use(self.player, g.items[1])
-        elseif isCtrlKeyDown() then
-            self:moveGroup(side, g, false)
-        elseif isShiftKeyDown() then
-            s.selected[g.key] = not s.selected[g.key] or nil
-        else
-            self.drag = { side = side, group = g, items = self:itemsOf(side, g, false), x = x, y = y, active = false }
-            if s.selected[g.key] then return true end
-            s.selected = {}
-            s.selected[g.key] = true
-            for _, other in ipairs(SIDES) do
-                if other ~= side then self.sides[other].selected = {} end
-            end
-        end
+        self:clickRow(h, x, y)
+    elseif (h.kind == "gear" or h.kind == "hot") and h.data.item then
+        self:startDrag("you", single(h.data.item), { h.data.item }, x, y)
+    elseif h.kind == "figure" then
+        self.turning = { x = x }
     end
     return true
 end
@@ -486,10 +641,13 @@ end
 local DRAG_START = 6
 
 function Panel:onMouseMove(dx, dy)
+    local mx, my = self:getMouseX(), self:getMouseY()
     local d = self.drag
-    if d and not d.active then
-        local mx, my = self:getMouseX(), self:getMouseY()
-        if math.abs(mx - d.x) + math.abs(my - d.y) >= DRAG_START then d.active = true end
+    if d and not d.active and math.abs(mx - d.x) + math.abs(my - d.y) >= DRAG_START then d.active = true end
+    local t = self.turning
+    if t and self.avatar and math.abs(mx - t.x) >= TURN_STEP then
+        self.avatar:turn(mx < t.x and -1 or 1)
+        t.x = mx
     end
     return true
 end
@@ -500,36 +658,53 @@ end
 
 function Panel:dropTarget(x, y, d)
     local h = self:hitAt(x, y)
-    if h and h.kind == "chip" and h.data.container then return h.data.container, h.data.side end
+    if h and (h.kind == "head" or h.kind == "row") then
+        if h.data.entry.locked then return nil end
+        return { container = h.data.entry.container, side = h.data.side }
+    end
+    if h and (h.kind == "gear" or h.kind == "figure") then return { wear = true } end
+    if h and h.kind == "hot" then return { hot = h.data.index } end
     for _, side in ipairs(SIDES) do
         local r = self.sides[side].listRect
-        if r and x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
-            if side ~= d.side then return self:destinationFor(d.side), side end
-            return nil, side
+        if r and side ~= d.side and x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
+            return { container = self:destinationFor(d.side), side = side }
         end
     end
-    return nil, nil
+    return nil
+end
+
+function Panel:drop(d, target)
+    if target.wear then
+        Gear.putOn(self.player, d.items)
+    elseif target.hot then
+        Gear.attach(self.hotbar, target.hot, d.items)
+    else
+        local moving = {}
+        for _, item in ipairs(d.items) do
+            if item:getContainer() ~= target.container then table.insert(moving, item) end
+        end
+        Moves.move(self.player, moving, target.container)
+        if target.side == "near" then self.sides.near.focus = target.container end
+    end
+    self.sides[d.side].selected = {}
+    self.lastRebuild = 0
 end
 
 function Panel:onMouseUp(x, y)
     local d = self.drag
     self.drag = nil
+    self.turning = nil
     if not d or not d.active then return true end
-    local dest = self:dropTarget(x, y, d)
-    if dest then
-        local moving = {}
-        for _, item in ipairs(d.items) do
-            if item:getContainer() ~= dest then table.insert(moving, item) end
-        end
-        Moves.move(self.player, moving, dest)
-        self.sides[d.side].selected = {}
-        self.lastRebuild = 0
-    end
+    local target = self:dropTarget(x, y, d)
+    if target then self:drop(d, target) end
     return true
 end
 
 function Panel:onMouseUpOutside(x, y)
+    local mx, my = self:getMouseX(), self:getMouseY()
+    if mx >= 0 and my >= 0 and mx < self.width and my < self.height then return self:onMouseUp(mx, my) end
     self.drag = nil
+    self.turning = nil
     return true
 end
 
@@ -548,6 +723,10 @@ end
 
 function Panel:onRightMouseUp(x, y)
     local h = self:hitAt(x, y)
+    if h and (h.kind == "gear" or h.kind == "hot") and h.data.item then
+        Moves.menu(self, { h.data.item }, true, x, y, {})
+        return true
+    end
     if not h or h.kind ~= "row" then return true end
     local side, g = h.data.side, h.data.group
     local items = self:itemsOf(side, g, false)
