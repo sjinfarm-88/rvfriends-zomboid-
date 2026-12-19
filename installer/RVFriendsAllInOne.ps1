@@ -43,7 +43,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
-    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz magazines, fire like their Marz twins and spawn through Marz''s gun spawners' }
+    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz magazines, fire like their Marz twins and spawn through Marz''s gun spawners' },
+    @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -872,7 +873,7 @@ if (-not $leave) {
 
 Step "Step 7 of 7: game settings" 'settings'
 # Body, face and texture mods only load when the game starts, so the server's whole list is ticked in
-# the main-menu Mods list before joining, ZombieBuddy first.
+# the main-menu Mods list before joining, in the server's order.
 $want = @($serverMods)
 $existing = @(); $mapsBlock = "maps`r`n{`r`n}"
 if (Test-Path -LiteralPath $modsTxt) {
@@ -881,9 +882,9 @@ if (Test-Path -LiteralPath $modsTxt) {
     $mm = [regex]::Match($t, '(?s)maps\s*\{.*?\}'); if ($mm.Success) { $mapsBlock = $mm.Value }
 }
 $missingMods = @($want | Where-Object { $existing -notcontains $_ })
-$zbFirst = ($existing.Count -gt 0 -and $existing[0] -eq 'ZombieBuddy')
+$serverFirst = ($existing.Count -gt 0 -and $existing[0] -eq $want[0])
 if ($isHost) { Ok "Host PC (RVFriendsSPMP.ini found): your main-menu Mods list was left as it is" }
-elseif ($missingMods.Count -eq 0 -and $zbFirst) { Ok "Main-menu Mods list already has all $($want.Count) server mods ticked" }
+elseif ($missingMods.Count -eq 0 -and $serverFirst) { Ok "Main-menu Mods list already has all $($want.Count) server mods ticked" }
 else {
     $final = @($want)
     $body = "VERSION = 1,`r`n`r`nmods`r`n{`r`n" + (($final | ForEach-Object { "    mod = $_," }) -join "`r`n") + "`r`n}`r`n`r`n" + $mapsBlock + "`r`n"

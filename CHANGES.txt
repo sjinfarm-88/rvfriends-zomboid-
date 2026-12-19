@@ -7,6 +7,23 @@
   - Sights up on the Fallout and black powder guns now looks down their own sights. Recoil & ADS couldn't measure those models and aimed them on a guess; the rear and front sight of all 48 were measured on each model and handed to it
   - 21 long guns (the Fallout rifles, SMGs and shotguns, the Service Rifle and the Mythic Inferno) take the Guns of Marz Picatinny rail, and on the rail any of its 14 red dots, holo sights and scopes, the same way a Marz gun does
   - Checked against the real gun mods' files outside the game and not played yet, so tell Trevor if a gun won't take a magazine or a sight sits wrong
+2026.12.19.4  The RVF inventory on Tab
+  - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
+  - Press Tab for the RVF inventory: category tabs across the top (Weapons, Ammo and mags, Wear, Food and drink, Medical, Tools, Materials, Books, Other) with how many stacks each has, a Starred tab for what you star, a search box, and what's around you on the left next to what you carry on the right
+  - Drag a stack to the other column, or onto a container's name above it (a bag, the floor, a bag inside your backpack), to move it. Ctrl+click or double-click moves the whole stack, Alt+click equips or wears, right-click gives every action the game offers plus Take one, Take some (a slider for how many) and Star. Take all and Put loose in are at the top
+  - Bags inside your bags show up as their own containers, so you can open and fill them without taking them out
+  - A second tab, Map notes, lists every note and symbol on your map, yours and the ones friends share with you: how far and which way, who made it, and a search box. Click one and the map opens on it
+  - In first and third person it opens on the Interface screen as a new icon under Interface's own inventory, so I still opens that one. Options, Mods, RVF UI can make I open ours too, or move it off Tab
+  - It hasn't been played yet, so tell Trevor what feels wrong
+2026.12.19.3  Tailoring bench, shared map notes and six fixes
+  - You need this update to join: 14 mods join the server list, and the app downloads them for you
+  - Tailor's Bench: two buildable sewing benches (Carpentry 2 + Tailoring 1, and an electric one) with 57 recipes: summer or winter lining, waterproofing, reinforcing, lighter clothing, refurbishing and shoe resoling. Its patches cover Authentic Z, KATTAJ1 Military, Tomb's Wardrobe, Ellies Outfits, Vanilla Gear and Outfits Expanded and Spongie's clothing. Empty the benches before anyone asks to remove it later
+  - Map notes and symbols you place are shared with everyone by default (Auto Share Map Markers), and shared notes you delete stay deleted after a reconnect
+  - The Only Cure+: a prosthesis no longer falls off right after you put it on in multiplayer
+  - School's Out blazers and short skirts now fit Tomb's body
+  - Options window: one search box finds any game or mod option (NeatUI Game Options)
+  - 3D doors, gates and garages now use the copy made for game 42.23. If you are subscribed to an older copy of it, unsubscribe that one: two items with the same mod id can stop the game loading the right one
+  - IB Profiler is on the list for Trevor's speed checks. It does nothing until someone presses F8 and starts recording
 2026.12.19.2  Less recoil for automatic guns
   - Our recoil add-on (RVFriendsRecoil 1.2.0) makes every shot in automatic or burst fire kick a third less than before: the MP5 climbs about 5.7 degrees a second in a long burst instead of 8.7. This covers every gun in Auto or Burst, from Guns of Marz and the other gun mods. Single shots kick as before
   - There's a new slider for it in Viewpoint's settings window (Delete key), tab RVFriends, "Automatic and burst fire": 0.4 is the new normal, 1 makes each automatic shot kick like a single shot
