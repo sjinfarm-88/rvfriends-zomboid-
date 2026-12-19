@@ -43,7 +43,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
-    @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' }
+    @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
+    @{ id = 'RVFRadial';            what = 'a radial menu on right click in first and third person, in place of the right-click menu that often does not open with Viewpoint' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false

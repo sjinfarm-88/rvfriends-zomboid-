@@ -1,0 +1,68 @@
+RVFRadial = RVFRadial or {}
+local R = RVFRadial
+if R.addProvider then return end
+
+R.version = "1.0.0"
+R.providers = {}
+R.options = {
+    key = Keyboard.KEY_CAPITAL,
+    rightClickCrosshair = true,
+    gunsAim = true,
+    rightClickFreeCursor = true,
+    rightClickIsometric = false,
+    holdMs = 220,
+}
+
+function R.log(text)
+    print("[RVFRadial] " .. tostring(text))
+end
+
+local told = {}
+function R.once(key, text)
+    if told[key] then return end
+    told[key] = true
+    R.log(text)
+end
+
+function R.addProvider(def)
+    if type(def) ~= "table" or type(def.id) ~= "string" or type(def.collect) ~= "function" then
+        R.log("addProvider needs { id, collect(target, player, add) }")
+        return false
+    end
+    for i = #R.providers, 1, -1 do
+        if R.providers[i].id == def.id then table.remove(R.providers, i) end
+    end
+    def.order = def.order or 100
+    table.insert(R.providers, def)
+    table.sort(R.providers, function(a, b) return a.order < b.order end)
+    return true
+end
+
+local function readOptions()
+    local api = PZAPI and PZAPI.ModOptions
+    local opts = api and api:getOptions("RVFRadial")
+    if not opts then return end
+    local function value(id)
+        local o = opts:getOption(id)
+        if o and o.getValue then return o:getValue() end
+    end
+    R.options.key = value("key") or R.options.key
+    for _, id in ipairs({ "rightClickCrosshair", "gunsAim", "rightClickFreeCursor", "rightClickIsometric" }) do
+        local v = value(id)
+        if v ~= nil then R.options[id] = v == true end
+    end
+end
+R.readOptions = readOptions
+
+if PZAPI and PZAPI.ModOptions then
+    local opts = PZAPI.ModOptions:create("RVFRadial", "RVF Radial")
+    opts:addKeyBind("key", "Radial menu key (hold, flick, let go; or tap and click)", Keyboard.KEY_CAPITAL)
+    opts:addTickBox("rightClickCrosshair", "Right click opens the radial in first and third person", true)
+    opts:addTickBox("gunsAim", "With a gun in hand, right click aims instead", true)
+    opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", true)
+    opts:addTickBox("rightClickIsometric", "Right click opens the radial in isometric view", false)
+    opts.apply = readOptions
+end
+
+Events.OnMainMenuEnter.Add(readOptions)
+Events.OnGameStart.Add(readOptions)
