@@ -148,11 +148,135 @@ function S.refresh(p, rec)
     return applyTraits(p, rec, traits)
 end
 
+local SUN_LIMIT = 0.7
+local REVERIE_RATE = 0.0035
+local REVERIE_ZOMBIE_RANGE = 6
+
+local function addStat(st, bits, stat, amount)
+    local cs = CharacterStat[stat]
+    local v = st:get(cs)
+    st:set(cs, math.max(cs:getMinimumValue(), math.min(cs:getMaximumValue(), v + amount)))
+    bits[stat] = true
+end
+
+function S.heavyMetalWorn(p)
+    local worn, n = p:getWornItems(), 0
+    for i = 0, worn:size() - 1 do
+        local it = worn:get(i):getItem()
+        if it and instanceof(it, "Clothing") and it:hasTag(ItemTag.HAS_METAL) and it:getBiteDefense() >= 30
+            and it:getModule() ~= "RVFBody" then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+local DRAWBACKS = {
+    ironsick = function(p, st, bits)
+        local n = S.heavyMetalWorn(p)
+        if n == 0 then return end
+        addStat(st, bits, "UNHAPPINESS", 0.15 * n)
+        addStat(st, bits, "ENDURANCE", -0.001 * n)
+    end,
+    sunsore = function(p, st, bits)
+        if not p:isOutside() or getClimateManager():getDayLightStrength() <= SUN_LIMIT then return end
+        if p:getWornItems():getItem(ItemBodyLocation.EYES) then return end
+        addStat(st, bits, "UNHAPPINESS", 0.1)
+        addStat(st, bits, "STRESS", 0.001)
+    end,
+}
+
+function S.zombieNear(p, range)
+    local cell, x, y, z = getCell(), math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
+    for dx = -range, range do
+        for dy = -range, range do
+            local sq = cell:getGridSquare(x + dx, y + dy, z)
+            local objs = sq and sq:getMovingObjects()
+            for i = 0, (objs and objs:size() or 0) - 1 do
+                if instanceof(objs:get(i), "IsoZombie") then return true end
+            end
+        end
+    end
+    return false
+end
+
+local function reverieTick(p, rec, st, bits)
+    local r = rec.reverie
+    if not r then return false end
+    local why
+    if math.abs(p:getX() - r.x) > 0.6 or math.abs(p:getY() - r.y) > 0.6 then
+        why = "UI_rvfbody_reverieMoved"
+    elseif S.zombieNear(p, REVERIE_ZOMBIE_RANGE) then
+        why = "UI_rvfbody_reverieWoken"
+    else
+        local f = st:get(CharacterStat.FATIGUE)
+        st:set(CharacterStat.FATIGUE, math.max(0, f - REVERIE_RATE))
+        bits.FATIGUE = true
+        if f - REVERIE_RATE <= 0 then why = "UI_rvfbody_reverieDone" end
+    end
+    if why then
+        rec.reverie = nil
+        S.tell(p, why, why == "UI_rvfbody_reverieDone")
+        return true
+    end
+    return false
+end
+
 local function everyMinute()
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
-        if S.refresh(p, rec) then S.save(user(p), rec) end
+        local h = B.heritages[rec.heritage]
+        local st, bits = p:getStats(), {}
+        local drawback = h and DRAWBACKS[h.drawback]
+        if drawback then drawback(p, st, bits) end
+        local ended = reverieTick(p, rec, st, bits)
+        syncStats(p, bits)
+        if S.refresh(p, rec) or ended or rec.reverie then S.save(user(p), rec) end
     end
+end
+
+function S.startReverie(p)
+    local rec = S.record(p)
+    local h = B.heritages[rec.heritage]
+    if not h or not h.reverie or rec.reverie then return false end
+    if S.zombieNear(p, REVERIE_ZOMBIE_RANGE) then
+        S.tell(p, "UI_rvfbody_reverieWoken", false)
+        return false
+    end
+    rec.reverie = { x = p:getX(), y = p:getY() }
+    S.tell(p, "UI_rvfbody_reverieStart", true)
+    S.save(user(p), rec)
+    return true
+end
+
+local function applyBranchXp(p, branch)
+    for name, mul in pairs(branch.xp or {}) do
+        local perk = Perks[name]
+        if perk then addXpMultiplier(p, perk, mul, 0, 10) end
+    end
+end
+
+function S.chooseBranch(p, branchId)
+    local rec = S.record(p)
+    if not B.canChooseBranch(rec, branchId) then return false end
+    rec.branch = branchId
+    applyBranchXp(p, B.branchOf(rec))
+    S.tell(p, "UI_rvfbody_branchChosen", true, getText("UI_rvfbody_branch_" .. branchId))
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+    return true
+end
+
+local function fadingHour(p, rec)
+    local st, bits = p:getStats(), {}
+    if p:isOutside() then
+        rec.indoorHrs = 0
+        if st:get(CharacterStat.UNHAPPINESS) > 0 then addStat(st, bits, "UNHAPPINESS", -3) end
+    else
+        rec.indoorHrs = (rec.indoorHrs or 0) + 1
+        if rec.indoorHrs > 8 then addStat(st, bits, "UNHAPPINESS", 2) end
+    end
+    syncStats(p, bits)
 end
 
 local function addGenes(p, rec, amount)
@@ -160,7 +284,8 @@ local function addGenes(p, rec, amount)
     if not h or not h.maxLevel or amount <= 0 then return end
     local g = rec.genes
     if g.level >= h.maxLevel then return end
-    g.xp = g.xp + amount
+    local branch = B.branchOf(rec)
+    g.xp = g.xp + amount * (branch and branch.genesMul or 1)
     while g.level < h.maxLevel and g.xp >= B.levelNeed(g.level) do
         g.xp = g.xp - B.levelNeed(g.level)
         g.level = g.level + 1
@@ -214,6 +339,8 @@ local function everyHour()
             end
         end
         addGenes(p, rec, speed)
+        local h = B.heritages[rec.heritage]
+        if h and h.drawback == "fading" then fadingHour(p, rec) end
         S.refresh(p, rec)
         S.save(user(p), rec)
     end
@@ -331,6 +458,10 @@ local function onClientCommand(module, command, p, args)
         S.save(user(p), rec)
     elseif command == "charge" then
         S.charge(p)
+    elseif command == "branch" and type(args) == "table" then
+        S.chooseBranch(p, tostring(args.id))
+    elseif command == "reverie" then
+        S.startReverie(p)
     end
 end
 

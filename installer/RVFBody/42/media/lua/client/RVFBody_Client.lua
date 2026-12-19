@@ -125,6 +125,23 @@ function C.charge(player)
     end
 end
 
+function C.reverie(player)
+    if not player:isSitOnGround() then player:reportEvent("EventSitOnGround") end
+    if B.isSingle() then
+        B.Server.startReverie(player)
+    else
+        sendClientCommand(player, B.MODULE, "reverie", {})
+    end
+end
+
+function C.chooseBranch(player, branchId)
+    if B.isSingle() then
+        B.Server.chooseBranch(player, branchId)
+    else
+        sendClientCommand(player, B.MODULE, "branch", { id = branchId })
+    end
+end
+
 local function onWorldMenu(playerIndex, context, worldobjects, test)
     if test and ISWorldObjectContextMenu.Test then return true end
     local player = getSpecificPlayer(playerIndex)
@@ -133,6 +150,9 @@ local function onWorldMenu(playerIndex, context, worldobjects, test)
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(parent, sub)
     sub:addOption(getText("UI_rvfbody_open"), player, C.open)
+    local own = C.get(player)
+    local h = own and B.heritages[own.heritage]
+    if h and h.reverie and not own.reverie then sub:addOption(getText("UI_rvfbody_reverie"), player, C.reverie) end
     for _, patient in ipairs(C.nearbyPatients(player)) do
         local rec = C.get(patient)
         for _, slotId in ipairs(B.slotOrder) do

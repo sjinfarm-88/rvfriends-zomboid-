@@ -19,9 +19,23 @@ local traitObjs = {}
 ResourceLocation = { of = function(id) return id end }
 CharacterTrait = { get = function(id) traitObjs[id] = traitObjs[id] or { id = id }; return traitObjs[id] end }
 CharacterStat = {}
-for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN" }) do CharacterStat[n] = n end
+local MAX = { UNHAPPINESS = 100, PANIC = 100, FOOD_SICKNESS = 100, POISON = 100, INTOXICATION = 100, PAIN = 100 }
+for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN", "FATIGUE", "UNHAPPINESS" }) do
+    CharacterStat[n] = { name = n, getMinimumValue = function() return 0 end, getMaximumValue = function() return MAX[n] or 1 end }
+end
 BodyPartType = { Head = "Head", Torso_Upper = "Torso_Upper", Torso_Lower = "Torso_Lower" }
-Perks = { Doctor = "Doctor" }
+Perks = { Doctor = "Doctor", LongBlade = "LongBlade", Nimble = "Nimble", SmallBlade = "SmallBlade", Sneak = "Sneak" }
+ItemTag = { HAS_METAL = "hasmetal" }
+ItemBodyLocation = { EYES = "Eyes" }
+local multipliers = {}
+function addXpMultiplier(p, perk, mul) multipliers[perk] = mul end
+local daylight = 0.9
+function getClimateManager() return { getDayLightStrength = function() return daylight end } end
+local zombieAt = nil
+function getCell() return { getGridSquare = function(_, x, y) return { getMovingObjects = function()
+    local l = (zombieAt and zombieAt[1] == x and zombieAt[2] == y) and { "zombie" } or {}
+    return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end } end
+function instanceof(o, cls) if cls == "IsoZombie" then return o == "zombie" end return type(o) == "table" and o.cls == cls end
 local store = {}
 ModData = { get = function(k) return store[k] end, add = function(k, v) store[k] = v end, transmit = function() error("transmit in SP") end }
 local rolls = {}
@@ -56,14 +70,19 @@ local function item(fullType, cond)
 end
 local function makePlayer(nameStr, traits)
     local p = { traits = {}, stats = { HUNGER = 0.2, THIRST = 0.2, PANIC = 0, ENDURANCE = 0.4, STRESS = 0.1, FOOD_SICKNESS = 10, POISON = 0, INTOXICATION = 0 },
-        parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true }
+        parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true, x = 10.5, y = 10.5, worn = {} }
     for _, t in ipairs(traits or {}) do p.traits[CharacterTrait.get(t)] = true end
     function p:getUsername() return nameStr end
     function p:isDead() return false end
     function p:getHoursSurvived() return self.hours end
     function p:hasTrait(t) return self.traits[t] == true end
     function p:getCharacterTraits() local s = self; return { add = function(_, t) s.traits[t] = true end, remove = function(_, t) s.traits[t] = nil end } end
-    function p:getStats() local s = self; return { get = function(_, k) return s.stats[k] end, set = function(_, k, v) s.stats[k] = v end } end
+    function p:getStats() local s = self; return { get = function(_, k) return s.stats[k.name] or 0 end, set = function(_, k, v) s.stats[k.name] = v end } end
+    function p:getX() return self.x end
+    function p:getY() return self.y end
+    function p:getZ() return 0 end
+    function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
+        getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end } end
     function p:getBodyDamage() local s = self; return { getBodyPart = function(_, k) return s.parts[k] end,
         getBodyParts = function() local l = {}; for _, v in pairs(s.parts) do table.insert(l, v) end; return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end
     function p:getPerkLevel() return self.doctor end
@@ -75,7 +94,7 @@ local function makePlayer(nameStr, traits)
     return p
 end
 
-local P = makePlayer("trevor", { "rvfbody:elf", "base:keenhearing", "base:nightvision" })
+local P = makePlayer("trevor", { "rvfbody:highelf", "base:keenhearing", "base:nightvision" })
 local H = makePlayer("sam", {})
 local cur = P
 function getSpecificPlayer() return cur end
@@ -88,7 +107,7 @@ local function check(c, msg)
 end
 
 local rec = B.Server.record(P)
-check(rec.heritage == "elf", "elf trait gives elf heritage")
+check(rec.heritage == "highelf", "high elf trait gives high elf heritage")
 for _, t in ipairs({ "RVFBody.SyntheticHeart", "RVFBody.ElvenEarGraft", "RVFBody.RegenerativeGraft" }) do
     check(not B.canInstall(rec, t), "elves cannot take " .. t)
 end
@@ -115,6 +134,59 @@ rec.genes.level = 2
 fire("EveryOneMinute")
 check(not P.traits[CharacterTrait.get("base:graceful")] and not rec.granted["base:graceful"], "Graceful taken back when no longer earned")
 check(P.traits[CharacterTrait.get("base:keenhearing")], "birth trait Keen Hearing never touched")
+
+local S = B.Server
+check(not S.chooseBranch(P, "bladesinger"), "no path before level 5")
+rec = ModData.get("RVFBody_trevor"); rec.genes.level = 5
+check(not S.chooseBranch(P, "warden"), "a high elf cannot take a wood elf path")
+check(S.chooseBranch(P, "bladesinger") and multipliers.LongBlade == 2 and multipliers.Nimble == 2, "Bladesinger doubles Long Blade and Nimble XP")
+check(not S.chooseBranch(P, "loremaster"), "the path is chosen once")
+check(ModData.get("RVFBody_trevor").granted["base:inventive"], "level 4 grants Inventive to a high elf")
+
+P.stats.FATIGUE = 0.5
+zombieAt = { 12, 12 }
+check(not S.startReverie(P), "no reverie with a zombie 2 tiles away")
+zombieAt = nil
+check(S.startReverie(P), "reverie starts when no zombie is near")
+fire("EveryOneMinute")
+check(math.abs(P.stats.FATIGUE - (0.5 - 0.0035)) < 1e-9, "reverie rests 0.0035 fatigue a minute")
+P.x = 12
+fire("EveryOneMinute")
+check(ModData.get("RVFBody_trevor").reverie == nil and math.abs(P.stats.FATIGUE - (0.5 - 0.0035)) < 1e-9, "moving ends the reverie")
+P.x = 10.5
+
+P.outside = false; P.stats.UNHAPPINESS = 0
+for i = 1, 9 do fire("EveryHours") end
+check(P.stats.UNHAPPINESS == 2, "Fading: sorrow starts after 8 hours indoors")
+P.outside = true
+fire("EveryHours")
+check(P.stats.UNHAPPINESS == 0 and ModData.get("RVFBody_trevor").indoorHrs == 0, "Fading: an hour outdoors eases it")
+
+local D = makePlayer("dana", { "rvfbody:darkelf" })
+cur = D
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: bright daylight adds sorrow")
+table.insert(D.worn, { loc = "Eyes" })
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: glasses stop it")
+daylight = 0.5; D.worn = {}
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: dim light is fine")
+
+local function armour(module, bite)
+    return { cls = "Clothing", hasTag = function(_, t) return t == "hasmetal" end, getBiteDefense = function() return bite end, getModule = function() return module end }
+end
+local W = makePlayer("wren", { "rvfbody:woodelf" })
+cur = W
+W.worn = { armour("Base", 80), armour("Base", 80), armour("Base", 10), armour("RVFBody", 80) }
+fire("EveryOneMinute")
+check(math.abs(W.stats.UNHAPPINESS - 0.3) < 1e-9 and math.abs(W.stats.ENDURANCE - 0.398) < 1e-9, "Iron-sick: two heavy metal pieces, light and elven ones ignored")
+
+local HE = makePlayer("hale", { "rvfbody:halfelf" })
+cur = HE
+rec = B.Server.record(HE)
+check(rec.heritage == "halfelf" and B.canInstall(rec, "RVFBody.SyntheticHeart"), "half-elves may take implants")
+check(B.heritages.halfelf.maxLevel == 5 and not B.canChooseBranch(rec, "warden"), "half-elf: level 5 cap, no path")
 
 cur = H
 rec = B.Server.record(H)

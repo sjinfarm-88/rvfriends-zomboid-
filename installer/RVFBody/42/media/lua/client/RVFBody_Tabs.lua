@@ -89,7 +89,8 @@ end
 local function slotState(rec, slotId)
     local e = rec.slots[slotId]
     if not e then
-        if rec.heritage == "elf" and (slotId == "ears" or slotId == "eyes") then
+        local h = B.heritages[rec.heritage]
+        if h and h.elven and (slotId == "ears" or slotId == "eyes") then
             return getText("UI_rvfbody_stateElven"), COL.elf
         end
         return getText("UI_rvfbody_stateNatural"), COL.natural
@@ -170,6 +171,44 @@ local function onCharge(panel)
     B.Client.charge(panel.player)
 end
 
+local function traitLabel(id)
+    local ok, label = pcall(function() return CharacterTraitDefinition.getCharacterTraitDefinition(B.trait(id)):getLabel() end)
+    return ok and label or id
+end
+
+local function onReverie(panel)
+    B.Client.reverie(panel.player)
+end
+
+local function onBranch(panel, branchId)
+    B.Client.chooseBranch(panel.player, branchId)
+end
+
+function RVFBodyPanel:drawBranches(rec, h, x, y, w)
+    local lh = fh(FS) + 4
+    local chosen = B.branchOf(rec)
+    if chosen then
+        self:text(getText("UI_rvfbody_pathChosen", getText("UI_rvfbody_branch_" .. chosen.id)), x, y, COL.elf)
+        self:text(getText("UI_rvfbody_branchDesc_" .. chosen.id), x, y + lh, COL.dim)
+        return y + lh * 2
+    end
+    local canPick = (rec.genes.level or 1) >= 5
+    self:text(getText(canPick and "UI_rvfbody_pathPick" or "UI_rvfbody_pathAt5"), x, y, canPick and COL.elf or COL.dim)
+    y = y + lh
+    for _, b in ipairs(h.branches) do
+        local label = getText("UI_rvfbody_branch_" .. b.id)
+        if canPick then
+            self:button(label, x, y, onBranch, b.id)
+            self:text(getText("UI_rvfbody_branchDesc_" .. b.id), x + buttonW(label) + 8, y + 3, COL.dim)
+            y = y + lh + 8
+        else
+            self:text(label .. ": " .. getText("UI_rvfbody_branchDesc_" .. b.id), x + 10, y, COL.dim)
+            y = y + lh
+        end
+    end
+    return y
+end
+
 function RVFBodyPanel:drawHeritage(rec, x, y, w)
     local h = B.heritages[rec.heritage]
     local lh = fh(FS) + 4
@@ -182,7 +221,7 @@ function RVFBodyPanel:drawHeritage(rec, x, y, w)
     local top = y
     self:box(x, y, w, 10, { 0.16, 0.14, 0.06 }, 0.9)
     y = y + 8
-    self:text(getText("UI_rvfbody_elfLevel", tostring(g.level), tostring(h.maxLevel)), x + 10, y, COL.elf, FM)
+    self:text(getText("UI_rvfbody_elfLevel", getText("UI_rvfbody_lineage_" .. h.id), tostring(g.level), tostring(h.maxLevel)), x + 10, y, COL.elf, FM)
     y = y + fh(FM) + 4
     if g.level < h.maxLevel then
         self:bar(x + 10, y, w - 20, g.xp / B.levelNeed(g.level), COL.elf)
@@ -190,16 +229,36 @@ function RVFBodyPanel:drawHeritage(rec, x, y, w)
         self:text(getText("UI_rvfbody_elfXp", tostring(math.floor(g.xp)), tostring(B.levelNeed(g.level))), x + 10, y, COL.dim)
         y = y + lh
     end
-    local fx = h.atLevel(g.level)
+    local fx = h.atLevel(g.level, rec.branch)
     self:text(getText("UI_rvfbody_elfNow", pct((1 - fx.hungerMul) * 100), pct((1 - fx.panicMul) * 100)), x + 10, y, COL.natural)
     y = y + lh
-    self:text(getText("UI_rvfbody_elfBorn"), x + 10, y, COL.dim)
+    self:text(getText("UI_rvfbody_born_" .. h.id), x + 10, y, COL.dim)
+    y = y + lh
+    if h.drawback then
+        self:text(getText("UI_rvfbody_price", getText("UI_rvfbody_drawback_" .. h.drawback)), x + 10, y, COL.bad)
+        y = y + lh
+    end
+    self:text(getText(h.noImplants and "UI_rvfbody_noImplants" or "UI_rvfbody_implantsOk"), x + 10, y, COL.dim)
     y = y + lh
     for _, u in ipairs(h.unlocks) do
-        local done = g.level >= u[1]
-        local tName = getText("UI_rvfbody_trait_" .. u[2]:gsub("base:", ""))
-        self:text(getText(done and "UI_rvfbody_unlockDone" or "UI_rvfbody_unlockAt", tostring(u[1]), tName), x + 10, y, done and COL.elf or COL.dim)
-        y = y + lh
+        if u[1] <= h.maxLevel then
+            local done = g.level >= u[1]
+            self:text(getText(done and "UI_rvfbody_unlockDone" or "UI_rvfbody_unlockAt", tostring(u[1]), traitLabel(u[2])), x + 10, y, done and COL.elf or COL.dim)
+            y = y + lh
+        end
+    end
+    if h.branches then
+        y = self:drawBranches(rec, h, x + 10, y + 4, w - 20)
+    end
+    if h.reverie then
+        y = y + 4
+        if rec.reverie then
+            self:text(getText("UI_rvfbody_inReverie"), x + 10, y, COL.elf)
+            y = y + lh
+        else
+            self:button(getText("UI_rvfbody_reverie"), x + 10, y, onReverie)
+            y = y + lh + 8
+        end
     end
     self:drawRectBorder(x, top - self.scroll, w, y - top + 6, 0.8, 0.55, 0.45, 0.18)
     return y + 14

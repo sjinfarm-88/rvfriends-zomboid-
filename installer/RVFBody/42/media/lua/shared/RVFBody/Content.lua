@@ -49,19 +49,61 @@ B.registerImplant("RVFBody.RegenerativeGraft", {
     traits = { "base:fasthealer" },
 })
 
-local ELF_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }
+local COMMON_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }
 
-B.registerHeritage("elf", {
-    trait = "rvfbody:elf",
-    maxLevel = 10,
-    unlocks = ELF_UNLOCKS,
-    atLevel = function(level)
+local function unlockList(extra)
+    local list = {}
+    for _, u in ipairs(COMMON_UNLOCKS) do table.insert(list, u) end
+    for _, u in ipairs(extra or {}) do table.insert(list, u) end
+    table.sort(list, function(a, b) return a[1] < b[1] end)
+    return list
+end
+
+local function registerElf(id, def)
+    def.trait = "rvfbody:" .. id
+    def.elven = true
+    def.unlocks = unlockList(def.extraUnlocks)
+    local strength = def.strength or 1
+    def.atLevel = function(level, branchId)
         local traits = {}
-        for _, u in ipairs(ELF_UNLOCKS) do
+        for _, u in ipairs(def.unlocks) do
             if level >= u[1] then table.insert(traits, u[2]) end
         end
-        local slow = 1 - 0.02 * level
-        return { hungerMul = slow, thirstMul = slow, panicMul = 1 - 0.05 * level }, traits
-    end,
-    noImplants = true,
+        for _, b in ipairs(def.branches or {}) do
+            if b.id == branchId then
+                for _, t in ipairs(b.traits or {}) do table.insert(traits, t) end
+            end
+        end
+        local slow = 1 - 0.02 * level * strength
+        return { hungerMul = slow, thirstMul = slow, panicMul = 1 - 0.05 * level * strength }, traits
+    end
+    B.registerHeritage(id, def)
+end
+
+registerElf("highelf", {
+    maxLevel = 10, noImplants = true, drawback = "fading", reverie = true,
+    extraUnlocks = { { 4, "base:inventive" }, { 9, "base:dextrous" } },
+    branches = {
+        { id = "loremaster", genesMul = 1.5, traits = { "base:artisan" } },
+        { id = "bladesinger", xp = { LongBlade = 2, Nimble = 2 } },
+    },
+})
+registerElf("woodelf", {
+    maxLevel = 10, noImplants = true, drawback = "ironsick", reverie = true,
+    extraUnlocks = { { 4, "base:hunter" }, { 9, "base:wildernessknowledge" } },
+    branches = {
+        { id = "warden", xp = { Archery = 2, PlantScavenging = 2, Trapping = 2 } },
+        { id = "beastfriend", xp = { Husbandry = 2, Butchering = 2 } },
+    },
+})
+registerElf("darkelf", {
+    maxLevel = 10, noImplants = true, drawback = "sunsore", reverie = true,
+    extraUnlocks = { { 4, "base:nightowl" }, { 9, "base:burglar" } },
+    branches = {
+        { id = "nightblade", xp = { SmallBlade = 2, Sneak = 2 } },
+        { id = "duskwalker", xp = { Lightfoot = 2, Nimble = 2, Sprinting = 2 } },
+    },
+})
+registerElf("halfelf", {
+    maxLevel = 5, strength = 0.5, reverie = true,
 })

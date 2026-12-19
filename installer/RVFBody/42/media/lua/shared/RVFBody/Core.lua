@@ -75,6 +75,22 @@ function B.heritageOf(player)
     return "human"
 end
 
+function B.branchOf(rec)
+    local h = B.heritages[rec.heritage]
+    for _, b in ipairs(h and h.branches or {}) do
+        if b.id == rec.branch then return b end
+    end
+end
+
+function B.canChooseBranch(rec, branchId)
+    local h = B.heritages[rec.heritage]
+    if not h or not h.branches or rec.branch or (rec.genes.level or 1) < 5 then return false end
+    for _, b in ipairs(h.branches) do
+        if b.id == branchId then return true end
+    end
+    return false
+end
+
 function B.levelNeed(level)
     return 20 * level
 end
@@ -104,7 +120,7 @@ function B.collect(rec)
     local fx, traits = {}, {}
     local h = B.heritages[rec.heritage]
     if h and h.atLevel then
-        local hfx, ht = h.atLevel(rec.genes and rec.genes.level or 1)
+        local hfx, ht = h.atLevel(rec.genes and rec.genes.level or 1, rec.branch)
         merge(fx, hfx)
         for _, t in ipairs(ht or {}) do traits[t] = true end
     end
