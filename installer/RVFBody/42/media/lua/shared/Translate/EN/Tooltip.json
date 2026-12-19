@@ -1,0 +1,13 @@
+{
+  "Tooltip_RVFBody_OpticImplant": "Eyes implant. Night vision (Cat's Eyes) while powered.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_NeuralRegulator": "Brain implant. Halves new panic and eases stress.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_SyntheticHeart": "Heart implant. Endurance comes back about a third faster.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_RespiratorLungs": "Lungs implant. Extra endurance recovery below half endurance.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_FiltrationLiver": "Liver implant. Clears food sickness, poison and drunkenness.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_SpinalDampener": "Spine implant. Slowly takes away wound pain.<br>Machine implant: runs on power, charge it with a battery.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_ElvenEarGraft": "Ears implant. Keen Hearing once settled.<br>Grown graft: no power, settles over 3 days.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_ElvenEyeGraft": "Eyes implant. Eagle Eyed once settled.<br>Grown graft: no power, settles over 3 days.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_RegenerativeGraft": "Skin implant. Fast Healer once settled.<br>Grown graft: no power, settles over 3 days.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
+  "Tooltip_RVFBody_AntiRejectionPills": "Take one while a graft settles: for 24 hours the chance that your body rejects it drops to a third.",
+  "Tooltip_RVFBody_ImplantRepairKit": "Restores condition of an installed machine implant, no surgery needed. Electrical and First Aid skill add to it. Four uses. Use it from the Implants tab."
+}
