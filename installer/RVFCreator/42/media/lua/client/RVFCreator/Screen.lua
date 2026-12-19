@@ -5,6 +5,7 @@ require "RVFCreator/Core"
 require "RVFCreator/Model"
 require "RVFCreator/Draw"
 require "RVFCreator/Sections"
+require "RVFCreator/Start"
 
 local C = RVFCreator
 local M = C.Model
@@ -26,6 +27,7 @@ end
 function Screen.open()
     local ms = MainScreen.instance
     M.prepare()
+    C.Start.reset()
     if Screen.instance then Screen.instance:close() end
     local o = Screen:new(0, 0, ms:getWidth(), ms:getHeight())
     o:initialise()
@@ -138,6 +140,7 @@ function Screen:select(section)
     self.section = section
     self.scroll = 0
     self.clothingSlot = nil
+    self.injuryPart = nil
     self.pendingDelete = nil
     self.search = ""
     self.searchBox:setText("")
@@ -348,6 +351,7 @@ function Screen:play()
         return
     end
     self:readNames()
+    C.Start.commit()
     self:close()
     M.play()
 end

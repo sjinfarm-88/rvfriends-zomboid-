@@ -1,6 +1,6 @@
 2026.12.19.11  Our own character creator
   - You need this update to join: our new mod RVFCreator is on the server list, and the app installs it for you
-  - Character creation is now one RVF screen instead of two: Heritage, Job, Traits, Name and voice, Skin and hair, Face and markings, Clothes and Saved characters down the left, your character in the middle, and the choices on the right
+  - Character creation is now one RVF screen instead of two: Heritage, Job, Traits, Name and voice, Skin and hair, Face and markings, Clothes, Implants, Injuries, Pockets, Mood and Saved characters down the left, your character in the middle, and the choices on the right
   - Heritage shows Human and the four elf lineages as cards with their cost, gifts, price and level 5 paths. Picking an elf swaps out any trait that clashes with it
   - Jobs and traits come from every job and trait mod we run. Search either list, hover one to read it, click to add or remove it, and the points left show at the top. Play stays off while you've spent too many points
   - Drag your character to turn them; the Skin and hair page zooms to the face
@@ -9,7 +9,12 @@
   - Face and markings: pick a face and toggle markings and details from Spongie's list, on the same screen
   - Clothes: pick an outfit or a random one, or open any slot to choose the item, its colour and its pattern. Both lists can be searched
   - Saved characters: save everything on the screen under the character's name and load it again later. Anything from a mod that isn't loaded is left out and named
-  - Starting implants, starting injuries, pocket contents and mood come in the next updates
+  - Implants: humans and half-elves can start with RVF Body implants. Each costs its load in points, one per slot, up to the body's capacity (2 x Fitness + Strength). Elves can't take any
+  - Injuries: start already hurt. Pick a body part, add scratches, cuts, deep wounds, burns or fractures, and say whether they were bandaged, stitched or splinted. Never infected
+  - Pockets: search for small items to start with, up to a weight limit
+  - Mood: start rested, tired, hungry, low, stressed or after a rough night
+  - The server puts on the injuries, mood, pocket items and implants once per new character, so they hold in multiplayer. Each has a sandbox switch under RVF Creator
+  - Body builds come in a later update, once our own body model has them
   - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
 2026.12.19.7  Lighter work when map squares load
   - Tick Fix: quick checks in front of the square-loading work of Arcadia RV

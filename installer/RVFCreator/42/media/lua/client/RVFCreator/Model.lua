@@ -176,7 +176,7 @@ end
 
 function M.points()
     local _, prof = screens()
-    return prof:PointToSpend()
+    return prof:PointToSpend() - (C.Start and C.Start.implantCost() or 0)
 end
 
 function M.skills()

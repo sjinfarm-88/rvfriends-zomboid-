@@ -1,11 +1,16 @@
 local G = dofile("tools/lua-tests/game.lua")
 local ROOT = "installer/RVFCreator/42/media/lua/client/"
+local SHARED = "installer/RVFCreator/42/media/lua/shared/"
+local SERVER = "installer/RVFCreator/42/media/lua/server/"
 
 local loaded = {}
 function require(name)
     if loaded[name] then return end
     loaded[name] = true
-    if name:find("^RVFCreator/") then dofile(ROOT .. name .. ".lua") end
+    if name:find("^RVFCreator/") then
+        local f = io.open(ROOT .. name .. ".lua")
+        if f then f:close(); dofile(ROOT .. name .. ".lua") else dofile(SHARED .. name .. ".lua") end
+    end
 end
 
 local Base = { Type = "Base" }
@@ -292,6 +297,52 @@ function getFileReader(name)
     return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
 end
 
+local tickHandlers = {}
+rawset(Events, "OnTick", { Add = function(h) tickHandlers[#tickHandlers + 1] = h end,
+    Remove = function(h) for i = #tickHandlers, 1, -1 do if tickHandlers[i] == h then table.remove(tickHandlers, i) end end end })
+local function tick(n) for _ = 1, n do for _, h in ipairs({ unpack(tickHandlers) }) do h() end end end
+Perks = { Fitness = "Fitness", Strength = "Strength" }
+pr.listboxXpBoost = { items = { { text = "Fitness", item = { perk = "Fitness", level = 5 } }, { text = "Strength", item = { perk = "Strength", level = 3 } } } }
+RVFBody.implants = {
+    ["RVFBody.OpticImplant"] = { item = "RVFBody.OpticImplant", slot = "eyes", load = 4, kind = "cyber" },
+    ["RVFBody.EyeGraft"] = { item = "RVFBody.EyeGraft", slot = "eyes", load = 1, kind = "bio" },
+    ["RVFBody.HeartImplant"] = { item = "RVFBody.HeartImplant", slot = "heart", load = 6, kind = "cyber" },
+    ["RVFBody.SpinalImplant"] = { item = "RVFBody.SpinalImplant", slot = "spine", load = 5, kind = "cyber" },
+    ["RVFBody.LiverImplant"] = { item = "RVFBody.LiverImplant", slot = "liver", load = 4, kind = "cyber" },
+    ["RVFBody.LungImplant"] = { item = "RVFBody.LungImplant", slot = "lungs", load = 4, kind = "cyber" },
+}
+RVFBody.canStartWith = function(h, t) return RVFBody.implants[t] ~= nil and (h == "human" or h == "halfelf") end
+function getItemNameFromFullType(t) return (t:gsub("^.-%\.", "")) end
+local scripts = {}
+local function script(fullType, name, weight, hidden)
+    local sc = { fullType = fullType, name = name, weight = weight, hidden = hidden }
+    function sc:getFullName() return self.fullType end
+    function sc:getDisplayName() return self.name end
+    function sc:getActualWeight() return self.weight end
+    function sc:isHidden() return self.hidden == true end
+    function sc:getObsolete() return false end
+    scripts[#scripts + 1] = sc
+    scripts[fullType] = sc
+end
+script("Base.Lighter", "Lighter", 0.1)
+script("Base.Matches", "Matchbox", 0.1)
+script("Base.Axe", "Axe", 3)
+script("Base.SecretLighter", "Lighter (dev)", 0.1, true)
+function getScriptManager()
+    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end }
+end
+local MAXPART = 17
+local partNames = { [0] = "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "Torso_Lower", "Head", "Neck", "Groin",
+    "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }
+BodyPartType = { MAX = { MAX = true } }
+function BodyPartType.ToIndex(t) return t.MAX and MAXPART or t.index end
+function BodyPartType.FromIndex(i) return { index = i } end
+function BodyPartType.ToString(t) return partNames[t.index] end
+function BodyPartType.getDisplayName(t) return partNames[t.index] end
+function ZombRandFloat(a) return a end
+local sent = {}
+function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
+
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
 dofile(ROOT .. "RVFCreator/Model.lua")
@@ -425,6 +476,39 @@ P.save("Second")
 P.delete("Ash Rowe")
 G.same(#P.load(), 1, "a preset deletes")
 
+local St = C.Start
+M.setHeritage(M.heritages()[1])
+pr.pointToSpend = pr.pointToSpend + 30
+G.same(St.capacity(), 16, "body capacity is 2 x (Fitness + Strength) from the job and traits")
+local before = M.points()
+G.check(St.toggleImplant("RVFBody.OpticImplant"), "an implant can be picked")
+G.same(M.points(), before - 4, "an implant costs its load in points")
+St.toggleImplant("RVFBody.EyeGraft")
+G.check(not St.choice.implants["RVFBody.OpticImplant"] and St.choice.implants["RVFBody.EyeGraft"], "one implant per slot: the new one replaces the old")
+St.toggleImplant("RVFBody.HeartImplant"); St.toggleImplant("RVFBody.SpinalImplant"); St.toggleImplant("RVFBody.LiverImplant")
+local ok, why = St.toggleImplant("RVFBody.LungImplant")
+G.check(not ok and why == "capacity", "implants stop at body capacity")
+M.setHeritage(M.heritages()[3])
+G.same(St.implantCost(), 0, "an elf has no implant cost")
+G.same(#St.implants(), 0, "and no implants to pick")
+M.setHeritage(M.heritages()[1])
+G.same(St.implantCost(), 16, "back to human, the picks return")
+
+St.toggleInjury(1, "cut"); St.toggleInjury(1, "bandage")
+St.toggleInjury(13, "fracture"); St.toggleInjury(13, "splint")
+St.toggleInjury(8, "stitch")
+G.same(St.choice.injuries[8], nil, "stitches need a deep wound first")
+St.toggleInjury(5, "scratch"); St.toggleInjury(5, "scratch")
+G.same(St.injuredCount(), 2, "toggling a wound off clears the part")
+G.same(#St.searchItems("l"), 0, "item search waits for two letters")
+local found = St.searchItems("li")
+G.check(#found == 1 and found[1].type == "Base.Lighter", "pocket search finds small items only, not hidden or heavy ones")
+G.check(St.addPocket("Base.Lighter", 1) and St.addPocket("Base.Matches", 1), "items go in the pockets")
+G.check(not St.addPocket("Base.Axe", 1), "a heavy item is refused")
+for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
+G.check(math.abs(St.pocketWeight() - 1.0) < 0.001, "pockets stop at the weight limit")
+St.choice.mood = "tired"
+
 for _, section in ipairs(C.Sections.list) do
     S:select(section)
     local okDraw, err = pcall(function() S:prerender(); S:render() end)
@@ -459,5 +543,68 @@ CharacterCreationProfession.setVisible(pr, true, nil)
 C.Screen.instance:back()
 G.same(G.calls["profBACK"], 1, "Back goes through the game's own back button")
 
+G.same(#sent, 0, "nothing is sent before the game starts")
+local bodyParts = {}
+local function bodyPart(i)
+    local p = { i = i, flags = {} }
+    for _, m in ipairs({ "setScratched", "setCut", "setDeepWounded", "setDeepWoundTime", "setBurned", "setFractureTime", "setStitched", "setStitchTime",
+        "setSplint", "setSplintItem", "setBandaged", "setBleeding", "setBleedingTime" }) do
+        p[m] = function(self, ...) self.flags[m] = { ... } end
+    end
+    function p:HasInjury() return self.flags.setCut ~= nil or self.flags.setScratched ~= nil end
+    function p:getFractureTime() return self.flags.setFractureTime and self.flags.setFractureTime[1] or 0 end
+    function p:bandaged() return self.flags.setBandaged ~= nil end
+    function p:getBurnTime() return 0 end
+    return p
+end
+for i = 0, MAXPART - 1 do bodyParts[i] = bodyPart(i) end
+local statsSet = {}
+local function statDef(lo, hi) return { getMinimumValue = function() return lo end, getMaximumValue = function() return hi end, lo = lo } end
+CharacterStat = { FATIGUE = statDef(0, 1), ENDURANCE = statDef(0, 1), HUNGER = statDef(0, 1), THIRST = statDef(0, 1), UNHAPPINESS = statDef(0, 100), BOREDOM = statDef(0, 100), STRESS = statDef(0, 1) }
+local inventory = {}
+local playerMD = {}
+local player = {
+    getHoursSurvived = function() return 0 end,
+    getModData = function() return playerMD end,
+    isAlive = function() return true end,
+    getBodyDamage = function() return { getBodyPart = function(_, t) return bodyParts[t.index] end } end,
+    getStats = function() return { set = function(_, st, v) statsSet[st] = v end } end,
+    getInventory = function() return { AddItem = function(_, t) inventory[#inventory + 1] = t; return { type = t } end } end,
+}
+G.players[1] = player
+G.fire("OnGameStart")
+tick(St.WAIT_TICKS - 1)
+G.same(#sent, 0, "the kit waits a moment after the game starts")
+tick(1)
+G.check(#sent == 2 and sent[1].command == "startKit" and sent[2].module == "RVFBody" and sent[2].command == "startImplants", "then sends the kit and the implants once")
+G.same(#sent[2].args.types, 4, "all four picked implants are asked for")
+tick(200)
+G.same(#sent, 2, "nothing is sent twice")
+
+dofile(SERVER .. "RVFCreator_Server.lua")
+G.fire("OnClientCommand", "RVFCreator", "startKit", player, sent[1].args)
+G.check(bodyParts[1].flags.setCut and bodyParts[1].flags.setCut[2] == true, "the server cuts the right hand, without infection")
+G.same(bodyParts[1].flags.setBandaged[4], "Base.Bandage", "the bandage is a real bandage item, so taking it off gives it back")
+G.check(bodyParts[13].flags.setFractureTime and bodyParts[13].flags.setSplint, "the left shin is fractured and splinted")
+G.same(bodyParts[13].flags.setSplintItem[1], "Base.Splint", "with a splint item")
+G.same(statsSet[CharacterStat.FATIGUE], 0.6, "mood sets fatigue as a share of its range")
+G.same(#inventory, 10, "pockets are filled on the server")
+bodyParts[1].flags = {}
+G.fire("OnClientCommand", "RVFCreator", "startKit", player, sent[1].args)
+G.check(bodyParts[1].flags.setCut == nil, "a second request is ignored")
+G.fire("EveryOneMinute")
+G.fire("EveryOneMinute")
+G.check(bodyParts[1].flags.setCut ~= nil, "wounds the game wiped at spawn are put back")
+local fractureCalls = bodyParts[13].flags.setFractureTime
+G.fire("EveryOneMinute"); G.fire("EveryOneMinute")
+G.check(bodyParts[13].flags.setFractureTime == fractureCalls, "wounds still there aren't doubled")
+
+local wireParts = {}
+for i = 0, MAXPART - 1 do wireParts[i] = bodyPart(i) end
+playerMD = {}
+local K = C.Kit
+K.applyInjuries({ getBodyDamage = function() return { getBodyPart = function(_, t) return wireParts[t.index] end } end },
+    { ["99"] = { cut = true }, ["8"] = { fracture = true, splint = true }, x = { cut = true } })
+G.check(wireParts[8].flags.setFractureTime and not wireParts[8].flags.setSplint, "no splint on the head, and bad part numbers are ignored")
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
 G.finish()

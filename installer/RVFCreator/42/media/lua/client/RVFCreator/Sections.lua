@@ -3,6 +3,7 @@ require "RVFCreator/Model"
 require "RVFCreator/Draw"
 require "RVFCreator/Looks"
 require "RVFCreator/Presets"
+require "RVFCreator/Start"
 
 local C = RVFCreator
 local M = C.Model
@@ -451,6 +452,139 @@ function S.presets(screen)
     return rows
 end
 
+local St = C.Start
+local K = C.Kit
+
+local function offNote(rows, key, fallback)
+    table.insert(rows, note(C.text(key, fallback)))
+    return rows
+end
+
+function S.implants(screen)
+    local rows = {}
+    if not St.implantsOn() then return offNote(rows, "UI_RVFCreator_implantsOff", "Starting implants need RVF Body with its 'Implants at character creation' option on.") end
+    local list = St.implants()
+    if #list == 0 then return offNote(rows, "UI_RVFCreator_elfNoImplants", "Elves can't take implants or grafts. Pick Human or Half-elf to start with some.") end
+    table.insert(rows, note(string.format(C.text("UI_RVFCreator_capacity", "Body capacity used: %d of %d. Each implant costs its load in points, and only one fits each slot."),
+        St.implantCost(), St.capacity())))
+    local slot
+    for _, i in ipairs(list) do
+        if i.slot ~= slot then
+            slot = i.slot
+            table.insert(rows, header(C.text("UI_rvfbody_slot_" .. tostring(slot), tostring(slot))))
+        end
+        table.insert(rows, listRow(i.label, string.format("%+d", -i.load), i.picked and col.accent or col.bad, i.picked, function()
+            local ok, why = St.toggleImplant(i.type)
+            if not ok and why == "capacity" then screen:flash(C.text("UI_RVFCreator_overCapacity", "That's more than this body can carry. Fitness and Strength raise the limit.")) end
+            screen:changed()
+        end))
+    end
+    return rows
+end
+
+local WOUND_LABELS = {
+    scratch = "Scratch", cut = "Laceration", deep = "Deep wound", burn = "Burn", fracture = "Fracture",
+    bandage = "Bandaged", stitch = "Stitched", splint = "Splinted",
+}
+
+local function woundLabel(key)
+    return C.text("UI_RVFCreator_wound_" .. key, WOUND_LABELS[key])
+end
+
+local function partLabel(index)
+    return BodyPartType.getDisplayName(BodyPartType.FromIndex(index))
+end
+
+local function summary(state)
+    local parts = {}
+    for _, key in ipairs({ "scratch", "cut", "deep", "burn", "fracture", "bandage", "stitch", "splint" }) do
+        if state[key] then table.insert(parts, woundLabel(key)) end
+    end
+    return table.concat(parts, ", ")
+end
+
+function S.injuries(screen)
+    local rows = {}
+    if not K.option("StartingInjuries", true) then return offNote(rows, "UI_RVFCreator_injuriesOff", "Starting injuries are switched off in this world's sandbox options.") end
+    local index = screen.injuryPart
+    if index then
+        local state = St.injury(index)
+        table.insert(rows, header(partLabel(index)))
+        table.insert(rows, buttonRow(C.text("UI_RVFCreator_allParts", "Back to the whole body"), function() screen.injuryPart = nil; screen:rebuild() end))
+        for _, key in ipairs({ "scratch", "cut", "deep", "burn", "fracture" }) do
+            table.insert(rows, listRow(woundLabel(key), state[key] and C.text("UI_RVFCreator_on", "on") or nil, col.bad, state[key],
+                function() St.toggleInjury(index, key); screen:rebuild() end))
+        end
+        table.insert(rows, header(C.text("UI_RVFCreator_care", "Already treated")))
+        local care = { { "bandage", state.scratch or state.cut or state.deep or state.burn }, { "stitch", state.deep },
+            { "splint", state.fracture and K.allowed(index, "splint") } }
+        for _, c in ipairs(care) do
+            local key, open = c[1], c[2]
+            table.insert(rows, listRow(woundLabel(key), state[key] and C.text("UI_RVFCreator_on", "on") or nil, col.good, state[key],
+                function() if open then St.toggleInjury(index, key); screen:rebuild() end end, nil, nil, not open))
+        end
+        return rows
+    end
+    table.insert(rows, note(C.text("UI_RVFCreator_injuriesNote", "Start the game already hurt. Pick a body part to add wounds and how they were treated. Starting wounds never carry the zombie infection.")))
+    for i = 0, K.partCount() - 1 do
+        local state = St.injury(i)
+        local text = summary(state)
+        table.insert(rows, listRow(partLabel(i), text ~= "" and text or nil, col.bad, text ~= "",
+            function() screen.injuryPart = i; screen.scroll = 0; screen:rebuild() end))
+    end
+    return rows
+end
+
+local function pocketStepper(screen, entry, count)
+    return {
+        h = 34,
+        draw = function(ui, x, y, w, hh, hot)
+            D.rect(ui, x, y, w, hh - 2, count > 0 and col.select or (hot and col.rowHover or col.row))
+            D.text(ui, entry.label, x + PAD, y + (hh - 2 - D.height(D.FONT_SMALL)) / 2, col.text)
+            D.button(ui, x + w - 110, y + 2, 34, hh - 6, "-", false)
+            D.textCentre(ui, tostring(count), x + w - 56, y + (hh - 2 - D.height(D.FONT_SMALL)) / 2, col.text)
+            D.button(ui, x + w - 36, y + 2, 34, hh - 6, "+", false)
+        end,
+        click = function(mx, _, w)
+            if mx >= w - 110 and mx < w - 76 then St.addPocket(entry.type, -1)
+            elseif mx >= w - 36 then
+                if not St.addPocket(entry.type, 1) then screen:flash(C.text("UI_RVFCreator_pocketsFull", "Your pockets are full.")) end
+            end
+            screen:rebuild()
+        end,
+    }
+end
+
+function S.pockets(screen)
+    local rows = {}
+    if not K.option("StartingPockets", true) then return offNote(rows, "UI_RVFCreator_pocketsOff", "Starting pocket contents are switched off in this world's sandbox options.") end
+    table.insert(rows, note(string.format(C.text("UI_RVFCreator_pocketsNote", "Small things you start with: %.2f of %.2f weight used. Each item can weigh up to %.2f. Search to add more."),
+        St.pocketWeight(), K.option("PocketWeight", 1.0), K.option("PocketItemWeight", 0.5))))
+    local chosen = St.pocketList()
+    if #chosen > 0 then
+        table.insert(rows, header(C.text("UI_RVFCreator_inPockets", "In your pockets")))
+        for _, p in ipairs(chosen) do table.insert(rows, pocketStepper(screen, p, p.count)) end
+    end
+    local found = St.searchItems(screen.search, 30)
+    if #found > 0 then
+        table.insert(rows, header(C.text("UI_RVFCreator_found", "Found")))
+        for _, e in ipairs(found) do table.insert(rows, pocketStepper(screen, e, St.choice.pockets[e.type] or 0)) end
+    end
+    return rows
+end
+
+function S.mood(screen)
+    local rows = {}
+    if not K.option("StartingMood", true) then return offNote(rows, "UI_RVFCreator_moodOff", "Starting mood is switched off in this world's sandbox options.") end
+    table.insert(rows, note(C.text("UI_RVFCreator_moodNote", "How your character feels when the game starts.")))
+    local fallback = { rested = "Rested", tired = "Tired", hungry = "Hungry and thirsty", low = "Low spirits", stressed = "Stressed", roughNight = "After a rough night" }
+    for _, m in ipairs(K.MOODS) do
+        table.insert(rows, listRow(C.text("UI_RVFCreator_mood_" .. m.id, fallback[m.id]), nil, nil, St.choice.mood == m.id,
+            function() St.choice.mood = m.id; screen:rebuild() end))
+    end
+    return rows
+end
+
 S.list = {
     { id = "heritage", title = "UI_RVFCreator_heritage", fallback = "Heritage", build = S.heritage },
     { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true },
@@ -459,6 +593,10 @@ S.list = {
     { id = "look", title = "UI_RVFCreator_look", fallback = "Skin and hair", build = S.look, face = true },
     { id = "face", title = "UI_RVFCreator_face", fallback = "Face and markings", build = S.face, face = true },
     { id = "clothes", title = "UI_RVFCreator_clothes", fallback = "Clothes", build = S.clothes, search = true },
+    { id = "implants", title = "UI_RVFCreator_implants", fallback = "Implants", build = S.implants },
+    { id = "injuries", title = "UI_RVFCreator_injuries", fallback = "Injuries", build = S.injuries },
+    { id = "pockets", title = "UI_RVFCreator_pockets", fallback = "Pockets", build = S.pockets, search = true },
+    { id = "mood", title = "UI_RVFCreator_moodTab", fallback = "Mood", build = S.mood },
     { id = "presets", title = "UI_RVFCreator_presetsTab", fallback = "Saved characters", build = S.presets },
 }
 
