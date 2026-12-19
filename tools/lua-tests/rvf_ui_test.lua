@@ -454,6 +454,24 @@ Bar.ensure()
 ISHotbar.render(hotbar)
 G.same(G.vanillaBar, true, "and comes back when ours is switched off")
 
+ISMiniMapOuter = { prerender = function() end, render = function() end }
+ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
+loaded["ISUI/Maps/ISMiniMap"] = true
+dofile(ROOT .. "RVFUI/MiniMap.lua")
+G.same(RVFUI.MiniMap.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+RVFUI.options.hudMinimap = true
+RVFUI.MiniMap.ensure()
+local mm = { playerNum = 0, width = 200, height = 200, backgroundColor = { r = 0, g = 0, b = 0, a = 0.8 }, borderColor = { a = 1 } }
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawText", "drawTextRight" }) do mm[f] = Base[f] end
+ISMiniMapOuter.prerender(mm)
+G.same(mm.backgroundColor.a, 0.94, "the minimap takes the RVF panel colour")
+G.drawn = ""
+ISMiniMapOuter.render(mm)
+G.same(G.drawn:find("Water tower") ~= nil, true, "and shows the notes under it")
+RVFUI.options.hudMinimap = false
+ISMiniMapOuter.prerender(mm)
+G.same(mm.backgroundColor.a, 0.8, "switching it off gives the game's colours back")
+
 RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end

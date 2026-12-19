@@ -1,7 +1,8 @@
-2026.12.19.9  RVF status bars, moodle cards and hotbar
+2026.12.19.9  RVF status bars, moodle cards, hotbar and minimap frame
   - Top left: health, food, water, energy, stamina and load bars with the time of day
   - Top right: every moodle as a card with its level and what it means, the game's own and the ones mods add (Moodle Framework). The game's moodle column is hidden while the cards are on
   - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
+  - The minimap gets the RVF frame, with your two nearest map notes (distance and direction) under it
   - Each piece can be switched off in Options, Mods, RVF UI. Nothing to do: the app updates RVFUI for you. It hasn't been played yet, so tell Trevor what looks wrong
 2026.12.19.4  The RVF inventory on Tab
   - You need this update to join: our new mod RVFUI is on the server list, and the app installs it for you
