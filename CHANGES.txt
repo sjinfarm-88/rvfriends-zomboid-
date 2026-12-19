@@ -1,4 +1,4 @@
-2026.12.19.4  Every gun up to the Guns of Marz standard, part 1
+2026.12.19.5  Every gun up to the Guns of Marz standard, part 1
   - You need this update to join: our new mod RVFMarz is on the server list, and the app installs it for you
   - The Service Rifle, the Mythic Inferno and the Mythic Phantom only took the game's own 5.56 and 9mm clips, which Guns of Marz swaps for its own magazines as they spawn, so no spare magazine ever fit. They now take the Marz STANAG and M92FS magazines too
   - Guns that had no fire rate now fire like their Guns of Marz twin: the Service Rifle and A-Life's service rifle like the M16A1 (800 a minute), A-Life's JS-5 like the MP5, A-Life's M60 like Marz's M60, the RPG Expanded mythic guns and three black powder guns like their nearest Marz gun. Their single fire is one shot per click, as on Marz guns
