@@ -1,3 +1,7 @@
+2026.12.19.10  Special rounds in gun kits, and Vorpally keeps them working
+  - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
+  - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
+  - Checked against the real Guns of Marz, Gunworks and Vorpally files outside the game and not played yet
 2026.12.19.5  Every gun up to the Guns of Marz standard: magazines, fire rates, sights and rails
   - You need this update to join: our new mod RVFMarz is on the server list, and the app installs it for you
   - The Service Rifle, the Mythic Inferno and the Mythic Phantom only took the game's own 5.56 and 9mm clips, which Guns of Marz swaps for its own magazines as they spawn, so no spare magazine ever fit. They now take the Marz STANAG and M92FS magazines too
