@@ -1,0 +1,47 @@
+module RVFBody
+{
+    character_trait_definition rvfbody:highelf
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfbody:highelf,
+        Cost = 7,
+        UIName = UI_trait_rvfbody_highelf,
+        UIDescription = UI_trait_rvfbody_highelfDesc,
+        GrantedTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:fastlearner;base:fastreader,
+        MutuallyExclusiveTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:fastlearner;base:fastreader;base:hardofhearing;base:deaf;base:shortsighted;base:needsmoresleep;base:slowlearner;base:slowreader;rvfbody:woodelf;rvfbody:darkelf;rvfbody:halfelf,
+    }
+    character_trait_definition rvfbody:woodelf
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfbody:woodelf,
+        Cost = 6,
+        UIName = UI_trait_rvfbody_woodelf,
+        UIDescription = UI_trait_rvfbody_woodelfDesc,
+        GrantedTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:outdoorsman;base:herbalist,
+        MutuallyExclusiveTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:outdoorsman;base:herbalist;base:hardofhearing;base:deaf;base:shortsighted;base:needsmoresleep;rvfbody:highelf;rvfbody:darkelf;rvfbody:halfelf,
+    }
+    character_trait_definition rvfbody:darkelf
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfbody:darkelf,
+        Cost = 6,
+        UIName = UI_trait_rvfbody_darkelf,
+        UIDescription = UI_trait_rvfbody_darkelfDesc,
+        GrantedTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:inconspicuous,
+        MutuallyExclusiveTraits = base:keenhearing;base:nightvision;base:needslesssleep;base:inconspicuous;base:hardofhearing;base:deaf;base:shortsighted;base:needsmoresleep;base:conspicuous;rvfbody:highelf;rvfbody:woodelf;rvfbody:halfelf,
+    }
+    character_trait_definition rvfbody:halfelf
+    {
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        CharacterTrait = rvfbody:halfelf,
+        Cost = 3,
+        UIName = UI_trait_rvfbody_halfelf,
+        UIDescription = UI_trait_rvfbody_halfelfDesc,
+        GrantedTraits = base:keenhearing;base:nightvision,
+        MutuallyExclusiveTraits = base:keenhearing;base:nightvision;base:hardofhearing;base:deaf;base:shortsighted;rvfbody:highelf;rvfbody:woodelf;rvfbody:darkelf,
+    }
+}
