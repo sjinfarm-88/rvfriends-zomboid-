@@ -1,3 +1,6 @@
+2026.12.20.33  Fallout pistols and revolvers take Marz optics, lasers and lights
+  - The 9mm Pistol, 10mm Pistol, Colt 6520 and 12.7mm Pistol take the optic mount of the Guns of Marz pistol they match (Beretta mount, Colt mount or heavy pistol rail) with the red dots on it, and the Marz lasers and lights under the barrel. Tien's laser beam and battery work on them
+  - The Police Revolver and Hunting Revolver take the heavy pistol rail with the red dots and the PRL1 scope, as Marz's Python and 629. The Mauser, the Single Action and the 5.56 revolver stay bare, as Marz's own Single Action
 2026.12.20.32  Vehicles show their full paint detail
   - The app raises the game's vehicle texture size from 512 to 2048 px (once). Our tour coach and other RV mods paint their vehicles at 2048, so at 512 they looked blurry or blocky
   - You can lower it again in the game's display options; the app won't raise it a second time
