@@ -11,7 +11,7 @@ B.ELVEN_LORE = {
         { 3, "recipe", "RVF_ForgeMoonsteel" },
         { 3, "recipe", "RVF_ForgeElvenDagger" },
         { 4, "recipe", "RVF_ForgeElvenShortsword" },
-        { 4, "sing", "mallorn" },
+        { 4, "sing", "sunbark" },
         { 4, "recipe", "RVF_ForgeElvenMail" },
         { 5, "recipe", "RVF_ForgeElvenLongsword" },
         { 5, "recipe", "RVF_ForgeElvenGlaive" },
@@ -77,7 +77,7 @@ local function registerWithFletcher()
     local F = B.fletcher()
     if not F or B.fletcherDone then return end
     B.fletcherDone = true
-    F.registerWood("mallorn", { order = 0, damage = 1.14, range = 3, wear = 0.7, rare = true })
+    F.registerWood("sunbark", { order = 0, damage = 1.14, range = 3, wear = 0.7, rare = true })
     F.registerWood("ironbark", { order = 0, damage = 1.06, range = 1, wear = 0.45, rare = true })
     F.registerTechnique("elven_eye", { order = 20, mul = { spreadMul = 0.8 } })
     F.registerTechnique("elven_hush", { order = 21, sound = 0.5 })

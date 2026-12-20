@@ -197,7 +197,7 @@ function RVFBodyFigure:drawBones()
     for _, b in ipairs(BONES) do
         local x1, y1 = self:toScreen(JOINTS[b[1]])
         local x2, y2 = self:toScreen(JOINTS[b[2]])
-        self:drawLine2(x1, y1, x2, y2, 0.75, c[1], c[2], c[3])
+        self:drawLine(nil, x1, y1, x2, y2, 1, 0.75, c[1], c[2], c[3])
     end
     for _, at in pairs(JOINTS) do
         local x, y = self:toScreen(at)
@@ -267,7 +267,7 @@ function RVFBodyFigure:drawFan(m, pinned)
         local ty = top + i * (fh + 4)
         local ex = right and lx - 4 or lx + 194
         local c = i == 0 and { 1, 1, 1 } or m.colour
-        self:drawLine2(m.x, m.y, ex, ty + fh / 2, 0.5, c[1], c[2], c[3])
+        self:drawLine(nil, m.x, m.y, ex, ty + fh / 2, 1, 0.5, c[1], c[2], c[3])
         local text = i == 0 and m.title or m.lines[i]
         local tw = getTextManager():MeasureStringX(FS, text)
         local tx = right and lx or lx + 190 - tw
