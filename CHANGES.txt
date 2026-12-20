@@ -1,3 +1,7 @@
+2026.12.20.51  RVF Script Files 1.1.0 and RVF Log Fixes 1.2.0: the Jeep J10 spare tires come from KI5's own file
+  - The 82 Jeep J10s get their spare tires from KI5's own J10 file again, read by RVF Script Files next to the 84 Jeep XJ's file of the same name. RVF Log Fixes no longer carries a copy of it. Nothing changes in play
+  - RVF Log Fixes writes one line to the game's log when it loads, so a log shows which version ran
+  - RVF Script Files' Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
   - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
