@@ -44,24 +44,26 @@ function Input.crosshairTarget(player)
     return { viewpoint = true, square = player:getCurrentSquare(), ground = true }
 end
 
-local PICKS = { "PickDoor", "PickWindow", "PickWindowFrame", "PickThumpable", "PickHoppable", "PickTree", "PickCorpse" }
+local PICKS = { "PickWindow", "PickWindowFrame", "PickThumpable", "PickHoppable", "PickTree", "PickCorpse" }
+
+local function pickAt(picker, x, y)
+    local ok, found = pcall(picker.PickDoor, picker, x, y, true)
+    if ok and found then return found end
+    for _, name in ipairs(PICKS) do
+        ok, found = pcall(picker[name], picker, x, y)
+        if ok and found then return found end
+    end
+    ok, found = pcall(picker.PickVehicle, picker, x, y)
+    if ok and found then return found end
+    return nil
+end
 
 function Input.mouseTarget(player, object, x, y)
     local inView = viewOn()
     x, y = x or getMouseX(), y or getMouseY()
     local picker = IsoObjectPicker.Instance
     if not object and picker then
-        for _, name in ipairs(PICKS) do
-            local ok, found = pcall(picker[name], picker, x, y, true)
-            if ok and found then
-                object = found
-                break
-            end
-        end
-        if not object then
-            local ok, vehicle = pcall(picker.PickVehicle, picker, x, y)
-            if ok and vehicle then object = vehicle end
-        end
+        object = pickAt(picker, x, y)
     end
     local square = squareOf(object)
     if not square then
@@ -77,6 +79,10 @@ function Input.mouseTarget(player, object, x, y)
     end
     return { viewpoint = inView, object = object, square = square }
 end
+
+local press = nil
+local lastOpen = -100000
+local SHUT_GAME_MENU_MS = 1000
 
 function Input.open(player, target, cx, cy, holdKey)
     lastOpen = getTimestampMs()
@@ -107,9 +113,19 @@ local function onKey(key)
     Input.open(player, target, x, y, key)
 end
 
-local press = nil
-local lastOpen = -100000
-local SHUT_GAME_MENU_MS = 1000
+local function onNumber(key)
+    if not R.isOpen() then return end
+    local slice = key - Keyboard.KEY_1 + 1
+    if slice < 1 or slice > 10 then return end
+    local hotbar = getPlayerHotbar and getPlayerHotbar(R.current.playerNum)
+    if hotbar then hotbar.radialWasVisible = true end
+    if slice >= 9 then
+        R.current:nextPage(1)
+    elseif slice <= #R.current:ring() then
+        R.current.clickMode = true
+        R.current:activate(slice)
+    end
+end
 
 local function gunInHand(player)
     local item = player:getPrimaryHandItem()
@@ -171,6 +187,7 @@ local function wrapClickHandler()
 end
 
 Events.OnKeyStartPressed.Add(onKey)
+Events.OnKeyPressed.Add(onNumber)
 Events.OnRightMouseDown.Add(onRightDown)
 Events.OnObjectRightMouseButtonDown.Add(onObjectRightDown)
 Events.OnRightMouseUp.Add(onRightUp)
