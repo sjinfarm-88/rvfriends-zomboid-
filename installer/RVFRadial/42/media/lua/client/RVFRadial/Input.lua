@@ -104,6 +104,7 @@ end
 local function blocked()
     local ui = ViewpointUI
     if ui and ui.Hub and ui.Hub.isOpen and ui.Hub.isOpen() then return true end
+    if MainScreen and MainScreen.instance and MainScreen.instance:isVisible() then return true end
     return ISWorldMap_instance ~= nil and ISWorldMap_instance:isVisible()
 end
 
