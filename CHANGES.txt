@@ -1,6 +1,11 @@
-2026.12.20.1  RVF UI: dark panels, the inventory shows again
+2026.12.20.1  RVF UI: dark panels, named tabs, pick and move many items at once
   - RVF UI windows and tabs were drawn white; they are dark now with light text
   - The inventory tab no longer goes blank when the 3D view of your character fails to draw
+  - The tabs are named across the top of the window, with the key that opens it
+  - A line under the categories says what you're looking at, how much you carry and where loose items go
+  - Pick many items: drag across rows from empty space (or Shift+drag), Shift+click to add one, Ctrl+A for a whole column. Drag any picked row and they all go, with a count on the cursor
+  - A bar under a picked group shows how many items and their weight, with Take or Move out, Drop and Star
+  - One hotbar: while the RVF hotbar is on, Interface's hotbar is hidden (switch ours off in Mod Options to get Interface's back)
 
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them

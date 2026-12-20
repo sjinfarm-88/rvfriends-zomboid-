@@ -40,7 +40,7 @@ function Base:getAbsoluteY() return self.y + (self.parent and self.parent:getAbs
 function Base:getMouseX() return G.mouseX or 0 end
 function Base:getMouseY() return G.mouseY or 0 end
 function Base:isMouseOver() return true end
-function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1 end
+function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1; if self.switchTo then G.window = self end end
 function Base:removeFromUIManager() end
 function Base:bringToTop() end
 function Base:update() end
@@ -64,14 +64,15 @@ function ISCollapsableWindow:render() end
 function ISCollapsableWindow:onMouseDown() return true end
 
 UIFont = { Small = "S", Medium = "M" }
-Keyboard = { KEY_TAB = 15 }
+Keyboard = { KEY_TAB = 15, KEY_A = 30 }
+function getKeyName(k) return k == 15 and "Tab" or "?" end
 KeybindId = { TOGGLE_INVENTORY = "inv" }
 function getTexture(p) return { path = p } end
 function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 function getCore() return { getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getKey = function() return 23 end } end
 function getTimestampMs() G.now = (G.now or 0) + 1000; return G.now end
 function isCtrlKeyDown() return G.ctrl == true end
-function isShiftKeyDown() return false end
+function isShiftKeyDown() return G.shift == true end
 function isAltKeyDown() return false end
 function getPlayerHotbar() return nil end
 ISUI3DModel = Base:derive("ISUI3DModel")
@@ -358,6 +359,59 @@ for _, line in ipairs(panel.sides.near.lines) do if line.group and line.entry.co
 G.same(fridgeRows, 0, "clicking a title folds that container")
 panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
 
+moved = {}
+panel:rebuild(false)
+panel:prerender()
+local nearList = panel.sides.near.listRect
+local nearRows = #panel.sides.near.rows
+G.mouseX, G.mouseY = nearList.x + 30, nearList.y + nearList.h - 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.mouseY = nearList.y + 1
+panel:onMouseMove(0, -1)
+G.same(panel:selectionCount("near"), nearRows, "dragging from empty space boxes every row it crosses")
+panel:onMouseUp(G.mouseX, G.mouseY)
+G.drawn = ""
+panel:prerender()
+local moveHit
+for _, h in ipairs(panel.hits) do if h.kind == "selMove" then moveHit = h end end
+G.same(moveHit ~= nil and moveHit.data == "near", true, "a picked group gets an action bar")
+G.same(G.drawn:find("items  ", 1, true) ~= nil, true, "the bar shows how many items and their weight")
+local pickedItems = #panel:selectedItems("near")
+panel:onMouseDown(moveHit.x + 2, moveHit.y + 2)
+panel:onMouseUp(moveHit.x + 2, moveHit.y + 2)
+G.same(moved[1] and moved[1].n, pickedItems, "Take on the bar moves the whole group at once")
+G.same(moved[1] and moved[1].dest, main, "into your main inventory")
+G.same(panel:selectionCount("near"), 0, "and clears the pick")
+
+panel:prerender()
+local rowsNear = {}
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" then rowsNear[#rowsNear + 1] = h end end
+G.shift = true
+for i = 1, 2 do
+    panel:onMouseDown(rowsNear[i].x + 60, rowsNear[i].y + 2)
+    panel:onMouseUp(rowsNear[i].x + 60, rowsNear[i].y + 2)
+end
+G.shift = false
+G.same(panel:selectionCount("near"), 2, "Shift+click adds rows one at a time")
+G.mouseX, G.mouseY = rowsNear[1].x + 60, rowsNear[1].y + 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.same(panel.drag.groups, 2, "dragging a picked row carries the whole pick")
+G.same(#panel.drag.items, #panel:selectedItems("near"), "with every item in it")
+panel:onMouseUp(G.mouseX, G.mouseY)
+
+local youList = panel.sides.you.listRect
+G.mouseX, G.mouseY = youList.x + 5, youList.y + 5
+panel:setVisible(true)
+G.ctrl = true
+G.fire("OnKeyPressed", Keyboard.KEY_A)
+G.ctrl = false
+G.same(panel:selectionCount("you"), #panel.sides.you.rows, "Ctrl+A picks every row in the column under the mouse")
+G.same(panel:selectionCount("near"), 0, "and drops the pick in the other column")
+panel.sides.you.selected = {}
+G.drawn = ""
+panel:prerender()
+G.same(G.drawn:find("|Looking at Floor", 1, true) ~= nil, true, "a line says what you're looking at")
+
 local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
 narrow.rvf = panel.rvf
 narrow:onShow()
@@ -519,14 +573,19 @@ G.same(#slots, 2, "one entry per hotbar slot")
 G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
 G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
 G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
+ViewpointUI.HUD = { Hotbar = { render = function() G.interfaceBar = true end } }
 Bar.ensure()
 G.vanillaBar = false
 ISHotbar.render(hotbar)
 G.same(G.vanillaBar, false, "the game's hotbar is not drawn while ours is on")
+ViewpointUI.HUD.Hotbar.render({})
+G.same(G.interfaceBar, nil, "nor is Interface's, so there is one hotbar")
 RVFUI.options.hudHotbar = false
 Bar.ensure()
 ISHotbar.render(hotbar)
 G.same(G.vanillaBar, true, "and comes back when ours is switched off")
+ViewpointUI.HUD.Hotbar.render({})
+G.same(G.interfaceBar, true, "Interface's too")
 
 ISMiniMapOuter = { prerender = function() end, render = function() end }
 ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
@@ -550,6 +609,16 @@ RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end
 G.same(RVFUI.windowOpen(), true, "the window opens on its first tab")
+local w = G.window
+G.drawn = ""
+w:prerender()
+G.same(G.drawn:find("|Inventory|Tab", 1, true) ~= nil, true, "tabs are named across the top, with the key beside Inventory")
+G.same(select(1, w:contentRect()), 8, "the tab content uses the full width")
+local mapTab
+for _, h in ipairs(w.tabHits) do if h.id == "mapnotes" then mapTab = h end end
+G.same(mapTab ~= nil, true, "Map notes has a tab")
+w:onMouseDown(mapTab.x + 2, mapTab.y + 2)
+G.same(w.activeId, "mapnotes", "clicking a tab opens it")
 RVFUI.closeWindow()
 
 G.finish()

@@ -123,9 +123,23 @@ local function wrapGameHotbar()
     ISHotbar.rvfWrapped = true
 end
 
+local function wrapInterfaceHotbar()
+    local cls = ViewpointUI and ViewpointUI.HUD and ViewpointUI.HUD.Hotbar
+    if type(cls) ~= "table" or cls.rvfWrapped then return end
+    for _, name in ipairs({ "prerender", "render" }) do
+        local own = cls[name]
+        cls[name] = function(self, ...)
+            if Bar.panel then return end
+            if own then return own(self, ...) end
+        end
+    end
+    cls.rvfWrapped = true
+end
+
 function Bar.ensure()
     if not getSpecificPlayer(0) then return end
     wrapGameHotbar()
+    wrapInterfaceHotbar()
     if UI.options.hudHotbar and not Bar.panel then
         Bar.panel = Panel:new(0)
         Bar.panel:initialise()
