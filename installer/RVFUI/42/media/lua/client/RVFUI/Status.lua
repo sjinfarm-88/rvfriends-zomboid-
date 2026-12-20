@@ -7,12 +7,12 @@ require "RVFUI/Float"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
-local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 local Float = UI.Float
 if UI.Status then return end
 
 local Status = {}
 UI.Status = Status
+local sz = Float.sizer(function() return Status.settings end)
 
 local READ_MS = 250
 local FILE = "RVFUI_status.txt"
@@ -184,7 +184,9 @@ local DEFAULT_SHOWN = { "health", "food", "water", "energy", "stamina", "load", 
 function Status.defaults()
     local shown = {}
     for _, id in ipairs(DEFAULT_SHOWN) do shown[id] = true end
-    return { x = 16, y = 16, layout = "bars", hideFine = true, shown = shown }
+    local s = Float.lookDefaults({ x = 16, y = 16, layout = "bars", hideFine = true, shown = shown }, true)
+    s.opacity = 85
+    return s
 end
 
 Status.settings = Status.defaults()
@@ -192,10 +194,11 @@ Status.settings = Status.defaults()
 function Status.encode(s)
     local ids = {}
     for _, st in ipairs(Status.stats) do if s.shown[st.id] then ids[#ids + 1] = st.id end end
-    return {
+    local out = {
         "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "layout=" .. s.layout,
         "hideFine=" .. (s.hideFine and "1" or "0"), "shown=" .. table.concat(ids, ","), "locked=" .. (s.locked and "1" or "0"),
     }
+    return Float.encodeLook(s, out)
 end
 
 function Status.decode(lines)
@@ -209,7 +212,7 @@ function Status.decode(lines)
         s.shown = {}
         for id in kv.shown:gmatch("[^,]+") do if Status.byId[id] then s.shown[id] = true end end
     end
-    return s
+    return Float.decodeLook(kv, s)
 end
 
 function Status.save()
@@ -293,11 +296,15 @@ function Panel:place()
 end
 
 function Panel:prerender()
-    self.fontH = Theme.fontHeight()
     local now = getTimestampMs()
+    Float.updateFade(self, Status.settings, now)
+    self.fontH = Theme.fontHeight(self.rvfFont)
     if now >= self.nextRead then
         self.nextRead = now + READ_MS
         self:read()
+        local levels = {}
+        for _, row in ipairs(self.rows) do levels[#levels + 1] = row.stat.id .. row.level end
+        Float.noteContent(self, table.concat(levels, ","), now)
         if not self.moving then self:place() end
     end
     self.covered = (UI.screenCovered and UI.screenCovered())
@@ -321,8 +328,8 @@ function Panel:drawBars()
         Theme.text(self, self.clock, PAD + 4, y, C.text)
         y = y + self.fontH + 4
     end
-    local bx = 112
-    local bw = self.width - bx - 70
+    local bx = sz(112)
+    local bw = self.width - bx - sz(70)
     for _, row in ipairs(self.rows) do
         local c, a = self:colour(row)
         Theme.text(self, row.stat.title, PAD + 4, y, row.level == "fine" and C.dim or C.text)
@@ -359,9 +366,9 @@ function Panel:drawRings()
         local y = top + rowIdx * (sz(RING) + self.fontH + 6)
         local c, a = self:colour(row)
         self:drawRing(x + sz(RING) / 2, y + sz(RING) / 2, sz(RING) / 2 - 3, row.fill, c, a)
-        local value = Theme.fit(row.text, sz(RING) - 10)
-        Theme.text(self, value, x + (sz(RING) - Theme.textWidth(value)) / 2, y + (sz(RING) - self.fontH) / 2, C.text)
-        Theme.text(self, row.stat.short, x + (sz(RING) - Theme.textWidth(row.stat.short)) / 2, y + sz(RING) + 2, row.level == "fine" and C.dim or c)
+        local value = Theme.fit(row.text, sz(RING) - 10, self.rvfFont)
+        Theme.text(self, value, x + (sz(RING) - Theme.textWidth(value, self.rvfFont)) / 2, y + (sz(RING) - self.fontH) / 2, C.text)
+        Theme.text(self, row.stat.short, x + (sz(RING) - Theme.textWidth(row.stat.short, self.rvfFont)) / 2, y + sz(RING) + 2, row.level == "fine" and C.dim or c)
     end
 end
 
@@ -378,7 +385,7 @@ function Panel:drawStrip()
         local by = PAD + self.fontH + 1
         self:drawRect(x, by, bw, 4, 0.9, 0.17, 0.16, 0.14)
         self:drawRect(x, by, math.floor(bw * row.fill + 0.5), 4, a, c.r, c.g, c.b)
-        Theme.text(self, Theme.fit(row.text, bw), x, by + 6, C.text)
+        Theme.text(self, Theme.fit(row.text, bw, self.rvfFont), x, by + 6, C.text)
         x = x + sz(CELL_W)
     end
 end
@@ -406,6 +413,8 @@ function Status.change(apply)
     if Status.panel then Status.panel.nextRead = 0 end
 end
 
+Float.fadeable(Panel)
+
 function Status.fillMenu(menu)
     local s = Status.settings
     local layoutMenu = menu:getNew(menu)
@@ -421,6 +430,7 @@ function Status.fillMenu(menu)
     menu:addSubMenu(menu:addOption("Stats"), statMenu)
     menu:addOption(s.hideFine and "Show stats that are fine" or "Hide stats that are fine", nil,
         function() Status.change(function(t) t.hideFine = not t.hideFine end) end)
+    Float.lookMenu(menu, s, Status.save)
     Float.lockOption(menu, s, Status.save)
     menu:addOption("Reset position and stats", nil, function()
         Status.change(function(t)

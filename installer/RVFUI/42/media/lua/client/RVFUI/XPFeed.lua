@@ -7,12 +7,12 @@ require "RVFUI/Float"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
-local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 local Float = UI.Float
 if UI.XPFeed then return end
 
 local XP = {}
 UI.XPFeed = XP
+local sz = Float.sizer(function() return XP.settings end)
 
 local POLL_MS = 250
 local SHOW_MS = 6000
@@ -54,7 +54,7 @@ local function num(f)
 end
 
 function XP.defaults()
-    return { x = -1, y = -1, autoHide = false, collapsed = false, off = {}, last = nil }
+    return Float.lookDefaults({ x = -1, y = -1, autoHide = false, collapsed = false, off = {}, last = nil }, true)
 end
 
 XP.settings = XP.defaults()
@@ -63,11 +63,11 @@ function XP.encode(s)
     local off = {}
     for id in pairs(s.off) do off[#off + 1] = id end
     table.sort(off)
-    return {
+    return Float.encodeLook(s, {
         "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "autoHide=" .. (s.autoHide and "1" or "0"),
         "collapsed=" .. (s.collapsed and "1" or "0"), "off=" .. table.concat(off, ","),
         "locked=" .. (s.locked and "1" or "0"), "last=" .. (s.last or ""),
-    }
+    })
 end
 
 function XP.decode(lines)
@@ -79,7 +79,7 @@ function XP.decode(lines)
     s.locked = kv.locked == "1"
     if kv.last and kv.last ~= "" then s.last = kv.last end
     for id in (kv.off or ""):gmatch("[^,]+") do s.off[id] = true end
-    return s
+    return Float.decodeLook(kv, s)
 end
 
 function XP.save() Float.writeLines(FILE, XP.encode(XP.settings)) end
@@ -301,7 +301,9 @@ function Panel:place()
 end
 
 function Panel:tick(now)
-    self.fontH = Theme.fontHeight()
+    Float.updateFade(self, XP.settings, now)
+    Float.noteContent(self, self.lastGain, now)
+    self.fontH = Theme.fontHeight(self.rvfFont)
     if now >= self.nextPoll then
         self.nextPoll = now + POLL_MS
         self:poll(now)
@@ -314,6 +316,8 @@ end
 function Panel:prerender()
     Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.92)
 end
+
+Float.fadeable(Panel)
 
 function Panel:info(id)
     local player = getSpecificPlayer(self.pn)
@@ -346,7 +350,7 @@ function Panel:drawDrops(now)
             local y = -self.fontH - 4 - t * RISE - (i - 1) % 2 * 4
             local c = d.levelUp and C.accent or C.good
             local text = XP.dropText(d)
-            self:drawText(text, self.width - PAD - Theme.textWidth(text), y, c.r, c.g, c.b, 1 - t * t, Theme.font())
+            self:drawText(text, self.width - PAD - Theme.textWidth(text, self.rvfFont), y, c.r, c.g, c.b, 1 - t * t, self.rvfFont)
         end
     end
 end
@@ -358,7 +362,7 @@ function Panel:drawIcon(info, x, y, size)
         self:drawTextureScaledAspect(tex, x + 2, y + 2, size - 4, size - 4, 1, 1, 1, 1)
     else
         local letter = info.name:sub(1, 1)
-        Theme.text(self, letter, x + (size - Theme.textWidth(letter)) / 2, y + (size - self.fontH) / 2, C.text)
+        Theme.text(self, letter, x + (size - Theme.textWidth(letter, self.rvfFont)) / 2, y + (size - self.fontH) / 2, C.text)
     end
 end
 
@@ -390,7 +394,7 @@ function Panel:render()
     if XP.settings.collapsed then
         local size = self.fontH + 2
         self:drawIcon(info, 4, 4, size)
-        Theme.text(self, Theme.fit(info.name .. "  " .. info.level, sz(BADGE_W) - size - 14), size + 10, 5, C.text)
+        Theme.text(self, Theme.fit(info.name .. "  " .. info.level, sz(BADGE_W) - size - 14, self.rvfFont), size + 10, 5, C.text)
         return
     end
     local head = math.max(self.fontH, sz(22))
@@ -405,14 +409,14 @@ function Panel:render()
     self:drawBar(info, PAD, by, bw, bh, now)
     local nums = info.level >= info.max and "max"
         or string.format("%s / %s  (%d%%)", XP.groupDigits(info.cur), XP.groupDigits(info.need), math.floor(info.fill * 100))
-    Theme.text(self, nums, PAD + (bw - Theme.textWidth(nums)) / 2, by + 2, C.text)
+    Theme.text(self, nums, PAD + (bw - Theme.textWidth(nums, self.rvfFont)) / 2, by + 2, C.text)
     local y = by + bh + 2
     if info.extra ~= "" then Theme.textRight(self, info.extra, self.width - PAD, y, C.dim) end
     y = y + self.fontH + 4
     for _, id in ipairs(self:recentOthers()) do
         local r = self:info(id)
         if r then
-            Theme.text(self, Theme.fit(r.name, bw * 0.45), PAD, y, C.dim)
+            Theme.text(self, Theme.fit(r.name, bw * 0.45, self.rvfFont), PAD, y, C.dim)
             local rx, rw = PAD + math.floor(bw * 0.48), math.floor(bw * 0.38)
             self:drawBar(r, rx, y + math.floor(self.fontH / 2) - 2, rw, 5, now)
             Theme.textRight(self, tostring(r.level), self.width - PAD, y, r.colour)
@@ -451,6 +455,7 @@ function XP.fillMenu(menu)
         skillsMenu:addSubMenu(skillsMenu:addOption(cat), catMenu)
     end
     menu:addSubMenu(menu:addOption("Skills"), skillsMenu)
+    Float.lookMenu(menu, s, XP.save)
     Float.lockOption(menu, s, XP.save)
     menu:addOption("Reset position", nil, function() XP.change(function(t) t.x, t.y = -1, -1 end) end)
 end

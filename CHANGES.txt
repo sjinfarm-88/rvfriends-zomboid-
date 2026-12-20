@@ -4,6 +4,9 @@
   - Our HUD pieces (moodles, status, XP, wounds) hide while the inventory screen is open
   - Moodles can be dragged anywhere (free the cursor first, middle mouse in first and third person). Right-click them for Icons only, Lock in place and Reset position. They start below the game's speed buttons
   - Every RVF HUD piece now has Lock in place on its right-click menu
+  - Every RVF HUD piece has Look on its right-click menu: Opacity (100% down to 40%), Size (Small, Normal, Large) and Fade when nothing changes. Options > Mods > RVF UI > RVF HUD opacity turns them all down at once
+  - The status panel and XP bar fade to a faint outline when nothing changes and come back the moment something does or you point at them. Status and wounds start a little see-through
+  - The wound panel is smaller, and "Show the body figure" can turn it into just the list
   - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
   - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
 2026.12.20.21  Our three gun mods are one: RVF Marz

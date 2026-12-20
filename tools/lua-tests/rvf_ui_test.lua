@@ -856,7 +856,37 @@ mmenu.options[1].fn()
 hp0:place()
 G.same(hp0:getWidth() < fullW, true, "Icons only makes the moodle column narrow")
 G.same(HUD.settings.compact, true, "and remembers it")
-mmenu.options[2].fn()
+local lookMenu = mmenu.options[2].sub
+G.same(mmenu.options[2].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
+lookMenu.options[1].sub.options[3].fn()
+G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
+lookMenu.options[2].sub.options[1].fn()
+G.same(HUD.settings.size, "small", "and a smaller size")
+local Float = RVFUI.Float
+G.same(Float.decodeLook(Float.pairsOf(Float.encodeLook(HUD.settings, {})), {}).opacity, 70, "look settings round-trip through the file")
+local fp = { isMouseOver = function() return false end }
+local look = Float.lookDefaults({}, true)
+Float.noteContent(fp, "a", 1000)
+for t = 1000, 1100, 10 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "a piece is fully shown while its content is new")
+for t = 9500, 12000, 20 do Float.updateFade(fp, look, t) end
+G.same(math.floor(fp.fadeAlpha * 100 + 0.5), 35, "it fades when nothing changes for a while")
+Float.noteContent(fp, "b", 12000)
+for t = 12000, 12600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "and comes back when something changes")
+fp.isMouseOver = function() return true end
+for t = 30000, 30600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "or when the mouse is over it")
+local seenAlpha
+local Faded = { drawRect = function(self, x, y, w, h, a) seenAlpha = a end }
+Float.fadeable(Faded)
+Faded.drawRect({ fadeAlpha = 0.5 }, 0, 0, 1, 1, 0.8)
+G.same(seenAlpha, 0.4, "drawing on a faded piece multiplies its alpha")
+local hpW = hp0:rowWidth()
+HUD.settings.size = "large"
+G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
+HUD.settings.size, HUD.settings.opacity = "normal", 100
+mmenu.options[3].fn()
 G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
 G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
 G.same(hp0.moving, nil, "but does not start moving")
@@ -865,7 +895,7 @@ hp0:onMouseDown(5, 5)
 G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
 hp0.moving = nil
 HUD.settings.x, HUD.settings.y = 400, 300
-mmenu.options[3].fn()
+mmenu.options[4].fn()
 G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
 HUD.settings.compact = false
 local covered = RVFUI.screenCovered
@@ -929,6 +959,17 @@ Wounds.settings.always = true
 wp.nextRead = 0
 wp:tick(7000)
 G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
+local withFigure = wp:getWidth()
+Wounds.settings.figure = false
+wp.nextRead = 0
+wp:tick(8000)
+G.same(wp:getWidth() < withFigure, true, "without the body figure the wound panel is only the list")
+Wounds.settings.figure = true
+Wounds.settings.size = "small"
+wp.nextRead = 0
+wp:tick(9000)
+G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
+Wounds.settings.size = "normal"
 
 local Th = RVFUI.Theme
 G.same(Th.font(), UIFont.Small, "1080p keeps the small text")

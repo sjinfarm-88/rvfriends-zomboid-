@@ -57,7 +57,7 @@ function Theme.panel(ui, path, x, y, w, h, a, c)
     c = c or Theme.color.panel
     local nine = NinePatchTexture and NinePatchTexture.getSharedTexture(path)
     if nine then
-        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, c.r, c.g, c.b, a)
+        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, c.r, c.g, c.b, a * (ui.fadeAlpha or 1))
     else
         ui:drawRect(x, y, w, h, a, c.r, c.g, c.b)
     end
@@ -78,6 +78,14 @@ end
 
 function Theme.font() return fontOf(FONT_SETS[Theme.sizeName()][1]) end
 function Theme.titleFont() return fontOf(FONT_SETS[Theme.sizeName()][2]) end
+
+local FONT_LADDER = { "Small", "Medium", "Large" }
+function Theme.fontShift(shift)
+    local base = FONT_SETS[Theme.sizeName()][1]
+    local at = 1
+    for i, name in ipairs(FONT_LADDER) do if name == base then at = i end end
+    return fontOf(FONT_LADDER[math.max(1, math.min(#FONT_LADDER, at + (shift or 0)))])
+end
 
 function Theme.scale()
     return Theme.fontHeight() / math.max(1, getTextManager():getFontHeight(UIFont.Small))
@@ -101,9 +109,9 @@ function Theme.fit(text, maxWidth, font)
 end
 
 function Theme.text(ui, text, x, y, c, a, font)
-    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or Theme.font())
+    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or ui.rvfFont or Theme.font())
 end
 
 function Theme.textRight(ui, text, x, y, c, a, font)
-    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or Theme.font())
+    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or ui.rvfFont or Theme.font())
 end

@@ -7,16 +7,17 @@ require "RVFUI/Float"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
-local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 local Float = UI.Float
 if UI.Wounds then return end
 
 local Wounds = {}
 UI.Wounds = Wounds
+local sz = Float.sizer(function() return Wounds.settings end)
 
 local READ_MS = 300
 local FILE = "RVFUI_wounds.txt"
 local BODY_W, BODY_H = 123, 302
+local BODY_SCALE = 0.7
 local PAD = 8
 local LIST_W = 230
 local PART_FILES = {
@@ -110,12 +111,17 @@ function Wounds.read(player)
     return { parts = parts, lines = lines, care = care }
 end
 
-function Wounds.defaults() return { x = -1, y = -1, always = false } end
+function Wounds.defaults()
+    local s = Float.lookDefaults({ x = -1, y = -1, always = false, figure = true }, false)
+    s.opacity = 85
+    return s
+end
 Wounds.settings = Wounds.defaults()
 
 function Wounds.save()
     local s = Wounds.settings
-    Float.writeLines(FILE, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "always=" .. (s.always and "1" or "0"), "locked=" .. (s.locked and "1" or "0") })
+    Float.writeLines(FILE, Float.encodeLook(s, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "always=" .. (s.always and "1" or "0"),
+        "locked=" .. (s.locked and "1" or "0"), "figure=" .. (s.figure and "1" or "0") }))
 end
 
 function Wounds.load()
@@ -124,14 +130,15 @@ function Wounds.load()
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
     s.always = kv.always == "1"
     s.locked = kv.locked == "1"
-    Wounds.settings = s
+    if kv.figure then s.figure = kv.figure == "1" end
+    Wounds.settings = Float.decodeLook(kv, s)
 end
 
 local Panel = ISUIElement:derive("RVFUIWounds")
 Wounds.Panel = Panel
 
 function Panel:new(pn)
-    local o = ISUIElement.new(self, 0, 0, BODY_W + sz(LIST_W) + PAD * 3, BODY_H + PAD * 2)
+    local o = ISUIElement.new(self, 0, 0, sz(LIST_W) + PAD * 2, sz(BODY_H * BODY_SCALE) + PAD * 2)
     o.pn = pn
     o.data = { parts = {}, lines = {}, care = false }
     o.nextRead = 0
@@ -152,8 +159,14 @@ function Panel:textures(female)
     return t
 end
 
+function Panel:bodySize()
+    if not Wounds.settings.figure then return 0, 0 end
+    return sz(BODY_W * BODY_SCALE), sz(BODY_H * BODY_SCALE)
+end
+
 function Panel:tick(now)
-    self.fontH = Theme.fontHeight()
+    Float.updateFade(self, Wounds.settings, now)
+    self.fontH = Theme.fontHeight(self.rvfFont)
     if now < self.nextRead then return end
     self.nextRead = now + READ_MS
     local player = getSpecificPlayer(self.pn)
@@ -164,8 +177,13 @@ function Panel:tick(now)
     else
         self.data = { parts = {}, lines = {}, care = false }
     end
+    local signature = {}
+    for _, line in ipairs(self.data.lines) do signature[#signature + 1] = line.name .. line.text end
+    Float.noteContent(self, table.concat(signature, "|"), now)
+    local bw, bh = self:bodySize()
     local listH = PAD * 2 + self.fontH * (#self.data.lines + 2)
-    self:setHeight(math.max(BODY_H + PAD * 2, listH))
+    self:setWidth(bw + (bw > 0 and PAD or 0) + sz(LIST_W) + PAD * 2)
+    self:setHeight(math.max(bh + PAD * 2, listH))
     if not self.moving then
         local s = Wounds.settings
         local x = s.x >= 0 and s.x or 20
@@ -191,30 +209,35 @@ function Panel:partColour(p)
 end
 
 function Panel:render()
-    local t = self:textures(self.female)
     local bx, by = PAD, PAD
-    if t.base then self:drawTexture(t.base, bx, by, 0.25, 1, 1, 1) end
-    for i = 0, #PART_FILES do
-        if t.parts[i] then
-            local r, g, b, a = self:partColour(self.data.parts[i])
-            self:drawTexture(t.parts[i], bx, by, a, r, g, b)
+    local bw, bh = self:bodySize()
+    if bw > 0 then
+        local t = self:textures(self.female)
+        if t.base then self:drawTextureScaled(t.base, bx, by, bw, bh, 0.25, 1, 1, 1) end
+        for i = 0, #PART_FILES do
+            if t.parts[i] then
+                local r, g, b, a = self:partColour(self.data.parts[i])
+                self:drawTextureScaled(t.parts[i], bx, by, bw, bh, a, r, g, b)
+            end
         end
+        if t.outline then self:drawTextureScaled(t.outline, bx, by, bw, bh, 1, 1, 1, 1) end
     end
-    if t.outline then self:drawTexture(t.outline, bx, by, 1, 1, 1, 1) end
-    local x = bx + BODY_W + PAD
+    local x = bx + (bw > 0 and bw + PAD or 0)
     local y = PAD
     Theme.text(self, "Wounds", x, y, C.text)
     Theme.textRight(self, "click: Body tab", self.width - PAD, y, C.faint)
     y = y + self.fontH + 4
     for _, line in ipairs(self.data.lines) do
         local c = not line.open and C.good or (line.worst >= 0.9 and C.warn or C.accent)
-        Theme.text(self, Theme.fit(line.name, 96), x, y, C.dim)
-        Theme.text(self, Theme.fit(line.text, sz(LIST_W) - 100), x + 100, y, c)
+        Theme.text(self, Theme.fit(line.name, sz(96), self.rvfFont), x, y, C.dim)
+        Theme.text(self, Theme.fit(line.text, sz(LIST_W) - sz(100), self.rvfFont), x + sz(100), y, c)
         y = y + self.fontH
     end
 end
 
 function Panel:canMove() return self:getIsVisible() end
+
+Float.fadeable(Panel)
 
 Float.movable(Panel, function(panel, x, y)
     if panel.clickStart and math.abs(x - panel.clickStart.x) + math.abs(y - panel.clickStart.y) < 3 then
@@ -242,6 +265,11 @@ function Panel:onRightMouseUp()
         Wounds.settings.always = not Wounds.settings.always
         Wounds.save()
     end)
+    menu:addOption(Float.toggleLabel(Wounds.settings.figure, "Show the body figure"), nil, function()
+        Wounds.settings.figure = not Wounds.settings.figure
+        Wounds.save()
+    end)
+    Float.lookMenu(menu, Wounds.settings, Wounds.save)
     Float.lockOption(menu, Wounds.settings, Wounds.save)
     menu:addOption("Reset position", nil, function()
         Wounds.settings.x, Wounds.settings.y = -1, -1

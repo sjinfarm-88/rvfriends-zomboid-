@@ -8,11 +8,11 @@ local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
 local Float = UI.Float
-local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 if UI.HUD then return end
 
 local HUD = {}
 UI.HUD = HUD
+local sz = Float.sizer(function() return HUD.settings end)
 
 local READ_MS = 500
 local MARGIN = 16
@@ -129,13 +129,13 @@ function HUD.giveBackCustomMoodles()
     HUD.hiddenCustom = {}
 end
 
-function HUD.defaults() return { x = -1, y = -1, compact = false, locked = false } end
+function HUD.defaults() return Float.lookDefaults({ x = -1, y = -1, compact = false, locked = false }, false) end
 HUD.settings = HUD.defaults()
 
 function HUD.save()
     local s = HUD.settings
-    Float.writeLines(FILE, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "compact=" .. (s.compact and "1" or "0"),
-        "locked=" .. (s.locked and "1" or "0") })
+    Float.writeLines(FILE, Float.encodeLook(s, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "compact=" .. (s.compact and "1" or "0"),
+        "locked=" .. (s.locked and "1" or "0") }))
 end
 
 function HUD.load()
@@ -143,7 +143,7 @@ function HUD.load()
     local s = HUD.defaults()
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
     s.compact, s.locked = kv.compact == "1", kv.locked == "1"
-    HUD.settings = s
+    HUD.settings = Float.decodeLook(kv, s)
 end
 
 local Panel = ISUIElement:derive("RVFUIHUD")
@@ -187,6 +187,7 @@ function HUD.fillMenu(menu)
         s.compact = not s.compact
         HUD.save()
     end)
+    Float.lookMenu(menu, s, HUD.save)
     Float.lockOption(menu, s, HUD.save)
     menu:addOption("Reset position", nil, function()
         s.x, s.y = -1, -1
@@ -211,14 +212,20 @@ function Panel:read()
 end
 
 function Panel:prerender()
-    self.fontH = Theme.fontHeight()
     local now = getTimestampMs()
+    Float.updateFade(self, HUD.settings, now)
+    self.fontH = Theme.fontHeight(self.rvfFont)
     if now >= self.nextRead then
         self.nextRead = now + READ_MS
         self:read()
+        local seen = {}
+        for _, c in ipairs(self.cards) do seen[#seen + 1] = tostring(c.title) .. c.level end
+        Float.noteContent(self, table.concat(seen, ","), now)
         if not self.moving then self:place() end
     end
 end
+
+Float.fadeable(Panel)
 
 local function iconTexture(icon)
     if type(icon) == "string" then return Theme.texture(icon) end
@@ -258,7 +265,7 @@ function Panel:drawRow(i, card)
         end
         return
     end
-    Theme.text(self, Theme.fit(card.title, x + w - tx - 6), tx, y + 3, C.text)
+    Theme.text(self, Theme.fit(card.title, x + w - tx - 6, self.rvfFont), tx, y + 3, C.text)
     for p = 1, 4 do
         local lit = p <= card.level
         self:drawRect(tx + (p - 1) * 11, y + h - 9, 8, 4, lit and 1 or 0.6, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
@@ -268,7 +275,7 @@ end
 function Panel:drawDetail(i, card)
     local _, y = self:rowRect(i)
     local lines = {}
-    for n = 1, math.min(#card.lines, 6) do lines[n] = Theme.fit(card.lines[n], sz(DETAIL_W) - 20) end
+    for n = 1, math.min(#card.lines, 6) do lines[n] = Theme.fit(card.lines[n], sz(DETAIL_W) - 20, self.rvfFont) end
     local h = 12 + self.fontH * (#lines + 1) + 4
     local onRight = self:getX() > getCore():getScreenWidth() / 2
     local x = onRight and (-6 - sz(DETAIL_W)) or (self.width + 6)

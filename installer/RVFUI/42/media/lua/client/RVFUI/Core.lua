@@ -87,7 +87,7 @@ function UI.viewpointView()
 end
 
 UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true,
-                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1 }
+                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1, hudOpacity = 100 }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -112,6 +112,8 @@ local function readOptions()
     tick(opts, "hotbarWarn")
     local size = opts:getOption("textSize")
     if size and size.getValue then UI.options.textSize = tonumber(size:getValue()) or 1 end
+    local hudOpacity = opts:getOption("hudOpacity")
+    if hudOpacity and hudOpacity.getValue then UI.options.hudOpacity = tonumber(hudOpacity:getValue()) or 100 end
     local opacity = opts:getOption("hotbarOpacity")
     if opacity and opacity.getValue then UI.options.hotbarOpacity = tonumber(opacity:getValue()) or 92 end
 end
@@ -128,6 +130,7 @@ if PZAPI and PZAPI.ModOptions then
     local size = opts:addComboBox("textSize", "RVF UI text size (Auto picks larger text on screens 1300 pixels tall or more)")
     for i, name in ipairs({ "Auto (larger on big screens)", "Small", "Medium", "Large" }) do size:addItem(name, i == 1) end
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
+    opts:addSlider("hudOpacity", "RVF HUD opacity (status, moodles, XP, wounds; each one also has Look on its right-click menu)", 20, 100, 5, 100)
     opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
     opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)
     opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
