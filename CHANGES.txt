@@ -1,3 +1,6 @@
+2026.12.20.40  RVF Compat 1.2.2: 3D Doors loads on its own
+  - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
+  - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.20.37  RVF Body 1.6.1: elven mail and cloaks in each lineage's look, elf skin tones
   - Moonsteel mail and the elven cloak now come out in the maker's lineage look, like the weapons and plate: silver and gold with a midnight-blue cloak for high elves and half-elves, bronze with a forest-green cloak for wood elves, blackened mail with a near-black cloak for dark elves
   - Each lineage has its own skin tones for the character creator (high elves: Moonfair, Dawn-rose, Sun-gold; wood elves: Fawn, Olive, Copper, Bark; dark elves: Moonpale, Ash, Slate, Obsidian). Half-elves can pick from human and elf tones
