@@ -1,0 +1,40 @@
+VERSION = 1,
+
+option RVFCreator.StartingInjuries {
+    type = boolean,
+    default = true,
+    page = RVFCreator,
+    translation = RVFCreator_StartingInjuries,
+}
+
+option RVFCreator.StartingMood {
+    type = boolean,
+    default = true,
+    page = RVFCreator,
+    translation = RVFCreator_StartingMood,
+}
+
+option RVFCreator.StartingPockets {
+    type = boolean,
+    default = true,
+    page = RVFCreator,
+    translation = RVFCreator_StartingPockets,
+}
+
+option RVFCreator.PocketWeight {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 5,
+    page = RVFCreator,
+    translation = RVFCreator_PocketWeight,
+}
+
+option RVFCreator.PocketItemWeight {
+    type = double,
+    default = 0.5,
+    min = 0,
+    max = 5,
+    page = RVFCreator,
+    translation = RVFCreator_PocketItemWeight,
+}
