@@ -64,6 +64,8 @@ local function needsJava(self) if not self.javaObject then error("attempted inde
 for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset" }) do ISUI3DModel[f] = needsJava end
 function ISUI3DModel:setDirection(d) needsJava(self); self.dir = d end
 function ISUI3DModel:getDirection() return self.dir end
+function ISUI3DModel:reportEvent(e) self.events = self.events or {}; table.insert(self.events, e) end
+function ISUI3DModel:setVariable(k, v) self.vars = self.vars or {}; self.vars[k] = v end
 function ISUI3DModel:setSurvivorDesc(d) G.count("avatar") end
 local function dir(n) return { n = n, RotLeft = function(s) return dir(s.n + 1) end, RotRight = function(s) return dir(s.n - 1) end } end
 IsoDirections = { S = dir(0) }
@@ -735,6 +737,21 @@ S:selectStep(kit, tabById(kit, "mood"))
 local bars = C.Sections.moodBars(C.Kit.mood("tired"))
 G.same(bars[1].level, 6, "the mood bars show how tired you start")
 G.same(bars[2].level, 7, "and how much endurance you have")
+
+local poseR = S:poseRects()
+G.check(#poseR == #C.Screen.POSES, "pose chips sit under the camera buttons")
+local sneakR
+for _, r in ipairs(poseR) do if r.id == "sneak" then sneakR = r end end
+S.avatar.events = {}
+S:onMouseDown(sneakR.x + 2, sneakR.y + 2)
+for _ = 1, 12 do S:update() end
+G.same(S.avatar.vars and S.avatar.vars.Ext, 201, "Sneak picks our sneak pose")
+G.same(S.avatar.events[#S.avatar.events], "EventDoExt", "and plays it after going back to standing")
+G.same(S.pose, "sneak", "the Sneak chip stays lit")
+S:setPose("wave")
+G.same(S.pose, "idle", "a one-off move like Wave goes back to standing")
+S:setPose("idle")
+for _ = 1, 12 do S:update() end
 
 local H = C.History
 desc.hair = "Short"

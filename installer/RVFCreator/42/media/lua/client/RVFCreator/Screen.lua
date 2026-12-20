@@ -37,6 +37,14 @@ Screen.CAMERA = {
     feet = { zoom = 9, y = 0.45 },
 }
 
+Screen.POSES = {
+    { id = "idle", label = "Stand" }, { id = "walk", label = "Walk", event = "EventWalk" }, { id = "run", label = "Run", event = "EventRun" },
+    { id = "sneak", label = "Sneak", ext = 201 }, { id = "crouch", label = "Crouch", ext = 202 }, { id = "aim", label = "Aim", ext = 203 },
+    { id = "wave", label = "Wave", ext = 211, once = true }, { id = "salute", label = "Salute", ext = 212, once = true },
+    { id = "shrug", label = "Shrug", ext = 213, once = true }, { id = "thumbsup", label = "Thumbs up", ext = 214, once = true },
+    { id = "clap", label = "Clap", ext = 215, once = true },
+}
+
 local SLOT_CAMERA = {
     { "hat", "face" }, { "mask", "face" }, { "eye", "face" }, { "ear", "face" }, { "nose", "face" }, { "neck", "face" },
     { "scarf", "face" }, { "shoe", "feet" }, { "sock", "feet" }, { "pant", "legs" }, { "skirt", "legs" }, { "leg", "legs" },
@@ -293,6 +301,59 @@ function Screen:zoomBy(step)
     self.avatar:setYOffset(-0.85 * self.zoom / 11)
 end
 
+function Screen:setPose(id)
+    local pose
+    for _, p in ipairs(Screen.POSES) do
+        if p.id == id then pose = p end
+    end
+    if not pose then return end
+    self.pose = pose.once and "idle" or pose.id
+    local steps = { "EventWalk", "EventIdle" }
+    if pose.event then steps = { "EventIdle", pose.event } end
+    if pose.ext then table.insert(steps, { ext = pose.ext }) end
+    self.avatar:setDoRandomExtAnimations(pose.id == "idle" or pose.once == true)
+    self.poseSteps = steps
+    self.poseWait = 0
+end
+
+function Screen:stepPose()
+    if not self.poseSteps or #self.poseSteps == 0 then return end
+    self.poseWait = (self.poseWait or 0) - 1
+    if self.poseWait > 0 then return end
+    local step = table.remove(self.poseSteps, 1)
+    if type(step) == "table" then
+        self.avatar:setVariable("Ext", step.ext)
+        self.avatar:reportEvent("EventDoExt")
+    else
+        self.avatar:reportEvent(step)
+    end
+    self.poseWait = 2
+end
+
+function Screen:poseRects()
+    local cams = self:cameraRects()
+    local stage = self:geometry()
+    local list = {}
+    local total = 0
+    for _, p in ipairs(Screen.POSES) do
+        local label = T("UI_RVFCreator_pose_" .. p.id, p.label)
+        local w = D.width(D.FONT_SMALL, label) + 16
+        table.insert(list, { id = p.id, label = label, w = w, h = D.height(D.FONT_SMALL) + 8 })
+        total = total + w + 4
+    end
+    local x = stage.x + math.max(6, (stage.w - total) / 2)
+    local y = cams[1].y + cams[1].h + 6
+    for _, r in ipairs(list) do
+        if x + r.w > stage.x + stage.w - 6 then
+            x = stage.x + 6
+            y = y + r.h + 4
+        end
+        r.x, r.y = x, y
+        x = x + r.w + 4
+    end
+    return list
+end
+
 function Screen:resetView()
     self:endTry()
     self:hideLive()
@@ -454,6 +515,7 @@ end
 function Screen:update()
     if ISPanel.update then ISPanel.update(self) end
     if C.Body.retry() then self:refresh() end
+    self:stepPose()
     local target = self:targetAt(self:getMouseX(), self:getMouseY())
     self.hover = target
     local key = target and target.tryOn and target.key or nil
@@ -626,6 +688,9 @@ function Screen:drawStage(mx, my)
     local stage = self:geometry()
     for _, c in ipairs(self:cameraRects()) do
         D.chip(self, c.x, c.y, c.label, c.id == self.camera, D.inside(mx, my, c.x, c.y, c.w, c.h))
+    end
+    for _, r in ipairs(self:poseRects()) do
+        D.chip(self, r.x, r.y, r.label, r.id == (self.pose or "idle"), D.inside(mx, my, r.x, r.y, r.w, r.h))
     end
     D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), stage.x + stage.w / 2, stage.y + stage.h - 28, col.faint)
 end
@@ -832,6 +897,9 @@ function Screen:onMouseDown(x, y)
     end
     for _, r in ipairs(self:tabRects()) do
         if D.inside(x, y, r.x, r.y, r.w, r.h) then self:selectTab(r.tab) return true end
+    end
+    for _, r in ipairs(self:poseRects()) do
+        if D.inside(x, y, r.x, r.y, r.w, r.h) then self:setPose(r.id) return true end
     end
     for _, c in ipairs(self:cameraRects()) do
         if D.inside(x, y, c.x, c.y, c.w, c.h) then

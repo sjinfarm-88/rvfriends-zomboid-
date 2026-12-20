@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_aim</m_Name>
+	<m_AnimName>Bob_IdleAimRifle</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>0.30</m_SpeedScale>
+	<m_Conditions x_name="a97653d4-d356-477a-aee9-116f5f200c01">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>203</m_Value>
+	</m_Conditions>
+</animNode>
