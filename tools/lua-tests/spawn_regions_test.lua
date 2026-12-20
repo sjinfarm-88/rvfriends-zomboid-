@@ -8,9 +8,9 @@ for town = 1, 11 do
     end
     HydeCoJobFair.SPAWNS["town" .. town] = { teacher = flat }
 end
-require "RVFriendsCareers_Semi"
-require "RVFriendsCareers_Nomad"
-require "RVFriendsCareers_Professor"
+require "RVFCareers_Semi"
+require "RVFCareers_Nomad"
+require "RVFCareers_Professor"
 local R = RVFCareers
 
 -- Home points per region as on the host PC on 2026-12-13: 17 Spawn Point Overhaul regions, 11 of the game's own.

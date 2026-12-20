@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FILE = "installer/RVFriendsFixes/42/media/lua/client/RVFriendsFixes_AquariumKey.lua"
+local FILE = "installer/RVFFixes/42/media/lua/client/RVFFixes_AquariumKey.lua"
 
 Keyboard = { KEY_BACKSLASH = 43 }
 local F7 = 65

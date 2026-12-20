@@ -4,4 +4,4 @@ description=A radial menu for the right-click actions, which often do not open w
 author=RVF (built by Claude)
 modversion=1.0.0
 versionMin=42.22
-loadModAfter=Viewpoint,ViewpointUI,ViewpointMouseRightClick,RVFUI,RVFriendsWiperMenu
+loadModAfter=Viewpoint,ViewpointUI,ViewpointMouseRightClick,RVFUI,RVFWiperMenu

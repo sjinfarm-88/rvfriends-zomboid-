@@ -66,10 +66,10 @@ function G.cell:getGridSquare(x, y, z)
     return G.square and G.square(x, y, z) or nil
 end
 
-local CAREERS = "installer/RVFriendsCareers/42/media/lua/shared/"
+local CAREERS = "installer/RVFCareers/42/media/lua/shared/"
 local required = {}
 function require(name)
-    if name:find("^RVFriendsCareers_") and not required[name] then
+    if name:find("^RVFCareers_") and not required[name] then
         required[name] = true
         dofile(CAREERS .. name .. ".lua")
     end

@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-require "RVFriendsCareers_Spawn"
+require "RVFCareers_Spawn"
 local R = RVFCareers
 local CX, CY = 10000, 10000
 

@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FILE = "installer/RVFriendsFixes/42/media/lua/client/RVFriendsFixes_NeatSkills.lua"
+local FILE = "installer/RVFFixes/42/media/lua/client/RVFFixes_NeatSkills.lua"
 
 local active = { NeatUI_CharacterInfo = true }
 function getActivatedMods() return { contains = function(_, id) return active[id] == true end } end

@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFriendsCareers/42/"
+local MOD = "installer/RVFCareers/42/"
 
 local function has(line, key) return line:find(key, 1, true) ~= nil end
 
@@ -43,8 +43,8 @@ for id in list:gmatch("[^;%s]+") do
     at[id] = n
 end
 for _, id in ipairs(required) do
-    G.check(at[id] ~= nil and at[id] < at.RVFriendsCareers,
-        "the required mod " .. id .. " is on the setup's mod list, above RVFriendsCareers")
+    G.check(at[id] ~= nil and at[id] < at.RVFCareers,
+        "the required mod " .. id .. " is on the setup's mod list, above RVFCareers")
 end
 
 G.finish()

@@ -4,4 +4,4 @@ description=Brings the guns that Guns of Marz and Guns of Tien didn't make up to
 author=RVFriends (built by Claude)
 modversion=1.2.0
 versionMin=42.22
-loadModAfter=GunsOfMarz,GoMExtensionGunsOfTien,goldsfalloutfirearms,VanillaFriendlyServiceRifle,BlackPowderGunsmithing,BobrMinigun,ProjectALifeNPCs,ALifeGunsOfMarz,ProjectRPGExpanded,RVFriendsGunBalance,RVFriendsGunTooltips,ProjectViewpointADS,VorpallySauced
+loadModAfter=GunsOfMarz,GoMExtensionGunsOfTien,goldsfalloutfirearms,VanillaFriendlyServiceRifle,BlackPowderGunsmithing,BobrMinigun,ProjectALifeNPCs,ALifeGunsOfMarz,ProjectRPGExpanded,RVFGunBalance,RVFGunTooltips,ProjectViewpointADS,VorpallySauced
