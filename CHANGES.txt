@@ -6,7 +6,8 @@
   - With "Mirror changes need tools" on, a new hair colour uses up one dose of hair dye
   - The starting mood is set once, not again two and four minutes in, so food or drink taken early is kept
   - The Officer quick start no longer overspends when a world gives no free points
-  - A mirror change still finishes if Spongie's face step fails
+  - A mirror change still finishes if Spongie's face step fails, and skips that step for a character Spongie's never set up
+  - After a death, Esc in the creator only goes back: it no longer also opens the pause menu
   - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
 2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
   - Slices stay where they are: picking an action no longer reorders the ring. Pins (Shift+click) and hides (Shift+right click) stay; an action you pick often only fills an empty slot, and when the ring is full the wheel tells you to pin it

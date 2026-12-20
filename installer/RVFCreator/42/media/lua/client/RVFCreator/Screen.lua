@@ -1089,12 +1089,19 @@ function Screen.takeKeys(host)
     local original = host.onKeyRelease
     host.onKeyRelease = function(self, key, ...)
         local s = Screen.instance
-        if s and s.parent == self and s:isVisible() then return s:onKeyRelease(key) end
+        if s and s.parent == self and s:isVisible() then
+            self.rvfTookKey = key
+            return s:onKeyRelease(key)
+        end
         if original then return original(self, key, ...) end
     end
     if host ~= MainScreen.instance then
         local consumed = host.isKeyConsumed
         host.isKeyConsumed = function(self, key, ...)
+            if self.rvfTookKey == key then
+                self.rvfTookKey = nil
+                return true
+            end
             local s = Screen.instance
             if s and s.parent == self and key == Keyboard.KEY_ESCAPE then return true end
             return consumed and consumed(self, key, ...) or false

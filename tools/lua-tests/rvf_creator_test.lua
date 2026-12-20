@@ -1069,8 +1069,14 @@ Scr.instance = shown
 Scr.takeKeys(coopHost)
 G.check(coopHost.wantKeys, "the respawn window asks for key presses")
 G.check(coopHost:isKeyConsumed(Keyboard.KEY_ESCAPE), "Esc stays with the creator after a death")
+Scr.instance = nil
+coopHost.rvfTookKey = nil
+function shown:onKeyRelease(key) if key == Keyboard.KEY_ESCAPE then self.backed = self.backed + 1; Scr.instance = nil end end
+Scr.instance = shown
 coopHost:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.same(shown.backed, 1, "Esc reaches the creator after a death")
+G.check(coopHost:isKeyConsumed(Keyboard.KEY_ESCAPE), "the Esc that closed the creator does not also open the pause menu")
+G.check(not coopHost:isKeyConsumed(Keyboard.KEY_ESCAPE), "and only that one press is held back")
 Scr.instance = keptInstance
 MainScreen.instance.charCreationProfession = savedProf
 G.check(C.Model.screens() == main, "the main menu still uses its own screens")

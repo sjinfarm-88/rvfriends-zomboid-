@@ -125,8 +125,8 @@ local function mirror(player, args)
     reply(player, true)
     if change.face or change.details then
         local ok, FM = pcall(require, "CharacterCustomisation/FaceManager/Main")
-        if ok and type(FM) == "table" and FM.SetCustomisation then
-            local data = player:getModData().SPNCharCustom or {}
+        local data = player:getModData().SPNCharCustom
+        if ok and type(FM) == "table" and FM.SetCustomisation and data then
             FM.SetCustomisation(player, { face = change.face or data.face, bodyDetails = change.details or data.bodyDetails,
                 muscleVisuals = data.muscleVisuals, bodyHairGrowth = data.bodyHairGrowthEnabled })
         end
