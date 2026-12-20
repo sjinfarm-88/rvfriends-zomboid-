@@ -94,6 +94,12 @@ PZAPI = { ModOptions = {
         function o:addKeyBind(oid, _, key) self.dict[oid] = { getValue = function() return key end } end
         function o:addTickBox(oid, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
         function o:addSlider(oid, _, _, _, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:addComboBox(oid)
+            local box = { selected = 1, getValue = function(s) return s.selected end }
+            function box:addItem(_, on) if on then self.selected = self.selected end end
+            self.dict[oid] = box
+            return box
+        end
         function o:getOption(oid) return self.dict[oid] end
         modOptions[id] = o
         return o
@@ -766,6 +772,7 @@ local function makePerk(id, name, parent)
     function pk:getParent() return self.parent end
     function pk:getTotalXpForLevel(l) return l * 100 end
     function pk:getXpForLevel(l) return 100 end
+    for i = 1, 10 do pk["getXp" .. i] = function() return 100 end end
     return pk
 end
 local crafting = { getName = function() return "Crafting" end }
@@ -791,7 +798,7 @@ local XPF = RVFUI.XPFeed
 G.same(#XPF.skills(), 2, "the XP feed lists real skills, not their categories")
 local lvl, cur, need, fill = XPF.progress(player, perkList[2])
 G.same(lvl .. " " .. cur .. "/" .. need, "2 50/100", "level bar shows exact XP into the level")
-G.same(XPF.boostText(player, perkList[2]), "book x3   +75% from traits", "book multiplier and trait boost")
+G.same(XPF.boostText(player, perkList[2]), "XP x3   +75% from traits", "XP multiplier and trait boost")
 local xf = XPF.Panel:new(0)
 xf:tick(1000)
 G.same(#xf.drops, 0, "the first read only takes a snapshot")
@@ -810,7 +817,13 @@ xf.current = "Carpentry"
 xf:render()
 xf.nextPoll = 0
 xf:tick(2000 + 9000)
-G.same(xf:getIsVisible(), false, "and hides again when idle")
+G.same(xf:getIsVisible(), true, "pinned by default, it stays after XP stops")
+G.same(XPF.settings.last, "rvf_genes", "the last skill to gain XP is remembered for the pinned bar")
+XPF.settings.autoHide = true
+xf.nextPoll = 0
+xf:tick(2000 + 9000)
+G.same(xf:getIsVisible(), false, "with auto-hide on it hides again when idle")
+XPF.settings.autoHide = false
 XPF.settings.off.Cooking = true
 xpTotals.Cooking = 55
 xf.nextPoll = 0
@@ -827,6 +840,89 @@ xmenu.options[1].fn()
 G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
 local saved = XPF.encode(XPF.settings)
 G.same(XPF.decode(saved).collapsed, true, "and remembers it")
+
+XPF.settings.locked = true
+G.same(XPF.decode(XPF.encode(XPF.settings)).locked, true, "the XP feed remembers being locked")
+XPF.settings.locked = false
+
+HUD.settings = HUD.defaults()
+hp0.cards = cards
+hp0:place()
+G.same(hp0:getX() + hp0:getWidth() < 1920 and hp0:getY() > 0, true, "moodles start at the right edge below the speed buttons")
+local fullW = hp0:getWidth()
+local mmenu = fakeMenu()
+HUD.fillMenu(mmenu)
+mmenu.options[1].fn()
+hp0:place()
+G.same(hp0:getWidth() < fullW, true, "Icons only makes the moodle column narrow")
+G.same(HUD.settings.compact, true, "and remembers it")
+local lookMenu = mmenu.options[2].sub
+G.same(mmenu.options[2].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
+lookMenu.options[1].sub.options[3].fn()
+G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
+lookMenu.options[2].sub.options[1].fn()
+G.same(HUD.settings.size, "small", "and a smaller size")
+local Float = RVFUI.Float
+local storeFiles = {}
+getModStorage = function()
+    return {
+        writer = function(_, name)
+            local lines = {}
+            storeFiles[name] = lines
+            return { writeln = function(_, l) lines[#lines + 1] = l end, close = function() end }
+        end,
+        reader = function(_, name)
+            local lines, i = storeFiles[name], 0
+            if not lines then return nil end
+            return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+        end,
+    }
+end
+Float.writeLines("RVFUI_test.txt", { "a=1", "b=2" })
+G.same(storeFiles["RVFUI_test.txt"] and #storeFiles["RVFUI_test.txt"], 2, "settings are written through the game's mod storage")
+G.same(Float.pairsOf(Float.readLines("RVFUI_test.txt")).b, "2", "and read back from it")
+getModStorage = nil
+G.same(Float.decodeLook(Float.pairsOf(Float.encodeLook(HUD.settings, {})), {}).opacity, 70, "look settings round-trip through the file")
+local fp = { isMouseOver = function() return false end }
+local look = Float.lookDefaults({}, true)
+Float.noteContent(fp, "a", 1000)
+for t = 1000, 1100, 10 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "a piece is fully shown while its content is new")
+for t = 9500, 12000, 20 do Float.updateFade(fp, look, t) end
+G.same(math.floor(fp.fadeAlpha * 100 + 0.5), 35, "it fades when nothing changes for a while")
+Float.noteContent(fp, "b", 12000)
+for t = 12000, 12600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "and comes back when something changes")
+fp.isMouseOver = function() return true end
+for t = 30000, 30600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "or when the mouse is over it")
+local seenAlpha
+local Faded = { drawRect = function(self, x, y, w, h, a) seenAlpha = a end }
+Float.fadeable(Faded)
+Faded.drawRect({ fadeAlpha = 0.5 }, 0, 0, 1, 1, 0.8)
+G.same(seenAlpha, 0.4, "drawing on a faded piece multiplies its alpha")
+local hpW = hp0:rowWidth()
+HUD.settings.size = "large"
+G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
+HUD.settings.size, HUD.settings.opacity = "normal", 100
+mmenu.options[3].fn()
+G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
+G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
+G.same(hp0.moving, nil, "but does not start moving")
+HUD.settings.locked = false
+hp0:onMouseDown(5, 5)
+G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
+hp0.moving = nil
+HUD.settings.x, HUD.settings.y = 400, 300
+mmenu.options[4].fn()
+G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
+HUD.settings.compact = false
+local covered = RVFUI.screenCovered
+RVFUI.screenCovered = function() return true end
+G.drawn = ""
+hp0:render()
+G.same(G.drawn, "", "moodles are not drawn over the open inventory")
+RVFUI.screenCovered = covered
 
 local function makePart(i, flags)
     local bp = { i = i, f = flags or {} }
@@ -882,6 +978,27 @@ Wounds.settings.always = true
 wp.nextRead = 0
 wp:tick(7000)
 G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
+local withFigure = wp:getWidth()
+Wounds.settings.figure = false
+wp.nextRead = 0
+wp:tick(8000)
+G.same(wp:getWidth() < withFigure, true, "without the body figure the wound panel is only the list")
+Wounds.settings.figure = true
+Wounds.settings.size = "small"
+wp.nextRead = 0
+wp:tick(9000)
+G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
+Wounds.settings.size = "normal"
+
+local Th = RVFUI.Theme
+G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
+local core1080 = getCore
+getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end, getKey = function() return 23 end } end
+G.same(Th.font(), UIFont.Medium, "1440p picks the next text size up by itself")
+RVFUI.options.textSize = 2
+G.same(Th.font(), UIFont.Small, "the Small choice keeps small text on a big screen")
+RVFUI.options.textSize = 1
+getCore = core1080
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true
@@ -991,23 +1108,106 @@ G.same(G.vanillaBar, true, "and comes back when ours is switched off")
 ViewpointUI.HUD.Hotbar.render({})
 G.same(G.interfaceBar, true, "Interface's too")
 
-ISMiniMapOuter = { prerender = function() end, render = function() end }
-ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
+local function javaList(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local mapCalls = {}
+local fakeAPI = setmetatable({}, { __index = function(_, k) return function(_, ...) mapCalls[k] = { ... } end end })
+fakeAPI.worldToUIX = function(_, x) return (x - 100) * 2 + 50 end
+fakeAPI.worldToUIY = function(_, _, y) return (y - 100) * 2 + 50 end
+ISMiniMapInner = Base:derive("ISMiniMapInner")
+function ISMiniMapInner.new(cls, x, y, w, h, pn) local o = Base.new(cls, x, y, w, h); o.playerNum = pn; o.mapAPI = fakeAPI; return o end
+function isClient() return false end
+function ISMiniMapInner:instantiate() self.javaObject = {}; self.mapAPI = fakeAPI end
+ISMiniMap = { IsAllowed = function() return true end }
+local gameToggle = ISWorldMap and ISWorldMap.ToggleWorldMap
+ISWorldMap.ToggleWorldMap = function() G.worldMapOpened = (G.worldMapOpened or 0) + 1 end
+MapUtils = { initDefaultStyleV1 = function() G.mapStyled = true end }
+function getLotDirectories() return javaList({ "Muldraugh, KY" }) end
+function fileExists() return true end
+local gameMini = { shown = true, isReallyVisible = function(self) return self.shown end, removeFromUIManager = function(self) self.shown = false end }
+function getPlayerMiniMap() return gameMini end
 loaded["ISUI/Maps/ISMiniMap"] = true
 dofile(ROOT .. "RVFUI/MiniMap.lua")
-G.same(RVFUI.MiniMap.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local Mini = RVFUI.MiniMap
+G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local function zed(x, y, z, seen)
+    return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
+        getCurrentSquare = function() return { isCanSee = function() return seen == true end } end }
+end
+local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum }
+function player:getX() return 100 end
+function player:getY() return 100 end
+function player:getZ() return 0 end
+function player:getPlayerNum() return 0 end
+local zeds = javaList({ zed(105, 100, 0, true), zed(110, 100, 0, false), zed(100, 400, 0, true), zed(102, 100, 1, true) })
+G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones you can see, on your floor, in range")
+G.same(#Mini.zombiesNear(player, zeds, "all", 70), 2, "or all nearby on your floor")
+G.same(#Mini.zombiesNear(player, zeds, "off", 70), 0, "or none")
+G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
+G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
+local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
+G.same(back.side .. back.zombies .. tostring(back.notes) .. tostring(back.locked) .. back.zoom .. back.opacity, "300allfalsetrue17.570", "minimap settings round-trip through the file")
 RVFUI.options.hudMinimap = true
-RVFUI.MiniMap.ensure()
-local mm = { playerNum = 0, width = 200, height = 200, backgroundColor = { r = 0, g = 0, b = 0, a = 0.8 }, borderColor = { a = 1 } }
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawText", "drawTextRight" }) do mm[f] = Base[f] end
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.94, "the minimap takes the RVF panel colour")
+Mini.settings = Mini.defaults()
+local oldGetCell = getCell
+getCell = function() return { getZombieList = function() return zeds end } end
+Mini.ensure()
+local mp = Mini.panel
+if mp and not mp.inner then mp:createChildren() end
+G.same(mp ~= nil and mp.inner ~= nil, true, "the RVF minimap holds the game's world map")
+G.same(mapCalls.addData ~= nil and mapCalls.setBoundsFromWorld ~= nil and G.mapStyled, true, "with the same map data and style as the game's minimap")
+G.same(mapCalls.setBoolean ~= nil, true, "and its map switches set")
+Mini.onTick()
+G.same(gameMini.shown, false, "the game's own minimap is put away while ours is on")
+mp:place()
+G.same(mp:getX() + mp:getWidth() <= 1920 and mp:getY() + mp:getHeight() <= 1080, true, "it starts bottom right on screen")
+local btn = mp:buttons()
+G.same(mp:hit(btn[1].x + 2, btn[1].y + 2), "zoomIn", "the + button is hit")
+local z0 = Mini.settings.zoom
+mp:onMouseDown(btn[1].x + 2, btn[1].y + 2)
+G.same(Mini.settings.zoom, z0 + 0.5, "and zooms in")
+mp:onMouseWheel(1)
+G.same(Mini.settings.zoom, z0, "the wheel zooms out")
+local gx, gy = mp.inner:getX() + mp.inner:getWidth() - 3, mp.inner:getY() + mp.inner:getHeight() - 3
+G.same(mp:hit(gx, gy), "grip", "the bottom right corner is the resize grip")
+mp:onMouseDown(gx, gy)
+local oldMouse = getMouseX
+getMouseX = function() return mp:getAbsoluteX() + 400 end
+local oldMouseY = getMouseY
+getMouseY = function() return mp:getAbsoluteY() + 10 end
+mp:onMouseMove(0, 0)
+mp:onMouseUp(0, 0)
+G.same(Mini.settings.side, 397, "dragging the grip resizes the map")
+getMouseX, getMouseY = oldMouse, oldMouseY
+G.worldMapOpened = 0
+mp:onMouseDown(60, 60)
+mp:onMouseUp(60, 60)
+G.same(G.worldMapOpened, 1, "a click on the map opens the world map")
+Mini.settings.locked = true
+mp:onMouseDown(60, 60)
+G.same(mp.moving, nil, "locked, it does not move")
+Mini.settings.locked = false
+local mmenu2 = fakeMenu()
+Mini.fillMenu(mmenu2)
+G.same(mmenu2.options[1].name .. "," .. mmenu2.options[3].name, "Zombie dots,Look", "the minimap menu has zombie dots and Look")
+mmenu2.options[1].sub.options[2].fn()
+G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
+mp.dots = { { x = 105, y = 100 } }
+G.quads = 0
+mp.javaObject.DrawTexture = function() G.quads = G.quads + 1 end
+local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
+function player:getForwardDirection() return { getX = function() return 0 end, getY = function() return -1 end } end
+function player:getVehicle() return nil end
 G.drawn = ""
-ISMiniMapOuter.render(mm)
-G.same(G.drawn:find("Water tower") ~= nil, true, "and shows the notes under it")
+mp:render()
+G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
+G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+player.getForwardDirection, player.getVehicle = oldForward, oldVehicle
 RVFUI.options.hudMinimap = false
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.8, "switching it off gives the game's colours back")
+Mini.ensure()
+G.same(Mini.panel, nil, "switching it off removes it")
+player.getX, player.getY, player.getZ, player.getPlayerNum = savedPos[1], savedPos[2], savedPos[3], savedPos[4]
+getCell = oldGetCell
+ISWorldMap.ToggleWorldMap = gameToggle
 
 RVFUI.openWindow()
 local win

@@ -29,7 +29,7 @@ end
 
 function Window:tabBarRect()
     local th = self:titleBarHeight()
-    return PAD, th + PAD, self.width - PAD * 2, Theme.fontHeight(UIFont.Medium) + 14
+    return PAD, th + PAD, self.width - PAD * 2, Theme.fontHeight(Theme.titleFont()) + 14
 end
 
 function Window:contentRect()
@@ -110,7 +110,7 @@ function Window:tabKey(def)
 end
 
 function Window:drawTab(def, x, y, h, mx, my)
-    local font = UIFont.Medium
+    local font = Theme.titleFont()
     local icon = def.icon and Theme.texture(def.icon)
     local iconW = icon and (h - 12) or 0
     local key = self:tabKey(def)

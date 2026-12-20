@@ -152,6 +152,12 @@ UI.applyOptions = function()
     Bridge.sync()
 end
 
+function UI.screenCovered()
+    local Hub = hub()
+    if Hub and Hub.isOpen and Hub.isOpen() then return true end
+    return UI.windowOpen ~= nil and UI.windowOpen()
+end
+
 function UI.openTab(tabId)
     local Hub = hub()
     local id = Bridge.registered[tabId]

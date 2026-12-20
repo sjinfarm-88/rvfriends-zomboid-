@@ -162,7 +162,7 @@ function Panel:new(x, y, w, h, player)
     o.scroll = 0
     o.hits = {}
     o.lastRebuild = 0
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     o.rowH = math.max(o.fontH * 2 + 8, 34)
     return o
 end
@@ -170,7 +170,7 @@ end
 function Panel:ensureControls()
     if self.searchBox or not self.rvf then return end
     local box = ISTextEntryBox:new("", 0, 0, 200, self.fontH + 8)
-    box.font = UIFont.Small
+    box.font = Theme.font()
     box.onTextChange = function()
         self.search = box:getInternalText() or ""
         self:rebuild()
