@@ -246,7 +246,7 @@ function S.hoodUp(p)
     local worn = p:getWornItems()
     for i = 0, worn:size() - 1 do
         local it = worn:get(i):getItem()
-        if it and it:getFullType() == "RVFBody.ElvenCloakHood" then return true end
+        if it and B.isElvenHood(it:getFullType()) then return true end
     end
     return false
 end

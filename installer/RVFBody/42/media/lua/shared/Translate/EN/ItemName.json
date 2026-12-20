@@ -85,5 +85,8 @@
   "RVFBody.ElvenCloakHoodWood": "Wood Elven Cloak (Hood Up)",
   "RVFBody.ElvenMailDark": "Dark Elven Mail",
   "RVFBody.ElvenCloakDark": "Dark Elven Cloak",
-  "RVFBody.ElvenCloakHoodDark": "Dark Elven Cloak (Hood Up)"
+  "RVFBody.ElvenCloakHoodDark": "Dark Elven Cloak (Hood Up)",
+  "RVFBody.ElvenRobe": "Elven Battle Robe",
+  "RVFBody.ElvenRobeWood": "Wood Elven Battle Robe",
+  "RVFBody.ElvenRobeDark": "Dark Elven Battle Robe"
 }

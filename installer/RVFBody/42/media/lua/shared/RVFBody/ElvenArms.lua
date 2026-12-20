@@ -7,6 +7,7 @@ B.ELVEN_LORE = {
         { 1, "recipe", "RVF_BakeWaybread" },
         { 2, "technique", "elven_eye" },
         { 2, "recipe", "RVF_SewElvenCloak" },
+        { 3, "recipe", "RVF_SewElvenRobe" },
         { 3, "recipe", "RVF_ForgeMoonsteel" },
         { 3, "recipe", "RVF_ForgeElvenDagger" },
         { 4, "recipe", "RVF_ForgeElvenShortsword" },
@@ -27,6 +28,7 @@ B.ELVEN_LORE = {
         { 1, "recipe", "RVF_BakeWaybread" },
         { 3, "technique", "elven_eye" },
         { 3, "recipe", "RVF_SewElvenCloak" },
+        { 4, "recipe", "RVF_SewElvenRobe" },
         { 4, "recipe", "RVF_ForgeMoonsteel" },
         { 4, "recipe", "RVF_ForgeElvenDagger" },
         { 5, "recipe", "RVF_ForgeElvenShortsword" },
@@ -41,6 +43,10 @@ B.ELVEN_STAVES = {
     ["Fletcher.BowStave"] = true, ["Fletcher.BowStaveSeasoned"] = true,
     ["Fletcher.LongbowStave"] = true, ["Fletcher.LongbowStaveSeasoned"] = true,
 }
+
+function B.isElvenHood(fullType)
+    return fullType ~= nil and fullType:find("^RVFBody%.ElvenCloakHood") ~= nil
+end
 
 function B.loreOf(rec)
     local h = rec and B.heritages[rec.heritage]
