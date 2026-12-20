@@ -5,6 +5,9 @@ require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Float"
 require "RVFUI/MapNotes"
+require "RVFUI/Senses"
+require "RVFUI/RouteMap"
+require "RVFUI/Alarm"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -36,7 +39,7 @@ local TURN_EASE_MS = 100
 local CIRCLE = "media/ui/circle.png"
 
 Mini.ZOMBIE_MODES = { "visible", "all", "off" }
-Mini.ZOMBIE_NAMES = { visible = "Only the ones you can see", all = "All nearby", off = "Off" }
+Mini.ZOMBIE_NAMES = { visible = "Only the ones you can see or hear", all = "All nearby", off = "Off" }
 Mini.CHOICES = {
     view = { { "camera", "Turns with you" }, { "north", "North up" } },
     drive = { { "vehicle", "Follows the vehicle" }, { "camera", "Follows the camera" } },
@@ -115,17 +118,14 @@ end
 function Mini.zombiesNear(player, list, mode, range)
     local out = {}
     if mode == "off" or not list then return out end
-    local px, py, pz = player:getX(), player:getY(), math.floor(player:getZ())
-    local pn = player:getPlayerNum()
+    if mode == "visible" then return UI.Senses.zombies(player, list, range) end
+    local px, py, pz = player:getX(), player:getY(), player:getZ()
     local r2 = range * range
     for i = 0, list:size() - 1 do
         local z = list:get(i)
-        if z and not z:isDead() and math.floor(z:getZ()) == pz then
+        if z and not z:isDead() and math.abs(z:getZ() - pz) < 1 then
             local dx, dy = z:getX() - px, z:getY() - py
-            if dx * dx + dy * dy <= r2 then
-                local sq = mode == "visible" and z:getCurrentSquare() or nil
-                if mode == "all" or (sq and sq:isCanSee(pn)) then out[#out + 1] = { x = z:getX(), y = z:getY() } end
-            end
+            if dx * dx + dy * dy <= r2 then out[#out + 1] = { x = z:getX(), y = z:getY() } end
         end
     end
     return out
@@ -136,7 +136,7 @@ function Mini.canTurn()
 end
 
 function Mini.wrap(angle)
-    return (angle + math.pi) % (2 * math.pi) - math.pi
+    return UI.floorMod(angle + math.pi, 2 * math.pi) - math.pi
 end
 
 function Mini.ease(current, target, ms)
@@ -180,6 +180,7 @@ function Mini.loadMap(inner)
     end
     api:setBoundsFromWorld()
     api:setZoom(Mini.settings.zoom)
+    api:setBoolean("Isometric", false)
     api:setBoolean("HideUnvisited", true)
     api:setBoolean("Players", false)
     if isClient() then
@@ -346,7 +347,7 @@ function Panel:inMap(x, y)
 end
 
 function Panel:quad(x1, y1, x2, y2, x3, y3, x4, y4, c, a)
-    self.javaObject:DrawTexture(nil, x1, y1, x2, y2, x3, y3, x4, y4, c.r, c.g, c.b, a * (self.fadeAlpha or 1))
+    self.javaObject:DrawPolygon(nil, x1, y1, x2, y2, x3, y3, x4, y4, c.r, c.g, c.b, a * (self.fadeAlpha or 1))
 end
 
 function Panel:drawDots()
@@ -466,9 +467,19 @@ function Panel:drawButtons()
     end
 end
 
+function Panel:drawRoute()
+    local Draw = UI.RouteMap
+    if not Draw.pending() then return end
+    local inner = self.inner
+    local rect = { x = inner:getX(), y = inner:getY(), w = inner:getWidth(), h = inner:getHeight() }
+    local inside = self:round() and function(x, y) return self:inMap(x, y) end or nil
+    Draw.all(Draw.view(self, inner.mapAPI, rect.x, rect.y, rect, inside), Draw.MINIMAP)
+end
+
 function Panel:render()
     if not self.inner then return end
     local player = getSpecificPlayer(self.pn)
+    self:drawRoute()
     self:drawDots()
     if player then self:drawPlayer(player) end
     if self.stencilOn then
@@ -553,13 +564,24 @@ function Panel:onMouseWheel(del)
     return true
 end
 
-function Mini.fillMenu(menu)
+function Mini.fillMenu(menu, wx, wy)
     local s = Mini.settings
+    local player = UI.player()
+    if player then
+        local route = menu:getNew(menu)
+        UI.Route.fillMenu(route, player, wx, wy)
+        menu:addSubMenu(menu:addOption("Route"), route)
+    end
     local zombies = menu:getNew(menu)
     for _, id in ipairs(Mini.ZOMBIE_MODES) do
         zombies:addOption(Mini.ZOMBIE_NAMES[id] .. (s.zombies == id and "  (on)" or ""), nil, function() s.zombies = id; Mini.save() end)
     end
     menu:addSubMenu(menu:addOption("Zombie dots"), zombies)
+    if UI.options.hudAlarm then
+        local alarm = menu:getNew(menu)
+        UI.Alarm.fillMenu(alarm)
+        menu:addSubMenu(menu:addOption("Zombie warning arcs"), alarm)
+    end
     menu:addOption(Float.toggleLabel(s.notes, "Nearest map notes under the map"), nil, function() s.notes = not s.notes; Mini.save() end)
     for _, key in ipairs({ "view", "drive", "shape", "tilt" }) do
         local sub = menu:getNew(menu)
@@ -570,7 +592,7 @@ function Mini.fillMenu(menu)
         menu:addSubMenu(option, sub)
         if key ~= "shape" and not Mini.canTurn() then
             option.notAvailable = true
-            option.toolTip = { description = "Turning the map needs ZombieBuddy and RVF UI's Java part" }
+            option.toolTip = Float.tip("Turning the map needs ZombieBuddy and RVF UI's Java part")
         end
     end
     menu:addOption(Float.toggleLabel(s.ahead, "Show more ahead (you sit below the centre)"), nil, function() s.ahead = not s.ahead; Mini.save() end)
@@ -582,9 +604,16 @@ function Mini.fillMenu(menu)
     end)
 end
 
-function Panel:onRightMouseUp()
+function Panel:onRightMouseUp(x, y)
     local menu = ISContextMenu.get(self.pn, getMouseX(), getMouseY())
-    if menu then Mini.fillMenu(menu) end
+    if not menu then return true end
+    local inner = self.inner
+    if inner and x and self:inMap(x, y) then
+        local ux, uy = x - inner:getX(), y - inner:getY()
+        Mini.fillMenu(menu, inner.mapAPI:uiToWorldX(ux, uy), inner.mapAPI:uiToWorldY(ux, uy))
+    else
+        Mini.fillMenu(menu)
+    end
     return true
 end
 

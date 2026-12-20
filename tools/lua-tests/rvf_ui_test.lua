@@ -22,7 +22,9 @@ function Base.new(cls, x, y, w, h)
     return o
 end
 function Base:initialise() end
-function Base:instantiate() self.javaObject = {} end
+function Base:instantiate()
+    self.javaObject = { setConsumeMouseEvents = function() end, DrawPolygon = function() G.polygons = (G.polygons or 0) + 1 end }
+end
 function Base:addChild(c) c.parent = self; table.insert(self.children, c) end
 function Base:removeChild(c) end
 function Base:setX(v) self.x = v end
@@ -50,7 +52,10 @@ for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "d
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
 function Base:drawTextRight(t) G.drawn = (G.drawn or "") .. "|" .. t end
+G.figure = {}
+function Base:drawTextureScaledUniform(tex, x, y, scale, a) G.figure[#G.figure + 1] = { tex = tex, x = x, y = y, scale = scale, a = a } end
 ISUIElement = Base
+ISToolTip = Base:derive("ISToolTip")
 ISPanel = Base:derive("ISPanel")
 ISTextEntryBox = Base:derive("ISTextEntryBox")
 function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y, w, h); o.text = text; return o end
@@ -857,6 +862,12 @@ G.same(XPF.decode(saved).collapsed, true, "and remembers it")
 
 XPF.settings.locked = true
 G.same(XPF.decode(XPF.encode(XPF.settings)).locked, true, "the XP feed remembers being locked")
+local before150 = XPF.decode({ "x=2219", "y=736", "autoHide=1", "collapsed=0", "off=" })
+G.same(before150.x .. " " .. tostring(before150.autoHide), "2219 false", "a settings file from before 1.5.0 keeps its place, but its hide-when-idle was the old default, not a choice, and is dropped")
+G.same(XPF.decode({ "autoHide=1", "opacity=100" }).autoHide, true, "ticked in 1.5.0 or later it was a choice and is kept")
+local chosen = XPF.defaults()
+chosen.autoHide = true
+G.same(XPF.decode(XPF.encode(chosen)).autoHide, true, "and files written from now on say which version wrote them")
 XPF.settings.locked = false
 
 HUD.settings = HUD.defaults()
@@ -982,7 +993,17 @@ G.same(liver and liver.text, "bruised 40%", "RVF Body organ bruises are listed w
 local wp = Wounds.Panel:new(0)
 wp:tick(5000)
 G.same(wp:getIsVisible(), true, "the outline shows while a wound needs care")
+G.figure = {}
 wp:render()
+local figureScale, sameSpot = G.figure[1] and G.figure[1].scale, true
+for _, piece in ipairs(G.figure) do sameSpot = sameSpot and piece.x == G.figure[1].x and piece.y == G.figure[1].y and piece.scale == figureScale end
+G.same(#G.figure .. " " .. tostring(sameSpot) .. " " .. tostring(figureScale ~= nil and math.abs(figureScale * 302 - select(2, wp:bodySize())) < 0.001), "19 true true",
+    "the body figure is drawn as the game draws it: base, 17 parts and outline at one scale from one corner, each keeping its own place in the picture")
+wp.fadeAlpha = 0.5
+G.figure = {}
+wp:render()
+G.same(G.figure[1].a, 0.125, "and it fades with the rest of the panel")
+wp.fadeAlpha = nil
 partsList[4] = makePart(3, { bleeding = true, deepWounded = true, bandaged = true })
 elfRec.organs = {}
 wp.nextRead = 0
@@ -1091,6 +1112,7 @@ do
         function it:getType() return self.t end
         function it:getDisplayName() return self.x.name or self.t end
         function it:getBandagePower() return self.x.power or 0 end
+        function it:isAlcoholic() return self.x.sterile == true end
         function it:hasTag(tag) return self.x.tag == tag end
         function it:hasComponent() return false end
         function it:IsDrainable() return self.x.alcohol ~= nil end
@@ -1114,7 +1136,7 @@ do
         function bp:HasInjury() return self.f.injury == true end
         function bp:isDeepWounded() return self.f.deepWounded == true end
         function bp:getAlcoholLevel() return self.f.alcohol or 0 end
-        function bp:isNeedBurnWash() return false end
+        function bp:isNeedBurnWash() return self.f.burnWash == true end
         function bp:isBandageDirty() return (self.f.life or 1) <= 0 end
         function bp:getWoundInfectionLevel() return self.f.infection or 0 end
         return bp
@@ -1145,6 +1167,18 @@ do
     local hand
     for _, c in ipairs(hd.cards) do if c.index == 1 then hand = c end end
     G.same(hand.text, "scratch", "an infection your First Aid level cannot see is not shown")
+    local function outline(index)
+        local shown = Wounds.partWounds(partsList[index + 1], Wounds.doctorLevel(player))
+        local texts = {}
+        for _, w in ipairs(shown) do texts[#texts + 1] = w.text end
+        return table.concat(texts, ", ")
+    end
+    G.same(outline(1), "scratch", "nor on the wound outline, which follows the same rule")
+    partsList[2].f.infection = 0.3
+    G.same(outline(1), "infected, scratch", "once it is bad enough for your First Aid level, both show it")
+    partsList[2].f.bandaged = true
+    G.same(outline(1), "scratch", "and under a bandage it cannot be seen, as in the game's own panel")
+    partsList[2].f.bandaged, partsList[2].f.infection = nil, 0.1
     G.same(hand.needs[1].label, "Bandage it", "a wound already disinfected does not ask for it again")
     local thigh
     for _, c in ipairs(hd.cards) do if c.index == 11 then thigh = c end end
@@ -1155,6 +1189,61 @@ do
     G.same(Health.treat(player, hd.cards[1].bp, hd.cards[1].needs[3].items), true, "clicking a ready line treats the part")
     G.same(dropped.bp == partsList[4] and dropped.items[1]:getType(), "Bandage", "through the game's own treatment code")
     G.same(view.doctorLevel, 0, "with your current First Aid level")
+
+    local firstAidKit = carried
+    local function needsOf(index)
+        local list = Health.needs(partsList[index + 1], Health.carried(player), 0)
+        local byLabel = {}
+        for _, n in ipairs(list) do byLabel[n.label] = n end
+        return byLabel, list
+    end
+    local function names(list)
+        local out = {}
+        for _, item in ipairs(list or {}) do out[#out + 1] = item:getDisplayName() end
+        return table.concat(out, " > ")
+    end
+    carried = { medItem("RippedSheetsDirty", { power = 0.5, name = "Rag (Dirty)" }), medItem("RippedSheets", { power = 2, name = "Rag" }),
+        medItem("Bandaid", { power = 1.5, name = "Bandage - Adhesive" }), medItem("Bandage", { power = 4 }),
+        medItem("AlcoholRippedSheets", { power = 2, sterile = true, name = "Rag (Sterilized)" }), medItem("DenimStrips", { power = 2, name = "Denim Strips" }) }
+    local kits = Health.carried(player)
+    G.same(names(kits.bandage), "Rag (Sterilized) > Bandage > Rag > Denim Strips > Bandage - Adhesive",
+        "bandages are ranked sterilized first, then by strength, and equal ones keep their place in the pack")
+    G.same(names(kits.dirty), "Rag (Dirty)", "a dirty one is kept apart, wherever it sits in the pack")
+    G.same(names(kits.burnwash), "Rag (Sterilized) > Bandage > Rag > Denim Strips", "an adhesive bandage is too small to clean a burn, as in the game")
+    local forearm = needsOf(3)
+    G.same(forearm["Bandage it"].what .. " " .. forearm["Bandage it"].count, "Rag (Sterilized) 5", "Bandage it picks the best clean one and counts only clean ones")
+    G.same(needsOf(8)["Change the dirty bandage"].what, "Rag (Sterilized)", "a dirty bandage is changed for the best clean one")
+
+    carried = { medItem("RippedSheetsDirty", { power = 0.5, name = "Rag (Dirty)" }), medItem("BandageDirty", { power = 0.5, name = "Bandage (Dirty)" }) }
+    local dirtyOnly, dirtyList = needsOf(3)
+    local emergency = dirtyOnly["Bandage it with a dirty one"]
+    G.same(emergency and emergency.have and emergency.items[1]:getType(), "RippedSheetsDirty", "with only dirty ones carried, the wound can still be bandaged")
+    G.same(emergency.caution, "more likely to infect, change it for a clean one soon", "and the line says what that costs")
+    G.same(dirtyOnly["Bandage it"], nil, "it is never offered as a plain Bandage it")
+    local swap = needsOf(8)["Change the dirty bandage"]
+    G.same(tostring(swap.have) .. ":" .. swap.missing, "false:only dirty ones carried, wash or sterilize one first", "a dirty bandage is never swapped for another dirty one")
+    local caution = Health.Panel:new(0, 0, 900, 600, player)
+    caution:onShow()
+    G.drawn = ""
+    caution:render()
+    G.same(G.drawn:find("! Bandage it with a dirty one: Rag (Dirty) (more likely to infect", 1, true) ~= nil, true, "the Health tab marks that line apart from the green ones")
+    local cautionHit
+    for _, h in ipairs(caution.hits) do if h.kind == "need" and h.data.need.caution then cautionHit = h end end
+    G.same(cautionHit ~= nil, true, "and it can still be clicked")
+
+    partsList[6] = part(5, { burnWash = true, injury = true, alcohol = 2 })
+    carried = { medItem("Bandaid", { power = 1.5, name = "Bandage - Adhesive" }) }
+    local burn = needsOf(5)
+    G.same(burn["Clean the burn"].missing, "needs a bandage or a clean rag, the ones carried are too small or dirty", "a burn says why an adhesive bandage will not clean it")
+    G.same(burn["Bandage it"].what, "Bandage - Adhesive", "though it can still cover the burn")
+    carried = { medItem("RippedSheets", { power = 2, name = "Rag" }) }
+    burn = needsOf(5)
+    G.same(burn["Clean the burn"].what .. ":" .. tostring(burn["Clean the burn"].menu), "Rag:true", "a plain clean rag cleans a burn, it need not be sterilized")
+    carried = {}
+    burn = needsOf(5)
+    G.same(burn["Clean the burn"].missing .. "|" .. burn["Bandage it"].missing, "needs a bandage or a clean rag|needs a bandage or a rag", "with nothing carried both lines say what to find")
+    partsList[6] = part(5)
+    carried = firstAidKit
 
     Health.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
     G.same(Health.perMinute("health"), nil, "no trend before it is measured")
@@ -1169,7 +1258,10 @@ do
     local hpn = Health.Panel:new(0, 0, 900, 600, player)
     hpn:onShow()
     G.drawn = ""
+    G.figure = {}
     hpn:render()
+    G.same(#G.figure == 19 and G.figure[5].scale == hpn.figure.scale and G.figure[5].x == hpn.figure.x, true,
+        "the Health tab draws its figure the same way, so each part sits where a click finds it")
     G.same(G.drawn:find("Bleeding 1, about 5 min left at this rate", 1, true) ~= nil, true, "the vitals strip carries the countdown")
     G.same(G.drawn:find("Treat now", 1, true) ~= nil, true, "cards carry their triage word")
     local needHit
@@ -1303,6 +1395,10 @@ local mapCalls = {}
 local fakeAPI = setmetatable({}, { __index = function(_, k) return function(_, ...) mapCalls[k] = { ... } end end })
 fakeAPI.worldToUIX = function(_, x) return (x - 100) * 2 + 50 end
 fakeAPI.worldToUIY = function(_, _, y) return (y - 100) * 2 + 50 end
+fakeAPI.uiToWorldX = function(_, x) return (x - 50) / 2 + 100 end
+fakeAPI.uiToWorldY = function(_, _, y) return (y - 50) / 2 + 100 end
+local mapSwitches = {}
+fakeAPI.setBoolean = function(_, name, on) mapSwitches[name] = on end
 ISMiniMapInner = Base:derive("ISMiniMapInner")
 function ISMiniMapInner.new(cls, x, y, w, h, pn) local o = Base.new(cls, x, y, w, h); o.playerNum = pn; o.mapAPI = fakeAPI; return o end
 function isClient() return false end
@@ -1321,15 +1417,17 @@ local Mini = RVFUI.MiniMap
 G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
 local function zed(x, y, z, seen)
     return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
-        getCurrentSquare = function() return { isCanSee = function() return seen == true end } end }
+        getTargetAlpha = function() return seen and 1 or 0 end }
 end
 local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum }
+function player:getDirectionAngleRadians() return 0 end
+function player:getDetectionRange() return 3.5 end
 function player:getX() return 100 end
 function player:getY() return 100 end
 function player:getZ() return 0 end
 function player:getPlayerNum() return 0 end
 local zeds = javaList({ zed(105, 100, 0, true), zed(110, 100, 0, false), zed(100, 400, 0, true), zed(102, 100, 1, true) })
-G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones you can see, on your floor, in range")
+G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones the game shows you, on your floor, in range")
 G.same(#Mini.zombiesNear(player, zeds, "all", 70), 2, "or all nearby on your floor")
 G.same(#Mini.zombiesNear(player, zeds, "off", 70), 0, "or none")
 G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
@@ -1345,7 +1443,8 @@ local mp = Mini.panel
 if mp and not mp.inner then mp:createChildren() end
 G.same(mp ~= nil and mp.inner ~= nil, true, "the RVF minimap holds the game's world map")
 G.same(mapCalls.addData ~= nil and mapCalls.setBoundsFromWorld ~= nil and G.mapStyled, true, "with the same map data and style as the game's minimap")
-G.same(mapCalls.setBoolean ~= nil, true, "and its map switches set")
+G.same(tostring(mapSwitches.HideUnvisited) .. tostring(mapSwitches.MiniMapSymbols), "truetrue", "and its map switches set")
+G.same(mapSwitches.Isometric, false, "as a flat map: the engine starts every map in the isometric view, and our turning assumes the flat one")
 Mini.onTick()
 G.same(gameMini.shown, false, "the game's own minimap is put away while ours is on")
 mp:place()
@@ -1379,16 +1478,16 @@ Mini.settings.locked = false
 local mmenu2 = fakeMenu()
 Mini.fillMenu(mmenu2)
 local function optionNamed(m, name) for _, o in ipairs(m.options) do if o.name == name then return o end end end
-G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Look") ~= nil), "Zombie dots,true", "the minimap menu has zombie dots and Look")
+G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Zombie dots") ~= nil) .. tostring(optionNamed(mmenu2, "Look") ~= nil), "Route,truetrue", "the minimap menu has routes, zombie dots and Look")
 G.same(optionNamed(mmenu2, "Map view").notAvailable, true, "without the Java part, turning is greyed out")
 G.same(optionNamed(mmenu2, "Shape").notAvailable, nil, "but the shape can still be picked")
-mmenu2.options[1].sub.options[2].fn()
+optionNamed(mmenu2, "Zombie dots").sub.options[2].fn()
 G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
 local centreX = mp.inner:getX() + mp.inner:getWidth() / 2
 local centreY = mp.inner:getY() + mp.inner:getHeight() / 2
 mp.dots = { { x = (centreX - mp.inner:getX() - 50) / 2 + 100 + 5, y = (centreY - mp.inner:getY() - 50) / 2 + 100 } }
 G.quads = 0
-mp.javaObject.DrawTexture = function() G.quads = G.quads + 1 end
+mp.javaObject.DrawPolygon = function() G.quads = G.quads + 1 end
 local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
 function player:getForwardDirection() return { getX = function() return 0 end, getY = function() return -1 end } end
 function player:getVehicle() return nil end
