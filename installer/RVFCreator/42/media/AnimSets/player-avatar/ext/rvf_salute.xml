@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_salute</m_Name>
+	<m_AnimName>Bob_EmoteSalute_Formal</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>0.80</m_SpeedScale>
+	<m_Conditions x_name="9c19bde6-9d5c-4bb0-a948-149c999c8ba9">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>212</m_Value>
+	</m_Conditions>
+</animNode>
