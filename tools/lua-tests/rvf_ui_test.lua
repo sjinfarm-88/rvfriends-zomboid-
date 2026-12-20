@@ -70,7 +70,7 @@ function ISCollapsableWindow:render() end
 function ISCollapsableWindow:onMouseDown() return true end
 
 UIFont = { Small = "S", Medium = "M" }
-Keyboard = { KEY_TAB = 15, KEY_A = 30, KEY_ESCAPE = 1, KEY_R = 19, KEY_T = 20, KEY_Q = 16, KEY_PERIOD = 52, KEY_W = 17 }
+Keyboard = { KEY_TAB = 15, KEY_A = 30, KEY_ESCAPE = 1, KEY_R = 19, KEY_T = 20, KEY_Q = 16, KEY_PERIOD = 52, KEY_W = 17, KEY_RETURN = 28 }
 function getKeyName(k) return k == 15 and "Tab" or "?" end
 KeybindId = { TOGGLE_INVENTORY = "inv" }
 function getTexture(p) return { path = p } end
@@ -295,6 +295,15 @@ ViewpointUI.Legacy.active = false
 local inst = hubById.rvf_inventory.create(screen)
 local panel = inst.panel
 G.same(panel.rvf.host, "hub", "the hub panel knows its host")
+G.same(panel.rvf.openAmount, nil, "without Interface's amount picker, ours is used")
+do
+    local amountAt
+    screen.openAmount = function(_, x, y, spec) amountAt = spec end
+    local other = hubById.rvf_inventory.create(screen).panel
+    other.rvf.openAmount(5, 5, { max = 3 })
+    G.same(amountAt and amountAt.max, 3, "with it, a hub panel can ask through Interface's screen")
+    screen.openAmount = nil
+end
 inst:layout(100, 80, 1600, 900)
 inst:open({ containers = { floor } })
 G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
@@ -312,7 +321,32 @@ G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the rig
 G.same(G.drawn:find("|Left hand", 1, true) ~= nil, true, "the off hand has its own slot")
 local headSlot
 for _, slot in ipairs(RVFUI.Inventory.Gear.slots) do if slot.id == "head" then headSlot = slot end end
-G.same(panel:gearLine(headSlot), "Head: Cap   (drag it to a bag to take it off)", "hovering a slot lists what you wear there")
+G.same(panel:gearLine(headSlot), "Head and neck: Cap   (drag it to a bag to take it off)", "hovering a slot lists what you wear there")
+do
+    local Gear = RVFUI.Inventory.Gear
+    local watch = makeItem("Wrist watch", "Base.WristWatch_Left_DigitalBlack", "Accessory", { classes = { Clothing = true } })
+    local robe = makeItem("Elven battle robe", "RVFBody.ElvenRobe", "Clothing", { classes = { Clothing = true } })
+    local face = makeItem("Face", "RVFCreator.Face", "Clothing", { classes = { Clothing = true } })
+    function face:isHidden() return true end
+    local wound = makeItem("Wound", "Base.ZedDmg", "Clothing", { classes = { Clothing = true } })
+    ItemBodyLocation.LEFT_WRIST, ItemBodyLocation.ZED_DMG = "left_wrist", "zed_dmg"
+    local getWorn = player.getWornItems
+    function player:getWornItems()
+        local worn = { { loc = "hat", item = cap }, { loc = "left_wrist", item = watch }, { loc = "rvfbody:robe", item = robe },
+            { loc = "rvfcreator:facebase", item = face }, { loc = "zed_dmg", item = wound } }
+        for _, w in ipairs(worn) do
+            function w:getLocation() return self.loc end
+            function w:getItem() return self.item end
+        end
+        return G.list(worn)
+    end
+    local gear, layers = Gear.read(player)
+    G.same(gear.hands, watch, "a watch shows in the Hands slot")
+    G.same(#layers.other .. " " .. tostring(gear.other and gear.other:getDisplayName()), "1 Elven battle robe",
+        "anything worn on a place no slot names (a mod's robe) shows under Other, so nothing worn is hidden")
+    player.getWornItems = getWorn
+    ItemBodyLocation.LEFT_WRIST, ItemBodyLocation.ZED_DMG = nil, nil
+end
 local heads = {}
 for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
 G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
@@ -558,6 +592,26 @@ panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
 G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
 G.same(panel.amount, nil, "then closes")
+G.same(panel:consumesKey(Keyboard.KEY_ESCAPE), false, "Esc is not the inventory's while no amount is asked")
+panel:openAmount("near", rowHit.data.group)
+G.same(select(4, panel:amountRect()) >= panel.fontH * 3 + 70, true, "the amount box grows with the text size")
+G.same(panel:consumesKey(Keyboard.KEY_ESCAPE) and panel:keyPressed(Keyboard.KEY_ESCAPE), true, "while it is asked, Esc belongs to the amount box")
+G.same(panel.amount, nil, "and drops it without moving anything")
+moved = {}
+panel:openAmount("near", rowHit.data.group)
+panel:keyPressed(Keyboard.KEY_RETURN)
+G.same(moved[1] and moved[1].n, 1, "Enter moves the amount shown")
+moved = {}
+do
+    local asked
+    panel.rvf.openAmount = function(x, y, spec) asked = spec end
+    panel:openAmount("near", rowHit.data.group)
+    G.same(panel.amount == nil and asked ~= nil and asked.max, 2, "on the hub, Interface's own amount picker asks, so Esc and typed numbers work as in its inventory")
+    asked.onConfirm(2)
+    G.same(moved[1] and moved[1].n, 2, "and its answer moves that many")
+    panel.rvf.openAmount = nil
+end
+moved = {}
 
 local function makeSymbol(t)
     local sym = t
@@ -611,7 +665,12 @@ function player:getX() return 1000 end
 function player:getY() return 1000 end
 dofile(ROOT .. "RVFUI/MapNotes.lua")
 local Notes = RVFUI.MapNotes
+G.same(Notes.gridShown(), false, "without the MGRS mod no grid is drawn anywhere, so none is named")
+G.same(Notes.collect(player)[2].grid, nil, "and notes carry no grid reference")
+SandboxVars = { MGRS = { style = 1 } }
+G.same(Notes.gridShown(), true, "with the MGRS mod on, its grid is on the maps")
 local notes = Notes.collect(player)
+SandboxVars = nil
 G.same(#notes, 2, "map notes skip the map's own place names and hidden authors")
 G.same(notes[1].label, "Water tower", "a note's line breaks become spaces")
 G.same(notes[2].label, "Dollar Sign", "a symbol is named after its picture")
@@ -640,9 +699,38 @@ hubOpenId = "rvf_mapnotes"
 local mp = Notes.Panel:new(0, 0, 800, 600, player)
 mp.rvf = { host = "hub", addControl = function() end, placeControl = function() end }
 mp:onShow()
+G.drawn = ""
 mp:render()
+G.same(G.drawn:find("grid", 1, true), nil, "without the MGRS mod the Map notes tab names no grid")
+SandboxVars = { MGRS = { style = 1 } }
+mp:rebuild()
+G.drawn = ""
+mp:render()
+G.same(G.drawn:find("You are in grid ", 1, true) ~= nil and G.drawn:find("grid D13 91", 1, true) ~= nil, true, "with it, the tab says which grid you are in and each note's grid")
+SandboxVars = nil
+mp:rebuild()
 for _, h in ipairs(mp.hits) do if h.kind == "row" and h.data.label == "Dollar Sign" then mp:onMouseDown(h.x + 1, h.y + 1) end end
 G.same(centered and centered[2], 3100, "clicking a note opens the map on it")
+do
+    local rows = mp.rows
+    local many = {}
+    for i = 1, 60 do many[i] = rows[1] end
+    mp.rows = many
+    mp:render()
+    local bar = mp.bar
+    G.same(bar ~= nil and bar.content > bar.h, true, "a long list of notes gets a scrollbar")
+    local ty = RVFUI.Scroll.thumb(bar)
+    mp:onMouseDown(bar.x + 2, bar.y + ty + 2)
+    G.same(mp.barGrab ~= nil, true, "the thumb can be grabbed")
+    local oldMY = mp.getMouseY
+    mp.getMouseY = function() return bar.y + ty + 2 + 40 end
+    mp:onMouseMove(0, 40)
+    G.same(mp.scroll > 0, true, "and dragged to scroll the list")
+    mp:onMouseUp(0, 0)
+    G.same(mp.barGrab, nil, "and let go")
+    mp.getMouseY = oldMY
+    mp.rows, mp.scroll = rows, 0
+end
 G.same(hubOpenId, nil, "after closing the hub")
 G.same(ViewpointUI.Hub.byId.rvf_mapnotes ~= nil, true, "the Map notes tab is on the hub")
 
@@ -698,7 +786,7 @@ G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back"
 local function enumStat(id, hi) return { id = id, getMinimumValue = function() return 0 end, getMaximumValue = function() return hi end } end
 CharacterStat = { HUNGER = enumStat("h", 1), THIRST = enumStat("t", 1), FATIGUE = enumStat("f", 1), ENDURANCE = enumStat("e", 1),
     PAIN = enumStat("pain", 100), PANIC = enumStat("panic", 100), TEMPERATURE = enumStat("temp", 1), STRESS = enumStat("stress", 1) }
-local statValues = { h = 0.42, t = 0.29, f = 0.6, e = 0.9, pain = 80, panic = 10, temp = 39.4, stress = 0.1 }
+local statValues = { h = 0.42, t = 0.29, f = 0.6, e = 0.9, pain = 80, panic = 5, temp = 39.4, stress = 0.1 }
 function player:getStats() return {
     get = function(_, k) return statValues[k.id] end,
     getNicotineStress = function() return 0.05 end,
@@ -711,14 +799,18 @@ function player:getBodyDamage() return {
 RVFBody = { BLOOD_FULL = 5000, Client = { get = function() return { blood = { ml = 3000 } } end } }
 function RVFBody.bloodPct(rec) return rec.blood.ml / 5000 end
 local files = {}
-function getFileWriter(name)
-    files[name] = {}
-    return { writeln = function(_, l) table.insert(files[name], l) end, close = function() end }
-end
-function getFileReader(name)
-    local lines, i = files[name], 0
-    if not lines then return nil end
-    return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+function getModStorage()
+    return {
+        writer = function(_, name)
+            files[name] = {}
+            return { writeln = function(_, l) table.insert(files[name], l) end, close = function() end }
+        end,
+        reader = function(_, name)
+            local lines, i = files[name], 0
+            if not lines then return nil end
+            return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+        end,
+    }
 end
 function getGameTime() return { getTimeOfDay = function() return 13.5 end } end
 dofile(ROOT .. "RVFUI/Status.lua")
@@ -735,6 +827,11 @@ G.same(byId.temperature.text, "39.4C", "body temperature in degrees")
 G.same(byId.temperature.level, "alarm", "a 39.4 fever is an alarm")
 G.same(byId.blood.text, "3000 ml", "RVF Body blood sits with the other stats")
 G.same(byId.panic, nil, "a stat that is fine stays hidden")
+G.same(byId.food.level .. " " .. byId.water.level .. " " .. byId.energy.level, "warn warn watch",
+    "hunger 0.42, thirst 0.29 and tiredness 0.6 get the levels of the game's own moodles (Hungry, Thirsty, Drowsy)")
+G.same(Status.level(0.10, Status.byId.panic.moodle) .. " " .. Status.level(0.05, Status.byId.panic.moodle), "watch fine",
+    "panic shows from 6 of 100, where the game's first panic moodle starts")
+G.same(Status.level(0.80, Status.byId.pain.moodle), "alarm", "pain is an alarm from 50, the game's Severe Pain")
 G.same(byId.stamina ~= nil, true, "the core stats always show")
 Status.settings.hideFine = false
 byId = {}
@@ -743,6 +840,16 @@ G.same(byId.panic ~= nil, true, "fine stats show when hiding is off")
 G.same(byId.boredom, nil, "a stat switched off stays off")
 
 local sp = Status.Panel:new(0)
+sp:read()
+G.same(sp.clock, nil, "the status panel shows no time while the game's clock is hidden (no watch or clock worn)")
+local watchOn = true
+UIManager.getClock = function() return { isVisible = function() return watchOn end } end
+sp:read()
+G.same(sp.clock, "1:30 PM", "with one worn it shows the time like the game's clock")
+watchOn = false
+sp:read()
+G.same(sp.clock, nil, "and drops it when the watch comes off")
+watchOn = true
 sp:prerender()
 local bw, bh = sp:size()
 Status.settings.layout = "rings"
@@ -815,6 +922,8 @@ RVFBody.Client.get = function() return elfRec end
 dofile(ROOT .. "RVFUI/XPFeed.lua")
 local XPF = RVFUI.XPFeed
 G.same(#XPF.skills(), 2, "the XP feed lists real skills, not their categories")
+G.same(XPF.colour("PhysicalCategory") ~= XPF.colour("none") and XPF.colour("FarmingCategory") ~= XPF.colour("none"), true,
+    "the 42.23 groups PhysicalCategory (Fitness, Strength, Sneak...) and FarmingCategory (Farming, Husbandry, Butchering) get their own colours")
 local lvl, cur, need, fill = XPF.progress(player, perkList[2])
 G.same(lvl .. " " .. cur .. "/" .. need, "2 50/100", "level bar shows exact XP into the level")
 G.same(XPF.boostText(player, perkList[2]), "XP x3   +75% from traits", "XP multiplier and trait boost")
@@ -889,6 +998,7 @@ lookMenu.options[2].sub.options[1].fn()
 G.same(HUD.settings.size, "small", "and a smaller size")
 local Float = RVFUI.Float
 local storeFiles = {}
+local gameStorage = getModStorage
 getModStorage = function()
     return {
         writer = function(_, name)
@@ -906,7 +1016,13 @@ end
 Float.writeLines("RVFUI_test.txt", { "a=1", "b=2" })
 G.same(storeFiles["RVFUI_test.txt"] and #storeFiles["RVFUI_test.txt"], 2, "settings are written through the game's mod storage")
 G.same(Float.pairsOf(Float.readLines("RVFUI_test.txt")).b, "2", "and read back from it")
-getModStorage = nil
+do
+    local legacyReads = 0
+    getFileReader = function() legacyReads = legacyReads + 1 end
+    G.same(tostring(Float.readLines("RVFUI_missing.txt")) .. legacyReads, "nil0", "a file not written yet reads as nothing, without the old file reader the game logs as deprecated")
+    getFileReader = nil
+end
+getModStorage = gameStorage
 G.same(Float.decodeLook(Float.pairsOf(Float.encodeLook(HUD.settings, {})), {}).opacity, 70, "look settings round-trip through the file")
 local fp = { isMouseOver = function() return false end }
 local look = Float.lookDefaults({}, true)
@@ -1024,6 +1140,15 @@ wp.nextRead = 0
 wp:tick(9000)
 G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
 Wounds.settings.size = "normal"
+do
+    local openTab, opened = RVFUI.openTab, nil
+    RVFUI.openTab = function(id) opened = id end
+    Wounds.settings.locked = true
+    wp:onMouseDown(5, 5)
+    G.same(opened, "health", "a click on the wound outline opens the Health tab")
+    Wounds.settings.locked = nil
+    RVFUI.openTab = openTab
+end
 
 do
     local function skillOf(perk, level) return { getPerk = function() return perk end, getLevel = function() return level end } end
@@ -1076,6 +1201,12 @@ do
     Skills.setGoal("Carpentry", 5)
     G.same(Skills.sideText(player, row), "goal 5: 138 XP", "a goal level shows the XP still to earn")
     G.same(Skills.duration(2.5) .. "|" .. Skills.duration(0.001) .. "|" .. Skills.duration(30), "2 h 30 min|under a minute|30 h", "durations read naturally")
+    local clock = G.now or 0
+    local realStamp = getTimestampMs
+    getTimestampMs = function() clock = clock + 1; return clock end
+    G.same(tostring(Skills.indexStep(2)) .. tostring(Skills.index), "falsenil", "the unlock list is read a slice at a time")
+    G.same(Skills.indexStep(1000), true, "and finishes on a later tick")
+    getTimestampMs = realStamp
     G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 4)), "learn Crate; can make Bookcase", "the next level lists what it teaches and allows, without recipes already known")
     G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 7)), nil, "a level with nothing new says nothing")
     RVFBody.branchOf = function() return { id = "bladesinger", xp = { Carpentry = 2 } } end
@@ -1238,10 +1369,20 @@ do
     G.same(burn["Bandage it"].what, "Bandage - Adhesive", "though it can still cover the burn")
     carried = { medItem("RippedSheets", { power = 2, name = "Rag" }) }
     burn = needsOf(5)
-    G.same(burn["Clean the burn"].what .. ":" .. tostring(burn["Clean the burn"].menu), "Rag:true", "a plain clean rag cleans a burn, it need not be sterilized")
+    G.same(burn["Clean the burn"].what .. ":" .. tostring(burn["Clean the burn"].menu), "Rag:nil",
+        "a plain clean rag cleans a burn, it need not be sterilized, and a click drops it on the part (the game tries a burn's cleaning before a bandage)")
     carried = {}
     burn = needsOf(5)
     G.same(burn["Clean the burn"].missing .. "|" .. burn["Bandage it"].missing, "needs a bandage or a clean rag|needs a bandage or a rag", "with nothing carried both lines say what to find")
+    partsList[6] = part(5, { bandaged = true, haveGlass = true, deepWounded = true, injury = true })
+    local covered, coveredList = needsOf(5)
+    local off = covered["Take the bandage off first"]
+    G.same(#coveredList .. " " .. tostring(off and off.menu) .. " " .. tostring(off and off.what), "1 true glass inside",
+        "glass under a bandage gets one step: take the bandage off, through the game's menu, since every treatment needs the part uncovered")
+    partsList[6] = part(5, { bandaged = true, haveGlass = true, haveBullet = true, life = 0, injury = true })
+    covered, coveredList = needsOf(5)
+    G.same(#coveredList .. " " .. covered["Take the bandage off first"].what, "1 glass and a bullet inside",
+        "with a bullet too it names both, and does not offer a fresh bandage over them")
     partsList[6] = part(5)
     carried = firstAidKit
 
@@ -1430,6 +1571,14 @@ local zeds = javaList({ zed(105, 100, 0, true), zed(110, 100, 0, false), zed(100
 G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones the game shows you, on your floor, in range")
 G.same(#Mini.zombiesNear(player, zeds, "all", 70), 2, "or all nearby on your floor")
 G.same(#Mini.zombiesNear(player, zeds, "off", 70), 0, "or none")
+do
+    local person = zed(103, 100, 0, true)
+    person.npc = true
+    ProjectALife = { Interop = { isNpc = function(z) return z.npc == true end } }
+    local mixed = javaList({ zed(105, 100, 0, true), person })
+    G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "A-Life people get no zombie dot")
+    ProjectALife = nil
+end
 G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
 G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
 local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
@@ -1454,8 +1603,12 @@ G.same(mp:hit(btn[1].x + 2, btn[1].y + 2), "zoomIn", "the + button is hit")
 local z0 = Mini.settings.zoom
 mp:onMouseDown(btn[1].x + 2, btn[1].y + 2)
 G.same(Mini.settings.zoom, z0 + 0.5, "and zooms in")
+files["RVFUI_minimap.txt"] = nil
 mp:onMouseWheel(1)
 G.same(Mini.settings.zoom, z0, "the wheel zooms out")
+G.same(files["RVFUI_minimap.txt"], nil, "without writing the settings file on every notch")
+Mini.saveIfDue(getTimestampMs() + 1000)
+G.same(files["RVFUI_minimap.txt"] ~= nil, true, "but once the wheel has rested for a second")
 local gx, gy = mp.inner:getX() + mp.inner:getWidth() - 3, mp.inner:getY() + mp.inner:getHeight() - 3
 G.same(mp:hit(gx, gy), "grip", "the bottom right corner is the resize grip")
 mp:onMouseDown(gx, gy)
@@ -1495,6 +1648,17 @@ G.drawn = ""
 mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+G.same(G.drawn:find("|A1 ", 1, true), nil, "no grid label while the mouse is elsewhere")
+mp.isMouseOver = function() return true end
+G.drawn = ""
+mp:render()
+G.same(G.drawn:find("|A1 ", 1, true), nil, "hovering names no grid without the MGRS mod")
+SandboxVars = { MGRS = { style = 1 } }
+G.drawn = ""
+mp:render()
+G.same(G.drawn:find("|A1 33", 1, true) ~= nil, true, "with it, hovering shows the grid you are in, as MGRS does on the game's minimap")
+SandboxVars = nil
+mp.isMouseOver = nil
 G.stencils = {}
 mp.setStencilCircle = function(_, x, y, w, h) table.insert(G.stencils, "circle " .. w) end
 mp.clearStencilRect = function() table.insert(G.stencils, "clear") end
@@ -1578,6 +1742,16 @@ G.same(mapTab ~= nil, true, "Map notes has a tab")
 w:onMouseDown(mapTab.x + 2, mapTab.y + 2)
 G.same(w.activeId, "mapnotes", "clicking a tab opens it")
 G.same(w:isKeyConsumed(Keyboard.KEY_ESCAPE), true, "Esc belongs to the window while it is open")
+do
+    local def, open = w:activePanel()
+    local consumes, pressed = def.consumesKey, def.keyPressed
+    local asking = true
+    def.consumesKey = function(_, key) return asking and key == Keyboard.KEY_ESCAPE end
+    def.keyPressed = function(_, key) asking = false; return true end
+    w:onKeyRelease(Keyboard.KEY_ESCAPE)
+    G.same(tostring(RVFUI.windowOpen()) .. tostring(asking), "truefalse", "a tab that takes Esc (the amount box) gets it first, and the window stays")
+    def.consumesKey, def.keyPressed = consumes, pressed
+end
 w:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.same(RVFUI.windowOpen(), false, "and closes it")
 RVFUI.closeWindow()

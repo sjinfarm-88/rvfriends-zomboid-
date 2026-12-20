@@ -10,23 +10,37 @@ local Gear = {}
 UI.Inventory.Gear = Gear
 
 Gear.slots = {
-    { id = "head", title = "Head", column = 1,
-      locations = { "FULL_SUIT_HEAD", "FULL_HAT", "HAT", "MASK_FULL", "MASK", "MASK_EYES", "EYES" } },
+    { id = "head", title = "Head and neck", column = 1,
+      locations = { "FULL_SUIT_HEAD", "FULL_SUIT_HEAD_SCBA", "FULL_HAT", "HAT", "MASK_FULL", "MASK", "MASK_EYES", "EYES",
+                    "LEFT_EYE", "RIGHT_EYE", "EARS", "EAR_TOP", "NOSE", "SCARF", "GORGET", "NECK", "NECK_TEXTURE",
+                    "NECKLACE", "NECKLACE_LONG" } },
     { id = "body", title = "Body", column = 1,
-      locations = { "FULL_SUIT", "BOILERSUIT", "JACKET_BULKY", "JACKET_HAT_BULKY", "JACKET_DOWN", "JACKET_HAT",
+      locations = { "FULL_SUIT", "BOILERSUIT", "BODY_COSTUME", "JACKET_BULKY", "JACKET_HAT_BULKY", "JACKET_DOWN", "JACKET_HAT",
                     "JACKET_SUIT", "JACKET", "FULL_ROBE", "BATH_ROBE", "CUIRASS", "TORSO_EXTRA_VEST_BULLET",
-                    "TORSO_EXTRA_VEST", "SWEATER_HAT", "SWEATER", "JERSEY", "FULL_TOP", "TORSO_EXTRA", "SHIRT",
-                    "SHORT_SLEEVE_SHIRT", "TSHIRT", "TANK_TOP" } },
+                    "TORSO_EXTRA_VEST", "VEST_TEXTURE", "SWEATER_HAT", "SWEATER", "JERSEY", "FULL_TOP", "TORSO_EXTRA", "SHIRT",
+                    "SHORT_SLEEVE_SHIRT", "TSHIRT", "TANK_TOP", "TORSO1LEGS1", "TORSO1", "UNDERWEAR_TOP", "UNDERWEAR",
+                    "BELLY_BUTTON" } },
+    { id = "arms", title = "Arms", column = 1,
+      locations = { "SHOULDERPAD_LEFT", "SHOULDERPAD_RIGHT", "SPORT_SHOULDERPAD_ON_TOP", "SPORT_SHOULDERPAD", "ELBOW_LEFT",
+                    "ELBOW_RIGHT", "FORE_ARM_LEFT", "FORE_ARM_RIGHT", "LEFT_ARM", "RIGHT_ARM" } },
+    { id = "hands", title = "Hands", column = 1,
+      locations = { "HANDS", "HANDS_LEFT", "HANDS_RIGHT", "LEFT_WRIST", "RIGHT_WRIST", "LEFT_MIDDLE_FINGER",
+                    "LEFT_RING_FINGER", "RIGHT_MIDDLE_FINGER", "RIGHT_RING_FINGER" } },
     { id = "legs", title = "Legs", column = 1,
       locations = { "PANTS_EXTRA", "PANTS", "PANTS_SKINNY", "SHORT_PANTS", "SHORTS_SHORT", "LONG_SKIRT", "SKIRT",
-                    "LONG_DRESS", "DRESS" } },
-    { id = "feet", title = "Feet", column = 1, locations = { "SHOES", "SOCKS" } },
+                    "LONG_DRESS", "DRESS", "THIGH_LEFT", "THIGH_RIGHT", "KNEE_LEFT", "KNEE_RIGHT", "CALF_LEFT", "CALF_RIGHT",
+                    "CALF_LEFT_TEXTURE", "CALF_RIGHT_TEXTURE", "GAITER_LEFT", "GAITER_RIGHT", "LEGS1", "LEGS5", "CODPIECE",
+                    "UNDERWEAR_BOTTOM", "UNDERWEAR_EXTRA1", "UNDERWEAR_EXTRA2" } },
+    { id = "feet", title = "Feet", column = 1, locations = { "SHOES", "SOCKS", "ANKLE_HOLSTER" } },
     { id = "right", title = "Right hand", column = 2, held = "primary" },
     { id = "left", title = "Left hand", column = 2, held = "secondary" },
-    { id = "back", title = "Back", column = 2, locations = { "BACK", "SATCHEL" } },
+    { id = "back", title = "Back", column = 2, locations = { "BACK", "SATCHEL", "SCBA", "SCBANOTANK" } },
     { id = "waist", title = "Waist", column = 2, locations = { "FANNY_PACK_FRONT", "FANNY_PACK_BACK" } },
-    { id = "belt", title = "Belt", column = 2, locations = { "WEBBING", "BELT", "BELT_EXTRA", "SHOULDER_HOLSTER" } },
+    { id = "belt", title = "Belt", column = 2, locations = { "WEBBING", "BELT", "BELT_EXTRA", "SHOULDER_HOLSTER", "AMMO_STRAP" } },
+    { id = "other", title = "Other", column = 2, rest = true },
 }
+
+local NOT_GEAR = { "BANDAGE", "WOUND", "ZED_DMG", "MAKE_UP_EYES", "MAKE_UP_EYES_SHADOW", "MAKE_UP_FULL_FACE", "MAKE_UP_LIPS" }
 
 local function location(name)
     if not ItemBodyLocation then return nil end
@@ -34,12 +48,20 @@ local function location(name)
     return ok and value or nil
 end
 
+local function locatedIn(loc, names)
+    for _, name in ipairs(names) do
+        if loc == location(name) then return true end
+    end
+    return false
+end
+
 function Gear.read(player)
     local worn = {}
     local list = player:getWornItems()
     for i = 0, list:size() - 1 do
         local w = list:get(i)
-        table.insert(worn, { location = w:getLocation(), item = w:getItem() })
+        local item = w:getItem()
+        if item and not item:isHidden() then table.insert(worn, { location = w:getLocation(), item = item }) end
     end
     local out, layers = {}, {}
     for _, slot in ipairs(Gear.slots) do
@@ -48,16 +70,29 @@ function Gear.read(player)
             table.insert(list, player:getPrimaryHandItem())
         elseif slot.held == "secondary" then
             table.insert(list, player:getSecondaryHandItem())
-        else
+        elseif slot.locations then
             for _, name in ipairs(slot.locations) do
                 local loc = location(name)
                 for _, w in ipairs(worn) do
-                    if loc and w.location == loc then table.insert(list, w.item) end
+                    if loc and w.location == loc then
+                        table.insert(list, w.item)
+                        w.placed = true
+                    end
                 end
             end
         end
         out[slot.id] = list[1]
         layers[slot.id] = list
+    end
+    for _, slot in ipairs(Gear.slots) do
+        if slot.rest then
+            local list = {}
+            for _, w in ipairs(worn) do
+                if not w.placed and not locatedIn(w.location, NOT_GEAR) then table.insert(list, w.item) end
+            end
+            out[slot.id] = list[1]
+            layers[slot.id] = list
+        end
     end
     return out, layers
 end

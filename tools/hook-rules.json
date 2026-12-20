@@ -160,29 +160,6 @@
     },
     {
       "fix": "RVFFixes",
-      "file": "media/lua/client/RVFFixes_NeatSkills.lua",
-      "target": "ViewpointUI",
-      "needs": [
-        "VPUI\\.Legacy\\s*=\\s*Legacy",
-        "function Legacy\\.openWindow\\(opener",
-        "VPUI\\.Hub\\s*=\\s*Hub",
-        "function Hub\\.open\\(id, args\\)",
-        "VPUI\\.UI\\.VPScreen\\s*=\\s*VPScreen",
-        "function VPScreen:switchTo\\(id, args\\)"
-      ],
-      "why": "The Skills key fix wraps ViewpointUI.Hub.open and VPScreen:switchTo, opens windows with Legacy.openWindow."
-    },
-    {
-      "fix": "RVFFixes",
-      "file": "media/lua/client/RVFFixes_NeatSkills.lua",
-      "target": "ViewpointUI_InventoryPlus",
-      "needs": [
-        "Legacy\\.neatWindowsPatched\\s*=\\s*true"
-      ],
-      "why": "The Skills key fix waits for Interface: Plus to set Legacy.neatWindowsPatched, which it does once it sends the Health key to NeatUI's window."
-    },
-    {
-      "fix": "RVFFixes",
       "file": "media/lua/shared/RVFFixes_RackPhaseMP.lua",
       "target": "SWMG",
       "needs": [
@@ -427,6 +404,63 @@
         "local MOD = \"VPWindshield\""
       ],
       "why": "The wiper menu reads VPWindshield.bodyOf, WIPERS and the VPW_mode field and sends the mode and wash commands."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/HubBridge.lua",
+      "target": "ViewpointUI",
+      "needs": [
+        "VPUI\\.Hub\\s*=\\s*Hub",
+        "function Hub\\.register\\(def\\)",
+        "Hub\\.byId\\[def\\.id\\]\\s*=\\s*def",
+        "table\\.insert\\(Hub\\.tabs, def\\)",
+        "function Hub\\.open\\(id, args\\)",
+        "function Hub\\.toggle\\(id, args\\)",
+        "function Hub\\.close\\(\\)",
+        "function Hub\\.isOpen\\(\\)",
+        "function Hub\\.activeId\\(\\)",
+        "VPUI\\.UI\\.VPScreen\\s*=\\s*VPScreen",
+        "function VPScreen:switchTo\\(id, args\\)",
+        "function VPScreen:openAmount\\(sx, sy, spec\\)",
+        "VPUI\\.Legacy\\s*=\\s*Legacy",
+        "function Legacy\\.tabForKey\\(key, player\\)"
+      ],
+      "why": "Our tabs sit on Interface's hub: HubBridge registers them in Hub.tabs and Hub.byId, sends the Inventory, Skills and Health keys and icons to them by wrapping Hub.open, Hub.toggle, VPScreen:switchTo and Legacy.tabForKey, and asks for amounts with VPScreen:openAmount."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ALife.lua",
+      "target": "ALifeNpcMap",
+      "needs": [
+        "ALifeNpcMap\\s*=\\s*ALifeNpcMap or \\{\\}",
+        "M\\.rows\\s*=\\s*M\\.collect\\(player, M\\.readFilter\\(",
+        "M\\.shells\\s*=\\s*shells",
+        "function M\\.readFilter\\(args\\)",
+        "function M\\.collect\\(player, filter\\)",
+        "sendClientCommand\\(player, M\\.MODULE, \"snapshot\"",
+        "addSlider\\(\"radius\"",
+        "addMultipleTickBox\\(\"stances\""
+      ],
+      "why": "That map only refreshes while its own maps show; with only our minimap open, ALife.lua fills ALifeNpcMap.rows and .shells the way its tick does (M.collect with M.readFilter in single-player, the snapshot command in multiplayer) and reads its radius and stance options."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ALife.lua",
+      "target": "ProjectALifeNPCs",
+      "needs": [
+        "ProjectALife\\.Interop\\s*=\\s*Interop",
+        "function Interop\\.isNpc\\(body\\)"
+      ],
+      "why": "A-Life's people are zombies to the game; ALife.isPerson asks ProjectALife.Interop.isNpc so the minimap's zombie dots and the warning arcs leave them out."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/MapNotes.lua",
+      "target": "MGRS_FMCCYAYFGLE",
+      "needs": [
+        "SandboxVars\\.MGRS\\.style"
+      ],
+      "why": "Grid references show only when SandboxVars.MGRS exists, and Notes.gridRef writes cells in the style its sandbox option MGRS.style picks."
     }
   ],
   "companions": [

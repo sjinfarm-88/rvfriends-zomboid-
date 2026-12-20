@@ -2,6 +2,7 @@ require "ISUI/ISPanel"
 require "ISUI/ISTextEntryBox"
 require "RVFUI/Core"
 require "RVFUI/Theme"
+require "RVFUI/Scroll"
 require "RVFUI/Inventory/Model"
 require "RVFUI/Inventory/Moves"
 require "RVFUI/Inventory/Gear"
@@ -619,6 +620,8 @@ function Panel:drawLines(side, x, y, w, h)
         end
     end
     self:clearStencilRect()
+    s.bar = { x = x + w + 1, y = y, h = h, content = s.visH, scroll = s.scroll }
+    UI.Scroll.draw(self, s.bar, self.barGrab ~= nil and self.barGrab.side == side)
     self:drawLasso(side)
     local target = self:dragging() and self:hitAt(mx, my)
     if target and (target.kind == "head" or target.kind == "row") and target.data.side == side and not target.data.entry.locked then
@@ -820,10 +823,12 @@ function Panel:drawDrag()
     end
 end
 
-local AMOUNT_W, AMOUNT_H = 300, 110
+local AMOUNT_W = 300
 
 function Panel:amountRect()
-    return math.floor((self.width - AMOUNT_W) / 2), math.floor((self.height - AMOUNT_H) / 2), AMOUNT_W, AMOUNT_H
+    local w = math.min(self.width - 20, math.floor(AMOUNT_W * Theme.scale()))
+    local h = self.fontH * 3 + 76
+    return math.floor((self.width - w) / 2), math.floor((self.height - h) / 2), w, h
 end
 
 function Panel:drawAmount()
@@ -835,7 +840,7 @@ function Panel:drawAmount()
     Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.97)
     self:drawRectBorder(x, y, w, h, 1, C.accent.r, C.accent.g, C.accent.b)
     Theme.text(self, Theme.fit(a.verb .. " how many " .. a.group.name .. "?", w - 20), x + 10, y + 8, C.text)
-    local bx, by, bw = x + 10, y + 34, w - 20
+    local bx, by, bw = x + 10, y + 20 + self.fontH, w - 20
     self:drawRect(bx, by, bw, 10, 1, C.row.r, C.row.g, C.row.b)
     self:drawRect(bx, by, math.floor(bw * a.n / a.max), 10, 1, C.accent.r, C.accent.g, C.accent.b)
     self:hit("amountBar", bx, by - 6, bw, 22, nil)
@@ -846,10 +851,29 @@ function Panel:drawAmount()
     self:button(ok, x + w - 10 - okW, y + h - self.fontH - 18, "amountOk", nil, true)
 end
 
+function Panel:moveSome(side, group, dest, n)
+    local items = {}
+    for i = 1, math.min(n, #group.items) do items[i] = group.items[i] end
+    Moves.move(self.player, items, dest or self:destinationFor(side))
+    self.lastRebuild = 0
+end
+
 function Panel:openAmount(side, group, dest)
     if #group.items < 2 then return end
-    self.amount = { side = side, group = group, n = math.max(1, math.floor(#group.items / 2)), max = #group.items,
-                    verb = side == "near" and "Take" or "Move", dest = dest }
+    local verb = side == "near" and "Take" or "Move"
+    local half = math.max(1, math.floor(#group.items / 2))
+    if self.rvf and self.rvf.openAmount then
+        self.rvf.openAmount(self:getMouseX(), self:getMouseY(), { title = verb .. " how many " .. group.name .. "?",
+            max = #group.items, initial = half, onConfirm = function(n) self:moveSome(side, group, dest, n) end })
+        return
+    end
+    self.amount = { side = side, group = group, n = half, max = #group.items, verb = verb, dest = dest }
+end
+
+function Panel:confirmAmount()
+    local a = self.amount
+    self.amount = nil
+    if a then self:moveSome(a.side, a.group, a.dest, a.n) end
 end
 
 function Panel:amountClick(h, x)
@@ -857,11 +881,7 @@ function Panel:amountClick(h, x)
     if h and h.kind == "amountBar" then
         a.n = math.max(1, math.min(a.max, math.floor((x - h.x) / h.w * a.max + 0.5)))
     elseif h and h.kind == "amountOk" then
-        local items = {}
-        for i = 1, a.n do items[i] = a.group.items[i] end
-        Moves.move(self.player, items, a.dest or self:destinationFor(a.side))
-        self.amount = nil
-        self.lastRebuild = 0
+        self:confirmAmount()
     elseif h and h.kind == "amountCancel" then
         self.amount = nil
     end
@@ -930,13 +950,18 @@ function Panel:typing()
 end
 
 function Panel:consumesKey(key)
-    if self:typing() or self.amount then return false end
+    if self.amount then return key == Keyboard.KEY_ESCAPE or key == Keyboard.KEY_RETURN end
+    if self:typing() then return false end
     if key == Keyboard.KEY_A then return isCtrlKeyDown() end
     return actionFor(key) ~= nil
 end
 
 function Panel:keyPressed(key)
     if not self:consumesKey(key) then return false end
+    if self.amount then
+        if key == Keyboard.KEY_RETURN then self:confirmAmount() else self.amount = nil end
+        return true
+    end
     if key == Keyboard.KEY_A then
         self:selectAll(self:sideUnderMouse() or "you")
         return true
@@ -999,6 +1024,14 @@ function Panel:onMouseDown(x, y)
         self:amountClick(h, x)
         return true
     end
+    for _, side in ipairs(SIDES) do
+        local grab = UI.Scroll.press(self.sides[side].bar, x, y)
+        if grab then
+            grab.side = side
+            self.sides[side].scroll, self.barGrab = grab.scroll, grab
+            return true
+        end
+    end
     if not h then
         local side = self:sideUnderMouse()
         if side then
@@ -1049,6 +1082,10 @@ local DRAG_START = 6
 
 function Panel:onMouseMove(dx, dy)
     local mx, my = self:getMouseX(), self:getMouseY()
+    if self.barGrab then
+        self.sides[self.barGrab.side].scroll = UI.Scroll.drag(self.barGrab, my)
+        return true
+    end
     local d = self.drag
     if d and not d.active and math.abs(mx - d.x) + math.abs(my - d.y) >= DRAG_START then d.active = true end
     local p = self.pendingLasso or self.pendingShift
@@ -1121,6 +1158,10 @@ function Panel:endSelection()
 end
 
 function Panel:onMouseUp(x, y)
+    if self.barGrab then
+        self.barGrab = nil
+        return true
+    end
     self:endSelection()
     local d = self.drag
     self.drag = nil
@@ -1140,6 +1181,7 @@ function Panel:onMouseUp(x, y)
 end
 
 function Panel:onMouseUpOutside(x, y)
+    self.barGrab = nil
     local mx, my = self:getMouseX(), self:getMouseY()
     if mx >= 0 and my >= 0 and mx < self.width and my < self.height then return self:onMouseUp(mx, my) end
     self:endSelection()

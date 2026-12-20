@@ -148,26 +148,26 @@ local function col(r, g, b) return { r = r, g = g, b = b } end
 
 Status.stats = {
     { id = "health", title = "Health", short = "HP", color = col(0.44, 0.81, 0.40), read = readHealth, keep = true },
-    { id = "food", title = "Food", short = "FOO", color = col(0.88, 0.64, 0.23), read = need("HUNGER"), keep = true },
-    { id = "water", title = "Water", short = "H2O", color = col(0.35, 0.65, 0.90), read = need("THIRST"), keep = true },
-    { id = "energy", title = "Energy", short = "NRG", color = col(0.73, 0.55, 0.94), read = need("FATIGUE"), keep = true },
+    { id = "food", title = "Food", short = "FOO", color = col(0.88, 0.64, 0.23), read = need("HUNGER"), keep = true, moodle = { 0.15, 0.25, 0.45 } },
+    { id = "water", title = "Water", short = "H2O", color = col(0.35, 0.65, 0.90), read = need("THIRST"), keep = true, moodle = { 0.12, 0.25, 0.70 } },
+    { id = "energy", title = "Energy", short = "NRG", color = col(0.73, 0.55, 0.94), read = need("FATIGUE"), keep = true, moodle = { 0.60, 0.70, 0.80 } },
     { id = "stamina", title = "Stamina", short = "STA", color = col(0.80, 0.80, 0.75), read = readStamina, keep = true },
     { id = "load", title = "Load", short = "KG", color = C.accent, read = readLoad, keep = true },
     { id = "blood", title = "Blood", short = "BLD", color = col(0.80, 0.20, 0.22), read = readBlood },
     { id = "temperature", title = "Body temp", short = "TMP", color = col(0.95, 0.70, 0.35), read = readTemperature },
-    { id = "pain", title = "Pain", short = "PAI", color = col(0.90, 0.40, 0.35), read = ailment("PAIN") },
+    { id = "pain", title = "Pain", short = "PAI", color = col(0.90, 0.40, 0.35), read = ailment("PAIN"), moodle = { 0.10, 0.20, 0.50 } },
     { id = "sickness", title = "Sickness", short = "SIC", color = col(0.55, 0.75, 0.30), read = readSickness },
     { id = "foodSickness", title = "Food sickness", short = "FSK", color = col(0.65, 0.70, 0.25), read = ailment("FOOD_SICKNESS") },
     { id = "poison", title = "Poison", short = "POI", color = col(0.45, 0.85, 0.45), read = ailment("POISON") },
-    { id = "cold", title = "Cold", short = "CLD", color = col(0.60, 0.80, 0.95), read = readCold },
-    { id = "panic", title = "Panic", short = "PAN", color = col(0.95, 0.55, 0.45), read = ailment("PANIC") },
+    { id = "cold", title = "Cold", short = "CLD", color = col(0.60, 0.80, 0.95), read = readCold, moodle = { 0.20, 0.40, 0.60 } },
+    { id = "panic", title = "Panic", short = "PAN", color = col(0.95, 0.55, 0.45), read = ailment("PANIC"), moodle = { 0.06, 0.30, 0.65 } },
     { id = "stress", title = "Stress", short = "STR", color = col(0.85, 0.50, 0.60), read = readStress },
-    { id = "unhappiness", title = "Unhappiness", short = "SAD", color = col(0.50, 0.55, 0.80), read = ailment("UNHAPPINESS") },
+    { id = "unhappiness", title = "Unhappiness", short = "SAD", color = col(0.50, 0.55, 0.80), read = ailment("UNHAPPINESS"), moodle = { 0.20, 0.45, 0.60 } },
     { id = "boredom", title = "Boredom", short = "BOR", color = col(0.60, 0.60, 0.65), read = ailment("BOREDOM") },
-    { id = "discomfort", title = "Discomfort", short = "DIS", color = col(0.75, 0.55, 0.45), read = ailment("DISCOMFORT") },
-    { id = "anger", title = "Anger", short = "ANG", color = col(0.90, 0.30, 0.25), read = ailment("ANGER") },
-    { id = "wetness", title = "Wetness", short = "WET", color = col(0.40, 0.60, 0.95), read = ailment("WETNESS") },
-    { id = "drunk", title = "Drunk", short = "ALC", color = col(0.80, 0.60, 0.30), read = ailment("INTOXICATION") },
+    { id = "discomfort", title = "Discomfort", short = "DIS", color = col(0.75, 0.55, 0.45), read = ailment("DISCOMFORT"), moodle = { 0.20, 0.40, 0.60 } },
+    { id = "anger", title = "Anger", short = "ANG", color = col(0.90, 0.30, 0.25), read = ailment("ANGER"), moodle = { 0.10, 0.25, 0.50 } },
+    { id = "wetness", title = "Wetness", short = "WET", color = col(0.40, 0.60, 0.95), read = ailment("WETNESS"), moodle = { 0.15, 0.40, 0.70 } },
+    { id = "drunk", title = "Drunk", short = "ALC", color = col(0.80, 0.60, 0.30), read = ailment("INTOXICATION"), moodle = { 0.10, 0.30, 0.50 } },
     { id = "grime", title = "Blood and dirt", short = "DRT", color = col(0.60, 0.45, 0.35), read = readGrime },
     { id = "calories", title = "Calories", short = "CAL", color = col(0.90, 0.75, 0.35), read = readCalories },
     { id = "weight", title = "Body weight", short = "BMI", color = col(0.70, 0.70, 0.60), read = readWeight },
@@ -224,10 +224,12 @@ function Status.load()
     if lines then Status.settings = Status.decode(lines) end
 end
 
-function Status.level(bad)
-    if bad >= Status.ALARM then return "alarm" end
-    if bad >= Status.WARN then return "warn" end
-    if bad >= Status.FINE then return "watch" end
+function Status.level(bad, moodle)
+    local watch, warn, alarm = Status.FINE, Status.WARN, Status.ALARM
+    if moodle then watch, warn, alarm = moodle[1], moodle[2], moodle[3] end
+    if bad >= alarm then return "alarm" end
+    if bad >= warn then return "warn" end
+    if bad >= watch then return "watch" end
     return "fine"
 end
 
@@ -238,7 +240,7 @@ function Status.read(player, settings)
             local ok, v = pcall(st.read, player)
             if ok and v then
                 v.stat = st
-                v.level = Status.level(v.bad or 0)
+                v.level = Status.level(v.bad or 0, st.moodle)
                 v.text = v.text or tostring(math.floor(v.fill * 100 + 0.5))
                 if st.keep or not settings.hideFine or v.level ~= "fine" then rows[#rows + 1] = v end
             end
@@ -260,6 +262,11 @@ function Panel:new(pn)
     return o
 end
 
+function Status.watchShown()
+    local clock = UIManager and UIManager.getClock and UIManager.getClock()
+    return clock ~= nil and clock:isVisible() == true
+end
+
 function Panel:read()
     local player = getSpecificPlayer(self.pn)
     if not player or player:isDead() then
@@ -267,6 +274,8 @@ function Panel:read()
         return
     end
     self.rows = Status.read(player, Status.settings)
+    self.clock = nil
+    if not Status.watchShown() then return end
     local ok24, use24 = pcall(function() return getCore():getOptionClock24Hour() end)
     local okT, hours = pcall(function() return getGameTime():getTimeOfDay() end)
     self.clock = okT and UI.HUD and UI.HUD.clockText(hours, ok24 and use24) or nil

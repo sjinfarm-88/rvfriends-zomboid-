@@ -92,4 +92,24 @@ end
 G.check(#files > 15, #files .. " RVF UI Lua files read")
 G.same(table.concat(raw, " "), "", "RVF UI takes every remainder through UI.floorMod and never with the % operator")
 
+local function wideText(path, text)
+    local found, line = {}, 0
+    for row in (text .. "\n"):gmatch("(.-)\n") do
+        line = line + 1
+        local wide = row:find("[\128-\255]") ~= nil
+        for digits in row:gmatch("\\(%d%d?%d?)") do
+            if tonumber(digits) > 127 then wide = true end
+        end
+        if wide then found[#found + 1] = path .. ":" .. line end
+    end
+    return found
+end
+G.same(table.concat(wideText("sample", 'a = "plain"\nb = "caf\195\169"\nc = "\\226\\128\\148"\nd = "\\n"\ne = "\\10\\200"'), " "), "sample:2 sample:3 sample:5",
+    "the text check finds letters past plain ASCII and escapes that make them")
+local wide = {}
+for _, path in ipairs(files) do
+    for _, where in ipairs(wideText(path, read(path))) do wide[#wide + 1] = where end
+end
+G.same(table.concat(wide, " "), "", "RVF UI text is plain ASCII: the game's strings are Java strings, so a byte past 127 is not the letter it was in the file")
+
 G.finish()

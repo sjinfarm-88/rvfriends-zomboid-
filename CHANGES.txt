@@ -1,3 +1,15 @@
+2026.12.20.64  RVF UI 1.8.1 and RVF Fixes 1.10.1: the Skills and Health keys open our tabs, A-Life people on our minimap, scrollbars
+  - The Skills and Health keys, and the Skills and Health icons on Viewpoint - Interface's screen, now open RVF UI's own Skills and Health tabs. Two ticks in Options > Mods > RVF UI hand them back. The Character key stays with Interface. RVF Fixes 1.10.1 no longer sends the Skills key to NeatUI's character window.
+  - Tab closes the screen again while it shows one of our tabs.
+  - A-Life people are no longer drawn as zombie dots on the minimap and no longer set off the zombie warning arcs. A-Life NPCs on Map's coloured dots now stay up to date on our minimap.
+  - Grid references (Map notes, route names) only show when the MGRS mod is on, since nothing else draws that grid. With it, pointing at the minimap shows the grid you are in, as MGRS does on the game's own minimap.
+  - Health tab: when glass or a bullet is stuck under a bandage, it says to take the bandage off first. Cleaning a burn is a one-click step again.
+  - Status panel: shows only while you wear a watch, like the game's clock, and its warning colours follow the game's own moodle levels.
+  - Gear panel: every place clothing can be worn has a slot now, with new Arms, Hands and Other slots.
+  - The inventory, Skills, Health and Map notes lists have scrollbars you can drag or click.
+  - The "how many?" box: on Interface's screen it is Interface's own picker, so Esc only closes the box and you can type a number; in our own window the box grows with the text size and takes Esc and Enter.
+  - Skill colours and icons follow the game's real skill groups (Sneaking and Glassmaking have icons now).
+  - Smaller fixes: no "deprecated" line in the log on a first save, the minimap zoom is saved once the wheel stops, the Skills tab's unlock list is read in the background, arrival times say they are real minutes of play.
 2026.12.20.63  Quality-check fixes: PDA missions, recoil, seat height, elevators, M4A1 sights
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - RVF PDA 1.0.2: a road mission's first mail shows only its two answers; when no place was found yet, one is looked for again when you accept, and the mails then name it; if there is still none the mission ends quietly instead of as "lost"; map marks keep their colour

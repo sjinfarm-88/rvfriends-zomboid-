@@ -3,6 +3,8 @@ package zombie.network;
 /** Stand-in for the hosted server: start-up text to standard error, then for every "download" the two lines
  *  Steam prints, to both outputs. Arguments: downloads, bytes of start-up text, pause in ms per download. */
 public class GameServer {
+    private static final int STAYS_UP_AFTER_DONE_MS = 500;
+
     public static void main(String[] args) throws Exception {
         int downloads = Integer.parseInt(args[0]);
         int startBytes = Integer.parseInt(args[1]);
@@ -34,5 +36,7 @@ public class GameServer {
             }
         }
         System.out.println("status@Done agent-threads=" + agentThreads);
+        System.out.flush();
+        Thread.sleep(STAYS_UP_AFTER_DONE_MS);
     }
 }
