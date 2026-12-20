@@ -229,5 +229,7 @@
   "UI_rvfbody_organLine": "%1 bruised: %2",
   "UI_rvfbody_concussionLine": "Concussion, about %1 more hours",
   "UI_rvfbody_slotsHead": "Organs and slots",
-  "UI_rvfbody_noModel": "Character view unavailable"
+  "UI_rvfbody_noModel": "Character view unavailable",
+  "UI_rvfbody_singStave": "Sing it into %1",
+  "UI_rvfbody_sungStave": "The stave answers: it is %1 now"
 }

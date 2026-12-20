@@ -1,5 +1,8 @@
-2026.12.19.14  RVF Body: readable Body and Implants tabs, your own character on the Body tab
-  - You don't need this update to join; it only changes how the Body and Implants tabs look
+2026.12.20.2  RVF Body: readable tabs, your own character on the Body tab, elven arms
+  - Update before you play: elven weapons, moonsteel and waybread are new items
+  - Elves learn elven crafts as their genetics level rises: waybread (level 1), moonsteel ingots and daggers (3), shortswords (4), longswords and glaives (5), all forged from moonsteel at an advanced forge. Half-elves learn waybread, daggers and shortswords more slowly
+  - Moonsteel is steel folded with silver scrap: elven blades are lighter and quicker than common ones and wear far more slowly
+  - With Fletcher, elves sing bow staves into mallorn (range and power; wood elves can also make ironbark, which hardly wears) and learn two archery techniques: Elven Eye (arrows stray less) and Elven Hush (shots heard half as far)
   - Both tabs now have their own dark background, so the text is readable whatever colour the window around them is
   - The Body tab shows your own character in 3D, wearing what you wear, instead of the drawn figure; the wound, organ and implant glows sit on top of it
   - The figure fits the window instead of running off the bottom, with the organs and slots as cards beside it

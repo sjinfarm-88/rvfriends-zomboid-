@@ -32,5 +32,11 @@
   "RVFBody.ChargePort": "Charge Port",
   "RVFBody.SubdermalPlating": "Subdermal Plating",
   "RVFBody.BloodBagEmpty": "Empty Blood Bag",
-  "RVFBody.BloodBag": "Blood Bag"
+  "RVFBody.BloodBag": "Blood Bag",
+  "RVFBody.MoonsteelIngot": "Moonsteel Ingot",
+  "RVFBody.ElvenLongsword": "Elven Longsword",
+  "RVFBody.ElvenShortsword": "Elven Shortsword",
+  "RVFBody.ElvenDagger": "Elven Dagger",
+  "RVFBody.ElvenGlaive": "Elven Glaive",
+  "RVFBody.Waybread": "Waybread"
 }
