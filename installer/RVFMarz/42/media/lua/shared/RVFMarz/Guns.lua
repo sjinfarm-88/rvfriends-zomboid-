@@ -157,6 +157,44 @@ Guns.MOUNT_MODELS = {
     ["GunsOfTienPost93.SCARH_Muzzle_Mount_Device"] = "GunsOfTienPost93.SCARH_Muzzle_Mount_Device",
 }
 
+Guns.SIDE_RAILS = {
+    ["Base.GFF_AK112"] = { rail_down = { 0.0000, 0.2275, 0.0187 }, foregrip = { 0.0000, 0.2200, 0.0179 }, bipod = { 0.0000, 0.2585, 0.0137 }, rail_left = { 0.0162, 0.2275, 0.0372 }, light_left = { 0.0230, 0.2425, 0.0367 }, rail_right = { -0.0162, 0.2275, 0.0372 }, laser_right = { -0.0217, 0.2405, 0.0367 } },
+    ["Base.GFF_R91"] = { rail_down = { 0.0000, 0.2350, 0.0071 }, foregrip = { 0.0000, 0.2200, 0.0063 }, bipod = { 0.0000, 0.2660, 0.0021 }, rail_left = { 0.0133, 0.2350, 0.0350 }, light_left = { 0.0201, 0.2500, 0.0345 }, rail_right = { -0.0133, 0.2350, 0.0350 }, laser_right = { -0.0188, 0.2480, 0.0345 } },
+    ["Base.GFF_ServiceRifle"] = { rail_down = { 0.0000, 0.2350, 0.0077 }, foregrip = { 0.0000, 0.2200, 0.0069 }, bipod = { 0.0000, 0.2660, 0.0027 }, rail_left = { 0.0156, 0.2350, 0.0343 }, light_left = { 0.0224, 0.2500, 0.0338 }, rail_right = { -0.0156, 0.2350, 0.0343 }, laser_right = { -0.0211, 0.2480, 0.0338 } },
+    ["Base.GFF_FNFAL"] = { rail_down = { 0.0000, 0.2800, 0.0232 }, foregrip = { 0.0000, 0.2590, 0.0224 }, bipod = { 0.0000, 0.3110, 0.0182 }, rail_left = { 0.0145, 0.2800, 0.0376 }, light_left = { 0.0213, 0.2950, 0.0371 }, rail_right = { -0.0145, 0.2800, 0.0376 }, laser_right = { -0.0200, 0.2930, 0.0371 } },
+    ["Base.GFF_XL70E3"] = { rail_down = { 0.0000, 0.1850, 0.0059 }, foregrip = { 0.0000, 0.2060, 0.0051 }, bipod = { 0.0000, 0.2160, 0.0009 }, rail_left = { 0.0180, 0.1850, 0.0250 }, light_left = { 0.0248, 0.2000, 0.0245 }, rail_right = { -0.0180, 0.1850, 0.0250 }, laser_right = { -0.0235, 0.1980, 0.0245 } },
+    ["Base.GFF_SniperRifle"] = { rail_down = { 0.0000, 0.3750, 0.0175 }, bipod = { 0.0000, 0.4060, 0.0125 } },
+    ["ServiceRifle.ServiceRifle"] = { rail_down = { 0.0000, 0.1850, 0.0050 }, foregrip = { 0.0000, 0.2060, 0.0042 }, bipod = { 0.0000, 0.2160, 0.0000 }, rail_left = { 0.0189, 0.1850, 0.0257 }, light_left = { 0.0257, 0.2000, 0.0252 }, rail_right = { -0.0189, 0.1850, 0.0257 }, laser_right = { -0.0244, 0.1980, 0.0252 } },
+}
+Guns.SIDE_PARTS = {
+    rail_down = { "MarzGuns.Picatinny_Rail_Down" },
+    foregrip = { "MarzGuns.Stub_Foregrip", "MarzGuns.MKC_Foregrip", "MarzGuns.MK2_Foregrip" },
+    bipod = { "MarzGuns.Bipod_Deployed", "MarzGuns.Bipod_Folded" },
+    rail_left = { "MarzGuns.Picatinny_Rail_Left" },
+    light_left = { "MarzGuns.BrightPoint-5_Light", "MarzGuns.SR7_Light" },
+    rail_right = { "MarzGuns.Picatinny_Rail_Right" },
+    laser_right = { "MarzGuns.AimRight_Laser", "MarzGuns.LRX-7_Laser" },
+}
+local SIDE_RAIL_ORDER = { "rail_down", "rail_left", "rail_right" }
+
+function Guns.railSides(fullType)
+    local sides = {}
+    if Guns.RAILS[fullType] then sides[1] = "MarzGuns.Picatinny_Rail_Up" end
+    for _, point in ipairs(SIDE_RAIL_ORDER) do
+        if Guns.SIDE_RAILS[fullType] and Guns.SIDE_RAILS[fullType][point] then
+            sides[#sides + 1] = Guns.SIDE_PARTS[point][1]
+        end
+    end
+    return sides
+end
+
+function Guns.modActive(fullType)
+    for prefix, mod in pairs(Guns.MUZZLE_MODS) do
+        if fullType:sub(1, #prefix) == prefix then return getActivatedMods():contains(mod) end
+    end
+    return false
+end
+
 function Guns.isCandidate(script)
     return script:isRanged() and not Guns.NATIVE_MODULES[script:getModuleName()]
 end

@@ -20,10 +20,11 @@ local Guns = {
     CANS = { ["MarzGuns.P45_Suppressor"] = true },
     MOUNT_MODELS = { ["MarzGuns.45_Muzzle_Mount_Device"] = "MarzGuns.Muzzle_Mount_Device" },
 }
+Guns.modActive = dofile(MOD .. "RVFMarz/Guns.lua").modActive
 local modules = { ["GunsOfTien/GoMAttachments"] = GoM, ["GunsOfTien/MuzzleDevicesTable"] = DEVICES,
     ["GunsOfTien/MuzzleDeviceKinds"] = { shortMount = "GunsOfTien.Muzzle_Mount_Device_Short" }, ["RVFMarz/Guns"] = Guns }
-function require(name) return modules[name] end
 function getActivatedMods() return { contains = function(_, id) return id == "goldsfalloutfirearms" end } end
+function require(name) return modules[name] end
 dofile(MOD .. "RVFMarz_Muzzles.lua")
 
 local function has(list, value) for _, v in ipairs(list or {}) do if v == value then return true end end return false end

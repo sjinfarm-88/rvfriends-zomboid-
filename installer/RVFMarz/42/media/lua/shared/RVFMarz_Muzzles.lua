@@ -28,16 +28,9 @@ local function partsFor(entry)
     return parts
 end
 
-local function modActive(gun)
-    for prefix, mod in pairs(Guns.MUZZLE_MODS) do
-        if gun:sub(1, #prefix) == prefix then return getActivatedMods():contains(mod) end
-    end
-    return false
-end
-
 local added = 0
 for gun, entry in pairs(Guns.MUZZLES) do
-    if modActive(gun) then
+    if Guns.modActive(gun) then
         local lines = GoMAttachments.LINES[gun] or {}
         GoMAttachments.LINES[gun] = lines
         for _, part in ipairs(partsFor(entry)) do
