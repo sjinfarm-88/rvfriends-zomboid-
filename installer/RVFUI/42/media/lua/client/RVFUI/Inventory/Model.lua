@@ -234,3 +234,70 @@ function Model.weightLine(player, side, entry)
     local c = entry.container
     return c:getCapacityWeight(), c:getEffectiveCapacity(player)
 end
+
+local function number(item, name)
+    local fn = item[name]
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, item)
+    if ok and type(v) == "number" then return v end
+    return nil
+end
+
+local function literatureRead(player, item)
+    if not ISInventoryPane or not ISInventoryPane.isLiteratureRead then return true end
+    local ok, read = pcall(ISInventoryPane.isLiteratureRead, ISInventoryPane, player, item)
+    return not ok or read
+end
+
+function Model.badges(player, item)
+    local tags = {}
+    local ok, broken = pcall(item.isBroken, item)
+    if ok and broken then table.insert(tags, { text = "broken", kind = "warn" }) end
+    local maxAmmo = number(item, "getMaxAmmo")
+    if maxAmmo and maxAmmo > 0 then
+        table.insert(tags, { text = (number(item, "getCurrentAmmoCount") or 0) .. "/" .. maxAmmo, kind = "ammo" })
+    end
+    local okL, lit = pcall(item.IsLiterature, item)
+    if okL and lit and not literatureRead(player, item) then table.insert(tags, { text = "unread", kind = "books" }) end
+    local condition
+    local maxCond = number(item, "getConditionMax")
+    if maxCond and maxCond > 0 then
+        local c = (number(item, "getCondition") or maxCond) / maxCond
+        if c < 1 then condition = c end
+        if c > 0 and c < 0.35 then table.insert(tags, { text = "low", kind = "warn" }) end
+    end
+    local fill
+    local okF, fc = pcall(item.getFluidContainer, item)
+    if okF and fc then
+        local cap = fc:getCapacity()
+        if cap and cap > 0 then fill = fc:getAmount() / cap end
+    end
+    return tags, condition, fill
+end
+
+local function diff(label, mine, theirs)
+    if not mine or not theirs then return nil end
+    local d = mine - theirs
+    if math.abs(d) < 0.05 then return label .. " same" end
+    return string.format("%s %s%.1f", label, d > 0 and "+" or "", d)
+end
+
+function Model.compare(player, item)
+    if instanceof(item, "HandWeapon") then
+        local other = player:getPrimaryHandItem()
+        if not other or other == item or not instanceof(other, "HandWeapon") then return nil end
+        local parts = { diff("damage", number(item, "getMaxDamage"), number(other, "getMaxDamage")),
+                        diff("range", number(item, "getMaxRange"), number(other, "getMaxRange")) }
+        return "vs " .. other:getDisplayName() .. ": " .. table.concat(parts, ", "), other
+    end
+    if instanceof(item, "Clothing") then
+        local okL, location = pcall(item.getBodyLocation, item)
+        if not okL or not location then return nil end
+        local okW, other = pcall(player.getWornItem, player, location)
+        if not okW or not other or other == item or not instanceof(other, "Clothing") then return nil end
+        local parts = { diff("bite", number(item, "getBiteDefense"), number(other, "getBiteDefense")),
+                        diff("scratch", number(item, "getScratchDefense"), number(other, "getScratchDefense")) }
+        return "vs worn " .. other:getDisplayName() .. ": " .. table.concat(parts, ", "), other
+    end
+    return nil
+end
