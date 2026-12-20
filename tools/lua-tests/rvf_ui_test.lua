@@ -93,6 +93,7 @@ PZAPI = { ModOptions = {
         local o = { dict = {} }
         function o:addKeyBind(oid, _, key) self.dict[oid] = { getValue = function() return key end } end
         function o:addTickBox(oid, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:addSlider(oid, _, _, _, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
         function o:getOption(oid) return self.dict[oid] end
         modOptions[id] = o
         return o
@@ -682,6 +683,78 @@ G.same(#slots, 2, "one entry per hotbar slot")
 G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
 G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
 G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
+G.same(slots[2].item, nil, "an empty slot stays in its place")
+
+local knife2 = makeItem("Knife", "Base.Knife", "Weapon")
+function knife2:getAttachmentType() return "Knife" end
+function knife2:getConditionMax() return 10 end
+function knife2:getCondition() return 2 end
+function m4:getAttachmentType() return "Rifle" end
+hotbar.availableSlot = { [1] = { def = { attachments = { Rifle = "Back", Knife = "Back" } } }, [2] = { def = { attachments = { Knife = "Belt" } } } }
+hotbar.chr = player
+local log = {}
+function hotbar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
+function hotbar:attachItem(item, slot, index) log[#log + 1] = "attach " .. item:getName() .. " " .. index end
+function hotbar:removeItem(item) log[#log + 1] = "remove " .. item:getName() end
+function hotbar:isAllowedToActivateSlot() return true end
+function hotbar:activateSlot(i) log[#log + 1] = "use " .. i end
+function hotbar:doMenu(i) log[#log + 1] = "menu " .. i end
+function hotbar:getKeyForIndex(i) return i == 2 and 15 or 0 end
+ISMouseDrag = {}
+ISTimedActionQueue = { add = function(a) log[#log + 1] = "queue " .. a.item:getName() .. " " .. a.index end }
+ISAttachItemHotbar = { new = function(_, chr, item, slot, index) return { item = item, index = index } end }
+hotbar.attachedItems = { [1] = m4, [2] = knife2 }
+local hp = Bar.Panel:new(0)
+hp:prerender()
+G.same(hp.list[2].condition, 0.2, "a slot knows how worn its item is")
+G.same(hp.list[2].key, "Tab", "a slot shows the key bound to it")
+local function slotX(i) return 8 + (i - 1) * 66 + 20 end
+hp:onMouseDown(slotX(1), 30)
+hp:onMouseUp(slotX(1), 30)
+G.same(log[1], "use 1", "clicking a slot uses it")
+log = {}
+hp:onRightMouseUp(slotX(2), 30)
+G.same(log[1], "menu 2", "right-click opens the game's slot menu")
+log = {}
+hotbar.attachedItems = { [1] = knife2, [2] = nil }
+hp:prerender()
+G.mouseX, G.mouseY = slotX(1), 30
+hp:onMouseDown(slotX(1), 30)
+G.mouseX = slotX(2)
+hp:onMouseMove(1, 0)
+hp:onMouseUp(slotX(2), 30)
+G.same(table.concat(log, ","), "remove Knife,attach Knife 2", "dragging a slot onto another moves the item there")
+log = {}
+hotbar.attachedItems = { [1] = m4, [2] = knife2 }
+hp:prerender()
+hp:onMouseDown(slotX(2), 30)
+G.mouseX = slotX(1)
+hp:onMouseMove(-1, 0)
+hp:onMouseUp(slotX(1), 30)
+G.same(table.concat(log, ","), "remove Knife,attach Knife 1", "swapping: the knife moves, and a gun that can't go on the belt is not put there")
+log = {}
+local knife3 = makeItem("Blade", "Base.Blade", "Weapon")
+function knife3:getAttachmentType() return "Knife" end
+hotbar.attachedItems = { [1] = knife3, [2] = knife2 }
+hp:prerender()
+hp:onMouseDown(slotX(1), 30)
+G.mouseX = slotX(2)
+hp:onMouseMove(1, 0)
+hp:onMouseUp(slotX(2), 30)
+G.same(table.concat(log, ","), "remove Blade,attach Blade 2,queue Knife 1", "swapping two items that fit both slots trades their places")
+log = {}
+ISMouseDrag.dragging = { knife }
+ISInventoryPane = { getActualItems = function(d) return d end }
+hp:onMouseUp(slotX(2), 30)
+G.same(log[1], "attach Knife 2", "dropping an item from an inventory onto a slot attaches it")
+ISMouseDrag.dragging = nil
+ISInventoryPane = nil
+RVFUI.options.hotbarAutoHide = true
+hp.shownUntil, hp.signature = 0, ""
+G.same(hp:hidden(1000), false, "auto-hide shows the bar when something changes")
+hp.weapon = nil
+G.same(hp:hidden(1000 + 5000), true, "and hides it after a few quiet seconds")
+RVFUI.options.hotbarAutoHide = false
 ViewpointUI.HUD = { Hotbar = { render = function() G.interfaceBar = true end } }
 Bar.ensure()
 G.vanillaBar = false

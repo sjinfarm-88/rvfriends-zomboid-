@@ -86,7 +86,8 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudHotbar = true, hudMinimap = true }
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudHotbar = true, hudMinimap = true,
+                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92 }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -105,6 +106,10 @@ local function readOptions()
     tick(opts, "hudMoodles")
     tick(opts, "hudHotbar")
     tick(opts, "hudMinimap")
+    tick(opts, "hotbarAutoHide")
+    tick(opts, "hotbarWarn")
+    local opacity = opts:getOption("hotbarOpacity")
+    if opacity and opacity.getValue then UI.options.hotbarOpacity = tonumber(opacity:getValue()) or 92 end
 end
 
 local function applyOptions()
@@ -120,6 +125,9 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("hudBars", "RVF status bars (top left)", true)
     opts:addTickBox("hudMoodles", "RVF moodle cards (top right, hides the game's moodle column)", true)
     opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
+    opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
+    opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)
+    opts:addSlider("hotbarOpacity", "Hotbar opacity", 30, 100, 5, 92)
     opts:addTickBox("hudMinimap", "RVF minimap frame with your nearest map notes", true)
     opts.apply = function()
         readOptions()
