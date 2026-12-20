@@ -6,10 +6,12 @@ B.ELVEN_LORE = {
     full = {
         { 1, "recipe", "RVF_BakeWaybread" },
         { 2, "technique", "elven_eye" },
+        { 2, "recipe", "RVF_SewElvenCloak" },
         { 3, "recipe", "RVF_ForgeMoonsteel" },
         { 3, "recipe", "RVF_ForgeElvenDagger" },
         { 4, "recipe", "RVF_ForgeElvenShortsword" },
         { 4, "sing", "mallorn" },
+        { 4, "recipe", "RVF_ForgeElvenMail" },
         { 5, "recipe", "RVF_ForgeElvenLongsword" },
         { 5, "recipe", "RVF_ForgeElvenGlaive" },
         { 6, "technique", "elven_hush" },
@@ -17,9 +19,11 @@ B.ELVEN_LORE = {
     half = {
         { 1, "recipe", "RVF_BakeWaybread" },
         { 3, "technique", "elven_eye" },
+        { 3, "recipe", "RVF_SewElvenCloak" },
         { 4, "recipe", "RVF_ForgeMoonsteel" },
         { 4, "recipe", "RVF_ForgeElvenDagger" },
         { 5, "recipe", "RVF_ForgeElvenShortsword" },
+        { 6, "recipe", "RVF_ForgeElvenMail" },
     },
 }
 B.ELVEN_EXTRA_SONG = { woodelf = { 4, "ironbark" } }

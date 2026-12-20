@@ -1,3 +1,9 @@
+2026.12.20.5  RVF Body: elven armour, moonsteel mail and the hooded elven cloak
+  - Update before you play: moonsteel mail and the elven cloak are new items
+  - Moonsteel Mail: leaf-scale mail with gold trim, as strong as iron mail at half the weight. Elves forge it from 3 moonsteel ingots at genetics level 4 (half-elves at 6), and Iron-sick ignores it
+  - Elven Cloak: a long hooded cloak with a leaf clasp, sewn from 3 rolls of cotton fabric at level 2 (half-elves at 3). Put the hood up or down from the right-click menu; with the hood up it shades the eyes from Sun-sore
+  - Both are our own 3D models, made to fit the game's body and Tomb's body, for men and women
+
 2026.12.20.2  RVF Body: readable tabs, your own character on the Body tab, elven arms
   - Update before you play: elven weapons, moonsteel and waybread are new items
   - Elves learn elven crafts as their genetics level rises: waybread (level 1), moonsteel ingots and daggers (3), shortswords (4), longswords and glaives (5), all forged from moonsteel at an advanced forge. Half-elves learn waybread, daggers and shortswords more slowly

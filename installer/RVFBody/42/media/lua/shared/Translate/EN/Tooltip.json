@@ -34,5 +34,7 @@
   "Tooltip_RVFBody_BloodBag": "Right-click to give a transfusion: 450 ml of blood. Check the blood type in the Body tab first: the wrong type makes the patient very sick. O- can go to anyone, AB+ can take any type.",
   "Tooltip_RVFBody_MoonsteelIngot": "Steel folded with silver the elven way. Light, and it holds an edge for a very long time.",
   "Tooltip_RVFBody_ElvenWeapon": "Moonsteel: lighter and quicker than a common blade, and it wears far more slowly.",
-  "Tooltip_RVFBody_Waybread": "Wrapped in leaves, it keeps for months. One piece fills a hungry traveller and lifts the mood."
+  "Tooltip_RVFBody_Waybread": "Wrapped in leaves, it keeps for months. One piece fills a hungry traveller and lifts the mood.",
+  "Tooltip_RVFBody_ElvenMail": "Leaf-scale mail of moonsteel. As strong as iron mail at half the weight, and no iron for an elf to feel.",
+  "Tooltip_RVFBody_ElvenCloak": "A long hooded cloak with a leaf clasp. With the hood up it shades the eyes from bright sun."
 }
