@@ -1,3 +1,31 @@
+2026.12.20.14  RVF Creator rebuilt: pictures, try-on and our own body
+  - Seven steps down the left (Origin, Traits, Body, Face and hair, Clothes, Starting kit, Review) with your character always in the middle
+  - Point at a face, hairstyle, colour, skin tone, body build or piece of clothing and it shows on your character straight away. Move away and it comes off, click to keep it
+  - Traits, jobs, faces, clothes, implants and pocket items are picture tiles now, with a card under the list that says what each one gives you, what it costs and what it clashes with
+  - Clothes are picked one slot at a time with each item's own picture, colour swatches and patterns. Whole outfits are a short list of named starting points
+  - Photo-real faces sit behind a "Photo style" filter, so the game-style faces show first
+  - Our own RVF body shows in the preview, with the build picked on the Body step (builds not made yet are greyed out). The pick follows your character into the world
+  - Starting injuries are picked on a body chart. Every long page has a scrollbar you can drag
+  - Saved characters open from a button in the top bar, and a Review page sums everything up before Play
+  - Saved characters are kept in the game's own mod storage now (the old way still reads older saves)
+  - Undo and Redo on the top bar (Ctrl+Z, Ctrl+Y), and a Reset step button that puts one step back to how it was
+  - Share codes: copy your character as one line of text, a friend pastes it in Saved characters
+  - Load or paste only the parts you want (origin, traits, body, face and hair, clothes, starting kit)
+  - Saved characters and share codes now include the starting kit too
+  - Picking a clothing slot turns the camera to it (face, torso, legs or feet)
+  - Elves get the slender elf body unless you pick another build, and the preview shows their ears
+  - Hair and beard styles show as small live 3D heads wearing each style, with a search box
+  - Right-click a hairstyle, face or piece of clothing to star it. Starred and recently picked ones sit at the top of the list
+  - Randomise has a small arrow: tick Keep body and name, Keep face and hair or Keep clothes and Randomise leaves those alone
+  - Clothes can be sorted by name, warmth or weight, show warmth and weight on their card, and printed clothes offer their prints
+  - Outfits show an item picture and say exactly what is in them
+  - Ready-made starts under Origin: eight characters (Woodsman, Medic, Mechanic, Veteran, Farmer, Drifter, Officer, Cook) with job, traits, clothes and mood in one click
+  - Jobs can be filtered by sector when Job Fair is on, and sorted by points
+  - Hair colour has a free colour picker as well as the swatches
+  - Starting mood shows bars for tiredness, endurance, hunger, thirst, unhappiness, boredom and stress
+  - Poses under the camera buttons: stand, walk, run, sneak, crouch, aim, and wave, salute, shrug, thumbs up or clap
+  - Mirror (server setting, off by default): stand by a mirror or carry one, right-click and change hair, beard, hair colour, face, markings or build. The server checks every change; an extra setting asks for scissors, a razor or hair dye
+
 2026.12.20.6  RVF UI: dark panels, named tabs, group moves, new status panel, moodles, XP feed and wound outline
   - RVF UI windows and tabs were drawn white; they are dark now with light text
   - The inventory tab no longer goes blank when the 3D view of your character fails to draw
