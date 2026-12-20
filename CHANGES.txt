@@ -1,3 +1,7 @@
+2026.12.20.50  RVF Marz 1.6.1: a lighter start and clearer log lines
+  - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
+  - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
+  - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
 2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
   - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)

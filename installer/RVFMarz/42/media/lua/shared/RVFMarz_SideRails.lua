@@ -31,5 +31,4 @@ for gun, points in pairs(Guns.SIDE_RAILS) do
         added = added + 1
     end
 end
-if type(GoMAttachments.apply) == "function" then pcall(GoMAttachments.apply) end
-print("[RVFMarz] rifles given Guns of Marz side and bottom rails: " .. added)
+Guns.applyAttachments(GoMAttachments, "rifles given Guns of Marz side and bottom rails: ", added)

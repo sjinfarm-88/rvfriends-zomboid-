@@ -25,7 +25,7 @@ local function bridgeGameMagazines()
         local script = all:get(i)
         local fullType = script:getFullName()
         if Guns.isCandidate(script) and script:getAmmoType() and not Magazine.WeaponMagazineProfile[fullType] then
-            local gun = instanceItem(fullType)
+            local gun = Guns.sample(fullType)
             local gameMagazine = gun and gun.getMagazineType and withModule(gun:getMagazineType())
             local swaps = gameMagazine and marzSwapsFor(gameMagazine)
             if swaps then
