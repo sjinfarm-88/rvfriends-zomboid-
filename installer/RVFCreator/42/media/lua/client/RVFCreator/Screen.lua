@@ -53,11 +53,11 @@ end
 
 function Screen:createChildren()
     self.avatar = ISUI3DModel:new(0, 0, 10, 10)
+    self:addChild(self.avatar)
     self.avatar:setState("idle")
     self.avatar:setDirection(IsoDirections.S)
     self.avatar:setIsometric(false)
     self.avatar:setDoRandomExtAnimations(true)
-    self:addChild(self.avatar)
     local screen = self
     self.avatar.onMouseDown = function(_, x) screen.turning = x; return true end
     self.avatar.onMouseMove = function(_, dx) screen:turn(dx) end

@@ -28,7 +28,7 @@ function Base.new(cls, x, y, w, h)
 end
 function Base:initialise() end
 function Base:instantiate() self.javaObject = {}; if self.createChildren then self:createChildren() end end
-function Base:addChild(c) c.parent = self; table.insert(self.children, c) end
+function Base:addChild(c) if not c.javaObject then c:instantiate() end c.parent = self; table.insert(self.children, c) end
 function Base:removeChild(c)
     for i = #self.children, 1, -1 do if self.children[i] == c then table.remove(self.children, i) end end
 end
@@ -60,8 +60,9 @@ function ISTextEntryBox:setText(t) self.text = t end
 function ISTextEntryBox:getText() return self.text end
 function ISTextEntryBox:getInternalText() return self.text end
 ISUI3DModel = Base:derive("ISUI3DModel")
-for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset" }) do ISUI3DModel[f] = function() end end
-function ISUI3DModel:setDirection(d) self.dir = d end
+local function needsJava(self) if not self.javaObject then error("attempted index: setState of non-table: null") end end
+for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset" }) do ISUI3DModel[f] = needsJava end
+function ISUI3DModel:setDirection(d) needsJava(self); self.dir = d end
 function ISUI3DModel:getDirection() return self.dir end
 function ISUI3DModel:setSurvivorDesc(d) G.count("avatar") end
 local function dir(n) return { n = n, RotLeft = function(s) return dir(s.n + 1) end, RotRight = function(s) return dir(s.n - 1) end } end
