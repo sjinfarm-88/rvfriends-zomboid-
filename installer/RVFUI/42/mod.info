@@ -1,8 +1,11 @@
 name=RVF UI
 id=RVFUI
-description=Our own tabbed screens on the NeatUI look. First tab: a tabbed inventory (category tabs, Starred, search, nearby and your containers side by side). Other RVF mods add their tabs with RVFUI.registerTab. In first and third person the tabs sit on Viewpoint - Interface's own screen, in isometric view in our window (key in Options > Mods > RVF UI). Moves use the game's own timed actions. Client side only.
+description=Our own tabbed screens on the NeatUI look. First tab: a tabbed inventory (category tabs, Starred, search, nearby and your containers side by side). Other RVF mods add their tabs with RVFUI.registerTab. In first and third person the tabs sit on Viewpoint - Interface's own screen, in isometric view in our window (key in Options > Mods > RVF UI). Moves use the game's own timed actions. Its minimap turns with you (a small ZombieBuddy part turns the game's own map; without ZombieBuddy it stays north up). Client side only.
 author=RVF (built by Claude)
-modversion=1.5.0
+modversion=1.6.0
 versionMin=42.22
 require=\NeatUI_Framework
 loadModAfter=NeatUI_Framework,ViewpointUI,ViewpointUI_InventoryPlus
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/RVFUI.jar
+javaPkgName=rvfriends.ui
