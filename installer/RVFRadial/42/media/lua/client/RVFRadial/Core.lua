@@ -71,6 +71,8 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", false)
     opts:addTickBox("rightClickIsometric", "Right click opens the radial in isometric view", false)
     opts:addTickBox("closeWhenMoving", "Close the radial when you walk away or sprint", true)
+    opts:addButton("forget", "Forget picks, pins and hides", "The radial forgets what you picked often and every pin and hide",
+        function() if R.Learn then R.Learn.reset() end end)
     opts.apply = readOptions
 end
 

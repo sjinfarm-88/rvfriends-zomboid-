@@ -5,7 +5,7 @@
   - Letting go of the key over a raw game menu no longer picks whatever is under the mouse
   - A click far outside the ring or just beside the search box does nothing; paging with More no longer repeats slices, and the mouse wheel pages back without emptying the ring
   - The wheel does not open over Viewpoint Interface's hub or the world map
-  - New in Options, Mods, RVF Radial: hold time and centre dead zone
+  - New in Options, Mods, RVF Radial: hold time, centre dead zone, and a button to forget picks, pins and hides
   - Fixed: after opening the wheel with its key, your next right click no longer gets swallowed
 2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes

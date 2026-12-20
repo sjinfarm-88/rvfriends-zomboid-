@@ -55,6 +55,12 @@ function Learn.save()
     writer:close()
 end
 
+function Learn.reset()
+    Learn.loaded = true
+    Learn.counts, Learn.marks = {}, {}
+    Learn.save()
+end
+
 function Learn.count(kind, name)
     Learn.load()
     return Learn.counts[key(kind, name)] or 0

@@ -624,6 +624,12 @@ rawMenu:update()
 G.check(R.current == rawMenu and #ran == ranBefore, "letting go over a raw game menu picks nothing; it stays open for a click")
 R.close()
 
+R.Learn.used("Forget", "Thing")
+R.Learn.toggle("Forget", "Thing", "pin")
+R.Learn.reset()
+R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
+G.check(R.Learn.count("Forget", "Thing") == 0 and R.Learn.mark("Forget", "Thing") == nil, "Forget in Mod Options clears picks, pins and hides, also in the saved file")
+
 local tenPage = { title = "Ten", items = {}, kind = "Ten" }
 for i = 1, 10 do tenPage.items[i] = { name = "T" .. i, enabled = true, run = function() end } end
 local tenMenu = R.show(player, tenPage, 960, 540, nil)
