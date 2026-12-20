@@ -1,0 +1,542 @@
+{
+  "anchors": [
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/shared/RVFFixes_LetMeDriveServer.lua",
+      "target": "LetMeDrive",
+      "needs": [
+        "function S\\.budget\\(state, config, paused, inGame, lastFrameMs, arrivals\\)",
+        "LetMeDrive\\.Scheduler\\s*=",
+        "maxBudgetMs",
+        "arrivalGate"
+      ],
+      "why": "The server budget fix wraps LetMeDrive.Scheduler.budget with these six arguments and reads config.maxBudgetMs and config.arrivalGate."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/shared/RVFFixes_ServiceRifleMounts.lua",
+      "target": "VanillaFriendlyServiceRifle",
+      "needs": [
+        ":getMountOn\\("
+      ],
+      "why": "The Service Rifle fix exists only because that mod calls getMountOn() on item scripts."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_WashArguments.lua",
+      "target": "VehicleLivingSlots",
+      "needs": [
+        "nativeConstructorsInstalled\\s*=\\s*true",
+        "function ISWashClothing:new\\(character, sink, item, bloodAmount, dirtAmount, noSoap\\)"
+      ],
+      "why": "The washing fix waits for VLS.TankWash.nativeConstructorsInstalled and then wraps the six-argument ISWashClothing.new Mobile Living installed."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_WashArguments.lua",
+      "target": "WashFix",
+      "needs": [
+        "_wmiPatchedReturnContainer\\s*=\\s*true",
+        "noSoap, wmiReturnContainer, wmiWaterOverride\\)"
+      ],
+      "why": "The washing fix brings back the two arguments Washing Menus Improved adds to ISWashClothing.new, under the names that mod reads."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_AuthenticZInstantCraft.lua",
+      "target": "Authentic Z - Current",
+      "needs": [
+        "ISTimedActionQueue\\.getActionQueue\\("
+      ],
+      "why": "The instant-craft fix exists only because Authentic Z calls ISTimedActionQueue.getActionQueue."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/shared/RVFFixes_AuthenticZSmokes.lua",
+      "target": "Authentic Z - Current",
+      "needs": [
+        "function OnEat_CigarAZ\\(",
+        "function OnEat_CigaretteHolder\\(",
+        "character:HasTrait\\(\"Smoker\"\\)"
+      ],
+      "why": "The smokes fix replaces Authentic Z's eat functions because they call HasTrait(\"Smoker\"). If the mod repairs them, take the fix out so its own code runs again."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/shared/RVFFixes_AuthenticZSmokes.lua",
+      "target": "Authentic Z - Current",
+      "in": "scripts",
+      "needs": [
+        "item CigarAZ2\\b",
+        "item CigarAZHalf\\b",
+        "item AuthenticCigaretteHolder_Cig\\b",
+        "OnEat\\s*=\\s*OnEat_CigarAZ",
+        "OnEat\\s*=\\s*OnEat_CigaretteHolder"
+      ],
+      "why": "The smokes fix changes these three Authentic Z items by name."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/server/RVFFixes_RecipeCallbacks.lua",
+      "target": "VanillaFoodsExpanded",
+      "needs": [
+        "function VFX\\.TransferHungerNutrition\\("
+      ],
+      "why": "The stuffed pepper recipe's missing function hands on to VFX.TransferHungerNutrition."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/server/RVFFixes_RecipeCallbacks.lua",
+      "target": "damnlib",
+      "needs": [
+        "DAMN\\.OnCreate\\s*=\\s*\\{"
+      ],
+      "why": "The plastic welding gun's two battery functions are added to that DAMN Library's DAMN.OnCreate table."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/scripts/template_RVFFixes_VehicleParts.txt",
+      "target": "87chevySuburban",
+      "in": "scripts",
+      "needs": [
+        "template\\s*=\\s*SUB87Gunrack\\b"
+      ],
+      "why": "The stand-in template SUB87Gunrack exists only because the Suburban OP asks for it and no mod ships it."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/scripts/template_RVFFixes_VehicleParts.txt",
+      "target": "damnlib",
+      "in": "scripts",
+      "needs": [
+        "template vehicle DAMNGunrack\\b"
+      ],
+      "why": "The stand-in template SUB87Gunrack hands on to that DAMN Library's DAMNGunrack."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/scripts/template_RVFFixes_VehicleParts.txt",
+      "target": "87fordB700",
+      "in": "scripts",
+      "needs": [
+        "template\\s*=\\s*B700Mudflaps\\b",
+        "template vehicle F700MudflapsX\\b",
+        "part DAMNMudflaps\\b"
+      ],
+      "why": "The stand-in template B700Mudflaps exists only because the B700 buses ask for it; it loads the mod's own F700MudflapsX and clears the install condition of its DAMNMudflaps part."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/scripts/template_RVFFixes_VehicleParts.txt",
+      "target": "KI5campers",
+      "in": "scripts",
+      "needs": [
+        "template\\s*=\\s*KI5CRStabilizerB16\\b",
+        "template vehicle KI5CRStabilizer\\b"
+      ],
+      "why": "The stand-in template KI5CRStabilizerB16 exists only because the Bambi 16 and Flying Cloud 22 ask for it; it hands on to the mod's own KI5CRStabilizer."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_ElevatorPanels.lua",
+      "target": "NicksRideableElevators",
+      "needs": [
+        "NicksRideableElevators\\s*=\\s*NicksRideableElevators or \\{\\}",
+        "NRE\\.Scan\\s*=\\s*NRE\\.Scan or",
+        "if Scan\\.suspended then return end"
+      ],
+      "why": "The elevator fix sets NicksRideableElevators.Scan.suspended, which that mod reads at the top of each panel sweep."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_AquariumKey.lua",
+      "target": "KnoxAquarium",
+      "needs": [
+        "KnoxAquarium\\s*=\\s*KnoxAquarium or \\{\\}",
+        "function K\\.debugKey\\(\\)",
+        "key ~= K\\.debugKey\\(\\)"
+      ],
+      "why": "The aquarium key fix wraps KnoxAquarium.debugKey, which that mod calls each time a key is pressed."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_NeatSkills.lua",
+      "target": "ViewpointUI",
+      "needs": [
+        "VPUI\\.Legacy\\s*=\\s*Legacy",
+        "function Legacy\\.openWindow\\(opener",
+        "VPUI\\.Hub\\s*=\\s*Hub",
+        "function Hub\\.open\\(id, args\\)",
+        "VPUI\\.UI\\.VPScreen\\s*=\\s*VPScreen",
+        "function VPScreen:switchTo\\(id, args\\)"
+      ],
+      "why": "The Skills key fix wraps ViewpointUI.Hub.open and VPScreen:switchTo, opens windows with Legacy.openWindow."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_NeatSkills.lua",
+      "target": "ViewpointUI_InventoryPlus",
+      "needs": [
+        "Legacy\\.neatWindowsPatched\\s*=\\s*true"
+      ],
+      "why": "The Skills key fix waits for Interface: Plus to set Legacy.neatWindowsPatched, which it does once it sends the Health key to NeatUI's window."
+    },
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/shared/RVFFixes_RackPhaseMP.lua",
+      "target": "SWMG",
+      "needs": [
+        "gunworksRackPhase"
+      ],
+      "why": "The rack-stroke fix passes Gunworks' gunworksRackPhase through ISRackFirearm:new by name."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_Magazines.lua",
+      "target": "SWMG",
+      "needs": [
+        "function Magazine\\.RegisterMagazineProfile\\(profileName, magazineTypes\\)",
+        "function Magazine\\.RegisterWeaponWithProfile\\(profileName, weaponTypes\\)"
+      ],
+      "why": "RVFMarz registers magazine profiles for non-Marz guns through Gunworks' Magazine."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_FireRate.lua",
+      "target": "SWMG",
+      "needs": [
+        "RateOfFire\\.WeaponProfiles\\s*=",
+        "function RateOfFire\\.RegisterWeapon\\(weaponType, entry\\)",
+        "Ammo\\.ItemAmmoFamily\\s*=",
+        "function Ammo\\.FindBulletEntry\\(",
+        "function Ammo\\.RegisterItemWithFamily\\(family, itemTypes\\)",
+        "function Ammo\\.RegisterAmmoFamily\\(family, bullets\\)"
+      ],
+      "why": "RVFMarz sets fire rates and ammo families through Gunworks' RateOfFire and Ammo."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_VorpalAmmo.lua",
+      "target": "SWMG",
+      "needs": [
+        "StatsFactory\\.Registry\\s*=",
+        "function StatsFactory\\.RegisterRestoreHandler\\(id, handler\\)",
+        "function StatsFactory\\.ReapplyAllModifiers\\(weapon\\)",
+        "function StatsFactory\\.GetBaseStatsWithAttachments\\(weapon\\)"
+      ],
+      "why": "The vorpal ammo stats go through Gunworks' StatsFactory."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_Reloads.lua",
+      "target": "SWMG",
+      "needs": [
+        "function ReloadAnim\\.RegisterWeapon\\(fullType, profile\\)"
+      ],
+      "why": "RVFMarz gives non-Marz guns Gunworks reload animations."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_SpecialAmmo.lua",
+      "target": "SWMG",
+      "needs": [
+        "function ItemSpawnCore\\.splitNewItems\\(newItems, bonusItems\\)"
+      ],
+      "why": "RVFMarz wraps Gunworks' ItemSpawnCore.splitNewItems to place special ammo."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_Rails.lua",
+      "target": "SWMG",
+      "needs": [
+        "function GunworksSharedUtils\\.AddWeaponsToMountOn\\(attachment, weapons\\)",
+        "function GunworksSharedUtils\\.AddToModelWeaponPart\\(itemName, parts\\)"
+      ],
+      "why": "RVFMarz puts rails and optics on non-Marz guns with Gunworks' item adjustments."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_SideRails.lua",
+      "target": "SWMG",
+      "needs": [
+        "UniversalAttachment\\.Registry\\s*=",
+        "function UniversalAttachment\\.RegisterWeapon\\(weaponType, entries\\)"
+      ],
+      "why": "RVFMarz registers side-rail parts through Gunworks' UniversalAttachment."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_Magazines.lua",
+      "target": "GunsOfMarz",
+      "needs": [
+        "MarzGuns_VanillaReplacer\\.VanillaMagazineMap\\s*=\\s*\\{",
+        "return MarzGuns_VanillaReplacer"
+      ],
+      "why": "RVFMarz reads Guns of Marz' VanillaMagazineMap to match magazines."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/server/RVFMarz_FalloutLoot.lua",
+      "target": "GunsOfMarz",
+      "needs": [
+        "MarzGuns_SpawnerTable\\.ItemSpawnerMap\\s*=\\s*\\{",
+        "return MarzGuns_SpawnerTable"
+      ],
+      "why": "The Fallout loot change edits Guns of Marz' ItemSpawnerMap."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/client/RVFMarz_Tooltips.lua",
+      "target": "GunsOfMarz",
+      "needs": [
+        "MarzGuns_TooltipsTable\\.tooltipsPergun\\s*=\\s*\\{",
+        "return MarzGuns_TooltipsTable"
+      ],
+      "why": "The gun tooltips add lines to Guns of Marz' tooltipsPergun."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_SideRails.lua",
+      "target": "GoMExtensionGunsOfTien",
+      "needs": [
+        "GoMAttachments\\.POINTS\\s*=\\s*POINTS",
+        "GoMAttachments\\.LINES\\s*=\\s*LINES",
+        "GoMAttachments\\.MOUNT_ADD\\s*=\\s*MOUNT_ADD",
+        "GoMAttachments\\.apply\\s*=\\s*apply",
+        "return GoMAttachments"
+      ],
+      "why": "The side rails and pistol parts add to Guns of Tien's GoMAttachments tables and call its apply()."
+    },
+    {
+      "fix": "RVFMarz",
+      "file": "media/lua/shared/RVFMarz_Muzzles.lua",
+      "target": "GoMExtensionGunsOfTien",
+      "needs": [
+        "mounts\\s*=\\s*\\{\\s*\"GunsOfTien\\.",
+        "guns\\s*=\\s*\\{\\s*\"MarzGuns\\."
+      ],
+      "why": "The muzzle change reads Guns of Tien's MuzzleDevicesTable entries (mounts, guns)."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/server/RVFPDA_Server.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "S\\.HOOKS\\s*=\\s*\\{\\}",
+        "function S\\.Hours\\(\\)",
+        "function S\\.Data\\(\\)",
+        "function S\\.User\\(d,u\\)",
+        "function S\\.Start\\(u,st,vars\\)",
+        "S\\.Find\\s*=\\s*find",
+        "S\\.View\\s*=\\s*view",
+        "Mail\\.Reply\\(p,'StoryUpd',\\{m=view\\(m\\)\\}\\)",
+        "function M\\.Reply\\(p,command,args\\)",
+        "StoryUpd\\s*=\\s*function",
+        "%\\[GROUP%\\]",
+        "PRPGE_StoryServer\\s*=\\s*S"
+      ],
+      "why": "Our road missions hook PRPGE_StoryServer (HOOKS, Start, Find, Hours, Data, User) and, when a place is found late, send the mission again with its place as [GROUP] (S.View + MailServer Reply StoryUpd)."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/server/RVFPDA_Server.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "P\\.LIKES\\s*=\\s*\\{",
+        "function P\\.Town\\(x,y\\)",
+        "function P\\.Find\\(id,x,y,band,wide\\)",
+        "function P\\.Reach\\(x0,y0,x1,y1\\)",
+        "PRPGE_TraderPlaces\\s*=\\s*P"
+      ],
+      "why": "Our missions pick places with PRPGE_TraderPlaces (LIKES, Town, Find, Reach)."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/shared/RVFPDA_Missions.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "D\\.STORIES\\s*=\\s*\\{"
+      ],
+      "why": "Our missions are added to PRPGE_StoryData.STORIES."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/shared/RVFPDA_Traders.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "T\\.SELLS\\s*=\\s*\\{",
+        "T\\.BUYS\\s*=\\s*\\{",
+        "T\\.MISSIONS\\s*=\\s*\\{",
+        "DEFAULT\\s*=\\s*\\{sells=\\{\\},buys=\\{\\}\\}",
+        "function P\\.Copy\\(list,kind\\)"
+      ],
+      "why": "Our trader entries go into PRPGE_TradersData and PRPGE_TraderPool.DEFAULT, which resets the lists at game start."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/client/RVFPDA_Pages.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "D\\.DOCK\\s*=\\s*\\{",
+        "\\{get=function\\(\\)"
+      ],
+      "why": "The Convoy and Crew pages dock into the PDA through PRPGE_PDA.DOCK get= entries."
+    },
+    {
+      "fix": "RVFPDA",
+      "file": "media/lua/client/RVFPDA_Client.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "function M\\.Open\\(",
+        "PRPGE_PDAMode\\s*=\\s*M"
+      ],
+      "why": "The PDA pages open with PRPGE_StandaloneHUD.Open and ask PRPGE_PDAMode.Available."
+    },
+    {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/shared/RVFLogFixes/ServerTirePressure.lua",
+      "target": "MXMS_RLib",
+      "needs": [
+        "MXMS_RLib_Axles\\s*=\\s*MXMS_RLib_Axles or \\{\\}",
+        "A\\.last\\s*=\\s*A\\.last or \\{\\}",
+        "function A\\.sync\\(vehicle, part\\)",
+        "function RL\\.cfgOf\\(key, v\\)"
+      ],
+      "why": "The server tire fix replaces MXMS_RLib_Axles.sync and reads MXMS_RLib.cfgOf('Axles')."
+    },
+    {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/shared/RVFLogFixes/WheelChains.lua",
+      "target": "1970WHITEFREIGHTLINERCOE",
+      "needs": [
+        "ATAProtectionWheelsChain\\s*="
+      ],
+      "why": "The wheel chain fix renames the Freightliner's short ATAProtectionWheelsChain to Tuning 2's full name."
+    },
+    {
+      "fix": "RVFWiperMenu",
+      "file": "media/lua/client/RVFWiperMenu.lua",
+      "target": "ViewpointWindshield",
+      "needs": [
+        "VPWindshield\\s*=\\s*VPWindshield or \\{\\}",
+        "VPW\\.WIPERS\\s*=\\s*\\{",
+        "function VPW\\.bodyOf\\(script",
+        "VPW_mode",
+        "command == \"mode\"",
+        "command == \"wash\"",
+        "local MOD = \"VPWindshield\""
+      ],
+      "why": "The wiper menu reads VPWindshield.bodyOf, WIPERS and the VPW_mode field and sends the mode and wash commands."
+    }
+  ],
+  "companions": [
+    {
+      "when": [
+        "ViewpointUI"
+      ],
+      "needs": "RVFHeldItemsFix",
+      "since": "2026-12-12",
+      "why": "Viewpoint Interface draws held items in its inventory character without their model scale (giant toolbox). Our add-on corrects it."
+    },
+    {
+      "when": [
+        "ViewpointTrueBallistics",
+        "ProjectViewpointADS"
+      ],
+      "needs": "RVFTBFreezeFix",
+      "since": "2026-11-25",
+      "why": "Recoil & ADS can hand True Ballistics an absurd sight position at low tick rates and True Ballistics then loops forever. Our add-on stops the loop."
+    },
+    {
+      "when": [
+        "Fletcher",
+        "SWMG"
+      ],
+      "needs": "RVFFixes",
+      "after": true,
+      "since": "2026-12-12",
+      "why": "Fletcher wraps ISRackFirearm:new with '...', which stops Gunworks' rack stroke reaching the server (guns double-chamber). RVFriendsFixes names the parameter again and must load after both."
+    },
+    {
+      "when": [
+        "VanillaFriendlyServiceRifle"
+      ],
+      "needs": "RVFFixes",
+      "since": "2026-12-13",
+      "why": "Vanilla Friendly Service Rifle calls getMountOn() on item scripts, which 42.22 does not have: about 2,265 caught errors per start and no attachments fit. RVFriendsFixes supplies the method."
+    },
+    {
+      "when": [
+        "MZInteriors"
+      ],
+      "needs": "RVFFixes",
+      "since": "2026-12-13",
+      "why": "Motorious Zone Interiors draws the Franklin New Valuline Cargo Van's body 2.3 times too big. RVFriendsFixes redefines its three models at the right scale."
+    },
+    {
+      "when": [
+        "PZVoxelStudioViewpoint"
+      ],
+      "needs": "RVFFixes",
+      "since": "2026-12-12",
+      "why": "The 6282 3D models pack places inside-facing welded metal sheets a tile away. RVFriendsFixes carries its own barricade pack, which must stay above it in Viewpoint's add-on order."
+    },
+    {
+      "when": [
+        "LetMeDrive"
+      ],
+      "needs": "RVFFixes",
+      "lists": "server",
+      "since": "2026-12-13",
+      "why": "On a server Let Me Drive's budget controller starves itself, so most queued map work of other mods never runs. RVFriendsFixes gives it its configured budget on the server."
+    },
+    {
+      "when": [
+        "VehicleLivingSlots",
+        "WashFix"
+      ],
+      "needs": "RVFFixes",
+      "since": "2026-12-13",
+      "why": "Mobile Living puts its own ISWashClothing.new in place on the first right-click near one of its water tanks. It names six arguments, so the bag and water amount Washing Menus Improved adds stop reaching the server. RVFriendsFixes names them again after that swap."
+    },
+    {
+      "when": [
+        "Authentic Z - Current"
+      ],
+      "needs": "RVFFixes",
+      "since": "2026-12-13",
+      "why": "Authentic Z's cigars and cigarette holder run eat code that calls HasTrait(\"Smoker\") and stat methods 42.22 does not have, and its instant-craft recipes call ISTimedActionQueue.getActionQueue, which the game does not have. RVFriendsFixes points the three items at the game's smoking code and supplies the queue function."
+    },
+    {
+      "when": [
+        "LNB42",
+        "NWMF1"
+      ],
+      "needs": "RVFScriptFiles",
+      "since": "2026-12-14",
+      "why": "NWMF Weaponry ships script files with Legendary Naginata's names (LN_Items, LN_models, LN_Recipes); the game reads only one of each. Our add-on reads the hidden copies too."
+    }
+  ],
+  "java_anchors": [
+    {
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_AshesMenu.lua",
+      "static": "ISWorldObjectContextMenuLogic.fetch",
+      "why": "The ashes menu fix wraps the game's ISWorldObjectContextMenuLogic.fetch."
+    }
+  ],
+  "model_swaps": [
+    {
+      "mod": "MZInteriors",
+      "file": "media/lua/shared/mzinteriorslidscars.lua",
+      "keys": [
+        "body",
+        "engine",
+        "trunk",
+        "bay"
+      ],
+      "since": "2026-12-13",
+      "why": "Motorious Zone Interiors swaps a car's body, hood, trunk and engine bay for its own models and draws them at the scale written in their model scripts. When that differs from the car's own model scale the part is drawn at the wrong size (the giant cargo van)."
+    }
+  ]
+}

@@ -27,10 +27,18 @@ public final class DrivingView {
 
     // From here on: called on the game's main thread, as Viewpoint fills a frame.
 
+    private static String viewpointHeightIn;
+
     public static float seatHeight(String vehicle, float viewpointsOwn) {
         if (stopped) return viewpointsOwn;
         try {
-            return viewpointsOwn + SeatHeight.raise(vehicle, System.nanoTime());
+            float ours = SeatHeight.raise(vehicle, System.nanoTime());
+            if (viewpointsOwn == 0f) return ours;
+            if (!vehicle.equals(viewpointHeightIn)) {
+                viewpointHeightIn = vehicle;
+                say(vehicle + " has Viewpoint's own seated eye height, so this add-on's seat height is left out there");
+            }
+            return viewpointsOwn;
         } catch (Throwable problem) {
             stop("setting the seat height", problem);
             return viewpointsOwn;

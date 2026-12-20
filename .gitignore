@@ -2,3 +2,4 @@ tools/Speed-check.txt
 tools/sessions.json
 tools/sessions.json.new
 tools/sessions.json.damaged
+__pycache__/

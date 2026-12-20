@@ -7,6 +7,7 @@
 *.jar binary
 *.info -text
 *.java -text
+*.lua -text
 *.png binary
 *.zip binary
 *.ico binary

@@ -414,4 +414,7 @@ function B.tocLimbs(player)
     return out
 end
 
+local info = getModInfoByID("RVFBody")
+print("[RVFBody] " .. tostring(info and info:getModVersion()) .. " ready")
+
 return B

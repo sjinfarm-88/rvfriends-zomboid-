@@ -154,9 +154,9 @@ WHAT THE SETUP CHANGES (all backed up first)
        jar goes back to the author's original, from the backup made at the
        time. The freeze fix is now our own small mod (RVFTBFreezeFix,
        below);
-     Nick's Rideable Elevators: adds NRE_zz_RVFriends_NoPanelScan.lua from
-       the download (removes two white dots Viewpoint shows on screen near
-       elevator buttons, and some lag indoors; elevators still work).
+     Nick's Rideable Elevators: nothing in it is changed any more. The
+       file an earlier setup added to it is taken out; RVFFixes does that
+       job now (no white dots near elevator buttons, less lag indoors).
  - Your Zomboid folder (C:\Users\<you>\Zomboid):
      mods\RVFFixes: Trevor's own fix mod from the download (draws window
        and door barricades in 3D in the right place, and stops a base-game
@@ -248,9 +248,9 @@ WHAT THE SETUP CHANGES (all backed up first)
        download. Game 42.23 changed some game methods that True
        Ballistics and Recoil & ADS call, and drops the file paths
        PatchBundle uses for some animations. This points those calls at
-       the new methods and keeps those paths. It also lets three Viewpoint
-       add-ons made for 42.22 load on 42.23. It changes no file of any
-       other mod. It's on the server's mod list, so every player needs
+       the new methods and keeps those paths. It also lets Viewpoint
+       Visual Fixes, made for 42.22, load on 42.23. It changes no file
+       of any other mod. It's on the server's mod list, so every player needs
        it. Its source code is in the same folder. Undo removes it;
      mods\RVFScriptFiles: our own small ZombieBuddy add-on from
        the download. Legendary Naginata and NWMF Weaponry ship script

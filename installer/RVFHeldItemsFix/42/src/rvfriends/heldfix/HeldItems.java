@@ -30,7 +30,7 @@ import zombie.scripting.objects.ModelWeaponPart;
 import zombie.ui.UI3DModel;
 
 // Held items on the inventory 3D character, drawn as ModelManager.addEquippedModelInstance draws them
-// in the world (42.22.2). Fails open: on an error the hand keeps the old look and one line is logged.
+// in the world (42.22.2 and 42.23). Fails open: on an error the hand keeps the old look and one line is logged.
 public final class HeldItems {
     static final String TAG = "[RVFHeldItemsFix] ";
     private static final String PROP_R = "Bip01_Prop1", PROP_L = "Bip01_Prop2";

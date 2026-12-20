@@ -25,7 +25,7 @@ $TB_OLD_FIX_SHA256 = '4725C1E0F3871B9B4B5F5634BEF46E18D0AB3F0C0A61E12E3E494824F0
 $NRE_ITEM = '3790452346'
 $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # interactStyle counts the entries of Interface's "Interaction style" box from 1: Hold, Scroll, Vanilla.
-# Nick's Rideable Elevators' floor signs rely on its panel scan, which our NoPanelScan file switches off.
+# Nick's Rideable Elevators' floor signs rely on its panel scan, which RVFFixes switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 # options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
@@ -42,7 +42,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
-    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
+    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
@@ -569,7 +569,9 @@ if ($Undo) {
     $nreDir = Item-Dir $NRE_ITEM
     if ($nreDir) {
         $nreFile = Join-Path $nreDir "mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators\$NRE_PATCH"
-        Restore-One $nreFile
+        foreach ($leftover in @($nreFile, ($nreFile + $NONE), ($nreFile + $SUFFIX))) {
+            if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Force }
+        }
     }
     $n = 0
     foreach ($it in $PNG_ITEMS.Keys) {
@@ -792,21 +794,12 @@ else {
     else { Ok "True Ballistics: still has our earlier fix inside and there is no original to put back, so it was left as it is (it works the same with the add-on)" }
 }
 
-# Under Viewpoint, the elevators' panel scan shows as two white dots and costs about 7 ms per update indoors.
-$nreDir = Mod-Dir $NRE_ITEM "Nick's Rideable Elevators"
+# The elevators' panel-scan switch lives in RVFFixes now; an older setup put a copy inside Nick's Rideable Elevators.
+$nreDir = Item-Dir $NRE_ITEM
 if ($nreDir) {
-    $luaDir = Join-Path $nreDir 'mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
-    $dst = Join-Path $luaDir $NRE_PATCH
-    $src = Join-Path $PSScriptRoot $NRE_PATCH
-    $scan = Join-Path $luaDir 'NRE_Scan.lua'
-    if (-not (Test-Path -LiteralPath $src)) { Fail-Missing $NRE_PATCH }
-    $inPlace = (Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $src).Hash)
-    if (-not (Test-Path -LiteralPath $scan) -or -not (Select-String -LiteralPath $scan -SimpleMatch 'Scan.suspended' -Quiet)) { Warn "Nick's Rideable Elevators has changed, so its panel-scan fix $(if ($inPlace) { 'may no longer work' } else { 'was skipped' }). Tell Trevor." }
-    elseif ($inPlace) { Ok "Elevators panel-scan fix already in place" }
-    else {
-        Backup-Once $dst
-        Copy-Item -LiteralPath $src -Destination $dst -Force
-        Ok "Elevators panel-scan fix added (no white dots, less lag indoors)"
+    $oldCopy = Join-Path $nreDir "mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators\$NRE_PATCH"
+    foreach ($leftover in @($oldCopy, ($oldCopy + $NONE), ($oldCopy + $SUFFIX))) {
+        if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Force }
     }
 }
 
