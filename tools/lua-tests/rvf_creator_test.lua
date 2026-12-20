@@ -558,7 +558,7 @@ G.check(#found == 1 and found[1].type == "Base.Lighter", "pocket search finds sm
 G.check(St.addPocket("Base.Lighter", 1) and St.addPocket("Base.Matches", 1), "items go in the pockets")
 G.check(not St.addPocket("Base.Axe", 1), "a heavy item is refused")
 for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
-G.check(math.abs(St.pocketWeight() - 1.0) < 0.001, "pockets stop at the weight limit")
+G.check(math.abs(St.pocketWeight() - 0.5) < 0.001, "pockets stop at the weight limit")
 St.choice.mood = "tired"
 
 for _, step in ipairs(C.Sections.steps) do
@@ -979,7 +979,7 @@ G.same(bodyParts[1].flags.setBandaged[4], "Base.Bandage", "the bandage is a real
 G.check(bodyParts[13].flags.setFractureTime and bodyParts[13].flags.setSplint, "the left shin is fractured and splinted")
 G.same(bodyParts[13].flags.setSplintItem[1], "Base.Splint", "with a splint item")
 G.same(statsSet[CharacterStat.FATIGUE], 0.6, "mood sets fatigue as a share of its range")
-G.same(#inventory, 10, "pockets are filled on the server")
+G.same(#inventory, 5, "pockets are filled on the server")
 bodyParts[1].flags = {}
 G.fire("OnClientCommand", "RVFCreator", "startKit", player, sent[1].args)
 G.check(bodyParts[1].flags.setCut == nil, "a second request is ignored")
@@ -1039,6 +1039,14 @@ S:changed()
 G.same(Fc.get("age"), 1, "an elf's age is held at the first step")
 M.setHeritage(M.heritages()[1])
 G.same(C.Sections.ageMax(), #FK.AGES, "humans get every age step")
+Fc.reset()
+local rightBefore = FK.EYE_COLOURS[2].r
+Fc.setEyes({ r = 0.1, g = 0.2, b = 0.3 }, "L")
+G.same(Fc.look.eyeL.g, 0.2, "the left eye takes its colour")
+G.same(Fc.look.eyeR.r, rightBefore, "the right eye is left alone")
+Fc.setEyes({ r = 0.4, g = 0.5, b = 0.6 })
+G.same(Fc.look.eyeR.r, 0.4, "both eyes take a colour picked for both")
+G.same(Fc.look.eyeL.r, 0.4, "both eyes take a colour picked for both (left)")
 Fc.off()
 Fc.reset()
 instanceItem = realInstance
@@ -1047,8 +1055,29 @@ CoopCharacterCreation = { instance = { charCreationMain = coopMain, charCreation
 local savedProf = MainScreen.instance.charCreationProfession
 MainScreen.instance.charCreationProfession = coopProf
 G.check(C.Model.screens() == coopMain, "after death the in-game creation screens are used")
+G.check(C.Model.inGame(), "a respawn counts as in game")
+local coopHost = { children = {}, wantKeys = false }
+function coopHost:setWantKeyEvents(on) self.wantKeys = on end
+local shown = { parent = coopHost, backed = 0 }
+function shown:isVisible() return true end
+function shown:onKeyRelease(key) if key == Keyboard.KEY_ESCAPE then self.backed = self.backed + 1 end end
+local Scr = C.Screen
+local keptInstance = Scr.instance
+Scr.instance = shown
+Scr.takeKeys(coopHost)
+G.check(coopHost.wantKeys, "the respawn window asks for key presses")
+G.check(coopHost:isKeyConsumed(Keyboard.KEY_ESCAPE), "Esc stays with the creator after a death")
+coopHost:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.same(shown.backed, 1, "Esc reaches the creator after a death")
+Scr.instance = keptInstance
 MainScreen.instance.charCreationProfession = savedProf
 G.check(C.Model.screens() == main, "the main menu still uses its own screens")
 CoopCharacterCreation = nil
+G.check(not C.Model.inGame(), "the main menu is not in game")
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
+local tries = 0
+local broken = { key = "broken", tryOn = function() tries = tries + 1 error("boom") end }
+S:startTry(broken)
+S:startTry(broken)
+G.same(tries, 1, "a try-on that failed is not tried again")
 G.finish()

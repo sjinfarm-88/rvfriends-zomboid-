@@ -14,6 +14,11 @@ local function screens()
 end
 M.screens = screens
 
+function M.inGame()
+    local coop = CoopCharacterCreation and CoopCharacterCreation.instance
+    return coop ~= nil and MainScreen.instance.charCreationProfession == coop.charCreationProfession
+end
+
 local function allowed(def)
     return not (isClient() and def:isDisabledInMultiplayer())
 end

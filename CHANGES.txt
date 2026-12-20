@@ -1,3 +1,12 @@
+2026.12.20.49  RVF Creator 2.4.1: fixes from the quality check
+  - After a death the creator now opens on the respawn screen. Before, it was attached to the hidden main menu, so nothing showed. Not yet tried in a game
+  - Picking an eye colour works. The picker called a piece that was never written, and logged an error every frame the mouse sat on a colour
+  - Esc and Ctrl+Z reach the creator and the mirror window, so Esc no longer opens the pause menu behind them
+  - A new world's starting pockets hold less: 0.5 in total and 0.3 per item (was 1 and 0.5), so no real weapon fits. Worlds that already exist keep their own setting
+  - With "Mirror changes need tools" on, a new hair colour uses up one dose of hair dye
+  - The starting mood is set once, not again two and four minutes in, so food or drink taken early is kept
+  - The Officer quick start no longer overspends when a world gives no free points
+  - A mirror change still finishes if Spongie's face step fails
 2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
   - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)

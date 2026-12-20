@@ -24,9 +24,9 @@ local function reapply()
     for i = #again, 1, -1 do
         local job = again[i]
         job.minutes = job.minutes + 1
-        if job.minutes % 2 == 0 and job.player:isAlive() then
-            if job.injuries then K.applyInjuries(job.player, job.injuries, true) end
-            if job.mood then K.applyMood(job.player, job.mood) end
+        if job.player:isAlive() then
+            if job.injuries and job.minutes % 2 == 0 then K.applyInjuries(job.player, job.injuries, true) end
+            if job.mood and job.minutes == 1 then K.applyMood(job.player, job.mood) end
         end
         if job.minutes >= 4 then table.remove(again, i) end
     end
@@ -115,7 +115,14 @@ local function mirror(player, args)
         local c = change.colour
         hv:setHairColor(ImmutableColor.new(c.r, c.g, c.b, 1))
         hv:setBeardColor(ImmutableColor.new(c.r, c.g, c.b, 1))
+        Mi.useDye(player)
     end
+    if change.faceKit and RVFCreator.ServerFaces then RVFCreator.ServerFaces.wear(player, change.faceKit) end
+    if change.body and RVFBody and RVFBody.Server and RVFBody.Server.setLook then RVFBody.Server.setLook(player, { body = change.body }) end
+    player:resetModel()
+    sendHumanVisual(player)
+    triggerEvent("OnClothingUpdated", player)
+    reply(player, true)
     if change.face or change.details then
         local ok, FM = pcall(require, "CharacterCustomisation/FaceManager/Main")
         if ok and type(FM) == "table" and FM.SetCustomisation then
@@ -124,12 +131,6 @@ local function mirror(player, args)
                 muscleVisuals = data.muscleVisuals, bodyHairGrowth = data.bodyHairGrowthEnabled })
         end
     end
-    if change.faceKit and RVFCreator.ServerFaces then RVFCreator.ServerFaces.wear(player, change.faceKit) end
-    if change.body and RVFBody and RVFBody.Server and RVFBody.Server.setLook then RVFBody.Server.setLook(player, { body = change.body }) end
-    player:resetModel()
-    sendHumanVisual(player)
-    triggerEvent("OnClothingUpdated", player)
-    reply(player, true)
 end
 
 Events.OnClientCommand.Add(function(module, command, player, args)

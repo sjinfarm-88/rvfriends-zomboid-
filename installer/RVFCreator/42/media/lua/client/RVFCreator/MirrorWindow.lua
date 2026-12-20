@@ -138,6 +138,7 @@ function MirrorWindow.open(player)
     o:initialise()
     o:instantiate()
     o:addToUIManager()
+    o:setWantKeyEvents(true)
     o:setAlwaysOnTop(true)
     MirrorWindow.instance = o
     return o
@@ -607,6 +608,10 @@ end
 
 function MirrorWindow:onKeyRelease(key)
     if key == Keyboard.KEY_ESCAPE then self:close() end
+end
+
+function MirrorWindow:isKeyConsumed(key)
+    return key == Keyboard.KEY_ESCAPE
 end
 
 function MirrorWindow:close()

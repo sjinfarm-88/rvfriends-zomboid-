@@ -24,6 +24,7 @@ C.Screen = Screen
 local BAR = 58
 local RAIL = 214
 local PAD = 14
+local COUNT_MS = 250
 local CARD = 140
 local SB = 10
 local TRY_DELAY = 120
@@ -84,13 +85,15 @@ function Screen.open()
     C.Height.reset()
     C.History.reset()
     if Screen.instance then Screen.instance:close() end
-    local top = Screen.topInset(ms:getWidth())
-    local o = Screen:new(0, top, ms:getWidth(), ms:getHeight() - top)
+    local host = M.inGame() and CoopCharacterCreation.instance or ms
+    local top = Screen.topInset(host:getWidth())
+    local o = Screen:new(0, top, host:getWidth(), host:getHeight() - top)
     o:initialise()
     o:instantiate()
-    ms:addChild(o)
+    host:addChild(o)
     o:bringToTop()
     Screen.instance = o
+    Screen.takeKeys(host)
     o:selectStep(S.steps[1])
 end
 
@@ -514,6 +517,7 @@ end
 
 function Screen:changed()
     self.trying = nil
+    self.countCache = nil
     for _, m in ipairs(self.livePool or {}) do m.stale = true end
     C.Tones.fit()
     if (C.Face.get("age") or 0) > S.ageMax() then C.Face.setDetail("age", S.ageMax()) end
@@ -574,8 +578,10 @@ function Screen:targetAt(mx, my)
 end
 
 function Screen:startTry(target)
+    if self.tryFailed == target.key then return end
     local ok, revert = pcall(target.tryOn)
     if not ok then
+        self.tryFailed = target.key
         C.log("try-on failed: " .. tostring(revert))
         return
     end
@@ -710,7 +716,7 @@ function Screen:drawBar(mx, my)
     if p then D.chip(self, x, cy, p:getUIName(), false) end
 
     local b = self:barButtons()
-    local points = M.points()
+    local points = self:pointsNow()
     local px = b.undo.x - 14
     local pv = tostring(points)
     local pw = D.width(D.FONT_LARGE, pv) + D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + 30
@@ -739,11 +745,33 @@ function Screen:drawBar(mx, my)
     local kept = 0
     for _ in pairs(self.locks or {}) do kept = kept + 1 end
     if kept > 0 then D.rect(self, b.random.x + b.random.w - 8, b.random.y + 3, 5, 5, col.accent) end
-    if M.canPlay() then
+    if points >= 0 then
         D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_play", "Play"), D.inside(mx, my, b.play.x, b.play.y, b.play.w, b.play.h), true)
     else
         D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_overBudget", "Too many points"), false)
     end
+end
+
+function Screen:counts()
+    local now = getTimestampMs()
+    local c = self.countCache
+    if c and now - c.at < COUNT_MS then return c end
+    c = { at = now, points = M.points(), status = {} }
+    self.countCache = c
+    return c
+end
+
+function Screen:pointsNow()
+    return self:counts().points
+end
+
+function Screen:railStatus(step)
+    local c = self:counts()
+    if c.status[step] == nil then
+        local ok, status = pcall(step.status)
+        c.status[step] = ok and status or ""
+    end
+    return c.status[step]
 end
 
 function Screen:drawRail(mx, my)
@@ -759,8 +787,8 @@ function Screen:drawRail(mx, my)
         D.border(self, cx, r.y + 10, 24, 24, on and col.accent or col.line)
         D.textCentre(self, tostring(r.n), cx + 12, r.y + 10 + (24 - D.height(D.FONT_SMALL)) / 2, on and col.ink or col.dim)
         D.text(self, title(r.step), cx + 34, r.y + 6, on and col.text or col.dim, D.FONT_MEDIUM)
-        local ok, status = pcall(r.step.status)
-        if ok and status and status ~= "" then
+        local status = self:railStatus(r.step)
+        if status and status ~= "" then
             D.text(self, D.fit(status, D.FONT_SMALL, r.w - 52), cx + 34, r.y + 8 + D.height(D.FONT_MEDIUM), col.faint)
         end
     end
@@ -1047,6 +1075,26 @@ function Screen:onKeyRelease(key)
     if not (isCtrlKeyDown and isCtrlKeyDown()) then return end
     local shift = isShiftKeyDown and isShiftKeyDown()
     if key == Keyboard.KEY_Z then self:history(shift and 1 or -1) elseif key == Keyboard.KEY_Y then self:history(1) end
+end
+
+function Screen.takeKeys(host)
+    if host.rvfKeys then return end
+    host.rvfKeys = true
+    local original = host.onKeyRelease
+    host.onKeyRelease = function(self, key, ...)
+        local s = Screen.instance
+        if s and s.parent == self and s:isVisible() then return s:onKeyRelease(key) end
+        if original then return original(self, key, ...) end
+    end
+    if host ~= MainScreen.instance then
+        local consumed = host.isKeyConsumed
+        host.isKeyConsumed = function(self, key, ...)
+            local s = Screen.instance
+            if s and s.parent == self and key == Keyboard.KEY_ESCAPE then return true end
+            return consumed and consumed(self, key, ...) or false
+        end
+        host:setWantKeyEvents(true)
+    end
 end
 
 function Screen:close()

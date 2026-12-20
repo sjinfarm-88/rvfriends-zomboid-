@@ -151,7 +151,7 @@ function St.addPocket(fullType, step)
     local _, weight = K.pocketItem(fullType)
     if not weight then return false end
     local n = (St.choice.pockets[fullType] or 0) + step
-    if step > 0 and St.pocketWeight() + weight * step > K.option("PocketWeight", 1.0) + 0.0001 then return false end
+    if step > 0 and St.pocketWeight() + weight * step > K.option("PocketWeight", 0.5) + 0.0001 then return false end
     St.choice.pockets[fullType] = n > 0 and n or nil
     return true
 end

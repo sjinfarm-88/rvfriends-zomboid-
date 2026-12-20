@@ -155,8 +155,8 @@ S.ARCHETYPES = {
         blurb = "Grows the food. Knows plants and herbs, not a reader." },
     { id = "drifter", label = "Drifter", job = "base:unemployed", traits = { "base:inconspicuous", "base:lighteater", "base:graceful", "base:smoker" }, outfit = "Survivalist", mood = "roughNight",
         blurb = "Nobody notices them. Quiet, light on food, sleeps rough." },
-    { id = "cop", label = "Officer", job = "base:policeofficer", traits = { "base:eagleeyed", "base:insomniac" }, outfit = "Police", mood = "tired",
-        blurb = "Trained shooter with sharp eyes, too wired to sleep." },
+    { id = "cop", label = "Officer", job = "base:policeofficer", traits = { "base:eagleeyed", "base:insomniac", "base:smoker" }, outfit = "Police", mood = "tired",
+        blurb = "Trained shooter with sharp eyes, too wired to sleep, never without a cigarette." },
     { id = "cook", label = "Cook", job = "base:chef", traits = { "base:irongut", "base:heartyappetite" }, outfit = "Chef", mood = "hungry",
         blurb = "Turns scraps into meals. Strong stomach, big appetite." },
 }
@@ -1273,10 +1273,10 @@ function S.pockets(screen)
         table.insert(rows, W.note(T("UI_RVFCreator_pocketsOff", "Starting pocket contents are switched off in this world's sandbox options.")))
         return rows
     end
-    local limit = K.option("PocketWeight", 1.0)
+    local limit = K.option("PocketWeight", 0.5)
     table.insert(rows, W.bars({ { name = T("UI_RVFCreator_weight", "Weight"), level = St.pocketWeight(), colour = col.accent } }, limit))
     table.insert(rows, W.note(T("UI_RVFCreator_pocketsNote", "Small things you start with: %1 of %2 weight used. Each item can weigh up to %3. Search to add more.",
-        string.format("%.2f", St.pocketWeight()), string.format("%.2f", limit), string.format("%.2f", K.option("PocketItemWeight", 0.5)))))
+        string.format("%.2f", St.pocketWeight()), string.format("%.2f", limit), string.format("%.2f", K.option("PocketItemWeight", 0.3)))))
     local chosen = St.pocketList()
     if #chosen > 0 then
         local tiles = {}
