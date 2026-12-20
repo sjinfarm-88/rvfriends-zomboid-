@@ -605,6 +605,7 @@ local MARK_COLOURS = {
     { r = 0.1, g = 0.1, b = 0.12 }, { r = 0.55, g = 0.15, b = 0.15 }, { r = 0.95, g = 0.95, b = 0.95 },
 }
 local AGELESS = { highelf = true, woodelf = true, darkelf = true }
+S.AGELESS = AGELESS
 
 function S.ageMax()
     local h = M.heritage()
@@ -621,68 +622,84 @@ local function previewBase()
     return Fc.faceTexture(Fc.usingFace() and Fc.get("face") or 1)
 end
 
-local function detailTiles(screen, field, names, texName, tint, textureOf, max)
+function S.creatorFaceEditor(screen)
     local Fc = C.Face
-    local base = previewBase()
-    local try = tryVia(function() return Fc.get(field) end, function(v) Fc.setDetail(field, v, true) end)
-    local tiles = { { key = field .. ":0", label = T("UI_RVFCreator_none", "nothing"), face = base, picked = (Fc.get(field) or 0) == 0, tryOn = try(0),
-        click = function() Fc.setDetail(field, 0); screen:changed() end } }
+    return {
+        get = function(field) return Fc.get(field) end,
+        set = function(field, value) Fc.setDetail(field, value); screen:changed() end,
+        try = function(field) return tryVia(function() return Fc.get(field) end, function(v) Fc.setDetail(field, v, true) end) end,
+        base = previewBase,
+        tone = function() return C.FaceKit.toneOf(MainScreen.instance.desc:getHumanVisual()) + 1 end,
+        ageMax = S.ageMax,
+    }
+end
+
+local function detailTiles(ed, field, names, texName, tint, textureOf, max)
+    local base = ed.base()
+    local try = ed.try and ed.try(field)
+    local tiles = { { key = field .. ":0", label = T("UI_RVFCreator_none", "nothing"), face = base, picked = (ed.get(field) or 0) == 0, tryOn = try and try(0),
+        click = function() ed.set(field, 0) end } }
     for i, name in ipairs(names) do
         if not max or i <= max then
             table.insert(tiles, { key = field .. ":" .. i, label = T("UI_RVFCreator_detail_" .. name, name), face = base,
-                layers = { { tex = detailTexture(texName, textureOf and textureOf(i) or i), tint = tint } }, picked = Fc.get(field) == i, tryOn = try(i),
-                click = function() Fc.setDetail(field, i); screen:changed() end })
+                layers = { { tex = detailTexture(texName, textureOf and textureOf(i) or i), tint = tint } }, picked = ed.get(field) == i, tryOn = try and try(i),
+                click = function() ed.set(field, i) end })
         end
     end
     return W.grid(tiles, 92, 112)
 end
 
-local function detailColours(screen, field, list)
-    local Fc = C.Face
+local function detailColours(ed, field, list)
     local d
     for _, x in ipairs(C.FaceKit.DETAILS) do if x.colour == field then d = x end end
-    local now = Fc.get(field) or (d and d.default)
-    local tryC = tryVia(function() return Fc.get(field) end, function(c) Fc.setDetail(field, c, true) end)
-    return colourTiles(screen, list, now, function(c) Fc.setDetail(field, c) end, field .. ":", tryC)
+    local now = ed.get(field) or (d and d.default)
+    local try = ed.try and ed.try(field)
+    local tiles = {}
+    for i, c in ipairs(list) do
+        table.insert(tiles, { key = field .. ":" .. i, colour = c, picked = now ~= nil and math.abs(c.r - now.r) < 0.02 and math.abs(c.g - now.g) < 0.02
+            and math.abs(c.b - now.b) < 0.02, tryOn = try and try(c), click = function() ed.set(field, c) end })
+    end
+    return W.grid(tiles, 34, 34)
 end
 
-function S.faceDetails(screen)
-    local Fc = C.Face
+function S.faceDetails(screen, ed)
+    ed = ed or S.creatorFaceEditor(screen)
     local FK = C.FaceKit
     local rows = { W.note(T("UI_RVFCreator_detailsNote", "Lines, freckles, moles and scars over any face, ours or from More faces.")) }
-    local ageTint = FK.AGE_TINTS[FK.toneOf(MainScreen.instance.desc:getHumanVisual()) + 1]
-    table.insert(rows, W.header(T("UI_RVFCreator_age", "Age"), S.ageMax() < #FK.AGES and T("UI_RVFCreator_agelessElves", "Elves don't show their years") or nil))
-    table.insert(rows, detailTiles(screen, "age", FK.AGES, "Age", ageTint, nil, S.ageMax()))
+    local ageTint = FK.AGE_TINTS[ed.tone()]
+    local ageMax = ed.ageMax()
+    table.insert(rows, W.header(T("UI_RVFCreator_age", "Age"), ageMax < #FK.AGES and T("UI_RVFCreator_agelessElves", "Elves don't show their years") or nil))
+    table.insert(rows, detailTiles(ed, "age", FK.AGES, "Age", ageTint, nil, ageMax))
 
     table.insert(rows, W.header(T("UI_RVFCreator_freckles", "Freckles")))
-    local spread = Fc.get("freckleSpread") or 0
+    local spread = ed.get("freckleSpread") or 0
     local chips = {}
     for i, o in ipairs({ { "UI_RVFCreator_frecklesCentre", "Nose and cheeks" }, { "UI_RVFCreator_frecklesAll", "Whole face" } }) do
         table.insert(chips, { key = "frspread:" .. i, label = T(o[1], o[2]), on = spread == i - 1,
-            click = function() Fc.setDetail("freckleSpread", i - 1); screen:changed() end })
+            click = function() ed.set("freckleSpread", i - 1) end })
     end
     table.insert(rows, W.chips(chips))
-    local frTint = Fc.get("freckleColour") or FRECKLE_COLOURS[2]
-    table.insert(rows, detailTiles(screen, "freckles", FK.FRECKLES, "Freckles", frTint, function(i) return (i - 1) * 2 + spread + 1 end))
-    if (Fc.get("freckles") or 0) > 0 then table.insert(rows, detailColours(screen, "freckleColour", FRECKLE_COLOURS)) end
+    local frTint = ed.get("freckleColour") or FRECKLE_COLOURS[2]
+    table.insert(rows, detailTiles(ed, "freckles", FK.FRECKLES, "Freckles", frTint, function(i) return (i - 1) * 2 + spread + 1 end))
+    if (ed.get("freckles") or 0) > 0 then table.insert(rows, detailColours(ed, "freckleColour", FRECKLE_COLOURS)) end
 
     table.insert(rows, W.header(T("UI_RVFCreator_moles", "Moles")))
-    table.insert(rows, detailTiles(screen, "moles", FK.MOLES, "Moles", FK.MOLE_TINT))
+    table.insert(rows, detailTiles(ed, "moles", FK.MOLES, "Moles", FK.MOLE_TINT))
 
-    local scTint = Fc.get("scarColour") or SCAR_COLOURS[2]
+    local scTint = ed.get("scarColour") or SCAR_COLOURS[2]
     table.insert(rows, W.header(T("UI_RVFCreator_scar1", "Scar")))
-    table.insert(rows, detailTiles(screen, "scarA", FK.SCARS, "Scar", scTint))
-    if (Fc.get("scarA") or 0) > 0 then
+    table.insert(rows, detailTiles(ed, "scarA", FK.SCARS, "Scar", scTint))
+    if (ed.get("scarA") or 0) > 0 then
         table.insert(rows, W.header(T("UI_RVFCreator_scar2", "Second scar")))
-        table.insert(rows, detailTiles(screen, "scarB", FK.SCARS, "Scar", scTint))
+        table.insert(rows, detailTiles(ed, "scarB", FK.SCARS, "Scar", scTint))
         table.insert(rows, W.header(T("UI_RVFCreator_scarColour", "Scar colour"), T("UI_RVFCreator_scarColourTip", "Fresh, healing, healed, then darker for darker skin")))
-        table.insert(rows, detailColours(screen, "scarColour", SCAR_COLOURS))
+        table.insert(rows, detailColours(ed, "scarColour", SCAR_COLOURS))
     end
     return rows
 end
 
-function S.makeup(screen)
-    local Fc = C.Face
+function S.makeup(screen, ed)
+    ed = ed or S.creatorFaceEditor(screen)
     local FK = C.FaceKit
     local rows = { W.note(T("UI_RVFCreator_makeupNote", "Any colour, three strengths. The game's own makeup at a mirror still works on top.")) }
     for _, o in ipairs({ { "liner", "Liner", "UI_RVFCreator_liner", "Eyeliner" }, { "shadow", "Shadow", "UI_RVFCreator_shadow", "Eye shadow" },
@@ -691,12 +708,12 @@ function S.makeup(screen)
         local colourField = field .. "Colour"
         local list = MAKEUP_COLOURS[field]
         table.insert(rows, W.header(T(o[3], o[4])))
-        table.insert(rows, detailTiles(screen, field, FK.STRENGTHS, tex, Fc.get(colourField) or list[1]))
-        if (Fc.get(field) or 0) > 0 then table.insert(rows, detailColours(screen, colourField, list)) end
+        table.insert(rows, detailTiles(ed, field, FK.STRENGTHS, tex, ed.get(colourField) or list[1]))
+        if (ed.get(field) or 0) > 0 then table.insert(rows, detailColours(ed, colourField, list)) end
     end
     table.insert(rows, W.header(T("UI_RVFCreator_marks", "Face marks"), T("UI_RVFCreator_marksTip", "Designs from each lineage, worn by anyone")))
-    table.insert(rows, detailTiles(screen, "mark", FK.MARKS, "Mark", Fc.get("markColour") or MARK_COLOURS[1]))
-    if (Fc.get("mark") or 0) > 0 then table.insert(rows, detailColours(screen, "markColour", MARK_COLOURS)) end
+    table.insert(rows, detailTiles(ed, "mark", FK.MARKS, "Mark", ed.get("markColour") or MARK_COLOURS[1]))
+    if (ed.get("mark") or 0) > 0 then table.insert(rows, detailColours(ed, "markColour", MARK_COLOURS)) end
     return rows
 end
 

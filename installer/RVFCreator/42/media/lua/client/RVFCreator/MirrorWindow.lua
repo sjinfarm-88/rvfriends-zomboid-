@@ -7,6 +7,7 @@ require "RVFCreator/Looks"
 require "RVFCreator/Mirror"
 require "RVFCreator/Face"
 require "RVFCreator/FaceKit"
+require "RVFCreator/Sections"
 
 local C = RVFCreator
 local D = C.Draw
@@ -31,6 +32,8 @@ MirrorWindow.TABS = {
     { id = "beard", label = "UI_RVFCreator_mirrorTab_beard", fallback = "Beard", male = true },
     { id = "colour", label = "UI_RVFCreator_mirrorTab_colour", fallback = "Colour" },
     { id = "kit", label = "UI_RVFCreator_ourFaces", fallback = "Our faces" },
+    { id = "skin", label = "UI_RVFCreator_skinDetails", fallback = "Lines and scars" },
+    { id = "makeup", label = "UI_RVFCreator_makeupTab", fallback = "Makeup and marks" },
     { id = "face", label = "UI_RVFCreator_mirrorTab_face", fallback = "Face", spncc = true },
     { id = "details", label = "UI_RVFCreator_mirrorTab_markings", fallback = "Markings", spncc = true },
     { id = "body", label = "UI_RVFCreator_buildTitle", fallback = "Build", builds = true },
@@ -340,7 +343,7 @@ end
 
 function MirrorWindow:pickKit(field, value)
     local look = self:kitLook()
-    if look.face == 0 and field ~= "face" then return end
+    if look.face == 0 and (field == "brows" or field == "eyes") then return end
     look[field] = value
     if field == "face" and value > 0 and not look.eyeL then
         local e = FK.EYE_COLOURS[2]
@@ -351,7 +354,25 @@ function MirrorWindow:pickKit(field, value)
         look.browColour = { r = hair.r * 0.85, g = hair.g * 0.85, b = hair.b * 0.85 }
     end
     if field == "eyes" then look.eyeL = value; look.eyeR = value end
-    self:pick("kit", Fc.encode(look))
+    self:pick("kit", FK.isEmpty(look) and "" or Fc.encode(look))
+end
+
+function MirrorWindow:faceEditor()
+    local female = self.player:isFemale()
+    local tone = FK.toneOf(self.player:getHumanVisual()) + 1
+    return {
+        get = function(field) return self:kitLook()[field] end,
+        set = function(field, value) self:pickKit(field, value) end,
+        base = function()
+            local face = self:kitLook().face
+            return Fc.faceTexture(face > 0 and face or 1, female, tone)
+        end,
+        tone = function() return tone end,
+        ageMax = function()
+            local rec = RVFBody and RVFBody.Client and RVFBody.Client.get and RVFBody.Client.get(self.player)
+            return rec and C.Sections.AGELESS[rec.heritage] and 1 or #FK.AGES
+        end,
+    }
 end
 
 function MirrorWindow:kitRows()
@@ -359,7 +380,7 @@ function MirrorWindow:kitRows()
     local tone = FK.toneOf(self.player:getHumanVisual()) + 1
     local look = self:kitLook()
     local rows = { W.note(T("UI_RVFCreator_kitNote", "Our own faces, drawn to match the game's look and your skin tone. Picking one takes off the face from the other tab.")) }
-    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", picked = look.face == 0, click = function() self:pick("kit", "") end } }
+    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", picked = look.face == 0, click = function() self:pickKit("face", 0) end } }
     for i, name in ipairs(female and FK.FACES.F or FK.FACES.M) do
         table.insert(tiles, { key = "kitface:" .. i, label = T("UI_RVFCreator_kitFace_" .. name, name), face = Fc.faceTexture(i, female, tone), backing = col.row,
             picked = look.face == i, click = function() self:pickKit("face", i) end })
@@ -424,6 +445,8 @@ function MirrorWindow:rebuild()
         kit = function() return self:kitRows() end,
         face = function() return self:faceRows() end,
         details = function() return self:detailRows() end,
+        skin = function() return C.Sections.faceDetails(self, self:faceEditor()) end,
+        makeup = function() return C.Sections.makeup(self, self:faceEditor()) end,
         body = function() return self:bodyRows() end,
     }
     local ok, rows = pcall(build[self.tab])
