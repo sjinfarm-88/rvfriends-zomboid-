@@ -296,7 +296,11 @@ panel:prerender()
 G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
 G.same(panel.avatar.visible, true, "and shows on a wide screen")
 G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
-G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the Hands slot")
+G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the right hand slot")
+G.same(G.drawn:find("|Left hand", 1, true) ~= nil, true, "the off hand has its own slot")
+local headSlot
+for _, slot in ipairs(RVFUI.Inventory.Gear.slots) do if slot.id == "head" then headSlot = slot end end
+G.same(panel:gearLine(headSlot), "Head: Cap   (drag it to a bag to take it off)", "hovering a slot lists what you wear there")
 local heads = {}
 for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
 G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
@@ -490,6 +494,32 @@ end
 G.drawn = ""
 panel:prerender()
 G.same(G.drawn:find("|Looking at Floor", 1, true) ~= nil, true, "a line says what you're looking at")
+
+panel.view = "grid"
+panel:rebuild(false)
+G.drawn = ""
+panel:prerender()
+local tiles, tileTop = 0, {}
+for _, h in ipairs(panel.hits) do
+    if h.kind == "row" and h.data.side == "near" and h.data.entry.container == fridge then
+        tiles = tiles + 1
+        tileTop[h.y] = true
+    end
+end
+local tileRows = 0
+for _ in pairs(tileTop) do tileRows = tileRows + 1 end
+G.same(tiles, 3, "grid view shows one tile per stack")
+G.same(tileRows, 1, "side by side")
+G.same(G.drawn:find("|View: grid", 1, true) ~= nil, true, "the view button says which view is on")
+local gl = panel.sides.near.listRect
+G.mouseX, G.mouseY = gl.x + gl.w - 2, gl.y + gl.h - 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.mouseX, G.mouseY = gl.x + 1, gl.y + 1
+panel:onMouseMove(-1, -1)
+panel:onMouseUp(G.mouseX, G.mouseY)
+G.same(panel:selectionCount("near"), #panel.sides.near.rows, "boxing tiles picks them too")
+panel.sides.near.selected = {}
+panel.view = "list"
 
 local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
 narrow.rvf = panel.rvf

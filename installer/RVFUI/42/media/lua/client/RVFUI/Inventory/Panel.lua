@@ -31,6 +31,7 @@ function Panel:new(x, y, w, h, player)
     o.category = "all"
     o.search = ""
     o.sortIndex = 1
+    o.view = "list"
     o.sides = {
         near = { scroll = 0, selected = {}, rows = {}, lines = {}, entries = {}, collapsed = {}, title = "Nearby" },
         you = { scroll = 0, selected = {}, rows = {}, lines = {}, entries = {}, collapsed = {}, title = "Your bags" },
@@ -139,7 +140,7 @@ function Panel:rebuild(refreshPages)
     for _, c in ipairs(Model.categories) do
         self.counts[c.id] = (self.sides.near.counts[c.id] or 0) + (self.sides.you.counts[c.id] or 0)
     end
-    self.gear = Gear.read(self.player)
+    self.gear, self.layers = Gear.read(self.player)
     self.hotbarSlots, self.hotbar = Gear.hotbar(self.player)
     self.lastRebuild = getTimestampMs()
 end
@@ -156,9 +157,10 @@ end
 
 function Panel:scrollTo(side, container)
     local s = self.sides[side]
-    for i, line in ipairs(s.lines) do
-        if line.head and line.entry.container == container then
-            s.scroll = (i - 1) * self.rowH
+    local r = s.listRect
+    for _, v in ipairs(self:visual(side, r and r.w or self.width / 2)) do
+        if v.line and v.line.head and v.entry.container == container then
+            s.scroll = v.top
             return
         end
     end
@@ -222,6 +224,7 @@ function Panel:drawTopBar()
         { "Put loose in", "storeAll" },
         { "Take all", "takeAll" },
         { Model.sortTitles[Model.sortModes[self.sortIndex]], "sort" },
+        { self.view == "grid" and "View: grid" or "View: list", "view" },
     }
     for _, l in ipairs(labels) do
         local w = Theme.textWidth(l[1]) + 20
@@ -379,9 +382,19 @@ function Panel:lassoSelect()
     local top, bottom = math.min(l.y0, l.y1), math.max(l.y0, l.y1)
     local picked = {}
     for k in pairs(l.base) do picked[k] = true end
-    for i, line in ipairs(s.lines) do
-        local ry = r.y + (i - 1) * self.rowH - s.scroll
-        if not line.head and ry + self.rowH > top and ry < bottom then picked[line.group.key] = true end
+    local left, right = math.min(l.x0, l.x1), math.max(l.x0, l.x1)
+    for _, v in ipairs(self:visual(l.side, r.w)) do
+        local ry = r.y + v.top - s.scroll
+        if ry + v.h > top and ry < bottom then
+            if v.line and not v.line.head then
+                picked[v.line.group.key] = true
+            elseif v.tiles then
+                for j, g in ipairs(v.tiles) do
+                    local tx, _, size = self:tileRect(v, j, r.x)
+                    if tx + size > left and tx < right then picked[g.key] = true end
+                end
+            end
+        end
     end
     s.selected = picked
 end
@@ -498,25 +511,95 @@ function Panel:drawBadges(g, right, y, limit)
     return right
 end
 
+local TILE_GAP = 4
+
+function Panel:tileSize()
+    return self.rowH * 2 + 8
+end
+
+function Panel:visual(side, w)
+    local s = self.sides[side]
+    if s.vis and s.visLines == s.lines and s.visW == w and s.visView == self.view then return s.vis end
+    local vis, top = {}, 0
+    local rowH = self.rowH
+    local tile = self:tileSize()
+    local perRow = math.max(1, math.floor((w + TILE_GAP) / (tile + TILE_GAP)))
+    local open
+    for _, line in ipairs(s.lines) do
+        if line.head or self.view ~= "grid" then
+            open = nil
+            table.insert(vis, { line = line, entry = line.entry, top = top, h = rowH })
+            top = top + rowH
+        else
+            if not open or #open.tiles >= perRow then
+                open = { tiles = {}, entry = line.entry, top = top + 2, h = tile + TILE_GAP }
+                table.insert(vis, open)
+                top = top + open.h
+            end
+            table.insert(open.tiles, line.group)
+        end
+    end
+    s.vis, s.visLines, s.visW, s.visView, s.visH = vis, s.lines, w, self.view, top
+    return vis
+end
+
+function Panel:tileRect(v, j, x)
+    local tile = self:tileSize()
+    return x + (j - 1) * (tile + TILE_GAP), v.top, tile, tile
+end
+
+function Panel:drawTile(side, g, x, y, size, mx, my, clip)
+    local s = self.sides[side]
+    local over = mx >= x and mx < x + size and my >= y and my < y + size and my >= clip.y and my < clip.y + clip.h
+    if over then self.hover = g end
+    local bg = s.selected[g.key] and C.select or C.row
+    self:drawRect(x, y, size, size, over and 1 or 0.9, bg.r, bg.g, bg.b)
+    local cc = Theme.category[g.category] or C.dim
+    self:drawRect(x, y + size - 3, size, 3, 1, cc.r, cc.g, cc.b)
+    local icon = g.first:getTex()
+    if icon then self:drawTextureScaledAspect(icon, x + 8, y + 6, size - 16, size - 16, 1, 1, 1, 1) end
+    if #g.items > 1 then Theme.textRight(self, "x" .. #g.items, x + size - 3, y + size - self.fontH - 3, C.text) end
+    local tag = g.tags and g.tags[1]
+    if tag then
+        local c = tag.kind == "warn" and C.warn or (Theme.category[tag.kind] or C.dim)
+        self:drawRect(x + 2, y + 2, Theme.textWidth(tag.text) + 6, self.fontH, 0.8, c.r, c.g, c.b)
+        Theme.text(self, tag.text, x + 5, y + 2, C.text)
+    end
+    if g.condition then self:meter(x + 4, y + size - 8, g.condition, g.condition < 0.35 and C.warn or C.good) end
+    if g.favorite then
+        local star = Theme.texture(Theme.tex.star)
+        if star then self:drawTextureScaledAspect(star, x + size - 14, y + 2, 12, 12, 1, 1, 1, 1) end
+    end
+end
+
 function Panel:drawLines(side, x, y, w, h)
     local s = self.sides[side]
-    local rowH = self.rowH
-    s.scroll = math.max(0, math.min(s.scroll, #s.lines * rowH - h))
+    local vis = self:visual(side, w)
+    s.scroll = math.max(0, math.min(s.scroll, s.visH - h))
     s.listRect = { x = x, y = y, w = w, h = h }
     self:setStencilRect(x, y, w, h)
-    local first = math.floor(s.scroll / rowH) + 1
-    local last = math.min(#s.lines, first + math.ceil(h / rowH) + 1)
     local mx, my = self:getMouseX(), self:getMouseY()
-    for i = first, last do
-        local line = s.lines[i]
-        local ry = y + (i - 1) * rowH - s.scroll
-        local top, bottom = math.max(ry, y), math.min(ry + rowH, y + h)
-        if line.head then
-            self:drawHead(side, line, x, ry, w)
-            self:hit("head", x, top, w, bottom - top, { side = side, entry = line.entry })
-        else
-            local starX = self:drawRow(side, line, x, ry, w, mx, my, y, h)
-            self:hit("row", x, top, w, bottom - top, { side = side, group = line.group, entry = line.entry, starX = starX })
+    for _, v in ipairs(vis) do
+        local ry = y + v.top - s.scroll
+        if ry + v.h > y and ry < y + h then
+            local top, bottom = math.max(ry, y), math.min(ry + v.h, y + h)
+            local line = v.line
+            if line and line.head then
+                self:drawHead(side, line, x, ry, w)
+                self:hit("head", x, top, w, bottom - top, { side = side, entry = line.entry })
+            elseif line then
+                local starX = self:drawRow(side, line, x, ry, w, mx, my, y, h)
+                self:hit("row", x, top, w, bottom - top, { side = side, group = line.group, entry = line.entry, starX = starX })
+            else
+                for j, g in ipairs(v.tiles) do
+                    local tx, _, size = self:tileRect(v, j, x)
+                    self:drawTile(side, g, tx, ry, size, mx, my, s.listRect)
+                    local tTop, tBottom = math.max(ry, y), math.min(ry + size, y + h)
+                    if tBottom > tTop then
+                        self:hit("row", tx, tTop, size, tBottom - tTop, { side = side, group = g, entry = v.entry, starX = -100 })
+                    end
+                end
+            end
         end
     end
     self:clearStencilRect()
@@ -534,23 +617,38 @@ end
 function Panel:outlineSection(side, entry, x, y, w, h)
     local s = self.sides[side]
     local from, to
-    for i, line in ipairs(s.lines) do
-        if line.entry == entry then
-            from = from or i
-            to = i
+    for _, v in ipairs(s.vis or {}) do
+        if v.entry == entry then
+            from = from or v.top
+            to = v.top + v.h
         end
     end
     if not from then return end
-    local top = math.max(y, y + (from - 1) * self.rowH - s.scroll)
-    local bottom = math.min(y + h, y + to * self.rowH - s.scroll)
+    local top = math.max(y, y + from - s.scroll)
+    local bottom = math.min(y + h, y + to - s.scroll)
     if bottom > top then self:drawRectBorder(x, top, w, bottom - top, 1, C.accent.r, C.accent.g, C.accent.b) end
+end
+
+function Panel:gearNote(slot, item)
+    local layers = self.layers and self.layers[slot.id] or {}
+    if #layers > 1 then return "+" .. (#layers - 1) end
+    if slot.held and item then
+        if slot.held == "secondary" and item == self.player:getPrimaryHandItem() then return "both hands" end
+        local info = UI.Hotbar and UI.Hotbar.weaponInfo(item)
+        if info then return info.jammed and "jammed" or info.rounds end
+    end
+    return nil
 end
 
 function Panel:drawGearSlot(slot, x, y, w, h)
     local item = self.gear[slot.id]
-    self:drawRect(x, y, w, h, 0.9, C.row.r, C.row.g, C.row.b)
+    local over = self:hitIsUnderMouse(x, y, w, h)
+    if over then self.hoverGear = slot end
+    self:drawRect(x, y, w, h, over and 1 or 0.9, C.row.r, C.row.g, C.row.b)
     self:drawRectBorder(x, y, w, h, 0.5, C.faint.r, C.faint.g, C.faint.b)
     Theme.text(self, slot.title, x + 6, y + 3, C.faint)
+    local note = self:gearNote(slot, item)
+    if note then Theme.textRight(self, note, x + w - 5, y + 3, C.accent) end
     local name = item and item:getDisplayName() or "-"
     Theme.text(self, Theme.fit(name, w - 10), x + 6, y + 3 + self.fontH, item and C.text or C.faint)
     self:dropGlow(x, y, w, h)
@@ -623,8 +721,19 @@ function Panel:drawFigure(x, y, w, bottom)
     self:drawHotbar(ix, areaBottom + 4, iw)
 end
 
+function Panel:gearLine(slot)
+    local names = {}
+    for _, item in ipairs(self.layers and self.layers[slot.id] or {}) do table.insert(names, item:getDisplayName()) end
+    if #names == 0 then return slot.title .. ": nothing. Drop an item here to put it on" end
+    return slot.title .. ": " .. table.concat(names, ", ") .. "   (drag it to a bag to take it off)"
+end
+
 function Panel:drawFooter(y)
     local g = self.hover
+    if not g and self.hoverGear then
+        Theme.text(self, Theme.fit(self:gearLine(self.hoverGear), self.width), 0, y, C.text)
+        return
+    end
     local text = "Drag from empty space to pick many, Shift+click adds one, Ctrl+A all  |  Ctrl+drag: how many  |  R take all  T put loose away  Q stack into nearby  . loot bag  |  Alt+click equips"
     if g then
         local item = g.first
@@ -648,6 +757,7 @@ end
 function Panel:prerender()
     self.hits = {}
     self.hover = nil
+    self.hoverGear = nil
     local y = self:drawTopBar()
     y = self:drawTabs(y)
     y = self:drawContext(y)
@@ -897,6 +1007,8 @@ function Panel:onMouseDown(x, y)
         local c = h.data.entry.container
         s.collapsed[c] = not s.collapsed[c] or nil
         self:rebuild(false)
+    elseif h.kind == "view" then
+        self.view = self.view == "grid" and "list" or "grid"
     elseif h.kind == "sort" then
         self.sortIndex = self.sortIndex % #Model.sortModes + 1
         self:rebuild(false)
