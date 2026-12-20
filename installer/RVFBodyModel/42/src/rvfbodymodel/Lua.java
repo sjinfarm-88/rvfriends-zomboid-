@@ -26,4 +26,19 @@ public final class Lua {
     public static String shown(String username) {
         return Bodies.shownFor(username);
     }
+
+    @LuaMethod(name = "RVFBodyModel_setHeight", global = true)
+    public static float setHeight(String username, float height) {
+        return Heights.set(username, height);
+    }
+
+    @LuaMethod(name = "RVFBodyModel_height", global = true)
+    public static float height(String username) {
+        return Heights.get(username);
+    }
+
+    @LuaMethod(name = "RVFBodyModel_previewHeight", global = true)
+    public static void previewHeight(zombie.core.skinnedmodel.animation.AnimationPlayer skeleton, float height) {
+        Heights.preview(skeleton, height);
+    }
 }

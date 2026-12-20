@@ -22,6 +22,27 @@ local function isElf(player)
     return h and h.elven == true and rec.heritage ~= "halfelf"
 end
 
+M.HEIGHTS = {
+    human = { min = 95, max = 105, default = 100 },
+    halfelf = { min = 97, max = 107, default = 102 },
+    highelf = { min = 103, max = 110, default = 106 },
+    woodelf = { min = 94, max = 101, default = 97 },
+    darkelf = { min = 98, max = 105, default = 101 },
+}
+
+function M.heightRange(heritage)
+    return M.HEIGHTS[heritage] or M.HEIGHTS.human
+end
+
+function M.heightFor(player)
+    local client = RVFBody and RVFBody.Client
+    local rec = client and client.get and client.get(player)
+    local range = M.heightRange(rec and rec.heritage)
+    local picked = tonumber(rec and rec.look and rec.look.height)
+    if not picked then return range.default end
+    return math.max(range.min, math.min(range.max, picked))
+end
+
 function M.bodyFor(player)
     local picked = pickedBody(player)
     if picked then
@@ -41,6 +62,7 @@ function M.apply(player)
     local visual = player:getHumanVisual()
     if changed or (model and visual:getModel() ~= model) then visual:setForceModel(model) end
     if changed then player:resetModelNextFrame() end
+    if RVFBodyModel_setHeight then RVFBodyModel_setHeight(player:getUsername(), M.heightFor(player) / 100) end
 end
 
 local function each(fn)
