@@ -13,6 +13,7 @@ public final class Bodies {
     private static final Map<String, String> shownByPlayer = new ConcurrentHashMap<>();
     private static final Map<String, Model> loaded = new ConcurrentHashMap<>();
     private static final Map<Model, Map<String, Float>> girthByModel = new ConcurrentHashMap<>();
+    private static final Map<Model, String> bodyByModel = new ConcurrentHashMap<>();
 
     private Bodies() {
     }
@@ -61,10 +62,15 @@ public final class Bodies {
         model = ModelManager.instance.getLoadedModel(SCRIPT_PREFIX + body);
         if (model != null) {
             loaded.put(body, model);
+            bodyByModel.put(model, body);
             Map<String, Float> girth = Girth.forBody(body);
             if (girth != null) girthByModel.put(model, girth);
         }
         return model;
+    }
+
+    public static String bodyOf(Model model) {
+        return model == null ? null : bodyByModel.get(model);
     }
 
     public static Map<String, Float> girthOf(Model model) {
