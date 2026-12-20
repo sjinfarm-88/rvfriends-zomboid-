@@ -204,6 +204,13 @@ check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: glasses stop it")
 D.worn = { { loc = "rvfbody:cloak", getFullType = function() return "RVFBody.ElvenCloakHood" end } }
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: the elven hood shades the eyes")
+D.worn = { { loc = "rvfbody:cloak", getFullType = function() return "RVFBody.ElvenCloakHoodDark" end } }
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: a dark elf's own hood shades the eyes too")
+D.worn = { { loc = "rvfbody:cloak", getFullType = function() return "RVFBody.ElvenCloakDark" end } }
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.2) < 1e-9, "Sun-sore: a cloak with the hood down gives no shade")
+D.stats.UNHAPPINESS = 0.1
 daylight = 0.5; D.worn = {}
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: dim light is fine")
@@ -577,10 +584,12 @@ e1.genes.level = 5
 B.Server.grantLore(E1, e1)
 check(E1.recipes.RVF_ForgeElvenLongsword and E1.recipes.RVF_ForgeElvenGlaive and E1.recipes.RVF_ForgeMoonsteel and Fletcher.taught["ari:elven_eye"] and not Fletcher.taught["ari:elven_hush"], "a level 5 elf forges longswords and has the elven eye")
 check(E1.recipes.RVF_SewElvenCloak and E1.recipes.RVF_ForgeElvenMail, "a level 5 elf sews the cloak and forges moonsteel mail")
+check(E1.recipes.RVF_SewElvenRobe, "a level 5 elf sews the battle robe")
 local E2, e2 = elf("hal", "halfelf", 3)
 B.Server.grantLore(E2, e2)
 check(Fletcher.taught["hal:elven_eye"] and not E2.recipes.RVF_ForgeMoonsteel and not E2.recipes.RVF_ForgeElvenLongsword, "a level 3 half-elf has the elven eye but no forging yet")
 check(E2.recipes.RVF_SewElvenCloak and not E2.recipes.RVF_ForgeElvenMail, "a level 3 half-elf sews the cloak but forges no mail")
+check(not E2.recipes.RVF_SewElvenRobe, "a half-elf sews no battle robe before level 4")
 local E3, e3 = elf("hum", "human", 10)
 B.Server.grantLore(E3, e3)
 check(next(E3.recipes) == nil, "humans learn no elven lore")
@@ -723,7 +732,79 @@ for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+)
 end
 check(clothingCount == 30 and missing == nil, "30 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
 local guids = io.open(ROOT .. "/media/fileGuidTable.xml"):read("*a")
-check(select(2, guids:gsub("RVFBody_Elven", "")) == 39, "every elven clothing file is in the guid table")
+check(select(2, guids:gsub("RVFBody_Elven", "")) == 42, "every elven clothing file is in the guid table")
+local meshFiles = {}
+for _, folder in ipairs({ "Skinned", "Static" }) do
+    local dir = "models_X/" .. folder .. "/Clothes/"
+    for name in io.popen('ls "' .. ROOT .. "/media/" .. dir .. '"'):lines() do meshFiles[(dir .. name):lower()] = true end
+end
+local emptyModel, lostMesh, files = nil, nil, 0
+for name in guids:gmatch("clothingItems/(RVFBody_Elven%w+)%.xml") do
+    files = files + 1
+    local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a")
+    if x:find("<m_%a+Model></m_") then emptyModel = emptyModel or name end
+    for model in x:gmatch("<m_%a+Model>([^<]+)</m_") do
+        local path = model:gsub("\\", "/"):lower()
+        path = path:find("^media/") and path:sub(7) or ("models_x/" .. path .. ".x")
+        if not meshFiles[path] then lostMesh = lostMesh or (name .. " " .. model) end
+    end
+end
+check(files == 42 and emptyModel == nil, "no elven clothing file names an empty mesh: the game draws nothing when it switches to an empty second mesh"
+    .. (emptyModel and (" (" .. emptyModel .. ")") or ""))
+check(lostMesh == nil, "every mesh an elven clothing file names is in the mod" .. (lostMesh and (": " .. lostMesh) or ""))
+local secondMeshes = 0
+for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+),") do
+    local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. ci .. ".xml"):read("*a")
+    local alt = x:find("<m_AltMaleModel>[^<]+_ALT%.x</m_") and x:find("<m_AltFemaleModel>[^<]+_ALT%.x</m_")
+    if item:find("^ElvenHelm") then
+        if not x:find("m_Alt") then secondMeshes = secondMeshes + 1 end
+    elseif alt then
+        secondMeshes = secondMeshes + 1
+    end
+end
+check(secondMeshes == 30, "plate worn over trousers or a jacket has a roomier second mesh; the helm needs none (" .. secondMeshes .. " of 30)")
+local mailXml = io.open(ROOT .. "/media/clothing/clothingItems/RVFBody_ElvenMailWood.xml"):read("*a")
+local masks = {}
+for m in mailXml:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(masks, m) end
+check(table.concat(masks, ",") == "12,13,14,3,5" and not mailXml:find("m_MasksFolder") and mailXml:find("bob_rvfelvenmail_alt", 1, true),
+    "mail hides chest, waist, belt and arms beneath it, keeps the body's mask layout, and has its skirtless mesh for under jackets")
+for _, name in ipairs({ "RVFBody_ElvenCloak", "RVFBody_ElvenCloakHoodDark", "RVFBody_ElvenRobe", "RVFBody_ElvenRobeWood", "RVFBody_ElvenCuirassDark" }) do
+    local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a")
+    check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true) and not x:find("<m_Masks>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
+end
+
+local order = { "SHIRT", "PANTS", "SWEATER", "PANTS_EXTRA", "JACKET", "CUIRASS", "ZED_DMG" }
+local exclusive, altModel = {}, {}
+local function at(loc) for i, l in ipairs(order) do if l == loc then return i - 1 end end return -1 end
+local fakeGroup = {
+    getOrCreateLocation = function(_, loc) if at(loc) < 0 then table.insert(order, loc) end end,
+    indexOf = function(_, loc) return at(loc) end,
+    moveLocationToIndex = function(_, loc, index)
+        if index < 0 or index >= #order then return end
+        table.insert(order, index + 1, table.remove(order, at(loc) + 1))
+    end,
+    setExclusive = function(_, a, b) exclusive[a .. ">" .. b] = true end,
+    setAltModel = function(_, over, target) altModel[over .. ">" .. target] = true end,
+}
+local savedLocations, savedRequire = ItemBodyLocation, require
+ItemBodyLocation = setmetatable({ get = function(id) return id end }, { __index = function(_, k) return k end })
+BodyLocations = { getGroup = function() return fakeGroup end }
+function require(name) if name ~= "NPCs/BodyLocations" then return savedRequire(name) end end
+dofile(ROOT .. "/media/lua/shared/NPCs/RVFBody_BodyLocations.lua")
+ItemBodyLocation, require = savedLocations, savedRequire
+check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:robe",
+    "mail is layered over shirts, trousers and sweaters and under jackets; cloak and robe go on top (" .. table.concat(order, " ") .. ")")
+check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
+    "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
+check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
+    "the robe replaces long skirts and long coats but goes over trousers")
+local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
+local armourText = io.open(SCRIPTS .. "rvfbody_elven_armour.txt"):read("*a")
+check(registries:find('ItemBodyLocation.register("rvfbody:robe")', 1, true) and armourText:find("item ElvenRobe\n.-BodyLocation = rvfbody:robe,"),
+    "the robe has its own registered body slot")
+check(B.lookType("RVFBody.ElvenRobe", "darkelf") == "RVFBody.ElvenRobeDark" and B.lookType("RVFBody.ElvenRobe", "woodelf") == "RVFBody.ElvenRobeWood"
+    and B.lookType("RVFBody.ElvenRobe", "highelf") == "RVFBody.ElvenRobe"
+    and not B.isGradable(item("RVFBody.ElvenRobe")), "the robe takes its maker's lineage look and has no grade")
 check(B.isGradable(item("RVFBody.ElvenMailDark")) and not B.isGradable(item("RVFBody.ElvenCloakWood")), "lineage mail is graded, cloaks are not")
 local lineageText = io.open(SCRIPTS .. "rvfbody_elven_lineages.txt"):read("*a")
 check(lineageText:find("item ElvenCloakHoodWood\n.-ClothingItemExtra = RVFBody.ElvenCloakWood,") and io.open(ROOT .. "/media/clothing/clothingItems/RVFBody_ElvenMailDark.xml"),
@@ -739,6 +820,22 @@ function instanceItem(ft) return item(ft) end
 B.onElvenSew({ getAllCreatedItems = function() return list({ cl }) end, getCharacter = function() return WS end }, WS)
 instanceItem = oldInstance
 check(#sewBag == 1 and sewBag[1].ft == "RVFBody.ElvenCloakWood" and not sewBag[1].md.rvfGrade, "a wood elf's sewn cloak comes out in the wood look, ungraded")
+
+local function translation(file) return io.open(ROOT .. "/media/lua/shared/Translate/EN/" .. file):read("*a") end
+local names, tips, recipeNames, unnamed = translation("ItemName.json"), translation("Tooltip.json"), translation("Recipes.json"), nil
+for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_elven_plate.txt" }) do
+    local text = io.open(SCRIPTS .. f):read("*a")
+    for it in text:gmatch("\n    item (%w+)\n") do
+        if not names:find('"RVFBody.' .. it .. '"', 1, true) then unnamed = unnamed or it end
+    end
+    for tip in text:gmatch("Tooltip = ([%w_]+),") do
+        if not tips:find('"' .. tip .. '"', 1, true) then unnamed = unnamed or tip end
+    end
+    for r in text:gmatch("craftRecipe ([%w_]+)") do
+        if not recipeNames:find('"' .. r .. '"', 1, true) then unnamed = unnamed or r end
+    end
+end
+check(unnamed == nil, "every elven item, tooltip and recipe has its English text" .. (unnamed and (": " .. unnamed) or ""))
 
 for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_elven_plate.txt", "rvfbody_items.txt" }) do
     local inInputs, bare = false, nil

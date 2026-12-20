@@ -7,6 +7,16 @@
   - The wheel does not open over Viewpoint Interface's hub or the world map
   - New in Options, Mods, RVF Radial: hold time, centre dead zone, and a button to forget picks, pins and hides
   - Fixed: after opening the wheel with its key, your next right click no longer gets swallowed
+2026.12.20.47  RVF Body 1.7.0: elven armour rebuilt to the classic look, new battle robe
+  - You need this update to join: RVF Body 1.7.0 adds the elven battle robe, so server and players must have the same version
+  - Every elven plate piece has a new shape and a new texture: a slim breastplate of narrow lames sweeping to a point under a fanned collar plate, shoulder guards of stacked leaf plates, curved hip plates, slimmer arm and leg plates, and a tall helm with a swept blade crest, cheek guards and a neck guard
+  - High elf and half-elf pieces are now aged gold-bronze over burgundy cloth, wood elf pieces green-bronze, dark elf pieces blackened steel
+  - New: the elven battle robe, a long split robe with scale panels that hangs from the waist to the ankle under the hip plates. Sewn with Tailoring 4 from 4 cotton rolls and thread. Full elves learn it at lore 3, half-elves at 4, and it comes out in the maker's lineage look
+  - Moonsteel mail is rebuilt with a short skirt and a girdle, and it now layers like real mail: over shirts, sweaters and trousers, under jackets and coats
+  - Fixed: the arm, shoulder, leg and chest plates would have disappeared when worn over trousers, sweaters or jackets. Each piece now has a second, roomier shape that the game uses over clothes
+  - Fixed: mail sat on top of everything, so it would have cut holes in armour and bags worn over it
+  - Fixed: the hoods of wood elf and dark elf cloaks did not count as cover for Sun-sore
+  - Still to do: the cloak was cut for the old shoulders and passes through the new shoulder and back plates. Its refit comes next
 2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
   - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)

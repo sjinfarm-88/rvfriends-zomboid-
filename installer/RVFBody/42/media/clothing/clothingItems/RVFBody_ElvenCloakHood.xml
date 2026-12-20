@@ -2,13 +2,12 @@
 <clothingItem>
 	<m_MaleModel>skinned\clothes\bob_rvfelvencloakhood</m_MaleModel>
 	<m_FemaleModel>skinned\clothes\kate_rvfelvencloakhood</m_FemaleModel>
-	<m_AltMaleModel></m_AltMaleModel>
-	<m_AltFemaleModel></m_AltFemaleModel>
 	<m_GUID>2e79e7b0-1db4-48f1-afda-cfaf359d53e7</m_GUID>
 	<m_Static>false</m_Static>
 	<m_AllowRandomHue>false</m_AllowRandomHue>
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
 	<m_HatCategory>nohair</m_HatCategory>
+	<m_MasksFolder>none</m_MasksFolder>
 	<textureChoices>clothes\rvfelven\rvfelvencloak</textureChoices>
 </clothingItem>
