@@ -42,7 +42,7 @@ local function registerSingleShotGuns()
         local fullType = script:getFullName()
         if Guns.isCandidate(script) and not RateOfFire.WeaponProfiles[fullType] then
             local family = Ammo.ItemAmmoFamily[fullType]
-            local gun = family and instanceItem(fullType)
+            local gun = family and Guns.sample(fullType)
             if gun and gun.getFireMode then
                 if firesMoreThanSingle(gun) then
                     unknownAutomatic[#unknownAutomatic + 1] = fullType

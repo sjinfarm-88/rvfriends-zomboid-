@@ -1,4 +1,4 @@
-2026.12.20.57  RVF Creator 2.4.1: fixes from the quality check
+2026.12.20.60  RVF Creator 2.4.1: fixes from the quality check
   - After a death the creator now opens on the respawn screen. Before, it was attached to the hidden main menu, so nothing showed. Not yet tried in a game
   - Picking an eye colour works. The picker called a piece that was never written, and logged an error every frame the mouse sat on a colour
   - Esc and Ctrl+Z reach the creator and the mirror window, so Esc no longer opens the pause menu behind them
@@ -9,6 +9,15 @@
   - A mirror change still finishes if Spongie's face step fails, and skips that step for a character Spongie's never set up
   - After a death, Esc in the creator only goes back: it no longer also opens the pause menu
   - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
+2026.12.20.59  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
+  - Fixed: the wheel could freeze the game when a slice name was too long and ended in a letter like é or a quote like « » ’ (some tsarslib and Vanilla Foods Expanded names)
+  - The wheel does not open over the pause screen in multiplayer
+2026.12.20.57  Our unfinished body model comes off again
+  - Update 2026.12.20.48 carried our new body model (RVF Body Model) for a few minutes by mistake, before it was finished. If the setup put it on your PC then, this update takes it off again. It comes back in a later update once it is done
+2026.12.20.56  RVF Marz 1.6.1: a lighter start and clearer log lines
+  - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
+  - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
+  - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
 2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so

@@ -60,7 +60,7 @@ $RENAMED_LOCAL_MODS = [ordered]@{
     RVFGunBalance = 'RVFMarz'; RVFGunTooltips = 'RVFMarz'
     RVFriendsCompat = 'RVFCompat'; RVFriendsWiperMenu = 'RVFWiperMenu'; RVFriendsPDA = 'RVFPDA'
 }
-$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace') + @($RENAMED_LOCAL_MODS.Keys)
+$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace', 'RVFBodyModel') + @($RENAMED_LOCAL_MODS.Keys)
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 

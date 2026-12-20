@@ -83,6 +83,7 @@ local Bayonet = { BayonetMountableWeapons = { ["Base.Pistol"] = { ["MarzGuns.M9_
 local modules = { ["MarzWeapons/ItemTooltipsTable"] = tooltips, ["WeaponSystems/Utils/Ammo"] = Ammo,
     ["WeaponSystems/Utils/Bayonet"] = Bayonet }
 function require(name) return modules[name] end
+modules["RVFMarz/Guns"] = dofile(MOD .. "shared/RVFMarz/Guns.lua")
 
 dofile(MOD .. "shared/RVFMarz_FireMode.lua")
 G.same(byName["Base.GFF_127Pistol"].spec.fireMode, "Single", "a Fallout pistol with no fire mode gets Single")

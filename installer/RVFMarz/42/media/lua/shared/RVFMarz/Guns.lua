@@ -224,6 +224,22 @@ function Guns.modActive(fullType)
     return false
 end
 
+local samples = {}
+function Guns.sample(fullType)
+    if samples[fullType] == nil then samples[fullType] = instanceItem(fullType) or false end
+    return samples[fullType] or nil
+end
+
+function Guns.applyAttachments(GoMAttachments, done, count)
+    local ok, err = true, nil
+    if type(GoMAttachments.apply) == "function" then ok, err = pcall(GoMAttachments.apply) end
+    if ok then
+        print("[RVFMarz] " .. done .. count)
+    else
+        print("[RVFMarz] Guns of Tien could not apply the attachment tables: " .. tostring(err))
+    end
+end
+
 function Guns.isCandidate(script)
     return script:isRanged() and not Guns.NATIVE_MODULES[script:getModuleName()]
 end
