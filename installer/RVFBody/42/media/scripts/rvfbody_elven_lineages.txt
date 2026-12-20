@@ -550,4 +550,130 @@ module RVFBody
         AttachSound = LongSpearAttach,
         DetachSound = LongSpearDetach,
     }
+
+    item ElvenMailWood
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenMailWood,
+        Tooltip = Tooltip_RVFBody_ElvenMail,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:mail,
+        ClothingItem = RVFBody_ElvenMailWood,
+        CanHaveHoles = false,
+        BiteDefense = 80,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.98,
+        DiscomfortModifier = 0.08,
+        Insulation = 0.1,
+        Weight = 1.6,
+        BreakSound = ArmourBreakChainmail,
+        BulletHitArmourSound = ArmourFirearmHitChainmail,
+        WeaponHitArmourSound = ArmourMeleeHitChainmail,
+        Tags = base:ignorezombiedensity,
+    }
+
+    item ElvenCloakWood
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloakWood,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloakWood,
+        ClothingExtraSubmenu = DownHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloakHoodWood,
+        ClothingItemExtraOption = UpHoodie,
+        FabricType = Cotton,
+        Insulation = 0.5,
+        WindResistance = 0.6,
+        WaterResistance = 0.45,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
+
+    item ElvenCloakHoodWood
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloakWood,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper;FullHelmet,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloakHoodWood,
+        ClothingExtraSubmenu = UpHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloakWood,
+        ClothingItemExtraOption = DownHoodie,
+        FabricType = Cotton,
+        Insulation = 0.6,
+        WindResistance = 0.7,
+        WaterResistance = 0.5,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
+
+    item ElvenMailDark
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenMailDark,
+        Tooltip = Tooltip_RVFBody_ElvenMail,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:mail,
+        ClothingItem = RVFBody_ElvenMailDark,
+        CanHaveHoles = false,
+        BiteDefense = 80,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.98,
+        DiscomfortModifier = 0.08,
+        Insulation = 0.1,
+        Weight = 1.6,
+        BreakSound = ArmourBreakChainmail,
+        BulletHitArmourSound = ArmourFirearmHitChainmail,
+        WeaponHitArmourSound = ArmourMeleeHitChainmail,
+        Tags = base:ignorezombiedensity,
+    }
+
+    item ElvenCloakDark
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloakDark,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloakDark,
+        ClothingExtraSubmenu = DownHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloakHoodDark,
+        ClothingItemExtraOption = UpHoodie,
+        FabricType = Cotton,
+        Insulation = 0.5,
+        WindResistance = 0.6,
+        WaterResistance = 0.45,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
+
+    item ElvenCloakHoodDark
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloakDark,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper;FullHelmet,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloakHoodDark,
+        ClothingExtraSubmenu = UpHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloakDark,
+        ClothingItemExtraOption = DownHoodie,
+        FabricType = Cotton,
+        Insulation = 0.6,
+        WindResistance = 0.7,
+        WaterResistance = 0.5,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
 }

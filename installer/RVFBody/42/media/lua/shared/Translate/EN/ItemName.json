@@ -79,5 +79,11 @@
   "RVFBody.ElvenGreaveLeftWood": "Wood Elven Greave (Left)",
   "RVFBody.ElvenGreaveRightWood": "Wood Elven Greave (Right)",
   "RVFBody.ElvenGreaveLeftDark": "Dark Elven Greave (Left)",
-  "RVFBody.ElvenGreaveRightDark": "Dark Elven Greave (Right)"
+  "RVFBody.ElvenGreaveRightDark": "Dark Elven Greave (Right)",
+  "RVFBody.ElvenMailWood": "Wood Elven Mail",
+  "RVFBody.ElvenCloakWood": "Wood Elven Cloak",
+  "RVFBody.ElvenCloakHoodWood": "Wood Elven Cloak (Hood Up)",
+  "RVFBody.ElvenMailDark": "Dark Elven Mail",
+  "RVFBody.ElvenCloakDark": "Dark Elven Cloak",
+  "RVFBody.ElvenCloakHoodDark": "Dark Elven Cloak (Hood Up)"
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>skinned\clothes\bob_rvfelvencloakhood</m_MaleModel>
+	<m_FemaleModel>skinned\clothes\kate_rvfelvencloakhood</m_FemaleModel>
+	<m_AltMaleModel></m_AltMaleModel>
+	<m_AltFemaleModel></m_AltFemaleModel>
+	<m_GUID>81b5aa91-5820-5947-8997-4d40f80fa994</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_HatCategory>nohair</m_HatCategory>
+	<textureChoices>clothes\rvfelven\rvfelvencloak_wood</textureChoices>
+</clothingItem>
