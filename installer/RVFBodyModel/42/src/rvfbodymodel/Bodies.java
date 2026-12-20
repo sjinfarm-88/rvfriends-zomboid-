@@ -12,6 +12,7 @@ public final class Bodies {
     private static final Map<String, String> chosenByPlayer = new ConcurrentHashMap<>();
     private static final Map<String, String> shownByPlayer = new ConcurrentHashMap<>();
     private static final Map<String, Model> loaded = new ConcurrentHashMap<>();
+    private static final Map<Model, Map<String, Float>> girthByModel = new ConcurrentHashMap<>();
 
     private Bodies() {
     }
@@ -58,8 +59,16 @@ public final class Bodies {
         if (model != null) return model;
         if (zombie.scripting.ScriptManager.instance.getModelScript(SCRIPT_PREFIX + body) == null) return null;
         model = ModelManager.instance.getLoadedModel(SCRIPT_PREFIX + body);
-        if (model != null) loaded.put(body, model);
+        if (model != null) {
+            loaded.put(body, model);
+            Map<String, Float> girth = Girth.forBody(body);
+            if (girth != null) girthByModel.put(model, girth);
+        }
         return model;
+    }
+
+    public static Map<String, Float> girthOf(Model model) {
+        return girthByModel.get(model);
     }
 
     private static String nameOf(IsoPlayer player) {
