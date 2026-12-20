@@ -266,8 +266,39 @@ function B.canInstall(rec, implantType)
     return true
 end
 
+B.SKIN_TONES = {
+    { id = "Skin01", rgb = { 241, 212, 190 }, game = 1 }, { id = "Skin02", rgb = { 224, 183, 150 }, game = 2 },
+    { id = "Skin03", rgb = { 196, 146, 108 }, game = 3 }, { id = "Skin04", rgb = { 150, 100, 68 }, game = 4 },
+    { id = "Skin05", rgb = { 96, 62, 44 }, game = 5 },
+    { id = "HighElfMoon", rgb = { 240, 228, 220 } }, { id = "HighElfRose", rgb = { 234, 206, 196 } },
+    { id = "HighElfGold", rgb = { 226, 198, 150 } },
+    { id = "WoodElfFawn", rgb = { 214, 176, 136 } }, { id = "WoodElfOlive", rgb = { 178, 148, 106 } },
+    { id = "WoodElfCopper", rgb = { 158, 106, 74 } }, { id = "WoodElfBark", rgb = { 112, 80, 56 } },
+    { id = "DarkElfMoonpale", rgb = { 208, 208, 220 } }, { id = "DarkElfAsh", rgb = { 152, 152, 164 } },
+    { id = "DarkElfSlate", rgb = { 104, 108, 124 } }, { id = "DarkElfObsidian", rgb = { 60, 58, 72 } },
+}
+B.TONES_BY_HERITAGE = {
+    human = { "Skin01", "Skin02", "Skin03", "Skin04", "Skin05" },
+    highelf = { "HighElfMoon", "HighElfRose", "HighElfGold", "Skin01", "Skin02" },
+    woodelf = { "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark", "Skin02", "Skin03", "Skin04" },
+    darkelf = { "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" },
+    halfelf = { "Skin01", "Skin02", "Skin03", "Skin04", "Skin05", "HighElfRose", "HighElfGold", "WoodElfFawn",
+        "WoodElfOlive", "WoodElfCopper", "DarkElfAsh" },
+}
+
+function B.skinTones(heritageId)
+    local byId = {}
+    for _, t in ipairs(B.SKIN_TONES) do byId[t.id] = t end
+    local out = {}
+    for _, id in ipairs(B.TONES_BY_HERITAGE[heritageId or "human"] or B.TONES_BY_HERITAGE.human) do
+        local t = byId[id]
+        table.insert(out, { id = t.id, rgb = t.rgb, game = t.game, nameKey = "UI_rvfbody_tone_" .. t.id })
+    end
+    return out
+end
+
 function B.lineages()
-    local out = { { id = "human", cost = 0, gifts = {}, implants = true, nameKey = "UI_rvfbody_lineage_human" } }
+    local out = { { id = "human", cost = 0, gifts = {}, implants = true, nameKey = "UI_rvfbody_lineage_human", tones = B.skinTones("human") } }
     local ids = {}
     for id in pairs(B.heritages) do table.insert(ids, id) end
     table.sort(ids, function(a, b) return (B.heritages[a].cost or 0) > (B.heritages[b].cost or 0) or ((B.heritages[a].cost or 0) == (B.heritages[b].cost or 0) and a < b) end)
@@ -278,7 +309,7 @@ function B.lineages()
         table.insert(out, { id = id, trait = h.trait, cost = h.cost or 0, gifts = h.gifts or {}, drawback = h.drawback,
             maxLevel = h.maxLevel, paths = paths, implants = not h.noImplants, reverie = h.reverie == true,
             nameKey = "UI_rvfbody_lineage_" .. id, bornKey = "UI_rvfbody_born_" .. id,
-            drawbackKey = h.drawback and ("UI_rvfbody_drawback_" .. h.drawback) or nil })
+            drawbackKey = h.drawback and ("UI_rvfbody_drawback_" .. h.drawback) or nil, tones = B.skinTones(id) })
     end
     return out
 end

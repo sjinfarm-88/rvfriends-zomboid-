@@ -1,0 +1,589 @@
+require "ISUI/ISPanel"
+require "ISUI/ISContextMenu"
+require "RVFUI/Core"
+require "RVFUI/Theme"
+require "RVFUI/Float"
+require "RVFUI/Wounds"
+
+local UI = RVFUI
+local Theme = UI.Theme
+local C = Theme.color
+local Wounds = UI.Wounds
+if UI.Health then return end
+
+local Health = {}
+UI.Health = Health
+
+local READ_MS = 500
+local SAMPLE_MS = 2000
+local TREND_MS = 60000
+local MIN_TREND_MS = 10000
+local ART_W, ART_H = 123, 302
+local PART_FILES = {
+    [0] = "left-hand", "right-hand", "lower-left-arm", "lower-right-arm", "upper-left-arm", "upper-right-arm",
+    "chest", "abdomen", "head", "neck", "groin", "left-thigh", "right-thigh", "left-calf", "right-calf",
+    "left-foot", "right-foot",
+}
+local PART_Z = { [6] = 30, [7] = 50, [10] = 100 }
+local NO_SPLINT = { [6] = true, [7] = true, [8] = true }
+local SPLINT_WOOD = { Plank = true, TreeBranch2 = true, WoodenStick2 = true, TreeBranch = true, WoodenStick = true }
+Health.RED, Health.YELLOW, Health.GREEN = "red", "yellow", "green"
+
+local function num(f)
+    local ok, v = pcall(f)
+    return ok and type(v) == "number" and v or nil
+end
+
+local function yes(f)
+    local ok, v = pcall(f)
+    return ok and v == true
+end
+
+local function stat(player, name)
+    return num(function() return player:getStats():get(CharacterStat[name]) end)
+end
+
+function Health.vitals(player)
+    local bd = player:getBodyDamage()
+    return {
+        health = num(function() return bd:getHealth() end) or 100,
+        pain = stat(player, "PAIN"),
+        temperature = stat(player, "TEMPERATURE"),
+        sickness = stat(player, "SICKNESS"),
+        bleeding = num(function() return bd:getNumPartsBleeding() end) or 0,
+    }
+end
+
+Health.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
+
+function Health.sample(player, now, paused)
+    local t = Health.track
+    if t.lastMs and not paused then t.playMs = t.playMs + math.min(now - t.lastMs, 5000) end
+    t.lastMs = now
+    if paused or t.playMs < t.nextSample then return end
+    t.nextSample = t.playMs + SAMPLE_MS
+    table.insert(t.samples, { at = t.playMs, v = Health.vitals(player) })
+    while #t.samples > 2 and t.samples[2].at <= t.playMs - TREND_MS do table.remove(t.samples, 1) end
+end
+
+function Health.perMinute(key)
+    local t = Health.track
+    local first, last = t.samples[1], t.samples[#t.samples]
+    if not first or not last or last.at - first.at < MIN_TREND_MS then return nil end
+    local a, b = first.v[key], last.v[key]
+    if not a or not b then return nil end
+    return (b - a) / ((last.at - first.at) / 60000)
+end
+
+function Health.arrow(key, deadband)
+    local rate = Health.perMinute(key)
+    if not rate or math.abs(rate) < (deadband or 0.2) then return "" end
+    return rate > 0 and " up" or " down"
+end
+
+function Health.timeLeft(health, rate)
+    if not rate or rate > -0.05 or health <= 0 then return nil end
+    return health / -rate
+end
+
+function Health.minutesText(minutes)
+    if minutes < 1 then return "under a minute" end
+    if minutes < 90 then return "about " .. math.floor(minutes + 0.5) .. " min" end
+    return "about " .. string.format("%.1f", minutes / 60) .. " h"
+end
+
+local function tagged(item, name)
+    return ItemTag ~= nil and ItemTag[name] ~= nil and yes(function() return item:hasTag(ItemTag[name]) end)
+end
+
+function Health.classify(item, kits)
+    local t = item:getType()
+    local power = num(function() return item:getBandagePower() end) or 0
+    local function add(kit) kits[kit] = kits[kit] or {}; table.insert(kits[kit], item) end
+    if power > 0 then add("bandage") end
+    if power >= 2 then add("clean") end
+    if t == "SutureNeedle" then add("suture") end
+    if t == "Needle" or tagged(item, "SEWING_NEEDLE") then add("needle") end
+    if (t == "Thread" or tagged(item, "THREAD")) and (num(function() return item:getCurrentUsesFloat() end) or 0) >= 0 then add("thread") end
+    if tagged(item, "REMOVE_GLASS") or t == "SutureNeedleHolder" or t == "Tweezers" then add("glass") end
+    if tagged(item, "REMOVE_BULLET") or t == "Tweezers" or t == "SutureNeedleHolder" then add("bullet") end
+    if t == "Splint" then add("splint") end
+    if SPLINT_WOOD[t] then add("wood") end
+    if t == "RippedSheets" then add("sheet") end
+    local fc = yes(function() return item:hasComponent(ComponentType.FluidContainer) end) and item:getFluidContainer()
+    if fc then
+        local amount = num(function() return fc:getAmount() end) or 0
+        local alcohol = num(function() return fc:getProperties():getAlcohol() end) or 0
+        if amount > 0.15 and alcohol / amount + 0.001 >= 0.4 then add("alcohol") end
+    elseif yes(function() return item:IsDrainable() end) and num(function() return item:getAlcoholPower() end) == 4.0 then
+        add("alcohol")
+    end
+end
+
+function Health.carried(player)
+    local kits = {}
+    local ok, containers = pcall(ISInventoryPaneContextMenu.getContainers, player)
+    if not ok or not containers then containers = nil end
+    local seen = {}
+    local function scan(container)
+        if not container or seen[container] then return end
+        seen[container] = true
+        local items = container:getItems()
+        for i = 0, items:size() - 1 do
+            local item = items:get(i)
+            if yes(function() return item:IsInventoryContainer() end) then
+                scan(item:getInventory())
+            else
+                pcall(Health.classify, item, kits)
+            end
+        end
+    end
+    if containers then
+        for i = 0, containers:size() - 1 do scan(containers:get(i)) end
+    else
+        scan(player:getInventory())
+    end
+    return kits
+end
+
+local function count(kits, kit) return kits[kit] and #kits[kit] or 0 end
+
+local function itemNames(list)
+    local names, seen = {}, {}
+    for _, item in ipairs(list or {}) do
+        local n = item:getDisplayName()
+        if not seen[n] then
+            seen[n] = true
+            names[#names + 1] = n
+        end
+    end
+    return table.concat(names, ", ")
+end
+
+function Health.needs(bp, kits, doctor)
+    local out = {}
+    local function ready(label, items, viaMenu)
+        out[#out + 1] = { label = label, items = items, have = true, menu = viaMenu, what = itemNames(items) }
+        return out[#out]
+    end
+    local function lacking(label, missing)
+        out[#out + 1] = { label = label, have = false, missing = missing }
+    end
+    if yes(function() return bp:bandaged() end) then
+        if yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
+            if count(kits, "bandage") > 0 then ready("Change the dirty bandage", { kits.bandage[1] }, true)
+            else lacking("Change the dirty bandage", "no clean bandage carried") end
+        end
+        return out
+    end
+    local glass = yes(function() return bp:haveGlass() end)
+    if glass then
+        if count(kits, "glass") > 0 then ready("Remove the glass", { kits.glass[1] })
+        else ready("Remove the glass by hand (tweezers are safer)", {}, true) end
+    end
+    if yes(function() return bp:haveBullet() end) then
+        if count(kits, "bullet") > 0 then ready("Remove the bullet", { kits.bullet[1] })
+        else lacking("Remove the bullet", "needs tweezers or a suture needle holder") end
+    end
+    local wounded = yes(function() return bp:HasInjury() end)
+    if wounded and (Health.infectedShown(bp, doctor or 0) or (num(function() return bp:getAlcoholLevel() end) or 0) <= 0) then
+        if count(kits, "alcohol") > 0 then ready("Disinfect", { kits.alcohol[1] })
+        else lacking("Disinfect", "needs alcohol or disinfectant") end
+    end
+    if yes(function() return bp:isDeepWounded() end) and not yes(function() return bp:stitched() end) and not glass then
+        if count(kits, "suture") > 0 then ready("Stitch the deep wound", { kits.suture[1] })
+        elseif count(kits, "needle") > 0 and count(kits, "thread") > 0 then ready("Stitch the deep wound", { kits.needle[1], kits.thread[1] })
+        else lacking("Stitch the deep wound", "needs a needle and thread, or a suture needle") end
+    end
+    local fracture = (num(function() return bp:getFractureTime() end) or 0) > 0
+    if fracture and (num(function() return bp:getSplintFactor() end) or 0) <= 0 and not NO_SPLINT[Health.partIndex(bp)] then
+        if count(kits, "splint") > 0 then ready("Splint the fracture", { kits.splint[1] }, true)
+        elseif count(kits, "wood") > 0 and count(kits, "sheet") > 0 then ready("Splint the fracture", { kits.wood[1], kits.sheet[1] }, true)
+        else lacking("Splint the fracture", "needs a splint, or a plank or branch and ripped sheets") end
+    end
+    if yes(function() return bp:isNeedBurnWash() end) then
+        if count(kits, "clean") > 0 then ready("Clean the burn", { kits.clean[1] }, true)
+        else lacking("Clean the burn", "needs a sterilised bandage") end
+    end
+    if wounded then
+        if count(kits, "bandage") > 0 then ready("Bandage it", { kits.bandage[1] }).count = count(kits, "bandage")
+        else lacking("Bandage it", "needs a bandage or ripped sheets") end
+    end
+    return out
+end
+
+function Health.partIndex(bp)
+    local ok, i = pcall(function() return BodyPartType.ToIndex(bp:getType()) end)
+    if ok and type(i) == "number" then return i end
+    return bp.index or -1
+end
+
+function Health.infectedShown(bp, doctor)
+    if not yes(function() return bp:isInfectedWound() end) or yes(function() return bp:bandaged() end) then return false end
+    local level = num(function() return bp:getWoundInfectionLevel() end) or 0
+    return doctor > 8 or level * 10 >= (2.5 - doctor)
+end
+
+function Health.triage(wounds)
+    local worst, open = 0, false
+    for _, w in ipairs(wounds) do
+        if w.care then
+            open = true
+            worst = math.max(worst, w.weight)
+        end
+    end
+    if not open then return Health.GREEN end
+    return worst >= 0.9 and Health.RED or Health.YELLOW
+end
+
+function Health.read(player)
+    local doctor = num(function() return player:getPerkLevel(Perks.Doctor) end) or 0
+    local kits = Health.carried(player)
+    local list = player:getBodyDamage():getBodyParts()
+    local cards, parts = {}, {}
+    for i = 0, list:size() - 1 do
+        local bp = list:get(i)
+        local wounds = {}
+        for _, w in ipairs(Wounds.partWounds(bp)) do
+            if w.text ~= "infected" or Health.infectedShown(bp, doctor) then wounds[#wounds + 1] = w end
+        end
+        if #wounds > 0 then
+            local texts = {}
+            for _, w in ipairs(wounds) do texts[#texts + 1] = w.text end
+            local okN, name = pcall(function() return BodyPartType.getDisplayName(bp:getType()) end)
+            local card = { index = i, bp = bp, name = okN and name or ("part " .. i), text = table.concat(texts, ", "),
+                triage = Health.triage(wounds), bleeding = yes(function() return bp:bleeding() end), needs = Health.needs(bp, kits, doctor) }
+            cards[#cards + 1] = card
+            parts[i] = card.triage
+        end
+    end
+    local rank = { red = 1, yellow = 2, green = 3 }
+    table.sort(cards, function(a, b)
+        if a.triage ~= b.triage then return rank[a.triage] < rank[b.triage] end
+        if a.bleeding ~= b.bleeding then return a.bleeding end
+        return a.index < b.index
+    end)
+    return { cards = cards, parts = parts, kits = kits, vitals = Health.vitals(player), doctor = doctor }
+end
+
+function Health.healthView(player)
+    local info = getPlayerInfoPanel and getPlayerInfoPanel(player:getPlayerNum())
+    local view = info and info.healthView
+    if view then view.doctorLevel = player:getPerkLevel(Perks.Doctor) end
+    return view
+end
+
+function Health.treat(player, bp, items)
+    local view = Health.healthView(player)
+    if not view or not items then return false end
+    local ok, err = pcall(view.dropItemsOnBodyPart, view, bp, items)
+    if not ok then UI.log("treatment failed: " .. tostring(err)) end
+    return ok
+end
+
+function Health.hubMenu(player, bp)
+    local Harvest = ViewpointUI and ViewpointUI.Util and ViewpointUI.Util.Harvest
+    local view = Health.healthView(player)
+    if not Harvest or not view then return nil end
+    local pn = player:getPlayerNum()
+    local ok, actions = pcall(Harvest.run, pn, function()
+        view:doBodyPartContextMenu(bp, 0, 0)
+        return getPlayerContextMenu(pn)
+    end)
+    return ok and actions or nil
+end
+
+function Health.openMenu(panel, player, bp, x, y, title)
+    if panel.rvf and panel.rvf.host == "hub" and panel.rvf.openMenu then
+        local actions = Health.hubMenu(player, bp)
+        if actions and #actions > 0 then panel.rvf.openMenu(x, y, title, actions) end
+        return
+    end
+    local view = Health.healthView(player)
+    if not view then return end
+    pcall(view.doBodyPartContextMenu, view, bp, getMouseX() - view:getAbsoluteX(), getMouseY() - view:getAbsoluteY())
+end
+
+local TRIAGE_COLOUR = {
+    red = { r = 0.92, g = 0.33, b = 0.27 },
+    yellow = { r = 0.92, g = 0.70, b = 0.25 },
+    green = { r = 0.45, g = 0.80, b = 0.40 },
+}
+local TRIAGE_TEXT = { red = "Treat now", yellow = "Treat soon", green = "Treated" }
+Health.colours = TRIAGE_COLOUR
+
+local Panel = ISPanel:derive("RVFUIHealth")
+Health.Panel = Panel
+
+function Panel:new(x, y, w, h, player)
+    local o = ISPanel.new(self, x, y, w, h)
+    o.player = player
+    o.background = false
+    o.data = { cards = {}, parts = {}, kits = {}, vitals = {} }
+    o.scroll = 0
+    o.hits = {}
+    o.nextRead = 0
+    o.fontH = Theme.fontHeight()
+    return o
+end
+
+function Panel:rebuild()
+    if not self.player or self.player:isDead() then return end
+    local ok, data = pcall(Health.read, self.player)
+    self.failed = not ok
+    if ok then self.data = data else UI.log("health read failed: " .. tostring(data)) end
+    self.female = yes(function() return self.player:isFemale() end)
+    self.nextRead = getTimestampMs() + READ_MS
+end
+
+function Panel:refresh()
+    if not self:getIsVisible() then return end
+    if getTimestampMs() >= self.nextRead then self:rebuild() end
+end
+
+function Panel:onShow() self:rebuild() end
+function Panel:layout() end
+
+function Panel:hit(kind, x, y, w, h, data)
+    table.insert(self.hits, { kind = kind, x = x, y = y, w = w, h = h, data = data })
+end
+
+function Panel:hitAt(x, y)
+    for i = #self.hits, 1, -1 do
+        local h = self.hits[i]
+        if x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h then return h end
+    end
+    return nil
+end
+
+function Panel:art()
+    if self.tex and self.texFemale == self.female then return self.tex end
+    local sex = self.female and "female" or "male"
+    local t = { base = Theme.texture("media/ui/BodyParts/" .. sex .. "_base_white"),
+        outline = Theme.texture("media/ui/BodyParts/bps_" .. sex .. "_outlines"), parts = {} }
+    for i = 0, #PART_FILES do t.parts[i] = Theme.texture("media/ui/BodyParts/bps_" .. sex .. "_" .. PART_FILES[i]) end
+    self.tex, self.texFemale = t, self.female
+    return t
+end
+
+function Panel:partAt(t, bx, by, scale, mx, my)
+    local best, bestZ
+    for i = 0, #PART_FILES do
+        local tex = t.parts[i]
+        if tex then
+            local ox, oy = num(function() return tex:getOffsetX() end) or 0, num(function() return tex:getOffsetY() end) or 0
+            local tw, th = num(function() return tex:getWidth() end) or 0, num(function() return tex:getHeight() end) or 0
+            local x, y = bx + ox * scale, by + oy * scale
+            local z = PART_Z[i] or 0
+            if mx >= x and mx <= x + tw * scale and my >= y and my <= y + th * scale and (not bestZ or z > bestZ) then
+                best, bestZ = i, z
+            end
+        end
+    end
+    return best
+end
+
+function Panel:vitalChip(text, x, y, c)
+    local w = Theme.textWidth(text) + 16
+    self:drawRect(x, y, w, self.fontH + 8, 0.9, C.row.r, C.row.g, C.row.b)
+    Theme.text(self, text, x + 8, y + 4, c or C.text)
+    return w + 6
+end
+
+function Panel:drawVitals(y)
+    local v = self.data.vitals or {}
+    local x = 0
+    local rate = Health.perMinute("health")
+    local hc = (v.health or 100) < 50 and C.warn or ((v.health or 100) < 80 and C.accent or C.good)
+    x = x + self:vitalChip("Health " .. math.floor((v.health or 100) + 0.5) .. Health.arrow("health"), x, y, hc)
+    if v.pain then x = x + self:vitalChip("Pain " .. math.floor(v.pain + 0.5) .. Health.arrow("pain", 1), x, y, v.pain > 50 and C.warn or C.text) end
+    if v.temperature then
+        local tc = (v.temperature >= 38 or v.temperature <= 35.5) and C.warn or C.text
+        x = x + self:vitalChip(string.format("Temp %.1f", v.temperature) .. Health.arrow("temperature", 0.05), x, y, tc)
+    end
+    if v.sickness and v.sickness > 0.05 then
+        x = x + self:vitalChip("Sick " .. math.floor(v.sickness * 100 + 0.5) .. "%" .. Health.arrow("sickness", 0.01), x, y, C.accent)
+    end
+    if (v.bleeding or 0) > 0 then
+        local left = Health.timeLeft(v.health or 100, rate)
+        local text = "Bleeding " .. v.bleeding .. (left and (", " .. Health.minutesText(left) .. " left at this rate") or "")
+        x = x + self:vitalChip(text, x, y, C.warn)
+    end
+    if UI.byId and UI.byId.body then
+        local label = "Body tab"
+        local w = Theme.textWidth(label) + 20
+        local bx = self.width - w
+        self:drawRect(bx, y, w, self.fontH + 8, 0.9, C.select.r, C.select.g, C.select.b)
+        Theme.text(self, label, bx + 10, y + 4, C.text)
+        self:hit("body", bx, y, w, self.fontH + 8)
+    end
+    return self.fontH + 14
+end
+
+function Panel:drawFigure(x, y, w, h)
+    local t = self:art()
+    local scale = math.min(w / ART_W, h / ART_H)
+    local fw, fh = ART_W * scale, ART_H * scale
+    local bx, by = x + (w - fw) / 2, y
+    if t.base then self:drawTextureScaled(t.base, bx, by, fw, fh, 0.25, 1, 1, 1) end
+    local mx, my = self:getMouseX(), self:getMouseY()
+    local over = self:partAt(t, bx, by, scale, mx, my)
+    self.figure = { t = t, x = bx, y = by, scale = scale, w = fw, h = fh }
+    local pulse = 0.6 + 0.4 * math.abs(math.sin(getTimestampMs() / 250))
+    for i = 0, #PART_FILES do
+        local tex = t.parts[i]
+        if tex then
+            local tri = self.data.parts[i]
+            local c = tri and TRIAGE_COLOUR[tri] or { r = 0.32, g = 0.30, b = 0.28 }
+            local a = tri == "red" and pulse or (tri and 0.9 or 0.5)
+            if over == i or self.selected == i then a = 1 end
+            self:drawTextureScaled(tex, bx, by, fw, fh, a, c.r, c.g, c.b)
+        end
+    end
+    if t.outline then self:drawTextureScaled(t.outline, bx, by, fw, fh, 1, 1, 1, 1) end
+    if over then
+        local list = self.player:getBodyDamage():getBodyParts()
+        local okN, name = pcall(function() return BodyPartType.getDisplayName(list:get(over):getType()) end)
+        if okN and name then Theme.text(self, name, x, by + fh + 4, C.text) end
+    end
+    self:hit("figure", bx, by, fw, fh)
+end
+
+function Panel:cardHeight(card)
+    return (self.fontH + 2) * (2 + #card.needs) + 10
+end
+
+function Panel:drawCard(card, x, y, w)
+    local h = self:cardHeight(card)
+    local c = TRIAGE_COLOUR[card.triage]
+    local sel = self.selected == card.index
+    self:drawRect(x, y, w, h - 4, sel and 0.9 or 0.6, C.row.r, C.row.g, C.row.b)
+    self:drawRect(x, y, 4, h - 4, 1, c.r, c.g, c.b)
+    self:hit("card", x, y, w, h - 4, card)
+    local ty = y + 4
+    Theme.text(self, card.name, x + 12, ty, C.text)
+    Theme.textRight(self, TRIAGE_TEXT[card.triage], x + w - 8, ty, c)
+    ty = ty + self.fontH + 2
+    Theme.text(self, Theme.fit(card.text, w - 24), x + 12, ty, C.dim)
+    ty = ty + self.fontH + 2
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for _, need in ipairs(card.needs) do
+        local label
+        local col
+        if need.have then
+            label = "+ " .. need.label .. (need.what ~= "" and (": " .. need.what) or "") .. (need.count and need.count > 1 and (" (" .. need.count .. " carried)") or "")
+            col = C.good
+        else
+            label = "- " .. need.label .. (need.missing and (": " .. need.missing) or "")
+            col = C.warn
+        end
+        local over = need.have and mx >= x and mx < x + w and my >= ty and my < ty + self.fontH + 2
+        if over then self:drawRect(x + 8, ty, w - 16, self.fontH + 2, 0.5, C.select.r, C.select.g, C.select.b) end
+        Theme.text(self, Theme.fit(label, w - 24), x + 12, ty, col)
+        if need.have then self:hit("need", x, ty, w, self.fontH + 2, { card = card, need = need }) end
+        ty = ty + self.fontH + 2
+    end
+    return h
+end
+
+function Panel:render()
+    self.hits = {}
+    local top = self:drawVitals(0)
+    local footerH = self.fontH + 6
+    local bodyH = self.height - top - footerH
+    local figW = math.min(math.floor(self.width * 0.28), math.floor(bodyH * ART_W / ART_H))
+    Theme.panel(self, Theme.tex.inner, 0, top, figW + 12, bodyH, 0.9)
+    self:drawFigure(6, top + 6, figW, bodyH - self.fontH - 16)
+    local lx = figW + 20
+    local lw = self.width - lx
+    Theme.panel(self, Theme.tex.inner, lx, top, lw, bodyH, 0.9)
+    local total = 0
+    for _, card in ipairs(self.data.cards) do total = total + self:cardHeight(card) end
+    self.scroll = math.max(0, math.min(self.scroll, total - (bodyH - 12)))
+    self:setStencilRect(lx, top + 6, lw, bodyH - 12)
+    local y = top + 6 - self.scroll
+    for _, card in ipairs(self.data.cards) do
+        y = y + self:drawCard(card, lx + 6, y, lw - 12)
+    end
+    self:clearStencilRect()
+    if #self.data.cards == 0 then
+        Theme.text(self, self.failed and "Your health could not be read" or "No injuries", lx + 14, top + 12, self.failed and C.warn or C.good)
+    end
+    local hint = "Click a green line to treat it. Right-click a part or card for every treatment the game offers"
+    Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
+end
+
+function Panel:partFromFigure(x, y)
+    local f = self.figure
+    if not f then return nil end
+    return self:partAt(f.t, f.x, f.y, f.scale, x, y)
+end
+
+function Panel:bodyPart(index)
+    local ok, bp = pcall(function() return self.player:getBodyDamage():getBodyParts():get(index) end)
+    return ok and bp or nil
+end
+
+function Panel:onMouseDown(x, y)
+    local h = self:hitAt(x, y)
+    if not h then return true end
+    if h.kind == "body" then
+        UI.openTab("body")
+    elseif h.kind == "need" then
+        local need, card = h.data.need, h.data.card
+        self.selected = card.index
+        if need.menu then
+            Health.openMenu(self, self.player, card.bp, x, y, card.name)
+        elseif Health.treat(self.player, card.bp, need.items) then
+            self.nextRead = 0
+        end
+    elseif h.kind == "card" then
+        self.selected = h.data.index
+    elseif h.kind == "figure" then
+        self.selected = self:partFromFigure(x, y)
+    end
+    return true
+end
+
+function Panel:onRightMouseUp(x, y)
+    local h = self:hitAt(x, y)
+    if not h then return true end
+    local index = (h.kind == "card" and h.data.index) or (h.kind == "need" and h.data.card.index)
+        or (h.kind == "figure" and self:partFromFigure(x, y)) or nil
+    local bp = index and self:bodyPart(index)
+    if not bp then return true end
+    self.selected = index
+    local okN, name = pcall(function() return BodyPartType.getDisplayName(bp:getType()) end)
+    Health.openMenu(self, self.player, bp, x, y, okN and name or nil)
+    return true
+end
+
+function Panel:onMouseWheel(del)
+    self.scroll = self.scroll + del * (self.fontH + 2) * 3
+    return true
+end
+
+local nextTick = 0
+function Health.onTick()
+    local now = getTimestampMs()
+    if now < nextTick then return end
+    nextTick = now + 1000
+    local player = getSpecificPlayer(0)
+    if not player or player:isDead() then return end
+    pcall(Health.sample, player, now, isGamePaused and isGamePaused() == true)
+end
+
+Events.OnTick.Add(Health.onTick)
+
+UI.registerTab({
+    id = "health",
+    title = "Health",
+    order = 45,
+    icon = "media/ui/Moodles/32/Status_InjuredMinor.png",
+    create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player) end,
+    layout = function(panel) panel:layout() end,
+    onShow = function(panel) panel:onShow() end,
+    refresh = function(panel) panel:refresh() end,
+})
+
+return Health

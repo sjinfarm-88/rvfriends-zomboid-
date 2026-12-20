@@ -32,4 +32,44 @@
         <path>media/clothing/clothingItems/RVFFace_Brows_F.xml</path>
         <guid>9b25155f-89ba-5e5b-aea8-d6942885562c</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Age.xml</path>
+        <guid>b2ca85e7-9c36-5a05-9452-dbd54d4ad5b0</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Freckles.xml</path>
+        <guid>c3c34bb7-37bc-5217-8642-1794ffeb271b</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Moles.xml</path>
+        <guid>a321f09e-8b63-5649-be63-93150ffd6edf</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_ScarA.xml</path>
+        <guid>e9245048-2dca-5469-b490-b6c4ee9fe41a</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_ScarB.xml</path>
+        <guid>224f17ee-962b-5cb9-9330-78f3d0099a05</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Shadow.xml</path>
+        <guid>425a7f5d-e9a3-5279-97cc-15f6fea788f9</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Liner.xml</path>
+        <guid>86aedae4-30e3-5abc-9e6d-c35c999944c7</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Blush.xml</path>
+        <guid>03fc68f2-c6be-5060-aad8-81d9914c08c3</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Lips.xml</path>
+        <guid>7143cf17-65da-5243-8e9a-b16301b3b128</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Mark.xml</path>
+        <guid>89c6605c-ffb5-5398-9e8c-ad34734632b9</guid>
+    </files>
 </fileGuidTable>

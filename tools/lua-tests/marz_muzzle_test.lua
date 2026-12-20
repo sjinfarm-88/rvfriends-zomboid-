@@ -44,4 +44,8 @@ G.same(GoM.POINTS["Base.10mmPistolNoMag"].canon[2], 0.15, "both models of a gun 
 G.check(GoM.LINES["Other.Gun"] == nil, "a gun whose mod is off is left alone")
 G.same(GoM.applied, 1, "Guns of Tien applies the tables once more")
 G.same(G.logged("[RVFMarz] guns given their calibre's muzzle devices: 2"), 1, "the count is logged")
+local Real = dofile(MOD .. "RVFMarz/Guns.lua")
+local function gated(gun) for prefix in pairs(Real.MUZZLE_MODS) do if gun:sub(1, #prefix) == prefix then return true end end end
+for gun in pairs(Real.MUZZLES) do G.check(gated(gun), gun .. " belongs to a mod in Guns.MUZZLE_MODS") end
+G.check(Real.MUZZLES["Base.PRPGE_MythicPhantom"] and gated("Base.PRPGE_MythicPhantom"), "the RPG Expanded mythic guns are covered")
 G.finish()
