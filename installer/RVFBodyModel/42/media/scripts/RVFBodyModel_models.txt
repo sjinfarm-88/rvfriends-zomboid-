@@ -55,4 +55,18 @@ module Base
         static = false,
         animationsMesh = Human,
     }
+
+    model RVFBodyModel_F_ElfSlender
+    {
+        mesh = Skinned/RVFBodyModel/F_ElfSlender,
+        static = false,
+        animationsMesh = Human,
+    }
+
+    model RVFBodyModel_M_ElfSlender
+    {
+        mesh = Skinned/RVFBodyModel/M_ElfSlender,
+        static = false,
+        animationsMesh = Human,
+    }
 }

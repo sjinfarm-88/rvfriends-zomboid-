@@ -15,13 +15,20 @@ local function pickedBody(player)
     return look and look.body
 end
 
+local function isElf(player)
+    local client = RVFBody and RVFBody.Client
+    local rec = client and client.get and client.get(player)
+    local h = rec and RVFBody.heritages and RVFBody.heritages[rec.heritage]
+    return h and h.elven == true and rec.heritage ~= "halfelf"
+end
+
 function M.bodyFor(player)
     local picked = pickedBody(player)
     if picked then
         return RVFBodyModel_isKnown(picked) and picked or nil
     end
     if sandboxDefault() then
-        return (player:isFemale() and "F_" or "M_") .. "Average"
+        return (player:isFemale() and "F_" or "M_") .. (isElf(player) and "ElfSlender" or "Average")
     end
     return nil
 end
