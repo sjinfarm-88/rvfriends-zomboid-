@@ -21,6 +21,10 @@ Guns.FIRE_RATE_TWINS = {
     ["Gunsmithing.ColtWalker_Cartridge"] = "MarzGuns.COLT_SINGLE",
 }
 
+Guns.RELOAD_TWINS = {
+    ["MarzGuns.MAC10"] = "MarzGuns.TEC9",
+}
+
 Guns.NPC_POOLS = {
     ["Base.PALServiceRifle"] = { sameAs = "Base.AssaultRifle" },
     ["Base.JS5_SMG"] = { guns = { "MarzGuns.MP5", "MarzGuns.MP5A2", "MarzGuns.MP5K" } },

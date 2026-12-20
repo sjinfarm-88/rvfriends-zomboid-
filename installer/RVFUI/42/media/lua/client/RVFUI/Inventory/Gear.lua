@@ -21,7 +21,8 @@ Gear.slots = {
       locations = { "PANTS_EXTRA", "PANTS", "PANTS_SKINNY", "SHORT_PANTS", "SHORTS_SHORT", "LONG_SKIRT", "SKIRT",
                     "LONG_DRESS", "DRESS" } },
     { id = "feet", title = "Feet", column = 1, locations = { "SHOES", "SOCKS" } },
-    { id = "hands", title = "Hands", column = 2, held = true },
+    { id = "right", title = "Right hand", column = 2, held = "primary" },
+    { id = "left", title = "Left hand", column = 2, held = "secondary" },
     { id = "back", title = "Back", column = 2, locations = { "BACK", "SATCHEL" } },
     { id = "waist", title = "Waist", column = 2, locations = { "FANNY_PACK_FRONT", "FANNY_PACK_BACK" } },
     { id = "belt", title = "Belt", column = 2, locations = { "WEBBING", "BELT", "BELT_EXTRA", "SHOULDER_HOLSTER" } },
@@ -40,26 +41,25 @@ function Gear.read(player)
         local w = list:get(i)
         table.insert(worn, { location = w:getLocation(), item = w:getItem() })
     end
-    local out = {}
+    local out, layers = {}, {}
     for _, slot in ipairs(Gear.slots) do
-        local item
-        if slot.held then
-            item = player:getPrimaryHandItem() or player:getSecondaryHandItem()
+        local list = {}
+        if slot.held == "primary" then
+            table.insert(list, player:getPrimaryHandItem())
+        elseif slot.held == "secondary" then
+            table.insert(list, player:getSecondaryHandItem())
         else
             for _, name in ipairs(slot.locations) do
                 local loc = location(name)
                 for _, w in ipairs(worn) do
-                    if loc and w.location == loc then
-                        item = w.item
-                        break
-                    end
+                    if loc and w.location == loc then table.insert(list, w.item) end
                 end
-                if item then break end
             end
         end
-        out[slot.id] = item
+        out[slot.id] = list[1]
+        layers[slot.id] = list
     end
-    return out
+    return out, layers
 end
 
 function Gear.hotbar(player)
@@ -73,16 +73,22 @@ function Gear.hotbar(player)
     return list, hotbar
 end
 
-function Gear.attach(hotbar, index, items)
+function Gear.fitting(hotbar, index, items)
     local slot = hotbar and hotbar.availableSlot and hotbar.availableSlot[index]
-    if not slot then return false end
+    if not slot then return nil end
     for _, item in ipairs(items) do
         if item ~= hotbar.attachedItems[index] and item:getAttachmentType() and hotbar:canBeAttached(slot, item) then
-            hotbar:attachItem(item, slot.def.attachments[item:getAttachmentType()], index, slot.def, true)
-            return true
+            return item, slot
         end
     end
-    return false
+    return nil
+end
+
+function Gear.attach(hotbar, index, items)
+    local item, slot = Gear.fitting(hotbar, index, items)
+    if not item then return false end
+    hotbar:attachItem(item, slot.def.attachments[item:getAttachmentType()], index, slot.def, true)
+    return true
 end
 
 function Gear.putOn(player, items)

@@ -1,4 +1,5 @@
 require "RVFBody/Content"
+require "RVFBody/ElvenArms"
 require "TimedActions/RVFBodySurgery"
 
 local B = RVFBody
@@ -163,6 +164,14 @@ local function onInventoryMenu(playerIndex, context, items)
                 end
                 return
             end
+            if B.ELVEN_STAVES[item:getFullType()] then
+                local F = B.fletcher()
+                for _, wood in ipairs(F and B.songsOf(C.get(player)) or {}) do
+                    if F.woodOf(item) ~= wood then
+                        context:addOption(getText("UI_rvfbody_singStave", F.woodName(wood)), player, C.sing, item, wood)
+                    end
+                end
+            end
             if item:getType() == "Battery" then
                 local rec = C.get(player)
                 for _, e in pairs(rec and rec.slots or {}) do
@@ -182,6 +191,14 @@ function C.charge(player)
         B.Server.charge(player)
     else
         sendClientCommand(player, B.MODULE, "charge", {})
+    end
+end
+
+function C.sing(player, item, wood)
+    if B.isSingle() then
+        B.Server.singStave(player, item:getID(), wood)
+    else
+        sendClientCommand(player, B.MODULE, "sing", { item = item:getID(), wood = wood })
     end
 end
 

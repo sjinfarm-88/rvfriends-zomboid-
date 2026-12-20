@@ -2,6 +2,6 @@ name=RVF Body
 id=RVFBody
 description=Our own body framework: anatomy slots, Elf heritage with genetics levels, machine implants and grown grafts, surgery, and the Body and Implants tabs. Works with The Only Cure+ and Field Medicine. Server first, made for multiplayer.
 author=RVF (built by Claude)
-modversion=1.2.0
+modversion=1.4.0
 versionMin=42.23
 loadModAfter=TheOnlyCurePlus,FieldMedicine,RVFUI,MoodleFramework
