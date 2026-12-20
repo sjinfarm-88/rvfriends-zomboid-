@@ -100,8 +100,8 @@ function Health.classify(item, kits)
     local t = item:getType()
     local power = num(function() return item:getBandagePower() end) or 0
     local function add(kit) kits[kit] = kits[kit] or {}; table.insert(kits[kit], item) end
-    if power > 0 then add("bandage") end
-    if power >= 2 then add("clean") end
+    if power > 0 then add(t:find("Dirty", 1, true) and "dirty" or "bandage") end
+    if power >= 2 then add("burnwash") end
     if t == "SutureNeedle" then add("suture") end
     if t == "Needle" or tagged(item, "SEWING_NEEDLE") then add("needle") end
     if (t == "Thread" or tagged(item, "THREAD")) and (num(function() return item:getCurrentUsesFloat() end) or 0) >= 0 then add("thread") end
@@ -118,6 +118,23 @@ function Health.classify(item, kits)
     elseif yes(function() return item:IsDrainable() end) and num(function() return item:getAlcoholPower() end) == 4.0 then
         add("alcohol")
     end
+end
+
+local function betterBandage(a, b)
+    if a.sterile ~= b.sterile then return a.sterile end
+    if a.power ~= b.power then return a.power > b.power end
+    return a.order < b.order
+end
+
+function Health.bestFirst(list)
+    if not list or #list < 2 then return end
+    local ranked = {}
+    for i, item in ipairs(list) do
+        ranked[i] = { item = item, order = i, sterile = yes(function() return item:isAlcoholic() end),
+            power = num(function() return item:getBandagePower() end) or 0 }
+    end
+    table.sort(ranked, betterBandage)
+    for i, entry in ipairs(ranked) do list[i] = entry.item end
 end
 
 function Health.carried(player)
@@ -143,6 +160,8 @@ function Health.carried(player)
     else
         scan(player:getInventory())
     end
+    Health.bestFirst(kits.bandage)
+    Health.bestFirst(kits.burnwash)
     return kits
 end
 
@@ -169,9 +188,11 @@ function Health.needs(bp, kits, doctor)
     local function lacking(label, missing)
         out[#out + 1] = { label = label, have = false, missing = missing }
     end
+    local onlyDirty = count(kits, "bandage") == 0 and count(kits, "dirty") > 0
     if yes(function() return bp:bandaged() end) then
         if yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
             if count(kits, "bandage") > 0 then ready("Change the dirty bandage", { kits.bandage[1] }, true)
+            elseif onlyDirty then lacking("Change the dirty bandage", "only dirty ones carried, wash or sterilize one first")
             else lacking("Change the dirty bandage", "no clean bandage carried") end
         end
         return out
@@ -202,12 +223,18 @@ function Health.needs(bp, kits, doctor)
         else lacking("Splint the fracture", "needs a splint, or a plank or branch and ripped sheets") end
     end
     if yes(function() return bp:isNeedBurnWash() end) then
-        if count(kits, "clean") > 0 then ready("Clean the burn", { kits.clean[1] }, true)
-        else lacking("Clean the burn", "needs a sterilised bandage") end
+        if count(kits, "burnwash") > 0 then ready("Clean the burn", { kits.burnwash[1] }, true)
+        elseif count(kits, "bandage") + count(kits, "dirty") > 0 then lacking("Clean the burn", "needs a bandage or a clean rag, the ones carried are too small or dirty")
+        else lacking("Clean the burn", "needs a bandage or a clean rag") end
     end
     if wounded then
-        if count(kits, "bandage") > 0 then ready("Bandage it", { kits.bandage[1] }).count = count(kits, "bandage")
-        else lacking("Bandage it", "needs a bandage or ripped sheets") end
+        if count(kits, "bandage") > 0 then
+            ready("Bandage it", { kits.bandage[1] }).count = count(kits, "bandage")
+        elseif onlyDirty then
+            ready("Bandage it with a dirty one", { kits.dirty[1] }).caution = "more likely to infect, change it for a clean one soon"
+        else
+            lacking("Bandage it", "needs a bandage or a rag")
+        end
     end
     return out
 end
@@ -218,11 +245,7 @@ function Health.partIndex(bp)
     return bp.index or -1
 end
 
-function Health.infectedShown(bp, doctor)
-    if not yes(function() return bp:isInfectedWound() end) or yes(function() return bp:bandaged() end) then return false end
-    local level = num(function() return bp:getWoundInfectionLevel() end) or 0
-    return doctor > 8 or level * 10 >= (2.5 - doctor)
-end
+Health.infectedShown = Wounds.infectedShown
 
 function Health.triage(wounds)
     local worst, open = 0, false
@@ -237,16 +260,13 @@ function Health.triage(wounds)
 end
 
 function Health.read(player)
-    local doctor = num(function() return player:getPerkLevel(Perks.Doctor) end) or 0
+    local doctor = Wounds.doctorLevel(player)
     local kits = Health.carried(player)
     local list = player:getBodyDamage():getBodyParts()
     local cards, parts = {}, {}
     for i = 0, list:size() - 1 do
         local bp = list:get(i)
-        local wounds = {}
-        for _, w in ipairs(Wounds.partWounds(bp)) do
-            if w.text ~= "infected" or Health.infectedShown(bp, doctor) then wounds[#wounds + 1] = w end
-        end
+        local wounds = Wounds.partWounds(bp, doctor)
         if #wounds > 0 then
             local texts = {}
             for _, w in ipairs(wounds) do texts[#texts + 1] = w.text end
@@ -425,7 +445,7 @@ function Panel:drawFigure(x, y, w, h)
     local scale = math.min(w / ART_W, h / ART_H)
     local fw, fh = ART_W * scale, ART_H * scale
     local bx, by = x + (w - fw) / 2, y
-    if t.base then self:drawTextureScaled(t.base, bx, by, fw, fh, 0.25, 1, 1, 1) end
+    if t.base then self:drawTextureScaledUniform(t.base, bx, by, scale, 0.25, 1, 1, 1) end
     local mx, my = self:getMouseX(), self:getMouseY()
     local over = self:partAt(t, bx, by, scale, mx, my)
     self.figure = { t = t, x = bx, y = by, scale = scale, w = fw, h = fh }
@@ -437,10 +457,10 @@ function Panel:drawFigure(x, y, w, h)
             local c = tri and TRIAGE_COLOUR[tri] or { r = 0.32, g = 0.30, b = 0.28 }
             local a = tri == "red" and pulse or (tri and 0.9 or 0.5)
             if over == i or self.selected == i then a = 1 end
-            self:drawTextureScaled(tex, bx, by, fw, fh, a, c.r, c.g, c.b)
+            self:drawTextureScaledUniform(tex, bx, by, scale, a, c.r, c.g, c.b)
         end
     end
-    if t.outline then self:drawTextureScaled(t.outline, bx, by, fw, fh, 1, 1, 1, 1) end
+    if t.outline then self:drawTextureScaledUniform(t.outline, bx, by, scale, 1, 1, 1, 1) end
     if over then
         local list = self.player:getBodyDamage():getBodyParts()
         local okN, name = pcall(function() return BodyPartType.getDisplayName(list:get(over):getType()) end)
@@ -470,7 +490,10 @@ function Panel:drawCard(card, x, y, w)
     for _, need in ipairs(card.needs) do
         local label
         local col
-        if need.have then
+        if need.caution then
+            label = "! " .. need.label .. ": " .. need.what .. " (" .. need.caution .. ")"
+            col = C.accent
+        elseif need.have then
             label = "+ " .. need.label .. (need.what ~= "" and (": " .. need.what) or "") .. (need.count and need.count > 1 and (" (" .. need.count .. " carried)") or "")
             col = C.good
         else
@@ -509,7 +532,7 @@ function Panel:render()
     if #self.data.cards == 0 then
         Theme.text(self, self.failed and "Your health could not be read" or "No injuries", lx + 14, top + 12, self.failed and C.warn or C.good)
     end
-    local hint = "Click a green line to treat it. Right-click a part or card for every treatment the game offers"
+    local hint = "Click a green or orange line to treat it. Right-click a part or card for every treatment the game offers"
     Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
 end
 

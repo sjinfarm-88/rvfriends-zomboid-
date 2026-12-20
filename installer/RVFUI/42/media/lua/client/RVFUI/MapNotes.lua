@@ -65,8 +65,8 @@ function Notes.readable(r, g, b)
 end
 
 function Notes.direction(dx, dy)
-    local angle = math.deg(math.atan2(dx, -dy)) % 360
-    return COMPASS[math.floor((angle + 22.5) / 45) % 8 + 1]
+    local angle = UI.floorMod(math.deg(math.atan2(dx, -dy)), 360)
+    return COMPASS[UI.floorMod(math.floor((angle + 22.5) / 45), 8) + 1]
 end
 
 function Notes.distanceText(tiles)
@@ -94,7 +94,7 @@ function Notes.gridRef(x, y, style)
     if style == 2 then square = cx .. "-" .. cy
     elseif style == 3 then square = letters(cx) .. "-" .. letters(cy)
     else square = letters(cx) .. cy end
-    local tx, ty = math.floor((x % CELL) / CELL * 10), math.floor((y % CELL) / CELL * 10)
+    local tx, ty = math.floor(UI.floorMod(x, CELL) / CELL * 10), math.floor(UI.floorMod(y, CELL) / CELL * 10)
     return square .. " " .. tx .. ty, square
 end
 
@@ -119,6 +119,7 @@ function Notes.collect(player)
                     label = label,
                     lower = label:lower(),
                     text = symbol:isText(),
+                    symbolId = symbol:isTexture() and symbol:getSymbolID() or nil,
                     icon = Notes.symbolIcon(symbol),
                     x = x,
                     y = y,
@@ -324,8 +325,25 @@ function Panel:drawRow(n, x, y, w)
     Theme.textRight(self, where, x + w - 8, y + 4, C.accent)
     local by = n.mine and "You" or (n.author or "Someone")
     local sharing = n.shared and "shared" or "private"
-    Theme.text(self, by .. ", " .. sharing .. "   grid " .. n.grid, tx, y + 4 + self.fontH, C.dim)
+    local second = by .. ", " .. sharing .. "   grid " .. n.grid
+    Theme.text(self, second, tx, y + 4 + self.fontH, C.dim)
     self:hit("row", x, y, w, rowH - 2, n)
+    local Route = UI.Route
+    if not Route then return end
+    if Route.settings.avoid and Route.isDanger(n) then
+        Theme.text(self, "routes steer around this", tx + Theme.textWidth(second) + 16, y + 4 + self.fontH, C.warn)
+    end
+    local goal = Route.goal
+    local routed = goal ~= nil and goal.kind == "note" and math.abs(goal.x - n.x) < 1 and math.abs(goal.y - n.y) < 1
+    local label = routed and "Clear route" or "Route"
+    local bw, bh = Theme.textWidth(label) + 16, self.fontH + 2
+    local bx, by2 = x + w - bw - 8, y + 4 + self.fontH
+    local overButton = mx >= bx and mx < bx + bw and my >= by2 and my < by2 + bh
+    local bc = routed and C.select or C.row
+    self:drawRect(bx, by2, bw, bh, overButton and 1 or 0.85, bc.r, bc.g, bc.b)
+    self:drawRectBorder(bx, by2, bw, bh, 0.8, C.accent.r, C.accent.g, C.accent.b)
+    Theme.text(self, label, bx + 8, by2 + 1, routed and C.text or C.accent)
+    self:hit("route", bx, by2, bw, bh, { note = n, routed = routed })
 end
 
 function Panel:render()
@@ -351,7 +369,7 @@ function Panel:render()
             (self.search ~= "" and "No note matches the search" or "No notes on your map yet")
         Theme.text(self, text, 14, top + 12, C.faint)
     end
-    local hint = "You are in grid " .. (self.here or "?") .. ". Click a note to open the map on it. Type a grid like " ..
+    local hint = "You are in grid " .. (self.here or "?") .. ". Click a note to open the map on it, Route to be led there. Type a grid like " ..
         (self.here or "K14"):match("^%S+") .. " to search by place"
     Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
 end
@@ -368,8 +386,15 @@ function Panel:onMouseDown(x, y)
         self.scroll = 0
         self:rebuild()
     elseif h.kind == "sort" then
-        self.sortIndex = self.sortIndex % #Notes.sortModes + 1
+        self.sortIndex = UI.floorMod(self.sortIndex, #Notes.sortModes) + 1
         self:rebuild()
+    elseif h.kind == "route" then
+        local n = h.data.note
+        if h.data.routed then
+            UI.Route.clear()
+        else
+            UI.Route.to(n.x, n.y, n.label ~= "" and n.label or "note", "note")
+        end
     elseif h.kind == "row" then
         Notes.showOnMap(self.player, h.data.x, h.data.y, self.rvf and self.rvf.host == "hub")
     end

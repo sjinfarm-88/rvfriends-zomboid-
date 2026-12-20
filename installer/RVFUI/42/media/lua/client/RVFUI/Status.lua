@@ -361,7 +361,7 @@ function Panel:drawRings()
         top = top + self.fontH + 4
     end
     for i, row in ipairs(self.rows) do
-        local colIdx, rowIdx = (i - 1) % RING_COLS, math.floor((i - 1) / RING_COLS)
+        local colIdx, rowIdx = UI.floorMod(i - 1, RING_COLS), math.floor((i - 1) / RING_COLS)
         local x = PAD + colIdx * (sz(RING) + 8)
         local y = top + rowIdx * (sz(RING) + self.fontH + 6)
         local c, a = self:colour(row)
