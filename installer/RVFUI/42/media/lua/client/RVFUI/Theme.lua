@@ -56,7 +56,7 @@ function Theme.panel(ui, path, x, y, w, h, a, c)
     c = c or Theme.color.panel
     local nine = NinePatchTexture and NinePatchTexture.getSharedTexture(path)
     if nine then
-        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, 1, 1, 1, a)
+        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, c.r, c.g, c.b, a)
     else
         ui:drawRect(x, y, w, h, a, c.r, c.g, c.b)
     end

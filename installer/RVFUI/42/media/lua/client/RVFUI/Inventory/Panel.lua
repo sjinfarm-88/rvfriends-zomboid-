@@ -466,7 +466,7 @@ function Panel:drawFooter(y)
     Theme.text(self, Theme.fit(text, self.width), 0, y, g and C.text or C.faint)
 end
 
-function Panel:render()
+function Panel:prerender()
     self.hits = {}
     self.hover = nil
     local y = self:drawTopBar()

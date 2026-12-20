@@ -261,11 +261,11 @@ inst:open({ containers = { floor } })
 G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
 G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
 G.drawn = ""
-panel:render()
+panel:prerender()
 G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
 G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
 
-panel:render()
+panel:prerender()
 G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
 G.same(panel.avatar.visible, true, "and shows on a wide screen")
 G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
@@ -305,7 +305,7 @@ G.same(you[#you].container, pouch, "a bag inside your inventory gets its own sec
 G.same(you[#you].depth, 1, "marked one level in")
 
 moved = {}
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
 local r = panel.sides.you.listRect
@@ -316,7 +316,7 @@ G.same(#moved, 1, "dragging a row onto your column moves it")
 G.same(moved[1] and moved[1].dest, main, "into your main inventory")
 
 local pouchHead
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchHead = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
 G.mouseX, G.mouseY = pouchHead.x + 2, pouchHead.y + 2
@@ -333,7 +333,7 @@ local hat = makeItem("Beanie", "Base.Hat_Beanie", "Clothing", { classes = { Clot
 hat.container = fridge
 table.insert(fridge.list, hat)
 panel:rebuild(false)
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.group.name == "Beanie" then hatHit = h end end
 panel:onMouseDown(hatHit.x + 60, hatHit.y + 2)
 G.mouseX, G.mouseY = figureHit.x + 5, figureHit.y + 5
@@ -350,7 +350,7 @@ panel:onMouseUp(figureHit.x + 60, figureHit.y + 5)
 G.same(panel.avatar.dir, 1, "dragging across your character turns it")
 
 local fridgeHead
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == fridge then fridgeHead = h end end
 panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
 local fridgeRows = 0
@@ -361,7 +361,7 @@ panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
 local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
 narrow.rvf = panel.rvf
 narrow:onShow()
-narrow:render()
+narrow:prerender()
 G.same(narrow.avatar.visible, false, "a narrow window leaves the character out")
 local attachedTo
 local knife = makeItem("Knife", "Base.Knife", "Weapon")
@@ -377,7 +377,7 @@ moved = {}
 panel:openAmount("near", rowHit.data.group)
 G.same(panel.amount.n, 1, "the amount picker starts at half the stack")
 panel:onMouseWheel(-1)
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
 G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
 G.same(panel.amount, nil, "then closes")
