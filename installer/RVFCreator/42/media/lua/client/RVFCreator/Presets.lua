@@ -1,6 +1,8 @@
 require "RVFCreator/Core"
 require "RVFCreator/Model"
 require "RVFCreator/Looks"
+require "RVFCreator/Body"
+require "RVFCreator/Start"
 
 local C = RVFCreator
 local M = C.Model
@@ -34,13 +36,14 @@ function P.capture(name)
             local _, texture = M.textureChoices(slot.loc)
             local tint = item:getVisual():getTint(item:getClothingItem())
             table.insert(clothes, table.concat({ slot.loc, item:getFullType(), tostring(texture or 0),
-                string.format("%.3f", tint:getRedFloat()), string.format("%.3f", tint:getGreenFloat()), string.format("%.3f", tint:getBlueFloat()) }, "~"))
+                string.format("%.3f", tint:getRedFloat()), string.format("%.3f", tint:getGreenFloat()), string.format("%.3f", tint:getBlueFloat()),
+                clean(item:getVisual():getDecal(item:getClothingItem()) or "") }, "~"))
         end
     end
     local heritage = M.heritage()
     local spn = L.state() or {}
     local prof = M.profession()
-    return {
+    local out = {
         name = clean(name),
         heritage = heritage and heritage.id or "human",
         job = prof and id(prof:getType()) or "",
@@ -57,11 +60,17 @@ function P.capture(name)
         face = spn.face or "",
         details = table.concat(spn.details or {}, ","),
         clothes = table.concat(clothes, "|"),
+        body = C.Body and C.Body.saved() or "",
     }
+    for k, v in pairs(C.Start.serialize()) do out[k] = v end
+    return out
 end
 
 local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "hair", "beard",
-    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "clothes" }
+    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "clothes", "body",
+    "kitImplants", "kitInjuries", "kitPockets", "kitMood" }
+
+P.GROUPS = { "origin", "traits", "body", "face", "clothes", "kit" }
 
 function P.encode(preset)
     local parts = {}
@@ -84,9 +93,33 @@ local function split(text, sep)
     return out
 end
 
+local function storage()
+    if not getModStorage then return nil end
+    local ok, store = pcall(getModStorage)
+    return ok and store or nil
+end
+
+local function openReader()
+    local store = storage()
+    if store then
+        local ok, reader = pcall(store.reader, store, P.FILE)
+        if ok and reader then return reader end
+    end
+    return getFileReader(P.FILE, true)
+end
+
+local function openWriter()
+    local store = storage()
+    if store then
+        local ok, writer = pcall(store.writer, store, P.FILE)
+        if ok and writer then return writer end
+    end
+    return getFileWriter(P.FILE, true, false)
+end
+
 function P.load()
     local out = {}
-    local reader = getFileReader(P.FILE, true)
+    local reader = openReader()
     if not reader then return out end
     local line = reader:readLine()
     while line do
@@ -99,7 +132,7 @@ function P.load()
 end
 
 function P.saveAll(list)
-    local writer = getFileWriter(P.FILE, true, false)
+    local writer = openWriter()
     if not writer then return false end
     for _, preset in ipairs(list) do writer:write(P.encode(preset) .. "\n") end
     writer:close()
@@ -124,11 +157,20 @@ function P.delete(name)
     return P.saveAll(list)
 end
 
+local function sameId(a, b)
+    a, b = tostring(a):lower(), tostring(b):lower()
+    return a == b or (a:match(":(.+)$") or a) == (b:match(":(.+)$") or b)
+end
+
 local function findBy(listFn, key)
     for _, def in ipairs(listFn()) do
         if id(def:getType()) == key then return def end
     end
+    for _, def in ipairs(listFn()) do
+        if sameId(def:getType(), key) then return def end
+    end
 end
+P.findBy = findBy
 
 local function traitDefs()
     local out = {}
@@ -137,24 +179,46 @@ local function traitDefs()
     return out
 end
 
-function P.apply(preset)
+function P.apply(preset, parts)
     local skipped = {}
-    M.setFemale(preset.female == "1")
-    local job = findBy(M.professions, preset.job)
-    if job then M.setProfession(job) elseif preset.job ~= "" then table.insert(skipped, preset.job) end
-    for _, h in ipairs(M.heritages()) do
-        if h.id == preset.heritage then M.setHeritage(h) end
+    local want = parts or {}
+    if not parts then
+        for _, g in ipairs(P.GROUPS) do want[g] = true end
     end
-    for _, def in ipairs(M.selectedTraits()) do
-        if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+    if want.body then M.setFemale(preset.female == "1") end
+    if want.origin then
+        local job = findBy(M.professions, preset.job)
+        if job then M.setProfession(job) elseif preset.job ~= "" then table.insert(skipped, preset.job) end
+        for _, h in ipairs(M.heritages()) do
+            if h.id == preset.heritage then M.setHeritage(h) end
+        end
     end
-    for _, key in ipairs(split(preset.traits, ",")) do
-        local def = findBy(traitDefs, key)
-        if not def or not M.addTrait(def) then table.insert(skipped, key) end
+    if want.traits then
+        for _, def in ipairs(M.selectedTraits()) do
+            if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+        end
+        for _, key in ipairs(split(preset.traits, ",")) do
+            local def = findBy(traitDefs, key)
+            if not def or not M.addTrait(def) then table.insert(skipped, key) end
+        end
     end
-    M.setName(preset.first, preset.last)
-    M.setVoice(tonumber(preset.voice), tonumber(preset.pitch))
-    if tonumber(preset.skin) then M.setSkin(tonumber(preset.skin)) end
+    if want.body then
+        M.setName(preset.first, preset.last)
+        M.setVoice(tonumber(preset.voice), tonumber(preset.pitch))
+        if tonumber(preset.skin) then M.setSkin(tonumber(preset.skin)) end
+        if C.Body and preset.body == "auto" then
+            C.Body.setAuto()
+        elseif C.Body and preset.body and preset.body ~= "" then
+            if preset.body == C.Body.GAME or C.Body.exists(preset.body) then C.Body.set(preset.body) else table.insert(skipped, preset.body) end
+        end
+    end
+    if want.face then P.applyFace(preset) end
+    if want.clothes then P.applyClothes(preset, skipped) end
+    if want.kit then C.Start.restore(preset) end
+    return skipped
+end
+
+function P.applyFace(preset)
     if preset.hair then M.setHair(preset.hair) end
     if preset.beard and not M.isFemale() then M.setBeard(preset.beard) end
     local c = split(preset.hairColor, ",")
@@ -163,6 +227,9 @@ function P.apply(preset)
         if k == "hairStubble" or not M.isFemale() then M.setLook(k, preset[k] == "1") end
     end
     L.restore({ face = preset.face ~= "" and preset.face or nil, details = split(preset.details, ",") })
+end
+
+function P.applyClothes(preset, skipped)
     for _, slot in ipairs(M.clothingSlots()) do
         local choices = M.clothingChoices(slot.loc)
         if choices[1] and choices[1].type == nil then M.setClothing(slot.loc, 1) end
@@ -175,12 +242,85 @@ function P.apply(preset)
                 M.setClothing(f[1], choice.index)
                 M.setTexture(f[1], tonumber(f[3]) or 0)
                 if M.canTint(f[1]) and f[6] then M.setTint(f[1], { r = tonumber(f[4]), g = tonumber(f[5]), b = tonumber(f[6]) }) end
+                if f[7] and f[7] ~= "" and f[7] ~= " " then M.setDecal(f[1], f[7]) end
                 placed = true
             end
         end
         if not placed then table.insert(skipped, f[2] or entry) end
     end
+end
+
+function P.findJob(key)
+    return findBy(M.professions, key)
+end
+
+function P.findTrait(key)
+    return findBy(traitDefs, key)
+end
+
+function P.applyArchetype(a)
+    local skipped = {}
+    local job = P.findJob(a.job)
+    if job then M.setProfession(job) else table.insert(skipped, a.job) end
+    for _, def in ipairs(M.selectedTraits()) do
+        if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+    end
+    for _, key in ipairs(a.traits) do
+        local def = P.findTrait(key)
+        if not def or not M.addTrait(def) then table.insert(skipped, key) end
+    end
+    for _, o in ipairs(M.namedOutfits()) do
+        if o.id == a.outfit then M.setOutfit(o.index) end
+    end
+    if a.mood then C.Start.choice.mood = a.mood end
     return skipped
+end
+
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+P.CODE_PREFIX = "RVF1."
+
+local function ascii(text)
+    return (text:gsub(".", function(ch)
+        local b = string.byte(ch)
+        if b == 37 or b > 126 then return string.format("%%%04x", b) end
+    end))
+end
+
+local function unascii(text)
+    return (text:gsub("%%(%x%x%x%x)", function(hex) return string.char(tonumber(hex, 16)) end))
+end
+
+function P.toCode(preset)
+    local bytes = ascii(P.encode(preset))
+    local out = {}
+    for i = 1, #bytes, 3 do
+        local a, b, c = string.byte(bytes, i, i + 2)
+        local n = a * 65536 + (b or 0) * 256 + (c or 0)
+        local chars = 2 + (b and 1 or 0) + (c and 1 or 0)
+        for k = 1, chars do
+            local v = math.floor(n / 64 ^ (4 - k)) % 64
+            table.insert(out, B64:sub(v + 1, v + 1))
+        end
+    end
+    return P.CODE_PREFIX .. table.concat(out)
+end
+
+function P.fromCode(code)
+    local body = tostring(code or ""):gsub("%s", ""):match("^" .. P.CODE_PREFIX:gsub("%.", "%%.") .. "([%w%-_]+)$")
+    if not body then return nil end
+    local out = {}
+    for i = 1, #body, 4 do
+        local chunk = body:sub(i, i + 3)
+        local n = 0
+        for k = 1, 4 do
+            local ch = chunk:sub(k, k)
+            local v = ch ~= "" and (B64:find(ch, 1, true) - 1) or 0
+            n = n * 64 + v
+        end
+        local bytes = #chunk - 1
+        for k = 1, bytes do table.insert(out, string.char(math.floor(n / 256 ^ (3 - k)) % 256)) end
+    end
+    return P.decode(unascii(table.concat(out)))
 end
 
 return P

@@ -1,0 +1,146 @@
+require "RVFCreator/Core"
+
+local C = RVFCreator
+local Bd = {}
+C.Body = Bd
+
+Bd.BUILDS = { "Slim", "Average", "Athletic", "Heavy", "ElfSlender" }
+Bd.GAME = "game"
+Bd.ELF_BUILD = "ElfSlender"
+Bd.ELVES = { highelf = true, woodelf = true, darkelf = true }
+Bd.EARS = { highelf = "HighElf", woodelf = "WoodElf", darkelf = "DarkElf", halfelf = "HalfElf" }
+
+local function desc()
+    return MainScreen.instance.desc
+end
+
+function Bd.available()
+    return type(RVFBodyModel_model) == "function"
+end
+
+local function sex()
+    return desc():isFemale() and "F" or "M"
+end
+
+function Bd.exists(build)
+    local sm = getScriptManager()
+    return sm.getModelScript ~= nil and sm:getModelScript("RVFBodyModel_" .. sex() .. "_" .. build) ~= nil
+end
+
+function Bd.builds()
+    local out = { { id = Bd.GAME, build = Bd.GAME, ready = true } }
+    if not Bd.available() then return out end
+    for _, build in ipairs(Bd.BUILDS) do
+        table.insert(out, { id = sex() .. "_" .. build, build = build, ready = Bd.exists(build) })
+    end
+    return out
+end
+
+local function heritageId()
+    local h = C.Model and C.Model.heritage()
+    return h and h.id or "human"
+end
+
+function Bd.reset()
+    Bd.choice = Bd.available() and "Average" or Bd.GAME
+    Bd.auto = Bd.available()
+    Bd.pending = nil
+end
+
+function Bd.current()
+    if Bd.auto then
+        if Bd.ELVES[heritageId()] and Bd.exists(Bd.ELF_BUILD) then return Bd.ELF_BUILD end
+        return "Average"
+    end
+    return Bd.choice
+end
+
+function Bd.id()
+    local build = Bd.current()
+    if not build or build == Bd.GAME then return nil end
+    return sex() .. "_" .. build
+end
+
+function Bd.earType()
+    local ears = Bd.EARS[heritageId()]
+    if not ears then return nil end
+    local fullType = "RVFBodyModel.Ears_" .. sex() .. "_" .. ears .. "_Neutral"
+    if not getScriptManager():FindItem(fullType) then return nil end
+    return fullType
+end
+
+function Bd.applyEars()
+    local hv = desc():getHumanVisual()
+    local want = Bd.earType()
+    if Bd.shownEars then
+        hv:removeBodyVisualFromItemType(Bd.shownEars)
+        Bd.shownEars = nil
+    end
+    if want then
+        local visual = hv:addBodyVisualFromItemType(want)
+        if visual then visual:setTextureChoice(hv:getSkinTextureIndex()) end
+        Bd.shownEars = want
+    end
+end
+
+function Bd.apply()
+    local okEars, err = pcall(Bd.applyEars)
+    if not okEars then C.log("ear preview failed: " .. tostring(err)) end
+    local hv = desc():getHumanVisual()
+    local id = Bd.id()
+    if not id or not Bd.available() or not Bd.exists(Bd.current()) then
+        hv:setForceModel(nil)
+        Bd.pending = nil
+        return true
+    end
+    local model = RVFBodyModel_model(id)
+    if not model then
+        Bd.pending = id
+        return false
+    end
+    hv:setForceModel(model)
+    Bd.pending = nil
+    return true
+end
+
+function Bd.set(build)
+    Bd.choice = build
+    Bd.auto = false
+    return Bd.apply()
+end
+
+function Bd.setAuto()
+    Bd.auto = Bd.available()
+    return Bd.apply()
+end
+
+function Bd.saved()
+    if Bd.auto then return "auto" end
+    return Bd.choice or ""
+end
+
+function Bd.retry()
+    if Bd.pending and Bd.pending == Bd.id() then return Bd.apply() end
+    return false
+end
+
+function Bd.clear()
+    local d = MainScreen.instance and MainScreen.instance.desc
+    if not d then return end
+    local hv = d:getHumanVisual()
+    hv:setForceModel(nil)
+    if Bd.shownEars then
+        hv:removeBodyVisualFromItemType(Bd.shownEars)
+        Bd.shownEars = nil
+    end
+end
+
+function Bd.look()
+    local id = Bd.id()
+    if not id or not Bd.available() then return nil end
+    return { body = id }
+end
+
+Bd.reset()
+
+return Bd

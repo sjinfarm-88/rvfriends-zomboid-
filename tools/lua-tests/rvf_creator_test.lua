@@ -44,7 +44,7 @@ function Base:bringToTop() end
 function Base:setAnchorRight() end
 function Base:setAnchorBottom() end
 function Base:onResize() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "setStencilRect", "clearStencilRect" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -64,12 +64,19 @@ local function needsJava(self) if not self.javaObject then error("attempted inde
 for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset" }) do ISUI3DModel[f] = needsJava end
 function ISUI3DModel:setDirection(d) needsJava(self); self.dir = d end
 function ISUI3DModel:getDirection() return self.dir end
+function ISUI3DModel:reportEvent(e) self.events = self.events or {}; table.insert(self.events, e) end
+function ISUI3DModel:setVariable(k, v) self.vars = self.vars or {}; self.vars[k] = v end
 function ISUI3DModel:setSurvivorDesc(d) G.count("avatar") end
 local function dir(n) return { n = n, RotLeft = function(s) return dir(s.n + 1) end, RotRight = function(s) return dir(s.n - 1) end } end
 IsoDirections = { S = dir(0) }
 
 UIFont = { Small = "S", Medium = "M", Large = "L" }
-Keyboard = { KEY_ESCAPE = 1 }
+Keyboard = { KEY_ESCAPE = 1, KEY_Z = 44, KEY_Y = 21 }
+local clip = ""
+Clipboard = { setClipboard = function(t) clip = t end, getClipboard = function() return clip end }
+local ctrlDown, shiftDown = false, false
+function isCtrlKeyDown() return ctrlDown end
+function isShiftKeyDown() return shiftDown end
 function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 function getTimestampMs() return 1000 end
 function getTextOrNull() return nil end
@@ -118,7 +125,7 @@ CharacterTraitDefinition = {
     getCharacterTraitDefinition = function(t) return typeDef(t) end,
 }
 local function prof(id, cost)
-    local p = { id = id, type = { id = id } }
+    local p = { id = id, type = setmetatable({ id = id }, { __tostring = function() return "base:" .. id end }) }
     function p:getType() return self.type end
     function p:getUIName() return self.id end
     function p:getCost() return cost end
@@ -152,6 +159,8 @@ function hv:setBeardModel(id) desc.beard = id end
 function hv:getHairColor() return { getRedFloat = function() return 0.1 end, getGreenFloat = function() return 0.1 end, getBlueFloat = function() return 0.1 end } end
 function hv:getBodyHairIndex() return self.bodyHair end
 function hv:hasBodyVisualFromItemType(t) return self.visuals[t] == true end
+function hv:addBodyVisualFromItemType(t) self.visuals[t] = true; return { setTextureChoice = function(_, i) hv.earSkin = i end } end
+function hv:removeBodyVisualFromItemType(t) self.visuals[t] = nil end
 function desc:getHumanVisual() return hv end
 function desc:isFemale() return self.female end
 function desc:setForename(v) self.first = v end
@@ -186,7 +195,7 @@ function main:onVoiceTypeSelected() G.count("voice") end
 function main:onShavedHairSelected(_, v) G.shaved = v end
 function main:onChestHairSelected() end
 function main:onBeardStubbleSelected() end
-function main:onRandomCharacter() G.count("random") end
+function main:onRandomCharacter() G.count("random"); desc.hair = "Long" end
 function main:onOptionMouseDown(b) G.count("main" .. b.internal) end
 
 local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = {} }, { __index = ISPanelJoypad })
@@ -239,7 +248,10 @@ local function clothing(fullType, name, tint, textures)
     function visual:setTextureChoice(i) self.choice = i end
     function visual:getBaseTexture() return self.choice end
     function visual:setBaseTexture(i) self.choice = i end
+    function visual:getDecal() return self.decal end
+    function visual:setDecal(d) self.decal = d end
     local ci = {}
+    function ci:getDecalGroup() return fullType == "Base.Hoodie" and "Prints" or nil end
     function ci:getAllowRandomTint() return tint end
     function ci:hasModel() return true end
     function ci:getTextureChoices() return list(textures or {}) end
@@ -251,13 +263,21 @@ local function clothing(fullType, name, tint, textures)
     function item:getVisual() return self.visual end
     return item
 end
+function getAllDecalNamesForItem() return list({ "Skull", "Flame" }) end
+SurvivorType = { Neutral = 0 }
+SurvivorFactory = { CreateSurvivor = function()
+    local d = { items = {} }
+    function d:dressInNamedOutfit(n) self.items = n == "Biker" and { clothing("Base.Hoodie", "Hoodie"), clothing("Base.Tshirt", "T-shirt") } or {} end
+    function d:getWornItems() local items = self.items; return { size = function() return #items end, getItemByIndex = function(_, i) return items[i + 1] end } end
+    return d
+end }
 local catalogue = { ["Base.Tshirt"] = { "T-shirt", true, { "a", "b", "c" } }, ["Base.Hoodie"] = { "Hoodie", false } }
 function desc:getWornItem(loc) return worn[loc] end
 function desc:setWornItem(loc, item) worn[loc] = item end
 main.clothingCombo = { TShirt = combo({ { "None" }, { "T-shirt", "Base.Tshirt" }, { "Hoodie", "Base.Hoodie" } }), Hat = combo({ { "None" } }) }
 main.clothingTextureCombo = { TShirt = combo({ { "1", "a" }, { "2", "b" }, { "3", "c" } }) }
 main.clothingColorBtn = { TShirt = {} }
-main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" } })
+main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" }, { "Biker", "Biker" } })
 function main:onClothingComboSelected(c, loc)
     local t = c:getOptionData(c.selected)
     worn[loc] = t and clothing(t, catalogue[t][1], catalogue[t][2], catalogue[t][3]) or nil
@@ -322,6 +342,7 @@ local function script(fullType, name, weight, hidden)
     function sc:getActualWeight() return self.weight end
     function sc:isHidden() return self.hidden == true end
     function sc:getObsolete() return false end
+    function sc:getNormalTexture() return { icon = self.fullType } end
     scripts[#scripts + 1] = sc
     scripts[fullType] = sc
 end
@@ -330,7 +351,8 @@ script("Base.Matches", "Matchbox", 0.1)
 script("Base.Axe", "Axe", 3)
 script("Base.SecretLighter", "Lighter (dev)", 0.1, true)
 function getScriptManager()
-    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end }
+    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end,
+        getModelScript = function(_, name) return TEST_BODIES[(name:gsub("^RVFBodyModel_", ""))] and {} or nil end }
 end
 local MAXPART = 17
 local partNames = { [0] = "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "Torso_Lower", "Head", "Neck", "Groin",
@@ -343,6 +365,20 @@ function BodyPartType.getDisplayName(t) return partNames[t.index] end
 function ZombRandFloat(a) return a end
 local sent = {}
 function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
+
+function transformIntoKahluaTable(m) return m end
+PerkFactory = { getPerkName = function(p) return p end }
+local textures = {}
+function getTexture(path) textures[path] = (textures[path] or 0) + 1; return { path = path, getWidth = function() return 256 end, getHeight = function() return 256 end } end
+local forced = {}
+function hv:setForceModel(m) forced.model = m; G.count("force") end
+local bodyModels = { F_Average = true, M_Average = true, M_Athletic = true }
+TEST_BODIES = bodyModels
+local bodyLoaded = false
+function RVFBodyModel_model(id) if not bodyLoaded then return nil end return bodyModels[id] and { id = id } or nil end
+local looksSet = {}
+RVFBody.Client = { setLook = function(_, look) looksSet[#looksSet + 1] = look end }
+G.mouseX, G.mouseY = 0, 0
 
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
@@ -511,34 +547,314 @@ for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
 G.check(math.abs(St.pocketWeight() - 1.0) < 0.001, "pockets stop at the weight limit")
 St.choice.mood = "tired"
 
-for _, section in ipairs(C.Sections.list) do
-    S:select(section)
-    local okDraw, err = pcall(function() S:prerender(); S:render() end)
-    G.check(okDraw, "section " .. section.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
-    G.check(#S.rows > 0, "section " .. section.id .. " has rows")
-end
-
-for _, section in ipairs(C.Sections.list) do
-    if section.id == "clothes" then
-        S:select(section)
-        S.clothingSlot = "TShirt"
-        S:rebuild()
-        local okSlot = pcall(function() S:prerender(); S:render() end)
-        G.check(okSlot and #S.rows > 3, "one clothing slot's items, colours and textures draw")
+for _, step in ipairs(C.Sections.steps) do
+    for _, tab in ipairs(C.Sections.visibleTabs(step)) do
+        S:selectStep(step, tab)
+        local okDraw, err = pcall(function() S:update(); S:prerender(); S:render() end)
+        G.check(okDraw, "page " .. step.id .. "/" .. tab.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
+        G.check(#S.rows > 0, "page " .. step.id .. "/" .. tab.id .. " has something on it")
     end
 end
+S:toggleDrawer()
+G.check(S.drawer and #S.rows >= 2, "Saved characters opens as a drawer")
+G.check(pcall(function() S:prerender(); S:render() end), "the drawer draws")
+S:toggleDrawer()
 
-S:select(C.Sections.list[1])
+local function stepById(id) for _, s in ipairs(C.Sections.steps) do if s.id == id then return s end end end
+local function tabById(step, id) for _, t in ipairs(step.tabs) do if t.id == id then return t end end end
+local function findTarget(key)
+    local lx, ly, lw, lh = S:listArea()
+    for y = ly, ly + lh, 2 do
+        for x = lx, lx + lw, 4 do
+            local t = S:targetAt(x, y)
+            if t and t.key == key then return t, x, y end
+        end
+    end
+end
+local function hoverAt(x, y, ms)
+    G.mouseX, G.mouseY = x, y
+    local now = 1000
+    getTimestampMs = function() return now end
+    S:update()
+    now = now + (ms or 200)
+    S:update()
+end
+
+local clothes = stepById("clothes")
+S:selectStep(clothes)
+M.setClothing("TShirt", 1)
+S.clothingSlot = "TShirt"
+S:rebuild()
+local t, tx, ty = findTarget("item:TShirt:3")
+G.check(t ~= nil, "a clothing slot shows its items as tiles")
+hoverAt(tx, ty)
+G.check(M.wornAt("TShirt") and M.wornAt("TShirt"):getFullType() == "Base.Hoodie", "pointing at an item puts it on the figure")
+G.check(S.trying ~= nil, "the figure shows what is being tried on")
+hoverAt(1, 1)
+G.same(M.wornAt("TShirt"), nil, "moving away takes it off again")
+hoverAt(tx, ty)
+S:onMouseDown(tx, ty)
+hoverAt(1, 1)
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Hoodie", "clicking keeps it on after the pointer leaves")
+
+local face = stepById("face")
+S:selectStep(face, tabById(face, "hair"))
+G.same(S.camera, "face", "the face step zooms the camera to the face")
+desc.hair = "Short"
+t, tx, ty = findTarget("hair:Long")
+hoverAt(tx, ty)
+G.same(desc.hair, "Long", "hair is tried on while pointed at")
+S:selectStep(stepById("traits"))
+G.same(desc.hair, "Short", "changing step puts the old hair back")
+
+S:selectStep(stepById("traits"))
+local strongTile = findTarget("trait:strong")
+G.check(strongTile and strongTile.card and strongTile.card.title == "strong", "traits are tiles with a hover card")
+
+local origin = stepById("origin")
+S:selectStep(origin)
 local lx, ly = S:listArea()
-local before = M.heritage().id
 G.mouseX, G.mouseY = lx + 5, ly + 5
+local first = S:targetAt(lx + 5, ly + 5)
 S:onMouseDown(lx + 5, ly + 5)
-G.same(M.heritage().id, "human", "clicking the first card picks Human (was " .. before .. ")")
+G.same(M.heritage().id, "human", "clicking the first heritage card picks Human")
+G.check(first and first.card and first.card.title ~= nil, "heritage cards say what you get")
+
+S.scroll = 0
+S.contentHeight = 5000
+local sx, sy = S:scrollThumb()
+G.check(sx ~= nil, "a long page has a scrollbar")
+S:onMouseDown(sx + 2, sy + 2)
+G.mouseY = sy + 200
+S:onMouseMove(0, 200)
+S:onMouseUp()
+G.check(S.scroll > 0, "dragging the scrollbar scrolls")
+S:measure()
+
+local Bd = C.Body
+S:selectStep(stepById("body"))
+bodyLoaded = false
+Bd.set("Average")
+G.check(Bd.pending ~= nil, "the body waits while its model is still loading")
+bodyLoaded = true
+S:update()
+G.same(forced.model and forced.model.id, M.isFemale() and "F_Average" or "M_Average", "our body shows in the preview once loaded")
+local builds = Bd.builds()
+local ready = {}
+for _, b in ipairs(builds) do if b.ready then ready[#ready + 1] = b.build end end
+G.check(#builds == 6 and #ready >= 2, "builds that aren't made yet are listed but not ready")
+Bd.set(Bd.GAME)
+G.same(forced.model, nil, "the game body clears ours")
+Bd.set("Average")
+
+S:selectStep(face, tabById(face, "hair"))
+desc.hair = "Short"
+for _ = 1, 4 do S:render() end
+local shown = 0
+for _, m in ipairs(S.livePool or {}) do if m.visible and m.liveKey then shown = shown + 1 end end
+G.check(shown >= 2, "hair tiles show a live 3D model of each style")
+G.same(desc.hair, "Short", "drawing the tiles leaves the character's own hair alone")
+S:selectStep(stepById("traits"))
+S:render()
+shown = 0
+for _, m in ipairs(S.livePool or {}) do if m.visible then shown = shown + 1 end end
+G.same(shown, 0, "the style models hide on other pages")
+
+S:selectStep(face, tabById(face, "hair"))
+local starT = findTarget("hair:Long")
+starT.rightClick()
+G.check(C.Favourites.starred("hair:Long"), "right-click stars a style")
+G.check(#S.rows >= 5, "starred styles get their own row at the top")
+findTarget("hair:Short").click()
+G.same(C.Favourites.recent("hair")[1], "hair:Short", "a picked style goes to Recently picked")
+starT.rightClick()
+G.check(not C.Favourites.starred("hair:Long"), "right-click again unstars it")
+
+desc.hair = "Short"
+S.locks = { face = true }
+S:randomise()
+G.same(desc.hair, "Short", "Randomise keeps the hair when face and hair is locked")
+S.locks = nil
+S:randomise()
+G.same(desc.hair, "Long", "and changes it when unlocked")
+local b = S:barButtons()
+S:onMouseDown(b.random.x + b.random.w - 10, b.random.y + 5)
+G.check(#S:lockRects() == 3, "the arrow next to Randomise opens the keep menu")
+local lr = S:lockRects()[3]
+S:onMouseDown(lr.x + 2, lr.y + 2)
+G.check(S.locks and S.locks.clothes, "ticking Keep clothes locks the clothes")
+S.locks = nil
+S.lockMenu = nil
+desc.hair = "Short"
+
+S:selectStep(clothes)
+M.setClothing("TShirt", 3)
+S.clothingSlot = "TShirt"
+S:rebuild()
+local skull = findTarget("decal:Skull")
+G.check(skull ~= nil, "a printed hoodie offers its prints")
+skull.click()
+G.same(M.wornAt("TShirt"):getVisual():getDecal(), "Skull", "clicking a print puts it on")
+findTarget("sort:light").click()
+G.same(S.clothSort, "light", "clothes can be sorted")
+S.clothSort = nil
+S.clothingSlot = nil
+S:selectStep(clothes, tabById(clothes, "outfits"))
+local biker = findTarget("outfit:Biker")
+G.check(biker and biker.card.lines[1][2]:find("Hoodie", 1, true), "outfit cards say what is in the outfit")
+G.same(biker and biker.badge, "2", "and how many pieces")
+
+local origin2 = stepById("origin")
+HydeCoJobFair = { JOBS = { nomad = { sector = "Travel" } } }
+S:selectStep(origin2, tabById(origin2, "job"))
+G.check(findTarget("sector:Travel") ~= nil, "Job Fair jobs can be filtered by sector")
+findTarget("sector:Travel").click()
+G.check(findTarget("job:nomad") ~= nil and findTarget("job:doctor") == nil, "a sector shows only its jobs")
+S.jobSector = nil
+HydeCoJobFair = nil
+S:selectStep(origin2, tabById(origin2, "ready"))
+local drifter = findTarget("arch:drifter")
+G.check(drifter and drifter.card and #drifter.card.lines >= 3, "ready-made starts say what you get")
+drifter.click()
+G.same(M.profession() and M.profession():getUIName(), "unemployed", "a ready-made start sets the job")
+G.same(C.Start.choice.mood, "roughNight", "and the mood")
+S:history(-1)
+
+S:selectStep(face, tabById(face, "colour"))
+local pick
+for _, r in ipairs(S.rows) do if r.h and r.h > 100 and r.hit then pick = r end end
+G.check(pick ~= nil, "hair colour has a free colour picker")
+local cell = pick.hit(20, 20)
+cell.click()
+local hc = M.hairColor()
+G.check(hc ~= nil, "clicking the picker sets the hair colour")
+local hueT = pick.hit(14 * 15 + 14, 40)
+G.check(hueT ~= nil and hueT.key:find("hue", 1, true), "the hue strip changes the picker's colour range")
+
+local kit = stepById("kit")
+C.Start.choice.mood = "tired"
+S:selectStep(kit, tabById(kit, "mood"))
+local bars = C.Sections.moodBars(C.Kit.mood("tired"))
+G.same(bars[1].level, 6, "the mood bars show how tired you start")
+G.same(bars[2].level, 7, "and how much endurance you have")
+
+local poseR = S:poseRects()
+G.check(#poseR == #C.Screen.POSES, "pose chips sit under the camera buttons")
+local sneakR
+for _, r in ipairs(poseR) do if r.id == "sneak" then sneakR = r end end
+S.avatar.events = {}
+S:onMouseDown(sneakR.x + 2, sneakR.y + 2)
+for _ = 1, 12 do S:update() end
+G.same(S.avatar.vars and S.avatar.vars.Ext, 201, "Sneak picks our sneak pose")
+G.same(S.avatar.events[#S.avatar.events], "EventDoExt", "and plays it after going back to standing")
+G.same(S.pose, "sneak", "the Sneak chip stays lit")
+S:setPose("wave")
+G.same(S.pose, "idle", "a one-off move like Wave goes back to standing")
+S:setPose("idle")
+for _ = 1, 12 do S:update() end
+
+local H = C.History
+desc.hair = "Short"
+H.reset()
+G.check(not H.canUndo() and not H.canRedo(), "nothing to undo when the creator opens")
+S:selectStep(face, tabById(face, "hair"))
+local ht, hx, hy = findTarget("hair:Long")
+S:onMouseDown(hx, hy)
+G.same(desc.hair, "Long", "clicking a hairstyle keeps it")
+G.check(H.canUndo(), "a kept change can be undone")
+S:history(-1)
+G.same(desc.hair, "Short", "Undo puts the old hair back")
+G.check(H.canRedo(), "and it can be redone")
+ctrlDown = true
+S:onKeyRelease(Keyboard.KEY_Y)
+G.same(desc.hair, "Long", "Ctrl+Y redoes")
+S:onKeyRelease(Keyboard.KEY_Z)
+G.same(desc.hair, "Short", "Ctrl+Z undoes")
+ctrlDown = false
+S:history(1)
+S:selectStep(face, tabById(face, "hair"))
+S:resetStep()
+G.same(desc.hair, "Short", "Reset step puts the face and hair back to how they were")
+S:history(-1)
+G.same(desc.hair, "Long", "and Undo takes the reset back")
+
+C.Start.choice.mood = "tired"
+local lighters = C.Start.choice.pockets["Base.Lighter"]
+C.Start.choice.injuries[1] = { cut = true, bandage = true }
+local snap = C.Presets.capture("Share Test")
+local code = C.Presets.toCode(snap)
+G.check(code:match("^RVF1%.[%w%-_]+$") ~= nil, "a share code is one line of plain letters")
+local back = C.Presets.fromCode("  " .. code .. "\n")
+G.same(back and C.Presets.encode(back), C.Presets.encode(snap), "a share code reads back to the same character")
+G.same(C.Presets.fromCode("hello"), nil, "text that isn't a code is refused")
+local odd = C.Presets.capture("Zo%e")
+G.same(C.Presets.fromCode(C.Presets.toCode(odd)).name, "Zo%e", "percent signs survive the code")
+
+C.Start.reset()
+desc.hair = "Short"
+local partial = C.Presets.decode(C.Presets.encode(snap))
+partial.hair = "Long"
+C.Presets.apply(partial, { kit = true })
+G.same(desc.hair, "Short", "loading only the kit leaves the hair alone")
+G.same(C.Start.choice.mood, "tired", "and brings back the mood")
+G.same(C.Start.choice.injuries[1] and C.Start.choice.injuries[1].cut, true, "the injuries")
+G.check(lighters and C.Start.choice.pockets["Base.Lighter"] == lighters, "and the pockets")
+C.Presets.apply(partial, { face = true })
+G.same(desc.hair, "Long", "loading the face part changes the hair")
+
+S:selectStep(stepById("saved") or clothes)
+S:toggleDrawer()
+local copy = findTarget("button:" .. "Copy share code")
+G.check(copy ~= nil, "the saved page has a Copy share code button")
+copy.click()
+G.check(clip:match("^RVF1%.") ~= nil, "Copy share code puts a code on the clipboard")
+desc.hair = "Short"
+clip = C.Presets.toCode(partial)
+S.loadParts = { face = true }
+findTarget("button:" .. "Paste share code").click()
+G.same(desc.hair, "Long", "Paste share code loads the picked parts")
+S:toggleDrawer()
+
+G.same(C.Screen.slotCamera("Shoes"), "feet", "shoes frame the feet")
+G.same(C.Screen.slotCamera("base:hat"), "face", "hats frame the face")
+G.same(C.Screen.slotCamera("Pants"), "legs", "trousers frame the legs")
+G.same(C.Screen.slotCamera("TShirt"), "torso", "shirts frame the torso")
+S:selectStep(clothes)
+S.clothingSlot = nil
+S:rebuild()
+local slotT = findTarget("slot:TShirt")
+if slotT then slotT.click() end
+G.same(S.camera, "torso", "picking a clothing slot moves the camera to it")
+
+scripts["RVFBodyModel.Ears_M_WoodElf_Neutral"] = {}
+TEST_BODIES["M_ElfSlender"] = true
+TEST_BODIES["F_ElfSlender"] = true
+desc.female = false
+Bd.setAuto()
+M.setHeritage(M.heritages()[3])
+S:changed()
+G.same(M.heritage().id, "woodelf", "test character is a wood elf")
+G.same(Bd.id(), "M_ElfSlender", "an elf with no body picked gets the elf build")
+G.check(hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "the preview shows elf ears")
+Bd.set("Average")
+G.same(Bd.id(), "M_Average", "picking a build overrides the elf default")
+M.setHeritage(M.heritages()[1])
+S:changed()
+G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "a human has no elf ears")
+M.setHeritage(M.heritages()[3])
+S:changed()
+Bd.clear()
+G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "ears come off before the game takes the character")
+M.setHeritage(M.heritages()[1])
+TEST_BODIES["M_ElfSlender"] = nil
+TEST_BODIES["F_ElfSlender"] = nil
 
 S.firstBox:setText("Robin")
+getTimestampMs = function() return 1000 end
 S:play()
 G.same(desc.first, "Robin", "the typed name reaches the character")
 G.same(G.calls["mainNEXT"], 1, "Play runs the game's own start once")
+G.same(forced.model, nil, "the preview body is cleared before the game takes the character")
 G.check(C.Screen.instance == nil, "RVF Creator closes on Play")
 
 CharacterCreationProfession.setVisible(pr, true, nil)
@@ -578,6 +894,7 @@ G.fire("OnGameStart")
 tick(St.WAIT_TICKS - 1)
 G.same(#sent, 0, "the kit waits a moment after the game starts")
 tick(1)
+G.same(looksSet[1] and looksSet[1].body, desc.female and "F_Average" or "M_Average", "the chosen body goes to RVF Body for everyone to see")
 G.check(#sent == 2 and sent[1].command == "startKit" and sent[2].module == "RVFBody" and sent[2].command == "startImplants", "then sends the kit and the implants once")
 G.same(#sent[2].args.types, 4, "all four picked implants are asked for")
 tick(200)

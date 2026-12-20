@@ -188,6 +188,37 @@ function M.skills()
     return out
 end
 
+function M.boosts(def)
+    local out = {}
+    local ok, map = pcall(function() return transformIntoKahluaTable(def:getXpBoosts()) end)
+    if not ok or not map then return out end
+    for perk, level in pairs(map) do
+        local n = type(level) == "number" and level or level:intValue()
+        table.insert(out, { name = PerkFactory.getPerkName(perk) or tostring(perk), level = n })
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+function M.skillLevel(name)
+    for _, s in ipairs(M.skills()) do
+        if s.name == name then return s.level end
+    end
+    return 0
+end
+
+local icons = {}
+
+function M.itemIcon(fullType)
+    if not fullType then return nil end
+    if icons[fullType] == nil then
+        icons[fullType] = false
+        local ok, tex = pcall(function() return getScriptManager():FindItem(fullType):getNormalTexture() end)
+        if ok and tex then icons[fullType] = tex end
+    end
+    return icons[fullType] or nil
+end
+
 function M.name()
     local main = screens()
     return main.forenameEntry:getText(), main.surnameEntry:getText()
@@ -390,7 +421,8 @@ function M.clothingSlots()
     for loc, combo in pairs(main.clothingCombo or {}) do
         if #combo.options > 1 then
             local item = M.wornAt(loc)
-            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil })
+            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil,
+                icon = item and M.itemIcon(item:getFullType()) or nil })
         end
     end
     table.sort(out, function(a, b) return a.label < b.label end)
@@ -406,9 +438,17 @@ function M.clothingChoices(loc)
     local wornType = worn and worn:getFullType()
     for i = 1, #combo.options do
         local data = combo:getOptionData(i)
-        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil) })
+        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil),
+            icon = M.itemIcon(data) })
     end
     return out
+end
+
+function M.clothingIndex(loc)
+    for _, c in ipairs(M.clothingChoices(loc)) do
+        if c.picked then return c.index end
+    end
+    return 1
 end
 
 function M.setClothing(loc, index)
@@ -416,6 +456,56 @@ function M.setClothing(loc, index)
     local combo = main.clothingCombo[loc]
     combo.selected = index
     main:onClothingComboSelected(combo, loc)
+end
+
+function M.itemStats(fullType)
+    local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
+    if not ok or not script then return nil end
+    local stats = {}
+    pcall(function() stats.warmth = script:getInsulation() end)
+    pcall(function() stats.weight = script:getActualWeight() end)
+    return stats
+end
+
+function M.decals(loc)
+    local item = M.wornAt(loc)
+    if not item then return {} end
+    local clothing = item:getClothingItem()
+    if not clothing or not clothing:getDecalGroup() then return {} end
+    local current = item:getVisual():getDecal(clothing)
+    local out = {}
+    local names = getAllDecalNamesForItem(item)
+    for i = 0, names:size() - 1 do
+        local name = names:get(i)
+        table.insert(out, { name = name, picked = name == current })
+    end
+    return out
+end
+
+function M.setDecal(loc, name)
+    local item = M.wornAt(loc)
+    if item and name then item:getVisual():setDecal(name) end
+end
+
+local outfitCache = {}
+
+function M.outfitContents(name)
+    local female = M.isFemale()
+    local key = (female and "F:" or "M:") .. name
+    if outfitCache[key] then return outfitCache[key] end
+    local out = {}
+    local ok, err = pcall(function()
+        local scratch = SurvivorFactory.CreateSurvivor(SurvivorType.Neutral, female)
+        scratch:dressInNamedOutfit(name)
+        local worn = scratch:getWornItems()
+        for i = 0, worn:size() - 1 do
+            local item = worn:getItemByIndex(i)
+            if item then table.insert(out, { type = item:getFullType(), label = item:getDisplayName() }) end
+        end
+    end)
+    if not ok then C.log("outfit contents failed: " .. tostring(err)) end
+    outfitCache[key] = out
+    return out
 end
 
 function M.canTint(loc)
@@ -448,6 +538,25 @@ function M.setTexture(loc, index)
     local item = M.wornAt(loc)
     if not item then return end
     if item:getClothingItem():hasModel() then item:getVisual():setTextureChoice(index) else item:getVisual():setBaseTexture(index) end
+end
+
+M.OUTFITS = {
+    "Generic01", "Generic02", "Generic03", "Generic04", "Generic05", "Survivalist", "Survivalist02", "Survivalist03",
+    "Camper", "Hunter", "Backpacker", "Farmer", "Mechanic", "ConstructionWorker", "Woodcut", "Trucker", "Biker",
+    "OfficeWorker", "Teacher", "Student", "Doctor", "Nurse", "Chef", "Police", "Fireman", "Ranger", "ArmyCamoGreen",
+    "Veteran", "Fisherman", "Cyclist", "Tourist", "Classy", "Punk", "Rocker", "Goth", "Redneck",
+}
+
+function M.namedOutfits()
+    local out = {}
+    local byName = {}
+    for _, o in ipairs(M.outfits()) do byName[o.label] = o.index end
+    for _, name in ipairs(M.OUTFITS) do
+        if byName[name] then
+            table.insert(out, { index = byName[name], id = name, label = C.text("UI_RVFCreator_outfit_" .. name, name) })
+        end
+    end
+    return out
 end
 
 function M.outfits()
