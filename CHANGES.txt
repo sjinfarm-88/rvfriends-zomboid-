@@ -1,3 +1,8 @@
+2026.12.20.39  RPG Expanded's mythic guns take Guns of Marz parts
+  - On the server list Guns of Marz turns the game's scopes, lasers and lights into its own as they appear, so the four mythic guns, which only took the game's parts, could take almost nothing
+  - The Inferno now takes the Marz muzzle devices and bottom and side rails (foregrips, bipods, lights, lasers) of the M16A2, on top of the rail and sights it already had
+  - The Phantom takes the M92FS's muzzle devices, Beretta mount with red dots, and lasers and lights under the barrel
+  - The Dragonbreath takes the Remington 870's muzzle devices and a top rail with the Marz sights and scopes; the Eclipse the same from the Remington 700, plus a bottom rail and bipod
 2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
   - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
   - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5

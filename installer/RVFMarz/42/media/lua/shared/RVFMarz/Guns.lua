@@ -98,6 +98,8 @@ Guns.RAILS = {
     ["Base.GFF_UZI"] = { models = { "Base.UZI", "Base.UZINoMag" }, y = 0.0750, z = 0.0503 },
     ["Base.GFF_W700"] = { models = { "Base.W700" }, y = 0.1449, z = 0.0553 },
     ["Base.PRPGE_MythicInferno"] = { models = { "Base.PRPGE_MythicInferno" }, y = 0.0550, z = 0.0595 },
+    ["Base.PRPGE_MythicDragonbreath"] = { models = { "Base.PRPGE_MythicDragonbreath" }, y = 0.0860, z = 0.0363 },
+    ["Base.PRPGE_MythicEclipseRifle"] = { models = { "Base.PRPGE_MythicEclipseRifle" }, y = 0.0880, z = 0.0385 },
     ["ServiceRifle.ServiceRifle"] = { models = { "ServiceRifle.ServiceRifleModel" }, y = 0.0550, z = 0.0595 },
 }
 
@@ -141,6 +143,10 @@ Guns.MUZZLES = {
     ["Base.GFF_SAA"] = { mount = "GunsOfTien.44_Muzzle_Mount_Device", twin = "MarzGuns.SW629", canon = { 0.0000, 0.2251, -0.0338 }, models = { "Base.SAA" }, noCans = true },
     ["Base.GFF_PoliceRevolver"] = { mount = "GunsOfTien.357_Muzzle_Mount_Device", twin = "MarzGuns.PYTHON", canon = { 0.0000, 0.1539, -0.0299 }, models = { "Base.PoliceRevolver" }, noCans = true },
     ["ServiceRifle.ServiceRifle"] = { mount = "MarzGuns.AR_Muzzle_Mount_Device", twin = "MarzGuns.M16A2", canon = { 0.0000, 0.3997, 0.0237 }, models = { "ServiceRifle.ServiceRifleModel" } },
+    ["Base.PRPGE_MythicInferno"] = { mount = "MarzGuns.AR_Muzzle_Mount_Device", twin = "MarzGuns.M16A2", canon = { 0.0000, 0.3997, 0.0237 }, models = { "Base.PRPGE_MythicInferno" } },
+    ["Base.PRPGE_MythicPhantom"] = { mount = "MarzGuns.Pistol_Muzzle_Mount_Device", twin = "MarzGuns.M92FS", canon = { 0.0000, 0.1442, -0.0279 }, models = { "Base.PRPGE_MythicPhantom" } },
+    ["Base.PRPGE_MythicDragonbreath"] = { mount = "GunsOfTien.12G_Muzzle_Mount_Device", twin = "MarzGuns.REMINGTON_870", canon = { 0.0000, 0.4462, 0.0262 }, models = { "Base.PRPGE_MythicDragonbreath" } },
+    ["Base.PRPGE_MythicEclipseRifle"] = { mount = "GunsOfTienPost93.SCARH_Muzzle_Mount_Device", twin = "MarzGuns.REMINGTON_700", canon = { 0.0000, 0.4966, 0.0308 }, models = { "Base.PRPGE_MythicEclipseRifle" } },
 }
 
 local NINE_CANS = { "GunsOfTien.Mk9_Suppressor", "MarzGuns.M&P_Suppressor", "MarzGuns.Shh9_Suppressor" }
@@ -152,7 +158,7 @@ Guns.MOUNT_PARTS = {
 }
 Guns.CANS = { ["MarzGuns.MKI_Suppressor"] = true, ["MarzGuns.NDR_Suppressor"] = true, ["MarzGuns.P45_Suppressor"] = true,
     ["GunsOfTien.Mk9_Suppressor"] = true, ["MarzGuns.M&P_Suppressor"] = true, ["MarzGuns.Shh9_Suppressor"] = true }
-Guns.MUZZLE_MODS = { ["Base.GFF_"] = "goldsfalloutfirearms", ["ServiceRifle."] = "VanillaFriendlyServiceRifle" }
+Guns.MUZZLE_MODS = { ["Base.GFF_"] = "goldsfalloutfirearms", ["ServiceRifle."] = "VanillaFriendlyServiceRifle", ["Base.PRPGE_"] = "ProjectRPGExpanded" }
 Guns.MOUNT_MODELS = {
     ["MarzGuns.AR_Muzzle_Mount_Device"] = "MarzGuns.Muzzle_Mount_Device",
     ["MarzGuns.45_Muzzle_Mount_Device"] = "MarzGuns.Muzzle_Mount_Device",
@@ -169,6 +175,8 @@ Guns.SIDE_RAILS = {
     ["Base.GFF_XL70E3"] = { rail_down = { 0.0000, 0.1850, 0.0059 }, foregrip = { 0.0000, 0.2060, 0.0051 }, bipod = { 0.0000, 0.2160, 0.0009 }, rail_left = { 0.0180, 0.1850, 0.0250 }, light_left = { 0.0248, 0.2000, 0.0245 }, rail_right = { -0.0180, 0.1850, 0.0250 }, laser_right = { -0.0235, 0.1980, 0.0245 } },
     ["Base.GFF_SniperRifle"] = { rail_down = { 0.0000, 0.3750, 0.0175 }, bipod = { 0.0000, 0.4060, 0.0125 } },
     ["ServiceRifle.ServiceRifle"] = { rail_down = { 0.0000, 0.1850, 0.0050 }, foregrip = { 0.0000, 0.2060, 0.0042 }, bipod = { 0.0000, 0.2160, 0.0000 }, rail_left = { 0.0189, 0.1850, 0.0257 }, light_left = { 0.0257, 0.2000, 0.0252 }, rail_right = { -0.0189, 0.1850, 0.0257 }, laser_right = { -0.0244, 0.1980, 0.0252 } },
+    ["Base.PRPGE_MythicInferno"] = { rail_down = { 0.0000, 0.1850, 0.0050 }, foregrip = { 0.0000, 0.2060, 0.0042 }, bipod = { 0.0000, 0.2160, 0.0000 }, rail_left = { 0.0189, 0.1850, 0.0257 }, light_left = { 0.0257, 0.2000, 0.0252 }, rail_right = { -0.0189, 0.1850, 0.0257 }, laser_right = { -0.0244, 0.1980, 0.0252 } },
+    ["Base.PRPGE_MythicEclipseRifle"] = { rail_down = { 0.0000, 0.2550, 0.0072 }, bipod = { 0.0000, 0.2860, 0.0022 } },
 }
 Guns.SIDE_PARTS = {
     rail_down = { "MarzGuns.Picatinny_Rail_Down" },
@@ -195,6 +203,7 @@ Guns.PISTOL_MOUNTS = {
     ["Base.GFF_127Pistol"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.1254, -0.0480 }, scope = { 0.0000, 0.1335, -0.0553 }, scope_large = { 0.0000, 0.1239, -0.0579 }, underbarrel = { 0.0000, 0.1223, 0.0007 } },
     ["Base.GFF_PoliceRevolver"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.0921, -0.0372 }, scope = { 0.0000, 0.1033, -0.0438 }, scope_large = { 0.0000, 0.0891, -0.0435 } },
     ["Base.GFF_HuntingRevolver"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.1923, -0.0459 }, scope = { 0.0000, 0.2038, -0.0531 }, scope_large = { 0.0000, 0.1899, -0.0519 } },
+    ["Base.PRPGE_MythicPhantom"] = { mount = "MarzGuns.Beretta_Mount", rail_up = { 0.0000, 0.0960, -0.0313 }, scope = { 0.0000, 0.0877, -0.0485 }, underbarrel = { 0.0000, 0.1111, -0.0115 } },
 }
 
 function Guns.railSides(fullType)
