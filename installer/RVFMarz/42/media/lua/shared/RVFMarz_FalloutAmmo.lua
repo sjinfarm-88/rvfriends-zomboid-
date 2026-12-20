@@ -38,4 +38,4 @@ if falloutRound4570 and Ammo.AmmoFamilies[".45-70 Government"] then
     })
 end
 
-print("[RVFGunBalance] Fallout guns and magazines joined Guns of Marz calibres: " .. registered)
+print("[RVFMarz] Fallout guns and magazines joined Guns of Marz calibres: " .. registered)

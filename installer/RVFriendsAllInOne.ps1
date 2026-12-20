@@ -37,13 +37,11 @@ $LOCAL_MODS = @(
     @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
     @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
-    @{ id = 'RVFGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' },
-    @{ id = 'RVFGunTooltips'; what = 'every gun''s tooltip gets the Information section Guns of Marz guns have: rounds, attachments, fire mode' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
-    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz magazines, fire like their Marz twins and spawn through Marz''s gun spawners' },
+    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
@@ -54,7 +52,8 @@ $LOCAL_MODS = @(
 $RENAMED_LOCAL_MODS = [ordered]@{
     RVFriendsFixes = 'RVFFixes'; RVFriendsTBFreezeFix = 'RVFTBFreezeFix'; RVFriendsHeldItemsFix = 'RVFHeldItemsFix'
     RVFriendsCareers = 'RVFCareers'; RVFriendsRecoil = 'RVFRecoil'; RVFriendsDrivingView = 'RVFDrivingView'
-    RVFriendsGunBalance = 'RVFGunBalance'; RVFriendsGunTooltips = 'RVFGunTooltips'; RVFriendsScriptFiles = 'RVFScriptFiles'
+    RVFriendsGunBalance = 'RVFMarz'; RVFriendsGunTooltips = 'RVFMarz'; RVFriendsScriptFiles = 'RVFScriptFiles'
+    RVFGunBalance = 'RVFMarz'; RVFGunTooltips = 'RVFMarz'
     RVFriendsCompat = 'RVFCompat'; RVFriendsWiperMenu = 'RVFWiperMenu'; RVFriendsPDA = 'RVFPDA'
 }
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace') + @($RENAMED_LOCAL_MODS.Keys)
@@ -621,6 +620,15 @@ function Rename-SaveMods($savesDir) {
     foreach ($f in (Get-ChildItem -LiteralPath $savesDir -Recurse -Depth 2 -File -Filter 'mods.txt' -ErrorAction SilentlyContinue)) {
         $text = [IO.File]::ReadAllText($f.FullName); $new = $text
         foreach ($old in $RENAMED_LOCAL_MODS.Keys) { $new = $new -creplace "(?m)(?<=^\s*mod\s*=\s*)$old(?=\s*,?\s*$)", $RENAMED_LOCAL_MODS[$old] }
+        $seen = @{}
+        $kept = foreach ($line in ($new -split '(?<=\n)')) {
+            if ($line -match '^\s*mod\s*=\s*(\S+?)\s*,?\s*$') {
+                if ($seen.ContainsKey($Matches[1])) { continue }
+                $seen[$Matches[1]] = $true
+            }
+            $line
+        }
+        $new = $kept -join ''
         if ($new -ceq $text) { continue }
         $bak = $f.FullName + '.pre-rvf-rename'
         if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $f.FullName -Destination $bak }

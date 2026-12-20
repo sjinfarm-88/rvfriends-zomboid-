@@ -1,4 +1,4 @@
-2026.12.20.21  RVF Radial 1.1: faster to aim, learns your picks, searchable
+2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
   - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
   - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open
   - It learns: what you pick most moves to the top for that kind of thing, and an action you pick 3 times from "Everything here" joins the first ring
@@ -7,6 +7,9 @@
   - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
   - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
   - Fixed: the game's own right-click menu right after the radial closed could still pop up
+2026.12.20.21  Our three gun mods are one: RVF Marz
+  - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
+  - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders
 2026.12.20.20  Our older mods carry the RVF name
   - You need this update to join: our twelve older mods have new names on the server list (RVFriendsFixes is now RVFFixes, RVFriendsRecoil is RVFRecoil, RVFriendsCareers is RVFCareers, and so on). The app installs them and removes the old copies for you
   - Your own single-player worlds keep our mods: the app writes the new names into their mod lists
