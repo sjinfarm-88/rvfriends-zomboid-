@@ -1,6 +1,7 @@
-2026.12.20.21  Our three gun mods are one: RVF Marz
+2026.12.20.21  Our three gun mods are one: RVF Marz, and Fallout guns take muzzle devices
   - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
   - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders
+  - The Fallout guns and the Service Rifle take muzzle devices: each takes its calibre's muzzle mount and the compensators, brakes, flash hiders and suppressors Guns of Marz and Guns of Tien fit on the Marz gun of the same calibre (revolvers and the light machine gun take no suppressor). They sit at the front of the barrel
 2026.12.20.20  Our older mods carry the RVF name
   - You need this update to join: our twelve older mods have new names on the server list (RVFriendsFixes is now RVFFixes, RVFriendsRecoil is RVFRecoil, RVFriendsCareers is RVFCareers, and so on). The app installs them and removes the old copies for you
   - Your own single-player worlds keep our mods: the app writes the new names into their mod lists
