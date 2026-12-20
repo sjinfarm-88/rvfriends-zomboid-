@@ -66,6 +66,7 @@ $OUR_JARS = @{
     'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'b140eea09c33520e84c85af28ce716f46f43d0248ad37b36fdbdc4b598ae4837'
     'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = 'aa62a9470cc459f5fb2683c1ebcfda5f650e95c84871921f7f74cc466e6c9994'
     'installer\RVFCompat\42\media\java\RVFCompat.jar' = 'e9a5c54459cffb116f3251e817aff56d883d0e21f3bf714811563d7e707c0fed'
+    'installer\RVFBodyModel\42\media\java\client\RVFBodyModel.jar' = 'd009b9045e2f25843bf5d94b937f655b52987aac710f9211e0360135658c28e6'
     'installer\RVFUI\42\media\java\client\RVFUI.jar' = '01aaf54720c992a1031965a6b46100acdfd5d14d7147085906ff40773d3a9bbb'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -1999,7 +2000,10 @@ if ($Helper) {
             $rvfuiHash = $OUR_JARS['installer\RVFUI\42\media\java\client\RVFUI.jar']
             $rvfui = @($am | Where-Object { $_.id -eq 'RVFUI' })
             Check ($rvfui.Count -eq 1 -and $rvfui[0].jar_hash -eq $rvfuiHash -and $rvfui[0].decision -eq $true -and @($rvfui[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF UI''s map part approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 11) "the second run added nothing twice ($($am.Count) approvals, 11 expected)"
+            $bodyModelHash = $OUR_JARS['installer\RVFBodyModel\42\media\java\client\RVFBodyModel.jar']
+            $bodyModel = @($am | Where-Object { $_.id -eq 'RVFBodyModel' })
+            Check ($bodyModel.Count -eq 1 -and $bodyModel[0].jar_hash -eq $bodyModelHash -and $bodyModel[0].decision -eq $true -and @($bodyModel[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Body Model approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 12) "the second run added nothing twice ($($am.Count) approvals, 12 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
