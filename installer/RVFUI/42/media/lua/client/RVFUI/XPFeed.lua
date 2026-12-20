@@ -53,6 +53,8 @@ local function num(f)
     return ok and type(v) == "number" and v or nil
 end
 
+local SETTINGS_VERSION = 2
+
 function XP.defaults()
     return Float.lookDefaults({ x = -1, y = -1, autoHide = false, collapsed = false, off = {}, last = nil }, true)
 end
@@ -64,7 +66,7 @@ function XP.encode(s)
     for id in pairs(s.off) do off[#off + 1] = id end
     table.sort(off)
     return Float.encodeLook(s, {
-        "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "autoHide=" .. (s.autoHide and "1" or "0"),
+        "v=" .. SETTINGS_VERSION, "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "autoHide=" .. (s.autoHide and "1" or "0"),
         "collapsed=" .. (s.collapsed and "1" or "0"), "off=" .. table.concat(off, ","),
         "locked=" .. (s.locked and "1" or "0"), "last=" .. (s.last or ""),
     })
@@ -74,7 +76,8 @@ function XP.decode(lines)
     local s = XP.defaults()
     local kv = Float.pairsOf(lines)
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
-    if kv.autoHide then s.autoHide = kv.autoHide == "1" end
+    local version = tonumber(kv.v) or (kv.opacity and SETTINGS_VERSION or 1)
+    if kv.autoHide and version >= SETTINGS_VERSION then s.autoHide = kv.autoHide == "1" end
     s.collapsed = kv.collapsed == "1"
     s.locked = kv.locked == "1"
     if kv.last and kv.last ~= "" then s.last = kv.last end
@@ -347,7 +350,7 @@ function Panel:drawDrops(now)
         if age >= 0 then
             local life = d.levelUp and LEVEL_MS or DROP_MS
             local t = age / life
-            local y = -self.fontH - 4 - t * RISE - (i - 1) % 2 * 4
+            local y = -self.fontH - 4 - t * RISE - UI.floorMod(i - 1, 2) * 4
             local c = d.levelUp and C.accent or C.good
             local text = XP.dropText(d)
             self:drawText(text, self.width - PAD - Theme.textWidth(text, self.rvfFont), y, c.r, c.g, c.b, 1 - t * t, self.rvfFont)

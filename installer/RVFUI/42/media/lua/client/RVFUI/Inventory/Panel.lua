@@ -1029,7 +1029,7 @@ function Panel:onMouseDown(x, y)
     elseif h.kind == "view" then
         self.view = self.view == "grid" and "list" or "grid"
     elseif h.kind == "sort" then
-        self.sortIndex = self.sortIndex % #Model.sortModes + 1
+        self.sortIndex = UI.floorMod(self.sortIndex, #Model.sortModes) + 1
         self:rebuild(false)
     elseif h.kind == "takeAll" then
         self:takeAll()

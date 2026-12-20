@@ -1,3 +1,4 @@
+require "ISUI/ISToolTip"
 require "RVFUI/Core"
 require "RVFUI/Theme"
 
@@ -107,6 +108,14 @@ function Float.toggleLabel(on, name)
     return (on and "[x] " or "[  ] ") .. name
 end
 
+function Float.tip(text)
+    local tip = ISToolTip:new()
+    tip:initialise()
+    tip:setVisible(false)
+    tip.description = text
+    return tip
+end
+
 Float.OPACITY_STEPS = { 100, 85, 70, 55, 40 }
 Float.SIZES = { small = { 0.8, -1 }, normal = { 1, 0 }, large = { 1.25, 1 } }
 Float.SIZE_ORDER = { "small", "normal", "large" }
@@ -178,7 +187,7 @@ function Float.updateFade(panel, s, now)
     panel.rvfFont = Float.fontFor(s)
 end
 
-local ALPHA_ARG = { drawRect = 5, drawRectBorder = 5, drawTexture = 4, drawTextureScaled = 6, drawTextureScaledAspect = 6,
+local ALPHA_ARG = { drawRect = 5, drawRectBorder = 5, drawTexture = 4, drawTextureScaled = 6, drawTextureScaledAspect = 6, drawTextureScaledUniform = 5,
     drawText = 7, drawTextRight = 7, drawTextCentre = 7 }
 
 function Float.fadeable(Panel)

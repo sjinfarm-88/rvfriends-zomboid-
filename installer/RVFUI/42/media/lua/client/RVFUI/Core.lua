@@ -11,6 +11,21 @@ function UI.log(text)
     print("[RVFUI] " .. tostring(text))
 end
 
+function UI.floorMod(value, size)
+    return value - math.floor(value / size) * size
+end
+
+UI.stopped = {}
+
+function UI.guard(what, fn, ...)
+    if UI.stopped[what] then return nil end
+    local ok, result = pcall(fn, ...)
+    if ok then return result end
+    UI.stopped[what] = true
+    UI.log(what .. " stopped until the next start after an error: " .. tostring(result))
+    return nil
+end
+
 function UI.registerTab(def)
     if type(def) ~= "table" or type(def.id) ~= "string" or type(def.create) ~= "function" then
         UI.log("registerTab needs { id, title, create }")
@@ -86,7 +101,7 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true,
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
                 hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1, hudOpacity = 100 }
 UI.onOptionsApplied = {}
 
@@ -108,6 +123,8 @@ local function readOptions()
     tick(opts, "hudWounds")
     tick(opts, "hudHotbar")
     tick(opts, "hudMinimap")
+    tick(opts, "hudStrip")
+    tick(opts, "hudAlarm")
     tick(opts, "hotbarAutoHide")
     tick(opts, "hotbarWarn")
     local size = opts:getOption("textSize")
@@ -140,6 +157,8 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)
     opts:addSlider("hotbarOpacity", "Hotbar opacity", 30, 100, 5, 92)
     opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: drag anywhere, corner to resize, wheel to zoom, zombie dots, your nearest notes; right-click for settings)", true)
+    opts:addTickBox("hudStrip", "RVF compass strip (top centre: headings, your route's next turn, your vehicle and nearest notes; right-click for routes and settings)", true)
+    opts:addTickBox("hudAlarm", "RVF zombie warning arcs (first and third person: only what your character can see or hear but the screen does not show)", true)
     opts.apply = function()
         readOptions()
         applyOptions()

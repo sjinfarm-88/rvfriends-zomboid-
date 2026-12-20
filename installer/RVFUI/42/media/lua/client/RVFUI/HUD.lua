@@ -44,11 +44,11 @@ HUD.moodleNames = {
 }
 
 function HUD.clockText(hours, use24)
-    local h = math.floor(hours) % 24
+    local h = UI.floorMod(math.floor(hours), 24)
     local m = math.floor((hours - math.floor(hours)) * 60)
     if use24 then return string.format("%02d:%02d", h, m) end
     local suffix = h < 12 and "AM" or "PM"
-    local h12 = h % 12
+    local h12 = UI.floorMod(h, 12)
     if h12 == 0 then h12 = 12 end
     return string.format("%d:%02d %s", h12, m, suffix)
 end
