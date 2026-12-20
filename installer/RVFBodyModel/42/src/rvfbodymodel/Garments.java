@@ -41,10 +41,57 @@ public final class Garments {
         float[] cloud;
         PointGrid sampleGrid;
         PointGrid cloudGrid;
+        Map<String, float[]> binds = new HashMap<>();
+    }
+
+    public static String tagStatic(String meshName, String body, String bone) {
+        Body b = body == null || bone == null ? null : load(body);
+        if (b == null || !b.binds.containsKey(bone)) return meshName;
+        return insertTag(meshName, body + "@" + bone);
+    }
+
+    public static boolean reshapeStatic(String path, VertexArray vertices, int[] elements) {
+        String id = bodyIn(path);
+        int at = id == null ? -1 : id.indexOf('@');
+        if (at < 0) return false;
+        Body body = load(id.substring(0, at));
+        float[] bind = body == null ? null : body.binds.get(id.substring(at + 1));
+        int bone = body == null ? -1 : java.util.Arrays.asList(body.bones).indexOf(id.substring(at + 1));
+        if (bind == null || bone < 0 || vertices == null || elements == null) return false;
+        int posElement = vertices.format.indexOf(VertexType.VertexArray);
+        int n = vertices.numVertices, nb = body.bones.length;
+        float[] pos = new float[n * 3];
+        float[] bones = new float[n * nb];
+        for (int v = 0; v < n; v++) {
+            float x = vertices.getElementFloat(v, posElement, 0), y = vertices.getElementFloat(v, posElement, 1), z = vertices.getElementFloat(v, posElement, 2);
+            for (int r = 0; r < 3; r++) pos[v * 3 + r] = bind[r * 4] * x + bind[r * 4 + 1] * y + bind[r * 4 + 2] * z + bind[r * 4 + 3];
+            bones[v * nb + bone] = 1f;
+        }
+        float[] out = follow(body, pos, bones, true);
+        keepClear(body, out, elements);
+        float[] inv = invertRigid(bind);
+        for (int v = 0; v < n; v++) {
+            float x = out[v * 3], y = out[v * 3 + 1], z = out[v * 3 + 2];
+            vertices.setElement(v, posElement, inv[0] * x + inv[1] * y + inv[2] * z + inv[3], inv[4] * x + inv[5] * y + inv[6] * z + inv[7],
+                inv[8] * x + inv[9] * y + inv[10] * z + inv[11]);
+        }
+        return true;
+    }
+
+    private static float[] invertRigid(float[] m) {
+        float[] r = new float[12];
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) r[i * 4 + j] = m[j * 4 + i];
+        for (int i = 0; i < 3; i++) r[i * 4 + 3] = -(r[i * 4] * m[3] + r[i * 4 + 1] * m[7] + r[i * 4 + 2] * m[11]);
+        return r;
     }
 
     public static String tag(String meshName, String body) {
-        if (meshName == null || body == null || meshName.contains(TAG) || load(body) == null) return meshName;
+        if (meshName == null || body == null || load(body) == null) return meshName;
+        return insertTag(meshName, body);
+    }
+
+    private static String insertTag(String meshName, String body) {
+        if (meshName.contains(TAG)) return meshName;
         int bar = meshName.indexOf('|');
         return bar < 0 ? meshName + TAG + body : meshName.substring(0, bar) + TAG + body + meshName.substring(bar);
     }
@@ -96,7 +143,7 @@ public final class Garments {
             pos[v * 3 + 2] = vertices.getElementFloat(v, posElement, 2) * zSign;
         }
         float[] bones = boneProfile(vertices, weightElement, indexElement, n, body, skinnedTo);
-        float[] out = follow(body, pos, bones);
+        float[] out = follow(body, pos, bones, false);
         keepClear(body, out, elements);
         for (int v = 0; v < n; v++) {
             vertices.setElement(v, posElement, out[v * 3], out[v * 3 + 1], out[v * 3 + 2] * zSign);
@@ -124,7 +171,7 @@ public final class Garments {
         return profile;
     }
 
-    static float[] follow(Body body, float[] pos, float[] bones) {
+    static float[] follow(Body body, float[] pos, float[] bones, boolean tight) {
         int n = pos.length / 3, nb = body.bones.length;
         float[] out = pos.clone();
         int[] idx = new int[SAMPLE_K];
@@ -157,7 +204,7 @@ public final class Garments {
             nz /= nl;
             float inward = dx * nx + dy * ny + dz * nz;
             if (inward < 0f) {
-                float hold = 1f - (bones == null || head < 0 ? 0f : Math.min(1f, bones[v * nb + head]));
+                float hold = tight ? 0f : 1f - (bones == null || head < 0 ? 0f : Math.min(1f, bones[v * nb + head]));
                 dx -= nx * inward * hold;
                 dy -= ny * inward * hold;
                 dz -= nz * inward * hold;
@@ -313,7 +360,8 @@ public final class Garments {
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(file)))) {
             byte[] magic = new byte[4];
             in.readFully(magic);
-            if (!"RVFC".equals(new String(magic)) || in.readInt() != 1) throw new IOException("not a conform file");
+            int version = "RVFC".equals(new String(magic)) ? in.readInt() : -1;
+            if (version != 1 && version != 2) throw new IOException("not a conform file");
             Body body = new Body();
             body.bones = new String[in.readInt()];
             for (int i = 0; i < body.bones.length; i++) {
@@ -328,6 +376,12 @@ public final class Garments {
             body.sampleWeights = floats(in, ns * 4);
             int nc = in.readInt();
             body.cloud = floats(in, nc * 6);
+            int nbind = version >= 2 ? in.readInt() : 0;
+            for (int i = 0; i < nbind; i++) {
+                byte[] name = new byte[in.readUnsignedShort()];
+                in.readFully(name);
+                body.binds.put(new String(name), floats(in, 16));
+            }
             body.sampleGrid = new PointGrid(body.samples, 9, 0.03f);
             body.cloudGrid = new PointGrid(body.cloud, 6, 0.02f);
             return body;

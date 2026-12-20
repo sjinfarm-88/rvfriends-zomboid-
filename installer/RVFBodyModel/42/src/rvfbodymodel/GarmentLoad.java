@@ -7,6 +7,9 @@ import zombie.core.skinnedmodel.model.VertexBufferObject.VertexArray;
 
 public final class GarmentLoad {
     private static Field skinnedMeshField;
+    private static Field staticMeshesField;
+    private static Field staticVerticesField;
+    private static Field staticElementsField;
     private static Field verticesField;
     private static Field elementsField;
     private static boolean broken;
@@ -21,6 +24,10 @@ public final class GarmentLoad {
         boolean gameBody = !ours && path.toLowerCase().endsWith("skinned/malebody");
         if (!ours && !gameBody) return;
         try {
+            if (ours && Garments.bodyIn(path).indexOf('@') > 0) {
+                fitStatic(scene, path);
+                return;
+            }
             Object skinned = skinnedMesh(scene);
             if (skinned == null) return;
             VertexArray vertices = (VertexArray) verticesField.get(skinned);
@@ -36,6 +43,27 @@ public final class GarmentLoad {
         } catch (ReflectiveOperationException | RuntimeException e) {
             broken = true;
             System.out.println("[RVFBodyModel] garment fitting off: " + e);
+        }
+    }
+
+    private static void fitStatic(Object scene, String path) throws ReflectiveOperationException {
+        if (staticMeshesField == null) {
+            staticMeshesField = scene.getClass().getDeclaredField("staticMeshes");
+            staticMeshesField.setAccessible(true);
+        }
+        java.util.List<?> list = (java.util.List<?>) staticMeshesField.get(scene);
+        if (list == null || list.isEmpty()) return;
+        Object mesh = list.get(0);
+        if (staticVerticesField == null) {
+            staticVerticesField = mesh.getClass().getDeclaredField("verticesUnskinned");
+            staticVerticesField.setAccessible(true);
+            staticElementsField = mesh.getClass().getDeclaredField("elements");
+            staticElementsField.setAccessible(true);
+        }
+        VertexArray vertices = (VertexArray) staticVerticesField.get(mesh);
+        long start = System.nanoTime();
+        if (Garments.reshapeStatic(path, vertices, (int[]) staticElementsField.get(mesh))) {
+            System.out.println("[RVFBodyModel] fitted " + path + " (" + vertices.numVertices + " verts, " + (System.nanoTime() - start) / 1000000 + " ms)");
         }
     }
 
