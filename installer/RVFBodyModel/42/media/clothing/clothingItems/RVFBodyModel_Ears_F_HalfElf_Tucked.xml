@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\RVFBodyModel\Ears\F_HalfElf_Tucked.fbx</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\RVFBodyModel\Ears\F_HalfElf_Tucked.fbx</m_FemaleModel>
+	<m_GUID>03b20f27-87ab-5478-a182-4a174a613ba9</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\FemaleBody01</textureChoices>
+	<textureChoices>Body\FemaleBody02</textureChoices>
+	<textureChoices>Body\FemaleBody03</textureChoices>
+	<textureChoices>Body\FemaleBody04</textureChoices>
+	<textureChoices>Body\FemaleBody05</textureChoices>
+</clothingItem>

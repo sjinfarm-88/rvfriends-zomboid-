@@ -1,0 +1,354 @@
+module RVFBodyModel
+{
+    item Ears_F_HighElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HighElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HighElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HighElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HighElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HighElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HighElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HighElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_WoodElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_WoodElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_WoodElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_WoodElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_WoodElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_WoodElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_WoodElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_WoodElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_DarkElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_DarkElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_DarkElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_DarkElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_DarkElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_DarkElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_DarkElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_DarkElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HalfElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HalfElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HalfElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HalfElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HalfElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HalfElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_F_HalfElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_F_HalfElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HighElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HighElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HighElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HighElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HighElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HighElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HighElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HighElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_WoodElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_WoodElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_WoodElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_WoodElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_WoodElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_WoodElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_WoodElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_WoodElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_DarkElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_DarkElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_DarkElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_DarkElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_DarkElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_DarkElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_DarkElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_DarkElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HalfElf_Neutral
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HalfElf_Neutral,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HalfElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HalfElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HalfElf_Droop
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HalfElf_Droop,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Ears_M_HalfElf_Perk
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Ears_M_HalfElf_Perk,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+}
