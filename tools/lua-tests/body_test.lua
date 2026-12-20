@@ -655,6 +655,16 @@ local HE, he = elf("hale", "halfelf", 5)
 B.Server.grantLore(HE, he)
 check(HE.recipes.RVF_ForgeElvenMail and not HE.recipes.RVF_TemperHeirloom, "a level 5 half-elf (their top level) forges mail but never heirlooms")
 
+for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_items.txt" }) do
+    local inInputs, bare = false, nil
+    for line in io.lines(ROOT .. "/media/scripts/" .. f) do
+        local word = line:match("^%s*(%a+)%s*$")
+        if word == "inputs" or word == "outputs" then inInputs = word == "inputs" end
+        if inInputs and line:match("^%s*item %d+ [%w_]+%.[%w_]+") then bare = bare or line end
+    end
+    check(bare == nil, f .. ": recipe inputs name items in brackets (42.23 refuses a bare Module.Item there)" .. (bare and (": " .. bare) or ""))
+end
+
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do
     n = n + 1
