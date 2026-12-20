@@ -1,6 +1,6 @@
 name=RVF Log Fixes
 id=RVFLogFixes
-description=Fixes for errors the game logs with our mod list. Brings back spare tires on the 82 Jeep J10s (84 Jeep XJ hides their template), the K30 dually's roof spare tire, the Bronco Ranger's spare tire and the 93 Mustang PD's gun rack; defines the KI5 vehicle hooks and leftover template names other vehicles ask for; stops Better Backpack Bottoms and MXMS Road Lib erroring on a server; and writes the per cent signs in thirteen sandbox labels so the game can show them. Runs on the client and on a hosted server.
+description=Fixes for errors the game logs with our mod list. Brings back spare tires on the 82 Jeep J10s (84 Jeep XJ hides their template), the K30 dually's roof spare tire, the Bronco Ranger's spare tire and the 93 Mustang PD's gun rack; defines the KI5 vehicle hooks and leftover template names other vehicles ask for; lets the 1970 Freightliner COE take wheel chains again; stops Better Backpack Bottoms and MXMS Road Lib erroring on a server; and writes the per cent signs in thirteen sandbox labels so the game can show them. Runs on the client and on a hosted server.
 author=RVFriends (built by Claude)
-modversion=1.0.0
+modversion=1.1.0
 versionMin=42.23
