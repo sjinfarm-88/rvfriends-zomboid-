@@ -1,4 +1,4 @@
-2026.12.20.49  RVF Creator 2.4.1: fixes from the quality check
+2026.12.20.57  RVF Creator 2.4.1: fixes from the quality check
   - After a death the creator now opens on the respawn screen. Before, it was attached to the hidden main menu, so nothing showed. Not yet tried in a game
   - Picking an eye colour works. The picker called a piece that was never written, and logged an error every frame the mouse sat on a colour
   - Esc and Ctrl+Z reach the creator and the mirror window, so Esc no longer opens the pause menu behind them
@@ -9,6 +9,10 @@
   - A mirror change still finishes if Spongie's face step fails, and skips that step for a character Spongie's never set up
   - After a death, Esc in the creator only goes back: it no longer also opens the pause menu
   - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
+2026.12.20.53  RVF Script Files 1.1.0 and RVF Log Fixes 1.2.0: the Jeep J10 spare tires come from KI5's own file
+  - The 82 Jeep J10s get their spare tires from KI5's own J10 file again, read by RVF Script Files next to the 84 Jeep XJ's file of the same name. RVF Log Fixes no longer carries a copy of it. Nothing changes in play
+  - RVF Log Fixes writes one line to the game's log when it loads, so a log shows which version ran
+  - RVF Script Files' Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
   - Slices stay where they are: picking an action no longer reorders the ring. Pins (Shift+click) and hides (Shift+right click) stay; an action you pick often only fills an empty slot, and when the ring is full the wheel tells you to pin it
   - Esc closes only the wheel; it no longer opens the pause menu as well
