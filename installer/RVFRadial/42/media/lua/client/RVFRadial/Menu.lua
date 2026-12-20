@@ -1,16 +1,23 @@
 require "ISUI/ISRadialMenu"
+require "ISUI/ISTextEntryBox"
 require "RVFRadial/Core"
 require "RVFRadial/Gather"
+require "RVFRadial/Learn"
 
 local R = RVFRadial
 
 local Menu = ISRadialMenu:derive("RVFRadialMenu")
 R.MenuClass = Menu
 
-local PER_RING = 12
+local PER_RING = 8
+local SLOTS_OF = { [4] = { 1, 2, 3, 4 }, [8] = { 1, 3, 5, 7, 2, 4, 6, 8 } }
 local OPEN_MS = 120
 local LABEL_GAP = 14
 local LABEL_WIDTH = 210
+local SEARCH_WIDTH = 230
+local SEARCH_GAP = 46
+local WALK_AWAY = 2
+local TOAST_MS = 2200
 
 local FALLBACK = {
     accent = { r = 0.95, g = 0.55, b = 0.15 },
@@ -56,8 +63,42 @@ function Menu:new(player, page, cx, cy, holdKey)
     o.outer = math.floor(150 * scale)
     local reach = o.outer + LABEL_GAP + LABEL_WIDTH * 0.5
     o.cx = math.max(reach, math.min(w - reach, (cx or (x + w / 2)) - x))
-    o.cy = math.max(o.outer + 40, math.min(h - o.outer - 40, (cy or (y + h / 2)) - y))
+    o.cy = math.max(o.outer + 40, math.min(h - o.outer - SEARCH_GAP - 40, (cy or (y + h / 2)) - y))
+    o.startX, o.startY = player:getX(), player:getY()
     return o
+end
+
+function Menu:addSearch()
+    local fontH = getTextManager():getFontHeight(UIFont.Small)
+    local box = ISTextEntryBox:new("", self.cx - SEARCH_WIDTH / 2, self.cy + self.outer + SEARCH_GAP, SEARCH_WIDTH, fontH + 8)
+    box:initialise()
+    box:instantiate()
+    box:setClearButton(false)
+    box.menu = self
+    box.backgroundColor = { r = 0.07, g = 0.065, b = 0.06, a = 0.92 }
+    box.borderColor = { r = 0.95, g = 0.55, b = 0.15, a = 0.6 }
+    box.onTextChange = function(b) b.menu:search(b:getInternalText()) end
+    box.onCommandEntered = function(b)
+        local ring = b.menu:ring()
+        b.menu:activate(ring[1] and not ring[1].more and 1 or nil)
+    end
+    self:addChild(box)
+    self.searchBox = box
+end
+
+function Menu:search(text)
+    local found = R.Learn.search(self.root, text)
+    local top = self:top()
+    if top.search then table.remove(self.stack) end
+    if found then
+        self.stack[#self.stack + 1] = { title = '"' .. tostring(text) .. '"', items = found, offset = 0, search = true }
+        self.clickMode = true
+    end
+end
+
+function Menu:toast(text)
+    self.toastText = text
+    self.toastUntil = now() + TOAST_MS
 end
 
 function Menu:top()
@@ -78,14 +119,29 @@ function Menu:ring()
     return shown
 end
 
+function Menu:slots(ring)
+    local count = #ring <= 4 and 4 or 8
+    return count, SLOTS_OF[count]
+end
+
+function Menu:angleOf(ring, i)
+    local count, slots = self:slots(ring)
+    return -math.pi / 2 + (slots[i] - 1) * 2 * math.pi / count, 2 * math.pi / count
+end
+
 function Menu:hovered(ring)
     local dx, dy = self:getMouseX() - self.cx, self:getMouseY() - self.cy
     if dx * dx + dy * dy < (self.inner * 0.55) ^ 2 or #ring == 0 then return nil end
-    local step = 2 * math.pi / #ring
+    local count, slots = self:slots(ring)
+    local step = 2 * math.pi / count
     local angle = math.atan2(dy, dx) + math.pi / 2 + step / 2
     if angle < 0 then angle = angle + 2 * math.pi end
     if angle >= 2 * math.pi then angle = angle - 2 * math.pi end
-    return math.min(#ring, math.floor(angle / step) + 1)
+    local slot = math.min(count, math.floor(angle / step) + 1)
+    for i = 1, #ring do
+        if slots[i] == slot then return i end
+    end
+    return nil
 end
 
 local function point(cx, cy, radius, angle)
@@ -141,9 +197,9 @@ local function lines(text, width, font, most)
     return out
 end
 
-function Menu:label(entry, angle, r, hot, c)
+function Menu:label(entry, angle, r, hot, c, number)
     local font = UIFont.Small
-    local text = fit(entry.name, LABEL_WIDTH, font)
+    local text = fit(number .. "  " .. tostring(entry.name), LABEL_WIDTH, font)
     local tw = getTextManager():MeasureStringX(font, text)
     local th = getTextManager():getFontHeight(font)
     local x, y = point(self.cx, self.cy, r, angle)
@@ -177,6 +233,10 @@ function Menu:arrow(angle, r, c, alpha)
 end
 
 function Menu:icon(entry, angle, r)
+    if entry.icon == nil and not entry.iconTried then
+        entry.iconTried = true
+        entry.icon = R.Gather.iconFor(entry)
+    end
     local tex = entry.icon
     if type(tex) == "string" then tex = getTexture(tex) end
     if not tex then return false end
@@ -220,11 +280,9 @@ function Menu:render()
     local outer = self.outer * (0.9 + 0.1 * grow)
 
     self:disk(outer + 26, c.panel, 0.35 * fade)
-    local count = math.max(#ring, 1)
-    local step = 2 * math.pi / count
-    local gap = count > 1 and 0.025 or 0
+    local gap = 0.025
     for i, entry in ipairs(ring) do
-        local mid = -math.pi / 2 + (i - 1) * step
+        local mid, step = self:angleOf(ring, i)
         local a0, a1 = mid - step / 2 + gap, mid + step / 2 - gap
         local isHot = i == hot
         local fill = isHot and (entry.enabled and c.accent or c.warn) or (entry.enabled and c.row or c.panel)
@@ -238,7 +296,7 @@ function Menu:render()
             local tc = isHot and c.panel or (entry.enabled and c.dim or c.faint)
             self:drawText(short, x - tw / 2, y - getTextManager():getFontHeight(UIFont.Small) / 2, tc.r, tc.g, tc.b, fade, UIFont.Small)
         end
-        self:label(entry, mid, outer + LABEL_GAP, isHot, c)
+        self:label(entry, mid, outer + LABEL_GAP, isHot, c, i)
     end
 
     self:disk(inner - 5, c.panel, 0.94 * fade)
@@ -246,9 +304,15 @@ function Menu:render()
     local page = self:top()
     local small = getTextManager():getFontHeight(UIFont.Small)
     local width = (inner - 10) * 1.7
-    local title = fit(page.title or "", width, UIFont.Small)
+    local hotEntry = hot and ring[hot] or nil
+    local title = fit((hotEntry and hotEntry.path) or page.title or "", width, UIFont.Small)
     self:drawTextCentre(title, self.cx, self.cy - inner * 0.62, c.dim.r, c.dim.g, c.dim.b, fade, UIFont.Small)
-    local center = hot and ring[hot] and ring[hot].name or (#ring == 0 and getText("IGUI_RVFRadial_Nothing"))
+    local center = hotEntry and hotEntry.name or (#ring == 0 and getText(page.search and "IGUI_RVFRadial_NoMatch" or "IGUI_RVFRadial_Nothing"))
+    local picture = not center and #self.stack == 1 and self.root.picture
+    if picture then
+        local size = inner * 0.62
+        self:drawTextureScaledAspect(picture, self.cx - size / 2, self.cy - size / 2, size, size, fade, 1, 1, 1)
+    end
     if center then
         local font = UIFont.Medium
         local rows = lines(center, width, font, 2)
@@ -263,12 +327,22 @@ function Menu:render()
     if not hot then
         self:drawTextCentre(hint, self.cx, self.cy + inner * 0.62 - small, c.accent.r, c.accent.g, c.accent.b, fade, UIFont.Small)
     end
-    self:showTip(hot and ring[hot] or nil)
+    if self.searchBox and self.searchBox:getInternalText() == "" and not self.searchBox:isFocused() then
+        self:drawTextCentre(getText("IGUI_RVFRadial_Search"), self.cx, self.cy + self.outer + SEARCH_GAP + 4, c.dim.r, c.dim.g, c.dim.b, fade, UIFont.Small)
+    end
+    if self.toastText and now() < self.toastUntil then
+        local tw = getTextManager():MeasureStringX(UIFont.Small, self.toastText)
+        local th = getTextManager():getFontHeight(UIFont.Small)
+        local ty = self.cy - outer - LABEL_GAP - th * 3
+        self:drawRect(self.cx - tw / 2 - 8, ty - 3, tw + 16, th + 6, 0.9, c.accent.r, c.accent.g, c.accent.b)
+        self:drawTextCentre(self.toastText, self.cx, ty, c.panel.r, c.panel.g, c.panel.b, 1, UIFont.Small)
+    end
+    self:showTip(hotEntry)
 end
 
 function Menu:back()
     if #self.stack > 1 then
-        table.remove(self.stack)
+        if table.remove(self.stack).search and self.searchBox then self.searchBox:setText("") end
     else
         self:close()
     end
@@ -282,8 +356,7 @@ function Menu:activate(index)
         return
     end
     if entry.more then
-        local page = self:top()
-        page.offset = (page.offset + PER_RING - 1) % #page.items
+        self:nextPage(1)
         return
     end
     if entry.children then
@@ -293,7 +366,36 @@ function Menu:activate(index)
     end
     if not entry.enabled then return end
     self:close()
+    R.Learn.used(self.root.kind, entry.name)
     R.Gather.run(entry, self.root, self.player)
+end
+
+function Menu:nextPage(direction)
+    local page = self:top()
+    if #page.items > PER_RING then
+        page.offset = (page.offset + direction * (PER_RING - 1)) % #page.items
+    end
+end
+
+function Menu:mark(index, mark)
+    local entry = self:ring()[index]
+    if not entry or entry.more or entry.children or entry.listing then return false end
+    local state = R.Learn.toggle(self.root.kind, entry.name, mark)
+    local word = (state == "pin" and "IGUI_RVFRadial_Pinned") or (state == "hide" and "IGUI_RVFRadial_HiddenNow")
+        or (mark == "pin" and "IGUI_RVFRadial_Unpinned") or "IGUI_RVFRadial_Shown"
+    self:toast(getText(word))
+    R.Learn.arrange(self.root)
+    self.stack = { self.stack[1] }
+    self.stack[1].items = self.root.items
+    if self.searchBox then self.searchBox:setText("") end
+    return true
+end
+
+function Menu:walkedAway()
+    if not R.options.closeWhenMoving or self.player:getVehicle() then return false end
+    local dx, dy = self.player:getX() - self.startX, self.player:getY() - self.startY
+    if dx * dx + dy * dy > WALK_AWAY * WALK_AWAY then return true end
+    return self.player:isSprinting()
 end
 
 function Menu:keyHeld()
@@ -307,10 +409,12 @@ end
 
 function Menu:update()
     ISPanelJoypad.update(self)
-    if self.player:isDead() or isKeyDown(Keyboard.KEY_ESCAPE) then
+    if self.player:isDead() or isKeyDown(Keyboard.KEY_ESCAPE) or self:walkedAway() then
         self:close()
         return
     end
+    local hotbar = getPlayerHotbar and getPlayerHotbar(self.playerNum)
+    if hotbar then hotbar.radialWasVisible = true end
     if not self.clickMode and not self:keyHeld() then
         if now() - self.openedAt < R.options.holdMs then
             self.clickMode = true
@@ -321,8 +425,21 @@ function Menu:update()
     end
 end
 
+function Menu:overSearch()
+    local box = self.searchBox
+    if not box then return false end
+    local mx, my = self:getMouseX(), self:getMouseY()
+    return mx >= box:getX() and mx <= box:getX() + box:getWidth() and my >= box:getY() and my <= box:getY() + box:getHeight()
+end
+
 function Menu:onMouseDown()
     self.clickMode = true
+    if self:overSearch() then
+        self.searchBox:focus()
+        return true
+    end
+    if isShiftKeyDown() and self.hot and self:mark(self.hot, "pin") then return true end
+    if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:activate(self.hot)
     return true
 end
@@ -330,19 +447,18 @@ end
 function Menu:onMouseUp() return true end
 function Menu:onMouseDownOutside() return true end
 function Menu:onRightMouseDown()
+    if isShiftKeyDown() and self.hot and self:mark(self.hot, "hide") then return true end
     self:back()
     return true
 end
 function Menu:onRightMouseUp() return true end
 function Menu:onMouseWheel(del)
-    local page = self:top()
-    if #page.items > PER_RING then
-        page.offset = (page.offset + (del > 0 and 1 or -1) * (PER_RING - 1)) % #page.items
-    end
+    self:nextPage(del > 0 and 1 or -1)
     return true
 end
 
 function Menu:close()
+    if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:showTip(nil)
     self:setVisible(false)
     self:removeFromUIManager()
@@ -362,6 +478,7 @@ function R.show(player, page, cx, cy, holdKey)
     local menu = Menu:new(player, page, cx, cy, holdKey)
     menu:initialise()
     menu:instantiate()
+    menu:addSearch()
     menu:addToUIManager()
     menu:setAlwaysOnTop(true)
     R.current = menu

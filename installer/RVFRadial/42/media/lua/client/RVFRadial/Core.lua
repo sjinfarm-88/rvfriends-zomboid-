@@ -2,7 +2,7 @@ RVFRadial = RVFRadial or {}
 local R = RVFRadial
 if R.addProvider then return end
 
-R.version = "1.0.0"
+R.version = "1.1.0"
 R.providers = {}
 R.options = {
     key = Keyboard.KEY_CAPITAL,
@@ -10,6 +10,7 @@ R.options = {
     gunsAim = true,
     rightClickFreeCursor = false,
     rightClickIsometric = false,
+    closeWhenMoving = true,
     holdMs = 220,
 }
 
@@ -47,7 +48,7 @@ local function readOptions()
         if o and o.getValue then return o:getValue() end
     end
     R.options.key = value("key") or R.options.key
-    for _, id in ipairs({ "rightClickCrosshair", "gunsAim", "rightClickFreeCursor", "rightClickIsometric" }) do
+    for _, id in ipairs({ "rightClickCrosshair", "gunsAim", "rightClickFreeCursor", "rightClickIsometric", "closeWhenMoving" }) do
         local v = value(id)
         if v ~= nil then R.options[id] = v == true end
     end
@@ -61,6 +62,7 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("gunsAim", "With a gun in hand, right click aims instead", true)
     opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", false)
     opts:addTickBox("rightClickIsometric", "Right click opens the radial in isometric view", false)
+    opts:addTickBox("closeWhenMoving", "Close the radial when you walk away or sprint", true)
     opts.apply = readOptions
 end
 

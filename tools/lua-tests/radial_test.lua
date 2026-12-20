@@ -7,7 +7,32 @@ function getText(key, a) return a and (key .. ":" .. tostring(a)) or key end
 function getTexture(path) return { path = path, is = { Texture = true } } end
 function getItem(name) return { getNormalTexture = function() return getTexture(name) end } end
 function instanceof(o, class) return type(o) == "table" and o.is and o.is[class] == true end
-Keyboard = { KEY_CAPITAL = 58, KEY_ESCAPE = 1 }
+Keyboard = { KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2 }
+local files = {}
+function getFileWriter(name)
+    local parts = {}
+    return { write = function(_, t) parts[#parts + 1] = t end, close = function() files[name] = table.concat(parts) end }
+end
+function getFileReader(name)
+    local text = files[name]
+    if not text then return nil end
+    local at = 1
+    return {
+        readLine = function()
+            if at > #text then return nil end
+            local stop = text:find("\n", at, true) or (#text + 1)
+            local line = text:sub(at, stop - 1)
+            at = stop + 1
+            return line
+        end,
+        close = function() end,
+    }
+end
+local shiftDown = false
+function isShiftKeyDown() return shiftDown end
+function isCtrlKeyDown() return false end
+local hotbar = {}
+function getPlayerHotbar() return hotbar end
 HaloTextHelper = { addText = function() G.count("halo") end }
 DebugContextMenu = { doDebugMenu = function() G.count("debugMenu") end }
 Translator = { getMoveableDisplayName = function(n) return n end }
@@ -75,6 +100,11 @@ local inHand = nil
 function player:getPrimaryHandItem() return inHand end
 function player:getCurrentSquare() return square end
 function player:getZ() return 0 end
+player.px, player.py = 10, 20
+function player:getX() return self.px end
+function player:getY() return self.py end
+local sprinting = false
+function player:isSprinting() return sprinting end
 G.players = { player }
 
 local ran = {}
@@ -187,8 +217,28 @@ function ISPanelJoypad.new(self, x, y, w, h)
 end
 function ISPanelJoypad:update() end
 ISPanelJoypad.derive = ISUIElement.derive
+function ISUIElement:addChild(child) self.children = self.children or {}; table.insert(self.children, child) end
+function ISUIElement:getX() return self.x end
+function ISUIElement:getY() return self.y end
+function ISUIElement:getWidth() return self.width end
+function ISUIElement:getHeight() return self.height end
+ISTextEntryBox = ISPanelJoypad:derive("ISTextEntryBox")
+function ISTextEntryBox:new(title, x, y, w, h)
+    local o = ISPanelJoypad.new(self, x, y, w, h)
+    o.text, o.focused = title, false
+    return o
+end
+function ISTextEntryBox:instantiate() end
+function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:getInternalText() return self.text end
+function ISTextEntryBox:setText(t) self.text = t end
+function ISTextEntryBox:focus() self.focused = true end
+function ISTextEntryBox:unfocus() self.focused = false end
+function ISTextEntryBox:isFocused() return self.focused end
+function ISTextEntryBox:type(t) self.text = t; self:onTextChange() end
 local _require = require
 function require(name)
+    if name == "ISUI/ISTextEntryBox" then return end
     if name == "ISUI/ISRadialMenu" then
         if not ISRadialMenu then dofile(REAL and (REAL .. "/ISRadialMenu.lua") or "tools/lua-tests/radial_stand_ins.lua") end
         return
@@ -311,9 +361,9 @@ menu:update()
 G.check(R.current == menu and menu.clickMode, "a quick tap keeps it open for clicking")
 mouse.x, mouse.y = 960 - 30, 540 - 200
 menu:render()
-mouse.x, mouse.y = 960 - 120, 540 + 120
+mouse.x, mouse.y = 960, 540 + 120
 menu:render()
-G.same(menu.hot, 3, "down-left is Everything here")
+G.same(menu.hot, 3, "straight down is Everything here, the third slice")
 menu:onMouseDown()
 G.same(#menu.stack, 2, "clicking Everything here opens its ring")
 menu:onRightMouseDown()
@@ -326,15 +376,118 @@ for i = 1, 20 do many[i] = { name = "A" .. i, enabled = true, fn = function() en
 R.show(player, { title = "Lots", items = many, target = { viewpoint = false } }, 960, 540, nil)
 menu = R.current
 local ring = menu:ring()
-G.same(#ring, 12, "a long menu shows 11 slices and a More slice")
-G.same(ring[12].more, true, "the last slice is More")
-menu:activate(12)
-G.same(menu:ring()[1].name, "A12", "More turns to the next slices")
+G.same(#ring, 8, "a long menu shows 7 slices and a More slice, eight in all")
+G.same(ring[8].more, true, "the last slice is More")
+mouse.x, mouse.y = 960, 540 - 200
+menu:render()
+G.same(menu.hot, 1, "the first slice is straight up")
+mouse.x, mouse.y = 960 + 200, 540
+menu:render()
+G.same(menu.hot, 2, "the second is straight right")
+mouse.x, mouse.y = 960, 540 + 200
+menu:render()
+G.same(menu.hot, 3, "the third is straight down")
+mouse.x, mouse.y = 960 - 200, 540
+menu:render()
+G.same(menu.hot, 4, "the fourth is straight left")
+mouse.x, mouse.y = 960 + 140, 540 - 140
+menu:render()
+G.same(menu.hot, 5, "the fifth sits between up and right")
+mouse.x, mouse.y = 960 - 140, 540 - 140
+menu:render()
+G.same(menu.hot, 8, "More sits up-left")
+menu:activate(8)
+G.same(menu:ring()[1].name, "A8", "More turns to the next slices")
+hotbar.radialWasVisible = false
+G.fire("OnKeyPressed", Keyboard.KEY_1 + 8)
+G.same(menu:ring()[1].name, "A15", "the 9 key turns the ring too")
+G.same(hotbar.radialWasVisible, true, "and the hotbar ignores that number key")
+menu:update()
+G.same(hotbar.radialWasVisible, true, "while the radial is open the hotbar keys stay off")
+G.fire("OnKeyPressed", Keyboard.KEY_1 + 1)
+G.check(R.current == nil, "number 2 picks the second slice and closes the radial")
 R.close()
+
+local learnPage = R.Gather.page(player, { viewpoint = true, object = door, square = square })
+G.same(learnPage.kind, learnPage.title, "what is learned is kept per kind of thing, by its name")
+local kind = learnPage.kind
+local wallFlat = nil
+for _, e in ipairs(learnPage.flat) do if e.name == "Wooden Wall" then wallFlat = e end end
+G.same(wallFlat and wallFlat.path, "Build", "every action in the whole menu is listed with where it sits")
+for i = 1, 3 do R.Learn.used(kind, "Turn On Stove") end
+local learned = R.Gather.page(player, { viewpoint = true, object = door, square = square })
+local learnedNames = {}
+for _, e in ipairs(learned.items) do learnedNames[#learnedNames + 1] = e.name end
+G.same(table.concat(learnedNames, " | "), "Turn On Stove | Close Door | Lock Door | IGUI_RVFRadial_Everything",
+    "an action picked three times from Everything here moves to the top of the first ring")
+R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
+G.same(R.Learn.count(kind, "Turn On Stove"), 3, "what was learned is saved to a file and read back")
+
+R.show(player, learned, 960, 540, nil)
+menu = R.current
+mouse.x, mouse.y = 960 + 200, 540
+menu:render()
+shiftDown = true
+menu:onMouseDown()
+shiftDown = false
+G.same(R.current, menu, "shift+click pins instead of acting")
+G.same(menu:ring()[1].name, "Close Door", "a pinned action goes first")
+G.same(menu.toastText, "IGUI_RVFRadial_Pinned", "and the radial says so")
+mouse.x, mouse.y = 960 + 200, 540
+menu:render()
+shiftDown = true
+menu:onRightMouseDown()
+shiftDown = false
+local afterHide = {}
+for _, e in ipairs(menu:ring()) do afterHide[#afterHide + 1] = e.name end
+G.same(table.concat(afterHide, " | "), "Close Door | Lock Door | IGUI_RVFRadial_Everything | IGUI_RVFRadial_Hidden:1",
+    "shift+right click hides an action and a Hidden slice keeps it")
+menu:activate(4)
+G.same(menu:ring()[1].name, "Turn On Stove", "the Hidden slice lists it")
+mouse.x, mouse.y = 960, 540 - 200
+menu:render()
+shiftDown = true
+menu:onRightMouseDown()
+shiftDown = false
+G.same(menu.toastText, "IGUI_RVFRadial_Shown", "shift+right click there shows it again")
+G.same(#menu.stack, 1, "and goes back to the first ring")
+
+menu.searchBox:type("wall")
+G.same(#menu.stack, 2, "typing in the search box opens a ring of matches")
+G.same(menu:ring()[1] and menu:ring()[1].name, "Wooden Wall", "found in a submenu of Everything here")
+menu.searchBox:onCommandEntered()
+G.same(ran[#ran], "wall", "Enter runs the first match")
+G.check(R.current == nil, "and closes the radial")
+R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
+files = {}
+G.check(R.Gather.iconFor({ fn = W.onLockDoor, args = {}, n = 0 }) ~= nil or not REAL, "an action with no icon gets Viewpoint's icon for it")
+
+R.show(player, R.Gather.page(player, { viewpoint = true, object = door, square = square }), 960, 540, nil)
+menu = R.current
+menu.searchBox:type("zzz")
+G.same(#menu:ring(), 0, "a search with no match shows an empty ring")
+menu.searchBox:type("")
+G.same(#menu.stack, 1, "clearing the search goes back")
+player.px = 13
+menu:update()
+G.check(R.current == nil, "walking away closes the radial")
+player.px = 10
+R.show(player, R.Gather.page(player, { viewpoint = true, object = door, square = square }), 960, 540, nil)
+sprinting = true
+R.current:update()
+G.check(R.current == nil, "so does sprinting")
+sprinting = false
 
 local clicks = 0
 ISObjectClickHandler = { doRClick = function() clicks = clicks + 1 end, doRDoubleClick = function() end }
 G.fire("OnGameStart")
+clock = 7000
+ViewpointUI = { Interaction = { Target = { get = function() return { kind = 2, object = door, square = square } end } } }
+G.fire("OnKeyStartPressed", 58)
+R.close()
+clock = 7300
+ISObjectClickHandler.doRClick(door, 960, 540)
+G.same(clicks, 0, "a right-click menu right after the radial closes stays shut")
 VFA_VpView, VFA_VpMouse = true, false
 clock = 8000
 G.fire("OnRightMouseDown", 960, 540)
