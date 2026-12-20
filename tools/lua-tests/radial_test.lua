@@ -647,6 +647,8 @@ for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu" }) do
     f:close()
     G.check(not code:gsub('"[^"\n]*"', ""):find("[%w%)%]_]%s*%%%s*[%w%(_]"),
         file .. ".lua uses no % operator (the game's Lua keeps the sign of a negative number, standard Lua does not)")
+    G.check(not code:find("[\128-\255]") and not code:find("\\1[3-9]%d") and not code:find("\\12[89]") and not code:find("\\2%d%d"),
+        file .. ".lua has no non-ASCII text or byte escapes above 127 (the game's Lua strings are characters, not bytes)")
 end
 mouse.x, mouse.y = 960 + 900, 540
 tenMenu:render()
@@ -664,5 +666,10 @@ clock = clock + 1000
 G.fire("OnKeyStartPressed", 58)
 G.check(R.current == nil, "the radial does not open over Viewpoint Interface's hub")
 ViewpointUI = nil
+MainScreen = { instance = { isVisible = function() return true end } }
+clock = clock + 1000
+G.fire("OnKeyStartPressed", 58)
+G.check(R.current == nil, "or over the pause screen in multiplayer")
+MainScreen = nil
 
 G.finish()

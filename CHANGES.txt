@@ -9,6 +9,9 @@
   - A mirror change still finishes if Spongie's face step fails, and skips that step for a character Spongie's never set up
   - After a death, Esc in the creator only goes back: it no longer also opens the pause menu
   - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
+2026.12.20.59  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
+  - Fixed: the wheel could freeze the game when a slice name was too long and ended in a letter like é or a quote like « » ’ (some tsarslib and Vanilla Foods Expanded names)
+  - The wheel does not open over the pause screen in multiplayer
 2026.12.20.57  Our unfinished body model comes off again
   - Update 2026.12.20.48 carried our new body model (RVF Body Model) for a few minutes by mistake, before it was finished. If the setup put it on your PC then, this update takes it off again. It comes back in a later update once it is done
 2026.12.20.56  RVF Marz 1.6.1: a lighter start and clearer log lines
