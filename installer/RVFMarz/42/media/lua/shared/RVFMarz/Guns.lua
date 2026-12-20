@@ -177,6 +177,22 @@ Guns.SIDE_PARTS = {
 }
 local SIDE_RAIL_ORDER = { "rail_down", "rail_left", "rail_right" }
 
+local PISTOL_SIGHTS = { "MarzGuns.PL4_Sight", "MarzGuns.PM2_Sight", "MarzGuns.PS1_Sight" }
+local PISTOL_UNDERBARREL = { "MarzGuns.PJ-3_Laser", "MarzGuns.PX1_Laser", "MarzGuns.TR-1_Laser", "MarzGuns.LP_Light", "MarzGuns.TL_Light" }
+Guns.PISTOL_PARTS = {
+    ["MarzGuns.Beretta_Mount"] = { scope = PISTOL_SIGHTS, underbarrel = PISTOL_UNDERBARREL },
+    ["MarzGuns.Colt_Mount"] = { scope = PISTOL_SIGHTS, underbarrel = PISTOL_UNDERBARREL },
+    ["MarzGuns.Heavy_Pistol_Rail"] = { scope = PISTOL_SIGHTS, scope_large = { "MarzGuns.PRL1_Scope" }, underbarrel = PISTOL_UNDERBARREL },
+}
+Guns.PISTOL_MOUNTS = {
+    ["Base.GFF_9mmPistol"] = { mount = "MarzGuns.Beretta_Mount", rail_up = { 0.0000, 0.1090, -0.0345 }, scope = { 0.0000, 0.1098, -0.0515 }, underbarrel = { 0.0000, 0.1197, -0.0096 } },
+    ["Base.GFF_10mmPistol"] = { mount = "MarzGuns.Colt_Mount", rail_up = { 0.0000, 0.0928, -0.0501 }, scope = { 0.0000, 0.1090, -0.0649 }, underbarrel = { 0.0000, 0.1312, 0.0250 } },
+    ["Base.GFF_6520"] = { mount = "MarzGuns.Colt_Mount", rail_up = { 0.0000, 0.1248, -0.0512 }, scope = { 0.0000, 0.1410, -0.0660 }, underbarrel = { 0.0000, 0.1632, 0.0106 } },
+    ["Base.GFF_127Pistol"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.1254, -0.0480 }, scope = { 0.0000, 0.1335, -0.0553 }, scope_large = { 0.0000, 0.1239, -0.0579 }, underbarrel = { 0.0000, 0.1223, 0.0007 } },
+    ["Base.GFF_PoliceRevolver"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.0921, -0.0372 }, scope = { 0.0000, 0.1033, -0.0438 }, scope_large = { 0.0000, 0.0891, -0.0435 } },
+    ["Base.GFF_HuntingRevolver"] = { mount = "MarzGuns.Heavy_Pistol_Rail", rail_up = { 0.0000, 0.1923, -0.0459 }, scope = { 0.0000, 0.2038, -0.0531 }, scope_large = { 0.0000, 0.1899, -0.0519 } },
+}
+
 function Guns.railSides(fullType)
     local sides = {}
     if Guns.RAILS[fullType] then sides[1] = "MarzGuns.Picatinny_Rail_Up" end
