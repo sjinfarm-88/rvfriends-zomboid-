@@ -1,3 +1,8 @@
+2026.12.19.13  RVF Creator opens again
+  - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
+  - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now
+  - The implant and pocket notes no longer trip the game's text formatter, and the name line under your character uses a plain dash
+
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them
   - 20 more implants and grafts: zoom optic, threat lens (warns of zombies close behind you), audio enhancer, noise dampener, memory chip, pain editor, second heart (heals you once when your health falls very low), toxin filter, dialysis kidneys, bio stomach, nutrient sac, load spine (carry 3 more), subdermal armour (bite and scratch protection on the torso), barkskin graft, bone lacing (fractures heal twice as fast), clotting nanites, marrow graft, and three power sources in a new power slot: the kinetic core charges your implants while you walk, the metabolic cell from food (you get hungrier), the charge port near a running generator or in a car with the engine on
