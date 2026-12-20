@@ -15,6 +15,10 @@
   - Picking a clothing slot turns the camera to it (face, torso, legs or feet)
   - Elves get the slender elf body unless you pick another build, and the preview shows their ears
   - Hair and beard styles show as small live 3D heads wearing each style, with a search box
+  - Right-click a hairstyle, face or piece of clothing to star it. Starred and recently picked ones sit at the top of the list
+  - Randomise has a small arrow: tick Keep body and name, Keep face and hair or Keep clothes and Randomise leaves those alone
+  - Clothes can be sorted by name, warmth or weight, show warmth and weight on their card, and printed clothes offer their prints
+  - Outfits show an item picture and say exactly what is in them
 
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1

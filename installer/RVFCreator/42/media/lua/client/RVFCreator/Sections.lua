@@ -6,6 +6,7 @@ require "RVFCreator/Looks"
 require "RVFCreator/Presets"
 require "RVFCreator/Start"
 require "RVFCreator/Body"
+require "RVFCreator/Favourites"
 
 local C = RVFCreator
 local M = C.Model
@@ -333,12 +334,55 @@ function S.faces(screen)
         if o.vision then addFact(lines, T("UI_RVFCreator_note", "Note"), T("UI_RVFCreator_vision", "Changes how well you see."), col.bad) end
         if o.photo then addFact(lines, T("UI_RVFCreator_style", "Style"), T("UI_RVFCreator_photoShort", "Photo style"), col.bad) end
         table.insert(tiles, { key = "face:" .. o.name, label = o.label, face = tex, backing = tex and backing or nil, tex = not tex and o.icon or nil, texSize = 32,
-            picked = o.picked, flag = o.photo, card = { title = o.label, lines = lines }, tryOn = tryFace(o.name),
+            picked = o.picked, flag = o.photo, card = { title = o.label, lines = lines }, tryOn = tryFace(o.name), fav = "face:" .. o.name,
             click = function() L.setFace(o.name); screen:changed() end })
     end
-    table.insert(rows, W.grid(tiles, 92, 112))
+    return S.append(rows, S.starRows(screen, tiles, "face", 92, 112))
+end
+
+function S.starRows(screen, tiles, prefix, size, height, title)
+    local F = C.Favourites
+    local byFav, starred = {}, {}
+    for _, t in ipairs(tiles) do
+        if t.fav then
+            byFav[t.fav] = t
+            local click = t.click
+            if click and not t.favWrapped then
+                t.favWrapped = true
+                t.click = function() F.used(t.fav); click() end
+            end
+            t.rightClick = function() F.toggle(t.fav); screen:rebuild() end
+            if F.starred(t.fav) then
+                t.badge = "*"
+                t.badgeColour = col.accent
+                table.insert(starred, t)
+            end
+        end
+    end
+    local recent = {}
+    for _, key in ipairs(F.recent(prefix)) do
+        if byFav[key] then table.insert(recent, byFav[key]) end
+        if #recent >= 6 then break end
+    end
+    local rows = {}
+    if #starred > 0 then
+        table.insert(rows, W.header(T("UI_RVFCreator_starred", "Starred"), tostring(#starred)))
+        table.insert(rows, W.grid(starred, size, height))
+    end
+    if #recent > 0 then
+        table.insert(rows, W.header(T("UI_RVFCreator_recent", "Recently picked")))
+        table.insert(rows, W.grid(recent, size, height))
+    end
+    table.insert(rows, W.header(title or T("UI_RVFCreator_everything", "Everything"), tostring(#tiles)))
+    table.insert(rows, W.grid(tiles, size, height))
     return rows
 end
+
+local function append(rows, more)
+    for _, r in ipairs(more) do table.insert(rows, r) end
+    return rows
+end
+S.append = append
 
 local function styleTiles(screen, list, current, set, prefix, kind)
     local tiles = {}
@@ -346,18 +390,20 @@ local function styleTiles(screen, list, current, set, prefix, kind)
     for _, s in ipairs(list) do
         if matches(s.label, screen.search) then
             table.insert(tiles, { key = prefix .. s.id, label = s.label, oneLine = true, picked = s.id == current(), tryOn = try(s.id),
-                live = { kind = kind, id = s.id }, click = function() set(s.id); screen:changed() end })
+                fav = kind .. ":" .. s.id, live = { kind = kind, id = s.id }, click = function() set(s.id); screen:changed() end })
         end
     end
-    return W.grid(tiles, 104, 126)
+    return S.starRows(screen, tiles, kind, 104, 126)
 end
 
 function S.hair(screen)
-    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.hairStyles(), M.hair, M.setHair, "hair:", "hair") }
+    return append({ W.note(T("UI_RVFCreator_starNote", "Point at anything to try it on, click to keep it, right-click to star it.")) },
+        styleTiles(screen, M.hairStyles(), M.hair, M.setHair, "hair:", "hair"))
 end
 
 function S.beard(screen)
-    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.beardStyles(), M.beard, M.setBeard, "beard:", "beard") }
+    return append({ W.note(T("UI_RVFCreator_starNote", "Point at anything to try it on, click to keep it, right-click to star it.")) },
+        styleTiles(screen, M.beardStyles(), M.beard, M.setBeard, "beard:", "beard"))
 end
 
 local function hsv(h, s, v)
@@ -471,18 +517,50 @@ function S.wearing(screen)
         end
         table.insert(rows, W.chips(opts))
     end
-    local tiles = {}
-    local try = tryVia(function() return M.clothingIndex(slot) end, function(i) M.setClothing(slot, i) end)
+    local decals = M.decals(slot)
+    if #decals > 1 then
+        table.insert(rows, W.header(T("UI_RVFCreator_decal", "Print")))
+        local opts = {}
+        for _, d in ipairs(decals) do
+            table.insert(opts, { key = "decal:" .. d.name, label = d.name, on = d.picked, click = function() M.setDecal(slot, d.name); screen:changed() end })
+        end
+        table.insert(rows, W.chips(opts))
+    end
+    local sort = screen.clothSort or "name"
+    local sorts = {}
+    for _, o in ipairs({ { "name", T("UI_RVFCreator_sortName", "A to Z") }, { "warm", T("UI_RVFCreator_sortWarm", "Warmest") },
+        { "light", T("UI_RVFCreator_sortLight", "Lightest") } }) do
+        table.insert(sorts, { key = "sort:" .. o[1], label = o[2], on = sort == o[1], click = function() screen.clothSort = o[1]; screen:rebuild() end })
+    end
+    table.insert(rows, W.chips(sorts))
+    local choices = {}
     for _, c in ipairs(M.clothingChoices(slot)) do
         if matches(c.label, screen.search) then
+            c.stats = c.type and M.itemStats(c.type) or {}
+            table.insert(choices, c)
+        end
+    end
+    if sort ~= "name" then
+        table.sort(choices, function(a, b)
+            if (a.type == nil) ~= (b.type == nil) then return a.type == nil end
+            if sort == "warm" then return (a.stats.warmth or 0) > (b.stats.warmth or 0) end
+            return (a.stats.weight or 0) < (b.stats.weight or 0)
+        end)
+    end
+    local tiles = {}
+    local try = tryVia(function() return M.clothingIndex(slot) end, function(i) M.setClothing(slot, i) end)
+    for _, c in ipairs(choices) do
+        do
+            local lines = { { T("UI_RVFCreator_slot", "Slot"), label } }
+            if c.stats.warmth then table.insert(lines, { T("UI_RVFCreator_warmth", "Warmth"), string.format("%d%%", math.floor(c.stats.warmth * 100 + 0.5)) }) end
+            if c.stats.weight then table.insert(lines, { T("UI_RVFCreator_weight", "Weight"), string.format("%.1f", c.stats.weight) }) end
             table.insert(tiles, { key = "item:" .. slot .. ":" .. c.index, label = c.label, tex = c.icon, texSize = 40, big = not c.icon and "-" or nil,
-                picked = c.picked, tryOn = try(c.index), card = { title = c.label, lines = { { T("UI_RVFCreator_slot", "Slot"), label } } },
+                picked = c.picked, tryOn = try(c.index), card = { title = c.label, lines = lines },
+                fav = c.type and ("cloth:" .. c.type) or nil,
                 click = function() M.setClothing(slot, c.index); screen:changed() end })
         end
     end
-    table.insert(rows, W.header(T("UI_RVFCreator_items", "Items"), tostring(#tiles)))
-    table.insert(rows, W.grid(tiles, 92, 96))
-    return rows
+    return append(rows, S.starRows(screen, tiles, "cloth", 92, 96, T("UI_RVFCreator_items", "Items")))
 end
 
 function S.outfits(screen)
@@ -491,9 +569,17 @@ function S.outfits(screen)
     table.insert(rows, W.button(T("UI_RVFCreator_randomOutfit", "Random outfit"), function() M.randomOutfit(); screen:changed() end))
     local tiles = {}
     for _, o in ipairs(M.namedOutfits()) do
-        table.insert(tiles, { key = "outfit:" .. o.id, label = o.label, click = function() M.setOutfit(o.index); screen:changed() end })
+        local contents = M.outfitContents(o.id)
+        local names, icon = {}, nil
+        for _, it in ipairs(contents) do
+            table.insert(names, it.label)
+            icon = icon or M.itemIcon(it.type)
+        end
+        local lines = { { T("UI_RVFCreator_outfitWears", "Wears"), #names > 0 and table.concat(names, ", ") or T("UI_RVFCreator_none", "nothing") } }
+        table.insert(tiles, { key = "outfit:" .. o.id, label = o.label, tex = icon, texSize = 40, badge = #names > 0 and tostring(#names) or nil,
+            card = { title = o.label, lines = lines }, click = function() M.setOutfit(o.index); screen:changed() end })
     end
-    table.insert(rows, W.grid(tiles, 112, 48))
+    table.insert(rows, W.grid(tiles, 112, 100))
     return rows
 end
 

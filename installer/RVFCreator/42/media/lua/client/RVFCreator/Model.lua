@@ -458,6 +458,56 @@ function M.setClothing(loc, index)
     main:onClothingComboSelected(combo, loc)
 end
 
+function M.itemStats(fullType)
+    local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
+    if not ok or not script then return nil end
+    local stats = {}
+    pcall(function() stats.warmth = script:getInsulation() end)
+    pcall(function() stats.weight = script:getActualWeight() end)
+    return stats
+end
+
+function M.decals(loc)
+    local item = M.wornAt(loc)
+    if not item then return {} end
+    local clothing = item:getClothingItem()
+    if not clothing or not clothing:getDecalGroup() then return {} end
+    local current = item:getVisual():getDecal(clothing)
+    local out = {}
+    local names = getAllDecalNamesForItem(item)
+    for i = 0, names:size() - 1 do
+        local name = names:get(i)
+        table.insert(out, { name = name, picked = name == current })
+    end
+    return out
+end
+
+function M.setDecal(loc, name)
+    local item = M.wornAt(loc)
+    if item and name then item:getVisual():setDecal(name) end
+end
+
+local outfitCache = {}
+
+function M.outfitContents(name)
+    local female = M.isFemale()
+    local key = (female and "F:" or "M:") .. name
+    if outfitCache[key] then return outfitCache[key] end
+    local out = {}
+    local ok, err = pcall(function()
+        local scratch = SurvivorFactory.CreateSurvivor(SurvivorType.Neutral, female)
+        scratch:dressInNamedOutfit(name)
+        local worn = scratch:getWornItems()
+        for i = 0, worn:size() - 1 do
+            local item = worn:getItemByIndex(i)
+            if item then table.insert(out, { type = item:getFullType(), label = item:getDisplayName() }) end
+        end
+    end)
+    if not ok then C.log("outfit contents failed: " .. tostring(err)) end
+    outfitCache[key] = out
+    return out
+end
+
 function M.canTint(loc)
     local item = M.wornAt(loc)
     return item ~= nil and item:getClothingItem():getAllowRandomTint()

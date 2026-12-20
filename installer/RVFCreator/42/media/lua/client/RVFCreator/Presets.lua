@@ -36,7 +36,8 @@ function P.capture(name)
             local _, texture = M.textureChoices(slot.loc)
             local tint = item:getVisual():getTint(item:getClothingItem())
             table.insert(clothes, table.concat({ slot.loc, item:getFullType(), tostring(texture or 0),
-                string.format("%.3f", tint:getRedFloat()), string.format("%.3f", tint:getGreenFloat()), string.format("%.3f", tint:getBlueFloat()) }, "~"))
+                string.format("%.3f", tint:getRedFloat()), string.format("%.3f", tint:getGreenFloat()), string.format("%.3f", tint:getBlueFloat()),
+                clean(item:getVisual():getDecal(item:getClothingItem()) or "") }, "~"))
         end
     end
     local heritage = M.heritage()
@@ -232,6 +233,7 @@ function P.applyClothes(preset, skipped)
                 M.setClothing(f[1], choice.index)
                 M.setTexture(f[1], tonumber(f[3]) or 0)
                 if M.canTint(f[1]) and f[6] then M.setTint(f[1], { r = tonumber(f[4]), g = tonumber(f[5]), b = tonumber(f[6]) }) end
+                if f[7] and f[7] ~= "" and f[7] ~= " " then M.setDecal(f[1], f[7]) end
                 placed = true
             end
         end

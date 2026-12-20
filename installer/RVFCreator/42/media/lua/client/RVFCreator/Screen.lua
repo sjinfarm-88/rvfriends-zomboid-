@@ -161,7 +161,6 @@ function Screen:dressLive(m, live)
     hv:setHairModel(hair)
     hv:setBeardModel(beard)
     if not ok then C.log("style tile failed: " .. tostring(err)) end
-    m.liveKey = live.kind .. ":" .. live.id
     m.stale = false
 end
 
@@ -174,10 +173,12 @@ end
 
 function Screen:placeLive()
     self.livePool = self.livePool or {}
-    local wanted, byKey = {}, {}
+    local wanted, byKey, seen = {}, {}, {}
     for _, e in ipairs(self.liveSeen or {}) do
         if #wanted >= LIVE_MAX then break end
-        local key = e.tile.live.kind .. ":" .. e.tile.live.id
+        local base = e.tile.live.kind .. ":" .. e.tile.live.id
+        seen[base] = (seen[base] or 0) + 1
+        local key = base .. "#" .. seen[base]
         e.key = key
         wanted[key] = e
         table.insert(wanted, e)
@@ -203,6 +204,7 @@ function Screen:placeLive()
             end
             if m then
                 self:dressLive(m, e.tile.live)
+                m.liveKey = e.key
                 budget = budget - 1
             end
         elseif m and m.stale and budget > 0 then
@@ -587,7 +589,12 @@ function Screen:drawBar(mx, my)
     local savedLabel = T("UI_RVFCreator_presets", "Saved characters")
     D.button(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, savedLabel, self.drawer or D.inside(mx, my, b.saved.x, b.saved.y, b.saved.w, b.saved.h))
     if self.drawer then D.border(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, col.accent) end
-    D.button(self, b.random.x, b.random.y, b.random.w, b.random.h, T("UI_RVFCreator_random", "Randomise"), D.inside(mx, my, b.random.x, b.random.y, b.random.w, b.random.h))
+    D.button(self, b.random.x, b.random.y, b.random.w - 26, b.random.h, T("UI_RVFCreator_random", "Randomise"), D.inside(mx, my, b.random.x, b.random.y, b.random.w - 26, b.random.h))
+    local lockHot = self.lockMenu or D.inside(mx, my, b.random.x + b.random.w - 26, b.random.y, 26, b.random.h)
+    D.button(self, b.random.x + b.random.w - 24, b.random.y, 24, b.random.h, "v", lockHot)
+    local kept = 0
+    for _ in pairs(self.locks or {}) do kept = kept + 1 end
+    if kept > 0 then D.rect(self, b.random.x + b.random.w - 8, b.random.y + 3, 5, 5, col.accent) end
     if M.canPlay() then
         D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_play", "Play"), D.inside(mx, my, b.play.x, b.play.y, b.play.w, b.play.h), true)
     else
@@ -712,6 +719,8 @@ function Screen:render()
     local _, panel = self:geometry()
     self:drawCard(panel.x + PAD, ly + lh + 8, panel.w - 2 * PAD, CARD - 4)
 
+    self:drawLocks(self:getMouseX(), self:getMouseY())
+
     if self.trying then
         local stage = self:geometry()
         local text = T("UI_RVFCreator_trying", "Trying on: %1", self.trying.label or "")
@@ -735,17 +744,82 @@ function Screen:onMouseWheel(del)
     return true
 end
 
+Screen.LOCKS = { "body", "face", "clothes" }
+
 function Screen:randomise()
     self:endTry()
-    M.randomLook()
+    local P = C.Presets
+    local keep = {}
+    local any = false
+    for _, g in ipairs(Screen.LOCKS) do
+        if self.locks and self.locks[g] then keep[g] = true; any = true end
+    end
+    local before = any and P.capture("-") or nil
+    C.History.busy = true
+    local ok, err = pcall(function()
+        M.randomLook()
+        if not keep.body then
+            local ready = {}
+            for _, b in ipairs(C.Body.builds()) do
+                if b.ready and b.build ~= C.Body.GAME then table.insert(ready, b.build) end
+            end
+            if #ready > 0 then C.Body.set(ready[ZombRand(#ready) + 1]) end
+        end
+        if not keep.face and C.Looks.available() then
+            local faces = {}
+            for _, o in ipairs(C.Looks.faces()) do
+                if not o.photo or self.facePhoto then table.insert(faces, o) end
+            end
+            if #faces > 0 then C.Looks.setFace(faces[ZombRand(#faces) + 1].name) end
+        end
+        if before then P.apply(before, keep) end
+    end)
+    C.History.busy = false
+    if not ok then C.log("randomise failed: " .. tostring(err)) end
     C.Body.apply()
     self:syncNames()
     self:changed()
 end
 
+function Screen:lockRects()
+    if not self.lockMenu then return {} end
+    local b = self:barButtons()
+    local labels = { body = T("UI_RVFCreator_keepBody", "Keep body and name"), face = T("UI_RVFCreator_keepFace", "Keep face and hair"),
+        clothes = T("UI_RVFCreator_keepClothes", "Keep clothes") }
+    local out = {}
+    local y = BAR + 6
+    local w = 0
+    for _, g in ipairs(Screen.LOCKS) do w = math.max(w, D.width(D.FONT_SMALL, labels[g]) + 20) end
+    for _, g in ipairs(Screen.LOCKS) do
+        table.insert(out, { x = b.random.x + b.random.w - w, y = y, w = w, h = D.height(D.FONT_SMALL) + 10, id = g, label = labels[g] })
+        y = y + D.height(D.FONT_SMALL) + 14
+    end
+    return out
+end
+
+function Screen:drawLocks(mx, my)
+    local rects = self:lockRects()
+    if #rects == 0 then return end
+    local first, last = rects[1], rects[#rects]
+    D.rect(self, first.x - 8, first.y - 6, first.w + 16, last.y + last.h - first.y + 12, col.panel, 0.96)
+    D.border(self, first.x - 8, first.y - 6, first.w + 16, last.y + last.h - first.y + 12, col.accent)
+    for _, r in ipairs(rects) do
+        D.chip(self, r.x, r.y, r.label, self.locks and self.locks[r.id], D.inside(mx, my, r.x, r.y, r.w, r.h))
+    end
+end
+
 function Screen:onMouseDown(x, y)
     local b = self:barButtons()
     if D.inside(x, y, b.play.x, b.play.y, b.play.w, b.play.h) then self:play() return true end
+    for _, r in ipairs(self:lockRects()) do
+        if D.inside(x, y, r.x, r.y, r.w, r.h) then
+            self.locks = self.locks or {}
+            self.locks[r.id] = not self.locks[r.id] or nil
+            return true
+        end
+    end
+    if D.inside(x, y, b.random.x + b.random.w - 26, b.random.y, 26, b.random.h) then self.lockMenu = not self.lockMenu return true end
+    self.lockMenu = nil
     if D.inside(x, y, b.random.x, b.random.y, b.random.w, b.random.h) then self:randomise() return true end
     if D.inside(x, y, b.saved.x, b.saved.y, b.saved.w, b.saved.h) then self:toggleDrawer() return true end
     if D.inside(x, y, b.back.x, b.back.y, b.back.w, b.back.h) then self:back() return true end

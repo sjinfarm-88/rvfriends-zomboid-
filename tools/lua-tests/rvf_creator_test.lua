@@ -193,7 +193,7 @@ function main:onVoiceTypeSelected() G.count("voice") end
 function main:onShavedHairSelected(_, v) G.shaved = v end
 function main:onChestHairSelected() end
 function main:onBeardStubbleSelected() end
-function main:onRandomCharacter() G.count("random") end
+function main:onRandomCharacter() G.count("random"); desc.hair = "Long" end
 function main:onOptionMouseDown(b) G.count("main" .. b.internal) end
 
 local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = {} }, { __index = ISPanelJoypad })
@@ -246,7 +246,10 @@ local function clothing(fullType, name, tint, textures)
     function visual:setTextureChoice(i) self.choice = i end
     function visual:getBaseTexture() return self.choice end
     function visual:setBaseTexture(i) self.choice = i end
+    function visual:getDecal() return self.decal end
+    function visual:setDecal(d) self.decal = d end
     local ci = {}
+    function ci:getDecalGroup() return fullType == "Base.Hoodie" and "Prints" or nil end
     function ci:getAllowRandomTint() return tint end
     function ci:hasModel() return true end
     function ci:getTextureChoices() return list(textures or {}) end
@@ -258,13 +261,21 @@ local function clothing(fullType, name, tint, textures)
     function item:getVisual() return self.visual end
     return item
 end
+function getAllDecalNamesForItem() return list({ "Skull", "Flame" }) end
+SurvivorType = { Neutral = 0 }
+SurvivorFactory = { CreateSurvivor = function()
+    local d = { items = {} }
+    function d:dressInNamedOutfit(n) self.items = n == "Biker" and { clothing("Base.Hoodie", "Hoodie"), clothing("Base.Tshirt", "T-shirt") } or {} end
+    function d:getWornItems() local items = self.items; return { size = function() return #items end, getItemByIndex = function(_, i) return items[i + 1] end } end
+    return d
+end }
 local catalogue = { ["Base.Tshirt"] = { "T-shirt", true, { "a", "b", "c" } }, ["Base.Hoodie"] = { "Hoodie", false } }
 function desc:getWornItem(loc) return worn[loc] end
 function desc:setWornItem(loc, item) worn[loc] = item end
 main.clothingCombo = { TShirt = combo({ { "None" }, { "T-shirt", "Base.Tshirt" }, { "Hoodie", "Base.Hoodie" } }), Hat = combo({ { "None" } }) }
 main.clothingTextureCombo = { TShirt = combo({ { "1", "a" }, { "2", "b" }, { "3", "c" } }) }
 main.clothingColorBtn = { TShirt = {} }
-main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" } })
+main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" }, { "Biker", "Biker" } })
 function main:onClothingComboSelected(c, loc)
     local t = c:getOptionData(c.selected)
     worn[loc] = t and clothing(t, catalogue[t][1], catalogue[t][2], catalogue[t][3]) or nil
@@ -646,6 +657,50 @@ S:render()
 shown = 0
 for _, m in ipairs(S.livePool or {}) do if m.visible then shown = shown + 1 end end
 G.same(shown, 0, "the style models hide on other pages")
+
+S:selectStep(face, tabById(face, "hair"))
+local starT = findTarget("hair:Long")
+starT.rightClick()
+G.check(C.Favourites.starred("hair:Long"), "right-click stars a style")
+G.check(#S.rows >= 5, "starred styles get their own row at the top")
+findTarget("hair:Short").click()
+G.same(C.Favourites.recent("hair")[1], "hair:Short", "a picked style goes to Recently picked")
+starT.rightClick()
+G.check(not C.Favourites.starred("hair:Long"), "right-click again unstars it")
+
+desc.hair = "Short"
+S.locks = { face = true }
+S:randomise()
+G.same(desc.hair, "Short", "Randomise keeps the hair when face and hair is locked")
+S.locks = nil
+S:randomise()
+G.same(desc.hair, "Long", "and changes it when unlocked")
+local b = S:barButtons()
+S:onMouseDown(b.random.x + b.random.w - 10, b.random.y + 5)
+G.check(#S:lockRects() == 3, "the arrow next to Randomise opens the keep menu")
+local lr = S:lockRects()[3]
+S:onMouseDown(lr.x + 2, lr.y + 2)
+G.check(S.locks and S.locks.clothes, "ticking Keep clothes locks the clothes")
+S.locks = nil
+S.lockMenu = nil
+desc.hair = "Short"
+
+S:selectStep(clothes)
+M.setClothing("TShirt", 3)
+S.clothingSlot = "TShirt"
+S:rebuild()
+local skull = findTarget("decal:Skull")
+G.check(skull ~= nil, "a printed hoodie offers its prints")
+skull.click()
+G.same(M.wornAt("TShirt"):getVisual():getDecal(), "Skull", "clicking a print puts it on")
+findTarget("sort:light").click()
+G.same(S.clothSort, "light", "clothes can be sorted")
+S.clothSort = nil
+S.clothingSlot = nil
+S:selectStep(clothes, tabById(clothes, "outfits"))
+local biker = findTarget("outfit:Biker")
+G.check(biker and biker.card.lines[1][2]:find("Hoodie", 1, true), "outfit cards say what is in the outfit")
+G.same(biker and biker.badge, "2", "and how many pieces")
 
 local H = C.History
 desc.hair = "Short"
