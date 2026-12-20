@@ -228,5 +228,6 @@
   "UI_rvfbody_bloodLine": "Blood type %1, %2 ml",
   "UI_rvfbody_organLine": "%1 bruised: %2",
   "UI_rvfbody_concussionLine": "Concussion, about %1 more hours",
-  "UI_rvfbody_slotsHead": "Organs and slots"
+  "UI_rvfbody_slotsHead": "Organs and slots",
+  "UI_rvfbody_noModel": "Character view unavailable"
 }
