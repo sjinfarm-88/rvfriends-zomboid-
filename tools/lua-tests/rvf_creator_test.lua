@@ -184,7 +184,7 @@ main.genderCombo = combo({ { "F" }, { "M" } })
 main.voiceTypeCombo = combo({ { "Voice A", "a" }, { "Voice B", "b" } })
 main.voicePitchSlider = { v = 0, setCurrentValue = function(s, v) s.v = v end, getCurrentValue = function(s) return s.v end }
 main.hairTypeCombo = combo({ { "Bald", "" }, { "Short", "Short" }, { "Long", "Long" } })
-main.skinColors = { { r = 1, g = 0.9, b = 0.7 }, { r = 0.5, g = 0.4, b = 0.3 } }
+main.skinColors = { { r = 1, g = 0.9, b = 0.7 }, { r = 0.9, g = 0.75, b = 0.6 }, { r = 0.75, g = 0.6, b = 0.45 }, { r = 0.6, g = 0.4, b = 0.3 }, { r = 0.4, g = 0.25, b = 0.17 } }
 main.colorPickerSkin = {}
 function main:setVisible(v) G.count("mainSetVisible" .. tostring(v)); self.visible = v end
 function main:onGenderSelected(c) desc.female = c.selected == 1; G.count("gender") end
@@ -872,6 +872,33 @@ M.setHeritage(M.heritages()[3])
 S:changed()
 Bd.clear()
 G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "ears come off before the game takes the character")
+RVFBody.SKIN_TONES = { { id = "Skin01", rgb = { 241, 212, 190 }, game = 1 }, { id = "Skin02", rgb = { 224, 183, 150 }, game = 2 },
+    { id = "Skin03", rgb = { 196, 146, 108 }, game = 3 }, { id = "Skin04", rgb = { 150, 100, 68 }, game = 4 },
+    { id = "Skin05", rgb = { 96, 62, 44 }, game = 5 }, { id = "WoodElfBark", rgb = { 112, 80, 56 } }, { id = "WoodElfFawn", rgb = { 214, 176, 136 } } }
+function RVFBody.skinTones(h)
+    local ids = h == "woodelf" and { "WoodElfFawn", "WoodElfBark", "Skin03" } or { "Skin01", "Skin02", "Skin03", "Skin04", "Skin05" }
+    local out = {}
+    for _, id in ipairs(ids) do
+        for _, t in ipairs(RVFBody.SKIN_TONES) do
+            if t.id == id then out[#out + 1] = { id = t.id, rgb = t.rgb, game = t.game, nameKey = "UI_rvfbody_tone_" .. t.id } end
+        end
+    end
+    return out
+end
+S:changed()
+G.same(C.Tones.current().id, "WoodElfFawn", "a wood elf starts on a wood elf tone")
+S:selectStep(stepById("body"), tabById(stepById("body"), "shape"))
+local barkTile = findTarget("tone:WoodElfBark")
+G.check(barkTile ~= nil, "the Body step offers the wood elf tones")
+if barkTile then barkTile.click() end
+S:changed()
+G.same(C.Tones.saved(), "WoodElfBark", "picking an elf tone keeps it")
+G.same(M.skinIndex(), 5, "and the preview uses the nearest game skin")
+G.same(C.Presets.capture("x").tone, "WoodElfBark", "saved characters keep the tone")
+M.setHeritage(M.heritages()[1])
+S:changed()
+G.same(C.Tones.saved(), "Skin05", "a human can't keep an elf tone and gets the matching human one")
+RVFBody.skinTones = nil
 M.setHeritage(M.heritages()[1])
 TEST_BODIES["M_ElfSlender"] = nil
 TEST_BODIES["F_ElfSlender"] = nil
@@ -964,6 +991,39 @@ local code = Fc.encode({ face = 5, brows = 0, eyeL = { r = 1, g = 0, b = 0 }, ey
 G.same(code, "5.0.ff0000.0000ff.-", "our face packs into a short code")
 G.same(Fc.decode(code).eyeR.b, 1, "and unpacks again")
 G.check(C.Presets.capture("x").faceKit ~= nil, "saved characters carry our face")
+local detailLook = FK.clean({ face = 0, age = 3, freckles = 2, freckleSpread = 1, freckleColour = { r = 0.5, g = 0.3, b = 0.2 }, scarA = 6, lips = 2,
+    lipsColour = { r = 0.6, g = 0.1, b = 0.2 }, mark = 9 })
+local dp = FK.pieces(detailLook, false, 2)
+G.same(#dp, 4, "details work without our face: age, freckles, scar and lips")
+G.same(dp[1].type, "RVFCreator.RVFFace_Age", "age comes first, under everything")
+G.same(dp[1].tint.r, FK.AGE_TINTS[3].r, "age lines are shaded for the skin tone")
+G.same(dp[2].texture, 3, "freckle pictures follow amount and spread")
+G.same(detailLook.mark, 0, "a mark number past the list is refused")
+local code2 = Fc.encode(detailLook)
+local back = Fc.decode(code2)
+G.check(back and back.scarA == 6 and back.lips == 2 and back.freckleSpread == 1 and math.abs(back.lipsColour.r - 0.6) < 0.01, "details pack into the face code and unpack again")
+G.same(Fc.decode("5.0.ff0000.0000ff.-").age, 0, "older face codes still read, with no details")
+local wornKit = {}
+function desc:getWornItems()
+    return { size = function() return #wornKit end, getItemByIndex = function(_, i) return wornKit[i + 1] end,
+        remove = function(_, it) for i, w in ipairs(wornKit) do if w == it then table.remove(wornKit, i) return end end end }
+end
+local realInstance = instanceItem
+ImmutableColor = ImmutableColor or { new = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end }
+instanceItem = function(t)
+    local visual = { setBaseTexture = function() end, setTextureChoice = function() end, setTint = function() end }
+    return { type = t, getVisual = function() return visual end, getBodyLocation = function() return t end, getFullType = function() return t end }
+end
+M.setHeritage(M.heritages()[2])
+G.same(C.Sections.ageMax(), 1, "elves only get the first age step")
+Fc.setDetail("age", 4)
+S:changed()
+G.same(Fc.get("age"), 1, "an elf's age is held at the first step")
+M.setHeritage(M.heritages()[1])
+G.same(C.Sections.ageMax(), #FK.AGES, "humans get every age step")
+Fc.off()
+Fc.reset()
+instanceItem = realInstance
 local coopMain, coopProf = {}, {}
 CoopCharacterCreation = { instance = { charCreationMain = coopMain, charCreationProfession = coopProf } }
 local savedProf = MainScreen.instance.charCreationProfession

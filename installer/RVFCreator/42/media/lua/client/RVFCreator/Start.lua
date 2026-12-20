@@ -221,6 +221,11 @@ function St.commit()
     end
     local look = C.Body and C.Body.look()
     if not look and C.Body and C.Body.available() then look = { body = C.Body.GAME } end
+    local skin = C.Tones and C.Tones.saved()
+    if skin then
+        look = look or {}
+        look.skin = skin
+    end
     local face = C.Face and C.Face.using() and C.Face.look or nil
     St.pending = { kit = St.payload(), implants = types, look = look, face = face }
 end

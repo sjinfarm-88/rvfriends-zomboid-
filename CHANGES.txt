@@ -1,3 +1,9 @@
+2026.12.20.38  RVF Creator 2.4: age, freckles, scars, makeup, face marks and elf skin tones
+  - You need this update to join: RVF Creator 2.4.0 adds new face items, so server and players must have the same version
+  - New "Lines and scars" tab: five age steps (elves stay ageless after the first), freckles in three amounts on the nose and cheeks or the whole face with a colour, moles, and up to two scars with a fresh-to-healed colour
+  - New "Makeup and marks" tab: eyeliner, eye shadow, blush and lips in any colour and three strengths, plus face marks drawn for each elf lineage that anyone can wear
+  - These work over any face, ours or one from More faces, and are kept in saved characters and share codes
+  - Skin: elves and half-elves pick from their own lineage's tones (with RVF Body 1.6.1). Until the body's own elf skins exist, the preview shows the nearest game tone
 2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
   - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
   - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5

@@ -23,6 +23,31 @@ FK.EYE_COLOURS = {
 }
 FK.LAYERS = { base = "RVFFace_Base_", eyeL = "RVFFace_EyeL_", eyeR = "RVFFace_EyeR_", brows = "RVFFace_Brows_" }
 
+FK.AGES = { "Thirties", "Forties", "Fifties", "Sixties", "Old" }
+FK.FRECKLES = { "Light", "Some", "Lots" }
+FK.MOLES = { "Cheek", "Lip", "ChinJaw" }
+FK.SCARS = { "BrowCut", "CheekSlash", "LipSplit", "JawLine", "ClawMarks", "Burn" }
+FK.STRENGTHS = { "Light", "Medium", "Bold" }
+FK.MARKS = { "HighElfFiligree", "WoodElfVines", "DarkElfLines", "BrowDots" }
+FK.AGE_TINTS = {
+    { r = 0.72, g = 0.55, b = 0.47 }, { r = 0.64, g = 0.46, b = 0.37 }, { r = 0.52, g = 0.36, b = 0.27 },
+    { r = 0.36, g = 0.23, b = 0.16 }, { r = 0.24, g = 0.15, b = 0.10 },
+}
+FK.MOLE_TINT = { r = 0.32, g = 0.2, b = 0.14 }
+
+FK.DETAILS = {
+    { field = "age", item = "RVFFace_Age", max = #FK.AGES },
+    { field = "freckles", item = "RVFFace_Freckles", max = #FK.FRECKLES, colour = "freckleColour", default = { r = 0.62, g = 0.38, b = 0.22 } },
+    { field = "moles", item = "RVFFace_Moles", max = #FK.MOLES },
+    { field = "scarA", item = "RVFFace_ScarA", max = #FK.SCARS, colour = "scarColour", default = { r = 0.85, g = 0.62, b = 0.58 } },
+    { field = "scarB", item = "RVFFace_ScarB", max = #FK.SCARS, colour = "scarColour", default = { r = 0.85, g = 0.62, b = 0.58 } },
+    { field = "shadow", item = "RVFFace_Shadow", max = #FK.STRENGTHS, colour = "shadowColour", default = { r = 0.45, g = 0.3, b = 0.35 } },
+    { field = "liner", item = "RVFFace_Liner", max = #FK.STRENGTHS, colour = "linerColour", default = { r = 0.08, g = 0.06, b = 0.06 } },
+    { field = "blush", item = "RVFFace_Blush", max = #FK.STRENGTHS, colour = "blushColour", default = { r = 0.85, g = 0.45, b = 0.45 } },
+    { field = "lips", item = "RVFFace_Lips", max = #FK.STRENGTHS, colour = "lipsColour", default = { r = 0.6, g = 0.15, b = 0.18 } },
+    { field = "mark", item = "RVFFace_Mark", max = #FK.MARKS, colour = "markColour", default = { r = 0.85, g = 0.78, b = 0.5 } },
+}
+
 local function sex(female)
     return female and "F" or "M"
 end
@@ -60,7 +85,36 @@ function FK.clean(look)
     out.eyeL = colour(look.eyeL)
     out.eyeR = colour(look.eyeR) or out.eyeL
     out.browColour = colour(look.browColour)
+    for _, d in ipairs(FK.DETAILS) do
+        out[d.field] = index(look[d.field], d.max) or 0
+        if d.colour then out[d.colour] = colour(look[d.colour]) end
+    end
+    out.freckleSpread = look.freckleSpread == 1 and 1 or 0
     return out
+end
+
+function FK.hasDetails(look)
+    if not look then return false end
+    for _, d in ipairs(FK.DETAILS) do
+        if (look[d.field] or 0) > 0 then return true end
+    end
+    return false
+end
+
+function FK.isEmpty(look)
+    return not look or (look.face == 0 and not FK.hasDetails(look))
+end
+
+local function detailTexture(look, d)
+    local v = look[d.field]
+    if d.field == "freckles" then return (v - 1) * 2 + (look.freckleSpread or 0) end
+    return v - 1
+end
+
+local function detailTint(look, d, tone)
+    if d.field == "age" then return FK.AGE_TINTS[tone + 1] or FK.AGE_TINTS[1] end
+    if d.field == "moles" then return FK.MOLE_TINT end
+    return look[d.colour] or d.default
 end
 
 function FK.toneOf(humanVisual)
@@ -70,11 +124,18 @@ end
 
 function FK.pieces(look, female, tone)
     local out = {}
-    if not look or look.face == 0 then return out end
-    table.insert(out, { type = FK.fullType("base", female), texture = (look.face - 1) * FK.TONES + tone })
-    if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
-    if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
-    if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
+    if not look then return out end
+    if look.face > 0 then
+        table.insert(out, { type = FK.fullType("base", female), texture = (look.face - 1) * FK.TONES + tone })
+        if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
+        if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
+        if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
+    end
+    for _, d in ipairs(FK.DETAILS) do
+        if (look[d.field] or 0) > 0 then
+            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d), tint = detailTint(look, d, tone) })
+        end
+    end
     return out
 end
 

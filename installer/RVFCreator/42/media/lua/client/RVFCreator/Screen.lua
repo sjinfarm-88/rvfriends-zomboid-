@@ -7,6 +7,7 @@ require "RVFCreator/Draw"
 require "RVFCreator/Sections"
 require "RVFCreator/Start"
 require "RVFCreator/Body"
+require "RVFCreator/Tones"
 require "RVFCreator/History"
 
 local C = RVFCreator
@@ -78,6 +79,7 @@ function Screen.open()
     C.Body.reset()
     C.Body.apply()
     C.Face.reset()
+    C.Tones.reset()
     C.History.reset()
     if Screen.instance then Screen.instance:close() end
     local top = Screen.topInset(ms:getWidth())
@@ -511,6 +513,8 @@ end
 function Screen:changed()
     self.trying = nil
     for _, m in ipairs(self.livePool or {}) do m.stale = true end
+    C.Tones.fit()
+    if (C.Face.get("age") or 0) > S.ageMax() then C.Face.setDetail("age", S.ageMax()) end
     C.Body.apply()
     C.Face.apply()
     self:refresh()
@@ -913,7 +917,7 @@ function Screen:randomise()
             end
             if #faces > 0 then C.Looks.setFace(faces[ZombRand(#faces) + 1].name) end
         end
-        if not keep.face and C.Face.using() then C.Face.randomise() end
+        if not keep.face and C.Face.usingFace() then C.Face.randomise() end
         if before then P.apply(before, keep) end
     end)
     C.History.busy = false
