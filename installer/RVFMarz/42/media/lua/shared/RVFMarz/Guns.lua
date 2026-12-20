@@ -23,6 +23,10 @@ Guns.FIRE_RATE_TWINS = {
 
 Guns.RELOAD_TWINS = {
     ["MarzGuns.MAC10"] = "MarzGuns.TEC9",
+    ["Base.GFF_9mmPistol"] = "MarzGuns.HIPOWER",
+    ["Base.GFF_10mmPistol"] = "MarzGuns.M1911",
+    ["Base.GFF_6520"] = "MarzGuns.M1911",
+    ["Base.GFF_127Pistol"] = "MarzGuns.DEAGLE",
 }
 
 Guns.NPC_POOLS = {

@@ -3,6 +3,9 @@
   - In a vehicle it follows the vehicle's direction like a car GPS, so looking around while you drive doesn't spin it (In a vehicle > Follows the camera if you'd rather), and it tilts a little for a view of the road ahead (Tilt when it turns: While driving, Never or Always)
   - It is round now (Shape > Square for the old frame), and you sit a little below the centre so more of what is ahead shows (untick Show more ahead to sit in the middle)
   - The turning is the game's own map drawing turned by a small ZombieBuddy part of RVF UI, so zombie dots, notes and clicks stay in place and it costs nothing extra. The setup approves it for ZombieBuddy; without ZombieBuddy the map simply stays north up
+2026.12.20.34  Fallout pistols reload like their Guns of Marz twins
+  - The 9mm Pistol reloads with the Marz Hi-Power's magazine reload, the 10mm Pistol and Colt 6520 with the M1911's, and the 12.7mm Pistol with the Desert Eagle's, instead of the game's plain handgun reload
+  - The Fallout rifles and shotguns keep their own reloads (Fallout made one for each), and the revolvers keep the game's
 2026.12.20.33  Fallout pistols and revolvers take Marz optics, lasers and lights
   - The 9mm Pistol, 10mm Pistol, Colt 6520 and 12.7mm Pistol take the optic mount of the Guns of Marz pistol they match (Beretta mount, Colt mount or heavy pistol rail) with the red dots on it, and the Marz lasers and lights under the barrel. Tien's laser beam and battery work on them
   - The Police Revolver and Hunting Revolver take the heavy pistol rail with the red dots and the PRL1 scope, as Marz's Python and 629. The Mauser, the Single Action and the 5.56 revolver stay bare, as Marz's own Single Action
