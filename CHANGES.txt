@@ -5,6 +5,9 @@
   - A level 8 full elf can temper a Masterwork piece into a named Heirloom, the best grade
   - Half-elves can now learn moonsteel mail (level 5; it was set above their top level)
 
+2026.12.20.15  The game's own M16 fires like Marz's M16A1, and the MAC-10 reloads like the TEC-9
+  - Guns of Marz swaps the game's M16 for its own as guns spawn, but one already lying in a world, or one in a game where that swap is off, had no Gunworks fire rate, so it fired the game's way. It now copies the Guns of Marz M16A1's (our mod RVFMarz 1.2.1)
+  - Guns of Marz left its MAC-10 without a reload animation, so it used the game's plain one. It now uses the TEC-9's grip-magazine reload
 2026.12.20.14  RVF Creator rebuilt: pictures, try-on and our own body
   - Seven steps down the left (Origin, Traits, Body, Face and hair, Clothes, Starting kit, Review) with your character always in the middle
   - Point at a face, hairstyle, colour, skin tone, body build or piece of clothing and it shows on your character straight away. Move away and it comes off, click to keep it
