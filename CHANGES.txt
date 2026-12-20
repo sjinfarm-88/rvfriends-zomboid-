@@ -1,3 +1,12 @@
+2026.12.20.2  RVF Body: readable tabs, your own character on the Body tab, elven arms
+  - Update before you play: elven weapons, moonsteel and waybread are new items
+  - Elves learn elven crafts as their genetics level rises: waybread (level 1), moonsteel ingots and daggers (3), shortswords (4), longswords and glaives (5), all forged from moonsteel at an advanced forge. Half-elves learn waybread, daggers and shortswords more slowly
+  - Moonsteel is steel folded with silver scrap: elven blades are lighter and quicker than common ones and wear far more slowly
+  - With Fletcher, elves sing bow staves into mallorn (range and power; wood elves can also make ironbark, which hardly wears) and learn two archery techniques: Elven Eye (arrows stray less) and Elven Hush (shots heard half as far)
+  - Both tabs now have their own dark background, so the text is readable whatever colour the window around them is
+  - The Body tab shows your own character in 3D, wearing what you wear, instead of the drawn figure; the wound, organ and implant glows sit on top of it
+  - The figure fits the window instead of running off the bottom, with the organs and slots as cards beside it
+  - Installed implants show as cards with their picture, bars and buttons, and the list of all implants is a grid of cards instead of a wall of text
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
   - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now

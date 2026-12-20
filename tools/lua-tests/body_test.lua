@@ -3,7 +3,8 @@ local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
-        ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua" }
+        ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
+        ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua" }
     if not map[name] then error("no module " .. name) end
     local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
     loaded[name] = r
@@ -101,6 +102,9 @@ local function makePlayer(nameStr, traits)
     function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
         getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end } end
     p.overall = 100
+    p.recipes = {}
+    function p:getKnownRecipes() local r = self.recipes; return { contains = function(_, id) return r[id] == true end } end
+    function p:learnRecipe(id) self.recipes[id] = true end
     function p:getBodyDamage() local s = self; return { getBodyPart = function(_, k) return s.parts[k] end,
         getOverallBodyHealth = function() return s.overall end, AddGeneralHealth = function(_, v) s.overall = s.overall + v end,
         getBodyParts = function() local l = {}; for _, v in pairs(s.parts) do table.insert(l, v) end; return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end
@@ -109,6 +113,7 @@ local function makePlayer(nameStr, traits)
     function p:getInventory() local s = self; return {
         getFirstTypeRecurse = function(_, t) for _, it in ipairs(s.inv) do if it:getType() == t then return it end end end,
         AddItem = function(_, ft) local it = item(ft); table.insert(s.inv, it); return it end,
+        getItemWithIDRecursiv = function(_, id) for _, it in ipairs(s.inv) do if it.id == id then return it end end end,
         Remove = function(_, it) for i, x in ipairs(s.inv) do if x == it then table.remove(s.inv, i) return end end end } end
     return p
 end
@@ -117,6 +122,13 @@ local P = makePlayer("trevor", { "rvfbody:highelf", "base:keenhearing", "base:ni
 local H = makePlayer("sam", {})
 local cur = P
 function getSpecificPlayer() return cur end
+Fletcher = { API_VERSION = 2, woods = {}, techs = {}, taught = {} }
+function Fletcher.registerWood(id, def) Fletcher.woods[id] = def; return true end
+function Fletcher.registerTechnique(id, def) Fletcher.techs[id] = def; return true end
+function Fletcher.teachTechnique(c, id) Fletcher.taught[c:getUsername() .. ":" .. id] = true; return true end
+function Fletcher.setWood(it, id) if not Fletcher.woods[id] then return false end it.md.fl_wood = id; return true end
+function Fletcher.woodOf(it) return it.md.fl_wood end
+function Fletcher.woodName(id) return id end
 dofile(ROOT .. "/media/lua/server/RVFBody_Server.lua")
 local B = RVFBody
 local failed = 0
@@ -542,6 +554,35 @@ gr.blood.ml = 2000; gr.concussion = 103
 gr.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, power = 5, tier = "medical", q = 1 }
 local lv = B.Moodles.levels(G, gr)
 check(lv.RVFBloodLoss == 4 and lv.RVFConcussion == 2 and lv.RVFLowPower == 2 and lv.RVFOverload == 0 and lv.RVFRejection == 0, "moodle levels: bleeding out, concussion, low power")
+
+check(Fletcher.woods.mallorn and Fletcher.woods.ironbark and Fletcher.techs.elven_eye and Fletcher.techs.elven_hush, "elven woods and techniques registered with Fletcher")
+local function elf(name, heritage, level)
+    local e = makePlayer(name, heritage == "human" and {} or { "rvfbody:" .. heritage })
+    local r = B.Server.record(e)
+    r.genes.level = level
+    return e, r
+end
+local E1, e1 = elf("ari", "highelf", 1)
+B.Server.grantLore(E1, e1)
+check(E1.recipes.RVF_BakeWaybread and not E1.recipes.RVF_ForgeMoonsteel and not Fletcher.taught["ari:elven_eye"], "a level 1 elf knows waybread only")
+e1.genes.level = 5
+B.Server.grantLore(E1, e1)
+check(E1.recipes.RVF_ForgeElvenLongsword and E1.recipes.RVF_ForgeElvenGlaive and E1.recipes.RVF_ForgeMoonsteel and Fletcher.taught["ari:elven_eye"] and not Fletcher.taught["ari:elven_hush"], "a level 5 elf forges longswords and has the elven eye")
+local E2, e2 = elf("hal", "halfelf", 3)
+B.Server.grantLore(E2, e2)
+check(Fletcher.taught["hal:elven_eye"] and not E2.recipes.RVF_ForgeMoonsteel and not E2.recipes.RVF_ForgeElvenLongsword, "a level 3 half-elf has the elven eye but no forging yet")
+local E3, e3 = elf("hum", "human", 10)
+B.Server.grantLore(E3, e3)
+check(next(E3.recipes) == nil, "humans learn no elven lore")
+local W, w = elf("wyn", "woodelf", 4)
+local stave = item("Fletcher.LongbowStave"); stave.id = 7; table.insert(W.inv, stave)
+local stick = item("Base.LongStick"); stick.id = 8; table.insert(W.inv, stick)
+cur = W
+check(B.Server.singStave(W, 7, "ironbark") and stave.md.fl_wood == "ironbark", "a wood elf sings a stave into ironbark")
+check(not B.Server.singStave(W, 8, "mallorn"), "only bow staves can be sung")
+local stave2 = item("Fletcher.BowStave"); stave2.id = 9; table.insert(E1.inv, stave2)
+cur = E1
+check(not B.Server.singStave(E1, 9, "ironbark") and B.Server.singStave(E1, 9, "mallorn"), "a high elf sings mallorn, not ironbark")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

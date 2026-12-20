@@ -1,0 +1,440 @@
+module RVFBody
+{
+    imports
+    {
+        Base
+    }
+
+    model RVFElvenLongsword
+    {
+        mesh = weapons/rvfelvenlongsword,
+        texture = weapons/RVFElvenArms,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenShortsword
+    {
+        mesh = weapons/rvfelvenshortsword,
+        texture = weapons/RVFElvenArms,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenDagger
+    {
+        mesh = weapons/rvfelvendagger,
+        texture = weapons/RVFElvenArms,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenGlaive
+    {
+        mesh = weapons/rvfelvenglaive,
+        texture = weapons/RVFElvenArms,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item MoonsteelIngot
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = RVFBody_MoonsteelIngot,
+        Tooltip = Tooltip_RVFBody_MoonsteelIngot,
+        WorldStaticModel = Base.SteelBarStock,
+    }
+
+    item ElvenLongsword
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.6,
+        Icon = RVFBody_ElvenLongsword,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.1,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 20,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 6,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 3.0,
+        MaxHitcount = 3,
+        MaxRange = 1.4,
+        MinAngle = 0.75,
+        MinDamage = 2.1,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.8,
+        PushBackMod = 0.5,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.8,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 4,
+        WeaponLength = 0.4,
+        WeaponSprite = RVFBody.RVFElvenLongsword,
+        Sharpness = 1.0,
+        HitSound = SwordHit,
+        HitFloorSound = SwordHit,
+        BreakSound = SwordBreak,
+        DoorHitSound = SwordHit,
+        ImpactSound = SwordHit,
+        SwingSound = SwordSwing,
+        DropSound = SwordDrop,
+        EquipSound = SwordEquip,
+        UnequipSound = SwordUnEquip,
+        AttachSound = SwordAttach,
+        DetachSound = SwordDetach,
+    }
+
+    item ElvenShortsword
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.1,
+        Icon = RVFBody_ElvenShortsword,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.15,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 18,
+        CritDmgMultiplier = 4.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 4,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 2,
+        MaxRange = 1.23,
+        MinAngle = 0.75,
+        MinDamage = 1.6,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.4,
+        PushBackMod = 0.4,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.4,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 3,
+        WeaponLength = 0.3,
+        WeaponSprite = RVFBody.RVFElvenShortsword,
+        Sharpness = 1.0,
+        HitSound = ShortSwordHit,
+        HitFloorSound = ShortSwordHit,
+        BreakSound = ShortSwordBreak,
+        DoorHitSound = ShortSwordHit,
+        ImpactSound = ShortSwordHit,
+        SwingSound = ShortSwordSwing,
+        DropSound = ShortSwordDrop,
+        EquipSound = ShortSwordEquip,
+        UnequipSound = ShortSwordUnEquip,
+        AttachSound = ShortSwordAttach,
+        DetachSound = ShortSwordDetach,
+    }
+
+    item ElvenDagger
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 0.6,
+        Icon = RVFBody_ElvenDagger,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AimingMod = 0.8,
+        AttachmentType = Knife,
+        Categories = base:smallblade,
+        CloseKillMove = Jaw_Stab,
+        ConditionLowerChanceOneIn = 25,
+        ConditionMax = 15,
+        CritDmgMultiplier = 3.5,
+        CriticalChance = 55.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 1,
+        IdleAnim = Idle_Weapon2,
+        IsAimedHandWeapon = true,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 1.4,
+        MaxHitcount = 1,
+        MaxRange = 0.9,
+        MinAngle = 0.65,
+        MinDamage = 0.8,
+        MinRange = 0.61,
+        MinimumSwingtime = 1.8,
+        PushBackMod = 0.01,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 4,
+        SubCategory = Stab,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Stab,
+        Swingtime = 1.8,
+        TreeDamage = 0,
+        WeaponLength = 0.25,
+        WeaponSprite = RVFBody.RVFElvenDagger,
+        Tags = base:cutplant;base:sharpknife;base:butcheranimal;base:sharpenable;base:killanimal,
+        Sharpness = 1.0,
+        HitSound = HuntingKnifeHit,
+        HitFloorSound = HuntingKnifeHit,
+        BreakSound = HuntingKnifeBreak,
+        DoorHitSound = HuntingKnifeHit,
+        ImpactSound = HuntingKnifeHit,
+        SwingSound = HuntingKnifeSwing,
+        DropSound = HuntingKnifeDrop,
+        EquipSound = HuntingKnifeEquip,
+        UnequipSound = HuntingKnifeUnEquip,
+        AttachSound = HuntingKnifeAttach,
+        DetachSound = HuntingKnifeDetach,
+    }
+
+    item ElvenGlaive
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 2.4,
+        Icon = RVFBody_ElvenGlaive,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Shovel,
+        Categories = base:spear,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax = 16,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 22.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 7,
+        IdleAnim = Idle_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 3,
+        MaxRange = 1.6,
+        MinAngle = 0.8,
+        MinDamage = 1.5,
+        MinRange = 0.98,
+        MinimumSwingtime = 2.0,
+        PushBackMod = 0.3,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = false,
+        SplatNumber = 1,
+        SubCategory = Spear,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Spear,
+        Swingtime = 2.0,
+        TreeDamage = 0,
+        TwoHandWeapon = true,
+        WeaponSprite = RVFBody.RVFElvenGlaive,
+        Tags = base:sharpenable;base:repairwithglue;base:repairwithtape,
+        Sharpness = 1.0,
+        BreakSound = LongSpearBreak,
+        HitSound = LongSpearHit,
+        HitFloorSound = LongSpearHit,
+        DoorHitSound = LongSpearHit,
+        ImpactSound = LongSpearHit,
+        SwingSound = LongSpearSwing,
+        SoundMap = SpearStab LongSpearStab,
+        EquipSound = LongSpearEquip,
+        UnequipSound = LongSpearUnEquip,
+        AttachSound = LongSpearAttach,
+        DetachSound = LongSpearDetach,
+    }
+
+    item Waybread
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = RVFBody_Waybread,
+        Tooltip = Tooltip_RVFBody_Waybread,
+        FoodType = Bread,
+        DaysFresh = 60,
+        DaysTotallyRotten = 180,
+        HungerChange = -20.0,
+        UnhappyChange = -5,
+        Calories = 600.0,
+        Carbohydrates = 90.0,
+        Lipids = 15.0,
+        Proteins = 20.0,
+        StaticModel = Crackers_Hand,
+        WorldStaticModel = Crackers_Ground,
+    }
+
+    craftRecipe RVF_ForgeMoonsteel
+    {
+        time = 600,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:40,
+        Tags = AdvancedForge,
+        category = Blade,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 1 [Base.SteelBar;Base.IronBar],
+            item 2 tags[base:silverscrap],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.MoonsteelIngot,
+        }
+    }
+
+    craftRecipe RVF_ForgeElvenLongsword
+    {
+        time = 900,
+        SkillRequired = Blacksmith:5,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:100,
+        Tags = AdvancedForge,
+        category = Blade,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 2 RVFBody.MoonsteelIngot,
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenLongsword,
+        }
+    }
+
+    craftRecipe RVF_ForgeElvenShortsword
+    {
+        time = 700,
+        SkillRequired = Blacksmith:4,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:80,
+        Tags = AdvancedForge,
+        category = Blade,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 1 RVFBody.MoonsteelIngot,
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenShortsword,
+        }
+    }
+
+    craftRecipe RVF_ForgeElvenDagger
+    {
+        time = 500,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:60,
+        Tags = AdvancedForge,
+        category = Blade,
+        inputs
+        {
+            item 4 tags[base:charcoal],
+            item 1 RVFBody.MoonsteelIngot,
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenDagger,
+        }
+    }
+
+    craftRecipe RVF_ForgeElvenGlaive
+    {
+        time = 800,
+        SkillRequired = Blacksmith:4,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:80,
+        Tags = AdvancedForge,
+        category = Blade,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 1 RVFBody.MoonsteelIngot,
+            item 1 Base.LongStick,
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenGlaive,
+        }
+    }
+
+    craftRecipe RVF_BakeWaybread
+    {
+        time = 200,
+        NeedToBeLearn = true,
+        timedAction = Making,
+        xpAward = Cooking:20,
+        category = Cooking,
+        inputs
+        {
+            item 1 Base.Bread,
+            item 1 Base.Honey,
+        }
+        outputs
+        {
+            item 4 RVFBody.Waybread,
+        }
+    }
+}
