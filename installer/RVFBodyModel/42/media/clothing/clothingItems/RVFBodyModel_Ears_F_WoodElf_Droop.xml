@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\RVFBodyModel\Ears\F_WoodElf_Droop.fbx</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\RVFBodyModel\Ears\F_WoodElf_Droop.fbx</m_FemaleModel>
+	<m_GUID>0ec7a925-e026-57f8-bc76-f5b361b92160</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\FemaleBody01</textureChoices>
+	<textureChoices>Body\FemaleBody02</textureChoices>
+	<textureChoices>Body\FemaleBody03</textureChoices>
+	<textureChoices>Body\FemaleBody04</textureChoices>
+	<textureChoices>Body\FemaleBody05</textureChoices>
+</clothingItem>

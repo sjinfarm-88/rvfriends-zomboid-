@@ -8,6 +8,15 @@
   - The Officer quick start no longer overspends when a world gives no free points
   - A mirror change still finishes if Spongie's face step fails
   - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
+2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
+  - Slices stay where they are: picking an action no longer reorders the ring. Pins (Shift+click) and hides (Shift+right click) stay; an action you pick often only fills an empty slot, and when the ring is full the wheel tells you to pin it
+  - Esc closes only the wheel; it no longer opens the pause menu as well
+  - On bare ground the wheel shows Walk to, Sit on ground and Search for items, with the whole game menu under Everything here (it used to dump the whole menu, titled Gardening)
+  - Letting go of the key over a raw game menu no longer picks whatever is under the mouse
+  - A click far outside the ring or just beside the search box does nothing; paging with More no longer repeats slices, and the mouse wheel pages back without emptying the ring
+  - The wheel does not open over Viewpoint Interface's hub or the world map
+  - New in Options, Mods, RVF Radial: hold time, centre dead zone, and a button to forget picks, pins and hides
+  - Fixed: after opening the wheel with its key, your next right click no longer gets swallowed
 2026.12.20.47  RVF Body 1.7.0: elven armour rebuilt to the classic look, new battle robe
   - You need this update to join: RVF Body 1.7.0 adds the elven battle robe, so server and players must have the same version
   - Every elven plate piece has a new shape and a new texture: a slim breastplate of narrow lames sweeping to a point under a fanned collar plate, shoulder guards of stacked leaf plates, curved hip plates, slimmer arm and leg plates, and a tall helm with a swept blade crest, cheek guards and a neck guard

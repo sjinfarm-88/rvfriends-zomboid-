@@ -48,6 +48,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
+    @{ id = 'RVFBodyModel';         what = 'our own detailed player body in five builds, clothes reshaped to it, elf ears and a height per player; zombies keep the game body' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
     @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
     @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on four KI5 vehicles, missing vehicle templates, two server errors, sandbox labels with per cent signs' }

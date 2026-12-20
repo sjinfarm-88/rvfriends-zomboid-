@@ -203,6 +203,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        Implants tabs (right-click the ground, Body and implants). It
        changes no file of any other mod. It's on the server's mod list,
        so every player needs it. Undo removes it;
+     mods\RVFBodyModel: our own small mod from the download. It gives
+       players a more detailed body in five builds; clothes, hair and
+       hats are reshaped to it, and elves get their ears. Zombies keep
+       the game's body. Its source code is in the same folder. It's
+       on the server's mod list, so every player needs it. Undo
+       removes it;
      mods\RVFCreator: our own small mod from the download. It replaces
        the character creation screens with one RVF screen: heritage,
        job, traits, name, voice, skin and hair with a live preview. It

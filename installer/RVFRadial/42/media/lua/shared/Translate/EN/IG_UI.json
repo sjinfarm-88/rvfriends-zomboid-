@@ -11,5 +11,9 @@
     "IGUI_RVFRadial_Pinned": "Pinned to the first ring",
     "IGUI_RVFRadial_Unpinned": "No longer pinned",
     "IGUI_RVFRadial_HiddenNow": "Hidden here. Shift+right click it under Hidden to bring it back",
-    "IGUI_RVFRadial_Shown": "Shown again"
+    "IGUI_RVFRadial_Shown": "Shown again",
+    "IGUI_RVFRadial_Ground": "Ground",
+    "IGUI_RVFRadial_SearchOn": "Search for items",
+    "IGUI_RVFRadial_SearchOff": "Stop searching",
+    "IGUI_RVFRadial_Suggest": "You often pick %1: search for it and Shift+click to pin it"
 }
