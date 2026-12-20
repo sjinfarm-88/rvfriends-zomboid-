@@ -8,9 +8,35 @@ if UI.Float then return end
 local Float = {}
 UI.Float = Float
 
-function Float.readLines(file)
+local function storage()
+    if type(getModStorage) ~= "function" then return nil end
+    local ok, store = pcall(getModStorage)
+    return ok and store or nil
+end
+
+local function openReader(file)
+    local store = storage()
+    if store then
+        local ok, reader = pcall(store.reader, store, file)
+        if ok and reader then return reader end
+    end
     local ok, reader = pcall(getFileReader, file, false)
-    if not ok or not reader then return nil end
+    return ok and reader or nil
+end
+
+local function openWriter(file)
+    local store = storage()
+    if store then
+        local ok, writer = pcall(store.writer, store, file)
+        if ok and writer then return writer end
+    end
+    local ok, writer = pcall(getFileWriter, file, true, false)
+    return ok and writer or nil
+end
+
+function Float.readLines(file)
+    local reader = openReader(file)
+    if not reader then return nil end
     local lines = {}
     local line = reader:readLine()
     while line do
@@ -22,8 +48,8 @@ function Float.readLines(file)
 end
 
 function Float.writeLines(file, lines)
-    local ok, writer = pcall(getFileWriter, file, true, false)
-    if not ok or not writer then return end
+    local writer = openWriter(file)
+    if not writer then return end
     for _, line in ipairs(lines) do writer:writeln(line) end
     writer:close()
 end

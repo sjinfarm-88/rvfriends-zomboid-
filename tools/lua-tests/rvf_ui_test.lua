@@ -863,6 +863,25 @@ G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
 lookMenu.options[2].sub.options[1].fn()
 G.same(HUD.settings.size, "small", "and a smaller size")
 local Float = RVFUI.Float
+local storeFiles = {}
+getModStorage = function()
+    return {
+        writer = function(_, name)
+            local lines = {}
+            storeFiles[name] = lines
+            return { writeln = function(_, l) lines[#lines + 1] = l end, close = function() end }
+        end,
+        reader = function(_, name)
+            local lines, i = storeFiles[name], 0
+            if not lines then return nil end
+            return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+        end,
+    }
+end
+Float.writeLines("RVFUI_test.txt", { "a=1", "b=2" })
+G.same(storeFiles["RVFUI_test.txt"] and #storeFiles["RVFUI_test.txt"], 2, "settings are written through the game's mod storage")
+G.same(Float.pairsOf(Float.readLines("RVFUI_test.txt")).b, "2", "and read back from it")
+getModStorage = nil
 G.same(Float.decodeLook(Float.pairsOf(Float.encodeLook(HUD.settings, {})), {}).opacity, 70, "look settings round-trip through the file")
 local fp = { isMouseOver = function() return false end }
 local look = Float.lookDefaults({}, true)
