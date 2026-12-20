@@ -428,7 +428,8 @@ function Menu:nextPage(direction)
     local per = PER_RING - 1
     if #page.items > PER_RING then
         local pages = math.ceil(#page.items / per)
-        page.offset = ((page.offset / per + direction) % pages) * per
+        local index = page.offset / per + direction
+        page.offset = (index - math.floor(index / pages) * pages) * per
     end
 end
 

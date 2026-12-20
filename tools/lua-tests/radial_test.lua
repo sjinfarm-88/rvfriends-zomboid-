@@ -633,6 +633,15 @@ for _, e in ipairs(tenMenu:ring()) do second[#second + 1] = e.name end
 G.same(table.concat(second, " | "), "T8 | T9 | T10 | IGUI_RVFRadial_More:7", "the second page holds only what is left, nothing repeats")
 tenMenu:nextPage(1)
 G.same(tenMenu:ring()[1].name, "T1", "and More after the last page goes back to the first")
+tenMenu:nextPage(-1)
+G.same(tenMenu:ring()[1].name, "T8", "wheeling back from the first page goes to the last")
+for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu" }) do
+    local f = io.open("installer/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
+    local code = f:read("*a")
+    f:close()
+    G.check(not code:gsub('"[^"\n]*"', ""):find("[%w%)%]_]%s*%%%s*[%w%(_]"),
+        file .. ".lua uses no % operator (the game's Lua keeps the sign of a negative number, standard Lua does not)")
+end
 mouse.x, mouse.y = 960 + 900, 540
 tenMenu:render()
 tenMenu:onMouseDown()
