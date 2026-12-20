@@ -152,7 +152,7 @@ local function moveFalloutLoot()
         if type(list) == "table" and type(list.items) == "table" then rebuildList(listName, list) end
     end
     addKits()
-    print("[RVFGunBalance] Fallout guns moved into " .. #addedKits .. " Guns of Marz spawner kits")
+    print("[RVFMarz] Fallout guns moved into " .. #addedKits .. " Guns of Marz spawner kits")
 end
 
 Events.OnPreDistributionMerge.Add(removeKits)

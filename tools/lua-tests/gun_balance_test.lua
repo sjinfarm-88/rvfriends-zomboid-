@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFGunBalance/42/media/lua/"
+local MOD = "installer/RVFMarz/42/media/lua/"
 
 local items = {}
 local function scriptItem(fullType, ammoType) items[fullType] = { getAmmoType = function() return ammoType end } end
@@ -34,7 +34,7 @@ local modules = {
 }
 function require(name) return modules[name] end
 
-dofile(MOD .. "shared/RVFGunBalance_FalloutAmmo.lua")
+dofile(MOD .. "shared/RVFMarz_FalloutAmmo.lua")
 G.same(Ammo.ItemAmmoFamily["Base.AK112Mag24"], "5.56x45mm", "a Fallout 5.56 magazine loads Marz's 5.56")
 G.same(Ammo.ItemAmmoFamily["Base.GFF_SAA"], ".44 Magnum", "a Fallout revolver loads Marz's .44")
 G.same(Ammo.ItemAmmoFamily["Base.GFF_AK112"], nil, "a magazine-fed Fallout gun is left to its magazine, as Marz does")
@@ -44,7 +44,7 @@ G.same(fam4570[#fam4570].type, "Base.Bullets4570", "Marz's .45-70 family takes F
 G.same(fam4570[#fam4570].enum, "GFF:bullets_4570", "with Fallout's own ammo type")
 G.same(Ammo.ItemAmmoFamily["Base.10mmPistolMag12"], nil, "10mm keeps Fallout's own rounds (no Marz 10mm)")
 
-dofile(MOD .. "server/RVFGunBalance_FalloutLoot.lua")
+dofile(MOD .. "server/RVFMarz_FalloutLoot.lua")
 local function entries(listName)
     local out = {}
     local list = ProceduralDistributions.list[listName].items
@@ -71,5 +71,5 @@ for world = 1, 2 do
     local pistol = spawnerMap["MarzGuns.Zombie_Civilian_Handgun_Spawner"][1]
     G.same(pistol and pistol[3].items[1], "Base.10mmBox", "a 10mm pistol kit carries Fallout's 10mm boxes" .. tag)
 end
-G.check(G.logged("[RVFGunBalance] Fallout guns moved into") == 2, "the log says so at each world")
+G.check(G.logged("[RVFMarz] Fallout guns moved into") == 2, "the log says so at each world")
 G.finish()

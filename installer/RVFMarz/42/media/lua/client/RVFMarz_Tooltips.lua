@@ -148,7 +148,7 @@ local function build()
     for magazine, info in pairs(magazines) do
         lines[magazine] = { info.uses, "Fits: " .. table.concat(sortedKeys(info.fits), ", ") }
     end
-    print("[RVFGunTooltips] Information lines added for guns: " .. #sortedKeys(guns))
+    print("[RVFMarz] Information lines added for guns: " .. #sortedKeys(guns))
 end
 
 Events.OnGameStart.Add(build)
