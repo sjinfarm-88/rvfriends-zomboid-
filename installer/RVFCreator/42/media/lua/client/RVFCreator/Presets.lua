@@ -1,6 +1,7 @@
 require "RVFCreator/Core"
 require "RVFCreator/Model"
 require "RVFCreator/Looks"
+require "RVFCreator/Body"
 
 local C = RVFCreator
 local M = C.Model
@@ -57,11 +58,12 @@ function P.capture(name)
         face = spn.face or "",
         details = table.concat(spn.details or {}, ","),
         clothes = table.concat(clothes, "|"),
+        body = C.Body and C.Body.choice or "",
     }
 end
 
 local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "hair", "beard",
-    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "clothes" }
+    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "clothes", "body" }
 
 function P.encode(preset)
     local parts = {}
@@ -161,6 +163,9 @@ function P.apply(preset)
     if #c == 3 then M.setHairColor({ r = tonumber(c[1]), g = tonumber(c[2]), b = tonumber(c[3]) }) end
     for _, k in ipairs({ "hairStubble", "beardStubble", "chestHair" }) do
         if k == "hairStubble" or not M.isFemale() then M.setLook(k, preset[k] == "1") end
+    end
+    if C.Body and preset.body and preset.body ~= "" then
+        if preset.body == C.Body.GAME or C.Body.exists(preset.body) then C.Body.set(preset.body) else table.insert(skipped, preset.body) end
     end
     L.restore({ face = preset.face ~= "" and preset.face or nil, details = split(preset.details, ",") })
     for _, slot in ipairs(M.clothingSlots()) do

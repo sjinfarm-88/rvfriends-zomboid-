@@ -44,7 +44,7 @@ function Base:bringToTop() end
 function Base:setAnchorRight() end
 function Base:setAnchorBottom() end
 function Base:onResize() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "setStencilRect", "clearStencilRect" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -322,6 +322,7 @@ local function script(fullType, name, weight, hidden)
     function sc:getActualWeight() return self.weight end
     function sc:isHidden() return self.hidden == true end
     function sc:getObsolete() return false end
+    function sc:getNormalTexture() return { icon = self.fullType } end
     scripts[#scripts + 1] = sc
     scripts[fullType] = sc
 end
@@ -330,7 +331,8 @@ script("Base.Matches", "Matchbox", 0.1)
 script("Base.Axe", "Axe", 3)
 script("Base.SecretLighter", "Lighter (dev)", 0.1, true)
 function getScriptManager()
-    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end }
+    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end,
+        getModelScript = function(_, name) return TEST_BODIES[(name:gsub("^RVFBodyModel_", ""))] and {} or nil end }
 end
 local MAXPART = 17
 local partNames = { [0] = "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "Torso_Lower", "Head", "Neck", "Groin",
@@ -343,6 +345,20 @@ function BodyPartType.getDisplayName(t) return partNames[t.index] end
 function ZombRandFloat(a) return a end
 local sent = {}
 function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
+
+function transformIntoKahluaTable(m) return m end
+PerkFactory = { getPerkName = function(p) return p end }
+local textures = {}
+function getTexture(path) textures[path] = (textures[path] or 0) + 1; return { path = path, getWidth = function() return 256 end, getHeight = function() return 256 end } end
+local forced = {}
+function hv:setForceModel(m) forced.model = m; G.count("force") end
+local bodyModels = { F_Average = true, M_Average = true, M_Athletic = true }
+TEST_BODIES = bodyModels
+local bodyLoaded = false
+function RVFBodyModel_model(id) if not bodyLoaded then return nil end return bodyModels[id] and { id = id } or nil end
+local looksSet = {}
+RVFBody.Client = { setLook = function(_, look) looksSet[#looksSet + 1] = look end }
+G.mouseX, G.mouseY = 0, 0
 
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
@@ -511,34 +527,112 @@ for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
 G.check(math.abs(St.pocketWeight() - 1.0) < 0.001, "pockets stop at the weight limit")
 St.choice.mood = "tired"
 
-for _, section in ipairs(C.Sections.list) do
-    S:select(section)
-    local okDraw, err = pcall(function() S:prerender(); S:render() end)
-    G.check(okDraw, "section " .. section.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
-    G.check(#S.rows > 0, "section " .. section.id .. " has rows")
-end
-
-for _, section in ipairs(C.Sections.list) do
-    if section.id == "clothes" then
-        S:select(section)
-        S.clothingSlot = "TShirt"
-        S:rebuild()
-        local okSlot = pcall(function() S:prerender(); S:render() end)
-        G.check(okSlot and #S.rows > 3, "one clothing slot's items, colours and textures draw")
+for _, step in ipairs(C.Sections.steps) do
+    for _, tab in ipairs(C.Sections.visibleTabs(step)) do
+        S:selectStep(step, tab)
+        local okDraw, err = pcall(function() S:update(); S:prerender(); S:render() end)
+        G.check(okDraw, "page " .. step.id .. "/" .. tab.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
+        G.check(#S.rows > 0, "page " .. step.id .. "/" .. tab.id .. " has something on it")
     end
 end
+S:toggleDrawer()
+G.check(S.drawer and #S.rows >= 2, "Saved characters opens as a drawer")
+G.check(pcall(function() S:prerender(); S:render() end), "the drawer draws")
+S:toggleDrawer()
 
-S:select(C.Sections.list[1])
+local function stepById(id) for _, s in ipairs(C.Sections.steps) do if s.id == id then return s end end end
+local function tabById(step, id) for _, t in ipairs(step.tabs) do if t.id == id then return t end end end
+local function findTarget(key)
+    local lx, ly, lw, lh = S:listArea()
+    for y = ly, ly + lh, 2 do
+        for x = lx, lx + lw, 4 do
+            local t = S:targetAt(x, y)
+            if t and t.key == key then return t, x, y end
+        end
+    end
+end
+local function hoverAt(x, y, ms)
+    G.mouseX, G.mouseY = x, y
+    local now = 1000
+    getTimestampMs = function() return now end
+    S:update()
+    now = now + (ms or 200)
+    S:update()
+end
+
+local clothes = stepById("clothes")
+S:selectStep(clothes)
+M.setClothing("TShirt", 1)
+S.clothingSlot = "TShirt"
+S:rebuild()
+local t, tx, ty = findTarget("item:TShirt:3")
+G.check(t ~= nil, "a clothing slot shows its items as tiles")
+hoverAt(tx, ty)
+G.check(M.wornAt("TShirt") and M.wornAt("TShirt"):getFullType() == "Base.Hoodie", "pointing at an item puts it on the figure")
+G.check(S.trying ~= nil, "the figure shows what is being tried on")
+hoverAt(1, 1)
+G.same(M.wornAt("TShirt"), nil, "moving away takes it off again")
+hoverAt(tx, ty)
+S:onMouseDown(tx, ty)
+hoverAt(1, 1)
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Hoodie", "clicking keeps it on after the pointer leaves")
+
+local face = stepById("face")
+S:selectStep(face, tabById(face, "hair"))
+G.same(S.camera, "face", "the face step zooms the camera to the face")
+desc.hair = "Short"
+t, tx, ty = findTarget("hair:Long")
+hoverAt(tx, ty)
+G.same(desc.hair, "Long", "hair is tried on while pointed at")
+S:selectStep(stepById("traits"))
+G.same(desc.hair, "Short", "changing step puts the old hair back")
+
+S:selectStep(stepById("traits"))
+local strongTile = findTarget("trait:strong")
+G.check(strongTile and strongTile.card and strongTile.card.title == "strong", "traits are tiles with a hover card")
+
+local origin = stepById("origin")
+S:selectStep(origin)
 local lx, ly = S:listArea()
-local before = M.heritage().id
 G.mouseX, G.mouseY = lx + 5, ly + 5
+local first = S:targetAt(lx + 5, ly + 5)
 S:onMouseDown(lx + 5, ly + 5)
-G.same(M.heritage().id, "human", "clicking the first card picks Human (was " .. before .. ")")
+G.same(M.heritage().id, "human", "clicking the first heritage card picks Human")
+G.check(first and first.card and first.card.title ~= nil, "heritage cards say what you get")
+
+S.scroll = 0
+S.contentHeight = 5000
+local sx, sy = S:scrollThumb()
+G.check(sx ~= nil, "a long page has a scrollbar")
+S:onMouseDown(sx + 2, sy + 2)
+G.mouseY = sy + 200
+S:onMouseMove(0, 200)
+S:onMouseUp()
+G.check(S.scroll > 0, "dragging the scrollbar scrolls")
+S:measure()
+
+local Bd = C.Body
+S:selectStep(stepById("body"))
+bodyLoaded = false
+Bd.set("Average")
+G.check(Bd.pending ~= nil, "the body waits while its model is still loading")
+bodyLoaded = true
+S:update()
+G.same(forced.model and forced.model.id, M.isFemale() and "F_Average" or "M_Average", "our body shows in the preview once loaded")
+local builds = Bd.builds()
+local ready = {}
+for _, b in ipairs(builds) do if b.ready then ready[#ready + 1] = b.build end end
+G.check(#builds == 6 and #ready >= 2, "builds that aren't made yet are listed but not ready")
+Bd.set(Bd.GAME)
+G.same(forced.model, nil, "the game body clears ours")
+Bd.set("Average")
 
 S.firstBox:setText("Robin")
+getTimestampMs = function() return 1000 end
 S:play()
 G.same(desc.first, "Robin", "the typed name reaches the character")
 G.same(G.calls["mainNEXT"], 1, "Play runs the game's own start once")
+G.same(forced.model, nil, "the preview body is cleared before the game takes the character")
 G.check(C.Screen.instance == nil, "RVF Creator closes on Play")
 
 CharacterCreationProfession.setVisible(pr, true, nil)
@@ -578,6 +672,7 @@ G.fire("OnGameStart")
 tick(St.WAIT_TICKS - 1)
 G.same(#sent, 0, "the kit waits a moment after the game starts")
 tick(1)
+G.same(looksSet[1] and looksSet[1].body, desc.female and "F_Average" or "M_Average", "the chosen body goes to RVF Body for everyone to see")
 G.check(#sent == 2 and sent[1].command == "startKit" and sent[2].module == "RVFBody" and sent[2].command == "startImplants", "then sends the kit and the implants once")
 G.same(#sent[2].args.types, 4, "all four picked implants are asked for")
 tick(200)

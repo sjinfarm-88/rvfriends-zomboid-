@@ -1,3 +1,13 @@
+2026.12.19.15  RVF Creator rebuilt: pictures, try-on and our own body
+  - Seven steps down the left (Origin, Traits, Body, Face and hair, Clothes, Starting kit, Review) with your character always in the middle
+  - Point at a face, hairstyle, colour, skin tone, body build or piece of clothing and it shows on your character straight away. Move away and it comes off, click to keep it
+  - Traits, jobs, faces, clothes, implants and pocket items are picture tiles now, with a card under the list that says what each one gives you, what it costs and what it clashes with
+  - Clothes are picked one slot at a time with each item's own picture, colour swatches and patterns. Whole outfits are a short list of named starting points
+  - Photo-real faces sit behind a "Photo style" filter, so the game-style faces show first
+  - Our own RVF body shows in the preview, with the build picked on the Body step (builds not made yet are greyed out). The pick follows your character into the world
+  - Starting injuries are picked on a body chart. Every long page has a scrollbar you can drag
+  - Saved characters open from a button in the top bar, and a Review page sums everything up before Play
+
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
   - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now

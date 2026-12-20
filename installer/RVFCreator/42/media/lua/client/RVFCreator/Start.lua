@@ -176,7 +176,9 @@ function St.commit()
     if St.implantsOn() then
         for _, i in ipairs(St.pickedImplants()) do table.insert(types, i.type) end
     end
-    St.pending = { kit = St.payload(), implants = types }
+    local look = C.Body and C.Body.look()
+    if not look and C.Body and C.Body.available() then look = { body = C.Body.GAME } end
+    St.pending = { kit = St.payload(), implants = types, look = look }
 end
 
 local waited
@@ -190,6 +192,8 @@ local function send()
     St.pending = nil
     if not player or not pending then return end
     sendClientCommand(player, K.MODULE, "startKit", pending.kit)
+    local client = RVFBody and RVFBody.Client
+    if pending.look and client and client.setLook then client.setLook(player, pending.look) end
     if #pending.implants > 0 then sendClientCommand(player, "RVFBody", "startImplants", { types = pending.implants }) end
 end
 
