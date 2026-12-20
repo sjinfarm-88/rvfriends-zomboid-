@@ -38,5 +38,8 @@
   "RVFBody.ElvenShortsword": "Elven Shortsword",
   "RVFBody.ElvenDagger": "Elven Dagger",
   "RVFBody.ElvenGlaive": "Elven Glaive",
-  "RVFBody.Waybread": "Waybread"
+  "RVFBody.Waybread": "Waybread",
+  "RVFBody.ElvenMail": "Moonsteel Mail",
+  "RVFBody.ElvenCloak": "Elven Cloak",
+  "RVFBody.ElvenCloakHood": "Elven Cloak (Hood Up)"
 }

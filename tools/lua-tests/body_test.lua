@@ -200,6 +200,9 @@ check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: bright daylight add
 table.insert(D.worn, { loc = "Eyes", getFullType = function() return "Base.Glasses" end })
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: glasses stop it")
+D.worn = { { loc = "rvfbody:cloak", getFullType = function() return "RVFBody.ElvenCloakHood" end } }
+fire("EveryOneMinute")
+check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: the elven hood shades the eyes")
 daylight = 0.5; D.worn = {}
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: dim light is fine")
@@ -564,13 +567,15 @@ local function elf(name, heritage, level)
 end
 local E1, e1 = elf("ari", "highelf", 1)
 B.Server.grantLore(E1, e1)
-check(E1.recipes.RVF_BakeWaybread and not E1.recipes.RVF_ForgeMoonsteel and not Fletcher.taught["ari:elven_eye"], "a level 1 elf knows waybread only")
+check(E1.recipes.RVF_BakeWaybread and not E1.recipes.RVF_ForgeMoonsteel and not E1.recipes.RVF_SewElvenCloak and not Fletcher.taught["ari:elven_eye"], "a level 1 elf knows waybread only")
 e1.genes.level = 5
 B.Server.grantLore(E1, e1)
 check(E1.recipes.RVF_ForgeElvenLongsword and E1.recipes.RVF_ForgeElvenGlaive and E1.recipes.RVF_ForgeMoonsteel and Fletcher.taught["ari:elven_eye"] and not Fletcher.taught["ari:elven_hush"], "a level 5 elf forges longswords and has the elven eye")
+check(E1.recipes.RVF_SewElvenCloak and E1.recipes.RVF_ForgeElvenMail, "a level 5 elf sews the cloak and forges moonsteel mail")
 local E2, e2 = elf("hal", "halfelf", 3)
 B.Server.grantLore(E2, e2)
 check(Fletcher.taught["hal:elven_eye"] and not E2.recipes.RVF_ForgeMoonsteel and not E2.recipes.RVF_ForgeElvenLongsword, "a level 3 half-elf has the elven eye but no forging yet")
+check(E2.recipes.RVF_SewElvenCloak and not E2.recipes.RVF_ForgeElvenMail, "a level 3 half-elf sews the cloak but forges no mail")
 local E3, e3 = elf("hum", "human", 10)
 B.Server.grantLore(E3, e3)
 check(next(E3.recipes) == nil, "humans learn no elven lore")

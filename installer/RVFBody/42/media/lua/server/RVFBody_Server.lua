@@ -242,6 +242,15 @@ function S.heavyMetalWorn(p)
     return n
 end
 
+function S.hoodUp(p)
+    local worn = p:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local it = worn:get(i):getItem()
+        if it and it:getFullType() == "RVFBody.ElvenCloakHood" then return true end
+    end
+    return false
+end
+
 local DRAWBACKS = {
     ironsick = function(p, st, bits)
         local n = S.heavyMetalWorn(p)
@@ -251,7 +260,7 @@ local DRAWBACKS = {
     end,
     sunsore = function(p, st, bits)
         if not p:isOutside() or getClimateManager():getDayLightStrength() <= SUN_LIMIT then return end
-        if p:getWornItems():getItem(ItemBodyLocation.EYES) then return end
+        if p:getWornItems():getItem(ItemBodyLocation.EYES) or S.hoodUp(p) then return end
         addStat(st, bits, "UNHAPPINESS", 0.1)
         addStat(st, bits, "STRESS", 0.001)
     end,
