@@ -617,6 +617,20 @@ local mine, c = Notes.filter(notes, "mine", "", "nearest")
 G.same(#mine, 1, "Mine shows only your notes")
 G.same(c.others, 1, "and counts the shared one")
 G.same(#Notes.filter(notes, "all", "jordan", "nearest"), 1, "search matches the author")
+G.same(Notes.gridRef(1000, 900), "D4 95", "a grid reference names the map square, then tenths across and down")
+G.same(Notes.gridRef(7000, 300, 2) .. "|" .. Notes.gridRef(7000, 300, 3), "28-2 31|AB-B 31", "and follows the MGRS mod's other styles")
+SandboxVars = { MGRS = { style = 2 } }
+G.same(Notes.gridRef(1000, 900), "4-4 95", "the server's MGRS style is used when that mod is on")
+SandboxVars = nil
+G.same(notes[2].grid, "D13 91", "every note carries its grid reference")
+G.same(#Notes.filter(notes, "all", "d13", "nearest"), 1, "typing a grid square finds the notes in it")
+do
+    local more = { notes[1], notes[2], { mine = false, author = "Alex", lower = "camp", gridLower = "a1 00", distance = 5 } }
+    G.same(table.concat(Notes.authors(more), ","), "Alex,Jordan", "other authors are listed by name")
+    G.same(#Notes.filter(more, "others", "", "nearest", "Alex"), 1, "From others can narrow to one author")
+    G.same(#Notes.filter(more, "all", "", "nearest", "Alex"), 3, "the author pick only applies to From others")
+    G.same(tostring(Notes.nextAuthor({ "Alex", "Jordan" }, nil)) .. tostring(Notes.nextAuthor({ "Alex", "Jordan" }, "Alex")) .. tostring(Notes.nextAuthor({ "Alex", "Jordan" }, "Jordan")), "AlexJordannil", "the author button steps through them and back to anyone")
+end
 hubOpenId = "rvf_mapnotes"
 local mp = Notes.Panel:new(0, 0, 800, 600, player)
 mp.rvf = { host = "hub", addControl = function() end, placeControl = function() end }
@@ -989,6 +1003,182 @@ wp.nextRead = 0
 wp:tick(9000)
 G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
 Wounds.settings.size = "normal"
+
+do
+    local function skillOf(perk, level) return { getPerk = function() return perk end, getLevel = function() return level end } end
+    local function recipe(name, learn, need, known)
+        return { known = known, getTranslationName = function() return name end,
+            getAutoLearnAllSkillCount = function() return #learn end, getAutoLearnAllSkill = function(_, i) return learn[i + 1] end,
+            getAutoLearnAnySkillCount = function() return 0 end,
+            getRequiredSkillCount = function() return #need end, getRequiredSkill = function(_, i) return need[i + 1] end }
+    end
+    local carpentry = perkList[2]
+    local recipes = { recipe("Crate", { skillOf(carpentry, 4) }, {}), recipe("Stool", { skillOf(carpentry, 4) }, {}, true),
+        recipe("Bookcase", {}, { skillOf(carpentry, 4) }), recipe("Rain Collector", {}, { skillOf(carpentry, 5) }) }
+    local realScripts = getScriptManager
+    getScriptManager = function()
+        return { getAllCraftRecipes = function() return G.list(recipes) end, getAllBuildableRecipes = function() return G.list({}) end }
+    end
+    function player:isRecipeKnown(r) return r.known == true end
+    dofile(ROOT .. "RVFUI/Skills.lua")
+    local Skills = RVFUI.Skills
+    G.same(RVFUI.byId.skills ~= nil, true, "Skills has a tab")
+    xpTotals.Carpentry, xpTotals.Cooking = 312.5, 0
+    local rows = Skills.rows(player, "", Skills.defaults())
+    G.same(rows[1].name .. " " .. rows[1].count .. "," .. rows[2].name .. "," .. rows[3].name, "Crafting 2,Carpentry,Cooking", "skills are listed under their category")
+    G.same(rows[#rows].genes, true, "RVF Body genetics get a row of their own")
+    local trained = Skills.defaults()
+    trained.trained = true
+    G.same(#Skills.rows(player, "", trained), 4, "Trained only hides skills with no XP")
+    G.same(#Skills.rows(player, "cook", Skills.defaults()), 2, "search narrows to matching skills")
+    Skills.settings = Skills.defaults()
+    Skills.togglePin("Carpentry")
+    rows = Skills.rows(player, "", Skills.settings)
+    G.same(rows[1].name .. "," .. rows[2].name, "Pinned,Carpentry", "a pinned skill is repeated at the top")
+    Skills.settings.folded.Crafting = true
+    G.same(#Skills.rows(player, "", Skills.settings), 5, "a folded category shows only its header")
+    Skills.settings.folded = {}
+    local back = Skills.decode(Skills.encode({ pinned = { Carpentry = true }, goals = { Carpentry = 5 }, trained = true, folded = { Crafting = true } }))
+    G.same(tostring(back.pinned.Carpentry) .. back.goals.Carpentry .. tostring(back.trained) .. tostring(back.folded.Crafting), "true5truetrue", "pins, goals and folds are remembered")
+
+    Skills.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
+    local row = rows[2]
+    G.same(Skills.pace("Carpentry", row.total), nil, "no pace before any play is measured")
+    for t = 0, 120000, 5000 do Skills.sample(player, t, false) end
+    G.same(Skills.pace("Carpentry", 312.5), 0, "no gain reads as a pace of zero")
+    Skills.sample(player, 125000, true)
+    G.same(Skills.track.playMs, 120000, "paused time does not count as play")
+    xpTotals.Carpentry = 362.5
+    G.same(Skills.pace("Carpentry", 362.5), 1500, "pace is XP gained per hour of play")
+    row = Skills.rows(player, "", Skills.settings)[2]
+    G.same(Skills.sideText(player, row), "level 4 in 2 min", "a skill shows the time to its next level at this pace")
+    Skills.setGoal("Carpentry", 5)
+    G.same(Skills.sideText(player, row), "goal 5: 138 XP", "a goal level shows the XP still to earn")
+    G.same(Skills.duration(2.5) .. "|" .. Skills.duration(0.001) .. "|" .. Skills.duration(30), "2 h 30 min|under a minute|30 h", "durations read naturally")
+    G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 4)), "learn Crate; can make Bookcase", "the next level lists what it teaches and allows, without recipes already known")
+    G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 7)), nil, "a level with nothing new says nothing")
+    RVFBody.branchOf = function() return { id = "bladesinger", xp = { Carpentry = 2 } } end
+    G.same(Skills.branchBonus(player, "Carpentry"), "x2 XP from your UI_rvfbody_branch_bladesinger path", "an elf path's XP bonus is named")
+    G.same(Skills.branchBonus(player, "Cooking"), nil, "only on the skills it covers")
+    local text = {}
+    for _, line in ipairs(Skills.details(player, row)) do text[#text + 1] = line.text end
+    text = table.concat(text, "\n")
+    G.same(text:find("Pace: 1,500 XP an hour", 1, true) ~= nil and text:find("Goal level 5: 138 XP left", 1, true) ~= nil and text:find("At level 5: can make Rain Collector", 1, true) ~= nil, true, "the details card has pace, goal and unlocks")
+    local actions = Skills.actions(row)
+    G.same(actions[1].label .. "|" .. actions[2].label .. "|" .. actions[#actions].label, "Unpin|Set goal: level 4|Clear the goal (level 5)", "right-click offers pin and goal choices")
+    actions[#actions].run()
+    G.same(Skills.settings.goals.Carpentry, nil, "clearing a goal removes it")
+    local sp = Skills.Panel:new(0, 0, 800, 600, player)
+    sp.rvf = { addControl = function(el) return el end, placeControl = function() end }
+    sp:onShow()
+    G.drawn = ""
+    sp:render()
+    G.same(G.drawn:find("Carpentry", 1, true) ~= nil, true, "the skills tab draws its rows")
+    local hit
+    for _, h in ipairs(sp.hits) do if h.kind == "skill" and h.data.id == "Cooking" then hit = h end end
+    sp:onMouseDown(hit.x + 2, hit.y + 2)
+    G.same(sp.selected, "Cooking", "clicking a skill selects it for the details card")
+    xpTotals.Cooking = 100
+    sp:rebuild()
+    G.same(sp.flash.Cooking ~= nil, true, "a level-up while the tab is open flashes the row")
+    getScriptManager = realScripts
+    RVFBody.branchOf = nil
+end
+
+do
+    local function medItem(t, extra)
+        local it = { t = t, x = extra or {} }
+        function it:getType() return self.t end
+        function it:getDisplayName() return self.x.name or self.t end
+        function it:getBandagePower() return self.x.power or 0 end
+        function it:hasTag(tag) return self.x.tag == tag end
+        function it:hasComponent() return false end
+        function it:IsDrainable() return self.x.alcohol ~= nil end
+        function it:getAlcoholPower() return self.x.alcohol or 0 end
+        function it:IsInventoryContainer() return self.x.inside ~= nil end
+        function it:getInventory() return self.x.inside end
+        function it:getCurrentUsesFloat() return 1 end
+        return it
+    end
+    ItemTag = { SEWING_NEEDLE = "sn", THREAD = "th", REMOVE_GLASS = "rg", REMOVE_BULLET = "rb" }
+    ComponentType = { FluidContainer = "fc" }
+    local pouch = { getItems = function() return G.list({ medItem("Thread"), medItem("Plank") }) end }
+    local carried = { medItem("Bandage", { power = 2 }), medItem("RippedSheets", { power = 1, name = "Ripped Sheets" }),
+        medItem("Needle"), medItem("Pouch", { inside = pouch }) }
+    local bag = { getItems = function() return G.list(carried) end }
+    ISInventoryPaneContextMenu.getContainers = function() return G.list({ bag }) end
+    BodyPartType.ToIndex = function(t) return t end
+    Perks.Doctor = { id = "Doctor" }
+    local function part(i, flags)
+        local bp = makePart(i, flags)
+        function bp:HasInjury() return self.f.injury == true end
+        function bp:isDeepWounded() return self.f.deepWounded == true end
+        function bp:getAlcoholLevel() return self.f.alcohol or 0 end
+        function bp:isNeedBurnWash() return false end
+        function bp:isBandageDirty() return (self.f.life or 1) <= 0 end
+        function bp:getWoundInfectionLevel() return self.f.infection or 0 end
+        return bp
+    end
+    for i = 0, 16 do partsList[i + 1] = part(i) end
+    partsList[4] = part(3, { bleeding = true, deepWounded = true, injury = true })
+    partsList[9] = part(8, { scratched = true, bandaged = true, life = 0, injury = true })
+    partsList[12] = part(11, { fracture = 30 })
+    partsList[2] = part(1, { scratched = true, injury = true, isInfectedWound = true, infection = 0.1, alcohol = 2 })
+    local health = 80
+    function player:getBodyDamage() return {
+        getHealth = function() return health end,
+        getNumPartsBleeding = function() return 1 end,
+        getBodyParts = function() return G.list(partsList) end,
+    } end
+    elfRec.organs = {}
+    dofile(ROOT .. "RVFUI/Health.lua")
+    local Health = RVFUI.Health
+    G.same(RVFUI.byId.health ~= nil, true, "Health has a tab")
+    local hd = Health.read(player)
+    G.same(hd.cards[1].name .. ":" .. hd.cards[1].triage, "Right forearm:red", "the bleeding deep wound is first and red")
+    G.same(hd.parts[8] .. "," .. hd.parts[11], "yellow,yellow", "a dirty bandage and an unsplinted fracture are yellow")
+    local labels = {}
+    for _, n in ipairs(hd.cards[1].needs) do labels[#labels + 1] = (n.have and "+" or "-") .. n.label end
+    G.same(table.concat(labels, " "), "-Disinfect +Stitch the deep wound +Bandage it", "each wound lists what it needs and whether you carry it")
+    G.same(hd.cards[1].needs[2].what, "Needle, Thread", "items inside carried bags count")
+    G.same(hd.cards[1].needs[3].count, 2, "and it counts the bandages you carry")
+    local hand
+    for _, c in ipairs(hd.cards) do if c.index == 1 then hand = c end end
+    G.same(hand.text, "scratch", "an infection your First Aid level cannot see is not shown")
+    G.same(hand.needs[1].label, "Bandage it", "a wound already disinfected does not ask for it again")
+    local thigh
+    for _, c in ipairs(hd.cards) do if c.index == 11 then thigh = c end end
+    G.same(thigh.needs[1].label .. ":" .. tostring(thigh.needs[1].menu), "Splint the fracture:true", "a plank and ripped sheets can splint, through the game's own menu")
+    local dropped
+    local view = { dropItemsOnBodyPart = function(_, bp, items) dropped = { bp = bp, items = items } end }
+    getPlayerInfoPanel = function() return { healthView = view } end
+    G.same(Health.treat(player, hd.cards[1].bp, hd.cards[1].needs[3].items), true, "clicking a ready line treats the part")
+    G.same(dropped.bp == partsList[4] and dropped.items[1]:getType(), "Bandage", "through the game's own treatment code")
+    G.same(view.doctorLevel, 0, "with your current First Aid level")
+
+    Health.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
+    G.same(Health.perMinute("health"), nil, "no trend before it is measured")
+    for t = 0, 20000, 2000 do
+        health = 80 - t / 4000
+        Health.sample(player, t, false)
+    end
+    G.same(Health.perMinute("health"), -15, "health trend is measured per minute of play")
+    G.same(Health.arrow("health"), " down", "and shown as an arrow")
+    G.same(Health.minutesText(Health.timeLeft(75, Health.perMinute("health"))), "about 5 min", "bleeding shows the time left at this rate")
+    G.same(Health.timeLeft(75, 0.5), nil, "no countdown while health is steady or rising")
+    local hpn = Health.Panel:new(0, 0, 900, 600, player)
+    hpn:onShow()
+    G.drawn = ""
+    hpn:render()
+    G.same(G.drawn:find("Bleeding 1, about 5 min left at this rate", 1, true) ~= nil, true, "the vitals strip carries the countdown")
+    G.same(G.drawn:find("Treat now", 1, true) ~= nil, true, "cards carry their triage word")
+    local needHit
+    for _, h in ipairs(hpn.hits) do if h.kind == "need" and h.data.need.label == "Stitch the deep wound" then needHit = h end end
+    dropped = nil
+    hpn:onMouseDown(needHit.x + 2, needHit.y + 2)
+    G.same(dropped and #dropped.items, 2, "clicking Stitch hands the needle and thread to the game")
+    getPlayerInfoPanel = nil
+end
 
 local Th = RVFUI.Theme
 G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
