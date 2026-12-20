@@ -69,6 +69,7 @@ local function item(fullType, cond)
     function it:getModData() return self.md end
     function it:setName(n) self.name = n end
     function it:setCustomName(v) self.custom = v end
+    function it:isCustomName() return self.custom == true end
     function it:getFullType() return self.ft end
     function it:getType() return self.ft:gsub("^.-%.", "") end
     function it:getCondition() return self.cond end
@@ -456,6 +457,8 @@ fire("EveryOneMinute")
 check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn == 0, "plating taken off with the implant")
 
 check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
+check(B.Server.setLook(K, { skin = "RVFBodyModel/F_DarkElf1" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1" and kr.look.body == "F_ElfSlender", "look: a skin id with one folder is stored beside the body")
+check(B.Server.setLook(K, { skin = "../x/y" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1", "look: a skin path that climbs folders is ignored")
 
 
 local G = makePlayer("gil", {})
@@ -654,8 +657,59 @@ check(WS.recipes.RVF_TemperHeirloom, "a level 8 elf can temper heirlooms")
 local HE, he = elf("hale", "halfelf", 5)
 B.Server.grantLore(HE, he)
 check(HE.recipes.RVF_ForgeElvenMail and not HE.recipes.RVF_TemperHeirloom, "a level 5 half-elf (their top level) forges mail but never heirlooms")
+check(HE.recipes.RVF_ForgeElvenVambrace and HE.recipes.RVF_ForgeElvenGreave and not HE.recipes.RVF_ForgeElvenCuirass and not HE.recipes.RVF_ForgeElvenHelm,
+    "a half-elf forges vambraces and greaves but never the cuirass or helm")
+local P7, p7 = elf("pell", "highelf", 6)
+B.Server.grantLore(P7, p7)
+check(P7.recipes.RVF_ForgeElvenHelm and P7.recipes.RVF_ForgeElvenPauldron and P7.recipes.RVF_ForgeElvenCuisse and not P7.recipes.RVF_ForgeElvenCuirass, "a level 6 elf forges helm, pauldrons and cuisses")
+p7.genes.level = 7
+B.Server.grantLore(P7, p7)
+check(P7.recipes.RVF_ForgeElvenCuirass, "the cuirass needs elven lore level 7")
+check(B.lookType("RVFBody.ElvenVambraceLeft", "darkelf") == "RVFBody.ElvenVambraceLeftDark" and B.lookType("RVFBody.ElvenHelm", "woodelf") == "RVFBody.ElvenHelmWood"
+    and B.isGradable(item("RVFBody.ElvenGreaveRightWood")) and not B.isGradable(item("Base.Greave_Left")), "plate pieces are graded and take the smith's lineage look")
+local function plate(ft, id)
+    local it = item(ft); it.cls = "Clothing"; it.id = id; it.bite, it.scratch, it.bullet, it.clc = 85, 95, 20, 6
+    function it:getID() return self.id end
+    function it:getBiteDefense() return self.bite end
+    function it:setBiteDefense(v) self.bite = v end
+    function it:getScratchDefense() return self.scratch end
+    function it:setScratchDefense(v) self.scratch = v end
+    function it:getBulletDefense() return self.bullet end
+    function it:setBulletDefense(v) self.bullet = v end
+    function it:getConditionLowerChance() return self.clc end
+    function it:setConditionLowerChance(v) self.clc = v end
+    return it
+end
+local cu = plate("RVFBody.ElvenCuirass", 41)
+B.setGrade(cu, "fine", "Pell")
+check(math.abs(cu.bite - 93.5) < 1e-9 and cu.scratch == 100 and cu.clc == 8 and cu.name:find("fine"), "a fine cuirass guards better (capped at 100) and wears slower")
+local swapped = plate("RVFBody.ElvenVambraceRight", 42)
+swapped.md = { rvfGrade = "masterwork", rvfBase = { bite = 100, scratch = 100, bullet = 20, clc = 6 } }
+B.applyGrade(swapped)
+check(swapped.custom and swapped.name:find("masterwork") and swapped.clc == 9, "a piece moved to the other arm keeps its grade name and stats")
 
-for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_items.txt" }) do
+local SCRIPTS = ROOT .. "/media/scripts/"
+local plateText = io.open(SCRIPTS .. "rvfbody_elven_plate.txt"):read("*a")
+local clothingCount, missing = 0, nil
+for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+),") do
+    clothingCount = clothingCount + 1
+    local f = io.open(ROOT .. "/media/clothing/clothingItems/" .. ci .. ".xml")
+    if f then
+        local x = f:read("*a"); f:close()
+        for model in x:gmatch("<m_%a+Model>media\\(models_X\\[%w_\\]+%.x)</m_") do
+            local path = ROOT .. "/media/" .. model:gsub("\\", "/")
+            if not io.open(path) then missing = missing or path end
+        end
+    else
+        missing = missing or ci
+    end
+    if not B.isElvenPlateType("RVFBody." .. item) then missing = missing or item end
+end
+check(clothingCount == 30 and missing == nil, "30 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
+local guids = io.open(ROOT .. "/media/fileGuidTable.xml"):read("*a")
+check(select(2, guids:gsub("RVFBody_Elven", "")) == 33, "every elven clothing file is in the guid table")
+
+for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_elven_plate.txt", "rvfbody_items.txt" }) do
     local inInputs, bare = false, nil
     for line in io.lines(ROOT .. "/media/scripts/" .. f) do
         local word = line:match("^%s*(%a+)%s*$")

@@ -1022,7 +1022,7 @@ function S.grantStartingImplants(p, types)
     return done
 end
 
-B.LOOK_KEYS = { body = true, ears = true }
+B.LOOK_KEYS = { body = "^[%w_]+$", ears = "^[%w_]+$", skin = "^[%w_]+/?[%w_]*$" }
 
 function S.singStave(p, itemId, wood)
     local F = B.fletcher()
@@ -1042,9 +1042,9 @@ function S.setLook(p, look)
     if type(look) ~= "table" then return false end
     local rec = S.record(p)
     rec.look = rec.look or {}
-    for k in pairs(B.LOOK_KEYS) do
+    for k, pattern in pairs(B.LOOK_KEYS) do
         local v = look[k]
-        if type(v) == "string" and #v <= 40 and v:match("^[%w_]+$") then rec.look[k] = v end
+        if type(v) == "string" and #v <= 40 and v:match(pattern) then rec.look[k] = v end
     end
     S.save(user(p), rec)
     return true

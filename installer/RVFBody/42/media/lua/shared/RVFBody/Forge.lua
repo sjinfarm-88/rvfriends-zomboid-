@@ -18,31 +18,45 @@ end
 B.FORGE_SKILL = {
     RVF_ForgeElvenDagger = 3, RVF_ForgeElvenShortsword = 4, RVF_ForgeElvenGlaive = 4,
     RVF_ForgeElvenLongsword = 5, RVF_ForgeElvenMail = 4,
+    RVF_ForgeElvenCuirass = 6, RVF_ForgeElvenHelm = 6, RVF_ForgeElvenPauldron = 5,
+    RVF_ForgeElvenVambrace = 5, RVF_ForgeElvenCuisse = 6, RVF_ForgeElvenGreave = 5,
 }
 B.ELVEN_WEAPONS = { "ElvenLongsword", "ElvenShortsword", "ElvenDagger", "ElvenGlaive" }
+B.ELVEN_PLATE = {
+    "ElvenCuirass", "ElvenHelm", "ElvenPauldronLeft", "ElvenPauldronRight", "ElvenVambraceLeft", "ElvenVambraceRight",
+    "ElvenCuisseLeft", "ElvenCuisseRight", "ElvenGreaveLeft", "ElvenGreaveRight",
+}
 B.LOOK_SUFFIX = { woodelf = "Wood", darkelf = "Dark" }
 B.HEIRLOOM_SYLLABLES = {
     first = { "Aer", "Cal", "Ela", "Fae", "Gil", "Ith", "Lor", "Mae", "Nim", "Rin", "Sil", "Tha", "Ula", "Vae" },
     last = { "anor", "dril", "eth", "ion", "iel", "loth", "mir", "nar", "ond", "ras", "thil", "uin", "wen" },
 }
 
-function B.isElvenWeaponType(fullType)
+local function inLineageList(fullType, list)
     local t = fullType and fullType:match("^RVFBody%.(.+)$")
     if not t then return false end
-    for _, w in ipairs(B.ELVEN_WEAPONS) do
+    for _, w in ipairs(list) do
         if t == w or t == w .. "Wood" or t == w .. "Dark" then return true end
     end
     return false
 end
 
+function B.isElvenWeaponType(fullType)
+    return inLineageList(fullType, B.ELVEN_WEAPONS)
+end
+
+function B.isElvenPlateType(fullType)
+    return inLineageList(fullType, B.ELVEN_PLATE)
+end
+
 function B.isGradable(item)
     local ft = item and item:getFullType()
-    return ft == "RVFBody.ElvenMail" or B.isElvenWeaponType(ft)
+    return ft == "RVFBody.ElvenMail" or B.isElvenWeaponType(ft) or B.isElvenPlateType(ft)
 end
 
 function B.lookType(fullType, heritage)
     local suffix = B.LOOK_SUFFIX[heritage or ""]
-    if not suffix or not B.isElvenWeaponType(fullType) then return fullType end
+    if not suffix or not (B.isElvenWeaponType(fullType) or B.isElvenPlateType(fullType)) then return fullType end
     return fullType:gsub("Wood$", ""):gsub("Dark$", "") .. suffix
 end
 
@@ -88,11 +102,21 @@ end
 
 local applied = {}
 
+local function gradeName(item, md)
+    local name = getText("IGUI_RVFBody_Grade_" .. md.rvfGrade, getItemNameFromFullType(item:getFullType()))
+    if md.rvfGiven then name = getText("IGUI_RVFBody_Heirloom_Named", md.rvfGiven, name) end
+    return name
+end
+
 function B.applyGrade(item, force)
     local md = item:getModData()
     local g = B.GRADE_BY_ID[md.rvfGrade or ""]
     if not g or (applied[item:getID()] and not force) then return false end
     applied[item:getID()] = true
+    if not item:isCustomName() then
+        item:setName(gradeName(item, md))
+        item:setCustomName(true)
+    end
     local b = baseStats(item)
     item:setConditionLowerChance(math.max(1, math.floor(b.clc * g.wear + 0.5)))
     if instanceof(item, "HandWeapon") then
@@ -114,10 +138,7 @@ function B.setGrade(item, gradeId, maker, given)
     md.rvfMaker = maker or md.rvfMaker
     md.rvfGiven = given or md.rvfGiven
     md.Tooltip = "Tooltip_RVFBody_Grade_" .. gradeId
-    local base = getItemNameFromFullType(item:getFullType())
-    local name = getText("IGUI_RVFBody_Grade_" .. gradeId, base)
-    if md.rvfGiven then name = getText("IGUI_RVFBody_Heirloom_Named", md.rvfGiven, name) end
-    item:setName(name)
+    item:setName(gradeName(item, md))
     item:setCustomName(true)
     B.applyGrade(item, true)
 end

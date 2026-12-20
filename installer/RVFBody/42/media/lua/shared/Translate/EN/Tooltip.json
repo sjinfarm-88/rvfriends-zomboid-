@@ -41,5 +41,11 @@
   "Tooltip_RVFBody_Grade_common": "Common elven work.",
   "Tooltip_RVFBody_Grade_fine": "Fine work: stronger, keener, and slower to wear.",
   "Tooltip_RVFBody_Grade_masterwork": "Masterwork: a smith's best. Can be tempered into an heirloom.",
-  "Tooltip_RVFBody_Grade_heirloom": "Heirloom: named, tempered on purpose by a master elven smith."
+  "Tooltip_RVFBody_Grade_heirloom": "Heirloom: named, tempered on purpose by a master elven smith.",
+  "Tooltip_RVFBody_ElvenCuirass": "Banded moonsteel breastplate with leaf-tipped tassets, worn over mail. Half the weight of an iron cuirass.",
+  "Tooltip_RVFBody_ElvenHelm": "Open-faced moonsteel helm with a crescent crest. Room for elven ears; you can still see and hear well.",
+  "Tooltip_RVFBody_ElvenPauldron": "Shoulder guard of leaf-shaped lames. Forge one for each shoulder.",
+  "Tooltip_RVFBody_ElvenVambrace": "Laminar forearm guard with a pointed elbow plate. Forge one for each arm.",
+  "Tooltip_RVFBody_ElvenCuisse": "Laminar thigh guard, open at the back so you can still run. Forge one for each leg.",
+  "Tooltip_RVFBody_ElvenGreave": "Shin guard with a fanned knee cop. Forge one for each leg."
 }

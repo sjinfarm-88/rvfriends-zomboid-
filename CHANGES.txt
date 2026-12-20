@@ -1,3 +1,9 @@
+2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
+  - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
+  - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5
+  - Every piece is graded Rough to Masterwork like the elven weapons, can be tempered into a named Heirloom, and comes out in the smith's lineage look: silver and gold for high elves, bronze and green for wood elves, blackened moonsteel and pale silver for dark elves
+  - The pieces sit on the game's own armour slots, so they wear with everything else; a left piece moves to the right side from its right-click menu and keeps its grade
+  - New characters' body looks can also hold a skin choice, ready for our own skins
 2026.12.20.35  RVF UI: the minimap turns with you
   - The RVF minimap now turns so the way you look is up, with a red N riding the rim so north is never lost. Right-click it > Map view > North up brings back the old way
   - In a vehicle it follows the vehicle's direction like a car GPS, so looking around while you drive doesn't spin it (In a vehicle > Follows the camera if you'd rather), and it tilts a little for a view of the road ahead (Tilt when it turns: While driving, Never or Always)
