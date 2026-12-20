@@ -17,7 +17,9 @@ end
 
 function M.bodyFor(player)
     local picked = pickedBody(player)
-    if picked and RVFBodyModel_isKnown(picked) then return picked end
+    if picked then
+        return RVFBodyModel_isKnown(picked) and picked or nil
+    end
     if sandboxDefault() then
         return (player:isFemale() and "F_" or "M_") .. "Average"
     end
