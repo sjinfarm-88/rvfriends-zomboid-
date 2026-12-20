@@ -36,13 +36,22 @@ local function yes(f)
     return ok and v == true
 end
 
-function Wounds.partWounds(bp)
+function Wounds.doctorLevel(player)
+    return num(function() return player:getPerkLevel(Perks.Doctor) end)
+end
+
+function Wounds.infectedShown(bp, doctor)
+    if not yes(function() return bp:isInfectedWound() end) or yes(function() return bp:bandaged() end) then return false end
+    return doctor > 8 or num(function() return bp:getWoundInfectionLevel() end) * 10 >= 2.5 - doctor
+end
+
+function Wounds.partWounds(bp, doctor)
     local out = {}
     local bandaged = yes(function() return bp:bandaged() end)
     local function add(text, weight, treated) out[#out + 1] = { text = text, weight = weight, care = not treated } end
     if yes(function() return bp:bleeding() end) then add("bleeding", 1.0, bandaged) end
     if yes(function() return bp:bitten() end) then add("bitten", 1.0, bandaged) end
-    if yes(function() return bp:isInfectedWound() end) then add("infected", 0.9, false) end
+    if Wounds.infectedShown(bp, doctor or 0) then add("infected", 0.9, false) end
     if yes(function() return bp:haveBullet() end) then add("bullet inside", 0.9, false) end
     if yes(function() return bp:haveGlass() end) then add("glass inside", 0.8, false) end
     if yes(function() return bp:deepWounded() end) then
@@ -81,9 +90,10 @@ end
 function Wounds.read(player)
     local parts, lines, care = {}, {}, false
     local list = player:getBodyDamage():getBodyParts()
+    local doctor = Wounds.doctorLevel(player)
     for i = 0, list:size() - 1 do
         local bp = list:get(i)
-        local wounds = Wounds.partWounds(bp)
+        local wounds = Wounds.partWounds(bp, doctor)
         if #wounds > 0 then
             local worst, open = 0, false
             local texts = {}
@@ -213,14 +223,15 @@ function Panel:render()
     local bw, bh = self:bodySize()
     if bw > 0 then
         local t = self:textures(self.female)
-        if t.base then self:drawTextureScaled(t.base, bx, by, bw, bh, 0.25, 1, 1, 1) end
+        local scale = bh / BODY_H
+        if t.base then self:drawTextureScaledUniform(t.base, bx, by, scale, 0.25, 1, 1, 1) end
         for i = 0, #PART_FILES do
             if t.parts[i] then
                 local r, g, b, a = self:partColour(self.data.parts[i])
-                self:drawTextureScaled(t.parts[i], bx, by, bw, bh, a, r, g, b)
+                self:drawTextureScaledUniform(t.parts[i], bx, by, scale, a, r, g, b)
             end
         end
-        if t.outline then self:drawTextureScaled(t.outline, bx, by, bw, bh, 1, 1, 1, 1) end
+        if t.outline then self:drawTextureScaledUniform(t.outline, bx, by, scale, 1, 1, 1, 1) end
     end
     local x = bx + (bw > 0 and bw + PAD or 0)
     local y = PAD
