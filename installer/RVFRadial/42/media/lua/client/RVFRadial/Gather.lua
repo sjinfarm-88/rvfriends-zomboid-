@@ -1,4 +1,5 @@
 require "RVFRadial/Core"
+require "RVFRadial/Learn"
 
 local R = RVFRadial
 local Gather = {}
@@ -169,6 +170,28 @@ local function nameOf(object)
 end
 Gather.nameOf = nameOf
 
+function Gather.picture(target)
+    local object = target.object
+    local icons = ViewpointInteractIcons
+    local ok, tex
+    if target.seated or (object and instanceof(object, "BaseVehicle")) then return nil end
+    if object and instanceof(object, "IsoWorldInventoryObject") and object:getItem() then
+        ok, tex = pcall(function() return object:getItem():getTex() end)
+    elseif object and icons and icons.thing then
+        ok, tex = pcall(icons.thing, object)
+    elseif target.ground and target.square and icons and icons.ground then
+        ok, tex = pcall(icons.ground, target.square)
+    end
+    return ok and tex or nil
+end
+
+function Gather.iconFor(entry)
+    local icons = ViewpointInteractIcons
+    if not (icons and icons.of and entry.fn) then return nil end
+    local ok, tex = pcall(icons.of, entry)
+    return ok and tex or nil
+end
+
 local function providerItems(target, player)
     local out = {}
     for _, def in ipairs(R.providers) do
@@ -190,7 +213,7 @@ local function everything(page, whole)
         page.items = whole
         return
     end
-    page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true }
+    page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true }
 end
 
 function Gather.page(player, target)
@@ -201,6 +224,7 @@ function Gather.page(player, target)
     if target.seated then
         page.title = nameOf(player:getVehicle())
         page.items = Gather.vehicleRadial(player, nil, true)
+        page.whole = page.items
     elseif object and instanceof(object, "BaseVehicle") then
         page.title = nameOf(object)
         if target.viewpoint and ViewpointInteract and ViewpointInteract.harvestVehicle then
@@ -208,10 +232,11 @@ function Gather.page(player, target)
             if got then page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title or page.title end
         end
         if #page.items == 0 then page.items = Gather.vehicleRadial(player, object, false) end
+        page.whole = page.items
     elseif target.viewpoint and ViewpointInteract and ViewpointInteract.harvest and object then
         local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
         if got then
-            page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title
+            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, got.title, got.whole
             everything(page, got.whole)
         else
             page.why = why
@@ -219,7 +244,7 @@ function Gather.page(player, target)
     elseif target.viewpoint and ViewpointGround and ViewpointGround.harvest and square and target.ground then
         local got, why = viewpointHarvest(function() return ViewpointGround.harvest(player, square) end)
         if got then
-            page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title
+            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, got.title, got.whole
             everything(page, got.whole)
         else
             page.why = why
@@ -229,7 +254,7 @@ function Gather.page(player, target)
     if #page.items == 0 and not target.seated and square and not (object and instanceof(object, "BaseVehicle")) then
         local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square, object), square)
         if whole then
-            page.items = whole
+            page.items, page.whole = whole, whole
         else
             page.why = page.why or why
         end
@@ -237,7 +262,11 @@ function Gather.page(player, target)
 
     for _, entry in ipairs(providerItems(target, player)) do table.insert(page.items, 1, entry) end
     page.title = page.title or nameOf(object) or (square and getText("IGUI_RVFRadial_Here")) or ""
-    return page
+    page.kind = target.seated and ("seat " .. page.title) or page.title
+    page.picture = Gather.picture(target)
+    page.own = page.items
+    page.flat = R.Learn.flatten(page.whole or page.items)
+    return R.Learn.arrange(page)
 end
 
 local function runThroughViewpoint(entry, page, player)
