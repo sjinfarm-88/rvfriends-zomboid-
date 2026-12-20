@@ -5,7 +5,7 @@ from pathlib import Path
 
 MEDIA = Path(__file__).resolve().parent.parent / "installer/RVFBody/42/media"
 SCRIPTS = MEDIA / "scripts"
-CLOTHING = ["ElvenMail", "ElvenCloak", "ElvenCloakHood"]
+CLOTHING = ["ElvenMail", "ElvenCloak", "ElvenCloakHood", "ElvenRobe"]
 WEAPONS = ["Longsword", "Shortsword", "Dagger", "Glaive"]
 LOOKS = ["Wood", "Dark"]
 
@@ -32,6 +32,9 @@ def main():
             out.append("\n" + model + "\n" + item)
     armour = (SCRIPTS / "rvfbody_elven_armour.txt").read_text()
     guids = []
+    for c in CLOTHING:
+        base = (MEDIA / "clothing/clothingItems" / ("RVFBody_%s.xml" % c)).read_text()
+        guids.append(("RVFBody_" + c, re.search(r"<m_GUID>([^<]*)</m_GUID>", base).group(1)))
     for look in LOOKS:
         for c in CLOTHING:
             item = block(armour, "item", c)
