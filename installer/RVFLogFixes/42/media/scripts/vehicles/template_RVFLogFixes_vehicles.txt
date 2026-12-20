@@ -1,7 +1,5 @@
-/* RVFLogFixes: vehicle templates that KI5 vehicles name but no mod on the list defines. */
 module Base
 {
-    /* Names a vehicle uses where the author clearly meant a sibling template. */
     template vehicle DAMNSpareTireRoof { template! = CH76SpareTireRoof, }
     template vehicle BR89SpareTiresPD { template! = BR89SpareTires, }
     template vehicle SSP93Gunrack { template! = DAMNGunrack, }
