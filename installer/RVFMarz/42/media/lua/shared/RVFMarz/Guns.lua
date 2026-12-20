@@ -6,6 +6,7 @@ Guns.NATIVE_MODULES = {
 }
 
 Guns.FIRE_RATE_TWINS = {
+    ["Base.AssaultRifle"] = "MarzGuns.M16A1",
     ["ServiceRifle.ServiceRifle"] = "MarzGuns.M16A1",
     ["Base.PALServiceRifle"] = "MarzGuns.M16A1",
     ["Base.JS5_SMG"] = "MarzGuns.MP5",
@@ -18,6 +19,10 @@ Guns.FIRE_RATE_TWINS = {
     ["Gunsmithing.Marlin1898"] = "MarzGuns.REMINGTON_870",
     ["Gunsmithing.SchofieldCartridge"] = "MarzGuns.COLT_SINGLE",
     ["Gunsmithing.ColtWalker_Cartridge"] = "MarzGuns.COLT_SINGLE",
+}
+
+Guns.RELOAD_TWINS = {
+    ["MarzGuns.MAC10"] = "MarzGuns.TEC9",
 }
 
 Guns.NPC_POOLS = {

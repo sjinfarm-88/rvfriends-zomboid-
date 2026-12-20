@@ -1,0 +1,553 @@
+module RVFBody
+{
+    imports
+    {
+        Base
+    }
+
+    model RVFElvenLongswordWood
+    {
+        mesh = weapons/rvfelvenlongsword,
+        texture = weapons/RVFElvenArms_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    item ElvenLongswordWood
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.6,
+        Icon = RVFBody_ElvenLongswordWood,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.1,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 20,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 6,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 3.0,
+        MaxHitcount = 3,
+        MaxRange = 1.4,
+        MinAngle = 0.75,
+        MinDamage = 2.1,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.8,
+        PushBackMod = 0.5,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.8,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 4,
+        WeaponLength = 0.4,
+        WeaponSprite = RVFBody.RVFElvenLongswordWood,
+        Sharpness = 1.0,
+        HitSound = SwordHit,
+        HitFloorSound = SwordHit,
+        BreakSound = SwordBreak,
+        DoorHitSound = SwordHit,
+        ImpactSound = SwordHit,
+        SwingSound = SwordSwing,
+        DropSound = SwordDrop,
+        EquipSound = SwordEquip,
+        UnequipSound = SwordUnEquip,
+        AttachSound = SwordAttach,
+        DetachSound = SwordDetach,
+    }
+
+    model RVFElvenShortswordWood
+    {
+        mesh = weapons/rvfelvenshortsword,
+        texture = weapons/RVFElvenArms_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    item ElvenShortswordWood
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.1,
+        Icon = RVFBody_ElvenShortswordWood,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.15,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 18,
+        CritDmgMultiplier = 4.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 4,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 2,
+        MaxRange = 1.23,
+        MinAngle = 0.75,
+        MinDamage = 1.6,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.4,
+        PushBackMod = 0.4,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.4,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 3,
+        WeaponLength = 0.3,
+        WeaponSprite = RVFBody.RVFElvenShortswordWood,
+        Sharpness = 1.0,
+        HitSound = ShortSwordHit,
+        HitFloorSound = ShortSwordHit,
+        BreakSound = ShortSwordBreak,
+        DoorHitSound = ShortSwordHit,
+        ImpactSound = ShortSwordHit,
+        SwingSound = ShortSwordSwing,
+        DropSound = ShortSwordDrop,
+        EquipSound = ShortSwordEquip,
+        UnequipSound = ShortSwordUnEquip,
+        AttachSound = ShortSwordAttach,
+        DetachSound = ShortSwordDetach,
+    }
+
+    model RVFElvenDaggerWood
+    {
+        mesh = weapons/rvfelvendagger,
+        texture = weapons/RVFElvenArms_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    item ElvenDaggerWood
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 0.6,
+        Icon = RVFBody_ElvenDaggerWood,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AimingMod = 0.8,
+        AttachmentType = Knife,
+        Categories = base:smallblade,
+        CloseKillMove = Jaw_Stab,
+        ConditionLowerChanceOneIn = 25,
+        ConditionMax = 15,
+        CritDmgMultiplier = 3.5,
+        CriticalChance = 55.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 1,
+        IdleAnim = Idle_Weapon2,
+        IsAimedHandWeapon = true,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 1.4,
+        MaxHitcount = 1,
+        MaxRange = 0.9,
+        MinAngle = 0.65,
+        MinDamage = 0.8,
+        MinRange = 0.61,
+        MinimumSwingtime = 1.8,
+        PushBackMod = 0.01,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 4,
+        SubCategory = Stab,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Stab,
+        Swingtime = 1.8,
+        TreeDamage = 0,
+        WeaponLength = 0.25,
+        WeaponSprite = RVFBody.RVFElvenDaggerWood,
+        Tags = base:cutplant;base:sharpknife;base:butcheranimal;base:sharpenable;base:killanimal,
+        Sharpness = 1.0,
+        HitSound = HuntingKnifeHit,
+        HitFloorSound = HuntingKnifeHit,
+        BreakSound = HuntingKnifeBreak,
+        DoorHitSound = HuntingKnifeHit,
+        ImpactSound = HuntingKnifeHit,
+        SwingSound = HuntingKnifeSwing,
+        DropSound = HuntingKnifeDrop,
+        EquipSound = HuntingKnifeEquip,
+        UnequipSound = HuntingKnifeUnEquip,
+        AttachSound = HuntingKnifeAttach,
+        DetachSound = HuntingKnifeDetach,
+    }
+
+    model RVFElvenGlaiveWood
+    {
+        mesh = weapons/rvfelvenglaive,
+        texture = weapons/RVFElvenArms_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item ElvenGlaiveWood
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 2.4,
+        Icon = RVFBody_ElvenGlaiveWood,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Shovel,
+        Categories = base:spear,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax = 16,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 22.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 7,
+        IdleAnim = Idle_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 3,
+        MaxRange = 1.6,
+        MinAngle = 0.8,
+        MinDamage = 1.5,
+        MinRange = 0.98,
+        MinimumSwingtime = 2.0,
+        PushBackMod = 0.3,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = false,
+        SplatNumber = 1,
+        SubCategory = Spear,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Spear,
+        Swingtime = 2.0,
+        TreeDamage = 0,
+        TwoHandWeapon = true,
+        WeaponSprite = RVFBody.RVFElvenGlaiveWood,
+        Tags = base:sharpenable;base:repairwithglue;base:repairwithtape,
+        Sharpness = 1.0,
+        BreakSound = LongSpearBreak,
+        HitSound = LongSpearHit,
+        HitFloorSound = LongSpearHit,
+        DoorHitSound = LongSpearHit,
+        ImpactSound = LongSpearHit,
+        SwingSound = LongSpearSwing,
+        SoundMap = SpearStab LongSpearStab,
+        EquipSound = LongSpearEquip,
+        UnequipSound = LongSpearUnEquip,
+        AttachSound = LongSpearAttach,
+        DetachSound = LongSpearDetach,
+    }
+
+    model RVFElvenLongswordDark
+    {
+        mesh = weapons/rvfelvenlongsword,
+        texture = weapons/RVFElvenArms_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    item ElvenLongswordDark
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.6,
+        Icon = RVFBody_ElvenLongswordDark,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.1,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 20,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 6,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 3.0,
+        MaxHitcount = 3,
+        MaxRange = 1.4,
+        MinAngle = 0.75,
+        MinDamage = 2.1,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.8,
+        PushBackMod = 0.5,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.8,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 4,
+        WeaponLength = 0.4,
+        WeaponSprite = RVFBody.RVFElvenLongswordDark,
+        Sharpness = 1.0,
+        HitSound = SwordHit,
+        HitFloorSound = SwordHit,
+        BreakSound = SwordBreak,
+        DoorHitSound = SwordHit,
+        ImpactSound = SwordHit,
+        SwingSound = SwordSwing,
+        DropSound = SwordDrop,
+        EquipSound = SwordEquip,
+        UnequipSound = SwordUnEquip,
+        AttachSound = SwordAttach,
+        DetachSound = SwordDetach,
+    }
+
+    model RVFElvenShortswordDark
+    {
+        mesh = weapons/rvfelvenshortsword,
+        texture = weapons/RVFElvenArms_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    item ElvenShortswordDark
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.1,
+        Icon = RVFBody_ElvenShortswordDark,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Sword,
+        BaseSpeed = 1.15,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 35,
+        ConditionMax = 18,
+        CritDmgMultiplier = 4.0,
+        CriticalChance = 25.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 4,
+        HitAngleMod = -30.0,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 2,
+        MaxRange = 1.23,
+        MinAngle = 0.75,
+        MinDamage = 1.6,
+        MinRange = 0.61,
+        MinimumSwingtime = 2.4,
+        PushBackMod = 0.4,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        Swingtime = 2.4,
+        Tags = base:ignorezombiedensity;base:sharpenable,
+        TreeDamage = 3,
+        WeaponLength = 0.3,
+        WeaponSprite = RVFBody.RVFElvenShortswordDark,
+        Sharpness = 1.0,
+        HitSound = ShortSwordHit,
+        HitFloorSound = ShortSwordHit,
+        BreakSound = ShortSwordBreak,
+        DoorHitSound = ShortSwordHit,
+        ImpactSound = ShortSwordHit,
+        SwingSound = ShortSwordSwing,
+        DropSound = ShortSwordDrop,
+        EquipSound = ShortSwordEquip,
+        UnequipSound = ShortSwordUnEquip,
+        AttachSound = ShortSwordAttach,
+        DetachSound = ShortSwordDetach,
+    }
+
+    model RVFElvenDaggerDark
+    {
+        mesh = weapons/rvfelvendagger,
+        texture = weapons/RVFElvenArms_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    item ElvenDaggerDark
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 0.6,
+        Icon = RVFBody_ElvenDaggerDark,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AimingMod = 0.8,
+        AttachmentType = Knife,
+        Categories = base:smallblade,
+        CloseKillMove = Jaw_Stab,
+        ConditionLowerChanceOneIn = 25,
+        ConditionMax = 15,
+        CritDmgMultiplier = 3.5,
+        CriticalChance = 55.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 1,
+        IdleAnim = Idle_Weapon2,
+        IsAimedHandWeapon = true,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 1.4,
+        MaxHitcount = 1,
+        MaxRange = 0.9,
+        MinAngle = 0.65,
+        MinDamage = 0.8,
+        MinRange = 0.61,
+        MinimumSwingtime = 1.8,
+        PushBackMod = 0.01,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 4,
+        SubCategory = Stab,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Stab,
+        Swingtime = 1.8,
+        TreeDamage = 0,
+        WeaponLength = 0.25,
+        WeaponSprite = RVFBody.RVFElvenDaggerDark,
+        Tags = base:cutplant;base:sharpknife;base:butcheranimal;base:sharpenable;base:killanimal,
+        Sharpness = 1.0,
+        HitSound = HuntingKnifeHit,
+        HitFloorSound = HuntingKnifeHit,
+        BreakSound = HuntingKnifeBreak,
+        DoorHitSound = HuntingKnifeHit,
+        ImpactSound = HuntingKnifeHit,
+        SwingSound = HuntingKnifeSwing,
+        DropSound = HuntingKnifeDrop,
+        EquipSound = HuntingKnifeEquip,
+        UnequipSound = HuntingKnifeUnEquip,
+        AttachSound = HuntingKnifeAttach,
+        DetachSound = HuntingKnifeDetach,
+    }
+
+    model RVFElvenGlaiveDark
+    {
+        mesh = weapons/rvfelvenglaive,
+        texture = weapons/RVFElvenArms_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item ElvenGlaiveDark
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 2.4,
+        Icon = RVFBody_ElvenGlaiveDark,
+        Tooltip = Tooltip_RVFBody_ElvenWeapon,
+        AttachmentType = Shovel,
+        Categories = base:spear,
+        ConditionLowerChanceOneIn = 20,
+        ConditionMax = 16,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 22.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 7,
+        IdleAnim = Idle_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.2,
+        MaxHitcount = 3,
+        MaxRange = 1.6,
+        MinAngle = 0.8,
+        MinDamage = 1.5,
+        MinRange = 0.98,
+        MinimumSwingtime = 2.0,
+        PushBackMod = 0.3,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = false,
+        SplatNumber = 1,
+        SubCategory = Spear,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Spear,
+        Swingtime = 2.0,
+        TreeDamage = 0,
+        TwoHandWeapon = true,
+        WeaponSprite = RVFBody.RVFElvenGlaiveDark,
+        Tags = base:sharpenable;base:repairwithglue;base:repairwithtape,
+        Sharpness = 1.0,
+        BreakSound = LongSpearBreak,
+        HitSound = LongSpearHit,
+        HitFloorSound = LongSpearHit,
+        DoorHitSound = LongSpearHit,
+        ImpactSound = LongSpearHit,
+        SwingSound = LongSpearSwing,
+        SoundMap = SpearStab LongSpearStab,
+        EquipSound = LongSpearEquip,
+        UnequipSound = LongSpearUnEquip,
+        AttachSound = LongSpearAttach,
+        DetachSound = LongSpearDetach,
+    }
+}

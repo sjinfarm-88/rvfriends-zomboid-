@@ -1,0 +1,15 @@
+{
+  "Sandbox_AliveJeemDynamicWorld.HealingBuffHpPerHour": "Healing buff: health restored per hour (%%)",
+  "Sandbox_AliveJeemDynamicWorld.StarvationHpPerHour": "Starvation damage per hour (%%)",
+  "Sandbox_FieldMedicine_MedkitHungerPer100": "Medkit hunger per 100 charge (%%)",
+  "Sandbox_FieldMedicine_MedkitThirstPer100": "Medkit thirst per 100 charge (%%)",
+  "Sandbox_FieldMedicine_MinTimeFraction_tooltip": "Treatment never gets faster than this fraction of the base time. 0.6 = 60%%.",
+  "Sandbox_FieldMedicine_SkillReductionPerLevel_tooltip": "0.03 = each First Aid level makes treatment 3%% faster.",
+  "Sandbox_GamestaBaseVehicleQuality_tooltip": "Controls how good condition vehicle parts are. -0.1 = disabled (half of this value, as a percent value, is the minimum damage average per part, so a max value of 2.0 is 1.0 / 100%% minimum).",
+  "Sandbox_GydeTraitMagsExtended_SpawnRate_tooltip": "Set the exact spawn rate multiplier for trait magazines. (e.g., 1.0 is default, 0.1 is 10%% chance, 5.0 is 5x more likely).",
+  "Sandbox_GydeTraitMagsExtended_SpawnWakeful_tooltip": "Disable to stop Wakeful magazine from spawning in game.\n\nTrait Description:\n-30%% Fatigue increase rate\n+10%% Sleep efficiency",
+  "Sandbox_InitialWaterPercent": "Initial Water Level (%%)",
+  "Sandbox_PlowAttachment_AllowPrefit_tooltip": "Vehicles that spawn in the world occasionally come with a Corpse Plow Blade already fitted (2%% by default, up to 12%% in work-vehicle zones like McCoy). Turn OFF so every plow has to be crafted and fitted by hand. Only affects vehicles at the moment they spawn -- already-spawned vehicles keep their blade.",
+  "Sandbox_TT_EngineVolume": "Engine volume (%%)",
+  "Sandbox_TT_TowPower": "Towing power (%%)"
+}
