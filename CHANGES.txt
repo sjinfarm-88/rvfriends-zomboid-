@@ -7,6 +7,7 @@
   - Every RVF HUD piece has Look on its right-click menu: Opacity (100% down to 40%), Size (Small, Normal, Large) and Fade when nothing changes. Options > Mods > RVF UI > RVF HUD opacity turns them all down at once
   - The status panel and XP bar fade to a faint outline when nothing changes and come back the moment something does or you point at them. Status and wounds start a little see-through
   - The wound panel is smaller, and "Show the body figure" can turn it into just the list
+  - Our own minimap replaces the game's (Options > Mods > RVF UI > RVF minimap). It shows the same map as the game's, with what you have seen and shared notes. Drag it anywhere, pull the bottom right corner to resize, use the mouse wheel or + and - to zoom, and click it or M for the world map. It has N, E, S and W, an arrow for where you face, a car when you drive (the map zooms out as you speed up), red dots for zombies (the ones you can see, all nearby, or off) and your two nearest notes underneath. Right-click for its settings. North stays up for now; turning with the camera comes next
   - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
   - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
 2026.12.20.21  Our three gun mods are one: RVF Marz

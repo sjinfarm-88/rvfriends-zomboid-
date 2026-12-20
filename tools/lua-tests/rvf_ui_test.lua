@@ -1089,23 +1089,106 @@ G.same(G.vanillaBar, true, "and comes back when ours is switched off")
 ViewpointUI.HUD.Hotbar.render({})
 G.same(G.interfaceBar, true, "Interface's too")
 
-ISMiniMapOuter = { prerender = function() end, render = function() end }
-ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
+local function javaList(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local mapCalls = {}
+local fakeAPI = setmetatable({}, { __index = function(_, k) return function(_, ...) mapCalls[k] = { ... } end end })
+fakeAPI.worldToUIX = function(_, x) return (x - 100) * 2 + 50 end
+fakeAPI.worldToUIY = function(_, _, y) return (y - 100) * 2 + 50 end
+ISMiniMapInner = Base:derive("ISMiniMapInner")
+function ISMiniMapInner.new(cls, x, y, w, h, pn) local o = Base.new(cls, x, y, w, h); o.playerNum = pn; o.mapAPI = fakeAPI; return o end
+function isClient() return false end
+function ISMiniMapInner:instantiate() self.javaObject = {}; self.mapAPI = fakeAPI end
+ISMiniMap = { IsAllowed = function() return true end }
+local gameToggle = ISWorldMap and ISWorldMap.ToggleWorldMap
+ISWorldMap.ToggleWorldMap = function() G.worldMapOpened = (G.worldMapOpened or 0) + 1 end
+MapUtils = { initDefaultStyleV1 = function() G.mapStyled = true end }
+function getLotDirectories() return javaList({ "Muldraugh, KY" }) end
+function fileExists() return true end
+local gameMini = { shown = true, isReallyVisible = function(self) return self.shown end, removeFromUIManager = function(self) self.shown = false end }
+function getPlayerMiniMap() return gameMini end
 loaded["ISUI/Maps/ISMiniMap"] = true
 dofile(ROOT .. "RVFUI/MiniMap.lua")
-G.same(RVFUI.MiniMap.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local Mini = RVFUI.MiniMap
+G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local function zed(x, y, z, seen)
+    return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
+        getCurrentSquare = function() return { isCanSee = function() return seen == true end } end }
+end
+local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum }
+function player:getX() return 100 end
+function player:getY() return 100 end
+function player:getZ() return 0 end
+function player:getPlayerNum() return 0 end
+local zeds = javaList({ zed(105, 100, 0, true), zed(110, 100, 0, false), zed(100, 400, 0, true), zed(102, 100, 1, true) })
+G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones you can see, on your floor, in range")
+G.same(#Mini.zombiesNear(player, zeds, "all", 70), 2, "or all nearby on your floor")
+G.same(#Mini.zombiesNear(player, zeds, "off", 70), 0, "or none")
+G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
+G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
+local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
+G.same(back.side .. back.zombies .. tostring(back.notes) .. tostring(back.locked) .. back.zoom .. back.opacity, "300allfalsetrue17.570", "minimap settings round-trip through the file")
 RVFUI.options.hudMinimap = true
-RVFUI.MiniMap.ensure()
-local mm = { playerNum = 0, width = 200, height = 200, backgroundColor = { r = 0, g = 0, b = 0, a = 0.8 }, borderColor = { a = 1 } }
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawText", "drawTextRight" }) do mm[f] = Base[f] end
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.94, "the minimap takes the RVF panel colour")
+Mini.settings = Mini.defaults()
+local oldGetCell = getCell
+getCell = function() return { getZombieList = function() return zeds end } end
+Mini.ensure()
+local mp = Mini.panel
+if mp and not mp.inner then mp:createChildren() end
+G.same(mp ~= nil and mp.inner ~= nil, true, "the RVF minimap holds the game's world map")
+G.same(mapCalls.addData ~= nil and mapCalls.setBoundsFromWorld ~= nil and G.mapStyled, true, "with the same map data and style as the game's minimap")
+G.same(mapCalls.setBoolean ~= nil, true, "and its map switches set")
+Mini.onTick()
+G.same(gameMini.shown, false, "the game's own minimap is put away while ours is on")
+mp:place()
+G.same(mp:getX() + mp:getWidth() <= 1920 and mp:getY() + mp:getHeight() <= 1080, true, "it starts bottom right on screen")
+local btn = mp:buttons()
+G.same(mp:hit(btn[1].x + 2, btn[1].y + 2), "zoomIn", "the + button is hit")
+local z0 = Mini.settings.zoom
+mp:onMouseDown(btn[1].x + 2, btn[1].y + 2)
+G.same(Mini.settings.zoom, z0 + 0.5, "and zooms in")
+mp:onMouseWheel(1)
+G.same(Mini.settings.zoom, z0, "the wheel zooms out")
+local gx, gy = mp.inner:getX() + mp.inner:getWidth() - 3, mp.inner:getY() + mp.inner:getHeight() - 3
+G.same(mp:hit(gx, gy), "grip", "the bottom right corner is the resize grip")
+mp:onMouseDown(gx, gy)
+local oldMouse = getMouseX
+getMouseX = function() return mp:getAbsoluteX() + 400 end
+local oldMouseY = getMouseY
+getMouseY = function() return mp:getAbsoluteY() + 10 end
+mp:onMouseMove(0, 0)
+mp:onMouseUp(0, 0)
+G.same(Mini.settings.side, 397, "dragging the grip resizes the map")
+getMouseX, getMouseY = oldMouse, oldMouseY
+G.worldMapOpened = 0
+mp:onMouseDown(60, 60)
+mp:onMouseUp(60, 60)
+G.same(G.worldMapOpened, 1, "a click on the map opens the world map")
+Mini.settings.locked = true
+mp:onMouseDown(60, 60)
+G.same(mp.moving, nil, "locked, it does not move")
+Mini.settings.locked = false
+local mmenu2 = fakeMenu()
+Mini.fillMenu(mmenu2)
+G.same(mmenu2.options[1].name .. "," .. mmenu2.options[3].name, "Zombie dots,Look", "the minimap menu has zombie dots and Look")
+mmenu2.options[1].sub.options[2].fn()
+G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
+mp.dots = { { x = 105, y = 100 } }
+G.quads = 0
+mp.javaObject.DrawTexture = function() G.quads = G.quads + 1 end
+local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
+function player:getForwardDirection() return { getX = function() return 0 end, getY = function() return -1 end } end
+function player:getVehicle() return nil end
 G.drawn = ""
-ISMiniMapOuter.render(mm)
-G.same(G.drawn:find("Water tower") ~= nil, true, "and shows the notes under it")
+mp:render()
+G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
+G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+player.getForwardDirection, player.getVehicle = oldForward, oldVehicle
 RVFUI.options.hudMinimap = false
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.8, "switching it off gives the game's colours back")
+Mini.ensure()
+G.same(Mini.panel, nil, "switching it off removes it")
+player.getX, player.getY, player.getZ, player.getPlayerNum = savedPos[1], savedPos[2], savedPos[3], savedPos[4]
+getCell = oldGetCell
+ISWorldMap.ToggleWorldMap = gameToggle
 
 RVFUI.openWindow()
 local win

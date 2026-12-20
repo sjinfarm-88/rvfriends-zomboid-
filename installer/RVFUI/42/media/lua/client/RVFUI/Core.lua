@@ -139,7 +139,7 @@ if PZAPI and PZAPI.ModOptions then
     opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
     opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)
     opts:addSlider("hotbarOpacity", "Hotbar opacity", 30, 100, 5, 92)
-    opts:addTickBox("hudMinimap", "RVF minimap frame with your nearest map notes", true)
+    opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: drag anywhere, corner to resize, wheel to zoom, zombie dots, your nearest notes; right-click for settings)", true)
     opts.apply = function()
         readOptions()
         applyOptions()
