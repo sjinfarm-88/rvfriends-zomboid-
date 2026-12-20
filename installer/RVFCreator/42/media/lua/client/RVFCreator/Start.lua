@@ -165,6 +165,49 @@ function St.pocketList()
     return out
 end
 
+local function sortedKeys(t)
+    local out = {}
+    for k in pairs(t) do table.insert(out, k) end
+    table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
+    return out
+end
+
+function St.serialize()
+    local c = St.choice
+    local injuries = {}
+    for _, index in ipairs(sortedKeys(c.injuries)) do
+        table.insert(injuries, tostring(index) .. ":" .. table.concat(sortedKeys(c.injuries[index]), "+"))
+    end
+    local pockets = {}
+    for _, fullType in ipairs(sortedKeys(c.pockets)) do table.insert(pockets, fullType .. "*" .. c.pockets[fullType]) end
+    return {
+        kitImplants = table.concat(sortedKeys(c.implants), ","),
+        kitInjuries = table.concat(injuries, ";"),
+        kitPockets = table.concat(pockets, ","),
+        kitMood = c.mood or "",
+    }
+end
+
+function St.restore(fields)
+    St.reset()
+    for entry in string.gmatch(fields.kitInjuries or "", "[^;]+") do
+        local index, keys = entry:match("^(%d+):(.+)$")
+        if index then
+            local state = {}
+            for key in string.gmatch(keys, "[^+]+") do state[key] = true end
+            St.choice.injuries[tonumber(index)] = state
+        end
+    end
+    for entry in string.gmatch(fields.kitPockets or "", "[^,]+") do
+        local fullType, n = entry:match("^(.+)%*(%d+)$")
+        if fullType then St.addPocket(fullType, tonumber(n)) end
+    end
+    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do St.toggleImplant(fullType) end
+    for _, m in ipairs(K.MOODS) do
+        if m.id == fields.kitMood then St.choice.mood = m.id end
+    end
+end
+
 function St.payload()
     local injuries = {}
     for index, state in pairs(St.choice.injuries) do injuries[tostring(index)] = state end

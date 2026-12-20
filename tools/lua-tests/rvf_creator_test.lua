@@ -69,7 +69,12 @@ local function dir(n) return { n = n, RotLeft = function(s) return dir(s.n + 1) 
 IsoDirections = { S = dir(0) }
 
 UIFont = { Small = "S", Medium = "M", Large = "L" }
-Keyboard = { KEY_ESCAPE = 1 }
+Keyboard = { KEY_ESCAPE = 1, KEY_Z = 44, KEY_Y = 21 }
+local clip = ""
+Clipboard = { setClipboard = function(t) clip = t end, getClipboard = function() return clip end }
+local ctrlDown, shiftDown = false, false
+function isCtrlKeyDown() return ctrlDown end
+function isShiftKeyDown() return shiftDown end
 function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 function getTimestampMs() return 1000 end
 function getTextOrNull() return nil end
@@ -152,6 +157,8 @@ function hv:setBeardModel(id) desc.beard = id end
 function hv:getHairColor() return { getRedFloat = function() return 0.1 end, getGreenFloat = function() return 0.1 end, getBlueFloat = function() return 0.1 end } end
 function hv:getBodyHairIndex() return self.bodyHair end
 function hv:hasBodyVisualFromItemType(t) return self.visuals[t] == true end
+function hv:addBodyVisualFromItemType(t) self.visuals[t] = true; return { setTextureChoice = function(_, i) hv.earSkin = i end } end
+function hv:removeBodyVisualFromItemType(t) self.visuals[t] = nil end
 function desc:getHumanVisual() return hv end
 function desc:isFemale() return self.female end
 function desc:setForename(v) self.first = v end
@@ -626,6 +633,102 @@ G.check(#builds == 6 and #ready >= 2, "builds that aren't made yet are listed bu
 Bd.set(Bd.GAME)
 G.same(forced.model, nil, "the game body clears ours")
 Bd.set("Average")
+
+local H = C.History
+desc.hair = "Short"
+H.reset()
+G.check(not H.canUndo() and not H.canRedo(), "nothing to undo when the creator opens")
+S:selectStep(face, tabById(face, "hair"))
+local ht, hx, hy = findTarget("hair:Long")
+S:onMouseDown(hx, hy)
+G.same(desc.hair, "Long", "clicking a hairstyle keeps it")
+G.check(H.canUndo(), "a kept change can be undone")
+S:history(-1)
+G.same(desc.hair, "Short", "Undo puts the old hair back")
+G.check(H.canRedo(), "and it can be redone")
+ctrlDown = true
+S:onKeyRelease(Keyboard.KEY_Y)
+G.same(desc.hair, "Long", "Ctrl+Y redoes")
+S:onKeyRelease(Keyboard.KEY_Z)
+G.same(desc.hair, "Short", "Ctrl+Z undoes")
+ctrlDown = false
+S:history(1)
+S:selectStep(face, tabById(face, "hair"))
+S:resetStep()
+G.same(desc.hair, "Short", "Reset step puts the face and hair back to how they were")
+S:history(-1)
+G.same(desc.hair, "Long", "and Undo takes the reset back")
+
+C.Start.choice.mood = "tired"
+local lighters = C.Start.choice.pockets["Base.Lighter"]
+C.Start.choice.injuries[1] = { cut = true, bandage = true }
+local snap = C.Presets.capture("Share Test")
+local code = C.Presets.toCode(snap)
+G.check(code:match("^RVF1%.[%w%-_]+$") ~= nil, "a share code is one line of plain letters")
+local back = C.Presets.fromCode("  " .. code .. "\n")
+G.same(back and C.Presets.encode(back), C.Presets.encode(snap), "a share code reads back to the same character")
+G.same(C.Presets.fromCode("hello"), nil, "text that isn't a code is refused")
+local odd = C.Presets.capture("Zo%e")
+G.same(C.Presets.fromCode(C.Presets.toCode(odd)).name, "Zo%e", "percent signs survive the code")
+
+C.Start.reset()
+desc.hair = "Short"
+local partial = C.Presets.decode(C.Presets.encode(snap))
+partial.hair = "Long"
+C.Presets.apply(partial, { kit = true })
+G.same(desc.hair, "Short", "loading only the kit leaves the hair alone")
+G.same(C.Start.choice.mood, "tired", "and brings back the mood")
+G.same(C.Start.choice.injuries[1] and C.Start.choice.injuries[1].cut, true, "the injuries")
+G.check(lighters and C.Start.choice.pockets["Base.Lighter"] == lighters, "and the pockets")
+C.Presets.apply(partial, { face = true })
+G.same(desc.hair, "Long", "loading the face part changes the hair")
+
+S:selectStep(stepById("saved") or clothes)
+S:toggleDrawer()
+local copy = findTarget("button:" .. "Copy share code")
+G.check(copy ~= nil, "the saved page has a Copy share code button")
+copy.click()
+G.check(clip:match("^RVF1%.") ~= nil, "Copy share code puts a code on the clipboard")
+desc.hair = "Short"
+clip = C.Presets.toCode(partial)
+S.loadParts = { face = true }
+findTarget("button:" .. "Paste share code").click()
+G.same(desc.hair, "Long", "Paste share code loads the picked parts")
+S:toggleDrawer()
+
+G.same(C.Screen.slotCamera("Shoes"), "feet", "shoes frame the feet")
+G.same(C.Screen.slotCamera("base:hat"), "face", "hats frame the face")
+G.same(C.Screen.slotCamera("Pants"), "legs", "trousers frame the legs")
+G.same(C.Screen.slotCamera("TShirt"), "torso", "shirts frame the torso")
+S:selectStep(clothes)
+S.clothingSlot = nil
+S:rebuild()
+local slotT = findTarget("slot:TShirt")
+if slotT then slotT.click() end
+G.same(S.camera, "torso", "picking a clothing slot moves the camera to it")
+
+scripts["RVFBodyModel.Ears_M_WoodElf_Neutral"] = {}
+TEST_BODIES["M_ElfSlender"] = true
+TEST_BODIES["F_ElfSlender"] = true
+desc.female = false
+Bd.setAuto()
+M.setHeritage(M.heritages()[3])
+S:changed()
+G.same(M.heritage().id, "woodelf", "test character is a wood elf")
+G.same(Bd.id(), "M_ElfSlender", "an elf with no body picked gets the elf build")
+G.check(hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "the preview shows elf ears")
+Bd.set("Average")
+G.same(Bd.id(), "M_Average", "picking a build overrides the elf default")
+M.setHeritage(M.heritages()[1])
+S:changed()
+G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "a human has no elf ears")
+M.setHeritage(M.heritages()[3])
+S:changed()
+Bd.clear()
+G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "ears come off before the game takes the character")
+M.setHeritage(M.heritages()[1])
+TEST_BODIES["M_ElfSlender"] = nil
+TEST_BODIES["F_ElfSlender"] = nil
 
 S.firstBox:setText("Robin")
 getTimestampMs = function() return 1000 end

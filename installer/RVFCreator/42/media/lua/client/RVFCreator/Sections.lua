@@ -247,12 +247,15 @@ function S.shape(screen)
         local tiles = {}
         for _, b in ipairs(builds) do
             local tile = { key = "build:" .. b.build, label = T("UI_RVFCreator_build_" .. b.build, b.build), big = string.upper(string.sub(b.build, 1, 1)),
-                picked = Bd.choice == b.build, dim = not b.ready, card = buildCard(b) }
+                picked = Bd.current() == b.build, dim = not b.ready, card = buildCard(b) }
             if b.ready then
                 tile.tryOn = function()
-                    local before = Bd.choice
+                    local before, auto = Bd.choice, Bd.auto
                     Bd.set(b.build)
-                    return function() Bd.set(before) end
+                    return function()
+                        Bd.choice, Bd.auto = before, auto
+                        Bd.apply()
+                    end
                 end
                 tile.click = function() Bd.set(b.build); screen:changed() end
             end
@@ -434,7 +437,7 @@ local function slotTile(screen, s)
     return { key = "slot:" .. s.loc, label = s.label .. "\n" .. (s.current or T("UI_RVFCreator_none", "nothing")), tex = s.icon, texSize = 40,
         big = not s.icon and "+" or nil, dim = s.current == nil,
         card = { title = s.label, lines = { { T("UI_RVFCreator_wearing", "Wearing"), s.current or T("UI_RVFCreator_none", "nothing") } } },
-        click = function() screen.clothingSlot = s.loc; screen.scroll = 0; screen:rebuild() end }
+        click = function() screen.clothingSlot = s.loc; screen.scroll = 0; screen:setCamera(C.Screen.slotCamera(s.loc)); screen:rebuild() end }
 end
 
 function S.wearing(screen)
@@ -450,7 +453,7 @@ function S.wearing(screen)
         return rows
     end
     local label = T("UI_ClothingType_" .. slot, slot)
-    table.insert(rows, W.chips({ { key = "slots:back", label = T("UI_RVFCreator_allSlots", "< All slots"), click = function() screen.clothingSlot = nil; screen.scroll = 0; screen:rebuild() end },
+    table.insert(rows, W.chips({ { key = "slots:back", label = T("UI_RVFCreator_allSlots", "< All slots"), click = function() screen.clothingSlot = nil; screen.scroll = 0; screen:setCamera("full"); screen:rebuild() end },
         { key = "slots:this", label = label, on = true, click = function() end } }))
     if M.canTint(slot) then
         table.insert(rows, W.header(T("UI_RVFCreator_colour", "Colour")))
@@ -712,8 +715,9 @@ local function kitSummary()
 end
 
 function S.buildLabel()
-    if not Bd.choice or Bd.choice == Bd.GAME then return T("UI_RVFCreator_build_game", "Game body") end
-    return T("UI_RVFCreator_build_" .. Bd.choice, Bd.choice)
+    local build = Bd.current()
+    if not build or build == Bd.GAME then return T("UI_RVFCreator_build_game", "Game body") end
+    return T("UI_RVFCreator_build_" .. build, build)
 end
 
 function S.review(screen)
@@ -747,13 +751,8 @@ function S.review(screen)
 end
 
 local function presetRow(screen, preset)
-    local load = { key = "load:" .. preset.name, click = function()
-        local skipped = C.Presets.apply(preset)
-        screen:syncNames()
-        screen.drawer = false
-        screen:changed()
-        if #skipped > 0 then screen:flash(T("UI_RVFCreator_skipped", "Some parts aren't on this mod list and were left out: ") .. table.concat(skipped, ", ")) end
-    end }
+    local load = { key = "load:" .. preset.name, click = function() S.loadPreset(screen, preset) end }
+    local code = { key = "code:" .. preset.name, click = function() S.copyCode(screen, preset) end }
     local del = { key = "delete:" .. preset.name, click = function()
         if screen.pendingDelete == preset.name then
             C.Presets.delete(preset.name)
@@ -763,28 +762,84 @@ local function presetRow(screen, preset)
         end
         screen:rebuild()
     end }
-    local bw = 76
+    local bw = 66
     local sub = (preset.heritage or "") .. "  -  " .. (preset.job or "")
     return {
         h = 58,
         draw = function(ui, x, y, w, hh, hover)
             D.rect(ui, x, y, w, hh - 6, col.row)
             D.border(ui, x, y, w, hh - 6, col.line)
-            D.text(ui, D.fit(preset.name, D.FONT_MEDIUM, w - 2 * bw - 40), x + 10, y + 6, col.text, D.FONT_MEDIUM)
-            D.text(ui, D.fit(sub, D.FONT_SMALL, w - 2 * bw - 40), x + 10, y + 8 + D.height(D.FONT_MEDIUM), col.dim)
-            D.button(ui, x + w - 2 * bw - 14, y + 10, bw, hh - 26, T("UI_RVFCreator_load", "Load"), hover == load, true)
+            D.text(ui, D.fit(preset.name, D.FONT_MEDIUM, w - 3 * bw - 46), x + 10, y + 6, col.text, D.FONT_MEDIUM)
+            D.text(ui, D.fit(sub, D.FONT_SMALL, w - 3 * bw - 46), x + 10, y + 8 + D.height(D.FONT_MEDIUM), col.dim)
+            D.button(ui, x + w - 3 * bw - 20, y + 10, bw, hh - 26, T("UI_RVFCreator_load", "Load"), hover == load, true)
+            D.button(ui, x + w - 2 * bw - 14, y + 10, bw, hh - 26, T("UI_RVFCreator_code", "Code"), hover == code)
             local confirm = screen.pendingDelete == preset.name
             D.button(ui, x + w - bw - 8, y + 10, bw, hh - 26, confirm and T("UI_RVFCreator_sure", "Sure?") or T("UI_RVFCreator_delete", "Delete"), hover == del or confirm)
         end,
         hit = function(rx, _, w)
             if rx >= w - bw - 8 then return del end
-            if rx >= w - 2 * bw - 14 and rx < w - bw - 14 then return load end
+            if rx >= w - 2 * bw - 14 and rx < w - bw - 14 then return code end
+            if rx >= w - 3 * bw - 20 and rx < w - 2 * bw - 20 then return load end
         end,
     }
 end
 
+local PART_LABELS = { origin = "Origin", traits = "Traits", body = "Body", face = "Face and hair", clothes = "Clothes", kit = "Starting kit" }
+
+function S.loadParts(screen)
+    if not screen.loadParts then
+        screen.loadParts = {}
+        for _, g in ipairs(C.Presets.GROUPS) do screen.loadParts[g] = true end
+    end
+    return screen.loadParts
+end
+
+function S.loadPreset(screen, preset)
+    local parts = S.loadParts(screen)
+    local any = false
+    for _ in pairs(parts) do any = true end
+    if not any then
+        screen:flash(T("UI_RVFCreator_pickParts", "Pick at least one part to load."))
+        return
+    end
+    local skipped = C.Presets.apply(preset, parts)
+    screen:syncNames()
+    screen.drawer = false
+    screen:changed()
+    if #skipped > 0 then
+        screen:flash(T("UI_RVFCreator_skipped", "Some parts aren't on this mod list and were left out: ") .. table.concat(skipped, ", "))
+    else
+        screen:flash(T("UI_RVFCreator_loaded", "Loaded %1.", preset.name), true)
+    end
+end
+
+function S.copyCode(screen, preset)
+    local code = C.Presets.toCode(preset or C.Presets.capture(screen:fullName()))
+    Clipboard.setClipboard(code)
+    screen:flash(T("UI_RVFCreator_codeCopied", "Share code copied. Paste it to a friend; they press Paste share code."), true)
+end
+
+function S.pasteCode(screen)
+    local preset = C.Presets.fromCode(Clipboard.getClipboard())
+    if not preset then
+        screen:flash(T("UI_RVFCreator_codeBad", "The clipboard doesn't hold an RVF Creator share code."))
+        return
+    end
+    S.loadPreset(screen, preset)
+end
+
 function S.saved(screen)
     local rows = {}
+    local parts = S.loadParts(screen)
+    local chips = {}
+    for _, g in ipairs(C.Presets.GROUPS) do
+        table.insert(chips, { key = "part:" .. g, label = T("UI_RVFCreator_part_" .. g, PART_LABELS[g]), on = parts[g],
+            click = function() parts[g] = not parts[g] or nil; screen:rebuild() end })
+    end
+    table.insert(rows, W.header(T("UI_RVFCreator_loadWhat", "Load or paste these parts")))
+    table.insert(rows, W.chips(chips))
+    table.insert(rows, W.button(T("UI_RVFCreator_copyCode", "Copy share code"), function() S.copyCode(screen) end))
+    table.insert(rows, W.button(T("UI_RVFCreator_pasteCode", "Paste share code"), function() S.pasteCode(screen) end))
     local first, last = M.name()
     local name = ((first or "") .. " " .. (last or "")):gsub("^%s+", ""):gsub("%s+$", "")
     table.insert(rows, W.note(T("UI_RVFCreator_presetNote", "Saves everything you picked under the character's name. Saving the same name again replaces it.")))

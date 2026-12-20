@@ -7,6 +7,7 @@ require "RVFCreator/Draw"
 require "RVFCreator/Sections"
 require "RVFCreator/Start"
 require "RVFCreator/Body"
+require "RVFCreator/History"
 
 local C = RVFCreator
 local M = C.Model
@@ -29,7 +30,23 @@ Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
     torso = { zoom = 5, y = -0.45 },
     face = { zoom = 11, y = -0.85 },
+    legs = { zoom = 5, y = 0.1 },
+    feet = { zoom = 9, y = 0.45 },
 }
+
+local SLOT_CAMERA = {
+    { "hat", "face" }, { "mask", "face" }, { "eye", "face" }, { "ear", "face" }, { "nose", "face" }, { "neck", "face" },
+    { "scarf", "face" }, { "shoe", "feet" }, { "sock", "feet" }, { "pant", "legs" }, { "skirt", "legs" }, { "leg", "legs" },
+    { "bottom", "legs" }, { "belt", "legs" },
+}
+
+function Screen.slotCamera(loc)
+    local key = tostring(loc or ""):lower()
+    for _, pair in ipairs(SLOT_CAMERA) do
+        if key:find(pair[1], 1, true) then return pair[2] end
+    end
+    return "torso"
+end
 
 local function title(def)
     return T(def.title, def.fallback)
@@ -41,6 +58,7 @@ function Screen.open()
     C.Start.reset()
     C.Body.reset()
     C.Body.apply()
+    C.History.reset()
     if Screen.instance then Screen.instance:close() end
     local o = Screen:new(0, 0, ms:getWidth(), ms:getHeight())
     o:initialise()
@@ -104,6 +122,11 @@ function Screen:syncNames()
     local first, last = M.name()
     self.firstBox:setText(first or "")
     self.lastBox:setText(last or "")
+end
+
+function Screen:fullName()
+    local first, last = M.name()
+    return (((first or "") .. " " .. (last or "")):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 function Screen:readNames()
@@ -215,6 +238,7 @@ function Screen:current()
 end
 
 function Screen:rebuild()
+    if not self.trying then C.History.record() end
     self.idleCard = nil
     local def = self:current()
     local ok, rows = pcall(def.build, self)
@@ -351,7 +375,38 @@ function Screen:barButtons()
         random = { x = w - 280, y = 9, w = 120, h = h },
         saved = { x = w - 450, y = 9, w = 160, h = h },
         back = { x = w - 550, y = 9, w = 90, h = h },
+        redo = { x = w - 630, y = 9, w = 70, h = h },
+        undo = { x = w - 710, y = 9, w = 70, h = h },
     }
+end
+
+function Screen:history(step)
+    self:endTry()
+    local moved = step < 0 and C.History.undo() or step > 0 and C.History.redo()
+    if not moved then return end
+    C.History.busy = true
+    self:syncNames()
+    self:changed()
+    C.History.busy = false
+    C.History.sync()
+end
+
+function Screen:resetStep()
+    local group = self.step and self.step.id
+    if self.drawer or not group or group == "review" then return end
+    self:endTry()
+    C.History.resetGroup(group)
+    self:syncNames()
+    self:changed()
+    self:flash(T("UI_RVFCreator_resetDone", "%1 is back to how it was when you opened the creator. Undo brings your changes back.", title(self.step)), true)
+end
+
+function Screen:resetRect()
+    if self.drawer or not self.step or self.step.id == "review" then return nil end
+    local _, panel = self:geometry()
+    local label = T("UI_RVFCreator_resetStep", "Reset step")
+    local w = D.width(D.FONT_SMALL, label) + 20
+    return { x = panel.x + panel.w - PAD - w, y = panel.y + PAD + 2, w = w, h = D.height(D.FONT_SMALL) + 10, label = label }
 end
 
 function Screen:railRects()
@@ -413,7 +468,7 @@ function Screen:drawBar(mx, my)
 
     local b = self:barButtons()
     local points = M.points()
-    local px = b.back.x - 20
+    local px = b.undo.x - 14
     local pv = tostring(points)
     local pw = D.width(D.FONT_LARGE, pv) + D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + 30
     D.rect(self, px - pw, 9, pw, BAR - 18, col.row)
@@ -422,6 +477,16 @@ function Screen:drawBar(mx, my)
     D.textRight(self, pv, px - 10, (BAR - D.height(D.FONT_LARGE)) / 2, points >= 0 and col.good or col.bad, D.FONT_LARGE)
 
     D.button(self, b.back.x, b.back.y, b.back.w, b.back.h, T("UI_RVFCreator_back", "Back"), D.inside(mx, my, b.back.x, b.back.y, b.back.w, b.back.h))
+    for _, k in ipairs({ "undo", "redo" }) do
+        local r = b[k]
+        local can = k == "undo" and C.History.canUndo() or k == "redo" and C.History.canRedo()
+        if can then
+            D.button(self, r.x, r.y, r.w, r.h, T("UI_RVFCreator_" .. k, k == "undo" and "Undo" or "Redo"), D.inside(mx, my, r.x, r.y, r.w, r.h))
+        else
+            D.rect(self, r.x, r.y, r.w, r.h, col.row)
+            D.textCentre(self, T("UI_RVFCreator_" .. k, k == "undo" and "Undo" or "Redo"), r.x + r.w / 2, r.y + (r.h - D.height(D.FONT_SMALL)) / 2, col.faint)
+        end
+    end
     local savedLabel = T("UI_RVFCreator_presets", "Saved characters")
     D.button(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, savedLabel, self.drawer or D.inside(mx, my, b.saved.x, b.saved.y, b.saved.w, b.saved.h))
     if self.drawer then D.border(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, col.accent) end
@@ -470,6 +535,8 @@ function Screen:drawPanelHead(mx, my)
     for _, r in ipairs(self:tabRects()) do
         D.chip(self, r.x, r.y, title(r.tab), r.tab == self.tab, D.inside(mx, my, r.x, r.y, r.w, r.h))
     end
+    local rr = self:resetRect()
+    if rr then D.chip(self, rr.x, rr.y, rr.label, false, D.inside(mx, my, rr.x, rr.y, rr.w, rr.h)) end
 end
 
 function Screen:prerender()
@@ -583,6 +650,10 @@ function Screen:onMouseDown(x, y)
     if D.inside(x, y, b.random.x, b.random.y, b.random.w, b.random.h) then self:randomise() return true end
     if D.inside(x, y, b.saved.x, b.saved.y, b.saved.w, b.saved.h) then self:toggleDrawer() return true end
     if D.inside(x, y, b.back.x, b.back.y, b.back.w, b.back.h) then self:back() return true end
+    if D.inside(x, y, b.undo.x, b.undo.y, b.undo.w, b.undo.h) then self:history(-1) return true end
+    if D.inside(x, y, b.redo.x, b.redo.y, b.redo.w, b.redo.h) then self:history(1) return true end
+    local rr = self:resetRect()
+    if rr and D.inside(x, y, rr.x, rr.y, rr.w, rr.h) then self:resetStep() return true end
     for _, r in ipairs(self:railRects()) do
         if D.inside(x, y, r.x, r.y, r.w, r.h) then self:selectStep(r.step) return true end
     end
@@ -647,7 +718,10 @@ function Screen:onMouseUpOutside()
 end
 
 function Screen:onKeyRelease(key)
-    if key == Keyboard.KEY_ESCAPE then self:back() end
+    if key == Keyboard.KEY_ESCAPE then self:back() return end
+    if not (isCtrlKeyDown and isCtrlKeyDown()) then return end
+    local shift = isShiftKeyDown and isShiftKeyDown()
+    if key == Keyboard.KEY_Z then self:history(shift and 1 or -1) elseif key == Keyboard.KEY_Y then self:history(1) end
 end
 
 function Screen:close()
