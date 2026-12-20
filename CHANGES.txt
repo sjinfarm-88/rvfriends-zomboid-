@@ -1,3 +1,6 @@
+2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
+  - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
+  - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring
 2026.12.20.23  Fallout rifles take muzzle devices, foregrips, bipods, lights and lasers
   - The Fallout guns and the Service Rifle take muzzle devices: each takes its calibre's muzzle mount and the compensators, brakes, flash hiders and suppressors Guns of Marz and Guns of Tien fit on the Marz gun of the same calibre (revolvers and the light machine gun take no suppressor). They sit at the front of the barrel
   - Five Fallout rifles (AK-112, R91, Service Rifle, FN FAL, XL70E3) and the Service Rifle take the Guns of Marz bottom, left and right rails, and on them its foregrips, bipods, weapon lights and lasers, sitting on each gun's handguard. A foregrip puts your hand on it as on a Marz rifle, a bipod rests on walls, and Guns of Tien's laser beam and battery work on them too

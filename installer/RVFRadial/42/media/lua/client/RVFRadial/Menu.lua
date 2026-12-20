@@ -37,6 +37,33 @@ function Menu:instantiate()
     ISUIElement.instantiate(self)
 end
 
+function Menu:addToUIManager()
+    ISUIElement.addToUIManager(self)
+end
+
+local function interfaceSteers()
+    local ui = ViewpointUI
+    if not (ui and ui.Native and ui.Native.setRadial and ui.Settings and ui.Bridge and ui.Controller) then return nil end
+    if ui.Settings.get("radialMouse") ~= true or not ui.Bridge.ready() then return nil end
+    if ui.Bridge.call("cursorFree", false) == true or (ui.Hub and ui.Hub.isOpen()) then return nil end
+    if not ui.Controller.isActive() then return nil end
+    return ui.Native.setRadial
+end
+
+function Menu:steer(active)
+    local setRadial = active and interfaceSteers()
+    if not setRadial then
+        if self.steering then pcall(ViewpointUI.Native.setRadial, false, 0, 0, 0, 0) end
+        self.steering = false
+        return
+    end
+    self.steering = true
+    local box = self.searchBox
+    local reach = math.max(self.outer + self.labelGap + self.labelWidth / 2,
+        box and (box:getY() + box:getHeight() - self.cy + 10) or 0)
+    pcall(setRadial, true, self:getAbsoluteX() + self.cx, self:getAbsoluteY() + self.cy, 0, reach)
+end
+
 function Menu:new(player, page, cx, cy, holdKey)
     local playerNum = player:getPlayerNum()
     local x, y = getPlayerScreenLeft(playerNum), getPlayerScreenTop(playerNum)
@@ -426,6 +453,7 @@ function Menu:update()
     end
     local hotbar = getPlayerHotbar and getPlayerHotbar(self.playerNum)
     if hotbar then hotbar.radialWasVisible = true end
+    self:steer(true)
     if not self.clickMode and not self:keyHeld() then
         if now() - self.openedAt < R.options.holdMs then
             self.clickMode = true
@@ -469,6 +497,7 @@ function Menu:onMouseWheel(del)
 end
 
 function Menu:close()
+    self:steer(false)
     if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:showTip(nil)
     self:setVisible(false)
