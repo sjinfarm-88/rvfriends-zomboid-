@@ -86,7 +86,7 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudHotbar = true, hudMinimap = true,
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudHotbar = true, hudMinimap = true,
                 hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92 }
 UI.onOptionsApplied = {}
 
@@ -104,6 +104,7 @@ local function readOptions()
     tick(opts, "takeOverInventoryKey")
     tick(opts, "hudBars")
     tick(opts, "hudMoodles")
+    tick(opts, "hudXP")
     tick(opts, "hudHotbar")
     tick(opts, "hudMinimap")
     tick(opts, "hotbarAutoHide")
@@ -123,7 +124,8 @@ if PZAPI and PZAPI.ModOptions then
     opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
     opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
-    opts:addTickBox("hudMoodles", "RVF moodle cards (top right, hides the game's moodle column)", true)
+    opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)
+    opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
     opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
     opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
     opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)

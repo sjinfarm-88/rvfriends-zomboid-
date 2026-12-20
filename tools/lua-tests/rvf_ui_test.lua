@@ -45,7 +45,7 @@ function Base:removeFromUIManager() end
 function Base:bringToTop() end
 function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:update() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -653,6 +653,17 @@ G.same(#cards, 4, "game moodles and Moodle Framework moodles in one list")
 G.same(cards[1].title, "Bleeding", "bad moodles first, highest level first")
 G.same(cards[1].text, "Line one", "a card shows the first line of the description")
 G.same(cards[#cards].good, true, "good moodles last")
+G.same(cards[1].icon, "media/ui/Moodles/48/Status_Bleeding.png", "a game moodle carries the game's own icon")
+G.same(#cards[1].lines, 2, "the full description is kept for the hover card")
+local hp0 = HUD.Panel:new(0)
+hp0.cards = cards
+local rx, ry, rw, rh = hp0:rowRect(2)
+G.mouseX, G.mouseY = rx + 5, ry + 5
+G.same(hp0:hovered(), 2, "pointing at a moodle row picks it")
+G.drawn = ""
+hp0:render()
+G.same(G.drawn:find("Line one|line two", 1, true) ~= nil and G.drawn:find("(level", 1, true) ~= nil, true, "and opens its card with the whole description")
+G.mouseX, G.mouseY = 0, 0
 HUD.hideGameMoodles(0, true)
 G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
 G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
@@ -747,6 +758,75 @@ menu.options[1].sub.options[1].fn()
 G.same(Status.settings.layout, "bars", "picking Bars switches the layout")
 for _, o in ipairs(menu.options[2].sub.options) do if o.name:find("Boredom") then o.fn() end end
 G.same(Status.settings.shown.boredom, true, "the Stats list switches a stat on")
+
+local function makePerk(id, name, parent)
+    local pk = { id = id, name = name, parent = parent }
+    function pk:getType() return self.id end
+    function pk:getName() return self.name end
+    function pk:getParent() return self.parent end
+    function pk:getTotalXpForLevel(l) return l * 100 end
+    function pk:getXpForLevel(l) return 100 end
+    return pk
+end
+local crafting = { getName = function() return "Crafting" end }
+Perks = { None = "none" }
+local perkList = { makePerk("None", "None", nil), makePerk("Carpentry", "Carpentry", crafting), makePerk("Cooking", "Cooking", crafting) }
+function Perks.getMaxIndex() return #perkList end
+function Perks.fromIndex(i) return i end
+PerkFactory = { getPerk = function(i) return perkList[i + 1] end }
+local xpTotals = { Carpentry = 250, Cooking = 40 }
+local xpObj = {
+    getXP = function(_, pk) return xpTotals[pk.id] end,
+    getMultiplier = function(_, t) return t == "Carpentry" and 3 or 0 end,
+    getPerkBoost = function(_, t) return t == "Carpentry" and 1 or 0 end,
+}
+function player:getXp() return xpObj end
+function player:getPerkLevel(pk) return math.floor((xpTotals[pk.id] or 0) / 100) end
+RVFBody.levelNeed = function() return 500 end
+RVFBody.heritages = { elf = { maxLevel = 10 } }
+local elfRec = { heritage = "elf", genes = { level = 2, xp = 10 }, blood = { ml = 3000 } }
+RVFBody.Client.get = function() return elfRec end
+dofile(ROOT .. "RVFUI/XPFeed.lua")
+local XPF = RVFUI.XPFeed
+G.same(#XPF.skills(), 2, "the XP feed lists real skills, not their categories")
+local lvl, cur, need, fill = XPF.progress(player, perkList[2])
+G.same(lvl .. " " .. cur .. "/" .. need, "2 50/100", "level bar shows exact XP into the level")
+G.same(XPF.boostText(player, perkList[2]), "book x3   +75% from traits", "book multiplier and trait boost")
+local xf = XPF.Panel:new(0)
+xf:tick(1000)
+G.same(#xf.drops, 0, "the first read only takes a snapshot")
+G.same(xf:getIsVisible(), false, "nothing shows before any XP")
+xpTotals.Carpentry = 312.5
+elfRec.genes.xp = 14
+xf.nextPoll = 0
+xf:tick(2000)
+G.same(#xf.drops, 3, "carpentry gain, its level-up and the genetics gain")
+G.same(XPF.dropText(xf.drops[1]), "+63 Carpentry", "a gain floats up with the amount")
+G.same(XPF.dropText(xf.drops[2]), "Carpentry level 3!", "a level-up gets its own line")
+G.same(xf.drops[2].born - xf.drops[1].born, 200, "numbers are staggered")
+G.same(xf.current, "rvf_genes", "RVF Body genetics sit in the same feed")
+G.same(xf:getIsVisible(), true, "the feed shows when XP comes in")
+xf.current = "Carpentry"
+xf:render()
+xf.nextPoll = 0
+xf:tick(2000 + 9000)
+G.same(xf:getIsVisible(), false, "and hides again when idle")
+XPF.settings.off.Cooking = true
+xpTotals.Cooking = 55
+xf.nextPoll = 0
+xf:tick(30000)
+G.same(#xf.drops, 0, "a skill switched off stays quiet")
+local xmenu = fakeMenu()
+XPF.fillMenu(xmenu)
+local skillsOpt
+for _, o in ipairs(xmenu.options) do if o.name == "Skills" then skillsOpt = o end end
+G.same(skillsOpt.sub.options[1].name, "Crafting", "skills are grouped by category in the menu")
+skillsOpt.sub.options[1].sub.options[2].fn()
+G.same(XPF.settings.off.Cooking, nil, "ticking a skill turns it back on")
+xmenu.options[1].fn()
+G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
+local saved = XPF.encode(XPF.settings)
+G.same(XPF.decode(saved).collapsed, true, "and remembers it")
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true

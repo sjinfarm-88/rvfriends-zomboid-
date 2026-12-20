@@ -2,10 +2,12 @@ require "ISUI/ISUIElement"
 require "ISUI/ISContextMenu"
 require "RVFUI/Core"
 require "RVFUI/Theme"
+require "RVFUI/Float"
 
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
+local Float = UI.Float
 if UI.Status then return end
 
 local Status = {}
@@ -197,37 +199,24 @@ end
 
 function Status.decode(lines)
     local s = Status.defaults()
-    for _, line in ipairs(lines) do
-        local k, v = tostring(line):match("^(%w+)=(.*)$")
-        if k == "x" or k == "y" then s[k] = tonumber(v) or s[k]
-        elseif k == "layout" and Status.layoutNames[v] then s.layout = v
-        elseif k == "hideFine" then s.hideFine = v == "1"
-        elseif k == "shown" then
-            s.shown = {}
-            for id in v:gmatch("[^,]+") do if Status.byId[id] then s.shown[id] = true end end
-        end
+    local kv = Float.pairsOf(lines)
+    s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
+    if Status.layoutNames[kv.layout] then s.layout = kv.layout end
+    if kv.hideFine then s.hideFine = kv.hideFine == "1" end
+    if kv.shown then
+        s.shown = {}
+        for id in kv.shown:gmatch("[^,]+") do if Status.byId[id] then s.shown[id] = true end end
     end
     return s
 end
 
 function Status.save()
-    local ok, writer = pcall(getFileWriter, FILE, true, false)
-    if not ok or not writer then return end
-    for _, line in ipairs(Status.encode(Status.settings)) do writer:writeln(line) end
-    writer:close()
+    Float.writeLines(FILE, Status.encode(Status.settings))
 end
 
 function Status.load()
-    local ok, reader = pcall(getFileReader, FILE, false)
-    if not ok or not reader then return end
-    local lines = {}
-    local line = reader:readLine()
-    while line do
-        lines[#lines + 1] = line
-        line = reader:readLine()
-    end
-    reader:close()
-    Status.settings = Status.decode(lines)
+    local lines = Float.readLines(FILE)
+    if lines then Status.settings = Status.decode(lines) end
 end
 
 function Status.level(bad)
@@ -296,9 +285,9 @@ function Panel:place()
     local w, h = self:size()
     self:setWidth(w)
     self:setHeight(h)
-    local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
-    self:setX(math.max(0, math.min(sw - w, Status.settings.x)))
-    self:setY(math.max(0, math.min(sh - h, Status.settings.y)))
+    local x, y = Float.clampToScreen(self, Status.settings.x, Status.settings.y)
+    self:setX(x)
+    self:setY(y)
 end
 
 function Panel:prerender()
@@ -398,31 +387,14 @@ function Panel:render()
     else self:drawBars() end
 end
 
-function Panel:onMouseDown(x, y)
-    if #self.rows == 0 then return false end
-    self.moving = { dx = x, dy = y }
-    if self.setCapture then self:setCapture(true) end
-    return true
+function Panel:canMove()
+    return #self.rows > 0
 end
 
-function Panel:onMouseMove()
-    if not self.moving then return false end
-    local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
-    self:setX(math.max(0, math.min(sw - self.width, getMouseX() - self.moving.dx)))
-    self:setY(math.max(0, math.min(sh - self.height, getMouseY() - self.moving.dy)))
-    return true
-end
-Panel.onMouseMoveOutside = Panel.onMouseMove
-
-function Panel:onMouseUp()
-    if not self.moving then return false end
-    self.moving = nil
-    if self.setCapture then self:setCapture(false) end
-    Status.settings.x, Status.settings.y = self:getX(), self:getY()
+Float.movable(Panel, function(_, x, y)
+    Status.settings.x, Status.settings.y = x, y
     Status.save()
-    return true
-end
-Panel.onMouseUpOutside = Panel.onMouseUp
+end)
 
 function Status.change(apply)
     apply(Status.settings)
@@ -440,8 +412,7 @@ function Status.fillMenu(menu)
     menu:addSubMenu(menu:addOption("Layout"), layoutMenu)
     local statMenu = menu:getNew(menu)
     for _, st in ipairs(Status.stats) do
-        local name = (s.shown[st.id] and "[x] " or "[  ] ") .. st.title
-        statMenu:addOption(name, nil, function() Status.change(function(t) t.shown[st.id] = not t.shown[st.id] or nil end) end)
+        statMenu:addOption(Float.toggleLabel(s.shown[st.id], st.title), nil, function() Status.change(function(t) t.shown[st.id] = not t.shown[st.id] or nil end) end)
     end
     menu:addSubMenu(menu:addOption("Stats"), statMenu)
     menu:addOption(s.hideFine and "Show stats that are fine" or "Hide stats that are fine", nil,
