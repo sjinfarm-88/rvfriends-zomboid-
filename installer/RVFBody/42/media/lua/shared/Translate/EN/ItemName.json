@@ -41,5 +41,13 @@
   "RVFBody.Waybread": "Waybread",
   "RVFBody.ElvenMail": "Moonsteel Mail",
   "RVFBody.ElvenCloak": "Elven Cloak",
-  "RVFBody.ElvenCloakHood": "Elven Cloak (Hood Up)"
+  "RVFBody.ElvenCloakHood": "Elven Cloak (Hood Up)",
+  "RVFBody.ElvenLongswordWood": "Wood Elven Longsword",
+  "RVFBody.ElvenLongswordDark": "Dark Elven Longsword",
+  "RVFBody.ElvenShortswordWood": "Wood Elven Shortsword",
+  "RVFBody.ElvenShortswordDark": "Dark Elven Shortsword",
+  "RVFBody.ElvenDaggerWood": "Wood Elven Dagger",
+  "RVFBody.ElvenDaggerDark": "Dark Elven Dagger",
+  "RVFBody.ElvenGlaiveWood": "Wood Elven Glaive",
+  "RVFBody.ElvenGlaiveDark": "Dark Elven Glaive"
 }

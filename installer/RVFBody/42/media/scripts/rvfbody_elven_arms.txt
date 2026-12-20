@@ -333,6 +333,7 @@ module RVFBody
 
     craftRecipe RVF_ForgeElvenLongsword
     {
+        OnCreate = RVFBody.onElvenForge,
         time = 900,
         SkillRequired = Blacksmith:5,
         NeedToBeLearn = true,
@@ -355,6 +356,7 @@ module RVFBody
 
     craftRecipe RVF_ForgeElvenShortsword
     {
+        OnCreate = RVFBody.onElvenForge,
         time = 700,
         SkillRequired = Blacksmith:4,
         NeedToBeLearn = true,
@@ -377,6 +379,7 @@ module RVFBody
 
     craftRecipe RVF_ForgeElvenDagger
     {
+        OnCreate = RVFBody.onElvenForge,
         time = 500,
         SkillRequired = Blacksmith:3,
         NeedToBeLearn = true,
@@ -399,6 +402,7 @@ module RVFBody
 
     craftRecipe RVF_ForgeElvenGlaive
     {
+        OnCreate = RVFBody.onElvenForge,
         time = 800,
         SkillRequired = Blacksmith:4,
         NeedToBeLearn = true,
@@ -435,6 +439,29 @@ module RVFBody
         outputs
         {
             item 4 RVFBody.Waybread,
+        }
+    }
+
+    craftRecipe RVF_TemperHeirloom
+    {
+        OnTest = RVFBody.isMasterworkPiece,
+        OnCreate = RVFBody.onTemperHeirloom,
+        time = 1500,
+        SkillRequired = Blacksmith:8,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:200,
+        Tags = AdvancedForge,
+        category = Blade,
+        AllowBatchCraft = false,
+        inputs
+        {
+            item 1 [RVFBody.ElvenLongsword;RVFBody.ElvenShortsword;RVFBody.ElvenDagger;RVFBody.ElvenGlaive;RVFBody.ElvenLongswordWood;RVFBody.ElvenShortswordWood;RVFBody.ElvenDaggerWood;RVFBody.ElvenGlaiveWood;RVFBody.ElvenLongswordDark;RVFBody.ElvenShortswordDark;RVFBody.ElvenDaggerDark;RVFBody.ElvenGlaiveDark;RVFBody.ElvenMail] mode:keep,
+            item 12 tags[base:charcoal],
+            item 2 RVFBody.MoonsteelIngot,
+            item 2 tags[base:silverscrap],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
     }
 }

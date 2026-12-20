@@ -70,6 +70,7 @@ module RVFBody
 
     craftRecipe RVF_ForgeElvenMail
     {
+        OnCreate = RVFBody.onElvenForge,
         time = 1200,
         SkillRequired = Blacksmith:4,
         NeedToBeLearn = true,
