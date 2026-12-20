@@ -65,7 +65,7 @@ $OUR_JARS = @{
     'installer\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'f3dbb08eda4dfdd5e0d3434f66553067fc99db4dbb8a2da2817094dabd5d6339'
     'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'b140eea09c33520e84c85af28ce716f46f43d0248ad37b36fdbdc4b598ae4837'
     'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = 'aa62a9470cc459f5fb2683c1ebcfda5f650e95c84871921f7f74cc466e6c9994'
-    'installer\RVFCompat\42\media\java\RVFCompat.jar' = '12b6813f7e7ff2386546c88e25babd907b627c5ff88cceed691dbd6e2b94e81c'
+    'installer\RVFCompat\42\media\java\RVFCompat.jar' = 'e9a5c54459cffb116f3251e817aff56d883d0e21f3bf714811563d7e707c0fed'
     'installer\RVFUI\42\media\java\client\RVFUI.jar' = '01aaf54720c992a1031965a6b46100acdfd5d14d7147085906ff40773d3a9bbb'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -2477,7 +2477,7 @@ if ($HostDesk) {
         $standIns = [ordered]@{
             '100' = @{ Good = @{ '42' = 'id=Good', 'versionMin=42.13' } }
             '101' = @{ Capped = @{ '42' = 'id=Capped', 'versionMax=42.22' } }
-            '102' = @{ BasileDoors3D = @{ '42' = 'id=BasileDoors3D', 'versionMin=42.21', 'versionMax=42.22', 'require=\Good' } }
+            '102' = @{ ViewpointVisualFixes = @{ '42' = 'id=ViewpointVisualFixes', 'versionMin=42.21', 'versionMax=42.22', 'require=\Good' } }
             '103' = @{ NeedsCapped = @{ '42' = 'id=NeedsCapped', 'require=\Capped,\Good' } }
             '104' = @{ NewName = @{ common = 'id=NewName', 'renamedFromId=OldName' } }
             '105' = @{ Dup = @{ '42' = 'id=Dup' } }
@@ -2496,7 +2496,7 @@ if ($HostDesk) {
         Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', '101', 'mods', 'Capped', '42', 'media', 'java', 'Capped.jar') 'stand-in for a jar'
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFCompat', '42', 'mod.info') 'name=RV Friends Compat', 'id=RVFCompat'
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes'
-        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsSPMP.ini') 'Public=false', 'Mods=Good;Capped;BasileDoors3D;NeedsCapped;OldName;Dup;Ghost;BadVer;Future;Layers;LetMeDrive;RVFCompat;RVFFixes', 'WorkshopItems=100;101;102;103;104;105;106;107;108;109;110;111'
+        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsSPMP.ini') 'Public=false', 'Mods=Good;Capped;ViewpointVisualFixes;NeedsCapped;OldName;Dup;Ghost;BadVer;Future;Layers;LetMeDrive;RVFCompat;RVFFixes', 'WorkshopItems=100;101;102;103;104;105;106;107;108;109;110;111'
         Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsFine.ini') 'Mods=Layers;LetMeDrive;RVFFixes', 'WorkshopItems=110;111'
         Put-DeskFile @('home', 'Zomboid', 'version.txt') '42.23.0'
         Put-DeskFile @('Steam Library', 'steamapps', 'common', 'ProjectZomboid', 'projectzomboid.jar') 'stand-in for the game'
@@ -2536,7 +2536,7 @@ if ($HostDesk) {
         Check (Find-Row $rows ('`[warn`] The game skips 4 mods on your list | Capped: it says it stops at 42.22; NeedsCapped: it needs Capped, which the game skips or doesn''t have; ' +
             'BadVer: its versionMin "42.16.+" is not a version the game can read; Future: it needs game 42.24 or newer.')) 'the four mods the game skips, each with its reason, by the game''s own rules: versionMax 42.22 stops before 42.23, a mod is skipped with one it needs, "42.16.+" is no version, and versionMin above the game'
         Check (Find-Row $rows '`[warn`] Two copies of 1 mod are on disk, and one of them doesn''t fit | Dup (the copy in item 106: it says it stops at 42.22.0). *') 'two Workshop items with the same mod id, one of them stopped at 42.22.0 (the case of 12-15)'
-        Check (Find-Row $rows '`[info`] RVFCompat loads 1 mod all the same | BasileDoors3D (it says it stops at 42.22). *') 'a mod stopped at 42.22 that RVFCompat lets load, as it is on the list'
+        Check (Find-Row $rows '`[info`] RVFCompat loads 1 mod all the same | ViewpointVisualFixes (it says it stops at 42.22). *') 'a mod stopped at 42.22 that RVFCompat lets load, as it is on the list'
         Check (Find-Row $rows '`[info`] 1 mod on your list was renamed, and the game follows | OldName (now NewName)') 'a mod whose author renamed it, and that names its old id (renamedFromId)'
         Check (@($rows | Where-Object { $_ -clike '*Layers*' -or $_ -clike '*Good*:*' }).Count -eq 0) 'nothing about the mods that fit: one with version folders (42.23 is read, not 42, 42.13 or 42.30) and one with a versionMin below the game'
         Check (Find-Row $rows '`[warn`] The mod review is due | Last run *. 2 mods on your list changed since then (1 with Java files). It judged game 42.22.2; the game is 42.23.0 now.') 'the mod review is due: two items changed since it ran (one with a jar), and it judged another version of the game'
@@ -2634,7 +2634,7 @@ if ($HostDesk) {
             '[17-12-26 21:10:30.100] LOG  : Mod          f:0 st:1,000> loading RVFFixes.',
             '[17-12-26 21:10:30.200] LOG  : Mod          f:0 st:1,000> loading RVFCompat.',
             '[17-12-26 21:10:30.300] WARN : Mod          f:0 st:1,000> Mod at ZomboidFileSystem.loadModAndRequired> required mod "BadOld" not found.',
-            '[17-12-26 21:10:31.000] LOG  : General      f:0 st:1,001> [RVFCompat] loading BasileDoors3D on 42.23.0 although it says it stops at 42.22',
+            '[17-12-26 21:10:31.000] LOG  : General      f:0 st:1,001> [RVFCompat] loading ViewpointVisualFixes on 42.23.0 although it says it stops at 42.22',
             '[17-12-26 21:15:00.000] ERROR: Network      f:0 st:5,000> GameServer.receivePacket> a stand-in error',
             '[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server',
             '[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish') -join "`r`n") + "`r`n")

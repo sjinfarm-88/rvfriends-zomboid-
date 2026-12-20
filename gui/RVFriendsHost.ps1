@@ -10,7 +10,7 @@ $DESK_KEEP_LOGS_DAYS    = 30
 $DESK_TOP_SOURCES       = 5
 $DESK_SHOW_IDS          = 6
 $DESK_FIRST_MOD_VERSION = 42000000
-$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'BasileDoors3D', 'ViewpointVisualFixes'      # tools\check.ps1: the same as RVFCompat's VersionCaps.MOD_IDS
+$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'ViewpointVisualFixes'                       # tools\check.ps1: the same as RVFCompat's VersionCaps.MOD_IDS
 $DESK_UTF8              = New-Object System.Text.UTF8Encoding $false
 $DESK_INVARIANT         = [Globalization.CultureInfo]::InvariantCulture
 $DESK_EMPTIED_MARK      = '==== RV Friends host desk: the game emptied this log here and wrote it again from the start (it does so past 10,000 KB) ===='
@@ -730,7 +730,7 @@ function Get-DeskDemo {
             (New-DeskRow 'ok' 'Steam has nothing waiting to download' 'For the mods on your server list.'),
             (New-DeskRow 'ok' 'All 472 Workshop items on your list are on disk' ''),
             (New-DeskRow 'info' 'The game skips 1 mod on your list' 'ViewpointVisualFixes: it says it stops at 42.22. The same as at your last game.'),
-            (New-DeskRow 'info' 'RVFCompat loads 1 mod all the same' 'BasileDoors3D (it says it stops at 42.21). Our add-on lets it load on 42.23.0.'),
+            (New-DeskRow 'info' 'RVFCompat loads 1 mod all the same' 'ViewpointCropVisibility (it says it stops at 42.22). Our add-on lets it load on 42.23.0.'),
             (New-DeskRow 'warn' 'The mod review is due' 'Last run Mon 14 Dec, 6:25 PM. 50 mods on your list changed since then (13 with Java files). It judged game 42.22.2; the game is 42.23.0 now.'),
             (New-DeskRow 'ok' 'Our fixes'' hooks still fit' 'The game changed since the review, so all 27 hooks, in 10 mods, were checked again.')) }
     $report = [pscustomobject]@{ session = '20261213-224002'; button = 'Host a game'; started = '2026-12-13T22:40:02'; ended = '2026-12-13T23:01:43'; game_seconds = 1301; reached_world = $true
