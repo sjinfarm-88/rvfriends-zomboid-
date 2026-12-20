@@ -1,4 +1,4 @@
-2026.12.20.52  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
+2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so
   - On foot a route may follow rail lines; in a vehicle it never does, and it prefers wide roads. It steers around your map notes that carry a skull, zombie, fire, bomb or radiation symbol or the words danger, horde or avoid (a switch in the Route menu)
@@ -14,6 +14,19 @@
   - If one of the new map pieces ever hits an error, it switches itself off until the next start and says so once in the log, instead of repeating the error every frame
   - Its small Java part changed (it now also tells the warning arcs how wide the character's sight is), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
   - Routes, strip and arcs have only been tested outside the game so far. PZ3D Minimap and PZ3D GPS stay on the lists until ours have been played
+2026.12.20.53  RVF Script Files 1.1.0 and RVF Log Fixes 1.2.0: the Jeep J10 spare tires come from KI5's own file
+  - The 82 Jeep J10s get their spare tires from KI5's own J10 file again, read by RVF Script Files next to the 84 Jeep XJ's file of the same name. RVF Log Fixes no longer carries a copy of it. Nothing changes in play
+  - RVF Log Fixes writes one line to the game's log when it loads, so a log shows which version ran
+  - RVF Script Files' Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
+  - Slices stay where they are: picking an action no longer reorders the ring. Pins (Shift+click) and hides (Shift+right click) stay; an action you pick often only fills an empty slot, and when the ring is full the wheel tells you to pin it
+  - Esc closes only the wheel; it no longer opens the pause menu as well
+  - On bare ground the wheel shows Walk to, Sit on ground and Search for items, with the whole game menu under Everything here (it used to dump the whole menu, titled Gardening)
+  - Letting go of the key over a raw game menu no longer picks whatever is under the mouse
+  - A click far outside the ring or just beside the search box does nothing; paging with More no longer repeats slices, and the mouse wheel pages back without emptying the ring
+  - The wheel does not open over Viewpoint Interface's hub or the world map
+  - New in Options, Mods, RVF Radial: hold time, centre dead zone, and a button to forget picks, pins and hides
+  - Fixed: after opening the wheel with its key, your next right click no longer gets swallowed
 2026.12.20.47  RVF Body 1.7.0: elven armour rebuilt to the classic look, new battle robe
   - You need this update to join: RVF Body 1.7.0 adds the elven battle robe, so server and players must have the same version
   - Every elven plate piece has a new shape and a new texture: a slim breastplate of narrow lames sweeping to a point under a fanned collar plate, shoulder guards of stacked leaf plates, curved hip plates, slimmer arm and leg plates, and a tall helm with a swept blade crest, cheek guards and a neck guard

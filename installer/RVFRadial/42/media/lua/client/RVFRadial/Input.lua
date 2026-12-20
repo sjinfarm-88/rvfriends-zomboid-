@@ -85,7 +85,7 @@ local lastOpen = -100000
 local SHUT_GAME_MENU_MS = 1000
 
 function Input.open(player, target, cx, cy, holdKey)
-    lastOpen = getTimestampMs()
+    if holdKey == nil or holdKey >= 10000 then lastOpen = getTimestampMs() end
     local ok, page = pcall(R.Gather.page, player, target)
     if not ok then
         R.log("could not build the menu: " .. tostring(page))
@@ -101,14 +101,21 @@ function Input.targetNow(player)
     return Input.mouseTarget(player), getMouseX(), getMouseY()
 end
 
+local function blocked()
+    local ui = ViewpointUI
+    if ui and ui.Hub and ui.Hub.isOpen and ui.Hub.isOpen() then return true end
+    return ISWorldMap_instance ~= nil and ISWorldMap_instance:isVisible()
+end
+
 local function onKey(key)
     if key == 0 or key ~= R.options.key then return end
+    if getTimestampMs() - (R.closedAt or -100000) < 200 then return end
     if R.isOpen() then
         R.close()
         return
     end
     local player = getSpecificPlayer(0)
-    if not ready(player) or getCell():getDrag(0) then return end
+    if not ready(player) or getCell():getDrag(0) or blocked() then return end
     local target, x, y = Input.targetNow(player)
     Input.open(player, target, x, y, key)
 end
@@ -119,12 +126,7 @@ local function onNumber(key)
     if slice < 1 or slice > 10 then return end
     local hotbar = getPlayerHotbar and getPlayerHotbar(R.current.playerNum)
     if hotbar then hotbar.radialWasVisible = true end
-    if slice >= 9 then
-        R.current:nextPage(1)
-    elseif slice <= #R.current:ring() then
-        R.current.clickMode = true
-        R.current:activate(slice)
-    end
+    R.current:numberKey(key)
 end
 
 local function gunInHand(player)
@@ -147,7 +149,7 @@ end
 local function onRightDown(x, y)
     press = nil
     local player = getSpecificPlayer(0)
-    if R.isOpen() or getCell():getDrag(0) then return end
+    if R.isOpen() or getCell():getDrag(0) or blocked() then return end
     if claimsCrosshairClick(player) then
         Input.open(player, Input.crosshairTarget(player), nil, nil, 10001)
         return
