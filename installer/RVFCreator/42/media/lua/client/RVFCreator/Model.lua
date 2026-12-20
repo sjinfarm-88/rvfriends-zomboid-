@@ -6,6 +6,10 @@ C.Model = M
 
 local function screens()
     local ms = MainScreen.instance
+    local coop = CoopCharacterCreation and CoopCharacterCreation.instance
+    if coop and ms.charCreationProfession == coop.charCreationProfession then
+        return coop.charCreationMain, coop.charCreationProfession, ms.desc
+    end
     return ms.charCreationMain, ms.charCreationProfession, ms.desc
 end
 M.screens = screens

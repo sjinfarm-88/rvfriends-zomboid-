@@ -5,7 +5,7 @@ local L = {}
 C.Looks = L
 
 local function main()
-    return MainScreen.instance.charCreationMain
+    return (C.Model.screens())
 end
 
 local function panel()

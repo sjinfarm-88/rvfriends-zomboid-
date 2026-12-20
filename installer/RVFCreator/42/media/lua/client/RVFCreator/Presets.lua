@@ -106,7 +106,6 @@ local function openReader()
         local ok, reader = pcall(store.reader, store, P.FILE)
         if ok and reader then return reader end
     end
-    return getFileReader(P.FILE, true)
 end
 
 local function openWriter()
@@ -115,7 +114,6 @@ local function openWriter()
         local ok, writer = pcall(store.writer, store, P.FILE)
         if ok and writer then return writer end
     end
-    return getFileWriter(P.FILE, true, false)
 end
 
 function P.load()

@@ -314,16 +314,20 @@ function main:spn_update_character_customisation() G.count("spnUpdate") end
 spn:setSelectedFace("Default")
 
 local files = {}
-function getFileWriter(name)
+local fileWriter, fileReader
+function fileWriter(name)
     local buf = {}
     return { write = function(_, t) buf[#buf + 1] = t end, close = function() files[name] = table.concat(buf) end }
 end
-function getFileReader(name)
+function fileReader(name)
     if not files[name] then return nil end
     local lines = {}
     for l in files[name]:gmatch("[^\n]+") do lines[#lines + 1] = l end
     local i = 0
     return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
+function getModStorage()
+    return { reader = function(_, name) return fileReader(name) end, writer = function(_, name) return fileWriter(name) end }
 end
 
 local tickHandlers = {}
@@ -960,5 +964,13 @@ local code = Fc.encode({ face = 5, brows = 0, eyeL = { r = 1, g = 0, b = 0 }, ey
 G.same(code, "5.0.ff0000.0000ff.-", "our face packs into a short code")
 G.same(Fc.decode(code).eyeR.b, 1, "and unpacks again")
 G.check(C.Presets.capture("x").faceKit ~= nil, "saved characters carry our face")
+local coopMain, coopProf = {}, {}
+CoopCharacterCreation = { instance = { charCreationMain = coopMain, charCreationProfession = coopProf } }
+local savedProf = MainScreen.instance.charCreationProfession
+MainScreen.instance.charCreationProfession = coopProf
+G.check(C.Model.screens() == coopMain, "after death the in-game creation screens are used")
+MainScreen.instance.charCreationProfession = savedProf
+G.check(C.Model.screens() == main, "the main menu still uses its own screens")
+CoopCharacterCreation = nil
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
 G.finish()

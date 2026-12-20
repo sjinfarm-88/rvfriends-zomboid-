@@ -1,5 +1,6 @@
 2026.12.20.25  RVF Creator 2.3: easier to use, and our own faces
-  - You need this update to join: RVF Creator 2.3.0 adds new face items, so server and players must have the same version
+  - You need this update to join: RVF Creator 2.3.1 adds new face items, so server and players must have the same version
+  - A new character after death now opens our creator too (it fell back to the game's screens), and gets its starting kit, face and implants
   - The creator's top bar sits below ZombieBuddy's mod list text, so names, points, Undo and Play are readable
   - Clothes: click a part of your figure (head, body, arms, hands, waist, legs, feet) or a part button to see what you can wear there. Slot names are readable, and hidden items like makeup and bandages no longer fill the lists
   - Injuries and implants are picked by clicking spots on your own figure. Each implant says what it does

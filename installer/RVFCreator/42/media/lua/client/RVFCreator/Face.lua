@@ -74,7 +74,7 @@ end
 
 function Fc.clearSpongieFace()
     if not L.available() then return end
-    local menu = MainScreen.instance.charCreationMain.characterCustomisationPanel.faceMenu
+    local menu = C.Model.screens().characterCustomisationPanel.faceMenu
     for _, name in ipairs({ "DefaultFace", "Default" }) do
         if menu.options and menu.options[name] then
             L.setFace(name)
