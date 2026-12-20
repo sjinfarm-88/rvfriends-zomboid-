@@ -47,7 +47,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
-    @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' }
+    @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
+    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on four KI5 vehicles, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
 )
 $RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false

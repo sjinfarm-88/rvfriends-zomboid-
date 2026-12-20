@@ -1,3 +1,10 @@
+2026.12.20.18  RVF Log Fixes: errors the game logs, first batch
+  - You need this update to join: our new mod RVFLogFixes is on the server list, and the app installs it for you
+  - 82 Jeep J10s have their spare tires again: 84 Jeep XJ ships a file with the same name that hid them
+  - The K30 dually's roof spare tire has its model and can be fitted again, the Bronco Ranger gets a spare tire and the 93 Mustang PD (second version) gets its gun rack
+  - 20 vehicle template names other KI5 vehicles asked for now exist, so the game stops logging them
+  - A hosted game stops logging Better Backpack Bottoms errors when someone takes clothes off, and MXMS Road Lib tire errors when a truck loads
+  - Thirteen sandbox labels and tooltips with a per cent sign (Field Medicine, Toyota Tacoma, More Builds and others) no longer trip the game's text formatter
 2026.12.20.17  RVF Body: curved elven weapons, a look for each elven lineage, and quality grades
   - The four elven weapons are redrawn after classic elven arms: a curved single-edged longsword with a hooked guard, a leaf-bladed shortsword with leaf guards, a curved long knife, and a crescent-bladed glaive on a leaf collar, all with etched vine work along the blade
   - Each lineage forges its own look: high elves (and half-elves) silver and gold, wood elves bronze and green, dark elves blackened moonsteel and pale silver
