@@ -1,0 +1,610 @@
+local G = dofile("tools/lua-tests/game.lua")
+local ROOT = "installer/RVFCreator/42/media/lua/client/"
+local SHARED = "installer/RVFCreator/42/media/lua/shared/"
+local SERVER = "installer/RVFCreator/42/media/lua/server/"
+
+local loaded = {}
+function require(name)
+    if loaded[name] then return end
+    loaded[name] = true
+    if name:find("^RVFCreator/") then
+        local f = io.open(ROOT .. name .. ".lua")
+        if f then f:close(); dofile(ROOT .. name .. ".lua") else dofile(SHARED .. name .. ".lua") end
+    end
+end
+
+local Base = { Type = "Base" }
+Base.__index = Base
+function Base:derive(name)
+    local cls = setmetatable({}, self)
+    cls.__index = cls
+    cls.Type = name
+    return cls
+end
+function Base.new(cls, x, y, w, h)
+    local o = setmetatable({}, cls)
+    o.x, o.y, o.width, o.height, o.visible, o.children = x or 0, y or 0, w or 0, h or 0, true, {}
+    return o
+end
+function Base:initialise() end
+function Base:instantiate() self.javaObject = {}; if self.createChildren then self:createChildren() end end
+function Base:addChild(c) c.parent = self; table.insert(self.children, c) end
+function Base:removeChild(c)
+    for i = #self.children, 1, -1 do if self.children[i] == c then table.remove(self.children, i) end end
+end
+for _, k in ipairs({ "X", "Y", "Width", "Height" }) do
+    Base["set" .. k] = function(self, v) self[k == "X" and "x" or k == "Y" and "y" or k:lower()] = v end
+    Base["get" .. k] = function(self) return self[k == "X" and "x" or k == "Y" and "y" or k:lower()] end
+end
+function Base:setVisible(v) self.visible = v end
+function Base:getIsVisible() return self.visible end
+function Base:getMouseX() return G.mouseX or 0 end
+function Base:getMouseY() return G.mouseY or 0 end
+function Base:bringToTop() end
+function Base:setAnchorRight() end
+function Base:setAnchorBottom() end
+function Base:onResize() end
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect" }) do
+    Base[f] = function() end
+end
+function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
+Base.drawTextRight = Base.drawText
+Base.drawTextCentre = Base.drawText
+ISUIElement = Base
+ISPanel = Base:derive("ISPanel")
+ISPanelJoypad = Base:derive("ISPanelJoypad")
+ISTextEntryBox = Base:derive("ISTextEntryBox")
+function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y, w, h); o.text = text; return o end
+function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:setText(t) self.text = t end
+function ISTextEntryBox:getText() return self.text end
+function ISTextEntryBox:getInternalText() return self.text end
+ISUI3DModel = Base:derive("ISUI3DModel")
+for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset" }) do ISUI3DModel[f] = function() end end
+function ISUI3DModel:setDirection(d) self.dir = d end
+function ISUI3DModel:getDirection() return self.dir end
+function ISUI3DModel:setSurvivorDesc(d) G.count("avatar") end
+local function dir(n) return { n = n, RotLeft = function(s) return dir(s.n + 1) end, RotRight = function(s) return dir(s.n - 1) end } end
+IsoDirections = { S = dir(0) }
+
+UIFont = { Small = "S", Medium = "M", Large = "L" }
+Keyboard = { KEY_ESCAPE = 1 }
+function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
+function getTimestampMs() return 1000 end
+function getTextOrNull() return nil end
+function getSoundManager() return { playUISound = function() end } end
+local optionValue = true
+PZAPI = { ModOptions = {
+    create = function() return { addTickBox = function() end } end,
+    getOptions = function() return { getOption = function() return { getValue = function() return optionValue end } end } end,
+} }
+
+local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+
+local traits, byType = {}, {}
+local function trait(id, cost, opts)
+    opts = opts or {}
+    local def = { id = id, type = { id = id }, cost = cost, free = opts.free or false, excl = opts.excl or {}, granted = opts.granted or {}, mpOff = opts.mpOff }
+    function def:getType() return self.type end
+    function def:getLabel() return self.id end
+    function def:getCost() return self.cost end
+    function def:isFree() return self.free end
+    function def:getDescription() return self.id .. " desc" end
+    function def:getTexture() return nil end
+    function def:isDisabledInMultiplayer() return self.mpOff == true end
+    function def:isMutuallyExclusive(o) for _, x in ipairs(self.excl) do if x == o.id then return true end end return false end
+    function def:getGrantedTraits()
+        local out = {}
+        for _, g in ipairs(self.granted) do out[#out + 1] = byType[g].type end
+        return list(out)
+    end
+    traits[#traits + 1] = def
+    byType[id] = def
+    return def
+end
+trait("keenhearing", 6, { excl = { "deaf", "rvfbody:highelf", "rvfbody:woodelf" } })
+trait("deaf", -12, { excl = { "keenhearing" } })
+trait("strong", 10)
+trait("smoker", -2)
+trait("nightowl", 2, { mpOff = true })
+trait("nightvision", 0, { free = true })
+trait("rvfbody:highelf", 7, { excl = { "keenhearing", "rvfbody:woodelf" }, granted = { "nightvision" } })
+trait("rvfbody:woodelf", 6, { excl = { "keenhearing", "rvfbody:highelf" }, granted = { "nightvision" } })
+local function typeDef(t) for _, d in ipairs(traits) do if d.type == t then return d end end end
+
+CharacterTraitDefinition = {
+    getTraits = function() return list(traits) end,
+    getCharacterTraitDefinition = function(t) return typeDef(t) end,
+}
+local function prof(id, cost)
+    local p = { id = id, type = { id = id } }
+    function p:getType() return self.type end
+    function p:getUIName() return self.id end
+    function p:getCost() return cost end
+    function p:getDescription() return id .. " job" end
+    function p:getTexture() return nil end
+    return p
+end
+CharacterProfession = { UNEMPLOYED = nil }
+local profs = { prof("unemployed", 8), prof("nomad", 2), prof("doctor", -2) }
+CharacterProfession.UNEMPLOYED = profs[1].type
+CharacterProfessionDefinition = { getProfessions = function() return list(profs) end }
+
+RVFBody = {
+    trait = function(id) return byType[id].type end,
+    lineages = function()
+        return {
+            { id = "human", cost = 0, implants = true, nameKey = "UI_rvfbody_lineage_human" },
+            { id = "highelf", trait = "rvfbody:highelf", cost = 7, implants = false, paths = { "loremaster" }, nameKey = "UI_rvfbody_lineage_highelf", bornKey = "b", drawbackKey = "d" },
+            { id = "woodelf", trait = "rvfbody:woodelf", cost = 6, implants = false, paths = {}, nameKey = "UI_rvfbody_lineage_woodelf" },
+        }
+    end,
+}
+
+local desc = { female = false, first = "Ash", last = "Rowe", hair = "Short", beard = "" }
+local hv = { skin = 0, bodyHair = -1, visuals = {} }
+function hv:getSkinTextureIndex() return self.skin end
+function hv:getHairModel() return desc.hair end
+function hv:getBeardModel() return desc.beard end
+function hv:setHairModel(id) desc.hair = id end
+function hv:setBeardModel(id) desc.beard = id end
+function hv:getHairColor() return { getRedFloat = function() return 0.1 end, getGreenFloat = function() return 0.1 end, getBlueFloat = function() return 0.1 end } end
+function hv:getBodyHairIndex() return self.bodyHair end
+function hv:hasBodyVisualFromItemType(t) return self.visuals[t] == true end
+function desc:getHumanVisual() return hv end
+function desc:isFemale() return self.female end
+function desc:setForename(v) self.first = v end
+function desc:setSurname(v) self.last = v end
+function desc:getForename() return self.first end
+function desc:getSurname() return self.last end
+function desc:getCommonHairColor()
+    return list({ { getRedFloat = function() return 0.2 end, getGreenFloat = function() return 0.1 end, getBlueFloat = function() return 0.05 end } })
+end
+
+local function combo(opts)
+    local c = { options = {}, selected = 1 }
+    for _, o in ipairs(opts) do c.options[#c.options + 1] = { text = o[1], data = o[2] } end
+    function c:getOptionData(i) return self.options[i] and self.options[i].data end
+    return c
+end
+local main = setmetatable({ visible = false }, { __index = ISPanelJoypad })
+main.forenameEntry = ISTextEntryBox:new("Ash", 0, 0, 1, 1)
+main.surnameEntry = ISTextEntryBox:new("Rowe", 0, 0, 1, 1)
+main.genderCombo = combo({ { "F" }, { "M" } })
+main.voiceTypeCombo = combo({ { "Voice A", "a" }, { "Voice B", "b" } })
+main.voicePitchSlider = { v = 0, setCurrentValue = function(s, v) s.v = v end, getCurrentValue = function(s) return s.v end }
+main.hairTypeCombo = combo({ { "Bald", "" }, { "Short", "Short" }, { "Long", "Long" } })
+main.skinColors = { { r = 1, g = 0.9, b = 0.7 }, { r = 0.5, g = 0.4, b = 0.3 } }
+main.colorPickerSkin = {}
+function main:setVisible(v) G.count("mainSetVisible" .. tostring(v)); self.visible = v end
+function main:onGenderSelected(c) desc.female = c.selected == 1; G.count("gender") end
+function main:onHairTypeSelected(c) desc.hair = c:getOptionData(c.selected) end
+function main:onSkinColorPicked() hv.skin = self.colorPickerSkin.index - 1 end
+function main:onHairColorPicked(c) G.hairColor = c end
+function main:onVoiceTypeSelected() G.count("voice") end
+function main:onShavedHairSelected(_, v) G.shaved = v end
+function main:onChestHairSelected() end
+function main:onBeardStubbleSelected() end
+function main:onRandomCharacter() G.count("random") end
+function main:onOptionMouseDown(b) G.count("main" .. b.internal) end
+
+local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = {} }, { __index = ISPanelJoypad })
+pr.listboxTraitSelected = { items = {} }
+pr.listboxProf = { items = {} }
+function pr:isTraitEnabled() return true end
+function pr:PointToSpend() return self.pointToSpend + self.cost + 4 end
+function pr:checkXPBoost() end
+function pr:addTrait(def)
+    self.pointToSpend = self.pointToSpend - def:getCost()
+    table.insert(self.listboxTraitSelected.items, { item = def })
+    for _, g in ipairs(def.granted) do table.insert(self.listboxTraitSelected.items, { item = byType[g] }) end
+end
+function pr:removeTrait(i)
+    local def = self.listboxTraitSelected.items[i].item
+    table.remove(self.listboxTraitSelected.items, i)
+    self.pointToSpend = self.pointToSpend + def:getCost()
+    for _, g in ipairs(def.granted) do
+        for j = #self.listboxTraitSelected.items, 1, -1 do
+            if self.listboxTraitSelected.items[j].item.id == g then table.remove(self.listboxTraitSelected.items, j) end
+        end
+    end
+end
+function pr:onSelectProf(p) self.profession = p; self.cost = p:getCost() end
+function pr:onOptionMouseDown(b) G.count("prof" .. b.internal) end
+
+CharacterCreationProfession = {}
+function CharacterCreationProfession.setVisible(self, v) G.count("vanillaShown" .. tostring(v)); self.visible = v end
+ISPanelJoypad.setVisible = function(self, v) self.visible = v end
+
+MainScreen = { instance = ISPanel:new(0, 0, 1920, 1080) }
+MainScreen.instance.charCreationMain = main
+MainScreen.instance.charCreationProfession = pr
+MainScreen.instance.desc = desc
+function getAllHairStyles() return list({ "", "Short", "Long" }) end
+function getAllBeardStyles() return list({ "", "Full" }) end
+function getHairStylesInstance()
+    local style = { isNoChoose = function() return false end }
+    return { FindFemaleStyle = function() return style end, FindMaleStyle = function() return style end }
+end
+SurvivorFactory = { randomName = function(d) d.first, d.last = "Sam", "Lee" end }
+
+ResourceLocation = { of = function(s) return s end }
+ItemBodyLocation = { get = function(s) return s end }
+local worn = {}
+local function clothing(fullType, name, tint, textures)
+    local visual = { tint = { r = 0.5, g = 0.5, b = 0.5 }, choice = 0 }
+    function visual:getTint() local t = self.tint; return { getRedFloat = function() return t.r end, getGreenFloat = function() return t.g end, getBlueFloat = function() return t.b end } end
+    function visual:getTextureChoice() return self.choice end
+    function visual:setTextureChoice(i) self.choice = i end
+    function visual:getBaseTexture() return self.choice end
+    function visual:setBaseTexture(i) self.choice = i end
+    local ci = {}
+    function ci:getAllowRandomTint() return tint end
+    function ci:hasModel() return true end
+    function ci:getTextureChoices() return list(textures or {}) end
+    function ci:getBaseTextures() return list({}) end
+    local item = { visual = visual }
+    function item:getFullType() return fullType end
+    function item:getDisplayName() return name end
+    function item:getClothingItem() return ci end
+    function item:getVisual() return self.visual end
+    return item
+end
+local catalogue = { ["Base.Tshirt"] = { "T-shirt", true, { "a", "b", "c" } }, ["Base.Hoodie"] = { "Hoodie", false } }
+function desc:getWornItem(loc) return worn[loc] end
+function desc:setWornItem(loc, item) worn[loc] = item end
+main.clothingCombo = { TShirt = combo({ { "None" }, { "T-shirt", "Base.Tshirt" }, { "Hoodie", "Base.Hoodie" } }), Hat = combo({ { "None" } }) }
+main.clothingTextureCombo = { TShirt = combo({ { "1", "a" }, { "2", "b" }, { "3", "c" } }) }
+main.clothingColorBtn = { TShirt = {} }
+main.outfitCombo = combo({ { "Casual", "Casual" }, { "Formal", "Formal" } })
+function main:onClothingComboSelected(c, loc)
+    local t = c:getOptionData(c.selected)
+    worn[loc] = t and clothing(t, catalogue[t][1], catalogue[t][2], catalogue[t][3]) or nil
+end
+function main:onClothingColorPicked(color, _, loc) if worn[loc] then worn[loc].visual.tint = { r = color.r, g = color.g, b = color.b } end end
+function main:onClothingTextureComboSelected(c, loc) if worn[loc] then worn[loc].visual.choice = c.selected - 1 end end
+function main:onOutfitSelected(c) G.count("outfit" .. tostring(c:getOptionData(c.selected))) end
+function main:onRandomizeOutfitClicked() G.count("randomOutfit") end
+
+local function menu(opts, isFace)
+    local m = { options = opts, selectedOptions = {}, isFacePanel = isFace }
+    function m:setSelectedOption(n) if self.isFacePanel then self.selectedOptions = {} end self.selectedOptions[n] = true end
+    function m:removeSelectedOption(n) self.selectedOptions[n] = nil end
+    function m:getSelectedOption() for n in pairs(self.selectedOptions) do return self.options[n] end end
+    return m
+end
+local spn = {
+    faceMenu = menu({ Default = { name = "Default", display = "Default", sort = "a" }, Scar = { name = "Scar", display = "Scarred", sort = "b" },
+        Hidden = { name = "Hidden", display = "Hidden", locked = true } }, true),
+    bodyDetailMenu = menu({ Freckles = { name = "Freckles", display = "Freckles" }, ElfMark = { name = "ElfMark", display = "Elf marking" } }, false),
+}
+function spn:setSelectedFace(n) self.faceMenu:setSelectedOption(n) end
+function spn:setSelectedBodyDetails(names) self.bodyDetailMenu.selectedOptions = {}; for _, n in ipairs(names) do self.bodyDetailMenu.selectedOptions[n] = true end end
+main.characterCustomisationPanel = spn
+function main:spn_update_character_customisation() G.count("spnUpdate") end
+spn:setSelectedFace("Default")
+
+local files = {}
+function getFileWriter(name)
+    local buf = {}
+    return { write = function(_, t) buf[#buf + 1] = t end, close = function() files[name] = table.concat(buf) end }
+end
+function getFileReader(name)
+    if not files[name] then return nil end
+    local lines = {}
+    for l in files[name]:gmatch("[^\n]+") do lines[#lines + 1] = l end
+    local i = 0
+    return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
+
+local tickHandlers = {}
+rawset(Events, "OnTick", { Add = function(h) tickHandlers[#tickHandlers + 1] = h end,
+    Remove = function(h) for i = #tickHandlers, 1, -1 do if tickHandlers[i] == h then table.remove(tickHandlers, i) end end end })
+local function tick(n) for _ = 1, n do for _, h in ipairs({ unpack(tickHandlers) }) do h() end end end
+Perks = { Fitness = "Fitness", Strength = "Strength" }
+pr.listboxXpBoost = { items = { { text = "Fitness", item = { perk = "Fitness", level = 5 } }, { text = "Strength", item = { perk = "Strength", level = 3 } } } }
+RVFBody.implants = {
+    ["RVFBody.OpticImplant"] = { item = "RVFBody.OpticImplant", slot = "eyes", load = 4, kind = "cyber" },
+    ["RVFBody.EyeGraft"] = { item = "RVFBody.EyeGraft", slot = "eyes", load = 1, kind = "bio" },
+    ["RVFBody.HeartImplant"] = { item = "RVFBody.HeartImplant", slot = "heart", load = 6, kind = "cyber" },
+    ["RVFBody.SpinalImplant"] = { item = "RVFBody.SpinalImplant", slot = "spine", load = 5, kind = "cyber" },
+    ["RVFBody.LiverImplant"] = { item = "RVFBody.LiverImplant", slot = "liver", load = 4, kind = "cyber" },
+    ["RVFBody.LungImplant"] = { item = "RVFBody.LungImplant", slot = "lungs", load = 4, kind = "cyber" },
+}
+RVFBody.canStartWith = function(h, t) return RVFBody.implants[t] ~= nil and (h == "human" or h == "halfelf") end
+function getItemNameFromFullType(t) return (t:gsub("^.-%\.", "")) end
+local scripts = {}
+local function script(fullType, name, weight, hidden)
+    local sc = { fullType = fullType, name = name, weight = weight, hidden = hidden }
+    function sc:getFullName() return self.fullType end
+    function sc:getDisplayName() return self.name end
+    function sc:getActualWeight() return self.weight end
+    function sc:isHidden() return self.hidden == true end
+    function sc:getObsolete() return false end
+    scripts[#scripts + 1] = sc
+    scripts[fullType] = sc
+end
+script("Base.Lighter", "Lighter", 0.1)
+script("Base.Matches", "Matchbox", 0.1)
+script("Base.Axe", "Axe", 3)
+script("Base.SecretLighter", "Lighter (dev)", 0.1, true)
+function getScriptManager()
+    return { getAllItems = function() return list(scripts) end, FindItem = function(_, t) return scripts[t] end }
+end
+local MAXPART = 17
+local partNames = { [0] = "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "Torso_Lower", "Head", "Neck", "Groin",
+    "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }
+BodyPartType = { MAX = { MAX = true } }
+function BodyPartType.ToIndex(t) return t.MAX and MAXPART or t.index end
+function BodyPartType.FromIndex(i) return { index = i } end
+function BodyPartType.ToString(t) return partNames[t.index] end
+function BodyPartType.getDisplayName(t) return partNames[t.index] end
+function ZombRandFloat(a) return a end
+local sent = {}
+function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
+
+dofile(ROOT .. "RVFCreator/Core.lua")
+dofile(ROOT .. "RVFCreator/Draw.lua")
+dofile(ROOT .. "RVFCreator/Model.lua")
+dofile(ROOT .. "RVFCreator/Sections.lua")
+dofile(ROOT .. "RVFCreator/Screen.lua")
+G.fire("OnGameBoot")
+local C, M = RVFCreator, RVFCreator.Model
+pr:onSelectProf(profs[1])
+
+CharacterCreationProfession.setVisible(pr, true, nil)
+local S = C.Screen.instance
+G.check(S ~= nil, "opening the job screen opens RVF Creator instead")
+G.check(pr.visible == false, "the game's job screen stays hidden underneath")
+G.same(G.calls["mainSetVisibletrue"], 1, "the game's look screen is prepared once (outfit, Spongie's refresh)")
+G.check(main.visible == false, "the game's look screen stays hidden too")
+G.check(S.parent == MainScreen.instance, "RVF Creator sits on the main screen")
+
+S:close()
+CharacterCreationProfession.setVisible(pr, true, { joypad = 1 })
+G.check(C.Screen.instance == nil and pr.visible == true, "a controller player gets the game's screens")
+optionValue = false
+CharacterCreationProfession.setVisible(pr, true, nil)
+G.check(C.Screen.instance == nil, "with the option off the game's screens show")
+optionValue = true
+local other = setmetatable({}, { __index = ISPanelJoypad })
+CharacterCreationProfession.setVisible(other, true, nil)
+G.check(C.Screen.instance == nil, "split-screen co-op creation is left alone")
+
+CharacterCreationProfession.setVisible(pr, true, nil)
+S = C.Screen.instance
+
+local list = M.heritages()
+G.same(#list, 3, "heritages come from RVFBody.lineages")
+G.same(M.heritage().id, "human", "a new character starts human")
+M.setHeritage(list[3])
+G.same(M.heritage().id, "woodelf", "picking Wood elf adds its trait")
+G.check(M.hasTrait(byType["nightvision"]), "the lineage's gifts come with it")
+M.setHeritage(list[2])
+G.same(M.heritage().id, "highelf", "switching lineage swaps the trait")
+G.check(not M.hasTrait(byType["rvfbody:woodelf"]), "the old lineage is gone")
+G.same(M.points(), 4 + 8 - 7, "points follow the lineage cost")
+M.setHeritage(list[1])
+G.same(#M.selectedTraits(), 0, "human takes the lineage away again")
+
+M.addTrait(byType["keenhearing"])
+local ok = M.setHeritage(list[3])
+G.check(ok and not M.hasTrait(byType["keenhearing"]), "picking an elf swaps out a clashing trait the player chose")
+
+local good = M.traits(true)
+local names = {}
+for _, t in ipairs(good) do names[#names + 1] = t.def.id end
+G.check(not table.concat(names, ","):find("rvfbody"), "lineage traits stay out of the trait lists")
+G.check(table.concat(names, ","):find("nightowl") ~= nil, "single player shows every trait")
+G.client = true
+names = {}
+for _, t in ipairs(M.traits(true)) do names[#names + 1] = t.def.id end
+G.check(table.concat(names, ","):find("nightowl") == nil, "multiplayer hides traits disabled there")
+G.client = false
+G.same(M.traits(false, "smo")[1].def.id, "smoker", "trait search")
+
+M.addTrait(byType["strong"])
+G.check(M.points() < 0 and not M.canPlay(), "over budget blocks Play")
+S:play()
+G.same(G.calls["mainNEXT"], nil, "Play does nothing while over budget")
+M.removeTrait(byType["strong"])
+
+M.setProfession(profs[2])
+G.same(pr.profession, profs[2], "the job goes through the game's own selector")
+local jobs = M.professions()
+G.same(jobs[1], profs[1], "Unemployed is listed first")
+
+M.setFemale(true)
+G.check(desc.female and G.calls.gender == 1, "gender goes through the game's handler")
+M.setFemale(true)
+G.same(G.calls.gender, 1, "picking the same gender twice does nothing")
+M.setHair("Long")
+G.same(desc.hair, "Long", "hair goes through the game's combo")
+main.hairTypeCombo = nil
+M.setHair("Short")
+G.same(desc.hair, "Short", "hair is set directly when another mod took the combo away")
+M.setSkin(2)
+G.same(hv.skin, 1, "skin tone goes through the game's picker")
+M.setVoice(2, 30)
+G.check(main.voiceTypeCombo.selected == 2 and main.voicePitchSlider.v == 30, "voice and pitch are set on the game's controls")
+
+local Lk = C.Looks
+G.check(Lk.available(), "Spongie's faces are found on the game's look screen")
+local faceNames = {}
+for _, f in ipairs(Lk.faces()) do faceNames[#faceNames + 1] = f.name end
+G.same(table.concat(faceNames, ","), "Default,Scar", "faces are sorted and locked ones stay hidden")
+Lk.setFace("Scar")
+G.same(Lk.state().face, "Scar", "picking a face goes through Spongie's panel")
+Lk.toggleDetail("ElfMark")
+Lk.toggleDetail("Freckles")
+Lk.toggleDetail("Freckles")
+G.same(table.concat(Lk.state().details, ","), "ElfMark", "markings toggle on and off")
+
+local slots = M.clothingSlots()
+G.same(#slots, 1, "slots with only 'None' are left out")
+M.setClothing("TShirt", 2)
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Tshirt", "clothes go through the game's combo")
+G.check(M.canTint("TShirt"), "a tintable item offers colours")
+M.setTint("TShirt", { r = 0.9, g = 0.1, b = 0.2 })
+G.same(M.wornAt("TShirt").visual.tint.r, 0.9, "tint goes through the game's colour handler")
+M.setTexture("TShirt", 2)
+local count, current = M.textureChoices("TShirt")
+G.check(count == 3 and current == 2, "texture choice goes through the game's combo")
+M.setOutfit(2)
+G.same(G.calls["outfitFormal"], 1, "outfits go through the game's handler")
+
+local P = C.Presets
+G.check(P.save("Ash Rowe"), "a preset saves")
+G.same(#P.load(), 1, "and loads back")
+local saved = P.load()[1]
+G.same(saved.face, "Scar", "the preset keeps the face")
+G.same(saved.details, "ElfMark", "the preset keeps markings")
+G.check(saved.clothes:find("Base.Tshirt", 1, true) ~= nil, "the preset keeps clothes")
+G.same(P.decode(P.encode(saved)).clothes, saved.clothes, "encode and decode round-trip")
+M.setClothing("TShirt", 1)
+Lk.setFace("Default")
+M.setHair("Long")
+local skipped = P.apply(saved)
+G.same(#skipped, 0, "loading the preset skips nothing")
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Tshirt", "loading puts the clothes back")
+G.same(M.wornAt("TShirt").visual.tint.r, 0.9, "loading puts the tint back")
+G.same(Lk.state().face, "Scar", "loading puts the face back")
+G.same(desc.hair, "Short", "loading puts the hair back")
+saved.clothes = "TShirt~Mod.Gone~0~1~1~1"
+G.same(P.apply(saved)[1], "Mod.Gone", "clothes from a missing mod are reported, not fatal")
+P.save("Second")
+P.delete("Ash Rowe")
+G.same(#P.load(), 1, "a preset deletes")
+
+local St = C.Start
+M.setHeritage(M.heritages()[1])
+pr.pointToSpend = pr.pointToSpend + 30
+G.same(St.capacity(), 16, "body capacity is 2 x (Fitness + Strength) from the job and traits")
+local before = M.points()
+G.check(St.toggleImplant("RVFBody.OpticImplant"), "an implant can be picked")
+G.same(M.points(), before - 4, "an implant costs its load in points")
+St.toggleImplant("RVFBody.EyeGraft")
+G.check(not St.choice.implants["RVFBody.OpticImplant"] and St.choice.implants["RVFBody.EyeGraft"], "one implant per slot: the new one replaces the old")
+St.toggleImplant("RVFBody.HeartImplant"); St.toggleImplant("RVFBody.SpinalImplant"); St.toggleImplant("RVFBody.LiverImplant")
+local ok, why = St.toggleImplant("RVFBody.LungImplant")
+G.check(not ok and why == "capacity", "implants stop at body capacity")
+M.setHeritage(M.heritages()[3])
+G.same(St.implantCost(), 0, "an elf has no implant cost")
+G.same(#St.implants(), 0, "and no implants to pick")
+M.setHeritage(M.heritages()[1])
+G.same(St.implantCost(), 16, "back to human, the picks return")
+
+St.toggleInjury(1, "cut"); St.toggleInjury(1, "bandage")
+St.toggleInjury(13, "fracture"); St.toggleInjury(13, "splint")
+St.toggleInjury(8, "stitch")
+G.same(St.choice.injuries[8], nil, "stitches need a deep wound first")
+St.toggleInjury(5, "scratch"); St.toggleInjury(5, "scratch")
+G.same(St.injuredCount(), 2, "toggling a wound off clears the part")
+G.same(#St.searchItems("l"), 0, "item search waits for two letters")
+local found = St.searchItems("li")
+G.check(#found == 1 and found[1].type == "Base.Lighter", "pocket search finds small items only, not hidden or heavy ones")
+G.check(St.addPocket("Base.Lighter", 1) and St.addPocket("Base.Matches", 1), "items go in the pockets")
+G.check(not St.addPocket("Base.Axe", 1), "a heavy item is refused")
+for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
+G.check(math.abs(St.pocketWeight() - 1.0) < 0.001, "pockets stop at the weight limit")
+St.choice.mood = "tired"
+
+for _, section in ipairs(C.Sections.list) do
+    S:select(section)
+    local okDraw, err = pcall(function() S:prerender(); S:render() end)
+    G.check(okDraw, "section " .. section.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
+    G.check(#S.rows > 0, "section " .. section.id .. " has rows")
+end
+
+for _, section in ipairs(C.Sections.list) do
+    if section.id == "clothes" then
+        S:select(section)
+        S.clothingSlot = "TShirt"
+        S:rebuild()
+        local okSlot = pcall(function() S:prerender(); S:render() end)
+        G.check(okSlot and #S.rows > 3, "one clothing slot's items, colours and textures draw")
+    end
+end
+
+S:select(C.Sections.list[1])
+local lx, ly = S:listArea()
+local before = M.heritage().id
+G.mouseX, G.mouseY = lx + 5, ly + 5
+S:onMouseDown(lx + 5, ly + 5)
+G.same(M.heritage().id, "human", "clicking the first card picks Human (was " .. before .. ")")
+
+S.firstBox:setText("Robin")
+S:play()
+G.same(desc.first, "Robin", "the typed name reaches the character")
+G.same(G.calls["mainNEXT"], 1, "Play runs the game's own start once")
+G.check(C.Screen.instance == nil, "RVF Creator closes on Play")
+
+CharacterCreationProfession.setVisible(pr, true, nil)
+C.Screen.instance:back()
+G.same(G.calls["profBACK"], 1, "Back goes through the game's own back button")
+
+G.same(#sent, 0, "nothing is sent before the game starts")
+local bodyParts = {}
+local function bodyPart(i)
+    local p = { i = i, flags = {} }
+    for _, m in ipairs({ "setScratched", "setCut", "setDeepWounded", "setDeepWoundTime", "setBurned", "setFractureTime", "setStitched", "setStitchTime",
+        "setSplint", "setSplintItem", "setBandaged", "setBleeding", "setBleedingTime" }) do
+        p[m] = function(self, ...) self.flags[m] = { ... } end
+    end
+    function p:HasInjury() return self.flags.setCut ~= nil or self.flags.setScratched ~= nil end
+    function p:getFractureTime() return self.flags.setFractureTime and self.flags.setFractureTime[1] or 0 end
+    function p:bandaged() return self.flags.setBandaged ~= nil end
+    function p:getBurnTime() return 0 end
+    return p
+end
+for i = 0, MAXPART - 1 do bodyParts[i] = bodyPart(i) end
+local statsSet = {}
+local function statDef(lo, hi) return { getMinimumValue = function() return lo end, getMaximumValue = function() return hi end, lo = lo } end
+CharacterStat = { FATIGUE = statDef(0, 1), ENDURANCE = statDef(0, 1), HUNGER = statDef(0, 1), THIRST = statDef(0, 1), UNHAPPINESS = statDef(0, 100), BOREDOM = statDef(0, 100), STRESS = statDef(0, 1) }
+local inventory = {}
+local playerMD = {}
+local player = {
+    getHoursSurvived = function() return 0 end,
+    getModData = function() return playerMD end,
+    isAlive = function() return true end,
+    getBodyDamage = function() return { getBodyPart = function(_, t) return bodyParts[t.index] end } end,
+    getStats = function() return { set = function(_, st, v) statsSet[st] = v end } end,
+    getInventory = function() return { AddItem = function(_, t) inventory[#inventory + 1] = t; return { type = t } end } end,
+}
+G.players[1] = player
+G.fire("OnGameStart")
+tick(St.WAIT_TICKS - 1)
+G.same(#sent, 0, "the kit waits a moment after the game starts")
+tick(1)
+G.check(#sent == 2 and sent[1].command == "startKit" and sent[2].module == "RVFBody" and sent[2].command == "startImplants", "then sends the kit and the implants once")
+G.same(#sent[2].args.types, 4, "all four picked implants are asked for")
+tick(200)
+G.same(#sent, 2, "nothing is sent twice")
+
+dofile(SERVER .. "RVFCreator_Server.lua")
+G.fire("OnClientCommand", "RVFCreator", "startKit", player, sent[1].args)
+G.check(bodyParts[1].flags.setCut and bodyParts[1].flags.setCut[2] == true, "the server cuts the right hand, without infection")
+G.same(bodyParts[1].flags.setBandaged[4], "Base.Bandage", "the bandage is a real bandage item, so taking it off gives it back")
+G.check(bodyParts[13].flags.setFractureTime and bodyParts[13].flags.setSplint, "the left shin is fractured and splinted")
+G.same(bodyParts[13].flags.setSplintItem[1], "Base.Splint", "with a splint item")
+G.same(statsSet[CharacterStat.FATIGUE], 0.6, "mood sets fatigue as a share of its range")
+G.same(#inventory, 10, "pockets are filled on the server")
+bodyParts[1].flags = {}
+G.fire("OnClientCommand", "RVFCreator", "startKit", player, sent[1].args)
+G.check(bodyParts[1].flags.setCut == nil, "a second request is ignored")
+G.fire("EveryOneMinute")
+G.fire("EveryOneMinute")
+G.check(bodyParts[1].flags.setCut ~= nil, "wounds the game wiped at spawn are put back")
+local fractureCalls = bodyParts[13].flags.setFractureTime
+G.fire("EveryOneMinute"); G.fire("EveryOneMinute")
+G.check(bodyParts[13].flags.setFractureTime == fractureCalls, "wounds still there aren't doubled")
+
+local wireParts = {}
+for i = 0, MAXPART - 1 do wireParts[i] = bodyPart(i) end
+playerMD = {}
+local K = C.Kit
+K.applyInjuries({ getBodyDamage = function() return { getBodyPart = function(_, t) return wireParts[t.index] end } end },
+    { ["99"] = { cut = true }, ["8"] = { fracture = true, splint = true }, x = { cut = true } })
+G.check(wireParts[8].flags.setFractureTime and not wireParts[8].flags.setSplint, "no splint on the head, and bad part numbers are ignored")
+G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
+G.finish()
