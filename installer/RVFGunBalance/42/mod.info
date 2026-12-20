@@ -1,7 +1,0 @@
-name=RVF Gun Balance
-id=RVFGunBalance
-description=Makes Goldman's Fallout Firearms fit in with Guns of Marz and Guns of Tien. 1) Fallout guns and magazines load Guns of Marz ammunition of their calibre (5.56, 7.62x51, 9mm, .45, .44, .357, 12 gauge), which is what the world gives once Marz swaps the game's own rounds; Fallout's .45-70 and Marz's .45-70 share one another's rounds. 2) Fallout guns no longer go straight into the loot lists (police and gun store ammo shelves included) as ranged loot: they spawn through Guns of Marz's gun spawners as kits with their magazines and ammo, like Marz's own guns, so Marz's Loot Multiplier and Guns of Tien's One Gun Pool, Extend Loot Areas and Gun Loot (%) treat them like any other gun. Loose Fallout magazines no longer spawn (they can still be crafted); loose 10mm boxes come beside 9mm boxes and .50 MG boxes beside .308 boxes in army lists, at a fifth of their weight. Without Fallout Firearms or Guns of Marz it does nothing.
-author=RVFriends (built by Claude)
-modversion=1.0.1
-versionMin=42.22
-loadModAfter=GunsOfMarz,GoMExtensionGunsOfTien,goldsfalloutfirearms

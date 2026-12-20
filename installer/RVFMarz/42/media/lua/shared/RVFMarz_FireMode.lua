@@ -14,4 +14,4 @@ for i = 0, all:size() - 1 do
         end
     end
 end
-print("[RVFGunTooltips] fire mode Single given to guns that had none: " .. given)
+print("[RVFMarz] fire mode Single given to guns that had none: " .. given)
