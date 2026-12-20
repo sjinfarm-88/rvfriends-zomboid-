@@ -456,6 +456,8 @@ fire("EveryOneMinute")
 check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn == 0, "plating taken off with the implant")
 
 check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
+check(B.Server.setLook(K, { skin = "RVFBodyModel/F_DarkElf1" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1" and kr.look.body == "F_ElfSlender", "look: a skin id with one folder is stored beside the body")
+check(B.Server.setLook(K, { skin = "../x/y" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1", "look: a skin path that climbs folders is ignored")
 
 
 local G = makePlayer("gil", {})
