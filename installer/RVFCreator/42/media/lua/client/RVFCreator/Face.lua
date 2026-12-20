@@ -17,6 +17,10 @@ function Fc.reset()
 end
 
 function Fc.using()
+    return not FK.isEmpty(Fc.look)
+end
+
+function Fc.usingFace()
     return Fc.look ~= nil and Fc.look.face > 0
 end
 
@@ -24,12 +28,26 @@ function Fc.defaultLook()
     local hair = desc():getHumanVisual():getHairColor()
     local brow = hair and { r = hair:getRedFloat() * 0.85, g = hair:getGreenFloat() * 0.85, b = hair:getBlueFloat() * 0.85 } or { r = 0.25, g = 0.18, b = 0.12 }
     local eye = FK.EYE_COLOURS[2]
-    return { face = 1, brows = 1, eyeL = { r = eye.r, g = eye.g, b = eye.b }, eyeR = { r = eye.r, g = eye.g, b = eye.b }, browColour = brow }
+    return FK.clean({ face = 1, brows = 1, eyeL = { r = eye.r, g = eye.g, b = eye.b }, eyeR = { r = eye.r, g = eye.g, b = eye.b }, browColour = brow })
 end
 
 function Fc.get(field)
-    if not Fc.look then return field == "face" and 0 or nil end
+    if not Fc.look then
+        if field == "face" then return 0 end
+        for _, d in ipairs(FK.DETAILS) do
+            if d.field == field then return 0 end
+        end
+        return nil
+    end
     return Fc.look[field]
+end
+
+function Fc.setDetail(field, value, tryingOn)
+    if not Fc.look then
+        Fc.look = FK.clean({ face = 0 })
+    end
+    Fc.look[field] = value
+    Fc.apply()
 end
 
 function Fc.set(field, value, tryingOn)
@@ -68,7 +86,11 @@ function Fc.randomise()
 end
 
 function Fc.off()
-    Fc.look = nil
+    if Fc.look and FK.hasDetails(Fc.look) then
+        Fc.look.face = 0
+    else
+        Fc.look = nil
+    end
     Fc.apply()
 end
 
@@ -108,14 +130,31 @@ local function unhex(s)
 end
 
 function Fc.encode(look)
-    if not look or look.face == 0 then return "" end
-    return table.concat({ look.face, look.brows, hex(look.eyeL), hex(look.eyeR), hex(look.browColour) }, ".")
+    if FK.isEmpty(look) then return "" end
+    local parts = { look.face, look.brows, hex(look.eyeL), hex(look.eyeR), hex(look.browColour) }
+    if FK.hasDetails(look) then
+        table.insert(parts, look.freckleSpread or 0)
+        for _, d in ipairs(FK.DETAILS) do
+            table.insert(parts, look[d.field] or 0)
+            table.insert(parts, d.colour and hex(look[d.colour]) or "-")
+        end
+    end
+    return table.concat(parts, ".")
 end
 
 function Fc.decode(text)
-    local f, b, l, r, bc = tostring(text or ""):match("^(%d+)%.(%d+)%.([%x-]+)%.([%x-]+)%.([%x-]+)$")
-    if not f then return nil end
-    return FK.clean({ face = tonumber(f), brows = tonumber(b), eyeL = unhex(l), eyeR = unhex(r), browColour = unhex(bc) })
+    local parts = {}
+    for p in string.gmatch(tostring(text or ""), "[^%.]+") do table.insert(parts, p) end
+    if #parts < 5 or not tonumber(parts[1]) or not tonumber(parts[2]) then return nil end
+    local look = { face = tonumber(parts[1]), brows = tonumber(parts[2]), eyeL = unhex(parts[3]), eyeR = unhex(parts[4]), browColour = unhex(parts[5]) }
+    if #parts >= 6 then
+        look.freckleSpread = tonumber(parts[6])
+        for i, d in ipairs(FK.DETAILS) do
+            look[d.field] = tonumber(parts[5 + i * 2])
+            if d.colour then look[d.colour] = unhex(parts[6 + i * 2]) end
+        end
+    end
+    return FK.clean(look)
 end
 
 function Fc.restore(text)

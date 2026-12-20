@@ -52,6 +52,8 @@ function P.capture(name)
         first = clean(first), last = clean(last),
         voice = tostring(voice), pitch = tostring(pitch),
         skin = tostring(M.skinIndex()),
+        tone = C.Tones and C.Tones.saved() or "",
+        height = C.Height and C.Height.saved() or "",
         hair = M.hair(), beard = M.beard(),
         hairColor = string.format("%.3f,%.3f,%.3f", color.r, color.g, color.b),
         chestHair = looks.chestHair and "1" or "0",
@@ -67,7 +69,7 @@ function P.capture(name)
     return out
 end
 
-local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "hair", "beard",
+local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "tone", "height", "hair", "beard",
     "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "faceKit", "clothes", "body",
     "kitImplants", "kitInjuries", "kitPockets", "kitMood" }
 
@@ -205,6 +207,8 @@ function P.apply(preset, parts)
         M.setName(preset.first, preset.last)
         M.setVoice(tonumber(preset.voice), tonumber(preset.pitch))
         if tonumber(preset.skin) then M.setSkin(tonumber(preset.skin)) end
+        if C.Tones and preset.tone and preset.tone ~= "" then C.Tones.restore(preset.tone) end
+        if C.Height and preset.height and preset.height ~= "" then C.Height.restore(preset.height) end
         if C.Body and preset.body == "auto" then
             C.Body.setAuto()
         elseif C.Body and preset.body and preset.body ~= "" then

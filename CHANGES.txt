@@ -1,3 +1,10 @@
+2026.12.20.40  RVF Creator 2.4: age, freckles, scars, makeup, face marks and elf skin tones
+  - You need this update to join: RVF Creator 2.4.0 adds new face items, so server and players must have the same version
+  - New "Lines and scars" tab: five age steps (elves stay ageless after the first), freckles in three amounts on the nose and cheeks or the whole face with a colour, moles, and up to two scars with a fresh-to-healed colour
+  - New "Makeup and marks" tab: eyeliner, eye shadow, blush and lips in any colour and three strengths, plus face marks drawn for each elf lineage that anyone can wear
+  - These work over any face, ours or one from More faces, and are kept in saved characters and share codes
+  - Skin: elves and half-elves pick from their own lineage's tones (with RVF Body 1.6.1). Until the body's own elf skins exist, the preview shows the nearest game tone
+  - Height: a slider in the Body step, with a range set by your heritage (high elves tallest, wood elves shortest). It takes effect with the next RVF Body Model update
 2026.12.20.39  RPG Expanded's mythic guns take Guns of Marz parts
   - On the server list Guns of Marz turns the game's scopes, lasers and lights into its own as they appear, so the four mythic guns, which only took the game's parts, could take almost nothing
   - The Inferno now takes the Marz muzzle devices and bottom and side rails (foregrips, bipods, lights, lasers) of the M16A2, on top of the rail and sights it already had
