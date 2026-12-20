@@ -251,7 +251,7 @@ public final class Garments {
         else if (inBox * 2 < count) r.skipped = "most of it lies away from the body (" + inBox + " of " + count + " vertices near it)";
         if (r.skipped != null) return null;
         float[] g = follow(body, p, ok, profile, deadline);
-        if (g == null || !clear(body, hidden, g, ok, elements, deadline)) {
+        if (g == null || !clear(body, hidden, g, ok, copiesOf(raw, ok), elements, deadline)) {
             r.skipped = "over the time limit";
             return null;
         }
@@ -311,7 +311,33 @@ public final class Garments {
         return out;
     }
 
-    static boolean clear(Body body, int hidden, float[] g, boolean[] ok, int[] elements, long deadline) {
+    static int[] copiesOf(float[] raw, boolean[] ok) {
+        int n = raw.length / 3;
+        int[] first = new int[n];
+        int size = Integer.highestOneBit(Math.max(2, n)) << 2;
+        int[] table = new int[size];
+        Arrays.fill(table, -1);
+        for (int v = 0; v < n; v++) {
+            first[v] = v;
+            if (!ok[v]) continue;
+            int x = Float.floatToIntBits(raw[v * 3]), y = Float.floatToIntBits(raw[v * 3 + 1]), z = Float.floatToIntBits(raw[v * 3 + 2]);
+            int h = x * 0x9E3779B1 ^ y * 0x85EBCA77 ^ z * 0xC2B2AE3D;
+            for (int slot = (h ^ h >>> 16) & (size - 1); ; slot = (slot + 1) & (size - 1)) {
+                int u = table[slot];
+                if (u < 0) {
+                    table[slot] = v;
+                    break;
+                }
+                if (Float.floatToIntBits(raw[u * 3]) == x && Float.floatToIntBits(raw[u * 3 + 1]) == y && Float.floatToIntBits(raw[u * 3 + 2]) == z) {
+                    first[v] = u;
+                    break;
+                }
+            }
+        }
+        return first;
+    }
+
+    static boolean clear(Body body, int hidden, float[] g, boolean[] ok, int[] first, int[] elements, long deadline) {
         int n = g.length / 3;
         int visible = ~(hidden | DRESS) & 0xffff;
         int[] faces = facesOf(elements, ok, n);
@@ -353,6 +379,8 @@ public final class Garments {
                 need[b] = Math.max(need[b], probe.need);
                 need[c] = Math.max(need[c], probe.need);
             }
+            for (int v = 0; v < n; v++) if (first[v] != v) need[first[v]] = Math.max(need[first[v]], need[v]);
+            for (int v = 0; v < n; v++) if (first[v] != v) need[v] = need[first[v]];
             float most = 0f;
             for (int v = 0; v < n; v++) most = Math.max(most, need[v]);
             if (most < 1e-6f) break;

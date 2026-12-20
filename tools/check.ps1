@@ -66,7 +66,7 @@ $OUR_JARS = @{
     'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
     'installer\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
-    'installer\RVFBodyModel\42\media\java\client\RVFBodyModel.jar' = 'cdfdd9afbc18353dea1aa7725f353f148f47782944eb18ba99902d65c99811ac'
+    'installer\RVFBodyModel\42\media\java\client\RVFBodyModel.jar' = '14fc4d3f42f55653069d7d606fb6f1fc6c388946425dda518b6e0f6fe96a3eb7'
     'installer\RVFUI\42\media\java\client\RVFUI.jar' = 'fa56cc8923b687e83cd5ecb56d482bb5cddfebf45773b691d7d0e7448c8a9e55'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }

@@ -31,6 +31,10 @@ M.HEIGHTS = {
 }
 
 function M.heightRange(heritage)
+    if RVFBody and type(RVFBody.heightRange) == "function" then
+        local range = RVFBody.heightRange(heritage)
+        if type(range) == "table" and range.min and range.max and range.default then return range end
+    end
     return M.HEIGHTS[heritage] or M.HEIGHTS.human
 end
 

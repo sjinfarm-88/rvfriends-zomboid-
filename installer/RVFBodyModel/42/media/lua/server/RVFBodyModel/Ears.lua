@@ -26,10 +26,27 @@ function M.earSetFor(player)
     return graft and not graft.off and M.GRAFT_EARS[graft.item] or nil
 end
 
+local MOD_HEADGEAR = { "rvfbody:cloakhood" }
+local modHeadgear
+
+local function modLocations()
+    if not modHeadgear then
+        modHeadgear = {}
+        for _, id in ipairs(MOD_HEADGEAR) do
+            local loc = ItemBodyLocation.get and ItemBodyLocation.get(ResourceLocation.of(id))
+            if loc then modHeadgear[#modHeadgear + 1] = loc end
+        end
+    end
+    return modHeadgear
+end
+
 local function wearsHeadgear(player)
     for _, key in ipairs(HEADGEAR) do
         local loc = ItemBodyLocation[key]
         if loc and player:getWornItem(loc) then return true end
+    end
+    for _, loc in ipairs(modLocations()) do
+        if player:getWornItem(loc) then return true end
     end
     return false
 end
