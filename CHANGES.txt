@@ -18,6 +18,9 @@
   - Right and left hand get their own slots, with rounds for a gun; a body slot with more than one layer shows +N, and pointing at a slot lists everything worn there
   - Status panel (top left): every stat the game keeps (health, food, water, energy, stamina, load, body temperature, pain, sickness, food sickness, poison, cold, panic, stress, unhappiness, boredom, discomfort, anger, wetness, drunk, blood and dirt, calories, body weight, proteins, carbs, fat) plus RVF Body blood. Values turn amber when they need care and pulse red when they're dangerous; stats that are fine stay hidden (core six always show). Drag it anywhere; right-click picks Bars, Rings or Strip and which stats show. Position and choices are remembered
   - Right-clicking an item row on Interface's screen opens one menu again (Interface's screen used to clear the menu the row had just opened)
+  - Moodles (top right) are now a slim column: the game's own icon, the name and level pips for every game moodle and Moodle Framework moodle. Point at one to see everything it does to you
+  - XP feed: XP numbers float up as you earn them (staggered, level-ups called out), with a bar showing the skill's level and exact XP into it, book and trait boosts. It hides when no XP comes in; drag it anywhere; right-click shrinks it to a badge or switches skills off by category. RVF Body genetics XP shows in the same feed
+  - Wound outline (bottom left): your body in the game's own health picture, each part coloured by its worst wound, with a list (bleeding, bitten, deep wound, fracture, glass, bullet, infection, bandage to change) and RVF Body organ bruises and concussion. It shows only while something needs care; click it for the Body tab, drag to move, right-click to keep treated wounds in view
 
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them

@@ -152,6 +152,16 @@ UI.applyOptions = function()
     Bridge.sync()
 end
 
+function UI.openTab(tabId)
+    local Hub = hub()
+    local id = Bridge.registered[tabId]
+    if UI.viewpointView() and Hub and id then
+        Hub.open(id)
+    elseif UI.openWindow then
+        UI.openWindow(tabId)
+    end
+end
+
 Events.OnKeyPressed.Add(function(key)
     if key == nil or key <= 0 or key ~= UI.options.windowKey then return end
     local player = UI.player()

@@ -45,7 +45,7 @@ function Base:removeFromUIManager() end
 function Base:bringToTop() end
 function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:update() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -827,6 +827,61 @@ xmenu.options[1].fn()
 G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
 local saved = XPF.encode(XPF.settings)
 G.same(XPF.decode(saved).collapsed, true, "and remembers it")
+
+local function makePart(i, flags)
+    local bp = { i = i, f = flags or {} }
+    for _, m in ipairs({ "bleeding", "bitten", "isInfectedWound", "haveBullet", "haveGlass", "deepWounded", "stitched", "isCut", "scratched", "bandaged" }) do
+        bp[m] = function(self) return self.f[m] == true end
+    end
+    function bp:getFractureTime() return self.f.fracture or 0 end
+    function bp:getSplintFactor() return self.f.splint or 0 end
+    function bp:getBurnTime() return 0 end
+    function bp:getBandageLife() return self.f.life or 1 end
+    function bp:getType() return self.i end
+    return bp
+end
+local partsList = {}
+for i = 0, 16 do partsList[i + 1] = makePart(i) end
+partsList[4] = makePart(3, { bleeding = true, deepWounded = true })
+partsList[9] = makePart(8, { scratched = true, bandaged = true })
+partsList[12] = makePart(11, { fracture = 30, splint = 2 })
+BodyPartType = { getDisplayName = function(t) return ({ [3] = "Right forearm", [8] = "Head", [11] = "Left thigh" })[t] or "?" end }
+function player:getBodyDamage() return {
+    getHealth = function() return 86.4 end,
+    getApparentInfectionLevel = function() return 0 end,
+    getColdStrength = function() return 0 end,
+    getBodyParts = function() return G.list(partsList) end,
+} end
+function player:isFemale() return false end
+RVFBody.ORGANS = { heart = "pumping", liver = "filtering" }
+elfRec.organs = { liver = 40 }
+elfRec.slots = {}
+function getText(k) return k == "UI_rvfbody_slot_liver" and "Liver" or k end
+dofile(ROOT .. "RVFUI/HubBridge.lua")
+dofile(ROOT .. "RVFUI/Wounds.lua")
+local Wounds = RVFUI.Wounds
+local wd = Wounds.read(player)
+G.same(wd.care, true, "a bleeding forearm needs care")
+G.same(wd.lines[1].name .. ": " .. wd.lines[1].text, "Right forearm: bleeding, deep wound", "the worst open wound comes first")
+G.same(wd.parts[3].worst, 1, "the forearm is marked as the worst part")
+G.same(wd.parts[8].open, false, "a bandaged scratch counts as treated")
+G.same(wd.parts[11].open, false, "a splinted fracture counts as treated")
+local liver
+for _, l in ipairs(wd.lines) do if l.name == "Liver" then liver = l end end
+G.same(liver and liver.text, "bruised 40%", "RVF Body organ bruises are listed with the wounds")
+local wp = Wounds.Panel:new(0)
+wp:tick(5000)
+G.same(wp:getIsVisible(), true, "the outline shows while a wound needs care")
+wp:render()
+partsList[4] = makePart(3, { bleeding = true, deepWounded = true, bandaged = true })
+elfRec.organs = {}
+wp.nextRead = 0
+wp:tick(6000)
+G.same(wp:getIsVisible(), false, "and hides once everything is treated")
+Wounds.settings.always = true
+wp.nextRead = 0
+wp:tick(7000)
+G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true
