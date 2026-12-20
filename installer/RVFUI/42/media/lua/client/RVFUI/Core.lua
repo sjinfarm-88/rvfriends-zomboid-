@@ -122,7 +122,7 @@ if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFUI", "RVF UI")
     opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
-    opts:addTickBox("hudBars", "RVF status bars (top left)", true)
+    opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
     opts:addTickBox("hudMoodles", "RVF moodle cards (top right, hides the game's moodle column)", true)
     opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
     opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)

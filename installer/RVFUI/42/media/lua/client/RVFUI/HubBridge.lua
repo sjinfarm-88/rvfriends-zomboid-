@@ -7,7 +7,7 @@ local Bridge = { registered = {}, savedInventory = nil }
 UI.Bridge = Bridge
 
 local REFRESH_MS = 250
-local BLOCKED = { "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMouseUp", "onMouseWheel", "onMouseDoubleClick" }
+local BLOCKED = { "onMouseDown", "onMouseUp", "onRightMouseDown", "onMouseWheel", "onMouseDoubleClick" }
 
 local function hub()
     return ViewpointUI and ViewpointUI.Hub
@@ -63,6 +63,12 @@ local function makeInstance(def, hubId, screen)
     }
     attach(screen, inst, panel)
     yieldToScreen(screen, panel)
+    local rightUp = panel.onRightMouseUp
+    panel.onRightMouseUp = function() return false end
+    inst.rightClick = function(self, x, y)
+        if not rightUp or screen.amount or screen.drag then return false end
+        return rightUp(panel, x - panel:getX(), y - panel:getY()) == true
+    end
     inst.panel = panel
     inst.layout = function(self, x, y, w, h) UI.resizePanel(def, panel, x, y, w, h) end
     inst.open = function(self, args)

@@ -316,8 +316,10 @@ G.same(#moved, 1, "Ctrl+click moves")
 G.same(moved[1].n, 2, "the whole stack")
 G.same(moved[1].dest, main, "into your main inventory")
 
-panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2)
-G.same(#menus, 1, "right-click opens Interface's menu in the hub")
+G.same(panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2), false, "the panel leaves the right-click release to Interface's screen")
+G.same(#menus, 0, "so the screen does not wipe a menu the panel opened")
+G.same(inst.rightClick(inst, panel:getX() + rowHit.x + 60, panel:getY() + rowHit.y + 2), true, "the screen's rightClick reaches the row")
+G.same(#menus, 1, "right-click opens exactly one Interface menu in the hub")
 G.same(menus[1].actions[1].label, "Take (2)", "our quick move comes first")
 G.same(menus[1].actions[#menus[1].actions].label, "Inspect", "the game's actions follow")
 
@@ -644,10 +646,6 @@ function gameMoodles:setVisible(v) self.shown = v end
 UIManager = { getMoodleUI = function() return gameMoodles end }
 dofile(ROOT .. "RVFUI/HUD.lua")
 local HUD = RVFUI.HUD
-local bars = HUD.readBars(player)
-G.same(bars.health.text, "86", "health reads the body's health")
-G.same(math.floor(bars.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
-G.same(bars.load.text, "21.0/24", "load shows carried weight against the limit")
 G.same(HUD.clockText(19.75, false), "7:45 PM", "12 hour clock")
 G.same(HUD.clockText(0.25, true), "00:15", "24 hour clock")
 local cards = HUD.readMoodles(player, 0)
@@ -660,6 +658,95 @@ G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
 G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
 HUD.giveBackCustomMoodles()
 G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
+
+local function enumStat(id, hi) return { id = id, getMinimumValue = function() return 0 end, getMaximumValue = function() return hi end } end
+CharacterStat = { HUNGER = enumStat("h", 1), THIRST = enumStat("t", 1), FATIGUE = enumStat("f", 1), ENDURANCE = enumStat("e", 1),
+    PAIN = enumStat("pain", 100), PANIC = enumStat("panic", 100), TEMPERATURE = enumStat("temp", 1), STRESS = enumStat("stress", 1) }
+local statValues = { h = 0.42, t = 0.29, f = 0.6, e = 0.9, pain = 80, panic = 10, temp = 39.4, stress = 0.1 }
+function player:getStats() return {
+    get = function(_, k) return statValues[k.id] end,
+    getNicotineStress = function() return 0.05 end,
+} end
+function player:getBodyDamage() return {
+    getHealth = function() return 86.4 end,
+    getApparentInfectionLevel = function() return 0 end,
+    getColdStrength = function() return 0 end,
+} end
+RVFBody = { BLOOD_FULL = 5000, Client = { get = function() return { blood = { ml = 3000 } } end } }
+function RVFBody.bloodPct(rec) return rec.blood.ml / 5000 end
+local files = {}
+function getFileWriter(name)
+    files[name] = {}
+    return { writeln = function(_, l) table.insert(files[name], l) end, close = function() end }
+end
+function getFileReader(name)
+    local lines, i = files[name], 0
+    if not lines then return nil end
+    return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
+function getGameTime() return { getTimeOfDay = function() return 13.5 end } end
+dofile(ROOT .. "RVFUI/Status.lua")
+local Status = RVFUI.Status
+local rows = Status.read(player, Status.settings)
+local byId = {}
+for _, r in ipairs(rows) do byId[r.stat.id] = r end
+G.same(byId.health.text, "86", "status reads the body's health")
+G.same(math.floor(byId.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
+G.same(byId.load.text, "21.0/24", "load shows carried weight against the limit")
+G.same(byId.load.level, "warn", "a load at 88% of the limit is a warning")
+G.same(byId.pain.level, "alarm", "pain 80 of 100 is an alarm")
+G.same(byId.temperature.text, "39.4C", "body temperature in degrees")
+G.same(byId.temperature.level, "alarm", "a 39.4 fever is an alarm")
+G.same(byId.blood.text, "3000 ml", "RVF Body blood sits with the other stats")
+G.same(byId.panic, nil, "a stat that is fine stays hidden")
+G.same(byId.stamina ~= nil, true, "the core stats always show")
+Status.settings.hideFine = false
+byId = {}
+for _, r in ipairs(Status.read(player, Status.settings)) do byId[r.stat.id] = r end
+G.same(byId.panic ~= nil, true, "fine stats show when hiding is off")
+G.same(byId.boredom, nil, "a stat switched off stays off")
+
+local sp = Status.Panel:new(0)
+sp:prerender()
+local bw, bh = sp:size()
+Status.settings.layout = "rings"
+sp:read()
+local rw = sp:size()
+Status.settings.layout = "strip"
+sp:read()
+local tw, th = sp:size()
+G.same(th < bh, true, "the strip is shorter than the bars")
+G.same(tw > rw, true, "and wider than the rings")
+for _, l in ipairs(Status.layouts) do Status.settings.layout = l; sp:render() end
+sp:setX(40)
+sp:setY(40)
+function getMouseX() return 300 end
+function getMouseY() return 200 end
+G.same(sp:onMouseDown(10, 5), true, "dragging the panel starts a move")
+sp:onMouseMove()
+sp:onMouseUp()
+G.same(Status.settings.x, 290, "the panel follows the mouse")
+G.same(files.RVFUI_status_txt == nil and files["RVFUI_status.txt"] ~= nil, true, "the position is saved")
+Status.settings = Status.defaults()
+Status.load()
+G.same(Status.settings.y, 195, "and read back")
+G.same(Status.settings.layout, "strip", "with the layout")
+G.same(Status.settings.shown.panic, true, "and the chosen stats")
+
+local function fakeMenu()
+    local m = { options = {} }
+    function m:addOption(name, _, fn) local o = { name = name, fn = fn }; table.insert(self.options, o); return o end
+    function m:getNew() return fakeMenu() end
+    function m:addSubMenu(o, sub) o.sub = sub end
+    return m
+end
+local menu = fakeMenu()
+Status.fillMenu(menu)
+G.same(menu.options[1].name, "Layout", "right-click offers the layouts")
+menu.options[1].sub.options[1].fn()
+G.same(Status.settings.layout, "bars", "picking Bars switches the layout")
+for _, o in ipairs(menu.options[2].sub.options) do if o.name:find("Boredom") then o.fn() end end
+G.same(Status.settings.shown.boredom, true, "the Stats list switches a stat on")
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true
