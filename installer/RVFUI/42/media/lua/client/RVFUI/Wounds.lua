@@ -7,6 +7,7 @@ require "RVFUI/Float"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
+local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 local Float = UI.Float
 if UI.Wounds then return end
 
@@ -114,7 +115,7 @@ Wounds.settings = Wounds.defaults()
 
 function Wounds.save()
     local s = Wounds.settings
-    Float.writeLines(FILE, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "always=" .. (s.always and "1" or "0") })
+    Float.writeLines(FILE, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "always=" .. (s.always and "1" or "0"), "locked=" .. (s.locked and "1" or "0") })
 end
 
 function Wounds.load()
@@ -122,6 +123,7 @@ function Wounds.load()
     local s = Wounds.defaults()
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
     s.always = kv.always == "1"
+    s.locked = kv.locked == "1"
     Wounds.settings = s
 end
 
@@ -129,11 +131,11 @@ local Panel = ISUIElement:derive("RVFUIWounds")
 Wounds.Panel = Panel
 
 function Panel:new(pn)
-    local o = ISUIElement.new(self, 0, 0, BODY_W + LIST_W + PAD * 3, BODY_H + PAD * 2)
+    local o = ISUIElement.new(self, 0, 0, BODY_W + sz(LIST_W) + PAD * 3, BODY_H + PAD * 2)
     o.pn = pn
     o.data = { parts = {}, lines = {}, care = false }
     o.nextRead = 0
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     return o
 end
 
@@ -151,6 +153,7 @@ function Panel:textures(female)
 end
 
 function Panel:tick(now)
+    self.fontH = Theme.fontHeight()
     if now < self.nextRead then return end
     self.nextRead = now + READ_MS
     local player = getSpecificPlayer(self.pn)
@@ -171,7 +174,8 @@ function Panel:tick(now)
         self:setX(x)
         self:setY(y)
     end
-    local shown = self.data.care or (Wounds.settings.always and #self.data.lines > 0) or self.moving ~= nil
+    local wanted = self.data.care or (Wounds.settings.always and #self.data.lines > 0) or self.moving ~= nil
+    local shown = wanted and not (UI.screenCovered and UI.screenCovered())
     if shown ~= self:getIsVisible() then self:setVisible(shown) end
 end
 
@@ -205,7 +209,7 @@ function Panel:render()
     for _, line in ipairs(self.data.lines) do
         local c = not line.open and C.good or (line.worst >= 0.9 and C.warn or C.accent)
         Theme.text(self, Theme.fit(line.name, 96), x, y, C.dim)
-        Theme.text(self, Theme.fit(line.text, LIST_W - 100), x + 100, y, c)
+        Theme.text(self, Theme.fit(line.text, sz(LIST_W) - 100), x + 100, y, c)
         y = y + self.fontH
     end
 end
@@ -219,10 +223,14 @@ Float.movable(Panel, function(panel, x, y)
     end
     Wounds.settings.x, Wounds.settings.y = x, y
     Wounds.save()
-end)
+end, function() return Wounds.settings end)
 
 local beginMove = Panel.onMouseDown
 function Panel:onMouseDown(x, y)
+    if Wounds.settings.locked then
+        UI.openTab("body")
+        return true
+    end
     self.clickStart = { x = self:getX(), y = self:getY() }
     return beginMove(self, x, y)
 end
@@ -234,6 +242,7 @@ function Panel:onRightMouseUp()
         Wounds.settings.always = not Wounds.settings.always
         Wounds.save()
     end)
+    Float.lockOption(menu, Wounds.settings, Wounds.save)
     menu:addOption("Reset position", nil, function()
         Wounds.settings.x, Wounds.settings.y = -1, -1
         Wounds.save()

@@ -56,7 +56,7 @@ local function wrap()
             self.rvfNotes = player and Mini.nearestLine(player) or nil
         end
         if self.rvfNotes then
-            local h = Theme.fontHeight(UIFont.Small) + 6
+            local h = Theme.fontHeight() + 6
             self:drawRect(0, self.height + 2, self.width, h, 0.88, C.panel.r, C.panel.g, C.panel.b)
             Theme.text(self, Theme.fit(self.rvfNotes, self.width - 12), 6, self.height + 5, C.dim)
         end

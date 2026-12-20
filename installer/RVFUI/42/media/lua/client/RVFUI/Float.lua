@@ -40,9 +40,10 @@ function Float.clampToScreen(el, x, y)
     return math.max(0, math.min(sw - el.width, x)), math.max(0, math.min(sh - el.height, y))
 end
 
-function Float.movable(Panel, onDropped)
+function Float.movable(Panel, onDropped, settings)
     function Panel:onMouseDown(x, y)
         if self.canMove and not self:canMove() then return false end
+        if settings and settings().locked then return true end
         self.moving = { dx = x, dy = y }
         if self.setCapture then self:setCapture(true) end
         return true
@@ -65,6 +66,13 @@ function Float.movable(Panel, onDropped)
         return true
     end
     Panel.onMouseUpOutside = Panel.onMouseUp
+end
+
+function Float.lockOption(menu, s, save)
+    menu:addOption(Float.toggleLabel(s.locked, "Lock in place"), nil, function()
+        s.locked = not s.locked
+        save()
+    end)
 end
 
 function Float.toggleLabel(on, name)

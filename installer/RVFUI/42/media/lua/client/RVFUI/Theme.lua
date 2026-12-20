@@ -63,27 +63,47 @@ function Theme.panel(ui, path, x, y, w, h, a, c)
     end
 end
 
+local FONT_SETS = { small = { "Small", "Medium" }, medium = { "Medium", "Large" }, large = { "Large", "Large" } }
+local BIG_SCREEN_H = 1300
+
+function Theme.sizeName()
+    local pick = UI.options and UI.options.textSize or 1
+    if pick == 2 then return "small" elseif pick == 3 then return "medium" elseif pick == 4 then return "large" end
+    return getCore():getScreenHeight() >= BIG_SCREEN_H and "medium" or "small"
+end
+
+local function fontOf(name)
+    return UIFont[name] or UIFont.Medium or UIFont.Small
+end
+
+function Theme.font() return fontOf(FONT_SETS[Theme.sizeName()][1]) end
+function Theme.titleFont() return fontOf(FONT_SETS[Theme.sizeName()][2]) end
+
+function Theme.scale()
+    return Theme.fontHeight() / math.max(1, getTextManager():getFontHeight(UIFont.Small))
+end
+
 function Theme.fontHeight(font)
-    return getTextManager():getFontHeight(font or UIFont.Small)
+    return getTextManager():getFontHeight(font or Theme.font())
 end
 
 function Theme.textWidth(text, font)
-    return getTextManager():MeasureStringX(font or UIFont.Small, tostring(text))
+    return getTextManager():MeasureStringX(font or Theme.font(), tostring(text))
 end
 
 function Theme.fit(text, maxWidth, font)
     text = tostring(text)
     if NeatTool and NeatTool.truncateText then
-        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or UIFont.Small, "...")
+        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or Theme.font(), "...")
         if ok and fitted then return fitted end
     end
     return text
 end
 
 function Theme.text(ui, text, x, y, c, a, font)
-    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or Theme.font())
 end
 
 function Theme.textRight(ui, text, x, y, c, a, font)
-    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or Theme.font())
 end

@@ -87,7 +87,7 @@ function UI.viewpointView()
 end
 
 UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true,
-                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92 }
+                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1 }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -110,6 +110,8 @@ local function readOptions()
     tick(opts, "hudMinimap")
     tick(opts, "hotbarAutoHide")
     tick(opts, "hotbarWarn")
+    local size = opts:getOption("textSize")
+    if size and size.getValue then UI.options.textSize = tonumber(size:getValue()) or 1 end
     local opacity = opts:getOption("hotbarOpacity")
     if opacity and opacity.getValue then UI.options.hotbarOpacity = tonumber(opacity:getValue()) or 92 end
 end
@@ -123,6 +125,8 @@ UI.readOptions = readOptions
 if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFUI", "RVF UI")
     opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
+    local size = opts:addComboBox("textSize", "RVF UI text size (Auto picks larger text on screens 1300 pixels tall or more)")
+    for i, name in ipairs({ "Auto (larger on big screens)", "Small", "Medium", "Large" }) do size:addItem(name, i == 1) end
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
     opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
     opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)

@@ -94,6 +94,12 @@ PZAPI = { ModOptions = {
         function o:addKeyBind(oid, _, key) self.dict[oid] = { getValue = function() return key end } end
         function o:addTickBox(oid, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
         function o:addSlider(oid, _, _, _, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:addComboBox(oid)
+            local box = { selected = 1, getValue = function(s) return s.selected end }
+            function box:addItem(_, on) if on then self.selected = self.selected end end
+            self.dict[oid] = box
+            return box
+        end
         function o:getOption(oid) return self.dict[oid] end
         modOptions[id] = o
         return o
@@ -766,6 +772,7 @@ local function makePerk(id, name, parent)
     function pk:getParent() return self.parent end
     function pk:getTotalXpForLevel(l) return l * 100 end
     function pk:getXpForLevel(l) return 100 end
+    for i = 1, 10 do pk["getXp" .. i] = function() return 100 end end
     return pk
 end
 local crafting = { getName = function() return "Crafting" end }
@@ -791,7 +798,7 @@ local XPF = RVFUI.XPFeed
 G.same(#XPF.skills(), 2, "the XP feed lists real skills, not their categories")
 local lvl, cur, need, fill = XPF.progress(player, perkList[2])
 G.same(lvl .. " " .. cur .. "/" .. need, "2 50/100", "level bar shows exact XP into the level")
-G.same(XPF.boostText(player, perkList[2]), "book x3   +75% from traits", "book multiplier and trait boost")
+G.same(XPF.boostText(player, perkList[2]), "XP x3   +75% from traits", "XP multiplier and trait boost")
 local xf = XPF.Panel:new(0)
 xf:tick(1000)
 G.same(#xf.drops, 0, "the first read only takes a snapshot")
@@ -810,7 +817,13 @@ xf.current = "Carpentry"
 xf:render()
 xf.nextPoll = 0
 xf:tick(2000 + 9000)
-G.same(xf:getIsVisible(), false, "and hides again when idle")
+G.same(xf:getIsVisible(), true, "pinned by default, it stays after XP stops")
+G.same(XPF.settings.last, "rvf_genes", "the last skill to gain XP is remembered for the pinned bar")
+XPF.settings.autoHide = true
+xf.nextPoll = 0
+xf:tick(2000 + 9000)
+G.same(xf:getIsVisible(), false, "with auto-hide on it hides again when idle")
+XPF.settings.autoHide = false
 XPF.settings.off.Cooking = true
 xpTotals.Cooking = 55
 xf.nextPoll = 0
@@ -827,6 +840,40 @@ xmenu.options[1].fn()
 G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
 local saved = XPF.encode(XPF.settings)
 G.same(XPF.decode(saved).collapsed, true, "and remembers it")
+
+XPF.settings.locked = true
+G.same(XPF.decode(XPF.encode(XPF.settings)).locked, true, "the XP feed remembers being locked")
+XPF.settings.locked = false
+
+HUD.settings = HUD.defaults()
+hp0.cards = cards
+hp0:place()
+G.same(hp0:getX() + hp0:getWidth() < 1920 and hp0:getY() > 0, true, "moodles start at the right edge below the speed buttons")
+local fullW = hp0:getWidth()
+local mmenu = fakeMenu()
+HUD.fillMenu(mmenu)
+mmenu.options[1].fn()
+hp0:place()
+G.same(hp0:getWidth() < fullW, true, "Icons only makes the moodle column narrow")
+G.same(HUD.settings.compact, true, "and remembers it")
+mmenu.options[2].fn()
+G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
+G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
+G.same(hp0.moving, nil, "but does not start moving")
+HUD.settings.locked = false
+hp0:onMouseDown(5, 5)
+G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
+hp0.moving = nil
+HUD.settings.x, HUD.settings.y = 400, 300
+mmenu.options[3].fn()
+G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
+HUD.settings.compact = false
+local covered = RVFUI.screenCovered
+RVFUI.screenCovered = function() return true end
+G.drawn = ""
+hp0:render()
+G.same(G.drawn, "", "moodles are not drawn over the open inventory")
+RVFUI.screenCovered = covered
 
 local function makePart(i, flags)
     local bp = { i = i, f = flags or {} }
@@ -882,6 +929,16 @@ Wounds.settings.always = true
 wp.nextRead = 0
 wp:tick(7000)
 G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
+
+local Th = RVFUI.Theme
+G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
+local core1080 = getCore
+getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end, getKey = function() return 23 end } end
+G.same(Th.font(), UIFont.Medium, "1440p picks the next text size up by itself")
+RVFUI.options.textSize = 2
+G.same(Th.font(), UIFont.Small, "the Small choice keeps small text on a big screen")
+RVFUI.options.textSize = 1
+getCore = core1080
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true

@@ -1,3 +1,11 @@
+2026.12.20.26  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
+  - On screens 1440 pixels tall or more our screens and HUD use larger text and rows by themselves. Options > Mods > RVF UI > RVF UI text size picks Small, Medium or Large yourself
+  - The Tab inventory gives your character a wider space so the arms are no longer cut off, and its panels are solid, so nothing shows through them
+  - Our HUD pieces (moodles, status, XP, wounds) hide while the inventory screen is open
+  - Moodles can be dragged anywhere (free the cursor first, middle mouse in first and third person). Right-click them for Icons only, Lock in place and Reset position. They start below the game's speed buttons
+  - Every RVF HUD piece now has Lock in place on its right-click menu
+  - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
+  - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
 2026.12.20.21  Our three gun mods are one: RVF Marz
   - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
   - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders

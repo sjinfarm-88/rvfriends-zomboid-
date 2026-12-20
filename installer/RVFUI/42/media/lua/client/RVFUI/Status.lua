@@ -7,6 +7,7 @@ require "RVFUI/Float"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
+local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 local Float = UI.Float
 if UI.Status then return end
 
@@ -193,7 +194,7 @@ function Status.encode(s)
     for _, st in ipairs(Status.stats) do if s.shown[st.id] then ids[#ids + 1] = st.id end end
     return {
         "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "layout=" .. s.layout,
-        "hideFine=" .. (s.hideFine and "1" or "0"), "shown=" .. table.concat(ids, ","),
+        "hideFine=" .. (s.hideFine and "1" or "0"), "shown=" .. table.concat(ids, ","), "locked=" .. (s.locked and "1" or "0"),
     }
 end
 
@@ -203,6 +204,7 @@ function Status.decode(lines)
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
     if Status.layoutNames[kv.layout] then s.layout = kv.layout end
     if kv.hideFine then s.hideFine = kv.hideFine == "1" end
+    s.locked = kv.locked == "1"
     if kv.shown then
         s.shown = {}
         for id in kv.shown:gmatch("[^,]+") do if Status.byId[id] then s.shown[id] = true end end
@@ -247,11 +249,11 @@ Status.Panel = Panel
 
 function Panel:new(pn)
     local s = Status.settings
-    local o = ISUIElement.new(self, s.x, s.y, BAR_W, 40)
+    local o = ISUIElement.new(self, s.x, s.y, sz(BAR_W), 40)
     o.pn = pn
     o.rows = {}
     o.nextRead = 0
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     return o
 end
 
@@ -274,11 +276,11 @@ function Panel:size()
     if layout == "rings" then
         local cols = math.min(n, RING_COLS)
         local rows = math.ceil(n / RING_COLS)
-        return math.max(BAR_W * 0.6, PAD * 2 + cols * (RING + 8)), PAD * 2 + head + rows * (RING + self.fontH + 6)
+        return math.max(sz(BAR_W) * 0.6, PAD * 2 + cols * (sz(RING) + 8)), PAD * 2 + head + rows * (sz(RING) + self.fontH + 6)
     elseif layout == "strip" then
-        return PAD * 2 + (n + (self.clock and 1 or 0)) * CELL_W, PAD * 2 + self.fontH * 2 + 6
+        return PAD * 2 + (n + (self.clock and 1 or 0)) * sz(CELL_W), PAD * 2 + self.fontH * 2 + 6
     end
-    return BAR_W, PAD * 2 + head + n * (self.fontH + 6)
+    return sz(BAR_W), PAD * 2 + head + n * (self.fontH + 6)
 end
 
 function Panel:place()
@@ -291,13 +293,15 @@ function Panel:place()
 end
 
 function Panel:prerender()
+    self.fontH = Theme.fontHeight()
     local now = getTimestampMs()
     if now >= self.nextRead then
         self.nextRead = now + READ_MS
         self:read()
         if not self.moving then self:place() end
     end
-    if #self.rows == 0 then return end
+    self.covered = (UI.screenCovered and UI.screenCovered())
+    if #self.rows == 0 or self.covered then return end
     Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.92)
 end
 
@@ -351,13 +355,13 @@ function Panel:drawRings()
     end
     for i, row in ipairs(self.rows) do
         local colIdx, rowIdx = (i - 1) % RING_COLS, math.floor((i - 1) / RING_COLS)
-        local x = PAD + colIdx * (RING + 8)
-        local y = top + rowIdx * (RING + self.fontH + 6)
+        local x = PAD + colIdx * (sz(RING) + 8)
+        local y = top + rowIdx * (sz(RING) + self.fontH + 6)
         local c, a = self:colour(row)
-        self:drawRing(x + RING / 2, y + RING / 2, RING / 2 - 3, row.fill, c, a)
-        local value = Theme.fit(row.text, RING - 10)
-        Theme.text(self, value, x + (RING - Theme.textWidth(value)) / 2, y + (RING - self.fontH) / 2, C.text)
-        Theme.text(self, row.stat.short, x + (RING - Theme.textWidth(row.stat.short)) / 2, y + RING + 2, row.level == "fine" and C.dim or c)
+        self:drawRing(x + sz(RING) / 2, y + sz(RING) / 2, sz(RING) / 2 - 3, row.fill, c, a)
+        local value = Theme.fit(row.text, sz(RING) - 10)
+        Theme.text(self, value, x + (sz(RING) - Theme.textWidth(value)) / 2, y + (sz(RING) - self.fontH) / 2, C.text)
+        Theme.text(self, row.stat.short, x + (sz(RING) - Theme.textWidth(row.stat.short)) / 2, y + sz(RING) + 2, row.level == "fine" and C.dim or c)
     end
 end
 
@@ -365,22 +369,22 @@ function Panel:drawStrip()
     local x = PAD
     if self.clock then
         Theme.text(self, self.clock, x, PAD + self.fontH / 2 + 3, C.text)
-        x = x + CELL_W
+        x = x + sz(CELL_W)
     end
     for _, row in ipairs(self.rows) do
         local c, a = self:colour(row)
         Theme.text(self, row.stat.short, x, PAD, row.level == "fine" and C.dim or c)
-        local bw = CELL_W - 10
+        local bw = sz(CELL_W) - 10
         local by = PAD + self.fontH + 1
         self:drawRect(x, by, bw, 4, 0.9, 0.17, 0.16, 0.14)
         self:drawRect(x, by, math.floor(bw * row.fill + 0.5), 4, a, c.r, c.g, c.b)
         Theme.text(self, Theme.fit(row.text, bw), x, by + 6, C.text)
-        x = x + CELL_W
+        x = x + sz(CELL_W)
     end
 end
 
 function Panel:render()
-    if #self.rows == 0 then return end
+    if #self.rows == 0 or self.covered then return end
     local layout = Status.settings.layout
     if layout == "rings" then self:drawRings()
     elseif layout == "strip" then self:drawStrip()
@@ -388,13 +392,13 @@ function Panel:render()
 end
 
 function Panel:canMove()
-    return #self.rows > 0
+    return #self.rows > 0 and not self.covered
 end
 
 Float.movable(Panel, function(_, x, y)
     Status.settings.x, Status.settings.y = x, y
     Status.save()
-end)
+end, function() return Status.settings end)
 
 function Status.change(apply)
     apply(Status.settings)
@@ -417,6 +421,7 @@ function Status.fillMenu(menu)
     menu:addSubMenu(menu:addOption("Stats"), statMenu)
     menu:addOption(s.hideFine and "Show stats that are fine" or "Hide stats that are fine", nil,
         function() Status.change(function(t) t.hideFine = not t.hideFine end) end)
+    Float.lockOption(menu, s, Status.save)
     menu:addOption("Reset position and stats", nil, function()
         Status.change(function(t)
             local d = Status.defaults()

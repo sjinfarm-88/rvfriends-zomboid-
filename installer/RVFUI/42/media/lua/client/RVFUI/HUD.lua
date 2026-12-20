@@ -1,10 +1,14 @@
 require "ISUI/ISUIElement"
 require "RVFUI/Core"
 require "RVFUI/Theme"
+require "RVFUI/Float"
+require "ISUI/ISContextMenu"
 
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
+local Float = UI.Float
+local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 if UI.HUD then return end
 
 local HUD = {}
@@ -18,6 +22,8 @@ local ROW_GAP = 4
 local ICON = 28
 local DETAIL_W = 280
 local ICON_DIR = "media/ui/Moodles/48/"
+local FILE = "RVFUI_moodles.txt"
+local TOP = 72
 
 HUD.moodleIcons = {
     BLEEDING = "Status_Bleeding", INJURED = "Status_InjuredMinor", PAIN = "Mood_Pained", THIRST = "Status_Thirst",
@@ -123,20 +129,76 @@ function HUD.giveBackCustomMoodles()
     HUD.hiddenCustom = {}
 end
 
+function HUD.defaults() return { x = -1, y = -1, compact = false, locked = false } end
+HUD.settings = HUD.defaults()
+
+function HUD.save()
+    local s = HUD.settings
+    Float.writeLines(FILE, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "compact=" .. (s.compact and "1" or "0"),
+        "locked=" .. (s.locked and "1" or "0") })
+end
+
+function HUD.load()
+    local kv = Float.pairsOf(Float.readLines(FILE))
+    local s = HUD.defaults()
+    s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
+    s.compact, s.locked = kv.compact == "1", kv.locked == "1"
+    HUD.settings = s
+end
+
 local Panel = ISUIElement:derive("RVFUIHUD")
 HUD.Panel = Panel
 
 function Panel:new(pn)
-    local o = ISUIElement.new(self, MARGIN, MARGIN, getCore():getScreenWidth() - MARGIN * 2, 400)
+    local o = ISUIElement.new(self, 0, 0, sz(ROW_W), 0)
     o.pn = pn
     o.nextRead = 0
     o.cards = {}
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     return o
 end
 
-function Panel:createChildren()
-    if self.javaObject then self.javaObject:setConsumeMouseEvents(false) end
+function Panel:rowWidth()
+    return HUD.settings.compact and (sz(ICON) + 10) or sz(ROW_W)
+end
+
+function Panel:place()
+    local w, h = self:rowWidth(), self:visibleCount() * (sz(ROW_H) + ROW_GAP)
+    self:setWidth(w)
+    self:setHeight(h)
+    local s = HUD.settings
+    local x = s.x >= 0 and s.x or getCore():getScreenWidth() - w - MARGIN
+    local y = s.y >= 0 and s.y or sz(TOP)
+    x, y = Float.clampToScreen(self, x, y)
+    self:setX(x)
+    self:setY(y)
+end
+
+function Panel:canMove() return #self.cards > 0 end
+
+Float.movable(Panel, function(_, x, y)
+    HUD.settings.x, HUD.settings.y = x, y
+    HUD.save()
+end, function() return HUD.settings end)
+
+function HUD.fillMenu(menu)
+    local s = HUD.settings
+    menu:addOption(s.compact and "Show names" or "Icons only", nil, function()
+        s.compact = not s.compact
+        HUD.save()
+    end)
+    Float.lockOption(menu, s, HUD.save)
+    menu:addOption("Reset position", nil, function()
+        s.x, s.y = -1, -1
+        HUD.save()
+    end)
+end
+
+function Panel:onRightMouseUp()
+    if #self.cards == 0 then return false end
+    local menu = ISContextMenu.get(self.pn, getMouseX(), getMouseY())
+    if menu then HUD.fillMenu(menu) end
+    return true
 end
 
 function Panel:read()
@@ -149,11 +211,12 @@ function Panel:read()
 end
 
 function Panel:prerender()
+    self.fontH = Theme.fontHeight()
     local now = getTimestampMs()
     if now >= self.nextRead then
         self.nextRead = now + READ_MS
-        self:setWidth(getCore():getScreenWidth() - MARGIN * 2)
         self:read()
+        if not self.moving then self:place() end
     end
 end
 
@@ -163,11 +226,11 @@ local function iconTexture(icon)
 end
 
 function Panel:rowRect(i)
-    return self.width - ROW_W, (i - 1) * (ROW_H + ROW_GAP), ROW_W, ROW_H
+    return 0, (i - 1) * (sz(ROW_H) + ROW_GAP), self:rowWidth(), sz(ROW_H)
 end
 
 function Panel:visibleCount()
-    local fits = math.floor((getCore():getScreenHeight() - MARGIN * 2) / (ROW_H + ROW_GAP))
+    local fits = math.floor((getCore():getScreenHeight() - sz(TOP) - MARGIN) / (sz(ROW_H) + ROW_GAP))
     return math.min(#self.cards, math.max(1, fits))
 end
 
@@ -183,11 +246,18 @@ function Panel:drawRow(i, card)
     local x, y, w, h = self:rowRect(i)
     local c = card.good and C.good or C.warn
     Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.9)
-    local ix, iy = x + 3, y + (h - ICON) / 2
-    self:drawRect(ix, iy, ICON, ICON, 0.25 + 0.15 * math.min(card.level, 4), c.r, c.g, c.b)
+    local ix, iy = x + 3, y + (h - sz(ICON)) / 2
+    self:drawRect(ix, iy, sz(ICON), sz(ICON), 0.25 + 0.15 * math.min(card.level, 4), c.r, c.g, c.b)
     local tex = iconTexture(card.icon)
-    if tex then self:drawTextureScaled(tex, ix, iy, ICON, ICON, 1, 1, 1, 1) end
-    local tx = ix + ICON + 6
+    if tex then self:drawTextureScaled(tex, ix, iy, sz(ICON), sz(ICON), 1, 1, 1, 1) end
+    local tx = ix + sz(ICON) + 6
+    if HUD.settings.compact then
+        for p = 1, 4 do
+            local lit = p <= card.level
+            self:drawRect(tx - 3, y + h - 6 - p * 6, 3, 4, lit and 1 or 0.6, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
+        end
+        return
+    end
     Theme.text(self, Theme.fit(card.title, x + w - tx - 6), tx, y + 3, C.text)
     for p = 1, 4 do
         local lit = p <= card.level
@@ -198,12 +268,13 @@ end
 function Panel:drawDetail(i, card)
     local _, y = self:rowRect(i)
     local lines = {}
-    for n = 1, math.min(#card.lines, 6) do lines[n] = Theme.fit(card.lines[n], DETAIL_W - 20) end
+    for n = 1, math.min(#card.lines, 6) do lines[n] = Theme.fit(card.lines[n], sz(DETAIL_W) - 20) end
     local h = 12 + self.fontH * (#lines + 1) + 4
-    local x = self.width - ROW_W - 6 - DETAIL_W
-    y = math.max(0, math.min(y, getCore():getScreenHeight() - MARGIN * 2 - h))
+    local onRight = self:getX() > getCore():getScreenWidth() / 2
+    local x = onRight and (-6 - sz(DETAIL_W)) or (self.width + 6)
+    y = math.max(-self:getY(), math.min(y, getCore():getScreenHeight() - self:getY() - h))
     local c = card.good and C.good or C.warn
-    Theme.panel(self, Theme.tex.inner, x, y, DETAIL_W, h, 0.96)
+    Theme.panel(self, Theme.tex.inner, x, y, sz(DETAIL_W), h, 0.96)
     self:drawRect(x, y, 3, h, 1, c.r, c.g, c.b)
     Theme.text(self, card.title .. "  (level " .. card.level .. ")", x + 10, y + 6, C.text)
     for n, line in ipairs(lines) do Theme.text(self, line, x + 10, y + 6 + self.fontH * n, C.dim) end
@@ -216,6 +287,7 @@ function Panel:drawCards()
 end
 
 function Panel:render()
+    if (UI.screenCovered and UI.screenCovered()) then return end
     self:drawCards()
 end
 
@@ -223,6 +295,7 @@ function HUD.ensure()
     if not getSpecificPlayer(0) then return end
     local wanted = UI.options.hudMoodles
     if wanted and not HUD.panel then
+        HUD.load()
         HUD.panel = Panel:new(0)
         HUD.panel:initialise()
         HUD.panel:instantiate()
