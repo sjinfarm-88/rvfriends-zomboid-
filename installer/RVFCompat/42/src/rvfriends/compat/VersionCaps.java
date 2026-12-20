@@ -5,14 +5,15 @@ import java.util.List;
 import java.util.Set;
 
 import me.zed_0xff.zombie_buddy.Loader;
+import zombie.ZomboidFileSystem;
 import zombie.core.Core;
 import zombie.core.GameVersion;
 import zombie.gameStates.ChooseGameInfo;
 import zombie.network.GameServer;
 
-/** Lets three Viewpoint add-ons that stop at 42.22 load on 42.23; their code uses nothing 42.23 removed. */
+/** Lets Viewpoint add-ons that stop at 42.22 load on 42.23; their code uses nothing 42.23 removed. */
 public final class VersionCaps {
-    static final Set<String> MOD_IDS = Set.of("ViewpointCropVisibility", "ShelfContents3D", "ViewpointVisualFixes");
+    static final Set<String> MOD_IDS = Set.of("ViewpointVisualFixes");
 
     private static volatile boolean on;
     private static boolean javaLoaded;
@@ -59,9 +60,10 @@ public final class VersionCaps {
     public static void beforeFirstModLoads() {
         if (!on || javaLoaded || GameServer.server) return;
         javaLoaded = true;
+        List<String> loading = ZomboidFileSystem.instance.getModIDs();
         List<String> ids = new ArrayList<>();
         for (String id : MOD_IDS) {
-            if (ChooseGameInfo.getAvailableModDetails(id) != null) ids.add(id);
+            if (loading.contains(id) && ChooseGameInfo.getAvailableModDetails(id) != null) ids.add(id);
         }
         if (ids.isEmpty()) return;
         try {

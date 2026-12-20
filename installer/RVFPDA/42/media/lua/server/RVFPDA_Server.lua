@@ -9,6 +9,8 @@ end
 local StoryData = require 'PRPGE_StoryData'
 local okP, Places = pcall(require, 'PRPGE_TraderPlaces')
 if not okP or type(Places) ~= 'table' then Places = nil end
+local okM, Mail = pcall(require, 'PRPGE_MailServer')
+if not okM or type(Mail) ~= 'table' then Mail = nil end
 
 local R = RVFPDA
 local SV = { MODULE = 'RVFPDA', STORE = 'RVFriendsPDA', NEAR = 45, REACH = 7, VEHICLE_REACH = 8, PLACE_TRIES = 10 }
@@ -358,6 +360,9 @@ function SV.Missions()
                     local picked = SV.Pick(u, m, p)
                     if picked then
                         picked.armed = true
+                        m.vars = m.vars or {}
+                        m.vars.group = picked.label
+                        if Mail and Mail.Reply and S.View then Mail.Reply(p, 'StoryUpd', { m = S.View(m) }) end
                         SV.SendMarks(u)
                     else
                         log(m.st .. ': no place found, the mission ends quietly')

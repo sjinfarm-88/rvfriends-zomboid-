@@ -95,6 +95,9 @@ modules.PRPGE_TraderPlaces = {
     Town = function() return "" end,
     Reach = function() return true end,
 }
+local storyUpdates = {}
+modules.PRPGE_MailServer = { Reply = function(_, command, args) if command == "StoryUpd" then storyUpdates[#storyUpdates + 1] = args.m end end }
+storyServer.View = function(m) return { mid = m.mid, vars = { group = m.vars and m.vars.group } } end
 local SV = require("RVFPDA_Server")
 G.check(SV ~= nil and storyServer.HOOKS.rvf_pick ~= nil, "the server adds its hooks to the PDA's story server")
 local m = storyServer.Start("dana", "rvf_toolbox")
@@ -142,6 +145,9 @@ spotFree = true
 SV.Missions()
 G.same(again.wait.to, "lost", "a place found when accepted keeps the mission going")
 G.check(SV.Data().jobs.dana[tostring(again.mid)].armed, "and marks it on the map")
+local placeName = SV.Data().jobs.dana[tostring(again.mid)].label
+G.same(again.vars.group, placeName, "its mails now name the place")
+G.check(#storyUpdates == 1 and storyUpdates[1].mid == again.mid and storyUpdates[1].vars.group == placeName, "and the PDA is sent the mission again, so the mails it shows read the place")
 modules.PRPGE_TraderPlaces.Find = realFind
 modules.PRPGE_TraderPlaces.Reach = function() return true end
 

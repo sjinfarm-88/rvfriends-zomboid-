@@ -42,7 +42,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
-    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
+    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
@@ -569,7 +569,9 @@ if ($Undo) {
     $nreDir = Item-Dir $NRE_ITEM
     if ($nreDir) {
         $nreFile = Join-Path $nreDir "mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators\$NRE_PATCH"
-        Restore-One $nreFile
+        foreach ($leftover in @($nreFile, ($nreFile + $NONE), ($nreFile + $SUFFIX))) {
+            if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Force }
+        }
     }
     $n = 0
     foreach ($it in $PNG_ITEMS.Keys) {
@@ -796,7 +798,9 @@ else {
 $nreDir = Item-Dir $NRE_ITEM
 if ($nreDir) {
     $oldCopy = Join-Path $nreDir "mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators\$NRE_PATCH"
-    if (Test-Path -LiteralPath ($oldCopy + $NONE)) { Restore-One $oldCopy }
+    foreach ($leftover in @($oldCopy, ($oldCopy + $NONE), ($oldCopy + $SUFFIX))) {
+        if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Force }
+    }
 }
 
 Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)" 'fixes'

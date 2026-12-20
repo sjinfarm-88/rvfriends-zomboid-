@@ -57,7 +57,8 @@ final class Climb {
         if (!Double.isFinite(turnYaw + turnPitch + risingYaw + risingPitch + owedYaw + owedPitch)) return rest();
         if (small(risingYaw) && small(risingPitch) && small(owedYaw) && small(owedPitch)) {
             risingYaw = risingPitch = owedYaw = owedPitch = 0;
-            paidYaw.amount = paidPitch.amount = 0;
+            paidYaw.clear();
+            paidPitch.clear();
             moving = false;
         }
         return true;
@@ -65,7 +66,8 @@ final class Climb {
 
     private boolean rest() {
         kickedYaw = kickedPitch = risingYaw = risingPitch = owedYaw = owedPitch = turnYaw = turnPitch = 0;
-        paidYaw.amount = paidPitch.amount = 0;
+        paidYaw.clear();
+        paidPitch.clear();
         moving = false;
         return false;
     }
@@ -76,19 +78,24 @@ final class Climb {
 
     /** The player's own turn against the kick pays off its return; turning back the other way owes it again. */
     static final class Paid {
-        double amount;
+        private double paidUp, paidDown;
+
+        void clear() {
+            paidUp = paidDown = 0;
+        }
 
         double apply(double owed, double moved) {
             if (moved == 0 || !Double.isFinite(moved)) return owed;
             if (owed != 0 && Math.signum(moved) != Math.signum(owed)) {
                 double pay = Math.copySign(Math.min(Math.abs(owed), Math.abs(moved)), owed);
-                amount += pay;
+                if (pay > 0) paidUp += pay; else paidDown -= pay;
                 return owed - pay;
             }
-            if (amount != 0 && Math.signum(moved) == Math.signum(amount)) {
-                double back = Math.copySign(Math.min(Math.abs(amount), Math.abs(moved)), amount);
-                amount -= back;
-                return owed + back;
+            double paidThisWay = moved > 0 ? paidUp : paidDown;
+            if (paidThisWay > 0) {
+                double back = Math.min(paidThisWay, Math.abs(moved));
+                if (moved > 0) paidUp -= back; else paidDown -= back;
+                return owed + Math.copySign(back, moved);
             }
             return owed;
         }

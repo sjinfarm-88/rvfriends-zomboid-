@@ -1,32 +1,39 @@
 package rvfriends.compat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import zombie.FileGuidPair;
 import zombie.FileGuidTable;
-import zombie.ZomboidFileSystem;
-import zombie.debug.DebugType;
 
 public final class GuidPaths {
-    public static boolean dropUnsafe(Object table, String modId) {
+    private static final ThreadLocal<List<Object[]>> hidden = ThreadLocal.withInitial(ArrayList::new);
+
+    public static void hideDotSlash(Object table) {
+        List<Object[]> stripped = hidden.get();
+        stripped.clear();
         try {
-            java.util.Iterator<FileGuidPair> it = ((FileGuidTable) table).files.iterator();
-            while (it.hasNext()) {
-                FileGuidPair pair = it.next();
-                if (isInsideGameFolder(pair.path)) continue;
-                DebugType.Mod.error("mod %s fileGuidTable.xml: dropping guid %s, its path is not a plain relative path: %s",
-                    modId, pair.guid, pair.path);
-                it.remove();
+            for (FileGuidPair pair : ((FileGuidTable) table).files) {
+                String rest = withoutDotSlash(pair.path);
+                if (rest == null) continue;
+                stripped.add(new Object[] {pair, pair.path});
+                pair.path = rest;
             }
-            return true;
         } catch (Throwable t) {
-            System.out.println(CallSiteFixes.TAG + "fileGuidTable check unavailable, the game's own check runs: " + t);
-            return false;
+            restoreDotSlash();
+            System.out.println(CallSiteFixes.TAG + "fileGuidTable paths left as written, the game drops the \"./\" ones: " + t);
         }
     }
 
-    public static boolean isInsideGameFolder(String path) {
-        if (path == null) return false;
-        String rest = path.startsWith("./") || path.startsWith(".\\") ? path.substring(2) : path;
-        return ZomboidFileSystem.isPlainRelativePath(rest);
+    public static void restoreDotSlash() {
+        List<Object[]> stripped = hidden.get();
+        for (Object[] entry : stripped) ((FileGuidPair) entry[0]).path = (String) entry[1];
+        stripped.clear();
+    }
+
+    static String withoutDotSlash(String path) {
+        if (path == null || !(path.startsWith("./") || path.startsWith(".\\"))) return null;
+        return path.substring(2);
     }
 
     private GuidPaths() {}

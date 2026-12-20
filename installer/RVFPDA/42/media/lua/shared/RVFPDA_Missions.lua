@@ -124,4 +124,7 @@ addCareer('rvf_prof2', 'rvf_professor', 2, { from = 'Dean Margaret Hale', gap = 
         { 'Base.SheetPaper2', 5 }, { 'Base.Notebook', 2 }, { 'Base.MuldraughMap', 1, 'Base.Map' },
         { 'Base.WalkieTalkie2', 1 } } })
 
+local info = getModInfoByID("RVFPDA")
+print("[RVFPDA] " .. tostring(info and info:getModVersion()) .. " ready")
+
 return R
