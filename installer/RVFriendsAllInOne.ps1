@@ -28,6 +28,10 @@ $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # Nick's Rideable Elevators' floor signs rely on its panel scan, which our NoPanelScan file switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
+# options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
+$VEHICLE_TEX_KEY  = 'maxVehicleTextureSize'
+$VEHICLE_TEX_WANT = 4
+$VEHICLE_TEX_MARK = '.rvfriends-vehicle-textures'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
@@ -479,6 +483,12 @@ if ($pz) {
 $props = Join-Path $zomboidDir 'viewpoint-live.properties'
 $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
+$gameOpts = Join-Path $zomboidDir 'options.ini'
+function Texture-Px($level) { if ("$level" -match '^[1-4]$') { "$(128 -shl [int]$level) px" } else { 'the game''s default' } }
+function Find-VehicleTexLine($lines) {
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$VEHICLE_TEX_KEY=") { return $i } }
+    return -1
+}
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
 # The host PC: its own mod folders and main-menu list are left alone (the app uses the same test).
 $isHost = Test-Path -LiteralPath (Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini')
@@ -509,6 +519,20 @@ if ($Undo) {
         }
     }
     Restore-One $modOpts
+    if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) {
+        $was = ([IO.File]::ReadAllText($gameOpts + $VEHICLE_TEX_MARK)).Trim()
+        if (Test-Path -LiteralPath $gameOpts) {
+            $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+            $i = Find-VehicleTexLine $lines
+            if ($i -ge 0 -and $lines[$i] -eq "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" -and $was -ne "$VEHICLE_TEX_WANT") {
+                if ($was) { $lines[$i] = "$VEHICLE_TEX_KEY=$was" } else { $lines.RemoveAt($i) }
+                [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+                Ok "Vehicle texture size put back to $(Texture-Px $was)"
+            }
+            elseif ($was -ne "$VEHICLE_TEX_WANT") { Ok "Vehicle texture size left as you set it in the game" }
+        }
+        Remove-Item -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)
+    }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {
@@ -956,6 +980,22 @@ else {
     $o = @($o | Where-Object { $_ -notlike 'tickbox|NicksRideableElevators|floorSign|*' }) + $SIGN_OPTION
     [IO.File]::WriteAllLines($modOpts, [string[]]$o, $utf8NoBom)
     Ok "Elevators floor signs turned off"
+}
+
+if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) { Ok "Vehicle texture size left as it is in the game's display options" }
+elseif (-not (Test-Path -LiteralPath $gameOpts)) { Ok "Vehicle texture size: the game hasn't saved its options yet, so the app raises it to 2048 px after your first start" }
+else {
+    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+    $i = Find-VehicleTexLine $lines
+    $was = $(if ($i -ge 0) { $lines[$i].Substring($VEHICLE_TEX_KEY.Length + 1).Trim() } else { '' })
+    if ($was -and $was -notmatch '^[1-4]$') { Advise "Vehicle texture size: options.ini has $VEHICLE_TEX_KEY=$was, which the setup doesn't know, so it was left alone" }
+    elseif ($was -and [int]$was -ge $VEHICLE_TEX_WANT) { Ok "Vehicle texture size already $(Texture-Px $was)" }
+    else {
+        if ($i -ge 0) { $lines[$i] = "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" } else { $lines.Add("$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT") }
+        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+        Ok "Vehicle texture size raised from $(Texture-Px $was) to 2048 px, for the RVs' detailed paint (the game's display options can lower it again)"
+    }
+    if (-not $was -or $was -match '^[1-4]$') { [IO.File]::WriteAllText($gameOpts + $VEHICLE_TEX_MARK, $was, $utf8NoBom) }
 }
 
 Took

@@ -1,3 +1,6 @@
+2026.12.20.32  Vehicles show their full paint detail
+  - The app raises the game's vehicle texture size from 512 to 2048 px (once). Our tour coach and other RV mods paint their vehicles at 2048, so at 512 they looked blurry or blocky
+  - You can lower it again in the game's display options; the app won't raise it a second time
 2026.12.20.30  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
   - On screens 1440 pixels tall or more our screens and HUD use larger text and rows by themselves. Options > Mods > RVF UI > RVF UI text size picks Small, Medium or Large yourself
   - The Tab inventory gives your character a wider space so the arms are no longer cut off, and its panels are solid, so nothing shows through them

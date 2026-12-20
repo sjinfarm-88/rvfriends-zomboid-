@@ -265,7 +265,11 @@ WHAT THE SETUP CHANGES (all backed up first)
        roofs.perBuilding=false (created if Viewpoint hasn't run yet; Viewpoint
        fills in everything else with its defaults);
      Lua\ModOptions.ini: Viewpoint Interface interaction style = Vanilla,
-       Elevators floor signs off.
+       Elevators floor signs off;
+     options.ini: vehicle texture size raised to 2048 px (maxVehicleTextureSize=4;
+       the game starts at 512), once, so our RVs' paint shows its detail. Lower
+       it in the game's display options and it stays lowered. Undo puts back
+       the size you had, unless you changed it since.
  - ZombieBuddy approvals (only with "Approve the server's mods for me" ticked):
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
      Java mod file on the server list (our own add-on included), by its
