@@ -1,3 +1,8 @@
+2026.12.19.14  RVF Body: readable Body and Implants tabs
+  - You don't need this update to join; it only changes how the Body and Implants tabs look
+  - Both tabs now have their own dark background, so the text is readable whatever colour the window around them is
+  - The body figure fits the window instead of running off the bottom, with the organs and slots as cards beside it
+  - Installed implants show as cards with their picture, bars and buttons, and the list of all implants is a grid of cards instead of a wall of text
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them
   - 20 more implants and grafts: zoom optic, threat lens (warns of zombies close behind you), audio enhancer, noise dampener, memory chip, pain editor, second heart (heals you once when your health falls very low), toxin filter, dialysis kidneys, bio stomach, nutrient sac, load spine (carry 3 more), subdermal armour (bite and scratch protection on the torso), barkskin graft, bone lacing (fractures heal twice as fast), clotting nanites, marrow graft, and three power sources in a new power slot: the kinetic core charges your implants while you walk, the metabolic cell from food (you get hungrier), the charge port near a running generator or in a car with the engine on
