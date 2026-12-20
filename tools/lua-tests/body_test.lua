@@ -4,7 +4,7 @@ function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
-        ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua" }
+        ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua" }
     if not map[name] then error("no module " .. name) end
     local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
     loaded[name] = r
@@ -25,7 +25,7 @@ for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_S
     CharacterStat[n] = { name = n, getMinimumValue = function() return 0 end, getMaximumValue = function() return MAX[n] or 1 end }
 end
 BodyPartType = { Head = "Head", Torso_Upper = "Torso_Upper", Torso_Lower = "Torso_Lower" }
-Perks = { Doctor = "Doctor", Fitness = "Fitness", Strength = "Strength", Electricity = "Electricity", LongBlade = "LongBlade", Nimble = "Nimble", SmallBlade = "SmallBlade", Sneak = "Sneak" }
+Perks = { Blacksmith = "Blacksmith", Doctor = "Doctor", Fitness = "Fitness", Strength = "Strength", Electricity = "Electricity", LongBlade = "LongBlade", Nimble = "Nimble", SmallBlade = "SmallBlade", Sneak = "Sneak" }
 ItemTag = { HAS_METAL = "hasmetal" }
 ItemBodyLocation = { EYES = "Eyes" }
 local multipliers = {}
@@ -588,6 +588,72 @@ check(not B.Server.singStave(W, 8, "mallorn"), "only bow staves can be sung")
 local stave2 = item("Fletcher.BowStave"); stave2.id = 9; table.insert(E1.inv, stave2)
 cur = E1
 check(not B.Server.singStave(E1, 9, "ironbark") and B.Server.singStave(E1, 9, "mallorn"), "a high elf sings mallorn, not ironbark")
+
+require "RVFBody/Forge"
+check(B.gradeFor(0).id == "rough" and B.gradeFor(13).id == "rough" and B.gradeFor(14).id == "common" and B.gradeFor(46).id == "fine" and B.gradeFor(200).id == "masterwork", "grades rise with the score and never roll heirloom")
+check(B.gradeScore(-2, 0, true, 0, 0) == 0 and B.gradeScore(2, 5, true, 5, 10) == 51 and B.gradeScore(2, 5, false, 5, 10) == 41, "score = skill margin, lore (full elves count double), tools and the roll")
+check(B.lookType("RVFBody.ElvenLongsword", "woodelf") == "RVFBody.ElvenLongswordWood" and B.lookType("RVFBody.ElvenDaggerWood", "darkelf") == "RVFBody.ElvenDaggerDark"
+    and B.lookType("RVFBody.ElvenGlaive", "highelf") == "RVFBody.ElvenGlaive" and B.lookType("RVFBody.ElvenMail", "woodelf") == "RVFBody.ElvenMail", "each lineage forges its own look; mail keeps one look")
+check(B.heirloomName(0, 0) == "Aeranor" and B.heirloomName(13, 12) == "Vaewen", "heirloom names come from elven syllables")
+local function weapon(ft, id)
+    local it = item(ft); it.cls = "HandWeapon"; it.id = id; it.min, it.max, it.crit, it.clc = 2, 3, 25, 35
+    function it:getID() return self.id end
+    function it:getMinDamage() return self.min end
+    function it:setMinDamage(v) self.min = v end
+    function it:getMaxDamage() return self.max end
+    function it:setMaxDamage(v) self.max = v end
+    function it:getCriticalChance() return self.crit end
+    function it:setCriticalChance(v) self.crit = v end
+    function it:getConditionLowerChance() return self.clc end
+    function it:setConditionLowerChance(v) self.clc = v end
+    function it:getConditionMax() return 100 end
+    return it
+end
+local sw = weapon("RVFBody.ElvenLongsword", 31)
+B.setGrade(sw, "masterwork", "Ari Moon")
+check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Grade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
+sw.crit, sw.clc = 25, 35
+B.applyGrade(sw)
+check(sw.crit == 25, "a grade is applied once per session per item")
+B.applyGrade(sw, true)
+check(sw.crit == 30 and sw.clc == 53 and math.abs(sw.max - 3.48) < 1e-9, "re-applying uses the saved base stats, so it never stacks")
+check(B.isMasterworkPiece(sw) and B.isMasterworkPiece(item("Base.Charcoal")) and not B.isMasterworkPiece(weapon("RVFBody.ElvenDagger", 32)), "only masterwork pieces can be tempered")
+local smithBag = {}
+local bag = { Remove = function(_, it) for i, x in ipairs(smithBag) do if x == it then table.remove(smithBag, i) end end end,
+    AddItem = function(_, it) table.insert(smithBag, it) end }
+local raw = weapon("RVFBody.ElvenShortsword", 33)
+function raw:getContainer() return bag end
+table.insert(smithBag, raw)
+function instanceItem(ft) return weapon(ft, 34) end
+local sent = {}
+function sendRemoveItemFromContainer(_, it) table.insert(sent, "-" .. it.ft) end
+function sendAddItemToContainer(_, it) table.insert(sent, "+" .. it.ft) end
+function getItemNameFromFullType(t) return t end
+local WS, ws = elf("wren", "woodelf", 6)
+WS.perks.Blacksmith = 6
+function WS:getDescriptor() return { getForename = function() return "Wren" end, getSurname = function() return "Ash" end } end
+local hammer = item("Base.BallPeenHammer", 10)
+function hammer:getConditionMax() return 10 end
+local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local data = { getRecipe = function() return { getName = function() return "RVF_ForgeElvenShortsword" end } end,
+    getAllKeepInputItems = function() return list({ hammer }) end, getAllCreatedItems = function() return list({ raw }) end, getCharacter = function() return WS end }
+rolls = { 30 }
+B.onElvenForge(data, WS)
+local made = smithBag[1]
+check(#smithBag == 1 and made.ft == "RVFBody.ElvenShortswordWood" and made.md.rvfGrade == "masterwork" and made.md.rvfMaker == "Wren Ash" and sent[1] == "-RVFBody.ElvenShortsword" and sent[2] == "+RVFBody.ElvenShortswordWood",
+    "a wood elf's forge swaps in the wood look, graded and signed (margin 2, lore 6, good tools, roll 30 = masterwork)")
+local tdata = { getAllKeepInputItems = function() return list({ made, hammer }) end, getCharacter = function() return WS end }
+rolls = { 0, 0 }
+B.onTemperHeirloom(tdata, WS)
+check(made.md.rvfGrade == "heirloom" and made.md.rvfGiven == "Aeranor" and made.name:find("Aeranor") and not B.isMasterworkPiece(made), "tempering makes a named heirloom, once")
+B.Server.grantLore(WS, ws)
+check(not WS.recipes.RVF_TemperHeirloom, "heirloom tempering needs elven lore level 8")
+ws.genes.level = 8
+B.Server.grantLore(WS, ws)
+check(WS.recipes.RVF_TemperHeirloom, "a level 8 elf can temper heirlooms")
+local HE, he = elf("hale", "halfelf", 5)
+B.Server.grantLore(HE, he)
+check(HE.recipes.RVF_ForgeElvenMail and not HE.recipes.RVF_TemperHeirloom, "a level 5 half-elf (their top level) forges mail but never heirlooms")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

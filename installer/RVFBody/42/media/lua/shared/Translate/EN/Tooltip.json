@@ -36,5 +36,10 @@
   "Tooltip_RVFBody_ElvenWeapon": "Moonsteel: lighter and quicker than a common blade, and it wears far more slowly.",
   "Tooltip_RVFBody_Waybread": "Wrapped in leaves, it keeps for months. One piece fills a hungry traveller and lifts the mood.",
   "Tooltip_RVFBody_ElvenMail": "Leaf-scale mail of moonsteel. As strong as iron mail at half the weight, and no iron for an elf to feel.",
-  "Tooltip_RVFBody_ElvenCloak": "A long hooded cloak with a leaf clasp. With the hood up it shades the eyes from bright sun."
+  "Tooltip_RVFBody_ElvenCloak": "A long hooded cloak with a leaf clasp. With the hood up it shades the eyes from bright sun.",
+  "Tooltip_RVFBody_Grade_rough": "Rough work: hits a little softer and wears faster.",
+  "Tooltip_RVFBody_Grade_common": "Common elven work.",
+  "Tooltip_RVFBody_Grade_fine": "Fine work: stronger, keener, and slower to wear.",
+  "Tooltip_RVFBody_Grade_masterwork": "Masterwork: a smith's best. Can be tempered into an heirloom.",
+  "Tooltip_RVFBody_Grade_heirloom": "Heirloom: named, tempered on purpose by a master elven smith."
 }

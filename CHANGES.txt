@@ -1,3 +1,10 @@
+2026.12.20.12  RVF Body: curved elven weapons, a look for each elven lineage, and quality grades
+  - The four elven weapons are redrawn after classic elven arms: a curved single-edged longsword with a hooked guard, a leaf-bladed shortsword with leaf guards, a curved long knife, and a crescent-bladed glaive on a leaf collar, all with etched vine work along the blade
+  - Each lineage forges its own look: high elves (and half-elves) silver and gold, wood elves bronze and green, dark elves blackened moonsteel and pale silver
+  - Forged elven weapons and moonsteel mail come out Rough, Common, Fine or Masterwork, set by the smith's skill, elven lore and tools; the grade changes damage, critical chance, protection and how fast it wears, and the piece remembers who made it
+  - A level 8 full elf can temper a Masterwork piece into a named Heirloom, the best grade
+  - Half-elves can now learn moonsteel mail (level 5; it was set above their top level)
+
 2026.12.20.6  RVF UI: dark panels, named tabs, group moves, new status panel, moodles, XP feed and wound outline
   - RVF UI windows and tabs were drawn white; they are dark now with light text
   - The inventory tab no longer goes blank when the 3D view of your character fails to draw
