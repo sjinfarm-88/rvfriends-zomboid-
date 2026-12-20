@@ -30,14 +30,15 @@ RVFBodyBlackout = ISUIElement:derive("RVFBodyBlackout")
 
 function RVFBodyBlackout:render()
     local t = (getTimestampMs() - self.start) / 1000
-    local fade = 2
-    local a = math.min(1, t / fade, (self.secs - t) / fade)
-    self:drawRect(0, 0, self.width, self.height, math.max(0, math.min(0.97, a)), 0, 0, 0)
-    if t >= self.secs then
+    if t >= self.secs or self.player:isDead() or getPlayer() ~= self.player then
         self.player:setBlockMovement(false)
         self:removeFromUIManager()
         C.blackoutUI = nil
+        return
     end
+    local fade = 2
+    local a = math.min(1, t / fade, (self.secs - t) / fade)
+    self:drawRect(0, 0, self.width, self.height, math.max(0, math.min(0.97, a)), 0, 0, 0)
 end
 
 function C.blackout(player, secs)
@@ -65,6 +66,8 @@ local function onServerCommand(module, command, args)
         C.blackout(p, args and args.secs)
         return
     end
+    if command == "ask" then return C.onAsk(args) end
+    if command == "answer" then return C.onAnswer(args) end
     if command ~= "msg" then return end
     local text = getText(args.key, args.arg)
     if args.good then HaloTextHelper.addGoodText(p, text) else HaloTextHelper.addBadText(p, text) end
@@ -76,7 +79,7 @@ function C.nearbyPatients(player)
     local list = getOnlinePlayers()
     for i = 0, (list and list:size() or 0) - 1 do
         local o = list:get(i)
-        if o and o ~= player and not o:isDead() and o:getZ() == player:getZ() and player:DistTo(o) <= 2.5 then
+        if o and o ~= player and not o:isDead() and o:getZ() == player:getZ() and player:DistTo(o) <= B.SURGERY_RANGE then
             table.insert(out, o)
         end
     end
@@ -88,12 +91,46 @@ local function patientName(player, patient)
     return patient:getDisplayName() or patient:getUsername()
 end
 
-function C.queueSurgery(player, patient, item, slotId, mode)
+function C.startSurgery(player, patient, item, slotId, mode)
     if item then ISInventoryPaneContextMenu.transferIfNeeded(player, item) end
     if patient ~= player then
         ISTimedActionQueue.add(ISWalkToTimedAction:new(player, patient:getCurrentSquare()))
     end
     ISTimedActionQueue.add(RVFBodySurgery:new(player, patient, item, slotId, mode))
+end
+
+function C.queueSurgery(player, patient, item, slotId, mode)
+    if patient == player or B.isSingle() then return C.startSurgery(player, patient, item, slotId, mode) end
+    C.asking = { player = player, patient = patient, item = item, slotId = slotId, mode = mode, at = getTimestampMs() }
+    sendClientCommand(player, B.MODULE, "ask", { patient = patient:getOnlineID(), mode = mode, slot = slotId, item = item and item:getFullType() })
+    HaloTextHelper.addText(player, getText("UI_rvfbody_asking", patientName(player, patient)))
+end
+
+function C.onAsk(args)
+    local what = args.item and getItemNameFromFullType(args.item) or ""
+    local text = getText("UI_rvfbody_ask_" .. tostring(args.mode), tostring(args.name), what)
+    local w, h = 380, 150
+    local modal = ISModalDialog:new(getCore():getScreenWidth() / 2 - w / 2, getCore():getScreenHeight() / 2 - h / 2, w, h, text, true, nil, C.answer, 0, args.from)
+    modal:initialise()
+    modal:addToUIManager()
+    modal.moveWithMouse = true
+    modal:bringToTop()
+end
+
+function C.answer(_, button, from)
+    local p = getPlayer()
+    if p then sendClientCommand(p, B.MODULE, "answer", { from = from, yes = button.internal == "YES" }) end
+end
+
+function C.onAnswer(args)
+    local a = C.asking
+    if not a or a.patient:getOnlineID() ~= args.patient or getTimestampMs() - a.at > B.CONSENT_MS then return end
+    C.asking = nil
+    if args.yes then
+        C.startSurgery(a.player, a.patient, a.item, a.slotId, a.mode)
+    else
+        HaloTextHelper.addBadText(a.player, getText("UI_rvfbody_refused", patientName(a.player, a.patient)))
+    end
 end
 
 local function toolTip(option, text)
@@ -277,17 +314,18 @@ local function requestOthers()
     end
 end
 
-local carryApplied = 0
+local carried = { player = nil, amount = 0 }
 
 local function clientCarry()
     local p = getPlayer()
     local rec = p and C.get(p)
     if B.isSingle() or not rec then return end
+    if carried.player ~= p then carried = { player = p, amount = 0 } end
     local fx = B.collect(rec)
     local want = math.floor((fx.carry or 0) + 0.5)
-    if want == carryApplied then return end
-    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - carryApplied + want))
-    carryApplied = want
+    if want == carried.amount then return end
+    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - carried.amount + want))
+    carried.amount = want
 end
 
 local LENS_RANGE = 8

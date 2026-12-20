@@ -102,33 +102,55 @@ local function baseStats(item)
     return b
 end
 
-local applied = {}
-
 local function gradeName(item, md)
     local name = getText("IGUI_RVFBody_Grade_" .. md.rvfGrade, getItemNameFromFullType(item:getFullType()))
     if md.rvfGiven then name = getText("IGUI_RVFBody_Heirloom_Named", md.rvfGiven, name) end
     return name
 end
 
+local function gradeTargets(item, g)
+    local b = baseStats(item)
+    local t = { clc = math.max(1, math.floor(b.clc * g.wear + 0.5)) }
+    if instanceof(item, "HandWeapon") then
+        t.min, t.max, t.crit = b.min * g.damage, b.max * g.damage, math.max(0, b.crit + g.crit)
+    else
+        t.bite = math.min(100, b.bite * g.guard)
+        t.scratch = math.min(100, b.scratch * g.guard)
+        t.bullet = math.min(100, b.bullet * g.guard)
+    end
+    return t
+end
+
+local function near(a, b) return math.abs(a - b) < 0.001 end
+
+local function hasStats(item, t)
+    if item:getConditionLowerChance() ~= t.clc then return false end
+    if t.min then
+        return near(item:getMinDamage(), t.min) and near(item:getMaxDamage(), t.max) and near(item:getCriticalChance(), t.crit)
+    end
+    return near(item:getBiteDefense(), t.bite) and near(item:getScratchDefense(), t.scratch) and near(item:getBulletDefense(), t.bullet)
+end
+
+-- An item loaded again comes back with its script's stats under the same id, so the grade is checked against the live stats
 function B.applyGrade(item, force)
     local md = item:getModData()
     local g = B.GRADE_BY_ID[md.rvfGrade or ""]
-    if not g or (applied[item:getID()] and not force) then return false end
-    applied[item:getID()] = true
+    if not g then return false end
+    local t = gradeTargets(item, g)
+    if not force and hasStats(item, t) then return false end
     if not item:isCustomName() then
         item:setName(gradeName(item, md))
         item:setCustomName(true)
     end
-    local b = baseStats(item)
-    item:setConditionLowerChance(math.max(1, math.floor(b.clc * g.wear + 0.5)))
-    if instanceof(item, "HandWeapon") then
-        item:setMinDamage(b.min * g.damage)
-        item:setMaxDamage(b.max * g.damage)
-        item:setCriticalChance(math.max(0, b.crit + g.crit))
+    item:setConditionLowerChance(t.clc)
+    if t.min then
+        item:setMinDamage(t.min)
+        item:setMaxDamage(t.max)
+        item:setCriticalChance(t.crit)
     else
-        item:setBiteDefense(math.min(100, b.bite * g.guard))
-        item:setScratchDefense(math.min(100, b.scratch * g.guard))
-        item:setBulletDefense(math.min(100, b.bullet * g.guard))
+        item:setBiteDefense(t.bite)
+        item:setScratchDefense(t.scratch)
+        item:setBulletDefense(t.bullet)
     end
     return true
 end
@@ -190,6 +212,21 @@ local function replaceInContainer(old, newType)
     return fresh, container
 end
 
+-- With no room the game drops the new piece at the crafter's feet before calling us
+local function takeFromFloor(old, newType)
+    local wi = old:getWorldItem()
+    local square = wi and wi:getSquare()
+    local fresh = square and instanceItem(newType)
+    if not fresh then return nil end
+    square:transmitRemoveItemFromSquare(wi)
+    return fresh, square
+end
+
+local function dropAtFeet(character, square, item)
+    local x, y, z = character:getX(), character:getY(), character:getZ()
+    square:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), z - math.floor(z))
+end
+
 function B.onElvenForge(data, character)
     character = character or data:getCharacter()
     local created = data:getAllCreatedItems()
@@ -198,13 +235,17 @@ function B.onElvenForge(data, character)
         local item = created:get(i)
         local grade = character and B.gradeFor(forgeRoll(data, character, rec)) or B.GRADE_BY_ID.common
         local wanted = B.lookType(item:getFullType(), rec and rec.heritage)
-        local fresh, container = nil, nil
-        if wanted ~= item:getFullType() or isServer() then
+        local fresh, container, square = nil, nil, nil
+        if character and item:getWorldItem() then
+            fresh, square = takeFromFloor(item, wanted)
+        elseif wanted ~= item:getFullType() or isServer() then
             fresh, container = replaceInContainer(item, wanted)
         end
         local target = fresh or item
         B.setGrade(target, grade.id, makerName(character))
-        if container then
+        if square then
+            dropAtFeet(character, square, target)
+        elseif container then
             container:AddItem(target)
             sendAddItemToContainer(container, target)
         elseif isServer() then
@@ -222,8 +263,15 @@ function B.onElvenSew(data, character)
         local item = created:get(i)
         local wanted = B.lookType(item:getFullType(), rec and rec.heritage)
         if wanted ~= item:getFullType() then
-            local fresh, container = replaceInContainer(item, wanted)
-            if fresh then
+            local fresh, container, square = nil, nil, nil
+            if character and item:getWorldItem() then
+                fresh, square = takeFromFloor(item, wanted)
+            else
+                fresh, container = replaceInContainer(item, wanted)
+            end
+            if square then
+                dropAtFeet(character, square, fresh)
+            elseif fresh then
                 container:AddItem(fresh)
                 sendAddItemToContainer(container, fresh)
             end

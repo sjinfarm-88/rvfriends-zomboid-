@@ -224,7 +224,7 @@ end
 B.TOOLS = {
     scalpel = { "Scalpel" },
     suture = { "SutureNeedle" },
-    kits = { { type = "FM_SurgKitField", bonus = 15 }, { type = "FM_SurgKitBasic", bonus = 10 } },
+    kits = { { type = "FM_SurgKitField", bonus = 10 }, { type = "FM_SurgKitBasic", bonus = 5 } },
     sterile = { "AlcoholWipes", "Disinfectant" },
 }
 
@@ -246,7 +246,7 @@ function B.findTools(character)
 end
 
 function B.chance(surgeon, patient, slotId, implantType, tools)
-    local c = 35 + 6 * surgeon:getPerkLevel(Perks.Doctor) + B.sandbox("SurgeryBonus", 0)
+    local c = 30 + 6 * surgeon:getPerkLevel(Perks.Doctor) + B.sandbox("SurgeryBonus", 0)
     c = c + (tools.kitBonus or 0) + (tools.sterile and 5 or 0)
     local slot = B.slots[slotId]
     if surgeon ~= patient then
@@ -286,6 +286,16 @@ B.TONES_BY_HERITAGE = {
         "WoodElfOlive", "WoodElfCopper", "DarkElfAsh" },
 }
 
+B.HEIGHTS = {
+    human = { min = 95, max = 105, default = 100 }, halfelf = { min = 97, max = 107, default = 102 },
+    highelf = { min = 103, max = 110, default = 106 }, woodelf = { min = 94, max = 101, default = 97 },
+    darkelf = { min = 98, max = 105, default = 101 },
+}
+
+function B.heightRange(heritageId)
+    return B.HEIGHTS[heritageId or "human"] or B.HEIGHTS.human
+end
+
 function B.skinTones(heritageId)
     local byId = {}
     for _, t in ipairs(B.SKIN_TONES) do byId[t.id] = t end
@@ -312,6 +322,15 @@ function B.lineages()
             drawbackKey = h.drawback and ("UI_rvfbody_drawback_" .. h.drawback) or nil, tones = B.skinTones(id) })
     end
     return out
+end
+
+B.SURGERY_RANGE = 2.5
+B.CONSENT_MS = 120000
+B.TUNED_DAY_MINUTES = 90
+
+-- The game's endurance regen, food sickness decay and wound bleeding run on real time, not game time
+function B.realTimeScale()
+    return getGameTime():getMinutesPerDay() / B.TUNED_DAY_MINUTES
 end
 
 function B.canStartWith(heritageId, implantType)

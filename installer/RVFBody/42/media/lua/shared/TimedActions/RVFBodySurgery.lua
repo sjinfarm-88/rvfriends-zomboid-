@@ -7,7 +7,7 @@ local B = RVFBody
 
 function RVFBodySurgery:isValid()
     if not self.patient or self.patient:isDead() then return false end
-    if self.character ~= self.patient and self.character:DistTo(self.patient) > 2.5 then return false end
+    if self.character ~= self.patient and self.character:DistTo(self.patient) > B.SURGERY_RANGE then return false end
     if self.mode == "repair" then
         local kit = self.character:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
         return self.slotId ~= nil and kit ~= nil and kit:getCurrentUsesFloat() > 0
@@ -62,7 +62,7 @@ function RVFBodySurgery:perform()
 end
 
 function RVFBodySurgery:complete()
-    if not B.Server then return true end
+    if not B.Server or not B.Server.mayOperate(self.character, self.patient, self.mode, self.slotId) then return true end
     if self.mode == "repair" then
         B.Server.repair(self.character, self.slotId)
     elseif self.mode == "draw" then
