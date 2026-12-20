@@ -1,4 +1,4 @@
-2026.12.20.1  RVF UI: dark panels, named tabs, pick and move many items at once
+2026.12.20.6  RVF UI: dark panels, named tabs, group moves, new status panel, moodles, XP feed and wound outline
   - RVF UI windows and tabs were drawn white; they are dark now with light text
   - The inventory tab no longer goes blank when the 3D view of your character fails to draw
   - The tabs are named across the top of the window, with the key that opens it
@@ -21,6 +21,26 @@
   - Moodles (top right) are now a slim column: the game's own icon, the name and level pips for every game moodle and Moodle Framework moodle. Point at one to see everything it does to you
   - XP feed: XP numbers float up as you earn them (staggered, level-ups called out), with a bar showing the skill's level and exact XP into it, book and trait boosts. It hides when no XP comes in; drag it anywhere; right-click shrinks it to a badge or switches skills off by category. RVF Body genetics XP shows in the same feed
   - Wound outline (bottom left): your body in the game's own health picture, each part coloured by its worst wound, with a list (bleeding, bitten, deep wound, fracture, glass, bullet, infection, bandage to change) and RVF Body organ bruises and concussion. It shows only while something needs care; click it for the Body tab, drag to move, right-click to keep treated wounds in view
+
+2026.12.20.5  RVF Body: elven armour, moonsteel mail and the hooded elven cloak
+  - Update before you play: moonsteel mail and the elven cloak are new items
+  - Moonsteel Mail: leaf-scale mail with gold trim, as strong as iron mail at half the weight. Elves forge it from 3 moonsteel ingots at genetics level 4 (half-elves at 6), and Iron-sick ignores it
+  - Elven Cloak: a long hooded cloak with a leaf clasp, sewn from 3 rolls of cotton fabric at level 2 (half-elves at 3). Put the hood up or down from the right-click menu; with the hood up it shades the eyes from Sun-sore
+  - Both are our own 3D models, made to fit the game's body and Tomb's body, for men and women
+
+2026.12.20.2  RVF Body: readable tabs, your own character on the Body tab, elven arms
+  - Update before you play: elven weapons, moonsteel and waybread are new items
+  - Elves learn elven crafts as their genetics level rises: waybread (level 1), moonsteel ingots and daggers (3), shortswords (4), longswords and glaives (5), all forged from moonsteel at an advanced forge. Half-elves learn waybread, daggers and shortswords more slowly
+  - Moonsteel is steel folded with silver scrap: elven blades are lighter and quicker than common ones and wear far more slowly
+  - With Fletcher, elves sing bow staves into mallorn (range and power; wood elves can also make ironbark, which hardly wears) and learn two archery techniques: Elven Eye (arrows stray less) and Elven Hush (shots heard half as far)
+  - Both tabs now have their own dark background, so the text is readable whatever colour the window around them is
+  - The Body tab shows your own character in 3D, wearing what you wear, instead of the drawn figure; the wound, organ and implant glows sit on top of it
+  - The figure fits the window instead of running off the bottom, with the organs and slots as cards beside it
+  - Installed implants show as cards with their picture, bars and buttons, and the list of all implants is a grid of cards instead of a wall of text
+2026.12.19.13  RVF Creator opens again
+  - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
+  - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now
+  - The implant and pocket notes no longer trip the game's text formatter, and the name line under your character uses a plain dash
 
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them

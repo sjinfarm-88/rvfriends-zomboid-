@@ -25,9 +25,12 @@ function C.log(text)
     print("[RVFCreator] " .. tostring(text))
 end
 
-function C.text(key, fallback)
-    local t = getTextOrNull and getTextOrNull(key)
-    return t or fallback or key
+function C.text(key, fallback, ...)
+    local t = getTextOrNull and getTextOrNull(key, ...)
+    if t then return t end
+    t = fallback or key
+    for i, v in ipairs({ ... }) do t = t:gsub("%%" .. i, tostring(v)) end
+    return t
 end
 
 local function readOptions()

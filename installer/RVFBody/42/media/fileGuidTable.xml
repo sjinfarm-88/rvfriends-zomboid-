@@ -4,4 +4,16 @@
         <path>media/clothing/clothingItems/RVFBody_SubdermalPlating.xml</path>
         <guid>d4e4ee16-26e8-4891-b751-da93189c4324</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenMail.xml</path>
+        <guid>1afee8da-ce68-4f6a-8c3b-93edb62b7253</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloak.xml</path>
+        <guid>5152e596-a3a4-4541-ba29-f37ef8accbee</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloakHood.xml</path>
+        <guid>2e79e7b0-1db4-48f1-afda-cfaf359d53e7</guid>
+    </files>
 </fileGuidTable>
