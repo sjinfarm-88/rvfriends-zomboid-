@@ -28,7 +28,10 @@ public final class HiddenFiles {
             Set.of(
                 "media/scripts/generated/ln_items.txt",
                 "media/scripts/generated/ln_models.txt",
-                "media/scripts/generated/recipes/ln_recipes.txt")));
+                "media/scripts/generated/recipes/ln_recipes.txt")),
+        new Group(
+            Set.of("82jeepJ10", "84jeepXJ"),
+            Set.of("media/scripts/vehicles/template_jp82_sparetires.txt")));
 
     private HiddenFiles() {}
 

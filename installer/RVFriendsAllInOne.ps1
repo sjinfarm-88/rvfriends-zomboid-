@@ -41,7 +41,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
     @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
-    @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
+    @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
@@ -50,7 +50,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
     @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
-    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on four KI5 vehicles, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
+    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on three KI5 vehicles, wheel chains on the Freightliner COE, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
 )
 # Renamed on 2026-12-20 (Trevor's RVF naming). Old folders go like retired ones; saves' mod lists get the new ids.
 $RENAMED_LOCAL_MODS = [ordered]@{
