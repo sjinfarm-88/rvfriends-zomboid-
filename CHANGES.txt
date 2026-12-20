@@ -1,3 +1,6 @@
+2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
+  - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
+  - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring
 2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
   - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
   - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open

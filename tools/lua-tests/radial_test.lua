@@ -480,6 +480,37 @@ R.current:update()
 G.check(R.current == nil, "so does sprinting")
 sprinting = false
 
+local window = { getSquare = function() return square end }
+IsoObjectPicker = { Instance = {
+    PickDoor = function(_, x, y, flag) assert(flag ~= nil, "PickDoor takes a third argument"); return nil end,
+    PickWindow = function(_, x, y, extra) assert(extra == nil, "expected 2 arguments, got 3"); return window end,
+} }
+G.same(R.Input.mouseTarget(player, nil, 500, 400).object, window, "the cursor pick finds a window: every picker gets the arguments it takes")
+IsoObjectPicker = { Instance = {} }
+
+local wrapped, steered = 0, {}
+local addBefore = ISRadialMenu.addToUIManager
+ISRadialMenu.addToUIManager = function(self, ...) wrapped = wrapped + 1; return addBefore(self, ...) end
+ViewpointUI = {
+    Interaction = { Target = { get = function() return { kind = 2, object = door, square = square } end } },
+    Native = { setRadial = function(...) steered[#steered + 1] = { ... } end },
+    Settings = { get = function(key) return key == "radialMouse" end },
+    Bridge = { ready = function() return true end, call = function(_, fallback) return fallback end },
+    Controller = { isActive = function() return true end },
+    Hub = { isOpen = function() return false end },
+}
+local steerMenu = R.show(player, R.Gather.page(player, { viewpoint = true, object = door, square = square }))
+steerMenu:update()
+G.same(wrapped, 0, "Viewpoint Interface's radial wrapper never sees our menu (it would call a Java slice test we don't have)")
+local last = steered[#steered]
+G.check(last and last[1] == true and last[2] == steerMenu.cx and last[3] == steerMenu.cy, "we steer Interface's mouse pointer round our own ring centre")
+G.check(last[5] > steerMenu.outer and last[5] < 960, "and only as far out as our labels and search box reach")
+R.close()
+G.check(steered[#steered][1] == false, "closing hands the mouse back")
+ISRadialMenu.addToUIManager = addBefore
+ViewpointUI = nil
+
+
 local clicks = 0
 ISObjectClickHandler = { doRClick = function() clicks = clicks + 1 end, doRDoubleClick = function() end }
 G.fire("OnGameStart")
