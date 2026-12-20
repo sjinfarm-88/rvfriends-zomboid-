@@ -1,4 +1,4 @@
-2026.12.20.28  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
+2026.12.20.30  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
   - On screens 1440 pixels tall or more our screens and HUD use larger text and rows by themselves. Options > Mods > RVF UI > RVF UI text size picks Small, Medium or Large yourself
   - The Tab inventory gives your character a wider space so the arms are no longer cut off, and its panels are solid, so nothing shows through them
   - Our HUD pieces (moodles, status, XP, wounds) hide while the inventory screen is open
@@ -11,6 +11,9 @@
   - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
   - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
   - RVF UI saves its settings through the game's own mod storage (42.23 logged a warning for the old way). Your saved places and choices are still read the first time
+2026.12.20.28  RVF Body: the elven forge, sewing and baking recipes load again
+  - The game threw out all eight elven recipes at start (waybread, moonsteel weapons, mail, cloak, heirloom tempering) because their ingredients were written in a form 42.23 refuses; they load and show in the crafting menu now
+
 2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
   - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
   - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring

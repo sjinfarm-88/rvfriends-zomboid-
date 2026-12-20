@@ -81,7 +81,7 @@ module RVFBody
         inputs
         {
             item 10 tags[base:charcoal],
-            item 3 RVFBody.MoonsteelIngot,
+            item 3 [RVFBody.MoonsteelIngot],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
@@ -105,7 +105,7 @@ module RVFBody
         {
             item 1 tags[base:scissors] mode:keep flags[SharpnessCheck;IsNotDull],
             item 1 tags[base:sewingneedle] mode:keep,
-            item 3 Base.FabricRoll_Cotton,
+            item 3 [Base.FabricRoll_Cotton],
             item 2 tags[base:thread],
         }
         outputs

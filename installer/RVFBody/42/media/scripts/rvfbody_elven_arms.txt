@@ -344,7 +344,7 @@ module RVFBody
         inputs
         {
             item 8 tags[base:charcoal],
-            item 2 RVFBody.MoonsteelIngot,
+            item 2 [RVFBody.MoonsteelIngot],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
@@ -367,7 +367,7 @@ module RVFBody
         inputs
         {
             item 8 tags[base:charcoal],
-            item 1 RVFBody.MoonsteelIngot,
+            item 1 [RVFBody.MoonsteelIngot],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
@@ -390,7 +390,7 @@ module RVFBody
         inputs
         {
             item 4 tags[base:charcoal],
-            item 1 RVFBody.MoonsteelIngot,
+            item 1 [RVFBody.MoonsteelIngot],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
@@ -413,8 +413,8 @@ module RVFBody
         inputs
         {
             item 8 tags[base:charcoal],
-            item 1 RVFBody.MoonsteelIngot,
-            item 1 Base.LongStick,
+            item 1 [RVFBody.MoonsteelIngot],
+            item 1 [Base.LongStick],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
         }
@@ -433,8 +433,8 @@ module RVFBody
         category = Cooking,
         inputs
         {
-            item 1 Base.Bread,
-            item 1 Base.Honey,
+            item 1 [Base.Bread],
+            item 1 [Base.Honey],
         }
         outputs
         {
@@ -458,7 +458,7 @@ module RVFBody
         {
             item 1 [RVFBody.ElvenLongsword;RVFBody.ElvenShortsword;RVFBody.ElvenDagger;RVFBody.ElvenGlaive;RVFBody.ElvenLongswordWood;RVFBody.ElvenShortswordWood;RVFBody.ElvenDaggerWood;RVFBody.ElvenGlaiveWood;RVFBody.ElvenLongswordDark;RVFBody.ElvenShortswordDark;RVFBody.ElvenDaggerDark;RVFBody.ElvenGlaiveDark;RVFBody.ElvenMail] mode:keep,
             item 12 tags[base:charcoal],
-            item 2 RVFBody.MoonsteelIngot,
+            item 2 [RVFBody.MoonsteelIngot],
             item 2 tags[base:silverscrap],
             item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
             item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
