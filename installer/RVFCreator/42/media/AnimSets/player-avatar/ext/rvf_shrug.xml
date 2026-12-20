@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_shrug</m_Name>
+	<m_AnimName>Bob_EmoteShrug</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>0.80</m_SpeedScale>
+	<m_Conditions x_name="9b5441b8-8ced-4477-9fb5-02a09eb4b341">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>213</m_Value>
+	</m_Conditions>
+</animNode>

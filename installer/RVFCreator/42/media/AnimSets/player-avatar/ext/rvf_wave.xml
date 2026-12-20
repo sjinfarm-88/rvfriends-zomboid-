@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_wave</m_Name>
+	<m_AnimName>Bob_EmoteWaveHi</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>0.80</m_SpeedScale>
+	<m_Conditions x_name="aaf04eee-9a04-46ac-af4c-17d64e005a0a">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>211</m_Value>
+	</m_Conditions>
+</animNode>

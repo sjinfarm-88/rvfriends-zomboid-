@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_crouch</m_Name>
+	<m_AnimName>Bob_IdleLowSneak</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>0.24</m_SpeedScale>
+	<m_Conditions x_name="3e0de71f-612a-4bb9-9208-4f3071f7d782">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>202</m_Value>
+	</m_Conditions>
+</animNode>
