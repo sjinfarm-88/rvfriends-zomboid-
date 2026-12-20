@@ -76,4 +76,51 @@ function D.inside(mx, my, x, y, w, h)
     return mx >= x and my >= y and mx < x + w and my < y + h
 end
 
+function D.chip(ui, x, y, label, on, hot, font)
+    font = font or D.FONT_SMALL
+    local w = D.width(font, label) + 20
+    local h = D.height(font) + 10
+    local c = C.color
+    D.rect(ui, x, y, w, h, on and c.select or (hot and c.rowHover or c.row))
+    D.border(ui, x, y, w, h, on and c.accent or c.line)
+    D.text(ui, label, x + 10, y + 5, on and c.text or c.dim, font)
+    return w, h
+end
+
+function D.texture(ui, tex, x, y, w, h, a)
+    if tex then ui:drawTextureScaledAspect(tex, x, y, w, h, a or 1, 1, 1, 1) end
+end
+
+D.FACE_U, D.FACE_V, D.FACE_W, D.FACE_H = 0.37, 0.0, 0.26, 0.25
+
+function D.faceFit(tex, x, y, w, h)
+    local sw, sh = tex:getWidth() * D.FACE_W, tex:getHeight() * D.FACE_H
+    local scale = math.min(w / sw, h / sh)
+    local dw, dh = sw * scale, sh * scale
+    return x + (w - dw) / 2, y + (h - dh) / 2, dw, dh
+end
+
+function D.face(ui, tex, x, y, w, h, a, tint)
+    if not tex or not ui.javaObject or not ui.javaObject.DrawSubTextureRGBA then return false end
+    local tw, th = tex:getWidth(), tex:getHeight()
+    local r, g, b = 1, 1, 1
+    if tint then r, g, b = tint.r, tint.g, tint.b end
+    local fx, fy, fw, fh = D.faceFit(tex, x, y, w, h)
+    ui.javaObject:DrawSubTextureRGBA(tex, tw * D.FACE_U, th * D.FACE_V, tw * D.FACE_W, th * D.FACE_H, fx, fy, fw, fh, r, g, b, a or 1)
+    return true
+end
+
+function D.bar(ui, x, y, w, h, value, max, colour)
+    D.rect(ui, x, y, w, h, C.color.row)
+    local f = math.max(0, math.min(1, value / max))
+    if f > 0 then D.rect(ui, x, y, w * f, h, colour or C.color.accent) end
+end
+
+function D.fit(text, font, width)
+    if D.width(font, text) <= width then return text end
+    local cut = text
+    while #cut > 1 and D.width(font, cut .. "..") > width do cut = cut:sub(1, -2) end
+    return cut .. ".."
+end
+
 return D

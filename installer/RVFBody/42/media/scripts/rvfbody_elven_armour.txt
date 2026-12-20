@@ -1,0 +1,159 @@
+module RVFBody
+{
+    imports
+    {
+        Base
+    }
+
+    item ElvenMail
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenMail,
+        Tooltip = Tooltip_RVFBody_ElvenMail,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:mail,
+        ClothingItem = RVFBody_ElvenMail,
+        CanHaveHoles = false,
+        BiteDefense = 80,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.98,
+        DiscomfortModifier = 0.08,
+        Insulation = 0.1,
+        Weight = 1.6,
+        BreakSound = ArmourBreakChainmail,
+        BulletHitArmourSound = ArmourFirearmHitChainmail,
+        WeaponHitArmourSound = ArmourMeleeHitChainmail,
+        Tags = base:ignorezombiedensity,
+    }
+
+    item ElvenCloak
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloak,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloak,
+        ClothingExtraSubmenu = DownHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloakHood,
+        ClothingItemExtraOption = UpHoodie,
+        FabricType = Cotton,
+        Insulation = 0.5,
+        WindResistance = 0.6,
+        WaterResistance = 0.45,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
+
+    item ElvenCloakHood
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenCloak,
+        Tooltip = Tooltip_RVFBody_ElvenCloak,
+        BloodLocation = Jumper;FullHelmet,
+        BodyLocation = rvfbody:cloak,
+        ClothingItem = RVFBody_ElvenCloakHood,
+        ClothingExtraSubmenu = UpHoodie,
+        ClothingItemExtra = RVFBody.ElvenCloak,
+        ClothingItemExtraOption = DownHoodie,
+        FabricType = Cotton,
+        Insulation = 0.6,
+        WindResistance = 0.7,
+        WaterResistance = 0.5,
+        ScratchDefense = 10,
+        Weight = 1.0,
+    }
+
+    item ElvenRobe
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenRobe,
+        Tooltip = Tooltip_RVFBody_ElvenRobe,
+        BloodLocation = Trousers,
+        BodyLocation = rvfbody:robe,
+        ClothingItem = RVFBody_ElvenRobe,
+        FabricType = Cotton,
+        Insulation = 0.35,
+        WindResistance = 0.25,
+        RunSpeedModifier = 0.96,
+        BiteDefense = 5,
+        ScratchDefense = 15,
+        Weight = 0.9,
+    }
+
+    craftRecipe RVF_ForgeElvenMail
+    {
+        OnCreate = RVFBody.onElvenForge,
+        time = 1200,
+        SkillRequired = Blacksmith:4,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:120,
+        Tags = AdvancedForge,
+        category = Armor,
+        inputs
+        {
+            item 10 tags[base:charcoal],
+            item 3 [RVFBody.MoonsteelIngot],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenMail,
+        }
+    }
+
+    craftRecipe RVF_SewElvenCloak
+    {
+        OnCreate = RVFBody.onElvenSew,
+        timedAction = SewingCloth,
+        time = 300,
+        xpAward = Tailoring:25,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Tailoring,
+        SkillRequired = Tailoring:3,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 1 tags[base:scissors] mode:keep flags[SharpnessCheck;IsNotDull],
+            item 1 tags[base:sewingneedle] mode:keep,
+            item 3 [Base.FabricRoll_Cotton],
+            item 2 tags[base:thread],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenCloak,
+        }
+    }
+
+    craftRecipe RVF_SewElvenRobe
+    {
+        OnCreate = RVFBody.onElvenSew,
+        timedAction = SewingCloth,
+        time = 400,
+        xpAward = Tailoring:35,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Tailoring,
+        SkillRequired = Tailoring:4,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 1 tags[base:scissors] mode:keep flags[SharpnessCheck;IsNotDull],
+            item 1 tags[base:sewingneedle] mode:keep,
+            item 4 [Base.FabricRoll_Cotton],
+            item 3 tags[base:thread],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenRobe,
+        }
+    }
+}

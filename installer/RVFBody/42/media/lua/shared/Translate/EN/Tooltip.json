@@ -31,5 +31,22 @@
   "Tooltip_RVFBody_MetabolicCell": "Power implant. Charges your other implants from food each hour, so you get hungrier.<br>Power source: needs no charge itself.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
   "Tooltip_RVFBody_ChargePort": "Power implant. Charges your other implants near a running generator or in a vehicle with the engine on.<br>Power source: needs no charge itself.<br>Right-click to install (scalpel and suture needle, or a surgical kit).",
   "Tooltip_RVFBody_BloodBagEmpty": "Right-click to draw blood from yourself or a friend next to you (they need at least 80% blood). The bag takes 450 ml and their blood type.",
-  "Tooltip_RVFBody_BloodBag": "Right-click to give a transfusion: 450 ml of blood. Check the blood type in the Body tab first: the wrong type makes the patient very sick. O- can go to anyone, AB+ can take any type."
+  "Tooltip_RVFBody_BloodBag": "Right-click to give a transfusion: 450 ml of blood. Check the blood type in the Body tab first: the wrong type makes the patient very sick. O- can go to anyone, AB+ can take any type.",
+  "Tooltip_RVFBody_MoonsteelIngot": "Steel folded with silver the elven way. Light, and it holds an edge for a very long time.",
+  "Tooltip_RVFBody_ElvenWeapon": "Moonsteel: lighter and quicker than a common blade, and it wears far more slowly.",
+  "Tooltip_RVFBody_Waybread": "Wrapped in leaves, it keeps for months. One piece fills a hungry traveller and lifts the mood.",
+  "Tooltip_RVFBody_ElvenMail": "Leaf-scale mail shirt of moonsteel, skirted to the thigh. As strong as iron mail at half the weight, and no iron for an elf to feel.<br>Goes over a shirt or sweater. A jacket goes over it.",
+  "Tooltip_RVFBody_ElvenCloak": "A long hooded cloak with a leaf clasp. With the hood up it shades the eyes from bright sun.",
+  "Tooltip_RVFBody_ElvenRobe": "Long battle robe with woven scale panels, split front, back and sides so the legs stay free. Hangs from the waist to the ankle, under the hip plates of a cuirass.",
+  "Tooltip_RVFBody_Grade_rough": "Rough work: hits a little softer and wears faster.",
+  "Tooltip_RVFBody_Grade_common": "Common elven work.",
+  "Tooltip_RVFBody_Grade_fine": "Fine work: stronger, keener, and slower to wear.",
+  "Tooltip_RVFBody_Grade_masterwork": "Masterwork: a smith's best. Can be tempered into an heirloom.",
+  "Tooltip_RVFBody_Grade_heirloom": "Heirloom: named, tempered on purpose by a master elven smith.",
+  "Tooltip_RVFBody_ElvenCuirass": "Fluted moonsteel breastplate with banded hip plates on a sash, worn over mail. Half the weight of an iron cuirass.",
+  "Tooltip_RVFBody_ElvenHelm": "Open-faced moonsteel helm with a swept crescent crest, cheek guards and a neck guard. Room for elven ears; you can still see and hear well.",
+  "Tooltip_RVFBody_ElvenPauldron": "Shoulder guard of leaf-shaped lames. Forge one for each shoulder.",
+  "Tooltip_RVFBody_ElvenVambrace": "Laminar forearm guard with a pointed elbow plate. Forge one for each arm.",
+  "Tooltip_RVFBody_ElvenCuisse": "Laminar thigh guard, open at the back so you can still run. Forge one for each leg.",
+  "Tooltip_RVFBody_ElvenGreave": "Shin guard with a fanned knee cop. Forge one for each leg."
 }

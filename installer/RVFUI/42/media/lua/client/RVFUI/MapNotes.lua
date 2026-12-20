@@ -12,6 +12,7 @@ local Notes = {}
 UI.MapNotes = Notes
 
 local REBUILD_MS = 1000
+local CELL = 256
 local COMPASS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 
 Notes.filters = {
@@ -73,6 +74,30 @@ function Notes.distanceText(tiles)
     return string.format("%.1f km", tiles / 1000)
 end
 
+local function letters(n)
+    local negative = n < 1
+    if negative then n = 1 - n end
+    local looped = math.floor((n - 1) / 26)
+    local text = (looped > 0 and string.char(looped + 64) or "") .. string.char(n - looped * 26 + 64)
+    return negative and ("-" .. text) or text
+end
+
+function Notes.gridStyle()
+    local vars = SandboxVars and SandboxVars.MGRS
+    return vars and tonumber(vars.style) or 1
+end
+
+function Notes.gridRef(x, y, style)
+    style = style or Notes.gridStyle()
+    local cx, cy = math.floor(x / CELL) + 1, math.floor(y / CELL) + 1
+    local square
+    if style == 2 then square = cx .. "-" .. cy
+    elseif style == 3 then square = letters(cx) .. "-" .. letters(cy)
+    else square = letters(cx) .. cy end
+    local tx, ty = math.floor((x % CELL) / CELL * 10), math.floor((y % CELL) / CELL * 10)
+    return square .. " " .. tx .. ty, square
+end
+
 function Notes.collect(player)
     local api = Notes.symbolsAPI()
     local list = {}
@@ -86,7 +111,10 @@ function Notes.collect(player)
                 local x, y = symbol:getWorldX(), symbol:getWorldY()
                 local dx, dy = x - px, y - py
                 local label = Notes.symbolLabel(symbol)
+                local grid = Notes.gridRef(x, y)
                 table.insert(list, {
+                    grid = grid,
+                    gridLower = grid:lower():gsub("[ %-]", ""),
                     symbol = symbol,
                     label = label,
                     lower = label:lower(),
@@ -107,16 +135,31 @@ function Notes.collect(player)
     return list
 end
 
-function Notes.filter(list, filterId, search, sortMode)
+function Notes.authors(list)
+    local names, seen = {}, {}
+    for _, n in ipairs(list) do
+        if not n.mine and n.author and not seen[n.author] then
+            seen[n.author] = true
+            names[#names + 1] = n.author
+        end
+    end
+    table.sort(names)
+    return names
+end
+
+function Notes.filter(list, filterId, search, sortMode, author)
     local out, counts = {}, { all = 0, mine = 0, others = 0 }
     search = (search or ""):lower()
+    local gridSearch = search:gsub("[ %-]", "")
     for _, n in ipairs(list) do
         local matches = search == "" or n.lower:find(search, 1, true)
             or (n.author and n.author:lower():find(search, 1, true))
+            or (gridSearch:find("%d") and n.gridLower and n.gridLower:find(gridSearch, 1, true) == 1)
         if matches then
             counts.all = counts.all + 1
             counts[n.mine and "mine" or "others"] = counts[n.mine and "mine" or "others"] + 1
-            if filterId == "all" or (filterId == "mine") == n.mine then table.insert(out, n) end
+            local byAuthor = not author or filterId ~= "others" or n.author == author
+            if byAuthor and (filterId == "all" or (filterId == "mine") == n.mine) then table.insert(out, n) end
         end
     end
     table.sort(out, function(a, b)
@@ -124,6 +167,21 @@ function Notes.filter(list, filterId, search, sortMode)
         return a.distance < b.distance
     end)
     return out, counts
+end
+
+function Notes.known(list, value)
+    for _, v in ipairs(list) do
+        if v == value then return true end
+    end
+    return false
+end
+
+function Notes.nextAuthor(authors, current)
+    if not current then return authors[1] end
+    for i, name in ipairs(authors) do
+        if name == current then return authors[i + 1] end
+    end
+    return nil
 end
 
 function Notes.showOnMap(player, x, y, fromHub)
@@ -162,7 +220,7 @@ function Panel:new(x, y, w, h, player)
     o.scroll = 0
     o.hits = {}
     o.lastRebuild = 0
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     o.rowH = math.max(o.fontH * 2 + 8, 34)
     return o
 end
@@ -170,7 +228,7 @@ end
 function Panel:ensureControls()
     if self.searchBox or not self.rvf then return end
     local box = ISTextEntryBox:new("", 0, 0, 200, self.fontH + 8)
-    box.font = UIFont.Small
+    box.font = Theme.font()
     box.onTextChange = function()
         self.search = box:getInternalText() or ""
         self:rebuild()
@@ -190,7 +248,10 @@ function Panel:rebuild()
     if not self.player then return end
     local ok, list = pcall(Notes.collect, self.player)
     self.failed = not ok
-    self.rows, self.counts = Notes.filter(ok and list or {}, self.filterId, self.search, Notes.sortModes[self.sortIndex])
+    self.authors = Notes.authors(ok and list or {})
+    if self.author and not Notes.known(self.authors, self.author) then self.author = nil end
+    self.rows, self.counts = Notes.filter(ok and list or {}, self.filterId, self.search, Notes.sortModes[self.sortIndex], self.author)
+    self.here = Notes.gridRef(self.player:getX(), self.player:getY())
     self.lastRebuild = getTimestampMs()
 end
 
@@ -235,6 +296,9 @@ function Panel:drawTop()
     for _, f in ipairs(Notes.filters) do
         x = x + self:button(f.title .. "  " .. (self.counts[f.id] or 0), x, 0, "filter", f.id, self.filterId == f.id) + 6
     end
+    if self.filterId == "others" and self.authors and #self.authors > 1 then
+        self:button("By: " .. (self.author or "anyone"), x, 0, "author")
+    end
     local sortLabel = Notes.sortTitles[Notes.sortModes[self.sortIndex]]
     self:button(sortLabel, self.width - Theme.textWidth(sortLabel) - 20, 0, "sort")
     return self.fontH + 14
@@ -260,7 +324,7 @@ function Panel:drawRow(n, x, y, w)
     Theme.textRight(self, where, x + w - 8, y + 4, C.accent)
     local by = n.mine and "You" or (n.author or "Someone")
     local sharing = n.shared and "shared" or "private"
-    Theme.text(self, by .. ", " .. sharing .. "   " .. math.floor(n.x) .. ", " .. math.floor(n.y), tx, y + 4 + self.fontH, C.dim)
+    Theme.text(self, by .. ", " .. sharing .. "   grid " .. n.grid, tx, y + 4 + self.fontH, C.dim)
     self:hit("row", x, y, w, rowH - 2, n)
 end
 
@@ -287,7 +351,8 @@ function Panel:render()
             (self.search ~= "" and "No note matches the search" or "No notes on your map yet")
         Theme.text(self, text, 14, top + 12, C.faint)
     end
-    local hint = "Click a note to open the map on it. Notes others share with you show up here as they arrive"
+    local hint = "You are in grid " .. (self.here or "?") .. ". Click a note to open the map on it. Type a grid like " ..
+        (self.here or "K14"):match("^%S+") .. " to search by place"
     Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
 end
 
@@ -296,6 +361,10 @@ function Panel:onMouseDown(x, y)
     if not h then return true end
     if h.kind == "filter" then
         self.filterId = h.data
+        self.scroll = 0
+        self:rebuild()
+    elseif h.kind == "author" then
+        self.author = Notes.nextAuthor(self.authors or {}, self.author)
         self.scroll = 0
         self:rebuild()
     elseif h.kind == "sort" then

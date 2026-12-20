@@ -1,7 +1,7 @@
 local G = dofile("tools/lua-tests/game.lua")
-require "RVFriendsCareers_Semi"
-require "RVFriendsCareers_Nomad"
-require "RVFriendsCareers_Professor"
+require "RVFCareers_Semi"
+require "RVFCareers_Nomad"
+require "RVFCareers_Professor"
 local R = RVFCareers
 local LONG_HAULER, PLACEHOLDER = { "Long Hauler" }, { "our placeholder" }
 G.traits = { ["hydecojobfair:longhauler"] = LONG_HAULER, ["rvfriendscareers:rvf_longhauler2"] = PLACEHOLDER }

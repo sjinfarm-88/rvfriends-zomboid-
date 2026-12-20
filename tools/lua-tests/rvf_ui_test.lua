@@ -40,11 +40,12 @@ function Base:getAbsoluteY() return self.y + (self.parent and self.parent:getAbs
 function Base:getMouseX() return G.mouseX or 0 end
 function Base:getMouseY() return G.mouseY or 0 end
 function Base:isMouseOver() return true end
-function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1 end
+function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1; if self.switchTo then G.window = self end end
 function Base:removeFromUIManager() end
 function Base:bringToTop() end
+function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:update() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -64,14 +65,15 @@ function ISCollapsableWindow:render() end
 function ISCollapsableWindow:onMouseDown() return true end
 
 UIFont = { Small = "S", Medium = "M" }
-Keyboard = { KEY_TAB = 15 }
+Keyboard = { KEY_TAB = 15, KEY_A = 30, KEY_ESCAPE = 1, KEY_R = 19, KEY_T = 20, KEY_Q = 16, KEY_PERIOD = 52, KEY_W = 17 }
+function getKeyName(k) return k == 15 and "Tab" or "?" end
 KeybindId = { TOGGLE_INVENTORY = "inv" }
 function getTexture(p) return { path = p } end
 function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 function getCore() return { getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getKey = function() return 23 end } end
 function getTimestampMs() G.now = (G.now or 0) + 1000; return G.now end
 function isCtrlKeyDown() return G.ctrl == true end
-function isShiftKeyDown() return false end
+function isShiftKeyDown() return G.shift == true end
 function isAltKeyDown() return false end
 function getPlayerHotbar() return nil end
 ISUI3DModel = Base:derive("ISUI3DModel")
@@ -91,6 +93,13 @@ PZAPI = { ModOptions = {
         local o = { dict = {} }
         function o:addKeyBind(oid, _, key) self.dict[oid] = { getValue = function() return key end } end
         function o:addTickBox(oid, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:addSlider(oid, _, _, _, _, v) self.dict[oid] = { value = v, getValue = function(s) return s.value end } end
+        function o:addComboBox(oid)
+            local box = { selected = 1, getValue = function(s) return s.selected end }
+            function box:addItem(_, on) if on then self.selected = self.selected end end
+            self.dict[oid] = box
+            return box
+        end
         function o:getOption(oid) return self.dict[oid] end
         modOptions[id] = o
         return o
@@ -186,6 +195,8 @@ ViewpointUI = {
     Legacy = { active = false },
     Inventory = { Actions = {
         move = function(p, items, dest) moved[#moved + 1] = { n = #items, dest = dest } end,
+        takeAll = function(p, c) moved[#moved + 1] = { all = c } end,
+        storeAll = function(p, dest) moved[#moved + 1] = { store = dest } end,
         itemMenu = function() return { { label = "Inspect", run = function() end } } end,
     } },
     Hub = {
@@ -218,14 +229,37 @@ G.same(Model.categoryOf(floor.list[1]), "ammo", "an unknown category that holds 
 G.same(Model.categoryOf(gun), "weapons", "Weapon goes to Weapons")
 G.same(Model.categoryOf(main.list[2]), "other", "an unknown mod category goes to Other")
 
+local magTags = Model.badges(player, floor.list[1])
+G.same(magTags[1] and magTags[1].text, "30/30", "a magazine row shows its rounds")
+local bottle = makeItem("Water bottle", "Base.WaterBottle", "Water")
+function bottle:getFluidContainer() return { getCapacity = function() return 1 end, getAmount = function() return 0.25 end } end
+local _, _, fill = Model.badges(player, bottle)
+G.same(fill, 0.25, "a bottle row shows how full it is")
+local axe = makeItem("Axe", "Base.Axe", "Weapon", { classes = { HandWeapon = true } })
+function axe:getConditionMax() return 10 end
+function axe:getCondition() return 2 end
+function axe:getMaxDamage() return 2.5 end
+function axe:getMaxRange() return 1.2 end
+local axeTags, axeCond = Model.badges(player, axe)
+G.same(axeCond, 0.2, "a worn tool shows its condition")
+G.same(axeTags[1] and axeTags[1].text, "low", "and is marked low")
+ISInventoryPane = { isLiteratureRead = function() return false end }
+local book = makeItem("Carpentry Vol. 1", "Base.BookCarpentry1", "SkillBook")
+function book:IsLiterature() return true end
+G.same(Model.badges(player, book)[1].text, "unread", "a book you haven't read is marked unread")
+ISInventoryPane = nil
+function gun:getMaxDamage() return 2 end
+function gun:getMaxRange() return 30 end
+G.same(Model.compare(player, axe), "vs M16A2: damage +0.5, range -28.8", "hovering a weapon compares it with the one in your hands")
+
 local groups, counts = Model.collect(player, { { container = fridge } })
 G.same(#groups, 3, "two cans stack into one row")
 G.same(counts.food, 1, "food count")
 local all = Model.filter(groups, "all", "BEA", "name")
 G.same(#all, 1, "search is case-blind")
 
-G.same(hubById.rvf_inventory ~= nil, true, "our inventory is a tab on Interface's hub")
-G.same(hubById.inventory, interfaceInventory, "Interface keeps the I key by default")
+G.same(hubById.inventory.rvfriends, true, "ours answers the I key by default")
+G.same(hubById.rvf_inventory, nil, "with no second inventory icon")
 
 modOptions.RVFUI.dict.takeOverInventoryKey.value = true
 RVFUI.readOptions()
@@ -261,15 +295,19 @@ inst:open({ containers = { floor } })
 G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
 G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
 G.drawn = ""
-panel:render()
+panel:prerender()
 G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
 G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
 
-panel:render()
+panel:prerender()
 G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
 G.same(panel.avatar.visible, true, "and shows on a wide screen")
 G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
-G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the Hands slot")
+G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the right hand slot")
+G.same(G.drawn:find("|Left hand", 1, true) ~= nil, true, "the off hand has its own slot")
+local headSlot
+for _, slot in ipairs(RVFUI.Inventory.Gear.slots) do if slot.id == "head" then headSlot = slot end end
+G.same(panel:gearLine(headSlot), "Head: Cap   (drag it to a bag to take it off)", "hovering a slot lists what you wear there")
 local heads = {}
 for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
 G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
@@ -278,13 +316,16 @@ for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" a
 G.same(rowHit ~= nil, true, "the beans row is drawn")
 G.ctrl = true
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+panel:onMouseUp(rowHit.x + 60, rowHit.y + 2)
 G.ctrl = false
 G.same(#moved, 1, "Ctrl+click moves")
 G.same(moved[1].n, 2, "the whole stack")
 G.same(moved[1].dest, main, "into your main inventory")
 
-panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2)
-G.same(#menus, 1, "right-click opens Interface's menu in the hub")
+G.same(panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2), false, "the panel leaves the right-click release to Interface's screen")
+G.same(#menus, 0, "so the screen does not wipe a menu the panel opened")
+G.same(inst.rightClick(inst, panel:getX() + rowHit.x + 60, panel:getY() + rowHit.y + 2), true, "the screen's rightClick reaches the row")
+G.same(#menus, 1, "right-click opens exactly one Interface menu in the hub")
 G.same(menus[1].actions[1].label, "Take (2)", "our quick move comes first")
 G.same(menus[1].actions[#menus[1].actions].label, "Inspect", "the game's actions follow")
 
@@ -305,7 +346,7 @@ G.same(you[#you].container, pouch, "a bag inside your inventory gets its own sec
 G.same(you[#you].depth, 1, "marked one level in")
 
 moved = {}
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
 local r = panel.sides.you.listRect
@@ -316,7 +357,7 @@ G.same(#moved, 1, "dragging a row onto your column moves it")
 G.same(moved[1] and moved[1].dest, main, "into your main inventory")
 
 local pouchHead
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchHead = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
 G.mouseX, G.mouseY = pouchHead.x + 2, pouchHead.y + 2
@@ -333,7 +374,7 @@ local hat = makeItem("Beanie", "Base.Hat_Beanie", "Clothing", { classes = { Clot
 hat.container = fridge
 table.insert(fridge.list, hat)
 panel:rebuild(false)
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.group.name == "Beanie" then hatHit = h end end
 panel:onMouseDown(hatHit.x + 60, hatHit.y + 2)
 G.mouseX, G.mouseY = figureHit.x + 5, figureHit.y + 5
@@ -350,7 +391,7 @@ panel:onMouseUp(figureHit.x + 60, figureHit.y + 5)
 G.same(panel.avatar.dir, 1, "dragging across your character turns it")
 
 local fridgeHead
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == fridge then fridgeHead = h end end
 panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
 local fridgeRows = 0
@@ -358,10 +399,141 @@ for _, line in ipairs(panel.sides.near.lines) do if line.group and line.entry.co
 G.same(fridgeRows, 0, "clicking a title folds that container")
 panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
 
+moved = {}
+panel:rebuild(false)
+panel:prerender()
+local nearList = panel.sides.near.listRect
+local nearRows = #panel.sides.near.rows
+G.mouseX, G.mouseY = nearList.x + 30, nearList.y + nearList.h - 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.mouseY = nearList.y + 1
+panel:onMouseMove(0, -1)
+G.same(panel:selectionCount("near"), nearRows, "dragging from empty space boxes every row it crosses")
+panel:onMouseUp(G.mouseX, G.mouseY)
+G.drawn = ""
+panel:prerender()
+local moveHit
+for _, h in ipairs(panel.hits) do if h.kind == "selMove" then moveHit = h end end
+G.same(moveHit ~= nil and moveHit.data == "near", true, "a picked group gets an action bar")
+G.same(G.drawn:find("items  ", 1, true) ~= nil, true, "the bar shows how many items and their weight")
+local pickedItems = #panel:selectedItems("near")
+panel:onMouseDown(moveHit.x + 2, moveHit.y + 2)
+panel:onMouseUp(moveHit.x + 2, moveHit.y + 2)
+G.same(moved[1] and moved[1].n, pickedItems, "Take on the bar moves the whole group at once")
+G.same(moved[1] and moved[1].dest, main, "into your main inventory")
+G.same(panel:selectionCount("near"), 0, "and clears the pick")
+
+panel:prerender()
+local rowsNear = {}
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" then rowsNear[#rowsNear + 1] = h end end
+G.shift = true
+for i = 1, 2 do
+    panel:onMouseDown(rowsNear[i].x + 60, rowsNear[i].y + 2)
+    panel:onMouseUp(rowsNear[i].x + 60, rowsNear[i].y + 2)
+end
+G.shift = false
+G.same(panel:selectionCount("near"), 2, "Shift+click adds rows one at a time")
+G.mouseX, G.mouseY = rowsNear[1].x + 60, rowsNear[1].y + 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.same(panel.drag.groups, 2, "dragging a picked row carries the whole pick")
+G.same(#panel.drag.items, #panel:selectedItems("near"), "with every item in it")
+panel:onMouseUp(G.mouseX, G.mouseY)
+
+local youList = panel.sides.you.listRect
+G.mouseX, G.mouseY = youList.x + 5, youList.y + 5
+G.same(inst.consumes[Keyboard.KEY_A], false, "A alone is left to the game")
+G.ctrl = true
+G.same(inst.consumes[Keyboard.KEY_A], true, "Ctrl+A is kept from the game on the hub")
+inst:keyPressed(Keyboard.KEY_A)
+G.ctrl = false
+G.same(panel:selectionCount("you"), #panel.sides.you.rows, "Ctrl+A picks every row in the column under the mouse")
+G.same(panel:selectionCount("near"), 0, "and drops the pick in the other column")
+panel.sides.you.selected = {}
+
+moved = {}
+G.same(inst.consumes[Keyboard.KEY_W], false, "movement keys still reach the game")
+inst:keyPressed(Keyboard.KEY_R)
+G.same(moved[1] and moved[1].all ~= nil, true, "R takes all")
+inst:keyPressed(Keyboard.KEY_T)
+G.same(moved[2] and moved[2].store ~= nil, true, "T puts loose items away")
+panel.searchBox.isFocused = function() return true end
+G.same(inst.consumes[Keyboard.KEY_R], false, "keys type into the search box while it has focus")
+panel.searchBox.isFocused = nil
+
+panel:prerender()
+local pouchRow
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchRow = h end end
+G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
+inst:keyPressed(Keyboard.KEY_PERIOD)
+G.same(panel.lootBag, pouch, ". over a bag makes it the loot bag")
+G.same(panel:destinationFor("near"), pouch, "what you take goes into it")
+G.drawn = ""
+panel:prerender()
+G.same(G.drawn:find("|loot bag", 1, true) ~= nil, true, "its title says loot bag")
+inst:keyPressed(Keyboard.KEY_PERIOD)
+G.same(panel:destinationFor("near"), main, ". again goes back to your main inventory")
+
+local loose = makeItem("Canned beans", "Base.CannedBeans", "Food")
+function loose:isEquipped() return false end
+function loose:isFavorite() return false end
+function loose:isHidden() return false end
+table.insert(main.list, loose)
+moved = {}
+local moves = RVFUI.Inventory.Moves
+local saveLoose = moves.looseItems
+moves.looseItems = function() return { loose } end
+inst:keyPressed(Keyboard.KEY_Q)
+moves.looseItems = saveLoose
+table.remove(main.list)
+G.same(moved[1] and moved[1].dest, fridge, "Q stacks loose items into the nearby container that already has that kind")
+
+moved = {}
+panel:prerender()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
+if rowHit and #rowHit.data.group.items > 1 then
+    G.ctrl = true
+    panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+    G.ctrl = false
+    G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
+    panel:onMouseMove(1, 1)
+    panel:onMouseUp(pouchRow.x + 2, pouchRow.y + 2)
+    G.same(panel.amount ~= nil and panel.amount.dest, pouch, "Ctrl+drag asks how many before it moves")
+    panel.amount = nil
+end
+G.drawn = ""
+panel:prerender()
+G.same(G.drawn:find("|Looking at Floor", 1, true) ~= nil, true, "a line says what you're looking at")
+
+panel.view = "grid"
+panel:rebuild(false)
+G.drawn = ""
+panel:prerender()
+local tiles, tileTop = 0, {}
+for _, h in ipairs(panel.hits) do
+    if h.kind == "row" and h.data.side == "near" and h.data.entry.container == fridge then
+        tiles = tiles + 1
+        tileTop[h.y] = true
+    end
+end
+local tileRows = 0
+for _ in pairs(tileTop) do tileRows = tileRows + 1 end
+G.same(tiles, 3, "grid view shows one tile per stack")
+G.same(tileRows, 1, "side by side")
+G.same(G.drawn:find("|View: grid", 1, true) ~= nil, true, "the view button says which view is on")
+local gl = panel.sides.near.listRect
+G.mouseX, G.mouseY = gl.x + gl.w - 2, gl.y + gl.h - 2
+panel:onMouseDown(G.mouseX, G.mouseY)
+G.mouseX, G.mouseY = gl.x + 1, gl.y + 1
+panel:onMouseMove(-1, -1)
+panel:onMouseUp(G.mouseX, G.mouseY)
+G.same(panel:selectionCount("near"), #panel.sides.near.rows, "boxing tiles picks them too")
+panel.sides.near.selected = {}
+panel.view = "list"
+
 local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
 narrow.rvf = panel.rvf
 narrow:onShow()
-narrow:render()
+narrow:prerender()
 G.same(narrow.avatar.visible, false, "a narrow window leaves the character out")
 local attachedTo
 local knife = makeItem("Knife", "Base.Knife", "Weapon")
@@ -377,7 +549,7 @@ moved = {}
 panel:openAmount("near", rowHit.data.group)
 G.same(panel.amount.n, 1, "the amount picker starts at half the stack")
 panel:onMouseWheel(-1)
-panel:render()
+panel:prerender()
 for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
 G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
 G.same(panel.amount, nil, "then closes")
@@ -445,6 +617,20 @@ local mine, c = Notes.filter(notes, "mine", "", "nearest")
 G.same(#mine, 1, "Mine shows only your notes")
 G.same(c.others, 1, "and counts the shared one")
 G.same(#Notes.filter(notes, "all", "jordan", "nearest"), 1, "search matches the author")
+G.same(Notes.gridRef(1000, 900), "D4 95", "a grid reference names the map square, then tenths across and down")
+G.same(Notes.gridRef(7000, 300, 2) .. "|" .. Notes.gridRef(7000, 300, 3), "28-2 31|AB-B 31", "and follows the MGRS mod's other styles")
+SandboxVars = { MGRS = { style = 2 } }
+G.same(Notes.gridRef(1000, 900), "4-4 95", "the server's MGRS style is used when that mod is on")
+SandboxVars = nil
+G.same(notes[2].grid, "D13 91", "every note carries its grid reference")
+G.same(#Notes.filter(notes, "all", "d13", "nearest"), 1, "typing a grid square finds the notes in it")
+do
+    local more = { notes[1], notes[2], { mine = false, author = "Alex", lower = "camp", gridLower = "a1 00", distance = 5 } }
+    G.same(table.concat(Notes.authors(more), ","), "Alex,Jordan", "other authors are listed by name")
+    G.same(#Notes.filter(more, "others", "", "nearest", "Alex"), 1, "From others can narrow to one author")
+    G.same(#Notes.filter(more, "all", "", "nearest", "Alex"), 3, "the author pick only applies to From others")
+    G.same(tostring(Notes.nextAuthor({ "Alex", "Jordan" }, nil)) .. tostring(Notes.nextAuthor({ "Alex", "Jordan" }, "Alex")) .. tostring(Notes.nextAuthor({ "Alex", "Jordan" }, "Jordan")), "AlexJordannil", "the author button steps through them and back to anyone")
+end
 hubOpenId = "rvf_mapnotes"
 local mp = Notes.Panel:new(0, 0, 800, 600, player)
 mp.rvf = { host = "hub", addControl = function() end, placeControl = function() end }
@@ -480,10 +666,6 @@ function gameMoodles:setVisible(v) self.shown = v end
 UIManager = { getMoodleUI = function() return gameMoodles end }
 dofile(ROOT .. "RVFUI/HUD.lua")
 local HUD = RVFUI.HUD
-local bars = HUD.readBars(player)
-G.same(bars.health.text, "86", "health reads the body's health")
-G.same(math.floor(bars.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
-G.same(bars.load.text, "21.0/24", "load shows carried weight against the limit")
 G.same(HUD.clockText(19.75, false), "7:45 PM", "12 hour clock")
 G.same(HUD.clockText(0.25, true), "00:15", "24 hour clock")
 local cards = HUD.readMoodles(player, 0)
@@ -491,11 +673,522 @@ G.same(#cards, 4, "game moodles and Moodle Framework moodles in one list")
 G.same(cards[1].title, "Bleeding", "bad moodles first, highest level first")
 G.same(cards[1].text, "Line one", "a card shows the first line of the description")
 G.same(cards[#cards].good, true, "good moodles last")
+G.same(cards[1].icon, "media/ui/Moodles/48/Status_Bleeding.png", "a game moodle carries the game's own icon")
+G.same(#cards[1].lines, 2, "the full description is kept for the hover card")
+local hp0 = HUD.Panel:new(0)
+hp0.cards = cards
+local rx, ry, rw, rh = hp0:rowRect(2)
+G.mouseX, G.mouseY = rx + 5, ry + 5
+G.same(hp0:hovered(), 2, "pointing at a moodle row picks it")
+G.drawn = ""
+hp0:render()
+G.same(G.drawn:find("Line one|line two", 1, true) ~= nil and G.drawn:find("(level", 1, true) ~= nil, true, "and opens its card with the whole description")
+G.mouseX, G.mouseY = 0, 0
 HUD.hideGameMoodles(0, true)
 G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
 G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
 HUD.giveBackCustomMoodles()
 G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
+
+local function enumStat(id, hi) return { id = id, getMinimumValue = function() return 0 end, getMaximumValue = function() return hi end } end
+CharacterStat = { HUNGER = enumStat("h", 1), THIRST = enumStat("t", 1), FATIGUE = enumStat("f", 1), ENDURANCE = enumStat("e", 1),
+    PAIN = enumStat("pain", 100), PANIC = enumStat("panic", 100), TEMPERATURE = enumStat("temp", 1), STRESS = enumStat("stress", 1) }
+local statValues = { h = 0.42, t = 0.29, f = 0.6, e = 0.9, pain = 80, panic = 10, temp = 39.4, stress = 0.1 }
+function player:getStats() return {
+    get = function(_, k) return statValues[k.id] end,
+    getNicotineStress = function() return 0.05 end,
+} end
+function player:getBodyDamage() return {
+    getHealth = function() return 86.4 end,
+    getApparentInfectionLevel = function() return 0 end,
+    getColdStrength = function() return 0 end,
+} end
+RVFBody = { BLOOD_FULL = 5000, Client = { get = function() return { blood = { ml = 3000 } } end } }
+function RVFBody.bloodPct(rec) return rec.blood.ml / 5000 end
+local files = {}
+function getFileWriter(name)
+    files[name] = {}
+    return { writeln = function(_, l) table.insert(files[name], l) end, close = function() end }
+end
+function getFileReader(name)
+    local lines, i = files[name], 0
+    if not lines then return nil end
+    return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
+function getGameTime() return { getTimeOfDay = function() return 13.5 end } end
+dofile(ROOT .. "RVFUI/Status.lua")
+local Status = RVFUI.Status
+local rows = Status.read(player, Status.settings)
+local byId = {}
+for _, r in ipairs(rows) do byId[r.stat.id] = r end
+G.same(byId.health.text, "86", "status reads the body's health")
+G.same(math.floor(byId.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
+G.same(byId.load.text, "21.0/24", "load shows carried weight against the limit")
+G.same(byId.load.level, "warn", "a load at 88% of the limit is a warning")
+G.same(byId.pain.level, "alarm", "pain 80 of 100 is an alarm")
+G.same(byId.temperature.text, "39.4C", "body temperature in degrees")
+G.same(byId.temperature.level, "alarm", "a 39.4 fever is an alarm")
+G.same(byId.blood.text, "3000 ml", "RVF Body blood sits with the other stats")
+G.same(byId.panic, nil, "a stat that is fine stays hidden")
+G.same(byId.stamina ~= nil, true, "the core stats always show")
+Status.settings.hideFine = false
+byId = {}
+for _, r in ipairs(Status.read(player, Status.settings)) do byId[r.stat.id] = r end
+G.same(byId.panic ~= nil, true, "fine stats show when hiding is off")
+G.same(byId.boredom, nil, "a stat switched off stays off")
+
+local sp = Status.Panel:new(0)
+sp:prerender()
+local bw, bh = sp:size()
+Status.settings.layout = "rings"
+sp:read()
+local rw = sp:size()
+Status.settings.layout = "strip"
+sp:read()
+local tw, th = sp:size()
+G.same(th < bh, true, "the strip is shorter than the bars")
+G.same(tw > rw, true, "and wider than the rings")
+for _, l in ipairs(Status.layouts) do Status.settings.layout = l; sp:render() end
+sp:setX(40)
+sp:setY(40)
+function getMouseX() return 300 end
+function getMouseY() return 200 end
+G.same(sp:onMouseDown(10, 5), true, "dragging the panel starts a move")
+sp:onMouseMove()
+sp:onMouseUp()
+G.same(Status.settings.x, 290, "the panel follows the mouse")
+G.same(files.RVFUI_status_txt == nil and files["RVFUI_status.txt"] ~= nil, true, "the position is saved")
+Status.settings = Status.defaults()
+Status.load()
+G.same(Status.settings.y, 195, "and read back")
+G.same(Status.settings.layout, "strip", "with the layout")
+G.same(Status.settings.shown.panic, true, "and the chosen stats")
+
+local function fakeMenu()
+    local m = { options = {} }
+    function m:addOption(name, _, fn) local o = { name = name, fn = fn }; table.insert(self.options, o); return o end
+    function m:getNew() return fakeMenu() end
+    function m:addSubMenu(o, sub) o.sub = sub end
+    return m
+end
+local menu = fakeMenu()
+Status.fillMenu(menu)
+G.same(menu.options[1].name, "Layout", "right-click offers the layouts")
+menu.options[1].sub.options[1].fn()
+G.same(Status.settings.layout, "bars", "picking Bars switches the layout")
+for _, o in ipairs(menu.options[2].sub.options) do if o.name:find("Boredom") then o.fn() end end
+G.same(Status.settings.shown.boredom, true, "the Stats list switches a stat on")
+
+local function makePerk(id, name, parent)
+    local pk = { id = id, name = name, parent = parent }
+    function pk:getType() return self.id end
+    function pk:getName() return self.name end
+    function pk:getParent() return self.parent end
+    function pk:getTotalXpForLevel(l) return l * 100 end
+    function pk:getXpForLevel(l) return 100 end
+    for i = 1, 10 do pk["getXp" .. i] = function() return 100 end end
+    return pk
+end
+local crafting = { getName = function() return "Crafting" end }
+Perks = { None = "none" }
+local perkList = { makePerk("None", "None", nil), makePerk("Carpentry", "Carpentry", crafting), makePerk("Cooking", "Cooking", crafting) }
+function Perks.getMaxIndex() return #perkList end
+function Perks.fromIndex(i) return i end
+PerkFactory = { getPerk = function(i) return perkList[i + 1] end }
+local xpTotals = { Carpentry = 250, Cooking = 40 }
+local xpObj = {
+    getXP = function(_, pk) return xpTotals[pk.id] end,
+    getMultiplier = function(_, t) return t == "Carpentry" and 3 or 0 end,
+    getPerkBoost = function(_, t) return t == "Carpentry" and 1 or 0 end,
+}
+function player:getXp() return xpObj end
+function player:getPerkLevel(pk) return math.floor((xpTotals[pk.id] or 0) / 100) end
+RVFBody.levelNeed = function() return 500 end
+RVFBody.heritages = { elf = { maxLevel = 10 } }
+local elfRec = { heritage = "elf", genes = { level = 2, xp = 10 }, blood = { ml = 3000 } }
+RVFBody.Client.get = function() return elfRec end
+dofile(ROOT .. "RVFUI/XPFeed.lua")
+local XPF = RVFUI.XPFeed
+G.same(#XPF.skills(), 2, "the XP feed lists real skills, not their categories")
+local lvl, cur, need, fill = XPF.progress(player, perkList[2])
+G.same(lvl .. " " .. cur .. "/" .. need, "2 50/100", "level bar shows exact XP into the level")
+G.same(XPF.boostText(player, perkList[2]), "XP x3   +75% from traits", "XP multiplier and trait boost")
+local xf = XPF.Panel:new(0)
+xf:tick(1000)
+G.same(#xf.drops, 0, "the first read only takes a snapshot")
+G.same(xf:getIsVisible(), false, "nothing shows before any XP")
+xpTotals.Carpentry = 312.5
+elfRec.genes.xp = 14
+xf.nextPoll = 0
+xf:tick(2000)
+G.same(#xf.drops, 3, "carpentry gain, its level-up and the genetics gain")
+G.same(XPF.dropText(xf.drops[1]), "+63 Carpentry", "a gain floats up with the amount")
+G.same(XPF.dropText(xf.drops[2]), "Carpentry level 3!", "a level-up gets its own line")
+G.same(xf.drops[2].born - xf.drops[1].born, 200, "numbers are staggered")
+G.same(xf.current, "rvf_genes", "RVF Body genetics sit in the same feed")
+G.same(xf:getIsVisible(), true, "the feed shows when XP comes in")
+xf.current = "Carpentry"
+xf:render()
+xf.nextPoll = 0
+xf:tick(2000 + 9000)
+G.same(xf:getIsVisible(), true, "pinned by default, it stays after XP stops")
+G.same(XPF.settings.last, "rvf_genes", "the last skill to gain XP is remembered for the pinned bar")
+XPF.settings.autoHide = true
+xf.nextPoll = 0
+xf:tick(2000 + 9000)
+G.same(xf:getIsVisible(), false, "with auto-hide on it hides again when idle")
+XPF.settings.autoHide = false
+XPF.settings.off.Cooking = true
+xpTotals.Cooking = 55
+xf.nextPoll = 0
+xf:tick(30000)
+G.same(#xf.drops, 0, "a skill switched off stays quiet")
+local xmenu = fakeMenu()
+XPF.fillMenu(xmenu)
+local skillsOpt
+for _, o in ipairs(xmenu.options) do if o.name == "Skills" then skillsOpt = o end end
+G.same(skillsOpt.sub.options[1].name, "Crafting", "skills are grouped by category in the menu")
+skillsOpt.sub.options[1].sub.options[2].fn()
+G.same(XPF.settings.off.Cooking, nil, "ticking a skill turns it back on")
+xmenu.options[1].fn()
+G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
+local saved = XPF.encode(XPF.settings)
+G.same(XPF.decode(saved).collapsed, true, "and remembers it")
+
+XPF.settings.locked = true
+G.same(XPF.decode(XPF.encode(XPF.settings)).locked, true, "the XP feed remembers being locked")
+XPF.settings.locked = false
+
+HUD.settings = HUD.defaults()
+hp0.cards = cards
+hp0:place()
+G.same(hp0:getX() + hp0:getWidth() < 1920 and hp0:getY() > 0, true, "moodles start at the right edge below the speed buttons")
+local fullW = hp0:getWidth()
+local mmenu = fakeMenu()
+HUD.fillMenu(mmenu)
+mmenu.options[1].fn()
+hp0:place()
+G.same(hp0:getWidth() < fullW, true, "Icons only makes the moodle column narrow")
+G.same(HUD.settings.compact, true, "and remembers it")
+local lookMenu = mmenu.options[2].sub
+G.same(mmenu.options[2].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
+lookMenu.options[1].sub.options[3].fn()
+G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
+lookMenu.options[2].sub.options[1].fn()
+G.same(HUD.settings.size, "small", "and a smaller size")
+local Float = RVFUI.Float
+local storeFiles = {}
+getModStorage = function()
+    return {
+        writer = function(_, name)
+            local lines = {}
+            storeFiles[name] = lines
+            return { writeln = function(_, l) lines[#lines + 1] = l end, close = function() end }
+        end,
+        reader = function(_, name)
+            local lines, i = storeFiles[name], 0
+            if not lines then return nil end
+            return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+        end,
+    }
+end
+Float.writeLines("RVFUI_test.txt", { "a=1", "b=2" })
+G.same(storeFiles["RVFUI_test.txt"] and #storeFiles["RVFUI_test.txt"], 2, "settings are written through the game's mod storage")
+G.same(Float.pairsOf(Float.readLines("RVFUI_test.txt")).b, "2", "and read back from it")
+getModStorage = nil
+G.same(Float.decodeLook(Float.pairsOf(Float.encodeLook(HUD.settings, {})), {}).opacity, 70, "look settings round-trip through the file")
+local fp = { isMouseOver = function() return false end }
+local look = Float.lookDefaults({}, true)
+Float.noteContent(fp, "a", 1000)
+for t = 1000, 1100, 10 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "a piece is fully shown while its content is new")
+for t = 9500, 12000, 20 do Float.updateFade(fp, look, t) end
+G.same(math.floor(fp.fadeAlpha * 100 + 0.5), 35, "it fades when nothing changes for a while")
+Float.noteContent(fp, "b", 12000)
+for t = 12000, 12600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "and comes back when something changes")
+fp.isMouseOver = function() return true end
+for t = 30000, 30600, 20 do Float.updateFade(fp, look, t) end
+G.same(fp.fadeAlpha, 1, "or when the mouse is over it")
+local seenAlpha
+local Faded = { drawRect = function(self, x, y, w, h, a) seenAlpha = a end }
+Float.fadeable(Faded)
+Faded.drawRect({ fadeAlpha = 0.5 }, 0, 0, 1, 1, 0.8)
+G.same(seenAlpha, 0.4, "drawing on a faded piece multiplies its alpha")
+local hpW = hp0:rowWidth()
+HUD.settings.size = "large"
+G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
+HUD.settings.size, HUD.settings.opacity = "normal", 100
+mmenu.options[3].fn()
+G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
+G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
+G.same(hp0.moving, nil, "but does not start moving")
+HUD.settings.locked = false
+hp0:onMouseDown(5, 5)
+G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
+hp0.moving = nil
+HUD.settings.x, HUD.settings.y = 400, 300
+mmenu.options[4].fn()
+G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
+HUD.settings.compact = false
+local covered = RVFUI.screenCovered
+RVFUI.screenCovered = function() return true end
+G.drawn = ""
+hp0:render()
+G.same(G.drawn, "", "moodles are not drawn over the open inventory")
+RVFUI.screenCovered = covered
+
+local function makePart(i, flags)
+    local bp = { i = i, f = flags or {} }
+    for _, m in ipairs({ "bleeding", "bitten", "isInfectedWound", "haveBullet", "haveGlass", "deepWounded", "stitched", "isCut", "scratched", "bandaged" }) do
+        bp[m] = function(self) return self.f[m] == true end
+    end
+    function bp:getFractureTime() return self.f.fracture or 0 end
+    function bp:getSplintFactor() return self.f.splint or 0 end
+    function bp:getBurnTime() return 0 end
+    function bp:getBandageLife() return self.f.life or 1 end
+    function bp:getType() return self.i end
+    return bp
+end
+local partsList = {}
+for i = 0, 16 do partsList[i + 1] = makePart(i) end
+partsList[4] = makePart(3, { bleeding = true, deepWounded = true })
+partsList[9] = makePart(8, { scratched = true, bandaged = true })
+partsList[12] = makePart(11, { fracture = 30, splint = 2 })
+BodyPartType = { getDisplayName = function(t) return ({ [3] = "Right forearm", [8] = "Head", [11] = "Left thigh" })[t] or "?" end }
+function player:getBodyDamage() return {
+    getHealth = function() return 86.4 end,
+    getApparentInfectionLevel = function() return 0 end,
+    getColdStrength = function() return 0 end,
+    getBodyParts = function() return G.list(partsList) end,
+} end
+function player:isFemale() return false end
+RVFBody.ORGANS = { heart = "pumping", liver = "filtering" }
+elfRec.organs = { liver = 40 }
+elfRec.slots = {}
+function getText(k) return k == "UI_rvfbody_slot_liver" and "Liver" or k end
+dofile(ROOT .. "RVFUI/HubBridge.lua")
+dofile(ROOT .. "RVFUI/Wounds.lua")
+local Wounds = RVFUI.Wounds
+local wd = Wounds.read(player)
+G.same(wd.care, true, "a bleeding forearm needs care")
+G.same(wd.lines[1].name .. ": " .. wd.lines[1].text, "Right forearm: bleeding, deep wound", "the worst open wound comes first")
+G.same(wd.parts[3].worst, 1, "the forearm is marked as the worst part")
+G.same(wd.parts[8].open, false, "a bandaged scratch counts as treated")
+G.same(wd.parts[11].open, false, "a splinted fracture counts as treated")
+local liver
+for _, l in ipairs(wd.lines) do if l.name == "Liver" then liver = l end end
+G.same(liver and liver.text, "bruised 40%", "RVF Body organ bruises are listed with the wounds")
+local wp = Wounds.Panel:new(0)
+wp:tick(5000)
+G.same(wp:getIsVisible(), true, "the outline shows while a wound needs care")
+wp:render()
+partsList[4] = makePart(3, { bleeding = true, deepWounded = true, bandaged = true })
+elfRec.organs = {}
+wp.nextRead = 0
+wp:tick(6000)
+G.same(wp:getIsVisible(), false, "and hides once everything is treated")
+Wounds.settings.always = true
+wp.nextRead = 0
+wp:tick(7000)
+G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
+local withFigure = wp:getWidth()
+Wounds.settings.figure = false
+wp.nextRead = 0
+wp:tick(8000)
+G.same(wp:getWidth() < withFigure, true, "without the body figure the wound panel is only the list")
+Wounds.settings.figure = true
+Wounds.settings.size = "small"
+wp.nextRead = 0
+wp:tick(9000)
+G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
+Wounds.settings.size = "normal"
+
+do
+    local function skillOf(perk, level) return { getPerk = function() return perk end, getLevel = function() return level end } end
+    local function recipe(name, learn, need, known)
+        return { known = known, getTranslationName = function() return name end,
+            getAutoLearnAllSkillCount = function() return #learn end, getAutoLearnAllSkill = function(_, i) return learn[i + 1] end,
+            getAutoLearnAnySkillCount = function() return 0 end,
+            getRequiredSkillCount = function() return #need end, getRequiredSkill = function(_, i) return need[i + 1] end }
+    end
+    local carpentry = perkList[2]
+    local recipes = { recipe("Crate", { skillOf(carpentry, 4) }, {}), recipe("Stool", { skillOf(carpentry, 4) }, {}, true),
+        recipe("Bookcase", {}, { skillOf(carpentry, 4) }), recipe("Rain Collector", {}, { skillOf(carpentry, 5) }) }
+    local realScripts = getScriptManager
+    getScriptManager = function()
+        return { getAllCraftRecipes = function() return G.list(recipes) end, getAllBuildableRecipes = function() return G.list({}) end }
+    end
+    function player:isRecipeKnown(r) return r.known == true end
+    dofile(ROOT .. "RVFUI/Skills.lua")
+    local Skills = RVFUI.Skills
+    G.same(RVFUI.byId.skills ~= nil, true, "Skills has a tab")
+    xpTotals.Carpentry, xpTotals.Cooking = 312.5, 0
+    local rows = Skills.rows(player, "", Skills.defaults())
+    G.same(rows[1].name .. " " .. rows[1].count .. "," .. rows[2].name .. "," .. rows[3].name, "Crafting 2,Carpentry,Cooking", "skills are listed under their category")
+    G.same(rows[#rows].genes, true, "RVF Body genetics get a row of their own")
+    local trained = Skills.defaults()
+    trained.trained = true
+    G.same(#Skills.rows(player, "", trained), 4, "Trained only hides skills with no XP")
+    G.same(#Skills.rows(player, "cook", Skills.defaults()), 2, "search narrows to matching skills")
+    Skills.settings = Skills.defaults()
+    Skills.togglePin("Carpentry")
+    rows = Skills.rows(player, "", Skills.settings)
+    G.same(rows[1].name .. "," .. rows[2].name, "Pinned,Carpentry", "a pinned skill is repeated at the top")
+    Skills.settings.folded.Crafting = true
+    G.same(#Skills.rows(player, "", Skills.settings), 5, "a folded category shows only its header")
+    Skills.settings.folded = {}
+    local back = Skills.decode(Skills.encode({ pinned = { Carpentry = true }, goals = { Carpentry = 5 }, trained = true, folded = { Crafting = true } }))
+    G.same(tostring(back.pinned.Carpentry) .. back.goals.Carpentry .. tostring(back.trained) .. tostring(back.folded.Crafting), "true5truetrue", "pins, goals and folds are remembered")
+
+    Skills.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
+    local row = rows[2]
+    G.same(Skills.pace("Carpentry", row.total), nil, "no pace before any play is measured")
+    for t = 0, 120000, 5000 do Skills.sample(player, t, false) end
+    G.same(Skills.pace("Carpentry", 312.5), 0, "no gain reads as a pace of zero")
+    Skills.sample(player, 125000, true)
+    G.same(Skills.track.playMs, 120000, "paused time does not count as play")
+    xpTotals.Carpentry = 362.5
+    G.same(Skills.pace("Carpentry", 362.5), 1500, "pace is XP gained per hour of play")
+    row = Skills.rows(player, "", Skills.settings)[2]
+    G.same(Skills.sideText(player, row), "level 4 in 2 min", "a skill shows the time to its next level at this pace")
+    Skills.setGoal("Carpentry", 5)
+    G.same(Skills.sideText(player, row), "goal 5: 138 XP", "a goal level shows the XP still to earn")
+    G.same(Skills.duration(2.5) .. "|" .. Skills.duration(0.001) .. "|" .. Skills.duration(30), "2 h 30 min|under a minute|30 h", "durations read naturally")
+    G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 4)), "learn Crate; can make Bookcase", "the next level lists what it teaches and allows, without recipes already known")
+    G.same(Skills.unlockText(Skills.unlocksAt(player, "Carpentry", 7)), nil, "a level with nothing new says nothing")
+    RVFBody.branchOf = function() return { id = "bladesinger", xp = { Carpentry = 2 } } end
+    G.same(Skills.branchBonus(player, "Carpentry"), "x2 XP from your UI_rvfbody_branch_bladesinger path", "an elf path's XP bonus is named")
+    G.same(Skills.branchBonus(player, "Cooking"), nil, "only on the skills it covers")
+    local text = {}
+    for _, line in ipairs(Skills.details(player, row)) do text[#text + 1] = line.text end
+    text = table.concat(text, "\n")
+    G.same(text:find("Pace: 1,500 XP an hour", 1, true) ~= nil and text:find("Goal level 5: 138 XP left", 1, true) ~= nil and text:find("At level 5: can make Rain Collector", 1, true) ~= nil, true, "the details card has pace, goal and unlocks")
+    local actions = Skills.actions(row)
+    G.same(actions[1].label .. "|" .. actions[2].label .. "|" .. actions[#actions].label, "Unpin|Set goal: level 4|Clear the goal (level 5)", "right-click offers pin and goal choices")
+    actions[#actions].run()
+    G.same(Skills.settings.goals.Carpentry, nil, "clearing a goal removes it")
+    local sp = Skills.Panel:new(0, 0, 800, 600, player)
+    sp.rvf = { addControl = function(el) return el end, placeControl = function() end }
+    sp:onShow()
+    G.drawn = ""
+    sp:render()
+    G.same(G.drawn:find("Carpentry", 1, true) ~= nil, true, "the skills tab draws its rows")
+    local hit
+    for _, h in ipairs(sp.hits) do if h.kind == "skill" and h.data.id == "Cooking" then hit = h end end
+    sp:onMouseDown(hit.x + 2, hit.y + 2)
+    G.same(sp.selected, "Cooking", "clicking a skill selects it for the details card")
+    xpTotals.Cooking = 100
+    sp:rebuild()
+    G.same(sp.flash.Cooking ~= nil, true, "a level-up while the tab is open flashes the row")
+    getScriptManager = realScripts
+    RVFBody.branchOf = nil
+end
+
+do
+    local function medItem(t, extra)
+        local it = { t = t, x = extra or {} }
+        function it:getType() return self.t end
+        function it:getDisplayName() return self.x.name or self.t end
+        function it:getBandagePower() return self.x.power or 0 end
+        function it:hasTag(tag) return self.x.tag == tag end
+        function it:hasComponent() return false end
+        function it:IsDrainable() return self.x.alcohol ~= nil end
+        function it:getAlcoholPower() return self.x.alcohol or 0 end
+        function it:IsInventoryContainer() return self.x.inside ~= nil end
+        function it:getInventory() return self.x.inside end
+        function it:getCurrentUsesFloat() return 1 end
+        return it
+    end
+    ItemTag = { SEWING_NEEDLE = "sn", THREAD = "th", REMOVE_GLASS = "rg", REMOVE_BULLET = "rb" }
+    ComponentType = { FluidContainer = "fc" }
+    local pouch = { getItems = function() return G.list({ medItem("Thread"), medItem("Plank") }) end }
+    local carried = { medItem("Bandage", { power = 2 }), medItem("RippedSheets", { power = 1, name = "Ripped Sheets" }),
+        medItem("Needle"), medItem("Pouch", { inside = pouch }) }
+    local bag = { getItems = function() return G.list(carried) end }
+    ISInventoryPaneContextMenu.getContainers = function() return G.list({ bag }) end
+    BodyPartType.ToIndex = function(t) return t end
+    Perks.Doctor = { id = "Doctor" }
+    local function part(i, flags)
+        local bp = makePart(i, flags)
+        function bp:HasInjury() return self.f.injury == true end
+        function bp:isDeepWounded() return self.f.deepWounded == true end
+        function bp:getAlcoholLevel() return self.f.alcohol or 0 end
+        function bp:isNeedBurnWash() return false end
+        function bp:isBandageDirty() return (self.f.life or 1) <= 0 end
+        function bp:getWoundInfectionLevel() return self.f.infection or 0 end
+        return bp
+    end
+    for i = 0, 16 do partsList[i + 1] = part(i) end
+    partsList[4] = part(3, { bleeding = true, deepWounded = true, injury = true })
+    partsList[9] = part(8, { scratched = true, bandaged = true, life = 0, injury = true })
+    partsList[12] = part(11, { fracture = 30 })
+    partsList[2] = part(1, { scratched = true, injury = true, isInfectedWound = true, infection = 0.1, alcohol = 2 })
+    local health = 80
+    function player:getBodyDamage() return {
+        getHealth = function() return health end,
+        getNumPartsBleeding = function() return 1 end,
+        getBodyParts = function() return G.list(partsList) end,
+    } end
+    elfRec.organs = {}
+    dofile(ROOT .. "RVFUI/Health.lua")
+    local Health = RVFUI.Health
+    G.same(RVFUI.byId.health ~= nil, true, "Health has a tab")
+    local hd = Health.read(player)
+    G.same(hd.cards[1].name .. ":" .. hd.cards[1].triage, "Right forearm:red", "the bleeding deep wound is first and red")
+    G.same(hd.parts[8] .. "," .. hd.parts[11], "yellow,yellow", "a dirty bandage and an unsplinted fracture are yellow")
+    local labels = {}
+    for _, n in ipairs(hd.cards[1].needs) do labels[#labels + 1] = (n.have and "+" or "-") .. n.label end
+    G.same(table.concat(labels, " "), "-Disinfect +Stitch the deep wound +Bandage it", "each wound lists what it needs and whether you carry it")
+    G.same(hd.cards[1].needs[2].what, "Needle, Thread", "items inside carried bags count")
+    G.same(hd.cards[1].needs[3].count, 2, "and it counts the bandages you carry")
+    local hand
+    for _, c in ipairs(hd.cards) do if c.index == 1 then hand = c end end
+    G.same(hand.text, "scratch", "an infection your First Aid level cannot see is not shown")
+    G.same(hand.needs[1].label, "Bandage it", "a wound already disinfected does not ask for it again")
+    local thigh
+    for _, c in ipairs(hd.cards) do if c.index == 11 then thigh = c end end
+    G.same(thigh.needs[1].label .. ":" .. tostring(thigh.needs[1].menu), "Splint the fracture:true", "a plank and ripped sheets can splint, through the game's own menu")
+    local dropped
+    local view = { dropItemsOnBodyPart = function(_, bp, items) dropped = { bp = bp, items = items } end }
+    getPlayerInfoPanel = function() return { healthView = view } end
+    G.same(Health.treat(player, hd.cards[1].bp, hd.cards[1].needs[3].items), true, "clicking a ready line treats the part")
+    G.same(dropped.bp == partsList[4] and dropped.items[1]:getType(), "Bandage", "through the game's own treatment code")
+    G.same(view.doctorLevel, 0, "with your current First Aid level")
+
+    Health.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
+    G.same(Health.perMinute("health"), nil, "no trend before it is measured")
+    for t = 0, 20000, 2000 do
+        health = 80 - t / 4000
+        Health.sample(player, t, false)
+    end
+    G.same(Health.perMinute("health"), -15, "health trend is measured per minute of play")
+    G.same(Health.arrow("health"), " down", "and shown as an arrow")
+    G.same(Health.minutesText(Health.timeLeft(75, Health.perMinute("health"))), "about 5 min", "bleeding shows the time left at this rate")
+    G.same(Health.timeLeft(75, 0.5), nil, "no countdown while health is steady or rising")
+    local hpn = Health.Panel:new(0, 0, 900, 600, player)
+    hpn:onShow()
+    G.drawn = ""
+    hpn:render()
+    G.same(G.drawn:find("Bleeding 1, about 5 min left at this rate", 1, true) ~= nil, true, "the vitals strip carries the countdown")
+    G.same(G.drawn:find("Treat now", 1, true) ~= nil, true, "cards carry their triage word")
+    local needHit
+    for _, h in ipairs(hpn.hits) do if h.kind == "need" and h.data.need.label == "Stitch the deep wound" then needHit = h end end
+    dropped = nil
+    hpn:onMouseDown(needHit.x + 2, needHit.y + 2)
+    G.same(dropped and #dropped.items, 2, "clicking Stitch hands the needle and thread to the game")
+    getPlayerInfoPanel = nil
+end
+
+local Th = RVFUI.Theme
+G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
+local core1080 = getCore
+getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end, getKey = function() return 23 end } end
+G.same(Th.font(), UIFont.Medium, "1440p picks the next text size up by itself")
+RVFUI.options.textSize = 2
+G.same(Th.font(), UIFont.Small, "the Small choice keeps small text on a big screen")
+RVFUI.options.textSize = 1
+getCore = core1080
 
 ISHotbar = { render = function() G.vanillaBar = true end }
 loaded["Hotbar/ISHotbar"] = true
@@ -519,37 +1212,275 @@ G.same(#slots, 2, "one entry per hotbar slot")
 G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
 G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
 G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
+G.same(slots[2].item, nil, "an empty slot stays in its place")
+
+local knife2 = makeItem("Knife", "Base.Knife", "Weapon")
+function knife2:getAttachmentType() return "Knife" end
+function knife2:getConditionMax() return 10 end
+function knife2:getCondition() return 2 end
+function m4:getAttachmentType() return "Rifle" end
+hotbar.availableSlot = { [1] = { def = { attachments = { Rifle = "Back", Knife = "Back" } } }, [2] = { def = { attachments = { Knife = "Belt" } } } }
+hotbar.chr = player
+local log = {}
+function hotbar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
+function hotbar:attachItem(item, slot, index) log[#log + 1] = "attach " .. item:getName() .. " " .. index end
+function hotbar:removeItem(item) log[#log + 1] = "remove " .. item:getName() end
+function hotbar:isAllowedToActivateSlot() return true end
+function hotbar:activateSlot(i) log[#log + 1] = "use " .. i end
+function hotbar:doMenu(i) log[#log + 1] = "menu " .. i end
+function hotbar:getKeyForIndex(i) return i == 2 and 15 or 0 end
+ISMouseDrag = {}
+ISTimedActionQueue = { add = function(a) log[#log + 1] = "queue " .. a.item:getName() .. " " .. a.index end }
+ISAttachItemHotbar = { new = function(_, chr, item, slot, index) return { item = item, index = index } end }
+hotbar.attachedItems = { [1] = m4, [2] = knife2 }
+local hp = Bar.Panel:new(0)
+hp:prerender()
+G.same(hp.list[2].condition, 0.2, "a slot knows how worn its item is")
+G.same(hp.list[2].key, "Tab", "a slot shows the key bound to it")
+local function slotX(i) return 8 + (i - 1) * 66 + 20 end
+hp:onMouseDown(slotX(1), 30)
+hp:onMouseUp(slotX(1), 30)
+G.same(log[1], "use 1", "clicking a slot uses it")
+log = {}
+hp:onRightMouseUp(slotX(2), 30)
+G.same(log[1], "menu 2", "right-click opens the game's slot menu")
+log = {}
+hotbar.attachedItems = { [1] = knife2, [2] = nil }
+hp:prerender()
+G.mouseX, G.mouseY = slotX(1), 30
+hp:onMouseDown(slotX(1), 30)
+G.mouseX = slotX(2)
+hp:onMouseMove(1, 0)
+hp:onMouseUp(slotX(2), 30)
+G.same(table.concat(log, ","), "remove Knife,attach Knife 2", "dragging a slot onto another moves the item there")
+log = {}
+hotbar.attachedItems = { [1] = m4, [2] = knife2 }
+hp:prerender()
+hp:onMouseDown(slotX(2), 30)
+G.mouseX = slotX(1)
+hp:onMouseMove(-1, 0)
+hp:onMouseUp(slotX(1), 30)
+G.same(table.concat(log, ","), "remove Knife,attach Knife 1", "swapping: the knife moves, and a gun that can't go on the belt is not put there")
+log = {}
+local knife3 = makeItem("Blade", "Base.Blade", "Weapon")
+function knife3:getAttachmentType() return "Knife" end
+hotbar.attachedItems = { [1] = knife3, [2] = knife2 }
+hp:prerender()
+hp:onMouseDown(slotX(1), 30)
+G.mouseX = slotX(2)
+hp:onMouseMove(1, 0)
+hp:onMouseUp(slotX(2), 30)
+G.same(table.concat(log, ","), "remove Blade,attach Blade 2,queue Knife 1", "swapping two items that fit both slots trades their places")
+log = {}
+ISMouseDrag.dragging = { knife }
+ISInventoryPane = { getActualItems = function(d) return d end }
+hp:onMouseUp(slotX(2), 30)
+G.same(log[1], "attach Knife 2", "dropping an item from an inventory onto a slot attaches it")
+ISMouseDrag.dragging = nil
+ISInventoryPane = nil
+RVFUI.options.hotbarAutoHide = true
+hp.shownUntil, hp.signature = 0, ""
+G.same(hp:hidden(1000), false, "auto-hide shows the bar when something changes")
+hp.weapon = nil
+G.same(hp:hidden(1000 + 5000), true, "and hides it after a few quiet seconds")
+RVFUI.options.hotbarAutoHide = false
+ViewpointUI.HUD = { Hotbar = { render = function() G.interfaceBar = true end } }
 Bar.ensure()
 G.vanillaBar = false
 ISHotbar.render(hotbar)
 G.same(G.vanillaBar, false, "the game's hotbar is not drawn while ours is on")
+ViewpointUI.HUD.Hotbar.render({})
+G.same(G.interfaceBar, nil, "nor is Interface's, so there is one hotbar")
 RVFUI.options.hudHotbar = false
 Bar.ensure()
 ISHotbar.render(hotbar)
 G.same(G.vanillaBar, true, "and comes back when ours is switched off")
+ViewpointUI.HUD.Hotbar.render({})
+G.same(G.interfaceBar, true, "Interface's too")
 
-ISMiniMapOuter = { prerender = function() end, render = function() end }
-ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
+local function javaList(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local mapCalls = {}
+local fakeAPI = setmetatable({}, { __index = function(_, k) return function(_, ...) mapCalls[k] = { ... } end end })
+fakeAPI.worldToUIX = function(_, x) return (x - 100) * 2 + 50 end
+fakeAPI.worldToUIY = function(_, _, y) return (y - 100) * 2 + 50 end
+ISMiniMapInner = Base:derive("ISMiniMapInner")
+function ISMiniMapInner.new(cls, x, y, w, h, pn) local o = Base.new(cls, x, y, w, h); o.playerNum = pn; o.mapAPI = fakeAPI; return o end
+function isClient() return false end
+function ISMiniMapInner:instantiate() self.javaObject = {}; self.mapAPI = fakeAPI end
+ISMiniMap = { IsAllowed = function() return true end }
+local gameToggle = ISWorldMap and ISWorldMap.ToggleWorldMap
+ISWorldMap.ToggleWorldMap = function() G.worldMapOpened = (G.worldMapOpened or 0) + 1 end
+MapUtils = { initDefaultStyleV1 = function() G.mapStyled = true end }
+function getLotDirectories() return javaList({ "Muldraugh, KY" }) end
+function fileExists() return true end
+local gameMini = { shown = true, isReallyVisible = function(self) return self.shown end, removeFromUIManager = function(self) self.shown = false end }
+function getPlayerMiniMap() return gameMini end
 loaded["ISUI/Maps/ISMiniMap"] = true
 dofile(ROOT .. "RVFUI/MiniMap.lua")
-G.same(RVFUI.MiniMap.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local Mini = RVFUI.MiniMap
+G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+local function zed(x, y, z, seen)
+    return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
+        getCurrentSquare = function() return { isCanSee = function() return seen == true end } end }
+end
+local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum }
+function player:getX() return 100 end
+function player:getY() return 100 end
+function player:getZ() return 0 end
+function player:getPlayerNum() return 0 end
+local zeds = javaList({ zed(105, 100, 0, true), zed(110, 100, 0, false), zed(100, 400, 0, true), zed(102, 100, 1, true) })
+G.same(#Mini.zombiesNear(player, zeds, "visible", 70), 1, "zombie dots: only the ones you can see, on your floor, in range")
+G.same(#Mini.zombiesNear(player, zeds, "all", 70), 2, "or all nearby on your floor")
+G.same(#Mini.zombiesNear(player, zeds, "off", 70), 0, "or none")
+G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
+G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
+local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
+G.same(back.side .. back.zombies .. tostring(back.notes) .. tostring(back.locked) .. back.zoom .. back.opacity, "300allfalsetrue17.570", "minimap settings round-trip through the file")
 RVFUI.options.hudMinimap = true
-RVFUI.MiniMap.ensure()
-local mm = { playerNum = 0, width = 200, height = 200, backgroundColor = { r = 0, g = 0, b = 0, a = 0.8 }, borderColor = { a = 1 } }
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawText", "drawTextRight" }) do mm[f] = Base[f] end
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.94, "the minimap takes the RVF panel colour")
+Mini.settings = Mini.defaults()
+local oldGetCell = getCell
+getCell = function() return { getZombieList = function() return zeds end } end
+Mini.ensure()
+local mp = Mini.panel
+if mp and not mp.inner then mp:createChildren() end
+G.same(mp ~= nil and mp.inner ~= nil, true, "the RVF minimap holds the game's world map")
+G.same(mapCalls.addData ~= nil and mapCalls.setBoundsFromWorld ~= nil and G.mapStyled, true, "with the same map data and style as the game's minimap")
+G.same(mapCalls.setBoolean ~= nil, true, "and its map switches set")
+Mini.onTick()
+G.same(gameMini.shown, false, "the game's own minimap is put away while ours is on")
+mp:place()
+G.same(mp:getX() + mp:getWidth() <= 1920 and mp:getY() + mp:getHeight() <= 1080, true, "it starts bottom right on screen")
+local btn = mp:buttons()
+G.same(mp:hit(btn[1].x + 2, btn[1].y + 2), "zoomIn", "the + button is hit")
+local z0 = Mini.settings.zoom
+mp:onMouseDown(btn[1].x + 2, btn[1].y + 2)
+G.same(Mini.settings.zoom, z0 + 0.5, "and zooms in")
+mp:onMouseWheel(1)
+G.same(Mini.settings.zoom, z0, "the wheel zooms out")
+local gx, gy = mp.inner:getX() + mp.inner:getWidth() - 3, mp.inner:getY() + mp.inner:getHeight() - 3
+G.same(mp:hit(gx, gy), "grip", "the bottom right corner is the resize grip")
+mp:onMouseDown(gx, gy)
+local oldMouse = getMouseX
+getMouseX = function() return mp:getAbsoluteX() + 400 end
+local oldMouseY = getMouseY
+getMouseY = function() return mp:getAbsoluteY() + 10 end
+mp:onMouseMove(0, 0)
+mp:onMouseUp(0, 0)
+G.same(Mini.settings.side, 397, "dragging the grip resizes the map")
+getMouseX, getMouseY = oldMouse, oldMouseY
+G.worldMapOpened = 0
+mp:onMouseDown(60, 60)
+mp:onMouseUp(60, 60)
+G.same(G.worldMapOpened, 1, "a click on the map opens the world map")
+Mini.settings.locked = true
+mp:onMouseDown(60, 60)
+G.same(mp.moving, nil, "locked, it does not move")
+Mini.settings.locked = false
+local mmenu2 = fakeMenu()
+Mini.fillMenu(mmenu2)
+local function optionNamed(m, name) for _, o in ipairs(m.options) do if o.name == name then return o end end end
+G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Look") ~= nil), "Zombie dots,true", "the minimap menu has zombie dots and Look")
+G.same(optionNamed(mmenu2, "Map view").notAvailable, true, "without the Java part, turning is greyed out")
+G.same(optionNamed(mmenu2, "Shape").notAvailable, nil, "but the shape can still be picked")
+mmenu2.options[1].sub.options[2].fn()
+G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
+local centreX = mp.inner:getX() + mp.inner:getWidth() / 2
+local centreY = mp.inner:getY() + mp.inner:getHeight() / 2
+mp.dots = { { x = (centreX - mp.inner:getX() - 50) / 2 + 100 + 5, y = (centreY - mp.inner:getY() - 50) / 2 + 100 } }
+G.quads = 0
+mp.javaObject.DrawTexture = function() G.quads = G.quads + 1 end
+local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
+function player:getForwardDirection() return { getX = function() return 0 end, getY = function() return -1 end } end
+function player:getVehicle() return nil end
 G.drawn = ""
-ISMiniMapOuter.render(mm)
-G.same(G.drawn:find("Water tower") ~= nil, true, "and shows the notes under it")
+mp:render()
+G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
+G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+G.stencils = {}
+mp.setStencilCircle = function(_, x, y, w, h) table.insert(G.stencils, "circle " .. w) end
+mp.clearStencilRect = function() table.insert(G.stencils, "clear") end
+mp.inner.javaObject = mp.inner.javaObject or {}
+mp.inner.javaObject.setDoStencil = function(_, on) G.innerStencil = on end
+mp:prerender()
+mp:render()
+G.same(table.concat(G.stencils, ","), "circle " .. mp.inner:getWidth() .. ",clear", "round: the map is cut to a circle and the cut ends before the compass")
+G.same(G.innerStencil, false, "and the map's own square cut is off")
+G.same(mp:inMap(mp.inner:getX() + 2, mp.inner:getY() + 2), false, "a corner is outside the round map")
+local rb = mp:buttons()
+G.same(mp:hit(rb[3].x + 2, rb[3].y + 2), "map", "round: the M button sits on the rim and is hit")
+G.same(rb[1].x > centreX and rb[1].y > centreY and rb[3].x < centreX, true, "with + and - bottom right and M bottom left")
+Mini.settings.shape = "square"
+G.stencils = {}
+mp:prerender()
+mp:render()
+G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
+Mini.settings.shape = "round"
+
+G.same(math.abs(Mini.ease(3.1, -3.1, 100000) - -3.1) < 0.001, true, "turning eases the short way round, across south")
+G.same(math.abs(Mini.wrap(Mini.ease(3.1, -3.1, 100) - math.pi)) < 0.05, true, "and halfway after a moment")
+G.same(Mini.tiltFor("driving", true) > 0 and Mini.tiltFor("driving", false) == 0 and Mini.tiltFor("off", true) == 0, true, "tilt: only while driving by default")
+local roundTrip = Mini.decode(Mini.encode({ x = 1, y = 2, side = 200, zoom = 18, zombies = "visible", notes = true, locked = false,
+    view = "north", drive = "camera", shape = "square", tilt = "always", ahead = false }))
+G.same(roundTrip.view .. roundTrip.drive .. roundTrip.shape .. roundTrip.tilt .. tostring(roundTrip.ahead), "northcamerasquarealwaysfalse", "view, vehicle, shape, tilt and ahead round-trip")
+G.same(Mini.decode({ "view=sideways" }).view, "camera", "an unknown view falls back to turning with you")
+
+local views = {}
+RVFUI_setMapView = function(map, turn, tilt) table.insert(views, { map = map, turn = turn, tilt = tilt }) return true end
+RVFUI_clearMapView = function(map) views.cleared = map end
+RVFUI_cameraYaw = function() return 0 end
+RVFUI_vehicleYaw = function() return math.pi end
+mp.yaw, mp.turnedAt = nil, nil
+mp:follow(player)
+local v1 = views[#views]
+G.same(v1 ~= nil and v1.map == mp.inner.javaObject and math.abs(v1.turn + math.pi / 2) < 0.001 and v1.tilt, 0, "on foot facing east the map turns a quarter, flat")
+G.same(mp.centreX > 100 and math.abs(mp.centreY - 100) < 0.001, true, "and centres ahead of you, so you sit below the centre")
+G.same(math.abs((mp.centreX - 100) * 2 - Mini.side() * 0.22) < 0.01, true, "by a fifth of the map")
+local car = { getX = function() return 100 end, getY = function() return 100 end, getCurrentSpeedKmHour = function() return 0 end }
+function player:getVehicle() return car end
+mp.yaw = nil
+mp:follow(player)
+local v2 = views[#views]
+G.same(math.abs(v2.turn - (-math.pi / 2 - math.pi)) < 0.001 and v2.tilt > 0, true, "driving: the map follows the vehicle and tilts")
+Mini.settings.drive = "camera"
+mp.yaw = nil
+mp:follow(player)
+G.same(math.abs(views[#views].turn + math.pi / 2) < 0.001, true, "or follows the camera if picked")
+Mini.settings.drive = "vehicle"
+function player:getVehicle() return nil end
+Mini.settings.view = "north"
+mp:follow(player)
+G.same(views.cleared == mp.inner.javaObject and mp.yaw == nil and mp.centreX == 100, true, "north up hands the map back unturned, centred on you")
+local mmenu3 = fakeMenu()
+Mini.fillMenu(mmenu3)
+G.same(optionNamed(mmenu3, "Map view").notAvailable, nil, "with the Java part, turning can be picked")
+optionNamed(mmenu3, "Map view").sub.options[1].fn()
+G.same(Mini.settings.view, "camera", "and picking Turns with you saves it")
+RVFUI_setMapView, RVFUI_clearMapView, RVFUI_cameraYaw, RVFUI_vehicleYaw = nil, nil, nil, nil
+player.getForwardDirection, player.getVehicle = oldForward, oldVehicle
 RVFUI.options.hudMinimap = false
-ISMiniMapOuter.prerender(mm)
-G.same(mm.backgroundColor.a, 0.8, "switching it off gives the game's colours back")
+Mini.ensure()
+G.same(Mini.panel, nil, "switching it off removes it")
+player.getX, player.getY, player.getZ, player.getPlayerNum = savedPos[1], savedPos[2], savedPos[3], savedPos[4]
+getCell = oldGetCell
+ISWorldMap.ToggleWorldMap = gameToggle
 
 RVFUI.openWindow()
 local win
 for _, c in ipairs(G.windowsSeen or {}) do win = c end
 G.same(RVFUI.windowOpen(), true, "the window opens on its first tab")
+local w = G.window
+G.drawn = ""
+w:prerender()
+G.same(G.drawn:find("|Inventory|Tab", 1, true) ~= nil, true, "tabs are named across the top, with the key beside Inventory")
+G.same(select(1, w:contentRect()), 8, "the tab content uses the full width")
+local mapTab
+for _, h in ipairs(w.tabHits) do if h.id == "mapnotes" then mapTab = h end end
+G.same(mapTab ~= nil, true, "Map notes has a tab")
+w:onMouseDown(mapTab.x + 2, mapTab.y + 2)
+G.same(w.activeId, "mapnotes", "clicking a tab opens it")
+G.same(w:isKeyConsumed(Keyboard.KEY_ESCAPE), true, "Esc belongs to the window while it is open")
+w:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.same(RVFUI.windowOpen(), false, "and closes it")
 RVFUI.closeWindow()
 
 G.finish()

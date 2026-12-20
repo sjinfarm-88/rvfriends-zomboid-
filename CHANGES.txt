@@ -1,3 +1,202 @@
+2026.12.20.47  RVF Body 1.7.0: elven armour rebuilt to the classic look, new battle robe
+  - You need this update to join: RVF Body 1.7.0 adds the elven battle robe, so server and players must have the same version
+  - Every elven plate piece has a new shape and a new texture: a slim breastplate of narrow lames sweeping to a point under a fanned collar plate, shoulder guards of stacked leaf plates, curved hip plates, slimmer arm and leg plates, and a tall helm with a swept blade crest, cheek guards and a neck guard
+  - High elf and half-elf pieces are now aged gold-bronze over burgundy cloth, wood elf pieces green-bronze, dark elf pieces blackened steel
+  - New: the elven battle robe, a long split robe with scale panels that hangs from the waist to the ankle under the hip plates. Sewn with Tailoring 4 from 4 cotton rolls and thread. Full elves learn it at lore 3, half-elves at 4, and it comes out in the maker's lineage look
+  - Moonsteel mail is rebuilt with a short skirt and a girdle, and it now layers like real mail: over shirts, sweaters and trousers, under jackets and coats
+  - Fixed: the arm, shoulder, leg and chest plates would have disappeared when worn over trousers, sweaters or jackets. Each piece now has a second, roomier shape that the game uses over clothes
+  - Fixed: mail sat on top of everything, so it would have cut holes in armour and bags worn over it
+  - Fixed: the hoods of wood elf and dark elf cloaks did not count as cover for Sun-sore
+  - Still to do: the cloak was cut for the old shoulders and passes through the new shoulder and back plates. Its refit comes next
+2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
+  - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
+  - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.20.45  RVF Log Fixes 1.1.0: wheel chains on the Freightliner COE
+  - Wheel chains can be fitted to the 1970 White Freightliner COE again, and give the chains back when taken off: its tuning list named them without the ATA2 module, so the game looked for an item that does not exist
+2026.12.20.44  RVF UI: its map part now says 1.7.0, like the rest of the mod
+  - RVF UI 1.7.0 went out with its small Java part (the one that turns the minimap) still saying 1.6.0, which our own file check refuses. That part is rebuilt as 1.7.0. Nothing changes in play, and the setup approves the rebuilt file for ZombieBuddy as it did the old one
+  - A new test compares each Java add-on's version with its mod's, and each jar with its fingerprint, before a change is sent
+2026.12.20.43  RVF Body 1.6.2: body looks can hold a height
+  - A character's body look can now also keep a height (a percent, like 106), ready for the height slider that comes with our own body models. It changes looks only, no stat
+2026.12.20.41  RVF UI 1.7.0: Skills and Health tabs, grid references on map notes
+  - New Skills tab on the Tab screen: every skill under its category with its level and a bar, a search box, Trained only, and categories that fold. Right-click a skill to pin it to the top or set a goal level
+  - Each skill shows how long the next level will take at the pace you've been earning XP over your last 30 minutes of play, or the XP left to your goal. The card at the bottom adds book, trait and elf path bonuses, and what the next two levels teach or let you make, leaving out recipes you already know
+  - New Health tab: a strip with health, pain, temperature and sickness and which way each is heading, and when you're bleeding, about how long you have at the rate you're losing health
+  - The body figure colours every part red (treat now), yellow (treat soon) or green (treated), worst first in the list beside it. Each wound lists what it needs and whether you're carrying it, bags included; click a green line to do it, or right-click a part or a card for every treatment the game offers
+  - It only shows what your First Aid level would show in the game's own health screen, and never the zombie infection
+  - Map notes now show a grid reference (map square, then tenths across and down, matching the MGRS mod's squares and style), your own grid at the bottom, and typing a square like D13 finds the notes in it. From others can be narrowed to one person
+2026.12.20.40  RVF Creator 2.4: age, freckles, scars, makeup, face marks and elf skin tones
+  - You need this update to join: RVF Creator 2.4.0 adds new face items, so server and players must have the same version
+  - New "Lines and scars" tab: five age steps (elves stay ageless after the first), freckles in three amounts on the nose and cheeks or the whole face with a colour, moles, and up to two scars with a fresh-to-healed colour
+  - New "Makeup and marks" tab: eyeliner, eye shadow, blush and lips in any colour and three strengths, plus face marks drawn for each elf lineage that anyone can wear
+  - These work over any face, ours or one from More faces, and are kept in saved characters and share codes
+  - Skin: elves and half-elves pick from their own lineage's tones (with RVF Body 1.6.1). Until the body's own elf skins exist, the preview shows the nearest game tone
+  - Height: a slider in the Body step, with a range set by your heritage (high elves tallest, wood elves shortest). It takes effect with the next RVF Body Model update
+2026.12.20.39  RPG Expanded's mythic guns take Guns of Marz parts
+  - On the server list Guns of Marz turns the game's scopes, lasers and lights into its own as they appear, so the four mythic guns, which only took the game's parts, could take almost nothing
+  - The Inferno now takes the Marz muzzle devices and bottom and side rails (foregrips, bipods, lights, lasers) of the M16A2, on top of the rail and sights it already had
+  - The Phantom takes the M92FS's muzzle devices, Beretta mount with red dots, and lasers and lights under the barrel
+  - The Dragonbreath takes the Remington 870's muzzle devices and a top rail with the Marz sights and scopes; the Eclipse the same from the Remington 700, plus a bottom rail and bipod
+2026.12.20.37  RVF Body 1.6.1: elven mail and cloaks in each lineage's look, elf skin tones
+  - Moonsteel mail and the elven cloak now come out in the maker's lineage look, like the weapons and plate: silver and gold with a midnight-blue cloak for high elves and half-elves, bronze with a forest-green cloak for wood elves, blackened mail with a near-black cloak for dark elves
+  - Each lineage has its own skin tones for the character creator (high elves: Moonfair, Dawn-rose, Sun-gold; wood elves: Fawn, Olive, Copper, Bark; dark elves: Moonpale, Ash, Slate, Obsidian). Half-elves can pick from human and elf tones
+2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
+  - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
+  - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5
+  - Every piece is graded Rough to Masterwork like the elven weapons, can be tempered into a named Heirloom, and comes out in the smith's lineage look: silver and gold for high elves, bronze and green for wood elves, blackened moonsteel and pale silver for dark elves
+  - The pieces sit on the game's own armour slots, so they wear with everything else; a left piece moves to the right side from its right-click menu and keeps its grade
+  - New characters' body looks can also hold a skin choice, ready for our own skins
+2026.12.20.35  RVF UI: the minimap turns with you
+  - The RVF minimap now turns so the way you look is up, with a red N riding the rim so north is never lost. Right-click it > Map view > North up brings back the old way
+  - In a vehicle it follows the vehicle's direction like a car GPS, so looking around while you drive doesn't spin it (In a vehicle > Follows the camera if you'd rather), and it tilts a little for a view of the road ahead (Tilt when it turns: While driving, Never or Always)
+  - It is round now (Shape > Square for the old frame), and you sit a little below the centre so more of what is ahead shows (untick Show more ahead to sit in the middle)
+  - The turning is the game's own map drawing turned by a small ZombieBuddy part of RVF UI, so zombie dots, notes and clicks stay in place and it costs nothing extra. The setup approves it for ZombieBuddy; without ZombieBuddy the map simply stays north up
+2026.12.20.34  Fallout pistols reload like their Guns of Marz twins
+  - The 9mm Pistol reloads with the Marz Hi-Power's magazine reload, the 10mm Pistol and Colt 6520 with the M1911's, and the 12.7mm Pistol with the Desert Eagle's, instead of the game's plain handgun reload
+  - The Fallout rifles and shotguns keep their own reloads (Fallout made one for each), and the revolvers keep the game's
+2026.12.20.33  Fallout pistols and revolvers take Marz optics, lasers and lights
+  - The 9mm Pistol, 10mm Pistol, Colt 6520 and 12.7mm Pistol take the optic mount of the Guns of Marz pistol they match (Beretta mount, Colt mount or heavy pistol rail) with the red dots on it, and the Marz lasers and lights under the barrel. Tien's laser beam and battery work on them
+  - The Police Revolver and Hunting Revolver take the heavy pistol rail with the red dots and the PRL1 scope, as Marz's Python and 629. The Mauser, the Single Action and the 5.56 revolver stay bare, as Marz's own Single Action
+2026.12.20.32  Vehicles show their full paint detail
+  - The app raises the game's vehicle texture size from 512 to 2048 px (once). Our tour coach and other RV mods paint their vehicles at 2048, so at 512 they looked blurry or blocky
+  - You can lower it again in the game's display options; the app won't raise it a second time
+2026.12.20.30  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
+  - On screens 1440 pixels tall or more our screens and HUD use larger text and rows by themselves. Options > Mods > RVF UI > RVF UI text size picks Small, Medium or Large yourself
+  - The Tab inventory gives your character a wider space so the arms are no longer cut off, and its panels are solid, so nothing shows through them
+  - Our HUD pieces (moodles, status, XP, wounds) hide while the inventory screen is open
+  - Moodles can be dragged anywhere (free the cursor first, middle mouse in first and third person). Right-click them for Icons only, Lock in place and Reset position. They start below the game's speed buttons
+  - Every RVF HUD piece now has Lock in place on its right-click menu
+  - Every RVF HUD piece has Look on its right-click menu: Opacity (100% down to 40%), Size (Small, Normal, Large) and Fade when nothing changes. Options > Mods > RVF UI > RVF HUD opacity turns them all down at once
+  - The status panel and XP bar fade to a faint outline when nothing changes and come back the moment something does or you point at them. Status and wounds start a little see-through
+  - The wound panel is smaller, and "Show the body figure" can turn it into just the list
+  - Our own minimap replaces the game's (Options > Mods > RVF UI > RVF minimap). It shows the same map as the game's, with what you have seen and shared notes. Drag it anywhere, pull the bottom right corner to resize, use the mouse wheel or + and - to zoom, and click it or M for the world map. It has N, E, S and W, an arrow for where you face, a car when you drive (the map zooms out as you speed up), red dots for zombies (the ones you can see, all nearby, or off) and your two nearest notes underneath. Right-click for its settings. North stays up for now; turning with the camera comes next
+  - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
+  - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
+  - RVF UI saves its settings through the game's own mod storage (42.23 logged a warning for the old way). Your saved places and choices are still read the first time
+2026.12.20.29  RVF Creator 2.3: easier to use, and our own faces
+  - You need this update to join: RVF Creator 2.3.1 adds new face items, so server and players must have the same version
+  - A new character after death now opens our creator too (it fell back to the game's screens), and gets its starting kit, face and implants
+  - The creator's top bar sits below ZombieBuddy's mod list text, so names, points, Undo and Play are readable
+  - Clothes: click a part of your figure (head, body, arms, hands, waist, legs, feet) or a part button to see what you can wear there. Slot names are readable, and hidden items like makeup and bandages no longer fill the lists
+  - Injuries and implants are picked by clicking spots on your own figure. Each implant says what it does
+  - Traits: search also finds a trait by its description, the skills it changes and the recipes it gives. Your starting skills show above the traits and change as you pick
+  - Heritage traits (an elf's Keen Hearing, Cat's Eyes and so on) show as given and stay. Picking another trait no longer turns you back into a human
+  - Name and voice moved into Origin
+  - Face names read properly instead of "IGUI_Face_..." and face pictures are no longer stretched
+  - New "Our faces" tab: our own faces drawn to match the game, 8 for men and 8 for women in all five skin tones, a colour for each eye and 10 eyebrow shapes in any colour. They get blood and dirt like the rest of you, and the mirror can change them when the server allows it. Spongie's faces stay under "More faces"
+2026.12.20.28  RVF Body: the elven forge, sewing and baking recipes load again
+  - The game threw out all eight elven recipes at start (waybread, moonsteel weapons, mail, cloak, heirloom tempering) because their ingredients were written in a form 42.23 refuses; they load and show in the crafting menu now
+
+2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
+  - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
+  - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring
+2026.12.20.23  Fallout rifles take muzzle devices, foregrips, bipods, lights and lasers
+  - The Fallout guns and the Service Rifle take muzzle devices: each takes its calibre's muzzle mount and the compensators, brakes, flash hiders and suppressors Guns of Marz and Guns of Tien fit on the Marz gun of the same calibre (revolvers and the light machine gun take no suppressor). They sit at the front of the barrel
+  - Five Fallout rifles (AK-112, R91, Service Rifle, FN FAL, XL70E3) and the Service Rifle take the Guns of Marz bottom, left and right rails, and on them its foregrips, bipods, weapon lights and lasers, sitting on each gun's handguard. A foregrip puts your hand on it as on a Marz rifle, a bipod rests on walls, and Guns of Tien's laser beam and battery work on them too
+  - The Fallout sniper rifle takes the bottom rail and a bipod
+2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
+  - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
+  - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open
+  - It learns: what you pick most moves to the top for that kind of thing, and an action you pick 3 times from "Everything here" joins the first ring
+  - Shift+click pins an action to the top, Shift+right click hides it into a "Hidden" slice (Shift+right click there brings it back)
+  - A search box under the ring: click it and type to find any action of the whole right-click menu, Enter runs the first match
+  - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
+  - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
+  - Bigger: a size slider in Options, Mods, RVF Radial (100 to 250%, starts at 160%), larger text, and slice names wrap onto up to three lines instead of being cut off
+  - Fixed: the game's own right-click menu right after the radial closed could still pop up
+2026.12.20.21  Our three gun mods are one: RVF Marz
+  - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
+  - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders
+2026.12.20.20  Our older mods carry the RVF name
+  - You need this update to join: our twelve older mods have new names on the server list (RVFriendsFixes is now RVFFixes, RVFriendsRecoil is RVFRecoil, RVFriendsCareers is RVFCareers, and so on). The app installs them and removes the old copies for you
+  - Your own single-player worlds keep our mods: the app writes the new names into their mod lists
+  - If you approve Java mods yourself, the game asks once about the new files of RVFTBFreezeFix, RVFHeldItemsFix, RVFRecoil, RVFDrivingView, RVFScriptFiles and RVFCompat: say Yes and tick remember. Only their names changed inside
+  - Nothing changes in play: career items, PDA missions, your recoil and driving settings and seat heights stay as they were
+  - In Viewpoint's settings window our settings are under RVF instead of RVFriends
+2026.12.20.18  RVF Log Fixes: errors the game logs, first batch
+  - You need this update to join: our new mod RVFLogFixes is on the server list, and the app installs it for you
+  - 82 Jeep J10s have their spare tires again: 84 Jeep XJ ships a file with the same name that hid them
+  - The K30 dually's roof spare tire has its model and can be fitted again, the Bronco Ranger gets a spare tire and the 93 Mustang PD (second version) gets its gun rack
+  - 20 vehicle template names other KI5 vehicles asked for now exist, so the game stops logging them
+  - A hosted game stops logging Better Backpack Bottoms errors when someone takes clothes off, and MXMS Road Lib tire errors when a truck loads
+  - Thirteen sandbox labels and tooltips with a per cent sign (Field Medicine, Toyota Tacoma, More Builds and others) no longer trip the game's text formatter
+2026.12.20.17  RVF Body: curved elven weapons, a look for each elven lineage, and quality grades
+  - The four elven weapons are redrawn after classic elven arms: a curved single-edged longsword with a hooked guard, a leaf-bladed shortsword with leaf guards, a curved long knife, and a crescent-bladed glaive on a leaf collar, all with etched vine work along the blade
+  - Each lineage forges its own look: high elves (and half-elves) silver and gold, wood elves bronze and green, dark elves blackened moonsteel and pale silver
+  - Forged elven weapons and moonsteel mail come out Rough, Common, Fine or Masterwork, set by the smith's skill, elven lore and tools; the grade changes damage, critical chance, protection and how fast it wears, and the piece remembers who made it
+  - A level 8 full elf can temper a Masterwork piece into a named Heirloom, the best grade
+  - Half-elves can now learn moonsteel mail (level 5; it was set above their top level)
+
+2026.12.20.15  The game's own M16 fires like Marz's M16A1, and the MAC-10 reloads like the TEC-9
+  - Guns of Marz swaps the game's M16 for its own as guns spawn, but one already lying in a world, or one in a game where that swap is off, had no Gunworks fire rate, so it fired the game's way. It now copies the Guns of Marz M16A1's (our mod RVFMarz 1.2.1)
+  - Guns of Marz left its MAC-10 without a reload animation, so it used the game's plain one. It now uses the TEC-9's grip-magazine reload
+2026.12.20.14  RVF Creator rebuilt: pictures, try-on and our own body
+  - Seven steps down the left (Origin, Traits, Body, Face and hair, Clothes, Starting kit, Review) with your character always in the middle
+  - Point at a face, hairstyle, colour, skin tone, body build or piece of clothing and it shows on your character straight away. Move away and it comes off, click to keep it
+  - Traits, jobs, faces, clothes, implants and pocket items are picture tiles now, with a card under the list that says what each one gives you, what it costs and what it clashes with
+  - Clothes are picked one slot at a time with each item's own picture, colour swatches and patterns. Whole outfits are a short list of named starting points
+  - Photo-real faces sit behind a "Photo style" filter, so the game-style faces show first
+  - Our own RVF body shows in the preview, with the build picked on the Body step (builds not made yet are greyed out). The pick follows your character into the world
+  - Starting injuries are picked on a body chart. Every long page has a scrollbar you can drag
+  - Saved characters open from a button in the top bar, and a Review page sums everything up before Play
+  - Saved characters are kept in the game's own mod storage now (the old way still reads older saves)
+  - Undo and Redo on the top bar (Ctrl+Z, Ctrl+Y), and a Reset step button that puts one step back to how it was
+  - Share codes: copy your character as one line of text, a friend pastes it in Saved characters
+  - Load or paste only the parts you want (origin, traits, body, face and hair, clothes, starting kit)
+  - Saved characters and share codes now include the starting kit too
+  - Picking a clothing slot turns the camera to it (face, torso, legs or feet)
+  - Elves get the slender elf body unless you pick another build, and the preview shows their ears
+  - Hair and beard styles show as small live 3D heads wearing each style, with a search box
+  - Right-click a hairstyle, face or piece of clothing to star it. Starred and recently picked ones sit at the top of the list
+  - Randomise has a small arrow: tick Keep body and name, Keep face and hair or Keep clothes and Randomise leaves those alone
+  - Clothes can be sorted by name, warmth or weight, show warmth and weight on their card, and printed clothes offer their prints
+  - Outfits show an item picture and say exactly what is in them
+  - Ready-made starts under Origin: eight characters (Woodsman, Medic, Mechanic, Veteran, Farmer, Drifter, Officer, Cook) with job, traits, clothes and mood in one click
+  - Jobs can be filtered by sector when Job Fair is on, and sorted by points
+  - Hair colour has a free colour picker as well as the swatches
+  - Starting mood shows bars for tiredness, endurance, hunger, thirst, unhappiness, boredom and stress
+  - Poses under the camera buttons: stand, walk, run, sneak, crouch, aim, and wave, salute, shrug, thumbs up or clap
+  - Mirror (server setting, off by default): stand by a mirror or carry one, right-click and change hair, beard, hair colour, face, markings or build. The server checks every change; an extra setting asks for scissors, a razor or hair dye
+
+2026.12.20.6  RVF UI: dark panels, named tabs, group moves, new status panel, moodles, XP feed and wound outline
+  - RVF UI windows and tabs were drawn white; they are dark now with light text
+  - The inventory tab no longer goes blank when the 3D view of your character fails to draw
+  - The tabs are named across the top of the window, with the key that opens it
+  - A line under the categories says what you're looking at, how much you carry and where loose items go
+  - Pick many items: drag across rows from empty space (or Shift+drag), Shift+click to add one, Ctrl+A for a whole column. Drag any picked row and they all go, with a count on the cursor
+  - A bar under a picked group shows how many items and their weight, with Take or Move out, Drop and Star
+  - One hotbar: while the RVF hotbar is on, Interface's hotbar is hidden (switch ours off in Mod Options to get Interface's back)
+  - Rows show what matters without hovering: rounds in a magazine or gun, how full a bottle is, condition (marked low when nearly broken), broken, and books you haven't read
+  - Hovering a weapon compares damage and range with the one in your hands; hovering clothing compares bite and scratch defence with what you wear there
+  - While you drag, the hotbar slots the item fits light up green and the rest dim
+  - Speed keys with the mouse over the inventory: R takes all, T puts loose items away, Q stacks loose items into nearby containers that already hold the same kind, "." over one of your bags makes it the loot bag (what you take goes there; again to undo)
+  - Ctrl+drag a stack asks how many before it moves; Ctrl+click still moves the whole stack
+  - Esc closes the RVF window
+  - The I key opens the RVF inventory in first and third person too (Mod Options can give it back to Interface)
+  - RVF hotbar: click a slot to use it, right-click for the game's slot menu, drag a slot onto another to move or swap, drop items on it from any inventory; slots show their key, condition bar, liquid fill and the slot's name when empty; slots that fit light up green while you drag (red where it won't fit); a nearly broken item turns its slot red; new options for auto-hide and opacity
+  - Grid view: the View button switches between the list and icon tiles (stack count, first badge, condition)
+  - Right and left hand get their own slots, with rounds for a gun; a body slot with more than one layer shows +N, and pointing at a slot lists everything worn there
+  - Status panel (top left): every stat the game keeps (health, food, water, energy, stamina, load, body temperature, pain, sickness, food sickness, poison, cold, panic, stress, unhappiness, boredom, discomfort, anger, wetness, drunk, blood and dirt, calories, body weight, proteins, carbs, fat) plus RVF Body blood. Values turn amber when they need care and pulse red when they're dangerous; stats that are fine stay hidden (core six always show). Drag it anywhere; right-click picks Bars, Rings or Strip and which stats show. Position and choices are remembered
+  - Right-clicking an item row on Interface's screen opens one menu again (Interface's screen used to clear the menu the row had just opened)
+  - Moodles (top right) are now a slim column: the game's own icon, the name and level pips for every game moodle and Moodle Framework moodle. Point at one to see everything it does to you
+  - XP feed: XP numbers float up as you earn them (staggered, level-ups called out), with a bar showing the skill's level and exact XP into it, book and trait boosts. It hides when no XP comes in; drag it anywhere; right-click shrinks it to a badge or switches skills off by category. RVF Body genetics XP shows in the same feed
+  - Wound outline (bottom left): your body in the game's own health picture, each part coloured by its worst wound, with a list (bleeding, bitten, deep wound, fracture, glass, bullet, infection, bandage to change) and RVF Body organ bruises and concussion. It shows only while something needs care; click it for the Body tab, drag to move, right-click to keep treated wounds in view
+
+2026.12.20.5  RVF Body: elven armour, moonsteel mail and the hooded elven cloak
+  - Update before you play: moonsteel mail and the elven cloak are new items
+  - Moonsteel Mail: leaf-scale mail with gold trim, as strong as iron mail at half the weight. Elves forge it from 3 moonsteel ingots at genetics level 4 (half-elves at 6), and Iron-sick ignores it
+  - Elven Cloak: a long hooded cloak with a leaf clasp, sewn from 3 rolls of cotton fabric at level 2 (half-elves at 3). Put the hood up or down from the right-click menu; with the hood up it shades the eyes from Sun-sore
+  - Both are our own 3D models, made to fit the game's body and Tomb's body, for men and women
+
+2026.12.20.2  RVF Body: readable tabs, your own character on the Body tab, elven arms
+  - Update before you play: elven weapons, moonsteel and waybread are new items
+  - Elves learn elven crafts as their genetics level rises: waybread (level 1), moonsteel ingots and daggers (3), shortswords (4), longswords and glaives (5), all forged from moonsteel at an advanced forge. Half-elves learn waybread, daggers and shortswords more slowly
+  - Moonsteel is steel folded with silver scrap: elven blades are lighter and quicker than common ones and wear far more slowly
+  - With Fletcher, elves sing bow staves into mallorn (range and power; wood elves can also make ironbark, which hardly wears) and learn two archery techniques: Elven Eye (arrows stray less) and Elven Hush (shots heard half as far)
+  - Both tabs now have their own dark background, so the text is readable whatever colour the window around them is
+  - The Body tab shows your own character in 3D, wearing what you wear, instead of the drawn figure; the wound, organ and implant glows sit on top of it
+  - The figure fits the window instead of running off the bottom, with the organs and slots as cards beside it
+  - Installed implants show as cards with their picture, bars and buttons, and the list of all implants is a grid of cards instead of a wall of text
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
   - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now

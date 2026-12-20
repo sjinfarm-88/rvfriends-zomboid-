@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFriendsPDA/42/media/lua/"
+local MOD = "installer/RVFPDA/42/media/lua/"
 
 -- Stand-ins for the Survivor PDA modules our mod builds on (their tables as its code uses them)
 local stories = { STORIES = { attic = { start = "s1", steps = {} } } }
@@ -51,15 +51,15 @@ function isMultiplayer() return false end
 local replies = {}
 function triggerEvent(name, module, command, args) replies[#replies + 1] = { module = module, command = command, args = args } end
 
-require("RVFriendsPDA_Traders")
+require("RVFPDA_Traders")
 G.same(#traders.SELLS.EN, 2, "the mechanic gets the one mod item this game has")
 G.same(traders.SELLS.EN[2].item, "Base.Jumpstarter", "it is added after the PDA's own entries")
 G.same(#pool.DEFAULT.sells.EN, 2, "and to the list the PDA puts back at game start")
 G.same(#traders.MISSIONS.EN, 1, "a job is added only for an item the game has")
-require("RVFriendsPDA_Traders")
+require("RVFPDA_Traders")
 G.same(#traders.SELLS.EN, 2, "loading twice adds nothing twice")
 
-require("RVFriendsPDA_Missions")
+require("RVFPDA_Missions")
 local road, manual = 0, 0
 for id, st in pairs(stories.STORIES) do
     if id:find("^rvf_") then
@@ -94,7 +94,7 @@ modules.PRPGE_TraderPlaces = {
     Town = function() return "" end,
     Reach = function() return true end,
 }
-local SV = require("RVFriendsPDA_Server")
+local SV = require("RVFPDA_Server")
 G.check(SV ~= nil and storyServer.HOOKS.rvf_pick ~= nil, "the server adds its hooks to the PDA's story server")
 local m = storyServer.Start("dana", "rvf_toolbox")
 G.same(m.vars.group, "the garage, 0.6 km east of where you stood", "the mail names the place")
@@ -157,8 +157,8 @@ ISWorldMap = { render = function() end, close = function() end }
 RPGSkillTreeUI = { open = function() RPGSkillTreeUI.instance = { _pda = { phase = "ready" } } end }
 HaloTextHelper = { addText = function() end }
 p.getVehicle = function() return nil end
-require("RVFriendsPDA_Client")
-require("RVFriendsPDA_Pages")
+require("RVFPDA_Client")
+require("RVFPDA_Pages")
 G.same(#pda.DOCK, 2, "the two pages join the PDA's page list")
 
 local menu = {}
@@ -176,7 +176,7 @@ G.clock = 10000
 page.x = 30
 page:prerender()
 G.same(sent[#sent], "Convoy", "the page asks the server for the convoy")
-G.fire("OnServerCommand", "RVFriendsPDA", "Convoy", { list = { { u = "dana", name = "Dana", x = 1000, y = 1000, health = 80 },
+G.fire("OnServerCommand", "RVFPDA", "Convoy", { list = { { u = "dana", name = "Dana", x = 1000, y = 1000, health = 80 },
     { u = "sam", name = "Sam", x = 1300, y = 700, vehicle = "PickUpTruck", driver = true, speed = 52, fuel = .4 } } })
 p.x, p.y = 1000, 1000
 page:render()

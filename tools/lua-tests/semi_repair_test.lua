@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-require "RVFriendsCareers_Semi"
+require "RVFCareers_Semi"
 local R = RVFCareers
 local BOXES = { "TruckBedContainer_1", "TruckBedContainer_2", "TruckBedContainer_3" }
 

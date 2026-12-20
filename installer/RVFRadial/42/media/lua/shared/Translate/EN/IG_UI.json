@@ -4,5 +4,12 @@
     "IGUI_RVFRadial_Here": "Here",
     "IGUI_RVFRadial_Nothing": "Nothing to do here",
     "IGUI_RVFRadial_Back": "Back",
-    "IGUI_RVFRadial_Close": "Close"
+    "IGUI_RVFRadial_Close": "Close",
+    "IGUI_RVFRadial_Hidden": "Hidden (%1)",
+    "IGUI_RVFRadial_Search": "Click and type to search everything",
+    "IGUI_RVFRadial_NoMatch": "Nothing matches",
+    "IGUI_RVFRadial_Pinned": "Pinned to the first ring",
+    "IGUI_RVFRadial_Unpinned": "No longer pinned",
+    "IGUI_RVFRadial_HiddenNow": "Hidden here. Shift+right click it under Hidden to bring it back",
+    "IGUI_RVFRadial_Shown": "Shown again"
 }

@@ -10,7 +10,7 @@ $DESK_KEEP_LOGS_DAYS    = 30
 $DESK_TOP_SOURCES       = 5
 $DESK_SHOW_IDS          = 6
 $DESK_FIRST_MOD_VERSION = 42000000
-$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'BasileDoors3D', 'ViewpointVisualFixes'      # tools\check.ps1: the same as RVFriendsCompat's VersionCaps.MOD_IDS
+$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'ViewpointVisualFixes'                       # tools\check.ps1: the same as RVFCompat's VersionCaps.MOD_IDS
 $DESK_UTF8              = New-Object System.Text.UTF8Encoding $false
 $DESK_INVARIANT         = [Globalization.CultureInfo]::InvariantCulture
 $DESK_EMPTIED_MARK      = '==== RV Friends host desk: the game emptied this log here and wrote it again from the start (it does so past 10,000 KB) ===='
@@ -166,9 +166,9 @@ function Read-DeskLog($paths) {
                 $facts.Errors++
                 $source = Get-DeskErrorSource $text
                 $facts.Sources[$source] = 1 + [int]$facts.Sources[$source]
-            } elseif ($text.Contains('> [RVFriends')) {
-                $tag = [regex]::Match($text, '> \[(RVFriends[A-Za-z0-9]*)\] ?(.*?)\.?$')
-                if ($tag.Success -and -not $facts.Said.Contains($tag.Groups[1].Value)) { $facts.Said[$tag.Groups[1].Value] = Get-DeskShort ($tag.Groups[2].Value -replace '^\s*\[RVFriends[A-Za-z0-9]*\]\s*', '') 140 }
+            } elseif ($text.Contains('> [RVF')) {
+                $tag = [regex]::Match($text, '> \[(RVF[A-Za-z0-9]*)\] ?(.*?)\.?$')
+                if ($tag.Success -and -not $facts.Said.Contains($tag.Groups[1].Value)) { $facts.Said[$tag.Groups[1].Value] = Get-DeskShort ($tag.Groups[2].Value -replace '^\s*\[RVF[A-Za-z0-9]*\]\s*', '') 140 }
             } elseif ($text.Contains('> loading ')) {
                 $loaded = [regex]::Match($text, '^LOG +: Mod +f:\d+(?: st:[\d,]+)?> loading (.+?)\.?$')
                 if ($loaded.Success) { $facts.Loaded[$loaded.Groups[1].Value] = $true }
@@ -267,7 +267,7 @@ function Save-DeskReport($keeper, $game) {
     if ($game.StillOpen) { $ending = 'still-open' }
     elseif ($client.Exited) { $ending = 'clean' }
     elseif (@($windows | Where-Object { $_.kind -eq 'crash' }).Count -gt 0) { $ending = 'crash' }
-    $loaded = @(@($client.Loaded.Keys) + @($server.Loaded.Keys) | Where-Object { $_.StartsWith('RVFriends', [StringComparison]::Ordinal) } | Sort-Object -Unique)
+    $loaded = @(@($client.Loaded.Keys) + @($server.Loaded.Keys) | Where-Object { $_.StartsWith('RVF', [StringComparison]::Ordinal) } | Sort-Object -Unique)
     $said = [ordered]@{}
     foreach ($facts in $client, $server) { foreach ($tag in @($facts.Said.Keys)) { if (-not $said.Contains($tag)) { $said[$tag] = $facts.Said[$tag] } } }
     $report = [ordered]@{
@@ -590,7 +590,7 @@ function Add-DeskModRows($checks, $state) {
     $gameInt = $state.GameInt; $gameText = $state.GameText
     $look = Get-DeskModIndex $state.ContentDir @($state.Installed.Keys | Sort-Object) (Join-Path $state.Request.ZomboidDir 'mods') $gameInt
     $state.Look = $look
-    $compatOn = ($state.Listed.Mods -ccontains 'RVFriendsCompat')
+    $compatOn = ($state.Listed.Mods -ccontains 'RVFCompat')
     $missing = @(); $renamed = @(); $skipped = @(); $lifted = @(); $doubles = @()
     foreach ($modId in $state.Listed.Mods) {
         $copies = @(Get-DeskCopies $look $modId)
@@ -626,7 +626,7 @@ function Add-DeskModRows($checks, $state) {
         [void]$checks.Rows.Add((New-DeskRow 'warn' "Two copies of $(Get-DeskCount $doubles.Count 'mod are' 'mods are') on disk, and one of them doesn't fit" "$(Get-DeskSome $doubles). Unsubscribe the copy you don't use."))
         [void]$checks.Asks.Add("Two copies of these mods are on disk and one doesn't fit game $($gameText): $($doubles -join '; ').")
     }
-    if ($lifted.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'info' "RVFriendsCompat loads $(Get-DeskCount $lifted.Count 'mod' 'mods') all the same" "$(Get-DeskSome $lifted). Our add-on lets $(if ($lifted.Count -eq 1) { 'it' } else { 'them' }) load on $gameText.")) }
+    if ($lifted.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'info' "RVFCompat loads $(Get-DeskCount $lifted.Count 'mod' 'mods') all the same" "$(Get-DeskSome $lifted). Our add-on lets $(if ($lifted.Count -eq 1) { 'it' } else { 'them' }) load on $gameText.")) }
     if ($renamed.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'info' "$(Get-DeskCount $renamed.Count 'mod on your list was' 'mods on your list were') renamed, and the game follows" (Get-DeskSome $renamed))) }
     if ($missing.Count + $skipped.Count + $doubles.Count -eq 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' 'No mod on your list is skipped by the game' "All $(Get-DeskNumber $state.Listed.Mods.Count) read the way $gameText reads them.")) }
 }
@@ -730,15 +730,15 @@ function Get-DeskDemo {
             (New-DeskRow 'ok' 'Steam has nothing waiting to download' 'For the mods on your server list.'),
             (New-DeskRow 'ok' 'All 472 Workshop items on your list are on disk' ''),
             (New-DeskRow 'info' 'The game skips 1 mod on your list' 'ViewpointVisualFixes: it says it stops at 42.22. The same as at your last game.'),
-            (New-DeskRow 'info' 'RVFriendsCompat loads 1 mod all the same' 'BasileDoors3D (it says it stops at 42.21). Our add-on lets it load on 42.23.0.'),
+            (New-DeskRow 'info' 'RVFCompat loads 1 mod all the same' 'ViewpointCropVisibility (it says it stops at 42.22). Our add-on lets it load on 42.23.0.'),
             (New-DeskRow 'warn' 'The mod review is due' 'Last run Mon 14 Dec, 6:25 PM. 50 mods on your list changed since then (13 with Java files). It judged game 42.22.2; the game is 42.23.0 now.'),
             (New-DeskRow 'ok' 'Our fixes'' hooks still fit' 'The game changed since the review, so all 27 hooks, in 10 mods, were checked again.')) }
     $report = [pscustomobject]@{ session = '20261213-224002'; button = 'Host a game'; started = '2026-12-13T22:40:02'; ended = '2026-12-13T23:01:43'; game_seconds = 1301; reached_world = $true
         world_after_seconds = 142; world_seconds = 1159; ending = 'clean'; hosted = $true; server_saved = $true; server_stopped_as_host_left = $true; windows_records = @(); java_crash_files = @()
         game_log = [pscustomobject]@{ error_lines = 5; most_errors = @([pscustomobject]@{ source = 'AngelCodeFont.parseFnt'; lines = 3 }, [pscustomobject]@{ source = 'Basements.mergeRoomsOntoMetaCell'; lines = 1 }); last_line_at = '2026-12-13T23:01:41' }
         server_log = [pscustomobject]@{ error_lines = 78; most_errors = @(); last_line_at = '2026-12-13T23:01:40' }
-        add_ons_loaded = @('RVFriendsCareers', 'RVFriendsDrivingView', 'RVFriendsFixes', 'RVFriendsHeldItemsFix', 'RVFriendsRecoil', 'RVFriendsTBFreezeFix', 'RVFriendsTickTrims')
-        add_ons_that_said_so = @('RVFriendsCareers', 'RVFriendsDrivingView', 'RVFriendsFixes', 'RVFriendsHeldItemsFix', 'RVFriendsRecoil', 'RVFriendsTBFreezeFix', 'RVFriendsTickTrims' | ForEach-Object { [pscustomobject]@{ name = $_; said = 'loaded' } })
+        add_ons_loaded = @('RVFCareers', 'RVFDrivingView', 'RVFFixes', 'RVFHeldItemsFix', 'RVFRecoil', 'RVFTBFreezeFix', 'RVFTickTrims')
+        add_ons_that_said_so = @('RVFCareers', 'RVFDrivingView', 'RVFFixes', 'RVFHeldItemsFix', 'RVFRecoil', 'RVFTBFreezeFix', 'RVFTickTrims' | ForEach-Object { [pscustomobject]@{ name = $_; said = 'loaded' } })
         add_ons_silent = @(); host_agent_said = ''; skipped_by_game = @('ViewpointVisualFixes'); tests_counted = @('java-gc-log', 'speed-check'); tests_not_counted = @(); log_parts = @()
         mods_loaded = [pscustomobject]@{ game = 537; server = 538 }; game_lacks_server_mods = @(); kept_logs = 'D:\Claude Work\host-desk\games\20261213-224002\logs'
         speed_check = @([pscustomobject]@{ session = 'HOSTED, YOUR GAME'; when = 'Sun 13 Dec 2026, 10:51 PM to 11:01 PM'; result = 'AS USUAL' }, [pscustomobject]@{ session = 'HOSTED, SERVER SIDE'; when = 'Sun 13 Dec 2026, 10:50 PM to 11:01 PM'; result = 'SLOWER THAN USUAL (mod scripts per update (ms) 23% worse)' }) }

@@ -1,0 +1,10 @@
+name=RVF 42.23 Compat
+id=RVFCompat
+description=Game 42.23 changed a few game methods that True Ballistics and Project Viewpoint ADS call, and it drops the "./" file paths PatchBundle uses for animations, so a hosted server lost some reload, slicing and vehicle aim animations. This points those calls at the 42.23 methods while the game runs and keeps PatchBundle's paths. It also lets Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes load on 42.23: their mod.info stops at 42.22, but their code uses nothing 42.23 removed. A ZombieBuddy add-on: it changes no file of any other mod, and once those mods are updated for 42.23 it has nothing left to do. Runs on the client and on a hosted server.
+author=RVFriends (built by Claude)
+modversion=1.2.2
+versionMin=42.23
+require=\ZombieBuddy
+ZBVersionMin=2.3.0
+javaJarFile=media/java/RVFCompat.jar
+javaPkgName=rvfriends.compat

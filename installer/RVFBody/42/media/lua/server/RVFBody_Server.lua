@@ -1,5 +1,6 @@
 if isClient() then return end
 require "RVFBody/Content"
+require "RVFBody/ElvenArms"
 
 local B = RVFBody
 local S = {}
@@ -191,7 +192,26 @@ local function applyWorn(p, rec)
     end
 end
 
+function S.grantLore(p, rec)
+    local key = tostring(rec.heritage) .. ":" .. tostring(rec.genes and rec.genes.level or 1)
+    if rec.loreKey == key or not p.getKnownRecipes then return false end
+    rec.loreKey = key
+    local F = B.fletcher()
+    local learned = false
+    for _, e in ipairs(B.loreOf(rec)) do
+        if e.kind == "recipe" and not p:getKnownRecipes():contains(e.id) then
+            p:learnRecipe(e.id)
+            learned = true
+        elseif e.kind == "technique" and F then
+            F.teachTechnique(p, e.id)
+        end
+    end
+    if learned and isServer() then sendSyncPlayerFields(p, 1) end
+    return true
+end
+
 function S.refresh(p, rec)
+    S.grantLore(p, rec)
     local fx, traits = B.collect(rec)
     applyStats(p, fx)
     applyCarry(p, fx)
@@ -222,6 +242,15 @@ function S.heavyMetalWorn(p)
     return n
 end
 
+function S.hoodUp(p)
+    local worn = p:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local it = worn:get(i):getItem()
+        if it and B.isElvenHood(it:getFullType()) then return true end
+    end
+    return false
+end
+
 local DRAWBACKS = {
     ironsick = function(p, st, bits)
         local n = S.heavyMetalWorn(p)
@@ -231,7 +260,7 @@ local DRAWBACKS = {
     end,
     sunsore = function(p, st, bits)
         if not p:isOutside() or getClimateManager():getDayLightStrength() <= SUN_LIMIT then return end
-        if p:getWornItems():getItem(ItemBodyLocation.EYES) then return end
+        if p:getWornItems():getItem(ItemBodyLocation.EYES) or S.hoodUp(p) then return end
         addStat(st, bits, "UNHAPPINESS", 0.1)
         addStat(st, bits, "STRESS", 0.001)
     end,
@@ -993,15 +1022,29 @@ function S.grantStartingImplants(p, types)
     return done
 end
 
-B.LOOK_KEYS = { body = true, ears = true }
+B.LOOK_KEYS = { body = "^[%w_]+$", ears = "^[%w_]+$", skin = "^[%w_]+/?[%w_]*$", height = "^%d%d%d?$" }
+
+function S.singStave(p, itemId, wood)
+    local F = B.fletcher()
+    local item = F and p:getInventory():getItemWithIDRecursiv(tonumber(itemId) or -1)
+    if not (item and B.ELVEN_STAVES[item:getFullType()]) then return false end
+    local known = false
+    for _, id in ipairs(B.songsOf(S.record(p))) do
+        if id == wood then known = true end
+    end
+    if not known or not F.setWood(item, wood) then return false end
+    if isServer() and syncItemModData then syncItemModData(p, item) end
+    S.tell(p, "UI_rvfbody_sungStave", true, F.woodName(wood))
+    return true
+end
 
 function S.setLook(p, look)
     if type(look) ~= "table" then return false end
     local rec = S.record(p)
     rec.look = rec.look or {}
-    for k in pairs(B.LOOK_KEYS) do
+    for k, pattern in pairs(B.LOOK_KEYS) do
         local v = look[k]
-        if type(v) == "string" and #v <= 40 and v:match("^[%w_]+$") then rec.look[k] = v end
+        if type(v) == "string" and #v <= 40 and v:match(pattern) then rec.look[k] = v end
     end
     S.save(user(p), rec)
     return true
@@ -1022,6 +1065,8 @@ local function onClientCommand(module, command, p, args)
         S.grantStartingImplants(p, args.types)
     elseif command == "look" then
         S.setLook(p, args)
+    elseif command == "sing" and type(args) == "table" then
+        S.singStave(p, args.item, tostring(args.wood))
     elseif command == "toggle" and type(args) == "table" then
         S.toggle(p, tostring(args.slot))
     end

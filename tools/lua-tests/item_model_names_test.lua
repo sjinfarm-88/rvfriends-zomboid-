@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FIX = "installer/RVFriendsFixes/42/media/lua/shared/RVFriendsFixes_ItemModelNames.lua"
+local FIX = "installer/RVFFixes/42/media/lua/shared/RVFFixes_ItemModelNames.lua"
 
 local function javaList(values)
     return { size = function() return #values end, get = function(_, index) return values[index + 1] end }
@@ -61,7 +61,7 @@ G.same(spoon.world, "Base.WoodenSpoon", "an item of another module gets the mode
 G.same(gloves.world, "Base.Gloves_Ground", "the last value the game reads wins; a // line, a block's value and a value with no comma before } are not read")
 G.same(#hammer.params, 0, "an item whose model the game found is left alone")
 G.same(#lost.params, 0, "an item whose model nothing defines is left alone")
-G.same(G.logged("[RVFriendsFixes] item model names restored: 4; not restored: Base.Mystery StaticModel"), 1,
+G.same(G.logged("[RVFFixes] item model names restored: 4; not restored: Base.Mystery StaticModel"), 1,
     "the log says how many names came back and names the one that could not")
 
 G.finish()

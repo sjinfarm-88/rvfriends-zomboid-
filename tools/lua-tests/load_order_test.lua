@@ -7,11 +7,11 @@ for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do
 end
 -- The game loads Lua mod by mod in list order: a file sees what the mods above its own have set
 for _, id in ipairs({ "SWMG", "Fletcher", "LetMeDrive", "damnlib", "VanillaFoodsExpanded", "ViewpointUI_InventoryPlus" }) do
-    G.check(at[id] ~= nil and at[id] < at.RVFriendsFixes, id .. " is above RVFriendsFixes on the setup's mod list")
+    G.check(at[id] ~= nil and at[id] < at.RVFFixes, id .. " is above RVFFixes on the setup's mod list")
 end
 
 -- Script files of all mods load sorted by lower-case path; MZInteriors has the van in MZInteriorsLids_models.txt
-local SCRIPTS = "installer/RVFriendsFixes/42/media/scripts/"
+local SCRIPTS = "installer/RVFFixes/42/media/scripts/"
 local van
 local names = io.popen("ls " .. SCRIPTS)
 for name in names:lines() do

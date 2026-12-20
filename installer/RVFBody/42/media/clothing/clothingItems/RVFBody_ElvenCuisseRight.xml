@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Static\Clothes\Bob_RVFElvenCuisse_R.x</m_MaleModel>
+	<m_FemaleModel>media\models_X\Static\Clothes\Kate_RVFElvenCuisse_R.x</m_FemaleModel>
+	<m_AltMaleModel>media\models_X\Static\Clothes\Bob_RVFElvenCuisse_R_ALT.x</m_AltMaleModel>
+	<m_AltFemaleModel>media\models_X\Static\Clothes\Kate_RVFElvenCuisse_R_ALT.x</m_AltFemaleModel>
+	<m_GUID>4abba6a0-0a4d-5c53-94c1-43ba38440043</m_GUID>
+	<m_Static>true</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone>Bip01_R_Thigh</m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\rvfelven\rvfelvenplate</textureChoices>
+</clothingItem>

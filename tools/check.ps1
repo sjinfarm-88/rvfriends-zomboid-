@@ -60,12 +60,13 @@ foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey
 
 # Other authors' jars never go in. ZombieBuddy approves a jar by its SHA-256, so each of ours is pinned here.
 $OUR_JARS = @{
-    'installer\RVFriendsTBFreezeFix\42\media\java\RVFriendsTBFreezeFix.jar' = '31672740378d79d430cf9654deec7567d52dd1475a86b2ea84dec99b40bb5972'
-    'installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar' = '363095f9d86dfdd9f728eee8107202e865a25de4684896a056a53429b2c593f1'
-    'installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar' = 'c6fc5d40a6ca2648ffe93470bec25ee8400c8332086a5f27956de2223e79ba18'
-    'installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar' = '2bbbebf371f78ad20f342d8a2b8870a479165eebca10bf5c6137d9e6c23311b1'
-    'installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar' = 'e54a92c4f17ade8b5ae7278de031f081498daa7996fe3426c2dbb42bba999d58'
-    'installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar' = '5ec707a1816b25e7844091fc334399ca7f2fde8745e510fd6a489187068a04fe'
+    'installer\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
+    'installer\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
+    'installer\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'f3dbb08eda4dfdd5e0d3434f66553067fc99db4dbb8a2da2817094dabd5d6339'
+    'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'b140eea09c33520e84c85af28ce716f46f43d0248ad37b36fdbdc4b598ae4837'
+    'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = 'aa62a9470cc459f5fb2683c1ebcfda5f650e95c84871921f7f74cc466e6c9994'
+    'installer\RVFCompat\42\media\java\RVFCompat.jar' = 'e9a5c54459cffb116f3251e817aff56d883d0e21f3bf714811563d7e707c0fed'
+    'installer\RVFUI\42\media\java\client\RVFUI.jar' = '01aaf54720c992a1031965a6b46100acdfd5d14d7147085906ff40773d3a9bbb'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -102,19 +103,19 @@ $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\Hos
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
 if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
 else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
-$liftsInJar = @([regex]::Matches((Find-Text (Join-Path $root 'installer\RVFriendsCompat\42\src\rvfriends\compat\VersionCaps.java') 'MOD_IDS = Set\.of\(([^)]*)\)'), '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$liftsInJar = @([regex]::Matches((Find-Text (Join-Path $root 'installer\RVFCompat\42\src\rvfriends\compat\VersionCaps.java') 'MOD_IDS = Set\.of\(([^)]*)\)'), '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
 $liftsInDesk = @([regex]::Matches((Find-Text (Join-Path $root 'gui\RVFriendsHost.ps1') '(?m)^\$DESK_COMPAT_LIFTS\s*=\s*([^#\r\n]*)'), "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
-if ($liftsInJar.Count -gt 0 -and ($liftsInJar -join ', ') -ceq ($liftsInDesk -join ', ')) { Good "the host desk expects RVFriendsCompat to load the same $($liftsInJar.Count) mods its jar lets load ($($liftsInJar -join ', '))" }
-else { Bad "the host desk (`$DESK_COMPAT_LIFTS in gui\RVFriendsHost.ps1) must name the mods that RVFriendsCompat lets load (MOD_IDS in VersionCaps.java): the desk names '$($liftsInDesk -join ', ')', the jar '$($liftsInJar -join ', ')'" }
-$fixesAt = [Array]::IndexOf($listedMods, 'RVFriendsFixes')
+if ($liftsInJar.Count -gt 0 -and ($liftsInJar -join ', ') -ceq ($liftsInDesk -join ', ')) { Good "the host desk expects RVFCompat to load the same $($liftsInJar.Count) mods its jar lets load ($($liftsInJar -join ', '))" }
+else { Bad "the host desk (`$DESK_COMPAT_LIFTS in gui\RVFriendsHost.ps1) must name the mods that RVFCompat lets load (MOD_IDS in VersionCaps.java): the desk names '$($liftsInDesk -join ', ')', the jar '$($liftsInJar -join ', ')'" }
+$fixesAt = [Array]::IndexOf($listedMods, 'RVFFixes')
 foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
     $at = [Array]::IndexOf($listedMods, $first)
-    if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFriendsFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
-    else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFriendsFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
+    if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
+    else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
 }
-$scriptsDir = Join-Path $root 'installer\RVFriendsFixes\42\media\scripts'
+$scriptsDir = Join-Path $root 'installer\RVFFixes\42\media\scripts'
 $vanScripts = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Filter '*.txt' | Where-Object { (Read-All $_.FullName) -match '(?m)^\s*model\s+MZL_' })
-if ($vanScripts.Count -eq 0) { Bad 'RVFriendsFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFriendsFixes\42\media\scripts): the cargo van''s size fix is gone' }
+if ($vanScripts.Count -eq 0) { Bad 'RVFFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFFixes\42\media\scripts): the cargo van''s size fix is gone' }
 foreach ($f in $vanScripts) {
     $asGame = $f.FullName.Substring($scriptsDir.Length + 1).Replace('\', '/').ToLowerInvariant()
     if ([string]::CompareOrdinal($asGame, 'mzinteriorslids_models.txt') -gt 0 -and -not $f.Name.ToLowerInvariant().StartsWith('template_')) { Good "the script $($f.Name) is read after MZInteriorsLids_models.txt, whose models it changes (the game reads all mods' scripts in the order of their names in small letters)" }
@@ -1144,10 +1145,10 @@ Write-Output 'the stand-in step that takes six seconds ran'
                 Check ($session -and (Read-WhileWritten (Join-Path $hsBase 'app-log.txt')) -like "*tests: session $session, started with the game: none, and the host desk; their helper is process*") "with no test to run, the helper starts for the desk alone (session $session)"
                 $stamp = (Get-Date).ToString('yyyy-MM-dd_HH-mm')
                 $clientLog = Join-Path $logsDir "${stamp}_DebugLog.txt"; $serverLog = Join-Path $logsDir "${stamp}_DebugLog-server.txt"
-                Put-File $clientLog ("[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFriendsFixes.`r`n[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFriendsCompat.`r`n" +
-                    "[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFriendsFixes] 1.5.0 loaded.`r`n[17-12-26 21:10:03.000] ERROR: General      f:12> ImportedSkeleton.collectBoneFrames> bone not found`r`n")
+                Put-File $clientLog ("[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFFixes.`r`n[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFCompat.`r`n" +
+                    "[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFFixes] 1.5.0 loaded.`r`n[17-12-26 21:10:03.000] ERROR: General      f:12> ImportedSkeleton.collectBoneFrames> bone not found`r`n")
                 [IO.File]::WriteAllText($console, "LOG  : General      f:0> a game with the host desk`r`nLOG  : General      f:1> the world runs`r`n")
-                Put-File $serverLog ("[17-12-26 21:10:30.000] LOG  : Mod          f:0 st:1,000> loading RVFriendsCompat.`r`n[17-12-26 21:10:30.500] LOG  : General      f:0 st:1,001> [RVFriendsCompat] 1.1.0 loaded.`r`n" +
+                Put-File $serverLog ("[17-12-26 21:10:30.000] LOG  : Mod          f:0 st:1,000> loading RVFCompat.`r`n[17-12-26 21:10:30.500] LOG  : General      f:0 st:1,001> [RVFCompat] 1.1.0 loaded.`r`n" +
                     "[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server`r`n[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish`r`n")
                 Start-Sleep -Seconds 3
                 [IO.File]::AppendAllText($clientLog, "[17-12-26 21:31:00.000] LOG  : General      f:1500> GameThread exited.`r`n")
@@ -1155,7 +1156,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
                 Check (Wait-NoRunner 90) 'the game is quit; the helper keeps the last of its logs, writes the report and ends'
                 $gameFolder = Join-Path $deskDir "games\$session"
                 $report = Read-Json (Join-Path $gameFolder 'report.json')
-                Check ($report -and $report.ending -ceq 'clean' -and $report.button -ceq 'Host a game' -and $report.reached_world -eq $true -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.game_log.error_lines -eq 1 -and (@($report.add_ons_that_said_so | ForEach-Object { $_.name }) -join ', ') -ceq 'RVFriendsCompat, RVFriendsFixes') ("the report of that game is in the desk's folder: Host a game, the world reached, a clean ending, the server saved, 1 error, both add-ons said they work (ending: $($report.ending); the helper's log: " + ((Read-WhileWritten (Join-Path $gameFolder 'runner.log')) -replace "`r?`n", ' / ') + ')')
+                Check ($report -and $report.ending -ceq 'clean' -and $report.button -ceq 'Host a game' -and $report.reached_world -eq $true -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.game_log.error_lines -eq 1 -and (@($report.add_ons_that_said_so | ForEach-Object { $_.name }) -join ', ') -ceq 'RVFCompat, RVFFixes') ("the report of that game is in the desk's folder: Host a game, the world reached, a clean ending, the server saved, 1 error, both add-ons said they work (ending: $($report.ending); the helper's log: " + ((Read-WhileWritten (Join-Path $gameFolder 'runner.log')) -replace "`r?`n", ' / ') + ')')
                 Check ((Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog.txt")) -ceq (Hash256 $clientLog) -and (Hash256 (Join-Path $gameFolder "logs\${stamp}_DebugLog-server.txt")) -ceq (Hash256 $serverLog)) 'and the game''s and the server''s logs are kept next to it, whole'
                 Stop-MarkedApps $hsMark
                 $again = Start-HostApp $offline
@@ -1785,7 +1786,7 @@ if ($Helper) {
     if ($steamHere -and $env:GITHUB_ACTIONS -ne 'true') {
         Bad '-Helper runs the real setup helper, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
     } else {
-        $ADDON = 'RVFriendsTBFreezeFix'
+        $ADDON = 'RVFTBFreezeFix'
         $addonHash = $OUR_JARS["installer\$ADDON\42\media\java\$ADDON.jar"]
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $fakeHome = Join-Path $tmp 'John Smith'
@@ -1935,6 +1936,8 @@ if ($Helper) {
             $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
             Put-File (Join-Path $retired '42\mod.info') $retiredInfo
             Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
+            $gameOptsFile = Join-Path $fakeHome 'Zomboid\options.ini'; $vehTexMark = $gameOptsFile + '.rvfriends-vehicle-textures'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n"
             $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
             try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the whole setup runs (it ends on "Steam isn''t ready yet", as it must without Steam)'
@@ -1973,27 +1976,30 @@ if ($Helper) {
             Check ($noAnswer.Count -eq 1 -and @($noAnswer[0].PSObject.Properties | Where-Object { $_.Name -eq 'decision' }).Count -eq 0) 'an entry the player''s file already had for Interface''s file, without a decision, is left as it is'
             Check ($appr -and $appr.notKnownToTheSetup -eq 'kept') 'a part of the approvals file that the setup doesn''t know is kept'
             Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
-            $held = @($am | Where-Object { $_.id -eq 'RVFriendsHeldItemsFix' })
-            $heldHash = $OUR_JARS['installer\RVFriendsHeldItemsFix\42\media\java\client\RVFriendsHeldItemsFix.jar']
+            $held = @($am | Where-Object { $_.id -eq 'RVFHeldItemsFix' })
+            $heldHash = $OUR_JARS['installer\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar']
             Check ($held.Count -eq 1 -and $held[0].jar_hash -eq $heldHash -and $held[0].decision -eq $true -and @($held[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the Held Items Fix approved, by its exact fingerprint, with no Workshop number'
-            $recoilJar = Join-Path $zmods 'RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar'
-            $recoilHash = $OUR_JARS['installer\RVFriendsRecoil\42\media\java\client\RVFriendsRecoil.jar']
-            Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFriendsRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
-            $recoil = @($am | Where-Object { $_.id -eq 'RVFriendsRecoil' })
+            $recoilJar = Join-Path $zmods 'RVFRecoil\42\media\java\client\RVFRecoil.jar'
+            $recoilHash = $OUR_JARS['installer\RVFRecoil\42\media\java\client\RVFRecoil.jar']
+            Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
+            $recoil = @($am | Where-Object { $_.id -eq 'RVFRecoil' })
             Check ($recoil.Count -eq 1 -and $recoil[0].jar_hash -eq $recoilHash -and $recoil[0].decision -eq $true -and @($recoil[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Steady Recoil approved, by its exact fingerprint, with no Workshop number'
-            $drivingJar = Join-Path $zmods 'RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar'
-            $drivingHash = $OUR_JARS['installer\RVFriendsDrivingView\42\media\java\client\RVFriendsDrivingView.jar']
-            Check ((Test-Path -LiteralPath $drivingJar) -and (Hash256 $drivingJar) -eq $drivingHash -and [Array]::IndexOf($ticked, 'RVFriendsDrivingView') -gt [Array]::IndexOf($ticked, 'Viewpoint') -and [Array]::IndexOf($ticked, 'Viewpoint') -ge 0) 'Driving View is in Zomboid\mods, byte for byte, and ticked after Viewpoint'
-            $driving = @($am | Where-Object { $_.id -eq 'RVFriendsDrivingView' })
+            $drivingJar = Join-Path $zmods 'RVFDrivingView\42\media\java\client\RVFDrivingView.jar'
+            $drivingHash = $OUR_JARS['installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar']
+            Check ((Test-Path -LiteralPath $drivingJar) -and (Hash256 $drivingJar) -eq $drivingHash -and [Array]::IndexOf($ticked, 'RVFDrivingView') -gt [Array]::IndexOf($ticked, 'Viewpoint') -and [Array]::IndexOf($ticked, 'Viewpoint') -ge 0) 'Driving View is in Zomboid\mods, byte for byte, and ticked after Viewpoint'
+            $driving = @($am | Where-Object { $_.id -eq 'RVFDrivingView' })
             Check ($driving.Count -eq 1 -and $driving[0].jar_hash -eq $drivingHash -and $driving[0].decision -eq $true -and @($driving[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Driving View approved, by its exact fingerprint, with no Workshop number'
             Check (@($am | Where-Object { $_.jar_hash -eq $zbHash -and $_.id -eq 'ZombieBuddy' }).Count -eq 1) 'ZombieBuddy''s own file, which its two mod.info files both name as ../libs/ZombieBuddy.jar, is approved once'
-            $scriptFilesHash = $OUR_JARS['installer\RVFriendsScriptFiles\42\media\java\RVFriendsScriptFiles.jar']
-            $scriptFiles = @($am | Where-Object { $_.id -eq 'RVFriendsScriptFiles' })
+            $scriptFilesHash = $OUR_JARS['installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar']
+            $scriptFiles = @($am | Where-Object { $_.id -eq 'RVFScriptFiles' })
             Check ($scriptFiles.Count -eq 1 -and $scriptFiles[0].jar_hash -eq $scriptFilesHash -and $scriptFiles[0].decision -eq $true -and @($scriptFiles[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Script Files approved, by its exact fingerprint, with no Workshop number'
-            $compatHash = $OUR_JARS['installer\RVFriendsCompat\42\media\java\RVFriendsCompat.jar']
-            $compat = @($am | Where-Object { $_.id -eq 'RVFriendsCompat' })
+            $compatHash = $OUR_JARS['installer\RVFCompat\42\media\java\RVFCompat.jar']
+            $compat = @($am | Where-Object { $_.id -eq 'RVFCompat' })
             Check ($compat.Count -eq 1 -and $compat[0].jar_hash -eq $compatHash -and $compat[0].decision -eq $true -and @($compat[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the 42.23 Compat add-on approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 10) "the second run added nothing twice ($($am.Count) approvals, 10 expected)"
+            $rvfuiHash = $OUR_JARS['installer\RVFUI\42\media\java\client\RVFUI.jar']
+            $rvfui = @($am | Where-Object { $_.id -eq 'RVFUI' })
+            Check ($rvfui.Count -eq 1 -and $rvfui[0].jar_hash -eq $rvfuiHash -and $rvfui[0].decision -eq $true -and @($rvfui[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF UI''s map part approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 11) "the second run added nothing twice ($($am.Count) approvals, 11 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2007,6 +2013,7 @@ if ($Helper) {
             Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=4`r`nfps=60`r`n" -and (Read-All $vehTexMark) -eq '2' -and $res.Details -like '*Vehicle texture size raised from 512 px to 2048 px*') 'the game''s vehicle texture size is raised from 512 to 2048 px, the rest of options.ini is as it was, and the old size is noted for undo'
 
             Add-Type -AssemblyName System.Drawing
             $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
@@ -2051,13 +2058,14 @@ if ($Helper) {
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
             Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
             Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo put the vehicle texture size back to 512 px'
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
             Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
             Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
 
             $answerFile = Join-Path $tmp 'approve-java.txt'
             Put-File $answerFile 'no'
-            $apprOwn = '{"formatVersion":2,"mods":[{"id":"ViewpointTrueBallistics","workshop_id":3838190887,"jar_hash":"' + $tbHash + '","decision":true,"time":"2026-12-01T10:00:00Z"},{"id":"RVFriendsRecoil","jar_hash":"' + $recoilHash + '","decision":false,"time":"2026-12-01T10:00:05Z"}]}'
+            $apprOwn = '{"formatVersion":2,"mods":[{"id":"ViewpointTrueBallistics","workshop_id":3838190887,"jar_hash":"' + $tbHash + '","decision":true,"time":"2026-12-01T10:00:00Z"},{"id":"RVFRecoil","jar_hash":"' + $recoilHash + '","decision":false,"time":"2026-12-01T10:00:05Z"}]}'
             Put-File $apprFile $apprOwn
             Put-Zip $zbJar 'zb/Standin.class' 'stand-in for a newer ZombieBuddy.jar'
             $jsonOwn = Game-Json '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1'
@@ -2074,17 +2082,20 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 7 of its 9 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 7 of the 9'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 8 of its 10 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 8 of the 10'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
+            Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
+            Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 9 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 9 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 10 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 10 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*') 'a vehicle texture size the player lowered in the game stays as they set it'
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
@@ -2093,14 +2104,15 @@ if ($Helper) {
             Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
             Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
             Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo keeps the vehicle texture size the player picked'
 
             $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
             Put-File $hostIni "Mods=ZombieBuddy`r`n"
-            $ownMod = Join-Path $zmods 'RVFriendsFixes'; $newMod = Join-Path $zmods 'RVFriendsCareers'
+            $ownMod = Join-Path $zmods 'RVFFixes'; $newMod = Join-Path $zmods 'RVFCareers'
             foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created'), $retired) {
                 if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
             }
-            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsFixes') -Destination $ownMod -Recurse
+            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFFixes') -Destination $ownMod -Recurse
             $ownFile = Join-Path $ownMod '42\mod.info'
             $ownText = (Read-All $ownFile) + "changedOnTheHostPc=yes`r`n"
             Put-File $ownFile $ownText
@@ -2124,7 +2136,7 @@ if ($Helper) {
             $topMB = [Math]::Max(6144, $memMB)
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', "-Xms${topMB}m", "-Xmx${topMB}m", '-Dzomboid.steam=1')) "a launch file whose starting memory is above its maximum (-Xms8192m with -Xmx6144m, which Java refuses to start with): the starting memory is lowered to the maximum, $topMB MB"
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*" 'the host PC (the one with Server\RVFriendsSPMP.ini): the setup runs'
-            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFriendsFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
+            Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath ($ownMod + '.rvfriends-created')) -and $res.Details -like '*RVFFixes is already in your mods folder (host PC: left as it is)*') 'the host PC: its own copy of one of our mods was left exactly as it was'
             Check ((Test-Path -LiteralPath (Join-Path $newMod '42\mod.info')) -and (Test-Path -LiteralPath ($newMod + '.rvfriends-created'))) 'the host PC: a mod of ours that it doesn''t have yet is installed'
             Check ((Read-All $modsFile) -eq $hostList -and $res.Details -like '*your main-menu Mods list was left as it is*') 'the host PC: its main-menu mod list was left exactly as it was'
             $hostProps = "" + (Read-All $propsFile)
@@ -2465,7 +2477,7 @@ if ($HostDesk) {
         $standIns = [ordered]@{
             '100' = @{ Good = @{ '42' = 'id=Good', 'versionMin=42.13' } }
             '101' = @{ Capped = @{ '42' = 'id=Capped', 'versionMax=42.22' } }
-            '102' = @{ BasileDoors3D = @{ '42' = 'id=BasileDoors3D', 'versionMin=42.21', 'versionMax=42.22', 'require=\Good' } }
+            '102' = @{ ViewpointVisualFixes = @{ '42' = 'id=ViewpointVisualFixes', 'versionMin=42.21', 'versionMax=42.22', 'require=\Good' } }
             '103' = @{ NeedsCapped = @{ '42' = 'id=NeedsCapped', 'require=\Capped,\Good' } }
             '104' = @{ NewName = @{ common = 'id=NewName', 'renamedFromId=OldName' } }
             '105' = @{ Dup = @{ '42' = 'id=Dup' } }
@@ -2482,10 +2494,10 @@ if ($HostDesk) {
         }
         Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', '111', 'mods', 'LetMeDrive', '42', 'media', 'lua', 'shared', 'LetMeDrive.lua') 'LetMeDrive.Scheduler = {}', 'function S.budget(state, config, paused, inGame, lastFrameMs, arrivals)', '  if arrivalGate then return 0 end', '  return config.maxBudgetMs', 'end'
         Put-DeskFile @('Steam Library', 'steamapps', 'workshop', 'content', '108600', '101', 'mods', 'Capped', '42', 'media', 'java', 'Capped.jar') 'stand-in for a jar'
-        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFriendsCompat', '42', 'mod.info') 'name=RV Friends Compat', 'id=RVFriendsCompat'
-        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFriendsFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFriendsFixes'
-        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsSPMP.ini') 'Public=false', 'Mods=Good;Capped;BasileDoors3D;NeedsCapped;OldName;Dup;Ghost;BadVer;Future;Layers;LetMeDrive;RVFriendsCompat;RVFriendsFixes', 'WorkshopItems=100;101;102;103;104;105;106;107;108;109;110;111'
-        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsFine.ini') 'Mods=Layers;LetMeDrive;RVFriendsFixes', 'WorkshopItems=110;111'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFCompat', '42', 'mod.info') 'name=RV Friends Compat', 'id=RVFCompat'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes'
+        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsSPMP.ini') 'Public=false', 'Mods=Good;Capped;ViewpointVisualFixes;NeedsCapped;OldName;Dup;Ghost;BadVer;Future;Layers;LetMeDrive;RVFCompat;RVFFixes', 'WorkshopItems=100;101;102;103;104;105;106;107;108;109;110;111'
+        Put-DeskFile @('home', 'Zomboid', 'Server', 'RVFriendsFine.ini') 'Mods=Layers;LetMeDrive;RVFFixes', 'WorkshopItems=110;111'
         Put-DeskFile @('home', 'Zomboid', 'version.txt') '42.23.0'
         Put-DeskFile @('Steam Library', 'steamapps', 'common', 'ProjectZomboid', 'projectzomboid.jar') 'stand-in for the game'
         $hdJar = Join-Path $hdGame 'projectzomboid.jar'
@@ -2507,10 +2519,10 @@ if ($HostDesk) {
         Put-DeskFile @('pz-review', 'reports', 'RVFriendsFine-2026-12-17', 'review.md') '# Mod review: RVFriendsFine', '', 'Date 2026-12-17. Game 42.23.0.'
         (Get-Item -LiteralPath ([IO.Path]::Combine($hdReview, 'reports', 'RVFriendsFine-2026-12-17', 'review.md'))).LastWriteTime = (Get-Date).AddMinutes(-10)
         $anchors = @{ anchors = @(
-            @{ fix = 'RVFriendsFixes'; file = 'media/lua/shared/RVFriendsFixes_LetMeDrive.lua'; target = 'LetMeDrive'; needs = @('function S\.budget\(state, config, paused, inGame, lastFrameMs, arrivals\)', 'LetMeDrive\.Scheduler\s*=', 'maxBudgetMs', 'arrivalGate'); why = 'stand-in' },
-            @{ fix = 'RVFriendsTickTrims'; file = 'media/lua/shared/RVFriendsTickTrims.lua'; target = 'Good'; needs = @('not on the list, so never looked for'); why = 'stand-in' },
-            @{ fix = 'RVFriendsFixes'; file = 'media/scripts/RVFriendsFixes_Good.txt'; target = 'Good'; in = 'scripts'; needs = @('module Base'); why = 'stand-in' },
-            @{ fix = 'RVFriendsFixes'; file = 'media/lua/client/RVFriendsFixes_Capped.lua'; target = 'Capped'; needs = @('Capped\.hook'); why = 'stand-in' }) }
+            @{ fix = 'RVFFixes'; file = 'media/lua/shared/RVFFixes_LetMeDrive.lua'; target = 'LetMeDrive'; needs = @('function S\.budget\(state, config, paused, inGame, lastFrameMs, arrivals\)', 'LetMeDrive\.Scheduler\s*=', 'maxBudgetMs', 'arrivalGate'); why = 'stand-in' },
+            @{ fix = 'RVFTickTrims'; file = 'media/lua/shared/RVFTickTrims.lua'; target = 'Good'; needs = @('not on the list, so never looked for'); why = 'stand-in' },
+            @{ fix = 'RVFFixes'; file = 'media/scripts/RVFFixes_Good.txt'; target = 'Good'; in = 'scripts'; needs = @('module Base'); why = 'stand-in' },
+            @{ fix = 'RVFFixes'; file = 'media/lua/client/RVFFixes_Capped.lua'; target = 'Capped'; needs = @('Capped\.hook'); why = 'stand-in' }) }
         Put-DeskFile @('pz-review', 'rules', 'known-problems.json') ($anchors | ConvertTo-Json -Depth 5)
 
         # ---- before hosting, on a list with something of every kind wrong
@@ -2524,11 +2536,11 @@ if ($HostDesk) {
         Check (Find-Row $rows ('`[warn`] The game skips 4 mods on your list | Capped: it says it stops at 42.22; NeedsCapped: it needs Capped, which the game skips or doesn''t have; ' +
             'BadVer: its versionMin "42.16.+" is not a version the game can read; Future: it needs game 42.24 or newer.')) 'the four mods the game skips, each with its reason, by the game''s own rules: versionMax 42.22 stops before 42.23, a mod is skipped with one it needs, "42.16.+" is no version, and versionMin above the game'
         Check (Find-Row $rows '`[warn`] Two copies of 1 mod are on disk, and one of them doesn''t fit | Dup (the copy in item 106: it says it stops at 42.22.0). *') 'two Workshop items with the same mod id, one of them stopped at 42.22.0 (the case of 12-15)'
-        Check (Find-Row $rows '`[info`] RVFriendsCompat loads 1 mod all the same | BasileDoors3D (it says it stops at 42.22). *') 'a mod stopped at 42.22 that RVFriendsCompat lets load, as it is on the list'
+        Check (Find-Row $rows '`[info`] RVFCompat loads 1 mod all the same | ViewpointVisualFixes (it says it stops at 42.22). *') 'a mod stopped at 42.22 that RVFCompat lets load, as it is on the list'
         Check (Find-Row $rows '`[info`] 1 mod on your list was renamed, and the game follows | OldName (now NewName)') 'a mod whose author renamed it, and that names its old id (renamedFromId)'
         Check (@($rows | Where-Object { $_ -clike '*Layers*' -or $_ -clike '*Good*:*' }).Count -eq 0) 'nothing about the mods that fit: one with version folders (42.23 is read, not 42, 42.13 or 42.30) and one with a versionMin below the game'
         Check (Find-Row $rows '`[warn`] The mod review is due | Last run *. 2 mods on your list changed since then (1 with Java files). It judged game 42.22.2; the game is 42.23.0 now.') 'the mod review is due: two items changed since it ran (one with a jar), and it judged another version of the game'
-        Check (Find-Row $rows '`[warn`] 2 hooks of our fixes no longer fit | Capped (for RVFriendsFixes_Capped.lua), Good (for RVFriendsFixes_Good.txt). A mod they lean on changed.') 'our fixes'' hooks were checked again because the game changed, in Lua and in scripts, and only for our mods on the list: two are gone'
+        Check (Find-Row $rows '`[warn`] 2 hooks of our fixes no longer fit | Capped (for RVFFixes_Capped.lua), Good (for RVFFixes_Good.txt). A mod they lean on changed.') 'our fixes'' hooks were checked again because the game changed, in Lua and in scripts, and only for our mods on the list: two are gone'
         Check ((@($checks.Skipped) -join ', ') -ceq 'BadVer, Capped, Future, Ghost, NeedsCapped' -and @($checks.Asks).Count -eq 6) "what the game skips is noted for the next start, and Copy this for Claude has an ask for each kind of trouble (skipped: $(@($checks.Skipped) -join ', '); asks: $(@($checks.Asks).Count))"
         $copyText = Get-DeskChecksText $checks
         Check ($copyText -clike 'RV Friends host desk, before hosting (*):*- (needs a look) The game skips 4 mods on your list.*Ask: On game 42.23.0 the game skips these mods of RVFriendsSPMP: Capped (it says it stops at 42.22);*') 'Copy this for Claude gives every row and every ask as text'
@@ -2595,11 +2607,11 @@ if ($HostDesk) {
         $utf8 = New-Object Text.UTF8Encoding $false
         $partOne = $utf8.GetBytes((@(
             '[17-12-26 21:10:00.000] LOG  : General      f:0> version=42.23.0',
-            '[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFriendsFixes.',
-            '[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFriendsCompat.',
+            '[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFFixes.',
+            '[17-12-26 21:10:01.100] LOG  : Mod          f:0> loading RVFCompat.',
             '[17-12-26 21:10:01.200] LOG  : Mod          f:0> loading RVFriendsSilent.',
             '[17-12-26 21:10:01.300] WARN : Mod          f:0> Mod at ZomboidFileSystem.loadModAndRequired> required mod "PZVoxelStudioViewpoint" not found.',
-            '[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFriendsFixes] 1.5.0 loaded: player 76561198000000001 at 203.0.113.7:16261.',
+            '[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFFixes] 1.5.0 loaded: player 76561198000000001 at 203.0.113.7:16261.',
             '[17-12-26 21:10:02.500] LOG  : General      f:0> [RVFriends] Host agent 1.0.0: reading the hosted server''s error output (process 4242)',
             '[17-12-26 21:10:03.000] ERROR: General      f:12> ImportedSkeleton.collectBoneFrames> bone not found') -join "`r`n") + "`r`n")
         $partTwo = $utf8.GetBytes((@(
@@ -2619,10 +2631,10 @@ if ($HostDesk) {
         } finally { $writing.Dispose() }
         Put-File $serverLog ((@(
             '[17-12-26 21:10:30.000] LOG  : Mod          f:0 st:1,000> loading PZVoxelStudioViewpoint.',
-            '[17-12-26 21:10:30.100] LOG  : Mod          f:0 st:1,000> loading RVFriendsFixes.',
-            '[17-12-26 21:10:30.200] LOG  : Mod          f:0 st:1,000> loading RVFriendsCompat.',
+            '[17-12-26 21:10:30.100] LOG  : Mod          f:0 st:1,000> loading RVFFixes.',
+            '[17-12-26 21:10:30.200] LOG  : Mod          f:0 st:1,000> loading RVFCompat.',
             '[17-12-26 21:10:30.300] WARN : Mod          f:0 st:1,000> Mod at ZomboidFileSystem.loadModAndRequired> required mod "BadOld" not found.',
-            '[17-12-26 21:10:31.000] LOG  : General      f:0 st:1,001> [RVFriendsCompat] loading BasileDoors3D on 42.23.0 although it says it stops at 42.22',
+            '[17-12-26 21:10:31.000] LOG  : General      f:0 st:1,001> [RVFCompat] loading ViewpointVisualFixes on 42.23.0 although it says it stops at 42.22',
             '[17-12-26 21:15:00.000] ERROR: Network      f:0 st:5,000> GameServer.receivePacket> a stand-in error',
             '[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server',
             '[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish') -join "`r`n") + "`r`n")
@@ -2651,8 +2663,8 @@ if ($HostDesk) {
         Check ((Split-Path (Split-Path $last.File -Parent) -Leaf) -ceq $session -and (Split-Path $last.File -Leaf) -ceq 'report.json' -and (Get-DeskLastReportFile $hdDesk) -ceq $last.File) 'the start screen finds this game''s report as the last one'
         Check ($report.ending -ceq 'clean' -and $report.hosted -eq $true -and $report.server_saved -eq $true -and $report.server_stopped_as_host_left -eq $true -and $report.button -ceq 'Host a game') "the report: the game ended cleanly (its log has the game's goodbye line), it hosted, and its server saved and stopped as the host left (ending: $($report.ending))"
         Check ($report.mods_loaded.game -eq 3 -and $report.mods_loaded.server -eq 3 -and (@($report.game_lacks_server_mods) -join ', ') -ceq 'PZVoxelStudioViewpoint' -and (@($report.skipped_by_game) -join ', ') -ceq 'BadOld, PZVoxelStudioViewpoint') "the mods: 3 loaded by each, the one the game could not use but its server loads (the 12-15 case), and every skipped one (lacking: $(@($report.game_lacks_server_mods) -join ', '); skipped: $(@($report.skipped_by_game) -join ', '))"
-        $fixesSaid = "$(@($report.add_ons_that_said_so | Where-Object { $_.name -ceq 'RVFriendsFixes' })[0].said)"
-        Check ((@($report.add_ons_loaded) -join ', ') -ceq 'RVFriendsCompat, RVFriendsFixes, RVFriendsSilent' -and (@($report.add_ons_silent) -join ', ') -ceq 'RVFriendsSilent' -and $fixesSaid -ceq '1.5.0 loaded: player <steam id> at <address>' -and $report.host_agent_said -clike 'Host agent 1.0.0: *') "our add-ons: which loaded, what each said first, with a Steam id and an address taken out, and the one that said nothing (RVFriendsFixes said: $fixesSaid)"
+        $fixesSaid = "$(@($report.add_ons_that_said_so | Where-Object { $_.name -ceq 'RVFFixes' })[0].said)"
+        Check ((@($report.add_ons_loaded) -join ', ') -ceq 'RVFCompat, RVFFixes, RVFriendsSilent' -and (@($report.add_ons_silent) -join ', ') -ceq 'RVFriendsSilent' -and $fixesSaid -ceq '1.5.0 loaded: player <steam id> at <address>' -and $report.host_agent_said -clike 'Host agent 1.0.0: *') "our add-ons: which loaded, what each said first, with a Steam id and an address taken out, and the one that said nothing (RVFFixes said: $fixesSaid)"
         Check ($report.game_log.error_lines -eq 3 -and "$(@($report.game_log.most_errors)[0].source)" -ceq 'ImportedSkeleton.collectBoneFrames' -and @($report.game_log.most_errors)[0].lines -eq 2 -and $report.server_log.error_lines -eq 1 -and (Get-DeskTimeText $report.game_log.last_line_at) -ceq '2026-12-17T21:31:00') "the errors in both logs, counted over every part of a log, by where they came from (game: $($report.game_log.error_lines), server: $($report.server_log.error_lines))"
         $partsOf = @{}; foreach ($part in @($report.log_parts)) { $partsOf["$($part.file)"] = [int]$part.parts }
         Check ($partsOf.Count -eq 2 -and $partsOf[[IO.Path]::GetFileName($clientLog)] -eq 2 -and $partsOf[[IO.Path]::GetFileName($serverLog)] -eq 1) 'and how many parts each log had: two for the game''s, which the game emptied once'

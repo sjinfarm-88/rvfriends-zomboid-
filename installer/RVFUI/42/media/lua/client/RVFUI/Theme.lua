@@ -25,6 +25,7 @@ Theme.color = {
     select = { r = 0.42, g = 0.28, b = 0.12 },
     good = { r = 0.45, g = 0.80, b = 0.40 },
     warn = { r = 0.92, g = 0.38, b = 0.28 },
+    water = { r = 0.35, g = 0.60, b = 0.90 },
 }
 
 Theme.category = {
@@ -56,33 +57,61 @@ function Theme.panel(ui, path, x, y, w, h, a, c)
     c = c or Theme.color.panel
     local nine = NinePatchTexture and NinePatchTexture.getSharedTexture(path)
     if nine then
-        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, 1, 1, 1, a)
+        nine:render(ui:getAbsoluteX() + x, ui:getAbsoluteY() + y, w, h, c.r, c.g, c.b, a * (ui.fadeAlpha or 1))
     else
         ui:drawRect(x, y, w, h, a, c.r, c.g, c.b)
     end
 end
 
+local FONT_SETS = { small = { "Small", "Medium" }, medium = { "Medium", "Large" }, large = { "Large", "Large" } }
+local BIG_SCREEN_H = 1300
+
+function Theme.sizeName()
+    local pick = UI.options and UI.options.textSize or 1
+    if pick == 2 then return "small" elseif pick == 3 then return "medium" elseif pick == 4 then return "large" end
+    return getCore():getScreenHeight() >= BIG_SCREEN_H and "medium" or "small"
+end
+
+local function fontOf(name)
+    return UIFont[name] or UIFont.Medium or UIFont.Small
+end
+
+function Theme.font() return fontOf(FONT_SETS[Theme.sizeName()][1]) end
+function Theme.titleFont() return fontOf(FONT_SETS[Theme.sizeName()][2]) end
+
+local FONT_LADDER = { "Small", "Medium", "Large" }
+function Theme.fontShift(shift)
+    local base = FONT_SETS[Theme.sizeName()][1]
+    local at = 1
+    for i, name in ipairs(FONT_LADDER) do if name == base then at = i end end
+    return fontOf(FONT_LADDER[math.max(1, math.min(#FONT_LADDER, at + (shift or 0)))])
+end
+
+function Theme.scale()
+    return Theme.fontHeight() / math.max(1, getTextManager():getFontHeight(UIFont.Small))
+end
+
 function Theme.fontHeight(font)
-    return getTextManager():getFontHeight(font or UIFont.Small)
+    return getTextManager():getFontHeight(font or Theme.font())
 end
 
 function Theme.textWidth(text, font)
-    return getTextManager():MeasureStringX(font or UIFont.Small, tostring(text))
+    return getTextManager():MeasureStringX(font or Theme.font(), tostring(text))
 end
 
 function Theme.fit(text, maxWidth, font)
     text = tostring(text)
     if NeatTool and NeatTool.truncateText then
-        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or UIFont.Small, "...")
+        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or Theme.font(), "...")
         if ok and fitted then return fitted end
     end
     return text
 end
 
 function Theme.text(ui, text, x, y, c, a, font)
-    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+    ui:drawText(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or ui.rvfFont or Theme.font())
 end
 
 function Theme.textRight(ui, text, x, y, c, a, font)
-    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or UIFont.Small)
+    ui:drawTextRight(tostring(text), x, y, c.r, c.g, c.b, a or 1, font or ui.rvfFont or Theme.font())
 end

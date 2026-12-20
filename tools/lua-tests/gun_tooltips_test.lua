@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFriendsGunTooltips/42/media/lua/"
+local MOD = "installer/RVFMarz/42/media/lua/"
 
 local scripts, byName = {}, {}
 local function item(fullType, spec)
@@ -84,7 +84,7 @@ local modules = { ["MarzWeapons/ItemTooltipsTable"] = tooltips, ["WeaponSystems/
     ["WeaponSystems/Utils/Bayonet"] = Bayonet }
 function require(name) return modules[name] end
 
-dofile(MOD .. "shared/RVFriendsGunTooltips_FireMode.lua")
+dofile(MOD .. "shared/RVFMarz_FireMode.lua")
 G.same(byName["Base.GFF_127Pistol"].spec.fireMode, "Single", "a Fallout pistol with no fire mode gets Single")
 G.same(byName["Base.GFF_SAA"].spec.fireMode, "Single", "so does a Fallout revolver")
 G.same(byName["Base.GFF_R91"].spec.fireMode, "Auto", "a gun with its own fire modes keeps them")
@@ -93,7 +93,7 @@ G.same(byName["Base.Molotov"].spec.fireMode, nil, "a thrown weapon (no ammo) is 
 G.check(G.logged("fire mode Single given to guns that had none: 5") == 1, "the log counts the five guns given Single (the game's M9 too)")
 
 local lines = tooltips.tooltipsPergun
-dofile(MOD .. "client/RVFriendsGunTooltips.lua")
+dofile(MOD .. "client/RVFMarz_Tooltips.lua")
 G.same(lines["Base.GFF_127Pistol"], nil, "nothing is written before the game starts")
 G.fire("OnGameStart")
 local function shown(fullType) return lines[fullType] and table.concat(lines[fullType], " | ") end

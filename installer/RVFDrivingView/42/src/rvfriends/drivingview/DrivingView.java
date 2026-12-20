@@ -1,0 +1,155 @@
+package rvfriends.drivingview;
+
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import viewpoint.core.CameraShot;
+import viewpoint.core.Frame;
+import viewpoint.input.FreeCam;
+import viewpoint.platform.GlProgram;
+import zombie.characters.IsoGameCharacter;
+import zombie.vehicles.BaseVehicle;
+
+/** What the patches call. Anything thrown here lands in Viewpoint, which then switches itself off for the session, or
+ *  in the game's own update of the player, so a problem ends this add-on instead and leaves both as they were. */
+public final class DrivingView {
+    private static final String TAG = "[RVFDrivingView] ";
+    private static volatile boolean stopped;
+
+    static void loaded(String version) {
+        try {
+            say(version + " loaded: see through what you tow is " + (Settings.SEE_THROUGH.get() ? "on" : "off")
+                + ", width " + Settings.SEE_THROUGH_WIDTH.get() + "; the look-back key is set up when a game starts.");
+        } catch (Throwable problem) {
+            stop("loading", problem);
+        }
+    }
+
+    // From here on: called on the game's main thread, as Viewpoint fills a frame.
+
+    public static float seatHeight(String vehicle, float viewpointsOwn) {
+        if (stopped) return viewpointsOwn;
+        try {
+            return viewpointsOwn + SeatHeight.raise(vehicle, System.nanoTime());
+        } catch (Throwable problem) {
+            stop("setting the seat height", problem);
+            return viewpointsOwn;
+        }
+    }
+
+    public static void frameBegins(Frame frame, long number, IsoGameCharacter player) {
+        if (stopped) return;
+        try {
+            LookBack.frameBegins(frame, number, player);
+            Towed.frameBegins(player, LookBack.looking());
+        } catch (Throwable problem) {
+            stop("starting a frame", problem);
+        }
+    }
+
+    public static FreeCam.Place centre(FreeCam.Place viewpointsOwn) {
+        if (stopped) return viewpointsOwn;
+        try {
+            return LookBack.centre(viewpointsOwn);
+        } catch (Throwable problem) {
+            stop("centring the look-back view", problem);
+            return viewpointsOwn;
+        }
+    }
+
+    public static void hearing(boolean asks) {
+        if (stopped) return;
+        try {
+            LookBack.hearing(asks);
+        } catch (Throwable problem) {
+            stop("marking that the hearing asks", problem);
+        }
+    }
+
+    public static float claim(CameraShot shot, float fieldOfItsHolder) {
+        if (stopped) return fieldOfItsHolder;
+        try {
+            return LookBack.claim(shot, fieldOfItsHolder);
+        } catch (Throwable problem) {
+            stop("looking back", problem);
+            return fieldOfItsHolder;
+        }
+    }
+
+    public static void vehicleBegins(BaseVehicle vehicle) {
+        if (stopped) return;
+        try {
+            Towed.vehicleBegins(vehicle);
+        } catch (Throwable problem) {
+            stop("marking which vehicle is placed", problem);
+        }
+    }
+
+    public static void modelPlaced(Matrix4f placed, Vector3f meshLow, Vector3f meshHigh) {
+        if (stopped) return;
+        try {
+            Towed.model(placed, meshLow, meshHigh);
+        } catch (Throwable problem) {
+            stop("measuring what is towed", problem);
+        }
+    }
+
+    public static void vehicleEnds() {
+        if (stopped) return;
+        try {
+            Towed.vehicleEnds();
+        } catch (Throwable problem) {
+            stop("marking which vehicle is placed", problem);
+        }
+    }
+
+    // From here on: called on the render thread, as Viewpoint draws a frame.
+
+    public static void betweenSteps(float share) {
+        if (stopped) return;
+        try {
+            Carry.betweenSteps(share);
+        } catch (Throwable problem) {
+            stop("noting where between two game steps the frame is drawn", problem);
+        }
+    }
+
+    public static void claimDrawn(Frame frame, float[] eye, float[] direction) {
+        if (stopped) return;
+        try {
+            Carry.drawn(frame, eye, direction);
+        } catch (Throwable problem) {
+            stop("placing the look-back view", problem);
+        }
+    }
+
+    public static void clearFrame(boolean on, boolean models, float[] eye, float chestX, float chestY, float chestZ) {
+        if (stopped) return;
+        try {
+            SeeThrough.frame(on, models, eye, chestX, chestY, chestZ, System.nanoTime());
+        } catch (Throwable problem) {
+            stop("sizing the see-through", problem);
+        }
+    }
+
+    public static void clearApplied(GlProgram program) {
+        if (stopped) return;
+        try {
+            SeeThrough.apply(program);
+        } catch (Throwable problem) {
+            stop("widening the see-through", problem);
+        }
+    }
+
+    static void say(String line) {
+        System.out.println(TAG + line);
+    }
+
+    private static void stop(String during, Throwable problem) {
+        stopped = true;
+        say("switched off until the game restarts after a problem during " + during + ": " + problem);
+        problem.printStackTrace(System.out);
+    }
+
+    private DrivingView() {}
+}

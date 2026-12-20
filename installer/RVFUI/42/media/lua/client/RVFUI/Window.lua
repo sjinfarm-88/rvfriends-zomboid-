@@ -4,12 +4,12 @@ require "RVFUI/Theme"
 
 local UI = RVFUI
 local Theme = UI.Theme
+local C = Theme.color
 if UI.Window then return end
 
 local Window = ISCollapsableWindow:derive("RVFUIWindow")
 UI.Window = Window
 
-local RAIL_W = 52
 local PAD = 8
 local REFRESH_MS = 250
 
@@ -23,14 +23,20 @@ function Window:new(x, y, w, h, player)
     o.minimumHeight = 380
     o:setTitle("RVF")
     o:setResizable(true)
+    o:setWantKeyEvents(true)
     return o
 end
 
+function Window:tabBarRect()
+    local th = self:titleBarHeight()
+    return PAD, th + PAD, self.width - PAD * 2, Theme.fontHeight(Theme.titleFont()) + 14
+end
+
 function Window:contentRect()
-    local top = self:titleBarHeight() + PAD
-    local x = RAIL_W + PAD * 2
+    local _, barY, _, barH = self:tabBarRect()
+    local top = barY + barH + PAD
     local bottom = self.resizable and self:resizeWidgetHeight() or 0
-    return x, top, self.width - x - PAD, self.height - top - PAD - bottom
+    return PAD, top, self.width - PAD * 2, self.height - top - PAD - bottom
 end
 
 function Window:host(panel)
@@ -95,39 +101,58 @@ function Window:relayout()
     end
 end
 
-function Window:railTabs()
-    return UI.visibleTabs(self.player)
+function Window:tabKey(def)
+    if def.id ~= "inventory" then return nil end
+    local key = UI.options.windowKey
+    if not key or key <= 0 then return nil end
+    local ok, name = pcall(getKeyName, key)
+    return ok and name or nil
+end
+
+function Window:drawTab(def, x, y, h, mx, my)
+    local font = Theme.titleFont()
+    local icon = def.icon and Theme.texture(def.icon)
+    local iconW = icon and (h - 12) or 0
+    local key = self:tabKey(def)
+    local keyW = key and (Theme.textWidth(key) + 12) or 0
+    local w = 16 + (icon and iconW + 8 or 0) + Theme.textWidth(def.title, font) + (key and keyW + 8 or 0)
+    local on = def.id == self.activeId
+    local over = mx >= x and mx < x + w and my >= y and my < y + h
+    local c = on and C.select or C.row
+    self:drawRect(x, y, w, h, (on or over) and 0.95 or 0.7, c.r, c.g, c.b)
+    if on then self:drawRect(x, y + h - 3, w, 3, 1, C.accent.r, C.accent.g, C.accent.b) end
+    local tx = x + 8
+    if icon then
+        self:drawTextureScaledAspect(icon, tx, y + 6, iconW, iconW, 1, 1, 1, 1)
+        tx = tx + iconW + 8
+    end
+    Theme.text(self, def.title, tx, y + (h - Theme.fontHeight(font)) / 2, on and C.text or C.dim, 1, font)
+    if key then
+        local kx = tx + Theme.textWidth(def.title, font) + 8
+        local kh = Theme.fontHeight() + 4
+        local ky = y + (h - kh) / 2
+        self:drawRectBorder(kx, ky, keyW, kh, 0.8, C.faint.r, C.faint.g, C.faint.b)
+        Theme.text(self, key, kx + 6, ky + 2, C.dim)
+    end
+    table.insert(self.tabHits, { x = x, y = y, w = w, h = h, id = def.id })
+    return w
 end
 
 function Window:prerender()
     local th = self:titleBarHeight()
     Theme.panel(self, Theme.tex.window, 0, 0, self.width, self.height, 0.94)
     Theme.panel(self, Theme.tex.title, 0, 0, self.width, th, 0.95)
-    Theme.text(self, self.title, PAD * 2, math.floor((th - Theme.fontHeight()) / 2), Theme.color.text)
-    local _, top, _, h = self:contentRect()
-    Theme.panel(self, Theme.tex.content, PAD, top, RAIL_W, h, 0.7)
-    local size = RAIL_W - PAD
+    Theme.text(self, self.title, PAD * 2, math.floor((th - Theme.fontHeight()) / 2), C.text)
+    local bx, by, bw, bh = self:tabBarRect()
+    self:drawRect(bx, by + bh - 1, bw, 1, 0.5, C.faint.r, C.faint.g, C.faint.b)
     local mx, my = self:getMouseX(), self:getMouseY()
-    self.railHits = {}
-    for i, def in ipairs(self:railTabs()) do
-        local y = top + PAD / 2 + (i - 1) * (size + PAD / 2)
-        local x = PAD + PAD / 2
-        local on = def.id == self.activeId
-        local over = mx >= x and mx < x + size and my >= y and my < y + size
-        local c = on and Theme.color.select or Theme.color.row
-        self:drawRect(x, y, size, size, (on or over) and 0.95 or 0.7, c.r, c.g, c.b)
-        if on then self:drawRect(x, y + size - 2, size, 2, 1, Theme.color.accent.r, Theme.color.accent.g, Theme.color.accent.b) end
-        local icon = def.icon and Theme.texture(def.icon)
-        if icon then
-            self:drawTextureScaledAspect(icon, x + 6, y + 6, size - 12, size - 12, 1, 1, 1, 1)
-        else
-            local label = string.upper(string.sub(def.title, 1, 3))
-            local c2 = on and Theme.color.accent or Theme.color.dim
-            self:drawTextCentre(label, x + size / 2, y + (size - Theme.fontHeight()) / 2, c2.r, c2.g, c2.b, 1, UIFont.Small)
-        end
-        if over then self.hoverTitle = def.title end
-        table.insert(self.railHits, { x = x, y = y, w = size, h = size, id = def.id })
+    self.tabHits = {}
+    local x = bx
+    for _, def in ipairs(UI.visibleTabs(self.player)) do
+        x = x + self:drawTab(def, x, by, bh, mx, my) + 4
     end
+    local key = self:tabKey(UI.byId.inventory or {})
+    if key then Theme.textRight(self, key .. " closes", bx + bw, by + (bh - Theme.fontHeight()) / 2, C.faint) end
 end
 
 function Window:render()
@@ -135,13 +160,38 @@ function Window:render()
 end
 
 function Window:onMouseDown(x, y)
-    for _, hit in ipairs(self.railHits or {}) do
+    for _, hit in ipairs(self.tabHits or {}) do
         if x >= hit.x and x < hit.x + hit.w and y >= hit.y and y < hit.y + hit.h then
             self:switchTo(hit.id)
             return true
         end
     end
     return ISCollapsableWindow.onMouseDown(self, x, y)
+end
+
+function Window:mouseInside()
+    local mx, my = self:getMouseX(), self:getMouseY()
+    return mx >= 0 and my >= 0 and mx < self.width and my < self.height
+end
+
+function Window:activePanel()
+    local def = self.activeId and UI.byId[self.activeId]
+    return def, def and self.panels[self.activeId]
+end
+
+function Window:isKeyConsumed(key)
+    if key == Keyboard.KEY_ESCAPE then return true end
+    local def, panel = self:activePanel()
+    return panel ~= nil and self:mouseInside() and UI.call(def, "consumesKey", panel, key) == true
+end
+
+function Window:onKeyRelease(key)
+    if key == Keyboard.KEY_ESCAPE then
+        self:close()
+        return
+    end
+    local def, panel = self:activePanel()
+    if panel and self:mouseInside() then UI.call(def, "keyPressed", panel, key) end
 end
 
 function Window:update()

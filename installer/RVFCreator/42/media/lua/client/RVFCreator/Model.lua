@@ -6,6 +6,10 @@ C.Model = M
 
 local function screens()
     local ms = MainScreen.instance
+    local coop = CoopCharacterCreation and CoopCharacterCreation.instance
+    if coop and ms.charCreationProfession == coop.charCreationProfession then
+        return coop.charCreationMain, coop.charCreationProfession, ms.desc
+    end
     return ms.charCreationMain, ms.charCreationProfession, ms.desc
 end
 M.screens = screens
@@ -79,10 +83,25 @@ local function indexOf(prof, def)
     end
 end
 
-function M.removeTrait(def)
+function M.isGranted(def)
+    local _, prof = screens()
+    if prof.freeTraits and prof.freeTraits:contains(def:getLabel()) then return true end
+    for _, t in ipairs(M.selectedTraits()) do
+        local ok, granted = pcall(function() return t:getGrantedTraits() end)
+        if ok and granted and t ~= def then
+            for i = 0, granted:size() - 1 do
+                if granted:get(i) == def:getType() then return true end
+            end
+        end
+    end
+    return false
+end
+
+function M.removeTrait(def, force)
     local _, prof = screens()
     local i = indexOf(prof, def)
     if not i or def:isFree() then return false end
+    if not force and M.isGranted(def) then return false end
     prof:removeTrait(i)
     prof:checkXPBoost()
     return true
@@ -103,7 +122,7 @@ function M.addTrait(def, replaceClashes)
     if #clashes > 0 then
         if not replaceClashes then return false, clashes end
         for _, t in ipairs(clashes) do
-            if t:isFree() then return false, { t } end
+            if t:isFree() or isHeritage(t) or M.isGranted(t) then return false, { t } end
         end
         for _, t in ipairs(clashes) do M.removeTrait(t) end
     end
@@ -116,9 +135,29 @@ end
 function M.setHeritage(h)
     local current = M.heritage()
     if current and current.def == h.def then return true end
-    if current and current.def then M.removeTrait(current.def) end
+    if current and current.def then M.removeTrait(current.def, true) end
     if not h.def then return true end
     return M.addTrait(h.def, true)
+end
+
+local searchCache = {}
+
+function M.searchText(def)
+    local key = tostring(def)
+    if searchCache[key] then return searchCache[key] end
+    local parts = {}
+    for _, getter in ipairs({ "getUIName", "getLabel", "getDescription" }) do
+        local ok, text = pcall(function() return def[getter](def) end)
+        if ok and text then table.insert(parts, (tostring(text):gsub("<[^>]*>", " "))) end
+    end
+    for _, b in ipairs(M.boosts(def)) do table.insert(parts, b.name) end
+    local okR, recipes = pcall(function() return def:getGrantedRecipes() end)
+    if okR and recipes then
+        for i = 0, recipes:size() - 1 do table.insert(parts, getRecipeDisplayName and getRecipeDisplayName(recipes:get(i)) or recipes:get(i)) end
+    end
+    local text = string.lower(table.concat(parts, " "))
+    searchCache[key] = text
+    return text
 end
 
 function M.traits(positive, search)
@@ -129,8 +168,9 @@ function M.traits(positive, search)
     for i = 0, all:size() - 1 do
         local def = all:get(i)
         local cost = def:getCost()
-        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def) then
-            if not needle or string.find(string.lower(def:getLabel()), needle, 1, true) then
+        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def)
+            and not (M.hasTrait(def) and M.isGranted(def)) then
+            if not needle or string.find(M.searchText(def), needle, 1, true) then
                 table.insert(out, { def = def, picked = M.hasTrait(def), blocked = #M.clashes(def) > 0 })
             end
         end
@@ -151,7 +191,7 @@ function M.professions(search)
     local needle = search and search ~= "" and string.lower(search) or nil
     for i = 0, all:size() - 1 do
         local def = all:get(i)
-        if not needle or string.find(string.lower(def:getUIName()), needle, 1, true) then table.insert(out, def) end
+        if not needle or string.find(M.searchText(def), needle, 1, true) then table.insert(out, def) end
     end
     table.sort(out, function(a, b)
         local ua, ub = a:getType() == CharacterProfession.UNEMPLOYED, b:getType() == CharacterProfession.UNEMPLOYED
@@ -186,6 +226,37 @@ function M.skills()
         table.insert(out, { name = row.text, level = row.item.level })
     end
     return out
+end
+
+function M.boosts(def)
+    local out = {}
+    local ok, map = pcall(function() return transformIntoKahluaTable(def:getXpBoosts()) end)
+    if not ok or not map then return out end
+    for perk, level in pairs(map) do
+        local n = type(level) == "number" and level or level:intValue()
+        table.insert(out, { name = PerkFactory.getPerkName(perk) or tostring(perk), level = n })
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+function M.skillLevel(name)
+    for _, s in ipairs(M.skills()) do
+        if s.name == name then return s.level end
+    end
+    return 0
+end
+
+local icons = {}
+
+function M.itemIcon(fullType)
+    if not fullType then return nil end
+    if icons[fullType] == nil then
+        icons[fullType] = false
+        local ok, tex = pcall(function() return getScriptManager():FindItem(fullType):getNormalTexture() end)
+        if ok and tex then icons[fullType] = tex end
+    end
+    return icons[fullType] or nil
 end
 
 function M.name()
@@ -384,13 +455,23 @@ function M.wornAt(loc)
     return desc:getWornItem(location(loc))
 end
 
+function M.slotLabel(loc)
+    local text = C.text("UI_ClothingType_" .. tostring(loc), "")
+    if text ~= "" and text ~= "UI_ClothingType_" .. tostring(loc) then return text end
+    local name = tostring(loc):gsub("^[%w_]+:", "")
+    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " ")
+    name = name:lower():gsub("^%l", string.upper)
+    return name
+end
+
 function M.clothingSlots()
     local main = screens()
     local out = {}
     for loc, combo in pairs(main.clothingCombo or {}) do
-        if #combo.options > 1 then
+        if #combo.options > 1 and #M.clothingChoices(loc) > 1 then
             local item = M.wornAt(loc)
-            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil })
+            table.insert(out, { loc = loc, label = M.slotLabel(loc), current = item and item:getDisplayName() or nil,
+                icon = item and M.itemIcon(item:getFullType()) or nil })
         end
     end
     table.sort(out, function(a, b) return a.label < b.label end)
@@ -406,9 +487,34 @@ function M.clothingChoices(loc)
     local wornType = worn and worn:getFullType()
     for i = 1, #combo.options do
         local data = combo:getOptionData(i)
-        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil) })
+        if data == nil or data == wornType or M.offerable(data) then
+            table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil),
+                icon = M.itemIcon(data) })
+        end
     end
     return out
+end
+
+local offerCache = {}
+
+function M.offerable(fullType)
+    if offerCache[fullType] ~= nil then return offerCache[fullType] end
+    local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
+    local yes = true
+    if ok and script then
+        local okH, hidden = pcall(function() return script:isHidden() end)
+        local okO, obsolete = pcall(function() return script:getObsolete() end)
+        yes = not ((okH and hidden) or (okO and obsolete))
+    end
+    offerCache[fullType] = yes
+    return yes
+end
+
+function M.clothingIndex(loc)
+    for _, c in ipairs(M.clothingChoices(loc)) do
+        if c.picked then return c.index end
+    end
+    return 1
 end
 
 function M.setClothing(loc, index)
@@ -416,6 +522,56 @@ function M.setClothing(loc, index)
     local combo = main.clothingCombo[loc]
     combo.selected = index
     main:onClothingComboSelected(combo, loc)
+end
+
+function M.itemStats(fullType)
+    local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
+    if not ok or not script then return nil end
+    local stats = {}
+    pcall(function() stats.warmth = script:getInsulation() end)
+    pcall(function() stats.weight = script:getActualWeight() end)
+    return stats
+end
+
+function M.decals(loc)
+    local item = M.wornAt(loc)
+    if not item then return {} end
+    local clothing = item:getClothingItem()
+    if not clothing or not clothing:getDecalGroup() then return {} end
+    local current = item:getVisual():getDecal(clothing)
+    local out = {}
+    local names = getAllDecalNamesForItem(item)
+    for i = 0, names:size() - 1 do
+        local name = names:get(i)
+        table.insert(out, { name = name, picked = name == current })
+    end
+    return out
+end
+
+function M.setDecal(loc, name)
+    local item = M.wornAt(loc)
+    if item and name then item:getVisual():setDecal(name) end
+end
+
+local outfitCache = {}
+
+function M.outfitContents(name)
+    local female = M.isFemale()
+    local key = (female and "F:" or "M:") .. name
+    if outfitCache[key] then return outfitCache[key] end
+    local out = {}
+    local ok, err = pcall(function()
+        local scratch = SurvivorFactory.CreateSurvivor(SurvivorType.Neutral, female)
+        scratch:dressInNamedOutfit(name)
+        local worn = scratch:getWornItems()
+        for i = 0, worn:size() - 1 do
+            local item = worn:getItemByIndex(i)
+            if item then table.insert(out, { type = item:getFullType(), label = item:getDisplayName() }) end
+        end
+    end)
+    if not ok then C.log("outfit contents failed: " .. tostring(err)) end
+    outfitCache[key] = out
+    return out
 end
 
 function M.canTint(loc)
@@ -448,6 +604,25 @@ function M.setTexture(loc, index)
     local item = M.wornAt(loc)
     if not item then return end
     if item:getClothingItem():hasModel() then item:getVisual():setTextureChoice(index) else item:getVisual():setBaseTexture(index) end
+end
+
+M.OUTFITS = {
+    "Generic01", "Generic02", "Generic03", "Generic04", "Generic05", "Survivalist", "Survivalist02", "Survivalist03",
+    "Camper", "Hunter", "Backpacker", "Farmer", "Mechanic", "ConstructionWorker", "Woodcut", "Trucker", "Biker",
+    "OfficeWorker", "Teacher", "Student", "Doctor", "Nurse", "Chef", "Police", "Fireman", "Ranger", "ArmyCamoGreen",
+    "Veteran", "Fisherman", "Cyclist", "Tourist", "Classy", "Punk", "Rocker", "Goth", "Redneck",
+}
+
+function M.namedOutfits()
+    local out = {}
+    local byName = {}
+    for _, o in ipairs(M.outfits()) do byName[o.label] = o.index end
+    for _, name in ipairs(M.OUTFITS) do
+        if byName[name] then
+            table.insert(out, { index = byName[name], id = name, label = C.text("UI_RVFCreator_outfit_" .. name, name) })
+        end
+    end
+    return out
 end
 
 function M.outfits()

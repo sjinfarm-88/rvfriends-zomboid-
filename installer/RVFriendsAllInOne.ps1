@@ -28,28 +28,39 @@ $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # Nick's Rideable Elevators' floor signs rely on its panel scan, which our NoPanelScan file switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
+# options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
+$VEHICLE_TEX_KEY  = 'maxVehicleTextureSize'
+$VEHICLE_TEX_WANT = 4
+$VEHICLE_TEX_MARK = '.rvfriends-vehicle-textures'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
-    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
-    @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
-    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
-    @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
-    @{ id = 'RVFriendsRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
-    @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
-    @{ id = 'RVFriendsGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' },
-    @{ id = 'RVFriendsGunTooltips'; what = 'every gun''s tooltip gets the Information section Guns of Marz guns have: rounds, attachments, fire mode' },
-    @{ id = 'RVFriendsScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
-    @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
-    @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
-    @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
-    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz magazines, fire like their Marz twins and spawn through Marz''s gun spawners' },
+    @{ id = 'RVFFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
+    @{ id = 'RVFTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
+    @{ id = 'RVFHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
+    @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
+    @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
+    @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
+    @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
+    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
+    @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
+    @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
+    @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
-    @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' }
+    @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
+    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on four KI5 vehicles, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
 )
-$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
+# Renamed on 2026-12-20 (Trevor's RVF naming). Old folders go like retired ones; saves' mod lists get the new ids.
+$RENAMED_LOCAL_MODS = [ordered]@{
+    RVFriendsFixes = 'RVFFixes'; RVFriendsTBFreezeFix = 'RVFTBFreezeFix'; RVFriendsHeldItemsFix = 'RVFHeldItemsFix'
+    RVFriendsCareers = 'RVFCareers'; RVFriendsRecoil = 'RVFRecoil'; RVFriendsDrivingView = 'RVFDrivingView'
+    RVFriendsGunBalance = 'RVFMarz'; RVFriendsGunTooltips = 'RVFMarz'; RVFriendsScriptFiles = 'RVFScriptFiles'
+    RVFGunBalance = 'RVFMarz'; RVFGunTooltips = 'RVFMarz'
+    RVFriendsCompat = 'RVFCompat'; RVFriendsWiperMenu = 'RVFWiperMenu'; RVFriendsPDA = 'RVFPDA'
+}
+$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace') + @($RENAMED_LOCAL_MODS.Keys)
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 
@@ -472,6 +483,12 @@ if ($pz) {
 $props = Join-Path $zomboidDir 'viewpoint-live.properties'
 $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
+$gameOpts = Join-Path $zomboidDir 'options.ini'
+function Texture-Px($level) { if ("$level" -match '^[1-4]$') { "$(128 -shl [int]$level) px" } else { 'the game''s default' } }
+function Find-VehicleTexLine($lines) {
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$VEHICLE_TEX_KEY=") { return $i } }
+    return -1
+}
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
 # The host PC: its own mod folders and main-menu list are left alone (the app uses the same test).
 $isHost = Test-Path -LiteralPath (Join-Path $zomboidDir 'Server\RVFriendsSPMP.ini')
@@ -502,6 +519,20 @@ if ($Undo) {
         }
     }
     Restore-One $modOpts
+    if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) {
+        $was = ([IO.File]::ReadAllText($gameOpts + $VEHICLE_TEX_MARK)).Trim()
+        if (Test-Path -LiteralPath $gameOpts) {
+            $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+            $i = Find-VehicleTexLine $lines
+            if ($i -ge 0 -and $lines[$i] -eq "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" -and $was -ne "$VEHICLE_TEX_WANT") {
+                if ($was) { $lines[$i] = "$VEHICLE_TEX_KEY=$was" } else { $lines.RemoveAt($i) }
+                [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+                Ok "Vehicle texture size put back to $(Texture-Px $was)"
+            }
+            elseif ($was -ne "$VEHICLE_TEX_WANT") { Ok "Vehicle texture size left as you set it in the game" }
+        }
+        Remove-Item -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)
+    }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {
@@ -607,6 +638,31 @@ foreach ($lmod in $LOCAL_MODS) {
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
 }
+function Rename-SaveMods($savesDir) {
+    $renamed = 0
+    if (-not (Test-Path -LiteralPath $savesDir)) { return 0 }
+    foreach ($f in (Get-ChildItem -LiteralPath $savesDir -Recurse -Depth 2 -File -Filter 'mods.txt' -ErrorAction SilentlyContinue)) {
+        $text = [IO.File]::ReadAllText($f.FullName); $new = $text
+        foreach ($old in $RENAMED_LOCAL_MODS.Keys) { $new = $new -creplace "(?m)(?<=^\s*mod\s*=\s*)$old(?=\s*,?\s*$)", $RENAMED_LOCAL_MODS[$old] }
+        $seen = @{}
+        $kept = foreach ($line in ($new -split '(?<=\n)')) {
+            if ($line -match '^\s*mod\s*=\s*(\S+?)\s*,?\s*$') {
+                if ($seen.ContainsKey($Matches[1])) { continue }
+                $seen[$Matches[1]] = $true
+            }
+            $line
+        }
+        $new = $kept -join ''
+        if ($new -ceq $text) { continue }
+        $bak = $f.FullName + '.pre-rvf-rename'
+        if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $f.FullName -Destination $bak }
+        [IO.File]::WriteAllText($f.FullName, $new, $utf8NoBom)
+        $renamed++
+    }
+    return $renamed
+}
+$savesRenamed = Rename-SaveMods (Join-Path $zomboidDir 'Saves')
+if ($savesRenamed -gt 0) { Ok "Our older mods are called RVF... now: $savesRenamed saved world(s) list them by their new names" }
 foreach ($rm in $RETIRED_LOCAL_MODS) {
     $dst = Join-Path $zomboidDir "mods\$rm"
     if ($isHost -or -not (Test-Path -LiteralPath ($dst + $NONE))) { continue }
@@ -924,6 +980,22 @@ else {
     $o = @($o | Where-Object { $_ -notlike 'tickbox|NicksRideableElevators|floorSign|*' }) + $SIGN_OPTION
     [IO.File]::WriteAllLines($modOpts, [string[]]$o, $utf8NoBom)
     Ok "Elevators floor signs turned off"
+}
+
+if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) { Ok "Vehicle texture size left as it is in the game's display options" }
+elseif (-not (Test-Path -LiteralPath $gameOpts)) { Ok "Vehicle texture size: the game hasn't saved its options yet, so the app raises it to 2048 px after your first start" }
+else {
+    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+    $i = Find-VehicleTexLine $lines
+    $was = $(if ($i -ge 0) { $lines[$i].Substring($VEHICLE_TEX_KEY.Length + 1).Trim() } else { '' })
+    if ($was -and $was -notmatch '^[1-4]$') { Advise "Vehicle texture size: options.ini has $VEHICLE_TEX_KEY=$was, which the setup doesn't know, so it was left alone" }
+    elseif ($was -and [int]$was -ge $VEHICLE_TEX_WANT) { Ok "Vehicle texture size already $(Texture-Px $was)" }
+    else {
+        if ($i -ge 0) { $lines[$i] = "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" } else { $lines.Add("$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT") }
+        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+        Ok "Vehicle texture size raised from $(Texture-Px $was) to 2048 px, for the RVs' detailed paint (the game's display options can lower it again)"
+    }
+    if (-not $was -or $was -match '^[1-4]$') { [IO.File]::WriteAllText($gameOpts + $VEHICLE_TEX_MARK, $was, $utf8NoBom) }
 }
 
 Took

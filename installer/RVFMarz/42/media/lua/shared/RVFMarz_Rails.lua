@@ -38,7 +38,7 @@ local function fitRails()
                 GunworksUtils.AddToModelWeaponPart(fullType, { optic, optic, "scope", "scope" })
             end
             if okUniversal and type(Universal) == "table" and Universal.RegisterWeapon then
-                Universal.RegisterWeapon(fullType, { [GENERIC_RAIL] = { RAIL } })
+                Universal.RegisterWeapon(fullType, { [GENERIC_RAIL] = Guns.railSides(fullType) })
             end
             fitted[#fitted + 1] = fullType
         end

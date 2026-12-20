@@ -5,7 +5,7 @@ local L = {}
 C.Looks = L
 
 local function main()
-    return MainScreen.instance.charCreationMain
+    return (C.Model.screens())
 end
 
 local function panel()
@@ -18,13 +18,50 @@ function L.available()
     return p ~= nil and p.faceMenu ~= nil and main().spn_update_character_customisation ~= nil
 end
 
+L.PHOTO = { "^Base%.SlopFace", "^Base%.AddSlopFace" }
+
+function L.isPhoto(itemId)
+    for _, pattern in ipairs(L.PHOTO) do
+        if string.find(itemId or "", pattern) then return true end
+    end
+    return false
+end
+
+local textures = {}
+
+function L.label(text, fallback)
+    text = text or fallback or ""
+    if text:find("^IGUI_") then
+        text = text:gsub("^IGUI_Face_", ""):gsub("^IGUI_BodyDetail_", ""):gsub("^IGUI_", ""):gsub("_", " ")
+    end
+    return text
+end
+
+function L.texture(o)
+    if not o.id or o.id == "" then return nil end
+    local key = o.id .. "#" .. tostring(o.texture or 0)
+    if textures[key] == nil then
+        textures[key] = false
+        local ok, tex = pcall(function()
+            local ci = ScriptManager.instance:getItem(o.id):getClothingItemAsset()
+            local list = ci:getBaseTextures()
+            if list:isEmpty() then list = ci:getTextureChoices() end
+            local index = math.min(math.max(o.texture or 0, 0), list:size() - 1)
+            return getTexture("media/textures/" .. list:get(index) .. ".png")
+        end)
+        if ok and tex then textures[key] = tex end
+    end
+    return textures[key] or nil
+end
+
 local function sorted(options, selected)
     local out = {}
     local showLocked = isDebugEnabled and isDebugEnabled()
     for name, v in pairs(options or {}) do
         if showLocked or not v.locked then
-            table.insert(out, { name = name, label = v.display or name, sort = v.sort or "b", icon = v.icon,
-                picked = selected[name] == true, vision = v.visionModifier == true })
+            table.insert(out, { name = name, label = L.label(v.display, name), sort = v.sort or "b", icon = v.icon,
+                picked = selected[name] == true, vision = v.visionModifier == true,
+                id = v.id, texture = v.texture, photo = L.isPhoto(v.id) })
         end
     end
     table.sort(out, function(a, b)
@@ -63,6 +100,12 @@ function L.toggleDetail(name)
         menu:setSelectedOption(name)
     end
     apply()
+end
+
+function L.face()
+    if not L.available() then return nil end
+    local face = panel().faceMenu:getSelectedOption()
+    return face and face.name or nil
 end
 
 function L.state()

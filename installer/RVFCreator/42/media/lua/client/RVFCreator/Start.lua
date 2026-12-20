@@ -63,7 +63,7 @@ end
 
 function St.capacity()
     local fitness, strength = 5, 5
-    local prof = MainScreen.instance.charCreationProfession
+    local _, prof = C.Model.screens()
     for _, row in ipairs(prof and prof.listboxXpBoost and prof.listboxXpBoost.items or {}) do
         if row.item.perk == Perks.Fitness then fitness = row.item.level end
         if row.item.perk == Perks.Strength then strength = row.item.level end
@@ -165,6 +165,49 @@ function St.pocketList()
     return out
 end
 
+local function sortedKeys(t)
+    local out = {}
+    for k in pairs(t) do table.insert(out, k) end
+    table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
+    return out
+end
+
+function St.serialize()
+    local c = St.choice
+    local injuries = {}
+    for _, index in ipairs(sortedKeys(c.injuries)) do
+        table.insert(injuries, tostring(index) .. ":" .. table.concat(sortedKeys(c.injuries[index]), "+"))
+    end
+    local pockets = {}
+    for _, fullType in ipairs(sortedKeys(c.pockets)) do table.insert(pockets, fullType .. "*" .. c.pockets[fullType]) end
+    return {
+        kitImplants = table.concat(sortedKeys(c.implants), ","),
+        kitInjuries = table.concat(injuries, ";"),
+        kitPockets = table.concat(pockets, ","),
+        kitMood = c.mood or "",
+    }
+end
+
+function St.restore(fields)
+    St.reset()
+    for entry in string.gmatch(fields.kitInjuries or "", "[^;]+") do
+        local index, keys = entry:match("^(%d+):(.+)$")
+        if index then
+            local state = {}
+            for key in string.gmatch(keys, "[^+]+") do state[key] = true end
+            St.choice.injuries[tonumber(index)] = state
+        end
+    end
+    for entry in string.gmatch(fields.kitPockets or "", "[^,]+") do
+        local fullType, n = entry:match("^(.+)%*(%d+)$")
+        if fullType then St.addPocket(fullType, tonumber(n)) end
+    end
+    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do St.toggleImplant(fullType) end
+    for _, m in ipairs(K.MOODS) do
+        if m.id == fields.kitMood then St.choice.mood = m.id end
+    end
+end
+
 function St.payload()
     local injuries = {}
     for index, state in pairs(St.choice.injuries) do injuries[tostring(index)] = state end
@@ -176,7 +219,20 @@ function St.commit()
     if St.implantsOn() then
         for _, i in ipairs(St.pickedImplants()) do table.insert(types, i.type) end
     end
-    St.pending = { kit = St.payload(), implants = types }
+    local look = C.Body and C.Body.look()
+    if not look and C.Body and C.Body.available() then look = { body = C.Body.GAME } end
+    local skin = C.Tones and C.Tones.saved()
+    if skin then
+        look = look or {}
+        look.skin = skin
+    end
+    local height = C.Height and C.Height.saved()
+    if height then
+        look = look or {}
+        look.height = height
+    end
+    local face = C.Face and C.Face.using() and C.Face.look or nil
+    St.pending = { kit = St.payload(), implants = types, look = look, face = face }
 end
 
 local waited
@@ -185,21 +241,30 @@ local function send()
     waited = waited + 1
     if waited < St.WAIT_TICKS then return end
     Events.OnTick.Remove(send)
+    waited = nil
     local player = getSpecificPlayer(0)
     local pending = St.pending
     St.pending = nil
     if not player or not pending then return end
     sendClientCommand(player, K.MODULE, "startKit", pending.kit)
+    if pending.face then sendClientCommand(player, K.MODULE, "face", { start = true, look = pending.face }) end
+    local client = RVFBody and RVFBody.Client
+    if pending.look and client and client.setLook then client.setLook(player, pending.look) end
     if #pending.implants > 0 then sendClientCommand(player, "RVFBody", "startImplants", { types = pending.implants }) end
 end
 
 function St.onGameStart()
     local player = getSpecificPlayer(0)
-    if not St.pending or not player or player:getHoursSurvived() > K.START_HOURS then return end
+    if waited or not St.pending or not player or player:getHoursSurvived() > K.START_HOURS then return end
     waited = 0
     Events.OnTick.Add(send)
 end
 
+function St.onCreatePlayer(index)
+    if index == 0 then St.onGameStart() end
+end
+
 Events.OnGameStart.Add(St.onGameStart)
+Events.OnCreatePlayer.Add(St.onCreatePlayer)
 
 return St
