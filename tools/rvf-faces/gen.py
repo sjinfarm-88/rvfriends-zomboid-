@@ -4,8 +4,8 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import median_filter, gaussian_filter
 
 REF = os.environ.get('PZ_BODY_TEXTURES', 'ref') + '/'
-S = 2            # output scale over the game's 256 texture
-SS = 4           # supersampling for drawing
+S = 2
+SS = 4
 CX = 127.5       # face centre line in game texels
 
 def game_skin(sex, tone):
