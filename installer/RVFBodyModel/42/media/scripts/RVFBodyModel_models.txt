@@ -1,5 +1,12 @@
 module Base
 {
+    model RVFBodyModel_F_Slim
+    {
+        mesh = Skinned/RVFBodyModel/F_Slim,
+        static = false,
+        animationsMesh = Human,
+    }
+
     model RVFBodyModel_F_Average
     {
         mesh = Skinned/RVFBodyModel/F_Average,
@@ -7,9 +14,44 @@ module Base
         animationsMesh = Human,
     }
 
+    model RVFBodyModel_F_Athletic
+    {
+        mesh = Skinned/RVFBodyModel/F_Athletic,
+        static = false,
+        animationsMesh = Human,
+    }
+
+    model RVFBodyModel_F_Heavy
+    {
+        mesh = Skinned/RVFBodyModel/F_Heavy,
+        static = false,
+        animationsMesh = Human,
+    }
+
+    model RVFBodyModel_M_Slim
+    {
+        mesh = Skinned/RVFBodyModel/M_Slim,
+        static = false,
+        animationsMesh = Human,
+    }
+
     model RVFBodyModel_M_Average
     {
         mesh = Skinned/RVFBodyModel/M_Average,
+        static = false,
+        animationsMesh = Human,
+    }
+
+    model RVFBodyModel_M_Athletic
+    {
+        mesh = Skinned/RVFBodyModel/M_Athletic,
+        static = false,
+        animationsMesh = Human,
+    }
+
+    model RVFBodyModel_M_Heavy
+    {
+        mesh = Skinned/RVFBodyModel/M_Heavy,
         static = false,
         animationsMesh = Human,
     }
