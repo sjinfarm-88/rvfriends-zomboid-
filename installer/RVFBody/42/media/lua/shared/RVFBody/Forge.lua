@@ -22,7 +22,7 @@ B.FORGE_SKILL = {
     RVF_ForgeElvenVambrace = 5, RVF_ForgeElvenCuisse = 6, RVF_ForgeElvenGreave = 5,
 }
 B.ELVEN_WEAPONS = { "ElvenLongsword", "ElvenShortsword", "ElvenDagger", "ElvenGlaive" }
-B.ELVEN_CLOTH = { "ElvenMail", "ElvenCloak", "ElvenCloakHood" }
+B.ELVEN_CLOTH = { "ElvenMail", "ElvenCloak", "ElvenCloakHood", "ElvenRobe" }
 B.ELVEN_PLATE = {
     "ElvenCuirass", "ElvenHelm", "ElvenPauldronLeft", "ElvenPauldronRight", "ElvenVambraceLeft", "ElvenVambraceRight",
     "ElvenCuisseLeft", "ElvenCuisseRight", "ElvenGreaveLeft", "ElvenGreaveRight",
