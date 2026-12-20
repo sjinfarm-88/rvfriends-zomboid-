@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>7a877260-f9dc-5e5a-9b6d-a5c5e94558e6</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>true</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_BaseTextures>RVFFaces/F/Eye1_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye2_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye3_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye4_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye5_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye6_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye7_L</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/F/Eye8_L</m_BaseTextures>
+</clothingItem>

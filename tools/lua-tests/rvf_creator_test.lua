@@ -198,7 +198,15 @@ function main:onBeardStubbleSelected() end
 function main:onRandomCharacter() G.count("random"); desc.hair = "Long" end
 function main:onOptionMouseDown(b) G.count("main" .. b.internal) end
 
-local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = {} }, { __index = ISPanelJoypad })
+local function arrayList()
+    local l = { items = {} }
+    function l:contains(v) for _, x in ipairs(self.items) do if x == v then return true end end return false end
+    function l:add(v) table.insert(self.items, v) end
+    function l:remove(v) for i, x in ipairs(self.items) do if x == v then table.remove(self.items, i) return end end end
+    function l:clear() self.items = {} end
+    return l
+end
+local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = arrayList() }, { __index = ISPanelJoypad })
 pr.listboxTraitSelected = { items = {} }
 pr.listboxProf = { items = {} }
 function pr:isTraitEnabled() return true end
@@ -306,16 +314,20 @@ function main:spn_update_character_customisation() G.count("spnUpdate") end
 spn:setSelectedFace("Default")
 
 local files = {}
-function getFileWriter(name)
+local fileWriter, fileReader
+function fileWriter(name)
     local buf = {}
     return { write = function(_, t) buf[#buf + 1] = t end, close = function() files[name] = table.concat(buf) end }
 end
-function getFileReader(name)
+function fileReader(name)
     if not files[name] then return nil end
     local lines = {}
     for l in files[name]:gmatch("[^\n]+") do lines[#lines + 1] = l end
     local i = 0
     return { readLine = function() i = i + 1; return lines[i] end, close = function() end }
+end
+function getModStorage()
+    return { reader = function(_, name) return fileReader(name) end, writer = function(_, name) return fileWriter(name) end }
 end
 
 local tickHandlers = {}
@@ -380,6 +392,8 @@ local looksSet = {}
 RVFBody.Client = { setLook = function(_, look) looksSet[#looksSet + 1] = look end }
 G.mouseX, G.mouseY = 0, 0
 
+getActivatedMods = getActivatedMods or function() return { contains = function(_, id) return id == "ZombieBuddy" end } end
+getTextManager = getTextManager or function() return { getFontHeight = function() return 15 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
 dofile(ROOT .. "RVFCreator/Model.lua")
@@ -583,8 +597,18 @@ end
 local clothes = stepById("clothes")
 S:selectStep(clothes)
 M.setClothing("TShirt", 1)
+G.same(C.Sections.regionOf("TShirt").id, "torso", "a T-shirt slot sits under Body")
+G.same(C.Sections.regionOf("KATTAJ1:BeltBackLeft").id, "waist", "a mod's belt slot sits under Waist and gear")
+for loc, want in pairs({ UnderwearTop = "under", ["base:calf_right"] = "legs", ["ALICE:GasMaskPouch"] = "head", ShoulderHolster = "waist",
+    Gloves = "hands", Socks = "feet", ["AZ:TorsoRigPlus2"] = "torso", Ears = "head", ["KATTAJ1:BeltBackLeft"] = "waist", Pants = "legs" }) do
+    G.same(C.Sections.regionOf(loc).id, want, loc .. " sits under " .. want)
+end
+G.same(M.slotLabel("AZ:HeadExtraHair"), "Head extra hair", "a mod slot with no translation gets a readable name")
+S.clothingRegion = "torso"
 S.clothingSlot = "TShirt"
 S:rebuild()
+local spots = S.spots or {}
+G.check(#spots >= 8, "the figure shows a spot for each body part on the clothes page")
 local t, tx, ty = findTarget("item:TShirt:3")
 G.check(t ~= nil, "a clothing slot shows its items as tiles")
 hoverAt(tx, ty)
@@ -689,6 +713,7 @@ desc.hair = "Short"
 
 S:selectStep(clothes)
 M.setClothing("TShirt", 3)
+S.clothingRegion = "torso"
 S.clothingSlot = "TShirt"
 S:rebuild()
 local skull = findTarget("decal:Skull")
@@ -821,10 +846,12 @@ G.same(C.Screen.slotCamera("Pants"), "legs", "trousers frame the legs")
 G.same(C.Screen.slotCamera("TShirt"), "torso", "shirts frame the torso")
 S:selectStep(clothes)
 S.clothingSlot = nil
+S.clothingRegion = nil
 S:rebuild()
-local slotT = findTarget("slot:TShirt")
-if slotT then slotT.click() end
-G.same(S.camera, "torso", "picking a clothing slot moves the camera to it")
+local regionT = findTarget("region:torso")
+if regionT then regionT.click() end
+G.same(S.camera, "torso", "picking a body part for clothes moves the camera to it")
+G.same(S.clothingSlot, "TShirt", "and opens its first slot")
 
 scripts["RVFBodyModel.Ears_M_WoodElf_Neutral"] = {}
 TEST_BODIES["M_ElfSlender"] = true
@@ -925,5 +952,25 @@ local K = C.Kit
 K.applyInjuries({ getBodyDamage = function() return { getBodyPart = function(_, t) return wireParts[t.index] end } end },
     { ["99"] = { cut = true }, ["8"] = { fracture = true, splint = true }, x = { cut = true } })
 G.check(wireParts[8].flags.setFractureTime and not wireParts[8].flags.setSplint, "no splint on the head, and bad part numbers are ignored")
+local FK = C.FaceKit
+G.same(FK.clean({ face = 9 }), nil, "a face number past the list is refused")
+G.same(FK.clean({ face = 2, eyeL = { r = 2, g = 0, b = 0 } }).eyeL, nil, "eye colours outside 0..1 are dropped")
+local pieces = FK.pieces({ face = 2, brows = 3, eyeL = { r = 0.1, g = 0.2, b = 0.3 }, eyeR = { r = 0.3, g = 0.2, b = 0.1 } }, true, 4)
+G.same(#pieces, 4, "our face has a base, two eyes and brows")
+G.same(pieces[1].type .. ":" .. pieces[1].texture, "RVFCreator.RVFFace_Base_F:9", "the base texture follows face and skin tone")
+G.same(pieces[3].tint.r, 0.3, "each eye keeps its own colour")
+local Fc = C.Face
+local code = Fc.encode({ face = 5, brows = 0, eyeL = { r = 1, g = 0, b = 0 }, eyeR = { r = 0, g = 0, b = 1 } })
+G.same(code, "5.0.ff0000.0000ff.-", "our face packs into a short code")
+G.same(Fc.decode(code).eyeR.b, 1, "and unpacks again")
+G.check(C.Presets.capture("x").faceKit ~= nil, "saved characters carry our face")
+local coopMain, coopProf = {}, {}
+CoopCharacterCreation = { instance = { charCreationMain = coopMain, charCreationProfession = coopProf } }
+local savedProf = MainScreen.instance.charCreationProfession
+MainScreen.instance.charCreationProfession = coopProf
+G.check(C.Model.screens() == coopMain, "after death the in-game creation screens are used")
+MainScreen.instance.charCreationProfession = savedProf
+G.check(C.Model.screens() == main, "the main menu still uses its own screens")
+CoopCharacterCreation = nil
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
 G.finish()
