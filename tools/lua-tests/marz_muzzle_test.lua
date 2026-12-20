@@ -20,7 +20,8 @@ local Guns = {
     CANS = { ["MarzGuns.P45_Suppressor"] = true },
     MOUNT_MODELS = { ["MarzGuns.45_Muzzle_Mount_Device"] = "MarzGuns.Muzzle_Mount_Device" },
 }
-Guns.modActive = dofile(MOD .. "RVFMarz/Guns.lua").modActive
+local RealGuns = dofile(MOD .. "RVFMarz/Guns.lua")
+Guns.modActive, Guns.applyAttachments = RealGuns.modActive, RealGuns.applyAttachments
 local modules = { ["GunsOfTien/GoMAttachments"] = GoM, ["GunsOfTien/MuzzleDevicesTable"] = DEVICES,
     ["GunsOfTien/MuzzleDeviceKinds"] = { shortMount = "GunsOfTien.Muzzle_Mount_Device_Short" }, ["RVFMarz/Guns"] = Guns }
 function getActivatedMods() return { contains = function(_, id) return id == "goldsfalloutfirearms" end } end
@@ -48,4 +49,12 @@ local Real = dofile(MOD .. "RVFMarz/Guns.lua")
 local function gated(gun) for prefix in pairs(Real.MUZZLE_MODS) do if gun:sub(1, #prefix) == prefix then return true end end end
 for gun in pairs(Real.MUZZLES) do G.check(gated(gun), gun .. " belongs to a mod in Guns.MUZZLE_MODS") end
 G.check(Real.MUZZLES["Base.PRPGE_MythicPhantom"] and gated("Base.PRPGE_MythicPhantom"), "the RPG Expanded mythic guns are covered")
+local made = 0
+function instanceItem(fullType) made = made + 1 return { fullType = fullType } end
+G.check(RealGuns.sample("Base.Pistol") == RealGuns.sample("Base.Pistol") and made == 1, "a gun is made once for every file that reads it")
+function instanceItem() made = made + 1 return nil end
+G.check(RealGuns.sample("Base.Gone") == nil and RealGuns.sample("Base.Gone") == nil and made == 2, "a missing item is tried once")
+RealGuns.applyAttachments({ apply = function() error("broken table") end }, "never printed: ", 3)
+G.same(G.logged("never printed"), 0, "a failed Guns of Tien apply prints no success line")
+G.same(G.logged("Guns of Tien could not apply the attachment tables"), 1, "and says what failed")
 G.finish()

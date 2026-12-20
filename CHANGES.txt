@@ -1,4 +1,4 @@
-2026.12.20.56  Quality-check fixes: PDA missions, recoil, seat height, elevators, M4A1 sights
+2026.12.20.57  Quality-check fixes: PDA missions, recoil, seat height, elevators, M4A1 sights
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - RVF PDA 1.0.2: a road mission's first mail shows only its two answers; when no place was found yet, one is looked for again when you accept, and the mails then name it; if there is still none the mission ends quietly instead of as "lost"; map marks keep their colour
   - RVF Recoil 1.2.2: turning against the kick only pays off the return on that side, and turning back owes it again, so a shaky aim no longer eats the recoil's return
@@ -8,6 +8,10 @@
   - RVF Body, UI, Radial, PDA, Wiper Menu and Log Fixes write one line with their version to the game's log when they load
   - RVF Compat's, Recoil's, Driving View's and Script Files' Java files changed, so the setup approves the new ones for ZombieBuddy (if you approve the mods yourself, the game asks once)
   - Host PC: the checks before hosting say when our mods in Zomboid\mods differ from the download, and when none of our fixes' hook rules could run; the hook rules now ship with the app
+2026.12.20.56  RVF Marz 1.6.1: a lighter start and clearer log lines
+  - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
+  - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
+  - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
 2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so

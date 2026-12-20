@@ -98,6 +98,14 @@ G.same(w.MaxDamage, 2 * 1.2 + 0.5, "the round's damage bonus comes back under th
 G.same(w.SoundRadius, 40, "a quiet round and a quiet perk both count")
 SF.ReapplyAllModifiers(w)
 G.check(w.MaxDamage == 2.9 and w.SoundRadius == 40, "a later Gunworks re-apply keeps both")
+G.players[1] = { getPrimaryHandItem = function() return w end, getSecondaryHandItem = function() return nil end }
+G.fire("OnEquipPrimary")
+SF.ReapplyAllModifiers(w)
+G.same(w.SoundRadius, 40, "the gun in hand keeps its perk's share")
+G.players[1].getPrimaryHandItem = function() return nil end
+G.fire("OnEquipPrimary")
+SF.ReapplyAllModifiers(w)
+G.same(w.SoundRadius, 50, "a gun put away is forgotten until Vorpally sets it up again")
 local plain = weapon(2)
 VorpallySauced.StatModifiers.reapplyUpgrades = function(x) x.MaxDamage = base.MaxDamage + 0.5 end
 dofile(MOD .. "RVFMarz_VorpalAmmo.lua")
