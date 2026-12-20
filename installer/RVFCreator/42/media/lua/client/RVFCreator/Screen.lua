@@ -8,6 +8,7 @@ require "RVFCreator/Sections"
 require "RVFCreator/Start"
 require "RVFCreator/Body"
 require "RVFCreator/Tones"
+require "RVFCreator/Height"
 require "RVFCreator/History"
 
 local C = RVFCreator
@@ -80,6 +81,7 @@ function Screen.open()
     C.Body.apply()
     C.Face.reset()
     C.Tones.reset()
+    C.Height.reset()
     C.History.reset()
     if Screen.instance then Screen.instance:close() end
     local top = Screen.topInset(ms:getWidth())
@@ -517,6 +519,7 @@ function Screen:changed()
     if (C.Face.get("age") or 0) > S.ageMax() then C.Face.setDetail("age", S.ageMax()) end
     C.Body.apply()
     C.Face.apply()
+    C.Height.preview(self.avatar)
     self:refresh()
     local tabs = self.step and S.visibleTabs(self.step) or {}
     if #tabs ~= #(self.tabs or {}) then
@@ -1056,6 +1059,7 @@ function Screen:back()
     self:endTry()
     C.Body.clear()
     C.Face.clear()
+    C.Height.clear(self.avatar)
     self:close()
     M.back()
 end
@@ -1070,6 +1074,7 @@ function Screen:play()
     C.Start.commit()
     C.Body.clear()
     C.Face.clear()
+    C.Height.clear(self.avatar)
     self:close()
     M.play()
 end

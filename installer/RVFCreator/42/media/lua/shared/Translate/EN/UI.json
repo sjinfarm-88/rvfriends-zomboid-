@@ -105,6 +105,8 @@
   "UI_RVFCreator_goodTraits": "Good traits",
   "UI_RVFCreator_hairColour": "Hair colour",
   "UI_RVFCreator_hairStubble": "Shaved head stubble",
+  "UI_RVFCreator_height": "Height",
+  "UI_RVFCreator_heightTip": "The range depends on your heritage. The long mark is its usual height.",
   "UI_RVFCreator_heritage": "Heritage",
   "UI_RVFCreator_heritageBlocked": "Your job gives a trait this heritage can't have.",
   "UI_RVFCreator_how": "How",

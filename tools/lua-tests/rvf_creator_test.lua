@@ -899,6 +899,24 @@ M.setHeritage(M.heritages()[1])
 S:changed()
 G.same(C.Tones.saved(), "Skin05", "a human can't keep an elf tone and gets the matching human one")
 RVFBody.skinTones = nil
+local heightSet = {}
+function RVFBodyModel_previewHeightUI(_, f) heightSet[#heightSet + 1] = f end
+local Ht = C.Height
+Ht.reset()
+G.check(Ht.available(), "height is offered with our body mod")
+G.same(Ht.current(), 100, "a human starts at normal height")
+M.setHeritage(M.heritages()[2])
+G.same(Ht.current(), 106, "a high elf starts taller")
+Ht.set(120)
+G.same(Ht.current(), 110, "height stays inside the heritage's range")
+S:changed()
+G.same(heightSet[#heightSet], 1.1, "the preview figure takes the height")
+G.same(C.Presets.capture("x").height, "110", "saved characters keep the height")
+M.setHeritage(M.heritages()[3])
+G.same(Ht.current(), 101, "changing heritage pulls the height into the new range")
+M.setHeritage(M.heritages()[1])
+Ht.reset()
+RVFBodyModel_previewHeightUI = nil
 M.setHeritage(M.heritages()[1])
 TEST_BODIES["M_ElfSlender"] = nil
 TEST_BODIES["F_ElfSlender"] = nil

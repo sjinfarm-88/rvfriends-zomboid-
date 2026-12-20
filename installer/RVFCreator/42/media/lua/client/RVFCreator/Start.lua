@@ -226,6 +226,11 @@ function St.commit()
         look = look or {}
         look.skin = skin
     end
+    local height = C.Height and C.Height.saved()
+    if height then
+        look = look or {}
+        look.height = height
+    end
     local face = C.Face and C.Face.using() and C.Face.look or nil
     St.pending = { kit = St.payload(), implants = types, look = look, face = face }
 end

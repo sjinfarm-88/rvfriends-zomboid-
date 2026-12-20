@@ -1,5 +1,6 @@
 require "RVFCreator/Core"
 require "RVFCreator/Tones"
+require "RVFCreator/Height"
 require "RVFCreator/Model"
 require "RVFCreator/Draw"
 require "RVFCreator/Widgets"
@@ -377,6 +378,19 @@ function S.shape(screen)
             table.insert(tiles, tile)
         end
         table.insert(rows, W.grid(tiles, 84, 76))
+    end
+    if C.Height.available() then
+        local Ht = C.Height
+        local lo, hi, def = Ht.range()
+        local now = Ht.current()
+        local tryHeight = function(v)
+            return function()
+                Ht.preview(screen.avatar, v)
+                return function() Ht.preview(screen.avatar) end
+            end
+        end
+        table.insert(rows, W.header(T("UI_RVFCreator_height", "Height"), T("UI_RVFCreator_heightTip", "The range depends on your heritage. The long mark is its usual height.")))
+        table.insert(rows, W.slider(lo, hi, now, def, function(v) return v .. "%" end, function(v) Ht.set(v); screen:changed() end, tryHeight))
     end
     table.insert(rows, W.header(T("UI_SkinColor", "Skin")))
     local tones = C.Tones.list()
