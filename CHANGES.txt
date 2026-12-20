@@ -1,3 +1,6 @@
+2026.12.20.30  Vehicles show their full paint detail
+  - The app raises the game's vehicle texture size from 512 to 2048 px (once). Our tour coach and other RV mods paint their vehicles at 2048, so at 512 they looked blurry or blocky
+  - You can lower it again in the game's display options; the app won't raise it a second time
 2026.12.20.28  RVF Body: the elven forge, sewing and baking recipes load again
   - The game threw out all eight elven recipes at start (waybread, moonsteel weapons, mail, cloak, heirloom tempering) because their ingredients were written in a form 42.23 refuses; they load and show in the crafting menu now
 
