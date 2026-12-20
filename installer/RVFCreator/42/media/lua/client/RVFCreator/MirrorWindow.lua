@@ -5,12 +5,16 @@ require "RVFCreator/Draw"
 require "RVFCreator/Widgets"
 require "RVFCreator/Looks"
 require "RVFCreator/Mirror"
+require "RVFCreator/Face"
+require "RVFCreator/FaceKit"
 
 local C = RVFCreator
 local D = C.Draw
 local W = C.Widgets
 local L = C.Looks
 local Mi = C.Mirror
+local Fc = C.Face
+local FK = C.FaceKit
 local col = C.color
 local T = C.text
 
@@ -27,6 +31,7 @@ MirrorWindow.TABS = {
     { id = "hair", label = "UI_RVFCreator_mirrorTab_hair", fallback = "Hair" },
     { id = "beard", label = "UI_RVFCreator_mirrorTab_beard", fallback = "Beard", male = true },
     { id = "colour", label = "UI_RVFCreator_mirrorTab_colour", fallback = "Colour" },
+    { id = "kit", label = "UI_RVFCreator_ourFaces", fallback = "Our faces" },
     { id = "face", label = "UI_RVFCreator_mirrorTab_face", fallback = "Face", spncc = true },
     { id = "details", label = "UI_RVFCreator_mirrorTab_markings", fallback = "Markings", spncc = true },
     { id = "body", label = "UI_RVFCreator_buildTitle", fallback = "Build", builds = true },
@@ -39,6 +44,7 @@ MirrorWindow.REASONS = {
     style = "That style isn't allowed.",
     colour = "That colour isn't allowed.",
     face = "That face isn't available.",
+    kit = "That face isn't available.",
     detail = "That marking isn't available.",
     body = "That build isn't available.",
     scissors = "You need scissors to cut your hair.",
@@ -97,6 +103,7 @@ function MirrorWindow.currentLook(player)
     end
     local rec = RVFBody and RVFBody.Client and RVFBody.Client.lookOf and RVFBody.Client.lookOf(player)
     look.body = rec and rec.body or "game"
+    look.kit = Fc.encode(FK.clean(player:getModData()[FK.KEY]))
     return look
 end
 
@@ -112,7 +119,7 @@ local function sortedOptions(options, picked)
     local out = {}
     for name, v in pairs(options or {}) do
         if not v.locked then
-            table.insert(out, { name = name, label = v.display or name, sort = v.sort or "b", id = v.id, texture = v.texture,
+            table.insert(out, { name = name, label = L.label(v.display, name), sort = v.sort or "b", id = v.id, texture = v.texture,
                 photo = L.isPhoto(v.id), picked = picked[name] == true })
         end
     end
@@ -213,7 +220,11 @@ function MirrorWindow:dress()
     for i = 0, mine:size() - 1 do
         local w = mine:get(i)
         local item = w:getItem()
-        if item and not skip[item:getFullType()] then desc:setWornItem(w:getLocation(), item) end
+        if item and not skip[item:getFullType()] and not FK.isKitItem(item:getFullType()) then desc:setWornItem(w:getLocation(), item) end
+    end
+    for _, piece in ipairs(FK.pieces(Fc.decode(look.kit), self.player:isFemale(), FK.toneOf(self.player:getHumanVisual()))) do
+        local item = FK.makeItem(piece)
+        if item then desc:setWornItem(item:getBodyLocation(), item) end
     end
     if self.spncc then
         local d = self.player:getDescriptor()
@@ -246,6 +257,7 @@ function MirrorWindow:changes()
     if l.face and l.face ~= s.face then out.face = l.face; any = true end
     if table.concat(l.details, "|") ~= table.concat(s.details, "|") then out.details = l.details; any = true end
     if l.body ~= s.body then out.body = l.body; any = true end
+    if l.kit ~= s.kit then out.faceKit = Fc.decode(l.kit) or { face = 0 }; any = true end
     return any and out or nil
 end
 
@@ -321,6 +333,56 @@ function MirrorWindow:faceRows()
     return rows
 end
 
+function MirrorWindow:kitLook()
+    return Fc.decode(self.look.kit) or { face = 0, brows = 0 }
+end
+
+function MirrorWindow:pickKit(field, value)
+    local look = self:kitLook()
+    if look.face == 0 and field ~= "face" then return end
+    look[field] = value
+    if field == "face" and value > 0 and not look.eyeL then
+        local e = FK.EYE_COLOURS[2]
+        look.eyeL = { r = e.r, g = e.g, b = e.b }
+        look.eyeR = look.eyeL
+        look.brows = 1
+        local hair = self.look.colour or { r = 0.3, g = 0.2, b = 0.1 }
+        look.browColour = { r = hair.r * 0.85, g = hair.g * 0.85, b = hair.b * 0.85 }
+    end
+    if field == "eyes" then look.eyeL = value; look.eyeR = value end
+    self:pick("kit", Fc.encode(look))
+end
+
+function MirrorWindow:kitRows()
+    local female = self.player:isFemale()
+    local tone = FK.toneOf(self.player:getHumanVisual()) + 1
+    local look = self:kitLook()
+    local rows = { W.note(T("UI_RVFCreator_kitNote", "Our own faces, drawn to match the game's look and your skin tone. Picking one takes off the face from the other tab.")) }
+    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", picked = look.face == 0, click = function() self:pick("kit", "") end } }
+    for i, name in ipairs(female and FK.FACES.F or FK.FACES.M) do
+        table.insert(tiles, { key = "kitface:" .. i, label = T("UI_RVFCreator_kitFace_" .. name, name), face = Fc.faceTexture(i, female, tone), backing = col.row,
+            picked = look.face == i, click = function() self:pickKit("face", i) end })
+    end
+    table.insert(rows, W.grid(tiles, 92, 112))
+    if look.face == 0 then return rows end
+    local eyes = {}
+    for i, e in ipairs(FK.EYE_COLOURS) do
+        local c = { r = e.r, g = e.g, b = e.b }
+        table.insert(eyes, { key = "eye:" .. i, colour = c, picked = sameColour(c, look.eyeL) or false, click = function() self:pickKit("eyes", c) end })
+    end
+    table.insert(rows, W.header(T("UI_RVFCreator_eyes", "Eye colour")))
+    table.insert(rows, W.grid(eyes, 34, 34))
+    local base = Fc.faceTexture(look.face, female, tone)
+    local brows = { { key = "kitbrow:0", label = T("UI_RVFCreator_none", "nothing"), face = base, picked = look.brows == 0, click = function() self:pickKit("brows", 0) end } }
+    for i, name in ipairs(FK.BROWS) do
+        table.insert(brows, { key = "kitbrow:" .. i, label = T("UI_RVFCreator_kitBrow_" .. name, name), face = base,
+            layers = { { tex = Fc.browTexture(i, female), tint = look.browColour } }, picked = look.brows == i, click = function() self:pickKit("brows", i) end })
+    end
+    table.insert(rows, W.header(T("UI_RVFCreator_brows", "Eyebrows")))
+    table.insert(rows, W.grid(brows, 92, 112))
+    return rows
+end
+
 function MirrorWindow:detailRows()
     local on = {}
     for _, n in ipairs(self.look.details) do on[n] = true end
@@ -358,6 +420,7 @@ function MirrorWindow:rebuild()
         hair = function() return self:styleRows(female, false) end,
         beard = function() return self:styleRows(female, true) end,
         colour = function() return self:colourRows() end,
+        kit = function() return self:kitRows() end,
         face = function() return self:faceRows() end,
         details = function() return self:detailRows() end,
         body = function() return self:bodyRows() end,

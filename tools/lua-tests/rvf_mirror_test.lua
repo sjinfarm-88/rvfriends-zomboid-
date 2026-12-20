@@ -78,7 +78,8 @@ function getScriptManager() return { getModelScript = function() return nil end 
 ScriptManager = { instance = { getItem = function() return nil end } }
 function getTexture() return nil end
 function instanceItem(id)
-    local visual = { setBaseTexture = function(s, t) s.base = t end, setTextureChoice = function(s, t) s.choice = t end }
+    local visual = { setBaseTexture = function(s, t) s.base = t end, setTextureChoice = function(s, t) s.choice = t end,
+        setTint = function(s, c) s.tint = c end }
     return { id = id, getVisual = function() return visual end, getBodyLocation = function() return "spn:" .. id end, getFullType = function() return id end }
 end
 
@@ -94,13 +95,19 @@ local function newDesc()
     function hv:setBeardColor(c) self.beardColour = c end
     function hv:getHairColor() return self.colour end
     function hv:setForceModel(m) self.force = m end
+    function hv:getSkinTextureIndex() return 2 end
     function d:getHumanVisual() return hv end
     function d:getWornItems()
-        return { clear = function() d.worn = {} end, size = function() return #d.worn end, get = function(_, i) return d.worn[i + 1] end }
+        return { clear = function() d.worn = {} end, size = function() return #d.worn end, get = function(_, i) return d.worn[i + 1] end,
+            getItemByIndex = function(_, i) return d.worn[i + 1] and d.worn[i + 1].item end,
+            remove = function(_, item) d:removeWornItem(item) end }
     end
     function d:setWornItem(loc, item)
         for i, w in ipairs(d.worn) do if w.loc == loc then table.remove(d.worn, i) break end end
         table.insert(d.worn, { loc = loc, item = item, getLocation = function(s) return s.loc end, getItem = function(s) return s.item end })
+    end
+    function d:removeWornItem(item)
+        for i, w in ipairs(d.worn) do if w.item == item then table.remove(d.worn, i) break end end
     end
     function d:getCommonHairColor() return G.list({ ImmutableColor.new(0.2, 0.1, 0.05) }) end
     return d
@@ -140,6 +147,8 @@ function player:getInventory()
     return {
         contains = function(_, t) for _, i in ipairs(items) do if i.type == t then return true end end return false end,
         containsEvalRecurse = function(_, f) for _, i in ipairs(items) do if f(i) then return true end end return false end,
+        AddItem = function(_, item) G.count("wornKit"); return item end,
+        Remove = function() end,
     }
 end
 local function tool(t, tag)
@@ -148,6 +157,10 @@ end
 G.players[1] = player
 G.cell.getGridSquare = function() return nil end
 function sendHumanVisual() G.count("sendHumanVisual") end
+function player:getHoursSurvived() return 0 end
+function player:resetModelNextFrame() end
+function player:isAlive() return true end
+BloodBodyPartType = { MAX = { index = function() return 0 end } }
 function triggerEvent(name, ...) G.fire(name, ...) end
 local sent = {}
 function sendClientCommand(_, module, command, args)
@@ -158,6 +171,7 @@ RVFBody = { Server = { setLook = function(_, look) G.bodyLook = look.body end } 
 
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(SERVER .. "RVFCreator_Server.lua")
+dofile(SERVER .. "RVFCreator_Faces.lua")
 dofile(ROOT .. "RVFCreator/MirrorWindow.lua")
 local C = RVFCreator
 local Mw = C.MirrorWindow
@@ -212,7 +226,7 @@ local w = Mw.open(player)
 G.check(w ~= nil and Mw.instance == w, "the mirror window opens")
 local ids = {}
 for _, t in ipairs(w.tabs) do ids[#ids + 1] = t.id end
-G.same(table.concat(ids, ","), "hair,beard,colour,face,details", "a man gets hair, beard, colour, face and markings (no builds without the body model)")
+G.same(table.concat(ids, ","), "hair,beard,colour,kit,face,details", "a man gets hair, beard, colour, our faces, face and markings (no builds without the body model)")
 local worn = {}
 for _, x in ipairs(preview.desc.worn) do worn[x.item:getFullType()] = true end
 G.check(worn["Base.Hoodie"] and worn["SPNCC.Freckles"], "the preview wears the player's clothes and markings")
@@ -260,6 +274,19 @@ G.check(w:changes() == nil, "after saving there is nothing left to send")
 clickTile("detail:Freckles")
 w:onMouseDown(b.reset.x + 2, b.reset.y + 2)
 G.check(w:changes() == nil, "Start over goes back to the current look")
+tr = tabRect("kit")
+w:onMouseDown(tr.x + 2, tr.y + 2)
+clickTile("kitface:3")
+local base
+for _, x in ipairs(preview.desc.worn) do if x.item:getFullType() == "RVFCreator.RVFFace_Base_M" then base = x.item:getVisual().base end end
+G.same(base, 12, "our face 3 on skin tone 3 shows texture 12 on the preview")
+change = w:changes()
+G.check(change and change.faceKit and change.faceKit.face == 3 and change.faceKit.brows == 1, "picking our face sends it with default brows")
+now = now + 5000
+w:onMouseDown(b.save.x + 2, b.save.y + 2)
+G.same(sent[#sent].command, "mirror", "Keep sends our face to the server")
+G.check(md.RVFFace and md.RVFFace.face == 3, "the server stores our face on the player")
+G.same(G.calls.wornKit, 4, "the server dresses base, both eyes and brows")
 w:onMouseDown(b.cancel.x + 2, b.cancel.y + 2)
 G.check(Mw.instance == nil, "Close closes it")
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the window")

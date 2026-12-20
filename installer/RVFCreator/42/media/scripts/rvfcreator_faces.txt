@@ -1,0 +1,82 @@
+module RVFCreator
+{
+    item RVFFace_Base_M
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Base_M,
+        BodyLocation = rvfcreator:facebase,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_EyeL_M
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_EyeL_M,
+        BodyLocation = rvfcreator:eyel,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_EyeR_M
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_EyeR_M,
+        BodyLocation = rvfcreator:eyer,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Brows_M
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Brows_M,
+        BodyLocation = rvfcreator:brows,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Base_F
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Base_F,
+        BodyLocation = rvfcreator:facebase,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_EyeL_F
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_EyeL_F,
+        BodyLocation = rvfcreator:eyel,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_EyeR_F
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_EyeR_F,
+        BodyLocation = rvfcreator:eyer,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Brows_F
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Brows_F,
+        BodyLocation = rvfcreator:brows,
+        Weight = 0,
+        hidden = true,
+    }
+}
