@@ -9,11 +9,13 @@ function getItem(name) return { getNormalTexture = function() return getTexture(
 function instanceof(o, class) return type(o) == "table" and o.is and o.is[class] == true end
 Keyboard = { KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2 }
 local files = {}
-function getFileWriter(name)
+local store = {}
+function getModStorage() return store end
+function store.writer(_, name)
     local parts = {}
     return { write = function(_, t) parts[#parts + 1] = t end, close = function() files[name] = table.concat(parts) end }
 end
-function getFileReader(name)
+function store.reader(_, name)
     local text = files[name]
     if not text then return nil end
     local at = 1

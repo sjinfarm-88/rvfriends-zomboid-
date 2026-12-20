@@ -12,10 +12,6 @@ R.MenuClass = Menu
 local PER_RING = 8
 local SLOTS_OF = { [4] = { 1, 2, 3, 4 }, [8] = { 1, 3, 5, 7, 2, 4, 6, 8 } }
 local OPEN_MS = 120
-local LABEL_GAP = 14
-local LABEL_WIDTH = 210
-local SEARCH_WIDTH = 230
-local SEARCH_GAP = 46
 local WALK_AWAY = 2
 local TOAST_MS = 2200
 
@@ -58,19 +54,28 @@ function Menu:new(player, page, cx, cy, holdKey)
     o.holdKey = holdKey
     o.clickMode = holdKey == nil
     o.openedAt = now()
-    local scale = math.max(1, getTextManager():getFontHeight(UIFont.Small) / 15)
+    local scale = math.max(1, getTextManager():getFontHeight(UIFont.Small) / 15) * (R.options.size or 160) / 100
+    scale = math.min(scale, (math.min(w, h) / 2 - 60) / 215)
+    o.scale = scale
+    o.font = scale >= 1.3 and UIFont.Medium or UIFont.Small
+    o.bigFont = scale >= 1.3 and UIFont.Large or UIFont.Medium
     o.inner = math.floor(62 * scale)
     o.outer = math.floor(150 * scale)
-    local reach = o.outer + LABEL_GAP + LABEL_WIDTH * 0.5
+    o.labelGap = math.floor(14 * scale)
+    o.labelWidth = math.floor(220 * scale)
+    o.searchGap = math.floor(40 * scale) + getTextManager():getFontHeight(o.font)
+    local reach = o.outer + o.labelGap + o.labelWidth * 0.5
     o.cx = math.max(reach, math.min(w - reach, (cx or (x + w / 2)) - x))
-    o.cy = math.max(o.outer + 40, math.min(h - o.outer - SEARCH_GAP - 40, (cy or (y + h / 2)) - y))
+    o.cy = math.max(o.outer + 40, math.min(h - o.outer - o.searchGap - 40, (cy or (y + h / 2)) - y))
     o.startX, o.startY = player:getX(), player:getY()
     return o
 end
 
 function Menu:addSearch()
-    local fontH = getTextManager():getFontHeight(UIFont.Small)
-    local box = ISTextEntryBox:new("", self.cx - SEARCH_WIDTH / 2, self.cy + self.outer + SEARCH_GAP, SEARCH_WIDTH, fontH + 8)
+    local fontH = getTextManager():getFontHeight(self.font)
+    local width = math.floor(240 * self.scale)
+    local box = ISTextEntryBox:new("", self.cx - width / 2, self.cy + self.outer + self.searchGap, width, fontH + 8)
+    box.font = self.font
     box:initialise()
     box:instantiate()
     box:setClearButton(false)
@@ -198,8 +203,8 @@ local function lines(text, width, font, most)
 end
 
 function Menu:label(entry, angle, r, hot, c, number)
-    local font = UIFont.Small
-    local text = fit(number .. "  " .. tostring(entry.name), LABEL_WIDTH, font)
+    local font = self.font
+    local text = fit(number .. "  " .. tostring(entry.name), self.labelWidth, font)
     local tw = getTextManager():MeasureStringX(font, text)
     local th = getTextManager():getFontHeight(font)
     local x, y = point(self.cx, self.cy, r, angle)
@@ -240,7 +245,7 @@ function Menu:icon(entry, angle, r)
     local tex = entry.icon
     if type(tex) == "string" then tex = getTexture(tex) end
     if not tex then return false end
-    local size = math.min(36, (self.outer - self.inner) * 0.42)
+    local size = math.min(36 * self.scale, (self.outer - self.inner) * 0.42)
     local x, y = point(self.cx, self.cy, r, angle)
     self:drawTextureScaledAspect(tex, x - size / 2, y - size / 2, size, size, entry.enabled and 1 or 0.4, 1, 1, 1)
     return true
@@ -258,9 +263,9 @@ function Menu:showTip(entry)
         tip:setVisible(true)
         tip:addToUIManager()
         tip.followMouse = false
-        local x = self:getAbsoluteX() + self.cx + self.outer + LABEL_GAP + LABEL_WIDTH + 20
+        local x = self:getAbsoluteX() + self.cx + self.outer + self.labelGap + self.labelWidth + 20
         if x + (tip:getWidth() or 300) > getCore():getScreenWidth() then
-            x = self:getAbsoluteX() + self.cx - self.outer - LABEL_GAP - LABEL_WIDTH - 20 - (tip:getWidth() or 300)
+            x = self:getAbsoluteX() + self.cx - self.outer - self.labelGap - self.labelWidth - 20 - (tip:getWidth() or 300)
         end
         tip:setDesiredPosition(x, self:getAbsoluteY() + self.cy - self.outer)
     end
@@ -290,23 +295,29 @@ function Menu:render()
         self:wedge(a0, a1, outer - 3, outer, isHot and c.text or c.accent, (isHot and 0.9 or (entry.children and 0.55 or 0.18)) * fade)
         if entry.children or entry.more then self:arrow(mid, outer, isHot and c.accent or c.dim, 0.9 * fade) end
         if not self:icon(entry, mid, (inner + outer) / 2) then
-            local short = fit(entry.name, (outer - inner) * 0.9, UIFont.Small)
-            local tw = getTextManager():MeasureStringX(UIFont.Small, short)
-            local x, y = point(self.cx, self.cy, (inner + outer) / 2, mid)
+            local r = (inner + outer) / 2
+            local room = math.min(outer - inner, 2 * r * math.sin(step / 2)) * 0.9
+            local rows = lines(entry.name, room, self.font, 3)
+            local fh = getTextManager():getFontHeight(self.font)
+            local x, y = point(self.cx, self.cy, r, mid)
+            y = y - #rows * fh / 2
             local tc = isHot and c.panel or (entry.enabled and c.dim or c.faint)
-            self:drawText(short, x - tw / 2, y - getTextManager():getFontHeight(UIFont.Small) / 2, tc.r, tc.g, tc.b, fade, UIFont.Small)
+            for _, row in ipairs(rows) do
+                self:drawTextCentre(row, x, y, tc.r, tc.g, tc.b, fade, self.font)
+                y = y + fh
+            end
         end
-        self:label(entry, mid, outer + LABEL_GAP, isHot, c, i)
+        self:label(entry, mid, outer + self.labelGap, isHot, c, i)
     end
 
     self:disk(inner - 5, c.panel, 0.94 * fade)
     self:wedge(0, 2 * math.pi, inner - 7, inner - 5, c.accent, 0.6 * fade)
     local page = self:top()
-    local small = getTextManager():getFontHeight(UIFont.Small)
+    local small = getTextManager():getFontHeight(self.font)
     local width = (inner - 10) * 1.7
     local hotEntry = hot and ring[hot] or nil
-    local title = fit((hotEntry and hotEntry.path) or page.title or "", width, UIFont.Small)
-    self:drawTextCentre(title, self.cx, self.cy - inner * 0.62, c.dim.r, c.dim.g, c.dim.b, fade, UIFont.Small)
+    local title = fit((hotEntry and hotEntry.path) or page.title or "", width, self.font)
+    self:drawTextCentre(title, self.cx, self.cy - inner * 0.62, c.dim.r, c.dim.g, c.dim.b, fade, self.font)
     local center = hotEntry and hotEntry.name or (#ring == 0 and getText(page.search and "IGUI_RVFRadial_NoMatch" or "IGUI_RVFRadial_Nothing"))
     local picture = not center and #self.stack == 1 and self.root.picture
     if picture then
@@ -314,7 +325,7 @@ function Menu:render()
         self:drawTextureScaledAspect(picture, self.cx - size / 2, self.cy - size / 2, size, size, fade, 1, 1, 1)
     end
     if center then
-        local font = UIFont.Medium
+        local font = self.bigFont
         local rows = lines(center, width, font, 2)
         local mh = getTextManager():getFontHeight(font)
         local y = self.cy - (#rows * mh) / 2
@@ -325,17 +336,17 @@ function Menu:render()
     end
     local hint = #self.stack > 1 and getText("IGUI_RVFRadial_Back") or getText("IGUI_RVFRadial_Close")
     if not hot then
-        self:drawTextCentre(hint, self.cx, self.cy + inner * 0.62 - small, c.accent.r, c.accent.g, c.accent.b, fade, UIFont.Small)
+        self:drawTextCentre(hint, self.cx, self.cy + inner * 0.62 - small, c.accent.r, c.accent.g, c.accent.b, fade, self.font)
     end
     if self.searchBox and self.searchBox:getInternalText() == "" and not self.searchBox:isFocused() then
-        self:drawTextCentre(getText("IGUI_RVFRadial_Search"), self.cx, self.cy + self.outer + SEARCH_GAP + 4, c.dim.r, c.dim.g, c.dim.b, fade, UIFont.Small)
+        self:drawTextCentre(getText("IGUI_RVFRadial_Search"), self.cx, self.cy + self.outer + self.searchGap + 4, c.dim.r, c.dim.g, c.dim.b, fade, self.font)
     end
     if self.toastText and now() < self.toastUntil then
-        local tw = getTextManager():MeasureStringX(UIFont.Small, self.toastText)
-        local th = getTextManager():getFontHeight(UIFont.Small)
-        local ty = self.cy - outer - LABEL_GAP - th * 3
+        local tw = getTextManager():MeasureStringX(self.font, self.toastText)
+        local th = getTextManager():getFontHeight(self.font)
+        local ty = self.cy - outer - self.labelGap - th * 3
         self:drawRect(self.cx - tw / 2 - 8, ty - 3, tw + 16, th + 6, 0.9, c.accent.r, c.accent.g, c.accent.b)
-        self:drawTextCentre(self.toastText, self.cx, ty, c.panel.r, c.panel.g, c.panel.b, 1, UIFont.Small)
+        self:drawTextCentre(self.toastText, self.cx, ty, c.panel.r, c.panel.g, c.panel.b, 1, self.font)
     end
     self:showTip(hotEntry)
 end

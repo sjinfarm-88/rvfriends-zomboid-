@@ -11,6 +11,7 @@ R.options = {
     rightClickFreeCursor = false,
     rightClickIsometric = false,
     closeWhenMoving = true,
+    size = 160,
     holdMs = 220,
 }
 
@@ -48,6 +49,7 @@ local function readOptions()
         if o and o.getValue then return o:getValue() end
     end
     R.options.key = value("key") or R.options.key
+    R.options.size = tonumber(value("size")) or R.options.size
     for _, id in ipairs({ "rightClickCrosshair", "gunsAim", "rightClickFreeCursor", "rightClickIsometric", "closeWhenMoving" }) do
         local v = value(id)
         if v ~= nil then R.options[id] = v == true end
@@ -58,6 +60,7 @@ R.readOptions = readOptions
 if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFRadial", "RVF Radial")
     opts:addKeyBind("key", "Radial menu (hold, flick, let go; or tap and click)", Keyboard.KEY_CAPITAL)
+    opts:addSlider("size", "Radial size (%)", 100, 250, 10, 160)
     opts:addTickBox("rightClickCrosshair", "Right click opens the radial in first and third person", false)
     opts:addTickBox("gunsAim", "With a gun in hand, right click aims instead", true)
     opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", false)

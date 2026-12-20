@@ -15,10 +15,18 @@ local function key(kind, name)
     return clean(kind) .. "\t" .. clean(name)
 end
 
+local function storage()
+    if not getModStorage then return nil end
+    local ok, store = pcall(getModStorage)
+    return ok and store or nil
+end
+
 function Learn.load()
     if Learn.loaded then return end
     Learn.loaded = true
-    local ok, reader = pcall(getFileReader, FILE, false)
+    local store = storage()
+    if not store then return end
+    local ok, reader = pcall(store.reader, store, FILE)
     if not ok or not reader then return end
     while true do
         local line = reader:readLine()
@@ -34,7 +42,9 @@ function Learn.load()
 end
 
 function Learn.save()
-    local ok, writer = pcall(getFileWriter, FILE, true, false)
+    local store = storage()
+    if not store then return end
+    local ok, writer = pcall(store.writer, store, FILE)
     if not ok or not writer then return end
     local keys = {}
     for k in pairs(Learn.counts) do keys[k] = true end

@@ -6,6 +6,7 @@
   - A search box under the ring: click it and type to find any action of the whole right-click menu, Enter runs the first match
   - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
   - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
+  - Bigger: a size slider in Options, Mods, RVF Radial (100 to 250%, starts at 160%), larger text, and slice names wrap onto up to three lines instead of being cut off
   - Fixed: the game's own right-click menu right after the radial closed could still pop up
 2026.12.20.21  Our three gun mods are one: RVF Marz
   - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
