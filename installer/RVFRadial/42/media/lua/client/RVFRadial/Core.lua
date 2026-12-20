@@ -2,7 +2,7 @@ RVFRadial = RVFRadial or {}
 local R = RVFRadial
 if R.addProvider then return end
 
-R.version = "1.1.0"
+R.version = "1.1.1"
 R.providers = {}
 R.options = {
     key = Keyboard.KEY_CAPITAL,

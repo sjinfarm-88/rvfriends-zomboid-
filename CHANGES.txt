@@ -1,4 +1,4 @@
-2026.12.20.26  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
+2026.12.20.28  RVF UI: bigger text on big screens, movable moodles, a livelier XP bar
   - On screens 1440 pixels tall or more our screens and HUD use larger text and rows by themselves. Options > Mods > RVF UI > RVF UI text size picks Small, Medium or Large yourself
   - The Tab inventory gives your character a wider space so the arms are no longer cut off, and its panels are solid, so nothing shows through them
   - Our HUD pieces (moodles, status, XP, wounds) hide while the inventory screen is open
@@ -11,6 +11,23 @@
   - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
   - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
   - RVF UI saves its settings through the game's own mod storage (42.23 logged a warning for the old way). Your saved places and choices are still read the first time
+2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
+  - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
+  - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open
+  - It learns: what you pick most moves to the top for that kind of thing, and an action you pick 3 times from "Everything here" joins the first ring
+  - Shift+click pins an action to the top, Shift+right click hides it into a "Hidden" slice (Shift+right click there brings it back)
+  - A search box under the ring: click it and type to find any action of the whole right-click menu, Enter runs the first match
+  - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
+  - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
+  - Bigger: a size slider in Options, Mods, RVF Radial (100 to 250%, starts at 160%), larger text, and slice names wrap onto up to three lines instead of being cut off
+  - Fixed: the game's own right-click menu right after the radial closed could still pop up
+2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
+  - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
+  - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring
+2026.12.20.23  Fallout rifles take muzzle devices, foregrips, bipods, lights and lasers
+  - The Fallout guns and the Service Rifle take muzzle devices: each takes its calibre's muzzle mount and the compensators, brakes, flash hiders and suppressors Guns of Marz and Guns of Tien fit on the Marz gun of the same calibre (revolvers and the light machine gun take no suppressor). They sit at the front of the barrel
+  - Five Fallout rifles (AK-112, R91, Service Rifle, FN FAL, XL70E3) and the Service Rifle take the Guns of Marz bottom, left and right rails, and on them its foregrips, bipods, weapon lights and lasers, sitting on each gun's handguard. A foregrip puts your hand on it as on a Marz rifle, a bipod rests on walls, and Guns of Tien's laser beam and battery work on them too
+  - The Fallout sniper rifle takes the bottom rail and a bipod
 2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
   - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
   - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open

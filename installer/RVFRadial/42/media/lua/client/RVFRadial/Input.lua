@@ -44,24 +44,26 @@ function Input.crosshairTarget(player)
     return { viewpoint = true, square = player:getCurrentSquare(), ground = true }
 end
 
-local PICKS = { "PickDoor", "PickWindow", "PickWindowFrame", "PickThumpable", "PickHoppable", "PickTree", "PickCorpse" }
+local PICKS = { "PickWindow", "PickWindowFrame", "PickThumpable", "PickHoppable", "PickTree", "PickCorpse" }
+
+local function pickAt(picker, x, y)
+    local ok, found = pcall(picker.PickDoor, picker, x, y, true)
+    if ok and found then return found end
+    for _, name in ipairs(PICKS) do
+        ok, found = pcall(picker[name], picker, x, y)
+        if ok and found then return found end
+    end
+    ok, found = pcall(picker.PickVehicle, picker, x, y)
+    if ok and found then return found end
+    return nil
+end
 
 function Input.mouseTarget(player, object, x, y)
     local inView = viewOn()
     x, y = x or getMouseX(), y or getMouseY()
     local picker = IsoObjectPicker.Instance
     if not object and picker then
-        for _, name in ipairs(PICKS) do
-            local ok, found = pcall(picker[name], picker, x, y, true)
-            if ok and found then
-                object = found
-                break
-            end
-        end
-        if not object then
-            local ok, vehicle = pcall(picker.PickVehicle, picker, x, y)
-            if ok and vehicle then object = vehicle end
-        end
+        object = pickAt(picker, x, y)
     end
     local square = squareOf(object)
     if not square then
