@@ -2,7 +2,6 @@ RVFUI = RVFUI or {}
 local UI = RVFUI
 if UI.registerTab then return end
 
-UI.version = "1.0.0"
 UI.tabs = {}
 UI.byId = {}
 UI.listeners = {}
@@ -101,7 +100,7 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, takeOverSkillsKey = true, takeOverHealthKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
                 hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1, hudOpacity = 100 }
 UI.onOptionsApplied = {}
 
@@ -117,6 +116,8 @@ local function readOptions()
     local key = opts:getOption("windowKey")
     if key and key.getValue then UI.options.windowKey = key:getValue() end
     tick(opts, "takeOverInventoryKey")
+    tick(opts, "takeOverSkillsKey")
+    tick(opts, "takeOverHealthKey")
     tick(opts, "hudBars")
     tick(opts, "hudMoodles")
     tick(opts, "hudXP")
@@ -147,11 +148,13 @@ if PZAPI and PZAPI.ModOptions then
     local size = opts:addComboBox("textSize", "RVF UI text size (Auto picks larger text on screens 1300 pixels tall or more)")
     for i, name in ipairs({ "Auto (larger on big screens)", "Small", "Medium", "Large" }) do size:addItem(name, i == 1) end
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
+    opts:addTickBox("takeOverSkillsKey", "Skills key and the Skills icon open the RVF Skills tab (first and third person; off leaves them to Viewpoint - Interface)", true)
+    opts:addTickBox("takeOverHealthKey", "Health key and the Health icon open the RVF Health tab (first and third person; off leaves them to Viewpoint - Interface)", true)
     opts:addSlider("hudOpacity", "RVF HUD opacity (status, moodles, XP, wounds; each one also has Look on its right-click menu)", 20, 100, 5, 100)
     opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
     opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)
     opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
-    opts:addTickBox("hudWounds", "RVF wound outline (shows while a wound needs care; click it for the Body tab)", true)
+    opts:addTickBox("hudWounds", "RVF wound outline (shows while a wound needs care; click it for the Health tab)", true)
     opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
     opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
     opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)

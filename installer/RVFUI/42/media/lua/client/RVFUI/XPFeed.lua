@@ -37,13 +37,13 @@ local SKILL_ITEMS = {
     Spear = "Base.SpearShort", Maintenance = "Base.DuctTape", SmallBlade = "Base.KitchenKnife", LongBlade = "Base.Machete",
     SmallBlunt = "Base.Hammer", Tailoring = "Base.Needle", Tracking = "Base.Glasses", Husbandry = "Base.Rope",
     FlintKnapping = "Base.FlintKnife", Masonry = "Base.ClayBrick", Pottery = "Base.Clay", Carving = "Base.Saw",
-    Butchering = "Base.MeatCleaver", Mining = "Base.PickAxe",
+    Butchering = "Base.MeatCleaver", Sneak = "Base.Hat_BalaclavaFull", Glassmaking = "Base.GlassBlowingPipe",
 }
 local CATEGORY_COLOURS = {
     Combat = { r = 0.86, g = 0.36, b = 0.30 }, Firearm = { r = 0.90, g = 0.66, b = 0.25 },
     Crafting = { r = 0.42, g = 0.62, b = 0.90 }, Survivalist = { r = 0.45, g = 0.78, b = 0.42 },
-    Agility = { r = 0.70, g = 0.55, b = 0.92 }, Passiv = { r = 0.92, g = 0.80, b = 0.35 },
-    Farming = { r = 0.62, g = 0.80, b = 0.30 }, Genetics = { r = 0.55, g = 0.85, b = 0.80 },
+    PhysicalCategory = { r = 0.70, g = 0.55, b = 0.92 }, FarmingCategory = { r = 0.62, g = 0.80, b = 0.30 },
+    Genetics = { r = 0.55, g = 0.85, b = 0.80 },
 }
 
 local function clamp(v) return math.max(0, math.min(1, v)) end

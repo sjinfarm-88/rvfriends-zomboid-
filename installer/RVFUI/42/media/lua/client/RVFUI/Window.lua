@@ -186,11 +186,13 @@ function Window:isKeyConsumed(key)
 end
 
 function Window:onKeyRelease(key)
+    local def, panel = self:activePanel()
     if key == Keyboard.KEY_ESCAPE then
-        self:close()
+        if not (panel and UI.call(def, "consumesKey", panel, key) == true and UI.call(def, "keyPressed", panel, key) == true) then
+            self:close()
+        end
         return
     end
-    local def, panel = self:activePanel()
     if panel and self:mouseInside() then UI.call(def, "keyPressed", panel, key) end
 end
 

@@ -3,14 +3,46 @@ require "RVFUI/Core"
 local UI = RVFUI
 if UI.Bridge then return end
 
-local Bridge = { registered = {}, savedInventory = nil }
+local Bridge = { registered = {}, savedInventory = nil, savedTabs = {}, takenIds = {} }
 UI.Bridge = Bridge
 
 local REFRESH_MS = 250
 local BLOCKED = { "onMouseDown", "onMouseUp", "onRightMouseDown", "onMouseWheel", "onMouseDoubleClick" }
 
+local TAKES_OVER = {
+    skills = { option = "takeOverSkillsKey", key = function() return getCore():getKey(KeybindId.TOGGLE_SKILL_PANEL) end },
+    health = { option = "takeOverHealthKey", key = function() return getCore():getKey(KeybindId.TOGGLE_HEALTH_PANEL) end },
+}
+
 local function hub()
     return ViewpointUI and ViewpointUI.Hub
+end
+
+local function ourIdFor(interfaceId)
+    return Bridge.takenIds[interfaceId] or interfaceId
+end
+
+local function wrapInterface()
+    local VPUI = ViewpointUI
+    if Bridge.wrapped or not (VPUI and VPUI.Hub) then return end
+    Bridge.wrapped = true
+    local Hub = VPUI.Hub
+    local open, toggle = Hub.open, Hub.toggle
+    Hub.open = function(id, args) return open(ourIdFor(id), args) end
+    if toggle then Hub.toggle = function(id, args) return toggle(ourIdFor(id), args) end end
+    local VPScreen = VPUI.UI and VPUI.UI.VPScreen
+    if VPScreen and VPScreen.switchTo then
+        local switchTo = VPScreen.switchTo
+        VPScreen.switchTo = function(self, id, args) return switchTo(self, ourIdFor(id), args) end
+    end
+    local Legacy = VPUI.Legacy
+    if Legacy and type(Legacy.tabForKey) == "function" then
+        local tabForKey = Legacy.tabForKey
+        Legacy.tabForKey = function(key, player)
+            local tab = tabForKey(key, player)
+            return tab and ourIdFor(tab) or tab
+        end
+    end
 end
 
 local function screenBusy(screen)
@@ -60,6 +92,9 @@ local function makeInstance(def, hubId, screen)
         openMenu = function(x, y, title, actions)
             screen:openMenu(panel:getAbsoluteX() + x, panel:getAbsoluteY() + y, title, actions)
         end,
+        openAmount = screen.openAmount and function(x, y, spec)
+            screen:openAmount(panel:getAbsoluteX() + x, panel:getAbsoluteY() + y, spec)
+        end or nil,
     }
     attach(screen, inst, panel)
     yieldToScreen(screen, panel)
@@ -84,6 +119,13 @@ local function makeInstance(def, hubId, screen)
         UI.call(def, "refresh", panel)
     end
     return inst
+end
+
+local function unregister(Hub, id)
+    for i = #Hub.tabs, 1, -1 do
+        if Hub.tabs[i].id == id then table.remove(Hub.tabs, i) end
+    end
+    Hub.byId[id] = nil
 end
 
 local function hubIdFor(def)
@@ -113,15 +155,18 @@ local function register(def)
     else
         hubDef.key = def.id == "inventory" and function() return UI.options.windowKey end or nil
     end
+    local rule = TAKES_OVER[def.id]
+    if rule and UI.options[rule.option] == true then
+        local theirs = Hub.byId[def.id]
+        if theirs and not theirs.rvfriends then
+            Bridge.savedTabs[def.id] = theirs
+            unregister(Hub, def.id)
+        end
+        hubDef.key = rule.key
+        Bridge.takenIds[def.id] = id
+    end
     Hub.register(hubDef)
     Bridge.registered[def.id] = id
-end
-
-local function unregister(Hub, id)
-    for i = #Hub.tabs, 1, -1 do
-        if Hub.tabs[i].id == id then table.remove(Hub.tabs, i) end
-    end
-    Hub.byId[id] = nil
 end
 
 function Bridge.sync()
@@ -136,12 +181,26 @@ function Bridge.sync()
         end
         Bridge.registered[defId] = nil
     end
+    for interfaceId in pairs(Bridge.takenIds) do
+        local theirs = Bridge.savedTabs[interfaceId]
+        if theirs and not Hub.byId[interfaceId] then Hub.register(theirs) end
+        Bridge.takenIds[interfaceId] = nil
+    end
     for _, def in ipairs(UI.tabs) do register(def) end
+    wrapInterface()
     if Hub.reset then Hub.reset() end
 end
 
 function Bridge.hubTabFor(defId)
     return Bridge.registered[defId]
+end
+
+local function ourHubTab(hubId)
+    if hubId == nil then return false end
+    for _, id in pairs(Bridge.registered) do
+        if id == hubId then return true end
+    end
+    return false
 end
 
 UI.onTabRegistered(function(def)
@@ -176,7 +235,10 @@ Events.OnKeyPressed.Add(function(key)
     if cell and cell:getDrag(player:getPlayerNum()) ~= nil then return end
     if UI.viewpointView() then
         local Hub = hub()
-        if Hub.isOpen() then return end
+        if Hub.isOpen() and ourHubTab(Hub.activeId and Hub.activeId()) then
+            Hub.close()
+            return
+        end
         local first = UI.visibleTabs(player)[1]
         local id = first and Bridge.registered[first.id]
         if id then Hub.open(id) end

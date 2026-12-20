@@ -66,7 +66,7 @@ $OUR_JARS = @{
     'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'b140eea09c33520e84c85af28ce716f46f43d0248ad37b36fdbdc4b598ae4837'
     'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = 'aa62a9470cc459f5fb2683c1ebcfda5f650e95c84871921f7f74cc466e6c9994'
     'installer\RVFCompat\42\media\java\RVFCompat.jar' = 'e9a5c54459cffb116f3251e817aff56d883d0e21f3bf714811563d7e707c0fed'
-    'installer\RVFUI\42\media\java\client\RVFUI.jar' = 'b5d8d2609a507ff50c0df49e6bdabd1da87adedff9d40b44aefdf7996567f7f6'
+    'installer\RVFUI\42\media\java\client\RVFUI.jar' = 'fa56cc8923b687e83cd5ecb56d482bb5cddfebf45773b691d7d0e7448c8a9e55'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {

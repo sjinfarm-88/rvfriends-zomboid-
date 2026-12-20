@@ -17,22 +17,12 @@ end
 
 local function openReader(file)
     local store = storage()
-    if store then
-        local ok, reader = pcall(store.reader, store, file)
-        if ok and reader then return reader end
-    end
-    local ok, reader = pcall(getFileReader, file, false)
-    return ok and reader or nil
+    return store and store:reader(file) or nil
 end
 
 local function openWriter(file)
     local store = storage()
-    if store then
-        local ok, writer = pcall(store.writer, store, file)
-        if ok and writer then return writer end
-    end
-    local ok, writer = pcall(getFileWriter, file, true, false)
-    return ok and writer or nil
+    return store and store:writer(file) or nil
 end
 
 function Float.readLines(file)

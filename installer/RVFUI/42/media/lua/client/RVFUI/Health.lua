@@ -4,6 +4,7 @@ require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Float"
 require "RVFUI/Wounds"
+require "RVFUI/Scroll"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -190,7 +191,12 @@ function Health.needs(bp, kits, doctor)
     end
     local onlyDirty = count(kits, "bandage") == 0 and count(kits, "dirty") > 0
     if yes(function() return bp:bandaged() end) then
-        if yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
+        local inside = {}
+        if yes(function() return bp:haveGlass() end) then inside[#inside + 1] = "glass" end
+        if yes(function() return bp:haveBullet() end) then inside[#inside + 1] = "a bullet" end
+        if #inside > 0 then
+            ready("Take the bandage off first", {}, true).what = table.concat(inside, " and ") .. " inside"
+        elseif yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
             if count(kits, "bandage") > 0 then ready("Change the dirty bandage", { kits.bandage[1] }, true)
             elseif onlyDirty then lacking("Change the dirty bandage", "only dirty ones carried, wash or sterilize one first")
             else lacking("Change the dirty bandage", "no clean bandage carried") end
@@ -223,7 +229,7 @@ function Health.needs(bp, kits, doctor)
         else lacking("Splint the fracture", "needs a splint, or a plank or branch and ripped sheets") end
     end
     if yes(function() return bp:isNeedBurnWash() end) then
-        if count(kits, "burnwash") > 0 then ready("Clean the burn", { kits.burnwash[1] }, true)
+        if count(kits, "burnwash") > 0 then ready("Clean the burn", { kits.burnwash[1] })
         elseif count(kits, "bandage") + count(kits, "dirty") > 0 then lacking("Clean the burn", "needs a bandage or a clean rag, the ones carried are too small or dirty")
         else lacking("Clean the burn", "needs a bandage or a clean rag") end
     end
@@ -529,6 +535,8 @@ function Panel:render()
         y = y + self:drawCard(card, lx + 6, y, lw - 12)
     end
     self:clearStencilRect()
+    self.bar = { x = lx + lw - UI.Scroll.WIDTH - 1, y = top + 6, h = bodyH - 12, content = total, scroll = self.scroll }
+    UI.Scroll.draw(self, self.bar, self.barGrab ~= nil)
     if #self.data.cards == 0 then
         Theme.text(self, self.failed and "Your health could not be read" or "No injuries", lx + 14, top + 12, self.failed and C.warn or C.good)
     end
@@ -585,6 +593,8 @@ function Panel:onMouseWheel(del)
     self.scroll = self.scroll + del * (self.fontH + 2) * 3
     return true
 end
+
+UI.Scroll.listPanel(Panel)
 
 local nextTick = 0
 function Health.onTick()
