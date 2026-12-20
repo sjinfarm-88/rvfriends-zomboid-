@@ -1,3 +1,9 @@
+2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
+  - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
+  - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5
+  - Every piece is graded Rough to Masterwork like the elven weapons, can be tempered into a named Heirloom, and comes out in the smith's lineage look: silver and gold for high elves, bronze and green for wood elves, blackened moonsteel and pale silver for dark elves
+  - The pieces sit on the game's own armour slots, so they wear with everything else; a left piece moves to the right side from its right-click menu and keeps its grade
+  - New characters' body looks can also hold a skin choice, ready for our own skins
 2026.12.20.33  Fallout pistols and revolvers take Marz optics, lasers and lights
   - The 9mm Pistol, 10mm Pistol, Colt 6520 and 12.7mm Pistol take the optic mount of the Guns of Marz pistol they match (Beretta mount, Colt mount or heavy pistol rail) with the red dots on it, and the Marz lasers and lights under the barrel. Tien's laser beam and battery work on them
   - The Police Revolver and Hunting Revolver take the heavy pistol rail with the red dots and the PRL1 scope, as Marz's Python and 629. The Mauser, the Single Action and the 5.56 revolver stay bare, as Marz's own Single Action
