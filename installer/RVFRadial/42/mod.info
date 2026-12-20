@@ -3,5 +3,5 @@ id=RVFRadial
 description=A radial menu for the right-click actions, which often do not open with Viewpoint. Press the radial key (Caps Lock; Options > Mods > RVF Radial) and it opens on the thing Viewpoint outlines in first and third person, on the thing under the mouse otherwise, and on the vehicle menu in a car. Hold, flick the mouse to an action and let go, or tap and click. Eight slices a ring with the likeliest straight up, down, left and right, number keys 1 to 8, an order that learns your picks, Shift+click to pin, Shift+right click to hide, and a search box for the whole right-click menu. Right click is left as it is; Mod Options can make it open the radial too. The actions are the game's own right-click ones, so they work in multiplayer as before. Client side only.
 author=RVF (built by Claude)
 modversion=1.1.1
-versionMin=42.22
+versionMin=42.23
 loadModAfter=Viewpoint,ViewpointUI,ViewpointMouseRightClick,RVFUI,RVFWiperMenu

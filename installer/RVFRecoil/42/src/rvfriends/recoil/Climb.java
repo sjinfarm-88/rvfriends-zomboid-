@@ -12,6 +12,7 @@ final class Climb {
     private double kickedYaw, kickedPitch;
     private double risingYaw, risingPitch;
     private double owedYaw, owedPitch;
+    private final Paid paidYaw = new Paid(), paidPitch = new Paid();
     private double shareReturned;
     private volatile boolean moving;
 
@@ -36,8 +37,8 @@ final class Climb {
         kickedYaw = kickedPitch = 0;
         if (!(seconds >= 0 && seconds <= LONGEST_FRAME_SECONDS)) return rest();
 
-        owedYaw = paidOff(owedYaw, movedYaw);
-        owedPitch = paidOff(owedPitch, movedPitch);
+        owedYaw = paidYaw.apply(owedYaw, movedYaw);
+        owedPitch = paidPitch.apply(owedPitch, movedPitch);
 
         double risen = shareGoneAfter(seconds, RISE_SECONDS);
         double upYaw = risingYaw * risen, upPitch = risingPitch * risen;
@@ -56,6 +57,7 @@ final class Climb {
         if (!Double.isFinite(turnYaw + turnPitch + risingYaw + risingPitch + owedYaw + owedPitch)) return rest();
         if (small(risingYaw) && small(risingPitch) && small(owedYaw) && small(owedPitch)) {
             risingYaw = risingPitch = owedYaw = owedPitch = 0;
+            paidYaw.amount = paidPitch.amount = 0;
             moving = false;
         }
         return true;
@@ -63,6 +65,7 @@ final class Climb {
 
     private boolean rest() {
         kickedYaw = kickedPitch = risingYaw = risingPitch = owedYaw = owedPitch = turnYaw = turnPitch = 0;
+        paidYaw.amount = paidPitch.amount = 0;
         moving = false;
         return false;
     }
@@ -71,11 +74,24 @@ final class Climb {
         return -Math.expm1(-seconds / decaySeconds);
     }
 
-    /** What is still owed once the player has turned the view against the kick themselves. */
-    static double paidOff(double owed, double moved) {
-        if (owed > 0 && moved < 0) return Math.max(0, owed + moved);
-        if (owed < 0 && moved > 0) return Math.min(0, owed + moved);
-        return owed;
+    /** The player's own turn against the kick pays off its return; turning back the other way owes it again. */
+    static final class Paid {
+        double amount;
+
+        double apply(double owed, double moved) {
+            if (moved == 0 || !Double.isFinite(moved)) return owed;
+            if (owed != 0 && Math.signum(moved) != Math.signum(owed)) {
+                double pay = Math.copySign(Math.min(Math.abs(owed), Math.abs(moved)), owed);
+                amount += pay;
+                return owed - pay;
+            }
+            if (amount != 0 && Math.signum(moved) == Math.signum(amount)) {
+                double back = Math.copySign(Math.min(Math.abs(amount), Math.abs(moved)), amount);
+                amount -= back;
+                return owed + back;
+            }
+            return owed;
+        }
     }
 
     private static double within(double limit, double value) {

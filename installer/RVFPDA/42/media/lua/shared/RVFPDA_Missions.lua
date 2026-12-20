@@ -9,12 +9,9 @@ R.ROAD = R.ROAD or {}
 R.CAREER = R.CAREER or {}
 
 local function addRoad(id, story, place)
-    local s1 = { wait = story.wait or 24, hook = 'rvf_pick',
+    local s1 = { wait = story.wait or 24, hook = 'rvf_pick', deliver = true,
         opts = { { to = 'go', delay = 0.3 }, { to = 'no', delay = 0.5 } } }
-    if story.need then
-        s1.need = { [1] = story.need }
-        s1.deliver = true
-    end
+    if story.need then s1.need = { [1] = story.need } end
     D.STORIES[id] = {
         start = 's1', from = story.from, timeout = 'timeout', weight = story.weight or 1,
         minDay = story.minDay, maxDay = story.maxDay, stages = story.stages, hours = story.hours,

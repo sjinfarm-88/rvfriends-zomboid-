@@ -141,18 +141,21 @@ function SV.SendMarks(u)
     if p then SV.Reply(p, 'Marks', { list = SV.Marks(u) }) end
 end
 
-S.HOOKS.rvf_pick = function(u, m)
+function SV.Pick(u, m, p)
     local place = R.ROAD[m.st]
-    local p = SV.Online()[u]
-    m.vars = m.vars or {}
-    m.vars.group = 'a place I will send once you answer'
-    if not (place and p) then return end
+    if not (place and p) then return nil end
     local px, py = math.floor(p:getX()), math.floor(p:getY())
     local spot = SV.FindSpot(place, px, py)
-    if not spot then return end
-    local label = SV.Label(spot, px, py)
-    m.vars.group = label
-    jobsOf(u)[tostring(m.mid)] = { st = m.st, kind = place.kind, x = spot.x, y = spot.y, z = spot.z or 0, r = spot.r, label = label }
+    if not spot then return nil end
+    local job = { st = m.st, kind = place.kind, x = spot.x, y = spot.y, z = spot.z or 0, r = spot.r, label = SV.Label(spot, px, py) }
+    jobsOf(u)[tostring(m.mid)] = job
+    return job
+end
+
+S.HOOKS.rvf_pick = function(u, m)
+    m.vars = m.vars or {}
+    local job = SV.Pick(u, m, SV.Online()[u])
+    m.vars.group = job and job.label or 'a place I will send once you answer'
 end
 
 S.HOOKS.rvf_arm = function(u, m)
@@ -352,7 +355,14 @@ function SV.Missions()
                     SV.Process(p, u, m, job)
                 elseif not m.rvfNoPlace then
                     m.rvfNoPlace = true
-                    m.wait.at = S.Hours()
+                    local picked = SV.Pick(u, m, p)
+                    if picked then
+                        picked.armed = true
+                        SV.SendMarks(u)
+                    else
+                        log(m.st .. ': no place found, the mission ends quietly')
+                        m.wait = { to = 'no', at = S.Hours() }
+                    end
                 end
             end
         end

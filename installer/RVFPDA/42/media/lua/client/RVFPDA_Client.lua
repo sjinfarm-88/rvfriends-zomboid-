@@ -59,6 +59,7 @@ function C.DrawMarks(map)
     local api = map.mapAPI:getSymbolsAPIv2()
     for _, m in ipairs(C.marks) do
         local s = api:addTexture(m.kind == 'vehicle' and 'Target' or 'Star', m.x, m.y)
+        s:setUserDefined(false)
         s:setRGBA(0.35, 0.85, 1, 1)
         s:setAnchor(0.5, 0.5)
         s:setScale(ISMap and ISMap.SCALE or 0.666)

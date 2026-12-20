@@ -25,7 +25,7 @@ $TB_OLD_FIX_SHA256 = '4725C1E0F3871B9B4B5F5634BEF46E18D0AB3F0C0A61E12E3E494824F0
 $NRE_ITEM = '3790452346'
 $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # interactStyle counts the entries of Interface's "Interaction style" box from 1: Hold, Scroll, Vanilla.
-# Nick's Rideable Elevators' floor signs rely on its panel scan, which our NoPanelScan file switches off.
+# Nick's Rideable Elevators' floor signs rely on its panel scan, which RVFFixes switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 # options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
@@ -792,22 +792,11 @@ else {
     else { Ok "True Ballistics: still has our earlier fix inside and there is no original to put back, so it was left as it is (it works the same with the add-on)" }
 }
 
-# Under Viewpoint, the elevators' panel scan shows as two white dots and costs about 7 ms per update indoors.
-$nreDir = Mod-Dir $NRE_ITEM "Nick's Rideable Elevators"
+# The elevators' panel-scan switch lives in RVFFixes now; an older setup put a copy inside Nick's Rideable Elevators.
+$nreDir = Item-Dir $NRE_ITEM
 if ($nreDir) {
-    $luaDir = Join-Path $nreDir 'mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
-    $dst = Join-Path $luaDir $NRE_PATCH
-    $src = Join-Path $PSScriptRoot $NRE_PATCH
-    $scan = Join-Path $luaDir 'NRE_Scan.lua'
-    if (-not (Test-Path -LiteralPath $src)) { Fail-Missing $NRE_PATCH }
-    $inPlace = (Test-Path -LiteralPath $dst) -and ((Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $src).Hash)
-    if (-not (Test-Path -LiteralPath $scan) -or -not (Select-String -LiteralPath $scan -SimpleMatch 'Scan.suspended' -Quiet)) { Warn "Nick's Rideable Elevators has changed, so its panel-scan fix $(if ($inPlace) { 'may no longer work' } else { 'was skipped' }). Tell Trevor." }
-    elseif ($inPlace) { Ok "Elevators panel-scan fix already in place" }
-    else {
-        Backup-Once $dst
-        Copy-Item -LiteralPath $src -Destination $dst -Force
-        Ok "Elevators panel-scan fix added (no white dots, less lag indoors)"
-    }
+    $oldCopy = Join-Path $nreDir "mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators\$NRE_PATCH"
+    if (Test-Path -LiteralPath ($oldCopy + $NONE)) { Restore-One $oldCopy }
 }
 
 Step "Step 5 of 7: clothing images Viewpoint 0.1.7 can't read (can take a minute)" 'fixes'
