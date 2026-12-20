@@ -7,7 +7,7 @@ function getText(key, a) return a and (key .. ":" .. tostring(a)) or key end
 function getTexture(path) return { path = path, is = { Texture = true } } end
 function getItem(name) return { getNormalTexture = function() return getTexture(name) end } end
 function instanceof(o, class) return type(o) == "table" and o.is and o.is[class] == true end
-Keyboard = { KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2 }
+Keyboard = { KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_0 = 11 }
 local files = {}
 local store = {}
 function getModStorage() return store end
@@ -204,6 +204,7 @@ function ISUIElement:removeFromUIManager() self.inUI = false end
 function ISUIElement:setVisible(v) self.visibleNow = v end
 function ISUIElement:isVisible() return self.visibleNow end
 function ISUIElement:setAlwaysOnTop() end
+function ISUIElement:setWantKeyEvents(want) self.wantKeys = want end
 function ISUIElement:getMouseX() return mouse.x - self.x end
 function ISUIElement:getMouseY() return mouse.y - self.y end
 function ISUIElement:getAbsoluteX() return self.x end
@@ -420,8 +421,8 @@ for i = 1, 3 do R.Learn.used(kind, "Turn On Stove") end
 local learned = R.Gather.page(player, { viewpoint = true, object = door, square = square })
 local learnedNames = {}
 for _, e in ipairs(learned.items) do learnedNames[#learnedNames + 1] = e.name end
-G.same(table.concat(learnedNames, " | "), "Turn On Stove | Close Door | Lock Door | IGUI_RVFRadial_Everything",
-    "an action picked three times from Everything here moves to the top of the first ring")
+G.same(table.concat(learnedNames, " | "), "Close Door | Lock Door | Turn On Stove | IGUI_RVFRadial_Everything",
+    "an action picked three times from Everything here fills a free slot, and nothing already there moves")
 R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
 G.same(R.Learn.count(kind, "Turn On Stove"), 3, "what was learned is saved to a file and read back")
 
@@ -433,7 +434,7 @@ shiftDown = true
 menu:onMouseDown()
 shiftDown = false
 G.same(R.current, menu, "shift+click pins instead of acting")
-G.same(menu:ring()[1].name, "Close Door", "a pinned action goes first")
+G.same(menu:ring()[1].name, "Lock Door", "a pinned action goes first")
 G.same(menu.toastText, "IGUI_RVFRadial_Pinned", "and the radial says so")
 mouse.x, mouse.y = 960 + 200, 540
 menu:render()
@@ -442,10 +443,10 @@ menu:onRightMouseDown()
 shiftDown = false
 local afterHide = {}
 for _, e in ipairs(menu:ring()) do afterHide[#afterHide + 1] = e.name end
-G.same(table.concat(afterHide, " | "), "Close Door | Lock Door | IGUI_RVFRadial_Everything | IGUI_RVFRadial_Hidden:1",
+G.same(table.concat(afterHide, " | "), "Lock Door | Turn On Stove | IGUI_RVFRadial_Everything | IGUI_RVFRadial_Hidden:1",
     "shift+right click hides an action and a Hidden slice keeps it")
 menu:activate(4)
-G.same(menu:ring()[1].name, "Turn On Stove", "the Hidden slice lists it")
+G.same(menu:ring()[1].name, "Close Door", "the Hidden slice lists it")
 mouse.x, mouse.y = 960, 540 - 200
 menu:render()
 shiftDown = true
@@ -520,7 +521,8 @@ G.fire("OnKeyStartPressed", 58)
 R.close()
 clock = 7300
 ISObjectClickHandler.doRClick(door, 960, 540)
-G.same(clicks, 0, "a right-click menu right after the radial closes stays shut")
+G.same(clicks, 1, "a radial opened by its key leaves the next right click to the game")
+clicks = 0
 VFA_VpView, VFA_VpMouse = true, false
 clock = 8000
 G.fire("OnRightMouseDown", 960, 540)
@@ -566,5 +568,86 @@ clock = 20000
 G.fire("OnRightMouseDown", 960, 540)
 G.check(R.current ~= nil, "a melee weapon in hand still gets the radial")
 R.close()
+
+
+local qcMenu = R.show(player, R.Gather.page(player, { viewpoint = true, object = door, square = square }), 960, 540, 58)
+keysDown[58] = true
+G.check(qcMenu.wantKeys and qcMenu:isKeyConsumed(Keyboard.KEY_ESCAPE), "the radial claims Esc, so the pause menu does not open behind it")
+G.check(not qcMenu:isKeyConsumed(17), "walking keys still reach the game")
+qcMenu:onKeyPress(58)
+G.same(R.current, qcMenu, "the key press that opened it does not close it")
+keysDown[58] = false
+qcMenu:update()
+qcMenu:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.check(R.current == nil, "Esc closes it on release")
+G.fire("OnKeyStartPressed", 58)
+G.check(R.current == nil, "and the same key event does not open it again straight away")
+
+local oldGround, oldPick = ViewpointGround, ISSearchManager
+ViewpointGround = { harvest = function() return { why = "nothing on the square" } end }
+local searching = false
+ISSearchManager = { getManager = function() return { isSearchMode = false, toggleSearchMode = function() searching = not searching end } end }
+ISSitOnGround = { new = function(_, p) return { sit = p } end }
+local queued = {}
+ISTimedActionQueue = { add = function(a) queued[#queued + 1] = a end }
+player.isSitOnGround = function() return false end
+local walked = nil
+luautils = luautils or {}
+luautils.walk = function(p, sq) walked = sq end
+local far = setmetatable({}, { __index = square })
+ui:hideAndChildren()
+local ground = R.Gather.page(player, { viewpoint = true, square = far, ground = true })
+local groundNames = {}
+for _, e in ipairs(ground.items) do groundNames[#groundNames + 1] = e.name end
+G.same(ground.title, "IGUI_RVFRadial_Ground", "bare ground is titled Ground, not Gardening")
+G.same(table.concat(groundNames, " | "), "ContextMenu_Walk_to | ContextMenu_SitGround | IGUI_RVFRadial_SearchOn | IGUI_RVFRadial_Everything",
+    "it holds a few real actions and the rest under Everything here")
+R.Gather.run(ground.items[1], ground, player)
+G.same(walked, far, "Walk to walks there")
+R.Gather.run(ground.items[2], ground, player)
+G.check(queued[1] and queued[1].sit == player, "Sit on ground queues the game's own sit action")
+R.Gather.run(ground.items[3], ground, player)
+G.check(searching, "Search for items turns on the game's search mode")
+ViewpointGround, ISSearchManager = oldGround, oldPick
+
+local rawPage = { title = "Raw", items = {}, kind = "Raw", raw = true }
+for i = 1, 3 do rawPage.items[i] = { name = "R" .. i, enabled = true, run = function() ran[#ran + 1] = "raw" end } end
+local ranBefore = #ran
+clock = clock + 1000
+keysDown[58] = true
+local rawMenu = R.show(player, rawPage, 960, 540, 58)
+mouse.x, mouse.y = 960, 540 - 200
+rawMenu:render()
+clock = clock + 400
+keysDown[58] = false
+rawMenu:update()
+G.check(R.current == rawMenu and #ran == ranBefore, "letting go over a raw game menu picks nothing; it stays open for a click")
+R.close()
+
+local tenPage = { title = "Ten", items = {}, kind = "Ten" }
+for i = 1, 10 do tenPage.items[i] = { name = "T" .. i, enabled = true, run = function() end } end
+local tenMenu = R.show(player, tenPage, 960, 540, nil)
+tenMenu:nextPage(1)
+local second = {}
+for _, e in ipairs(tenMenu:ring()) do second[#second + 1] = e.name end
+G.same(table.concat(second, " | "), "T8 | T9 | T10 | IGUI_RVFRadial_More:7", "the second page holds only what is left, nothing repeats")
+tenMenu:nextPage(1)
+G.same(tenMenu:ring()[1].name, "T1", "and More after the last page goes back to the first")
+mouse.x, mouse.y = 960 + 900, 540
+tenMenu:render()
+tenMenu:onMouseDown()
+G.same(R.current, tenMenu, "a click far outside the ring does nothing")
+local box = tenMenu.searchBox
+mouse.x, mouse.y = 960 + box:getX() - 960 + box:getWidth() + 4, box:getY() + 2
+tenMenu:render()
+tenMenu:onMouseDown()
+G.same(R.current, tenMenu, "a click just beside the search box does nothing either")
+R.close()
+
+ViewpointUI = { Hub = { isOpen = function() return true end } }
+clock = clock + 1000
+G.fire("OnKeyStartPressed", 58)
+G.check(R.current == nil, "the radial does not open over Viewpoint Interface's hub")
+ViewpointUI = nil
 
 G.finish()

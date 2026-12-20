@@ -143,11 +143,10 @@ function Menu:ring()
     if #items <= PER_RING then return items end
     local shown = {}
     local per = PER_RING - 1
-    for i = 1, per do
-        local entry = items[(page.offset + i - 1) % #items + 1]
-        shown[#shown + 1] = entry
+    for i = page.offset + 1, math.min(#items, page.offset + per) do
+        shown[#shown + 1] = items[i]
     end
-    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - per), more = true, enabled = true }
+    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - #shown), more = true, enabled = true }
     return shown
 end
 
@@ -163,7 +162,7 @@ end
 
 function Menu:hovered(ring)
     local dx, dy = self:getMouseX() - self.cx, self:getMouseY() - self.cy
-    if dx * dx + dy * dy < (self.inner * 0.55) ^ 2 or #ring == 0 then return nil end
+    if dx * dx + dy * dy < (self.inner * (R.options.deadZone or 55) / 100) ^ 2 or #ring == 0 then return nil end
     local count, slots = self:slots(ring)
     local step = 2 * math.pi / count
     local angle = math.atan2(dy, dx) + math.pi / 2 + step / 2
@@ -202,12 +201,28 @@ function Menu:disk(radius, c, alpha)
     end
 end
 
+local fitted = {}
+local fittedCount = 0
+
+local function dropLastChar(text)
+    return (text:gsub("[%z\1-\127\194-\244][\128-\191]*$", ""))
+end
+
 local function fit(text, width, font)
     text = tostring(text)
+    local key = tostring(font) .. "\0" .. width .. "\0" .. text
+    local done = fitted[key]
+    if done then return done end
     local tm = getTextManager()
-    if tm:MeasureStringX(font, text) <= width then return text end
-    while #text > 1 and tm:MeasureStringX(font, text .. "...") > width do text = text:sub(1, -2) end
-    return text .. "..."
+    local out = text
+    if tm:MeasureStringX(font, text) > width then
+        while #out > 1 and tm:MeasureStringX(font, out .. "...") > width do out = dropLastChar(out) end
+        out = out .. "..."
+    end
+    if fittedCount > 2000 then fitted, fittedCount = {}, 0 end
+    fitted[key] = out
+    fittedCount = fittedCount + 1
+    return out
 end
 
 local function lines(text, width, font, most)
@@ -410,8 +425,10 @@ end
 
 function Menu:nextPage(direction)
     local page = self:top()
+    local per = PER_RING - 1
     if #page.items > PER_RING then
-        page.offset = (page.offset + direction * (PER_RING - 1)) % #page.items
+        local pages = math.ceil(#page.items / per)
+        page.offset = ((page.offset / per + direction) % pages) * per
     end
 end
 
@@ -447,28 +464,79 @@ end
 
 function Menu:update()
     ISPanelJoypad.update(self)
-    if self.player:isDead() or isKeyDown(Keyboard.KEY_ESCAPE) or self:walkedAway() then
+    if self.player:isDead() or self:walkedAway() then
         self:close()
         return
     end
     local hotbar = getPlayerHotbar and getPlayerHotbar(self.playerNum)
     if hotbar then hotbar.radialWasVisible = true end
     self:steer(true)
+    if not self:keyHeld() then self.keyLetGo = true end
     if not self.clickMode and not self:keyHeld() then
-        if now() - self.openedAt < R.options.holdMs then
-            self.clickMode = true
-        else
+        self.clickMode = true
+        local rawRoot = self.root.raw and #self.stack == 1
+        if now() - self.openedAt >= R.options.holdMs and not rawRoot then
             self:activate(self.hot)
-            self.clickMode = true
         end
     end
 end
 
-function Menu:overSearch()
+function Menu:overSearch(margin)
     local box = self.searchBox
     if not box then return false end
+    margin = margin or 0
     local mx, my = self:getMouseX(), self:getMouseY()
-    return mx >= box:getX() and mx <= box:getX() + box:getWidth() and my >= box:getY() and my <= box:getY() + box:getHeight()
+    return mx >= box:getX() - margin and mx <= box:getX() + box:getWidth() + margin
+        and my >= box:getY() - margin and my <= box:getY() + box:getHeight() + margin
+end
+
+function Menu:withinReach()
+    local dx, dy = self:getMouseX() - self.cx, self:getMouseY() - self.cy
+    local reach = self.outer + self.labelGap + self.labelWidth * 0.6
+    return dx * dx + dy * dy <= reach * reach and not self:overSearch(math.floor(16 * self.scale))
+end
+
+local function isNumberKey(key)
+    return key >= Keyboard.KEY_1 and key <= Keyboard.KEY_0
+end
+
+function Menu:isKeyConsumed(key)
+    if self.searchBox and self.searchBox:isFocused() then return key == Keyboard.KEY_ESCAPE end
+    return key == Keyboard.KEY_ESCAPE or key == R.options.key or isNumberKey(key)
+end
+
+function Menu:numberKey(key)
+    if self.searchBox and self.searchBox:isFocused() then return end
+    local last = self.lastNumber
+    if last and last.key == key and now() - last.at < 150 then return end
+    self.lastNumber = { key = key, at = now() }
+    local slice = key - Keyboard.KEY_1 + 1
+    if slice >= 9 then
+        self:nextPage(1)
+    elseif slice <= #self:ring() then
+        self.clickMode = true
+        self:activate(slice)
+    end
+end
+
+function Menu:onKeyPress(key)
+    if self.searchBox and self.searchBox:isFocused() then return end
+    if isNumberKey(key) then
+        self:numberKey(key)
+    elseif key == R.options.key and self.keyLetGo then
+        self:close()
+    end
+end
+
+function Menu:onKeyRelease(key)
+    if key == Keyboard.KEY_ESCAPE then
+        if self.searchBox and self.searchBox:isFocused() and self.searchBox:getInternalText() ~= "" then
+            self.searchBox:setText("")
+            self:search("")
+        else
+            self:close()
+        end
+    end
 end
 
 function Menu:onMouseDown()
@@ -477,8 +545,9 @@ function Menu:onMouseDown()
         self.searchBox:focus()
         return true
     end
-    if isShiftKeyDown() and self.hot and self:mark(self.hot, "pin") then return true end
     if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
+    if not self:withinReach() then return true end
+    if isShiftKeyDown() and self.hot and self:mark(self.hot, "pin") then return true end
     self:activate(self.hot)
     return true
 end
@@ -497,6 +566,7 @@ function Menu:onMouseWheel(del)
 end
 
 function Menu:close()
+    R.closedAt = now()
     self:steer(false)
     if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:showTip(nil)
@@ -519,8 +589,10 @@ function R.show(player, page, cx, cy, holdKey)
     menu:initialise()
     menu:instantiate()
     menu:addSearch()
+    menu:setWantKeyEvents(true)
     menu:addToUIManager()
     menu:setAlwaysOnTop(true)
     R.current = menu
+    if page.suggest then menu:toast(getText("IGUI_RVFRadial_Suggest", page.suggest.name)) end
     return menu
 end
