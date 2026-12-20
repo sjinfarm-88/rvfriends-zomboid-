@@ -7,6 +7,7 @@
   - Our own RVF body shows in the preview, with the build picked on the Body step (builds not made yet are greyed out). The pick follows your character into the world
   - Starting injuries are picked on a body chart. Every long page has a scrollbar you can drag
   - Saved characters open from a button in the top bar, and a Review page sums everything up before Play
+  - Saved characters are kept in the game's own mod storage now (the old way still reads older saves)
 
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1

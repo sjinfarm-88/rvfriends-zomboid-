@@ -86,9 +86,33 @@ local function split(text, sep)
     return out
 end
 
+local function storage()
+    if not getModStorage then return nil end
+    local ok, store = pcall(getModStorage)
+    return ok and store or nil
+end
+
+local function openReader()
+    local store = storage()
+    if store then
+        local ok, reader = pcall(store.reader, store, P.FILE)
+        if ok then return reader end
+    end
+    return getFileReader(P.FILE, true)
+end
+
+local function openWriter()
+    local store = storage()
+    if store then
+        local ok, writer = pcall(store.writer, store, P.FILE)
+        if ok and writer then return writer end
+    end
+    return getFileWriter(P.FILE, true, false)
+end
+
 function P.load()
     local out = {}
-    local reader = getFileReader(P.FILE, true)
+    local reader = openReader()
     if not reader then return out end
     local line = reader:readLine()
     while line do
@@ -101,7 +125,7 @@ function P.load()
 end
 
 function P.saveAll(list)
-    local writer = getFileWriter(P.FILE, true, false)
+    local writer = openWriter()
     if not writer then return false end
     for _, preset in ipairs(list) do writer:write(P.encode(preset) .. "\n") end
     writer:close()
