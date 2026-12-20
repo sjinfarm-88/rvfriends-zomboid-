@@ -21,11 +21,10 @@ local T = C.text
 local MirrorWindow = ISPanel:derive("RVFCreatorMirror")
 C.MirrorWindow = MirrorWindow
 
-local PAD = 14
-local HEAD = 44
-local FOOT = 58
-local STAGE = 300
-local SB = 10
+local sz = D.px
+local PAD, HEAD, FOOT, STAGE, SB = 14, 44, 58, 300, 10
+
+table.insert(D.measures, function() PAD, HEAD, FOOT, STAGE, SB = sz(14), sz(44), sz(58), sz(300), sz(10) end)
 
 MirrorWindow.TABS = {
     { id = "hair", label = "UI_RVFCreator_mirrorTab_hair", fallback = "Hair" },
@@ -132,12 +131,14 @@ end
 
 function MirrorWindow.open(player)
     if MirrorWindow.instance then MirrorWindow.instance:close() end
-    local w = math.min(940, getCore():getScreenWidth() - 40)
-    local h = math.min(640, getCore():getScreenHeight() - 40)
+    D.setSize()
+    local w = math.min(sz(940), getCore():getScreenWidth() - sz(40))
+    local h = math.min(sz(640), getCore():getScreenHeight() - sz(40))
     local o = MirrorWindow:new((getCore():getScreenWidth() - w) / 2, (getCore():getScreenHeight() - h) / 2, w, h, player)
     o:initialise()
     o:instantiate()
     o:addToUIManager()
+    o:setWantKeyEvents(true)
     o:setAlwaysOnTop(true)
     MirrorWindow.instance = o
     return o
@@ -176,10 +177,10 @@ end
 function MirrorWindow:turn(dx)
     if not self.turning then return end
     self.turnAccum = (self.turnAccum or 0) + (dx or 0)
-    while math.abs(self.turnAccum) >= 24 do
+    while math.abs(self.turnAccum) >= sz(24) do
         local dir = self.avatar:getDirection()
         self.avatar:setDirection(self.turnAccum > 0 and dir:RotLeft() or dir:RotRight())
-        self.turnAccum = self.turnAccum - (self.turnAccum > 0 and 24 or -24)
+        self.turnAccum = self.turnAccum - (self.turnAccum > 0 and sz(24) or -sz(24))
     end
 end
 
@@ -436,8 +437,8 @@ end
 
 function MirrorWindow:listArea()
     local x = PAD + STAGE + PAD
-    local y = HEAD + D.height(D.FONT_SMALL) + 22
-    return x, y, self.width - x - PAD - SB - 4, self.height - y - FOOT
+    local y = HEAD + D.height(D.FONT_SMALL) + sz(22)
+    return x, y, self.width - x - PAD - SB - sz(4), self.height - y - FOOT
 end
 
 function MirrorWindow:measure()
@@ -468,22 +469,22 @@ end
 function MirrorWindow:tabRects()
     local out = {}
     local x = PAD + STAGE + PAD
-    local h = D.height(D.FONT_SMALL) + 10
+    local h = D.height(D.FONT_SMALL) + sz(10)
     for _, t in ipairs(self.tabs or {}) do
         local label = T(t.label, t.fallback)
-        local w = D.width(D.FONT_SMALL, label) + 20
-        table.insert(out, { tab = t.id, label = label, x = x, y = HEAD + 4, w = w, h = h })
-        x = x + w + 6
+        local w = D.width(D.FONT_SMALL, label) + sz(20)
+        table.insert(out, { tab = t.id, label = label, x = x, y = HEAD + sz(4), w = w, h = h })
+        x = x + w + sz(6)
     end
     return out
 end
 
 function MirrorWindow:buttonRects()
-    local y = self.height - FOOT + 12
+    local y = self.height - FOOT + sz(12)
     return {
-        save = { x = self.width - PAD - 150, y = y, w = 150, h = 34 },
-        cancel = { x = self.width - PAD - 150 - 10 - 110, y = y, w = 110, h = 34 },
-        reset = { x = self.width - PAD - 150 - 10 - 110 - 10 - 110, y = y, w = 110, h = 34 },
+        save = { x = self.width - PAD - sz(150), y = y, w = sz(150), h = sz(34) },
+        cancel = { x = self.width - PAD - sz(150) - sz(10) - sz(110), y = y, w = sz(110), h = sz(34) },
+        reset = { x = self.width - PAD - sz(150) - sz(10) - sz(110) - sz(10) - sz(110), y = y, w = sz(110), h = sz(34) },
     }
 end
 
@@ -503,8 +504,8 @@ end
 function MirrorWindow:prerender()
     D.rect(self, 0, 0, self.width, self.height, col.bg, 0.96)
     D.border(self, 0, 0, self.width, self.height, col.line)
-    D.text(self, T("UI_RVFCreator_mirrorTitle", "Mirror"), PAD, 12, col.accent, D.FONT_MEDIUM)
-    D.textRight(self, T("UI_RVFCreator_mirrorHint", "Changes show here first. Nothing changes until you save."), self.width - PAD, 16, col.dim)
+    D.text(self, T("UI_RVFCreator_mirrorTitle", "Mirror"), PAD, sz(12), col.accent, D.FONT_MEDIUM)
+    D.textRight(self, T("UI_RVFCreator_mirrorHint", "Changes show here first. Nothing changes until you save."), self.width - PAD, sz(16), col.dim)
     D.rect(self, PAD, HEAD, STAGE, self.height - HEAD - FOOT, col.panel)
 end
 
@@ -524,10 +525,10 @@ function MirrorWindow:render()
     self:clearStencilRect()
     local total = self.contentHeight or 0
     if total > lh then
-        local th = math.max(30, lh * lh / total)
+        local th = math.max(sz(30), lh * lh / total)
         local ty = ly + (lh - th) * self.scroll / (total - lh)
-        D.rect(self, lx + lw + 4, ly, SB, lh, col.row)
-        D.rect(self, lx + lw + 4, ty, SB, th, col.dim)
+        D.rect(self, lx + lw + sz(4), ly, SB, lh, col.row)
+        D.rect(self, lx + lw + sz(4), ty, SB, th, col.dim)
     end
     local b = self:buttonRects()
     local dirty = self:changes() ~= nil
@@ -541,11 +542,11 @@ function MirrorWindow:render()
     elseif Mi.needsTools() then
         text, colour = T("UI_RVFCreator_mirrorTools", "Haircuts need scissors, beards a razor, new colours hair dye."), col.dim
     end
-    if text then D.text(self, D.fit(text, D.FONT_SMALL, b.reset.x - PAD * 2), PAD, b.save.y + 9, colour) end
+    if text then D.text(self, D.fit(text, D.FONT_SMALL, b.reset.x - PAD * 2), PAD, b.save.y + sz(9), colour) end
 end
 
 function MirrorWindow:onMouseWheel(del)
-    self.scroll = (self.scroll or 0) + del * 48
+    self.scroll = (self.scroll or 0) + del * sz(48)
     self:measure()
     return true
 end
@@ -607,6 +608,10 @@ end
 
 function MirrorWindow:onKeyRelease(key)
     if key == Keyboard.KEY_ESCAPE then self:close() end
+end
+
+function MirrorWindow:isKeyConsumed(key)
+    return key == Keyboard.KEY_ESCAPE
 end
 
 function MirrorWindow:close()

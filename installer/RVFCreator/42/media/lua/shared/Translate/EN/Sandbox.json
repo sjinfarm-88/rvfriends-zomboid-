@@ -13,5 +13,5 @@
   "Sandbox_RVFCreator_MirrorEdit": "Change your look at a mirror",
   "Sandbox_RVFCreator_MirrorEdit_tooltip": "Lets players change hair, beard, hair colour, face, markings and build while standing by a mirror or carrying one. Clothes, traits and job stay as they are. The server checks every change.",
   "Sandbox_RVFCreator_MirrorNeedsTools": "Mirror changes need tools",
-  "Sandbox_RVFCreator_MirrorNeedsTools_tooltip": "Haircuts need scissors, beard changes a razor or scissors, and a new hair colour needs hair dye in the inventory. Tools aren't used up."
+  "Sandbox_RVFCreator_MirrorNeedsTools_tooltip": "Haircuts need scissors, beard changes a razor or scissors, and a new hair colour uses up one dose of hair dye from the inventory. Scissors and razors aren't used up."
 }

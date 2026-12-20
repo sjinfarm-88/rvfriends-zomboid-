@@ -36,6 +36,7 @@ function Base:addChild(c) if not c.javaObject then c:instantiate() end table.ins
 function Base:addToUIManager() G.count("shown") end
 function Base:removeFromUIManager() G.count("removed") end
 function Base:setAlwaysOnTop() end
+function Base:setWantKeyEvents() end
 function Base:setVisible(v) self.visible = v end
 function Base:getMouseX() return G.mouseX or 0 end
 function Base:getMouseY() return G.mouseY or 0 end
