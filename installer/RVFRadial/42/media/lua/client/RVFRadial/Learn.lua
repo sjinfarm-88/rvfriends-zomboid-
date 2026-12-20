@@ -55,6 +55,12 @@ function Learn.save()
     writer:close()
 end
 
+function Learn.reset()
+    Learn.loaded = true
+    Learn.counts, Learn.marks = {}, {}
+    Learn.save()
+end
+
 function Learn.count(kind, name)
     Learn.load()
     return Learn.counts[key(kind, name)] or 0
@@ -96,42 +102,46 @@ function Learn.flatten(entries, path, out, seen)
     return out
 end
 
+local function capacity(count)
+    return count < 8 and 8 - count or 0
+end
+
 function Learn.arrange(page)
     local kind = page.kind
-    local shown, hidden, names = {}, {}, {}
+    local pinned, rest, listings, hidden, names = {}, {}, {}, {}, {}
     for _, e in ipairs(page.own or {}) do
-        if not e.listing and Learn.mark(kind, e.name) == "hide" then
+        local mark = not e.listing and Learn.mark(kind, e.name)
+        if mark == "hide" then
             hidden[#hidden + 1] = e
+        elseif e.listing then
+            listings[#listings + 1] = e
         else
-            shown[#shown + 1] = e
-            names[e.name] = true
+            if mark == "pin" then pinned[#pinned + 1] = e else rest[#rest + 1] = e end
         end
+        names[e.name] = true
     end
+    local often = {}
     for _, e in ipairs(page.flat or {}) do
         if not names[e.name] then
             local mark = Learn.mark(kind, e.name)
             if mark == "hide" then
                 hidden[#hidden + 1] = e
-                names[e.name] = true
-            elseif mark == "pin" or Learn.count(kind, e.name) >= PROMOTE_AT then
-                shown[#shown + 1] = e
-                names[e.name] = true
+            elseif mark == "pin" then
+                pinned[#pinned + 1] = e
+            elseif Learn.count(kind, e.name) >= PROMOTE_AT then
+                often[#often + 1] = e
             end
+            names[e.name] = true
         end
     end
-    local first = {}
-    for i, e in ipairs(shown) do first[e] = i end
-    local function score(e)
-        if e.listing then return -1, 0 end
-        return Learn.mark(kind, e.name) == "pin" and 1 or 0, Learn.count(kind, e.name)
-    end
-    table.sort(shown, function(a, b)
-        local pa, ca = score(a)
-        local pb, cb = score(b)
-        if pa ~= pb then return pa > pb end
-        if ca ~= cb then return ca > cb end
-        return first[a] < first[b]
-    end)
+    table.sort(often, function(a, b) return tostring(a.name) < tostring(b.name) end)
+    local shown = {}
+    for _, e in ipairs(pinned) do shown[#shown + 1] = e end
+    for _, e in ipairs(rest) do shown[#shown + 1] = e end
+    local room = capacity(#shown + #listings + (#hidden > 0 and 1 or 0))
+    for i = 1, math.min(room, #often) do shown[#shown + 1] = often[i] end
+    page.suggest = often[room + 1]
+    for _, e in ipairs(listings) do shown[#shown + 1] = e end
     if #hidden > 0 then
         shown[#shown + 1] = { name = getText("IGUI_RVFRadial_Hidden", #hidden), children = hidden, enabled = true, listing = true }
     end
