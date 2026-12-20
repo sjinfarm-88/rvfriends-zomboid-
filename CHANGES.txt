@@ -1,3 +1,10 @@
+2026.12.20.41  RVF UI 1.7.0: Skills and Health tabs, grid references on map notes
+  - New Skills tab on the Tab screen: every skill under its category with its level and a bar, a search box, Trained only, and categories that fold. Right-click a skill to pin it to the top or set a goal level
+  - Each skill shows how long the next level will take at the pace you've been earning XP over your last 30 minutes of play, or the XP left to your goal. The card at the bottom adds book, trait and elf path bonuses, and what the next two levels teach or let you make, leaving out recipes you already know
+  - New Health tab: a strip with health, pain, temperature and sickness and which way each is heading, and when you're bleeding, about how long you have at the rate you're losing health
+  - The body figure colours every part red (treat now), yellow (treat soon) or green (treated), worst first in the list beside it. Each wound lists what it needs and whether you're carrying it, bags included; click a green line to do it, or right-click a part or a card for every treatment the game offers
+  - It only shows what your First Aid level would show in the game's own health screen, and never the zombie infection
+  - Map notes now show a grid reference (map square, then tenths across and down, matching the MGRS mod's squares and style), your own grid at the bottom, and typing a square like D13 finds the notes in it. From others can be narrowed to one person
 2026.12.20.40  RVF Creator 2.4: age, freckles, scars, makeup, face marks and elf skin tones
   - You need this update to join: RVF Creator 2.4.0 adds new face items, so server and players must have the same version
   - New "Lines and scars" tab: five age steps (elves stay ageless after the first), freckles in three amounts on the nose and cheeks or the whole face with a colour, moles, and up to two scars with a fresh-to-healed colour
