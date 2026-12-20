@@ -62,10 +62,10 @@ foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey
 $OUR_JARS = @{
     'installer\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
     'installer\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
-    'installer\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'f3dbb08eda4dfdd5e0d3434f66553067fc99db4dbb8a2da2817094dabd5d6339'
-    'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'b140eea09c33520e84c85af28ce716f46f43d0248ad37b36fdbdc4b598ae4837'
-    'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = 'dc5cff84a13d61a34ae5923603163d6ea7c7d518c07267563ddc6ec786ae9f87'
-    'installer\RVFCompat\42\media\java\RVFCompat.jar' = 'e9a5c54459cffb116f3251e817aff56d883d0e21f3bf714811563d7e707c0fed'
+    'installer\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
+    'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
+    'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
+    'installer\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
     'installer\RVFUI\42\media\java\client\RVFUI.jar' = 'fa56cc8923b687e83cd5ecb56d482bb5cddfebf45773b691d7d0e7448c8a9e55'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -1906,6 +1906,9 @@ if ($Helper) {
             $nreLua = Join-Path $fakeWs '3790452346\mods\NicksRideableElevators\common\media\lua\client\NicksRideableElevators'
             Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.suspended = false`r`nreturn Scan`r`n"
             $nreOurs = Join-Path $nreLua 'NRE_zz_RVFriends_NoPanelScan.lua'
+            Put-File $nreOurs 'the copy an older setup put here'
+            Put-File ($nreOurs + '.rvfriends-created') 'Created by RVFriends all-in-one setup.'
+            Put-File ($nreOurs + '.pre-rvfriends-backup') 'an even older copy'
 
             $res = Invoke-App 'nogamefile' 'setup' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Something went wrong|*|A game file is missing (ProjectZomboid64.json). In Steam,*' 'a missing game file: the app shows the problem and how to fix it'
@@ -2027,7 +2030,7 @@ if ($Helper) {
 
             $second = @($res.Details -split '==== run 2')[-1]
             Check ($second -like "*$ADDON mod already up to date*" -and $second -like '*were already approved*' -and $second -like '*Main-menu Mods list already has all*' -and $second -like '*Play button already starts ZombieBuddy*' -and $second -like '*Alternate Launch already starts ZombieBuddy*' -and $second -notlike '*Updated ProjectZomboid64*') 'the second run found everything already done'
-            Check ((Test-Path -LiteralPath $nreOurs) -and (Hash256 $nreOurs) -eq (Hash256 (Join-Path $tmp 'app\installer\NRE_zz_RVFriends_NoPanelScan.lua')) -and (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created')) -and $second -like '*Elevators panel-scan fix already in place*') 'the elevators fix: our Lua file is in Nick''s Rideable Elevators, and the second run found it there'
+            Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created')) -and -not (Test-Path -LiteralPath ($nreOurs + '.pre-rvfriends-backup')) -and (Test-Path -LiteralPath (Join-Path $nreLua 'NRE_Scan.lua'))) 'the elevators fix lives in RVFFixes now: the copy an older setup put into Nick''s Rideable Elevators is gone, and that mod''s own files are not touched'
 
             $classBefore = 'ORIGINAL-CLASS-BYTES-0123456789'; $classAfter = 'ORIGINAL-patched!-0123456789'
             Put-Zip $uiJar 'vpui/VP.class' $classBefore @{ 'vpui/Other.class' = 'another class of the mod' }
@@ -2126,9 +2129,7 @@ if ($Helper) {
             Put-File $apprFile $apprNewer
             Put-File $tbJar 'not a jar any more'
             Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
-            Put-File (Join-Path $nreLua 'NRE_Scan.lua') "local Scan = {}`r`nScan.paused = false`r`nreturn Scan`r`n"
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Nick's Rideable Elevators has changed, so its panel-scan fix may no longer work. Tell Trevor.*" 'Nick''s Rideable Elevators changes while our Lua file is in it: the screen says that the fix may no longer work'
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
@@ -2567,6 +2568,34 @@ if ($HostDesk) {
         $fineSame = ($fineRows.Count -eq $fineWant.Count)
         for ($at = 0; $fineSame -and $at -lt $fineWant.Count; $at++) { $fineSame = ($fineRows[$at] -clike $fineWant[$at].Replace('[', '`[').Replace(']', '`]')) }
         Check ($fineSame -and @($fine.Asks).Count -eq 0) ('a list where all is well gets six good rows and nothing to ask: ' + ($fineRows -join ' // '))
+
+        $rulesFile = [IO.Path]::Combine($hdReview, 'rules', 'known-problems.json')
+        $rulesKept = [IO.File]::ReadAllText($rulesFile)
+        Put-DeskFile @('pz-review', 'rules', 'known-problems.json') (@{ anchors = @(@{ fix = 'RVFriendsFixes'; file = 'media/lua/shared/x.lua'; target = 'LetMeDrive'; needs = @('arrivalGate'); why = 'stand-in' }) } | ConvertTo-Json -Depth 5)
+        $oldNames = Get-DeskChecks (Get-DeskRequest 'RVFriendsFine')
+        Check ((Find-Row (Get-Rows $oldNames) '`[warn`] No hook of our fixes could be checked | The one rule names RVFriendsFixes, which is not on your list.') -and @($oldNames.Asks | Where-Object { $_ -clike '*Rename them in the rules.' }).Count -eq 1) 'rules that name none of our mods on the list (the old names of 12-20): a warning and an ask, not a quiet good row'
+        Put-DeskFile @('app', 'tools', 'hook-rules.json') (@{ anchors = @(@{ fix = 'RVFFixes'; file = 'media/lua/shared/RVFFixes_LetMeDriveServer.lua'; target = 'LetMeDrive'; needs = @('no such hook'); why = 'stand-in' }) } | ConvertTo-Json -Depth 5)
+        $fromApp = Get-DeskRequest 'RVFriendsFine'
+        $fromApp.HookRules = [IO.Path]::Combine($hdDir, 'app', 'tools', 'hook-rules.json')
+        (Get-Item -LiteralPath $hdJar).LastWriteTime = (Get-Date).AddMinutes(-5)
+        $appRows = Get-Rows (Get-DeskChecks $fromApp)
+        (Get-Item -LiteralPath $hdJar).LastWriteTime = (Get-Date).AddDays(-3)
+        Check (Find-Row $appRows '`[warn`] 1 hook of our fixes no longer fits | LetMeDrive (for RVFFixes_LetMeDriveServer.lua). *') ('the rules kept in the app (tools\hook-rules.json) are checked beside the review''s own: ' + ($appRows -join ' // '))
+        Put-File $rulesFile $rulesKept
+
+        $ownMod = [IO.Path]::Combine($hdHome, 'mods', 'RVFFixes', '42', 'mod.info')
+        $ownKept = [IO.File]::ReadAllText($ownMod)
+        Put-DeskFile @('app', 'installer', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.9.1'
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info.pre-rvf-backup') 'kept'
+        $withDownload = Get-DeskRequest 'RVFriendsFine'
+        $withDownload.InstallerDir = [IO.Path]::Combine($hdDir, 'app', 'installer')
+        $olderCopy = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
+        Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-File $ownMod $ownKept
+        Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 
         # ---- Steam updated the game after its last start; then a game that has never written its version
         (Get-Item -LiteralPath $hdJar).LastWriteTime = (Get-Date).AddMinutes(-5)

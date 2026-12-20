@@ -173,3 +173,6 @@ Events.OnGameStart.Add(function()
     readOptions()
     applyOptions()
 end)
+
+local info = getModInfoByID("RVFUI")
+print("[RVFUI] " .. tostring(info and info:getModVersion()) .. " ready")

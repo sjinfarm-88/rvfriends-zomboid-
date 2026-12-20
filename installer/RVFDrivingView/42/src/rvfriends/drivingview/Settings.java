@@ -31,7 +31,8 @@ final class Settings {
         SEE_THROUGH_SOFT_EDGE.describe("How much of the hole's width fades out instead of being cut clean: a small "
             + "number gives a sharp rim, a large one a soft, see-through trailer around a clear middle.");
         SEAT_HEIGHT.describe("How much higher (or lower) you sit in first person than Viewpoint places you, in the "
-            + "kind of vehicle you are in now. Each kind keeps its own height; the W900 trucks start at 0.2.");
+            + "kind of vehicle you are in now. Each kind keeps its own height; the W900 trucks start at 0.2. Left out in a "
+            + "vehicle where Viewpoint's own seated eye height (Debug) is not 0.");
         LOOK_BACK_OUT.describe("How far beyond the side of your vehicle, or of the widest thing it tows, the "
             + "look-back view is taken from.");
         LOOK_BACK_FIELD.describe("How wide the look-back view is, in degrees from top to bottom.");

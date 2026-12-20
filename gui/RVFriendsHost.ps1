@@ -10,7 +10,7 @@ $DESK_KEEP_LOGS_DAYS    = 30
 $DESK_TOP_SOURCES       = 5
 $DESK_SHOW_IDS          = 6
 $DESK_FIRST_MOD_VERSION = 42000000
-$DESK_COMPAT_LIFTS      = 'ViewpointCropVisibility', 'ShelfContents3D', 'ViewpointVisualFixes'                       # tools\check.ps1: the same as RVFCompat's VersionCaps.MOD_IDS
+$DESK_COMPAT_LIFTS      = @('ViewpointVisualFixes')                                                                  # tools\check.ps1: the same as RVFCompat's VersionCaps.MOD_IDS
 $DESK_UTF8              = New-Object System.Text.UTF8Encoding $false
 $DESK_INVARIANT         = [Globalization.CultureInfo]::InvariantCulture
 $DESK_EMPTIED_MARK      = '==== RV Friends host desk: the game emptied this log here and wrote it again from the start (it does so past 10,000 KB) ===='
@@ -651,13 +651,63 @@ function Add-DeskReviewRows($checks, $state) {
     [void]$checks.Rows.Add((New-DeskRow 'warn' 'The mod review is due' "Last run $(Get-DeskWhen $review.At). $($sentences -join ' ')"))
     [void]$checks.Asks.Add("Please run the mod review for $($state.ListName) again. It last ran $(Get-DeskWhen $review.At). $($sentences -join ' ')")
 }
-# Our fixes' hooks: the anchor rules of the mod review (rules\known-problems.json), checked again on a mod that changed since.
+# Our own mods: the host's copies in Zomboid\mods, which the setup leaves as they are on the host PC, against the app's download.
+function Get-DeskTreeHashes($root) {
+    $hashes = @{}
+    foreach ($path in [IO.Directory]::GetFiles($root, '*', [IO.SearchOption]::AllDirectories)) {
+        $relative = $path.Substring($root.Length + 1).Replace('\', '/')
+        if ($relative -match '\.(pre-[^/]*|rvfriends-created)$') { continue }
+        $hashes[$relative] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+    }
+    return $hashes
+}
+function Get-DeskOwnVersion($modDir) {
+    $info = [IO.Path]::Combine($modDir, '42', 'mod.info')
+    if (-not [IO.File]::Exists($info)) { return '?' }
+    $found = [regex]::Match([IO.File]::ReadAllText($info), '(?m)^modversion=(.+?)\s*$')
+    return $(if ($found.Success) { $found.Groups[1].Value } else { '?' })
+}
+function Add-DeskOwnModRows($checks, $state) {
+    $installer = "$($state.Request.InstallerDir)"
+    if (-not $installer -or -not [IO.Directory]::Exists($installer)) { return }
+    $differ = @(); $compared = 0
+    foreach ($folder in @([IO.Directory]::GetDirectories($installer, 'RVF*') | Sort-Object)) {
+        $id = [IO.Path]::GetFileName($folder)
+        if ($state.Listed.Mods -cnotcontains $id) { continue }
+        $copy = [IO.Path]::Combine("$($state.Request.ZomboidDir)", 'mods', $id)
+        if (-not [IO.Directory]::Exists($copy)) { continue }
+        $compared++
+        $want = Get-DeskTreeHashes $folder; $have = Get-DeskTreeHashes $copy
+        $changed = @(@($want.Keys | Where-Object { $have[$_] -ne $want[$_] }) + @($have.Keys | Where-Object { -not $want.ContainsKey($_) -and $_ -like '42/media/*' }))
+        if ($changed.Count -eq 0) { continue }
+        $here = Get-DeskOwnVersion $copy; $there = Get-DeskOwnVersion $folder
+        $versions = $(if ($here -ne $there) { "$here here, $there in the download" } else { "both $here" })
+        $differ += @{ Id = $id; Text = "$id ($versions, $(Get-DeskCount $changed.Count 'file differs' 'files differ'))"; Files = @($changed | Sort-Object | Select-Object -First 3) }
+    }
+    if ($compared -eq 0) { return }
+    if ($differ.Count -gt 0) {
+        [void]$checks.Rows.Add((New-DeskRow 'warn' "$(Get-DeskCount $differ.Count 'mod of ours on this PC differs' 'mods of ours on this PC differ') from the download" "$(Get-DeskSome @($differ | ForEach-Object { $_.Text })). The setup leaves the host's own copies as they are."))
+        [void]$checks.Asks.Add("Our mods in Zomboid\mods differ from the app's download: " + (@($differ | ForEach-Object { "$($_.Text): $($_.Files -join ', ')" }) -join '; ') + '. Install the download''s copies with the game closed, keeping a backup.')
+    } else { [void]$checks.Rows.Add((New-DeskRow 'ok' 'Our mods match the download' "All $(Get-DeskNumber $compared) of ours on your list are the same as in the app's copy.")) }
+}
+# Our fixes' hooks: the anchor rules (tools\hook-rules.json in the app, rules\known-problems.json of the mod review), checked again on a mod that changed since.
+function Get-DeskHookRules($request) {
+    $files = @($request.HookRules, [IO.Path]::Combine("$($request.ReviewDir)", 'rules', 'known-problems.json')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+    return @($files | ForEach-Object { @(([IO.File]::ReadAllText($_) | ConvertFrom-Json).anchors) } | Where-Object { $_ })
+}
 function Add-DeskHookRows($checks, $state) {
-    $rulesFile = [IO.Path]::Combine($state.Request.ReviewDir, 'rules', 'known-problems.json')
-    if (-not $state.Review -or -not (Test-Path -LiteralPath $rulesFile)) { return }
+    if (-not $state.Review) { return }
+    $rules = @(Get-DeskHookRules $state.Request)
+    if ($rules.Count -eq 0) { return }
+    $ours = @($rules | Where-Object { $state.Listed.Mods -ccontains "$($_.fix)" })
+    if ($ours.Count -eq 0) {
+        $named = @($rules | ForEach-Object { "$($_.fix)" } | Sort-Object -Unique)
+        [void]$checks.Rows.Add((New-DeskRow 'warn' "No hook of our fixes could be checked" "$(if ($rules.Count -eq 1) { 'The one rule names' } else { "The $(Get-DeskNumber $rules.Count) rules name" }) $(Get-DeskSome $named), which $(if ($named.Count -eq 1) { 'is' } else { 'are' }) not on your list."))
+        [void]$checks.Asks.Add("The hook rules of our fixes name $($named -join ', '), and none of them is on $($state.ListName). Rename them in the rules.")
+        return
+    }
     $changedTargets = @{}; $checked = 0; $gone = @(); $texts = @{}
-    foreach ($rule in @(([IO.File]::ReadAllText($rulesFile) | ConvertFrom-Json).anchors)) {
-        if (-not $rule -or $state.Listed.Mods -cnotcontains "$($rule.fix)") { continue }
+    foreach ($rule in $ours) {
         if ($state.Listed.Mods -cnotcontains "$($rule.target)" -and @($state.Listed.Mods | Where-Object { $state.Look.RenamedTo[$_] -ceq "$($rule.target)" }).Count -eq 0) { continue }
         $copies = @(Get-DeskCopies $state.Look "$($rule.target)")
         if ($copies.Count -eq 0) { continue }
@@ -683,13 +733,14 @@ function Add-DeskHookRows($checks, $state) {
     elseif ($changedTargets.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" "$(Get-DeskCount $changedTargets.Count 'mod they lean on' 'mods they lean on') changed since the review; all $checked hooks are still there.")) }
     else { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" 'None of the mods they lean on changed since the review.')) }
 }
-# $request: ZomboidDir, GameDir, ServerFile, ReviewDir, DeskDir.
+# $request: ZomboidDir, GameDir, ServerFile, ReviewDir, DeskDir, HookRules, InstallerDir.
 function Get-DeskChecks($request) {
     $checks = @{ Rows = (New-Object System.Collections.ArrayList); Asks = (New-Object System.Collections.ArrayList); Skipped = @(); CheckedAt = (Get-Date).ToString('s') }
     $state = @{ Request = $request; ListName = [IO.Path]::GetFileNameWithoutExtension("$($request.ServerFile)"); Listed = (Get-DeskListMods $request.ServerFile) }
     Add-DeskGameRows $checks $state
     if (-not (Add-DeskSteamRows $checks $state) -or $state.GameInt -lt 0) { return $checks }
     Add-DeskModRows $checks $state
+    try { Add-DeskOwnModRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'Our own mods could not be compared with the download' (Get-DeskShort $_.Exception.Message 200))) }
     if (-not $request.ReviewDir) { return $checks }
     try { Add-DeskReviewRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'The mod review could not be looked at' (Get-DeskShort $_.Exception.Message 200))) }
     try { Add-DeskHookRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'Our fixes'' hooks could not be checked' (Get-DeskShort $_.Exception.Message 200))) }

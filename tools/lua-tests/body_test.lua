@@ -13,6 +13,7 @@ end
 local handlers = {}
 Events = setmetatable({}, { __index = function(t, k) local e = { Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end }; rawset(t, k, e); return e end })
 local function fire(name, ...) for _, f in ipairs(handlers[name] or {}) do f(...) end end
+function getModInfoByID() return { getModVersion = function() return "test" end } end
 function isClient() return false end
 function isServer() return false end
 SandboxVars = { RVFBody = { SurgeryBonus = 0, GeneticsSpeed = 1, PowerDrain = 1, RejectionChance = 0.5 } }

@@ -1,5 +1,5 @@
-2026.12.20.58  RVF UI 1.8.1 and RVF Fixes 1.9.2: the Skills and Health keys open our tabs, A-Life people on our minimap, scrollbars
-  - The Skills and Health keys, and the Skills and Health icons on Viewpoint - Interface's screen, now open RVF UI's own Skills and Health tabs. Two ticks in Options > Mods > RVF UI hand them back. The Character key stays with Interface. RVF Fixes 1.9.2 no longer sends the Skills key to NeatUI's character window.
+2026.12.20.64  RVF UI 1.8.1 and RVF Fixes 1.10.1: the Skills and Health keys open our tabs, A-Life people on our minimap, scrollbars
+  - The Skills and Health keys, and the Skills and Health icons on Viewpoint - Interface's screen, now open RVF UI's own Skills and Health tabs. Two ticks in Options > Mods > RVF UI hand them back. The Character key stays with Interface. RVF Fixes 1.10.1 no longer sends the Skills key to NeatUI's character window.
   - Tab closes the screen again while it shows one of our tabs.
   - A-Life people are no longer drawn as zombie dots on the minimap and no longer set off the zombie warning arcs. A-Life NPCs on Map's coloured dots now stay up to date on our minimap.
   - Grid references (Map notes, route names) only show when the MGRS mod is on, since nothing else draws that grid. With it, pointing at the minimap shows the grid you are in, as MGRS does on the game's own minimap.
@@ -10,6 +10,39 @@
   - The "how many?" box: on Interface's screen it is Interface's own picker, so Esc only closes the box and you can type a number; in our own window the box grows with the text size and takes Esc and Enter.
   - Skill colours and icons follow the game's real skill groups (Sneaking and Glassmaking have icons now).
   - Smaller fixes: no "deprecated" line in the log on a first save, the minimap zoom is saved once the wheel stops, the Skills tab's unlock list is read in the background, arrival times say they are real minutes of play.
+2026.12.20.63  Quality-check fixes: PDA missions, recoil, seat height, elevators, M4A1 sights
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF PDA 1.0.2: a road mission's first mail shows only its two answers; when no place was found yet, one is looked for again when you accept, and the mails then name it; if there is still none the mission ends quietly instead of as "lost"; map marks keep their colour
+  - RVF Recoil 1.2.2: turning against the kick only pays off the return on that side, and turning back owes it again, so a shaky aim no longer eats the recoil's return
+  - RVF Driving View 1.0.3: in a vehicle where Viewpoint's own seated eye height is set, this add-on's seat height steps aside (Trevor's pick)
+  - RVF Compat 1.3.0: lets only Viewpoint Visual Fixes load past its 42.22 limit (Crop Visibility and Shelf Contents 3D accept 42.23 themselves now), hands ZombieBuddy only mods on the list being loaded, and lets the game's own path check run on PatchBundle's animation paths
+  - RVF Fixes 1.10.0: the elevator panel-scan switch now lives here (the setup removes the copy an older setup put into Nick's Rideable Elevators), and the M4A1 gets its iron sight points
+  - RVF Body, UI, Radial, PDA, Wiper Menu and Log Fixes write one line with their version to the game's log when they load
+  - RVF Compat's, Recoil's, Driving View's and Script Files' Java files changed, so the setup approves the new ones for ZombieBuddy (if you approve the mods yourself, the game asks once)
+  - Host PC: the checks before hosting say when our mods in Zomboid\mods differ from the download, and when none of our fixes' hook rules could run; the hook rules now ship with the app
+2026.12.20.62  RVF Creator 2.5.0: lines, scars, makeup and face marks at the mirror
+  - With "Change your look at a mirror" on, the mirror window has the creator's "Lines and scars" and "Makeup and marks" tabs: age lines, freckles, moles, two scars, eyeliner, eye shadow, blush, lips and face marks, each with its colours
+  - They work on any face, ours or Spongie's. Elves still show no age lines
+2026.12.20.60  RVF Creator 2.4.1: fixes from the quality check
+  - After a death the creator now opens on the respawn screen. Before, it was attached to the hidden main menu, so nothing showed. Not yet tried in a game
+  - Picking an eye colour works. The picker called a piece that was never written, and logged an error every frame the mouse sat on a colour
+  - Esc and Ctrl+Z reach the creator and the mirror window, so Esc no longer opens the pause menu behind them
+  - A new world's starting pockets hold less: 0.5 in total and 0.3 per item (was 1 and 0.5), so no real weapon fits. Worlds that already exist keep their own setting
+  - With "Mirror changes need tools" on, a new hair colour uses up one dose of hair dye
+  - The starting mood is set once, not again two and four minutes in, so food or drink taken early is kept
+  - The Officer quick start no longer overspends when a world gives no free points
+  - A mirror change still finishes if Spongie's face step fails, and skips that step for a character Spongie's never set up
+  - After a death, Esc in the creator only goes back: it no longer also opens the pause menu
+  - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
+2026.12.20.59  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
+  - Fixed: the wheel could freeze the game when a slice name was too long and ended in a letter like é or a quote like « » ’ (some tsarslib and Vanilla Foods Expanded names)
+  - The wheel does not open over the pause screen in multiplayer
+2026.12.20.57  Our unfinished body model comes off again
+  - Update 2026.12.20.48 carried our new body model (RVF Body Model) for a few minutes by mistake, before it was finished. If the setup put it on your PC then, this update takes it off again. It comes back in a later update once it is done
+2026.12.20.56  RVF Marz 1.6.1: a lighter start and clearer log lines
+  - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
+  - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
+  - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
 2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so

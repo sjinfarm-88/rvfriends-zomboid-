@@ -74,6 +74,14 @@ function Fc.browTexture(brows, female)
     return getTexture(string.format("media/textures/RVFFaces/%s/Brows%d.png", folder(female), brows))
 end
 
+function Fc.setEyes(colour, side)
+    Fc.look = Fc.look or Fc.defaultLook()
+    local copy = colour and { r = colour.r, g = colour.g, b = colour.b } or nil
+    if side ~= "R" then Fc.look.eyeL = copy end
+    if side ~= "L" then Fc.look.eyeR = copy and { r = copy.r, g = copy.g, b = copy.b } or nil end
+    Fc.apply()
+end
+
 function Fc.randomise()
     local list = FK.EYE_COLOURS
     local eye = list[ZombRand(#list) + 1]

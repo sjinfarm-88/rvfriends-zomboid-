@@ -7,6 +7,7 @@ require "RVFCreator/Looks"
 require "RVFCreator/Mirror"
 require "RVFCreator/Face"
 require "RVFCreator/FaceKit"
+require "RVFCreator/Sections"
 
 local C = RVFCreator
 local D = C.Draw
@@ -21,17 +22,18 @@ local T = C.text
 local MirrorWindow = ISPanel:derive("RVFCreatorMirror")
 C.MirrorWindow = MirrorWindow
 
-local PAD = 14
-local HEAD = 44
-local FOOT = 58
-local STAGE = 300
-local SB = 10
+local sz = D.px
+local PAD, HEAD, FOOT, STAGE, SB = 14, 44, 58, 300, 10
+
+table.insert(D.measures, function() PAD, HEAD, FOOT, STAGE, SB = sz(14), sz(44), sz(58), sz(300), sz(10) end)
 
 MirrorWindow.TABS = {
     { id = "hair", label = "UI_RVFCreator_mirrorTab_hair", fallback = "Hair" },
     { id = "beard", label = "UI_RVFCreator_mirrorTab_beard", fallback = "Beard", male = true },
     { id = "colour", label = "UI_RVFCreator_mirrorTab_colour", fallback = "Colour" },
     { id = "kit", label = "UI_RVFCreator_ourFaces", fallback = "Our faces" },
+    { id = "skin", label = "UI_RVFCreator_skinDetails", fallback = "Lines and scars" },
+    { id = "makeup", label = "UI_RVFCreator_makeupTab", fallback = "Makeup and marks" },
     { id = "face", label = "UI_RVFCreator_mirrorTab_face", fallback = "Face", spncc = true },
     { id = "details", label = "UI_RVFCreator_mirrorTab_markings", fallback = "Markings", spncc = true },
     { id = "body", label = "UI_RVFCreator_buildTitle", fallback = "Build", builds = true },
@@ -132,12 +134,14 @@ end
 
 function MirrorWindow.open(player)
     if MirrorWindow.instance then MirrorWindow.instance:close() end
-    local w = math.min(940, getCore():getScreenWidth() - 40)
-    local h = math.min(640, getCore():getScreenHeight() - 40)
+    D.setSize()
+    local w = math.min(sz(940), getCore():getScreenWidth() - sz(40))
+    local h = math.min(sz(640), getCore():getScreenHeight() - sz(40))
     local o = MirrorWindow:new((getCore():getScreenWidth() - w) / 2, (getCore():getScreenHeight() - h) / 2, w, h, player)
     o:initialise()
     o:instantiate()
     o:addToUIManager()
+    o:setWantKeyEvents(true)
     o:setAlwaysOnTop(true)
     MirrorWindow.instance = o
     return o
@@ -176,10 +180,10 @@ end
 function MirrorWindow:turn(dx)
     if not self.turning then return end
     self.turnAccum = (self.turnAccum or 0) + (dx or 0)
-    while math.abs(self.turnAccum) >= 24 do
+    while math.abs(self.turnAccum) >= sz(24) do
         local dir = self.avatar:getDirection()
         self.avatar:setDirection(self.turnAccum > 0 and dir:RotLeft() or dir:RotRight())
-        self.turnAccum = self.turnAccum - (self.turnAccum > 0 and 24 or -24)
+        self.turnAccum = self.turnAccum - (self.turnAccum > 0 and sz(24) or -sz(24))
     end
 end
 
@@ -339,7 +343,7 @@ end
 
 function MirrorWindow:pickKit(field, value)
     local look = self:kitLook()
-    if look.face == 0 and field ~= "face" then return end
+    if look.face == 0 and (field == "brows" or field == "eyes") then return end
     look[field] = value
     if field == "face" and value > 0 and not look.eyeL then
         local e = FK.EYE_COLOURS[2]
@@ -350,7 +354,25 @@ function MirrorWindow:pickKit(field, value)
         look.browColour = { r = hair.r * 0.85, g = hair.g * 0.85, b = hair.b * 0.85 }
     end
     if field == "eyes" then look.eyeL = value; look.eyeR = value end
-    self:pick("kit", Fc.encode(look))
+    self:pick("kit", FK.isEmpty(look) and "" or Fc.encode(look))
+end
+
+function MirrorWindow:faceEditor()
+    local female = self.player:isFemale()
+    local tone = FK.toneOf(self.player:getHumanVisual()) + 1
+    return {
+        get = function(field) return self:kitLook()[field] end,
+        set = function(field, value) self:pickKit(field, value) end,
+        base = function()
+            local face = self:kitLook().face
+            return Fc.faceTexture(face > 0 and face or 1, female, tone)
+        end,
+        tone = function() return tone end,
+        ageMax = function()
+            local rec = RVFBody and RVFBody.Client and RVFBody.Client.get and RVFBody.Client.get(self.player)
+            return rec and C.Sections.AGELESS[rec.heritage] and 1 or #FK.AGES
+        end,
+    }
 end
 
 function MirrorWindow:kitRows()
@@ -358,7 +380,7 @@ function MirrorWindow:kitRows()
     local tone = FK.toneOf(self.player:getHumanVisual()) + 1
     local look = self:kitLook()
     local rows = { W.note(T("UI_RVFCreator_kitNote", "Our own faces, drawn to match the game's look and your skin tone. Picking one takes off the face from the other tab.")) }
-    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", picked = look.face == 0, click = function() self:pick("kit", "") end } }
+    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", picked = look.face == 0, click = function() self:pickKit("face", 0) end } }
     for i, name in ipairs(female and FK.FACES.F or FK.FACES.M) do
         table.insert(tiles, { key = "kitface:" .. i, label = T("UI_RVFCreator_kitFace_" .. name, name), face = Fc.faceTexture(i, female, tone), backing = col.row,
             picked = look.face == i, click = function() self:pickKit("face", i) end })
@@ -423,6 +445,8 @@ function MirrorWindow:rebuild()
         kit = function() return self:kitRows() end,
         face = function() return self:faceRows() end,
         details = function() return self:detailRows() end,
+        skin = function() return C.Sections.faceDetails(self, self:faceEditor()) end,
+        makeup = function() return C.Sections.makeup(self, self:faceEditor()) end,
         body = function() return self:bodyRows() end,
     }
     local ok, rows = pcall(build[self.tab])
@@ -436,8 +460,8 @@ end
 
 function MirrorWindow:listArea()
     local x = PAD + STAGE + PAD
-    local y = HEAD + D.height(D.FONT_SMALL) + 22
-    return x, y, self.width - x - PAD - SB - 4, self.height - y - FOOT
+    local y = HEAD + D.height(D.FONT_SMALL) + sz(22)
+    return x, y, self.width - x - PAD - SB - sz(4), self.height - y - FOOT
 end
 
 function MirrorWindow:measure()
@@ -468,22 +492,22 @@ end
 function MirrorWindow:tabRects()
     local out = {}
     local x = PAD + STAGE + PAD
-    local h = D.height(D.FONT_SMALL) + 10
+    local h = D.height(D.FONT_SMALL) + sz(10)
     for _, t in ipairs(self.tabs or {}) do
         local label = T(t.label, t.fallback)
-        local w = D.width(D.FONT_SMALL, label) + 20
-        table.insert(out, { tab = t.id, label = label, x = x, y = HEAD + 4, w = w, h = h })
-        x = x + w + 6
+        local w = D.width(D.FONT_SMALL, label) + sz(20)
+        table.insert(out, { tab = t.id, label = label, x = x, y = HEAD + sz(4), w = w, h = h })
+        x = x + w + sz(6)
     end
     return out
 end
 
 function MirrorWindow:buttonRects()
-    local y = self.height - FOOT + 12
+    local y = self.height - FOOT + sz(12)
     return {
-        save = { x = self.width - PAD - 150, y = y, w = 150, h = 34 },
-        cancel = { x = self.width - PAD - 150 - 10 - 110, y = y, w = 110, h = 34 },
-        reset = { x = self.width - PAD - 150 - 10 - 110 - 10 - 110, y = y, w = 110, h = 34 },
+        save = { x = self.width - PAD - sz(150), y = y, w = sz(150), h = sz(34) },
+        cancel = { x = self.width - PAD - sz(150) - sz(10) - sz(110), y = y, w = sz(110), h = sz(34) },
+        reset = { x = self.width - PAD - sz(150) - sz(10) - sz(110) - sz(10) - sz(110), y = y, w = sz(110), h = sz(34) },
     }
 end
 
@@ -503,8 +527,8 @@ end
 function MirrorWindow:prerender()
     D.rect(self, 0, 0, self.width, self.height, col.bg, 0.96)
     D.border(self, 0, 0, self.width, self.height, col.line)
-    D.text(self, T("UI_RVFCreator_mirrorTitle", "Mirror"), PAD, 12, col.accent, D.FONT_MEDIUM)
-    D.textRight(self, T("UI_RVFCreator_mirrorHint", "Changes show here first. Nothing changes until you save."), self.width - PAD, 16, col.dim)
+    D.text(self, T("UI_RVFCreator_mirrorTitle", "Mirror"), PAD, sz(12), col.accent, D.FONT_MEDIUM)
+    D.textRight(self, T("UI_RVFCreator_mirrorHint", "Changes show here first. Nothing changes until you save."), self.width - PAD, sz(16), col.dim)
     D.rect(self, PAD, HEAD, STAGE, self.height - HEAD - FOOT, col.panel)
 end
 
@@ -524,10 +548,10 @@ function MirrorWindow:render()
     self:clearStencilRect()
     local total = self.contentHeight or 0
     if total > lh then
-        local th = math.max(30, lh * lh / total)
+        local th = math.max(sz(30), lh * lh / total)
         local ty = ly + (lh - th) * self.scroll / (total - lh)
-        D.rect(self, lx + lw + 4, ly, SB, lh, col.row)
-        D.rect(self, lx + lw + 4, ty, SB, th, col.dim)
+        D.rect(self, lx + lw + sz(4), ly, SB, lh, col.row)
+        D.rect(self, lx + lw + sz(4), ty, SB, th, col.dim)
     end
     local b = self:buttonRects()
     local dirty = self:changes() ~= nil
@@ -541,11 +565,11 @@ function MirrorWindow:render()
     elseif Mi.needsTools() then
         text, colour = T("UI_RVFCreator_mirrorTools", "Haircuts need scissors, beards a razor, new colours hair dye."), col.dim
     end
-    if text then D.text(self, D.fit(text, D.FONT_SMALL, b.reset.x - PAD * 2), PAD, b.save.y + 9, colour) end
+    if text then D.text(self, D.fit(text, D.FONT_SMALL, b.reset.x - PAD * 2), PAD, b.save.y + sz(9), colour) end
 end
 
 function MirrorWindow:onMouseWheel(del)
-    self.scroll = (self.scroll or 0) + del * 48
+    self.scroll = (self.scroll or 0) + del * sz(48)
     self:measure()
     return true
 end
@@ -607,6 +631,10 @@ end
 
 function MirrorWindow:onKeyRelease(key)
     if key == Keyboard.KEY_ESCAPE then self:close() end
+end
+
+function MirrorWindow:isKeyConsumed(key)
+    return key == Keyboard.KEY_ESCAPE
 end
 
 function MirrorWindow:close()

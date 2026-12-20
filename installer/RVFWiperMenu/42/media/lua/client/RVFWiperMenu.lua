@@ -106,3 +106,6 @@ function M.install()
 end
 
 M.install()
+
+local info = getModInfoByID("RVFWiperMenu")
+print("[RVFWiperMenu] " .. tostring(info and info:getModVersion()) .. " ready")

@@ -2,7 +2,7 @@ RVFRadial = RVFRadial or {}
 local R = RVFRadial
 if R.addProvider then return end
 
-R.version = "1.2.0"
+R.version = "1.2.1"
 R.providers = {}
 R.options = {
     key = Keyboard.KEY_CAPITAL,
@@ -78,3 +78,6 @@ end
 
 Events.OnMainMenuEnter.Add(readOptions)
 Events.OnGameStart.Add(readOptions)
+
+local info = getModInfoByID("RVFRadial")
+print("[RVFRadial] " .. tostring(info and info:getModVersion()) .. " ready")

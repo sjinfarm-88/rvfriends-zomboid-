@@ -5,6 +5,7 @@ local Mi = {}
 RVFCreator.Mirror = Mi
 
 Mi.WAIT_MS = 4000
+Mi.DYE_USE = 0.5
 
 function Mi.enabled()
     return K.option("MirrorEdit", false) == true
@@ -50,12 +51,32 @@ local function hasTag(player, tag, typeName)
     end)
 end
 
-local function hasDye(player)
-    return player:getInventory():containsEvalRecurse(function(item)
+local function findDye(player)
+    local found = nil
+    player:getInventory():containsEvalRecurse(function(item)
         local fc = item:getFluidContainer()
         local fluid = fc and fc:getPrimaryFluid()
-        return fluid ~= nil and tostring(fluid:getFluidTypeString()):find("^HairDye") ~= nil and fc:getAmount() >= 0.5
+        if fluid ~= nil and tostring(fluid:getFluidTypeString()):find("^HairDye") ~= nil and fc:getAmount() >= Mi.DYE_USE then
+            found = item
+            return true
+        end
+        return false
     end)
+    return found
+end
+
+local function hasDye(player)
+    return findDye(player) ~= nil
+end
+
+function Mi.useDye(player)
+    if not Mi.needsTools() then return false end
+    local dye = findDye(player)
+    if not dye then return false end
+    local fc = dye:getFluidContainer()
+    fc:adjustAmount(math.max(0, fc:getAmount() - Mi.DYE_USE))
+    sendItemStats(dye)
+    return true
 end
 
 function Mi.missing(player, change)

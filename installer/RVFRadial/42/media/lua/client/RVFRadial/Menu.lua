@@ -204,10 +204,6 @@ end
 local fitted = {}
 local fittedCount = 0
 
-local function dropLastChar(text)
-    return (text:gsub("[%z\1-\127\194-\244][\128-\191]*$", ""))
-end
-
 local function fit(text, width, font)
     text = tostring(text)
     local key = tostring(font) .. "\0" .. width .. "\0" .. text
@@ -216,7 +212,7 @@ local function fit(text, width, font)
     local tm = getTextManager()
     local out = text
     if tm:MeasureStringX(font, text) > width then
-        while #out > 1 and tm:MeasureStringX(font, out .. "...") > width do out = dropLastChar(out) end
+        while #out > 1 and tm:MeasureStringX(font, out .. "...") > width do out = out:sub(1, -2) end
         out = out .. "..."
     end
     if fittedCount > 2000 then fitted, fittedCount = {}, 0 end
