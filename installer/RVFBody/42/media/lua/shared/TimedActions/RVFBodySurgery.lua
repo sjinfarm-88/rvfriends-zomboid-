@@ -12,6 +12,9 @@ function RVFBodySurgery:isValid()
         local kit = self.character:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
         return self.slotId ~= nil and kit ~= nil and kit:getCurrentUsesFloat() > 0
     end
+    if self.mode == "draw" or self.mode == "transfuse" then
+        return self.item ~= nil and self.character:getInventory():containsRecursive(self.item)
+    end
     if not B.findTools(self.character).ok then return false end
     if self.mode == "install" then
         return self.item ~= nil and self.character:getInventory():containsRecursive(self.item)
@@ -62,6 +65,10 @@ function RVFBodySurgery:complete()
     if not B.Server then return true end
     if self.mode == "repair" then
         B.Server.repair(self.character, self.slotId)
+    elseif self.mode == "draw" then
+        B.Server.drawBlood(self.character, self.patient, self.item)
+    elseif self.mode == "transfuse" then
+        B.Server.transfuse(self.character, self.patient, self.item)
     else
         B.Server.operate(self.character, self.patient, self.item, self.slotId, self.mode)
     end
@@ -71,6 +78,7 @@ end
 function RVFBodySurgery:getDuration()
     if self.character:isTimedActionInstant() then return 1 end
     if self.mode == "repair" then return math.max(200, 500 - 30 * self.character:getPerkLevel(Perks.Electricity)) end
+    if self.mode == "draw" or self.mode == "transfuse" then return math.max(200, 400 - 20 * self.character:getPerkLevel(Perks.Doctor)) end
     return math.max(400, 900 - 40 * self.character:getPerkLevel(Perks.Doctor))
 end
 

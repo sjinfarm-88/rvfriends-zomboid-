@@ -94,6 +94,8 @@ local function slotState(rec, slotId)
         if h and h.elven and (slotId == "ears" or slotId == "eyes") then
             return getText("UI_rvfbody_stateElven"), COL.elf
         end
+        local dmg = rec.organs and rec.organs[slotId]
+        if dmg then return getText("UI_rvfbody_stateBruised", pct(dmg)), COL.bad end
         return getText("UI_rvfbody_stateNatural"), COL.natural
     end
     local def = B.implants[e.item]
@@ -139,6 +141,7 @@ function RVFBodyPanel:drawBody(rec)
     y = y + lh + 6
     local limbs = B.tocLimbs(self.player)
     y = self:drawCapacities(rec, limbs, pad, y, self.width - pad * 2)
+    y = self:drawBlood(rec, pad, y, self.width - pad * 2)
     self:text(getText("UI_rvfbody_limbs"), pad, y, COL.natural, FM)
     y = y + fh(FM) + 4
     if not limbs then
@@ -167,6 +170,31 @@ local function capColour(v)
     return COL.bad
 end
 
+function RVFBodyPanel:drawBlood(rec, x, y, w)
+    self:text(getText("UI_rvfbody_bloodHead"), x, y, COL.natural, FM)
+    y = y + fh(FM) + 4
+    local lh = fh(FS) + 4
+    local b = rec.blood or { ml = B.BLOOD_FULL, type = "?" }
+    local v = B.bloodPct(rec) * 100
+    self:text(getText("UI_rvfbody_bloodLine", b.type, tostring(math.floor(b.ml))), x, y, COL.dim)
+    self:bar(x + 200, y + 5, w - 260, v / 100, capColour(v))
+    self:text(pct(v), x + w - 52, y, capColour(v))
+    y = y + lh
+    for _, organ in ipairs(B.slotOrder) do
+        local dmg = rec.organs and rec.organs[organ]
+        if dmg and B.ORGANS[organ] and not rec.slots[organ] then
+            self:text(getText("UI_rvfbody_organLine", getText("UI_rvfbody_slot_" .. organ), pct(dmg)), x, y, COL.bad)
+            y = y + lh
+        end
+    end
+    if rec.concussion then
+        local left = math.max(0, rec.concussion - getGameTime():getWorldAgeHours())
+        self:text(getText("UI_rvfbody_concussionLine", tostring(math.ceil(left))), x, y, COL.bad)
+        y = y + lh
+    end
+    return y + 10
+end
+
 function RVFBodyPanel:drawCapacities(rec, limbs, x, y, w)
     self:text(getText("UI_rvfbody_capacitiesHead"), x, y, COL.natural, FM)
     y = y + fh(FM) + 4
@@ -190,7 +218,7 @@ function RVFBodyPanel:drawLoad(rec, x, y, w)
     local over = used > cap
     self:text(getText("UI_rvfbody_capacityHead"), x, y, COL.natural, FM)
     y = y + fh(FM) + 4
-    self:text(getText("UI_rvfbody_capacityUsed", tostring(used), tostring(cap)), x + 10, y, over and COL.bad or COL.dim)
+    self:text(getText("UI_rvfbody_capacityUsed", tostring(used), tostring(cap)), x + 10, y, over and COL.bad)
     y = y + fh(FS) + 4
     self:bar(x + 10, y, w - 20, cap > 0 and used / cap or 1, over and COL.bad or COL.cyber)
     y = y + 12
@@ -349,14 +377,23 @@ function RVFBodyPanel:drawImplants(rec)
                 local bx = pad + 10
                 bx = bx + self:button(getText(e.off and "UI_rvfbody_turnOn" or "UI_rvfbody_turnOff"), bx, y, onToggle, slotId) + 6
                 local kit = self.player:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
-                if kit and kit:getCurrentUsesFloat() > 0 and (e.cond or 0) < 100 then
+                if kit and kit:getCurrentUsesFloat() > 0 and ((e.cond or 0) < 100 or e.fault) then
                     self:button(getText("UI_rvfbody_repair"), bx, y, onRepair, slotId)
                 end
                 y = y + lh + 8
-                anyCyber = true
-                self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
-                self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)
-                y = y + lh
+                if e.fault then
+                    self:text(getText("UI_rvfbody_fault_" .. e.fault), pad + 10, y, COL.bad)
+                    y = y + lh
+                end
+                if B.needsPower(def) then
+                    anyCyber = true
+                    self:text(getText("UI_rvfbody_power", pct(e.power)), pad + 10, y, COL.dim)
+                    self:bar(pad + 120, y + 5, w - 140, (e.power or 0) / 100, COL.cyber)
+                    y = y + lh
+                elseif def.source then
+                    self:text(getText("UI_rvfbody_source_" .. def.source), pad + 10, y, COL.dim)
+                    y = y + lh
+                end
                 self:text(getText("UI_rvfbody_condition", pct(e.cond)), pad + 10, y, COL.dim)
                 self:bar(pad + 120, y + 5, w - 140, (e.cond or 0) / 100, COL.bio)
                 y = y + lh

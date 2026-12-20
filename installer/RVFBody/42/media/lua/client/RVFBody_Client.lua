@@ -25,10 +25,46 @@ local function hello(playerIndex, player)
     ModData.request(B.key(player:getUsername()))
 end
 
+RVFBodyBlackout = ISUIElement:derive("RVFBodyBlackout")
+
+function RVFBodyBlackout:render()
+    local t = (getTimestampMs() - self.start) / 1000
+    local fade = 2
+    local a = math.min(1, t / fade, (self.secs - t) / fade)
+    self:drawRect(0, 0, self.width, self.height, math.max(0, math.min(0.97, a)), 0, 0, 0)
+    if t >= self.secs then
+        self.player:setBlockMovement(false)
+        self:removeFromUIManager()
+        C.blackoutUI = nil
+    end
+end
+
+function C.blackout(player, secs)
+    if not player or player:isDead() or C.blackoutUI then return end
+    if not player:getVehicle() then
+        player:setBumpType("stagger")
+        player:setVariable("BumpDone", false)
+        player:setVariable("BumpFall", true)
+        player:setVariable("BumpFallType", "pushedFront")
+    end
+    player:setBlockMovement(true)
+    local ui = RVFBodyBlackout:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
+    ui.player, ui.secs, ui.start = player, math.max(5, secs or 60), getTimestampMs()
+    ui:initialise()
+    ui:addToUIManager()
+    C.blackoutUI = ui
+    HaloTextHelper.addBadText(player, getText("UI_rvfbody_blackout"))
+end
+
 local function onServerCommand(module, command, args)
-    if module ~= B.MODULE or command ~= "msg" then return end
+    if module ~= B.MODULE then return end
     local p = getPlayer()
     if not p then return end
+    if command == "blackout" then
+        C.blackout(p, args and args.secs)
+        return
+    end
+    if command ~= "msg" then return end
     local text = getText(args.key, args.arg)
     if args.good then HaloTextHelper.addGoodText(p, text) else HaloTextHelper.addBadText(p, text) end
 end
@@ -96,6 +132,8 @@ function C.installNote(patient, rec, item)
     local text = getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), tostring(math.floor(B.TIERS[tier].eff * 100 + 0.5)) .. "%")
         .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(def.load or 0), tostring(used), tostring(cap))
     if used + (def.load or 0) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
+    local fault = item:getModData()[B.FAULT_ITEM_KEY]
+    if fault then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_fault_" .. fault) end
     return text
 end
 
@@ -115,11 +153,21 @@ local function onInventoryMenu(playerIndex, context, items)
                 end
                 return
             end
+            if item:getType() == B.BLOOD_BAG_EMPTY_TYPE or item:getFullType() == B.BLOOD_BAG_FULL_TYPE then
+                local draw = item:getType() == B.BLOOD_BAG_EMPTY_TYPE
+                local parent = context:addOption(getText(draw and "UI_rvfbody_drawBlood" or "UI_rvfbody_giveBlood"))
+                local sub = ISContextMenu:getNew(context)
+                context:addSubMenu(parent, sub)
+                for _, patient in ipairs(C.nearbyPatients(player)) do
+                    sub:addOption(patientName(player, patient), player, C.queueSurgery, patient, item, "blood", draw and "draw" or "transfuse")
+                end
+                return
+            end
             if item:getType() == "Battery" then
                 local rec = C.get(player)
                 for _, e in pairs(rec and rec.slots or {}) do
                     local d = B.implants[e.item]
-                    if d and d.kind == "cyber" then
+                    if B.needsPower(d) then
                         context:addOption(getText("UI_rvfbody_charge"), player, C.charge)
                         return
                     end
@@ -189,6 +237,76 @@ local function onWorldMenu(playerIndex, context, worldobjects, test)
     end
 end
 
+function C.lookOf(player)
+    local rec = C.get(player)
+    return rec and rec.look or {}
+end
+
+function C.setLook(player, look)
+    if B.isSingle() then
+        B.Server.setLook(player, look)
+    else
+        sendClientCommand(player, B.MODULE, "look", look)
+    end
+end
+
+local function requestOthers()
+    if B.isSingle() then return end
+    local list = getOnlinePlayers()
+    for i = 0, (list and list:size() or 0) - 1 do
+        local o = list:get(i)
+        local key = o and B.key(o:getUsername())
+        if key and not C.cache[key] then ModData.request(key) end
+    end
+end
+
+local carryApplied = 0
+
+local function clientCarry()
+    local p = getPlayer()
+    local rec = p and C.get(p)
+    if B.isSingle() or not rec then return end
+    local fx = B.collect(rec)
+    local want = math.floor((fx.carry or 0) + 0.5)
+    if want == carryApplied then return end
+    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - carryApplied + want))
+    carryApplied = want
+end
+
+local LENS_RANGE = 8
+local LENS_EVERY_MS = 4000
+local LENS_BEHIND = -0.3
+local lastLens = 0
+
+function C.zombiesBehind(p)
+    local zs = getCell():getZombieList()
+    local fwd = p:getForwardDirection()
+    local n = 0
+    for i = 0, (zs and zs:size() or 0) - 1 do
+        local z = zs:get(i)
+        local dx, dy = z:getX() - p:getX(), z:getY() - p:getY()
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d > 0.5 and d <= LENS_RANGE and math.floor(z:getZ()) == math.floor(p:getZ()) and not z:isDead()
+            and (dx * fwd:getX() + dy * fwd:getY()) / d < LENS_BEHIND then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+local function threatLens()
+    local now = getTimestampMs()
+    if now - lastLens < LENS_EVERY_MS then return end
+    lastLens = now
+    local p = getPlayer()
+    local rec = p and not p:isDead() and C.get(p)
+    local e = rec and rec.slots.eyes
+    local def = e and B.implants[e.item]
+    if not (def and def.effects and def.effects.threatLens and not e.off and B.isWorking(e)) then return end
+    local n = C.zombiesBehind(p)
+    if n > 0 then HaloTextHelper.addBadText(p, getText("UI_rvfbody_threatBehind", tostring(n))) end
+end
+
 function C.open(player)
     if B.UI and B.UI.open then B.UI.open(player) end
 end
@@ -198,3 +316,6 @@ Events.OnCreatePlayer.Add(hello)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnFillInventoryObjectContextMenu.Add(onInventoryMenu)
 Events.OnFillWorldObjectContextMenu.Add(onWorldMenu)
+Events.EveryOneMinute.Add(clientCarry)
+Events.EveryTenMinutes.Add(requestOthers)
+Events.OnTick.Add(threatLens)

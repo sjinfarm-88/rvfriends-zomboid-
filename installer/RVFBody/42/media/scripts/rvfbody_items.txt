@@ -125,4 +125,259 @@ module RVFBody
         UseDelta = 0.25,
         UseWhileEquipped = false,
     }
+
+    item ZoomOptic
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_ZoomOptic,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ZoomOptic,
+    }
+
+    item ThreatLens
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_ThreatLens,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ThreatLens,
+    }
+
+    item AudioEnhancer
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_AudioEnhancer,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_AudioEnhancer,
+    }
+
+    item NoiseDampener
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_NoiseDampener,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_NoiseDampener,
+    }
+
+    item MemoryChip
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_MemoryChip,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_MemoryChip,
+    }
+
+    item PainEditor
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_PainEditor,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_PainEditor,
+    }
+
+    item SecondHeart
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.7,
+        Icon = RVFBody_SecondHeart,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_SecondHeart,
+    }
+
+    item ToxinFilter
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = RVFBody_ToxinFilter,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ToxinFilter,
+    }
+
+    item DialysisKidneys
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFBody_DialysisKidneys,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_DialysisKidneys,
+    }
+
+    item BioStomach
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = RVFBody_BioStomach,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BioStomach,
+    }
+
+    item NutrientSac
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_NutrientSac,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_NutrientSac,
+    }
+
+    item LoadSpine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.9,
+        Icon = RVFBody_LoadSpine,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_LoadSpine,
+    }
+
+    item SubdermalArmour
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = RVFBody_SubdermalArmour,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_SubdermalArmour,
+    }
+
+    item BarkskinGraft
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_BarkskinGraft,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BarkskinGraft,
+    }
+
+    item BoneLacing
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.8,
+        Icon = RVFBody_BoneLacing,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BoneLacing,
+    }
+
+    item ClottingNanites
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_ClottingNanites,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ClottingNanites,
+    }
+
+    item MarrowGraft
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVFBody_MarrowGraft,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_MarrowGraft,
+    }
+
+    item KineticCore
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFBody_KineticCore,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_KineticCore,
+    }
+
+    item MetabolicCell
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFBody_MetabolicCell,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_MetabolicCell,
+    }
+
+    item ChargePort
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = RVFBody_ChargePort,
+        ConditionMax = 100,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_ChargePort,
+    }
+
+    item SubdermalPlating
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        BloodLocation = ShirtNoSleeves,
+        ClothingItem = RVFBody_SubdermalPlating,
+        BiteDefense = 40,
+        ScratchDefense = 70,
+        CanHaveHoles = false,
+        Weight = 0,
+        WorldRender = false,
+        hidden = true,
+    }
+
+    item BloodBagEmpty
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = RVFBody_BloodBagEmpty,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BloodBagEmpty,
+    }
+
+    item BloodBag
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFBody_BloodBag,
+        Medical = true,
+        Tooltip = Tooltip_RVFBody_BloodBag,
+    }
 }

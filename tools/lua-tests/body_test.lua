@@ -19,8 +19,8 @@ local traitObjs = {}
 ResourceLocation = { of = function(id) return id end }
 CharacterTrait = { get = function(id) traitObjs[id] = traitObjs[id] or { id = id }; return traitObjs[id] end }
 CharacterStat = {}
-local MAX = { UNHAPPINESS = 100, PANIC = 100, FOOD_SICKNESS = 100, POISON = 100, INTOXICATION = 100, PAIN = 100 }
-for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN", "FATIGUE", "UNHAPPINESS" }) do
+local MAX = { WETNESS = 100, UNHAPPINESS = 100, PANIC = 100, FOOD_SICKNESS = 100, POISON = 100, INTOXICATION = 100, PAIN = 100 }
+for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN", "FATIGUE", "UNHAPPINESS", "WETNESS" }) do
     CharacterStat[n] = { name = n, getMinimumValue = function() return 0 end, getMaximumValue = function() return MAX[n] or 1 end }
 end
 BodyPartType = { Head = "Head", Torso_Upper = "Torso_Upper", Torso_Lower = "Torso_Lower" }
@@ -43,6 +43,7 @@ function ZombRand(n) return table.remove(rolls, 1) or 0 end
 function ZombRandFloat(a, b) return b end
 local said = {}
 function getText(k, a) return k .. (a and ("(" .. a .. ")") or "") end
+function sendServerCommand() error("server command in SP") end
 HaloTextHelper = { addGoodText = function(p, t) table.insert(said, "+" .. t) end, addBadText = function(p, t) table.insert(said, "-" .. t) end }
 function getItemNameFromFullType(t) return t end
 local xp = 0
@@ -51,7 +52,12 @@ function getGameTime() return { getWorldAgeHours = function() return 100 end } e
 function getNumActivePlayers() return 1 end
 
 local function part(name)
-    return { name = name, pain = 0, health = 100, getHealth = function(s) return s.health end, getFractureTime = function() return 0 end, cut = false, deep = false, infected = false, lvl = 0,
+    return { name = name, pain = 0, health = 100, frac = 0, bleed = 0, getHealth = function(s) return s.health end, cut = false, deep = false, infected = false, lvl = 0,
+        getFractureTime = function(s) return s.frac end, setFractureTime = function(s, v) s.frac = v end,
+        getBleedingTime = function(s) return s.bleed end, setBleedingTime = function(s, v) s.bleed = v end, setBleeding = function() end,
+        AddHealth = function(s, v) s.health = s.health + v end,
+        bleeding = function(s) return s.bleedOn == true end, bandaged = function(s) return s.band == true end, isDeepWounded = function(s) return s.deep end,
+        bitten = function() return false end, scratched = function() return false end, isCut = function(s) return s.cut end,
         getAdditionalPain = function(s) return s.pain end, setAdditionalPain = function(s, v) s.pain = v end,
         setCut = function(s, v) s.cut = v end, generateDeepWound = function(s) s.deep = true end,
         setInfectedWound = function(s, v) s.infected = v end, getWoundInfectionLevel = function(s) return s.lvl end,
@@ -69,13 +75,21 @@ local function item(fullType, cond)
     function it:UseAndSync() self.used = self.used + 1; self.uses = self.uses - 0.25 end
     function it:getCurrentUsesFloat() return self.uses end
     function it:getContainer() return nil end
+    function it:getBodyLocation() return "ZedDmg" end
     return it
 end
 local function makePlayer(nameStr, traits)
     local p = { traits = {}, stats = { HUNGER = 0.2, THIRST = 0.2, PANIC = 0, ENDURANCE = 0.4, STRESS = 0.1, FOOD_SICKNESS = 10, POISON = 0, INTOXICATION = 0 },
         parts = { Head = part("Head"), Torso_Upper = part("Torso_Upper"), Torso_Lower = part("Torso_Lower") }, inv = {}, hours = 10, doctor = 3, outside = true, x = 10.5, y = 10.5, worn = {}, perks = {} }
     for _, t in ipairs(traits or {}) do p.traits[CharacterTrait.get(t)] = true end
+    p.maxW = 8
+    p.cls = "IsoPlayer"
     function p:getUsername() return nameStr end
+    function p:getMaxWeightBase() return self.maxW end
+    function p:setMaxWeightBase(v) self.maxW = v end
+    function p:getVehicle() return self.vehicle end
+    function p:setWornItem(loc, it) it.loc = loc; table.insert(self.worn, it) end
+    function p:removeWornItem(it) for i, x in ipairs(self.worn) do if x == it then table.remove(self.worn, i) return end end end
     function p:isDead() return false end
     function p:getHoursSurvived() return self.hours end
     function p:hasTrait(t) return self.traits[t] == true end
@@ -86,7 +100,9 @@ local function makePlayer(nameStr, traits)
     function p:getZ() return 0 end
     function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
         getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end } end
+    p.overall = 100
     function p:getBodyDamage() local s = self; return { getBodyPart = function(_, k) return s.parts[k] end,
+        getOverallBodyHealth = function() return s.overall end, AddGeneralHealth = function(_, v) s.overall = s.overall + v end,
         getBodyParts = function() local l = {}; for _, v in pairs(s.parts) do table.insert(l, v) end; return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end
     function p:getPerkLevel(perk) return self.perks[perk] or self.doctor end
     function p:isOutside() return self.outside end
@@ -169,7 +185,7 @@ local D = makePlayer("dana", { "rvfbody:darkelf" })
 cur = D
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: bright daylight adds sorrow")
-table.insert(D.worn, { loc = "Eyes" })
+table.insert(D.worn, { loc = "Eyes", getFullType = function() return "Base.Glasses" end })
 fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: glasses stop it")
 daylight = 0.5; D.worn = {}
@@ -177,7 +193,7 @@ fire("EveryOneMinute")
 check(math.abs(D.stats.UNHAPPINESS - 0.1) < 1e-9, "Sun-sore: dim light is fine")
 
 local function armour(module, bite)
-    return { cls = "Clothing", hasTag = function(_, t) return t == "hasmetal" end, getBiteDefense = function() return bite end, getModule = function() return module end }
+    return { cls = "Clothing", getFullType = function() return module .. ".Plate" end, hasTag = function(_, t) return t == "hasmetal" end, getBiteDefense = function() return bite end, getModule = function() return module end }
 end
 local W = makePlayer("wren", { "rvfbody:woodelf" })
 cur = W
@@ -211,7 +227,7 @@ check(not H.parts.Torso_Upper.infected, "sterile: no infection")
 check(H.inv[2].used == 1, "suture needle used")
 
 local eye = item("RVFBody.OpticImplant"); table.insert(H.inv, eye)
-rolls = { 99, 0 }
+rolls = { 99, 99 }
 H.parts.Head.infected = false
 local okEye = B.Server.operate(H, H, eye, nil, "install")
 check(okEye == false, "eye install fails on roll 99")
@@ -313,6 +329,219 @@ H.hours = 1
 rec = B.Server.record(H)
 check(rec.slots.skin == nil, "new character (hours went back) gets a fresh record")
 check(xp == 140, "XP: 5 good and 1 failed operations (First Aid) and one repair (Electrical 5)")
+
+
+local nImp, nSlot = 0, #B.slotOrder
+for _ in pairs(B.implants) do nImp = nImp + 1 end
+check(nImp == 29 and nSlot == 13, "wave two: 29 implants on 13 slots")
+check(not B.needsPower(B.implants["RVFBody.KineticCore"]) and not B.needsPower(B.implants["RVFBody.SubdermalArmour"]) and B.needsPower(B.implants["RVFBody.ZoomOptic"]), "power sources and armour need no charge")
+
+local K = makePlayer("kai", {})
+cur = K
+local kr = B.Server.record(K)
+local function slot(id, fullType, extra)
+    local e = { item = fullType, cond = 100, tier = "medical", power = 50, q = 1 }
+    for k, v in pairs(extra or {}) do e[k] = v end
+    kr.slots[id] = e
+    return e
+end
+local kh = slot("heart", "RVFBody.SyntheticHeart", { power = 10 })
+slot("power", "RVFBody.KineticCore", { power = nil })
+fire("EveryOneMinute")
+K.x = K.x + 10
+fire("EveryOneMinute")
+check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core: walking 10 tiles charges 0.4 at medical tier")
+K.x = K.x + 100
+fire("EveryOneMinute")
+check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core ignores a jump of 100 tiles")
+
+slot("power", "RVFBody.ChargePort", { power = nil })
+K.vehicle = { isEngineRunning = function() return true end }
+local before = kh.power
+fire("EveryOneMinute")
+check(math.abs(kh.power - (before + 1.5 * 0.9)) < 1e-9, "charge port: a running engine charges 1.35 a minute")
+K.vehicle = nil
+
+slot("power", "RVFBody.MetabolicCell", { power = nil })
+kh.power = 50; K.stats.HUNGER = 0.2
+fire("EveryHours")
+check(math.abs(kh.power - (50 - 2 + 6 * 0.9)) < 1e-9 and math.abs(K.stats.HUNGER - 0.23) < 1e-9, "metabolic cell: +5.4 power for 0.03 hunger an hour")
+kr.slots.power = nil
+
+K.stats.WETNESS = 50; kh.power = 50
+fire("EveryOneMinute")
+check(math.abs(kh.power - 49.7) < 1e-9, "soaked: powered implants lose 0.3 a minute")
+K.stats.WETNESS = 80; rolls = { 0 }
+fire("EveryHours")
+check(kh.power == 0 and kh.cond < 91, "soaked through: a water short empties power and costs condition")
+SandboxVars.RVFBody.WaterShorts = false; kh.power = 50; rolls = { 0 }
+fire("EveryHours")
+check(kh.power == 48, "sandbox switch turns water shorts off")
+SandboxVars.RVFBody.WaterShorts = nil; K.stats.WETNESS = 0
+
+kh.fault = "leak"; kh.power = 50
+fire("EveryHours")
+check(kh.power == 46, "power leak drains twice as fast")
+K.perks.Electricity = 4
+local kk = item("RVFBody.ImplantRepairKit"); table.insert(K.inv, kk)
+check(B.Server.repair(K, "heart") and kh.fault == nil, "repair kit at Electrical 4 fixes the fault")
+
+table.insert(K.inv, item("Base.Scalpel")); table.insert(K.inv, item("Base.SutureNeedle")); table.insert(K.inv, item("Base.AlcoholWipes"))
+local crude = item("RVFBody.ZoomOptic"); crude.md[B.TIER_ITEM_KEY] = "crude"; table.insert(K.inv, crude)
+rolls = { 0, 0, 1 }
+B.Server.operate(K, K, crude, nil, "install")
+check(kr.slots.eyes and kr.slots.eyes.fault == "twitch", "crude part can go in faulty (twitch)")
+rolls = { 0 }
+B.Server.operate(K, K, nil, "eyes", "remove")
+local back3
+for _, it in ipairs(K.inv) do if it.ft == "RVFBody.ZoomOptic" then back3 = it end end
+check(back3 and back3.md[B.FAULT_ITEM_KEY] == "twitch", "a removed implant keeps its fault")
+table.insert(K.inv, item("Base.SutureNeedle"))
+rolls = { 99, 10, 2 }
+B.Server.operate(K, K, back3, nil, "install")
+check(kr.slots.eyes and kr.slots.eyes.fault == "twitch", "failed surgery can still seat it, faulty")
+kr.slots.eyes = nil
+
+slot("heart", "RVFBody.SecondHeart", { power = 60 })
+K.overall = 10; K.parts.Torso_Upper.health = 20
+fire("OnPlayerGetDamage", K, "BLEEDING", 1)
+check(K.overall == 35 and K.parts.Torso_Upper.health == 45 and kr.slots.heart.power == 0, "second heart: surges at low health and empties")
+K.overall = 10
+fire("OnPlayerGetDamage", K, "BLEEDING", 1)
+check(K.overall == 10, "second heart needs half a charge to surge again")
+K.overall = 100; kr.slots.heart = nil
+
+slot("skeleton", "RVFBody.BoneLacing")
+slot("blood", "RVFBody.ClottingNanites")
+local tp = K.parts.Torso_Lower
+tp.frac, tp.bleed = 10, 5
+fire("EveryOneMinute")
+tp.frac, tp.bleed = 9.5, 4.8
+fire("EveryOneMinute")
+check(math.abs(tp.frac - (9.5 - 0.5 * 0.9)) < 1e-9 and math.abs(tp.bleed - (4.8 - 0.2 * 0.9)) < 1e-9, "bone lacing and clotting nanites nearly double healing at medical tier")
+tp.frac, tp.bleed = 0, 0
+
+slot("brain", "RVFBody.PainEditor")
+K.parts.Head.pain = 80
+fire("EveryOneMinute")
+check(math.abs(K.parts.Head.pain - 50 * (1 - 0.4 * 0.9)) < 1e-9, "pain editor caps wound pain at 32")
+
+slot("spine", "RVFBody.LoadSpine")
+fire("EveryOneMinute")
+check(K.maxW == 11, "load spine: carry 3 more (2.7 rounded)")
+kr.slots.spine = nil
+fire("EveryOneMinute")
+check(K.maxW == 8, "carry weight back after removal")
+
+slot("skin", "RVFBody.SubdermalArmour")
+fire("EveryOneMinute")
+check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") ~= nil, "subdermal armour wears its hidden plating")
+kr.slots.skin = nil
+fire("EveryOneMinute")
+check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn == 0, "plating taken off with the implant")
+
+check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
+
+
+local G = makePlayer("gil", {})
+cur = G
+rolls = { 0 }
+local gr = B.Server.record(G)
+check(gr.blood.ml == 5000 and gr.blood.type == "O+", "new record: 5 litres of blood and a blood type")
+fire("EveryOneMinute")
+G.parts.Torso_Lower.bleedOn = true
+fire("EveryOneMinute")
+check(gr.blood.ml == 4996, "one bleeding wound loses 4 ml a minute")
+G.parts.Torso_Lower.deep = true
+fire("EveryOneMinute")
+check(gr.blood.ml == 4988, "a deep wound loses 8 ml a minute")
+G.parts.Torso_Lower.band = true
+G.stats.HUNGER, G.stats.THIRST = 0.2, 0.2
+fire("EveryOneMinute")
+check(gr.blood.ml == 4990, "bandaged: no loss, blood refills 2 ml a minute when fed and watered")
+gr.slots.blood = { item = "RVFBody.MarrowGraft", cond = 100, settle = 100, q = 1 }
+fire("EveryOneMinute")
+check(gr.blood.ml == 4994, "marrow graft doubles the refill")
+gr.slots.blood = nil
+G.parts.Torso_Lower.bleedOn, G.parts.Torso_Lower.deep, G.parts.Torso_Lower.band = false, false, false
+
+gr.blood.ml = 3000
+G.stats.ENDURANCE, G.stats.FATIGUE = 0.5, 0
+fire("EveryOneMinute")
+check(G.stats.ENDURANCE < 0.5 and G.stats.FATIGUE > 0, "60% blood: endurance drains, tiredness grows")
+check(math.abs(B.capacities(G, gr, nil).pumping - 100 * gr.blood.ml / 5000 / 0.8) < 1e-6, "low blood lowers blood pumping")
+gr.blood.ml = 5000
+
+rolls = { 0, 0 }
+G.parts.Torso_Upper.health = 70
+fire("EveryOneMinute")
+check(gr.organs.heart == 30, "a 30 point hit to the chest bruises the heart")
+check(math.abs(B.capacities(G, gr, nil).pumping - 70 * (1 - 0.6 * 0.3)) < 1e-6, "bruised heart: pumping 82% of the hurt chest's 70%")
+fire("EveryHours")
+check(gr.organs.heart == 29, "organs heal 1 a hour")
+gr.slots.lungs = { item = "RVFBody.RespiratorLungs", cond = 100, power = 50, tier = "medical", q = 1 }
+rolls = { 0, 1 }
+G.parts.Torso_Upper.health = 40
+fire("EveryOneMinute")
+check(gr.slots.lungs.cond == 85 and gr.organs.lungs == nil, "a hit on an implant slot wears the implant instead")
+gr.slots.lungs = nil
+G.parts.Torso_Upper.health = 100
+fire("EveryOneMinute")
+
+rolls = { 0 }
+G.parts.Head.health = 80
+fire("EveryOneMinute")
+check(gr.concussion == 100 + 4, "a 20 point blow to the head: concussion for 4 to 8 hours")
+gr.concussion = nil
+gr.slots.brain = { item = "RVFBody.NeuralRegulator", cond = 100, power = 50, tier = "medical", q = 1 }
+rolls = { 0 }
+G.parts.Head.health = 60
+fire("EveryOneMinute")
+check(gr.concussion == 100 + 2, "neural regulator halves a concussion")
+gr.slots.brain = nil
+G.parts.Head.health = 100
+fire("EveryOneMinute")
+gr.concussion = nil
+rolls = { 0 }
+fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
+check(gr.concussion == 104, "a car crash concusses")
+gr.concussion = nil
+
+gr.blackoutAt = nil
+check(B.Server.blackout(G, gr) and not B.Server.blackout(G, gr), "blackout, then not again within half an hour")
+gr.blackoutAt = nil
+SandboxVars.RVFBody.Blackouts = false
+check(not B.Server.blackout(G, gr), "sandbox switch turns blackouts off")
+SandboxVars.RVFBody.Blackouts = nil
+
+check(B.canGiveBlood("O-", "AB+") and B.canGiveBlood("B+", "AB+") and B.canGiveBlood("A-", "A+"), "blood types: O- to anyone, B+ to AB+, A- to A+")
+check(not B.canGiveBlood("A+", "A-") and not B.canGiveBlood("A-", "B+") and not B.canGiveBlood("AB-", "O-"), "blood types: no A+ to A-, A- to B+, AB- to O-")
+check(B.rollBloodType(37) == "O+" and B.rollBloodType(38) == "A+" and B.rollBloodType(99) == "AB-", "blood type rolls follow the table")
+
+local bagE = item("RVFBody.BloodBagEmpty"); table.insert(G.inv, bagE)
+check(B.Server.drawBlood(G, G, bagE) and gr.blood.ml == 4550, "drawing blood takes 450 ml")
+local full
+for _, it in ipairs(G.inv) do if it.ft == "RVFBody.BloodBag" then full = it end end
+check(full and full.md.RVFBodyBloodType == "O+" and full.name == "RVFBody.BloodBag (O+)", "the bag carries the donor's type")
+local R = makePlayer("rae", {})
+cur = R
+rolls = { 38 }
+local rr = B.Server.record(R)
+rr.blood.ml = 3000
+cur = G
+check(B.Server.transfuse(G, R, full) and rr.blood.ml == 3450, "O+ blood into A+: 450 ml more")
+local bad = item("RVFBody.BloodBag"); bad.md.RVFBodyBloodType = "B+"; table.insert(G.inv, bad)
+R.stats.FOOD_SICKNESS = 0
+check(B.Server.transfuse(G, R, bad) and rr.blood.ml == 3450 and R.stats.FOOD_SICKNESS == 40, "B+ into A+: no blood, a bad reaction")
+gr.blood.ml = 3500
+check(not B.Server.drawBlood(G, G, item("RVFBody.BloodBagEmpty")), "no drawing below 80% blood")
+
+MF = { createMoodle = function() end, getMoodle = function() return nil end }
+dofile(ROOT .. "/media/lua/client/RVFBody_Moodles.lua")
+gr.blood.ml = 2000; gr.concussion = 103
+gr.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, power = 5, tier = "medical", q = 1 }
+local lv = B.Moodles.levels(G, gr)
+check(lv.RVFBloodLoss == 4 and lv.RVFConcussion == 2 and lv.RVFLowPower == 2 and lv.RVFOverload == 0 and lv.RVFRejection == 0, "moodle levels: bleeding out, concussion, low power")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do
