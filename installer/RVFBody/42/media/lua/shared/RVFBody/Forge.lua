@@ -22,6 +22,7 @@ B.FORGE_SKILL = {
     RVF_ForgeElvenVambrace = 5, RVF_ForgeElvenCuisse = 6, RVF_ForgeElvenGreave = 5,
 }
 B.ELVEN_WEAPONS = { "ElvenLongsword", "ElvenShortsword", "ElvenDagger", "ElvenGlaive" }
+B.ELVEN_CLOTH = { "ElvenMail", "ElvenCloak", "ElvenCloakHood" }
 B.ELVEN_PLATE = {
     "ElvenCuirass", "ElvenHelm", "ElvenPauldronLeft", "ElvenPauldronRight", "ElvenVambraceLeft", "ElvenVambraceRight",
     "ElvenCuisseLeft", "ElvenCuisseRight", "ElvenGreaveLeft", "ElvenGreaveRight",
@@ -51,12 +52,13 @@ end
 
 function B.isGradable(item)
     local ft = item and item:getFullType()
-    return ft == "RVFBody.ElvenMail" or B.isElvenWeaponType(ft) or B.isElvenPlateType(ft)
+    return inLineageList(ft, { "ElvenMail" }) or B.isElvenWeaponType(ft) or B.isElvenPlateType(ft)
 end
 
 function B.lookType(fullType, heritage)
     local suffix = B.LOOK_SUFFIX[heritage or ""]
-    if not suffix or not (B.isElvenWeaponType(fullType) or B.isElvenPlateType(fullType)) then return fullType end
+    if not suffix or not (B.isElvenWeaponType(fullType) or B.isElvenPlateType(fullType)
+        or inLineageList(fullType, B.ELVEN_CLOTH)) then return fullType end
     return fullType:gsub("Wood$", ""):gsub("Dark$", "") .. suffix
 end
 
@@ -208,6 +210,23 @@ function B.onElvenForge(data, character)
         elseif isServer() then
             syncItemFields(character, target)
             if instanceof(target, "HandWeapon") then syncHandWeaponFields(character, target) end
+        end
+    end
+end
+
+function B.onElvenSew(data, character)
+    character = character or data:getCharacter()
+    local rec = smithRecord(character)
+    local created = data:getAllCreatedItems()
+    for i = 0, created:size() - 1 do
+        local item = created:get(i)
+        local wanted = B.lookType(item:getFullType(), rec and rec.heritage)
+        if wanted ~= item:getFullType() then
+            local fresh, container = replaceInContainer(item, wanted)
+            if fresh then
+                container:AddItem(fresh)
+                sendAddItemToContainer(container, fresh)
+            end
         end
     end
 end
