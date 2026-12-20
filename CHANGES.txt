@@ -12,6 +12,7 @@
   - Speed keys with the mouse over the inventory: R takes all, T puts loose items away, Q stacks loose items into nearby containers that already hold the same kind, "." over one of your bags makes it the loot bag (what you take goes there; again to undo)
   - Ctrl+drag a stack asks how many before it moves; Ctrl+click still moves the whole stack
   - Esc closes the RVF window
+  - The I key opens the RVF inventory in first and third person too (Mod Options can give it back to Interface)
   - Grid view: the View button switches between the list and icon tiles (stack count, first badge, condition)
   - Right and left hand get their own slots, with rounds for a gun; a body slot with more than one layer shows +N, and pointing at a slot lists everything worn there
 

@@ -251,8 +251,8 @@ G.same(counts.food, 1, "food count")
 local all = Model.filter(groups, "all", "BEA", "name")
 G.same(#all, 1, "search is case-blind")
 
-G.same(hubById.rvf_inventory ~= nil, true, "our inventory is a tab on Interface's hub")
-G.same(hubById.inventory, interfaceInventory, "Interface keeps the I key by default")
+G.same(hubById.inventory.rvfriends, true, "ours answers the I key by default")
+G.same(hubById.rvf_inventory, nil, "with no second inventory icon")
 
 modOptions.RVFUI.dict.takeOverInventoryKey.value = true
 RVFUI.readOptions()
