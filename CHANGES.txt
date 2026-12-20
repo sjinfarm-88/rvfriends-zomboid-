@@ -1,6 +1,11 @@
-2026.12.20.42  RVF Compat 1.2.2: 3D Doors loads on its own
+2026.12.20.46  RVF Compat 1.2.2: 3D Doors loads on its own
   - 3D Doors now comes from its 42.23 copy, which the game loads by itself, so our add-on no longer needs to let the old 42.22 copy through. It still does that for Viewpoint Crop Visibility, Shelf Contents 3D and Viewpoint Visual Fixes
   - Its Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.20.44  RVF UI: its map part now says 1.7.0, like the rest of the mod
+  - RVF UI 1.7.0 went out with its small Java part (the one that turns the minimap) still saying 1.6.0, which our own file check refuses. That part is rebuilt as 1.7.0. Nothing changes in play, and the setup approves the rebuilt file for ZombieBuddy as it did the old one
+  - A new test compares each Java add-on's version with its mod's, and each jar with its fingerprint, before a change is sent
+2026.12.20.43  RVF Body 1.6.2: body looks can hold a height
+  - A character's body look can now also keep a height (a percent, like 106), ready for the height slider that comes with our own body models. It changes looks only, no stat
 2026.12.20.41  RVF UI 1.7.0: Skills and Health tabs, grid references on map notes
   - New Skills tab on the Tab screen: every skill under its category with its level and a bar, a search box, Trained only, and categories that fold. Right-click a skill to pin it to the top or set a goal level
   - Each skill shows how long the next level will take at the pace you've been earning XP over your last 30 minutes of play, or the XP left to your goal. The card at the bottom adds book, trait and elf path bonuses, and what the next two levels teach or let you make, leaving out recipes you already know
