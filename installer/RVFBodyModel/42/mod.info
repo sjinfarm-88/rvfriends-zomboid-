@@ -1,0 +1,11 @@
+name=RVF Body Model
+id=RVFBodyModel
+description=Our own detailed player body, switched per player: realistic men and women on the game's own skeleton, skin and clothing layout, with elves and visible implants to come. Players only: zombies keep their body. Reads each player's look from RVF Body when it is on. A ZombieBuddy add-on.
+author=RVF (built by Claude)
+modversion=0.7.0
+versionMin=42.23
+require=\ZombieBuddy
+loadModAfter=RVFBody
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/RVFBodyModel.jar
+javaPkgName=rvfbodymodel

@@ -1,3 +1,8 @@
+2026.12.20.60  RVF Body Model 0.7.0: our own player body, finished
+  - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
+  - Clothes, hats, glasses and jewellery are fitted to each body while the game loads them, without holding up the game; a world setting turns this off
+  - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
+  - Elf ears change with the mood less often
 2026.12.20.59  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
   - Fixed: the wheel could freeze the game when a slice name was too long and ended in a letter like é or a quote like « » ’ (some tsarslib and Vanilla Foods Expanded names)
   - The wheel does not open over the pause screen in multiplayer

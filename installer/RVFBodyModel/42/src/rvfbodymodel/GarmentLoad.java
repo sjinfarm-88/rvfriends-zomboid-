@@ -1,0 +1,178 @@
+package rvfbodymodel;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.lwjgl.util.vector.Matrix4f;
+import zombie.core.skinnedmodel.model.ModelMesh;
+import zombie.core.skinnedmodel.model.VertexBufferObject.VertexArray;
+import zombie.core.skinnedmodel.model.VertexBufferObject.VertexType;
+
+public final class GarmentLoad {
+    public static final long BUDGET_NANOS = 1_500_000_000L;
+    static final AtomicInteger fitted = new AtomicInteger();
+    static final AtomicInteger skipped = new AtomicInteger();
+    static final AtomicInteger failed = new AtomicInteger();
+
+    private static Field meshField;
+    private static Field skeletonField;
+    private static Field skinnedMeshField;
+    private static Field staticMeshesField;
+    private static Field boneIndicesField;
+    private static Field offsetsField;
+    private static Field verticesField;
+    private static Field elementsField;
+    private static Field staticVerticesField;
+    private static Field staticElementsField;
+    private static Field staticTransformField;
+    private static Field staticMinField;
+    private static Field staticMaxField;
+    private static volatile boolean broken;
+
+    private GarmentLoad() {
+    }
+
+    public static void loaded(Object task, Object scene) {
+        if (broken || task == null || scene == null) return;
+        String path;
+        try {
+            path = pathOf(task);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            off(e);
+            return;
+        }
+        Garments.Tag tag = path == null ? null : Garments.parse(path);
+        if (tag == null) return;
+        long start = System.nanoTime();
+        try {
+            Garments.Body body = Garments.load(tag.body);
+            if (body == null) return;
+            long deadline = start + BUDGET_NANOS;
+            Garments.Result r = tag.bone == null ? skinned(scene, body, tag, deadline) : statik(scene, body, tag, deadline);
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            if (r.positions != null) {
+                fitted.incrementAndGet();
+                System.out.println("[RVFBodyModel] fitted " + Garments.untag(path) + " to " + tag.body + " (" + r.fitted + " vertices, " + ms + " ms)");
+            } else {
+                skipped.incrementAndGet();
+                System.out.println("[RVFBodyModel] left " + Garments.untag(path) + " as it is: " + r.skipped + " (" + ms + " ms)");
+            }
+        } catch (ReflectiveOperationException e) {
+            off(e);
+        } catch (RuntimeException | LinkageError e) {
+            failed.incrementAndGet();
+            System.out.println("[RVFBodyModel] could not fit " + Garments.untag(path) + ", left as it is: " + e);
+        }
+    }
+
+    private static void off(Throwable e) {
+        broken = true;
+        System.out.println("[RVFBodyModel] clothes fitting off for this session, the game's mesh loader has changed: " + e);
+    }
+
+    private static String pathOf(Object task) throws ReflectiveOperationException {
+        if (meshField == null) meshField = open(task.getClass(), "mesh");
+        ModelMesh mesh = (ModelMesh) meshField.get(task);
+        return mesh == null || mesh.getPath() == null ? null : mesh.getPath().getPath();
+    }
+
+    private static synchronized void sceneFields(Object scene) throws ReflectiveOperationException {
+        if (staticMaxField != null) return;
+        Class<?> type = scene.getClass();
+        skeletonField = open(type, "skeleton");
+        skinnedMeshField = open(type, "skinnedMesh");
+        staticMeshesField = open(type, "staticMeshes");
+        boneIndicesField = open(skeletonField.getType(), "boneIndices");
+        offsetsField = open(skeletonField.getType(), "skinOffsetMatrices");
+        verticesField = open(skinnedMeshField.getType(), "vertices");
+        elementsField = open(skinnedMeshField.getType(), "elements");
+        Class<?> staticType = Class.forName(type.getPackageName() + ".ImportedStaticMesh", false, type.getClassLoader());
+        staticVerticesField = open(staticType, "verticesUnskinned");
+        staticElementsField = open(staticType, "elements");
+        staticTransformField = open(staticType, "transform");
+        staticMinField = open(staticType, "minXyz");
+        staticMaxField = open(staticType, "maxXyz");
+    }
+
+    private static Field open(Class<?> type, String name) throws NoSuchFieldException {
+        Field f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    private static Garments.Result skinned(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
+        sceneFields(scene);
+        Object skeleton = skeletonField.get(scene);
+        Object mesh = skinnedMeshField.get(scene);
+        if (skeleton == null || mesh == null) return Garments.Result.skip("no skinned mesh in the file");
+        Map<?, ?> boneIndices = (Map<?, ?>) boneIndicesField.get(skeleton);
+        List<?> offsetList = (List<?>) offsetsField.get(skeleton);
+        VertexArray va = (VertexArray) verticesField.get(mesh);
+        int[] elements = (int[]) elementsField.get(mesh);
+        if (va == null || elements == null || offsetList == null || boneIndices == null) return Garments.Result.skip("empty mesh");
+        int pos = va.format.indexOf(VertexType.VertexArray);
+        int bw = va.format.indexOf(VertexType.BlendWeightArray);
+        int bi = va.format.indexOf(VertexType.BlendIndexArray);
+        if (pos < 0 || bw < 0 || bi < 0) return Garments.Result.skip("no bone weights");
+        String[] names = new String[offsetList.size()];
+        for (Map.Entry<?, ?> e : boneIndices.entrySet()) {
+            if (e.getKey() instanceof String name && e.getValue() instanceof Integer i && i >= 0 && i < names.length) names[i] = name;
+        }
+        float[][] offsets = new float[names.length][];
+        for (int i = 0; i < names.length; i++) {
+            if (offsetList.get(i) instanceof Matrix4f m) offsets[i] = rows(m);
+        }
+        int n = va.numVertices;
+        float[] raw = new float[n * 3];
+        float[] weights = new float[n * 4];
+        int[] bones = new int[n * 4];
+        for (int v = 0; v < n; v++) {
+            for (int k = 0; k < 3; k++) raw[v * 3 + k] = va.getElementFloat(v, pos, k);
+            for (int k = 0; k < 4; k++) {
+                weights[v * 4 + k] = va.getElementFloat(v, bw, k);
+                bones[v * 4 + k] = (int) va.getElementFloat(v, bi, k);
+            }
+        }
+        Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, elements, deadline);
+        if (r.positions != null) write(va, pos, r.positions);
+        return r;
+    }
+
+    private static Garments.Result statik(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
+        sceneFields(scene);
+        List<?> list = (List<?>) staticMeshesField.get(scene);
+        if (list == null || list.isEmpty()) return Garments.Result.skip("no static mesh in the file");
+        Object mesh = list.get(0);
+        VertexArray va = (VertexArray) staticVerticesField.get(mesh);
+        int[] elements = (int[]) staticElementsField.get(mesh);
+        if (va == null || elements == null) return Garments.Result.skip("empty mesh");
+        int pos = va.format.indexOf(VertexType.VertexArray);
+        if (pos < 0) return Garments.Result.skip("no positions");
+        Matrix4f transform = (Matrix4f) staticTransformField.get(mesh);
+        int n = va.numVertices;
+        float[] raw = new float[n * 3];
+        for (int v = 0; v < n; v++) for (int k = 0; k < 3; k++) raw[v * 3 + k] = va.getElementFloat(v, pos, k);
+        Garments.Result r = Garments.fitStatic(body, tag.bone, tag.hidden, raw, transform == null ? null : rows(transform), elements, deadline);
+        if (r.positions == null || n == 0) return r;
+        write(va, pos, r.positions);
+        float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, hi = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (int v = 0; v < n; v++) {
+            for (int k = 0; k < 3; k++) {
+                lo[k] = Math.min(lo[k], r.positions[v * 3 + k]);
+                hi[k] = Math.max(hi[k], r.positions[v * 3 + k]);
+            }
+        }
+        ((org.joml.Vector3f) staticMinField.get(mesh)).set(lo[0], lo[1], lo[2]);
+        ((org.joml.Vector3f) staticMaxField.get(mesh)).set(hi[0], hi[1], hi[2]);
+        return r;
+    }
+
+    private static void write(VertexArray va, int pos, float[] p) {
+        for (int v = 0; v < va.numVertices; v++) va.setElement(v, pos, p[v * 3], p[v * 3 + 1], p[v * 3 + 2]);
+    }
+
+    static float[] rows(Matrix4f m) {
+        return new float[]{m.m00, m.m01, m.m02, m.m03, m.m10, m.m11, m.m12, m.m13, m.m20, m.m21, m.m22, m.m23, m.m30, m.m31, m.m32, m.m33};
+    }
+}
