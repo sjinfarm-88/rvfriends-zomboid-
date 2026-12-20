@@ -129,6 +129,7 @@ public final class Garments {
         float[] out = pos.clone();
         int[] idx = new int[SAMPLE_K];
         float[] dist = new float[SAMPLE_K];
+        int head = java.util.Arrays.asList(body.bones).indexOf("Bip01_Head");
         for (int v = 0; v < n; v++) {
             int found = body.sampleGrid.nearest(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2], SAMPLE_K, SAMPLE_REACH, idx, dist);
             float sw = 0, dx = 0, dy = 0, dz = 0, nx = 0, ny = 0, nz = 0;
@@ -156,9 +157,10 @@ public final class Garments {
             nz /= nl;
             float inward = dx * nx + dy * ny + dz * nz;
             if (inward < 0f) {
-                dx -= nx * inward;
-                dy -= ny * inward;
-                dz -= nz * inward;
+                float hold = 1f - (bones == null || head < 0 ? 0f : Math.min(1f, bones[v * nb + head]));
+                dx -= nx * inward * hold;
+                dy -= ny * inward * hold;
+                dz -= nz * inward * hold;
             }
             out[v * 3] += dx;
             out[v * 3 + 1] += dy;
