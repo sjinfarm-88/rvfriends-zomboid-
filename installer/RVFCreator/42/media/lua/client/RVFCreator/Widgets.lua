@@ -234,6 +234,39 @@ function W.picker(hue, current, hsv, onHue, onColour, tryColour)
     }
 end
 
+function W.slider(lo, hi, value, default, labelOf, onPick, tryPick)
+    local step, trackH = 34, 8
+    local n = hi - lo
+    local targets = {}
+    return {
+        h = 64,
+        draw = function(ui, x, y, _, _, hover)
+            local ty = y + 30
+            D.rect(ui, x + 12, ty, n * step, trackH, col.row)
+            D.rect(ui, x + 12, ty, (value - lo) * step, trackH, col.accent)
+            for v = lo, hi do
+                local tx = x + 12 + (v - lo) * step
+                D.rect(ui, tx - 1, ty - (v == default and 6 or 3), 2, trackH + (v == default and 12 or 6), v == default and col.text or col.line)
+            end
+            local shown = hover and hover.value or value
+            local kx = x + 12 + (shown - lo) * step
+            D.rect(ui, kx - 7, ty - 8, 14, trackH + 16, hover and hover.value and col.text or col.accent)
+            D.textCentre(ui, labelOf(shown), kx, y + 4, col.text)
+            D.text(ui, labelOf(lo), x + 4, y + 46, col.dim)
+            D.textCentre(ui, labelOf(hi), x + 12 + n * step, y + 46, col.dim)
+        end,
+        hit = function(rx, ry)
+            if ry < 14 or ry > 56 then return nil end
+            local v = lo + math.floor((rx - 12) / step + 0.5)
+            if v < lo or v > hi then return nil end
+            if not targets[v] then
+                targets[v] = { key = "slide:" .. v, value = v, tryOn = tryPick and tryPick(v), click = function() onPick(v) end }
+            end
+            return targets[v]
+        end,
+    }
+end
+
 function W.bars(list, max)
     local lh = D.height(D.FONT_SMALL) + 8
     return {

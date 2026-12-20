@@ -67,7 +67,7 @@ function Faces.wear(player, look)
             if isServer() then sendClothing(player, item:getBodyLocation(), item) end
         end
     end
-    player:getModData()[FK.KEY] = look and look.face > 0 and look or nil
+    player:getModData()[FK.KEY] = not FK.isEmpty(look) and look or nil
     refresh(player)
 end
 
@@ -76,7 +76,7 @@ function Faces.start(player, look)
     if md[Faces.START_KEY] or player:getHoursSurvived() > K.START_HOURS then return end
     md[Faces.START_KEY] = true
     look = FK.clean(look)
-    if look and look.face > 0 then Faces.wear(player, look) end
+    if not FK.isEmpty(look) then Faces.wear(player, look) end
 end
 
 local function players()

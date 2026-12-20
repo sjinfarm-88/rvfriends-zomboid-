@@ -79,4 +79,104 @@ module RVFCreator
         Weight = 0,
         hidden = true,
     }
+
+    item RVFFace_Age
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Age,
+        BodyLocation = rvfcreator:age,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Freckles
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Freckles,
+        BodyLocation = rvfcreator:freckles,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Moles
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Moles,
+        BodyLocation = rvfcreator:moles,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_ScarA
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_ScarA,
+        BodyLocation = rvfcreator:scara,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_ScarB
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_ScarB,
+        BodyLocation = rvfcreator:scarb,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Shadow
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Shadow,
+        BodyLocation = rvfcreator:shadow,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Liner
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Liner,
+        BodyLocation = rvfcreator:liner,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Blush
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Blush,
+        BodyLocation = rvfcreator:blush,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Lips
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Lips,
+        BodyLocation = rvfcreator:lips,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Mark
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Mark,
+        BodyLocation = rvfcreator:mark,
+        Weight = 0,
+        hidden = true,
+    }
 }
