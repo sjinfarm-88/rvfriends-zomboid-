@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>b2ca85e7-9c36-5a05-9452-dbd54d4ad5b0</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>true</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_BaseTextures>RVFFaces/Detail/Age1</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/Detail/Age2</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/Detail/Age3</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/Detail/Age4</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/Detail/Age5</m_BaseTextures>
+</clothingItem>
