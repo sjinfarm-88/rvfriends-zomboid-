@@ -6,6 +6,7 @@ Guns.NATIVE_MODULES = {
 }
 
 Guns.FIRE_RATE_TWINS = {
+    ["Base.AssaultRifle"] = "MarzGuns.M16A1",
     ["ServiceRifle.ServiceRifle"] = "MarzGuns.M16A1",
     ["Base.PALServiceRifle"] = "MarzGuns.M16A1",
     ["Base.JS5_SMG"] = "MarzGuns.MP5",

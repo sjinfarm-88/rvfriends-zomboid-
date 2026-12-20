@@ -1,3 +1,5 @@
+2026.12.20.4  The game's own M16 fires like Marz's M16A1
+  - Guns of Marz swaps the game's M16 for its own as guns spawn, but one already lying in a world, or one in a game where that swap is off, had no Gunworks fire rate, so it fired the game's way. It now copies the Guns of Marz M16A1's (our mod RVFMarz 1.2.1)
 2026.12.19.10  Special rounds in gun kits, and Vorpally keeps them working
   - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
   - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
