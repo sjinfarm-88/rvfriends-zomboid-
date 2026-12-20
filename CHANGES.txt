@@ -1,3 +1,6 @@
+2026.12.20.62  RVF Creator 2.5.0: lines, scars, makeup and face marks at the mirror
+  - With "Change your look at a mirror" on, the mirror window has the creator's "Lines and scars" and "Makeup and marks" tabs: age lines, freckles, moles, two scars, eyeliner, eye shadow, blush, lips and face marks, each with its colours
+  - They work on any face, ours or Spongie's. Elves still show no age lines
 2026.12.20.60  RVF Creator 2.4.1: fixes from the quality check
   - After a death the creator now opens on the respawn screen. Before, it was attached to the hidden main menu, so nothing showed. Not yet tried in a game
   - Picking an eye colour works. The picker called a piece that was never written, and logged an error every frame the mouse sat on a colour
