@@ -10,6 +10,16 @@
   - Our own minimap replaces the game's (Options > Mods > RVF UI > RVF minimap). It shows the same map as the game's, with what you have seen and shared notes. Drag it anywhere, pull the bottom right corner to resize, use the mouse wheel or + and - to zoom, and click it or M for the world map. It has N, E, S and W, an arrow for where you face, a car when you drive (the map zooms out as you speed up), red dots for zombies (the ones you can see, all nearby, or off) and your two nearest notes underneath. Right-click for its settings. North stays up for now; turning with the camera comes next
   - The XP bar stays on screen with your last skill (tick "Hide when no XP comes in" for the old way). It shows the skill's icon, a bar in the skill group's colour, the last gain lit up, a glow on level-up and your two other recent skills
   - The XP numbers match the game's skill screen exactly, and the label now says "XP x" (the game's XP multiplier, not only books)
+2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
+  - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
+  - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open
+  - It learns: what you pick most moves to the top for that kind of thing, and an action you pick 3 times from "Everything here" joins the first ring
+  - Shift+click pins an action to the top, Shift+right click hides it into a "Hidden" slice (Shift+right click there brings it back)
+  - A search box under the ring: click it and type to find any action of the whole right-click menu, Enter runs the first match
+  - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
+  - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
+  - Bigger: a size slider in Options, Mods, RVF Radial (100 to 250%, starts at 160%), larger text, and slice names wrap onto up to three lines instead of being cut off
+  - Fixed: the game's own right-click menu right after the radial closed could still pop up
 2026.12.20.21  Our three gun mods are one: RVF Marz
   - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
   - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders

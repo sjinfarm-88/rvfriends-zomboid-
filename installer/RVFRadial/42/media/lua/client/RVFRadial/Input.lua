@@ -78,6 +78,10 @@ function Input.mouseTarget(player, object, x, y)
     return { viewpoint = inView, object = object, square = square }
 end
 
+local press = nil
+local lastOpen = -100000
+local SHUT_GAME_MENU_MS = 1000
+
 function Input.open(player, target, cx, cy, holdKey)
     lastOpen = getTimestampMs()
     local ok, page = pcall(R.Gather.page, player, target)
@@ -107,9 +111,19 @@ local function onKey(key)
     Input.open(player, target, x, y, key)
 end
 
-local press = nil
-local lastOpen = -100000
-local SHUT_GAME_MENU_MS = 1000
+local function onNumber(key)
+    if not R.isOpen() then return end
+    local slice = key - Keyboard.KEY_1 + 1
+    if slice < 1 or slice > 10 then return end
+    local hotbar = getPlayerHotbar and getPlayerHotbar(R.current.playerNum)
+    if hotbar then hotbar.radialWasVisible = true end
+    if slice >= 9 then
+        R.current:nextPage(1)
+    elseif slice <= #R.current:ring() then
+        R.current.clickMode = true
+        R.current:activate(slice)
+    end
+end
 
 local function gunInHand(player)
     local item = player:getPrimaryHandItem()
@@ -171,6 +185,7 @@ local function wrapClickHandler()
 end
 
 Events.OnKeyStartPressed.Add(onKey)
+Events.OnKeyPressed.Add(onNumber)
 Events.OnRightMouseDown.Add(onRightDown)
 Events.OnObjectRightMouseButtonDown.Add(onObjectRightDown)
 Events.OnRightMouseUp.Add(onRightUp)
