@@ -1,3 +1,27 @@
+2026.12.20.6  RVF UI: dark panels, named tabs, group moves, new status panel, moodles, XP feed and wound outline
+  - RVF UI windows and tabs were drawn white; they are dark now with light text
+  - The inventory tab no longer goes blank when the 3D view of your character fails to draw
+  - The tabs are named across the top of the window, with the key that opens it
+  - A line under the categories says what you're looking at, how much you carry and where loose items go
+  - Pick many items: drag across rows from empty space (or Shift+drag), Shift+click to add one, Ctrl+A for a whole column. Drag any picked row and they all go, with a count on the cursor
+  - A bar under a picked group shows how many items and their weight, with Take or Move out, Drop and Star
+  - One hotbar: while the RVF hotbar is on, Interface's hotbar is hidden (switch ours off in Mod Options to get Interface's back)
+  - Rows show what matters without hovering: rounds in a magazine or gun, how full a bottle is, condition (marked low when nearly broken), broken, and books you haven't read
+  - Hovering a weapon compares damage and range with the one in your hands; hovering clothing compares bite and scratch defence with what you wear there
+  - While you drag, the hotbar slots the item fits light up green and the rest dim
+  - Speed keys with the mouse over the inventory: R takes all, T puts loose items away, Q stacks loose items into nearby containers that already hold the same kind, "." over one of your bags makes it the loot bag (what you take goes there; again to undo)
+  - Ctrl+drag a stack asks how many before it moves; Ctrl+click still moves the whole stack
+  - Esc closes the RVF window
+  - The I key opens the RVF inventory in first and third person too (Mod Options can give it back to Interface)
+  - RVF hotbar: click a slot to use it, right-click for the game's slot menu, drag a slot onto another to move or swap, drop items on it from any inventory; slots show their key, condition bar, liquid fill and the slot's name when empty; slots that fit light up green while you drag (red where it won't fit); a nearly broken item turns its slot red; new options for auto-hide and opacity
+  - Grid view: the View button switches between the list and icon tiles (stack count, first badge, condition)
+  - Right and left hand get their own slots, with rounds for a gun; a body slot with more than one layer shows +N, and pointing at a slot lists everything worn there
+  - Status panel (top left): every stat the game keeps (health, food, water, energy, stamina, load, body temperature, pain, sickness, food sickness, poison, cold, panic, stress, unhappiness, boredom, discomfort, anger, wetness, drunk, blood and dirt, calories, body weight, proteins, carbs, fat) plus RVF Body blood. Values turn amber when they need care and pulse red when they're dangerous; stats that are fine stay hidden (core six always show). Drag it anywhere; right-click picks Bars, Rings or Strip and which stats show. Position and choices are remembered
+  - Right-clicking an item row on Interface's screen opens one menu again (Interface's screen used to clear the menu the row had just opened)
+  - Moodles (top right) are now a slim column: the game's own icon, the name and level pips for every game moodle and Moodle Framework moodle. Point at one to see everything it does to you
+  - XP feed: XP numbers float up as you earn them (staggered, level-ups called out), with a bar showing the skill's level and exact XP into it, book and trait boosts. It hides when no XP comes in; drag it anywhere; right-click shrinks it to a badge or switches skills off by category. RVF Body genetics XP shows in the same feed
+  - Wound outline (bottom left): your body in the game's own health picture, each part coloured by its worst wound, with a list (bleeding, bitten, deep wound, fracture, glass, bullet, infection, bandage to change) and RVF Body organ bruises and concussion. It shows only while something needs care; click it for the Body tab, drag to move, right-click to keep treated wounds in view
+
 2026.12.20.5  RVF Body: elven armour, moonsteel mail and the hooded elven cloak
   - Update before you play: moonsteel mail and the elven cloak are new items
   - Moonsteel Mail: leaf-scale mail with gold trim, as strong as iron mail at half the weight. Elves forge it from 3 moonsteel ingots at genetics level 4 (half-elves at 6), and Iron-sick ignores it

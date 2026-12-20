@@ -7,7 +7,7 @@ local Bridge = { registered = {}, savedInventory = nil }
 UI.Bridge = Bridge
 
 local REFRESH_MS = 250
-local BLOCKED = { "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMouseUp", "onMouseWheel", "onMouseDoubleClick" }
+local BLOCKED = { "onMouseDown", "onMouseUp", "onRightMouseDown", "onMouseWheel", "onMouseDoubleClick" }
 
 local function hub()
     return ViewpointUI and ViewpointUI.Hub
@@ -63,6 +63,12 @@ local function makeInstance(def, hubId, screen)
     }
     attach(screen, inst, panel)
     yieldToScreen(screen, panel)
+    local rightUp = panel.onRightMouseUp
+    panel.onRightMouseUp = function() return false end
+    inst.rightClick = function(self, x, y)
+        if not rightUp or screen.amount or screen.drag then return false end
+        return rightUp(panel, x - panel:getX(), y - panel:getY()) == true
+    end
     inst.panel = panel
     inst.layout = function(self, x, y, w, h) UI.resizePanel(def, panel, x, y, w, h) end
     inst.open = function(self, args)
@@ -70,6 +76,8 @@ local function makeInstance(def, hubId, screen)
         UI.call(def, "refresh", panel)
     end
     inst.close = function(self) UI.call(def, "onHide", panel) end
+    setmetatable(inst.consumes, { __index = function(_, key) return UI.call(def, "consumesKey", panel, key) == true end })
+    inst.keyPressed = function(self, key) return UI.call(def, "keyPressed", panel, key) == true end
     inst.update = function(self, now)
         if now - self.lastRefresh < REFRESH_MS then return end
         self.lastRefresh = now
@@ -142,6 +150,16 @@ end)
 
 UI.applyOptions = function()
     Bridge.sync()
+end
+
+function UI.openTab(tabId)
+    local Hub = hub()
+    local id = Bridge.registered[tabId]
+    if UI.viewpointView() and Hub and id then
+        Hub.open(id)
+    elseif UI.openWindow then
+        UI.openWindow(tabId)
+    end
 end
 
 Events.OnKeyPressed.Add(function(key)
