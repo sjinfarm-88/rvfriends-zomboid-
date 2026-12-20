@@ -1,3 +1,5 @@
+2026.12.20.43  RVF Body 1.6.2: body looks can hold a height
+  - A character's body look can now also keep a height (a percent, like 106), ready for the height slider that comes with our own body models. It changes looks only, no stat
 2026.12.20.41  RVF UI 1.7.0: Skills and Health tabs, grid references on map notes
   - New Skills tab on the Tab screen: every skill under its category with its level and a bar, a search box, Trained only, and categories that fold. Right-click a skill to pin it to the top or set a goal level
   - Each skill shows how long the next level will take at the pace you've been earning XP over your last 30 minutes of play, or the XP left to your goal. The card at the bottom adds book, trait and elf path bonuses, and what the next two levels teach or let you make, leaving out recipes you already know

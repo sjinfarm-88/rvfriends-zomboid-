@@ -459,6 +459,8 @@ check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn
 check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
 check(B.Server.setLook(K, { skin = "RVFBodyModel/F_DarkElf1" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1" and kr.look.body == "F_ElfSlender", "look: a skin id with one folder is stored beside the body")
 check(B.Server.setLook(K, { skin = "../x/y" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1", "look: a skin path that climbs folders is ignored")
+check(B.Server.setLook(K, { height = "106" }) and kr.look.height == "106" and kr.look.body == "F_ElfSlender", "look: a height percent is stored beside the body")
+check(B.Server.setLook(K, { height = "1.06" }) and B.Server.setLook(K, { height = "1060" }) and kr.look.height == "106", "look: a height that is not a 2 or 3 digit percent is ignored")
 
 
 local G = makePlayer("gil", {})
