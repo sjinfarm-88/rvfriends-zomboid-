@@ -1,3 +1,9 @@
+2026.12.20.68  RVF Body 1.9.0: implants inside some zombies, found by their scars and cut out with a scalpel
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Some hospital patients, doctors, nurses, soldiers, militia, agents and late survivalists carry a machine implant. Right-click a body and choose Look for surgical scars: the scar tells you where it sits, then Cut out the implant with a scalpel or a surgical kit
+  - A part cut from a body keeps its wear and grade, and about a third have a fault, shown before you install it. Doctor skill gives a cleaner cut; a bad cut damages the part or ruins a worn one
+  - New sandbox option Implants in zombies (1 by default, 0 turns it off)
+
 2026.12.20.66  RVF Body 1.8.0: elven cloaks that fit over the plate, a yes before surgery, fixes from the quality check
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Elven cloak over the breastplate or shoulder plates: with the hood down it hangs as a cape from the back of the shoulder plates, with the hood up it becomes a mantle over them. Without plate the cloak was refitted too, and women have their own versions of every style
