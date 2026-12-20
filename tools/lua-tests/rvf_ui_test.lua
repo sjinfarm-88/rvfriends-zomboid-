@@ -1188,10 +1188,15 @@ G.same(mp.moving, nil, "locked, it does not move")
 Mini.settings.locked = false
 local mmenu2 = fakeMenu()
 Mini.fillMenu(mmenu2)
-G.same(mmenu2.options[1].name .. "," .. mmenu2.options[3].name, "Zombie dots,Look", "the minimap menu has zombie dots and Look")
+local function optionNamed(m, name) for _, o in ipairs(m.options) do if o.name == name then return o end end end
+G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Look") ~= nil), "Zombie dots,true", "the minimap menu has zombie dots and Look")
+G.same(optionNamed(mmenu2, "Map view").notAvailable, true, "without the Java part, turning is greyed out")
+G.same(optionNamed(mmenu2, "Shape").notAvailable, nil, "but the shape can still be picked")
 mmenu2.options[1].sub.options[2].fn()
 G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
-mp.dots = { { x = 105, y = 100 } }
+local centreX = mp.inner:getX() + mp.inner:getWidth() / 2
+local centreY = mp.inner:getY() + mp.inner:getHeight() / 2
+mp.dots = { { x = (centreX - mp.inner:getX() - 50) / 2 + 100 + 5, y = (centreY - mp.inner:getY() - 50) / 2 + 100 } }
 G.quads = 0
 mp.javaObject.DrawTexture = function() G.quads = G.quads + 1 end
 local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
@@ -1201,6 +1206,66 @@ G.drawn = ""
 mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+G.stencils = {}
+mp.setStencilCircle = function(_, x, y, w, h) table.insert(G.stencils, "circle " .. w) end
+mp.clearStencilRect = function() table.insert(G.stencils, "clear") end
+mp.inner.javaObject = mp.inner.javaObject or {}
+mp.inner.javaObject.setDoStencil = function(_, on) G.innerStencil = on end
+mp:prerender()
+mp:render()
+G.same(table.concat(G.stencils, ","), "circle " .. mp.inner:getWidth() .. ",clear", "round: the map is cut to a circle and the cut ends before the compass")
+G.same(G.innerStencil, false, "and the map's own square cut is off")
+G.same(mp:inMap(mp.inner:getX() + 2, mp.inner:getY() + 2), false, "a corner is outside the round map")
+local rb = mp:buttons()
+G.same(mp:hit(rb[3].x + 2, rb[3].y + 2), "map", "round: the M button sits on the rim and is hit")
+G.same(rb[1].x > centreX and rb[1].y > centreY and rb[3].x < centreX, true, "with + and - bottom right and M bottom left")
+Mini.settings.shape = "square"
+G.stencils = {}
+mp:prerender()
+mp:render()
+G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
+Mini.settings.shape = "round"
+
+G.same(math.abs(Mini.ease(3.1, -3.1, 100000) - -3.1) < 0.001, true, "turning eases the short way round, across south")
+G.same(math.abs(Mini.wrap(Mini.ease(3.1, -3.1, 100) - math.pi)) < 0.05, true, "and halfway after a moment")
+G.same(Mini.tiltFor("driving", true) > 0 and Mini.tiltFor("driving", false) == 0 and Mini.tiltFor("off", true) == 0, true, "tilt: only while driving by default")
+local roundTrip = Mini.decode(Mini.encode({ x = 1, y = 2, side = 200, zoom = 18, zombies = "visible", notes = true, locked = false,
+    view = "north", drive = "camera", shape = "square", tilt = "always", ahead = false }))
+G.same(roundTrip.view .. roundTrip.drive .. roundTrip.shape .. roundTrip.tilt .. tostring(roundTrip.ahead), "northcamerasquarealwaysfalse", "view, vehicle, shape, tilt and ahead round-trip")
+G.same(Mini.decode({ "view=sideways" }).view, "camera", "an unknown view falls back to turning with you")
+
+local views = {}
+RVFUI_setMapView = function(map, turn, tilt) table.insert(views, { map = map, turn = turn, tilt = tilt }) return true end
+RVFUI_clearMapView = function(map) views.cleared = map end
+RVFUI_cameraYaw = function() return 0 end
+RVFUI_vehicleYaw = function() return math.pi end
+mp.yaw, mp.turnedAt = nil, nil
+mp:follow(player)
+local v1 = views[#views]
+G.same(v1 ~= nil and v1.map == mp.inner.javaObject and math.abs(v1.turn + math.pi / 2) < 0.001 and v1.tilt, 0, "on foot facing east the map turns a quarter, flat")
+G.same(mp.centreX > 100 and math.abs(mp.centreY - 100) < 0.001, true, "and centres ahead of you, so you sit below the centre")
+G.same(math.abs((mp.centreX - 100) * 2 - Mini.side() * 0.22) < 0.01, true, "by a fifth of the map")
+local car = { getX = function() return 100 end, getY = function() return 100 end, getCurrentSpeedKmHour = function() return 0 end }
+function player:getVehicle() return car end
+mp.yaw = nil
+mp:follow(player)
+local v2 = views[#views]
+G.same(math.abs(v2.turn - (-math.pi / 2 - math.pi)) < 0.001 and v2.tilt > 0, true, "driving: the map follows the vehicle and tilts")
+Mini.settings.drive = "camera"
+mp.yaw = nil
+mp:follow(player)
+G.same(math.abs(views[#views].turn + math.pi / 2) < 0.001, true, "or follows the camera if picked")
+Mini.settings.drive = "vehicle"
+function player:getVehicle() return nil end
+Mini.settings.view = "north"
+mp:follow(player)
+G.same(views.cleared == mp.inner.javaObject and mp.yaw == nil and mp.centreX == 100, true, "north up hands the map back unturned, centred on you")
+local mmenu3 = fakeMenu()
+Mini.fillMenu(mmenu3)
+G.same(optionNamed(mmenu3, "Map view").notAvailable, nil, "with the Java part, turning can be picked")
+optionNamed(mmenu3, "Map view").sub.options[1].fn()
+G.same(Mini.settings.view, "camera", "and picking Turns with you saves it")
+RVFUI_setMapView, RVFUI_clearMapView, RVFUI_cameraYaw, RVFUI_vehicleYaw = nil, nil, nil, nil
 player.getForwardDirection, player.getVehicle = oldForward, oldVehicle
 RVFUI.options.hudMinimap = false
 Mini.ensure()

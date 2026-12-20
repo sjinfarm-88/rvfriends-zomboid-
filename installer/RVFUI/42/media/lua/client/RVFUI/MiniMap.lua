@@ -30,12 +30,29 @@ local ZOOM_MIN, ZOOM_MAX = 12, 20
 local SPEED_ZOOM_OUT = 2
 local SPEED_FOR_FULL_ZOOM_OUT = 120
 local CLICK_SLOP = 3
+local TILT = 0.75
+local AHEAD = 0.22
+local TURN_EASE_MS = 100
+local CIRCLE = "media/ui/circle.png"
 
 Mini.ZOMBIE_MODES = { "visible", "all", "off" }
 Mini.ZOMBIE_NAMES = { visible = "Only the ones you can see", all = "All nearby", off = "Off" }
+Mini.CHOICES = {
+    view = { { "camera", "Turns with you" }, { "north", "North up" } },
+    drive = { { "vehicle", "Follows the vehicle" }, { "camera", "Follows the camera" } },
+    shape = { { "round", "Round" }, { "square", "Square" } },
+    tilt = { { "driving", "While driving" }, { "off", "Never" }, { "always", "Always" } },
+}
+Mini.MENU_NAMES = { view = "Map view", drive = "In a vehicle", shape = "Shape", tilt = "Tilt when it turns" }
+
+local function known(key, value)
+    for _, c in ipairs(Mini.CHOICES[key]) do if c[1] == value then return true end end
+    return false
+end
 
 function Mini.defaults()
-    return Float.lookDefaults({ x = -1, y = -1, side = -1, zoom = 18, zombies = "visible", notes = true, locked = false }, false)
+    return Float.lookDefaults({ x = -1, y = -1, side = -1, zoom = 18, zombies = "visible", notes = true, locked = false,
+        view = "camera", drive = "vehicle", shape = "round", tilt = "driving", ahead = true }, false)
 end
 Mini.settings = Mini.defaults()
 
@@ -43,6 +60,8 @@ function Mini.encode(s)
     return Float.encodeLook(s, {
         "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "side=" .. math.floor(s.side), "zoom=" .. s.zoom,
         "zombies=" .. s.zombies, "notes=" .. (s.notes and "1" or "0"), "locked=" .. (s.locked and "1" or "0"),
+        "view=" .. (s.view or "camera"), "drive=" .. (s.drive or "vehicle"), "shape=" .. (s.shape or "round"),
+        "tilt=" .. (s.tilt or "driving"), "ahead=" .. (s.ahead == false and "0" or "1"),
     })
 end
 
@@ -55,6 +74,10 @@ function Mini.decode(lines)
     if Mini.ZOMBIE_NAMES[kv.zombies or ""] then s.zombies = kv.zombies end
     if kv.notes then s.notes = kv.notes == "1" end
     s.locked = kv.locked == "1"
+    for key in pairs(Mini.CHOICES) do
+        if known(key, kv[key]) then s[key] = kv[key] end
+    end
+    if kv.ahead then s.ahead = kv.ahead == "1" end
     return Float.decodeLook(kv, s)
 end
 
@@ -106,6 +129,38 @@ function Mini.zombiesNear(player, list, mode, range)
         end
     end
     return out
+end
+
+function Mini.canTurn()
+    return type(RVFUI_setMapView) == "function" and type(RVFUI_clearMapView) == "function"
+end
+
+function Mini.wrap(angle)
+    return (angle + math.pi) % (2 * math.pi) - math.pi
+end
+
+function Mini.ease(current, target, ms)
+    if not current then return target end
+    local k = 1 - math.exp(-math.max(0, ms) / TURN_EASE_MS)
+    return Mini.wrap(current + Mini.wrap(target - current) * k)
+end
+
+function Mini.heading(player, s)
+    if s.view == "north" then return nil end
+    local vehicle = player:getVehicle()
+    if vehicle and s.drive == "vehicle" and RVFUI_vehicleYaw then
+        local yaw = RVFUI_vehicleYaw(vehicle)
+        if yaw then return yaw end
+    end
+    local yaw = RVFUI_cameraYaw and RVFUI_cameraYaw()
+    if yaw then return yaw end
+    if player.getDirectionAngleRadians then return player:getDirectionAngleRadians() end
+    return nil
+end
+
+function Mini.tiltFor(mode, driving)
+    if mode == "always" or (mode == "driving" and driving) then return TILT end
+    return 0
 end
 
 function Mini.speedZoom(zoom, kmh)
@@ -165,6 +220,11 @@ function Panel:createChildren()
     self.inner = Inner:new(BORDER, BORDER, Mini.side(), Mini.side(), self.pn)
     self:addChild(self.inner)
     Mini.loadMap(self.inner)
+    self.circle = getTexture(CIRCLE)
+end
+
+function Panel:round()
+    return Mini.settings.shape == "round" and self.circle ~= nil
 end
 
 function Panel:notesHeight()
@@ -187,6 +247,32 @@ function Panel:place()
     self:setY(y)
 end
 
+function Panel:turnView(player, vehicle, now)
+    local s = Mini.settings
+    local yaw = Mini.canTurn() and Mini.heading(player, s) or nil
+    local map = self.inner.javaObject
+    if not yaw then
+        if self.yaw and Mini.canTurn() then RVFUI_clearMapView(map) end
+        self.yaw = nil
+        return nil
+    end
+    self.yaw = Mini.ease(self.yaw, yaw, now - (self.turnedAt or now))
+    self.turnedAt = now
+    RVFUI_setMapView(map, -math.pi / 2 - self.yaw, Mini.tiltFor(s.tilt, vehicle ~= nil))
+    return self.yaw
+end
+
+function Panel:aheadOf(x, y, yaw)
+    local api = self.inner.mapAPI
+    local fx, fy = math.cos(yaw), math.sin(yaw)
+    local dx = api:worldToUIX(x + fx, y + fy) - api:worldToUIX(x, y)
+    local dy = api:worldToUIY(x + fx, y + fy) - api:worldToUIY(x, y)
+    local perSquare = math.sqrt(dx * dx + dy * dy)
+    if perSquare < 0.001 then return x, y end
+    local squares = Mini.side() * AHEAD / perSquare
+    return x + fx * squares, y + fy * squares
+end
+
 function Panel:follow(player)
     local api = self.inner and self.inner.mapAPI
     if not api then return end
@@ -198,7 +284,11 @@ function Panel:follow(player)
         api:setZoom(self.zoomNow)
     end
     local at = vehicle or player
-    api:centerOn(at:getX(), at:getY())
+    local x, y = at:getX(), at:getY()
+    local yaw = self:turnView(player, vehicle, getTimestampMs())
+    if yaw and Mini.settings.ahead then x, y = self:aheadOf(x, y, yaw) end
+    self.centreX, self.centreY = x, y
+    api:centerOn(x, y)
 end
 
 function Panel:tick(now)
@@ -223,9 +313,22 @@ function Panel:prerender()
     Float.updateFade(self, Mini.settings, now)
     self.fontH = Theme.fontHeight(self.rvfFont)
     if not self.moving and not self.resizing then self:place() end
-    Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.94)
     local player = getSpecificPlayer(self.pn)
     if player then self:follow(player) end
+    local ix, iy, side = self.inner:getX(), self.inner:getY(), self.inner:getWidth()
+    if self:round() then
+        if self.inner.javaObject.setDoStencil then self.inner.javaObject:setDoStencil(false) end
+        local rim = BORDER + 1
+        self:drawTextureScaled(self.circle, ix - rim, iy - rim, side + rim * 2, side + rim * 2, 1, C.accent.r, C.accent.g, C.accent.b)
+        self:drawTextureScaled(self.circle, ix, iy, side, side, 1, C.panel.r, C.panel.g, C.panel.b)
+        local notesH = self:notesHeight()
+        if notesH > 0 then Theme.panel(self, Theme.tex.inner, 0, self.height - notesH, self.width, notesH, 0.94) end
+        self:setStencilCircle(ix, iy, side, side)
+        self.stencilOn = true
+    else
+        if self.inner.javaObject.setDoStencil then self.inner.javaObject:setDoStencil(true) end
+        Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.94)
+    end
 end
 
 function Panel:toPanel(wx, wy)
@@ -234,8 +337,12 @@ function Panel:toPanel(wx, wy)
 end
 
 function Panel:inMap(x, y)
-    local ix, iy = self.inner:getX(), self.inner:getY()
-    return x >= ix and y >= iy and x <= ix + self.inner:getWidth() and y <= iy + self.inner:getHeight()
+    local ix, iy, w, h = self.inner:getX(), self.inner:getY(), self.inner:getWidth(), self.inner:getHeight()
+    if self:round() then
+        local dx, dy = x - (ix + w / 2), y - (iy + h / 2)
+        return dx * dx + dy * dy <= (w / 2) * (w / 2)
+    end
+    return x >= ix and y >= iy and x <= ix + w and y <= iy + h
 end
 
 function Panel:quad(x1, y1, x2, y2, x3, y3, x4, y4, c, a)
@@ -275,23 +382,58 @@ function Panel:drawPlayer(player)
         x - fx * s * 0.4, y - fy * s * 0.4, x - fx * s - rx * s, y - fy * s - ry * s, C.accent, 1)
 end
 
+Mini.POINTS = { { "N", 0, -1 }, { "E", 1, 0 }, { "S", 0, 1 }, { "W", -1, 0 } }
+
+function Panel:compassDirection(dx, dy)
+    local wx, wy = self.centreX, self.centreY
+    if not wx then return dx, dy end
+    local api = self.inner.mapAPI
+    local sx = api:worldToUIX(wx + dx * 10, wy + dy * 10) - api:worldToUIX(wx, wy)
+    local sy = api:worldToUIY(wx + dx * 10, wy + dy * 10) - api:worldToUIY(wx, wy)
+    local len = math.sqrt(sx * sx + sy * sy)
+    if len < 0.0001 then return dx, dy end
+    return sx / len, sy / len
+end
+
 function Panel:drawCompass()
     local ix, iy, w, h = self.inner:getX(), self.inner:getY(), self.inner:getWidth(), self.inner:getHeight()
+    local cx, cy = ix + w / 2, iy + h / 2
     local font = self.rvfFont
-    local letters = { { "N", ix + w / 2, iy + 4 }, { "S", ix + w / 2, iy + h - self.fontH - 4 },
-        { "W", ix + 6, iy + (h - self.fontH) / 2 }, { "E", ix + w - 6, iy + (h - self.fontH) / 2 } }
-    for i, l in ipairs(letters) do
-        local tw = Theme.textWidth(l[1], font)
-        local lx = l[2] - tw / 2
-        if i == 3 then lx = l[2] elseif i == 4 then lx = l[2] - tw end
-        self:drawRect(lx - 3, l[3] - 1, tw + 6, self.fontH + 2, 0.55, 0, 0, 0)
-        Theme.text(self, l[1], lx, l[3], i == 1 and C.accent or C.text)
+    local margin = self.fontH * 0.75 + 2
+    for i, p in ipairs(Mini.POINTS) do
+        local vx, vy = self:compassDirection(p[2], p[3])
+        local reach
+        if self:round() then
+            reach = w / 2 - margin
+        else
+            reach = math.min(math.abs(vx) > 0.001 and (w / 2 - margin) / math.abs(vx) or math.huge,
+                math.abs(vy) > 0.001 and (h / 2 - margin) / math.abs(vy) or math.huge)
+        end
+        local tw = Theme.textWidth(p[1], font)
+        local lx, ly = cx + vx * reach - tw / 2, cy + vy * reach - self.fontH / 2
+        if i == 1 then
+            self:drawRect(lx - 4, ly - 1, tw + 8, self.fontH + 2, 0.9, C.warn.r, C.warn.g, C.warn.b)
+            Theme.text(self, p[1], lx, ly, C.text)
+        else
+            self:drawRect(lx - 3, ly - 1, tw + 6, self.fontH + 2, 0.55, 0, 0, 0)
+            Theme.text(self, p[1], lx, ly, C.text)
+        end
     end
 end
 
 function Panel:buttons()
     local b = sz(BUTTON)
     local ix, iy, w, h = self.inner:getX(), self.inner:getY(), self.inner:getWidth(), self.inner:getHeight()
+    if self:round() then
+        local r = w / 2 - b * 0.75
+        local step = (b + 4) / r
+        local cx, cy = ix + w / 2, iy + h / 2
+        local function at(id, text, angle)
+            return { id = id, text = text, x = cx + math.cos(angle) * r - b / 2, y = cy + math.sin(angle) * r - b / 2, w = b, h = b }
+        end
+        local base = math.pi / 4
+        return { at("zoomIn", "+", base - step / 2), at("zoomOut", "-", base + step / 2), at("map", "M", math.pi * 3 / 4) }
+    end
     local y = iy + h - b - 6
     return {
         { id = "zoomIn", text = "+", x = ix + w - b * 2 - 10, y = y, w = b, h = b },
@@ -329,9 +471,15 @@ function Panel:render()
     local player = getSpecificPlayer(self.pn)
     self:drawDots()
     if player then self:drawPlayer(player) end
+    if self.stencilOn then
+        self:clearStencilRect()
+        self.stencilOn = nil
+    end
     self:drawCompass()
     self:drawButtons()
-    self:drawRectBorder(0, 0, self.width, Mini.side() + BORDER * 2, 1, C.accent.r, C.accent.g, C.accent.b)
+    if not self:round() then
+        self:drawRectBorder(0, 0, self.width, Mini.side() + BORDER * 2, 1, C.accent.r, C.accent.g, C.accent.b)
+    end
     if Mini.settings.notes and self.notesText then
         local y = Mini.side() + BORDER * 2 + 3
         Theme.text(self, Theme.fit(self.notesText, self.width - 12, self.rvfFont), 6, y, C.dim)
@@ -413,6 +561,19 @@ function Mini.fillMenu(menu)
     end
     menu:addSubMenu(menu:addOption("Zombie dots"), zombies)
     menu:addOption(Float.toggleLabel(s.notes, "Nearest map notes under the map"), nil, function() s.notes = not s.notes; Mini.save() end)
+    for _, key in ipairs({ "view", "drive", "shape", "tilt" }) do
+        local sub = menu:getNew(menu)
+        for _, c in ipairs(Mini.CHOICES[key]) do
+            sub:addOption(c[2] .. (s[key] == c[1] and "  (on)" or ""), nil, function() s[key] = c[1]; Mini.save() end)
+        end
+        local option = menu:addOption(Mini.MENU_NAMES[key])
+        menu:addSubMenu(option, sub)
+        if key ~= "shape" and not Mini.canTurn() then
+            option.notAvailable = true
+            option.toolTip = { description = "Turning the map needs ZombieBuddy and RVF UI's Java part" }
+        end
+    end
+    menu:addOption(Float.toggleLabel(s.ahead, "Show more ahead (you sit below the centre)"), nil, function() s.ahead = not s.ahead; Mini.save() end)
     Float.lookMenu(menu, s, Mini.save)
     Float.lockOption(menu, s, Mini.save)
     menu:addOption("Reset size and position", nil, function()

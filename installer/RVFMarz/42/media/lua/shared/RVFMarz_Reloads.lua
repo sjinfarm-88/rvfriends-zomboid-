@@ -1,5 +1,5 @@
--- Guns of Marz left the MAC-10 without a reload animation, so it fell back to the game's plain one. It now
--- borrows the TEC-9's, the same grip-magazine machine pistol reload.
+-- Guns that fall back to the game's plain reload borrow their Guns of Marz twin's (Guns.RELOAD_TWINS): the MAC-10,
+-- which Marz left without one, and the Fallout pistols, whose mod gives reloads only to its long guns.
 local okAnim, ReloadAnim = pcall(require, "WeaponSystems/ReloadAnim/HandlerFactory")
 if not okAnim or type(ReloadAnim) ~= "table" or type(ReloadAnim.RegisterWeapon) ~= "function" then return end
 pcall(require, "MarzWeapons/Registries/ReloadsAndAnims/ReloadAnims")
@@ -39,7 +39,8 @@ local function borrowReloads()
     local borrowed = 0
     for fullType, twin in pairs(Guns.RELOAD_TWINS) do
         local twinHandler = ReloadAnim.byFullType[twin]
-        if twinHandler and twinHandler.animId and not ReloadAnim.byFullType[fullType] then
+        if twinHandler and twinHandler.animId and not ReloadAnim.byFullType[fullType]
+            and getScriptManager():getItem(fullType) then
             ReloadAnim.RegisterWeapon(fullType, profileFrom(twinHandler))
             if ReloadAnim.byFullType[fullType] then borrowed = borrowed + 1 end
         end
