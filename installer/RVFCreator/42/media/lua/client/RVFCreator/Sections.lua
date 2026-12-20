@@ -139,12 +139,106 @@ local function jobCard(def)
     return { title = def:getUIName(), cost = -def:getCost(), lines = lines }
 end
 
+S.ARCHETYPES = {
+    { id = "woodsman", label = "Woodsman", job = "base:lumberjack", traits = { "base:outdoorsman", "base:hiker", "base:smoker", "base:heartyappetite" }, outfit = "Woodcut", mood = "rested",
+        blurb = "Lives off the land. Good with an axe, at home outdoors, always hungry." },
+    { id = "medic", label = "Medic", job = "base:nurse", traits = { "base:fastreader", "base:organized", "base:cowardly", "base:smoker", "base:sundaydriver" }, outfit = "Nurse", mood = "tired",
+        blurb = "Keeps the group alive. Reads fast, packs well, would rather not fight." },
+    { id = "mechanic", label = "Mechanic", job = "base:mechanics", traits = { "base:inventive", "base:heartyappetite", "base:clumsy" }, outfit = "Mechanic", mood = "rested",
+        blurb = "Keeps the RV running. Knows engines, eats a lot, drops things." },
+    { id = "veteran", label = "Veteran", job = "base:veteran", traits = { "base:insomniac", "base:smoker" }, outfit = "Veteran", mood = "stressed",
+        blurb = "Seen it before. Steady with a gun, sleeps badly." },
+    { id = "farmer", label = "Farmer", job = "base:farmer", traits = { "base:gardener", "base:herbalist", "base:slowreader", "base:highthirst", "base:weightgain" }, outfit = "Farmer", mood = "rested",
+        blurb = "Grows the food. Knows plants and herbs, not a reader." },
+    { id = "drifter", label = "Drifter", job = "base:unemployed", traits = { "base:inconspicuous", "base:lighteater", "base:graceful", "base:smoker" }, outfit = "Survivalist", mood = "roughNight",
+        blurb = "Nobody notices them. Quiet, light on food, sleeps rough." },
+    { id = "cop", label = "Officer", job = "base:policeofficer", traits = { "base:eagleeyed", "base:insomniac" }, outfit = "Police", mood = "tired",
+        blurb = "Trained shooter with sharp eyes, too wired to sleep." },
+    { id = "cook", label = "Cook", job = "base:chef", traits = { "base:irongut", "base:heartyappetite" }, outfit = "Chef", mood = "hungry",
+        blurb = "Turns scraps into meals. Strong stomach, big appetite." },
+}
+
+function S.archetypes(screen)
+    local rows = {}
+    table.insert(rows, W.note(T("UI_RVFCreator_archNote", "A ready-made start: job, traits, clothes and mood in one click. Change anything afterwards, or Undo.")))
+    local tiles = {}
+    for _, a in ipairs(S.ARCHETYPES) do
+        local job = C.Presets.findJob(a.job)
+        if job then
+            local names = {}
+            for _, key in ipairs(a.traits) do
+                local def = C.Presets.findTrait(key)
+                if def then table.insert(names, def:getLabel()) end
+            end
+            local label = T("UI_RVFCreator_arch_" .. a.id, a.label)
+            local lines = {}
+            addFact(lines, T("UI_RVFCreator_what", "What it is"), T("UI_RVFCreator_archBlurb_" .. a.id, a.blurb))
+            addFact(lines, T("UI_RVFCreator_job", "Job"), job:getUIName())
+            addFact(lines, T("UI_RVFCreator_traits", "Traits"), table.concat(names, ", "))
+            addFact(lines, T("UI_RVFCreator_moodTab", "Mood"), S.moodLabel(a.mood))
+            table.insert(tiles, { key = "arch:" .. a.id, label = label, tex = job:getTexture(), texSize = 48, card = { title = label, lines = lines },
+                click = function()
+                    local skipped = C.Presets.applyArchetype(a)
+                    screen:changed()
+                    if #skipped > 0 then
+                        screen:flash(T("UI_RVFCreator_archSkipped", "Some parts didn't fit and were left out: ") .. table.concat(skipped, ", "))
+                    else
+                        screen:flash(T("UI_RVFCreator_archDone", "%1 picked. Change anything you like.", label), true)
+                    end
+                end })
+        end
+    end
+    table.insert(rows, W.grid(tiles, 120, 100))
+    return rows
+end
+
+function S.sectorOf(def)
+    local jf = HydeCoJobFair and HydeCoJobFair.JOBS
+    local key = tostring(def:getType()):match(":(.+)$") or tostring(def:getType())
+    local job = jf and jf[key]
+    if job and job.sector then return job.sector end
+    return T("UI_RVFCreator_gameJobs", "Game jobs")
+end
+
 function S.job(screen)
     local rows = {}
     local current = M.profession()
     screen.idleCard = current and jobCard(current) or nil
     local tiles = {}
-    for _, def in ipairs(M.professions(screen.search)) do
+    local defs = M.professions(screen.search)
+    local sectors, counts = {}, {}
+    for _, def in ipairs(defs) do
+        local sec = S.sectorOf(def)
+        if not counts[sec] then table.insert(sectors, sec); counts[sec] = 0 end
+        counts[sec] = counts[sec] + 1
+    end
+    if #sectors > 1 then
+        table.sort(sectors)
+        local all = T("UI_RVFCreator_allJobs", "All jobs")
+        local chips = { { key = "sector:all", label = all .. " (" .. #defs .. ")", on = screen.jobSector == nil,
+            click = function() screen.jobSector = nil; screen.scroll = 0; screen:rebuild() end } }
+        for _, sec in ipairs(sectors) do
+            table.insert(chips, { key = "sector:" .. sec, label = sec .. " (" .. counts[sec] .. ")", on = screen.jobSector == sec,
+                click = function() screen.jobSector = sec; screen.scroll = 0; screen:rebuild() end })
+        end
+        table.insert(rows, W.chips(chips))
+    end
+    local sortBy = screen.jobSort or "name"
+    table.insert(rows, W.chips({
+        { key = "jobsort:name", label = T("UI_RVFCreator_sortName", "A to Z"), on = sortBy == "name", click = function() screen.jobSort = "name"; screen:rebuild() end },
+        { key = "jobsort:points", label = T("UI_RVFCreator_sortPoints", "Most points"), on = sortBy == "points", click = function() screen.jobSort = "points"; screen:rebuild() end },
+    }))
+    local shown = {}
+    for _, def in ipairs(defs) do
+        if not screen.jobSector or S.sectorOf(def) == screen.jobSector then table.insert(shown, def) end
+    end
+    if sortBy == "points" then
+        table.sort(shown, function(a, b)
+            if a:getCost() ~= b:getCost() then return a:getCost() > b:getCost() end
+            return a:getUIName() < b:getUIName()
+        end)
+    end
+    for _, def in ipairs(shown) do
         local cost = -def:getCost()
         table.insert(tiles, { key = "job:" .. def:getUIName(), label = def:getUIName(), tex = def:getTexture(), texSize = 48,
             badge = badge(cost), badgeColour = costColour(cost), picked = def == current, card = jobCard(def),
@@ -448,6 +542,9 @@ function S.colour(screen)
     table.insert(rows, swatches(screen, M.hairColors(), current, M.setHairColor, "hc:", try))
     table.insert(rows, W.header(T("UI_RVFCreator_dyed", "Dyed")))
     table.insert(rows, swatches(screen, extraColours(), current, M.setHairColor, "hx:", try))
+    table.insert(rows, W.header(T("UI_RVFCreator_anyColour", "Any colour")))
+    table.insert(rows, W.picker(screen.pickHue or 0.08, current, hsv, function(h) screen.pickHue = h; screen:rebuild() end,
+        function(c) M.setHairColor(c); screen:changed() end, try))
     return rows
 end
 
@@ -780,7 +877,26 @@ function S.mood(screen)
             click = function() St.choice.mood = m.id; screen:rebuild() end })
     end
     table.insert(rows, W.grid(tiles, 130, 48))
+    local m = K.mood(St.choice.mood) or K.MOODS[1]
+    table.insert(rows, W.header(T("UI_RVFCreator_moodEffect", "How it starts you off")))
+    table.insert(rows, W.bars(S.moodBars(m), 10))
     return rows
+end
+
+S.MOOD_STATS = { { "FATIGUE", "Tiredness", 0 }, { "ENDURANCE", "Endurance", 1 }, { "HUNGER", "Hunger", 0 }, { "THIRST", "Thirst", 0 },
+    { "UNHAPPINESS", "Unhappiness", 0 }, { "BOREDOM", "Boredom", 0 }, { "STRESS", "Stress", 0 } }
+
+function S.moodBars(m)
+    local out = {}
+    for _, st in ipairs(S.MOOD_STATS) do
+        local v = m.set[st[1]]
+        if v == nil then v = st[3] end
+        local good = st[1] == "ENDURANCE"
+        local level = math.floor(v * 10 + 0.5)
+        table.insert(out, { name = T("UI_RVFCreator_stat_" .. st[1], st[2]), level = level,
+            colour = (good and level >= 7 or not good and level <= 2) and col.good or col.bad })
+    end
+    return out
 end
 
 local function traitList()
@@ -970,7 +1086,8 @@ S.steps = {
             return (h and h.name or "") .. (p and ("  -  " .. p:getUIName()) or "")
         end,
         tabs = { { id = "heritage", title = "UI_RVFCreator_heritage", fallback = "Heritage", build = S.heritage },
-            { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true } } },
+            { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true },
+            { id = "ready", title = "UI_RVFCreator_ready", fallback = "Ready-made", build = S.archetypes } } },
     { id = "traits", title = "UI_RVFCreator_traits", fallback = "Traits",
         status = function() return T("UI_RVFCreator_picked", "%1 picked", #M.selectedTraits()) end,
         tabs = { { id = "all", title = "UI_RVFCreator_all", fallback = "All", build = traitsBuild("all"), search = true },

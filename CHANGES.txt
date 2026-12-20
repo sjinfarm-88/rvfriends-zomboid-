@@ -19,6 +19,10 @@
   - Randomise has a small arrow: tick Keep body and name, Keep face and hair or Keep clothes and Randomise leaves those alone
   - Clothes can be sorted by name, warmth or weight, show warmth and weight on their card, and printed clothes offer their prints
   - Outfits show an item picture and say exactly what is in them
+  - Ready-made starts under Origin: eight characters (Woodsman, Medic, Mechanic, Veteran, Farmer, Drifter, Officer, Cook) with job, traits, clothes and mood in one click
+  - Jobs can be filtered by sector when Job Fair is on, and sorted by points
+  - Hair colour has a free colour picker as well as the swatches
+  - Starting mood shows bars for tiredness, endurance, hunger, thirst, unhappiness, boredom and stress
 
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1

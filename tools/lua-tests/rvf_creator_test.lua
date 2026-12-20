@@ -123,7 +123,7 @@ CharacterTraitDefinition = {
     getCharacterTraitDefinition = function(t) return typeDef(t) end,
 }
 local function prof(id, cost)
-    local p = { id = id, type = { id = id } }
+    local p = { id = id, type = setmetatable({ id = id }, { __tostring = function() return "base:" .. id end }) }
     function p:getType() return self.type end
     function p:getUIName() return self.id end
     function p:getCost() return cost end
@@ -701,6 +701,40 @@ S:selectStep(clothes, tabById(clothes, "outfits"))
 local biker = findTarget("outfit:Biker")
 G.check(biker and biker.card.lines[1][2]:find("Hoodie", 1, true), "outfit cards say what is in the outfit")
 G.same(biker and biker.badge, "2", "and how many pieces")
+
+local origin2 = stepById("origin")
+HydeCoJobFair = { JOBS = { nomad = { sector = "Travel" } } }
+S:selectStep(origin2, tabById(origin2, "job"))
+G.check(findTarget("sector:Travel") ~= nil, "Job Fair jobs can be filtered by sector")
+findTarget("sector:Travel").click()
+G.check(findTarget("job:nomad") ~= nil and findTarget("job:doctor") == nil, "a sector shows only its jobs")
+S.jobSector = nil
+HydeCoJobFair = nil
+S:selectStep(origin2, tabById(origin2, "ready"))
+local drifter = findTarget("arch:drifter")
+G.check(drifter and drifter.card and #drifter.card.lines >= 3, "ready-made starts say what you get")
+drifter.click()
+G.same(M.profession() and M.profession():getUIName(), "unemployed", "a ready-made start sets the job")
+G.same(C.Start.choice.mood, "roughNight", "and the mood")
+S:history(-1)
+
+S:selectStep(face, tabById(face, "colour"))
+local pick
+for _, r in ipairs(S.rows) do if r.h and r.h > 100 and r.hit then pick = r end end
+G.check(pick ~= nil, "hair colour has a free colour picker")
+local cell = pick.hit(20, 20)
+cell.click()
+local hc = M.hairColor()
+G.check(hc ~= nil, "clicking the picker sets the hair colour")
+local hueT = pick.hit(14 * 15 + 14, 40)
+G.check(hueT ~= nil and hueT.key:find("hue", 1, true), "the hue strip changes the picker's colour range")
+
+local kit = stepById("kit")
+C.Start.choice.mood = "tired"
+S:selectStep(kit, tabById(kit, "mood"))
+local bars = C.Sections.moodBars(C.Kit.mood("tired"))
+G.same(bars[1].level, 6, "the mood bars show how tired you start")
+G.same(bars[2].level, 7, "and how much endurance you have")
 
 local H = C.History
 desc.hair = "Short"

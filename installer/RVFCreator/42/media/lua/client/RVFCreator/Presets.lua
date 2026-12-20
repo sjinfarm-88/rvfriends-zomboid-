@@ -157,11 +157,20 @@ function P.delete(name)
     return P.saveAll(list)
 end
 
+local function sameId(a, b)
+    a, b = tostring(a):lower(), tostring(b):lower()
+    return a == b or (a:match(":(.+)$") or a) == (b:match(":(.+)$") or b)
+end
+
 local function findBy(listFn, key)
     for _, def in ipairs(listFn()) do
         if id(def:getType()) == key then return def end
     end
+    for _, def in ipairs(listFn()) do
+        if sameId(def:getType(), key) then return def end
+    end
 end
+P.findBy = findBy
 
 local function traitDefs()
     local out = {}
@@ -239,6 +248,32 @@ function P.applyClothes(preset, skipped)
         end
         if not placed then table.insert(skipped, f[2] or entry) end
     end
+end
+
+function P.findJob(key)
+    return findBy(M.professions, key)
+end
+
+function P.findTrait(key)
+    return findBy(traitDefs, key)
+end
+
+function P.applyArchetype(a)
+    local skipped = {}
+    local job = P.findJob(a.job)
+    if job then M.setProfession(job) else table.insert(skipped, a.job) end
+    for _, def in ipairs(M.selectedTraits()) do
+        if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+    end
+    for _, key in ipairs(a.traits) do
+        local def = P.findTrait(key)
+        if not def or not M.addTrait(def) then table.insert(skipped, key) end
+    end
+    for _, o in ipairs(M.namedOutfits()) do
+        if o.id == a.outfit then M.setOutfit(o.index) end
+    end
+    if a.mood then C.Start.choice.mood = a.mood end
+    return skipped
 end
 
 local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"

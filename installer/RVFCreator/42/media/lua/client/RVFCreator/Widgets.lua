@@ -185,6 +185,51 @@ function W.card(target, measureLines, drawBody)
     }
 end
 
+function W.picker(hue, current, hsv, onHue, onColour, tryColour)
+    local cols, rowsN, cell = 14, 10, 15
+    local function sv(i, j) return hsv(hue, (i + 0.5) / cols, 1 - j / rowsN * 0.9) end
+    local targets = {}
+    local function target(key, make)
+        if not targets[key] then targets[key] = make() end
+        return targets[key]
+    end
+    return {
+        h = rowsN * cell + 14,
+        draw = function(ui, x, y, _, _, hover)
+            for i = 0, cols - 1 do
+                for j = 0, rowsN - 1 do
+                    D.rect(ui, x + i * cell, y + j * cell, cell, cell, sv(i, j))
+                end
+            end
+            local hx = x + cols * cell + 12
+            for j = 0, rowsN - 1 do
+                D.rect(ui, hx, y + j * cell, 24, cell, hsv(j / rowsN, 0.8, 0.9))
+            end
+            D.border(ui, hx - 1, y + math.floor(hue * rowsN) * cell - 1, 26, cell + 2, col.text)
+            if hover and hover.cell then D.border(ui, x + hover.cell[1] * cell, y + hover.cell[2] * cell, cell, cell, col.text) end
+            if current then
+                D.rect(ui, hx + 40, y, 60, 40, current)
+                D.border(ui, hx + 40, y, 60, 40, col.line)
+                D.text(ui, string.format("#%02X%02X%02X", math.floor(current.r * 255 + 0.5), math.floor(current.g * 255 + 0.5), math.floor(current.b * 255 + 0.5)), hx + 40, y + 46, col.dim)
+            end
+        end,
+        hit = function(rx, ry)
+            local i, j = math.floor(rx / cell), math.floor(ry / cell)
+            if j < 0 or j >= rowsN then return nil end
+            if i >= 0 and i < cols then
+                return target("pick:" .. i .. ":" .. j, function()
+                    local c = sv(i, j)
+                    return { key = "pick:" .. hue .. ":" .. i .. ":" .. j, cell = { i, j }, tryOn = tryColour and tryColour(c), click = function() onColour(c) end }
+                end)
+            end
+            local hx = cols * cell + 12
+            if rx >= hx and rx < hx + 24 then
+                return target("hue:" .. j, function() return { key = "hue:" .. j, click = function() onHue(j / rowsN) end } end)
+            end
+        end,
+    }
+end
+
 function W.bars(list, max)
     local lh = D.height(D.FONT_SMALL) + 8
     return {
