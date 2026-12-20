@@ -348,7 +348,7 @@ G.same(near(Route.pace.foot, 225, 0.5), true, "pace is measured in tiles per gam
 Route.notePace(1.6, 0, 10 + 2 / 150, false, 3000)
 G.same(near(Route.pace.foot, 225, 0.5), true, "standing still does not drag it down")
 G.same(near(Route.minutes(225, false), 2.5), true, "225 tiles at that pace is one game hour, 2.5 real minutes on a one-hour day")
-G.same(Route.minutesText(0.4) .. "|" .. Route.minutesText(4.6) .. "|" .. Route.minutesText(120), "under a minute|about 5 min|about 2.0 h", "arrival times are rounded for reading")
+G.same(Route.minutesText(0.4) .. "|" .. Route.minutesText(4.6) .. "|" .. Route.minutesText(120), "under a minute of play|about 5 min of play|about 2.0 h of play", "arrival times are rounded for reading, in real minutes of play")
 
 Route.goal, Route.pin = { x = 120.7, y = 80.2, kind = "note", label = "Water\ntower, north" }, { x = 5, y = 6, name = "Chevalier Nyala" }
 Route.settings = { avoid = false, trail = true }
@@ -465,7 +465,7 @@ head, second = Route.lines(Route.guidance(), player.x, player.y)
 G.same(head .. " / " .. second, "Back the way you came / 101 m to where you got out", "saying how far it is")
 Route.pace.foot = 225
 head, second = Route.lines(Route.guidance(), player.x, player.y)
-G.same(second, "101 m to where you got out, about 1 min", "and how long it takes once your pace is known")
+G.same(second, "101 m to where you got out, about 1 min of play", "and how long it takes once your pace is known")
 Route.pace = {}
 frame()
 G.same(#Route.trail, 21, "walking back adds nothing to the trail")
@@ -501,7 +501,11 @@ optionLike(menu2, "Routes steer around danger notes").fn()
 G.same(Route.settings.avoid, false, "the danger switch is saved")
 G.same(files["RVFUI_route.txt"] ~= nil and table.concat(files["RVFUI_route.txt"], ";"):find("avoid=0", 1, true) ~= nil, true, "in the route's own file")
 Route.settings.avoid = true
-G.same(Route.hereLabel(900, 900), "grid D4 55", "a spot away from any street is named by its grid")
+SandboxVars = { MGRS = { style = 1 } }
+G.same(Route.hereLabel(900, 900), "grid D4 55", "a spot away from any street is named by its grid when the MGRS grid is on the maps")
+SandboxVars = nil
+G.same(Route.hereLabel(60, 140), "near Elm St", "without it, by a street within 60 tiles")
+G.same(Route.hereLabel(900, 900), "the picked spot", "or plainly when no street is near")
 Route.clear()
 Route.pin, Route.trail = nil, {}
 
@@ -533,6 +537,61 @@ player.hear = 6.5
 G.same(#Senses.zombies(player, crowd, 20), 4, "Keen Hearing reaches the one 5 tiles behind")
 player.hear = 3.5
 
+local person = zed(104, 100)
+person.npc = true
+local withPerson = javaList({ zed(105, 100), person })
+G.same(#Senses.zombies(player, withPerson, 20), 2, "without Project A-Life every zombie is a zombie")
+ProjectALife = { Interop = { isNpc = function(z) return z.npc == true end } }
+G.same(#Senses.zombies(player, withPerson, 20), 1, "an A-Life person (a zombie body the mod drives) is not counted as a zombie")
+ProjectALife = nil
+
+local ALife = UI.ALife
+G.same(ALife.mapMod(), nil, "without A-Life NPCs on Map there are no map rows to keep fresh")
+local function body(uid, generation, dead, corpseOf)
+    local data = uid and { ProjectALifeUID = uid, ProjectALifeGeneration = generation, ProjectALifeCorpseOf = corpseOf } or nil
+    return { isDead = function() return dead == true end, hasModData = function() return data ~= nil end, getModData = function() return data end }
+end
+local bodies = { body("a", 1), body("a", 3), body("a", 2), body("b", 1, true), body("c", 1, false, "x"), body(nil), body("", 1) }
+local shells = ALife.shells(javaList(bodies))
+local found = {}
+for uid, s in pairs(shells) do found[#found + 1] = uid .. s.generation .. tostring(s.shell == bodies[2]) end
+G.same(table.concat(found, " "), "a3true", "each living person keeps its newest body; dead ones, corpse skins and plain zombies are left out")
+local f = ALife.filter(40.2)
+G.same(f.radius .. tostring(f.stances.hostile and f.stances.careful and f.stances.neutral and f.stances.friendly), "61true", "rows are asked for as far as the minimap reaches, every stance, when A-Life NPCs on Map has no options")
+local theirOptions = {
+    radius = { getValue = function() return 30 end },
+    stances = { values = { {}, {}, {}, {} }, getValue = function(_, i) return i ~= 2 end },
+}
+PZAPI = { ModOptions = { getOptions = function(_, id) return id == "ALifeNpcMap" and { getOption = function(_, key) return theirOptions[key] end } or nil end } }
+f = ALife.filter(40.2)
+G.same(f.radius .. tostring(f.stances.careful) .. tostring(f.stances.friendly), "30falsetrue", "its own radius and stance ticks are kept when they ask for less")
+theirOptions.radius = { getValue = function() return 0 end }
+G.same(ALife.filter(40.2).radius, 61, "its whole-map radius is narrowed to what the minimap shows")
+PZAPI = nil
+local asked, sent = {}, {}
+ALifeNpcMap = { MODULE = "ALifeNpcMap", rows = {}, shells = {},
+    readFilter = function(args) return { from = args } end,
+    collect = function(_, filter) asked[#asked + 1] = filter.from.radius; return { { x = 1, y = 2 } } end }
+function sendClientCommand(_, module, command, args) sent[#sent + 1] = module .. " " .. command .. " " .. args.radius end
+local gameCell = G.cell
+G.cell = { getZombieList = function() return javaList(bodies) end }
+local worldMap = { shown = true, isVisible = function(self) return self.shown end }
+ISWorldMap_instance = worldMap
+local function reach() return 10 end
+G.same(ALife.feedMap(player, 10000, reach), false, "while the world map is open A-Life NPCs on Map refreshes itself")
+worldMap.shown = false
+G.same(ALife.feedMap(player, 10000, reach), true, "with only our minimap up, its rows are refreshed for it")
+G.same(#ALifeNpcMap.rows .. " " .. table.concat(asked, ","), "1 30", "in single player straight from A-Life")
+G.same(ALifeNpcMap.shells.a ~= nil, true, "and the bodies it moves between snapshots are found again")
+G.same(ALife.feedMap(player, 10500, reach), false, "at most once a second")
+G.client = true
+G.same(ALife.feedMap(player, 12000, reach), true, "on a server it asks the server")
+G.same(table.concat(sent, ","), "ALifeNpcMap snapshot 30", "with A-Life NPCs on Map's own command")
+G.same(ALife.feedMap(player, 13000, reach), false, "every two seconds")
+G.client = nil
+ALifeNpcMap, ISWorldMap_instance, sendClientCommand = nil, nil, nil
+G.cell = gameCell
+
 view.cameraX, view.cameraY, view.frameFovY = 0, 0, math.rad(80)
 local cam = Senses.camera(player)
 G.same(near(math.deg(cam.half), 56.2, 0.2), true, "an 80 degree tall view on a 16:9 screen is 112 degrees wide")
@@ -541,6 +600,24 @@ G.same(near(math.deg(Senses.bearing(cam, 100, 110)), 90) and near(math.deg(Sense
 view.cameraX = -3
 G.same(near(Senses.camera(player).x, 97), true, "the third-person camera's place behind you is used")
 view.cameraX = 0
+
+require "RVFUI/Scroll"
+do
+    local Scroll = UI.Scroll
+    G.same(Scroll.thumb({ x = 0, y = 0, h = 100, content = 80, scroll = 0 }), nil, "a list that fits draws no scrollbar")
+    local bar = { x = 200, y = 50, h = 100, content = 400, scroll = 0 }
+    local ty, th = Scroll.thumb(bar)
+    G.same(ty .. " " .. th, "0 25", "the thumb is as tall as the share of the list on view, at the top")
+    bar.scroll = 300
+    G.same((Scroll.thumb(bar)), 75, "and at the bottom when scrolled to the end")
+    bar.scroll = 0
+    G.same(Scroll.press(bar, 100, 60), nil, "a press away from the bar is the list's own")
+    local grab = Scroll.press(bar, 202, 60)
+    G.same(grab.scroll, 0, "a press on the thumb grabs it where it is")
+    G.same(Scroll.drag(grab, 60 + 25), 100, "dragging it a third of the way scrolls a third of the list")
+    G.same(Scroll.drag(grab, 60 + 500), 300, "and never past the end")
+    G.same(Scroll.press(bar, 201, 150).scroll, 300, "a press low on the track jumps there")
+end
 
 require "RVFUI/Alarm"
 local Alarm = UI.Alarm
@@ -712,7 +789,16 @@ Strip.ensure()
 local strip = Strip.panel
 G.same(strip ~= nil and strip.inManager, true, "the compass strip is on by default")
 player.x, player.y, player.yaw = 0, 100, 0
+symbols = { note(60, 100, "Water tower") }
+Route.noteCache = nil
+G.same(#Route.notes(player), 1, "map notes for routes and the strip are read")
 symbols = { note(60, 100, "Water tower"), note(0, 4000, "Far camp") }
+player.x = 10
+local cached = Route.notes(player)
+G.same(#cached .. " " .. cached[1].distance, "1 50", "then kept for a moment, with distances still following you")
+G.now = G.now + 1500
+G.same(#Route.notes(player), 2, "and read again after a second and a half")
+player.x = 0
 Route.pin = { x = 40, y = 140, name = "Chevalier Nyala" }
 Route.to(150, 200, "2nd Av", "point")
 for _ = 1, 5 do frame(16) end

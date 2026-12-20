@@ -1,6 +1,7 @@
 package rvfbodymodel;
 
 import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,6 +21,7 @@ public final class GarmentLoad {
     private static Field skinnedMeshField;
     private static Field staticMeshesField;
     private static Field boneIndicesField;
+    private static Field parentsField;
     private static Field offsetsField;
     private static Field verticesField;
     private static Field elementsField;
@@ -84,6 +86,7 @@ public final class GarmentLoad {
         skinnedMeshField = open(type, "skinnedMesh");
         staticMeshesField = open(type, "staticMeshes");
         boneIndicesField = open(skeletonField.getType(), "boneIndices");
+        parentsField = open(skeletonField.getType(), "skeletonHierarchy");
         offsetsField = open(skeletonField.getType(), "skinOffsetMatrices");
         verticesField = open(skinnedMeshField.getType(), "vertices");
         elementsField = open(skinnedMeshField.getType(), "elements");
@@ -123,6 +126,12 @@ public final class GarmentLoad {
         for (int i = 0; i < names.length; i++) {
             if (offsetList.get(i) instanceof Matrix4f m) offsets[i] = rows(m);
         }
+        int[] parents = new int[names.length];
+        Arrays.fill(parents, -1);
+        List<?> hierarchy = (List<?>) parentsField.get(skeleton);
+        for (int i = 0; hierarchy != null && i < Math.min(hierarchy.size(), parents.length); i++) {
+            if (hierarchy.get(i) instanceof Integer p) parents[i] = p;
+        }
         int n = va.numVertices;
         float[] raw = new float[n * 3];
         float[] weights = new float[n * 4];
@@ -134,8 +143,15 @@ public final class GarmentLoad {
                 bones[v * 4 + k] = (int) va.getElementFloat(v, bi, k);
             }
         }
-        Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, elements, deadline);
-        if (r.positions != null) write(va, pos, r.positions);
+        Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, parents, elements, deadline);
+        if (r.positions == null) return r;
+        write(va, pos, r.positions);
+        if (r.weights == null) return r;
+        for (int v = 0; v < n; v++) {
+            int o = v * 4;
+            va.setElement(v, bw, r.weights[o], r.weights[o + 1], r.weights[o + 2], r.weights[o + 3]);
+            va.setElement(v, bi, r.bones[o], r.bones[o + 1], r.bones[o + 2], r.bones[o + 3]);
+        }
         return r;
     }
 

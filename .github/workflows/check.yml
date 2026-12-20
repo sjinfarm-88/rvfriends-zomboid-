@@ -76,3 +76,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: The tests of our mods' Lua
         run: sh tools/lua-tests/run.sh
+      - name: A Java kit for the next step
+        if: ${{ !cancelled() }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
+      - name: Each jar of ours is the one built from its sources, and the recoil model test passes
+        if: ${{ !cancelled() }}
+        run: sh tools/java/check-record.sh

@@ -8,6 +8,7 @@ require "RVFUI/MapNotes"
 require "RVFUI/Senses"
 require "RVFUI/RouteMap"
 require "RVFUI/Alarm"
+require "RVFUI/ALife"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -37,6 +38,7 @@ local TILT = 0.75
 local AHEAD = 0.22
 local TURN_EASE_MS = 100
 local CIRCLE = "media/ui/circle.png"
+local SAVE_DELAY_MS = 1000
 
 Mini.ZOMBIE_MODES = { "visible", "all", "off" }
 Mini.ZOMBIE_NAMES = { visible = "Only the ones you can see or hear", all = "All nearby", off = "Off" }
@@ -125,7 +127,7 @@ function Mini.zombiesNear(player, list, mode, range)
         local z = list:get(i)
         if z and not z:isDead() and math.abs(z:getZ() - pz) < 1 then
             local dx, dy = z:getX() - px, z:getY() - py
-            if dx * dx + dy * dy <= r2 then out[#out + 1] = { x = z:getX(), y = z:getY() } end
+            if dx * dx + dy * dy <= r2 and not UI.ALife.isPerson(z) then out[#out + 1] = { x = z:getX(), y = z:getY() } end
         end
     end
     return out
@@ -263,6 +265,21 @@ function Panel:turnView(player, vehicle, now)
     return self.yaw
 end
 
+function Panel:reach(player)
+    local api = self.inner and self.inner.mapAPI
+    if not api then return 0 end
+    local w, h = self.inner:getWidth(), self.inner:getHeight()
+    local px, py = player:getX(), player:getY()
+    local far = 0
+    for _, ux in ipairs({ 0, w }) do
+        for _, uy in ipairs({ 0, h }) do
+            local dx, dy = api:uiToWorldX(ux, uy) - px, api:uiToWorldY(ux, uy) - py
+            far = math.max(far, dx * dx + dy * dy)
+        end
+    end
+    return math.sqrt(far)
+end
+
 function Panel:aheadOf(x, y, yaw)
     local api = self.inner.mapAPI
     local fx, fy = math.cos(yaw), math.sin(yaw)
@@ -303,6 +320,7 @@ function Panel:tick(now)
         self.dots = Mini.zombiesNear(player, cell and cell:getZombieList(), Mini.settings.zombies, ZOMBIE_RANGE)
         Float.noteContent(self, #self.dots, now)
     end
+    UI.guard("A-Life NPCs on the minimap", UI.ALife.feedMap, player, now, Panel.reach, self)
     if not self.notesAt or now - self.notesAt > NOTES_MS then
         self.notesAt = now
         self.notesText = Mini.settings.notes and Mini.nearestLine(player) or nil
@@ -476,6 +494,15 @@ function Panel:drawRoute()
     Draw.all(Draw.view(self, inner.mapAPI, rect.x, rect.y, rect, inside), Draw.MINIMAP)
 end
 
+function Panel:drawGrid(player)
+    if not (self:isMouseOver() and UI.MapNotes.gridShown()) then return end
+    local at = player:getVehicle() or player
+    local text = UI.MapNotes.gridRef(at:getX(), at:getY())
+    local x, y = self.inner:getX(), self.inner:getY()
+    self:drawRect(x, y, Theme.textWidth(text, self.rvfFont) + 8, self.fontH + 2, 0.7, 0, 0, 0)
+    Theme.text(self, text, x + 4, y + 1, C.text)
+end
+
 function Panel:render()
     if not self.inner then return end
     local player = getSpecificPlayer(self.pn)
@@ -488,6 +515,7 @@ function Panel:render()
     end
     self:drawCompass()
     self:drawButtons()
+    if player then self:drawGrid(player) end
     if not self:round() then
         self:drawRectBorder(0, 0, self.width, Mini.side() + BORDER * 2, 1, C.accent.r, C.accent.g, C.accent.b)
     end
@@ -515,7 +543,14 @@ Float.fadeable(Panel)
 function Mini.zoomBy(steps)
     local s = Mini.settings
     s.zoom = math.max(ZOOM_MIN, math.min(ZOOM_MAX, s.zoom + steps))
-    Mini.save()
+    Mini.saveAt = getTimestampMs() + SAVE_DELAY_MS
+end
+
+function Mini.saveIfDue(now)
+    if Mini.saveAt and (not now or now >= Mini.saveAt) then
+        Mini.saveAt = nil
+        Mini.save()
+    end
 end
 
 local beginMove, moveTo, endMove = Panel.onMouseDown, Panel.onMouseMove, Panel.onMouseUp
@@ -632,6 +667,7 @@ function Mini.ensure()
         Mini.panel:instantiate()
         Mini.panel:addToUIManager()
     elseif not wanted and Mini.panel then
+        Mini.saveIfDue()
         Mini.panel:removeFromUIManager()
         Mini.panel = nil
     end
@@ -639,8 +675,10 @@ end
 
 function Mini.onTick()
     if not Mini.panel then return end
+    local now = getTimestampMs()
+    Mini.saveIfDue(now)
     Mini.hideGameMinimap()
-    Mini.panel:tick(getTimestampMs())
+    Mini.panel:tick(now)
 end
 
 Events.OnTick.Add(Mini.onTick)

@@ -32,8 +32,10 @@ local LOOP = 1
 local SMOOTH = 12
 local STEP_MERGE = 14
 local SHORT_WALK = 15
+local NEAR_STREET = 60
 local AHEAD = { foot = 25, drive = 60 }
 local PACE_MS = 1000
+local NOTES_MS = 1500
 local MOVING = 0.4
 local WALK = { name = "", width = 0, offRoad = true }
 local DANGER_SYMBOLS = { Skull = true, FaceDead = true, Z = true, Radiation = true, Bomb = true, Fire = true }
@@ -251,7 +253,19 @@ function Route.isDanger(note)
 end
 
 function Route.notes(player)
-    return UI.guard("map notes on routes and the compass", Notes.collect, player) or {}
+    local now = getTimestampMs()
+    local cache = Route.noteCache
+    if not cache or now - cache.at >= NOTES_MS or now < cache.at then
+        cache = { at = now, list = UI.guard("map notes on routes and the compass", Notes.collect, player) or {} }
+        Route.noteCache = cache
+    end
+    local px, py = player:getX(), player:getY()
+    for _, n in ipairs(cache.list) do
+        local dx, dy = n.x - px, n.y - py
+        n.distance = math.sqrt(dx * dx + dy * dy)
+        n.heading = Notes.direction(dx, dy)
+    end
+    return cache.list
 end
 
 function Route.dangerNotes(player)
@@ -314,9 +328,9 @@ end
 
 function Route.minutesText(minutes)
     if not minutes then return nil end
-    if minutes < 1 then return "under a minute" end
-    if minutes < 90 then return "about " .. math.floor(minutes + 0.5) .. " min" end
-    return string.format("about %.1f h", minutes / 60)
+    if minutes < 1 then return "under a minute of play" end
+    if minutes < 90 then return "about " .. math.floor(minutes + 0.5) .. " min of play" end
+    return string.format("about %.1f h of play", minutes / 60)
 end
 
 function Route.worldId()
@@ -587,7 +601,10 @@ end
 function Route.hereLabel(x, y)
     local street = Roads.streetAt(x, y, 15)
     if street and street ~= "" then return street end
-    return "grid " .. Notes.gridRef(x, y)
+    if Notes.gridShown() then return "grid " .. Notes.gridRef(x, y) end
+    street = Roads.streetAt(x, y, NEAR_STREET)
+    if street and street ~= "" then return "near " .. street end
+    return "the picked spot"
 end
 
 function Route.fillMenu(menu, player, wx, wy)

@@ -66,6 +66,7 @@ for id, st in pairs(stories.STORIES) do
         if st.manual then manual = manual + 1 else road = road + 1 end
         G.check(st.steps.s1.hook == "rvf_pick" and st.steps.go.hook == "rvf_arm", id .. " uses our hooks")
         G.check(st.steps.go.next.to == "lost" and st.steps.found.finish == "done", id .. " ends found or lost")
+        G.check(st.steps.s1.deliver == true, id .. " first mail is marked as a delivery, so the PDA draws only its two answers")
     end
 end
 G.same(road, 12, "road missions")
@@ -94,6 +95,9 @@ modules.PRPGE_TraderPlaces = {
     Town = function() return "" end,
     Reach = function() return true end,
 }
+local storyUpdates = {}
+modules.PRPGE_MailServer = { Reply = function(_, command, args) if command == "StoryUpd" then storyUpdates[#storyUpdates + 1] = args.m end end }
+storyServer.View = function(m) return { mid = m.mid, vars = { group = m.vars and m.vars.group } } end
 local SV = require("RVFPDA_Server")
 G.check(SV ~= nil and storyServer.HOOKS.rvf_pick ~= nil, "the server adds its hooks to the PDA's story server")
 local m = storyServer.Start("dana", "rvf_toolbox")
@@ -124,6 +128,28 @@ G.same(#box.sent, 2, "and are sent to the players")
 p.x = 1598
 SV.Missions()
 G.same(m.wait.to, "found", "reaching the room finds it")
+
+local realFind = modules.PRPGE_TraderPlaces.Find
+local spotFree = false
+modules.PRPGE_TraderPlaces.Find = function() return nil end
+modules.PRPGE_TraderPlaces.Reach = function() return spotFree end
+local lone = storyServer.Start("dana", "rvf_toolbox")
+G.same(lone.vars.group, "a place I will send once you answer", "with no place found the mail says one will follow")
+lone.step, lone.wait = "go", { to = "lost", at = 999 }
+storyServer.HOOKS.rvf_arm("dana", lone, "go")
+SV.Missions()
+G.same(lone.wait.to, "no", "still no place when accepted: the mission ends quietly, not as lost")
+local again = storyServer.Start("dana", "rvf_toolbox")
+again.step, again.wait = "go", { to = "lost", at = 999 }
+spotFree = true
+SV.Missions()
+G.same(again.wait.to, "lost", "a place found when accepted keeps the mission going")
+G.check(SV.Data().jobs.dana[tostring(again.mid)].armed, "and marks it on the map")
+local placeName = SV.Data().jobs.dana[tostring(again.mid)].label
+G.same(again.vars.group, placeName, "its mails now name the place")
+G.check(#storyUpdates == 1 and storyUpdates[1].mid == again.mid and storyUpdates[1].vars.group == placeName, "and the PDA is sent the mission again, so the mails it shows read the place")
+modules.PRPGE_TraderPlaces.Find = realFind
+modules.PRPGE_TraderPlaces.Reach = function() return true end
 
 -- server: career dispatch for a Nomad
 RVFCareers = { professionKey = function(pl) return pl:getDescriptor():getCharacterProfession():getName() end }

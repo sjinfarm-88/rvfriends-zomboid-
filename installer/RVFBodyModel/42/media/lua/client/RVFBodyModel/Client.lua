@@ -6,7 +6,7 @@ local lastCheck = 0
 
 local function sandboxDefault()
     local opts = SandboxVars and SandboxVars.RVFBodyModel
-    return not opts or opts.EveryoneAverage ~= false
+    return opts ~= nil and opts.EveryoneAverage == true
 end
 
 local function pickedBody(player)

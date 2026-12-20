@@ -236,7 +236,7 @@ function Panel:render()
     local x = bx + (bw > 0 and bw + PAD or 0)
     local y = PAD
     Theme.text(self, "Wounds", x, y, C.text)
-    Theme.textRight(self, "click: Body tab", self.width - PAD, y, C.faint)
+    Theme.textRight(self, "click: Health tab", self.width - PAD, y, C.faint)
     y = y + self.fontH + 4
     for _, line in ipairs(self.data.lines) do
         local c = not line.open and C.good or (line.worst >= 0.9 and C.warn or C.accent)
@@ -252,7 +252,7 @@ Float.fadeable(Panel)
 
 Float.movable(Panel, function(panel, x, y)
     if panel.clickStart and math.abs(x - panel.clickStart.x) + math.abs(y - panel.clickStart.y) < 3 then
-        UI.openTab("body")
+        UI.openTab("health")
         return
     end
     Wounds.settings.x, Wounds.settings.y = x, y
@@ -262,7 +262,7 @@ end, function() return Wounds.settings end)
 local beginMove = Panel.onMouseDown
 function Panel:onMouseDown(x, y)
     if Wounds.settings.locked then
-        UI.openTab("body")
+        UI.openTab("health")
         return true
     end
     self.clickStart = { x = self:getX(), y = self:getY() }

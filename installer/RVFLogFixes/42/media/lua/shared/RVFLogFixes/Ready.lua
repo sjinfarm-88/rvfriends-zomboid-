@@ -1,1 +1,2 @@
-print("[RVFLogFixes] 1.2.0 ready")
+local info = getModInfoByID("RVFLogFixes")
+print("[RVFLogFixes] " .. tostring(info and info:getModVersion()) .. " ready")

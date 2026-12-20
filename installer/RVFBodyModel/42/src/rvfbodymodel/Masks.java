@@ -7,6 +7,7 @@ import zombie.core.skinnedmodel.population.ClothingItem;
 
 public final class Masks {
     private static final Object NONE = new Object();
+    private static final Object HELD = new Object();
     private static final ThreadLocal<ArrayDeque<Object>> items = ThreadLocal.withInitial(ArrayDeque::new);
 
     private Masks() {
@@ -14,6 +15,14 @@ public final class Masks {
 
     public static void enter(ClothingItem item) {
         items.get().push(item == null ? NONE : item);
+    }
+
+    public static void enterHeld() {
+        items.get().push(HELD);
+    }
+
+    static boolean held() {
+        return items.get().contains(HELD);
     }
 
     public static void exit() {

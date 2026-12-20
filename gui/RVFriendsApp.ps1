@@ -2159,7 +2159,7 @@ function Get-DeskCards {
 }
 function Start-DeskJob {
     if ($S.DeskJob) { return }
-    $request = @{ ZomboidDir = (Join-Path $env:USERPROFILE 'Zomboid'); GameDir = "$(Get-GameDirNow)"; ServerFile = (Join-Path $env:USERPROFILE $HOST_SERVER_FILE); ReviewDir = $S.DeskSettings.ReviewDir; DeskDir = $S.DeskDir }
+    $request = @{ ZomboidDir = (Join-Path $env:USERPROFILE 'Zomboid'); GameDir = "$(Get-GameDirNow)"; ServerFile = (Join-Path $env:USERPROFILE $HOST_SERVER_FILE); ReviewDir = $S.DeskSettings.ReviewDir; DeskDir = $S.DeskDir; HookRules = (Join-Path $app 'tools\hook-rules.json'); InstallerDir = (Join-Path $app 'installer') }
     try { $S.DeskJob = Start-DeskCheck $deskFile $request }
     catch { $S.DeskChecks = @{ Rows = @(New-DeskRow 'warn' 'The checks before hosting could not start' "$($_.Exception.Message)"); Asks = @(); Skipped = @() } }
 }

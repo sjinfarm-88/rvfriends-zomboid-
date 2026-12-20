@@ -5,6 +5,7 @@ require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Float"
 require "RVFUI/XPFeed"
+require "RVFUI/Scroll"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -23,6 +24,9 @@ local MIN_SPAN_MS = 60000
 local FLASH_MS = 3000
 local UNLOCKS_SHOWN = 6
 local GENES = "rvf_genes"
+local INDEX_JOB = "skill unlock list"
+local INDEX_DELAY_MS = 3000
+local INDEX_SLICE_MS = 2
 
 local function num(f)
     local ok, v = pcall(f)
@@ -140,30 +144,48 @@ local function addSkills(index, recipe, countFn, getFn, kind)
     end
 end
 
-function Skills.unlockIndex()
-    if Skills.index then return Skills.index end
-    local index = {}
+local function startIndex()
+    local job = { index = {}, lists = {}, list = 1, at = 0 }
     local sm = getScriptManager()
     for _, getter in ipairs({ "getAllCraftRecipes", "getAllBuildableRecipes" }) do
         local ok, list = pcall(function() return sm[getter](sm) end)
-        if ok and list then
-            for i = 0, list:size() - 1 do
-                local recipe = list:get(i)
-                addSkills(index, recipe, "getAutoLearnAllSkillCount", "getAutoLearnAllSkill", "learn")
-                addSkills(index, recipe, "getAutoLearnAnySkillCount", "getAutoLearnAnySkill", "learn")
-                addSkills(index, recipe, "getRequiredSkillCount", "getRequiredSkill", "need")
-            end
+        if ok and list then job.lists[#job.lists + 1] = list end
+    end
+    return job
+end
+
+function Skills.indexStep(budgetMs)
+    if Skills.index then return true end
+    local job = Skills.indexJob or startIndex()
+    Skills.indexJob = job
+    local stopAt = budgetMs and getTimestampMs() + budgetMs
+    while job.list <= #job.lists do
+        local list = job.lists[job.list]
+        if job.at >= list:size() then
+            job.list, job.at = job.list + 1, 0
+        else
+            local recipe = list:get(job.at)
+            job.at = job.at + 1
+            addSkills(job.index, recipe, "getAutoLearnAllSkillCount", "getAutoLearnAllSkill", "learn")
+            addSkills(job.index, recipe, "getAutoLearnAnySkillCount", "getAutoLearnAnySkill", "learn")
+            addSkills(job.index, recipe, "getRequiredSkillCount", "getRequiredSkill", "need")
+            if stopAt and getTimestampMs() >= stopAt then return false end
         end
     end
-    for _, list in pairs(index) do
-        table.sort(list, function(a, b)
+    for _, unlocks in pairs(job.index) do
+        table.sort(unlocks, function(a, b)
             if a.level ~= b.level then return a.level < b.level end
             if a.name ~= b.name then return a.name < b.name end
             return a.kind < b.kind
         end)
     end
-    Skills.index = index
-    return index
+    Skills.index, Skills.indexJob = job.index, nil
+    return true
+end
+
+function Skills.unlockIndex()
+    if not Skills.index then UI.guard(INDEX_JOB, Skills.indexStep) end
+    return Skills.index or {}
 end
 
 function Skills.unlocksAt(player, id, level)
@@ -508,6 +530,8 @@ function Panel:render()
         if r.header then self:drawHeader(r, 6, y, self.width - 12) else self:drawSkill(r, 6, y, self.width - 12, now) end
     end
     self:clearStencilRect()
+    self.bar = { x = self.width - UI.Scroll.WIDTH - 1, y = top + 6, h = listH - 12, content = total, scroll = self.scroll }
+    UI.Scroll.draw(self, self.bar, self.barGrab ~= nil)
     if #self.rows == 0 then
         local text = self.failed and "Your skills could not be read" or
             (self.search ~= "" and "No skill matches the search" or "No trained skills yet")
@@ -583,9 +607,15 @@ function Panel:onMouseWheel(del)
     return true
 end
 
+UI.Scroll.listPanel(Panel)
+
 local nextTick = 0
 function Skills.onTick()
     local now = getTimestampMs()
+    if not Skills.index then
+        Skills.indexFrom = Skills.indexFrom or now + INDEX_DELAY_MS
+        if now >= Skills.indexFrom then UI.guard(INDEX_JOB, Skills.indexStep, INDEX_SLICE_MS) end
+    end
     if now < nextTick then return end
     nextTick = now + 1000
     local player = getSpecificPlayer(0)

@@ -78,3 +78,6 @@ end
 
 Events.OnMainMenuEnter.Add(readOptions)
 Events.OnGameStart.Add(readOptions)
+
+local info = getModInfoByID("RVFRadial")
+print("[RVFRadial] " .. tostring(info and info:getModVersion()) .. " ready")

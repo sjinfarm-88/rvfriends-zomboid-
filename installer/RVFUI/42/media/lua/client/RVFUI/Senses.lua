@@ -1,4 +1,5 @@
 require "RVFUI/Core"
+require "RVFUI/ALife"
 
 local UI = RVFUI
 if UI.Senses then return end
@@ -57,7 +58,7 @@ function Senses.zombies(player, list, range)
         if z and not z:isDead() and math.abs(z:getZ() - frame.z) < 1 then
             local dx, dy = z:getX() - frame.x, z:getY() - frame.y
             local d2 = dx * dx + dy * dy
-            if d2 <= r2 and z:getTargetAlpha(frame.pn) > 0 and Senses.within(frame, dx, dy) then
+            if d2 <= r2 and z:getTargetAlpha(frame.pn) > 0 and Senses.within(frame, dx, dy) and not UI.ALife.isPerson(z) then
                 out[#out + 1] = { x = z:getX(), y = z:getY(), dist = math.sqrt(d2) }
             end
         end

@@ -52,6 +52,14 @@ ModData = {
     end,
 }
 
+function getModInfoByID(id)
+    local file = io.open("installer/" .. id .. "/42/mod.info")
+    if not file then return nil end
+    local version = file:read("*a"):match("modversion=([^\r\n]+)")
+    file:close()
+    return { getModVersion = function() return version end }
+end
+
 function isClient() return G.client end
 function isServer() return G.server end
 

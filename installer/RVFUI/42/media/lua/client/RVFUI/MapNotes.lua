@@ -2,6 +2,7 @@ require "ISUI/ISPanel"
 require "ISUI/ISTextEntryBox"
 require "RVFUI/Core"
 require "RVFUI/Theme"
+require "RVFUI/Scroll"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -82,6 +83,10 @@ local function letters(n)
     return negative and ("-" .. text) or text
 end
 
+function Notes.gridShown()
+    return SandboxVars ~= nil and SandboxVars.MGRS ~= nil
+end
+
 function Notes.gridStyle()
     local vars = SandboxVars and SandboxVars.MGRS
     return vars and tonumber(vars.style) or 1
@@ -111,10 +116,10 @@ function Notes.collect(player)
                 local x, y = symbol:getWorldX(), symbol:getWorldY()
                 local dx, dy = x - px, y - py
                 local label = Notes.symbolLabel(symbol)
-                local grid = Notes.gridRef(x, y)
+                local grid = Notes.gridShown() and Notes.gridRef(x, y) or nil
                 table.insert(list, {
                     grid = grid,
-                    gridLower = grid:lower():gsub("[ %-]", ""),
+                    gridLower = grid and (grid:lower():gsub("[ %-]", "")),
                     symbol = symbol,
                     label = label,
                     lower = label:lower(),
@@ -252,7 +257,7 @@ function Panel:rebuild()
     self.authors = Notes.authors(ok and list or {})
     if self.author and not Notes.known(self.authors, self.author) then self.author = nil end
     self.rows, self.counts = Notes.filter(ok and list or {}, self.filterId, self.search, Notes.sortModes[self.sortIndex], self.author)
-    self.here = Notes.gridRef(self.player:getX(), self.player:getY())
+    self.here = Notes.gridShown() and Notes.gridRef(self.player:getX(), self.player:getY()) or nil
     self.lastRebuild = getTimestampMs()
 end
 
@@ -325,7 +330,7 @@ function Panel:drawRow(n, x, y, w)
     Theme.textRight(self, where, x + w - 8, y + 4, C.accent)
     local by = n.mine and "You" or (n.author or "Someone")
     local sharing = n.shared and "shared" or "private"
-    local second = by .. ", " .. sharing .. "   grid " .. n.grid
+    local second = by .. ", " .. sharing .. (n.grid and ("   grid " .. n.grid) or "")
     Theme.text(self, second, tx, y + 4 + self.fontH, C.dim)
     self:hit("row", x, y, w, rowH - 2, n)
     local Route = UI.Route
@@ -364,13 +369,17 @@ function Panel:render()
         self:drawRow(self.rows[i], x, top + 6 + (i - 1) * self.rowH - self.scroll, w)
     end
     self:clearStencilRect()
+    self.bar = { x = self.width - UI.Scroll.WIDTH - 1, y = top + 6, h = listH - 12, content = total, scroll = self.scroll }
+    UI.Scroll.draw(self, self.bar, self.barGrab ~= nil)
     if #self.rows == 0 then
         local text = self.failed and "The map notes could not be read" or
             (self.search ~= "" and "No note matches the search" or "No notes on your map yet")
         Theme.text(self, text, 14, top + 12, C.faint)
     end
-    local hint = "You are in grid " .. (self.here or "?") .. ". Click a note to open the map on it, Route to be led there. Type a grid like " ..
-        (self.here or "K14"):match("^%S+") .. " to search by place"
+    local hint = "Click a note to open the map on it, Route to be led there"
+    if self.here then
+        hint = "You are in grid " .. self.here .. ". " .. hint .. ". Type a grid like " .. self.here:match("^%S+") .. " to search by place"
+    end
     Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
 end
 
@@ -405,6 +414,8 @@ function Panel:onMouseWheel(del)
     self.scroll = self.scroll + del * self.rowH * 2
     return true
 end
+
+UI.Scroll.listPanel(Panel)
 
 UI.registerTab({
     id = "mapnotes",

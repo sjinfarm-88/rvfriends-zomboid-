@@ -119,7 +119,7 @@ public final class Bodies {
 
     public static String garment(String meshName, AnimationPlayer player) {
         String body = player == null ? null : bodyOf(player.getModel());
-        if (body == null) return meshName;
+        if (body == null || Masks.held()) return meshName;
         return Garments.tag(meshName, body, Masks.hidden(Masks.itemFor(meshName)));
     }
 

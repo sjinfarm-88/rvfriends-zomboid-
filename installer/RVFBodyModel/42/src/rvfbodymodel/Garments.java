@@ -130,6 +130,8 @@ public final class Garments {
 
     static final class Result {
         float[] positions;
+        float[] weights;
+        int[] bones;
         int fitted;
         String skipped;
 
@@ -141,30 +143,76 @@ public final class Garments {
     }
 
     static Result fitSkinned(Body body, int hidden, float[] raw, float[] blendWeights, int[] blendBones, float[][] offsets,
-                             String[] skeleton, int[] elements, long deadline) {
-        int n = raw.length / 3, nb = body.bones.length;
-        int[] toBody = new int[skeleton.length];
-        for (int s = 0; s < skeleton.length; s++) toBody[s] = skeleton[s] == null ? -1 : body.indexOf(skeleton[s]);
+                             String[] skeleton, int[] parents, int[] elements, long deadline) {
+        int n = raw.length / 3, nb = body.bones.length, ns = skeleton.length;
+        boolean[] used = new boolean[ns];
+        for (int i = 0; i < n * 4; i++) {
+            int s = blendBones[i];
+            if (blendWeights[i] > 0f && s >= 0 && s < ns) used[s] = true;
+        }
+        int[] toBody = new int[ns];
+        for (int s = 0; s < ns; s++) {
+            int b = skeleton[s] == null ? -1 : body.indexOf(skeleton[s]);
+            toBody[s] = b >= 0 && body.binds[b] != null && offsets[s] != null ? b : -1;
+        }
+        int[] carrier = new int[ns];
+        for (int s = 0; s < ns; s++) carrier[s] = carrier(s, skeleton, parents, toBody, used);
         double[] blend = new double[n * 12];
         float[] profile = new float[n * nb];
+        float[] share = new float[n];
         boolean[] ok = new boolean[n];
+        boolean[] direct = new boolean[n];
         double[] m = new double[12];
         for (int v = 0; v < n; v++) {
-            double cover = 0;
+            double carried = 0, total = 0;
+            boolean all = true;
             for (int k = 0; k < 4; k++) {
                 float w = blendWeights[v * 4 + k];
                 int s = blendBones[v * 4 + k];
-                if (w <= 0f || s < 0 || s >= toBody.length || offsets[s] == null) continue;
-                int b = toBody[s];
-                if (b < 0 || body.binds[b] == null) continue;
-                Affine.multiply(body.binds[b], offsets[s], m);
+                if (w <= 0f) continue;
+                total += w;
+                int c = s >= 0 && s < ns ? carrier[s] : -1;
+                if (c != s) all = false;
+                if (c < 0) continue;
+                Affine.multiply(body.binds[toBody[c]], offsets[c], m);
                 for (int e = 0; e < 12; e++) blend[v * 12 + e] += w * m[e];
-                profile[v * nb + b] += w;
-                cover += w;
+                profile[v * nb + toBody[c]] += w;
+                carried += w;
             }
-            ok[v] = cover > 0.999 && Affine.wellConditioned(blend, v * 12, MAX_CONDITION);
+            if (carried <= 0) continue;
+            for (int e = 0; e < 12; e++) blend[v * 12 + e] /= carried;
+            for (int b = 0; b < nb; b++) profile[v * nb + b] /= (float) carried;
+            share[v] = (float) Math.min(1.0, carried / total);
+            ok[v] = Affine.wellConditioned(blend, v * 12, MAX_CONDITION);
+            direct[v] = ok[v] && all;
         }
-        return fit(body, hidden, raw, blend, ok, profile, elements, deadline);
+        Result r = new Result();
+        float[] g = target(body, hidden, raw, blend, ok, profile, share, elements, deadline, r);
+        if (g == null) return r;
+        float[] weights = blendWeights.clone();
+        int[] bones = blendBones.clone();
+        int moved = Arms.reweigh(body, g, direct, weights, bones, offsets, toBody, blend, deadline);
+        if (moved < 0) return Result.skip("over the time limit");
+        if (moved > 0) {
+            r.weights = weights;
+            r.bones = bones;
+        }
+        r.positions = solve(raw, blend, ok, g);
+        return r;
+    }
+
+    private static int carrier(int s, String[] skeleton, int[] parents, int[] toBody, boolean[] used) {
+        if (toBody[s] >= 0) return s;
+        for (int a = s, step = 0; a >= 0 && step <= skeleton.length; step++) {
+            if (held(skeleton[a])) return -1;
+            if (a != s && toBody[a] >= 0 && used[a]) return a;
+            a = parents != null && a < parents.length && parents[a] < skeleton.length ? parents[a] : -1;
+        }
+        return -1;
+    }
+
+    private static boolean held(String bone) {
+        return bone != null && bone.toLowerCase(Locale.ROOT).contains("prop");
     }
 
     static Result fitStatic(Body body, String bone, int hidden, float[] raw, float[] meshTransform, int[] elements, long deadline) {
@@ -182,10 +230,14 @@ public final class Garments {
             profile[v * nb + b] = 1f;
             ok[v] = true;
         }
-        return fit(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
+        Result r = new Result();
+        float[] g = target(body.forStatics(), hidden, raw, blend, ok, profile, null, elements, deadline, r);
+        if (g != null) r.positions = solve(raw, blend, ok, g);
+        return r;
     }
 
-    private static Result fit(Body body, int hidden, float[] raw, double[] blend, boolean[] ok, float[] profile, int[] elements, long deadline) {
+    private static float[] target(Body body, int hidden, float[] raw, double[] blend, boolean[] ok, float[] profile, float[] share,
+                                  int[] elements, long deadline, Result r) {
         int n = raw.length / 3;
         float[] p = raw.clone();
         int count = 0, inBox = 0;
@@ -195,21 +247,33 @@ public final class Garments {
             count++;
             if (body.inBox(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], BOX_MARGIN)) inBox++;
         }
-        if (count == 0) return Result.skip("no vertex is weighted to our body's bones");
-        if (inBox * 2 < count) return Result.skip("most of it lies away from the body (" + inBox + " of " + count + " vertices near it)");
+        if (count == 0) r.skipped = "no vertex is weighted to our body's bones";
+        else if (inBox * 2 < count) r.skipped = "most of it lies away from the body (" + inBox + " of " + count + " vertices near it)";
+        if (r.skipped != null) return null;
         float[] g = follow(body, p, ok, profile, deadline);
-        if (g == null || !clear(body, hidden, g, ok, elements, deadline)) return Result.skip("over the time limit");
+        if (g == null || !clear(body, hidden, g, ok, elements, deadline)) {
+            r.skipped = "over the time limit";
+            return null;
+        }
+        if (share != null) {
+            for (int v = 0; v < n; v++) {
+                if (!ok[v] || share[v] >= 1f) continue;
+                for (int k = 0; k < 3; k++) g[v * 3 + k] = p[v * 3 + k] + share[v] * (g[v * 3 + k] - p[v * 3 + k]);
+            }
+        }
+        r.fitted = count;
+        return g;
+    }
+
+    private static float[] solve(float[] raw, double[] blend, boolean[] ok, float[] g) {
         float[] out = raw.clone();
         double[] inv = new double[12];
-        for (int v = 0; v < n; v++) {
+        for (int v = 0; v < out.length / 3; v++) {
             if (!ok[v]) continue;
             Affine.invert(blend, v * 12, inv);
             Affine.apply(inv, 0, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], out, v * 3);
         }
-        Result r = new Result();
-        r.positions = out;
-        r.fitted = count;
-        return r;
+        return out;
     }
 
     static float[] follow(Body body, float[] p, boolean[] ok, float[] profile, long deadline) {
@@ -403,6 +467,8 @@ public final class Garments {
         final PointGrid cloudGrid;
         final float[] box = new float[6];
         private volatile Body forStatics;
+        private PointGrid skinGrid;
+        int[] skinIndex;
 
         Body(String id, String[] bones, float[] samples, byte[] sampleBones, float[] sampleWeights, byte[] targetBones,
              float[] targetWeights, float[] cloud, short[] cloudBits, byte[] cloudBones, float[] cloudWeights, float[][] binds,
@@ -442,6 +508,22 @@ public final class Garments {
         int indexOf(String bone) {
             Integer i = bone == null ? null : boneIndex.get(bone.toLowerCase(Locale.ROOT));
             return i == null ? -1 : i;
+        }
+
+        synchronized PointGrid skinGrid() {
+            if (skinGrid != null) return skinGrid;
+            int nc = cloudBits.length, kept = 0;
+            for (int c = 0; c < nc; c++) if ((cloudBits[c] & DRESS) == 0) kept++;
+            float[] points = new float[kept * 3];
+            int[] index = new int[kept];
+            for (int c = 0, at = 0; c < nc; c++) {
+                if ((cloudBits[c] & DRESS) != 0) continue;
+                System.arraycopy(cloud, c * 6, points, at * 3, 3);
+                index[at++] = c;
+            }
+            skinIndex = index;
+            skinGrid = new PointGrid(points, 3, 0.02f);
+            return skinGrid;
         }
 
         float[] bindOf(String bone) {
