@@ -136,4 +136,28 @@
         <path>media/clothing/clothingItems/RVFBody_ElvenGreaveRightDark.xml</path>
         <guid>eee8192a-445e-521f-9dbe-0ab35fa13ac4</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenMailWood.xml</path>
+        <guid>71d1db07-17d2-5276-bbcb-6331642b2bb9</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloakWood.xml</path>
+        <guid>af67026d-4474-5a68-81f1-2a142336ae77</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloakHoodWood.xml</path>
+        <guid>81b5aa91-5820-5947-8997-4d40f80fa994</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenMailDark.xml</path>
+        <guid>ec9b577d-96d9-5ff9-ba8c-d9e91749a21c</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloakDark.xml</path>
+        <guid>c3264602-961d-53fd-a733-dfc6bc5955f0</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenCloakHoodDark.xml</path>
+        <guid>4771e9c2-3711-5a35-b6e9-4bbcb1a97908</guid>
+    </files>
 </fileGuidTable>

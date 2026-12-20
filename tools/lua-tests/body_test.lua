@@ -596,7 +596,8 @@ require "RVFBody/Forge"
 check(B.gradeFor(0).id == "rough" and B.gradeFor(13).id == "rough" and B.gradeFor(14).id == "common" and B.gradeFor(46).id == "fine" and B.gradeFor(200).id == "masterwork", "grades rise with the score and never roll heirloom")
 check(B.gradeScore(-2, 0, true, 0, 0) == 0 and B.gradeScore(2, 5, true, 5, 10) == 51 and B.gradeScore(2, 5, false, 5, 10) == 41, "score = skill margin, lore (full elves count double), tools and the roll")
 check(B.lookType("RVFBody.ElvenLongsword", "woodelf") == "RVFBody.ElvenLongswordWood" and B.lookType("RVFBody.ElvenDaggerWood", "darkelf") == "RVFBody.ElvenDaggerDark"
-    and B.lookType("RVFBody.ElvenGlaive", "highelf") == "RVFBody.ElvenGlaive" and B.lookType("RVFBody.ElvenMail", "woodelf") == "RVFBody.ElvenMail", "each lineage forges its own look; mail keeps one look")
+    and B.lookType("RVFBody.ElvenGlaive", "highelf") == "RVFBody.ElvenGlaive" and B.lookType("RVFBody.ElvenMail", "woodelf") == "RVFBody.ElvenMailWood"
+    and B.lookType("RVFBody.ElvenCloak", "darkelf") == "RVFBody.ElvenCloakDark" and B.lookType("RVFBody.ElvenCloak", "halfelf") == "RVFBody.ElvenCloak", "each lineage forges and sews its own look")
 check(B.heirloomName(0, 0) == "Aeranor" and B.heirloomName(13, 12) == "Vaewen", "heirloom names come from elven syllables")
 local function weapon(ft, id)
     local it = item(ft); it.cls = "HandWeapon"; it.id = id; it.min, it.max, it.crit, it.clc = 2, 3, 25, 35
@@ -688,6 +689,19 @@ swapped.md = { rvfGrade = "masterwork", rvfBase = { bite = 100, scratch = 100, b
 B.applyGrade(swapped)
 check(swapped.custom and swapped.name:find("masterwork") and swapped.clc == 9, "a piece moved to the other arm keeps its grade name and stats")
 
+local dark, human = B.skinTones("darkelf"), B.skinTones("human")
+local hasGame = false
+for _, t in ipairs(dark) do hasGame = hasGame or t.game ~= nil end
+check(#dark == 4 and dark[2].id == "DarkElfAsh" and dark[2].nameKey == "UI_rvfbody_tone_DarkElfAsh" and not hasGame and #human == 5 and human[3].game == 3,
+    "dark elves pick from their own four tones; humans keep the game's five")
+local half
+for _, l in ipairs(B.lineages()) do if l.id == "halfelf" then half = l end end
+check(half and #half.tones == 11 and #B.skinTones("nobody") == 5, "lineages carry their tones; an unknown heritage gets the human ones")
+local ui = io.open(ROOT .. "/media/lua/shared/Translate/EN/UI.json"):read("*a")
+local named = true
+for _, t in ipairs(B.SKIN_TONES) do named = named and ui:find('"UI_rvfbody_tone_' .. t.id .. '"', 1, true) ~= nil end
+check(named, "every skin tone has a name")
+
 local SCRIPTS = ROOT .. "/media/scripts/"
 local plateText = io.open(SCRIPTS .. "rvfbody_elven_plate.txt"):read("*a")
 local clothingCount, missing = 0, nil
@@ -707,7 +721,22 @@ for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+)
 end
 check(clothingCount == 30 and missing == nil, "30 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
 local guids = io.open(ROOT .. "/media/fileGuidTable.xml"):read("*a")
-check(select(2, guids:gsub("RVFBody_Elven", "")) == 33, "every elven clothing file is in the guid table")
+check(select(2, guids:gsub("RVFBody_Elven", "")) == 39, "every elven clothing file is in the guid table")
+check(B.isGradable(item("RVFBody.ElvenMailDark")) and not B.isGradable(item("RVFBody.ElvenCloakWood")), "lineage mail is graded, cloaks are not")
+local lineageText = io.open(SCRIPTS .. "rvfbody_elven_lineages.txt"):read("*a")
+check(lineageText:find("item ElvenCloakHoodWood\n.-ClothingItemExtra = RVFBody.ElvenCloakWood,") and io.open(ROOT .. "/media/clothing/clothingItems/RVFBody_ElvenMailDark.xml"),
+    "lineage cloaks swap hoods within their own look, and each look has its clothing file")
+local sewBag = {}
+local sbag = { Remove = function(_, it) for i, x in ipairs(sewBag) do if x == it then table.remove(sewBag, i) end end end,
+    AddItem = function(_, it) table.insert(sewBag, it) end }
+local cl = item("RVFBody.ElvenCloak")
+function cl:getContainer() return sbag end
+table.insert(sewBag, cl)
+local oldInstance = instanceItem
+function instanceItem(ft) return item(ft) end
+B.onElvenSew({ getAllCreatedItems = function() return list({ cl }) end, getCharacter = function() return WS end }, WS)
+instanceItem = oldInstance
+check(#sewBag == 1 and sewBag[1].ft == "RVFBody.ElvenCloakWood" and not sewBag[1].md.rvfGrade, "a wood elf's sewn cloak comes out in the wood look, ungraded")
 
 for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_elven_plate.txt", "rvfbody_items.txt" }) do
     local inInputs, bare = false, nil
