@@ -79,10 +79,25 @@ local function indexOf(prof, def)
     end
 end
 
-function M.removeTrait(def)
+function M.isGranted(def)
+    local _, prof = screens()
+    if prof.freeTraits and prof.freeTraits:contains(def:getLabel()) then return true end
+    for _, t in ipairs(M.selectedTraits()) do
+        local ok, granted = pcall(function() return t:getGrantedTraits() end)
+        if ok and granted and t ~= def then
+            for i = 0, granted:size() - 1 do
+                if granted:get(i) == def:getType() then return true end
+            end
+        end
+    end
+    return false
+end
+
+function M.removeTrait(def, force)
     local _, prof = screens()
     local i = indexOf(prof, def)
     if not i or def:isFree() then return false end
+    if not force and M.isGranted(def) then return false end
     prof:removeTrait(i)
     prof:checkXPBoost()
     return true
@@ -103,7 +118,7 @@ function M.addTrait(def, replaceClashes)
     if #clashes > 0 then
         if not replaceClashes then return false, clashes end
         for _, t in ipairs(clashes) do
-            if t:isFree() then return false, { t } end
+            if t:isFree() or isHeritage(t) or M.isGranted(t) then return false, { t } end
         end
         for _, t in ipairs(clashes) do M.removeTrait(t) end
     end
@@ -116,9 +131,29 @@ end
 function M.setHeritage(h)
     local current = M.heritage()
     if current and current.def == h.def then return true end
-    if current and current.def then M.removeTrait(current.def) end
+    if current and current.def then M.removeTrait(current.def, true) end
     if not h.def then return true end
     return M.addTrait(h.def, true)
+end
+
+local searchCache = {}
+
+function M.searchText(def)
+    local key = tostring(def)
+    if searchCache[key] then return searchCache[key] end
+    local parts = {}
+    for _, getter in ipairs({ "getUIName", "getLabel", "getDescription" }) do
+        local ok, text = pcall(function() return def[getter](def) end)
+        if ok and text then table.insert(parts, (tostring(text):gsub("<[^>]*>", " "))) end
+    end
+    for _, b in ipairs(M.boosts(def)) do table.insert(parts, b.name) end
+    local okR, recipes = pcall(function() return def:getGrantedRecipes() end)
+    if okR and recipes then
+        for i = 0, recipes:size() - 1 do table.insert(parts, getRecipeDisplayName and getRecipeDisplayName(recipes:get(i)) or recipes:get(i)) end
+    end
+    local text = string.lower(table.concat(parts, " "))
+    searchCache[key] = text
+    return text
 end
 
 function M.traits(positive, search)
@@ -129,8 +164,9 @@ function M.traits(positive, search)
     for i = 0, all:size() - 1 do
         local def = all:get(i)
         local cost = def:getCost()
-        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def) then
-            if not needle or string.find(string.lower(def:getLabel()), needle, 1, true) then
+        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def)
+            and not (M.hasTrait(def) and M.isGranted(def)) then
+            if not needle or string.find(M.searchText(def), needle, 1, true) then
                 table.insert(out, { def = def, picked = M.hasTrait(def), blocked = #M.clashes(def) > 0 })
             end
         end
@@ -151,7 +187,7 @@ function M.professions(search)
     local needle = search and search ~= "" and string.lower(search) or nil
     for i = 0, all:size() - 1 do
         local def = all:get(i)
-        if not needle or string.find(string.lower(def:getUIName()), needle, 1, true) then table.insert(out, def) end
+        if not needle or string.find(M.searchText(def), needle, 1, true) then table.insert(out, def) end
     end
     table.sort(out, function(a, b)
         local ua, ub = a:getType() == CharacterProfession.UNEMPLOYED, b:getType() == CharacterProfession.UNEMPLOYED
@@ -415,13 +451,22 @@ function M.wornAt(loc)
     return desc:getWornItem(location(loc))
 end
 
+function M.slotLabel(loc)
+    local text = C.text("UI_ClothingType_" .. tostring(loc), "")
+    if text ~= "" and text ~= "UI_ClothingType_" .. tostring(loc) then return text end
+    local name = tostring(loc):gsub("^[%w_]+:", "")
+    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " ")
+    name = name:lower():gsub("^%l", string.upper)
+    return name
+end
+
 function M.clothingSlots()
     local main = screens()
     local out = {}
     for loc, combo in pairs(main.clothingCombo or {}) do
-        if #combo.options > 1 then
+        if #combo.options > 1 and #M.clothingChoices(loc) > 1 then
             local item = M.wornAt(loc)
-            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil,
+            table.insert(out, { loc = loc, label = M.slotLabel(loc), current = item and item:getDisplayName() or nil,
                 icon = item and M.itemIcon(item:getFullType()) or nil })
         end
     end
@@ -438,10 +483,27 @@ function M.clothingChoices(loc)
     local wornType = worn and worn:getFullType()
     for i = 1, #combo.options do
         local data = combo:getOptionData(i)
-        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil),
-            icon = M.itemIcon(data) })
+        if data == nil or data == wornType or M.offerable(data) then
+            table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil),
+                icon = M.itemIcon(data) })
+        end
     end
     return out
+end
+
+local offerCache = {}
+
+function M.offerable(fullType)
+    if offerCache[fullType] ~= nil then return offerCache[fullType] end
+    local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
+    local yes = true
+    if ok and script then
+        local okH, hidden = pcall(function() return script:isHidden() end)
+        local okO, obsolete = pcall(function() return script:getObsolete() end)
+        yes = not ((okH and hidden) or (okO and obsolete))
+    end
+    offerCache[fullType] = yes
+    return yes
 end
 
 function M.clothingIndex(loc)

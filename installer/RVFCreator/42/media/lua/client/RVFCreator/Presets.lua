@@ -27,7 +27,7 @@ function P.capture(name)
     local looks = M.looks()
     local traits = {}
     for _, def in ipairs(M.selectedTraits()) do
-        if not def:isFree() and not M.isHeritage(def) then table.insert(traits, id(def:getType())) end
+        if not def:isFree() and not M.isHeritage(def) and not M.isGranted(def) then table.insert(traits, id(def:getType())) end
     end
     local clothes = {}
     for _, slot in ipairs(M.clothingSlots()) do
@@ -59,6 +59,7 @@ function P.capture(name)
         beardStubble = looks.beardStubble and "1" or "0",
         face = spn.face or "",
         details = table.concat(spn.details or {}, ","),
+        faceKit = C.Face and C.Face.encode(C.Face.look) or "",
         clothes = table.concat(clothes, "|"),
         body = C.Body and C.Body.saved() or "",
     }
@@ -67,7 +68,7 @@ function P.capture(name)
 end
 
 local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "hair", "beard",
-    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "clothes", "body",
+    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "faceKit", "clothes", "body",
     "kitImplants", "kitInjuries", "kitPockets", "kitMood" }
 
 P.GROUPS = { "origin", "traits", "body", "face", "clothes", "kit" }
@@ -195,7 +196,7 @@ function P.apply(preset, parts)
     end
     if want.traits then
         for _, def in ipairs(M.selectedTraits()) do
-            if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+            if not def:isFree() and not M.isHeritage(def) and not M.isGranted(def) then M.removeTrait(def) end
         end
         for _, key in ipairs(split(preset.traits, ",")) do
             local def = findBy(traitDefs, key)
@@ -227,6 +228,7 @@ function P.applyFace(preset)
         if k == "hairStubble" or not M.isFemale() then M.setLook(k, preset[k] == "1") end
     end
     L.restore({ face = preset.face ~= "" and preset.face or nil, details = split(preset.details, ",") })
+    if C.Face then C.Face.restore(preset.faceKit) end
 end
 
 function P.applyClothes(preset, skipped)
@@ -263,7 +265,7 @@ function P.applyArchetype(a)
     local job = P.findJob(a.job)
     if job then M.setProfession(job) else table.insert(skipped, a.job) end
     for _, def in ipairs(M.selectedTraits()) do
-        if not def:isFree() and not M.isHeritage(def) then M.removeTrait(def) end
+        if not def:isFree() and not M.isHeritage(def) and not M.isGranted(def) then M.removeTrait(def) end
     end
     for _, key in ipairs(a.traits) do
         local def = P.findTrait(key)

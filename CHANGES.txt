@@ -1,3 +1,13 @@
+2026.12.20.25  RVF Creator 2.3: easier to use, and our own faces
+  - You need this update to join: RVF Creator 2.3.0 adds new face items, so server and players must have the same version
+  - The creator's top bar sits below ZombieBuddy's mod list text, so names, points, Undo and Play are readable
+  - Clothes: click a part of your figure (head, body, arms, hands, waist, legs, feet) or a part button to see what you can wear there. Slot names are readable, and hidden items like makeup and bandages no longer fill the lists
+  - Injuries and implants are picked by clicking spots on your own figure. Each implant says what it does
+  - Traits: search also finds a trait by its description, the skills it changes and the recipes it gives. Your starting skills show above the traits and change as you pick
+  - Heritage traits (an elf's Keen Hearing, Cat's Eyes and so on) show as given and stay. Picking another trait no longer turns you back into a human
+  - Name and voice moved into Origin
+  - Face names read properly instead of "IGUI_Face_..." and face pictures are no longer stretched
+  - New "Our faces" tab: our own faces drawn to match the game, 8 for men and 8 for women in all five skin tones, a colour for each eye and 10 eyebrow shapes in any colour. They get blood and dirt like the rest of you, and the mirror can change them when the server allows it. Spongie's faces stay under "More faces"
 2026.12.20.21  Our three gun mods are one: RVF Marz
   - You need this update to join: RVF Gun Balance and RVF Gun Tooltips are now part of RVF Marz (1.3.0), so the server list has two mods fewer. Nothing changes in the game
   - Your own single-player worlds keep working: the app puts RVF Marz in place of the two in their mod lists and removes the old folders

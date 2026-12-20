@@ -29,6 +29,14 @@ end
 
 local textures = {}
 
+function L.label(text, fallback)
+    text = text or fallback or ""
+    if text:find("^IGUI_") then
+        text = text:gsub("^IGUI_Face_", ""):gsub("^IGUI_BodyDetail_", ""):gsub("^IGUI_", ""):gsub("_", " ")
+    end
+    return text
+end
+
 function L.texture(o)
     if not o.id or o.id == "" then return nil end
     local key = o.id .. "#" .. tostring(o.texture or 0)
@@ -51,7 +59,7 @@ local function sorted(options, selected)
     local showLocked = isDebugEnabled and isDebugEnabled()
     for name, v in pairs(options or {}) do
         if showLocked or not v.locked then
-            table.insert(out, { name = name, label = v.display or name, sort = v.sort or "b", icon = v.icon,
+            table.insert(out, { name = name, label = L.label(v.display, name), sort = v.sort or "b", icon = v.icon,
                 picked = selected[name] == true, vision = v.visionModifier == true,
                 id = v.id, texture = v.texture, photo = L.isPhoto(v.id) })
         end

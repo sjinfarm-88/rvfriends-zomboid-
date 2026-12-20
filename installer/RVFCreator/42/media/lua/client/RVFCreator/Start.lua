@@ -221,7 +221,8 @@ function St.commit()
     end
     local look = C.Body and C.Body.look()
     if not look and C.Body and C.Body.available() then look = { body = C.Body.GAME } end
-    St.pending = { kit = St.payload(), implants = types, look = look }
+    local face = C.Face and C.Face.using() and C.Face.look or nil
+    St.pending = { kit = St.payload(), implants = types, look = look, face = face }
 end
 
 local waited
@@ -235,6 +236,7 @@ local function send()
     St.pending = nil
     if not player or not pending then return end
     sendClientCommand(player, K.MODULE, "startKit", pending.kit)
+    if pending.face then sendClientCommand(player, K.MODULE, "face", { start = true, look = pending.face }) end
     local client = RVFBody and RVFBody.Client
     if pending.look and client and client.setLook then client.setLook(player, pending.look) end
     if #pending.implants > 0 then sendClientCommand(player, "RVFBody", "startImplants", { types = pending.implants }) end
