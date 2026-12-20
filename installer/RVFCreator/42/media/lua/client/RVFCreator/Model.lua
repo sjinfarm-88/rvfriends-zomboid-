@@ -1,0 +1,498 @@
+require "RVFCreator/Core"
+
+local C = RVFCreator
+local M = {}
+C.Model = M
+
+local function screens()
+    local ms = MainScreen.instance
+    return ms.charCreationMain, ms.charCreationProfession, ms.desc
+end
+M.screens = screens
+
+local function allowed(def)
+    return not (isClient() and def:isDisabledInMultiplayer())
+end
+
+local function items(list)
+    local out = {}
+    for _, row in ipairs(list and list.items or {}) do table.insert(out, row.item) end
+    return out
+end
+
+local function bodyApi()
+    return RVFBody and RVFBody.lineages and RVFBody or nil
+end
+
+function M.heritages()
+    local api = bodyApi()
+    if not api then return {} end
+    local out = {}
+    for _, h in ipairs(api.lineages()) do
+        local def = h.trait and CharacterTraitDefinition.getCharacterTraitDefinition(api.trait(h.trait)) or nil
+        if h.id == "human" or def then
+            table.insert(out, { id = h.id, def = def, cost = h.cost or 0, implants = h.implants ~= false,
+                name = C.text(h.nameKey, h.id), born = h.bornKey and C.text(h.bornKey) or nil,
+                drawback = h.drawbackKey and C.text(h.drawbackKey) or nil, paths = h.paths or {}, maxLevel = h.maxLevel })
+        end
+    end
+    return out
+end
+
+local heritageDefs
+local function isHeritage(def)
+    if not heritageDefs then
+        heritageDefs = {}
+        for _, h in ipairs(M.heritages()) do
+            if h.def then heritageDefs[h.def:getType()] = h end
+        end
+    end
+    return heritageDefs[def:getType()]
+end
+M.isHeritage = isHeritage
+
+function M.selectedTraits()
+    local _, prof = screens()
+    return items(prof.listboxTraitSelected)
+end
+
+function M.hasTrait(def)
+    for _, t in ipairs(M.selectedTraits()) do
+        if t == def then return true end
+    end
+    return false
+end
+
+function M.heritage()
+    for _, t in ipairs(M.selectedTraits()) do
+        local h = isHeritage(t)
+        if h then return h end
+    end
+    for _, h in ipairs(M.heritages()) do
+        if h.id == "human" then return h end
+    end
+end
+
+local function indexOf(prof, def)
+    for i, row in ipairs(prof.listboxTraitSelected.items) do
+        if row.item == def then return i end
+    end
+end
+
+function M.removeTrait(def)
+    local _, prof = screens()
+    local i = indexOf(prof, def)
+    if not i or def:isFree() then return false end
+    prof:removeTrait(i)
+    prof:checkXPBoost()
+    return true
+end
+
+function M.clashes(def)
+    local out = {}
+    for _, t in ipairs(M.selectedTraits()) do
+        if t ~= def and (def:isMutuallyExclusive(t) or t:isMutuallyExclusive(def)) then table.insert(out, t) end
+    end
+    return out
+end
+
+function M.addTrait(def, replaceClashes)
+    local _, prof = screens()
+    if M.hasTrait(def) then return true end
+    local clashes = M.clashes(def)
+    if #clashes > 0 then
+        if not replaceClashes then return false, clashes end
+        for _, t in ipairs(clashes) do
+            if t:isFree() then return false, { t } end
+        end
+        for _, t in ipairs(clashes) do M.removeTrait(t) end
+    end
+    if not prof:isTraitEnabled(def) or not allowed(def) then return false end
+    prof:addTrait(def)
+    prof:checkXPBoost()
+    return true
+end
+
+function M.setHeritage(h)
+    local current = M.heritage()
+    if current and current.def == h.def then return true end
+    if current and current.def then M.removeTrait(current.def) end
+    if not h.def then return true end
+    return M.addTrait(h.def, true)
+end
+
+function M.traits(positive, search)
+    local _, prof = screens()
+    local out = {}
+    local all = CharacterTraitDefinition.getTraits()
+    local needle = search and search ~= "" and string.lower(search) or nil
+    for i = 0, all:size() - 1 do
+        local def = all:get(i)
+        local cost = def:getCost()
+        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def) then
+            if not needle or string.find(string.lower(def:getLabel()), needle, 1, true) then
+                table.insert(out, { def = def, picked = M.hasTrait(def), blocked = #M.clashes(def) > 0 })
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.def:getCost() ~= b.def:getCost() then
+            if positive then return a.def:getCost() > b.def:getCost() end
+            return a.def:getCost() < b.def:getCost()
+        end
+        return a.def:getLabel() < b.def:getLabel()
+    end)
+    return out
+end
+
+function M.professions(search)
+    local out = {}
+    local all = CharacterProfessionDefinition.getProfessions()
+    local needle = search and search ~= "" and string.lower(search) or nil
+    for i = 0, all:size() - 1 do
+        local def = all:get(i)
+        if not needle or string.find(string.lower(def:getUIName()), needle, 1, true) then table.insert(out, def) end
+    end
+    table.sort(out, function(a, b)
+        local ua, ub = a:getType() == CharacterProfession.UNEMPLOYED, b:getType() == CharacterProfession.UNEMPLOYED
+        if ua ~= ub then return ua end
+        return a:getUIName() < b:getUIName()
+    end)
+    return out
+end
+
+function M.profession()
+    local _, prof = screens()
+    return prof.profession
+end
+
+function M.setProfession(def)
+    local _, prof = screens()
+    prof:onSelectProf(def)
+    for i, row in ipairs(prof.listboxProf and prof.listboxProf.items or {}) do
+        if row.item == def then prof.listboxProf.selected = i end
+    end
+end
+
+function M.points()
+    local _, prof = screens()
+    return prof:PointToSpend() - (C.Start and C.Start.implantCost() or 0)
+end
+
+function M.skills()
+    local _, prof = screens()
+    local out = {}
+    for _, row in ipairs(prof.listboxXpBoost and prof.listboxXpBoost.items or {}) do
+        table.insert(out, { name = row.text, level = row.item.level })
+    end
+    return out
+end
+
+function M.name()
+    local main = screens()
+    return main.forenameEntry:getText(), main.surnameEntry:getText()
+end
+
+function M.setName(first, last)
+    local main, _, desc = screens()
+    if first then main.forenameEntry:setText(first); desc:setForename(first) end
+    if last then main.surnameEntry:setText(last); desc:setSurname(last) end
+end
+
+function M.isFemale()
+    local _, _, desc = screens()
+    return desc:isFemale()
+end
+
+function M.setFemale(female)
+    local main = screens()
+    if M.isFemale() == female then return end
+    main.genderCombo.selected = female and 1 or 2
+    main:onGenderSelected(main.genderCombo)
+end
+
+function M.skinColors()
+    local main = screens()
+    return main.skinColors or {}
+end
+
+function M.skinIndex()
+    local _, _, desc = screens()
+    return desc:getHumanVisual():getSkinTextureIndex() + 1
+end
+
+function M.setSkin(index)
+    local main = screens()
+    local color = main.skinColors[index]
+    if not color then return end
+    main.colorPickerSkin.index = index
+    main:onSkinColorPicked(color, true)
+end
+
+local function styleLabel(id, prefix, none)
+    if id == "" then return C.text(none) end
+    return C.text(prefix .. id, id)
+end
+
+function M.hairStyles()
+    local _, _, desc = screens()
+    local female = desc:isFemale()
+    local out = {}
+    local styles = getAllHairStyles(female)
+    for i = 0, styles:size() - 1 do
+        local id = styles:get(i)
+        local style = female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id)
+        if not (style and style:isNoChoose()) then
+            table.insert(out, { id = id, label = styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald") })
+        end
+    end
+    return out
+end
+
+function M.beardStyles()
+    if M.isFemale() then return {} end
+    local out = {}
+    local styles = getAllBeardStyles()
+    for i = 0, styles:size() - 1 do
+        local id = styles:get(i)
+        table.insert(out, { id = id, label = styleLabel(id, "IGUI_Beard_", "IGUI_Beard_None") })
+    end
+    return out
+end
+
+local function pickInCombo(combo, id, handler)
+    local main = screens()
+    if not combo then return false end
+    for i = 1, #combo.options do
+        if combo:getOptionData(i) == id then
+            combo.selected = i
+            handler(main, combo)
+            return true
+        end
+    end
+    return false
+end
+
+function M.hair()
+    local _, _, desc = screens()
+    return desc:getHumanVisual():getHairModel() or ""
+end
+
+function M.beard()
+    local _, _, desc = screens()
+    return desc:getHumanVisual():getBeardModel() or ""
+end
+
+function M.setHair(id)
+    local main, _, desc = screens()
+    if not pickInCombo(main.hairTypeCombo, id, main.onHairTypeSelected) then
+        desc:getHumanVisual():setHairModel(id)
+    end
+end
+
+function M.setBeard(id)
+    local main, _, desc = screens()
+    if not pickInCombo(main.beardTypeCombo, id, main.onBeardTypeSelected) then
+        desc:getHumanVisual():setBeardModel(id)
+    end
+end
+
+function M.hairColors()
+    local _, _, desc = screens()
+    local out = {}
+    local list = desc:getCommonHairColor()
+    for i = 0, list:size() - 1 do
+        local c = list:get(i)
+        table.insert(out, { r = c:getRedFloat(), g = c:getGreenFloat(), b = c:getBlueFloat() })
+    end
+    return out
+end
+
+function M.hairColor()
+    local _, _, desc = screens()
+    local c = desc:getHumanVisual():getHairColor()
+    return c and { r = c:getRedFloat(), g = c:getGreenFloat(), b = c:getBlueFloat() } or nil
+end
+
+function M.setHairColor(color)
+    local main = screens()
+    main:onHairColorPicked(color, true)
+end
+
+local function tick(box, handler, value)
+    local main = screens()
+    if box then box:setSelected(1, value) end
+    handler(main, 1, value)
+end
+
+function M.looks()
+    local _, _, desc = screens()
+    local hv = desc:getHumanVisual()
+    local female = desc:isFemale()
+    return {
+        chestHair = not female and hv:getBodyHairIndex() == 0,
+        hairStubble = hv:hasBodyVisualFromItemType(female and "Base.F_Hair_Stubble" or "Base.M_Hair_Stubble"),
+        beardStubble = not female and hv:hasBodyVisualFromItemType("Base.M_Beard_Stubble"),
+    }
+end
+
+function M.setLook(key, value)
+    local main = screens()
+    if key == "chestHair" then tick(main.chestHairTickBox, main.onChestHairSelected, value)
+    elseif key == "hairStubble" then tick(main.hairStubbleTickBox, main.onShavedHairSelected, value)
+    elseif key == "beardStubble" then tick(main.beardStubbleTickBox, main.onBeardStubbleSelected, value) end
+end
+
+function M.voices()
+    local main = screens()
+    local out = {}
+    local combo = main.voiceTypeCombo
+    for i = 1, #(combo and combo.options or {}) do
+        table.insert(out, { index = i, label = combo.options[i].text })
+    end
+    return out
+end
+
+function M.voice()
+    local main = screens()
+    return main.voiceTypeCombo.selected, main.voicePitchSlider:getCurrentValue()
+end
+
+function M.setVoice(index, pitch)
+    local main = screens()
+    if index then main.voiceTypeCombo.selected = index end
+    if pitch then main.voicePitchSlider:setCurrentValue(pitch, true) end
+    main:onVoiceTypeSelected()
+end
+
+function M.playVoice()
+    local main = screens()
+    main:onOptionMouseDown({ internal = "PLAYDEMOVOICE" })
+end
+
+function M.randomLook()
+    local main = screens()
+    main:onRandomCharacter()
+end
+
+local function location(loc)
+    return ItemBodyLocation.get(ResourceLocation.of(loc))
+end
+
+function M.wornAt(loc)
+    local _, _, desc = screens()
+    return desc:getWornItem(location(loc))
+end
+
+function M.clothingSlots()
+    local main = screens()
+    local out = {}
+    for loc, combo in pairs(main.clothingCombo or {}) do
+        if #combo.options > 1 then
+            local item = M.wornAt(loc)
+            table.insert(out, { loc = loc, label = C.text("UI_ClothingType_" .. loc, loc), current = item and item:getDisplayName() or nil })
+        end
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+end
+
+function M.clothingChoices(loc)
+    local main = screens()
+    local combo = main.clothingCombo and main.clothingCombo[loc]
+    local out = {}
+    if not combo then return out end
+    local worn = M.wornAt(loc)
+    local wornType = worn and worn:getFullType()
+    for i = 1, #combo.options do
+        local data = combo:getOptionData(i)
+        table.insert(out, { index = i, label = combo.options[i].text, type = data, picked = data == wornType or (data == nil and worn == nil) })
+    end
+    return out
+end
+
+function M.setClothing(loc, index)
+    local main = screens()
+    local combo = main.clothingCombo[loc]
+    combo.selected = index
+    main:onClothingComboSelected(combo, loc)
+end
+
+function M.canTint(loc)
+    local item = M.wornAt(loc)
+    return item ~= nil and item:getClothingItem():getAllowRandomTint()
+end
+
+function M.setTint(loc, color)
+    local main = screens()
+    main:onClothingColorPicked(color, true, loc)
+end
+
+function M.textureChoices(loc)
+    local item = M.wornAt(loc)
+    if not item then return 0, 0 end
+    local ci = item:getClothingItem()
+    local choices = ci:hasModel() and ci:getTextureChoices() or ci:getBaseTextures()
+    local current = ci:hasModel() and item:getVisual():getTextureChoice() or item:getVisual():getBaseTexture()
+    return choices and choices:size() or 0, current
+end
+
+function M.setTexture(loc, index)
+    local main = screens()
+    local combo = main.clothingTextureCombo and main.clothingTextureCombo[loc]
+    if combo and #combo.options >= index + 1 then
+        combo.selected = index + 1
+        main:onClothingTextureComboSelected(combo, loc)
+        return
+    end
+    local item = M.wornAt(loc)
+    if not item then return end
+    if item:getClothingItem():hasModel() then item:getVisual():setTextureChoice(index) else item:getVisual():setBaseTexture(index) end
+end
+
+function M.outfits()
+    local main = screens()
+    local out = {}
+    local combo = main.outfitCombo
+    for i = 1, #(combo and combo.options or {}) do
+        table.insert(out, { index = i, label = combo.options[i].text })
+    end
+    return out
+end
+
+function M.setOutfit(index)
+    local main = screens()
+    main.outfitCombo.selected = index
+    main:onOutfitSelected(main.outfitCombo)
+end
+
+function M.randomOutfit()
+    local main = screens()
+    main:onRandomizeOutfitClicked()
+end
+
+function M.canPlay()
+    return M.points() >= 0
+end
+
+function M.back()
+    local _, prof = screens()
+    prof:onOptionMouseDown({ internal = "BACK" })
+end
+
+function M.play()
+    local main = screens()
+    main:onOptionMouseDown({ internal = "NEXT" })
+end
+
+function M.prepare()
+    local main = screens()
+    C.opening = true
+    local ok, err = pcall(main.setVisible, main, true)
+    C.opening = false
+    ISPanelJoypad.setVisible(main, false)
+    heritageDefs = nil
+    if not ok then error(err) end
+end
+
+return M

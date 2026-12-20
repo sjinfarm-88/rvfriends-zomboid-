@@ -86,16 +86,30 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = false }
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = false, hudBars = true, hudMoodles = true, hudHotbar = true, hudMinimap = true }
+UI.onOptionsApplied = {}
+
+local function tick(opts, id)
+    local o = opts:getOption(id)
+    if o and o.getValue then UI.options[id] = o:getValue() == true end
+end
 
 local function readOptions()
     local api = PZAPI and PZAPI.ModOptions
     local opts = api and api:getOptions("RVFUI")
     if not opts then return end
     local key = opts:getOption("windowKey")
-    local take = opts:getOption("takeOverInventoryKey")
     if key and key.getValue then UI.options.windowKey = key:getValue() end
-    if take and take.getValue then UI.options.takeOverInventoryKey = take:getValue() == true end
+    tick(opts, "takeOverInventoryKey")
+    tick(opts, "hudBars")
+    tick(opts, "hudMoodles")
+    tick(opts, "hudHotbar")
+    tick(opts, "hudMinimap")
+end
+
+local function applyOptions()
+    if UI.applyOptions then UI.applyOptions() end
+    for _, fn in ipairs(UI.onOptionsApplied) do fn() end
 end
 UI.readOptions = readOptions
 
@@ -103,14 +117,18 @@ if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFUI", "RVF UI")
     opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
     opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", false)
+    opts:addTickBox("hudBars", "RVF status bars (top left)", true)
+    opts:addTickBox("hudMoodles", "RVF moodle cards (top right, hides the game's moodle column)", true)
+    opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
+    opts:addTickBox("hudMinimap", "RVF minimap frame with your nearest map notes", true)
     opts.apply = function()
         readOptions()
-        if UI.applyOptions then UI.applyOptions() end
+        applyOptions()
     end
 end
 
 Events.OnMainMenuEnter.Add(readOptions)
 Events.OnGameStart.Add(function()
     readOptions()
-    if UI.applyOptions then UI.applyOptions() end
+    applyOptions()
 end)

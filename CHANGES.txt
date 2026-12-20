@@ -1,3 +1,51 @@
+2026.12.19.13  RVF Creator opens again
+  - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
+  - Its pages were blank once it did open: the 3D preview had no character yet, so the game stopped drawing the rest of the screen. It gets the character straight away now
+  - The implant and pocket notes no longer trip the game's text formatter, and the name line under your character uses a plain dash
+
+2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
+  - Update before you play: the new implants are items, and a game without this update can't show them
+  - 20 more implants and grafts: zoom optic, threat lens (warns of zombies close behind you), audio enhancer, noise dampener, memory chip, pain editor, second heart (heals you once when your health falls very low), toxin filter, dialysis kidneys, bio stomach, nutrient sac, load spine (carry 3 more), subdermal armour (bite and scratch protection on the torso), barkskin graft, bone lacing (fractures heal twice as fast), clotting nanites, marrow graft, and three power sources in a new power slot: the kinetic core charges your implants while you walk, the metabolic cell from food (you get hungrier), the charge port near a running generator or in a car with the engine on
+  - Faulty implants: a failed operation can still seat a machine implant, and crude parts can come out faulty, with a power leak, painful twitches or static loud enough to draw zombies. A repair kit fixes the fault at Electrical 4
+  - Soaked through, machine implants lose charge and can short out, so keep a coat on in the rain (a sandbox switch turns this off)
+  - The character creator can start a character with implants, within body capacity (sandbox switch, on by default)
+  - Blood: everyone has 5 litres and a blood type (see the Body tab). Bleeding drains it, food and water refill it. Low blood makes you tired and weak, and very low blood can make you black out
+  - Give blood: right-click an Empty Blood Bag (hospitals, clinics, army medical) to draw 450 ml from yourself or a friend, then right-click the full bag to give a transfusion. The wrong blood type makes the patient very sick: O- can go to anyone, AB+ can take any type
+  - Heavy hits to the chest or belly can bruise an organ (heart, lungs, liver, kidneys, stomach). It weakens that part of the body until it heals, which takes days. An implant in that slot takes the hit instead
+  - A hard blow to the head, a car crash or a bad fall gives a concussion for some hours: tired, stressed, less clear-headed. The neural regulator halves it
+  - Shock blackouts: very low blood or a huge hit knocks you down and the screen goes dark for a minute (sandbox switches for on and off and for the length)
+  - New moodles for blood loss, concussion, graft rejection, low implant power and implant overload
+  - Checked outside the game and not played yet, so tell Trevor if something looks wrong
+2026.12.19.11  Our own character creator
+  - You need this update to join: our new mod RVFCreator is on the server list, and the app installs it for you
+  - Character creation is now one RVF screen instead of two: Heritage, Job, Traits, Name and voice, Skin and hair, Face and markings, Clothes, Implants, Injuries, Pockets, Mood and Saved characters down the left, your character in the middle, and the choices on the right
+  - Heritage shows Human and the four elf lineages as cards with their cost, gifts, price and level 5 paths. Picking an elf swaps out any trait that clashes with it
+  - Jobs and traits come from every job and trait mod we run. Search either list, hover one to read it, click to add or remove it, and the points left show at the top. Play stays off while you've spent too many points
+  - Drag your character to turn them; the Skin and hair page zooms to the face
+  - Play still runs the game's own start, so Job Fair's "start at work" question, spawn picking and Spongie's faces work as before
+  - Want the old screens back? Options > Mods > RVF Creator. A controller player gets the old screens for now
+  - Face and markings: pick a face and toggle markings and details from Spongie's list, on the same screen
+  - Clothes: pick an outfit or a random one, or open any slot to choose the item, its colour and its pattern. Both lists can be searched
+  - Saved characters: save everything on the screen under the character's name and load it again later. Anything from a mod that isn't loaded is left out and named
+  - Implants: humans and half-elves can start with RVF Body implants. Each costs its load in points, one per slot, up to the body's capacity (2 x Fitness + Strength). Elves can't take any
+  - Injuries: start already hurt. Pick a body part, add scratches, cuts, deep wounds, burns or fractures, and say whether they were bandaged, stitched or splinted. Never infected
+  - Pockets: search for small items to start with, up to a weight limit
+  - Mood: start rested, tired, hungry, low, stressed or after a rough night
+  - The server puts on the injuries, mood, pocket items and implants once per new character, so they hold in multiplayer. Each has a sandbox switch under RVF Creator
+  - Body builds come in a later update, once our own body model has them
+  - It was checked outside the game and hasn't been played yet, so tell Trevor if something looks wrong
+2026.12.19.10  Special rounds in gun kits, and Vorpally keeps them working
+  - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
+  - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
+  - Checked against the real Guns of Marz, Gunworks and Vorpally files outside the game and not played yet
+2026.12.19.9  RVF status bars, moodle cards, hotbar, minimap frame and a new inventory layout
+  - The Tab inventory now shows your character in the middle (drag to turn it) with your gear around it: head, body, legs, feet, hands, back, waist and belt. Drop clothing on your character to wear it. Your hotbar slots sit under it, so drop an item on a slot to attach it
+  - Every container nearby and every bag you carry is open at once, one under another, so you never click between bags. Click a title to fold it, drop a stack on a title or into its list to put it there
+  - Top left: health, food, water, energy, stamina and load bars with the time of day
+  - Top right: every moodle as a card with its level and what it means, the game's own and the ones mods add (Moodle Framework). The game's moodle column is hidden while the cards are on
+  - Bottom centre: the RVF hotbar with your hotbar slots, and for a gun in hand its rounds (+1 when one is chambered), fire mode or JAMMED. The game's own hotbar keys work as before
+  - The minimap gets the RVF frame, with your two nearest map notes (distance and direction) under it
+  - Each piece can be switched off in Options, Mods, RVF UI. Nothing to do: the app updates RVFUI for you. It hasn't been played yet, so tell Trevor what looks wrong
 2026.12.19.8  A radial menu on Caps Lock for everything right-click does
   - You need this update to join: our new mod RVFRadial is on the server list, and the app installs it for you
   - Press Caps Lock and a round menu opens on whatever you look at (the thing Viewpoint outlines), with everything the right-click list offers for it. It opens every time, unlike the right-click list with Viewpoint

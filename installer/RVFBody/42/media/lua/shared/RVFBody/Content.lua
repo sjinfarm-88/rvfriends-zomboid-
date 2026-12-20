@@ -11,6 +11,9 @@ B.registerSlot("kidneys", { group = "torso", part = "Torso_Lower", order = 7 })
 B.registerSlot("stomach", { group = "torso", part = "Torso_Lower", order = 8 })
 B.registerSlot("spine", { group = "torso", part = "Torso_Upper", order = 9 })
 B.registerSlot("skin", { group = "torso", part = "Torso_Lower", order = 10 })
+B.registerSlot("skeleton", { group = "torso", part = "Torso_Upper", order = 11 })
+B.registerSlot("blood", { group = "torso", part = "Torso_Upper", order = 12 })
+B.registerSlot("power", { group = "torso", part = "Torso_Lower", order = 13 })
 
 B.registerImplant("RVFBody.OpticImplant", {
     slot = "eyes", kind = "cyber", drain = 1, wear = 0.02, load = 4, capacity = { sight = 15 },
@@ -49,7 +52,45 @@ B.registerImplant("RVFBody.RegenerativeGraft", {
     traits = { "base:fasthealer" },
 })
 
+local function cyber(fullType, def)
+    def.kind = "cyber"
+    def.drain = def.drain or 1
+    def.wear = def.wear or 0.02
+    B.registerImplant(fullType, def)
+end
+
+local function grown(fullType, def)
+    def.kind = "bio"
+    def.settleHours = def.settleHours or 72
+    B.registerImplant(fullType, def)
+end
+
+cyber("RVFBody.ZoomOptic", { slot = "eyes", drain = 2, load = 4, capacity = { sight = 20 }, traits = { "base:eagleeyed" } })
+cyber("RVFBody.ThreatLens", { slot = "eyes", load = 3, capacity = { sight = 5 }, effects = { threatLens = 1 } })
+cyber("RVFBody.AudioEnhancer", { slot = "ears", load = 3, capacity = { hearing = 15 }, traits = { "base:keenhearing" } })
+cyber("RVFBody.NoiseDampener", { slot = "ears", load = 2, effects = { panicMul = 0.7 } })
+cyber("RVFBody.MemoryChip", { slot = "brain", load = 5, capacity = { consciousness = 5 }, traits = { "base:fastlearner" } })
+cyber("RVFBody.PainEditor", { slot = "brain", load = 4, effects = { painCapMul = 0.6, painRelief = 2 } })
+cyber("RVFBody.SecondHeart", { slot = "heart", drain = 2, load = 7, capacity = { pumping = 10 }, effects = { secondHeart = 1 } })
+cyber("RVFBody.ToxinFilter", { slot = "lungs", load = 3, capacity = { breathing = 5 }, effects = { clear = { FOOD_SICKNESS = 1 } } })
+cyber("RVFBody.DialysisKidneys", { slot = "kidneys", load = 4, capacity = { filtering = 15 }, traits = { "base:lowthirst" } })
+grown("RVFBody.BioStomach", { slot = "stomach", load = 1, capacity = { digestion = 15 }, traits = { "base:irongut" } })
+grown("RVFBody.NutrientSac", { slot = "stomach", load = 1, capacity = { digestion = 10 }, traits = { "base:lighteater" } })
+cyber("RVFBody.LoadSpine", { slot = "spine", drain = 2, load = 6, capacity = { moving = 5 }, effects = { carry = 3 } })
+cyber("RVFBody.SubdermalArmour", { slot = "skin", drain = 0, load = 6, wornItem = "RVFBody.SubdermalPlating" })
+grown("RVFBody.BarkskinGraft", { slot = "skin", load = 1, traits = { "base:thickskinned" } })
+cyber("RVFBody.BoneLacing", { slot = "skeleton", load = 5, capacity = { moving = 5, manipulation = 5 }, effects = { fractureHeal = 1 } })
+cyber("RVFBody.ClottingNanites", { slot = "blood", load = 3, capacity = { pumping = 5 }, effects = { clotting = 1 } })
+grown("RVFBody.MarrowGraft", { slot = "blood", load = 1, capacity = { pumping = 5 }, effects = { bloodRegen = 1 } })
+cyber("RVFBody.KineticCore", { slot = "power", drain = 0, load = 3, source = "walk" })
+cyber("RVFBody.MetabolicCell", { slot = "power", drain = 0, load = 3, source = "food" })
+cyber("RVFBody.ChargePort", { slot = "power", drain = 0, load = 2, source = "port" })
+
+B.FAULTS = { "leak", "twitch", "static" }
+
 B.REPAIR_KIT_TYPE = "ImplantRepairKit"
+B.BLOOD_BAG_EMPTY_TYPE = "BloodBagEmpty"
+B.BLOOD_BAG_FULL_TYPE = "RVFBody.BloodBag"
 B.ANTI_REJECTION_TYPE = "AntiRejectionPills"
 
 local COMMON_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }

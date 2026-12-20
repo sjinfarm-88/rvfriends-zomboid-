@@ -74,6 +74,15 @@ function isCtrlKeyDown() return G.ctrl == true end
 function isShiftKeyDown() return false end
 function isAltKeyDown() return false end
 function getPlayerHotbar() return nil end
+ISUI3DModel = Base:derive("ISUI3DModel")
+function ISUI3DModel:setState(v) self.state = v end
+function ISUI3DModel:setDirection(v) self.dir = v end
+function ISUI3DModel:getDirection() return self.dir end
+function ISUI3DModel:setIsometric() end
+function ISUI3DModel:setCharacter(c) self.character = c end
+IsoDirections = { S = 0 }
+IsoDirectionSet = { rotate = function(d, n) return d + n end }
+ItemBodyLocation = { HAT = "hat", JACKET = "jacket", BACK = "back", SHOES = "shoes" }
 function instanceof(o, cls) return o.classes and o.classes[cls] == true end
 Events.OnMainMenuEnter = Events.OnMainMenuEnter
 local modOptions = {}
@@ -141,6 +150,19 @@ function player:isPrimaryHandItem(i) return i == gun end
 function player:isSecondaryHandItem() return false end
 function player:isEquippedClothing() return false end
 function player:isAttachedItem() return false end
+function player:isEquipped(i) return i == gun end
+function player:getPrimaryHandItem() return gun end
+function player:getSecondaryHandItem() return nil end
+local cap = makeItem("Cap", "Base.Hat_Cap", "Clothing", { classes = { Clothing = true } })
+local jacket = makeItem("Combat jacket", "Base.Jacket", "Clothing", { classes = { Clothing = true } })
+function player:getWornItems()
+    local worn = { { loc = "hat", item = cap }, { loc = "jacket", item = jacket } }
+    for _, w in ipairs(worn) do
+        function w:getLocation() return self.loc end
+        function w:getItem() return self.item end
+    end
+    return G.list(worn)
+end
 function player:getInventoryWeight() return 21 end
 function player:getMaxWeight() return 24 end
 function player:isDead() return false end
@@ -236,16 +258,21 @@ local panel = inst.panel
 G.same(panel.rvf.host, "hub", "the hub panel knows its host")
 inst:layout(100, 80, 1600, 900)
 inst:open({ containers = { floor } })
-G.same(panel.sides.near.chip, 2, "quick loot's container is picked on open")
+G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
 G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
 G.drawn = ""
 panel:render()
 G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
 G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
 
-panel.sides.near.chip = 1
-panel:rebuild(false)
 panel:render()
+G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
+G.same(panel.avatar.visible, true, "and shows on a wide screen")
+G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
+G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the Hands slot")
+local heads = {}
+for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
+G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
 local rowHit
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 G.same(rowHit ~= nil, true, "the beans row is drawn")
@@ -274,12 +301,10 @@ G.same(#panel.sides.near.rows, 0, "and nothing nearby")
 panel.category = "all"
 panel:rebuild(false)
 local you = panel.sides.you.entries
-G.same(you[#you].container, pouch, "a bag inside your inventory gets its own chip")
+G.same(you[#you].container, pouch, "a bag inside your inventory gets its own section")
 G.same(you[#you].depth, 1, "marked one level in")
 
 moved = {}
-panel.sides.near.chip = 1
-panel:rebuild(false)
 panel:render()
 for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
@@ -290,14 +315,63 @@ panel:onMouseUp(r.x + 20, r.y + 20)
 G.same(#moved, 1, "dragging a row onto your column moves it")
 G.same(moved[1] and moved[1].dest, main, "into your main inventory")
 
-local chipHit
+local pouchHead
 panel:render()
-for _, h in ipairs(panel.hits) do if h.kind == "chip" and h.data.container == pouch then chipHit = h end end
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchHead = h end end
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-G.mouseX, G.mouseY = chipHit.x + 2, chipHit.y + 2
+G.mouseX, G.mouseY = pouchHead.x + 2, pouchHead.y + 2
 panel:onMouseMove(1, 1)
-panel:onMouseUp(chipHit.x + 2, chipHit.y + 2)
-G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's chip puts it in that bag")
+panel:onMouseUp(pouchHead.x + 2, pouchHead.y + 2)
+G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's title puts it in that bag")
+
+local worn = {}
+ISInventoryPaneContextMenu = { wearItem = function(item) worn[#worn + 1] = item end }
+local figureHit
+for _, h in ipairs(panel.hits) do if h.kind == "figure" then figureHit = h end end
+local hatHit
+local hat = makeItem("Beanie", "Base.Hat_Beanie", "Clothing", { classes = { Clothing = true } })
+hat.container = fridge
+table.insert(fridge.list, hat)
+panel:rebuild(false)
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.group.name == "Beanie" then hatHit = h end end
+panel:onMouseDown(hatHit.x + 60, hatHit.y + 2)
+G.mouseX, G.mouseY = figureHit.x + 5, figureHit.y + 5
+panel:onMouseMove(1, 1)
+panel:onMouseUp(figureHit.x + 5, figureHit.y + 5)
+G.same(worn[1], hat, "dropping clothing on your character wears it")
+table.remove(fridge.list)
+panel:rebuild(false)
+
+panel:onMouseDown(figureHit.x + 5, figureHit.y + 5)
+G.mouseX = figureHit.x + 60
+panel:onMouseMove(1, 0)
+panel:onMouseUp(figureHit.x + 60, figureHit.y + 5)
+G.same(panel.avatar.dir, 1, "dragging across your character turns it")
+
+local fridgeHead
+panel:render()
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == fridge then fridgeHead = h end end
+panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
+local fridgeRows = 0
+for _, line in ipairs(panel.sides.near.lines) do if line.group and line.entry.container == fridge then fridgeRows = fridgeRows + 1 end end
+G.same(fridgeRows, 0, "clicking a title folds that container")
+panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
+
+local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
+narrow.rvf = panel.rvf
+narrow:onShow()
+narrow:render()
+G.same(narrow.avatar.visible, false, "a narrow window leaves the character out")
+local attachedTo
+local knife = makeItem("Knife", "Base.Knife", "Weapon")
+function knife:getAttachmentType() return "Knife" end
+local fakeBar = { attachedItems = {}, availableSlot = { [2] = { def = { attachments = { Knife = "Belt Left" } } } } }
+function fakeBar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
+function fakeBar:attachItem(item, slot, index) attachedTo = { item = item, slot = slot, index = index } end
+G.same(RVFUI.Inventory.Gear.attach(fakeBar, 2, { knife }), true, "an item that fits goes on the hotbar slot")
+G.same(attachedTo and attachedTo.slot, "Belt Left", "through the game's own attach step")
+G.same(RVFUI.Inventory.Gear.attach(fakeBar, 3, { knife }), false, "a slot you don't have takes nothing")
 
 moved = {}
 panel:openAmount("near", rowHit.data.group)
@@ -380,6 +454,97 @@ for _, h in ipairs(mp.hits) do if h.kind == "row" and h.data.label == "Dollar Si
 G.same(centered and centered[2], 3100, "clicking a note opens the map on it")
 G.same(hubOpenId, nil, "after closing the hub")
 G.same(ViewpointUI.Hub.byId.rvf_mapnotes ~= nil, true, "the Map notes tab is on the hub")
+
+CharacterStat = { HUNGER = "h", THIRST = "t", FATIGUE = "f", ENDURANCE = "e" }
+MoodleType = { BLEEDING = "bleed", HUNGRY = "hungry", FOOD_EATEN = "fed" }
+local levels = { bleed = 2, hungry = 1, fed = 1 }
+function player:getStats() return { get = function(_, k) return ({ h = 0.42, t = 0.29, f = 0.6, e = 0.9 })[k] end } end
+function player:getBodyDamage() return { getHealth = function() return 86.4 end } end
+function player:getMoodles() return {
+    getMoodleLevel = function(_, t) return levels[t] or 0 end,
+    getGoodBadNeutral = function(_, t) return t == "fed" and 1 or 2 end,
+    getMoodleDisplayString = function(_, t) return ({ bleed = "Bleeding", hungry = "Hungry", fed = "Well fed" })[t] end,
+    getMoodleDescriptionString = function(_, t) return "Line one<br>line two" end,
+} end
+local elfMoodle = { name = "ElfSight", visible = true }
+function elfMoodle:getGoodBadNeutral() return 1 end
+function elfMoodle:getLevel() return 3 end
+function elfMoodle:getTitle() return "Elf sight" end
+function elfMoodle:getDescription() return "See far" end
+function elfMoodle:getIsVisible() return self.visible end
+function elfMoodle:setVisible(v) self.visible = v end
+MF = { MoodlesStorage = { [0] = { ElfSight = elfMoodle } } }
+local gameMoodles = { shown = true }
+function gameMoodles:isVisible() return self.shown end
+function gameMoodles:setVisible(v) self.shown = v end
+UIManager = { getMoodleUI = function() return gameMoodles end }
+dofile(ROOT .. "RVFUI/HUD.lua")
+local HUD = RVFUI.HUD
+local bars = HUD.readBars(player)
+G.same(bars.health.text, "86", "health reads the body's health")
+G.same(math.floor(bars.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
+G.same(bars.load.text, "21.0/24", "load shows carried weight against the limit")
+G.same(HUD.clockText(19.75, false), "7:45 PM", "12 hour clock")
+G.same(HUD.clockText(0.25, true), "00:15", "24 hour clock")
+local cards = HUD.readMoodles(player, 0)
+G.same(#cards, 4, "game moodles and Moodle Framework moodles in one list")
+G.same(cards[1].title, "Bleeding", "bad moodles first, highest level first")
+G.same(cards[1].text, "Line one", "a card shows the first line of the description")
+G.same(cards[#cards].good, true, "good moodles last")
+HUD.hideGameMoodles(0, true)
+G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
+G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
+HUD.giveBackCustomMoodles()
+G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
+
+ISHotbar = { render = function() G.vanillaBar = true end }
+loaded["Hotbar/ISHotbar"] = true
+local m4 = makeItem("M4", "Base.M4", "Weapon", { classes = { HandWeapon = true } })
+function m4:isAimedFirearm() return true end
+function m4:getMaxAmmo() return 30 end
+function m4:getCurrentAmmoCount() return 24 end
+function m4:isRoundChambered() return true end
+function m4:isJammed() return false end
+function m4:getFireMode() return "Auto" end
+local hotbar = { playerNum = 0, availableSlot = { [2] = {}, [1] = {} }, attachedItems = { [1] = m4 } }
+function getPlayerHotbar() return hotbar end
+function player:getPrimaryHandItem() return m4 end
+dofile(ROOT .. "RVFUI/Hotbar.lua")
+local Bar = RVFUI.Hotbar
+local info = Bar.weaponInfo(m4)
+G.same(info.rounds, "24+1 / 30", "rounds loaded, chambered and capacity")
+G.same(info.mode, "Auto", "fire mode")
+local slots = Bar.slots(hotbar, player)
+G.same(#slots, 2, "one entry per hotbar slot")
+G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
+G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
+G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
+Bar.ensure()
+G.vanillaBar = false
+ISHotbar.render(hotbar)
+G.same(G.vanillaBar, false, "the game's hotbar is not drawn while ours is on")
+RVFUI.options.hudHotbar = false
+Bar.ensure()
+ISHotbar.render(hotbar)
+G.same(G.vanillaBar, true, "and comes back when ours is switched off")
+
+ISMiniMapOuter = { prerender = function() end, render = function() end }
+ISMiniMapTitleBar = { prerender = function() G.gameTitle = true end }
+loaded["ISUI/Maps/ISMiniMap"] = true
+dofile(ROOT .. "RVFUI/MiniMap.lua")
+G.same(RVFUI.MiniMap.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
+RVFUI.options.hudMinimap = true
+RVFUI.MiniMap.ensure()
+local mm = { playerNum = 0, width = 200, height = 200, backgroundColor = { r = 0, g = 0, b = 0, a = 0.8 }, borderColor = { a = 1 } }
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawText", "drawTextRight" }) do mm[f] = Base[f] end
+ISMiniMapOuter.prerender(mm)
+G.same(mm.backgroundColor.a, 0.94, "the minimap takes the RVF panel colour")
+G.drawn = ""
+ISMiniMapOuter.render(mm)
+G.same(G.drawn:find("Water tower") ~= nil, true, "and shows the notes under it")
+RVFUI.options.hudMinimap = false
+ISMiniMapOuter.prerender(mm)
+G.same(mm.backgroundColor.a, 0.8, "switching it off gives the game's colours back")
 
 RVFUI.openWindow()
 local win

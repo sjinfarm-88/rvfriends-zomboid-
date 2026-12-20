@@ -20,8 +20,10 @@ local PART_AT = {
 local SLOT_AT = {
     brain = { 0.500, 0.058 }, eyes = { 0.500, 0.082 }, ears = { 0.560, 0.088 }, heart = { 0.504, 0.300 },
     lungs = { 0.422, 0.272 }, liver = { 0.453, 0.348 }, stomach = { 0.559, 0.352 }, kidneys = { 0.441, 0.372 },
-    spine = { 0.500, 0.320 }, skin = { 0.600, 0.410 },
+    spine = { 0.500, 0.320 }, skin = { 0.600, 0.410 }, skeleton = { 0.380, 0.300 }, blood = { 0.470, 0.240 },
+    power = { 0.530, 0.425 },
 }
+local SLOT_LAYERS = { skeleton = { bones = true, auto = true } }
 local LAYERS = { "auto", "skin", "bones", "organs" }
 local COLOURS = {
     bleeding = { 1.0, 0.22, 0.18 }, wound = { 1.0, 0.55, 0.25 }, bone = { 1.0, 0.85, 0.30 },
@@ -90,7 +92,13 @@ function RVFBodyFigure:collect(rec, limbs)
         if def and at then
             local state = e.off and getText("UI_rvfbody_stateSwitchedOff", "") or (B.isWorking(e) and getText("UI_rvfbody_w_working") or getText("UI_rvfbody_w_notWorking"))
             table.insert(out, { at = at, colour = COLOURS[def.kind], title = getItemNameFromFullType(e.item), lines = { getText("UI_rvfbody_slot_" .. slotId), state },
-                layers = { organs = true, auto = true } })
+                layers = SLOT_LAYERS[slotId] or { organs = true, auto = true } })
+        end
+    end
+    for organ, dmg in pairs(rec.organs or {}) do
+        if SLOT_AT[organ] and not rec.slots[organ] then
+            table.insert(out, { at = SLOT_AT[organ], colour = COLOURS.wound, title = getText("UI_rvfbody_slot_" .. organ),
+                lines = { getText("UI_rvfbody_stateBruised", tostring(math.floor(dmg + 0.5)) .. "%") }, layers = { organs = true, auto = true } })
         end
     end
     return out
