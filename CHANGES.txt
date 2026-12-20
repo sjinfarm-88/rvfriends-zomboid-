@@ -1,3 +1,5 @@
+2026.12.20.54  Our unfinished body model comes off again
+  - Update 2026.12.20.48 carried our new body model (RVF Body Model) for a few minutes by mistake, before it was finished. If the setup put it on your PC then, this update takes it off again. It comes back in a later update once it is done
 2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
   - Slices stay where they are: picking an action no longer reorders the ring. Pins (Shift+click) and hides (Shift+right click) stay; an action you pick often only fills an empty slot, and when the ring is full the wheel tells you to pin it
   - Esc closes only the wheel; it no longer opens the pause menu as well
