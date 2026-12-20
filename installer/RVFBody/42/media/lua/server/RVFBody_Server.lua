@@ -1022,7 +1022,7 @@ function S.grantStartingImplants(p, types)
     return done
 end
 
-B.LOOK_KEYS = { body = "^[%w_]+$", ears = "^[%w_]+$", skin = "^[%w_]+/?[%w_]*$" }
+B.LOOK_KEYS = { body = "^[%w_]+$", ears = "^[%w_]+$", skin = "^[%w_]+/?[%w_]*$", height = "^%d%d%d?$" }
 
 function S.singStave(p, itemId, wood)
     local F = B.fletcher()
