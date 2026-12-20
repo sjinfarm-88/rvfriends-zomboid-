@@ -340,22 +340,24 @@ function S.faces(screen)
     return rows
 end
 
-local function styleTiles(screen, list, current, set, prefix)
+local function styleTiles(screen, list, current, set, prefix, kind)
     local tiles = {}
     local try = tryVia(current, set)
     for _, s in ipairs(list) do
-        table.insert(tiles, { key = prefix .. s.id, label = s.label, picked = s.id == current(), tryOn = try(s.id),
-            click = function() set(s.id); screen:changed() end })
+        if matches(s.label, screen.search) then
+            table.insert(tiles, { key = prefix .. s.id, label = s.label, oneLine = true, picked = s.id == current(), tryOn = try(s.id),
+                live = { kind = kind, id = s.id }, click = function() set(s.id); screen:changed() end })
+        end
     end
-    return W.grid(tiles, 96, 48)
+    return W.grid(tiles, 104, 126)
 end
 
 function S.hair(screen)
-    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.hairStyles(), M.hair, M.setHair, "hair:") }
+    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.hairStyles(), M.hair, M.setHair, "hair:", "hair") }
 end
 
 function S.beard(screen)
-    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.beardStyles(), M.beard, M.setBeard, "beard:") }
+    return { W.note(T("UI_RVFCreator_tryNote", "Point at a style to try it on. Click to keep it.")), styleTiles(screen, M.beardStyles(), M.beard, M.setBeard, "beard:", "beard") }
 end
 
 local function hsv(h, s, v)
@@ -896,8 +898,8 @@ S.steps = {
     { id = "face", title = "UI_RVFCreator_stepFace", fallback = "Face and hair", camera = "face",
         status = faceName,
         tabs = { { id = "faces", title = "UI_characreation_face", fallback = "Face", build = S.faces },
-            { id = "hair", title = "UI_characreation_hair", fallback = "Hair", build = S.hair },
-            { id = "beard", title = "UI_characreation_beard", fallback = "Beard", build = S.beard, visible = function() return not M.isFemale() end },
+            { id = "hair", title = "UI_characreation_hair", fallback = "Hair", build = S.hair, search = true },
+            { id = "beard", title = "UI_characreation_beard", fallback = "Beard", build = S.beard, search = true, visible = function() return not M.isFemale() end },
             { id = "colour", title = "UI_RVFCreator_hairColour", fallback = "Hair colour", build = S.colour },
             { id = "details", title = "UI_RVFCreator_details", fallback = "Details", build = S.details, camera = "torso" } } },
     { id = "clothes", title = "UI_RVFCreator_clothes", fallback = "Clothes",

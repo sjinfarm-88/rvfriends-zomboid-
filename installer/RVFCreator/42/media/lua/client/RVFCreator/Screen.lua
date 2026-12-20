@@ -25,6 +25,9 @@ local PAD = 14
 local CARD = 140
 local SB = 10
 local TRY_DELAY = 120
+local LIVE_MAX = 18
+local LIVE_PER_FRAME = 3
+local LIVE_CAMERA = { zoom = 17, y = -0.88 }
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
@@ -124,6 +127,98 @@ function Screen:syncNames()
     self.lastBox:setText(last or "")
 end
 
+function Screen:liveTile(tile, x, y, w, h)
+    local lx, ly, lw, lh = self:listArea()
+    if y < ly or y + h > ly + lh or x < lx or x + w > lx + lw then return end
+    table.insert(self.liveSeen, { tile = tile, x = x, y = y, w = w, h = h })
+end
+
+function Screen:newLiveModel()
+    local screen = self
+    local m = ISUI3DModel:new(0, 0, 10, 10)
+    self:addChild(m)
+    m:setState("idle")
+    m:setDirection(IsoDirections.S)
+    m:setIsometric(false)
+    m:setDoRandomExtAnimations(false)
+    m:setSurvivorDesc(MainScreen.instance.desc)
+    m:setZoom(LIVE_CAMERA.zoom)
+    m:setYOffset(LIVE_CAMERA.y)
+    m.onMouseDown = function() return screen:onMouseDown(screen:getMouseX(), screen:getMouseY()) end
+    m.onRightMouseDown = function() return screen:onRightMouseDown(screen:getMouseX(), screen:getMouseY()) end
+    m.onMouseWheel = function(_, del) return screen:onMouseWheel(del) end
+    m:setVisible(false)
+    return m
+end
+
+function Screen:dressLive(m, live)
+    local hv = MainScreen.instance.desc:getHumanVisual()
+    local hair, beard = hv:getHairModel(), hv:getBeardModel()
+    local ok, err = pcall(function()
+        if live.kind == "beard" then hv:setBeardModel(live.id) else hv:setHairModel(live.id) end
+        m:setSurvivorDesc(MainScreen.instance.desc)
+    end)
+    hv:setHairModel(hair)
+    hv:setBeardModel(beard)
+    if not ok then C.log("style tile failed: " .. tostring(err)) end
+    m.liveKey = live.kind .. ":" .. live.id
+    m.stale = false
+end
+
+function Screen:hideLive()
+    for _, m in ipairs(self.livePool or {}) do
+        m.liveKey = nil
+        m:setVisible(false)
+    end
+end
+
+function Screen:placeLive()
+    self.livePool = self.livePool or {}
+    local wanted, byKey = {}, {}
+    for _, e in ipairs(self.liveSeen or {}) do
+        if #wanted >= LIVE_MAX then break end
+        local key = e.tile.live.kind .. ":" .. e.tile.live.id
+        e.key = key
+        wanted[key] = e
+        table.insert(wanted, e)
+    end
+    for _, m in ipairs(self.livePool) do
+        if m.liveKey and wanted[m.liveKey] then
+            byKey[m.liveKey] = m
+        else
+            m.liveKey = nil
+            m:setVisible(false)
+        end
+    end
+    local budget = LIVE_PER_FRAME
+    for _, e in ipairs(wanted) do
+        local m = byKey[e.key]
+        if not m and budget > 0 then
+            for _, free in ipairs(self.livePool) do
+                if not free.liveKey then m = free break end
+            end
+            if not m and #self.livePool < LIVE_MAX then
+                m = self:newLiveModel()
+                table.insert(self.livePool, m)
+            end
+            if m then
+                self:dressLive(m, e.tile.live)
+                budget = budget - 1
+            end
+        elseif m and m.stale and budget > 0 then
+            self:dressLive(m, e.tile.live)
+            budget = budget - 1
+        end
+        if m and m.liveKey == e.key then
+            m:setX(e.x)
+            m:setY(e.y)
+            m:setWidth(e.w)
+            m:setHeight(e.h)
+            m:setVisible(true)
+        end
+    end
+end
+
 function Screen:fullName()
     local first, last = M.name()
     return (((first or "") .. " " .. (last or "")):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -198,6 +293,7 @@ end
 
 function Screen:resetView()
     self:endTry()
+    self:hideLive()
     self.scroll = 0
     self.clothingSlot = nil
     self.injuryPart = nil
@@ -277,6 +373,7 @@ end
 
 function Screen:changed()
     self.trying = nil
+    for _, m in ipairs(self.livePool or {}) do m.stale = true end
     C.Body.apply()
     self:refresh()
     local tabs = self.step and S.visibleTabs(self.step) or {}
@@ -596,6 +693,7 @@ function Screen:render()
         local _
         _, hoverRow = self:targetAt(self:getMouseX(), self:getMouseY())
     end
+    self.liveSeen = {}
     self:setStencilRect(lx, ly, lw, lh)
     local y = ly - self.scroll
     for _, r in ipairs(self.rows) do
@@ -603,6 +701,7 @@ function Screen:render()
         y = y + r.h
     end
     self:clearStencilRect()
+    self:placeLive()
 
     local sx, sy, sw, sh, ty, th = self:scrollThumb()
     if sx then

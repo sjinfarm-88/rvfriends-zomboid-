@@ -634,6 +634,19 @@ Bd.set(Bd.GAME)
 G.same(forced.model, nil, "the game body clears ours")
 Bd.set("Average")
 
+S:selectStep(face, tabById(face, "hair"))
+desc.hair = "Short"
+for _ = 1, 4 do S:render() end
+local shown = 0
+for _, m in ipairs(S.livePool or {}) do if m.visible and m.liveKey then shown = shown + 1 end end
+G.check(shown >= 2, "hair tiles show a live 3D model of each style")
+G.same(desc.hair, "Short", "drawing the tiles leaves the character's own hair alone")
+S:selectStep(stepById("traits"))
+S:render()
+shown = 0
+for _, m in ipairs(S.livePool or {}) do if m.visible then shown = shown + 1 end end
+G.same(shown, 0, "the style models hide on other pages")
+
 local H = C.History
 desc.hair = "Short"
 H.reset()

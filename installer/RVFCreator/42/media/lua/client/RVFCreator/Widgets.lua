@@ -83,10 +83,15 @@ end
 
 local function drawTile(ui, t, x, y, w, h, hot)
     local picked = t.picked
-    D.rect(ui, x, y, w, h, picked and col.select or (hot and col.rowHover or col.row))
-    D.border(ui, x, y, w, h, picked and col.accent or (hot and col.dim or col.line))
     local labelH = t.label and (D.height(D.FONT_SMALL) * (t.oneLine and 1 or 2) + 6) or 0
     local ix, iy, iw, ih = x + 6, y + 6, w - 12, h - 12 - labelH
+    if t.live and ui.liveTile then
+        D.rect(ui, x, y + h - labelH - 6, w, labelH + 6, picked and col.select or (hot and col.rowHover or col.row))
+        ui:liveTile(t, ix, iy, iw, ih)
+    else
+        D.rect(ui, x, y, w, h, picked and col.select or (hot and col.rowHover or col.row))
+    end
+    D.border(ui, x, y, w, h, picked and col.accent or (hot and col.dim or col.line))
     local alpha = t.dim and 0.35 or 1
     if t.colour then
         D.rect(ui, ix, iy, iw, ih, t.colour, alpha)

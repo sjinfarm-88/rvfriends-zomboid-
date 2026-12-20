@@ -14,6 +14,7 @@
   - Saved characters and share codes now include the starting kit too
   - Picking a clothing slot turns the camera to it (face, torso, legs or feet)
   - Elves get the slender elf body unless you pick another build, and the preview shows their ears
+  - Hair and beard styles show as small live 3D heads wearing each style, with a search box
 
 2026.12.19.13  RVF Creator opens again
   - The new character screen failed to open and the game's own screens showed instead: the turning 3D preview was set up before it existed. Fixed in RVF Creator 1.2.1
