@@ -152,42 +152,42 @@ WHAT THE SETUP CHANGES (all backed up first)
      True Ballistics: nothing in it is changed any more. If an earlier setup
        changed one file inside your copy of its jar (our old freeze fix), the
        jar goes back to the author's original, from the backup made at the
-       time. The freeze fix is now our own small mod (RVFriendsTBFreezeFix,
+       time. The freeze fix is now our own small mod (RVFTBFreezeFix,
        below);
      Nick's Rideable Elevators: adds NRE_zz_RVFriends_NoPanelScan.lua from
        the download (removes two white dots Viewpoint shows on screen near
        elevator buttons, and some lag indoors; elevators still work).
  - Your Zomboid folder (C:\Users\<you>\Zomboid):
-     mods\RVFriendsFixes: Trevor's own fix mod from the download (draws window
+     mods\RVFFixes: Trevor's own fix mod from the download (draws window
        and door barricades in 3D in the right place, and stops a base-game
        right-click menu error, and keeps pump shotguns and revolvers from
        wasting rounds in multiplayer). It isn't on the Workshop, and it's on
        the server's mod list, so every player needs it. Undo removes it;
-     mods\RVFriendsTBFreezeFix: our own small add-on from the download. It
+     mods\RVFTBFreezeFix: our own small add-on from the download. It
        stops a hard game freeze that True Ballistics can hit when the gun's
        kick throws the sight to an impossible spot. ZombieBuddy applies it
        while the game runs; no file of True Ballistics is changed, so a Steam
        update of True Ballistics can't remove the fix. It isn't on the
        Workshop, and it's on the server's mod list, so every player needs it.
        Its source code is in the same folder. Undo removes it;
-     mods\RVFriendsHeldItemsFix: our own small ZombieBuddy add-on from the
+     mods\RVFHeldItemsFix: our own small ZombieBuddy add-on from the
        download. It makes what your character holds look right on the 3D
        character in the Viewpoint inventory screen (right size and place,
        held bags, gun scopes). Nothing else in the game changes. It's on
        the server's mod list, so every player needs it. Undo removes it;
-     mods\RVFriendsCareers: our own careers from the download: Nomad (starts
+     mods\RVFCareers: our own careers from the download: Nomad (starts
        with an RV), Semi Truck Driver (starts with a semi and its trailer)
        and Professor (starts at a school and learns fast). It isn't on the
        Workshop, and it's on the server's mod list, so every player needs
        it. Undo removes it;
-     mods\RVFriendsRecoil: our own small ZombieBuddy add-on from the
+     mods\RVFRecoil: our own small ZombieBuddy add-on from the
        download. It supplies the recoil for your own shots, from the hip
        and with Recoil & ADS's sights up, and that recoil stays steady
        however slowly the game runs. It keeps Recoil & ADS's own "Recoil
        amount" at 0 so the two don't add up, and changes no file of that
        mod. It's on the server's mod list, so every player needs it. Its
        source code is in the same folder. Undo removes it;
-     mods\RVFriendsDrivingView: our own small ZombieBuddy add-on from the
+     mods\RVFDrivingView: our own small ZombieBuddy add-on from the
        download. It makes it easier to see while driving under Viewpoint:
        a trailer that hides your vehicle from the third-person camera
        turns see-through, first person gets a seat height for each kind
@@ -197,7 +197,7 @@ WHAT THE SETUP CHANGES (all backed up first)
        source code is in the same folder. Undo removes it. A seat height
        you set in the game is kept in rvfriends-driving-view.properties
        in your Zomboid folder, which Undo leaves there;
-     mods\RVFriendsGunBalance: our own small mod from the download. The
+     mods\RVFGunBalance: our own small mod from the download. The
        Fallout guns load Guns of Marz ammunition of their calibre, and
        they turn up through Guns of Marz's gun spawns, with magazines
        and ammo, instead of piling up on ammo shelves. It's on the
@@ -215,7 +215,7 @@ WHAT THE SETUP CHANGES (all backed up first)
        keep working. Options > Mods > RVF Creator brings the game's
        screens back. It's on the server's mod list, so every player
        needs it. Undo removes it;
-     mods\RVFriendsPDA: our own small mod from the download. It adds
+     mods\RVFPDA: our own small mod from the download. It adds
        to the Survivor PDA: road missions by mail whose reward (supplies
        or a car) is marked on your map, mail jobs for our three
        careers, more trader stock, and Convoy and Crew board pages
@@ -238,7 +238,7 @@ WHAT THE SETUP CHANGES (all backed up first)
        right-click menu offers, which often does not open with
        Viewpoint. Right click is unchanged. It's on the server's mod
        list, so every player needs it. Undo removes it;
-     mods\RVFriendsWiperMenu: our own small mod from the download. It
+     mods\RVFWiperMenu: our own small mod from the download. It
        puts the windshield wipers (Off, Auto, Slow, Fast) and the washer
        on the vehicle menu you open with V. The wiper key still works.
        It changes no file of the wiper mod. It's on the server's mod
@@ -248,12 +248,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        Marz twin, aim down their real sights, take Marz rails and
        optics and spawn through Marz's gun spawners. It's on the
        server's mod list, so every player needs it. Undo removes it;
-     mods\RVFriendsGunTooltips: our own small mod from the download.
+     mods\RVFGunTooltips: our own small mod from the download.
        Every gun's tooltip gets the Information section Guns of Marz
        guns have: the rounds it uses and the attachments that fit it.
        It's on the server's mod list, so every player needs it. Undo
        removes it;
-     mods\RVFriendsCompat: our own small ZombieBuddy add-on from the
+     mods\RVFCompat: our own small ZombieBuddy add-on from the
        download. Game 42.23 changed some game methods that True
        Ballistics and Recoil & ADS call, and drops the file paths
        PatchBundle uses for some animations. This points those calls at
@@ -261,7 +261,7 @@ WHAT THE SETUP CHANGES (all backed up first)
        add-ons made for 42.22 load on 42.23. It changes no file of any
        other mod. It's on the server's mod list, so every player needs
        it. Its source code is in the same folder. Undo removes it;
-     mods\RVFriendsScriptFiles: our own small ZombieBuddy add-on from
+     mods\RVFScriptFiles: our own small ZombieBuddy add-on from
        the download. Legendary Naginata and NWMF Weaponry ship script
        files with the same names and the game reads only one of each, so
        one of the two lost its items. This reads both. It changes no file

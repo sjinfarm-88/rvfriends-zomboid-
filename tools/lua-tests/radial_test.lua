@@ -261,7 +261,7 @@ local wiperCar = { name = "Truck", getModData = function() return {} end, getScr
                    getPartById = function() return glass end }
 VPWindshield = { WIPERS = { "VPW_WiperD" }, bodyOf = function() return { glass = {} } end }
 function getPlayerRadialMenu() return vanillaRadial end
-dofile("installer/RVFriendsWiperMenu/42/media/lua/client/RVFriendsWiperMenu.lua")
+dofile("installer/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 player.getVehicle = function() return wiperCar end
 local seated = R.Gather.page(player, { seated = true })
 local seatedNames = {}

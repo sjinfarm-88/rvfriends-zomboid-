@@ -43,7 +43,7 @@ ISVehicleMenu = {
 local _require = require
 function require(name) if name ~= "Vehicles/ISUI/ISVehicleMenu" then return _require(name) end end
 
-dofile("installer/RVFriendsWiperMenu/42/media/lua/client/RVFriendsWiperMenu.lua")
+dofile("installer/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 
 local function open()
     menu.open = false
@@ -100,14 +100,14 @@ G.check(slice("Wipers: ") == nil, "no wiper slices on a vehicle with no wipers")
 hasWiperParts = true
 
 inCar = false
-local s = { command = { RVFriendsWiperMenu.nextMode, player, vehicle } }
+local s = { command = { RVFWiperMenu.nextMode, player, vehicle } }
 local before = #fromServer
 pick(s)
 G.same(#fromServer, before, "a slice picked after leaving the car does nothing")
 inCar = true
 
 local wrapped = ISVehicleMenu.showRadialMenu
-RVFriendsWiperMenu.install()
+RVFWiperMenu.install()
 G.check(ISVehicleMenu.showRadialMenu == wrapped, "installing twice wraps the menu once")
 
 G.finish()

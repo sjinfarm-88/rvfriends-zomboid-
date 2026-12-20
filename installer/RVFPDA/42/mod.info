@@ -1,0 +1,8 @@
+name=RVF PDA
+id=RVFPDA
+description=More for the Survivor PDA: 12 road missions whose reward (a supply cache or a parked vehicle) is marked on your map, mail dispatches for the Semi Truck Driver, Nomad and Professor careers, trader stock and jobs for items of our other mods, and two PDA pages (right-click your PDA): Convoy and Crew board. It changes no file of the Survivor PDA.
+author=RVFriends (built by Claude)
+modversion=1.0.1
+versionMin=42.22
+require=\ProjectRPGExpanded
+loadModAfter=ProjectRPGExpanded,RVFCareers

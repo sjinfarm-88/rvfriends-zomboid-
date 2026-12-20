@@ -1,3 +1,9 @@
+2026.12.20.20  Our older mods carry the RVF name
+  - You need this update to join: our twelve older mods have new names on the server list (RVFriendsFixes is now RVFFixes, RVFriendsRecoil is RVFRecoil, RVFriendsCareers is RVFCareers, and so on). The app installs them and removes the old copies for you
+  - Your own single-player worlds keep our mods: the app writes the new names into their mod lists
+  - If you approve Java mods yourself, the game asks once about the new files of RVFTBFreezeFix, RVFHeldItemsFix, RVFRecoil, RVFDrivingView, RVFScriptFiles and RVFCompat: say Yes and tick remember. Only their names changed inside
+  - Nothing changes in play: career items, PDA missions, your recoil and driving settings and seat heights stay as they were
+  - In Viewpoint's settings window our settings are under RVF instead of RVFriends
 2026.12.20.18  RVF Log Fixes: errors the game logs, first batch
   - You need this update to join: our new mod RVFLogFixes is on the server list, and the app installs it for you
   - 82 Jeep J10s have their spare tires again: 84 Jeep XJ ships a file with the same name that hid them

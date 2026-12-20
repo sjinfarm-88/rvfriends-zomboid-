@@ -31,18 +31,18 @@ $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
-    @{ id = 'RVFriendsFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
-    @{ id = 'RVFriendsTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
-    @{ id = 'RVFriendsHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
-    @{ id = 'RVFriendsCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
-    @{ id = 'RVFriendsRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
-    @{ id = 'RVFriendsDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
-    @{ id = 'RVFriendsGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' },
-    @{ id = 'RVFriendsGunTooltips'; what = 'every gun''s tooltip gets the Information section Guns of Marz guns have: rounds, attachments, fire mode' },
-    @{ id = 'RVFriendsScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
-    @{ id = 'RVFriendsCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
-    @{ id = 'RVFriendsWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
-    @{ id = 'RVFriendsPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
+    @{ id = 'RVFFixes';       what = '3D barricades, right-click menu fix, cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
+    @{ id = 'RVFTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
+    @{ id = 'RVFHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
+    @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
+    @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
+    @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
+    @{ id = 'RVFGunBalance';  what = 'Fallout guns load Guns of Marz ammo and spawn through Marz''s gun spawners like its own guns' },
+    @{ id = 'RVFGunTooltips'; what = 'every gun''s tooltip gets the Information section Guns of Marz guns have: rounds, attachments, fire mode' },
+    @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, though their script files share names' },
+    @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and three Viewpoint add-ons made for 42.22 work on game 42.23' },
+    @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
+    @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz magazines, fire like their Marz twins and spawn through Marz''s gun spawners' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
@@ -50,7 +50,14 @@ $LOCAL_MODS = @(
     @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
     @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on four KI5 vehicles, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
 )
-$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace')
+# Renamed on 2026-12-20 (Trevor's RVF naming). Old folders go like retired ones; saves' mod lists get the new ids.
+$RENAMED_LOCAL_MODS = [ordered]@{
+    RVFriendsFixes = 'RVFFixes'; RVFriendsTBFreezeFix = 'RVFTBFreezeFix'; RVFriendsHeldItemsFix = 'RVFHeldItemsFix'
+    RVFriendsCareers = 'RVFCareers'; RVFriendsRecoil = 'RVFRecoil'; RVFriendsDrivingView = 'RVFDrivingView'
+    RVFriendsGunBalance = 'RVFGunBalance'; RVFriendsGunTooltips = 'RVFGunTooltips'; RVFriendsScriptFiles = 'RVFScriptFiles'
+    RVFriendsCompat = 'RVFCompat'; RVFriendsWiperMenu = 'RVFWiperMenu'; RVFriendsPDA = 'RVFPDA'
+}
+$RETIRED_LOCAL_MODS = @('RVFriendsReloadTrace') + @($RENAMED_LOCAL_MODS.Keys)
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $zomboidDir = Join-Path $env:USERPROFILE 'Zomboid'
 
@@ -608,6 +615,22 @@ foreach ($lmod in $LOCAL_MODS) {
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
 }
+function Rename-SaveMods($savesDir) {
+    $renamed = 0
+    if (-not (Test-Path -LiteralPath $savesDir)) { return 0 }
+    foreach ($f in (Get-ChildItem -LiteralPath $savesDir -Recurse -Depth 2 -File -Filter 'mods.txt' -ErrorAction SilentlyContinue)) {
+        $text = [IO.File]::ReadAllText($f.FullName); $new = $text
+        foreach ($old in $RENAMED_LOCAL_MODS.Keys) { $new = $new -creplace "(?m)(?<=^\s*mod\s*=\s*)$old(?=\s*,?\s*$)", $RENAMED_LOCAL_MODS[$old] }
+        if ($new -ceq $text) { continue }
+        $bak = $f.FullName + '.pre-rvf-rename'
+        if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $f.FullName -Destination $bak }
+        [IO.File]::WriteAllText($f.FullName, $new, $utf8NoBom)
+        $renamed++
+    }
+    return $renamed
+}
+$savesRenamed = Rename-SaveMods (Join-Path $zomboidDir 'Saves')
+if ($savesRenamed -gt 0) { Ok "Our older mods are called RVF... now: $savesRenamed saved world(s) list them by their new names" }
 foreach ($rm in $RETIRED_LOCAL_MODS) {
     $dst = Join-Path $zomboidDir "mods\$rm"
     if ($isHost -or -not (Test-Path -LiteralPath ($dst + $NONE))) { continue }
