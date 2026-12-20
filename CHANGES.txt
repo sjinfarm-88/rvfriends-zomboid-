@@ -1,3 +1,15 @@
+2026.12.20.58  RVF UI 1.8.1 and RVF Fixes 1.9.2: the Skills and Health keys open our tabs, A-Life people on our minimap, scrollbars
+  - The Skills and Health keys, and the Skills and Health icons on Viewpoint - Interface's screen, now open RVF UI's own Skills and Health tabs. Two ticks in Options > Mods > RVF UI hand them back. The Character key stays with Interface. RVF Fixes 1.9.2 no longer sends the Skills key to NeatUI's character window.
+  - Tab closes the screen again while it shows one of our tabs.
+  - A-Life people are no longer drawn as zombie dots on the minimap and no longer set off the zombie warning arcs. A-Life NPCs on Map's coloured dots now stay up to date on our minimap.
+  - Grid references (Map notes, route names) only show when the MGRS mod is on, since nothing else draws that grid. With it, pointing at the minimap shows the grid you are in, as MGRS does on the game's own minimap.
+  - Health tab: when glass or a bullet is stuck under a bandage, it says to take the bandage off first. Cleaning a burn is a one-click step again.
+  - Status panel: shows only while you wear a watch, like the game's clock, and its warning colours follow the game's own moodle levels.
+  - Gear panel: every place clothing can be worn has a slot now, with new Arms, Hands and Other slots.
+  - The inventory, Skills, Health and Map notes lists have scrollbars you can drag or click.
+  - The "how many?" box: on Interface's screen it is Interface's own picker, so Esc only closes the box and you can type a number; in our own window the box grows with the text size and takes Esc and Enter.
+  - Skill colours and icons follow the game's real skill groups (Sneaking and Glassmaking have icons now).
+  - Smaller fixes: no "deprecated" line in the log on a first save, the minimap zoom is saved once the wheel stops, the Skills tab's unlock list is read in the background, arrival times say they are real minutes of play.
 2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so
