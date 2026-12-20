@@ -723,13 +723,14 @@ function Receive-DeskCheck($job) {
 
 # ---- what the preview screen shows (-Demo hostdesk): made-up data shaped like a real evening on the host PC
 function Get-DeskDemo {
-    $checks = @{ Skipped = @()
+    $checks = @{ Skipped = @('ViewpointVisualFixes')
         Asks = @('Please run the mod review for RVFriendsSPMP again. It last ran Mon 14 Dec, 6:25 PM. 50 mods on your list changed since then (13 with Java files). It judged game 42.22.2; the game is 42.23.0 now.')
         Rows = @(
             (New-DeskRow 'ok' 'Game 42.23.0' 'Unchanged since your last start (Tue 15 Dec, 6:55 PM).'),
             (New-DeskRow 'ok' 'Steam has nothing waiting to download' 'For the mods on your server list.'),
             (New-DeskRow 'ok' 'All 472 Workshop items on your list are on disk' ''),
-            (New-DeskRow 'info' 'RVFCompat loads 1 mod all the same' 'ViewpointVisualFixes (it says it stops at 42.22). Our add-on lets it load on 42.23.0.'),
+            (New-DeskRow 'info' 'The game skips 1 mod on your list' 'ViewpointVisualFixes: it says it stops at 42.22. The same as at your last game.'),
+            (New-DeskRow 'info' 'RVFCompat loads 1 mod all the same' 'ViewpointCropVisibility (it says it stops at 42.22). Our add-on lets it load on 42.23.0.'),
             (New-DeskRow 'warn' 'The mod review is due' 'Last run Mon 14 Dec, 6:25 PM. 50 mods on your list changed since then (13 with Java files). It judged game 42.22.2; the game is 42.23.0 now.'),
             (New-DeskRow 'ok' 'Our fixes'' hooks still fit' 'The game changed since the review, so all 27 hooks, in 10 mods, were checked again.')) }
     $report = [pscustomobject]@{ session = '20261213-224002'; button = 'Host a game'; started = '2026-12-13T22:40:02'; ended = '2026-12-13T23:01:43'; game_seconds = 1301; reached_world = $true
@@ -738,7 +739,7 @@ function Get-DeskDemo {
         server_log = [pscustomobject]@{ error_lines = 78; most_errors = @(); last_line_at = '2026-12-13T23:01:40' }
         add_ons_loaded = @('RVFCareers', 'RVFDrivingView', 'RVFFixes', 'RVFHeldItemsFix', 'RVFRecoil', 'RVFTBFreezeFix', 'RVFTickTrims')
         add_ons_that_said_so = @('RVFCareers', 'RVFDrivingView', 'RVFFixes', 'RVFHeldItemsFix', 'RVFRecoil', 'RVFTBFreezeFix', 'RVFTickTrims' | ForEach-Object { [pscustomobject]@{ name = $_; said = 'loaded' } })
-        add_ons_silent = @(); host_agent_said = ''; skipped_by_game = @(); tests_counted = @('java-gc-log', 'speed-check'); tests_not_counted = @(); log_parts = @()
+        add_ons_silent = @(); host_agent_said = ''; skipped_by_game = @('ViewpointVisualFixes'); tests_counted = @('java-gc-log', 'speed-check'); tests_not_counted = @(); log_parts = @()
         mods_loaded = [pscustomobject]@{ game = 537; server = 538 }; game_lacks_server_mods = @(); kept_logs = 'D:\Claude Work\host-desk\games\20261213-224002\logs'
         speed_check = @([pscustomobject]@{ session = 'HOSTED, YOUR GAME'; when = 'Sun 13 Dec 2026, 10:51 PM to 11:01 PM'; result = 'AS USUAL' }, [pscustomobject]@{ session = 'HOSTED, SERVER SIDE'; when = 'Sun 13 Dec 2026, 10:50 PM to 11:01 PM'; result = 'SLOWER THAN USUAL (mod scripts per update (ms) 23% worse)' }) }
     return @{ Checks = $checks; Report = $report }
