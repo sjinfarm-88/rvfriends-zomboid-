@@ -41,6 +41,21 @@ local function putPerkFactorsBack(weapon)
     end
 end
 
+local function forgetGunsPutAway()
+    local inHands = {}
+    for i = 0, getNumActivePlayers() - 1 do
+        local player = getSpecificPlayer(i)
+        if player then
+            local primary, secondary = player:getPrimaryHandItem(), player:getSecondaryHandItem()
+            if primary then inHands[primary:getID()] = true end
+            if secondary then inHands[secondary:getID()] = true end
+        end
+    end
+    for id in pairs(perkFactors) do
+        if not inHands[id] then perkFactors[id] = nil end
+    end
+end
+
 local wrapped = false
 local function followVorpally()
     local StatModifiers = VorpallySauced and VorpallySauced.StatModifiers
@@ -64,3 +79,5 @@ end
 followVorpally()
 Events.OnGameBoot.Add(followVorpally)
 Events.OnGameStart.Add(followVorpally)
+Events.OnEquipPrimary.Add(forgetGunsPutAway)
+Events.OnEquipSecondary.Add(forgetGunsPutAway)

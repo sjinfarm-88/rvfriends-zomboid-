@@ -30,5 +30,4 @@ for gun, entry in pairs(Guns.PISTOL_MOUNTS) do
         added = added + 1
     end
 end
-if type(GoMAttachments.apply) == "function" then pcall(GoMAttachments.apply) end
-print("[RVFMarz] handguns given Guns of Marz optic mounts, lasers and lights: " .. added)
+Guns.applyAttachments(GoMAttachments, "handguns given Guns of Marz optic mounts, lasers and lights: ", added)

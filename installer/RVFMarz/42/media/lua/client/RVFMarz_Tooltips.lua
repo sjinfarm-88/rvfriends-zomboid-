@@ -7,6 +7,7 @@ local okAmmo, Ammo = pcall(require, "WeaponSystems/Utils/Ammo")
 if not okAmmo or type(Ammo) ~= "table" then Ammo = nil end
 local okBayonet, Bayonet = pcall(require, "WeaponSystems/Utils/Bayonet")
 if not okBayonet or type(Bayonet) ~= "table" then Bayonet = nil end
+local Guns = require("RVFMarz/Guns")
 
 local lines = MarzTooltips.tooltipsPergun
 
@@ -88,7 +89,7 @@ local function attachmentsPerGun(guns)
     for i = 0, all:size() - 1 do
         local script = all:get(i)
         if script:isItemType(ItemType.WEAPON_PART) and not isRetired(script) then
-            local part = instanceItem(script:getFullName())
+            local part = Guns.sample(script:getFullName())
             local mountOn = part and part:getMountOn()
             if mountOn and hasTranslatedPartType(part) then
                 for j = 0, mountOn:size() - 1 do
@@ -111,7 +112,7 @@ local function gunsWithoutLines()
         local script = all:get(i)
         local fullType = script:getFullName()
         if script:isRanged() and not lines[fullType] and not GUN_MODULES_WITH_OWN_LINES[script:getModuleName()] then
-            local gun = instanceItem(fullType)
+            local gun = Guns.sample(fullType)
             local ammoType = gun and gun.getAmmoType and gun:getAmmoType()
             if ammoType then
                 local magazine = gun:getMagazineType()
