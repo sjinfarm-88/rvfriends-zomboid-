@@ -2,6 +2,22 @@
   - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
   - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
   - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
+2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
+  - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
+  - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so
+  - On foot a route may follow rail lines; in a vehicle it never does, and it prefers wide roads. It steers around your map notes that carry a skull, zombie, fire, bomb or radiation symbol or the words danger, horde or avoid (a switch in the Route menu)
+  - Your vehicle is pinned when you get out, so you can route back to it, and Back the way I came retraces your own steps. Routes use every street of the map, also in parts you have not uncovered yet
+  - Compass strip across the top of the screen: the compass points slide past as you turn, with marks for your route, your vehicle and your nearest notes. Right-click it to show it only while a route is on, or switch it off in Options > Mods > RVF UI
+  - Warning arcs: an arc at the edge of the screen points at a zombie your character has seen or heard but your view does not show, amber at first, red and pulsing within four tiles. It never shows one the character could not notice, such as one behind a wall. Range, strength, a soft tick and whether it also warns in a vehicle are in Zombie warning arcs on the minimap's and the strip's right-click menu
+  - Fixed: the minimap's zombie dots and your own arrow were drawn away from the map, and the minimap showed the tilted isometric map instead of the flat one
+  - Fixed: a map note lying to the west of you stopped the Map notes tab and the minimap's notes line with an error, and the turning minimap spun the long way round when you faced west. The game works out remainders of negative numbers differently from ordinary Lua; RVF UI no longer depends on that, and a new test keeps it from coming back
+  - Fixed: the body figure on the wound outline and in the Health tab was squashed, with its coloured parts out of place
+  - Fixed: the XP feed kept hiding itself on a PC that had used it before 1.5.0, because the old hide setting was still read from its settings file
+  - Fixed: the wound outline said infected as soon as a wound was, where the Health tab and the game only say so once your First Aid level can tell
+  - Health tab: Bandage it could take a dirty rag when one lay first in your pack. It now takes a sterilized bandage first, then the strongest clean one. With only dirty ones carried it still offers one, on an orange line that says infection is more likely, and a dirty bandage is never changed for another dirty one. A burn can be cleaned with any bandage or clean rag, not only a sterilized one
+  - If one of the new map pieces ever hits an error, it switches itself off until the next start and says so once in the log, instead of repeating the error every frame
+  - Its small Java part changed (it now also tells the warning arcs how wide the character's sight is), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+  - Routes, strip and arcs have only been tested outside the game so far. PZ3D Minimap and PZ3D GPS stay on the lists until ours have been played
 2026.12.20.53  RVF Script Files 1.1.0 and RVF Log Fixes 1.2.0: the Jeep J10 spare tires come from KI5's own file
   - The 82 Jeep J10s get their spare tires from KI5's own J10 file again, read by RVF Script Files next to the 84 Jeep XJ's file of the same name. RVF Log Fixes no longer carries a copy of it. Nothing changes in play
   - RVF Log Fixes writes one line to the game's log when it loads, so a log shows which version ran

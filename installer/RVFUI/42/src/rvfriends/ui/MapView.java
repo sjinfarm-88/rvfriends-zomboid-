@@ -1,6 +1,7 @@
 package rvfriends.ui;
 
 import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -17,6 +18,11 @@ public final class MapView {
     private static Field rendererField;
     private static Field yawField;
     private static boolean yawLookedUp;
+    private static final String[] VIEW_NAMES = { "enabled", "thirdPerson", "cameraX", "cameraY", "frameFovY" };
+    private static final Field[] VIEW_FIELDS = new Field[VIEW_NAMES.length];
+    private static boolean viewLookedUp;
+    private static Field arcField;
+    private static boolean arcLookedUp;
 
     public MapView() {
     }
@@ -57,12 +63,49 @@ public final class MapView {
                 yawField = null;
             }
         }
-        if (yawField == null) return null;
+        return numberIn(yawField);
+    }
+
+    private static Double numberIn(Field field) {
+        if (field == null) return null;
         try {
-            return ((Number) yawField.get(null)).doubleValue();
+            Object value = field.get(null);
+            if (value instanceof Boolean flag) return flag ? 1.0 : 0.0;
+            return ((Number) value).doubleValue();
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
+    }
+
+    @LuaMethod(name = "RVFUI_viewValue", global = true)
+    public static Double viewValue(String name) {
+        if (!viewLookedUp) {
+            viewLookedUp = true;
+            try {
+                Class<?> view = Class.forName("viewpoint.core.View");
+                for (int i = 0; i < VIEW_NAMES.length; i++) VIEW_FIELDS[i] = view.getField(VIEW_NAMES[i]);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                Arrays.fill(VIEW_FIELDS, null);
+            }
+        }
+        for (int i = 0; i < VIEW_NAMES.length; i++) {
+            if (VIEW_NAMES[i].equals(name)) return numberIn(VIEW_FIELDS[i]);
+        }
+        return null;
+    }
+
+    @LuaMethod(name = "RVFUI_visionArc", global = true)
+    public static Double visionArc() {
+        if (!arcLookedUp) {
+            arcLookedUp = true;
+            try {
+                arcField = Class.forName("zombie.iso.LightingJNI").getDeclaredField("visionConeLerp");
+                arcField.setAccessible(true);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                arcField = null;
+            }
+        }
+        return numberIn(arcField);
     }
 
     @LuaMethod(name = "RVFUI_vehicleYaw", global = true)
