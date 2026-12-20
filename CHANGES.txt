@@ -1,3 +1,5 @@
+2026.12.20.38  RVF Log Fixes 1.1.0: wheel chains on the Freightliner COE
+  - Wheel chains can be fitted to the 1970 White Freightliner COE again, and give the chains back when taken off: its tuning list named them without the ATA2 module, so the game looked for an item that does not exist
 2026.12.20.36  RVF Body 1.6.0: elven plate armour and the crescent helm
   - Full elves can forge a whole moonsteel plate set: banded cuirass with leaf-tipped tassets, leaf pauldrons, vambraces with a pointed elbow plate, cuisses, greaves with fanned knee cops, and an open-faced helm with a crescent crest and room for elven ears
   - Each piece is learned by elven lore level: vambraces and greaves at 5, pauldrons, cuisses and helm at 6, the cuirass at 7. Half-elves learn vambraces and greaves at 5
