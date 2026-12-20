@@ -97,8 +97,12 @@ local function drawTile(ui, t, x, y, w, h, hot)
         D.rect(ui, ix, iy, iw, ih, t.colour, alpha)
     end
     if t.face then
-        if t.backing then D.rect(ui, ix, iy, iw, ih, t.backing, alpha) end
+        if t.backing then
+            local fx, fy, fw, fh = D.faceFit(t.face, ix, iy, iw, ih)
+            D.rect(ui, fx, fy, fw, fh, t.backing, alpha)
+        end
         if not D.face(ui, t.face, ix, iy, iw, ih, alpha) then D.texture(ui, t.face, ix, iy, iw, ih, alpha) end
+        for _, layer in ipairs(t.layers or {}) do D.face(ui, layer.tex, ix, iy, iw, ih, alpha, layer.tint) end
     elseif t.tex then
         local s = math.min(iw, ih, t.texSize or 48)
         D.texture(ui, t.tex, ix + (iw - s) / 2, iy + (ih - s) / 2, s, s, alpha)

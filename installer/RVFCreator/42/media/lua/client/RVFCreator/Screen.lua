@@ -63,15 +63,25 @@ local function title(def)
     return T(def.title, def.fallback)
 end
 
+function Screen.topInset(width)
+    local mods = getActivatedMods()
+    if not mods:contains("ZombieBuddy") and not mods:contains("\\ZombieBuddy") then return 0 end
+    local line = getTextManager():getFontHeight(UIFont.Small)
+    local lines = 1 + math.ceil(64 * 26 * line * 0.38 / math.max(width, 800))
+    return math.min(line * lines + 8, 140)
+end
+
 function Screen.open()
     local ms = MainScreen.instance
     M.prepare()
     C.Start.reset()
     C.Body.reset()
     C.Body.apply()
+    C.Face.reset()
     C.History.reset()
     if Screen.instance then Screen.instance:close() end
-    local o = Screen:new(0, 0, ms:getWidth(), ms:getHeight())
+    local top = Screen.topInset(ms:getWidth())
+    local o = Screen:new(0, top, ms:getWidth(), ms:getHeight() - top)
     o:initialise()
     o:instantiate()
     ms:addChild(o)
@@ -103,7 +113,15 @@ function Screen:createChildren()
     self.avatar:setIsometric(false)
     self.avatar:setDoRandomExtAnimations(true)
     self.avatar:setSurvivorDesc(MainScreen.instance.desc)
-    self.avatar.onMouseDown = function(_, x) screen.turning = x; return true end
+    self.avatar.onMouseDown = function(_, x)
+        local spot = screen:spotAt(screen:getMouseX(), screen:getMouseY())
+        if spot then
+            spot.click()
+            return true
+        end
+        screen.turning = x
+        return true
+    end
     self.avatar.onMouseMove = function(_, dx) screen:turn(dx) end
     self.avatar.onMouseMoveOutside = function(_, dx) screen:turn(dx) end
     self.avatar.onMouseUp = function() screen.turning = nil; return true end
@@ -291,14 +309,63 @@ function Screen:setCamera(name)
     local cam = Screen.CAMERA[name] or Screen.CAMERA.full
     self.camera = name
     self.zoom = cam.zoom
+    self.cameraY = cam.y
     self.avatar:setZoom(cam.zoom)
     self.avatar:setYOffset(cam.y)
 end
 
+local GL_SCALE = math.sqrt(2048)
+
+function Screen:spotXY(at)
+    local a = self.avatar
+    local y = self.cameraY or 0
+    if math.abs(y) < 0.0001 then y = -0.5 end
+    local ppu = a.height / (2 * (25 - (self.zoom or 0)) / GL_SCALE)
+    return a.x + a.width / 2 + at[1] * ppu, a.y + a.height / 2 - (at[2] + y) * ppu
+end
+
+function Screen:spotsVisible()
+    return self.spots ~= nil and #self.spots > 0 and self.avatar:getDirection() == IsoDirections.S
+end
+
+function Screen:spotAt(mx, my)
+    if not self:spotsVisible() then return nil end
+    local best, bd = nil, 20 * 20
+    for _, spot in ipairs(self.spots) do
+        local sx, sy = self:spotXY(spot.at)
+        local d = (mx - sx) ^ 2 + (my - sy) ^ 2
+        if d < bd then best, bd = spot, d end
+    end
+    return best
+end
+
+function Screen:drawSpots()
+    if not self:spotsVisible() then return end
+    local hot = self:spotAt(self:getMouseX(), self:getMouseY())
+    local a = self.avatar
+    for _, spot in ipairs(self.spots) do
+        local sx, sy = self:spotXY(spot.at)
+        if sx >= a.x and sx <= a.x + a.width and sy >= a.y and sy <= a.y + a.height then
+        local r = (spot == hot or spot.on) and 9 or 6
+        local c = spot.colour or (spot.on and col.accent or col.text)
+        D.rect(self, sx - r - 1, sy - r - 1, r * 2 + 2, r * 2 + 2, col.bg, 0.8)
+        D.rect(self, sx - r, sy - r, r * 2, r * 2, c, spot.on and 1 or 0.75)
+        if spot.on then D.border(self, sx - r - 4, sy - r - 4, r * 2 + 8, r * 2 + 8, col.accent) end
+        if spot == hot or spot.on then
+            local tw = D.width(D.FONT_SMALL, spot.label) + 12
+            local lx = spot.at[1] < 0 and sx - r - 8 - tw or sx + r + 8
+            D.rect(self, lx, sy - 9, tw, 18, col.panel, 0.9)
+            D.text(self, spot.label, lx + 6, sy - 8, spot == hot and col.text or col.dim)
+        end
+        end
+    end
+end
+
 function Screen:zoomBy(step)
     self.zoom = math.max(0, math.min(14, self.zoom + step))
+    self.cameraY = -0.85 * self.zoom / 11
     self.avatar:setZoom(self.zoom)
-    self.avatar:setYOffset(-0.85 * self.zoom / 11)
+    self.avatar:setYOffset(self.cameraY)
 end
 
 function Screen:setPose(id)
@@ -359,6 +426,7 @@ function Screen:resetView()
     self:hideLive()
     self.scroll = 0
     self.clothingSlot = nil
+    self.clothingRegion = nil
     self.injuryPart = nil
     self.pendingDelete = nil
     self.idleCard = nil
@@ -381,6 +449,7 @@ function Screen:selectTab(tab)
     self:resetView()
     self.tab = tab
     self:setCamera(tab.camera or self.step.camera or "full")
+    if tab.spots then self.avatar:setDirection(IsoDirections.S) end
     self:layout()
     self:rebuild()
 end
@@ -406,6 +475,11 @@ function Screen:rebuild()
         rows = {}
     end
     self.rows = rows
+    self.spots = nil
+    if def.spots then
+        local okSpots, spots = pcall(def.spots, self)
+        if okSpots then self.spots = spots else C.log("spots " .. def.id .. " failed: " .. tostring(spots)) end
+    end
     self.hover = nil
     self:measure()
 end
@@ -438,6 +512,7 @@ function Screen:changed()
     self.trying = nil
     for _, m in ipairs(self.livePool or {}) do m.stale = true end
     C.Body.apply()
+    C.Face.apply()
     self:refresh()
     local tabs = self.step and S.visibleTabs(self.step) or {}
     if #tabs ~= #(self.tabs or {}) then
@@ -784,6 +859,7 @@ function Screen:render()
     local _, panel = self:geometry()
     self:drawCard(panel.x + PAD, ly + lh + 8, panel.w - 2 * PAD, CARD - 4)
 
+    self:drawSpots()
     self:drawLocks(self:getMouseX(), self:getMouseY())
 
     if self.trying then
@@ -837,6 +913,7 @@ function Screen:randomise()
             end
             if #faces > 0 then C.Looks.setFace(faces[ZombRand(#faces) + 1].name) end
         end
+        if not keep.face and C.Face.using() then C.Face.randomise() end
         if before then P.apply(before, keep) end
     end)
     C.History.busy = false
@@ -974,6 +1051,7 @@ end
 function Screen:back()
     self:endTry()
     C.Body.clear()
+    C.Face.clear()
     self:close()
     M.back()
 end
@@ -987,6 +1065,7 @@ function Screen:play()
     self:readNames()
     C.Start.commit()
     C.Body.clear()
+    C.Face.clear()
     self:close()
     M.play()
 end

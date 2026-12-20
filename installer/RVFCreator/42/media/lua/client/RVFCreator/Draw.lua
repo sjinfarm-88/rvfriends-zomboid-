@@ -93,10 +93,20 @@ end
 
 D.FACE_U, D.FACE_V, D.FACE_W, D.FACE_H = 0.37, 0.0, 0.26, 0.25
 
-function D.face(ui, tex, x, y, w, h, a)
+function D.faceFit(tex, x, y, w, h)
+    local sw, sh = tex:getWidth() * D.FACE_W, tex:getHeight() * D.FACE_H
+    local scale = math.min(w / sw, h / sh)
+    local dw, dh = sw * scale, sh * scale
+    return x + (w - dw) / 2, y + (h - dh) / 2, dw, dh
+end
+
+function D.face(ui, tex, x, y, w, h, a, tint)
     if not tex or not ui.javaObject or not ui.javaObject.DrawSubTextureRGBA then return false end
     local tw, th = tex:getWidth(), tex:getHeight()
-    ui.javaObject:DrawSubTextureRGBA(tex, tw * D.FACE_U, th * D.FACE_V, tw * D.FACE_W, th * D.FACE_H, x, y, w, h, 1, 1, 1, a or 1)
+    local r, g, b = 1, 1, 1
+    if tint then r, g, b = tint.r, tint.g, tint.b end
+    local fx, fy, fw, fh = D.faceFit(tex, x, y, w, h)
+    ui.javaObject:DrawSubTextureRGBA(tex, tw * D.FACE_U, th * D.FACE_V, tw * D.FACE_W, th * D.FACE_H, fx, fy, fw, fh, r, g, b, a or 1)
     return true
 end
 

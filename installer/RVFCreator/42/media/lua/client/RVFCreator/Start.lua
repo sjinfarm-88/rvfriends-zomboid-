@@ -63,7 +63,7 @@ end
 
 function St.capacity()
     local fitness, strength = 5, 5
-    local prof = MainScreen.instance.charCreationProfession
+    local _, prof = C.Model.screens()
     for _, row in ipairs(prof and prof.listboxXpBoost and prof.listboxXpBoost.items or {}) do
         if row.item.perk == Perks.Fitness then fitness = row.item.level end
         if row.item.perk == Perks.Strength then strength = row.item.level end
@@ -221,7 +221,8 @@ function St.commit()
     end
     local look = C.Body and C.Body.look()
     if not look and C.Body and C.Body.available() then look = { body = C.Body.GAME } end
-    St.pending = { kit = St.payload(), implants = types, look = look }
+    local face = C.Face and C.Face.using() and C.Face.look or nil
+    St.pending = { kit = St.payload(), implants = types, look = look, face = face }
 end
 
 local waited
@@ -230,11 +231,13 @@ local function send()
     waited = waited + 1
     if waited < St.WAIT_TICKS then return end
     Events.OnTick.Remove(send)
+    waited = nil
     local player = getSpecificPlayer(0)
     local pending = St.pending
     St.pending = nil
     if not player or not pending then return end
     sendClientCommand(player, K.MODULE, "startKit", pending.kit)
+    if pending.face then sendClientCommand(player, K.MODULE, "face", { start = true, look = pending.face }) end
     local client = RVFBody and RVFBody.Client
     if pending.look and client and client.setLook then client.setLook(player, pending.look) end
     if #pending.implants > 0 then sendClientCommand(player, "RVFBody", "startImplants", { types = pending.implants }) end
@@ -242,11 +245,16 @@ end
 
 function St.onGameStart()
     local player = getSpecificPlayer(0)
-    if not St.pending or not player or player:getHoursSurvived() > K.START_HOURS then return end
+    if waited or not St.pending or not player or player:getHoursSurvived() > K.START_HOURS then return end
     waited = 0
     Events.OnTick.Add(send)
 end
 
+function St.onCreatePlayer(index)
+    if index == 0 then St.onGameStart() end
+end
+
 Events.OnGameStart.Add(St.onGameStart)
+Events.OnCreatePlayer.Add(St.onCreatePlayer)
 
 return St
