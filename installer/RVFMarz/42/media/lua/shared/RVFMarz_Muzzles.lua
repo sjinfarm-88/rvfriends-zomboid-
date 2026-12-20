@@ -45,5 +45,4 @@ for gun, entry in pairs(Guns.MUZZLES) do
         added = added + 1
     end
 end
-if type(GoMAttachments.apply) == "function" then pcall(GoMAttachments.apply) end
-print("[RVFMarz] guns given their calibre's muzzle devices: " .. added)
+Guns.applyAttachments(GoMAttachments, "guns given their calibre's muzzle devices: ", added)

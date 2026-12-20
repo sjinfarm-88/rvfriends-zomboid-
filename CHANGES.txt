@@ -1,5 +1,9 @@
-2026.12.20.56  Our unfinished body model comes off again
+2026.12.20.57  Our unfinished body model comes off again
   - Update 2026.12.20.48 carried our new body model (RVF Body Model) for a few minutes by mistake, before it was finished. If the setup put it on your PC then, this update takes it off again. It comes back in a later update once it is done
+2026.12.20.56  RVF Marz 1.6.1: a lighter start and clearer log lines
+  - RVF Marz reads each gun's numbers from one sample instead of making four or five throwaway copies per gun at start
+  - If Guns of Tien can't apply the attachment tables, the log says so instead of printing the usual count
+  - A Vorpally Sauced perk gun's stored numbers are dropped once it leaves your hands (equipping it again sets them up)
 2026.12.20.55  RVF UI 1.8.0: routes along the roads, a compass strip and zombie warning arcs
   - Routes: right-click the big map and pick Route here, press Route beside a map note, or use Route in the minimap's right-click menu (a spot, the nearest note or your vehicle). A line follows the game's own streets there, on the minimap and on the big map
   - The minimap and the new compass strip show how far the next turn is and onto which street, the turn after it, how far is left and about how long that takes at the pace you have been moving. Stray from the line for a few seconds and it finds a new one. Where no road leads it points straight at the goal and says so
