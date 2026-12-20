@@ -49,7 +49,7 @@ function K.pocketItem(fullType)
     local script = getScriptManager():FindItem(tostring(fullType))
     if not script or script:isHidden() or script:getObsolete() then return nil end
     local weight = script:getActualWeight()
-    if weight <= 0 or weight > K.option("PocketItemWeight", 0.5) then return nil end
+    if weight <= 0 or weight > K.option("PocketItemWeight", 0.3) then return nil end
     return script, weight
 end
 
@@ -118,7 +118,7 @@ end
 
 function K.applyPockets(player, pockets)
     local inv = player:getInventory()
-    local room = K.option("PocketWeight", 1.0)
+    local room = K.option("PocketWeight", 0.5)
     local given, refused = 0, 0
     for fullType, count in pairs(pockets) do
         local n = math.floor(tonumber(count) or 0)
