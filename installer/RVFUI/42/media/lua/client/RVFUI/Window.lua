@@ -23,6 +23,7 @@ function Window:new(x, y, w, h, player)
     o.minimumHeight = 380
     o:setTitle("RVF")
     o:setResizable(true)
+    o:setWantKeyEvents(true)
     return o
 end
 
@@ -166,6 +167,31 @@ function Window:onMouseDown(x, y)
         end
     end
     return ISCollapsableWindow.onMouseDown(self, x, y)
+end
+
+function Window:mouseInside()
+    local mx, my = self:getMouseX(), self:getMouseY()
+    return mx >= 0 and my >= 0 and mx < self.width and my < self.height
+end
+
+function Window:activePanel()
+    local def = self.activeId and UI.byId[self.activeId]
+    return def, def and self.panels[self.activeId]
+end
+
+function Window:isKeyConsumed(key)
+    if key == Keyboard.KEY_ESCAPE then return true end
+    local def, panel = self:activePanel()
+    return panel ~= nil and self:mouseInside() and UI.call(def, "consumesKey", panel, key) == true
+end
+
+function Window:onKeyRelease(key)
+    if key == Keyboard.KEY_ESCAPE then
+        self:close()
+        return
+    end
+    local def, panel = self:activePanel()
+    if panel and self:mouseInside() then UI.call(def, "keyPressed", panel, key) end
 end
 
 function Window:update()

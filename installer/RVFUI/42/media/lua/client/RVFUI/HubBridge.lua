@@ -70,6 +70,8 @@ local function makeInstance(def, hubId, screen)
         UI.call(def, "refresh", panel)
     end
     inst.close = function(self) UI.call(def, "onHide", panel) end
+    setmetatable(inst.consumes, { __index = function(_, key) return UI.call(def, "consumesKey", panel, key) == true end })
+    inst.keyPressed = function(self, key) return UI.call(def, "keyPressed", panel, key) == true end
     inst.update = function(self, now)
         if now - self.lastRefresh < REFRESH_MS then return end
         self.lastRefresh = now

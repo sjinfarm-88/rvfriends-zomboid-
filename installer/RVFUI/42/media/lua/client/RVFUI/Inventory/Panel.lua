@@ -81,8 +81,18 @@ function Panel:showsFigure()
     return self.width >= FIGURE_FROM_W
 end
 
+function Panel:lootBagOpen()
+    for _, e in ipairs(self.sides.you.entries) do
+        if e.container == self.lootBag and not e.locked then return true end
+    end
+    return false
+end
+
 function Panel:destinationFor(fromSide)
-    if fromSide == "near" then return self.player:getInventory() end
+    if fromSide == "near" then
+        if self.lootBag and self:lootBagOpen() then return self.lootBag end
+        return self.player:getInventory()
+    end
     local near = self.sides.near
     for _, e in ipairs(near.entries) do
         if e.container == near.focus and not e.locked then return e.container end
@@ -272,6 +282,7 @@ function Panel:drawContext(y)
         "Looking at " .. self:containerTitle(looking),
         open .. (open == 1 and " container" or " containers") .. " in reach",
         "carrying " .. weightText(self.player:getInventoryWeight()) .. " / " .. weightText(self.player:getMaxWeight()),
+        "you take into " .. self:containerTitle(self:destinationFor("near")),
         "loose items go into " .. self:containerTitle(self:destinationFor("you")),
     }
     Theme.text(self, Theme.fit(table.concat(parts, "   |   "), self.width), 0, y, C.dim)
@@ -410,6 +421,7 @@ function Panel:drawHead(side, line, x, y, w)
     local used, cap = Model.weightLine(self.player, side, e)
     local right = e.locked and "locked" or (cap and cap > 0 and (weightText(used) .. " / " .. weightText(cap)) or "")
     if not line.open and line.count > 0 then right = line.count .. " stacks  " .. right end
+    if e.container == self.lootBag then right = "loot bag   " .. right end
     local rw = Theme.textWidth(right) + 8
     Theme.text(self, Theme.fit(title, w - rw - 24 - indent), x + 20 + indent, y + (rowH - self.fontH) / 2, e.locked and C.faint or C.text)
     Theme.textRight(self, right, x + w - 6, y + (rowH - self.fontH) / 2, C.dim)
@@ -613,7 +625,7 @@ end
 
 function Panel:drawFooter(y)
     local g = self.hover
-    local text = "Drag from empty space or Shift+drag to pick many, Shift+click adds one, Ctrl+A picks all. Drag any picked row to move them all. Ctrl+click or double-click moves, Alt+click equips, right-click for every action"
+    local text = "Drag from empty space to pick many, Shift+click adds one, Ctrl+A all  |  Ctrl+drag: how many  |  R take all  T put loose away  Q stack into nearby  . loot bag  |  Alt+click equips"
     if g then
         local item = g.first
         local parts = { item:getDisplayName() }
@@ -705,10 +717,10 @@ function Panel:drawAmount()
     self:button(ok, x + w - 10 - okW, y + h - self.fontH - 18, "amountOk", nil, true)
 end
 
-function Panel:openAmount(side, group)
+function Panel:openAmount(side, group, dest)
     if #group.items < 2 then return end
     self.amount = { side = side, group = group, n = math.max(1, math.floor(#group.items / 2)), max = #group.items,
-                    verb = side == "near" and "Take" or "Move" }
+                    verb = side == "near" and "Take" or "Move", dest = dest }
 end
 
 function Panel:amountClick(h, x)
@@ -718,7 +730,7 @@ function Panel:amountClick(h, x)
     elseif h and h.kind == "amountOk" then
         local items = {}
         for i = 1, a.n do items[i] = a.group.items[i] end
-        Moves.move(self.player, items, self:destinationFor(a.side))
+        Moves.move(self.player, items, a.dest or self:destinationFor(a.side))
         self.amount = nil
         self.lastRebuild = 0
     elseif h and h.kind == "amountCancel" then
@@ -737,6 +749,71 @@ function Panel:itemsOf(side, group, one)
         end
     end
     return out
+end
+
+function Panel:takeAll()
+    local focus = self.sides.near.focus
+    for _, entry in ipairs(self.sides.near.entries) do
+        if not entry.locked and (focus == nil or entry.container == focus) then Moves.takeAll(self.player, entry.container) end
+    end
+    self.lastRebuild = 0
+end
+
+function Panel:storeAll()
+    Moves.storeAll(self.player, self:destinationFor("you"))
+    self.lastRebuild = 0
+end
+
+function Panel:stackNearby()
+    Moves.stackInto(self.player, self.sides.near.entries)
+    self.lastRebuild = 0
+end
+
+function Panel:markLootBag()
+    local h = self:hitAt(self:getMouseX(), self:getMouseY())
+    local entry = h and (h.kind == "head" or h.kind == "row") and h.data.side == "you" and h.data.entry
+    if not entry or entry.main or entry.container == self.lootBag then
+        self.lootBag = nil
+    else
+        self.lootBag = entry.container
+    end
+end
+
+local KEY_ACTIONS = {
+    KEY_R = Panel.takeAll,
+    KEY_T = Panel.storeAll,
+    KEY_Q = Panel.stackNearby,
+    KEY_PERIOD = Panel.markLootBag,
+}
+
+local function actionFor(key)
+    for name, fn in pairs(KEY_ACTIONS) do
+        if Keyboard[name] == key then return fn end
+    end
+    return nil
+end
+
+function Panel:typing()
+    local box = self.searchBox
+    if not box or not box.isFocused then return false end
+    local ok, focused = pcall(box.isFocused, box)
+    return ok and focused == true
+end
+
+function Panel:consumesKey(key)
+    if self:typing() or self.amount then return false end
+    if key == Keyboard.KEY_A then return isCtrlKeyDown() end
+    return actionFor(key) ~= nil
+end
+
+function Panel:keyPressed(key)
+    if not self:consumesKey(key) then return false end
+    if key == Keyboard.KEY_A then
+        self:selectAll(self:sideUnderMouse() or "you")
+        return true
+    end
+    actionFor(key)(self)
+    return true
 end
 
 function Panel:moveItems(side, items, dest)
@@ -772,7 +849,8 @@ function Panel:clickRow(h, x, y)
     elseif isAltKeyDown and isAltKeyDown() then
         Moves.use(self.player, g.items[1])
     elseif isCtrlKeyDown() then
-        self:moveGroup(side, g, false)
+        self:startDrag(side, g, g.items, x, y)
+        self.drag.split = true
     elseif isShiftKeyDown() then
         self.pendingShift = { side = side, key = g.key, x = x, y = y }
     else
@@ -823,14 +901,9 @@ function Panel:onMouseDown(x, y)
         self.sortIndex = self.sortIndex % #Model.sortModes + 1
         self:rebuild(false)
     elseif h.kind == "takeAll" then
-        local focus = self.sides.near.focus
-        for _, entry in ipairs(self.sides.near.entries) do
-            if not entry.locked and (focus == nil or entry.container == focus) then Moves.takeAll(self.player, entry.container) end
-        end
-        self.lastRebuild = 0
+        self:takeAll()
     elseif h.kind == "storeAll" then
-        Moves.storeAll(self.player, self:destinationFor("you"))
-        self.lastRebuild = 0
+        self:storeAll()
     elseif h.kind == "row" then
         self:clickRow(h, x, y)
     elseif (h.kind == "gear" or h.kind == "hot") and h.data.item then
@@ -921,9 +994,17 @@ function Panel:onMouseUp(x, y)
     local d = self.drag
     self.drag = nil
     self.turning = nil
+    if d and d.split and not d.active then
+        self:moveGroup(d.side, d.group, false)
+        return true
+    end
     if not d or not d.active then return true end
     local target = self:dropTarget(x, y, d)
-    if target then self:drop(d, target) end
+    if target and d.split and target.container and #d.items > 1 then
+        self:openAmount(d.side, d.group, target.container)
+    elseif target then
+        self:drop(d, target)
+    end
     return true
 end
 
@@ -1000,19 +1081,11 @@ UI.registerTab({
     replacesInventory = true,
     create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player) end,
     layout = function(panel) panel:layout() end,
-    onShow = function(panel, args)
-        Panel.shown = panel
-        panel:onShow(args)
-    end,
+    onShow = function(panel, args) panel:onShow(args) end,
     onHide = function(panel)
-        if Panel.shown == panel then Panel.shown = nil end
         panel.drag, panel.lasso, panel.pendingLasso, panel.pendingShift = nil, nil, nil, nil
     end,
+    consumesKey = function(panel, key) return panel:consumesKey(key) end,
+    keyPressed = function(panel, key) return panel:keyPressed(key) end,
     refresh = function(panel) panel:refresh() end,
 })
-
-Events.OnKeyPressed.Add(function(key)
-    local panel = Panel.shown
-    if not panel or key ~= Keyboard.KEY_A or not isCtrlKeyDown() or not panel:getIsVisible() then return end
-    panel:selectAll(panel:sideUnderMouse() or "you")
-end)

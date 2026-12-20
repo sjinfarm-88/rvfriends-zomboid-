@@ -81,12 +81,7 @@ function Moves.takeAll(player, container)
     Moves.move(player, list, player:getInventory())
 end
 
-function Moves.storeAll(player, dest)
-    local actions = interface()
-    if actions and actions.storeAll then
-        guarded("put loose in", actions.storeAll, player, dest)
-        return
-    end
+function Moves.looseItems(player)
     local hotbar = getPlayerHotbar(player:getPlayerNum())
     local list = {}
     local items = player:getInventory():getItems()
@@ -97,7 +92,42 @@ function Moves.storeAll(player, dest)
             table.insert(list, item)
         end
     end
-    Moves.move(player, list, dest)
+    return list
+end
+
+function Moves.storeAll(player, dest)
+    local actions = interface()
+    if actions and actions.storeAll then
+        guarded("put loose in", actions.storeAll, player, dest)
+        return
+    end
+    Moves.move(player, Moves.looseItems(player), dest)
+end
+
+function Moves.stackInto(player, entries)
+    local homes = {}
+    for _, e in ipairs(entries) do
+        if not e.locked and not e.floor then
+            local items = e.container:getItems()
+            for i = 0, items:size() - 1 do
+                local t = items:get(i):getFullType()
+                homes[t] = homes[t] or e.container
+            end
+        end
+    end
+    local byHome, order = {}, {}
+    for _, item in ipairs(Moves.looseItems(player)) do
+        local home = homes[item:getFullType()]
+        if home then
+            if not byHome[home] then
+                byHome[home] = {}
+                table.insert(order, home)
+            end
+            table.insert(byHome[home], item)
+        end
+    end
+    for _, home in ipairs(order) do Moves.move(player, byHome[home], home) end
+    return #order
 end
 
 function Moves.use(player, item)

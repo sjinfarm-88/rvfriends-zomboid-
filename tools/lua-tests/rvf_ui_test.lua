@@ -43,6 +43,7 @@ function Base:isMouseOver() return true end
 function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1; if self.switchTo then G.window = self end end
 function Base:removeFromUIManager() end
 function Base:bringToTop() end
+function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:update() end
 for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
     Base[f] = function() end
@@ -64,7 +65,7 @@ function ISCollapsableWindow:render() end
 function ISCollapsableWindow:onMouseDown() return true end
 
 UIFont = { Small = "S", Medium = "M" }
-Keyboard = { KEY_TAB = 15, KEY_A = 30 }
+Keyboard = { KEY_TAB = 15, KEY_A = 30, KEY_ESCAPE = 1, KEY_R = 19, KEY_T = 20, KEY_Q = 16, KEY_PERIOD = 52, KEY_W = 17 }
 function getKeyName(k) return k == 15 and "Tab" or "?" end
 KeybindId = { TOGGLE_INVENTORY = "inv" }
 function getTexture(p) return { path = p } end
@@ -187,6 +188,8 @@ ViewpointUI = {
     Legacy = { active = false },
     Inventory = { Actions = {
         move = function(p, items, dest) moved[#moved + 1] = { n = #items, dest = dest } end,
+        takeAll = function(p, c) moved[#moved + 1] = { all = c } end,
+        storeAll = function(p, dest) moved[#moved + 1] = { store = dest } end,
         itemMenu = function() return { { label = "Inspect", run = function() end } } end,
     } },
     Hub = {
@@ -302,6 +305,7 @@ for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" a
 G.same(rowHit ~= nil, true, "the beans row is drawn")
 G.ctrl = true
 panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+panel:onMouseUp(rowHit.x + 60, rowHit.y + 2)
 G.ctrl = false
 G.same(#moved, 1, "Ctrl+click moves")
 G.same(moved[1].n, 2, "the whole stack")
@@ -424,13 +428,65 @@ panel:onMouseUp(G.mouseX, G.mouseY)
 
 local youList = panel.sides.you.listRect
 G.mouseX, G.mouseY = youList.x + 5, youList.y + 5
-panel:setVisible(true)
+G.same(inst.consumes[Keyboard.KEY_A], false, "A alone is left to the game")
 G.ctrl = true
-G.fire("OnKeyPressed", Keyboard.KEY_A)
+G.same(inst.consumes[Keyboard.KEY_A], true, "Ctrl+A is kept from the game on the hub")
+inst:keyPressed(Keyboard.KEY_A)
 G.ctrl = false
 G.same(panel:selectionCount("you"), #panel.sides.you.rows, "Ctrl+A picks every row in the column under the mouse")
 G.same(panel:selectionCount("near"), 0, "and drops the pick in the other column")
 panel.sides.you.selected = {}
+
+moved = {}
+G.same(inst.consumes[Keyboard.KEY_W], false, "movement keys still reach the game")
+inst:keyPressed(Keyboard.KEY_R)
+G.same(moved[1] and moved[1].all ~= nil, true, "R takes all")
+inst:keyPressed(Keyboard.KEY_T)
+G.same(moved[2] and moved[2].store ~= nil, true, "T puts loose items away")
+panel.searchBox.isFocused = function() return true end
+G.same(inst.consumes[Keyboard.KEY_R], false, "keys type into the search box while it has focus")
+panel.searchBox.isFocused = nil
+
+panel:prerender()
+local pouchRow
+for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchRow = h end end
+G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
+inst:keyPressed(Keyboard.KEY_PERIOD)
+G.same(panel.lootBag, pouch, ". over a bag makes it the loot bag")
+G.same(panel:destinationFor("near"), pouch, "what you take goes into it")
+G.drawn = ""
+panel:prerender()
+G.same(G.drawn:find("|loot bag", 1, true) ~= nil, true, "its title says loot bag")
+inst:keyPressed(Keyboard.KEY_PERIOD)
+G.same(panel:destinationFor("near"), main, ". again goes back to your main inventory")
+
+local loose = makeItem("Canned beans", "Base.CannedBeans", "Food")
+function loose:isEquipped() return false end
+function loose:isFavorite() return false end
+function loose:isHidden() return false end
+table.insert(main.list, loose)
+moved = {}
+local moves = RVFUI.Inventory.Moves
+local saveLoose = moves.looseItems
+moves.looseItems = function() return { loose } end
+inst:keyPressed(Keyboard.KEY_Q)
+moves.looseItems = saveLoose
+table.remove(main.list)
+G.same(moved[1] and moved[1].dest, fridge, "Q stacks loose items into the nearby container that already has that kind")
+
+moved = {}
+panel:prerender()
+for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
+if rowHit and #rowHit.data.group.items > 1 then
+    G.ctrl = true
+    panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
+    G.ctrl = false
+    G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
+    panel:onMouseMove(1, 1)
+    panel:onMouseUp(pouchRow.x + 2, pouchRow.y + 2)
+    G.same(panel.amount ~= nil and panel.amount.dest, pouch, "Ctrl+drag asks how many before it moves")
+    panel.amount = nil
+end
 G.drawn = ""
 panel:prerender()
 G.same(G.drawn:find("|Looking at Floor", 1, true) ~= nil, true, "a line says what you're looking at")
@@ -642,6 +698,9 @@ for _, h in ipairs(w.tabHits) do if h.id == "mapnotes" then mapTab = h end end
 G.same(mapTab ~= nil, true, "Map notes has a tab")
 w:onMouseDown(mapTab.x + 2, mapTab.y + 2)
 G.same(w.activeId, "mapnotes", "clicking a tab opens it")
+G.same(w:isKeyConsumed(Keyboard.KEY_ESCAPE), true, "Esc belongs to the window while it is open")
+w:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.same(RVFUI.windowOpen(), false, "and closes it")
 RVFUI.closeWindow()
 
 G.finish()

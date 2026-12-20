@@ -9,6 +9,9 @@
   - Rows show what matters without hovering: rounds in a magazine or gun, how full a bottle is, condition (marked low when nearly broken), broken, and books you haven't read
   - Hovering a weapon compares damage and range with the one in your hands; hovering clothing compares bite and scratch defence with what you wear there
   - While you drag, the hotbar slots the item fits light up green and the rest dim
+  - Speed keys with the mouse over the inventory: R takes all, T puts loose items away, Q stacks loose items into nearby containers that already hold the same kind, "." over one of your bags makes it the loot bag (what you take goes there; again to undo)
+  - Ctrl+drag a stack asks how many before it moves; Ctrl+click still moves the whole stack
+  - Esc closes the RVF window
 
 2026.12.19.12  RVF Body: 20 more implants, blood and organs, concussion, blackouts
   - Update before you play: the new implants are items, and a game without this update can't show them
