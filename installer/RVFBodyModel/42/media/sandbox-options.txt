@@ -1,0 +1,8 @@
+VERSION = 1,
+
+option RVFBodyModel.EveryoneAverage {
+    type = boolean,
+    default = true,
+    page = RVFBodyModel,
+    translation = RVFBodyModel_EveryoneAverage,
+}

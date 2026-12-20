@@ -66,8 +66,10 @@ def clothing_xml(p, side, look):
     lines = ['<?xml version="1.0" encoding="utf-8"?>', "<clothingItem>"]
     for who, tag in (("Bob", "m_MaleModel"), ("Kate", "m_FemaleModel")):
         lines.append("\t<%s>media\\models_X\\%s\\Clothes\\%s_%s.x</%s>" % (tag, folder, who, mesh, tag))
-    lines += ["\t<m_AltMaleModel></m_AltMaleModel>", "\t<m_AltFemaleModel></m_AltFemaleModel>",
-              "\t<m_GUID>%s</m_GUID>" % guid(xml_name(p, side, look)),
+    if not p.get("hat"):
+        for who, tag in (("Bob", "m_AltMaleModel"), ("Kate", "m_AltFemaleModel")):
+            lines.append("\t<%s>media\\models_X\\%s\\Clothes\\%s_%s_ALT.x</%s>" % (tag, folder, who, mesh, tag))
+    lines += ["\t<m_GUID>%s</m_GUID>" % guid(xml_name(p, side, look)),
               "\t<m_Static>%s</m_Static>" % ("true" if p["mesh"] == "Static" else "false"),
               "\t<m_AllowRandomHue>false</m_AllowRandomHue>", "\t<m_AllowRandomTint>false</m_AllowRandomTint>",
               "\t<m_AttachBone>%s</m_AttachBone>" % (fill(p["bone"], side) if p["mesh"] == "Static" else "")]
