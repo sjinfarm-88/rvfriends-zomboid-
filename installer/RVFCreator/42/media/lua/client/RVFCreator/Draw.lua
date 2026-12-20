@@ -7,6 +7,38 @@ C.Draw = D
 D.FONT_SMALL = UIFont.Small
 D.FONT_MEDIUM = UIFont.Medium
 D.FONT_LARGE = UIFont.Large
+D.S = 1
+D.BIG_SCREEN_H = 1300
+
+local FONT_SETS = {
+    small = { "Small", "Medium", "Large" },
+    medium = { "Medium", "Large", "Large" },
+    large = { "Large", "Large", "Large" },
+}
+
+function D.sizeName()
+    local theme = RVFUI and RVFUI.Theme
+    local name = theme and theme.sizeName and theme.sizeName()
+    if FONT_SETS[name] then return name end
+    return getCore():getScreenHeight() >= D.BIG_SCREEN_H and "medium" or "small"
+end
+
+local function fontOf(name)
+    return UIFont[name] or UIFont.Large
+end
+
+function D.setSize()
+    local set = FONT_SETS[D.sizeName()]
+    D.FONT_SMALL, D.FONT_MEDIUM, D.FONT_LARGE = fontOf(set[1]), fontOf(set[2]), fontOf(set[3])
+    D.S = math.max(1, D.height(D.FONT_SMALL) / math.max(1, D.height(UIFont.Small)))
+    for _, measure in ipairs(D.measures) do measure() end
+end
+
+D.measures = {}
+
+function D.px(n)
+    return math.floor(n * D.S + 0.5)
+end
 
 function D.height(font)
     return getTextManager():getFontHeight(font)
