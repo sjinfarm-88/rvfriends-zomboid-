@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fileGuidTable>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Base_M.xml</path>
+        <guid>3e9783ae-0fdd-54f5-aa5c-f9924cc27582</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_EyeL_M.xml</path>
+        <guid>660db7d7-6a84-5461-84bb-082f6d52cc02</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_EyeR_M.xml</path>
+        <guid>5c8dc606-f232-571a-ad40-a57d6fdaabee</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Brows_M.xml</path>
+        <guid>68b0a452-7fd6-52a1-9900-94811692d55f</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Base_F.xml</path>
+        <guid>4ac809d7-b2e3-52ff-90d9-6f7f588cf52d</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_EyeL_F.xml</path>
+        <guid>7a877260-f9dc-5e5a-9b6d-a5c5e94558e6</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_EyeR_F.xml</path>
+        <guid>b25c92db-f65e-56ec-95af-1b149799442c</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Brows_F.xml</path>
+        <guid>9b25155f-89ba-5e5b-aea8-d6942885562c</guid>
+    </files>
+</fileGuidTable>

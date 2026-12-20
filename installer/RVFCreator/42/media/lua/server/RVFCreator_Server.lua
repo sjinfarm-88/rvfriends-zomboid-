@@ -1,8 +1,10 @@
 require "RVFCreator/Kit"
 require "RVFCreator/Mirror"
+require "RVFCreator/FaceKit"
 
 local K = RVFCreator.Kit
 local Mi = RVFCreator.Mirror
+local FK = RVFCreator.FaceKit
 local again = {}
 local lastMirror = {}
 
@@ -87,6 +89,11 @@ local function lookChange(player, args)
         if type(args.body) ~= "string" or #args.body > 40 or not args.body:match("^[%w_]+$") then return nil, "body" end
         change.body = args.body
     end
+    if args.faceKit ~= nil then
+        local look = FK.clean(args.faceKit)
+        if not look then return nil, "kit" end
+        change.faceKit = look
+    end
     return change
 end
 
@@ -117,6 +124,7 @@ local function mirror(player, args)
                 muscleVisuals = data.muscleVisuals, bodyHairGrowth = data.bodyHairGrowthEnabled })
         end
     end
+    if change.faceKit and RVFCreator.ServerFaces then RVFCreator.ServerFaces.wear(player, change.faceKit) end
     if change.body and RVFBody and RVFBody.Server and RVFBody.Server.setLook then RVFBody.Server.setLook(player, { body = change.body }) end
     player:resetModel()
     sendHumanVisual(player)

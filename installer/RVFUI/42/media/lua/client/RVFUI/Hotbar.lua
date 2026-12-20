@@ -6,6 +6,7 @@ require "RVFUI/Theme"
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
+local function sz(v) return math.floor(v * Theme.scale() + 0.5) end
 if UI.Hotbar then return end
 
 local Bar = {}
@@ -96,10 +97,10 @@ local DRAG_START = 6
 local WARN_AT = 0.25
 
 function Panel:new(pn)
-    local o = ISUIElement.new(self, 0, 0, 10, SLOT + PAD * 2)
+    local o = ISUIElement.new(self, 0, 0, 10, sz(SLOT) + PAD * 2)
     o.pn = pn
     o.list = {}
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     o.shownUntil = 0
     o.signature = ""
     return o
@@ -127,6 +128,7 @@ function Panel:hidden(now)
 end
 
 function Panel:prerender()
+    self.fontH = Theme.fontHeight()
     local player = getSpecificPlayer(self.pn)
     if not player or player:isDead() then
         self.list, self.weapon = {}, nil
@@ -134,8 +136,8 @@ function Panel:prerender()
     end
     self.list = Bar.slots(self:hotbar(), player)
     self.weapon = Bar.weaponInfo(player:getPrimaryHandItem())
-    local w = PAD * 2 + #self.list * (SLOT + GAP) - GAP
-    if self.weapon then w = w + GAP + AMMO_W end
+    local w = PAD * 2 + #self.list * (sz(SLOT) + GAP) - GAP
+    if self.weapon then w = w + GAP + sz(AMMO_W) end
     if #self.list == 0 and not self.weapon then w = 0 end
     if self:hidden(getTimestampMs()) then w = 0 end
     self:setWidth(w)
@@ -144,10 +146,10 @@ function Panel:prerender()
 end
 
 function Panel:slotAt(x, y)
-    if y < PAD or y > PAD + SLOT then return nil end
-    local i = math.floor((x - PAD) / (SLOT + GAP)) + 1
+    if y < PAD or y > PAD + sz(SLOT) then return nil end
+    local i = math.floor((x - PAD) / (sz(SLOT) + GAP)) + 1
     local s = self.list[i]
-    if not s or x > PAD + (i - 1) * (SLOT + GAP) + SLOT then return nil end
+    if not s or x > PAD + (i - 1) * (sz(SLOT) + GAP) + sz(SLOT) then return nil end
     return s
 end
 
@@ -178,7 +180,7 @@ end
 function Panel:drawSlot(s, x, dragged, over)
     local a = self.alpha
     local c = s.inHand and C.select or C.row
-    self:drawRect(x, PAD, SLOT, SLOT, 0.95 * a, c.r, c.g, c.b)
+    self:drawRect(x, PAD, sz(SLOT), sz(SLOT), 0.95 * a, c.r, c.g, c.b)
     local edge
     if dragged and over then
         edge = self:fitting(s, dragged) and C.good or C.warn
@@ -189,23 +191,23 @@ function Panel:drawSlot(s, x, dragged, over)
     elseif s.condition and s.condition <= WARN_AT and UI.options.hotbarWarn then
         edge = C.warn
     end
-    if edge then self:drawRectBorder(x, PAD, SLOT, SLOT, a, edge.r, edge.g, edge.b) end
+    if edge then self:drawRectBorder(x, PAD, sz(SLOT), sz(SLOT), a, edge.r, edge.g, edge.b) end
     if self.drag and self.drag.active and self.drag.from == s.number then a = a * 0.35 end
     if s.item then
         local tex = s.item:getTex()
-        if tex then self:drawTextureScaledAspect(tex, x + 14, PAD + 10, SLOT - 28, SLOT - 28, a, 1, 1, 1) end
-        Theme.text(self, Theme.fit(s.name, SLOT - 8), x + 4, PAD + SLOT - self.fontH - 8, C.text, a)
+        if tex then self:drawTextureScaledAspect(tex, x + 14, PAD + 10, sz(SLOT) - 28, sz(SLOT) - 28, a, 1, 1, 1) end
+        Theme.text(self, Theme.fit(s.name, sz(SLOT) - 8), x + 4, PAD + sz(SLOT) - self.fontH - 8, C.text, a)
     else
-        Theme.text(self, Theme.fit(s.slotName, SLOT - 8), x + 4, PAD + SLOT / 2 - self.fontH / 2, C.faint, a)
+        Theme.text(self, Theme.fit(s.slotName, sz(SLOT) - 8), x + 4, PAD + sz(SLOT) / 2 - self.fontH / 2, C.faint, a)
     end
     Theme.text(self, s.key, x + 5, PAD + 2, s.inHand and C.accent or C.dim, a)
     if s.condition and s.condition < 1 then
-        self:meter(x + 4, PAD + SLOT - 6, SLOT - 8, s.condition, s.condition <= WARN_AT and C.warn or C.good)
+        self:meter(x + 4, PAD + sz(SLOT) - 6, sz(SLOT) - 8, s.condition, s.condition <= WARN_AT and C.warn or C.good)
     end
     if s.fill then
-        self:drawRect(x + SLOT - 6, PAD + 4, 3, SLOT - 14, 0.8 * a, C.faint.r, C.faint.g, C.faint.b)
-        local h = math.floor((SLOT - 14) * math.min(1, s.fill))
-        self:drawRect(x + SLOT - 6, PAD + 4 + SLOT - 14 - h, 3, h, a, C.water.r, C.water.g, C.water.b)
+        self:drawRect(x + sz(SLOT) - 6, PAD + 4, 3, sz(SLOT) - 14, 0.8 * a, C.faint.r, C.faint.g, C.faint.b)
+        local h = math.floor((sz(SLOT) - 14) * math.min(1, s.fill))
+        self:drawRect(x + sz(SLOT) - 6, PAD + 4 + sz(SLOT) - 14 - h, 3, h, a, C.water.r, C.water.g, C.water.b)
     end
 end
 
@@ -218,14 +220,14 @@ function Panel:render()
     local x = PAD
     for _, s in ipairs(self.list) do
         self:drawSlot(s, x, dragged, over == s)
-        x = x + SLOT + GAP
+        x = x + sz(SLOT) + GAP
     end
     local wpn = self.weapon
     if wpn then
-        self:drawRect(x, PAD, AMMO_W, SLOT, 0.95 * self.alpha, C.row.r, C.row.g, C.row.b)
-        Theme.text(self, wpn.rounds, x + 10, PAD + 8, wpn.jammed and C.warn or C.text, self.alpha, UIFont.Medium)
+        self:drawRect(x, PAD, sz(AMMO_W), sz(SLOT), 0.95 * self.alpha, C.row.r, C.row.g, C.row.b)
+        Theme.text(self, wpn.rounds, x + 10, PAD + 8, wpn.jammed and C.warn or C.text, self.alpha, Theme.titleFont())
         local line = wpn.jammed and "JAMMED" or (wpn.mode or "")
-        Theme.text(self, line, x + 10, PAD + SLOT - self.fontH - 6, wpn.jammed and C.warn or C.dim, self.alpha)
+        Theme.text(self, line, x + 10, PAD + sz(SLOT) - self.fontH - 6, wpn.jammed and C.warn or C.dim, self.alpha)
     end
     if self.drag and self.drag.active then
         local tex = self.drag.item:getTex()
