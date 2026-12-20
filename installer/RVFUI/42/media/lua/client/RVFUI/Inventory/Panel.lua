@@ -23,6 +23,7 @@ local REBUILD_MS = 500
 local BACKPACKS_MS = 1000
 local FIGURE_FROM_W = 980
 local TURN_STEP = 40
+local FIGURE_ASPECT = 0.5
 
 function Panel:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
@@ -42,15 +43,30 @@ function Panel:new(x, y, w, h, player)
     o.hotbarSlots = {}
     o.lastRebuild = 0
     o.lastBackpacks = 0
-    o.fontH = Theme.fontHeight(UIFont.Small)
+    o.fontH = Theme.fontHeight()
     o.rowH = math.max(o.fontH + 6, 22)
     return o
+end
+
+function Panel:fitFont()
+    local fh = Theme.fontHeight()
+    if fh == self.fontH then return end
+    self.fontH = fh
+    self.rowH = math.max(fh + 6, 22)
+    for _, side in ipairs(SIDES) do
+        if self.sides and self.sides[side] then self.sides[side].vis = nil end
+    end
+    if self.searchBox then
+        self.searchBox.font = Theme.font()
+        pcall(function() self.searchBox.javaObject:setFont(Theme.font()) end)
+        self:placeControls()
+    end
 end
 
 function Panel:ensureControls()
     if self.searchBox or not self.rvf then return end
     local box = ISTextEntryBox:new("", 0, 0, 200, self.fontH + 8)
-    box.font = UIFont.Small
+    box.font = Theme.font()
     box.onTextChange = function()
         self.search = box:getInternalText() or ""
         self:rebuild(false)
@@ -301,11 +317,11 @@ end
 
 function Panel:drawSide(side, x, y, w, bottom, withWeight)
     local s = self.sides[side]
-    Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.8)
+    Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.97)
     local ix, iw = x + PAD, w - PAD * 2
     local cy = y + PAD
-    local mh = Theme.fontHeight(UIFont.Medium)
-    Theme.text(self, s.title, ix, cy, C.text, 1, UIFont.Medium)
+    local mh = Theme.fontHeight(Theme.titleFont())
+    Theme.text(self, s.title, ix, cy, C.text, 1, Theme.titleFont())
     local used, cap = self.player:getInventoryWeight(), self.player:getMaxWeight()
     local right = withWeight and (weightText(used) .. " / " .. weightText(cap)) or (#s.entries .. (side == "near" and " containers" or " bags, all open"))
     Theme.textRight(self, right, ix + iw, cy + mh - self.fontH, C.dim)
@@ -674,7 +690,7 @@ function Panel:drawHotbar(x, y, w)
         return
     end
     local gap = 4
-    local sw = math.min(90, math.floor((w - gap * (n - 1)) / n))
+    local sw = math.min(math.floor(90 * Theme.scale()), math.floor((w - gap * (n - 1)) / n))
     local sh = self.fontH * 2 + 8
     for i, s in ipairs(self.hotbarSlots) do
         local sx = x + (i - 1) * (sw + gap)
@@ -691,11 +707,11 @@ function Panel:drawHotbar(x, y, w)
 end
 
 function Panel:drawFigure(x, y, w, bottom)
-    Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.8)
+    Theme.panel(self, Theme.tex.inner, x, y, w, bottom - y, 0.97)
     local ix, iw = x + PAD, w - PAD * 2
     local cy = y + PAD
-    local mh = Theme.fontHeight(UIFont.Medium)
-    Theme.text(self, "You", ix, cy, C.text, 1, UIFont.Medium)
+    local mh = Theme.fontHeight(Theme.titleFont())
+    Theme.text(self, "You", ix, cy, C.text, 1, Theme.titleFont())
     local used, cap = self.player:getInventoryWeight(), self.player:getMaxWeight()
     Theme.textRight(self, weightText(used) .. " / " .. weightText(cap), ix + iw, cy + mh - self.fontH, C.dim)
     cy = cy + mh + 4
@@ -703,7 +719,7 @@ function Panel:drawFigure(x, y, w, bottom)
     cy = cy + 12
     local hotH = self.fontH * 3 + 16
     local areaBottom = bottom - PAD - hotH
-    local slotW = math.min(110, math.floor(iw * 0.3))
+    local slotW = math.floor(math.min(110 * Theme.scale(), iw * 0.24))
     local slotH = self.fontH * 2 + 8
     local rows = { 0, 0 }
     for _, slot in ipairs(Gear.slots) do
@@ -716,7 +732,8 @@ function Panel:drawFigure(x, y, w, bottom)
     local ah = areaBottom - cy - self.fontH - 6
     self:hit("figure", ax, cy, aw, ah, nil)
     self:dropGlow(ax, cy, aw, ah)
-    self:placeAvatar(ax, cy, aw, ah)
+    local mh = math.min(ah, math.floor(aw / FIGURE_ASPECT))
+    self:placeAvatar(ax, cy + math.floor((ah - mh) / 2), aw, mh)
     Theme.text(self, Theme.fit("Drag to turn, drop clothing to wear it", aw), ax, areaBottom - self.fontH - 2, C.faint)
     self:drawHotbar(ix, areaBottom + 4, iw)
 end
@@ -755,6 +772,7 @@ function Panel:drawFooter(y)
 end
 
 function Panel:prerender()
+    self:fitFont()
     self.hits = {}
     self.hover = nil
     self.hoverGear = nil
@@ -764,7 +782,8 @@ function Panel:prerender()
     local footerH = self.fontH + 6
     local bottom = self.height - footerH
     if self:showsFigure() then
-        local figW = math.max(320, math.min(400, math.floor(self.width * 0.3)))
+        local sc = Theme.scale()
+        local figW = math.floor(math.max(340 * sc, math.min(620 * sc, self.width * 0.34)))
         local colW = math.floor((self.width - figW - PAD * 2) / 2)
         self:drawSide("near", 0, y, colW, bottom)
         self:drawFigure(colW + PAD, y, figW, bottom)
