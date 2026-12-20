@@ -1,3 +1,7 @@
+2026.12.19.10  Special rounds in gun kits, and Vorpally keeps them working
+  - Guns of Marz gun kits only ever held plain rounds, so hollow points, armour piercing, subsonic, steel core, flechette, birdshot or the incendiary 7.62x54R B-32 were never found. Now about one box in six of the plain rounds in a gun kit is a special load of the same calibre (our mod RVFMarz 1.2.0). Loose ammo boxes stay plain
+  - Vorpally Sauced set a perk gun's damage back to its plain-ammo value every time you equipped it, so a special round's bonus was lost until your next reload. It now stays
+  - Checked against the real Guns of Marz, Gunworks and Vorpally files outside the game and not played yet
 2026.12.19.9  RVF status bars, moodle cards, hotbar, minimap frame and a new inventory layout
   - The Tab inventory now shows your character in the middle (drag to turn it) with your gear around it: head, body, legs, feet, hands, back, waist and belt. Drop clothing on your character to wear it. Your hotbar slots sit under it, so drop an item on a slot to attach it
   - Every container nearby and every bag you carry is open at once, one under another, so you never click between bags. Click a title to fold it, drop a stack on a title or into its list to put it there
