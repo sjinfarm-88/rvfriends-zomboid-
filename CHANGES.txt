@@ -1,3 +1,10 @@
+2026.12.20.17  RVF Body: curved elven weapons, a look for each elven lineage, and quality grades
+  - The four elven weapons are redrawn after classic elven arms: a curved single-edged longsword with a hooked guard, a leaf-bladed shortsword with leaf guards, a curved long knife, and a crescent-bladed glaive on a leaf collar, all with etched vine work along the blade
+  - Each lineage forges its own look: high elves (and half-elves) silver and gold, wood elves bronze and green, dark elves blackened moonsteel and pale silver
+  - Forged elven weapons and moonsteel mail come out Rough, Common, Fine or Masterwork, set by the smith's skill, elven lore and tools; the grade changes damage, critical chance, protection and how fast it wears, and the piece remembers who made it
+  - A level 8 full elf can temper a Masterwork piece into a named Heirloom, the best grade
+  - Half-elves can now learn moonsteel mail (level 5; it was set above their top level)
+
 2026.12.20.15  The game's own M16 fires like Marz's M16A1, and the MAC-10 reloads like the TEC-9
   - Guns of Marz swaps the game's M16 for its own as guns spawn, but one already lying in a world, or one in a game where that swap is off, had no Gunworks fire rate, so it fired the game's way. It now copies the Guns of Marz M16A1's (our mod RVFMarz 1.2.1)
   - Guns of Marz left its MAC-10 without a reload animation, so it used the game's plain one. It now uses the TEC-9's grip-magazine reload
