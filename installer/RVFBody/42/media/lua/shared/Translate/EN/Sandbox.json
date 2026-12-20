@@ -11,5 +11,13 @@
   "Sandbox_RVFBody_LootAmount": "Implant loot amount",
   "Sandbox_RVFBody_LootAmount_tooltip": "Multiplies how often implants are found in hospitals, labs and army storage. 0 turns loot off.",
   "Sandbox_RVFBody_StartingImplants": "Implants at character creation",
-  "Sandbox_RVFBody_StartingImplants_tooltip": "Lets the character creator start a character with implants, within body capacity. Elves still can't take any."
+  "Sandbox_RVFBody_StartingImplants_tooltip": "Lets the character creator start a character with implants, within body capacity. Elves still can't take any.",
+  "Sandbox_RVFBody_FaultChance": "Faulty implant chance on failed surgery",
+  "Sandbox_RVFBody_FaultChance_tooltip": "Percent chance that a machine implant still goes in after a failed install, but with a fault (power leak, twitch or static). Crude parts can also be faulty.",
+  "Sandbox_RVFBody_WaterShorts": "Water shorts implants",
+  "Sandbox_RVFBody_WaterShorts_tooltip": "Soaked through, machine implants lose charge and can short out.",
+  "Sandbox_RVFBody_Blackouts": "Shock blackouts",
+  "Sandbox_RVFBody_Blackouts_tooltip": "With very low blood or after a huge hit, you black out: you fall and can't move while the screen goes dark.",
+  "Sandbox_RVFBody_BlackoutSeconds": "Blackout length (seconds)",
+  "Sandbox_RVFBody_BlackoutSeconds_tooltip": "How long a blackout lasts, in real seconds."
 }

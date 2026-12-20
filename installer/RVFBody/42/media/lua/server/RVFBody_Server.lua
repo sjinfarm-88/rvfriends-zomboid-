@@ -45,6 +45,8 @@ function S.record(p)
     end
     rec.seen = hours
     rec.heritage = B.heritageOf(p)
+    rec.organs = rec.organs or {}
+    rec.blood = rec.blood or { ml = B.BLOOD_FULL, type = B.rollBloodType(ZombRand(100)) }
     return rec
 end
 
@@ -142,10 +144,59 @@ local function applyTraits(p, rec, wanted)
     return changed
 end
 
+local lastCarry = {}
+
+local function applyCarry(p, fx)
+    local u = user(p)
+    local want = math.floor((fx.carry or 0) + 0.5)
+    local had = lastCarry[u] or 0
+    if want == had then return end
+    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
+    lastCarry[u] = want
+end
+
+function S.wornImplantItem(p, fullType)
+    local worn = p:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local it = worn:get(i):getItem()
+        if it and it:getFullType() == fullType then return it end
+    end
+end
+
+local function wear(p, fullType)
+    if S.wornImplantItem(p, fullType) then return end
+    local inv = p:getInventory()
+    local item = inv:getFirstTypeRecurse((fullType:gsub("^RVFBody%.", ""))) or inv:AddItem(fullType)
+    if not item then return end
+    if isServer() then sendAddItemToContainer(inv, item) end
+    p:setWornItem(item:getBodyLocation(), item)
+    if isServer() then sendClothing(p, item:getBodyLocation(), item) end
+end
+
+local function unwear(p, fullType)
+    local item = S.wornImplantItem(p, fullType)
+    if not item then return end
+    p:removeWornItem(item, false)
+    local inv = item:getContainer() or p:getInventory()
+    inv:Remove(item)
+    if isServer() then sendRemoveItemFromContainer(inv, item) end
+end
+
+local function applyWorn(p, rec)
+    for _, def in pairs(B.implants) do
+        if def.wornItem then
+            local entry = rec.slots[def.slot]
+            if entry and entry.item == def.item and B.isWorking(entry) then wear(p, def.wornItem) else unwear(p, def.wornItem) end
+        end
+    end
+end
+
 function S.refresh(p, rec)
     local fx, traits = B.collect(rec)
     applyStats(p, fx)
-    return applyTraits(p, rec, traits)
+    applyCarry(p, fx)
+    applyWorn(p, rec)
+    return applyTraits(p, rec, traits), fx
 end
 
 local SUN_LIMIT = 0.7
@@ -222,6 +273,267 @@ local function reverieTick(p, rec, st, bits)
     return false
 end
 
+function S.addPower(rec, amount)
+    local any = false
+    for _, entry in pairs(rec.slots) do
+        local def = B.implants[entry.item]
+        if B.needsPower(def) and (entry.power or 0) < 100 then
+            entry.power = clamp((entry.power or 0) + amount, 0, 100)
+            any = true
+        end
+    end
+    return any
+end
+
+local function sourceEntry(rec, source)
+    local entry = rec.slots.power
+    local def = entry and B.implants[entry.item]
+    if def and def.source == source and B.isWorking(entry) then
+        return entry, B.TIERS[B.tierOf(def, entry.tier)].eff
+    end
+end
+
+local WALK_RATE = 0.04
+local WALK_MAX = 1.5
+local PORT_RATE = 1.5
+local PORT_RANGE = 3
+local lastPos = {}
+
+function S.nearPower(p)
+    local v = p:getVehicle()
+    if v then return v:isEngineRunning() end
+    local cell, x, y, z = getCell(), math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
+    for dx = -PORT_RANGE, PORT_RANGE do
+        for dy = -PORT_RANGE, PORT_RANGE do
+            local sq = cell:getGridSquare(x + dx, y + dy, z)
+            local objs = sq and sq:getObjects()
+            for i = 0, (objs and objs:size() or 0) - 1 do
+                local o = objs:get(i)
+                if instanceof(o, "IsoGenerator") and o:isActivated() then return true end
+            end
+        end
+    end
+    return false
+end
+
+local function powerSources(p, rec)
+    local u = user(p)
+    local pos = lastPos[u]
+    lastPos[u] = { x = p:getX(), y = p:getY() }
+    local entry, eff = sourceEntry(rec, "walk")
+    if entry and pos and not p:getVehicle() then
+        local d = math.sqrt((p:getX() - pos.x) ^ 2 + (p:getY() - pos.y) ^ 2)
+        if d < 30 then return S.addPower(rec, math.min(WALK_MAX, d * WALK_RATE) * eff) end
+    end
+    entry, eff = sourceEntry(rec, "port")
+    if entry and S.nearPower(p) then return S.addPower(rec, PORT_RATE * eff) end
+    return false
+end
+
+local WET_LIMIT = 40
+local WET_DRAIN = 0.3
+
+local function wetDrain(p, rec)
+    if not B.sandboxOn("WaterShorts") or p:getStats():get(CharacterStat.WETNESS) < WET_LIMIT then return false end
+    local any = false
+    for _, entry in pairs(rec.slots) do
+        if B.needsPower(B.implants[entry.item]) and not entry.off and (entry.power or 0) > 0 then
+            entry.power = math.max(0, entry.power - WET_DRAIN)
+            any = true
+        end
+    end
+    return any
+end
+
+local healSeen = {}
+
+local function speedUp(p, fx)
+    local u = user(p)
+    local seen = healSeen[u] or {}
+    healSeen[u] = seen
+    local parts = p:getBodyDamage():getBodyParts()
+    for i = 0, parts:size() - 1 do
+        local part = parts:get(i)
+        local key = tostring(i)
+        local f, b = part:getFractureTime(), part:getBleedingTime()
+        local was = seen[key]
+        local nf, nb = f, b
+        if was then
+            if (fx.fractureHeal or 0) > 0 and f > 0 and was.f > f then nf = math.max(0, f - (was.f - f) * fx.fractureHeal) end
+            if (fx.clotting or 0) > 0 and b > 0 and was.b > b then nb = math.max(0, b - (was.b - b) * fx.clotting) end
+        end
+        if nf ~= f or nb ~= b then
+            part:setFractureTime(nf)
+            part:setBleedingTime(nb)
+            if nb <= 0 and b > 0 then part:setBleeding(false) end
+            if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+        end
+        seen[key] = { f = nf, b = nb }
+    end
+end
+
+local PAIN_CAP_BASE = 50
+
+local function capPain(p, fx)
+    local cap = PAIN_CAP_BASE * fx.painCapMul
+    local parts = p:getBodyDamage():getBodyParts()
+    for i = 0, parts:size() - 1 do
+        local part = parts:get(i)
+        if part:getAdditionalPain() > cap then
+            part:setAdditionalPain(cap)
+            if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+        end
+    end
+end
+
+local SECOND_HEART_AT = 15
+local SECOND_HEART_HEAL = 25
+local SECOND_HEART_POWER = 50
+
+function S.secondHeart(p, rec)
+    local entry = rec.slots.heart
+    local def = entry and B.implants[entry.item]
+    if not (def and def.effects and def.effects.secondHeart and B.isWorking(entry)) or entry.off then return false end
+    local bd = p:getBodyDamage()
+    if bd:getOverallBodyHealth() >= SECOND_HEART_AT or (entry.power or 0) < SECOND_HEART_POWER then return false end
+    local parts = bd:getBodyParts()
+    for i = 0, parts:size() - 1 do
+        local part = parts:get(i)
+        if part:getHealth() < 50 then part:AddHealth(SECOND_HEART_HEAL) end
+        if part:getBleedingTime() > 0 then part:setBleedingTime(part:getBleedingTime() / 2) end
+        if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+    end
+    bd:AddGeneralHealth(SECOND_HEART_HEAL)
+    entry.power = 0
+    S.tell(p, "UI_rvfbody_secondHeart", true)
+    S.save(user(p), rec)
+    return true
+end
+
+local function bodyTick(p, rec, fx)
+    local changed = powerSources(p, rec)
+    changed = wetDrain(p, rec) or changed
+    if (fx.fractureHeal or 0) > 0 or (fx.clotting or 0) > 0 then speedUp(p, fx) end
+    if fx.painCapMul and fx.painCapMul < 1 then capPain(p, fx) end
+    return S.secondHeart(p, rec) or changed
+end
+
+local BLEED_ML = 4
+local DEEP_BLEED_ML = 8
+local REFILL_ML = 2
+local REFILL_MAX_NEED = 0.6
+local ORGAN_HIT = 20
+local ORGAN_HIT_CHANCE = 50
+local HEAD_HIT = 15
+local HUGE_HIT = 40
+local CONCUSSION_HOURS = { 4, 8 }
+local BLACKOUT_COOLDOWN_HOURS = 0.5
+local ORGANS_OF = { Torso_Upper = { "heart", "lungs" }, Torso_Lower = { "liver", "kidneys", "stomach" } }
+local lastHealth = {}
+
+function S.blackout(p, rec)
+    if not B.sandboxOn("Blackouts") then return false end
+    local now = getGameTime():getWorldAgeHours()
+    if (rec.blackoutAt or -1) + BLACKOUT_COOLDOWN_HOURS > now then return false end
+    rec.blackoutAt = now
+    local secs = B.sandbox("BlackoutSeconds", 60)
+    if B.isSingle() then
+        if B.Client and B.Client.blackout then B.Client.blackout(p, secs) end
+    else
+        sendServerCommand(p, B.MODULE, "blackout", { secs = secs })
+    end
+    return true
+end
+
+function S.concuss(p, rec)
+    local hours = CONCUSSION_HOURS[1] + ZombRand(CONCUSSION_HOURS[2] - CONCUSSION_HOURS[1] + 1)
+    local brain = rec.slots.brain
+    if brain and brain.item == "RVFBody.NeuralRegulator" and B.isWorking(brain) then hours = hours / 2 end
+    rec.concussion = math.max(rec.concussion or 0, getGameTime():getWorldAgeHours() + hours)
+    S.tell(p, "UI_rvfbody_concussed", false)
+end
+
+local function bloodMinute(p, rec, fx, st, bits)
+    local b = rec.blood
+    local before = b.ml
+    local parts = p:getBodyDamage():getBodyParts()
+    local loss = 0
+    for i = 0, parts:size() - 1 do
+        local part = parts:get(i)
+        if part:bleeding() and not part:bandaged() then loss = loss + (part:isDeepWounded() and DEEP_BLEED_ML or BLEED_ML) end
+    end
+    if loss > 0 then
+        b.ml = math.max(0, b.ml - loss)
+    elseif b.ml < B.BLOOD_FULL and st:get(CharacterStat.HUNGER) < REFILL_MAX_NEED and st:get(CharacterStat.THIRST) < REFILL_MAX_NEED then
+        b.ml = math.min(B.BLOOD_FULL, b.ml + REFILL_ML * (1 + (fx.bloodRegen or 0)))
+    end
+    local pct = B.bloodPct(rec)
+    if pct < 0.85 then addStat(st, bits, "ENDURANCE", -0.001) end
+    if pct < 0.7 then addStat(st, bits, "FATIGUE", 0.001) end
+    if pct < 0.4 and ZombRand(100) < 25 or pct < 0.55 and ZombRand(100) < 5 then S.blackout(p, rec) end
+    return b.ml ~= before
+end
+
+local function hitMinute(p, rec)
+    local u = user(p)
+    local seen = lastHealth[u] or {}
+    lastHealth[u] = seen
+    local changed = false
+    for _, name in ipairs({ "Head", "Torso_Upper", "Torso_Lower" }) do
+        local part = p:getBodyDamage():getBodyPart(BodyPartType[name])
+        local h = part and part:getHealth() or 100
+        local drop = (seen[name] or h) - h
+        seen[name] = h
+        if drop >= HUGE_HIT and S.blackout(p, rec) then changed = true end
+        if name == "Head" and drop >= HEAD_HIT and not (part:bitten() or part:scratched() or part:isCut()) then
+            S.concuss(p, rec)
+            changed = true
+        elseif ORGANS_OF[name] and drop >= ORGAN_HIT and ZombRand(100) < ORGAN_HIT_CHANCE then
+            local list = ORGANS_OF[name]
+            local organ = list[ZombRand(#list) + 1]
+            local entry = rec.slots[organ]
+            if entry then
+                entry.cond = clamp((entry.cond or 100) - drop / 2, 0, 100)
+            else
+                rec.organs[organ] = clamp((rec.organs[organ] or 0) + drop, 0, 100)
+                S.tell(p, "UI_rvfbody_organHurt", false, getText("UI_rvfbody_slot_" .. organ))
+            end
+            changed = true
+        end
+    end
+    return changed
+end
+
+local function organMinute(rec, st, bits)
+    local o = rec.organs
+    if ((o.heart or 0) >= 50 and not rec.slots.heart) or ((o.lungs or 0) >= 50 and not rec.slots.lungs) then addStat(st, bits, "ENDURANCE", -0.002) end
+    if ((o.liver or 0) >= 50 and not rec.slots.liver) or ((o.kidneys or 0) >= 50 and not rec.slots.kidneys) then addStat(st, bits, "FOOD_SICKNESS", 0.3) end
+    if rec.concussion then
+        if rec.concussion <= getGameTime():getWorldAgeHours() then
+            rec.concussion = nil
+            return true
+        end
+        addStat(st, bits, "FATIGUE", 0.0015)
+        addStat(st, bits, "STRESS", 0.001)
+    end
+    return false
+end
+
+function S.healthMinute(p, rec, fx)
+    local st, bits = p:getStats(), {}
+    local changed = bloodMinute(p, rec, fx, st, bits)
+    changed = hitMinute(p, rec) or changed
+    changed = organMinute(rec, st, bits) or changed
+    syncStats(p, bits)
+    return changed
+end
+
+local function organHour(rec)
+    for organ, dmg in pairs(rec.organs) do
+        rec.organs[organ] = dmg > 1 and dmg - 1 or nil
+    end
+end
+
 local function everyMinute()
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
@@ -231,8 +543,25 @@ local function everyMinute()
         if drawback then drawback(p, st, bits) end
         local ended = reverieTick(p, rec, st, bits)
         syncStats(p, bits)
-        if S.refresh(p, rec) or ended or rec.reverie then S.save(user(p), rec) end
+        local changed, fx = S.refresh(p, rec)
+        if next(rec.slots) and bodyTick(p, rec, fx) then changed = true end
+        if S.healthMinute(p, rec, fx) then changed = true end
+        if changed or ended or rec.reverie then S.save(user(p), rec) end
     end
+end
+
+local CRASH_HIT = 10
+local CONCUSSING = { CARHITDAMAGE = true, FALLDOWN = true }
+
+local function onPlayerGetDamage(character, damageType, damage)
+    if not instanceof(character, "IsoPlayer") then return end
+    if CONCUSSING[damageType] and (damage or 0) >= CRASH_HIT then
+        local rec = S.record(character)
+        S.concuss(character, rec)
+        S.save(user(character), rec)
+    end
+    if character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
+    S.secondHeart(character, S.record(character))
 end
 
 function S.startReverie(p)
@@ -342,6 +671,59 @@ local function reject(p, rec, slotId, entry)
     S.tell(p, "UI_rvfbody_rejected", false, getItemNameFromFullType(entry.item))
 end
 
+local FAULT_CHANCE = 3
+local TWITCH_PAIN = 15
+local STATIC_RADIUS = 25
+local SHORT_WET = 70
+local SHORT_CHANCE = 10
+local SHORT_PAIN = 15
+
+local function faultHour(p, slotId, entry)
+    if not entry.fault or entry.fault == "leak" or ZombRand(FAULT_CHANCE) ~= 0 then return end
+    if entry.fault == "twitch" then
+        local part = B.bodyPartFor(p, slotId)
+        if part then
+            part:setAdditionalPain(part:getAdditionalPain() + TWITCH_PAIN)
+            if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+        end
+        local st, bits = p:getStats(), {}
+        addStat(st, bits, "ENDURANCE", -0.1)
+        syncStats(p, bits)
+    else
+        addSound(p, math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ()), STATIC_RADIUS, STATIC_RADIUS)
+    end
+    S.tell(p, "UI_rvfbody_faultAct_" .. entry.fault, false, getItemNameFromFullType(entry.item))
+end
+
+local function shortHour(p, slotId, entry)
+    if not B.needsPower(B.implants[entry.item]) or not B.sandboxOn("WaterShorts") then return end
+    if p:getStats():get(CharacterStat.WETNESS) < SHORT_WET or ZombRand(100) >= SHORT_CHANCE then return end
+    entry.power = 0
+    entry.cond = clamp((entry.cond or 100) - 10, 0, 100)
+    local part = B.bodyPartFor(p, slotId)
+    if part then
+        part:setAdditionalPain(part:getAdditionalPain() + SHORT_PAIN)
+        if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+    end
+    S.tell(p, "UI_rvfbody_shorted", false, getItemNameFromFullType(entry.item))
+end
+
+local METABOLIC_HUNGER = 0.03
+local METABOLIC_POWER = 6
+local METABOLIC_MAX_HUNGER = 0.6
+
+local function metabolicHour(p, rec)
+    local entry, eff = sourceEntry(rec, "food")
+    if not entry then return end
+    local st = p:getStats()
+    if st:get(CharacterStat.HUNGER) >= METABOLIC_MAX_HUNGER then return end
+    if S.addPower(rec, METABOLIC_POWER * eff) then
+        local bits = {}
+        addStat(st, bits, "HUNGER", METABOLIC_HUNGER)
+        syncStats(p, bits)
+    end
+end
+
 local function everyHour()
     local drainMul = B.sandbox("PowerDrain", 1)
     local speed = B.sandbox("GeneticsSpeed", 1)
@@ -355,9 +737,12 @@ local function everyHour()
             elseif def.kind == "cyber" then
                 if not entry.off then
                     local before = entry.power or 0
-                    entry.power = clamp(before - (def.drain or 1) * drainMul, 0, 100)
+                    local leak = entry.fault == "leak" and 2 or 1
+                    entry.power = clamp(before - (def.drain or 1) * drainMul * leak, 0, 100)
                     entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * B.TIERS[B.tierOf(def, entry.tier)].wear, 0, 100)
-                    if before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
+                    if B.needsPower(def) and before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
+                    faultHour(p, slotId, entry)
+                    shortHour(p, slotId, entry)
                 end
             elseif (entry.settle or 0) < 100 then
                 entry.hrs = (entry.hrs or 0) + 1
@@ -370,6 +755,8 @@ local function everyHour()
             end
         end
         if over > 0 then overloadHour(p, rec, over) end
+        metabolicHour(p, rec)
+        organHour(rec)
         addGenes(p, rec, speed)
         local h = B.heritages[rec.heritage]
         if h and h.drawback == "fading" then fadingHour(p, rec) end
@@ -392,12 +779,13 @@ function B.markTier(item, tier)
     item:setCustomName(true)
 end
 
-local function giveItem(character, fullType, cond, tier)
+local function giveItem(character, fullType, cond, tier, fault)
     local inv = character:getInventory()
     local item = inv:AddItem(fullType)
     if item then
         item:setCondition(math.floor(clamp(cond or 100, 0, 100)))
         if tier then B.markTier(item, tier) end
+        if fault then item:getModData()[B.FAULT_ITEM_KEY] = fault end
         if isServer() then sendAddItemToContainer(inv, item) end
     end
     return item
@@ -429,6 +817,9 @@ local function wound(patient, slotId, failed, sterile)
     if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
 end
 
+local CRUDE_FAULT_CHANCE = 25
+local FIX_FAULT_SKILL = 4
+
 function S.operate(surgeon, patient, item, slotId, mode)
     local tools = B.findTools(surgeon)
     if not tools.ok then return false end
@@ -448,20 +839,25 @@ function S.operate(surgeon, patient, item, slotId, mode)
     if mode == "install" then
         local cond = item:getCondition()
         local tier = B.itemTier(item)
+        local fault = item:getModData()[B.FAULT_ITEM_KEY]
         takeItem(surgeon, item)
-        if ok then
+        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40)
+        if ok or seatFaulty then
+            if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
+                fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
+            end
             rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
-                settle = def.kind == "bio" and 0 or nil, q = chance / 100, at = getGameTime():getWorldAgeHours() }
-            S.tell(patient, "UI_rvfbody_installed", true, getItemNameFromFullType(implantType))
+                settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
+            S.tell(patient, fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault, getItemNameFromFullType(implantType))
         else
-            if cond > 40 then giveItem(surgeon, implantType, cond - 40, tier) end
+            if cond > 40 then giveItem(surgeon, implantType, cond - 40, tier, fault) end
             S.tell(patient, "UI_rvfbody_failed", false, getItemNameFromFullType(implantType))
         end
     else
         local entry = rec.slots[slotId]
         rec.slots[slotId] = nil
         local cond = (entry.cond or 100) - (ok and 0 or 40)
-        if cond > 0 then giveItem(surgeon, implantType, cond, entry.tier) end
+        if cond > 0 then giveItem(surgeon, implantType, cond, entry.tier, entry.fault) end
         S.tell(patient, ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok, getItemNameFromFullType(implantType))
     end
     S.refresh(patient, rec)
@@ -481,7 +877,7 @@ function S.charge(p)
     local any = false
     for _, entry in pairs(rec.slots) do
         local def = B.implants[entry.item]
-        if def and def.kind == "cyber" and (entry.power or 0) < 100 then
+        if B.needsPower(def) and (entry.power or 0) < 100 then
             entry.power = clamp((entry.power or 0) + gain, 0, 100)
             any = true
         end
@@ -513,9 +909,11 @@ function S.repair(p, slotId)
     if not def or def.kind ~= "cyber" or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
     local gain = 15 + 5 * p:getPerkLevel(Perks.Electricity) + 2 * p:getPerkLevel(Perks.Doctor)
     entry.cond = clamp((entry.cond or 0) + gain, 0, 100)
+    local fixed = entry.fault and p:getPerkLevel(Perks.Electricity) >= FIX_FAULT_SKILL
+    if fixed then entry.fault = nil end
     kit:UseAndSync()
     addXp(p, Perks.Electricity, 5)
-    S.tell(p, "UI_rvfbody_repaired", true, getItemNameFromFullType(entry.item))
+    S.tell(p, fixed and "UI_rvfbody_faultFixed" or "UI_rvfbody_repaired", true, getItemNameFromFullType(entry.item))
     S.refresh(p, rec)
     S.save(user(p), rec)
     return true
@@ -527,6 +925,50 @@ function RVFBody_OnAntiRejection(item, character)
     rec.antiRej = getGameTime():getWorldAgeHours() + ANTI_REJECTION_HOURS
     S.tell(character, "UI_rvfbody_antiRejection", true)
     S.save(user(character), rec)
+end
+
+local DRAW_MIN_PCT = 0.8
+local REACTION_SICKNESS = 40
+
+function S.drawBlood(surgeon, patient, bag)
+    local rec = S.record(patient)
+    if not bag or bag:getType() ~= B.BLOOD_BAG_EMPTY_TYPE or B.bloodPct(rec) < DRAW_MIN_PCT then
+        S.tell(surgeon, "UI_rvfbody_cantDraw", false)
+        return false
+    end
+    rec.blood.ml = rec.blood.ml - B.BLOOD_BAG_ML
+    takeItem(surgeon, bag)
+    local inv = surgeon:getInventory()
+    local full = inv:AddItem(B.BLOOD_BAG_FULL_TYPE)
+    if full then
+        full:getModData().RVFBodyBloodType = rec.blood.type
+        full:setName(getItemNameFromFullType(B.BLOOD_BAG_FULL_TYPE) .. " (" .. rec.blood.type .. ")")
+        full:setCustomName(true)
+        if isServer() then sendAddItemToContainer(inv, full) end
+    end
+    addXp(surgeon, Perks.Doctor, 5)
+    S.tell(patient, "UI_rvfbody_bloodDrawn", true, rec.blood.type)
+    S.save(user(patient), rec)
+    return true
+end
+
+function S.transfuse(surgeon, patient, bag)
+    local donor = bag and bag:getFullType() == B.BLOOD_BAG_FULL_TYPE and bag:getModData().RVFBodyBloodType
+    if not donor then return false end
+    local rec = S.record(patient)
+    takeItem(surgeon, bag)
+    addXp(surgeon, Perks.Doctor, 5)
+    if B.canGiveBlood(donor, rec.blood.type) then
+        rec.blood.ml = math.min(B.BLOOD_FULL, rec.blood.ml + B.BLOOD_BAG_ML)
+        S.tell(patient, "UI_rvfbody_transfused", true, donor)
+    else
+        local st, bits = patient:getStats(), {}
+        addStat(st, bits, "FOOD_SICKNESS", REACTION_SICKNESS)
+        syncStats(patient, bits)
+        S.tell(patient, "UI_rvfbody_transfusionReaction", false, donor)
+    end
+    S.save(user(patient), rec)
+    return true
 end
 
 B.START_WINDOW_HOURS = 1
@@ -551,6 +993,20 @@ function S.grantStartingImplants(p, types)
     return done
 end
 
+B.LOOK_KEYS = { body = true, ears = true }
+
+function S.setLook(p, look)
+    if type(look) ~= "table" then return false end
+    local rec = S.record(p)
+    rec.look = rec.look or {}
+    for k in pairs(B.LOOK_KEYS) do
+        local v = look[k]
+        if type(v) == "string" and #v <= 40 and v:match("^[%w_]+$") then rec.look[k] = v end
+    end
+    S.save(user(p), rec)
+    return true
+end
+
 local function onClientCommand(module, command, p, args)
     if module ~= B.MODULE or not p then return end
     if command == "hello" then
@@ -564,6 +1020,8 @@ local function onClientCommand(module, command, p, args)
         S.startReverie(p)
     elseif command == "startImplants" and type(args) == "table" then
         S.grantStartingImplants(p, args.types)
+    elseif command == "look" then
+        S.setLook(p, args)
     elseif command == "toggle" and type(args) == "table" then
         S.toggle(p, tostring(args.slot))
     end
@@ -573,3 +1031,4 @@ Events.OnClientCommand.Add(onClientCommand)
 Events.EveryOneMinute.Add(everyMinute)
 Events.EveryTenMinutes.Add(everyTenMinutes)
 Events.EveryHours.Add(everyHour)
+Events.OnPlayerGetDamage.Add(onPlayerGetDamage)
