@@ -360,6 +360,7 @@ G.check(pr.visible == false, "the game's job screen stays hidden underneath")
 G.same(G.calls["mainSetVisibletrue"], 1, "the game's look screen is prepared once (outfit, Spongie's refresh)")
 G.check(main.visible == false, "the game's look screen stays hidden too")
 G.check(S.parent == MainScreen.instance, "RVF Creator sits on the main screen")
+G.check((G.calls["avatar"] or 0) >= 1, "the 3D figure gets the character as soon as it is made, or the game throws every frame")
 
 S:close()
 CharacterCreationProfession.setVisible(pr, true, { joypad = 1 })

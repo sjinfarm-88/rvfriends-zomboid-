@@ -58,6 +58,7 @@ function Screen:createChildren()
     self.avatar:setDirection(IsoDirections.S)
     self.avatar:setIsometric(false)
     self.avatar:setDoRandomExtAnimations(true)
+    self.avatar:setSurvivorDesc(MainScreen.instance.desc)
     local screen = self
     self.avatar.onMouseDown = function(_, x) screen.turning = x; return true end
     self.avatar.onMouseMove = function(_, dx) screen:turn(dx) end
@@ -263,7 +264,7 @@ function Screen:prerender()
     local prof = M.profession()
     local first, last = M.name()
     D.text(self, (first or "") .. " " .. (last or ""), stage.x + PAD * 2, stage.y + PAD, col.text, D.FONT_LARGE)
-    local sub = (heritage and heritage.name or "") .. (prof and ("  ·  " .. prof:getUIName()) or "")
+    local sub = (heritage and heritage.name or "") .. (prof and ("  -  " .. prof:getUIName()) or "")
     D.text(self, sub, stage.x + PAD * 2, stage.y + PAD + D.height(D.FONT_LARGE), heritage and heritage.id ~= "human" and col.elf or col.dim)
     D.textCentre(self, C.text("UI_RVFCreator_drag", "Drag to turn"), stage.x + stage.w / 2, stage.y + stage.h - 30, col.faint)
 

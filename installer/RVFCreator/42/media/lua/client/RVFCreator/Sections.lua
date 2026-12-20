@@ -465,7 +465,7 @@ function S.implants(screen)
     if not St.implantsOn() then return offNote(rows, "UI_RVFCreator_implantsOff", "Starting implants need RVF Body with its 'Implants at character creation' option on.") end
     local list = St.implants()
     if #list == 0 then return offNote(rows, "UI_RVFCreator_elfNoImplants", "Elves can't take implants or grafts. Pick Human or Half-elf to start with some.") end
-    table.insert(rows, note(string.format(C.text("UI_RVFCreator_capacity", "Body capacity used: %d of %d. Each implant costs its load in points, and only one fits each slot."),
+    table.insert(rows, note(C.text("UI_RVFCreator_capacity", "Body capacity used: %1 of %2. Each implant costs its load in points, and only one fits each slot.",
         St.implantCost(), St.capacity())))
     local slot
     for _, i in ipairs(list) do
@@ -558,8 +558,8 @@ end
 function S.pockets(screen)
     local rows = {}
     if not K.option("StartingPockets", true) then return offNote(rows, "UI_RVFCreator_pocketsOff", "Starting pocket contents are switched off in this world's sandbox options.") end
-    table.insert(rows, note(string.format(C.text("UI_RVFCreator_pocketsNote", "Small things you start with: %.2f of %.2f weight used. Each item can weigh up to %.2f. Search to add more."),
-        St.pocketWeight(), K.option("PocketWeight", 1.0), K.option("PocketItemWeight", 0.5))))
+    table.insert(rows, note(C.text("UI_RVFCreator_pocketsNote", "Small things you start with: %1 of %2 weight used. Each item can weigh up to %3. Search to add more.",
+        string.format("%.2f", St.pocketWeight()), string.format("%.2f", K.option("PocketWeight", 1.0)), string.format("%.2f", K.option("PocketItemWeight", 0.5)))))
     local chosen = St.pocketList()
     if #chosen > 0 then
         table.insert(rows, header(C.text("UI_RVFCreator_inPockets", "In your pockets")))
