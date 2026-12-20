@@ -93,6 +93,7 @@ module RVFBody
 
     craftRecipe RVF_SewElvenCloak
     {
+        OnCreate = RVFBody.onElvenSew,
         timedAction = SewingCloth,
         time = 300,
         xpAward = Tailoring:25,
