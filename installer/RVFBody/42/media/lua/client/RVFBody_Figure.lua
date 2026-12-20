@@ -1,4 +1,5 @@
 require "ISUI/ISPanel"
+require "ISUI/ISUI3DModel"
 require "RVFBody/Content"
 
 local B = RVFBody
@@ -10,18 +11,32 @@ local function tex(name)
     return TEX[name] or nil
 end
 
+local GL_SCALE = math.sqrt(2048)
+local FIT_UNITS = 1.08
+local BODY_MID = 0.49
+
 local PART_AT = {
-    Head = { 0.500, 0.061 }, Neck = { 0.500, 0.156 }, Torso_Upper = { 0.500, 0.264 }, Torso_Lower = { 0.500, 0.391 },
-    Groin = { 0.500, 0.479 }, UpperArm_L = { 0.733, 0.269 }, ForeArm_L = { 0.814, 0.372 }, Hand_L = { 0.847, 0.435 },
-    UpperLeg_L = { 0.655, 0.602 }, LowerLeg_L = { 0.718, 0.831 }, Foot_L = { 0.754, 0.977 }, UpperArm_R = { 0.267, 0.269 },
-    ForeArm_R = { 0.186, 0.372 }, Hand_R = { 0.153, 0.435 }, UpperLeg_R = { 0.345, 0.602 }, LowerLeg_R = { 0.282, 0.831 },
-    Foot_R = { 0.246, 0.977 },
+    Head = { 0, 0.885 }, Neck = { 0, 0.79 }, Torso_Upper = { 0, 0.70 }, Torso_Lower = { 0, 0.585 },
+    Groin = { 0, 0.49 }, UpperArm_L = { 0.112, 0.68 }, ForeArm_L = { 0.13, 0.56 }, Hand_L = { 0.145, 0.45 },
+    UpperLeg_L = { 0.055, 0.39 }, LowerLeg_L = { 0.05, 0.17 }, Foot_L = { 0.055, 0.035 }, UpperArm_R = { -0.112, 0.68 },
+    ForeArm_R = { -0.13, 0.56 }, Hand_R = { -0.145, 0.45 }, UpperLeg_R = { -0.055, 0.39 }, LowerLeg_R = { -0.05, 0.17 },
+    Foot_R = { -0.055, 0.035 },
 }
 local SLOT_AT = {
-    brain = { 0.500, 0.058 }, eyes = { 0.500, 0.082 }, ears = { 0.560, 0.088 }, heart = { 0.504, 0.300 },
-    lungs = { 0.422, 0.272 }, liver = { 0.453, 0.348 }, stomach = { 0.559, 0.352 }, kidneys = { 0.441, 0.372 },
-    spine = { 0.500, 0.320 }, skin = { 0.600, 0.410 }, skeleton = { 0.380, 0.300 }, blood = { 0.470, 0.240 },
-    power = { 0.530, 0.425 },
+    brain = { 0, 0.94 }, eyes = { 0, 0.905 }, ears = { 0.06, 0.89 }, heart = { 0.022, 0.695 },
+    lungs = { -0.035, 0.71 }, liver = { -0.03, 0.625 }, stomach = { 0.03, 0.62 }, kidneys = { -0.028, 0.575 },
+    spine = { 0, 0.65 }, skin = { 0.075, 0.585 }, skeleton = { -0.075, 0.66 }, blood = { -0.015, 0.765 },
+    power = { 0.03, 0.535 },
+}
+local JOINTS = {
+    head = { 0, 0.93 }, neck = { 0, 0.80 }, chest = { 0, 0.70 }, waist = { 0, 0.58 }, pelvis = { 0, 0.49 },
+    shL = { 0.10, 0.745 }, elL = { 0.125, 0.615 }, haL = { 0.14, 0.49 }, shR = { -0.10, 0.745 }, elR = { -0.125, 0.615 }, haR = { -0.14, 0.49 },
+    hipL = { 0.05, 0.485 }, knL = { 0.05, 0.275 }, ftL = { 0.05, 0.07 }, hipR = { -0.05, 0.485 }, knR = { -0.05, 0.275 }, ftR = { -0.05, 0.07 },
+}
+local BONES = {
+    { "head", "neck" }, { "neck", "chest" }, { "chest", "waist" }, { "waist", "pelvis" }, { "neck", "shL" }, { "shL", "elL" },
+    { "elL", "haL" }, { "neck", "shR" }, { "shR", "elR" }, { "elR", "haR" }, { "pelvis", "hipL" }, { "hipL", "knL" },
+    { "knL", "ftL" }, { "pelvis", "hipR" }, { "hipR", "knR" }, { "knR", "ftR" },
 }
 local SLOT_LAYERS = { skeleton = { bones = true, auto = true } }
 local LAYERS = { "auto", "skin", "bones", "organs" }
@@ -38,6 +53,26 @@ local CHECKS = {
 
 RVFBodyFigure = ISPanel:derive("RVFBodyFigure")
 
+local Model = ISUI3DModel:derive("RVFBodyFigureModel")
+
+function Model:new(owner)
+    local o = ISUI3DModel.new(self, 0, 0, 10, 10)
+    o.owner = owner
+    return o
+end
+
+local function relay(name)
+    Model[name] = function(self, x, y)
+        local owner = self.owner
+        return owner[name](owner, x + self:getX(), y + self:getY())
+    end
+end
+for _, name in ipairs({ "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMouseUp" }) do relay(name) end
+function Model:onMouseMove(dx, dy) return self.owner:onMouseMove(dx, dy) end
+function Model:onMouseMoveOutside() return true end
+function Model:onMouseUpOutside() return true end
+function Model:onMouseWheel(del) return self.owner:onMouseWheel(del) end
+
 function RVFBodyFigure:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
     o.player = player
@@ -47,6 +82,20 @@ function RVFBodyFigure:new(x, y, w, h, player)
     o.borderColor = { r = 0.3, g = 0.35, b = 0.34, a = 0.6 }
     o.markers = {}
     return o
+end
+
+function RVFBodyFigure:createChildren()
+    local ok, model = pcall(function()
+        local m = Model:new(self)
+        self:addChild(m)
+        m:setState("idle")
+        m:setDirection(IsoDirections.S)
+        m:setIsometric(false)
+        m:setDoRandomExtAnimations(false)
+        m:setCharacter(self.player)
+        return m
+    end)
+    if ok then self.model = model else print("[RVFBody] character view unavailable: " .. tostring(model)) end
 end
 
 local function partName(id)
@@ -106,32 +155,84 @@ end
 
 local BAR = 26
 
-function RVFBodyFigure:imageRect()
-    local avail = self.height - 12 - BAR
-    local h = avail * self.zoom
-    local w = h / 2
-    return (self.width - w) / 2 + self.panX, 6 + (avail - h) / 2 + self.panY, w, h
+function RVFBodyFigure:view()
+    local h = self.height - BAR
+    local ppu = h * self.zoom / FIT_UNITS
+    return self.width / 2, h / 2, ppu
 end
 
-function RVFBodyFigure:drawLayer(name, alpha, ix, iy, iw, ih)
-    local t = tex(name)
-    if t then self:drawTextureScaled(t, ix, iy, iw, ih, alpha, 1, 1, 1) end
+function RVFBodyFigure:toScreen(at)
+    local cx, cy, ppu = self:view()
+    return cx + (at[1] + self.panX) * ppu, cy - (at[2] - BODY_MID + self.panY) * ppu
+end
+
+function RVFBodyFigure:placeModel()
+    local m = self.model
+    if not m then return end
+    local h = self.height - BAR
+    if m.width ~= self.width or m.height ~= h then
+        m:setX(0)
+        m:setY(0)
+        m:setWidth(self.width)
+        m:setHeight(h)
+    end
+    local key = self.zoom .. "," .. self.panX .. "," .. self.panY
+    if self.modelKey == key then return end
+    self.modelKey = key
+    m:setZoom(25 - FIT_UNITS * GL_SCALE / (2 * self.zoom))
+    local yOff = self.panY - BODY_MID
+    if math.abs(yOff) < 0.0001 then yOff = 0.0001 end
+    m:setYOffset(yOff)
+    m:setXOffset(self.panX)
+    if m:getDirection() ~= IsoDirections.S then m:setDirection(IsoDirections.S) end
+end
+
+function RVFBodyFigure:prerender()
+    ISPanel.prerender(self)
+    self:placeModel()
+end
+
+function RVFBodyFigure:drawBones()
+    local c = COLOURS.bone
+    for _, b in ipairs(BONES) do
+        local x1, y1 = self:toScreen(JOINTS[b[1]])
+        local x2, y2 = self:toScreen(JOINTS[b[2]])
+        self:drawLine2(x1, y1, x2, y2, 0.75, c[1], c[2], c[3])
+    end
+    for _, at in pairs(JOINTS) do
+        local x, y = self:toScreen(at)
+        self:drawRect(x - 2, y - 2, 4, 4, 0.9, c[1], c[2], c[3])
+    end
+end
+
+function RVFBodyFigure:drawOrganRings(rec)
+    local glow = tex("Glow")
+    local _, _, ppu = self:view()
+    local r = math.max(8, ppu * 0.022)
+    for slotId, at in pairs(SLOT_AT) do
+        if not rec.slots[slotId] and not (rec.organs and rec.organs[slotId]) and glow then
+            local x, y = self:toScreen(at)
+            self:drawTextureScaled(glow, x - r, y - r, r * 2, r * 2, 0.35, 0.75, 0.75, 0.8)
+        end
+    end
 end
 
 function RVFBodyFigure:render()
     self:setStencilRect(0, 0, self.width, self.height)
     local rec = B.Client.get(self.player) or B.newRecord()
-    local ix, iy, iw, ih = self:imageRect()
     local inner = self.layer == "bones" or self.layer == "organs"
-    self:drawLayer("Skin", inner and 0.3 or 1, ix, iy, iw, ih)
-    if self.layer == "bones" then self:drawLayer("Bones", 1, ix, iy, iw, ih) end
-    if self.layer == "organs" then self:drawLayer("Organs", 1, ix, iy, iw, ih) end
+    if not self.model then
+        self:drawTextCentre(getText("UI_rvfbody_noModel"), self.width / 2, (self.height - BAR) / 2, 0.62, 0.60, 0.56, 1, FS)
+    end
+    if inner then self:drawRect(0, 0, self.width, self.height - BAR, 0.6, 0.03, 0.035, 0.04) end
+    if self.layer == "bones" then self:drawBones() end
+    if self.layer == "organs" then self:drawOrganRings(rec) end
     self.markers = {}
     local glow = tex("Glow")
     local pulse = 0.65 + 0.35 * math.sin(getTimestampMs() / 220)
     for _, m in ipairs(self:collect(rec, B.tocLimbs(self.player))) do
         if m.layers[self.layer] then
-            local mx, my = ix + m.at[1] * iw, iy + m.at[2] * ih
+            local mx, my = self:toScreen(m.at)
             local r = 14 + 6 * self.zoom
             local a = m.pulse and pulse or 0.85
             if glow then self:drawTextureScaled(glow, mx - r, my - r, r * 2, r * 2, a, m.colour[1], m.colour[2], m.colour[3]) end
@@ -209,13 +310,16 @@ function RVFBodyFigure:markerAt(x, y)
 end
 
 function RVFBodyFigure:onMouseWheel(del)
-    local old = self.zoom
-    self.zoom = math.max(1, math.min(3, self.zoom * (del < 0 and 1.15 or 1 / 1.15)))
-    local mx, my = self:getMouseX() - self.width / 2, self:getMouseY() - self.height / 2
-    local k = self.zoom / old
-    self.panX = mx - (mx - self.panX) * k
-    self.panY = my - (my - self.panY) * k
-    if self.zoom == 1 then self.panX, self.panY = 0, 0 end
+    local cx, cy, ppu = self:view()
+    local mx, my = self:getMouseX() - cx, self:getMouseY() - cy
+    local u, v = mx / ppu - self.panX, -my / ppu - self.panY
+    self.zoom = math.max(1, math.min(4, self.zoom * (del < 0 and 1.15 or 1 / 1.15)))
+    if self.zoom == 1 then
+        self.panX, self.panY = 0, 0
+    else
+        local _, _, ppu2 = self:view()
+        self.panX, self.panY = mx / ppu2 - u, -my / ppu2 - v
+    end
     return true
 end
 
@@ -229,7 +333,9 @@ function RVFBodyFigure:onMouseMove(dx, dy)
     if self.drag and isMouseButtonDown(0) then
         if math.abs(x - self.drag.x) + math.abs(y - self.drag.y) > 4 then self.drag.moved = true end
         if self.drag.moved and self.zoom > 1 then
-            self.panX, self.panY = self.drag.px + x - self.drag.x, self.drag.py + y - self.drag.y
+            local _, _, ppu = self:view()
+            self.panX = self.drag.px + (x - self.drag.x) / ppu
+            self.panY = self.drag.py - (y - self.drag.y) / ppu
         end
     end
     self.hover = self:markerAt(x, y)

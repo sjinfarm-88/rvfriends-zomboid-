@@ -12,10 +12,23 @@ UI.HUD = HUD
 
 local READ_MS = 500
 local MARGIN = 16
-local BAR_W = 330
-local CARD_W = 210
-local CARD_GAP = 6
-local MAX_CARDS = 10
+local ROW_W = 168
+local ROW_H = 34
+local ROW_GAP = 4
+local ICON = 28
+local DETAIL_W = 280
+local ICON_DIR = "media/ui/Moodles/48/"
+
+HUD.moodleIcons = {
+    BLEEDING = "Status_Bleeding", INJURED = "Status_InjuredMinor", PAIN = "Mood_Pained", THIRST = "Status_Thirst",
+    HUNGRY = "Status_Hunger", ENDURANCE = "Status_DifficultyBreathing", TIRED = "Mood_Sleepy",
+    HYPOTHERMIA = "Status_TemperatureLow", HYPERTHERMIA = "Status_TemperatureHot", SICK = "Mood_Nauseous",
+    PANIC = "Mood_Panicked", HEAVY_LOAD = "Status_HeavyLoad", DRUNK = "Mood_Drunk", STRESS = "Mood_Stressed",
+    UNHAPPY = "Mood_Sad", BORED = "Mood_Bored", WET = "Status_Wet", HAS_A_COLD = "Mood_Ill",
+    WINDCHILL = "Status_Windchill", UNCOMFORTABLE = "Mood_Discomfort", NOXIOUS_SMELL = "Mood_NoxiousSmell",
+    ANGRY = "Mood_Angry", CANT_SPRINT = "Status_MovementRestricted", ZOMBIE = "Mood_Zombified",
+    FOOD_EATEN = "Status_Hunger",
+}
 
 HUD.moodleNames = {
     "BLEEDING", "INJURED", "PAIN", "THIRST", "HUNGRY", "ENDURANCE", "TIRED", "HYPOTHERMIA",
@@ -23,35 +36,6 @@ HUD.moodleNames = {
     "HAS_A_COLD", "WINDCHILL", "UNCOMFORTABLE", "NOXIOUS_SMELL", "ANGRY", "CANT_SPRINT", "ZOMBIE",
     "FOOD_EATEN",
 }
-
-HUD.bars = {
-    { id = "health", title = "Health", color = { r = 0.44, g = 0.81, b = 0.40 } },
-    { id = "food", title = "Food", color = { r = 0.88, g = 0.64, b = 0.23 } },
-    { id = "water", title = "Water", color = { r = 0.35, g = 0.65, b = 0.90 } },
-    { id = "energy", title = "Energy", color = { r = 0.73, g = 0.55, b = 0.94 } },
-    { id = "stamina", title = "Stamina", color = { r = 0.80, g = 0.80, b = 0.75 } },
-    { id = "load", title = "Load", color = C.accent },
-}
-
-local function stat(player, name)
-    local ok, v = pcall(function() return player:getStats():get(CharacterStat[name]) end)
-    return ok and type(v) == "number" and v or 0
-end
-
-local function clamp(v) return math.max(0, math.min(1, v)) end
-
-function HUD.readBars(player)
-    local okH, health = pcall(function() return player:getBodyDamage():getHealth() end)
-    local weight, max = player:getInventoryWeight(), player:getMaxWeight()
-    return {
-        health = { fill = clamp((okH and health or 0) / 100), text = tostring(math.floor((okH and health or 0) + 0.5)) },
-        food = { fill = clamp(1 - stat(player, "HUNGER")) },
-        water = { fill = clamp(1 - stat(player, "THIRST")) },
-        energy = { fill = clamp(1 - stat(player, "FATIGUE")) },
-        stamina = { fill = clamp(stat(player, "ENDURANCE")) },
-        load = { fill = clamp(max > 0 and weight / max or 0), text = string.format("%.1f/%g", weight, max), warn = weight > max },
-    }
-end
 
 function HUD.clockText(hours, use24)
     local h = math.floor(hours) % 24
@@ -68,28 +52,35 @@ local function resolveMoodleTypes()
     moodleTypes = {}
     for _, name in ipairs(HUD.moodleNames) do
         local ok, t = pcall(function() return MoodleType[name] end)
-        if ok and t ~= nil then table.insert(moodleTypes, t) end
+        if ok and t ~= nil then table.insert(moodleTypes, { type = t, icon = ICON_DIR .. HUD.moodleIcons[name] .. ".png" }) end
     end
 end
 
-local function firstLine(text)
+function HUD.lines(text)
     text = tostring(text or ""):gsub("<br>", "\n"):gsub("<[^>]*>", "")
-    return text:match("^%s*([^\n]*)") or ""
+    local out = {}
+    for line in text:gmatch("[^\n]+") do
+        line = line:match("^%s*(.-)%s*$")
+        if line ~= "" then out[#out + 1] = line end
+    end
+    return out
+end
+
+local function card(level, good, title, desc, icon)
+    local lines = HUD.lines(desc)
+    return { level = level, good = good, title = title, text = lines[1] or "", lines = lines, icon = icon }
 end
 
 function HUD.readMoodles(player, pn)
     if not moodleTypes then resolveMoodleTypes() end
     local cards = {}
     local moodles = player:getMoodles()
-    for _, t in ipairs(moodleTypes) do
+    for _, m in ipairs(moodleTypes) do
+        local t = m.type
         local level = moodles:getMoodleLevel(t)
         if level and level > 0 then
-            table.insert(cards, {
-                level = level,
-                good = moodles:getGoodBadNeutral(t) == 1,
-                title = moodles:getMoodleDisplayString(t),
-                text = firstLine(moodles:getMoodleDescriptionString(t)),
-            })
+            table.insert(cards, card(level, moodles:getGoodBadNeutral(t) == 1, moodles:getMoodleDisplayString(t),
+                moodles:getMoodleDescriptionString(t), m.icon))
         end
     end
     local custom = MF and MF.MoodlesStorage and MF.MoodlesStorage[pn]
@@ -100,12 +91,8 @@ function HUD.readMoodles(player, pn)
             if okG and okL and gbn and gbn ~= 0 and level and level > 0 and not m.disable then
                 local okT, title = pcall(m.getTitle, m, gbn, level)
                 local okD, desc = pcall(m.getDescription, m, gbn, level)
-                table.insert(cards, {
-                    level = level,
-                    good = gbn == 1,
-                    title = okT and title or tostring(m.name),
-                    text = okD and firstLine(desc) or "",
-                })
+                local okP, pic = pcall(m.getPicture, m, gbn, level)
+                table.insert(cards, card(level, gbn == 1, okT and title or tostring(m.name), okD and desc or "", okP and pic or nil))
             end
         end
     end
@@ -143,7 +130,6 @@ function Panel:new(pn)
     local o = ISUIElement.new(self, MARGIN, MARGIN, getCore():getScreenWidth() - MARGIN * 2, 400)
     o.pn = pn
     o.nextRead = 0
-    o.bars = {}
     o.cards = {}
     o.fontH = Theme.fontHeight(UIFont.Small)
     return o
@@ -156,14 +142,10 @@ end
 function Panel:read()
     local player = getSpecificPlayer(self.pn)
     if not player or player:isDead() then
-        self.bars, self.cards = {}, {}
+        self.cards = {}
         return
     end
-    local options = UI.options
-    self.bars = options.hudBars and HUD.readBars(player) or {}
-    self.cards = options.hudMoodles and HUD.readMoodles(player, self.pn) or {}
-    local ok24, use24 = pcall(function() return getCore():getOptionClock24Hour() end)
-    self.clock = HUD.clockText(getGameTime():getTimeOfDay(), ok24 and use24)
+    self.cards = HUD.readMoodles(player, self.pn)
 end
 
 function Panel:prerender()
@@ -175,55 +157,71 @@ function Panel:prerender()
     end
 end
 
-function Panel:drawBars()
-    if not self.bars.health then return end
-    local rowH = self.fontH + 6
-    local h = 14 + rowH * (#HUD.bars + 1) + 6
-    Theme.panel(self, Theme.tex.inner, 0, 0, BAR_W, h, 0.92)
-    Theme.text(self, self.clock or "", 14, 10, C.text)
-    local y = 10 + rowH
-    for _, b in ipairs(HUD.bars) do
-        local v = self.bars[b.id]
-        local c = v.warn and C.warn or b.color
-        Theme.text(self, b.title, 14, y, C.dim)
-        local bx, bw = 96, BAR_W - 96 - 62
-        local by = y + math.floor((self.fontH - 8) / 2)
-        self:drawRect(bx, by, bw, 8, 0.9, 0.17, 0.16, 0.14)
-        self:drawRect(bx, by, math.floor(bw * v.fill + 0.5), 8, 1, c.r, c.g, c.b)
-        Theme.textRight(self, v.text or tostring(math.floor(v.fill * 100 + 0.5)), BAR_W - 14, y, C.text)
-        y = y + rowH
+local function iconTexture(icon)
+    if type(icon) == "string" then return Theme.texture(icon) end
+    return icon
+end
+
+function Panel:rowRect(i)
+    return self.width - ROW_W, (i - 1) * (ROW_H + ROW_GAP), ROW_W, ROW_H
+end
+
+function Panel:visibleCount()
+    local fits = math.floor((getCore():getScreenHeight() - MARGIN * 2) / (ROW_H + ROW_GAP))
+    return math.min(#self.cards, math.max(1, fits))
+end
+
+function Panel:hovered()
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for i = 1, self:visibleCount() do
+        local x, y, w, h = self:rowRect(i)
+        if mx >= x and mx < x + w and my >= y and my < y + h then return i end
     end
+end
+
+function Panel:drawRow(i, card)
+    local x, y, w, h = self:rowRect(i)
+    local c = card.good and C.good or C.warn
+    Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.9)
+    local ix, iy = x + 3, y + (h - ICON) / 2
+    self:drawRect(ix, iy, ICON, ICON, 0.25 + 0.15 * math.min(card.level, 4), c.r, c.g, c.b)
+    local tex = iconTexture(card.icon)
+    if tex then self:drawTextureScaled(tex, ix, iy, ICON, ICON, 1, 1, 1, 1) end
+    local tx = ix + ICON + 6
+    Theme.text(self, Theme.fit(card.title, x + w - tx - 6), tx, y + 3, C.text)
+    for p = 1, 4 do
+        local lit = p <= card.level
+        self:drawRect(tx + (p - 1) * 11, y + h - 9, 8, 4, lit and 1 or 0.6, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
+    end
+end
+
+function Panel:drawDetail(i, card)
+    local _, y = self:rowRect(i)
+    local lines = {}
+    for n = 1, math.min(#card.lines, 6) do lines[n] = Theme.fit(card.lines[n], DETAIL_W - 20) end
+    local h = 12 + self.fontH * (#lines + 1) + 4
+    local x = self.width - ROW_W - 6 - DETAIL_W
+    y = math.max(0, math.min(y, getCore():getScreenHeight() - MARGIN * 2 - h))
+    local c = card.good and C.good or C.warn
+    Theme.panel(self, Theme.tex.inner, x, y, DETAIL_W, h, 0.96)
+    self:drawRect(x, y, 3, h, 1, c.r, c.g, c.b)
+    Theme.text(self, card.title .. "  (level " .. card.level .. ")", x + 10, y + 6, C.text)
+    for n, line in ipairs(lines) do Theme.text(self, line, x + 10, y + 6 + self.fontH * n, C.dim) end
 end
 
 function Panel:drawCards()
-    local cardH = self.fontH * 2 + 14
-    local count = math.min(#self.cards, MAX_CARDS)
-    for i = 1, count do
-        local card = self.cards[i]
-        local col = (i - 1) % 2
-        local row = math.floor((i - 1) / 2)
-        local x = self.width - (col + 1) * (CARD_W + CARD_GAP)
-        local y = row * (cardH + CARD_GAP)
-        Theme.panel(self, Theme.tex.inner, x, y, CARD_W, cardH, 0.92)
-        local badge = card.good and C.good or C.warn
-        self:drawRect(x + 8, y + 7, cardH - 14, cardH - 14, 0.35, badge.r, badge.g, badge.b)
-        local level = tostring(card.level)
-        Theme.text(self, level, x + 8 + (cardH - 14 - Theme.textWidth(level)) / 2, y + (cardH - self.fontH) / 2, C.text)
-        local tx = x + cardH + 2
-        local tw = CARD_W - (tx - x) - 8
-        Theme.text(self, Theme.fit(card.title, tw), tx, y + 6, C.text)
-        Theme.text(self, Theme.fit(card.text, tw), tx, y + 6 + self.fontH, C.dim)
-    end
+    for i = 1, self:visibleCount() do self:drawRow(i, self.cards[i]) end
+    local h = self:hovered()
+    if h then self:drawDetail(h, self.cards[h]) end
 end
 
 function Panel:render()
-    self:drawBars()
     self:drawCards()
 end
 
 function HUD.ensure()
     if not getSpecificPlayer(0) then return end
-    local wanted = UI.options.hudBars or UI.options.hudMoodles
+    local wanted = UI.options.hudMoodles
     if wanted and not HUD.panel then
         HUD.panel = Panel:new(0)
         HUD.panel:initialise()
