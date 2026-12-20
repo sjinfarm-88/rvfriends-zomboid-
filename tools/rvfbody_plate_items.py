@@ -2,6 +2,8 @@ import re
 import uuid
 from pathlib import Path
 
+from rvfbody_tables import sorted_table
+
 MEDIA = Path(__file__).resolve().parent.parent / "installer/RVFBody/42/media"
 LOOKS = {"": "", "Wood": "_Wood", "Dark": "_Dark"}
 SIDES = {"Left": ("L", "Right"), "Right": ("R", "Left")}
@@ -148,7 +150,7 @@ def main():
     text = re.sub(r"\s*<files>\s*<path>media/clothing/clothingItems/RVFBody_Elven(?:Cuirass|Helm|Pauldron|Vambrace|Cuisse|Greave)[^<]*</path>\s*<guid>[^<]*</guid>\s*</files>", "", text)
     entries = "".join("    <files>\n        <path>media/clothing/clothingItems/%s.xml</path>\n        <guid>%s</guid>\n    </files>\n" % (n, guid(n)) for n in names)
     text = text.replace("</fileGuidTable>", entries + "</fileGuidTable>")
-    table.write_text(text)
+    table.write_text(sorted_table(text))
 
 
 main()

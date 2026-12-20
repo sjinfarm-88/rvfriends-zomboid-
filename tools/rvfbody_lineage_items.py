@@ -3,6 +3,8 @@ import sys
 import uuid
 from pathlib import Path
 
+from rvfbody_tables import sorted_table
+
 MEDIA = Path(__file__).resolve().parent.parent / "installer/RVFBody/42/media"
 SCRIPTS = MEDIA / "scripts"
 CLOTHING = ["ElvenMail", "ElvenCloak", "ElvenCloakHood", "ElvenRobe"]
@@ -58,7 +60,19 @@ def main():
     for name, g in guids:
         text = re.sub(r"\s*<files>\s*<path>media/clothing/clothingItems/%s.xml</path>\s*<guid>[^<]*</guid>\s*</files>" % name, "", text)
         text = text.replace("</fileGuidTable>", "    <files>\n        <path>media/clothing/clothingItems/%s.xml</path>\n        <guid>%s</guid>\n    </files>\n</fileGuidTable>" % (name, g))
-    table.write_text(text)
+    table.write_text(sorted_table(text))
+    write_heirloom_inputs(source)
+
+
+def write_heirloom_inputs(source):
+    """Every piece that can be forged with a grade can be tempered into an heirloom."""
+    plate = re.findall(r"^    item (Elven\w+)\n", (SCRIPTS / "rvfbody_elven_plate.txt").read_text(), re.M)
+    pieces = ["Elven%s%s" % (w, look) for look in [""] + LOOKS for w in WEAPONS]
+    pieces += ["ElvenMail%s" % look for look in [""] + LOOKS] + plate
+    line = "            item 1 [%s] mode:keep,\n" % ";".join("RVFBody." + p for p in pieces)
+    recipe = block(source, "craftRecipe", "RVF_TemperHeirloom")
+    first = re.search(r"            item 1 \[[^\]]*\] mode:keep,\n", recipe).group(0)
+    (SCRIPTS / "rvfbody_elven_arms.txt").write_text(source.replace(recipe, recipe.replace(first, line)))
 
 
 main()

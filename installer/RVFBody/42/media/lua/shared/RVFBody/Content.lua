@@ -95,10 +95,14 @@ B.ANTI_REJECTION_TYPE = "AntiRejectionPills"
 
 local COMMON_UNLOCKS = { { 3, "base:graceful" }, { 5, "base:inconspicuous" }, { 7, "base:eagleeyed" }, { 10, "base:fasthealer" } }
 
-local function unlockList(extra)
+local function unlockList(def)
+    local born = {}
+    for _, t in ipairs(def.gifts or {}) do born[t] = true end
     local list = {}
-    for _, u in ipairs(COMMON_UNLOCKS) do table.insert(list, u) end
-    for _, u in ipairs(extra or {}) do table.insert(list, u) end
+    for _, u in ipairs(COMMON_UNLOCKS) do
+        if not born[u[2]] then table.insert(list, u) end
+    end
+    for _, u in ipairs(def.extraUnlocks or {}) do table.insert(list, u) end
     table.sort(list, function(a, b) return a[1] < b[1] end)
     return list
 end
@@ -106,7 +110,7 @@ end
 local function registerElf(id, def)
     def.trait = "rvfbody:" .. id
     def.elven = true
-    def.unlocks = unlockList(def.extraUnlocks)
+    def.unlocks = unlockList(def)
     local strength = def.strength or 1
     def.capacity = { sight = 10 * strength, hearing = 10 * strength }
     def.atLevel = function(level, branchId)
@@ -146,7 +150,7 @@ registerElf("woodelf", {
 registerElf("darkelf", {
     cost = 6, gifts = { "base:keenhearing", "base:nightvision", "base:needslesssleep", "base:inconspicuous" },
     maxLevel = 10, noImplants = true, drawback = "sunsore", reverie = true,
-    extraUnlocks = { { 4, "base:nightowl" }, { 9, "base:burglar" } },
+    extraUnlocks = { { 4, "base:nightowl" }, { 5, "base:dextrous" }, { 9, "base:burglar" } },
     branches = {
         { id = "nightblade", xp = { SmallBlade = 2, Sneak = 2 } },
         { id = "duskwalker", xp = { Lightfoot = 2, Nimble = 2, Sprinting = 2 } },

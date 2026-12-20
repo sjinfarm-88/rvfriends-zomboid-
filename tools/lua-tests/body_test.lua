@@ -20,6 +20,13 @@ SandboxVars = { RVFBody = { SurgeryBonus = 0, GeneticsSpeed = 1, PowerDrain = 1,
 local traitObjs = {}
 ResourceLocation = { of = function(id) return id end }
 CharacterTrait = { get = function(id) traitObjs[id] = traitObjs[id] or { id = id }; return traitObjs[id] end }
+local EXCLUSIVE = { ["base:graceful"] = { "base:clumsy" }, ["base:dextrous"] = { "base:allthumbs" } }
+CharacterTraitDefinition = { getCharacterTraitDefinition = function(t)
+    local list = EXCLUSIVE[t.id] or {}
+    return { getMutuallyExclusiveTraits = function()
+        return { size = function() return #list end, get = function(_, i) return CharacterTrait.get(list[i + 1]) end }
+    end }
+end }
 CharacterStat = {}
 local MAX = { WETNESS = 100, UNHAPPINESS = 100, PANIC = 100, FOOD_SICKNESS = 100, POISON = 100, INTOXICATION = 100, PAIN = 100 }
 for _, n in ipairs({ "HUNGER", "THIRST", "PANIC", "ENDURANCE", "STRESS", "FOOD_SICKNESS", "POISON", "INTOXICATION", "PAIN", "FATIGUE", "UNHAPPINESS", "WETNESS" }) do
@@ -50,7 +57,8 @@ HaloTextHelper = { addGoodText = function(p, t) table.insert(said, "+" .. t) end
 function getItemNameFromFullType(t) return t end
 local xp = 0
 function addXp(p, perk, n) xp = xp + n end
-function getGameTime() return { getWorldAgeHours = function() return 100 end } end
+local dayMinutes = 90
+function getGameTime() return { getWorldAgeHours = function() return 100 end, getMinutesPerDay = function() return dayMinutes end } end
 function getNumActivePlayers() return 1 end
 
 local function part(name)
@@ -79,6 +87,8 @@ local function item(fullType, cond)
     function it:getCurrentUsesFloat() return self.uses end
     function it:getContainer() return nil end
     function it:getBodyLocation() return "ZedDmg" end
+    function it:getConditionMax() return self.condMax or 100 end
+    function it:getWorldItem() return nil end
     return it
 end
 local function makePlayer(nameStr, traits)
@@ -92,8 +102,13 @@ local function makePlayer(nameStr, traits)
     function p:setMaxWeightBase(v) self.maxW = v end
     function p:getVehicle() return self.vehicle end
     function p:setWornItem(loc, it) it.loc = loc; table.insert(self.worn, it) end
-    function p:removeWornItem(it) for i, x in ipairs(self.worn) do if x == it then table.remove(self.worn, i) return end end end
-    function p:isDead() return false end
+    function p:removeWornItem(it)
+        if it.loc == "ZedDmg" then return end
+        for i, x in ipairs(self.worn) do if x == it then table.remove(self.worn, i) return end end
+    end
+    function p:onWornItemsChanged() self.wornChanged = (self.wornChanged or 0) + 1 end
+    function p:resetModelNextFrame() end
+    function p:isDead() return self.dead == true end
     function p:getHoursSurvived() return self.hours end
     function p:hasTrait(t) return self.traits[t] == true end
     function p:getCharacterTraits() local s = self; return { add = function(_, t) s.traits[t] = true end, remove = function(_, t) s.traits[t] = nil end } end
@@ -102,7 +117,8 @@ local function makePlayer(nameStr, traits)
     function p:getY() return self.y end
     function p:getZ() return 0 end
     function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
-        getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end } end
+        getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end,
+        remove = function(_, it) for i, x in ipairs(w) do if x == it then table.remove(w, i) return end end end } end
     p.overall = 100
     p.recipes = {}
     function p:getKnownRecipes() local r = self.recipes; return { contains = function(_, id) return r[id] == true end } end
@@ -167,6 +183,17 @@ rec.genes.level = 2
 fire("EveryOneMinute")
 check(not P.traits[CharacterTrait.get("base:graceful")] and not rec.granted["base:graceful"], "Graceful taken back when no longer earned")
 check(P.traits[CharacterTrait.get("base:keenhearing")], "birth trait Keen Hearing never touched")
+
+local darkUnlocks = {}
+for _, u in ipairs(B.heritages.darkelf.unlocks) do darkUnlocks[u[2]] = u[1] end
+check(darkUnlocks["base:dextrous"] == 5 and not darkUnlocks["base:inconspicuous"], "dark elves earn Dextrous at level 5, not the Inconspicuous they are born with")
+local CL = makePlayer("cleo", { "rvfbody:highelf", "base:clumsy" })
+cur = CL
+local clumsy = B.Server.record(CL)
+clumsy.genes.level = 3
+fire("EveryOneMinute")
+check(not CL.traits[CharacterTrait.get("base:graceful")] and not clumsy.granted["base:graceful"], "a Clumsy elf is not also made Graceful")
+cur = P
 
 local S = B.Server
 check(not S.chooseBranch(P, "bladesinger"), "no path before level 5")
@@ -237,8 +264,13 @@ check(rec.heritage == "human", "no elf trait gives human heritage")
 table.insert(H.inv, item("Base.Scalpel")); table.insert(H.inv, item("Base.SutureNeedle")); table.insert(H.inv, item("Base.AlcoholWipes"))
 local t = B.findTools(H)
 check(t.ok and t.sterile, "tools found")
-check(B.chance(H, H, "heart", "RVFBody.SyntheticHeart", t) == 38, "self heart chance 35+18+5-20 = 38")
-check(B.chance(H, H, "ears", "RVFBody.ElvenEarGraft", t) == 58, "elven graft on own ears 35+18+5 = 58")
+check(B.chance(H, H, "heart", "RVFBody.SyntheticHeart", t) == 33, "self heart chance 30+18+5-20 = 33")
+check(B.chance(H, H, "ears", "RVFBody.ElvenEarGraft", t) == 53, "elven graft on own ears 30+18+5 = 53")
+table.insert(H.inv, item("Base.FM_SurgKitBasic"))
+check(B.chance(H, H, "ears", "RVFBody.ElvenEarGraft", B.findTools(H)) == 58, "basic surgery kit adds 5")
+table.insert(H.inv, 1, item("Base.FM_SurgKitField"))
+check(B.chance(H, H, "ears", "RVFBody.ElvenEarGraft", B.findTools(H)) == 63, "field surgery kit adds 10 and wins over the basic kit")
+table.remove(H.inv, 1); table.remove(H.inv)
 check(B.canInstall(rec, "RVFBody.ElvenEarGraft"), "humans can take the elven ear graft")
 
 local heart = item("RVFBody.SyntheticHeart", 90); table.insert(H.inv, heart)
@@ -467,8 +499,10 @@ check(B.Server.wornImplantItem(K, "RVFBody.SubdermalPlating") == nil and #K.worn
 check(B.Server.setLook(K, { body = "F_ElfSlender", ears = "bad value!", hair = "x" }) and kr.look.body == "F_ElfSlender" and kr.look.ears == nil and kr.look.hair == nil, "look: body id stored, bad values and unknown keys ignored")
 check(B.Server.setLook(K, { skin = "RVFBodyModel/F_DarkElf1" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1" and kr.look.body == "F_ElfSlender", "look: a skin id with one folder is stored beside the body")
 check(B.Server.setLook(K, { skin = "../x/y" }) and kr.look.skin == "RVFBodyModel/F_DarkElf1", "look: a skin path that climbs folders is ignored")
-check(B.Server.setLook(K, { height = "106" }) and kr.look.height == "106" and kr.look.body == "F_ElfSlender", "look: a height percent is stored beside the body")
-check(B.Server.setLook(K, { height = "1.06" }) and B.Server.setLook(K, { height = "1060" }) and kr.look.height == "106", "look: a height that is not a 2 or 3 digit percent is ignored")
+check(B.Server.setLook(K, { height = "103" }) and kr.look.height == "103" and kr.look.body == "F_ElfSlender", "look: a height percent is stored beside the body")
+check(B.Server.setLook(K, { height = "1.06" }) and B.Server.setLook(K, { height = "1060" }) and kr.look.height == "103", "look: a height that is not a 2 or 3 digit percent is ignored")
+check(B.Server.setLook(K, { height = "125" }) and kr.look.height == "105", "look: a height past the lineage's range is pulled back inside it (human 95 to 105)")
+check(B.Server.setLook(P, { height = "100" }) and B.Server.record(P).look.height == "103", "look: a high elf is at least 103")
 
 
 local G = makePlayer("gil", {})
@@ -480,6 +514,17 @@ fire("EveryOneMinute")
 G.parts.Torso_Lower.bleedOn = true
 fire("EveryOneMinute")
 check(gr.blood.ml == 4996, "one bleeding wound loses 4 ml a minute")
+dayMinutes = 45
+fire("EveryOneMinute")
+check(gr.blood.ml == 4994, "with 45 minute days a game minute is half as long, so the wound (which bleeds on real time) loses half")
+gr.organs.liver, G.stats.FOOD_SICKNESS = 60, 0
+fire("EveryOneMinute")
+local halfDay = G.stats.FOOD_SICKNESS
+dayMinutes = 90
+G.stats.FOOD_SICKNESS = 0
+fire("EveryOneMinute")
+check(math.abs(halfDay - 0.15) < 1e-9 and math.abs(G.stats.FOOD_SICKNESS - 0.3) < 1e-9, "a bruised liver's sickness follows real time like the game's own recovery (0.15 at 45 minute days, 0.3 at 90)")
+gr.organs.liver, gr.blood.ml = nil, 4996
 G.parts.Torso_Lower.deep = true
 fire("EveryOneMinute")
 check(gr.blood.ml == 4988, "a deep wound loses 8 ml a minute")
@@ -571,7 +616,7 @@ gr.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, power = 5, tier 
 local lv = B.Moodles.levels(G, gr)
 check(lv.RVFBloodLoss == 4 and lv.RVFConcussion == 2 and lv.RVFLowPower == 2 and lv.RVFOverload == 0 and lv.RVFRejection == 0, "moodle levels: bleeding out, concussion, low power")
 
-check(Fletcher.woods.mallorn and Fletcher.woods.ironbark and Fletcher.techs.elven_eye and Fletcher.techs.elven_hush, "elven woods and techniques registered with Fletcher")
+check(Fletcher.woods.sunbark and Fletcher.woods.ironbark and Fletcher.techs.elven_eye and Fletcher.techs.elven_hush, "elven woods and techniques registered with Fletcher")
 local function elf(name, heritage, level)
     local e = makePlayer(name, heritage == "human" and {} or { "rvfbody:" .. heritage })
     local r = B.Server.record(e)
@@ -599,10 +644,10 @@ local stave = item("Fletcher.LongbowStave"); stave.id = 7; table.insert(W.inv, s
 local stick = item("Base.LongStick"); stick.id = 8; table.insert(W.inv, stick)
 cur = W
 check(B.Server.singStave(W, 7, "ironbark") and stave.md.fl_wood == "ironbark", "a wood elf sings a stave into ironbark")
-check(not B.Server.singStave(W, 8, "mallorn"), "only bow staves can be sung")
+check(not B.Server.singStave(W, 8, "sunbark"), "only bow staves can be sung")
 local stave2 = item("Fletcher.BowStave"); stave2.id = 9; table.insert(E1.inv, stave2)
 cur = E1
-check(not B.Server.singStave(E1, 9, "ironbark") and B.Server.singStave(E1, 9, "mallorn"), "a high elf sings mallorn, not ironbark")
+check(not B.Server.singStave(E1, 9, "ironbark") and B.Server.singStave(E1, 9, "sunbark"), "a high elf sings sunbark, not ironbark")
 
 require "RVFBody/Forge"
 check(B.gradeFor(0).id == "rough" and B.gradeFor(13).id == "rough" and B.gradeFor(14).id == "common" and B.gradeFor(46).id == "fine" and B.gradeFor(200).id == "masterwork", "grades rise with the score and never roll heirloom")
@@ -629,8 +674,7 @@ local sw = weapon("RVFBody.ElvenLongsword", 31)
 B.setGrade(sw, "masterwork", "Ari Moon")
 check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Grade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
 sw.crit, sw.clc = 25, 35
-B.applyGrade(sw)
-check(sw.crit == 25, "a grade is applied once per session per item")
+check(B.applyGrade(sw) and sw.crit == 30 and sw.clc == 53 and not B.applyGrade(sw), "a piece whose stats came back from its script gets its grade again, and only when they differ")
 B.applyGrade(sw, true)
 check(sw.crit == 30 and sw.clc == 53 and math.abs(sw.max - 3.48) < 1e-9, "re-applying uses the saved base stats, so it never stacks")
 check(B.isMasterworkPiece(sw) and B.isMasterworkPiece(item("Base.Charcoal")) and not B.isMasterworkPiece(weapon("RVFBody.ElvenDagger", 32)), "only masterwork pieces can be tempered")
@@ -775,7 +819,7 @@ for _, name in ipairs({ "RVFBody_ElvenCloak", "RVFBody_ElvenCloakHoodDark", "RVF
 end
 
 local order = { "SHIRT", "PANTS", "SWEATER", "PANTS_EXTRA", "JACKET", "CUIRASS", "ZED_DMG" }
-local exclusive, altModel = {}, {}
+local exclusive, altModel, hidden = {}, {}, {}
 local function at(loc) for i, l in ipairs(order) do if l == loc then return i - 1 end end return -1 end
 local fakeGroup = {
     getOrCreateLocation = function(_, loc) if at(loc) < 0 then table.insert(order, loc) end end,
@@ -786,6 +830,7 @@ local fakeGroup = {
     end,
     setExclusive = function(_, a, b) exclusive[a .. ">" .. b] = true end,
     setAltModel = function(_, over, target) altModel[over .. ">" .. target] = true end,
+    setHideModel = function(_, over, target) hidden[over .. ">" .. target] = true end,
 }
 local savedLocations, savedRequire = ItemBodyLocation, require
 ItemBodyLocation = setmetatable({ get = function(id) return id end }, { __index = function(_, k) return k end })
@@ -793,10 +838,15 @@ BodyLocations = { getGroup = function() return fakeGroup end }
 function require(name) if name ~= "NPCs/BodyLocations" then return savedRequire(name) end end
 dofile(ROOT .. "/media/lua/shared/NPCs/RVFBody_BodyLocations.lua")
 ItemBodyLocation, require = savedLocations, savedRequire
-check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:robe",
-    "mail is layered over shirts, trousers and sweaters and under jackets; cloak and robe go on top (" .. table.concat(order, " ") .. ")")
+check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood rvfbody:robe",
+    "mail is layered over shirts, trousers and sweaters and under jackets; cloak, raised hood and robe go on top (" .. table.concat(order, " ") .. ")")
 check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
     "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
+check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
+check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
+    "the raised hood hides hats, helmets and shoulder plates under it without taking them off")
+check(altModel["CUIRASS>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
+    "over plate both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
@@ -847,6 +897,168 @@ for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfb
     end
     check(bare == nil, f .. ": recipe inputs name items in brackets (42.23 refuses a bare Module.Item there)" .. (bare and (": " .. bare) or ""))
 end
+
+function getPlayer() return nil end
+local DY = makePlayer("dee", {})
+cur = DY
+local dyr = B.Server.record(DY)
+dyr.slots.spine = { item = "RVFBody.LoadSpine", cond = 100, tier = "medical", power = 100 }
+fire("EveryOneMinute")
+local DY2 = makePlayer("dee", {})
+DY2.hours = DY.hours
+cur = DY2
+fire("EveryOneMinute")
+check(DY.maxW == 11 and DY2.maxW == 11, "relog: the new player object gets the load spine's carry bonus again")
+B.Server.toggle(DY2, "spine")
+check(DY2.maxW == 8, "relog: switching the spine off afterwards returns to 8, not 5")
+DY2.dead = true
+fire("EveryOneMinute")
+local DY3 = makePlayer("dee", {})
+DY3.hours = 0.1
+cur = DY3
+fire("EveryOneMinute")
+check(DY3.maxW == 8 and B.Server.record(DY3).slots.spine == nil, "a death in the first minutes: the next character starts with no implants and carry 8")
+
+local LE = makePlayer("lee", {})
+LE.hours = 0.2
+cur = LE
+local ler = B.Server.record(LE)
+ler.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, tier = "medical", power = 100 }
+ler.started = true
+fire("OnCharacterDeath", LE)
+local LE2 = makePlayer("lee", {})
+LE2.hours = 0
+cur = LE2
+local le2 = B.Server.record(LE2)
+check(le2.slots.heart == nil and not le2.started, "the death event gives the next character a fresh record, however early the death")
+
+local NPC = makePlayer("npc", {})
+fire("OnPlayerGetDamage", NPC, "CARHITDAMAGE", 60)
+check(ModData.get(B.key("npc")) == nil, "a player object from another mod that is not a real player gets no body record")
+cur = makePlayer("rider", {})
+fire("OnPlayerGetDamage", cur, "CARCRASHDAMAGE", 60)
+check(ModData.get(B.key("rider")).concussion ~= nil, "a crash while riding concusses like being hit by a car")
+
+local reload = plate("RVFBody.ElvenMail", 77)
+B.setGrade(reload, "masterwork", "Ari")
+local again = plate("RVFBody.ElvenMail", 77)
+again.md = reload.md
+check(B.applyGrade(again) and again.bite == reload.bite and again.clc == reload.clc, "an item loaded again (same id, script stats) gets its grade back")
+
+local SV = makePlayer("sv", {})
+cur = SV
+local svr = B.Server.record(SV)
+svr.slots.skin = { item = "RVFBody.SubdermalArmour", cond = 100, tier = "medical", power = 100 }
+local clothingSent, synced = {}, {}
+function isServer() return true end
+function getOnlinePlayers() return { size = function() return 1 end, get = function() return SV end } end
+ModData.transmit = function() end
+function sendClothing(p, loc, it) table.insert(clothingSent, it == nil and "none" or it.ft) end
+function syncItemFields(p, it) table.insert(synced, it.ft) end
+function syncPlayerStats() end
+function sendSyncPlayerFields() end
+sent = {}
+fire("EveryOneMinute")
+local plating = B.Server.wornImplantItem(SV, "RVFBody.SubdermalPlating")
+plating.cond = 3
+fire("EveryOneMinute")
+check(plating.cond == 100 and synced[1] == "RVFBody.SubdermalPlating", "server: worn plating is mended every minute and sent, so it never wears through")
+svr.slots.skin = nil
+fire("EveryOneMinute")
+check(#SV.worn == 0 and clothingSent[#clothingSent] == "none" and sent[#sent] == "-RVFBody.SubdermalPlating",
+    "server: plating comes off its many-item slot (removeWornItem does nothing there) and the change is sent")
+
+loaded["TimedActions/ISBaseTimedAction"] = true
+ISBaseTimedAction = { derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end,
+    new = function(cls, character) return setmetatable({ character = character }, { __index = cls }) end }
+require "TimedActions/RVFBodySurgery"
+local now, online, toClient = 0, {}, {}
+function getTimestampMs() return now end
+function getPlayerByOnlineID(id) return online[id] end
+function sendServerCommand(p, module, command, args) table.insert(toClient, { to = p, command = command, args = args }) end
+function syncBodyPart() end
+local function onlinePlayer(name, id, x)
+    local q = makePlayer(name, {})
+    q.x = x
+    function q:getOnlineID() return id end
+    function q:getDisplayName() return name end
+    function q:DistTo(o) return math.sqrt((self.x - o.x) ^ 2 + (self.y - o.y) ^ 2) end
+    function q:isTimedActionInstant() return false end
+    online[id] = q
+    return q
+end
+local DOC, PAT, BY = onlinePlayer("doc", 1, 10.5), onlinePlayer("pat", 2, 12.5), onlinePlayer("by", 3, 11.5)
+local function lastTo(p) for i = #toClient, 1, -1 do if toClient[i].to == p then return toClient[i] end end end
+local function operate(mode, slotId, it) RVFBodySurgery:new(DOC, PAT, it, slotId, mode):complete() end
+local function drawFromPat()
+    local bag = item("Base.BloodBagEmpty"); table.insert(DOC.inv, bag)
+    operate("draw", "blood", bag)
+    return B.Server.record(PAT).blood.ml
+end
+local function agree(mode, slotId, yes)
+    B.Server.ask(DOC, { patient = 2, mode = mode, slot = slotId })
+    return B.Server.answer(PAT, { from = 1, yes = yes })
+end
+local fullBlood = B.Server.record(PAT).blood.ml
+check(drawFromPat() == fullBlood and lastTo(DOC).args.key == "UI_rvfbody_noConsent", "server: no blood is taken from another player who was not asked")
+B.Server.ask(DOC, { patient = 2, mode = "draw", slot = "blood" })
+check(lastTo(PAT).command == "ask" and lastTo(PAT).args.from == 1 and lastTo(PAT).args.mode == "draw", "server: the patient is asked first")
+check(not B.Server.answer(BY, { from = 1, yes = true }), "server: only the patient can say yes")
+B.Server.answer(PAT, { from = 1, yes = true })
+check(lastTo(DOC).command == "answer" and lastTo(DOC).args.yes == true, "server: the surgeon hears the yes")
+check(drawFromPat() == fullBlood - B.BLOOD_BAG_ML, "server: after the patient's yes the blood is drawn")
+check(drawFromPat() == fullBlood - B.BLOOD_BAG_ML, "server: one yes covers one operation")
+local pr = B.Server.record(PAT)
+pr.slots.heart = { item = "RVFBody.SyntheticHeart", cond = 100, tier = "medical", power = 100 }
+pr.slots.eyes = { item = "RVFBody.ZoomOptic", cond = 100, tier = "medical", power = 100 }
+table.insert(DOC.inv, item("Base.Scalpel")); table.insert(DOC.inv, item("Base.SutureNeedle"))
+agree("remove", "eyes", true)
+check(lastTo(PAT).command == "ask" and lastTo(PAT).args.item == "RVFBody.ZoomOptic", "server: the patient is told which implant comes out")
+rolls = { 0 }
+operate("remove", "heart")
+check(pr.slots.heart ~= nil, "server: a yes to removing the eyes does not let the heart come out")
+rolls = { 0 }
+operate("remove", "eyes")
+check(pr.slots.eyes == nil, "server: the eyes come out as agreed")
+agree("remove", "heart", false)
+check(lastTo(DOC).args.yes == false, "server: the surgeon hears the no")
+operate("remove", "heart")
+check(pr.slots.heart ~= nil, "server: after a no nothing is removed")
+agree("remove", "heart", true)
+PAT.x = 30
+operate("remove", "heart")
+check(pr.slots.heart ~= nil, "server: a patient who walked away is not operated on")
+check(not B.Server.ask(DOC, { patient = 2, mode = "draw", slot = "blood" }), "server: no asking from across the map")
+PAT.x = 12.5
+B.Server.ask(DOC, { patient = 2, mode = "draw", slot = "blood" })
+now = now + B.CONSENT_MS + 1
+check(not B.Server.answer(PAT, { from = 1, yes = true }), "server: a yes given more than two minutes later is too late")
+function isServer() return false end
+ModData.transmit = function() error("transmit in SP") end
+
+local floorBag = {}
+local square = { transmitRemoveItemFromSquare = function(_, wi) wi.item.gone = true end,
+    AddWorldInventoryItem = function(_, it) table.insert(floorBag, it); return it end }
+local dropped = weapon("RVFBody.ElvenDagger", 51)
+function dropped:getWorldItem() return { getSquare = function() return square end, item = self } end
+local fdata = { getRecipe = function() return { getName = function() return "RVF_ForgeElvenDagger" end } end,
+    getAllKeepInputItems = function() return list({ hammer }) end, getAllCreatedItems = function() return list({ dropped }) end, getCharacter = function() return WS end }
+rolls = { 30 }
+B.onElvenForge(fdata, WS)
+check(dropped.gone and #floorBag == 1 and floorBag[1].ft == "RVFBody.ElvenDaggerWood" and floorBag[1].md.rvfGrade ~= nil,
+    "forged with no room: the piece on the floor is swapped for the smith's look and graded")
+
+local heirloomInputs = io.open(ROOT .. "/media/scripts/rvfbody_elven_arms.txt"):read("*a"):match("craftRecipe RVF_TemperHeirloom.-item 1 %[([^%]]+)%]")
+local gradable, missing = 0, nil
+for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfbody_elven_lineages.txt", "rvfbody_elven_plate.txt" }) do
+    for name in io.open(ROOT .. "/media/scripts/" .. f):read("*a"):gmatch("\n    item (Elven%w+)\n") do
+        if B.isGradable(item("RVFBody." .. name)) then
+            gradable = gradable + 1
+            if not heirloomInputs:find("RVFBody." .. name .. ";", 1, true) and not heirloomInputs:find("RVFBody." .. name .. "$") then missing = missing or name end
+        end
+    end
+end
+check(gradable == 45 and missing == nil, "every graded piece can be tempered into an heirloom (" .. gradable .. " pieces" .. (missing and (", missing " .. missing) or "") .. ")")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

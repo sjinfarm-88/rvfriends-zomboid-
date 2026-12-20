@@ -6,9 +6,9 @@ local LOOT = {
     MorgueTools = { cyber = 0.2, bio = 0.3 },
     LaboratoryLockers = { cyber = 0.6, bio = 0.6 },
     TestingLab = { cyber = 0.6, bio = 0.6 },
-    ArmyStorageMedical = { cyber = 0.8, bio = 0.2 },
-    ArmyBunkerMedical = { cyber = 1.0, bio = 0.3 },
-    ArmyStorageElectronics = { cyber = 0.4, bio = 0 },
+    ArmyStorageMedical = { cyber = 0.4, bio = 0.1 },
+    ArmyBunkerMedical = { cyber = 0.5, bio = 0.15 },
+    ArmyStorageElectronics = { cyber = 0.2, bio = 0 },
 }
 
 local EXTRA_LOOT = {

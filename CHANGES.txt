@@ -1,3 +1,17 @@
+2026.12.20.66  RVF Body 1.8.0: elven cloaks that fit over the plate, a yes before surgery, fixes from the quality check
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Elven cloak over the breastplate or shoulder plates: with the hood down it hangs as a cape from the back of the shoulder plates, with the hood up it becomes a mantle over them. Without plate the cloak was refitted too, and women have their own versions of every style
+  - With the elven hood up, hats, ears and shoulder pads stay worn but are hidden under it. Raising the elven hood lowers a hoodie's or coat's hood, and the other way round
+  - Operating on another player now asks them first, like the game's medical check: they get a yes or no box, and a yes covers one operation for two minutes. Operating on yourself is unchanged
+  - Fixed: the load spine's carry bonus is kept after a relog, a reload or a death
+  - Fixed: subdermal plating comes off when the implant is removed, and it no longer wears down to nothing
+  - Fixed: forged elven pieces keep their grade's stats after the game is loaded again, and a piece forged with no room in the bag lands at your feet graded and in your lineage's look
+  - Fixed: Temper Heirloom takes every graded piece (45, was 13), a crash inside a vehicle can give a concussion, and a character who dies in the first half hour no longer passes their implants on
+  - Balance (Trevor's picks): implants in army medical and electronics loot are half as common, moonsteel mail weighs 2.8 kg (was 1.6), surgery starts from 30% (was 35) and surgery kits add 10 and 5 (were 15 and 10), dark elves gain Dextrous at level 5 instead of a second Inconspicuous
+  - Elven level traits are not given while you have their opposite, for example Graceful while Clumsy
+  - On days longer or shorter than 90 minutes, our blood loss, food sickness and tiredness effects keep pace with the game's own recovery
+  - The server keeps each lineage's height inside its range
+  - Smaller fixes: the mail no longer shows through a boiler suit, no dark speck on the back of the helm, women's shoulder plates clear the neck, the robe's top edge tucks under the breastplate and hip plates, the Body tab's bones view draws its lines, the bow wood once called mallorn is now Sunbark, the dark screen of a blackout ends when the character dies
 2026.12.20.64  RVF UI 1.8.1 and RVF Fixes 1.10.1: the Skills and Health keys open our tabs, A-Life people on our minimap, scrollbars
   - The Skills and Health keys, and the Skills and Health icons on Viewpoint - Interface's screen, now open RVF UI's own Skills and Health tabs. Two ticks in Options > Mods > RVF UI hand them back. The Character key stays with Interface. RVF Fixes 1.10.1 no longer sends the Skills key to NeatUI's character window.
   - Tab closes the screen again while it shows one of our tabs.

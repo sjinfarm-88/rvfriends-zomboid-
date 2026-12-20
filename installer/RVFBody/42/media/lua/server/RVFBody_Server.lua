@@ -11,21 +11,36 @@ local ALL_PART_FLAGS = 0xFFFFFFFFFFF
 
 local function user(p) return p and tostring(p:getUsername() or "") or "" end
 
-function S.players()
+function S.allPlayers()
     local out = {}
     if B.isSingle() then
         for i = 0, getNumActivePlayers() - 1 do
             local p = getSpecificPlayer(i)
-            if p and not p:isDead() then table.insert(out, p) end
+            if p then table.insert(out, p) end
         end
         return out
     end
     local list = getOnlinePlayers()
     for i = 0, (list and list:size() or 0) - 1 do
         local p = list:get(i)
-        if p and not p:isDead() then table.insert(out, p) end
+        if p then table.insert(out, p) end
     end
     return out
+end
+
+function S.players()
+    local out = {}
+    for _, p in ipairs(S.allPlayers()) do
+        if not p:isDead() then table.insert(out, p) end
+    end
+    return out
+end
+
+function S.isPlayer(character)
+    for _, p in ipairs(S.allPlayers()) do
+        if p == character then return true end
+    end
+    return false
 end
 
 function S.save(username, rec)
@@ -39,7 +54,7 @@ function S.record(p)
     local key = B.key(u)
     local rec = ModData.get(key)
     local hours = p:getHoursSurvived()
-    if type(rec) ~= "table" or rec.v ~= B.VERSION or (rec.seen and hours + 0.5 < rec.seen) then
+    if type(rec) ~= "table" or rec.v ~= B.VERSION or rec.dead or (rec.seen and hours + 0.5 < rec.seen) then
         rec = B.newRecord()
         lastSeen[u] = nil
         ModData.add(key, rec)
@@ -123,11 +138,20 @@ local function applyStats(p, fx)
     end
 end
 
+local function clashes(p, t)
+    local def = CharacterTraitDefinition.getCharacterTraitDefinition(t)
+    local others = def and def:getMutuallyExclusiveTraits()
+    for i = 0, (others and others:size() or 0) - 1 do
+        if p:hasTrait(others:get(i)) then return true end
+    end
+    return false
+end
+
 local function applyTraits(p, rec, wanted)
     local changed = false
     for id in pairs(wanted) do
         local t = B.trait(id)
-        if t and not rec.granted[id] and not p:hasTrait(t) then
+        if t and not rec.granted[id] and not p:hasTrait(t) and not clashes(p, t) then
             p:getCharacterTraits():add(t)
             rec.granted[id] = true
             changed = true
@@ -145,15 +169,17 @@ local function applyTraits(p, rec, wanted)
     return changed
 end
 
+-- The game does not save the carry base, so a new player object (relog, reload, next character) starts from scratch
 local lastCarry = {}
 
 local function applyCarry(p, fx)
     local u = user(p)
     local want = math.floor((fx.carry or 0) + 0.5)
-    local had = lastCarry[u] or 0
+    local last = lastCarry[u]
+    local had = (last and last.player == p) and last.amount or 0
     if want == had then return end
     p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
-    lastCarry[u] = want
+    lastCarry[u] = { player = p, amount = want }
 end
 
 function S.wornImplantItem(p, fullType)
@@ -165,7 +191,14 @@ function S.wornImplantItem(p, fullType)
 end
 
 local function wear(p, fullType)
-    if S.wornImplantItem(p, fullType) then return end
+    local worn = S.wornImplantItem(p, fullType)
+    if worn then
+        if worn:getCondition() < worn:getConditionMax() then
+            worn:setCondition(worn:getConditionMax())
+            if isServer() then syncItemFields(p, worn) end
+        end
+        return
+    end
     local inv = p:getInventory()
     local item = inv:getFirstTypeRecurse((fullType:gsub("^RVFBody%.", ""))) or inv:AddItem(fullType)
     if not item then return end
@@ -174,13 +207,20 @@ local function wear(p, fullType)
     if isServer() then sendClothing(p, item:getBodyLocation(), item) end
 end
 
+-- The implant pieces sit on a slot that holds many items, where removeWornItem does nothing
 local function unwear(p, fullType)
     local item = S.wornImplantItem(p, fullType)
     if not item then return end
-    p:removeWornItem(item, false)
+    local location = item:getBodyLocation()
+    p:getWornItems():remove(item)
+    p:onWornItemsChanged()
+    p:resetModelNextFrame()
     local inv = item:getContainer() or p:getInventory()
     inv:Remove(item)
-    if isServer() then sendRemoveItemFromContainer(inv, item) end
+    if isServer() then
+        sendRemoveItemFromContainer(inv, item)
+        sendClothing(p, location, nil)
+    end
 end
 
 local function applyWorn(p, rec)
@@ -256,7 +296,7 @@ local DRAWBACKS = {
         local n = S.heavyMetalWorn(p)
         if n == 0 then return end
         addStat(st, bits, "UNHAPPINESS", 0.15 * n)
-        addStat(st, bits, "ENDURANCE", -0.001 * n)
+        addStat(st, bits, "ENDURANCE", -0.001 * n * B.realTimeScale())
     end,
     sunsore = function(p, st, bits)
         if not p:isOutside() or getClimateManager():getDayLightStrength() <= SUN_LIMIT then return end
@@ -491,13 +531,14 @@ local function bloodMinute(p, rec, fx, st, bits)
         local part = parts:get(i)
         if part:bleeding() and not part:bandaged() then loss = loss + (part:isDeepWounded() and DEEP_BLEED_ML or BLEED_ML) end
     end
+    local rt = B.realTimeScale()
     if loss > 0 then
-        b.ml = math.max(0, b.ml - loss)
+        b.ml = math.max(0, b.ml - loss * rt)
     elseif b.ml < B.BLOOD_FULL and st:get(CharacterStat.HUNGER) < REFILL_MAX_NEED and st:get(CharacterStat.THIRST) < REFILL_MAX_NEED then
         b.ml = math.min(B.BLOOD_FULL, b.ml + REFILL_ML * (1 + (fx.bloodRegen or 0)))
     end
     local pct = B.bloodPct(rec)
-    if pct < 0.85 then addStat(st, bits, "ENDURANCE", -0.001) end
+    if pct < 0.85 then addStat(st, bits, "ENDURANCE", -0.001 * rt) end
     if pct < 0.7 then addStat(st, bits, "FATIGUE", 0.001) end
     if pct < 0.4 and ZombRand(100) < 25 or pct < 0.55 and ZombRand(100) < 5 then S.blackout(p, rec) end
     return b.ml ~= before
@@ -534,9 +575,9 @@ local function hitMinute(p, rec)
 end
 
 local function organMinute(rec, st, bits)
-    local o = rec.organs
-    if ((o.heart or 0) >= 50 and not rec.slots.heart) or ((o.lungs or 0) >= 50 and not rec.slots.lungs) then addStat(st, bits, "ENDURANCE", -0.002) end
-    if ((o.liver or 0) >= 50 and not rec.slots.liver) or ((o.kidneys or 0) >= 50 and not rec.slots.kidneys) then addStat(st, bits, "FOOD_SICKNESS", 0.3) end
+    local o, rt = rec.organs, B.realTimeScale()
+    if ((o.heart or 0) >= 50 and not rec.slots.heart) or ((o.lungs or 0) >= 50 and not rec.slots.lungs) then addStat(st, bits, "ENDURANCE", -0.002 * rt) end
+    if ((o.liver or 0) >= 50 and not rec.slots.liver) or ((o.kidneys or 0) >= 50 and not rec.slots.kidneys) then addStat(st, bits, "FOOD_SICKNESS", 0.3 * rt) end
     if rec.concussion then
         if rec.concussion <= getGameTime():getWorldAgeHours() then
             rec.concussion = nil
@@ -563,7 +604,19 @@ local function organHour(rec)
     end
 end
 
+-- The next character of the same player starts a new record, however soon the last one died
+function S.markDead(character)
+    if not instanceof(character, "IsoPlayer") then return end
+    local rec = ModData.get(B.key(user(character)))
+    if type(rec) ~= "table" or rec.dead then return end
+    rec.dead = true
+    S.save(user(character), rec)
+end
+
 local function everyMinute()
+    for _, p in ipairs(S.allPlayers()) do
+        if p:isDead() then S.markDead(p) end
+    end
     for _, p in ipairs(S.players()) do
         local rec = S.record(p)
         local h = B.heritages[rec.heritage]
@@ -580,10 +633,10 @@ local function everyMinute()
 end
 
 local CRASH_HIT = 10
-local CONCUSSING = { CARHITDAMAGE = true, FALLDOWN = true }
+local CONCUSSING = { CARHITDAMAGE = true, CARCRASHDAMAGE = true, FALLDOWN = true }
 
 local function onPlayerGetDamage(character, damageType, damage)
-    if not instanceof(character, "IsoPlayer") then return end
+    if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return end
     if CONCUSSING[damageType] and (damage or 0) >= CRASH_HIT then
         local rec = S.record(character)
         S.concuss(character, rec)
@@ -1046,8 +1099,66 @@ function S.setLook(p, look)
         local v = look[k]
         if type(v) == "string" and #v <= 40 and v:match(pattern) then rec.look[k] = v end
     end
+    if rec.look.height then
+        local range = B.heightRange(rec.heritage)
+        rec.look.height = string.format("%d", clamp(tonumber(rec.look.height), range.min, range.max))
+    end
     S.save(user(p), rec)
     return true
+end
+
+local CONSENT_MODES = { install = true, remove = true, draw = true, transfuse = true }
+local asks, consents = {}, {}
+
+local function inReach(surgeon, patient)
+    return math.floor(surgeon:getZ()) == math.floor(patient:getZ()) and surgeon:DistTo(patient) <= B.SURGERY_RANGE + 1
+end
+
+local function askedFor(patient, mode, args)
+    if mode == "install" then
+        local def = B.implants[tostring(args.item)]
+        return def and def.slot, def and def.item
+    end
+    if mode == "remove" then
+        local slotId = tostring(args.slot)
+        local entry = S.record(patient).slots[slotId]
+        return entry and slotId, entry and entry.item
+    end
+    return "blood", nil
+end
+
+function S.ask(surgeon, args)
+    local patient = getPlayerByOnlineID(tonumber(args.patient) or -1)
+    local mode = tostring(args.mode)
+    if not patient or patient == surgeon or patient:isDead() or not CONSENT_MODES[mode] or not inReach(surgeon, patient) then return false end
+    local slotId, implantType = askedFor(patient, mode, args)
+    if not slotId then return false end
+    asks[user(patient)] = { by = user(surgeon), mode = mode, slot = slotId, at = getTimestampMs() }
+    sendServerCommand(patient, B.MODULE, "ask", { from = surgeon:getOnlineID(), name = surgeon:getDisplayName(), mode = mode, item = implantType })
+    return true
+end
+
+function S.answer(patient, args)
+    local surgeon = getPlayerByOnlineID(tonumber(args.from) or -1)
+    local ask = asks[user(patient)]
+    if not surgeon or not ask or ask.by ~= user(surgeon) or getTimestampMs() - ask.at > B.CONSENT_MS then return false end
+    asks[user(patient)] = nil
+    local yes = args.yes == true
+    if yes then consents[user(patient)] = { by = ask.by, mode = ask.mode, slot = ask.slot, at = getTimestampMs() } end
+    sendServerCommand(surgeon, B.MODULE, "answer", { patient = patient:getOnlineID(), yes = yes })
+    return true
+end
+
+function S.mayOperate(surgeon, patient, mode, slotId)
+    if not patient or patient:isDead() then return false end
+    if surgeon == patient then return true end
+    local c = consents[user(patient)]
+    if not (c and c.by == user(surgeon) and c.mode == mode and c.slot == slotId and getTimestampMs() - c.at <= B.CONSENT_MS) then
+        S.tell(surgeon, "UI_rvfbody_noConsent", false)
+        return false
+    end
+    consents[user(patient)] = nil
+    return inReach(surgeon, patient)
 end
 
 local function onClientCommand(module, command, p, args)
@@ -1069,6 +1180,10 @@ local function onClientCommand(module, command, p, args)
         S.singStave(p, args.item, tostring(args.wood))
     elseif command == "toggle" and type(args) == "table" then
         S.toggle(p, tostring(args.slot))
+    elseif command == "ask" and type(args) == "table" then
+        S.ask(p, args)
+    elseif command == "answer" and type(args) == "table" then
+        S.answer(p, args)
     end
 end
 
@@ -1077,3 +1192,4 @@ Events.EveryOneMinute.Add(everyMinute)
 Events.EveryTenMinutes.Add(everyTenMinutes)
 Events.EveryHours.Add(everyHour)
 Events.OnPlayerGetDamage.Add(onPlayerGetDamage)
+Events.OnCharacterDeath.Add(S.markDead)
