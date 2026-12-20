@@ -1,4 +1,4 @@
-2026.12.20.54  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
+2026.12.20.55  RVF Radial 1.2.1: fix a freeze on long names with accents or quotes
   - Fixed: the wheel could freeze the game when a slice name was too long and ended in a letter like é or a quote like « » ’ (some tsarslib and Vanilla Foods Expanded names)
   - The wheel does not open over the pause screen in multiplayer
 2026.12.20.48  RVF Radial 1.2: steadier wheel, better on bare ground
