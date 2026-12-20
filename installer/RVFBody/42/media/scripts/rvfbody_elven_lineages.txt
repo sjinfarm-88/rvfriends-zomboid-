@@ -614,6 +614,24 @@ module RVFBody
         Weight = 1.0,
     }
 
+    item ElvenRobeWood
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenRobeWood,
+        Tooltip = Tooltip_RVFBody_ElvenRobe,
+        BloodLocation = Trousers,
+        BodyLocation = rvfbody:robe,
+        ClothingItem = RVFBody_ElvenRobeWood,
+        FabricType = Cotton,
+        Insulation = 0.35,
+        WindResistance = 0.25,
+        RunSpeedModifier = 0.96,
+        BiteDefense = 5,
+        ScratchDefense = 15,
+        Weight = 0.9,
+    }
+
     item ElvenMailDark
     {
         DisplayCategory = ProtectiveGear,
@@ -675,5 +693,23 @@ module RVFBody
         WaterResistance = 0.5,
         ScratchDefense = 10,
         Weight = 1.0,
+    }
+
+    item ElvenRobeDark
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenRobeDark,
+        Tooltip = Tooltip_RVFBody_ElvenRobe,
+        BloodLocation = Trousers,
+        BodyLocation = rvfbody:robe,
+        ClothingItem = RVFBody_ElvenRobeDark,
+        FabricType = Cotton,
+        Insulation = 0.35,
+        WindResistance = 0.25,
+        RunSpeedModifier = 0.96,
+        BiteDefense = 5,
+        ScratchDefense = 15,
+        Weight = 0.9,
     }
 }

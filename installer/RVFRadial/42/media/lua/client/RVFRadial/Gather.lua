@@ -211,9 +211,38 @@ local function everything(page, whole)
     if not whole or #whole == 0 then return end
     if #page.items == 0 then
         page.items = whole
+        page.raw = true
         return
     end
     page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true }
+end
+
+function Gather.groundActions(player, square)
+    local out = {}
+    local function add(key, run)
+        out[#out + 1] = { name = getText(key), enabled = true, run = run }
+    end
+    if luautils and luautils.walk and square ~= player:getCurrentSquare() then
+        add("ContextMenu_Walk_to", function(p) luautils.walk(p, square) end)
+    end
+    if ISSitOnGround and ISTimedActionQueue and not player:isSitOnGround() then
+        add("ContextMenu_SitGround", function(p) ISTimedActionQueue.add(ISSitOnGround:new(p)) end)
+    end
+    local search = ISSearchManager and ISSearchManager.getManager and ISSearchManager.getManager(player)
+    if search and search.toggleSearchMode then
+        add(search.isSearchMode and "IGUI_RVFRadial_SearchOff" or "IGUI_RVFRadial_SearchOn", function() search:toggleSearchMode() end)
+    end
+    return out
+end
+
+local function groundPage(page, player, square, got)
+    local own = got and got.actions or {}
+    page.items = {}
+    for _, e in ipairs(Gather.groundActions(player, square)) do page.items[#page.items + 1] = e end
+    for _, e in ipairs(own) do page.items[#page.items + 1] = e end
+    if #own == 0 then page.title = getText("IGUI_RVFRadial_Ground") end
+    page.groundBuilt = true
+    everything(page, page.whole)
 end
 
 function Gather.page(player, target)
@@ -244,17 +273,18 @@ function Gather.page(player, target)
     elseif target.viewpoint and ViewpointGround and ViewpointGround.harvest and square and target.ground then
         local got, why = viewpointHarvest(function() return ViewpointGround.harvest(player, square) end)
         if got then
-            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, got.title, got.whole
-            everything(page, got.whole)
+            page.viewpointTarget, page.title, page.whole = got.target, got.title, got.whole
         else
             page.why = why
         end
+        if not page.whole then page.whole = Gather.wholeMenu(player, Gather.objectsOn(square, object), square) end
+        groundPage(page, player, square, got)
     end
 
     if #page.items == 0 and not target.seated and square and not (object and instanceof(object, "BaseVehicle")) then
         local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square, object), square)
         if whole then
-            page.items, page.whole = whole, whole
+            page.items, page.whole, page.raw = whole, whole, true
         else
             page.why = page.why or why
         end

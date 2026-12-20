@@ -68,6 +68,24 @@ module RVFBody
         Weight = 1.0,
     }
 
+    item ElvenRobe
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = RVFBody_ElvenRobe,
+        Tooltip = Tooltip_RVFBody_ElvenRobe,
+        BloodLocation = Trousers,
+        BodyLocation = rvfbody:robe,
+        ClothingItem = RVFBody_ElvenRobe,
+        FabricType = Cotton,
+        Insulation = 0.35,
+        WindResistance = 0.25,
+        RunSpeedModifier = 0.96,
+        BiteDefense = 5,
+        ScratchDefense = 15,
+        Weight = 0.9,
+    }
+
     craftRecipe RVF_ForgeElvenMail
     {
         OnCreate = RVFBody.onElvenForge,
@@ -112,6 +130,30 @@ module RVFBody
         outputs
         {
             item 1 RVFBody.ElvenCloak,
+        }
+    }
+
+    craftRecipe RVF_SewElvenRobe
+    {
+        OnCreate = RVFBody.onElvenSew,
+        timedAction = SewingCloth,
+        time = 400,
+        xpAward = Tailoring:35,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Tailoring,
+        SkillRequired = Tailoring:4,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 1 tags[base:scissors] mode:keep flags[SharpnessCheck;IsNotDull],
+            item 1 tags[base:sewingneedle] mode:keep,
+            item 4 [Base.FabricRoll_Cotton],
+            item 3 tags[base:thread],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenRobe,
         }
     }
 }
