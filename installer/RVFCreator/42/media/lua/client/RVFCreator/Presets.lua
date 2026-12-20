@@ -96,7 +96,7 @@ local function openReader()
     local store = storage()
     if store then
         local ok, reader = pcall(store.reader, store, P.FILE)
-        if ok then return reader end
+        if ok and reader then return reader end
     end
     return getFileReader(P.FILE, true)
 end
