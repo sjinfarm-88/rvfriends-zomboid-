@@ -394,6 +394,8 @@ G.mouseX, G.mouseY = 0, 0
 
 getActivatedMods = getActivatedMods or function() return { contains = function(_, id) return id == "ZombieBuddy" end } end
 getTextManager = getTextManager or function() return { getFontHeight = function() return 15 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
+G.screenH = 1080
+getCore = getCore or function() return { getScreenHeight = function() return G.screenH end, getScreenWidth = function() return 1920 end } end
 dofile(ROOT .. "RVFCreator/Core.lua")
 dofile(ROOT .. "RVFCreator/Draw.lua")
 dofile(ROOT .. "RVFCreator/Model.lua")
@@ -1074,6 +1076,23 @@ MainScreen.instance.charCreationProfession = savedProf
 G.check(C.Model.screens() == main, "the main menu still uses its own screens")
 CoopCharacterCreation = nil
 G.check(not C.Model.inGame(), "the main menu is not in game")
+local Dr = C.Draw
+local realText = getTextManager
+getTextManager = function() return { getFontHeight = function(_, f) return ({ S = 15, M = 20, L = 26 })[f] or 15 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
+Dr.setSize()
+G.same(Dr.FONT_SMALL, UIFont.Small, "a 1080p screen keeps the small text")
+G.same(Dr.px(58), 58, "and the sizes as drawn")
+G.screenH = 1440
+Dr.setSize()
+G.same(Dr.FONT_SMALL, UIFont.Medium, "a 1440p screen steps the text up")
+G.same(Dr.px(58), 77, "and grows the panels with it")
+RVFUI = { Theme = { sizeName = function() return "small" end } }
+Dr.setSize()
+G.same(Dr.FONT_SMALL, UIFont.Small, "RVF UI's text size setting wins when it is there")
+RVFUI = nil
+G.screenH = 1080
+Dr.setSize()
+getTextManager = realText
 G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
 local tries = 0
 local broken = { key = "broken", tryOn = function() tries = tries + 1 error("boom") end }

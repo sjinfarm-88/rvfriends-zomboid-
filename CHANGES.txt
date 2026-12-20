@@ -7,6 +7,7 @@
   - The starting mood is set once, not again two and four minutes in, so food or drink taken early is kept
   - The Officer quick start no longer overspends when a world gives no free points
   - A mirror change still finishes if Spongie's face step fails
+  - On big screens (1440p and up) the creator and the mirror use larger text, and their panels, tiles and buttons grow to match. If RVF UI is on, its text size setting decides for both
 2026.12.20.47  RVF Body 1.7.0: elven armour rebuilt to the classic look, new battle robe
   - You need this update to join: RVF Body 1.7.0 adds the elven battle robe, so server and players must have the same version
   - Every elven plate piece has a new shape and a new texture: a slim breastplate of narrow lames sweeping to a point under a fanned collar plate, shoulder guards of stacked leaf plates, curved hip plates, slimmer arm and leg plates, and a tall helm with a swept blade crest, cheek guards and a neck guard

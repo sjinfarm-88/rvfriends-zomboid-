@@ -14,6 +14,7 @@ require "RVFCreator/Face"
 local C = RVFCreator
 local M = C.Model
 local D = C.Draw
+local sz = D.px
 local W = C.Widgets
 local L = C.Looks
 local St = C.Start
@@ -122,13 +123,13 @@ function S.heritage(screen)
         end
         local summary
         table.insert(rows, W.card(target, function(w)
-            summary = D.wrap(h.born or (h.implants and T("UI_RVFCreator_implantsYes", "Can take implants") or ""), D.FONT_SMALL, w - 20)
-            if #summary > 2 then summary = { summary[1], D.fit(summary[2] .. " " .. summary[3], D.FONT_SMALL, w - 20) } end
-            return D.height(D.FONT_MEDIUM) + #summary * lh + 30
+            summary = D.wrap(h.born or (h.implants and T("UI_RVFCreator_implantsYes", "Can take implants") or ""), D.FONT_SMALL, w - sz(20))
+            if #summary > 2 then summary = { summary[1], D.fit(summary[2] .. " " .. summary[3], D.FONT_SMALL, w - sz(20)) } end
+            return D.height(D.FONT_MEDIUM) + #summary * lh + sz(30)
         end, function(ui, x, y, w)
-            D.text(ui, h.name, x + 10, y + 8, target.picked and col.elf or col.text, D.FONT_MEDIUM)
-            D.textRight(ui, pointsText(h.cost), x + w - 10, y + 10, costColour(h.cost))
-            for i, l in ipairs(summary) do D.text(ui, l, x + 10, y + 12 + D.height(D.FONT_MEDIUM) + (i - 1) * lh, col.dim) end
+            D.text(ui, h.name, x + sz(10), y + sz(8), target.picked and col.elf or col.text, D.FONT_MEDIUM)
+            D.textRight(ui, pointsText(h.cost), x + w - sz(10), y + sz(10), costColour(h.cost))
+            for i, l in ipairs(summary) do D.text(ui, l, x + sz(10), y + sz(12) + D.height(D.FONT_MEDIUM) + (i - 1) * lh, col.dim) end
         end))
     end
     return rows
@@ -1156,17 +1157,17 @@ end
 function S.infoRow(target, title, text, right, rightColour, icon)
     local lh = D.height(D.FONT_SMALL)
     local lines
-    local iconW = icon and 44 or 0
+    local iconW = icon and sz(44) or 0
     return W.card(target, function(w)
-        lines = D.wrap(text or "", D.FONT_SMALL, w - 24 - iconW)
-        if #lines > 3 then lines = { lines[1], lines[2], D.fit(lines[3] .. " " .. lines[4], D.FONT_SMALL, w - 24 - iconW) } end
-        return math.max(D.height(D.FONT_MEDIUM) + #lines * lh + 30, icon and 60 or 0)
+        lines = D.wrap(text or "", D.FONT_SMALL, w - sz(24) - iconW)
+        if #lines > 3 then lines = { lines[1], lines[2], D.fit(lines[3] .. " " .. lines[4], D.FONT_SMALL, w - sz(24) - iconW) } end
+        return math.max(D.height(D.FONT_MEDIUM) + #lines * lh + sz(30), icon and sz(60) or 0)
     end, function(ui, x, y, w)
-        if icon then D.texture(ui, icon, x + 8, y + 8, 36, 36) end
-        local tx = x + 10 + iconW
-        D.text(ui, title, tx, y + 8, target.picked and col.accent or col.text, D.FONT_MEDIUM)
-        if right then D.textRight(ui, right, x + w - 10, y + 10, rightColour or col.dim) end
-        for i, l in ipairs(lines) do D.text(ui, l, tx, y + 12 + D.height(D.FONT_MEDIUM) + (i - 1) * lh, col.dim) end
+        if icon then D.texture(ui, icon, x + sz(8), y + sz(8), sz(36), sz(36)) end
+        local tx = x + sz(10) + iconW
+        D.text(ui, title, tx, y + sz(8), target.picked and col.accent or col.text, D.FONT_MEDIUM)
+        if right then D.textRight(ui, right, x + w - sz(10), y + sz(10), rightColour or col.dim) end
+        for i, l in ipairs(lines) do D.text(ui, l, tx, y + sz(12) + D.height(D.FONT_MEDIUM) + (i - 1) * lh, col.dim) end
     end)
 end
 
@@ -1402,24 +1403,24 @@ local function presetRow(screen, preset)
         end
         screen:rebuild()
     end }
-    local bw = 66
+    local bw = sz(66)
     local sub = (preset.heritage or "") .. "  -  " .. (preset.job or "")
     return {
-        h = 58,
+        h = sz(58),
         draw = function(ui, x, y, w, hh, hover)
-            D.rect(ui, x, y, w, hh - 6, col.row)
-            D.border(ui, x, y, w, hh - 6, col.line)
-            D.text(ui, D.fit(preset.name, D.FONT_MEDIUM, w - 3 * bw - 46), x + 10, y + 6, col.text, D.FONT_MEDIUM)
-            D.text(ui, D.fit(sub, D.FONT_SMALL, w - 3 * bw - 46), x + 10, y + 8 + D.height(D.FONT_MEDIUM), col.dim)
-            D.button(ui, x + w - 3 * bw - 20, y + 10, bw, hh - 26, T("UI_RVFCreator_load", "Load"), hover == load, true)
-            D.button(ui, x + w - 2 * bw - 14, y + 10, bw, hh - 26, T("UI_RVFCreator_code", "Code"), hover == code)
+            D.rect(ui, x, y, w, hh - sz(6), col.row)
+            D.border(ui, x, y, w, hh - sz(6), col.line)
+            D.text(ui, D.fit(preset.name, D.FONT_MEDIUM, w - 3 * bw - sz(46)), x + sz(10), y + sz(6), col.text, D.FONT_MEDIUM)
+            D.text(ui, D.fit(sub, D.FONT_SMALL, w - 3 * bw - sz(46)), x + sz(10), y + sz(8) + D.height(D.FONT_MEDIUM), col.dim)
+            D.button(ui, x + w - 3 * bw - sz(20), y + sz(10), bw, hh - sz(26), T("UI_RVFCreator_load", "Load"), hover == load, true)
+            D.button(ui, x + w - 2 * bw - sz(14), y + sz(10), bw, hh - sz(26), T("UI_RVFCreator_code", "Code"), hover == code)
             local confirm = screen.pendingDelete == preset.name
-            D.button(ui, x + w - bw - 8, y + 10, bw, hh - 26, confirm and T("UI_RVFCreator_sure", "Sure?") or T("UI_RVFCreator_delete", "Delete"), hover == del or confirm)
+            D.button(ui, x + w - bw - sz(8), y + sz(10), bw, hh - sz(26), confirm and T("UI_RVFCreator_sure", "Sure?") or T("UI_RVFCreator_delete", "Delete"), hover == del or confirm)
         end,
         hit = function(rx, _, w)
-            if rx >= w - bw - 8 then return del end
-            if rx >= w - 2 * bw - 14 and rx < w - bw - 14 then return code end
-            if rx >= w - 3 * bw - 20 and rx < w - 2 * bw - 20 then return load end
+            if rx >= w - bw - sz(8) then return del end
+            if rx >= w - 2 * bw - sz(14) and rx < w - bw - sz(14) then return code end
+            if rx >= w - 3 * bw - sz(20) and rx < w - 2 * bw - sz(20) then return load end
         end,
     }
 end

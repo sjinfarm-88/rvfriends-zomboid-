@@ -21,12 +21,9 @@ local T = C.text
 local Screen = ISPanel:derive("RVFCreatorScreen")
 C.Screen = Screen
 
-local BAR = 58
-local RAIL = 214
-local PAD = 14
+local sz = D.px
+local BAR, RAIL, PAD, CARD, SB = 58, 214, 14, 140, 10
 local COUNT_MS = 250
-local CARD = 140
-local SB = 10
 local TRY_DELAY = 120
 local LIVE_MAX = 18
 local LIVE_PER_FRAME = 3
@@ -74,8 +71,14 @@ function Screen.topInset(width)
     return math.min(line * lines + 8, 140)
 end
 
+function Screen.resize()
+    BAR, RAIL, PAD, CARD, SB = sz(58), sz(214), sz(14), sz(140), sz(10)
+end
+
 function Screen.open()
     local ms = MainScreen.instance
+    D.setSize()
+    Screen.resize()
     M.prepare()
     C.Start.reset()
     C.Body.reset()
@@ -135,15 +138,18 @@ function Screen:createChildren()
     self.avatar.onMouseUpOutside = function() screen.turning = nil end
     self.avatar.onMouseWheel = function(_, del) screen:zoomBy(-del); return true end
 
-    self.searchBox = ISTextEntryBox:new("", 0, 0, 10, 26)
+    self.searchBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
+    self.searchBox.font = D.FONT_SMALL
     self.searchBox:initialise()
     self.searchBox:instantiate()
     self.searchBox:setClearButton(true)
     self.searchBox.onTextChange = function(box) screen.search = box:getInternalText() or ""; screen.scroll = 0; screen:rebuild() end
     self:addChild(self.searchBox)
 
-    self.firstBox = ISTextEntryBox:new("", 0, 0, 10, 26)
-    self.lastBox = ISTextEntryBox:new("", 0, 0, 10, 26)
+    self.firstBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
+    self.firstBox.font = D.FONT_SMALL
+    self.lastBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
+    self.lastBox.font = D.FONT_SMALL
     for _, box in ipairs({ self.firstBox, self.lastBox }) do
         box:initialise()
         box:instantiate()
@@ -265,7 +271,7 @@ end
 
 function Screen:geometry()
     local w, h = self.width, self.height
-    local side = math.max(440, math.floor(w * 0.34))
+    local side = math.max(sz(440), math.floor(w * 0.34))
     local stage = { x = RAIL, y = BAR, w = w - RAIL - side, h = h - BAR }
     local panel = { x = w - side, y = BAR, w = side, h = h - BAR }
     return stage, panel
@@ -273,33 +279,33 @@ end
 
 function Screen:tabsY()
     local _, panel = self:geometry()
-    return panel.y + PAD + D.height(D.FONT_LARGE) + 8
+    return panel.y + PAD + D.height(D.FONT_LARGE) + sz(8)
 end
 
 function Screen:layout()
     local stage, panel = self:geometry()
-    local ah = stage.h - 120
-    local aw = math.min(stage.w - 20, math.floor(ah / 1.7))
+    local ah = stage.h - sz(120)
+    local aw = math.min(stage.w - sz(20), math.floor(ah / 1.7))
     self.avatar:setX(stage.x + (stage.w - aw) / 2)
-    self.avatar:setY(stage.y + 56)
+    self.avatar:setY(stage.y + sz(56))
     self.avatar:setWidth(aw)
     self.avatar:setHeight(ah)
     local top = self:tabsY()
-    if not self.drawer and #(self.tabs or {}) > 1 then top = top + D.height(D.FONT_SMALL) + 18 end
+    if not self.drawer and #(self.tabs or {}) > 1 then top = top + D.height(D.FONT_SMALL) + sz(18) end
     local inner = panel.w - 2 * PAD
     self.searchBox:setX(panel.x + PAD)
     self.searchBox:setY(top)
     self.searchBox:setWidth(inner)
-    local half = math.floor((inner - 8) / 2)
+    local half = math.floor((inner - sz(8)) / 2)
     self.firstBox:setX(panel.x + PAD)
-    self.firstBox:setY(top + 4)
+    self.firstBox:setY(top + sz(4))
     self.firstBox:setWidth(half)
-    self.lastBox:setX(panel.x + PAD + half + 8)
-    self.lastBox:setY(top + 4)
+    self.lastBox:setX(panel.x + PAD + half + sz(8))
+    self.lastBox:setY(top + sz(4))
     self.lastBox:setWidth(half)
     local tab = self.tab
     self.listTop = top
-    if tab and not self.drawer and tab.search then self.listTop = top + 36 end
+    if tab and not self.drawer and tab.search then self.listTop = top + sz(36) end
     self.searchBox:setVisible(tab ~= nil and not self.drawer and tab.search == true)
     local names = tab ~= nil and not self.drawer and tab.names == true
     self.firstBox:setVisible(names)
@@ -337,7 +343,7 @@ end
 
 function Screen:spotAt(mx, my)
     if not self:spotsVisible() then return nil end
-    local best, bd = nil, 20 * 20
+    local best, bd = nil, sz(20) * sz(20)
     for _, spot in ipairs(self.spots) do
         local sx, sy = self:spotXY(spot.at)
         local d = (mx - sx) ^ 2 + (my - sy) ^ 2
@@ -353,16 +359,16 @@ function Screen:drawSpots()
     for _, spot in ipairs(self.spots) do
         local sx, sy = self:spotXY(spot.at)
         if sx >= a.x and sx <= a.x + a.width and sy >= a.y and sy <= a.y + a.height then
-        local r = (spot == hot or spot.on) and 9 or 6
+        local r = (spot == hot or spot.on) and sz(9) or sz(6)
         local c = spot.colour or (spot.on and col.accent or col.text)
         D.rect(self, sx - r - 1, sy - r - 1, r * 2 + 2, r * 2 + 2, col.bg, 0.8)
         D.rect(self, sx - r, sy - r, r * 2, r * 2, c, spot.on and 1 or 0.75)
-        if spot.on then D.border(self, sx - r - 4, sy - r - 4, r * 2 + 8, r * 2 + 8, col.accent) end
+        if spot.on then D.border(self, sx - r - sz(4), sy - r - sz(4), r * 2 + sz(8), r * 2 + sz(8), col.accent) end
         if spot == hot or spot.on then
-            local tw = D.width(D.FONT_SMALL, spot.label) + 12
-            local lx = spot.at[1] < 0 and sx - r - 8 - tw or sx + r + 8
-            D.rect(self, lx, sy - 9, tw, 18, col.panel, 0.9)
-            D.text(self, spot.label, lx + 6, sy - 8, spot == hot and col.text or col.dim)
+            local tw = D.width(D.FONT_SMALL, spot.label) + sz(12)
+            local lx = spot.at[1] < 0 and sx - r - sz(8) - tw or sx + r + sz(8)
+            D.rect(self, lx, sy - sz(9), tw, sz(18), col.panel, 0.9)
+            D.text(self, spot.label, lx + sz(6), sy - sz(8), spot == hot and col.text or col.dim)
         end
         end
     end
@@ -411,19 +417,19 @@ function Screen:poseRects()
     local total = 0
     for _, p in ipairs(Screen.POSES) do
         local label = T("UI_RVFCreator_pose_" .. p.id, p.label)
-        local w = D.width(D.FONT_SMALL, label) + 16
+        local w = D.width(D.FONT_SMALL, label) + sz(16)
         table.insert(list, { id = p.id, label = label, w = w, h = D.height(D.FONT_SMALL) + 8 })
-        total = total + w + 4
+        total = total + w + sz(4)
     end
-    local x = stage.x + math.max(6, (stage.w - total) / 2)
-    local y = cams[1].y + cams[1].h + 6
+    local x = stage.x + math.max(sz(6), (stage.w - total) / 2)
+    local y = cams[1].y + cams[1].h + sz(6)
     for _, r in ipairs(list) do
-        if x + r.w > stage.x + stage.w - 6 then
-            x = stage.x + 6
-            y = y + r.h + 4
+        if x + r.w > stage.x + stage.w - sz(6) then
+            x = stage.x + sz(6)
+            y = y + r.h + sz(4)
         end
         r.x, r.y = x, y
-        x = x + r.w + 4
+        x = x + r.w + sz(4)
     end
     return list
 end
@@ -543,14 +549,14 @@ end
 function Screen:turn(dx)
     if not self.turning then return end
     self.turnAccum = self.turnAccum + (dx or 0)
-    while math.abs(self.turnAccum) >= 24 do
+    while math.abs(self.turnAccum) >= sz(24) do
         local dir = self.avatar:getDirection()
         if self.turnAccum > 0 then
             self.avatar:setDirection(dir:RotLeft())
-            self.turnAccum = self.turnAccum - 24
+            self.turnAccum = self.turnAccum - sz(24)
         else
             self.avatar:setDirection(dir:RotRight())
-            self.turnAccum = self.turnAccum + 24
+            self.turnAccum = self.turnAccum + sz(24)
         end
     end
 end
@@ -558,7 +564,7 @@ end
 function Screen:listArea()
     local _, panel = self:geometry()
     local top = self.listTop or self:tabsY()
-    return panel.x + PAD, top, panel.w - 2 * PAD - SB - 6, panel.y + panel.h - top - CARD - PAD
+    return panel.x + PAD, top, panel.w - 2 * PAD - SB - sz(6), panel.y + panel.h - top - CARD - PAD
 end
 
 function Screen:rowAt(mx, my)
@@ -618,14 +624,14 @@ end
 
 function Screen:barButtons()
     local w = self.width
-    local h = BAR - 18
+    local h = BAR - sz(18)
     return {
-        play = { x = w - 150, y = 9, w = 138, h = h },
-        random = { x = w - 280, y = 9, w = 120, h = h },
-        saved = { x = w - 450, y = 9, w = 160, h = h },
-        back = { x = w - 550, y = 9, w = 90, h = h },
-        redo = { x = w - 630, y = 9, w = 70, h = h },
-        undo = { x = w - 710, y = 9, w = 70, h = h },
+        play = { x = w - sz(150), y = sz(9), w = sz(138), h = h },
+        random = { x = w - sz(280), y = sz(9), w = sz(120), h = h },
+        saved = { x = w - sz(450), y = sz(9), w = sz(160), h = h },
+        back = { x = w - sz(550), y = sz(9), w = sz(90), h = h },
+        redo = { x = w - sz(630), y = sz(9), w = sz(70), h = h },
+        undo = { x = w - sz(710), y = sz(9), w = sz(70), h = h },
     }
 end
 
@@ -654,17 +660,17 @@ function Screen:resetRect()
     if self.drawer or not self.step or self.step.id == "review" then return nil end
     local _, panel = self:geometry()
     local label = T("UI_RVFCreator_resetStep", "Reset step")
-    local w = D.width(D.FONT_SMALL, label) + 20
-    return { x = panel.x + panel.w - PAD - w, y = panel.y + PAD + 2, w = w, h = D.height(D.FONT_SMALL) + 10, label = label }
+    local w = D.width(D.FONT_SMALL, label) + sz(20)
+    return { x = panel.x + panel.w - PAD - w, y = panel.y + PAD + sz(2), w = w, h = D.height(D.FONT_SMALL) + sz(10), label = label }
 end
 
 function Screen:railRects()
     local out = {}
     local y = BAR + PAD
-    local rh = D.height(D.FONT_MEDIUM) + D.height(D.FONT_SMALL) + 18
+    local rh = D.height(D.FONT_MEDIUM) + D.height(D.FONT_SMALL) + sz(18)
     for i, s in ipairs(S.steps) do
-        table.insert(out, { x = PAD - 4, y = y, w = RAIL - 2 * PAD + 8, h = rh, step = s, n = i })
-        y = y + rh + 6
+        table.insert(out, { x = PAD - sz(4), y = y, w = RAIL - 2 * PAD + sz(8), h = rh, step = s, n = i })
+        y = y + rh + sz(6)
     end
     return out
 end
@@ -676,9 +682,9 @@ function Screen:tabRects()
     local x = panel.x + PAD
     local y = self:tabsY()
     for _, tab in ipairs(self.tabs) do
-        local w = D.width(D.FONT_SMALL, title(tab)) + 22
-        table.insert(out, { x = x, y = y, w = w, h = D.height(D.FONT_SMALL) + 10, tab = tab })
-        x = x + w + 6
+        local w = D.width(D.FONT_SMALL, title(tab)) + sz(22)
+        table.insert(out, { x = x, y = y, w = w, h = D.height(D.FONT_SMALL) + sz(10), tab = tab })
+        x = x + w + sz(6)
     end
     return out
 end
@@ -689,13 +695,13 @@ function Screen:cameraRects()
         { id = "face", label = T("UI_RVFCreator_camFace", "Face") }, { id = "left", label = "<" }, { id = "right", label = ">" } }
     local total = 0
     for _, c in ipairs(list) do
-        c.w = D.width(D.FONT_SMALL, c.label) + 20
-        total = total + c.w + 6
+        c.w = D.width(D.FONT_SMALL, c.label) + sz(20)
+        total = total + c.w + sz(6)
     end
     local x = stage.x + (stage.w - total) / 2
     for _, c in ipairs(list) do
-        c.x, c.y, c.h = x, stage.y + 14, D.height(D.FONT_SMALL) + 10
-        x = x + c.w + 6
+        c.x, c.y, c.h = x, stage.y + sz(14), D.height(D.FONT_SMALL) + sz(10)
+        x = x + c.w + sz(6)
     end
     return list
 end
@@ -703,27 +709,27 @@ end
 function Screen:drawBar(mx, my)
     D.rect(self, 0, 0, self.width, BAR, col.panel)
     D.rect(self, 0, BAR - 1, self.width, 1, col.line)
-    D.text(self, "RVF Creator", PAD + 4, (BAR - D.height(D.FONT_LARGE)) / 2, col.accent, D.FONT_LARGE)
+    D.text(self, "RVF Creator", PAD + sz(4), (BAR - D.height(D.FONT_LARGE)) / 2, col.accent, D.FONT_LARGE)
     local first, last = M.name()
-    local x = RAIL + 10
+    local x = RAIL + sz(10)
     local name = (first or "") .. " " .. (last or "")
     D.text(self, name, x, (BAR - D.height(D.FONT_LARGE)) / 2, col.text, D.FONT_LARGE)
-    x = x + D.width(D.FONT_LARGE, name) + 16
+    x = x + D.width(D.FONT_LARGE, name) + sz(16)
     local h = M.heritage()
     local p = M.profession()
-    local cy = (BAR - D.height(D.FONT_SMALL) - 10) / 2
-    if h then x = x + D.chip(self, x, cy, h.name, h.id ~= "human") + 6 end
+    local cy = (BAR - D.height(D.FONT_SMALL) - sz(10)) / 2
+    if h then x = x + D.chip(self, x, cy, h.name, h.id ~= "human") + sz(6) end
     if p then D.chip(self, x, cy, p:getUIName(), false) end
 
     local b = self:barButtons()
     local points = self:pointsNow()
-    local px = b.undo.x - 14
+    local px = b.undo.x - sz(14)
     local pv = tostring(points)
-    local pw = D.width(D.FONT_LARGE, pv) + D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + 30
-    D.rect(self, px - pw, 9, pw, BAR - 18, col.row)
-    D.border(self, px - pw, 9, pw, BAR - 18, points >= 0 and col.line or col.bad)
-    D.text(self, T("UI_RVFCreator_points", "Points left"), px - pw + 10, (BAR - D.height(D.FONT_SMALL)) / 2, col.dim)
-    D.textRight(self, pv, px - 10, (BAR - D.height(D.FONT_LARGE)) / 2, points >= 0 and col.good or col.bad, D.FONT_LARGE)
+    local pw = D.width(D.FONT_LARGE, pv) + D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + sz(30)
+    D.rect(self, px - pw, sz(9), pw, BAR - sz(18), col.row)
+    D.border(self, px - pw, sz(9), pw, BAR - sz(18), points >= 0 and col.line or col.bad)
+    D.text(self, T("UI_RVFCreator_points", "Points left"), px - pw + sz(10), (BAR - D.height(D.FONT_SMALL)) / 2, col.dim)
+    D.textRight(self, pv, px - sz(10), (BAR - D.height(D.FONT_LARGE)) / 2, points >= 0 and col.good or col.bad, D.FONT_LARGE)
 
     D.button(self, b.back.x, b.back.y, b.back.w, b.back.h, T("UI_RVFCreator_back", "Back"), D.inside(mx, my, b.back.x, b.back.y, b.back.w, b.back.h))
     for _, k in ipairs({ "undo", "redo" }) do
@@ -739,12 +745,12 @@ function Screen:drawBar(mx, my)
     local savedLabel = T("UI_RVFCreator_presets", "Saved characters")
     D.button(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, savedLabel, self.drawer or D.inside(mx, my, b.saved.x, b.saved.y, b.saved.w, b.saved.h))
     if self.drawer then D.border(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, col.accent) end
-    D.button(self, b.random.x, b.random.y, b.random.w - 26, b.random.h, T("UI_RVFCreator_random", "Randomise"), D.inside(mx, my, b.random.x, b.random.y, b.random.w - 26, b.random.h))
-    local lockHot = self.lockMenu or D.inside(mx, my, b.random.x + b.random.w - 26, b.random.y, 26, b.random.h)
-    D.button(self, b.random.x + b.random.w - 24, b.random.y, 24, b.random.h, "v", lockHot)
+    D.button(self, b.random.x, b.random.y, b.random.w - sz(26), b.random.h, T("UI_RVFCreator_random", "Randomise"), D.inside(mx, my, b.random.x, b.random.y, b.random.w - sz(26), b.random.h))
+    local lockHot = self.lockMenu or D.inside(mx, my, b.random.x + b.random.w - sz(26), b.random.y, sz(26), b.random.h)
+    D.button(self, b.random.x + b.random.w - sz(24), b.random.y, sz(24), b.random.h, "v", lockHot)
     local kept = 0
     for _ in pairs(self.locks or {}) do kept = kept + 1 end
-    if kept > 0 then D.rect(self, b.random.x + b.random.w - 8, b.random.y + 3, 5, 5, col.accent) end
+    if kept > 0 then D.rect(self, b.random.x + b.random.w - sz(8), b.random.y + sz(3), sz(5), sz(5), col.accent) end
     if points >= 0 then
         D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_play", "Play"), D.inside(mx, my, b.play.x, b.play.y, b.play.w, b.play.h), true)
     else
@@ -781,15 +787,15 @@ function Screen:drawRail(mx, my)
         local on = r.step == self.step and not self.drawer
         local hot = D.inside(mx, my, r.x, r.y, r.w, r.h)
         if on or hot then D.rect(self, r.x, r.y, r.w, r.h, on and col.select or col.rowHover) end
-        if on then D.rect(self, r.x, r.y, 3, r.h, col.accent) end
-        local cx = r.x + 12
-        D.rect(self, cx, r.y + 10, 24, 24, on and col.accent or col.row)
-        D.border(self, cx, r.y + 10, 24, 24, on and col.accent or col.line)
-        D.textCentre(self, tostring(r.n), cx + 12, r.y + 10 + (24 - D.height(D.FONT_SMALL)) / 2, on and col.ink or col.dim)
-        D.text(self, title(r.step), cx + 34, r.y + 6, on and col.text or col.dim, D.FONT_MEDIUM)
+        if on then D.rect(self, r.x, r.y, sz(3), r.h, col.accent) end
+        local cx = r.x + sz(12)
+        D.rect(self, cx, r.y + sz(10), sz(24), sz(24), on and col.accent or col.row)
+        D.border(self, cx, r.y + sz(10), sz(24), sz(24), on and col.accent or col.line)
+        D.textCentre(self, tostring(r.n), cx + sz(12), r.y + sz(10) + (sz(24) - D.height(D.FONT_SMALL)) / 2, on and col.ink or col.dim)
+        D.text(self, title(r.step), cx + sz(34), r.y + sz(6), on and col.text or col.dim, D.FONT_MEDIUM)
         local status = self:railStatus(r.step)
         if status and status ~= "" then
-            D.text(self, D.fit(status, D.FONT_SMALL, r.w - 52), cx + 34, r.y + 8 + D.height(D.FONT_MEDIUM), col.faint)
+            D.text(self, D.fit(status, D.FONT_SMALL, r.w - sz(52)), cx + sz(34), r.y + sz(8) + D.height(D.FONT_MEDIUM), col.faint)
         end
     end
 end
@@ -802,7 +808,7 @@ function Screen:drawStage(mx, my)
     for _, r in ipairs(self:poseRects()) do
         D.chip(self, r.x, r.y, r.label, r.id == (self.pose or "idle"), D.inside(mx, my, r.x, r.y, r.w, r.h))
     end
-    D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), stage.x + stage.w / 2, stage.y + stage.h - 28, col.faint)
+    D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), stage.x + stage.w / 2, stage.y + stage.h - sz(28), col.faint)
 end
 
 function Screen:drawPanelHead(mx, my)
@@ -831,9 +837,9 @@ function Screen:scrollThumb()
     local lx, ly, lw, lh = self:listArea()
     local content = self.contentHeight or 0
     if content <= lh then return nil end
-    local th = math.max(30, lh * lh / content)
+    local th = math.max(sz(30), lh * lh / content)
     local ty = ly + (lh - th) * (self.scroll / self:maxScroll())
-    return lx + lw + 6, ty, SB, th, ly, lh
+    return lx + lw + sz(6), ty, SB, th, ly, lh
 end
 
 function Screen:drawCard(x, y, w, h)
@@ -841,30 +847,30 @@ function Screen:drawCard(x, y, w, h)
     D.border(self, x, y, w, h, col.line)
     local card = self.hover and self.hover.card or self.idleCard
     if self.message and getTimestampMs() < self.message.until_ then
-        local lines = D.wrap(self.message.text, D.FONT_SMALL, w - 20)
-        D.rect(self, x, y, w, #lines * D.height(D.FONT_SMALL) + 12, self.message.good and { r = 0.12, g = 0.25, b = 0.12 } or { r = 0.32, g = 0.10, b = 0.08 })
-        for i, l in ipairs(lines) do D.text(self, l, x + 10, y + 6 + (i - 1) * D.height(D.FONT_SMALL), col.text) end
+        local lines = D.wrap(self.message.text, D.FONT_SMALL, w - sz(20))
+        D.rect(self, x, y, w, #lines * D.height(D.FONT_SMALL) + sz(12), self.message.good and { r = 0.12, g = 0.25, b = 0.12 } or { r = 0.32, g = 0.10, b = 0.08 })
+        for i, l in ipairs(lines) do D.text(self, l, x + sz(10), y + sz(6) + (i - 1) * D.height(D.FONT_SMALL), col.text) end
         return
     end
     if not card then
-        D.text(self, T("UI_RVFCreator_pointAt", "Point at anything to see what it gives you and what it costs."), x + 10, y + 10, col.faint)
+        D.text(self, T("UI_RVFCreator_pointAt", "Point at anything to see what it gives you and what it costs."), x + sz(10), y + sz(10), col.faint)
         return
     end
-    D.text(self, D.fit(card.title or "", D.FONT_MEDIUM, w - 140), x + 10, y + 8, col.text, D.FONT_MEDIUM)
-    if card.cost then D.textRight(self, S.pointsText(card.cost), x + w - 10, y + 10, S.costColour(card.cost)) end
-    local ty = y + 12 + D.height(D.FONT_MEDIUM)
+    D.text(self, D.fit(card.title or "", D.FONT_MEDIUM, w - sz(140)), x + sz(10), y + sz(8), col.text, D.FONT_MEDIUM)
+    if card.cost then D.textRight(self, S.pointsText(card.cost), x + w - sz(10), y + sz(10), S.costColour(card.cost)) end
+    local ty = y + sz(12) + D.height(D.FONT_MEDIUM)
     local lh = D.height(D.FONT_SMALL)
-    local labelW = 90
+    local labelW = sz(90)
     for _, f in ipairs(card.lines or {}) do
-        local lines = D.wrap(f[2] or "", D.FONT_SMALL, w - labelW - 20)
-        if ty + lh > y + h - 4 then break end
-        D.text(self, f[1], x + 10, ty, col.dim)
+        local lines = D.wrap(f[2] or "", D.FONT_SMALL, w - labelW - sz(20))
+        if ty + lh > y + h - sz(4) then break end
+        D.text(self, f[1], x + sz(10), ty, col.dim)
         for _, l in ipairs(lines) do
-            if ty + lh > y + h - 4 then break end
-            D.text(self, l, x + 10 + labelW, ty, f[3] or col.text)
+            if ty + lh > y + h - sz(4) then break end
+            D.text(self, l, x + sz(10) + labelW, ty, f[3] or col.text)
             ty = ty + lh
         end
-        ty = ty + 4
+        ty = ty + sz(4)
     end
 end
 
@@ -892,7 +898,7 @@ function Screen:render()
     end
 
     local _, panel = self:geometry()
-    self:drawCard(panel.x + PAD, ly + lh + 8, panel.w - 2 * PAD, CARD - 4)
+    self:drawCard(panel.x + PAD, ly + lh + sz(8), panel.w - 2 * PAD, CARD - sz(4))
 
     self:drawSpots()
     self:drawLocks(self:getMouseX(), self:getMouseY())
@@ -900,12 +906,12 @@ function Screen:render()
     if self.trying then
         local stage = self:geometry()
         local text = T("UI_RVFCreator_trying", "Trying on: %1", self.trying.label or "")
-        local w = math.max(D.width(D.FONT_MEDIUM, text), D.width(D.FONT_SMALL, T("UI_RVFCreator_keep", "Click to keep it"))) + 24
-        local bx, by = stage.x + 16, stage.y + stage.h - 96
-        D.rect(self, bx, by, w, 54, col.panel, 0.92)
-        D.border(self, bx, by, w, 54, col.accent)
-        D.text(self, text, bx + 12, by + 6, col.text, D.FONT_MEDIUM)
-        D.text(self, T("UI_RVFCreator_keep", "Click to keep it"), bx + 12, by + 10 + D.height(D.FONT_MEDIUM), col.dim)
+        local w = math.max(D.width(D.FONT_MEDIUM, text), D.width(D.FONT_SMALL, T("UI_RVFCreator_keep", "Click to keep it"))) + sz(24)
+        local bx, by = stage.x + sz(16), stage.y + stage.h - sz(96)
+        D.rect(self, bx, by, w, sz(54), col.panel, 0.92)
+        D.border(self, bx, by, w, sz(54), col.accent)
+        D.text(self, text, bx + sz(12), by + sz(6), col.text, D.FONT_MEDIUM)
+        D.text(self, T("UI_RVFCreator_keep", "Click to keep it"), bx + sz(12), by + sz(10) + D.height(D.FONT_MEDIUM), col.dim)
     end
 end
 
@@ -915,7 +921,7 @@ function Screen:onMouseWheel(del)
         self:zoomBy(-del)
         return true
     end
-    self.scroll = (self.scroll or 0) + del * 48
+    self.scroll = (self.scroll or 0) + del * sz(48)
     self:clampScroll()
     return true
 end
@@ -964,12 +970,12 @@ function Screen:lockRects()
     local labels = { body = T("UI_RVFCreator_keepBody", "Keep body and name"), face = T("UI_RVFCreator_keepFace", "Keep face and hair"),
         clothes = T("UI_RVFCreator_keepClothes", "Keep clothes") }
     local out = {}
-    local y = BAR + 6
+    local y = BAR + sz(6)
     local w = 0
-    for _, g in ipairs(Screen.LOCKS) do w = math.max(w, D.width(D.FONT_SMALL, labels[g]) + 20) end
+    for _, g in ipairs(Screen.LOCKS) do w = math.max(w, D.width(D.FONT_SMALL, labels[g]) + sz(20)) end
     for _, g in ipairs(Screen.LOCKS) do
-        table.insert(out, { x = b.random.x + b.random.w - w, y = y, w = w, h = D.height(D.FONT_SMALL) + 10, id = g, label = labels[g] })
-        y = y + D.height(D.FONT_SMALL) + 14
+        table.insert(out, { x = b.random.x + b.random.w - w, y = y, w = w, h = D.height(D.FONT_SMALL) + sz(10), id = g, label = labels[g] })
+        y = y + D.height(D.FONT_SMALL) + sz(14)
     end
     return out
 end
@@ -978,8 +984,8 @@ function Screen:drawLocks(mx, my)
     local rects = self:lockRects()
     if #rects == 0 then return end
     local first, last = rects[1], rects[#rects]
-    D.rect(self, first.x - 8, first.y - 6, first.w + 16, last.y + last.h - first.y + 12, col.panel, 0.96)
-    D.border(self, first.x - 8, first.y - 6, first.w + 16, last.y + last.h - first.y + 12, col.accent)
+    D.rect(self, first.x - sz(8), first.y - sz(6), first.w + sz(16), last.y + last.h - first.y + sz(12), col.panel, 0.96)
+    D.border(self, first.x - sz(8), first.y - sz(6), first.w + sz(16), last.y + last.h - first.y + sz(12), col.accent)
     for _, r in ipairs(rects) do
         D.chip(self, r.x, r.y, r.label, self.locks and self.locks[r.id], D.inside(mx, my, r.x, r.y, r.w, r.h))
     end
@@ -995,7 +1001,7 @@ function Screen:onMouseDown(x, y)
             return true
         end
     end
-    if D.inside(x, y, b.random.x + b.random.w - 26, b.random.y, 26, b.random.h) then self.lockMenu = not self.lockMenu return true end
+    if D.inside(x, y, b.random.x + b.random.w - sz(26), b.random.y, sz(26), b.random.h) then self.lockMenu = not self.lockMenu return true end
     self.lockMenu = nil
     if D.inside(x, y, b.random.x, b.random.y, b.random.w, b.random.h) then self:randomise() return true end
     if D.inside(x, y, b.saved.x, b.saved.y, b.saved.w, b.saved.h) then self:toggleDrawer() return true end
