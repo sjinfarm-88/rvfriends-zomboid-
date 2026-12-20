@@ -1,4 +1,4 @@
-2026.12.20.13  RVF Creator rebuilt: pictures, try-on and our own body
+2026.12.20.14  RVF Creator rebuilt: pictures, try-on and our own body
   - Seven steps down the left (Origin, Traits, Body, Face and hair, Clothes, Starting kit, Review) with your character always in the middle
   - Point at a face, hairstyle, colour, skin tone, body build or piece of clothing and it shows on your character straight away. Move away and it comes off, click to keep it
   - Traits, jobs, faces, clothes, implants and pocket items are picture tiles now, with a card under the list that says what each one gives you, what it costs and what it clashes with
