@@ -1,4 +1,6 @@
 require "RVFCreator/Core"
+require "RVFCreator/Tones"
+require "RVFCreator/Height"
 require "RVFCreator/Model"
 require "RVFCreator/Draw"
 require "RVFCreator/Widgets"
@@ -377,7 +379,32 @@ function S.shape(screen)
         end
         table.insert(rows, W.grid(tiles, 84, 76))
     end
+    if C.Height.available() then
+        local Ht = C.Height
+        local lo, hi, def = Ht.range()
+        local now = Ht.current()
+        local tryHeight = function(v)
+            return function()
+                Ht.preview(screen.avatar, v)
+                return function() Ht.preview(screen.avatar) end
+            end
+        end
+        table.insert(rows, W.header(T("UI_RVFCreator_height", "Height"), T("UI_RVFCreator_heightTip", "The range depends on your heritage. The long mark is its usual height.")))
+        table.insert(rows, W.slider(lo, hi, now, def, function(v) return v .. "%" end, function(v) Ht.set(v); screen:changed() end, tryHeight))
+    end
     table.insert(rows, W.header(T("UI_SkinColor", "Skin")))
+    local tones = C.Tones.list()
+    if tones then
+        local current = C.Tones.current()
+        local tiles = {}
+        local tryTone = tryVia(function() return C.Tones.current() end, C.Tones.set)
+        for _, tone in ipairs(tones) do
+            table.insert(tiles, { key = "tone:" .. tone.id, colour = C.Tones.colour(tone), picked = current and current.id == tone.id,
+                tryOn = tryTone(tone), label = C.Tones.label(tone), click = function() C.Tones.set(tone); screen:changed() end })
+        end
+        table.insert(rows, W.grid(tiles, 84, 76))
+        return rows
+    end
     local skin = M.skinIndex()
     local tiles = {}
     local trySkin = tryVia(M.skinIndex, M.setSkin)
@@ -474,7 +501,7 @@ local function kitFaceTiles(screen, female)
     local FK = C.FaceKit
     local backing = skinColour()
     local try = tryVia(function() return Fc.get("face") end, function(v) Fc.set("face", v, true) end)
-    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", dim = not Fc.using(), picked = not Fc.using(),
+    local tiles = { { key = "kitface:0", label = T("UI_RVFCreator_kitOff", "Off"), big = "-", dim = not Fc.usingFace(), picked = not Fc.usingFace(),
         click = function() Fc.off(); screen:changed() end } }
     for i, name in ipairs(female and FK.FACES.F or FK.FACES.M) do
         local tex = Fc.faceTexture(i)
@@ -516,7 +543,7 @@ function S.faceKit(screen)
     local rows = { W.note(T("UI_RVFCreator_kitNote", "Our own faces, drawn to match the game's look and your skin tone. Picking one takes off the face from the other tab.")) }
     table.insert(rows, W.header(T("UI_characreation_face", "Face")))
     table.insert(rows, W.grid(kitFaceTiles(screen, M.isFemale()), 92, 112))
-    if not Fc.using() then return rows end
+    if not Fc.usingFace() then return rows end
 
     local side = screen.eyeSide or "both"
     local function eyeNow()
@@ -556,6 +583,119 @@ function S.faceKit(screen)
         table.insert(rows, W.header(T("UI_RVFCreator_browColour", "Eyebrow colour"), T("UI_RVFCreator_firstMatches", "First one matches your hair")))
         table.insert(rows, colourTiles(screen, list, browNow, setBrow, "browc:", tryBrow))
     end
+    return rows
+end
+
+local SCAR_COLOURS = {
+    { r = 0.92, g = 0.55, b = 0.55 }, { r = 0.85, g = 0.62, b = 0.58 }, { r = 0.93, g = 0.84, b = 0.78 },
+    { r = 0.55, g = 0.38, b = 0.32 }, { r = 0.36, g = 0.24, b = 0.2 },
+}
+local FRECKLE_COLOURS = {
+    { r = 0.78, g = 0.55, b = 0.35 }, { r = 0.62, g = 0.38, b = 0.22 }, { r = 0.48, g = 0.28, b = 0.16 }, { r = 0.32, g = 0.2, b = 0.12 },
+}
+local MAKEUP_COLOURS = {
+    liner = { { r = 0.06, g = 0.05, b = 0.05 }, { r = 0.3, g = 0.2, b = 0.13 }, { r = 0.15, g = 0.2, b = 0.45 }, { r = 0.2, g = 0.4, b = 0.25 }, { r = 0.45, g = 0.2, b = 0.5 } },
+    shadow = { { r = 0.45, g = 0.3, b = 0.35 }, { r = 0.55, g = 0.42, b = 0.3 }, { r = 0.3, g = 0.3, b = 0.32 }, { r = 0.45, g = 0.3, b = 0.55 }, { r = 0.3, g = 0.45, b = 0.55 }, { r = 0.6, g = 0.5, b = 0.3 } },
+    blush = { { r = 0.85, g = 0.45, b = 0.45 }, { r = 0.88, g = 0.55, b = 0.45 }, { r = 0.7, g = 0.35, b = 0.4 }, { r = 0.6, g = 0.32, b = 0.28 } },
+    lips = { { r = 0.6, g = 0.15, b = 0.18 }, { r = 0.75, g = 0.35, b = 0.38 }, { r = 0.5, g = 0.28, b = 0.25 }, { r = 0.35, g = 0.1, b = 0.15 }, { r = 0.85, g = 0.45, b = 0.45 }, { r = 0.15, g = 0.1, b = 0.12 } },
+}
+local MARK_COLOURS = {
+    { r = 0.85, g = 0.78, b = 0.5 }, { r = 0.85, g = 0.86, b = 0.9 }, { r = 0.25, g = 0.38, b = 0.18 }, { r = 0.2, g = 0.3, b = 0.55 },
+    { r = 0.1, g = 0.1, b = 0.12 }, { r = 0.55, g = 0.15, b = 0.15 }, { r = 0.95, g = 0.95, b = 0.95 },
+}
+local AGELESS = { highelf = true, woodelf = true, darkelf = true }
+
+function S.ageMax()
+    local h = M.heritage()
+    if h and AGELESS[h.id] then return 1 end
+    return #C.FaceKit.AGES
+end
+
+local function detailTexture(name, n)
+    return getTexture(string.format("media/textures/RVFFaces/Detail/%s%d.png", name, n))
+end
+
+local function previewBase()
+    local Fc = C.Face
+    return Fc.faceTexture(Fc.usingFace() and Fc.get("face") or 1)
+end
+
+local function detailTiles(screen, field, names, texName, tint, textureOf, max)
+    local Fc = C.Face
+    local base = previewBase()
+    local try = tryVia(function() return Fc.get(field) end, function(v) Fc.setDetail(field, v, true) end)
+    local tiles = { { key = field .. ":0", label = T("UI_RVFCreator_none", "nothing"), face = base, picked = (Fc.get(field) or 0) == 0, tryOn = try(0),
+        click = function() Fc.setDetail(field, 0); screen:changed() end } }
+    for i, name in ipairs(names) do
+        if not max or i <= max then
+            table.insert(tiles, { key = field .. ":" .. i, label = T("UI_RVFCreator_detail_" .. name, name), face = base,
+                layers = { { tex = detailTexture(texName, textureOf and textureOf(i) or i), tint = tint } }, picked = Fc.get(field) == i, tryOn = try(i),
+                click = function() Fc.setDetail(field, i); screen:changed() end })
+        end
+    end
+    return W.grid(tiles, 92, 112)
+end
+
+local function detailColours(screen, field, list)
+    local Fc = C.Face
+    local d
+    for _, x in ipairs(C.FaceKit.DETAILS) do if x.colour == field then d = x end end
+    local now = Fc.get(field) or (d and d.default)
+    local tryC = tryVia(function() return Fc.get(field) end, function(c) Fc.setDetail(field, c, true) end)
+    return colourTiles(screen, list, now, function(c) Fc.setDetail(field, c) end, field .. ":", tryC)
+end
+
+function S.faceDetails(screen)
+    local Fc = C.Face
+    local FK = C.FaceKit
+    local rows = { W.note(T("UI_RVFCreator_detailsNote", "Lines, freckles, moles and scars over any face, ours or from More faces.")) }
+    local ageTint = FK.AGE_TINTS[FK.toneOf(MainScreen.instance.desc:getHumanVisual()) + 1]
+    table.insert(rows, W.header(T("UI_RVFCreator_age", "Age"), S.ageMax() < #FK.AGES and T("UI_RVFCreator_agelessElves", "Elves don't show their years") or nil))
+    table.insert(rows, detailTiles(screen, "age", FK.AGES, "Age", ageTint, nil, S.ageMax()))
+
+    table.insert(rows, W.header(T("UI_RVFCreator_freckles", "Freckles")))
+    local spread = Fc.get("freckleSpread") or 0
+    local chips = {}
+    for i, o in ipairs({ { "UI_RVFCreator_frecklesCentre", "Nose and cheeks" }, { "UI_RVFCreator_frecklesAll", "Whole face" } }) do
+        table.insert(chips, { key = "frspread:" .. i, label = T(o[1], o[2]), on = spread == i - 1,
+            click = function() Fc.setDetail("freckleSpread", i - 1); screen:changed() end })
+    end
+    table.insert(rows, W.chips(chips))
+    local frTint = Fc.get("freckleColour") or FRECKLE_COLOURS[2]
+    table.insert(rows, detailTiles(screen, "freckles", FK.FRECKLES, "Freckles", frTint, function(i) return (i - 1) * 2 + spread + 1 end))
+    if (Fc.get("freckles") or 0) > 0 then table.insert(rows, detailColours(screen, "freckleColour", FRECKLE_COLOURS)) end
+
+    table.insert(rows, W.header(T("UI_RVFCreator_moles", "Moles")))
+    table.insert(rows, detailTiles(screen, "moles", FK.MOLES, "Moles", FK.MOLE_TINT))
+
+    local scTint = Fc.get("scarColour") or SCAR_COLOURS[2]
+    table.insert(rows, W.header(T("UI_RVFCreator_scar1", "Scar")))
+    table.insert(rows, detailTiles(screen, "scarA", FK.SCARS, "Scar", scTint))
+    if (Fc.get("scarA") or 0) > 0 then
+        table.insert(rows, W.header(T("UI_RVFCreator_scar2", "Second scar")))
+        table.insert(rows, detailTiles(screen, "scarB", FK.SCARS, "Scar", scTint))
+        table.insert(rows, W.header(T("UI_RVFCreator_scarColour", "Scar colour"), T("UI_RVFCreator_scarColourTip", "Fresh, healing, healed, then darker for darker skin")))
+        table.insert(rows, detailColours(screen, "scarColour", SCAR_COLOURS))
+    end
+    return rows
+end
+
+function S.makeup(screen)
+    local Fc = C.Face
+    local FK = C.FaceKit
+    local rows = { W.note(T("UI_RVFCreator_makeupNote", "Any colour, three strengths. The game's own makeup at a mirror still works on top.")) }
+    for _, o in ipairs({ { "liner", "Liner", "UI_RVFCreator_liner", "Eyeliner" }, { "shadow", "Shadow", "UI_RVFCreator_shadow", "Eye shadow" },
+        { "blush", "Blush", "UI_RVFCreator_blush", "Blush" }, { "lips", "Lips", "UI_RVFCreator_lips", "Lips" } }) do
+        local field, tex = o[1], o[2]
+        local colourField = field .. "Colour"
+        local list = MAKEUP_COLOURS[field]
+        table.insert(rows, W.header(T(o[3], o[4])))
+        table.insert(rows, detailTiles(screen, field, FK.STRENGTHS, tex, Fc.get(colourField) or list[1]))
+        if (Fc.get(field) or 0) > 0 then table.insert(rows, detailColours(screen, colourField, list)) end
+    end
+    table.insert(rows, W.header(T("UI_RVFCreator_marks", "Face marks"), T("UI_RVFCreator_marksTip", "Designs from each lineage, worn by anyone")))
+    table.insert(rows, detailTiles(screen, "mark", FK.MARKS, "Mark", Fc.get("markColour") or MARK_COLOURS[1]))
+    if (Fc.get("mark") or 0) > 0 then table.insert(rows, detailColours(screen, "markColour", MARK_COLOURS)) end
     return rows
 end
 
@@ -1367,7 +1507,7 @@ local function countWorn()
 end
 
 local function faceName()
-    if C.Face.using() then
+    if C.Face.usingFace() then
         local list = M.isFemale() and C.FaceKit.FACES.F or C.FaceKit.FACES.M
         local name = list[C.Face.get("face")] or ""
         return T("UI_RVFCreator_kitFace_" .. name, name)
@@ -1402,6 +1542,8 @@ S.steps = {
     { id = "face", title = "UI_RVFCreator_stepFace", fallback = "Face and hair", camera = "face",
         status = faceName,
         tabs = { { id = "kit", title = "UI_RVFCreator_ourFaces", fallback = "Our faces", build = S.faceKit },
+            { id = "skin", title = "UI_RVFCreator_skinDetails", fallback = "Lines and scars", build = S.faceDetails },
+            { id = "makeup", title = "UI_RVFCreator_makeupTab", fallback = "Makeup and marks", build = S.makeup },
             { id = "faces", title = "UI_RVFCreator_moreFaces", fallback = "More faces", build = S.faces },
             { id = "hair", title = "UI_characreation_hair", fallback = "Hair", build = S.hair, search = true },
             { id = "beard", title = "UI_characreation_beard", fallback = "Beard", build = S.beard, search = true, visible = function() return not M.isFemale() end },

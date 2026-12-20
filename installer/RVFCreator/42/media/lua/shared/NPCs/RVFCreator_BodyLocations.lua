@@ -1,7 +1,9 @@
 require "NPCs/BodyLocations"
 
 local group = BodyLocations.getGroup("Human")
-local LAYERS = { "rvfcreator:facebase", "rvfcreator:eyel", "rvfcreator:eyer", "rvfcreator:brows" }
+local LAYERS = { "rvfcreator:facebase", "rvfcreator:age", "rvfcreator:freckles", "rvfcreator:moles", "rvfcreator:scara",
+    "rvfcreator:scarb", "rvfcreator:eyel", "rvfcreator:eyer", "rvfcreator:shadow", "rvfcreator:liner", "rvfcreator:brows",
+    "rvfcreator:blush", "rvfcreator:lips", "rvfcreator:mark" }
 
 local below = -1
 local ok, spnccFace = pcall(function() return ItemBodyLocation.get(ResourceLocation.of("SPNCC:Face")) end)
