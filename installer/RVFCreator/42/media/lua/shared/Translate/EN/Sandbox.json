@@ -1,0 +1,13 @@
+{
+  "Sandbox_RVFCreator": "RVF Creator",
+  "Sandbox_RVFCreator_StartingInjuries": "Starting injuries",
+  "Sandbox_RVFCreator_StartingInjuries_tooltip": "Lets players start already hurt, with wounds they pick in the creator. Never infected.",
+  "Sandbox_RVFCreator_StartingMood": "Starting mood",
+  "Sandbox_RVFCreator_StartingMood_tooltip": "Lets players pick how their character feels at the start: tired, hungry, low and so on.",
+  "Sandbox_RVFCreator_StartingPockets": "Starting pocket contents",
+  "Sandbox_RVFCreator_StartingPockets_tooltip": "Lets players start with a few small items they pick in the creator.",
+  "Sandbox_RVFCreator_PocketWeight": "Pocket weight",
+  "Sandbox_RVFCreator_PocketWeight_tooltip": "How much the starting pocket items can weigh together.",
+  "Sandbox_RVFCreator_PocketItemWeight": "Heaviest pocket item",
+  "Sandbox_RVFCreator_PocketItemWeight_tooltip": "The most one starting pocket item can weigh."
+}
