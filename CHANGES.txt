@@ -1,4 +1,4 @@
-2026.12.20.28  RVF Creator 2.3: easier to use, and our own faces
+2026.12.20.29  RVF Creator 2.3: easier to use, and our own faces
   - You need this update to join: RVF Creator 2.3.1 adds new face items, so server and players must have the same version
   - A new character after death now opens our creator too (it fell back to the game's screens), and gets its starting kit, face and implants
   - The creator's top bar sits below ZombieBuddy's mod list text, so names, points, Undo and Play are readable
@@ -9,16 +9,9 @@
   - Name and voice moved into Origin
   - Face names read properly instead of "IGUI_Face_..." and face pictures are no longer stretched
   - New "Our faces" tab: our own faces drawn to match the game, 8 for men and 8 for women in all five skin tones, a colour for each eye and 10 eyebrow shapes in any colour. They get blood and dirt like the rest of you, and the mirror can change them when the server allows it. Spongie's faces stay under "More faces"
-2026.12.20.22  RVF Radial 1.1: faster to aim, learns your picks, searchable
-  - Rings now hold 8 slices, and the likeliest actions sit straight up, right, down and left, where a flick lands best
-  - Number keys 1 to 8 pick the slice with that number (shown on each label); 9 and 0 turn the ring. Your hotbar ignores those keys while the radial is open
-  - It learns: what you pick most moves to the top for that kind of thing, and an action you pick 3 times from "Everything here" joins the first ring
-  - Shift+click pins an action to the top, Shift+right click hides it into a "Hidden" slice (Shift+right click there brings it back)
-  - A search box under the ring: click it and type to find any action of the whole right-click menu, Enter runs the first match
-  - The door, window, stove or item sits in the middle of the ring, and actions without an icon get one
-  - It closes by itself when you walk away or sprint (Options, Mods, RVF Radial)
-  - Bigger: a size slider in Options, Mods, RVF Radial (100 to 250%, starts at 160%), larger text, and slice names wrap onto up to three lines instead of being cut off
-  - Fixed: the game's own right-click menu right after the radial closed could still pop up
+2026.12.20.28  RVF Body: the elven forge, sewing and baking recipes load again
+  - The game threw out all eight elven recipes at start (waybread, moonsteel weapons, mail, cloak, heirloom tempering) because their ingredients were written in a form 42.23 refuses; they load and show in the crafting menu now
+
 2026.12.20.27  RVF Radial 1.1.1: two fixes from the last play
   - Fixed: with the free cursor, the radial now finds windows, walls, trees and bodies under the mouse again (it found only doors and vehicles)
   - Fixed: Viewpoint - Interface took our radial for one of the game's and logged an error each time it was open; its mouse steering now centres on our ring
