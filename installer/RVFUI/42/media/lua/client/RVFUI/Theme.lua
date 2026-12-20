@@ -25,6 +25,7 @@ Theme.color = {
     select = { r = 0.42, g = 0.28, b = 0.12 },
     good = { r = 0.45, g = 0.80, b = 0.40 },
     warn = { r = 0.92, g = 0.38, b = 0.28 },
+    water = { r = 0.35, g = 0.60, b = 0.90 },
 }
 
 Theme.category = {

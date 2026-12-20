@@ -73,16 +73,22 @@ function Gear.hotbar(player)
     return list, hotbar
 end
 
-function Gear.attach(hotbar, index, items)
+function Gear.fitting(hotbar, index, items)
     local slot = hotbar and hotbar.availableSlot and hotbar.availableSlot[index]
-    if not slot then return false end
+    if not slot then return nil end
     for _, item in ipairs(items) do
         if item ~= hotbar.attachedItems[index] and item:getAttachmentType() and hotbar:canBeAttached(slot, item) then
-            hotbar:attachItem(item, slot.def.attachments[item:getAttachmentType()], index, slot.def, true)
-            return true
+            return item, slot
         end
     end
-    return false
+    return nil
+end
+
+function Gear.attach(hotbar, index, items)
+    local item, slot = Gear.fitting(hotbar, index, items)
+    if not item then return false end
+    hotbar:attachItem(item, slot.def.attachments[item:getAttachmentType()], index, slot.def, true)
+    return true
 end
 
 function Gear.putOn(player, items)

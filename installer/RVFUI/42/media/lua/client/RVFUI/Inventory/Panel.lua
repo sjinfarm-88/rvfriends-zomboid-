@@ -109,6 +109,7 @@ function Panel:rebuildSide(side, refreshPages)
             local open = not s.collapsed[entry.container]
             table.insert(s.lines, { head = true, entry = entry, count = #rows, open = open })
             for _, g in ipairs(rows) do
+                g.tags, g.condition, g.fill = Model.badges(self.player, g.first)
                 table.insert(s.rows, g)
                 if open then table.insert(s.lines, { group = g, entry = entry }) end
             end
@@ -443,12 +444,46 @@ function Panel:drawRow(side, line, x, y, w, mx, my, top, h)
     end
     local weight = weightText(g.weight)
     local ww = Theme.textWidth(weight) + 6
+    local right = self:drawBadges(g, x + w - ww - 4, y, tx + 80)
     local label = g.name
     if #g.items > 1 then label = label .. "  x" .. #g.items end
     if g.state then label = label .. "  (" .. g.state .. ")" end
-    Theme.text(self, Theme.fit(label, x + w - ww - tx - 4), tx, y + (rowH - self.fontH) / 2, g.state and C.accent or C.text)
+    Theme.text(self, Theme.fit(label, right - tx - 4), tx, y + (rowH - self.fontH) / 2, g.state and C.accent or C.text)
     Theme.textRight(self, weight, x + w - 4, y + (rowH - self.fontH) / 2, C.dim)
     return starX
+end
+
+local BAR_W = 28
+
+function Panel:meter(x, y, f, c)
+    self:drawRect(x, y, BAR_W, 4, 0.9, C.faint.r, C.faint.g, C.faint.b)
+    self:drawRect(x, y, math.max(1, math.floor(BAR_W * math.min(1, f))), 4, 1, c.r, c.g, c.b)
+end
+
+function Panel:drawBadges(g, right, y, limit)
+    local rowH = self.rowH
+    local tags = g.tags or {}
+    for i = #tags, 1, -1 do
+        local t = tags[i]
+        local w = Theme.textWidth(t.text) + 8
+        if right - w < limit then return right end
+        right = right - w
+        local c = t.kind == "warn" and C.warn or (Theme.category[t.kind] or C.dim)
+        self:drawRect(right, y + 3, w, rowH - 7, 0.35, c.r, c.g, c.b)
+        Theme.text(self, t.text, right + 4, y + (rowH - self.fontH) / 2, C.text)
+        right = right - 4
+    end
+    if g.fill and right - BAR_W >= limit then
+        right = right - BAR_W
+        self:meter(right, y + (rowH - 4) / 2, g.fill, Theme.color.water)
+        right = right - 6
+    end
+    if g.condition and right - BAR_W >= limit then
+        right = right - BAR_W
+        self:meter(right, y + (rowH - 4) / 2, g.condition, g.condition < 0.35 and C.warn or C.good)
+        right = right - 6
+    end
+    return right
 end
 
 function Panel:drawLines(side, x, y, w, h)
@@ -534,8 +569,10 @@ function Panel:drawHotbar(x, y, w)
     for i, s in ipairs(self.hotbarSlots) do
         local sx = x + (i - 1) * (sw + gap)
         local c = s.inHand and C.select or C.row
-        self:drawRect(sx, y, sw, sh, 0.9, c.r, c.g, c.b)
-        self:drawRectBorder(sx, y, sw, sh, 0.5, C.faint.r, C.faint.g, C.faint.b)
+        local fits = self:dragging() and Gear.fitting(self.hotbar, s.number, self.drag.items) ~= nil
+        self:drawRect(sx, y, sw, sh, (self:dragging() and not fits) and 0.4 or 0.9, c.r, c.g, c.b)
+        local edge = fits and C.good or C.faint
+        self:drawRectBorder(sx, y, sw, sh, fits and 1 or 0.5, edge.r, edge.g, edge.b)
         Theme.text(self, Theme.fit(s.number .. " " .. s.title, sw - 8), sx + 4, y + 3, C.faint)
         Theme.text(self, Theme.fit(s.item and s.name or "Empty", sw - 8), sx + 4, y + 3 + self.fontH, s.item and C.text or C.faint)
         self:dropGlow(sx, y, sw, sh)
@@ -589,6 +626,8 @@ function Panel:drawFooter(y)
         if okA and type(maxAmmo) == "number" and maxAmmo > 0 then
             table.insert(parts, "rounds " .. item:getCurrentAmmoCount() .. "/" .. maxAmmo)
         end
+        local compare = Model.compare(self.player, item)
+        if compare then table.insert(parts, compare) end
         text = table.concat(parts, "   ")
     end
     Theme.text(self, Theme.fit(text, self.width), 0, y, g and C.text or C.faint)

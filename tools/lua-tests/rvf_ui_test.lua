@@ -219,6 +219,29 @@ G.same(Model.categoryOf(floor.list[1]), "ammo", "an unknown category that holds 
 G.same(Model.categoryOf(gun), "weapons", "Weapon goes to Weapons")
 G.same(Model.categoryOf(main.list[2]), "other", "an unknown mod category goes to Other")
 
+local magTags = Model.badges(player, floor.list[1])
+G.same(magTags[1] and magTags[1].text, "30/30", "a magazine row shows its rounds")
+local bottle = makeItem("Water bottle", "Base.WaterBottle", "Water")
+function bottle:getFluidContainer() return { getCapacity = function() return 1 end, getAmount = function() return 0.25 end } end
+local _, _, fill = Model.badges(player, bottle)
+G.same(fill, 0.25, "a bottle row shows how full it is")
+local axe = makeItem("Axe", "Base.Axe", "Weapon", { classes = { HandWeapon = true } })
+function axe:getConditionMax() return 10 end
+function axe:getCondition() return 2 end
+function axe:getMaxDamage() return 2.5 end
+function axe:getMaxRange() return 1.2 end
+local axeTags, axeCond = Model.badges(player, axe)
+G.same(axeCond, 0.2, "a worn tool shows its condition")
+G.same(axeTags[1] and axeTags[1].text, "low", "and is marked low")
+ISInventoryPane = { isLiteratureRead = function() return false end }
+local book = makeItem("Carpentry Vol. 1", "Base.BookCarpentry1", "SkillBook")
+function book:IsLiterature() return true end
+G.same(Model.badges(player, book)[1].text, "unread", "a book you haven't read is marked unread")
+ISInventoryPane = nil
+function gun:getMaxDamage() return 2 end
+function gun:getMaxRange() return 30 end
+G.same(Model.compare(player, axe), "vs M16A2: damage +0.5, range -28.8", "hovering a weapon compares it with the one in your hands")
+
 local groups, counts = Model.collect(player, { { container = fridge } })
 G.same(#groups, 3, "two cans stack into one row")
 G.same(counts.food, 1, "food count")
