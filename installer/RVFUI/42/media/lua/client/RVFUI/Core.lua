@@ -144,7 +144,7 @@ if PZAPI and PZAPI.ModOptions then
     opts:addSlider("hudOpacity", "RVF HUD opacity (moodles, XP feed, minimap and compass)", 20, 100, 5, 100)
     opts:addTickBox("hudMoodles", "RVF moodles (right edge: icon and level; point at one for its name and what it does; right-click for names and level 1 moodles; replaces the game's moodles)", true)
     opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
-    opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: drag anywhere, corner to resize, wheel to zoom, zombie dots, your nearest notes; right-click for settings)", true)
+    opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: compass ring that turns with the map, street and town under it, zombie dots; drag to move, corner to resize, wheel to zoom; gear on the ring or right-click for settings)", true)
     opts:addTickBox("hudStrip", "RVF compass strip (top centre: headings, your route's next turn, your vehicle and nearest notes; right-click for routes and settings)", true)
     opts:addTickBox("hudAlarm", "RVF zombie warning arcs (first and third person: only what your character can see or hear but the screen does not show)", true)
     opts.apply = function()

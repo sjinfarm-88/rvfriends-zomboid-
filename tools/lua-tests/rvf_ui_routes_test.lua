@@ -248,6 +248,8 @@ G.same(drive ~= nil and near(length(drive), 990), true, "a car is kept off the r
 local onRail = false
 for _, p in ipairs(drive) do if p.leg and p.leg.name == "Northern Railroad" then onRail = true end end
 G.same(onRail, false, "with no railroad leg in it")
+G.same(Roads.streetAt(200, 3, 10) .. " / " .. tostring(Roads.streetAt(200, 3, 18, true)) .. " / " .. Roads.streetAt(5, 150, 18, true),
+    "Northern Railroad / nil / County Road", "the street under the minimap names a railroad on foot, never from a car")
 
 local lanes = {
     street("Back Lane", 3, 0, 0, 200, 0),
@@ -604,6 +606,13 @@ do
     for t = 1, 3 do ALife.feedMap(player, 20000 + t * 16, reach) end
     G.same(shellCount(), 200, "after four updates every body is found")
 end
+ALifeNpcMap.rows = { { x = 1, y = 2 } }
+worldMap.shown = true
+ALife.clearMap()
+G.same(#ALifeNpcMap.rows, 1, "with A-Life people off on our minimap, rows the open world map uses are left alone")
+worldMap.shown = false
+ALife.clearMap()
+G.same(#ALifeNpcMap.rows, 0, "once it closes they are cleared, so no dots show on ours")
 ALifeNpcMap, ISWorldMap_instance, sendClientCommand = nil, nil, nil
 G.cell = gameCell
 

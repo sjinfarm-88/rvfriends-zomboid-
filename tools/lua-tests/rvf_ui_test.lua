@@ -46,6 +46,7 @@ function Base:addToUIManager() G.inManager = (G.inManager or 0) + 1; if self.swi
 function Base:removeFromUIManager() end
 function Base:bringToTop() end
 function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
+function Base:setCapture(v) self.captured = v end
 function Base:update() end
 for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
     Base[f] = function() end
@@ -1026,7 +1027,8 @@ local function zed(x, y, z, seen)
     return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
         getTargetAlpha = function() return seen and 1 or 0 end }
 end
-local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum }
+local savedPos = { player.getX, player.getY, player.getZ, player.getPlayerNum, player.getVehicle }
+function player:getVehicle() return nil end
 function player:getDirectionAngleRadians() return 0 end
 function player:getDetectionRange() return 3.5 end
 function player:getX() return 100 end
@@ -1059,8 +1061,12 @@ do
 end
 G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
 G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
-local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
-G.same(back.side .. back.zombies .. tostring(back.notes) .. tostring(back.locked) .. back.zoom .. back.opacity, "300allfalsetrue17.570", "minimap settings round-trip through the file")
+local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", line2 = "off", locked = true, opacity = 70, size = "large", fade = true }))
+G.same(back.side .. back.zombies .. back.line2 .. tostring(back.locked) .. back.zoom .. back.opacity, "300allofftrue17.570", "minimap settings round-trip through the file")
+G.same(Mini.decode({ "notes=0" }).line2 .. " " .. Mini.decode({ "notes=1" }).line2, "off turn", "an older settings file with the notes line off keeps the second line off")
+local fresh = Mini.defaults()
+G.same(fresh.frame .. " " .. fresh.buttons .. " " .. fresh.line1 .. " " .. fresh.line2, "bezel hover place turn",
+    "it starts with the compass bezel, buttons while pointing, the street and town, then the next turn")
 RVFUI.options.hudMinimap = true
 Mini.settings = Mini.defaults()
 local oldGetCell = getCell
@@ -1074,12 +1080,19 @@ G.same(tostring(mapSwitches.HideUnvisited) .. tostring(mapSwitches.MiniMapSymbol
 G.same(mapSwitches.Isometric, false, "as a flat map: the engine starts every map in the isometric view, and our turning assumes the flat one")
 Mini.onTick()
 G.same(gameMini.shown, false, "the game's own minimap is put away while ours is on")
+G.same(mp.line1, nil, "no street and town line before the roads and the town names are known")
+G.same(mp.line2 ~= nil and mp.line2 == Mini.nearestLine(player, 1), true, "with no route, the second line under the map is the nearest note")
+G.same(RVFUI.stopped["the lines under the minimap"], nil, "and reading them raised no error")
 mp:place()
 G.same(mp:getX() + mp:getWidth() <= 1920 and mp:getY() + mp:getHeight() <= 1080, true, "it starts bottom right on screen")
-local btn = mp:buttons()
-G.same(mp:hit(btn[1].x + 2, btn[1].y + 2), "zoomIn", "the + button is hit")
+local function buttonNamed(id)
+    for _, b in ipairs(mp:buttons()) do if b.id == id then return b end end
+end
+local function centre(b) return b.cx or b.x + b.w / 2, b.cy or b.y + b.h / 2 end
+local plus = buttonNamed("zoomIn")
+G.same(mp:hit(centre(plus)), "zoomIn", "the + stud on the ring is hit")
 local z0 = Mini.settings.zoom
-mp:onMouseDown(btn[1].x + 2, btn[1].y + 2)
+mp:onMouseDown(centre(plus))
 G.same(Mini.settings.zoom, z0 + 0.5, "and zooms in")
 files["RVFUI_minimap.txt"] = nil
 mp:onMouseWheel(1)
@@ -1087,8 +1100,10 @@ G.same(Mini.settings.zoom, z0, "the wheel zooms out")
 G.same(files["RVFUI_minimap.txt"], nil, "without writing the settings file on every notch")
 Mini.saveIfDue(getTimestampMs() + 1000)
 G.same(files["RVFUI_minimap.txt"] ~= nil, true, "but once the wheel has rested for a second")
-local gx, gy = mp.inner:getX() + mp.inner:getWidth() - 3, mp.inner:getY() + mp.inner:getHeight() - 3
-G.same(mp:hit(gx, gy), "grip", "the bottom right corner is the resize grip")
+local f = mp.f
+G.same(f.kind == "bezel" and f.edge > 0 and mp:getWidth() == f.box and mp.inner:getX() == f.edge, true, "the bezel is a ring round the map, inside the minimap's own box")
+local gx, gy = f.box - 3, f.box - 3
+G.same(mp:hit(gx, gy), "grip", "the bottom right corner of the frame is the resize grip")
 mp:onMouseDown(gx, gy)
 local oldMouse = getMouseX
 getMouseX = function() return mp:getAbsoluteX() + 400 end
@@ -1096,8 +1111,22 @@ local oldMouseY = getMouseY
 getMouseY = function() return mp:getAbsoluteY() + 10 end
 mp:onMouseMove(0, 0)
 mp:onMouseUp(0, 0)
-G.same(Mini.settings.side, 397, "dragging the grip resizes the map")
+G.same(Mini.settings.side, 400 - 2 * mp.f.edge, "dragging the grip resizes the map, with the frame's corner under the mouse")
 getMouseX, getMouseY = oldMouse, oldMouseY
+f = mp.f
+local gearStud, mapStud, lockStud = buttonNamed("settings"), buttonNamed("map"), buttonNamed("lock")
+G.same(gearStud.cx > f.cx and gearStud.cy < f.cy and buttonNamed("zoomIn").cx > f.cx and mapStud.cx < f.cx and mapStud.cy > f.cy and lockStud.cx < f.cx and lockStud.cy < f.cy, true,
+    "studs on the ring: settings top right, zoom on the right, world map bottom left, lock top left")
+mp:onMouseDown(centre(lockStud))
+G.same(tostring(Mini.settings.locked) .. " " .. tostring(mp:hit(f.box - 3, f.box - 3)), "true nil", "the lock stud locks it in place, and the grip goes")
+mp:onMouseDown(centre(buttonNamed("lock")))
+G.same(Mini.settings.locked, false, "and unlocks it again")
+Mini.settings.buttons = "never"
+G.same(mp:hit(centre(buttonNamed("zoomIn"))), nil, "with buttons set to Never there are no studs to hit")
+Mini.settings.buttons = "hover"
+mp.isMouseOver = function() return false end
+G.same(mp:buttonsShown(), false, "and by default they show only while pointing at the map")
+mp.isMouseOver = nil
 G.worldMapOpened = 0
 mp:onMouseDown(60, 60)
 mp:onMouseUp(60, 60)
@@ -1109,9 +1138,10 @@ Mini.settings.locked = false
 local mmenu2 = fakeMenu()
 Mini.fillMenu(mmenu2)
 local function optionNamed(m, name) for _, o in ipairs(m.options) do if o.name == name then return o end end end
-G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Zombie dots") ~= nil) .. tostring(optionNamed(mmenu2, "Look") ~= nil), "Route,truetrue", "the minimap menu has routes, zombie dots and Look")
-G.same(optionNamed(mmenu2, "Map view").notAvailable, true, "without the Java part, turning is greyed out")
-G.same(optionNamed(mmenu2, "Shape").notAvailable, nil, "but the shape can still be picked")
+local function optionEnding(m, tail) for _, o in ipairs(m.options) do if o.name:sub(-#tail) == tail then return o end end end
+G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Route") ~= nil) .. tostring(optionNamed(mmenu2, "Zombie dots") ~= nil) .. tostring(optionNamed(mmenu2, "Look") ~= nil),
+    "Settings...,truetruefalse", "the right-click menu starts with Settings, keeps routes and zombie dots, and the look moved to the settings window")
+G.same(optionEnding(mmenu2, "North up").notAvailable, true, "without the Java part, North up is greyed out")
 optionNamed(mmenu2, "Zombie dots").sub.options[2].fn()
 G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
 local centreX = mp.inner:getX() + mp.inner:getWidth() / 2
@@ -1122,10 +1152,29 @@ mp.javaObject.DrawPolygon = function() G.quads = G.quads + 1 end
 local oldForward, oldVehicle = player.getForwardDirection, player.getVehicle
 function player:getForwardDirection() return { getX = function() return 0 end, getY = function() return -1 end } end
 function player:getVehicle() return nil end
+mp.isMouseOver = function() return false end
 G.drawn = ""
 mp:render()
-G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn")
+G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn on the ring")
+G.same(G.drawn:find("|" .. mp.line2, 1, true) ~= nil, true, "and the line under the map")
+G.quads = 0
+mp:drawDots()
+mp:drawPlayer(player)
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+G.quads = 0
+mp:drawBezel(mp.f)
+G.same(G.quads, 21, "the ring has a mark every 15 degrees between the letters, and the heading notch")
+do
+    local apex
+    mp.quad = function(_, x1, y1) apex = { x = x1, y = y1 } end
+    mp.yaw, mp.facing = 1.2, 1.2
+    mp:drawBezel(mp.f)
+    G.same(math.abs(apex.x - mp.f.cx) < 0.01 and apex.y < mp.f.cy, true, "while the map turns with you the heading notch stays at the top")
+    mp.yaw, mp.facing = nil, 0
+    mp:drawBezel(mp.f)
+    G.same(apex.x > mp.f.cx and math.abs(apex.y - mp.f.cy) < 0.01, true, "north up, it moves round the ring to where you face")
+    mp.quad = nil
+end
 G.same(G.drawn:find("|A1 ", 1, true), nil, "no grid label while the mouse is elsewhere")
 mp.isMouseOver = function() return true end
 G.drawn = ""
@@ -1144,25 +1193,39 @@ mp.inner.javaObject = mp.inner.javaObject or {}
 mp.inner.javaObject.setDoStencil = function(_, on) G.innerStencil = on end
 mp:prerender()
 mp:render()
-G.same(table.concat(G.stencils, ","), "circle " .. mp.inner:getWidth() .. ",clear", "round: the map is cut to a circle and the cut ends before the compass")
+G.same(table.concat(G.stencils, ","), "circle " .. mp.inner:getWidth() .. ",clear", "round: the map is cut to a circle and the cut ends before the ring is drawn")
 G.same(G.innerStencil, false, "and the map's own square cut is off")
 G.same(mp:inMap(mp.inner:getX() + 2, mp.inner:getY() + 2), false, "a corner is outside the round map")
-local rb = mp:buttons()
-G.same(mp:hit(rb[3].x + 2, rb[3].y + 2), "map", "round: the M button sits on the rim and is hit")
-G.same(rb[1].x > centreX and rb[1].y > centreY and rb[3].x < centreX, true, "with + and - bottom right and M bottom left")
+Mini.settings.frame = "thin"
+mp:place()
+local thinMap = buttonNamed("map")
+G.same(mp:hit(thinMap.x + 2, thinMap.y + 2) .. " " .. tostring(thinMap.x < mp.f.cx and thinMap.y > mp.f.cy), "map true",
+    "with the thin frame the square buttons come back, M on the rim bottom left")
+G.same(mp.f.edge .. " " .. tostring(buttonNamed("settings") ~= nil), "3 true", "a 3 pixel rim, with a settings button too")
+G.drawn = ""
+mp:render()
+G.same(G.drawn:find("|N", 1, true) ~= nil, true, "and the letters inside the map")
+Mini.settings.frame = "bezel"
 Mini.settings.shape = "square"
 G.stencils = {}
 mp:prerender()
 mp:render()
 G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
+G.quads = 0
+mp:drawBezel(mp.f)
+G.same(G.quads, 21, "and its bezel gets the same marks along the edge")
 Mini.settings.shape = "round"
 
 G.same(math.abs(Mini.ease(3.1, -3.1, 100000) - -3.1) < 0.001, true, "turning eases the short way round, across south")
 G.same(math.abs(Mini.wrap(Mini.ease(3.1, -3.1, 100) - math.pi)) < 0.05, true, "and halfway after a moment")
 G.same(Mini.tiltFor("driving", true) > 0 and Mini.tiltFor("driving", false) == 0 and Mini.tiltFor("off", true) == 0, true, "tilt: only while driving by default")
-local roundTrip = Mini.decode(Mini.encode({ x = 1, y = 2, side = 200, zoom = 18, zombies = "visible", notes = true, locked = false,
+local roundTrip = Mini.decode(Mini.encode({ x = 1, y = 2, side = 200, zoom = 18, zombies = "visible", locked = false,
     view = "north", drive = "camera", shape = "square", tilt = "always", ahead = false }))
 G.same(roundTrip.view .. roundTrip.drive .. roundTrip.shape .. roundTrip.tilt .. tostring(roundTrip.ahead), "northcamerasquarealwaysfalse", "view, vehicle, shape, tilt and ahead round-trip")
+local looks = Mini.decode(Mini.encode({ x = 1, y = 2, side = 200, zoom = 18, frame = "none", buttons = "always", line1 = "off", line2 = "grid",
+    speedZoom = false, alife = false, symbols = false }))
+G.same(looks.frame .. looks.buttons .. looks.line1 .. looks.line2 .. tostring(looks.speedZoom) .. tostring(looks.alife) .. tostring(looks.symbols),
+    "nonealwaysoffgridfalsefalsefalse", "frame, buttons, both lines and the map ticks round-trip")
 G.same(Mini.decode({ "view=sideways" }).view, "camera", "an unknown view falls back to turning with you")
 
 local views = {}
@@ -1193,17 +1256,202 @@ mp:follow(player)
 G.same(views.cleared == mp.inner.javaObject and mp.yaw == nil and mp.centreX == 100, true, "north up hands the map back unturned, centred on you")
 local mmenu3 = fakeMenu()
 Mini.fillMenu(mmenu3)
-G.same(optionNamed(mmenu3, "Map view").notAvailable, nil, "with the Java part, turning can be picked")
-optionNamed(mmenu3, "Map view").sub.options[1].fn()
-G.same(Mini.settings.view, "camera", "and picking Turns with you saves it")
+local northUp = optionEnding(mmenu3, "North up")
+G.same(tostring(northUp.notAvailable) .. " " .. northUp.name, "nil [x] North up", "with the Java part, North up can be picked, ticked while it is on")
+northUp.fn()
+G.same(Mini.settings.view, "camera", "and picking it again turns the map with you")
 RVFUI_setMapView, RVFUI_clearMapView, RVFUI_cameraYaw, RVFUI_vehicleYaw = nil, nil, nil, nil
 player.getForwardDirection, player.getVehicle = oldForward, oldVehicle
+
+G.same(Mini.secondLine(player, "off", 100, 100), nil, "line 2 can be off")
+G.same(Mini.secondLine(player, "note", 100, 100), Mini.nearestLine(player, 1), "or the nearest map note")
+G.same(Mini.secondLine(player, "grid", 100, 100), nil, "a grid reference needs the MGRS mod")
+SandboxVars = { MGRS = { style = 1 } }
+G.same(Mini.secondLine(player, "grid", 100, 100) ~= nil, true, "and shows with it")
+SandboxVars = nil
+do
+    local Route = RVFUI.Route
+    local oldGuidance, oldLines = Route.guidance, Route.lines
+    Route.guidance = function() return {} end
+    Route.lines = function() return "40 m  Left onto Main St", "then right onto Elm St" end
+    G.same(Mini.secondLine(player, "turn", 100, 100), "40 m  Left onto Main St", "on a route line 2 is the next turn")
+    Route.guidance, Route.lines = oldGuidance, oldLines
+end
+
+do
+    local Settings = RVFUI.Settings
+    G.same(Settings.page("minimap") == Mini.PAGE and Settings.pages[1] == Mini.PAGE, true, "the minimap has the first page of the RVF HUD settings window")
+    Settings.addPage(Mini.PAGE)
+    G.same(#Settings.pages, 1, "a page added again is kept once")
+    mp:place()
+    mp:onMouseDown(centre(buttonNamed("settings")))
+    local sw = Settings.window
+    G.same(Settings.isOpen() and sw.pageId, "minimap", "the gear stud opens it on the minimap page")
+    G.same(sw.wantKeyEvents, true, "and it listens for Esc")
+    local function show()
+        sw:prerender()
+        G.drawn = ""
+        sw:render()
+    end
+    local function hitFor(kind, label, id)
+        for _, h in ipairs(sw.hits) do
+            if h.kind == kind and (label == nil or (h.row and h.row.label == label)) and (id == nil or h.id == id) then return h end
+        end
+    end
+    show()
+    G.same(G.drawn:find("|RVF HUD settings", 1, true) ~= nil and G.drawn:find("|Frame", 1, true) ~= nil and G.drawn:find("|Shape", 1, true) ~= nil, true,
+        "it draws its title, the page's sections and their lines")
+    local lefts, columns = {}, 0
+    for _, item in ipairs(sw.items) do
+        if item.kind == "head" and not lefts[item.x] then lefts[item.x], columns = true, columns + 1 end
+    end
+    G.same(columns, 2, "at 1080p the sections sit in two columns")
+    local thin = hitFor("choice", "Frame", "thin")
+    Mini.saveAt = nil
+    sw:onMouseDown(thin.x + 2, thin.y + 2)
+    G.same(Mini.settings.frame .. " " .. tostring(Mini.saveAt ~= nil), "thin true", "picking Thin line changes the frame at once and saves it a moment later")
+    G.same(hitFor("choice", "View"), nil, "without the Java part the View choices cannot be clicked")
+    G.same(G.drawn:find("|Turning the map needs", 1, true) ~= nil, true, "and the line says why")
+    G.same(hitFor("tick", "A-Life people") == nil and G.drawn:find("|Needs the A-Life NPCs on Map mod.", 1, true) ~= nil, true,
+        "A-Life people is greyed out without A-Life NPCs on Map, and says so")
+    local fadeRow = hitFor("tick", "Fade when nothing changes")
+    local wasFade = Mini.settings.fade
+    sw:onMouseDown(fadeRow.x + 2, fadeRow.y + 2)
+    G.same(Mini.settings.fade, not wasFade, "a click anywhere on a tick line flips it")
+    local size = hitFor("slider", "Map size")
+    sw:onMouseDown(size.x0 + size.tw, size.y + 2)
+    G.same(Mini.settings.side .. " " .. tostring(sw.captured), "700 true", "the Map size slider at its end gives the largest map, and holds the mouse while dragged")
+    G.mouseX = size.x0 + size.tw / 2
+    sw:onMouseMove()
+    sw:onMouseUp()
+    G.mouseX = nil
+    G.same(Mini.settings.side .. " " .. tostring(sw.captured), "410 false", "dragged to the middle it stops on a step, and lets go")
+    G.same(Settings.snap({ min = 120, max = 700, step = 2 }, 333.3) .. " " .. Settings.snap({ min = 20, max = 100, step = 5 }, 3), "334 20",
+        "slider values snap to their steps and stay in range")
+    sw:onMouseWheel(100)
+    show()
+    G.same(sw.scroll, math.max(0, sw.contentH - sw.bodyH), "the wheel scrolls the page, never past its end")
+    G.same(hitFor("choice", "Line 2", "grid") == nil and hitFor("choice", "Line 2", "note") ~= nil, true,
+        "Grid reference waits for the MGRS mod, the other lines can be picked")
+    G.same(tostring(sw:isKeyConsumed(Keyboard.KEY_ESCAPE)) .. tostring(sw:isKeyConsumed(Keyboard.KEY_TAB)), "truefalse",
+        "while it is open it keeps Esc from the pause menu, other keys go to the game")
+    sw:onKeyRelease(Keyboard.KEY_ESCAPE)
+    G.same(Settings.isOpen(), false, "Esc closes it")
+    mmenu2.options[1].fn()
+    G.same(Settings.isOpen(), true, "Settings... in the right-click menu opens it too")
+    show()
+    local reset = hitFor("reset")
+    sw:onMouseDown(reset.x + 2, reset.y + 2)
+    G.same(Mini.settings.frame .. " " .. Mini.settings.side, "bezel -1", "Reset the minimap puts every minimap setting back")
+    show()
+    local close = hitFor("close")
+    sw:onMouseDown(close.x + 2, close.y + 2)
+    G.same(Settings.isOpen(), false, "the X closes it")
+    Settings.open("minimap")
+    show()
+    local oldMX, oldMY = getMouseX, getMouseY
+    sw:onMouseDown(20, 5)
+    getMouseX = function() return 320 end
+    getMouseY = function() return 55 end
+    sw:onMouseMove()
+    sw:onMouseUp()
+    getMouseX, getMouseY = oldMX, oldMY
+    local ex, ey = RVFUI.Float.clampToScreen(sw, 300, 50)
+    show()
+    G.same(sw:getX() .. "," .. sw:getY() .. " " .. tostring(Settings.x) .. "," .. tostring(Settings.y), ex .. "," .. ey .. " " .. ex .. "," .. ey,
+        "dragging the title moves it, and it stays there")
+    Settings.addPage({ id = "moodles", title = "Moodles", order = 20, sections = {} })
+    show()
+    local moodles
+    for _, h in ipairs(sw.hits) do if h.kind == "page" and h.id == "moodles" then moodles = h end end
+    sw:onMouseDown(moodles.x + 2, moodles.y + 2)
+    show()
+    G.same(sw.pageId .. " " .. tostring(hitFor("reset") ~= nil) .. " " .. tostring(G.drawn:find("|Moodles", 1, true) ~= nil), "moodles false true", "the rail switches to another piece's page")
+    Settings.addPage({ id = "first", title = "First", order = 5, sections = {} })
+    G.same(Settings.pages[1].id .. " " .. Settings.pages[2].id .. " " .. Settings.pages[3].id, "first minimap moodles", "pages are listed in their order")
+    for i = #Settings.pages, 1, -1 do
+        if Settings.pages[i].id ~= "minimap" then table.remove(Settings.pages, i) end
+    end
+    G.fire("OnPlayerDeath", player)
+    G.same(Settings.window, nil, "dying closes the window for good")
+    Settings.x, Settings.y = nil, nil
+end
 RVFUI.options.hudMinimap = false
 Mini.ensure()
 G.same(Mini.panel, nil, "switching it off removes it")
-player.getX, player.getY, player.getZ, player.getPlayerNum = savedPos[1], savedPos[2], savedPos[3], savedPos[4]
+player.getX, player.getY, player.getZ, player.getPlayerNum, player.getVehicle = savedPos[1], savedPos[2], savedPos[3], savedPos[4], savedPos[5]
 getCell = oldGetCell
 ISWorldMap.ToggleWorldMap = gameToggle
+
+do
+    local Place = RVFUI.Place
+    local oldGetText = getText
+    getText = nil
+    G.same(Place.townName("MapLabel_WestPoint") .. ", " .. Place.townName("MapLabel_Muldraugh"), "West Point, Muldraugh", "a town label without a translation still reads as a name")
+    getText = function(key) return key == "MapLabel_EchoCreek" and "ECHO<br>CREEK" or key end
+    G.same(Place.townName("MapLabel_EchoCreek"), "Echo Creek", "the game's capital letters and line breaks are tidied")
+    getText = oldGetText
+    local function annotations(mapUI)
+        local api = mapUI.javaObject:getAPIv3()
+        local symbols = api:getSymbolsAPIv2()
+        local m = symbols:addUntranslatedText("MapLabel_Muldraugh", "text-town", 10754, 9926)
+        m:setRGBA(0, 0, 0, 1)
+        m:setAnchor(0.5, 0.5)
+        m:setScale(4.5)
+        symbols:addUntranslatedText("MapLabel_Louisville", "text-town", 13077, 2238):setScale(10.0)
+        symbols:addUntranslatedText("MapLabel_EchoCreek", "text-town", 3589, 10952):setScale(4.0)
+        symbols:addUntranslatedText("Ohio River", "text-water", 12000, 1500):setScale(6)
+        api:setBoolean("Anything", true)
+    end
+    local oldReload = reloadLuaFile
+    local read = {}
+    reloadLuaFile = function(file) read[#read + 1] = file; return annotations end
+    local towns = Place.readTowns()
+    G.same(#towns .. " " .. tostring(read[1]), "3 media/maps/Muldraugh, KY/worldmap-annotations.lua",
+        "town names come from each map's annotations, read as the world map reads them; rivers and other labels are left out")
+    local byName = {}
+    for _, t in ipairs(towns) do byName[t.name] = t end
+    G.same(byName.Muldraugh.reach .. " " .. math.floor(byName.Louisville.reach) .. " " .. tostring(byName["Echo Creek"] ~= nil), "1200 2666 true",
+        "a city's bigger label reaches further")
+    reloadLuaFile = function() error("broken annotations") end
+    G.same(#Place.readTowns() .. " " .. tostring(RVFUI.stopped["town names from Muldraugh, KY"]), "0 true", "a map whose annotations fail is skipped")
+    RVFUI.stopped["town names from Muldraugh, KY"] = nil
+    reloadLuaFile = oldReload
+
+    local inTown = true
+    local oldWorld = getWorld
+    getWorld = function()
+        return { getMetaGrid = function() return { getZonesAt = function()
+            return javaList(inTown and { { getType = function() return "Forest" end }, { getType = function() return "TownZone" end } } or {})
+        end } end }
+    end
+    Place.towns, Place.kept = towns, nil
+    G.same(Place.inTownZone(11000, 9900), true, "a town zone is found among the zones where you stand")
+    G.same(Place.town(10754 + 900, 9926, 0), "Muldraugh", "inside a town zone the nearest town label in reach names the town")
+    inTown = false
+    G.same(Place.town(10754 + 960, 9926, 5000), "Muldraugh", "just outside it the name stays a moment")
+    G.same(Place.town(10754 + 960, 9926, 30000), nil, "but not for long out in the country")
+    G.same(Place.town(10754 + 100, 9926 + 50, 30000), "Muldraugh", "right by a town's label its name shows even outside a town zone")
+
+    local Roads = RVFUI.Roads
+    local oldState, oldStreetAt = Roads.state, Roads.streetAt
+    local asked
+    Roads.state = "ready"
+    Roads.streetAt = function(_, _, reach, noRail) asked = reach .. " " .. tostring(noRail); return "Main St" end
+    inTown = true
+    G.same(Place.line(10800, 9926, false, 40000), "Main St, Muldraugh", "the line under the map: the street you are on, then the town")
+    G.same(asked, "10 false", "on foot it looks 10 tiles round you, railroads included")
+    Place.line(10800, 9926, true, 40000)
+    G.same(asked, "18 true", "driving it looks 18 tiles round and leaves the railroad out")
+    Roads.streetAt = function() return "" end
+    G.same(Place.line(10800, 9926, false, 40000), "Muldraugh", "without a named street it is just the town")
+    Roads.state = "building"
+    inTown = false
+    G.same(Place.line(20000, 20000, false, 99000), nil, "and nothing out in the wild before the roads are read")
+    Roads.state, Roads.streetAt = oldState, oldStreetAt
+    getWorld = oldWorld
+    Place.towns, Place.kept = nil, nil
+end
 
 RVFUI.openWindow()
 local win

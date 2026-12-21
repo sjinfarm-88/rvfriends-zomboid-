@@ -64,6 +64,13 @@ function ALife.shellsRange(list, first, last, out)
     return out
 end
 
+function ALife.clearMap()
+    local M = ALife.mapMod()
+    if not M or ALife.theirMapsShow() or M.rows == ALife.cleared then return end
+    ALife.cleared = {}
+    M.rows = ALife.cleared
+end
+
 function ALife.feedMap(player, now, reach, view)
     local M = ALife.mapMod()
     if not M or ALife.theirMapsShow() then return false end

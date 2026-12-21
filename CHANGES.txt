@@ -1,3 +1,10 @@
+2026.12.21.5  RVF UI 1.9.3: the minimap gets a compass ring, the street and town under it, and a settings window
+  - The minimap sits in a dark glass compass ring with a mark every 15 degrees and N, E, S and W on it (N in amber). The ring turns with the map, and an amber notch shows where you face
+  - Point at the minimap for its buttons on the ring: settings (the gear), zoom in and out, the world map and lock. Drag the corner to resize it, as before
+  - Under the map: the street you are on and the town around you, then your route's next turn, or your nearest map note when you have no route
+  - New "RVF HUD settings" window, from the gear or right-click > Settings...: shape, frame (compass ring, thin line or none), buttons, size, opacity, how the map turns, zombie dots, A-Life people, your map notes and the two lines under the map. Each line says what it does, and Esc closes it
+  - The right-click menu is shorter: Settings, Route, Zombie dots, North up and Lock in place
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.21.4  RVF UI 1.9.2: the game's own moodles really go away, ours are quieter, and our hotbar, status bars and wound outline are retired
   - Fixed: the game's round moodle column at the top right kept showing next to ours. The game turns it back on every frame, so it is now also moved off the screen. It comes back if you switch our moodles off
   - Our moodles start as icons only (point at one for its name and what it does) and fade when nothing changes. Level 1 moodles, such as Slightly Thirsty, are dimmed; bleeding and infection always show in full

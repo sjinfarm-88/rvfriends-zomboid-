@@ -13,6 +13,7 @@ Theme.tex = {
     inner = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png",
     innerTitle = "media/ui/NeatUI/DefaultPanel/InnerTitle_BG.png",
     star = "media/ui/FavoriteStar.png",
+    disc = "media/ui/RVFUI/disc.png",
 }
 
 Theme.color = {
@@ -26,6 +27,8 @@ Theme.color = {
     good = { r = 0.45, g = 0.80, b = 0.40 },
     warn = { r = 0.92, g = 0.38, b = 0.28 },
     water = { r = 0.35, g = 0.60, b = 0.90 },
+    glass = { r = 0.05, g = 0.055, b = 0.06 },
+    amber = { r = 0.94, g = 0.69, b = 0.30 },
 }
 
 Theme.category = {
