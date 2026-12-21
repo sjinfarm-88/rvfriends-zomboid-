@@ -100,8 +100,8 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverSkillsKey = true, takeOverHealthKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
-                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1, hudOpacity = 100 }
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverSkillsKey = true, takeOverHealthKey = true, hudMoodles = true, hudXP = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
+                textSize = 1, hudOpacity = 100 }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -117,22 +117,15 @@ local function readOptions()
     if key and key.getValue then UI.options.windowKey = key:getValue() end
     tick(opts, "takeOverSkillsKey")
     tick(opts, "takeOverHealthKey")
-    tick(opts, "hudBars")
     tick(opts, "hudMoodles")
     tick(opts, "hudXP")
-    tick(opts, "hudWounds")
-    tick(opts, "hudHotbar")
     tick(opts, "hudMinimap")
     tick(opts, "hudStrip")
     tick(opts, "hudAlarm")
-    tick(opts, "hotbarAutoHide")
-    tick(opts, "hotbarWarn")
     local size = opts:getOption("textSize")
     if size and size.getValue then UI.options.textSize = tonumber(size:getValue()) or 1 end
     local hudOpacity = opts:getOption("hudOpacity")
     if hudOpacity and hudOpacity.getValue then UI.options.hudOpacity = tonumber(hudOpacity:getValue()) or 100 end
-    local opacity = opts:getOption("hotbarOpacity")
-    if opacity and opacity.getValue then UI.options.hotbarOpacity = tonumber(opacity:getValue()) or 92 end
 end
 
 local function applyOptions()
@@ -148,15 +141,9 @@ if PZAPI and PZAPI.ModOptions then
     for i, name in ipairs({ "Auto (larger on big screens)", "Small", "Medium", "Large" }) do size:addItem(name, i == 1) end
     opts:addTickBox("takeOverSkillsKey", "Skills key and the Skills icon open the RVF Skills tab (first and third person; off leaves them to Viewpoint - Interface)", true)
     opts:addTickBox("takeOverHealthKey", "Health key and the Health icon open the RVF Health tab (first and third person; off leaves them to Viewpoint - Interface)", true)
-    opts:addSlider("hudOpacity", "RVF HUD opacity (status, moodles, XP, wounds; each one also has Look on its right-click menu)", 20, 100, 5, 100)
-    opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
-    opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)
+    opts:addSlider("hudOpacity", "RVF HUD opacity (moodles, XP feed, minimap and compass)", 20, 100, 5, 100)
+    opts:addTickBox("hudMoodles", "RVF moodles (right edge: icon and level; point at one for its name and what it does; right-click for names and level 1 moodles; replaces the game's moodles)", true)
     opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
-    opts:addTickBox("hudWounds", "RVF wound outline (shows while a wound needs care; click it for the Health tab)", true)
-    opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
-    opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
-    opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)
-    opts:addSlider("hotbarOpacity", "Hotbar opacity", 30, 100, 5, 92)
     opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: drag anywhere, corner to resize, wheel to zoom, zombie dots, your nearest notes; right-click for settings)", true)
     opts:addTickBox("hudStrip", "RVF compass strip (top centre: headings, your route's next turn, your vehicle and nearest notes; right-click for routes and settings)", true)
     opts:addTickBox("hudAlarm", "RVF zombie warning arcs (first and third person: only what your character can see or hear but the screen does not show)", true)
