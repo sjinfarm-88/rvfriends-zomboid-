@@ -2,8 +2,8 @@ RVFCreator = RVFCreator or {}
 local C = RVFCreator
 if C.install then return end
 
-C.version = "2.5.0"
-C.options = { enabled = true }
+C.version = "2.6.0"
+C.options = { enabled = false }
 
 C.color = {
     bg = { r = 0.055, g = 0.06, b = 0.05 },
@@ -37,13 +37,13 @@ end
 local function readOptions()
     local api = PZAPI and PZAPI.ModOptions
     local opts = api and api:getOptions("RVFCreator")
-    local tick = opts and opts:getOption("enabled")
+    local tick = opts and opts:getOption("fullCreator")
     if tick and tick.getValue then C.options.enabled = tick:getValue() == true end
 end
 
 if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFCreator", "RVF Creator")
-    opts:addTickBox("enabled", C.text("UI_RVFCreator_optEnabled", "Use the RVF character creator"), true)
+    opts:addTickBox("fullCreator", C.text("UI_RVFCreator_optFull", "Use the full RVF creator instead of the game's"), false)
     opts.apply = readOptions
 end
 

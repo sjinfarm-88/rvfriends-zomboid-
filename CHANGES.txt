@@ -2,6 +2,13 @@
   - Fixed: since RVF UI 1.6.0 the game could close with an error as soon as it drew a map (the spawn map when you start a game, the world map or the minimap) once ZombieBuddy had approved RVF UI's Java part, the part that turns the minimap with you. The game could not reach it; now it can
   - The minimap's zombie dots and the A-Life people on it are read a slice at a time over a few updates instead of all at once, and zombies out of range are skipped first, so a crowded town costs less per update. The dots look the same
   - Its small Java part changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.2  RVF Creator 2.6.0: the game's character creator is back, with an Elf and implants button added
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New characters use the game's screens again, with the creator mods from before (HydeCo Character Creator+, Job Fair, Spongie's faces, NeatUI Hairstyler)
+  - The job and traits screen has a new "Elf and implants" button next to Reset. It opens a small window: Heritage (human, high elf, wood elf, dark elf, half-elf, with what each gives and costs) and Implants (what fits where, what it does, body capacity)
+  - Implants cost trait points in the game's own points count, so Next greys out when you spend too much. Reset traits clears them too
+  - The button shows your pick, for example "High elf +2" for two implants. Heritage is still a trait, so it also shows in the trait list
+  - Our full creator is off by default now. To use it again: Options > Mods > RVF Creator > "Use the full RVF creator instead of the game's"
 2026.12.21.1  RVF UI 1.9.0: Tab opens Viewpoint - Interface's inventory again, and our own inventory is retired
   - Tab and I both open Viewpoint - Interface's inventory. Pressing Tab again closes it, and on another page of that screen Tab switches to the inventory, just like I
   - RVF UI's own inventory is gone. It missed basics that Interface's inventory already does well, such as a Ground section to drop items on and keeping equipped items out of your list
