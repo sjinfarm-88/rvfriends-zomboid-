@@ -117,20 +117,37 @@ function Mini.nearestLine(player)
     return table.concat(parts, "    ")
 end
 
-function Mini.zombiesNear(player, list, mode, range)
-    local out = {}
-    if mode == "off" or not list then return out end
-    if mode == "visible" then return UI.Senses.zombies(player, list, range) end
-    local px, py, pz = player:getX(), player:getY(), player:getZ()
-    local r2 = range * range
-    for i = 0, list:size() - 1 do
+local SCAN_SLICES, SCAN_MIN = 6, 64
+
+function Mini.newScan(player, list, range)
+    return { list = list, i = 0, out = {}, px = player:getX(), py = player:getY(), pz = player:getZ(), r2 = range * range }
+end
+
+function Mini.stepScan(scan)
+    local list = scan.list
+    local n = list and list:size() or 0
+    local last = math.min(n, scan.i + math.max(SCAN_MIN, math.ceil(n / SCAN_SLICES))) - 1
+    local out, px, py, pz, r2 = scan.out, scan.px, scan.py, scan.pz, scan.r2
+    for i = scan.i, last do
         local z = list:get(i)
-        if z and not z:isDead() and math.abs(z:getZ() - pz) < 1 then
-            local dx, dy = z:getX() - px, z:getY() - py
-            if dx * dx + dy * dy <= r2 and not UI.ALife.isPerson(z) then out[#out + 1] = { x = z:getX(), y = z:getY() } end
+        if z then
+            local zx, zy = z:getX(), z:getY()
+            local dx, dy = zx - px, zy - py
+            if dx * dx + dy * dy <= r2 and math.abs(z:getZ() - pz) < 1 and not z:isDead() and not UI.ALife.isPerson(z) then
+                out[#out + 1] = { x = zx, y = zy }
+            end
         end
     end
-    return out
+    scan.i = last + 1
+    return scan.i >= n
+end
+
+function Mini.zombiesNear(player, list, mode, range)
+    if mode == "off" or not list then return {} end
+    if mode == "visible" then return UI.Senses.zombies(player, list, range) end
+    local scan = Mini.newScan(player, list, range)
+    while not Mini.stepScan(scan) do end
+    return scan.out
 end
 
 function Mini.canTurn()
@@ -314,10 +331,22 @@ function Panel:tick(now)
     local wanted = player ~= nil and not player:isDead() and not (UI.screenCovered and UI.screenCovered())
     if wanted ~= self:getIsVisible() then self:setVisible(wanted) end
     if not wanted then return end
-    if now >= self.nextDots then
+    local mode = Mini.settings.zombies
+    if self.dotScan and mode ~= "all" then self.dotScan = nil end
+    if not self.dotScan and now >= self.nextDots then
         self.nextDots = now + DOTS_MS
         local cell = getCell()
-        self.dots = Mini.zombiesNear(player, cell and cell:getZombieList(), Mini.settings.zombies, ZOMBIE_RANGE)
+        local list = cell and cell:getZombieList()
+        if mode == "all" and list then
+            self.dotScan = Mini.newScan(player, list, ZOMBIE_RANGE)
+        else
+            self.dots = Mini.zombiesNear(player, list, mode, ZOMBIE_RANGE)
+            Float.noteContent(self, #self.dots, now)
+        end
+    end
+    if self.dotScan and Mini.stepScan(self.dotScan) then
+        self.dots = self.dotScan.out
+        self.dotScan = nil
         Float.noteContent(self, #self.dots, now)
     end
     UI.guard("A-Life NPCs on the minimap", UI.ALife.feedMap, player, now, Panel.reach, self)

@@ -1215,6 +1215,18 @@ do
     G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "A-Life people get no zombie dot")
     ProjectALife = nil
 end
+do
+    local crowd = {}
+    for i = 1, 200 do crowd[i] = zed(i % 2 == 0 and 105 or 400, 100, 0, true) end
+    local list = javaList(crowd)
+    local scan, steps = Mini.newScan(player, list, 70), 1
+    while not Mini.stepScan(scan) do steps = steps + 1 end
+    G.same(steps .. " " .. #scan.out .. " " .. #Mini.zombiesNear(player, list, "all", 70), "4 100 100", "all nearby: 200 zombies are read 64 at a time over 4 updates, with the same dots as one pass")
+    local shrinking = Mini.newScan(player, list, 70)
+    Mini.stepScan(shrinking)
+    for i = 200, 21, -1 do crowd[i] = nil end
+    G.same(Mini.stepScan(shrinking), true, "a zombie list that shrinks during the read ends it without an error")
+end
 G.same(Mini.speedZoom(18, 0), 18, "standing still keeps your zoom")
 G.same(Mini.speedZoom(18, 120), 16, "driving fast zooms the map out")
 local back = Mini.decode(Mini.encode({ x = 10, y = 20, side = 300, zoom = 17.5, zombies = "all", notes = false, locked = true, opacity = 70, size = "large", fade = true }))
