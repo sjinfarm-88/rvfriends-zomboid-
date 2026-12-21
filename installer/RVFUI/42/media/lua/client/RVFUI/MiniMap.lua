@@ -43,7 +43,7 @@ local TILT = 0.75
 local AHEAD = 0.22
 local TURN_EASE_MS = 100
 local CIRCLE = "media/ui/circle.png"
-local GEAR = "media/ui/inventoryPanes/Button_Settings.png"
+local GEAR = Float.GEAR
 local SAVE_DELAY_MS = 1000
 local SHADOW = { { 1, 0.10 }, { 0.66, 0.12 }, { 0.33, 0.14 } }
 local WHITE, BLACK = { r = 1, g = 1, b = 1 }, { r = 0, g = 0, b = 0 }
@@ -926,11 +926,7 @@ function Mini.fillMenu(menu, wx, wy)
         zombies:addOption(Mini.ZOMBIE_NAMES[id] .. (s.zombies == id and "  (on)" or ""), nil, function() s.zombies = id; Mini.save() end)
     end
     menu:addSubMenu(menu:addOption("Zombie dots"), zombies)
-    if UI.options.hudAlarm then
-        local alarm = menu:getNew(menu)
-        UI.Alarm.fillMenu(alarm)
-        menu:addSubMenu(menu:addOption("Zombie warning arcs"), alarm)
-    end
+    if UI.options.hudAlarm then UI.Alarm.addMenuOption(menu) end
     local north = menu:addOption(Float.toggleLabel(s.view == "north" or not Mini.canTurn(), "North up"), nil, function()
         s.view = s.view == "north" and "camera" or "north"
         Mini.save()
@@ -976,7 +972,9 @@ local sizes = {}
 for _, id in ipairs(Float.SIZE_ORDER) do sizes[#sizes + 1] = { id, Float.SIZE_NAMES[id] } end
 
 Mini.PAGE = { id = "minimap", title = "Minimap", order = 10, resetLabel = "Reset the minimap",
-    note = "Changes show on the map at once and are saved.", reset = function() Mini.reset() end, sections = {
+    note = "Changes show on the map at once and are saved.", reset = function() Mini.reset() end,
+    why = "The RVF minimap is off in Mod Options, or the sandbox settings turn the minimap off.",
+    enabled = function() return Mini.panel ~= nil end, sections = {
     { title = "Frame", rows = {
         choiceRow("shape", "Shape", "Square gets the same frame, with the letters on its edge."),
         choiceRow("frame", "Frame", "Compass bezel: a ring with a mark every 15 degrees that turns with the map. Thin line is the old look."),

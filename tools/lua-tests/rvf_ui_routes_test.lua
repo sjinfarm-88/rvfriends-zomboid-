@@ -40,6 +40,8 @@ function Base:getAbsoluteY() return self.y end
 function Base:isMouseOver() return false end
 function Base:addToUIManager() self.inManager = true end
 function Base:removeFromUIManager() self.inManager = false end
+function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
+function Base:bringToTop() end
 for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "drawTextCentre" }) do
     Base[f] = function() end
 end
@@ -697,14 +699,27 @@ G.quads = {}
 layer:render()
 G.same(#G.quads, 0, "and none in the isometric view, where nothing is behind the camera")
 view.enabled = 1
-local amenu = fakeMenu()
-Alarm.fillMenu(amenu)
-amenu.options[1].sub.options[3].fn()
-G.same(Alarm.settings.range, 16, "the range is picked from the menu")
-amenu.options[2].sub.options[1].fn()
+local function rowOf(page, label)
+    for _, section in ipairs(UI.Settings.sectionsOf(page)) do
+        for _, row in ipairs(section.rows) do if row.label == label then return row end end
+    end
+end
+G.same(UI.Settings.page("arcs") == Alarm.PAGE and Alarm.PAGE.enabled(), true, "the warning arcs have a page in the settings window, usable while they are on")
+rowOf(Alarm.PAGE, "Warn within").set(16)
+G.same(Alarm.settings.range, 16, "the range is picked on the page")
+rowOf(Alarm.PAGE, "Strength").set("faint")
 G.same(Alarm.settings.strength, "faint", "and so is how strongly the arcs are drawn")
 Alarm.settings.strength = "normal"
-G.same(amenu.options[1].toolTip ~= nil and amenu.options[1].toolTip.description:find("see or hear", 1, true) ~= nil, true, "with a hint that says what it shows")
+G.same(rowOf(Alarm.PAGE, "Warn within").tip:find("see or hear", 1, true) ~= nil, true, "with a line that says what they show")
+rowOf(Alarm.PAGE, "In a vehicle").set(true)
+G.same(Alarm.settings.vehicles, true, "warning in a vehicle is a switch on the page")
+Alarm.PAGE.reset()
+G.same(Alarm.settings.range .. Alarm.settings.strength .. tostring(Alarm.settings.vehicles), "12normalfalse", "and Reset puts them all back")
+local amenu = fakeMenu()
+Alarm.addMenuOption(amenu)
+amenu.options[1].fn()
+G.same(amenu.options[1].name .. " " .. tostring(UI.Settings.showing("arcs")), "Zombie warning arcs... true", "Zombie warning arcs... in a menu opens that page")
+UI.Settings.close()
 UI.options.hudAlarm = false
 Alarm.ensure()
 G.same(Alarm.layer, nil, "switching the alarm off removes it")
@@ -853,10 +868,30 @@ UI.screenCovered = nil
 local smenu = fakeMenu()
 UI.options.hudAlarm = true
 Strip.fillMenu(smenu)
-G.same(optionLike(smenu, "Route to my vehicle") ~= nil and optionLike(smenu, "Show the compass") ~= nil and optionLike(smenu, "Zombie warning arcs") ~= nil
-    and optionLike(smenu, "Look") ~= nil, true, "its menu holds the routes, its own settings, the alarm's and Look")
-optionLike(smenu, "Show the compass").sub.options[2].fn()
-G.same(Strip.settings.when, "route", "and picking Only while a route is on saves it")
+G.same(smenu.options[1].name .. " " .. tostring(optionLike(smenu, "Route to my vehicle") ~= nil) .. tostring(optionLike(smenu, "Zombie warning arcs...") ~= nil)
+    .. tostring(optionLike(smenu, "Look") == nil and optionLike(smenu, "Show the compass") == nil), "Settings... truetruetrue",
+    "its menu starts with Settings, keeps the routes and the arcs, and its own settings moved to the settings window")
+rowOf(Strip.PAGE, "Show").set("route")
+G.same(Strip.settings.when, "route", "and picking Only while a route is on on its page saves it")
+frame(300)
+G.same(strip:getIsVisible(), false, "with no route it is hidden")
+UI.Settings.open("strip")
+frame(300)
+G.same(strip:getIsVisible(), true, "but it shows while its settings page is open")
+UI.Settings.close()
+frame(300)
+G.same(strip:getIsVisible(), false, "and hides again when the window closes")
+Strip.settings.when = "always"
+frame(300)
+strip.isMouseOver = function() return true end
+strip:prerender()
+local sg = strip:gear()
+G.same(sg.cx > strip:getWidth() - 40 and sg.cy < 20, true, "pointing at the strip shows a gear at the right end of the compass")
+strip:onMouseDown(sg.cx, sg.cy)
+G.same(UI.Settings.showing("strip") and strip.moving == nil, true, "and the gear opens the strip's settings page")
+UI.Settings.close()
+strip.isMouseOver = nil
+G.same(rowOf(Strip.PAGE, "Nearest map notes").tip, "Up to 3 of your notes within 600 m, with how far they are.", "the notes line says how many and how far")
 UI.options.hudStrip = false
 Strip.ensure()
 G.same(Strip.panel, nil, "switching the strip off removes it")

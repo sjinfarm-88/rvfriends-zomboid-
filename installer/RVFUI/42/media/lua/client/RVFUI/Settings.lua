@@ -63,6 +63,11 @@ function Settings.usable(row)
     return not row.enabled or row.enabled() == true
 end
 
+function Settings.sectionsOf(page)
+    if type(page.sections) == "function" then return page.sections() or {} end
+    return page.sections or {}
+end
+
 function Settings.snap(row, value)
     local step = row.step or 1
     value = math.max(row.min, math.min(row.max, value))
@@ -123,7 +128,7 @@ function Panel:segments(row, x, y, width)
 end
 
 function Panel:controlHeight(row, width)
-    if row.kind == "choice" then
+    if row.kind == "choice" or row.kind == "chips" then
         local _, h = self:segments(row, 0, 0, width)
         return h
     end
@@ -144,7 +149,7 @@ function Panel:layoutPage(page, width)
     local cw = math.floor((inner - (columns - 1) * gap) / columns)
     local heights, items = {}, {}
     for i = 1, columns do heights[i] = 0 end
-    for _, section in ipairs(page.sections or {}) do
+    for _, section in ipairs(Settings.sectionsOf(page)) do
         local col = 1
         for i = 2, columns do
             if heights[i] < heights[col] then col = i end
@@ -240,7 +245,8 @@ function Panel:drawRail()
         elseif self:over(0, y, self.railW, self.itemH) then
             self:drawRect(0, y, self.railW, self.itemH, 0.06, 1, 1, 1)
         end
-        Theme.text(self, page.title, px(16), y + math.floor((self.itemH - self.fh) / 2), on and C.text or C.dim, 1, self.font)
+        local c = on and C.text or (Settings.usable(page) and C.dim or C.faint)
+        Theme.text(self, page.title, px(16), y + math.floor((self.itemH - self.fh) / 2), c, 1, self.font)
         self:hit("page", 0, y, self.railW, self.itemH, { id = page.id })
     end
 end
@@ -267,6 +273,21 @@ function Panel:drawChoice(row, x, y, width, usable)
         local c = on and DARK or (open and C.text or C.faint)
         Theme.text(self, seg.text, seg.x + px(8), seg.y + px(3), c, 1, self.font)
         if open then self:paneHit("choice", seg.x, seg.y, seg.w, seg.h, { row = row, id = seg.id }) end
+    end
+end
+
+function Panel:drawChips(row, x, y, width, usable)
+    for _, seg in ipairs(self:segments(row, x, y, width)) do
+        local on = row.isOn(seg.id)
+        local hot = usable and self:over(seg.x, seg.y, seg.w, seg.h)
+        if on then
+            self:drawRect(seg.x, seg.y, seg.w, seg.h, (usable and 0.3 or 0.12) + (hot and 0.1 or 0), C.amber.r, C.amber.g, C.amber.b)
+            self:drawRect(seg.x, seg.y + seg.h - px(2), seg.w, px(2), usable and 0.95 or 0.4, C.amber.r, C.amber.g, C.amber.b)
+        else
+            self:drawRect(seg.x, seg.y, seg.w, seg.h, hot and 0.12 or 0.04, 1, 1, 1)
+        end
+        Theme.text(self, seg.text, seg.x + px(8), seg.y + px(3), usable and (on and C.text or C.dim) or C.faint, 1, self.font)
+        if usable then self:paneHit("chip", seg.x, seg.y, seg.w, seg.h, { row = row, id = seg.id }) end
     end
 end
 
@@ -300,13 +321,15 @@ end
 
 function Panel:drawRow(item, ox, oy)
     local row, x, y, w = item.row, item.x + ox, item.y + oy, item.w
-    local usable = Settings.usable(row)
+    local usable = self.pageOk and Settings.usable(row)
     if usable and self:over(x - px(6), y, w + px(12), item.h) then self:drawRect(x - px(6), y, w + px(12), item.h, 0.035, 1, 1, 1) end
     self:drawRect(x, y, w, 1, 0.06, 1, 1, 1)
     Theme.text(self, row.label, x, y + px(8), usable and C.text or C.dim, 1, self.font)
     local cy = y + px(8) + self.fh + px(4)
     if row.kind == "choice" then
         self:drawChoice(row, x, cy, w, usable)
+    elseif row.kind == "chips" then
+        self:drawChips(row, x, cy, w, usable)
     elseif row.kind == "tick" then
         self:drawTick(row, x, cy, usable)
         if usable then self:paneHit("tick", x - px(6), y, w + px(12), item.h, { row = row }) end
@@ -347,10 +370,12 @@ end
 function Panel:drawFooter()
     local y = self.titleH + self.bodyH
     local page = self.page
-    if page and page.note then
-        Theme.text(self, page.note, px(PAD), y + math.floor((self.footH - self.sh) / 2), C.dim, 1, self.small)
+    local note, c = page and page.note, C.dim
+    if page and not self.pageOk then note, c = page.why, C.amber end
+    if note then
+        Theme.text(self, note, px(PAD), y + math.floor((self.footH - self.sh) / 2), c, 1, self.small)
     end
-    if page and page.reset then
+    if page and page.reset and self.pageOk then
         local text = page.resetLabel or "Reset"
         local bw, bh = Theme.textWidth(text, self.font) + px(20), self.fh + px(8)
         local bx, by = self.width - bw - px(PAD), y + math.floor((self.footH - bh) / 2)
@@ -362,6 +387,7 @@ end
 
 function Panel:render()
     self.hits = {}
+    self.pageOk = self.page ~= nil and Settings.usable(self.page)
     self:drawTitle()
     self:drawRail()
     self:drawPane()
@@ -407,6 +433,8 @@ function Panel:onMouseDown(x, y)
         self.pageId, self.scroll = hit.id, 0
     elseif hit.kind == "choice" then
         hit.row.set(hit.id)
+    elseif hit.kind == "chip" then
+        hit.row.toggle(hit.id)
     elseif hit.kind == "tick" then
         hit.row.set(not (hit.row.get() == true))
     elseif hit.kind == "slider" then
@@ -476,10 +504,17 @@ function Settings.close()
     if not w then return end
     w.moving, w.sliding, w.barGrab = nil, nil, nil
     w:setVisible(false)
+    Float.saveDue()
 end
 
 function Settings.isOpen()
     return Settings.window ~= nil and Settings.window:getIsVisible()
+end
+
+function Settings.showing(id)
+    if not Settings.isOpen() then return false end
+    local page = Settings.page(Settings.window.pageId)
+    return page ~= nil and page.id == id
 end
 
 Events.OnPlayerDeath.Add(function()

@@ -2,6 +2,7 @@ require "ISUI/ISUIElement"
 require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Float"
+require "RVFUI/Settings"
 require "ISUI/ISContextMenu"
 
 local UI = RVFUI
@@ -20,6 +21,7 @@ local ROW_W = 168
 local ROW_H = 34
 local ROW_GAP = 4
 local ICON = 28
+local GEAR_R = 11
 local DETAIL_W = 280
 local ICON_DIR = "media/ui/Moodles/48/"
 local FILE = "RVFUI_moodles.txt"
@@ -29,6 +31,7 @@ local OFF_SCREEN = -4096
 local MILD_ALPHA = 0.5
 local ALWAYS_FULL = { BLEEDING = true, ZOMBIE = true }
 HUD.MILD = { "dim", "show", "hide" }
+HUD.SAMPLES = { { "TIRED", 2, "Tired" }, { "BLEEDING", 1, "Bleeding" }, { "HUNGRY", 1, "Hungry" } }
 
 HUD.moodleIcons = {
     BLEEDING = "Status_Bleeding", INJURED = "Status_InjuredMinor", PAIN = "Mood_Pained", THIRST = "Status_Thirst",
@@ -84,6 +87,14 @@ end
 
 function HUD.isMild(c)
     return c.level == 1 and not c.urgent
+end
+
+function HUD.sampleCards()
+    local cards = {}
+    for _, m in ipairs(HUD.SAMPLES) do
+        cards[#cards + 1] = card(m[2], false, m[3], "A sample while the settings window is open.", ICON_DIR .. HUD.moodleIcons[m[1]] .. ".png", ALWAYS_FULL[m[1]])
+    end
+    return cards
 end
 
 function HUD.readMoodles(player, pn)
@@ -197,6 +208,7 @@ end
 
 function Panel:place()
     local w, h = self:rowWidth(), self:visibleCount() * (sz(ROW_H) + ROW_GAP)
+    if self.gearShown then h = h + sz(ROW_H) end
     self:setWidth(w)
     self:setHeight(h)
     local s = HUD.settings
@@ -214,30 +226,44 @@ Float.movable(Panel, function(_, x, y)
     HUD.save()
 end, function() return HUD.settings end)
 
-local MILD_LABEL = { dim = "Dimmed", show = "Like the rest", hide = "Hidden, except bleeding and infection" }
+function HUD.changed(soon)
+    if soon then Float.saveSoon(HUD.save) else HUD.save() end
+    if HUD.panel then HUD.panel.nextRead = 0 end
+end
 
 function HUD.fillMenu(menu)
     local s = HUD.settings
+    menu:addOption("Settings...", nil, function() UI.Settings.open("moodles") end)
     menu:addOption(s.compact and "Show names" or "Icons only", nil, function()
         s.compact = not s.compact
-        HUD.save()
+        HUD.changed()
     end)
-    local mild = menu:addOption("Level 1 moodles")
-    local sub = menu:getNew(menu)
-    menu:addSubMenu(mild, sub)
-    for _, m in ipairs(HUD.MILD) do
-        sub:addOption(Float.toggleLabel(s.mild == m, MILD_LABEL[m]), nil, function()
-            s.mild = m
-            HUD.save()
-        end)
-    end
-    Float.lookMenu(menu, s, HUD.save)
-    Float.lockOption(menu, s, HUD.save)
+    Float.lockOption(menu, s, HUD.changed)
     menu:addOption("Reset position", nil, function()
         s.x, s.y = -1, -1
-        HUD.save()
+        HUD.changed()
     end)
 end
+
+local function settings() return HUD.settings end
+local function changeSoon() HUD.changed(true) end
+
+HUD.PAGE = { id = "moodles", title = "Moodles", order = 20, resetLabel = "Reset the moodles",
+    note = "With no moodles, a sample shows while this page is open.", why = "The RVF moodles are off in Mod Options.",
+    enabled = function() return HUD.panel ~= nil end,
+    reset = function() HUD.settings = HUD.defaults(); HUD.changed() end, sections = {
+    { title = "Moodles", rows = {
+        { kind = "choice", label = "Show", tip = "Point at a moodle for its name and what it does.",
+            choices = { { "icons", "Icons only" }, { "names", "Icons and names" } },
+            get = function() return HUD.settings.compact and "icons" or "names" end,
+            set = function(v) HUD.settings.compact = v == "icons"; changeSoon() end },
+        { kind = "choice", label = "Level 1 moodles", tip = "The first, mildest step, such as Slightly Thirsty. Bleeding and infection always show in full.",
+            choices = { { "dim", "Dimmed" }, { "show", "Like the rest" }, { "hide", "Hidden" } },
+            get = function() return HUD.settings.mild end, set = function(v) HUD.settings.mild = v; changeSoon() end },
+    } },
+    { title = "Look", rows = Float.lookRows(settings, changeSoon, "Fades to a third after 8 seconds with no new moodle or level. Pointing at it brings it back.") },
+} }
+UI.Settings.addPage(HUD.PAGE)
 
 function Panel:onRightMouseUp()
     if #self.cards == 0 then return false end
@@ -253,6 +279,7 @@ function Panel:read()
         return
     end
     local cards = HUD.readMoodles(player, self.pn)
+    if #cards == 0 and UI.Settings.showing("moodles") then cards = HUD.sampleCards() end
     if HUD.settings.mild == "hide" then
         local kept = {}
         for _, c in ipairs(cards) do
@@ -275,6 +302,11 @@ function Panel:prerender()
         Float.noteContent(self, table.concat(seen, ","), now)
         if not self.moving then self:place() end
     end
+    local hover = #self.cards > 0 and self:isMouseOver() == true
+    if hover ~= (self.gearShown == true) and not self.moving then
+        self.gearShown = hover
+        self:place()
+    end
 end
 
 Float.fadeable(Panel)
@@ -291,6 +323,20 @@ end
 function Panel:visibleCount()
     local fits = math.floor((getCore():getScreenHeight() - sz(TOP) - MARGIN) / (sz(ROW_H) + ROW_GAP))
     return math.min(#self.cards, math.max(1, fits))
+end
+
+function Panel:gear()
+    local _, y = self:rowRect(self:visibleCount() + 1)
+    return { cx = 3 + sz(ICON) / 2, cy = y + sz(ROW_H) / 2, r = sz(GEAR_R) }
+end
+
+local drag = Panel.onMouseDown
+function Panel:onMouseDown(x, y)
+    if self.gearShown and Float.inGear(self:gear(), x, y) then
+        UI.Settings.open("moodles")
+        return true
+    end
+    return drag(self, x, y)
 end
 
 function Panel:hovered()
@@ -344,6 +390,10 @@ function Panel:drawCards()
     for i = 1, self:visibleCount() do self:drawRow(i, self.cards[i]) end
     local h = self:hovered()
     if h then self:drawDetail(h, self.cards[h]) end
+    if self.gearShown then
+        local g = self:gear()
+        Float.drawGear(self, g, Float.inGear(g, self:getMouseX(), self:getMouseY()))
+    end
 end
 
 function Panel:render()

@@ -529,14 +529,51 @@ xpTotals.Cooking = 55
 xf.nextPoll = 0
 xf:tick(30000)
 G.same(#xf.drops, 0, "a skill switched off stays quiet")
+local Settings = RVFUI.Settings
+local function rowNamed(page, label)
+    for _, section in ipairs(Settings.sectionsOf(page)) do
+        for _, row in ipairs(section.rows) do if row.label == label then return row end end
+    end
+end
+XPF.panel = xf
+xf.current = "Carpentry"
 local xmenu = fakeMenu()
 XPF.fillMenu(xmenu)
-local skillsOpt
-for _, o in ipairs(xmenu.options) do if o.name == "Skills" then skillsOpt = o end end
-G.same(skillsOpt.sub.options[1].name, "Crafting", "skills are grouped by category in the menu")
-skillsOpt.sub.options[1].sub.options[2].fn()
-G.same(XPF.settings.off.Cooking, nil, "ticking a skill turns it back on")
-xmenu.options[1].fn()
+local xnames = {}
+for _, o in ipairs(xmenu.options) do xnames[#xnames + 1] = o.name end
+G.same(table.concat(xnames, ","), "Settings...,Shrink to a badge,[  ] Hide when no XP comes in,Hide Carpentry from the feed,[  ] Lock in place,Reset position",
+    "the XP feed's menu: Settings first, the badge, hiding when idle, the skill on show, lock and position")
+xmenu.options[4].fn()
+G.same(tostring(XPF.settings.off.Carpentry) .. " " .. tostring(xf.current), "true nil", "hiding the skill on show takes it off the feed at once")
+G.same(Settings.page("xp") == XPF.PAGE, true, "the XP feed has its own page in the settings window")
+local xsections = Settings.sectionsOf(XPF.PAGE)
+local crafting = xsections[3].rows[1]
+G.same(xsections[3].title .. ": " .. crafting.label .. " " .. #crafting.choices .. " " .. tostring(crafting.isOn("Cooking")) .. tostring(crafting.isOn("Carpentry")),
+    "Skills in the feed: Crafting 2 falsefalse", "its skills are chips grouped by category, unlit while switched off")
+crafting.toggle("Cooking")
+crafting.toggle("Carpentry")
+G.same(tostring(XPF.settings.off.Cooking) .. tostring(XPF.settings.off.Carpentry), "nilnil", "clicking a chip turns its skill back on")
+G.same(Settings.sectionsOf(XPF.PAGE) == xsections and xsections[3].rows[1] == crafting, true, "the page is built once, not every frame")
+xf.current = "Carpentry"
+XPF.settings.autoHide = true
+xf.nextPoll = 0
+xf:tick(60000)
+G.same(xf:getIsVisible(), false, "idle with hide-when-idle on, the feed is hidden")
+Settings.open("xp")
+xf:tick(60001)
+G.same(xf:getIsVisible(), true, "but it shows while its settings page is open")
+Settings.close()
+XPF.settings.autoHide = false
+xf:tick(60002)
+xf:prerender()
+local xg = xf:gear()
+G.same(xf.gearShown and xg.cx > xf.width / 2 and xg.cy < 40, true, "pointing at the feed shows a gear at the top right")
+xf:onMouseDown(xg.cx, xg.cy)
+G.same(Settings.showing("xp") and xf.moving == nil, true, "the gear opens the XP feed's settings page instead of dragging")
+Settings.close()
+xf.gearShown = false
+XPF.panel = nil
+rowNamed(XPF.PAGE, "Show").set("badge")
 G.same(XPF.settings.collapsed, true, "the feed shrinks to a badge")
 local saved = XPF.encode(XPF.settings)
 G.same(XPF.decode(saved).collapsed, true, "and remembers it")
@@ -559,17 +596,57 @@ G.same(hp0:getX() + hp0:getWidth() < 1920 and hp0:getY() > 0, true, "moodles sta
 local iconW = hp0:getWidth()
 local mmenu = fakeMenu()
 HUD.fillMenu(mmenu)
-G.same(mmenu.options[1].name, "Show names", "the moodle menu offers names")
-mmenu.options[1].fn()
+local hnames = {}
+for _, o in ipairs(mmenu.options) do hnames[#hnames + 1] = o.name end
+G.same(table.concat(hnames, ","), "Settings...,Show names,[  ] Lock in place,Reset position", "the moodle menu: Settings first, then names, lock and position")
+mmenu.options[2].fn()
 hp0:place()
 G.same(hp0:getWidth() > iconW, true, "Show names makes the moodle column wider")
 G.same(HUD.settings.compact, false, "and remembers it")
-local lookMenu = mmenu.options[3].sub
-G.same(mmenu.options[3].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
-lookMenu.options[1].sub.options[3].fn()
-G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
-lookMenu.options[2].sub.options[1].fn()
+G.same(Settings.page("moodles") == HUD.PAGE and rowNamed(HUD.PAGE, "Show").get(), "names", "the moodles have their own settings page, showing the same choice")
+files["RVFUI_moodles.txt"] = nil
+rowNamed(HUD.PAGE, "Opacity").set(70)
+G.same(HUD.settings.opacity .. " " .. tostring(files["RVFUI_moodles.txt"]), "70 nil", "the page's opacity slider changes the moodles at once, without writing the file on every step")
+RVFUI.Float.saveDue(getTimestampMs() + 5000)
+G.same(table.concat(files["RVFUI_moodles.txt"] or {}, ","):find("opacity=70", 1, true) ~= nil, true, "the file is written a moment later")
+rowNamed(HUD.PAGE, "Size").set("small")
 G.same(HUD.settings.size, "small", "and a smaller size")
+rowNamed(HUD.PAGE, "Level 1 moodles").set("hide")
+G.same(HUD.settings.mild, "hide", "level 1 moodles are set on the page")
+HUD.settings.mild = "dim"
+do
+    local realRead = HUD.readMoodles
+    HUD.readMoodles = function() return {} end
+    local hp1 = HUD.Panel:new(0)
+    hp1:read()
+    G.same(#hp1.cards, 0, "with no moodles the column is empty")
+    Settings.open("moodles")
+    hp1:read()
+    G.same(#hp1.cards .. " " .. hp1.cards[1].title .. " " .. hp1.cards[1].icon, "3 Tired media/ui/Moodles/48/Mood_Sleepy.png",
+        "while the moodles' settings page is open a sample shows, with the game's icons")
+    HUD.settings.mild = "hide"
+    hp1:read()
+    G.same(#hp1.cards, 2, "hiding level 1 drops the sample's Hungry, Bleeding stays")
+    HUD.settings.mild = "dim"
+    Settings.close()
+    hp1:read()
+    G.same(#hp1.cards, 0, "closing the window takes the sample away")
+    HUD.readMoodles = realRead
+end
+hp0.cards = cards
+hp0.nextRead = math.huge
+hp0.gearShown = false
+hp0:place()
+local tallBefore = hp0:getHeight()
+hp0:prerender()
+local hg = hp0:gear()
+G.same(hp0.gearShown and hp0:getHeight() > tallBefore and hg.cy > hp0:rowRect(#cards) and hg.cy < hp0:getHeight(), true,
+    "pointing at the moodles adds a gear under the last one")
+hp0:onMouseDown(hg.cx, hg.cy)
+G.same(Settings.showing("moodles") and hp0.moving == nil, true, "the gear opens the moodles' settings page")
+Settings.close()
+hp0.gearShown = false
+hp0:place()
 local Float = RVFUI.Float
 local storeFiles = {}
 local gameStorage = getModStorage
@@ -620,7 +697,7 @@ local hpW = hp0:rowWidth()
 HUD.settings.size = "large"
 G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
 HUD.settings.size, HUD.settings.opacity = "normal", 100
-mmenu.options[4].fn()
+mmenu.options[3].fn()
 G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
 G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
 G.same(hp0.moving, nil, "but does not start moving")
@@ -629,7 +706,7 @@ hp0:onMouseDown(5, 5)
 G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
 hp0.moving = nil
 HUD.settings.x, HUD.settings.y = 400, 300
-mmenu.options[5].fn()
+mmenu.options[4].fn()
 G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
 HUD.settings.compact = false
 local covered = RVFUI.screenCovered
@@ -639,17 +716,17 @@ hp0:render()
 G.same(G.drawn, "", "moodles are not drawn over an open screen")
 RVFUI.screenCovered = covered
 do
-    local mildMenu = mmenu.options[2].sub
-    G.same(mmenu.options[2].name .. ":" .. #mildMenu.options, "Level 1 moodles:3", "the moodle menu picks how level 1 moodles show")
+    local mildRow = rowNamed(HUD.PAGE, "Level 1 moodles")
+    G.same(#mildRow.choices, 3, "the moodles' page picks how level 1 moodles show")
     local getSP = getSpecificPlayer
     getSpecificPlayer = function() return player end
     levels.bleed = 1
-    mildMenu.options[3].fn()
+    mildRow.set("hide")
     hp0:read()
     local titles = {}
     for _, c in ipairs(hp0.cards) do titles[#titles + 1] = c.title end
     G.same(table.concat(titles, ","), "Bleeding,Elf sight", "hidden level 1 moodles leave out Hungry and Well fed, never a first bleed")
-    mildMenu.options[1].fn()
+    mildRow.set("dim")
     hp0:read()
     G.same(#hp0.cards, 4, "dimmed, they are all listed again")
     local alphas = {}
@@ -1141,6 +1218,12 @@ local function optionNamed(m, name) for _, o in ipairs(m.options) do if o.name =
 local function optionEnding(m, tail) for _, o in ipairs(m.options) do if o.name:sub(-#tail) == tail then return o end end end
 G.same(mmenu2.options[1].name .. "," .. tostring(optionNamed(mmenu2, "Route") ~= nil) .. tostring(optionNamed(mmenu2, "Zombie dots") ~= nil) .. tostring(optionNamed(mmenu2, "Look") ~= nil),
     "Settings...,truetruefalse", "the right-click menu starts with Settings, keeps routes and zombie dots, and the look moved to the settings window")
+do
+    local arcs = optionNamed(mmenu2, "Zombie warning arcs...")
+    arcs.fn()
+    G.same(arcs.sub == nil and RVFUI.Settings.showing("arcs"), true, "Zombie warning arcs... opens the warning arcs' page of the settings window")
+    RVFUI.Settings.close()
+end
 G.same(optionEnding(mmenu2, "North up").notAvailable, true, "without the Java part, North up is greyed out")
 optionNamed(mmenu2, "Zombie dots").sub.options[2].fn()
 G.same(Mini.settings.zombies, "all", "picking All nearby saves it")
@@ -1281,8 +1364,9 @@ end
 do
     local Settings = RVFUI.Settings
     G.same(Settings.page("minimap") == Mini.PAGE and Settings.pages[1] == Mini.PAGE, true, "the minimap has the first page of the RVF HUD settings window")
+    local pageCount = #Settings.pages
     Settings.addPage(Mini.PAGE)
-    G.same(#Settings.pages, 1, "a page added again is kept once")
+    G.same(#Settings.pages, pageCount, "a page added again is kept once")
     mp:place()
     mp:onMouseDown(centre(buttonNamed("settings")))
     local sw = Settings.window
@@ -1360,18 +1444,31 @@ do
     show()
     G.same(sw:getX() .. "," .. sw:getY() .. " " .. tostring(Settings.x) .. "," .. tostring(Settings.y), ex .. "," .. ey .. " " .. ex .. "," .. ey,
         "dragging the title moves it, and it stays there")
-    Settings.addPage({ id = "moodles", title = "Moodles", order = 20, sections = {} })
     show()
     local moodles
     for _, h in ipairs(sw.hits) do if h.kind == "page" and h.id == "moodles" then moodles = h end end
     sw:onMouseDown(moodles.x + 2, moodles.y + 2)
     show()
-    G.same(sw.pageId .. " " .. tostring(hitFor("reset") ~= nil) .. " " .. tostring(G.drawn:find("|Moodles", 1, true) ~= nil), "moodles false true", "the rail switches to another piece's page")
+    G.same(sw.pageId .. " " .. tostring(hitFor("reset") ~= nil) .. " " .. tostring(hitFor("choice", "Show") ~= nil) .. " "
+        .. tostring(G.drawn:find("|The RVF moodles are off in Mod Options.", 1, true) ~= nil), "moodles false false true",
+        "the rail switches to another piece's page; with that piece off in Mod Options it is greyed and says so")
+    local XPF = RVFUI.XPFeed
+    XPF.panel = { nextPoll = 0, dropHidden = function() end }
+    Settings.open("xp")
+    show()
+    local chip = hitFor("chip", "Crafting", "Cooking")
+    sw:onMouseDown(chip.x + 2, chip.y + 2)
+    G.same(XPF.settings.off.Cooking, true, "on the XP feed's page a click on a lit skill switches it off")
+    show()
+    chip = hitFor("chip", "Crafting", "Cooking")
+    sw:onMouseDown(chip.x + 2, chip.y + 2)
+    G.same(tostring(XPF.settings.off.Cooking) .. " " .. tostring(hitFor("reset") ~= nil), "nil true", "and another click on it switches it back on")
+    XPF.panel = nil
     Settings.addPage({ id = "first", title = "First", order = 5, sections = {} })
-    G.same(Settings.pages[1].id .. " " .. Settings.pages[2].id .. " " .. Settings.pages[3].id, "first minimap moodles", "pages are listed in their order")
-    for i = #Settings.pages, 1, -1 do
-        if Settings.pages[i].id ~= "minimap" then table.remove(Settings.pages, i) end
-    end
+    local ids = {}
+    for _, page in ipairs(Settings.pages) do ids[#ids + 1] = page.id end
+    G.same(table.concat(ids, " "), "first minimap moodles xp arcs", "pages are listed in their order")
+    table.remove(Settings.pages, 1)
     G.fire("OnPlayerDeath", player)
     G.same(Settings.window, nil, "dying closes the window for good")
     Settings.x, Settings.y = nil, nil
