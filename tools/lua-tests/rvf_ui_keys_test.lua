@@ -106,6 +106,8 @@ do
 end
 
 ViewpointUI = { Hub = Hub, Legacy = Legacy, UI = { VPScreen = VPScreen } }
+local gameInventory = {}
+ISInventoryPage = { onKeyPressed = function(key) gameInventory[#gameInventory + 1] = key end }
 local player = G.player({ num = 0 })
 function player:isDead() return false end
 G.players[1] = player
@@ -119,7 +121,6 @@ local function ourTab(id, order, extra)
     for k, v in pairs(extra or {}) do def[k] = v end
     UI.registerTab(def)
 end
-ourTab("inventory", 10, { replacesInventory = true })
 ourTab("mapnotes", 30)
 ourTab("skills", 40)
 ourTab("health", 45)
@@ -156,17 +157,38 @@ G.same(pressWhileClosed(KEYS.info), true, "the Character key is left alone")
 G.same(Hub.activeId(), "character", "and still opens Interface's Character tab")
 Hub.close()
 
+G.same(Hub.byId.inventory.rvfriends, nil, "Interface keeps its own inventory tab")
+G.same(Hub.byId.inventory.key(), KEYS.inventory, "on its own key")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.activeId(), "inventory", "Tab opens our first tab")
+G.same(Hub.activeId(), "inventory", "Tab opens Interface's inventory")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.isOpen(), false, "Tab again closes the screen")
+G.same(Hub.isOpen(), false, "Tab again closes the screen, like the inventory key")
 Hub.open("rvf_mapnotes")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.isOpen(), false, "Tab closes it from any of our tabs")
+G.same(Hub.activeId(), "inventory", "on another tab Tab switches to the inventory, like the inventory key")
 Hub.open("character")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.activeId(), "inventory", "on one of Interface's tabs Tab switches to ours")
+G.same(Hub.activeId(), "inventory", "from Interface's own tabs too")
 Hub.close()
+G.same(#gameInventory, 0, "the game's inventory windows stay shut in first and third person")
+
+local tabForKey = Legacy.tabForKey
+Legacy.tabForKey = function(key) if key == KEYS.inventory then return nil end return tabForKey(key) end
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or gameInventory[1], KEYS.inventory, "with Interface set to the game's inventory windows Tab opens those, like the inventory key")
+Legacy.tabForKey = tabForKey
+gameInventory = {}
+
+Legacy.active = false
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or gameInventory[1], KEYS.inventory, "in isometric view Tab toggles the game's inventory")
+Legacy.active = true
+gameInventory = {}
+
+KEYS.inventory = 15
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or #gameInventory, 0, "with the inventory key also on Tab, Tab is left to the game so it does not toggle twice")
+KEYS.inventory = 23
 
 local wrappedOpen = Hub.open
 modOptions.RVFUI.dict.takeOverHealthKey.value = false

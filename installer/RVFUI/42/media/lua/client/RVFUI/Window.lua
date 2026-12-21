@@ -101,21 +101,11 @@ function Window:relayout()
     end
 end
 
-function Window:tabKey(def)
-    if def.id ~= "inventory" then return nil end
-    local key = UI.options.windowKey
-    if not key or key <= 0 then return nil end
-    local ok, name = pcall(getKeyName, key)
-    return ok and name or nil
-end
-
 function Window:drawTab(def, x, y, h, mx, my)
     local font = Theme.titleFont()
     local icon = def.icon and Theme.texture(def.icon)
     local iconW = icon and (h - 12) or 0
-    local key = self:tabKey(def)
-    local keyW = key and (Theme.textWidth(key) + 12) or 0
-    local w = 16 + (icon and iconW + 8 or 0) + Theme.textWidth(def.title, font) + (key and keyW + 8 or 0)
+    local w = 16 + (icon and iconW + 8 or 0) + Theme.textWidth(def.title, font)
     local on = def.id == self.activeId
     local over = mx >= x and mx < x + w and my >= y and my < y + h
     local c = on and C.select or C.row
@@ -127,13 +117,6 @@ function Window:drawTab(def, x, y, h, mx, my)
         tx = tx + iconW + 8
     end
     Theme.text(self, def.title, tx, y + (h - Theme.fontHeight(font)) / 2, on and C.text or C.dim, 1, font)
-    if key then
-        local kx = tx + Theme.textWidth(def.title, font) + 8
-        local kh = Theme.fontHeight() + 4
-        local ky = y + (h - kh) / 2
-        self:drawRectBorder(kx, ky, keyW, kh, 0.8, C.faint.r, C.faint.g, C.faint.b)
-        Theme.text(self, key, kx + 6, ky + 2, C.dim)
-    end
     table.insert(self.tabHits, { x = x, y = y, w = w, h = h, id = def.id })
     return w
 end
@@ -151,8 +134,6 @@ function Window:prerender()
     for _, def in ipairs(UI.visibleTabs(self.player)) do
         x = x + self:drawTab(def, x, by, bh, mx, my) + 4
     end
-    local key = self:tabKey(UI.byId.inventory or {})
-    if key then Theme.textRight(self, key .. " closes", bx + bw, by + (bh - Theme.fontHeight()) / 2, C.faint) end
 end
 
 function Window:render()
