@@ -589,6 +589,21 @@ G.same(ALife.feedMap(player, 12000, reach), true, "on a server it asks the serve
 G.same(table.concat(sent, ","), "ALifeNpcMap snapshot 30", "with A-Life NPCs on Map's own command")
 G.same(ALife.feedMap(player, 13000, reach), false, "every two seconds")
 G.client = nil
+do
+    local crowd = {}
+    for i = 1, 200 do crowd[i] = body("p" .. i, 1) end
+    G.cell = { getZombieList = function() return javaList(crowd) end }
+    ALifeNpcMap.shells = {}
+    local function shellCount()
+        local n = 0
+        for _ in pairs(ALifeNpcMap.shells) do n = n + 1 end
+        return n
+    end
+    ALife.feedMap(player, 20000, reach)
+    G.same(shellCount(), 0, "200 bodies are read over several updates, and the last full read stays until the new one is done")
+    for t = 1, 3 do ALife.feedMap(player, 20000 + t * 16, reach) end
+    G.same(shellCount(), 200, "after four updates every body is found")
+end
 ALifeNpcMap, ISWorldMap_instance, sendClientCommand = nil, nil, nil
 G.cell = gameCell
 

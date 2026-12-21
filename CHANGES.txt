@@ -1,3 +1,7 @@
+2026.12.21.3  RVF UI 1.9.1: the game no longer closes when it draws a map, and the minimap reads zombies more cheaply
+  - Fixed: since RVF UI 1.6.0 the game could close with an error as soon as it drew a map (the spawn map when you start a game, the world map or the minimap) once ZombieBuddy had approved RVF UI's Java part, the part that turns the minimap with you. The game could not reach it; now it can
+  - The minimap's zombie dots and the A-Life people on it are read a slice at a time over a few updates instead of all at once, and zombies out of range are skipped first, so a crowded town costs less per update. The dots look the same
+  - Its small Java part changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.21.2  RVF Creator 2.6.0: the game's character creator is back, with an Elf and implants button added
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - New characters use the game's screens again, with the creator mods from before (HydeCo Character Creator+, Job Fair, Spongie's faces, NeatUI Hairstyler)

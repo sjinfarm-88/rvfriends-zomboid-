@@ -82,6 +82,6 @@ jobs:
         with:
           distribution: zulu
           java-version: '25'
-      - name: Each jar of ours is the one built from its sources, and the recoil model test passes
+      - name: Each jar of ours is the one built from its sources, the recoil model test passes, and our ZombieBuddy advice only uses public members
         if: ${{ !cancelled() }}
         run: sh tools/java/check-record.sh

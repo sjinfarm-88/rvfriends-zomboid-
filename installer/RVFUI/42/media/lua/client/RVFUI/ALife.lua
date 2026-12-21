@@ -8,6 +8,7 @@ UI.ALife = ALife
 
 local LOCAL_MS, REMOTE_MS, SHELLS_MS = 1000, 2000, 1000
 local MARGIN = 20
+local SHELL_SLICES, SHELL_MIN = 15, 64
 local STANCES = { "hostile", "careful", "neutral", "friendly" }
 
 function ALife.isPerson(z)
@@ -45,7 +46,11 @@ end
 function ALife.shells(list)
     local out = {}
     if not list then return out end
-    for i = 0, list:size() - 1 do
+    return ALife.shellsRange(list, 0, list:size() - 1, out)
+end
+
+function ALife.shellsRange(list, first, last, out)
+    for i = first, last do
         local z = list:get(i)
         if z and not z:isDead() and z:hasModData() then
             local data = z:getModData()
@@ -62,10 +67,19 @@ end
 function ALife.feedMap(player, now, reach, view)
     local M = ALife.mapMod()
     if not M or ALife.theirMapsShow() then return false end
-    if now - (ALife.shellsAt or 0) >= SHELLS_MS then
+    if not ALife.shellScan and now - (ALife.shellsAt or 0) >= SHELLS_MS then
         ALife.shellsAt = now
         local cell = getCell()
-        M.shells = ALife.shells(cell and cell:getZombieList())
+        local list = cell and cell:getZombieList()
+        if list then ALife.shellScan = { list = list, i = 0, out = {} } else M.shells = {} end
+    end
+    local scan = ALife.shellScan
+    if scan then
+        local n = scan.list:size()
+        local last = math.min(n, scan.i + math.max(SHELL_MIN, math.ceil(n / SHELL_SLICES))) - 1
+        ALife.shellsRange(scan.list, scan.i, last, scan.out)
+        scan.i = last + 1
+        if scan.i >= n then M.shells = scan.out; ALife.shellScan = nil end
     end
     local remote = isClient()
     if now - (ALife.rowsAt or 0) < (remote and REMOTE_MS or LOCAL_MS) then return false end
