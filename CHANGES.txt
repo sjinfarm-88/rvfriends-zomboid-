@@ -1,3 +1,10 @@
+2026.12.21.4  RVF UI 1.9.2: the game's own moodles really go away, ours are quieter, and our hotbar, status bars and wound outline are retired
+  - Fixed: the game's round moodle column at the top right kept showing next to ours. The game turns it back on every frame, so it is now also moved off the screen. It comes back if you switch our moodles off
+  - Our moodles start as icons only (point at one for its name and what it does) and fade when nothing changes. Level 1 moodles, such as Slightly Thirsty, are dimmed; bleeding and infection always show in full
+  - Right-click our moodles for names, and for "Level 1 moodles": dimmed, like the rest, or hidden except bleeding and infection
+  - Your moodles keep their place, lock, size and opacity. Names and fading go back to the new defaults once
+  - Retired, because mods already on the list do them: our hotbar (Clean HotBar draws the hotbar again), our status bars (ModernStatus) and our wound outline (Mini Health; the Health key still opens our Health tab). Their ticks are gone from Options > Mods > RVF UI
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.21.3  RVF UI 1.9.1: the game no longer closes when it draws a map, and the minimap reads zombies more cheaply
   - Fixed: since RVF UI 1.6.0 the game could close with an error as soon as it drew a map (the spawn map when you start a game, the world map or the minimap) once ZombieBuddy had approved RVF UI's Java part, the part that turns the minimap with you. The game could not reach it; now it can
   - The minimap's zombie dots and the A-Life people on it are read a slice at a time over a few updates instead of all at once, and zombies out of range are skipped first, so a crowded town costs less per update. The dots look the same
