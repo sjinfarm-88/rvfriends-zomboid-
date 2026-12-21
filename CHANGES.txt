@@ -1,3 +1,10 @@
+2026.12.21.7  RVF UI 1.10.0: RVF Body's Body and Implants and genetics move inside the Health tab
+  - Health now has a row of pages under its vitals line: Wounds (the treatment cards, as before), Body and Implants and genetics. The Body and Implants tiles leave the screen's left rail, so the rail is two tiles shorter
+  - The vitals line (health, pain, temperature, sickness, bleeding) stays at the top of every page, and Wounds gets a red dot while any card says Treat now
+  - The Health key opens the page you used last, or Wounds while you are bleeding. RVF Body's right-click "Open body and implants" still opens its own window for now
+  - The Body tab button on the vitals line is gone, since Body is a page right there now
+  - The pages look like the settings window: amber on the page you are on, and a dot when a page needs a look. Other RVF mods can put a page in Health (or another tab) and give it a dot
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.21.6  RVF UI 1.9.4: the moodles, XP feed, compass strip and warning arcs move into the settings window
   - Each of them now has its own page in the RVF HUD settings window, next to the minimap's. Open it from the gear that shows while you point at a piece, or right-click > Settings...
   - Moodles: icons only or with names, how level 1 moodles show, size, opacity, fading and lock. With no moodles, a sample shows while the page is open, so you can see each change

@@ -29,6 +29,12 @@ local PART_Z = { [6] = 30, [7] = 50, [10] = 100 }
 local NO_SPLINT = { [6] = true, [7] = true, [8] = true }
 local SPLINT_WOOD = { Plank = true, TreeBranch2 = true, WoodenStick2 = true, TreeBranch = true, WoodenStick = true }
 Health.RED, Health.YELLOW, Health.GREEN = "red", "yellow", "green"
+local TAB = "health"
+local WOUNDS = "wounds"
+local WOUNDS_PAGE = { id = WOUNDS, title = "Wounds" }
+Health.lastPage = WOUNDS
+
+local function px(v) return math.floor(v * Theme.scale() + 0.5) end
 
 local function num(f)
     local ok, v = pcall(f)
@@ -350,6 +356,9 @@ function Panel:new(x, y, w, h, player)
     o.hits = {}
     o.nextRead = 0
     o.fontH = Theme.fontHeight()
+    o.pageId = WOUNDS
+    o.pagePanels = {}
+    o.badges = {}
     return o
 end
 
@@ -359,16 +368,104 @@ function Panel:rebuild()
     self.failed = not ok
     if ok then self.data = data else UI.log("health read failed: " .. tostring(data)) end
     self.female = yes(function() return self.player:isFemale() end)
+    self.badges = self:readBadges()
     self.nextRead = getTimestampMs() + READ_MS
+end
+
+function Panel:readBadges()
+    local badges = {}
+    for _, card in ipairs(self.data.cards) do
+        if card.triage == Health.RED then badges[WOUNDS] = "bad" end
+    end
+    for _, def in ipairs(UI.pagesOf(TAB)) do
+        if type(def.badge) == "function" then badges[def.id] = UI.guard("badge " .. def.id, def.badge, self.player) end
+    end
+    return badges
 end
 
 function Panel:refresh()
     if not self:getIsVisible() then return end
     if getTimestampMs() >= self.nextRead then self:rebuild() end
+    if not self:hasPage(self.pageId) then return self:setPage(WOUNDS) end
+    local page = self.pagePanels[self.pageId]
+    if page then UI.call(UI.byId[self.pageId], "refresh", page) end
 end
 
-function Panel:onShow() self:rebuild() end
-function Panel:layout() end
+function Panel:pages()
+    local list = { WOUNDS_PAGE }
+    for _, def in ipairs(UI.pagesOf(TAB)) do
+        if UI.isShown(def, self.player) then list[#list + 1] = def end
+    end
+    return list
+end
+
+function Panel:hasPage(id)
+    for _, page in ipairs(self:pages()) do
+        if page.id == id then return true end
+    end
+    return false
+end
+
+function Panel:stripHeight()
+    return #self:pages() > 1 and self.fontH + 16 or 0
+end
+
+function Panel:pageRect()
+    local top = self.fontH + 14 + self:stripHeight()
+    return 0, top, self.width, math.max(0, self.height - top)
+end
+
+function Panel:pagePanel(def)
+    local page = self.pagePanels[def.id]
+    if page then return page end
+    local x, y, w, h = self:pageRect()
+    page = UI.buildPanel(def, self.player, x, y, w, h)
+    if not page then return nil end
+    page.rvf = { host = "page", hostId = TAB, player = self.player }
+    self:addChild(page)
+    page:setVisible(false)
+    if self.rvf and self.rvf.guardChild then self.rvf.guardChild(page) end
+    self.pagePanels[def.id] = page
+    return page
+end
+
+function Panel:leavePage()
+    local page = self.pagePanels[self.pageId]
+    if page and page:getIsVisible() then
+        UI.call(UI.byId[self.pageId], "onHide", page)
+        page:setVisible(false)
+    end
+end
+
+function Panel:setPage(id)
+    if not self:hasPage(id) then id = WOUNDS end
+    self:leavePage()
+    local def = id ~= WOUNDS and UI.byId[id]
+    local page = def and self:pagePanel(def)
+    self.pageId = page and id or WOUNDS
+    Health.lastPage = self.pageId
+    if not page then return end
+    UI.resizePanel(def, page, self:pageRect())
+    page:setVisible(true)
+    UI.call(def, "onShow", page)
+    UI.call(def, "refresh", page)
+end
+
+function Panel:onShow(args)
+    self:rebuild()
+    local want = args and args.page
+    if not self:hasPage(want) then
+        want = (self.data.vitals.bleeding or 0) > 0 and WOUNDS or Health.lastPage
+    end
+    self:setPage(want)
+end
+
+function Panel:onHide() self:leavePage() end
+
+function Panel:layout()
+    local x, y, w, h = self:pageRect()
+    for id, page in pairs(self.pagePanels) do UI.resizePanel(UI.byId[id], page, x, y, w, h) end
+end
 
 function Panel:hit(kind, x, y, w, h, data)
     table.insert(self.hits, { kind = kind, x = x, y = y, w = w, h = h, data = data })
@@ -435,15 +532,42 @@ function Panel:drawVitals(y)
         local text = "Bleeding " .. v.bleeding .. (left and (", " .. Health.minutesText(left) .. " left at this rate") or "")
         x = x + self:vitalChip(text, x, y, C.warn)
     end
-    if UI.byId and UI.byId.body then
-        local label = "Body tab"
-        local w = Theme.textWidth(label) + 20
-        local bx = self.width - w
-        self:drawRect(bx, y, w, self.fontH + 8, 0.9, C.select.r, C.select.g, C.select.b)
-        Theme.text(self, label, bx + 10, y + 4, C.text)
-        self:hit("body", bx, y, w, self.fontH + 8)
-    end
     return self.fontH + 14
+end
+
+function Panel:drawBadge(badge, x, y, size)
+    local c = badge == "bad" and C.warn or C.amber
+    local disc = Theme.texture(Theme.tex.disc)
+    if disc then
+        self:drawTextureScaled(disc, x, y, size, size, 1, c.r, c.g, c.b)
+    else
+        self:drawRect(x, y, size, size, 1, c.r, c.g, c.b)
+    end
+end
+
+function Panel:drawPages(y)
+    local pages = self:pages()
+    if #pages < 2 then return end
+    local h = self.fontH + 10
+    local dot = math.floor(self.fontH / 2)
+    local mx, my = self:getMouseX(), self:getMouseY()
+    self:drawRect(0, y + h - 1, self.width, 1, 0.08, 1, 1, 1)
+    local x = 0
+    for _, page in ipairs(pages) do
+        local badge = self.badges[page.id]
+        local w = Theme.textWidth(page.title) + 24 + (badge and dot + 8 or 0)
+        local on = page.id == self.pageId
+        if on then
+            self:drawRect(x, y, w, h, 0.14, C.amber.r, C.amber.g, C.amber.b)
+            self:drawRect(x, y + h - px(2), w, px(2), 1, C.amber.r, C.amber.g, C.amber.b)
+        elseif mx >= x and mx < x + w and my >= y and my < y + h then
+            self:drawRect(x, y, w, h, 0.06, 1, 1, 1)
+        end
+        Theme.text(self, page.title, x + 12, y + 5, on and C.text or C.dim)
+        if badge then self:drawBadge(badge, x + w - 12 - dot, y + math.floor((h - dot) / 2), dot) end
+        self:hit("page", x, y, w, h, page.id)
+        x = x + w + 4
+    end
 end
 
 function Panel:drawFigure(x, y, w, h)
@@ -517,7 +641,13 @@ end
 
 function Panel:render()
     self.hits = {}
-    local top = self:drawVitals(0)
+    self.bar = nil
+    self:drawPages(self:drawVitals(0))
+    local _, top = self:pageRect()
+    if self.pageId == WOUNDS then self:drawWounds(top) end
+end
+
+function Panel:drawWounds(top)
     local footerH = self.fontH + 6
     local bodyH = self.height - top - footerH
     local figW = math.min(math.floor(self.width * 0.28), math.floor(bodyH * ART_W / ART_H))
@@ -558,8 +688,8 @@ end
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if not h then return true end
-    if h.kind == "body" then
-        UI.openTab("body")
+    if h.kind == "page" then
+        self:setPage(h.data)
     elseif h.kind == "need" then
         local need, card = h.data.need, h.data.card
         self.selected = card.index
@@ -577,6 +707,7 @@ function Panel:onMouseDown(x, y)
 end
 
 function Panel:onRightMouseUp(x, y)
+    if self.pageId ~= WOUNDS then return false end
     local h = self:hitAt(x, y)
     if not h then return true end
     local index = (h.kind == "card" and h.data.index) or (h.kind == "need" and h.data.card.index)
@@ -590,6 +721,7 @@ function Panel:onRightMouseUp(x, y)
 end
 
 function Panel:onMouseWheel(del)
+    if self.pageId ~= WOUNDS then return false end
     self.scroll = self.scroll + del * (self.fontH + 2) * 3
     return true
 end
@@ -609,13 +741,14 @@ end
 Events.OnTick.Add(Health.onTick)
 
 UI.registerTab({
-    id = "health",
+    id = TAB,
     title = "Health",
     order = 45,
     icon = "media/ui/Moodles/32/Status_InjuredMinor.png",
     create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player) end,
     layout = function(panel) panel:layout() end,
-    onShow = function(panel) panel:onShow() end,
+    onShow = function(panel, args) panel:onShow(args) end,
+    onHide = function(panel) panel:onHide() end,
     refresh = function(panel) panel:refresh() end,
 })
 

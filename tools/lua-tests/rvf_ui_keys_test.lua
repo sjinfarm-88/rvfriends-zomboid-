@@ -124,6 +124,8 @@ end
 ourTab("mapnotes", 30)
 ourTab("skills", 40)
 ourTab("health", 45)
+ourTab("body", 20)
+ourTab("implants", 25)
 G.fire("OnGameStart")
 
 local function count(id)
@@ -135,6 +137,10 @@ end
 G.same(Hub.byId.skills == nil and Hub.byId.health == nil, true, "Interface's own Skills and Health icons leave the rail")
 G.same(count("rvf_skills") .. " " .. count("rvf_health"), "1 1", "ours stand in their place, once each")
 G.same(Hub.byId.rvf_skills.key() .. " " .. Hub.byId.rvf_health.key(), "37 35", "and answer the Skills and Health keys while the screen is open")
+G.same(count("rvf_body") + count("rvf_implants"), 0, "RVF Body's two tabs get no tiles of their own: they are pages inside Health")
+UI.openTab("implants")
+G.same(Hub.activeId(), "rvf_health", "so opening one of them opens Health")
+Hub.close()
 
 G.same(pressWhileClosed(KEYS.skills), true, "the Skills key is taken")
 G.same(Hub.activeId(), "rvf_skills", "and opens our Skills tab")
@@ -214,5 +220,6 @@ modOptions.RVFUI.dict.takeOverHealthKey.value = true
 UI.readOptions()
 UI.applyOptions()
 G.same(count("skills") + count("health") .. " " .. count("rvf_skills") + count("rvf_health"), "0 2", "turning both on again takes both over, with no doubles")
+G.same(count("rvf_body") + count("rvf_implants"), 0, "and the body pages still have no tiles after the rail is rebuilt")
 
 G.finish()

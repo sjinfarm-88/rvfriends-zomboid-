@@ -92,6 +92,7 @@ local function makeInstance(def, hubId, screen)
         openMenu = function(x, y, title, actions)
             screen:openMenu(panel:getAbsoluteX() + x, panel:getAbsoluteY() + y, title, actions)
         end,
+        guardChild = function(el) yieldToScreen(screen, el) end,
     }
     attach(screen, inst, panel)
     yieldToScreen(screen, panel)
@@ -123,6 +124,13 @@ local function unregister(Hub, id)
         if Hub.tabs[i].id == id then table.remove(Hub.tabs, i) end
     end
     Hub.byId[id] = nil
+end
+
+local function dropTile(Hub, def)
+    local id = Bridge.registered[def.id]
+    if not id then return end
+    unregister(Hub, id)
+    Bridge.registered[def.id] = nil
 end
 
 local function register(def)
@@ -165,7 +173,9 @@ function Bridge.sync()
         if theirs and not Hub.byId[interfaceId] then Hub.register(theirs) end
         Bridge.takenIds[interfaceId] = nil
     end
-    for _, def in ipairs(UI.tabs) do register(def) end
+    for _, def in ipairs(UI.tabs) do
+        if not UI.hostOf(def) then register(def) end
+    end
     wrapInterface()
     if Hub.reset then Hub.reset() end
 end
@@ -175,7 +185,10 @@ function Bridge.hubTabFor(defId)
 end
 
 UI.onTabRegistered(function(def)
-    if hub() then register(def) end
+    local Hub = hub()
+    if not Hub then return end
+    if UI.hostOf(def) then dropTile(Hub, def) else register(def) end
+    for _, page in ipairs(UI.pagesOf(def.id)) do dropTile(Hub, page) end
 end)
 
 UI.applyOptions = function()
@@ -188,13 +201,15 @@ function UI.screenCovered()
     return UI.windowOpen ~= nil and UI.windowOpen()
 end
 
-function UI.openTab(tabId)
+function UI.openTab(tabId, args)
+    local host = UI.hostOf(UI.byId[tabId])
+    if host then return UI.openTab(host, { page = tabId }) end
     local Hub = hub()
     local id = Bridge.registered[tabId]
     if UI.viewpointView() and Hub and id then
-        Hub.open(id)
+        Hub.open(id, args)
     elseif UI.openWindow then
-        UI.openWindow(tabId)
+        UI.openWindow(tabId, args)
     end
 end
 
