@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Find ZombieBuddy @Patch advice that will throw IllegalAccessError in game.
-
-ZombieBuddy copies the body of each @Patch.OnEnter / @Patch.OnExit method into the
-game's class, which lives in another package. So everything that body touches in
-the mod's own classes (methods, fields, classes, lambdas) must be public. javac does
-not catch this, because the advice is compiled inside the mod's own package.
-
-Usage: python zb_access_check.py PATH [PATH...]   (jars, or folders searched for *.jar)
-Exit code: 0 = nothing found, 1 = at least one problem, 2 = a file could not be read.
-Pure standard library; reads class files of any Java version.
-"""
 import os
 import struct
 import sys
@@ -264,6 +253,9 @@ def scan_jar(path):
 
 
 def main(argv):
+    if not argv:
+        print('usage: zb_access_check.py JAR_OR_FOLDER...  (exit 1 = a problem found, 2 = a jar could not be read)')
+        return 2
     jars = []
     for p in argv:
         if os.path.isdir(p):
@@ -275,7 +267,7 @@ def main(argv):
     for j in sorted(jars):
         try:
             pc, am, problems, notes = scan_jar(j)
-        except Exception as e:  # noqa: BLE001 - report and carry on
+        except Exception as e:
             print('UNREADABLE %s: %s' % (j, e))
             code = max(code, 2)
             continue
