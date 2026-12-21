@@ -39,7 +39,10 @@ function UI.registerTab(def)
     end
     UI.byId[def.id] = def
     table.insert(UI.tabs, def)
-    table.sort(UI.tabs, function(a, b) return a.order < b.order end)
+    table.sort(UI.tabs, function(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        return a.id < b.id
+    end)
     for _, fn in ipairs(UI.listeners) do pcall(fn, def) end
     return true
 end
@@ -49,15 +52,37 @@ function UI.onTabRegistered(fn)
     for _, def in ipairs(UI.tabs) do pcall(fn, def) end
 end
 
+UI.defaultHosts = { body = "health", implants = "health" }
+
+local function wantedHost(def)
+    return def.host or UI.defaultHosts[def.id]
+end
+
+function UI.hostOf(def)
+    local host = def and wantedHost(def)
+    local hostDef = host and host ~= def.id and UI.byId[host]
+    if hostDef and not wantedHost(hostDef) then return host end
+    return nil
+end
+
+function UI.isShown(def, player)
+    if not def.isVisible then return true end
+    local ok, v = pcall(def.isVisible, player)
+    return ok and v ~= false
+end
+
 function UI.visibleTabs(player)
     local out = {}
     for _, def in ipairs(UI.tabs) do
-        local show = true
-        if def.isVisible then
-            local ok, v = pcall(def.isVisible, player)
-            show = ok and v ~= false
-        end
-        if show then table.insert(out, def) end
+        if not UI.hostOf(def) and UI.isShown(def, player) then table.insert(out, def) end
+    end
+    return out
+end
+
+function UI.pagesOf(hostId)
+    local out = {}
+    for _, def in ipairs(UI.tabs) do
+        if UI.hostOf(def) == hostId then table.insert(out, def) end
     end
     return out
 end

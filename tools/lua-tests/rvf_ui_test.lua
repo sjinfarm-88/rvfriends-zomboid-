@@ -181,7 +181,7 @@ G.cell.drag = nil
 function G.cell:getDrag() return self.drag end
 
 local menus = {}
-local hubTabs, hubById, hubOpenId, resets = {}, {}, nil, 0
+local hubTabs, hubById, hubOpenId, hubOpenArgs, resets = {}, {}, nil, nil, 0
 local interfaceInventory = { id = "inventory", label = "Inventory", create = function() return {} end }
 local screen = { content = { x = 100, y = 80, w = 1600, h = 900 }, children = {} }
 function screen:addChild(c) c.parent = nil; table.insert(self.children, c) end
@@ -196,7 +196,7 @@ ViewpointUI = {
             table.insert(hubTabs, def)
         end,
         isOpen = function() return hubOpenId ~= nil end,
-        open = function(id) hubOpenId = id end,
+        open = function(id, args) hubOpenId, hubOpenArgs = id, args end,
         close = function() hubOpenId = nil end,
         reset = function() resets = resets + 1 end,
     },
@@ -935,9 +935,28 @@ do
         getBodyParts = function() return G.list(partsList) end,
     } end
     elfRec.organs = {}
+    local pageCalls = {}
+    local function fakePage(id, title, order, extra)
+        local def = { id = id, title = title, order = order, create = function(_, x, y, w, h)
+            local o = ISPanel:new(x, y, w, h)
+            function o:onMouseUp() return true end
+            return o
+        end }
+        def.onShow = function() pageCalls[#pageCalls + 1] = "show " .. id end
+        def.onHide = function() pageCalls[#pageCalls + 1] = "hide " .. id end
+        def.layout = function(panel, w, h) panel:setWidth(w) panel:setHeight(h) end
+        for k, v in pairs(extra or {}) do def[k] = v end
+        RVFUI.registerTab(def)
+        return def
+    end
+    fakePage("implants", "Implants and genetics", 25, { badge = function() return "low" end })
+    G.same(hubById.rvf_implants ~= nil, true, "a page that registers before Health gets a tile of its own for the moment")
     dofile(ROOT .. "RVFUI/Health.lua")
     local Health = RVFUI.Health
     G.same(RVFUI.byId.health ~= nil, true, "Health has a tab")
+    G.same(hubById.rvf_implants, nil, "and the Implants tile goes once Health is there to host it")
+    local bodyDef = fakePage("body", "Body", 20)
+    G.same(hubById.rvf_body, nil, "RVF Body's Body tab gets no tile: it is a page inside Health")
     local hd = Health.read(player)
     G.same(hd.cards[1].name .. ":" .. hd.cards[1].triage, "Right forearm:red", "the bleeding deep wound is first and red")
     G.same(hd.parts[8] .. "," .. hd.parts[11], "yellow,yellow", "a dirty bandage and an unsplinted fracture are yellow")
@@ -1062,6 +1081,78 @@ do
     hpn:onMouseDown(needHit.x + 2, needHit.y + 2)
     G.same(dropped and #dropped.items, 2, "clicking Stitch hands the needle and thread to the game")
     getPlayerInfoPanel = nil
+
+    local pageIds = {}
+    for _, def in ipairs(RVFUI.pagesOf("health")) do pageIds[#pageIds + 1] = def.id end
+    G.same(table.concat(pageIds, ","), "body,implants", "Health hosts Body and Implants and genetics, in their own order")
+    local listed = {}
+    for _, def in ipairs(RVFUI.visibleTabs(player)) do listed[def.id] = true end
+    G.same(tostring(listed.body) .. " " .. tostring(listed.implants) .. " " .. tostring(listed.health), "nil nil true", "the tab list leaves them out and keeps Health")
+    ViewpointUI.Legacy.active = true
+    RVFUI.openTab("body")
+    G.same(hubOpenId .. " " .. tostring(hubOpenArgs and hubOpenArgs.page), "rvf_health body", "opening the Body tab opens Health on its Body page")
+    hubOpenId, hubOpenArgs = nil, nil
+    ViewpointUI.Legacy.active = false
+
+    local hinst = hubById.rvf_health.create(screen)
+    local hp = hinst.panel
+    pageCalls = {}
+    hinst.open(hinst, { page = "body" })
+    local bodyPage = hp.pagePanels.body
+    G.same(hp.pageId .. " " .. tostring(bodyPage and bodyPage.parent == hp) .. " " .. tostring(bodyPage and bodyPage:getIsVisible()), "body true true",
+        "Health opens on the page asked for, even while bleeding, and the page is a child of the Health panel")
+    G.same(bodyPage.rvf.host .. " " .. table.concat(pageCalls, ","), "page show body", "the page knows it is hosted and is told it is shown")
+    local _, top = hp:pageRect()
+    G.same(top .. " " .. bodyPage.y .. " " .. bodyPage.width .. " " .. bodyPage.height, "58 58 1600 842", "it fills Health below the vitals line and the page strip")
+    G.drawn = ""
+    hp:render()
+    G.same(G.drawn:find("|Wounds|Body|Implants and genetics", 1, true) ~= nil, true, "the strip names Wounds, then Health's pages")
+    G.same(G.drawn:find("Body tab", 1, true) == nil and G.drawn:find("Treat now", 1, true) == nil, true, "with no Body tab button, and no wound cards under another page")
+    G.same(G.drawn:find("Bleeding 1", 1, true) ~= nil, true, "the vitals line stays above every page")
+    G.same(tostring(hp.badges.wounds) .. " " .. tostring(hp.badges.implants) .. " " .. tostring(hp.badges.body), "bad low nil",
+        "a red dot on Wounds while a card says Treat now, and a page's own dot when it asks for one")
+    local implantsHit
+    for _, h in ipairs(hp.hits) do if h.kind == "page" and h.data == "implants" then implantsHit = h end end
+    pageCalls = {}
+    hp:onMouseDown(implantsHit.x + 2, implantsHit.y + 2)
+    local implantsPage = hp.pagePanels.implants
+    G.same(hp.pageId .. " " .. tostring(bodyPage:getIsVisible()) .. " " .. tostring(implantsPage and implantsPage:getIsVisible()), "implants false true", "a click on the strip switches pages")
+    G.same(table.concat(pageCalls, ","), "hide body,show implants", "the page left is told it is hidden, the new one that it is shown")
+    local scrolled = hp.scroll
+    G.same(tostring(hp:onMouseWheel(1)) .. " " .. tostring(hp.scroll == scrolled), "false true", "the wheel leaves the wound list alone on another page")
+    G.same(hp:onRightMouseUp(5, 5), false, "and so does a right-click")
+    screen.popup = {}
+    G.same(implantsPage:onMouseUp(1, 1), false, "a hosted page leaves clicks to Interface while its menu is open")
+    screen.popup = nil
+    G.same(implantsPage:onMouseUp(1, 1), true, "and gets them back once it closes")
+    bodyDef.badge = function() error("broken badge") end
+    hp:rebuild()
+    G.same(tostring(hp.badges.body) .. " " .. tostring(RVFUI.stopped["badge body"]), "nil true", "a badge that fails shows no dot and is not asked again until the next start")
+    bodyDef.badge = nil
+
+    pageCalls = {}
+    hinst.close(hinst)
+    G.same(table.concat(pageCalls, ","), "hide implants", "closing the screen tells the open page")
+    hinst.open(hinst, {})
+    G.same(hp.pageId, "wounds", "while bleeding the Health key opens Wounds")
+    local bleedingBody = player.getBodyDamage
+    function player:getBodyDamage()
+        local bd = bleedingBody(self)
+        bd.getNumPartsBleeding = function() return 0 end
+        return bd
+    end
+    hp:setPage("implants")
+    hinst.close(hinst)
+    hinst.open(hinst, {})
+    G.same(hp.pageId, "implants", "with no bleeding it opens the page used last")
+    hp:rebuild()
+    G.same(hp.badges.wounds, "bad", "the Wounds dot stays while a card still says Treat now")
+    player.getBodyDamage = bleedingBody
+    local noBody = RVFUI.byId.body
+    RVFUI.byId.body.isVisible = function() return false end
+    hp:setPage("body")
+    G.same(hp.pageId, "wounds", "a page that is hidden right now cannot be opened, Wounds shows instead")
+    noBody.isVisible = nil
 end
 
 local Th = RVFUI.Theme
@@ -1578,6 +1669,14 @@ do
 end
 w:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.same(RVFUI.windowOpen(), false, "and closes it")
+RVFUI.closeWindow()
+
+RVFUI.openWindow("implants")
+local healthPanel = w.panels.health
+G.same(w.activeId .. " " .. tostring(healthPanel and healthPanel.pageId), "health implants", "in the RVF window too, a hosted tab opens Health on its page")
+G.drawn = ""
+w:prerender()
+G.same(G.drawn:find("|Implants", 1, true) == nil and G.drawn:find("|Health", 1, true) ~= nil, true, "and the window's tab row has Health but no tab for its pages")
 RVFUI.closeWindow()
 
 G.finish()

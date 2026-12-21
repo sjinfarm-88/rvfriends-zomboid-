@@ -73,7 +73,7 @@ function Window:panelFor(def)
     return panel
 end
 
-function Window:switchTo(id)
+function Window:switchTo(id, args)
     local def = UI.byId[id]
     if not def then return false end
     local old = self.activeId and self.panels[self.activeId]
@@ -87,7 +87,7 @@ function Window:switchTo(id)
     local x, y, w, h = self:contentRect()
     UI.resizePanel(def, panel, x, y, w, h)
     panel:setVisible(true)
-    UI.call(def, "onShow", panel)
+    UI.call(def, "onShow", panel, args)
     UI.call(def, "refresh", panel)
     return true
 end
@@ -201,9 +201,11 @@ end
 
 local window = nil
 
-function UI.openWindow(id)
+function UI.openWindow(id, args)
     local player = UI.player()
     if not player then return end
+    local host = UI.hostOf(UI.byId[id])
+    if host then id, args = host, { page = id } end
     if window and window.player ~= player then
         window:removeFromUIManager()
         window = nil
@@ -220,7 +222,7 @@ function UI.openWindow(id)
     window:bringToTop()
     local tabs = UI.visibleTabs(player)
     local target = id or window.activeId or (tabs[1] and tabs[1].id)
-    if target then window:switchTo(target) end
+    if target then window:switchTo(target, args) end
 end
 
 function UI.closeWindow()
