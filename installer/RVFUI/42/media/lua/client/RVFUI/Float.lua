@@ -135,8 +135,8 @@ end
 
 function Float.sizeScale(s) return (Float.SIZES[s.size] or Float.SIZES.normal)[1] end
 
-function Float.fontFor(s)
-    return Theme.fontShift((Float.SIZES[s.size] or Float.SIZES.normal)[2])
+function Float.fontFor(s, shift)
+    return Theme.fontShift((Float.SIZES[s.size] or Float.SIZES.normal)[2] + (shift or 0))
 end
 
 function Float.sizer(settings)
