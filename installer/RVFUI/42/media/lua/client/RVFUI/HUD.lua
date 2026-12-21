@@ -24,6 +24,11 @@ local DETAIL_W = 280
 local ICON_DIR = "media/ui/Moodles/48/"
 local FILE = "RVFUI_moodles.txt"
 local TOP = 72
+local SETTINGS_VERSION = "2"
+local OFF_SCREEN = -4096
+local MILD_ALPHA = 0.5
+local ALWAYS_FULL = { BLEEDING = true, ZOMBIE = true }
+HUD.MILD = { "dim", "show", "hide" }
 
 HUD.moodleIcons = {
     BLEEDING = "Status_Bleeding", INJURED = "Status_InjuredMinor", PAIN = "Mood_Pained", THIRST = "Status_Thirst",
@@ -58,7 +63,7 @@ local function resolveMoodleTypes()
     moodleTypes = {}
     for _, name in ipairs(HUD.moodleNames) do
         local ok, t = pcall(function() return MoodleType[name] end)
-        if ok and t ~= nil then table.insert(moodleTypes, { type = t, icon = ICON_DIR .. HUD.moodleIcons[name] .. ".png" }) end
+        if ok and t ~= nil then table.insert(moodleTypes, { type = t, name = name, icon = ICON_DIR .. HUD.moodleIcons[name] .. ".png" }) end
     end
 end
 
@@ -72,9 +77,13 @@ function HUD.lines(text)
     return out
 end
 
-local function card(level, good, title, desc, icon)
+local function card(level, good, title, desc, icon, urgent)
     local lines = HUD.lines(desc)
-    return { level = level, good = good, title = title, text = lines[1] or "", lines = lines, icon = icon }
+    return { level = level, good = good, title = title, text = lines[1] or "", lines = lines, icon = icon, urgent = urgent == true }
+end
+
+function HUD.isMild(c)
+    return c.level == 1 and not c.urgent
 end
 
 function HUD.readMoodles(player, pn)
@@ -86,7 +95,7 @@ function HUD.readMoodles(player, pn)
         local level = moodles:getMoodleLevel(t)
         if level and level > 0 then
             table.insert(cards, card(level, moodles:getGoodBadNeutral(t) == 1, moodles:getMoodleDisplayString(t),
-                moodles:getMoodleDescriptionString(t), m.icon))
+                moodles:getMoodleDescriptionString(t), m.icon, ALWAYS_FULL[m.name]))
         end
     end
     local custom = MF and MF.MoodlesStorage and MF.MoodlesStorage[pn]
@@ -111,7 +120,15 @@ end
 
 function HUD.hideGameMoodles(pn, customToo)
     local ok, ui = pcall(function() return UIManager.getMoodleUI(pn) end)
-    if ok and ui and ui:isVisible() then ui:setVisible(false) end
+    if ok and ui then
+        if ui:isVisible() then ui:setVisible(false) end
+        local y = ui:getY()
+        if y > OFF_SCREEN / 2 then
+            HUD.gameColumnY = HUD.gameColumnY or {}
+            HUD.gameColumnY[pn] = y
+            ui:setY(OFF_SCREEN)
+        end
+    end
     local custom = customToo and MF and MF.MoodlesStorage and MF.MoodlesStorage[pn]
     if custom then
         for _, m in pairs(custom) do
@@ -129,20 +146,36 @@ function HUD.giveBackCustomMoodles()
     HUD.hiddenCustom = {}
 end
 
-function HUD.defaults() return Float.lookDefaults({ x = -1, y = -1, compact = false, locked = false }, false) end
+function HUD.giveBackGameMoodles()
+    for pn, y in pairs(HUD.gameColumnY or {}) do
+        local ok, ui = pcall(function() return UIManager.getMoodleUI(pn) end)
+        if ok and ui then
+            ui:setY(y)
+            ui:setVisible(true)
+        end
+    end
+    HUD.gameColumnY = {}
+end
+
+function HUD.defaults() return Float.lookDefaults({ x = -1, y = -1, compact = true, mild = "dim", locked = false }, true) end
 HUD.settings = HUD.defaults()
 
 function HUD.save()
     local s = HUD.settings
-    Float.writeLines(FILE, Float.encodeLook(s, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "compact=" .. (s.compact and "1" or "0"),
-        "locked=" .. (s.locked and "1" or "0") }))
+    Float.writeLines(FILE, Float.encodeLook(s, { "v=" .. SETTINGS_VERSION, "x=" .. math.floor(s.x), "y=" .. math.floor(s.y),
+        "compact=" .. (s.compact and "1" or "0"), "mild=" .. s.mild, "locked=" .. (s.locked and "1" or "0") }))
 end
 
 function HUD.load()
     local kv = Float.pairsOf(Float.readLines(FILE))
     local s = HUD.defaults()
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
-    s.compact, s.locked = kv.compact == "1", kv.locked == "1"
+    s.locked = kv.locked == "1"
+    if kv.v ~= SETTINGS_VERSION then kv.compact, kv.fade = nil, nil end
+    if kv.compact then s.compact = kv.compact == "1" end
+    for _, m in ipairs(HUD.MILD) do
+        if kv.mild == m then s.mild = m end
+    end
     HUD.settings = Float.decodeLook(kv, s)
 end
 
@@ -181,12 +214,23 @@ Float.movable(Panel, function(_, x, y)
     HUD.save()
 end, function() return HUD.settings end)
 
+local MILD_LABEL = { dim = "Dimmed", show = "Like the rest", hide = "Hidden, except bleeding and infection" }
+
 function HUD.fillMenu(menu)
     local s = HUD.settings
     menu:addOption(s.compact and "Show names" or "Icons only", nil, function()
         s.compact = not s.compact
         HUD.save()
     end)
+    local mild = menu:addOption("Level 1 moodles")
+    local sub = menu:getNew(menu)
+    menu:addSubMenu(mild, sub)
+    for _, m in ipairs(HUD.MILD) do
+        sub:addOption(Float.toggleLabel(s.mild == m, MILD_LABEL[m]), nil, function()
+            s.mild = m
+            HUD.save()
+        end)
+    end
     Float.lookMenu(menu, s, HUD.save)
     Float.lockOption(menu, s, HUD.save)
     menu:addOption("Reset position", nil, function()
@@ -208,7 +252,15 @@ function Panel:read()
         self.cards = {}
         return
     end
-    self.cards = HUD.readMoodles(player, self.pn)
+    local cards = HUD.readMoodles(player, self.pn)
+    if HUD.settings.mild == "hide" then
+        local kept = {}
+        for _, c in ipairs(cards) do
+            if not HUD.isMild(c) then kept[#kept + 1] = c end
+        end
+        cards = kept
+    end
+    self.cards = cards
 end
 
 function Panel:prerender()
@@ -252,23 +304,24 @@ end
 function Panel:drawRow(i, card)
     local x, y, w, h = self:rowRect(i)
     local c = card.good and C.good or C.warn
-    Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.9)
+    local a = (HUD.settings.mild == "dim" and HUD.isMild(card)) and MILD_ALPHA or 1
+    Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.9 * a)
     local ix, iy = x + 3, y + (h - sz(ICON)) / 2
-    self:drawRect(ix, iy, sz(ICON), sz(ICON), 0.25 + 0.15 * math.min(card.level, 4), c.r, c.g, c.b)
+    self:drawRect(ix, iy, sz(ICON), sz(ICON), (0.25 + 0.15 * math.min(card.level, 4)) * a, c.r, c.g, c.b)
     local tex = iconTexture(card.icon)
-    if tex then self:drawTextureScaled(tex, ix, iy, sz(ICON), sz(ICON), 1, 1, 1, 1) end
+    if tex then self:drawTextureScaled(tex, ix, iy, sz(ICON), sz(ICON), a, 1, 1, 1) end
     local tx = ix + sz(ICON) + 6
     if HUD.settings.compact then
         for p = 1, 4 do
             local lit = p <= card.level
-            self:drawRect(tx - 3, y + h - 6 - p * 6, 3, 4, lit and 1 or 0.6, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
+            self:drawRect(tx - 3, y + h - 6 - p * 6, 3, 4, (lit and 1 or 0.6) * a, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
         end
         return
     end
-    Theme.text(self, Theme.fit(card.title, x + w - tx - 6, self.rvfFont), tx, y + 3, C.text)
+    Theme.text(self, Theme.fit(card.title, x + w - tx - 6, self.rvfFont), tx, y + 3, C.text, a)
     for p = 1, 4 do
         local lit = p <= card.level
-        self:drawRect(tx + (p - 1) * 11, y + h - 9, 8, 4, lit and 1 or 0.6, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
+        self:drawRect(tx + (p - 1) * 11, y + h - 9, 8, 4, (lit and 1 or 0.6) * a, lit and c.r or 0.25, lit and c.g or 0.24, lit and c.b or 0.22)
     end
 end
 
@@ -311,7 +364,10 @@ function HUD.ensure()
         HUD.panel:removeFromUIManager()
         HUD.panel = nil
     end
-    if not UI.options.hudMoodles then HUD.giveBackCustomMoodles() end
+    if not UI.options.hudMoodles then
+        HUD.giveBackCustomMoodles()
+        HUD.giveBackGameMoodles()
+    end
 end
 
 function HUD.onTick()

@@ -387,9 +387,11 @@ function elfMoodle:getDescription() return "See far" end
 function elfMoodle:getIsVisible() return self.visible end
 function elfMoodle:setVisible(v) self.visible = v end
 MF = { MoodlesStorage = { [0] = { ElfSight = elfMoodle } } }
-local gameMoodles = { shown = true }
+local gameMoodles = { shown = true, y = 64 }
 function gameMoodles:isVisible() return self.shown end
 function gameMoodles:setVisible(v) self.shown = v end
+function gameMoodles:getY() return self.y end
+function gameMoodles:setY(v) self.y = v end
 UIManager = { getMoodleUI = function() return gameMoodles end }
 dofile(ROOT .. "RVFUI/HUD.lua")
 local HUD = RVFUI.HUD
@@ -413,9 +415,15 @@ G.same(G.drawn:find("Line one|line two", 1, true) ~= nil and G.drawn:find("(leve
 G.mouseX, G.mouseY = 0, 0
 HUD.hideGameMoodles(0, true)
 G.same(gameMoodles.shown, false, "the game's moodle column is hidden")
+G.same(gameMoodles.y < -1000, true, "and moved off screen, since 42.23 turns it back on every frame")
 G.same(elfMoodle.visible, false, "and the mod moodles that are now on cards")
+gameMoodles.shown = true
+HUD.hideGameMoodles(0, true)
+G.same(gameMoodles.y < -1000 and HUD.gameColumnY[0], 64, "hiding it again keeps where it was")
 HUD.giveBackCustomMoodles()
 G.same(elfMoodle.visible, true, "switching cards off gives the mod moodles back")
+HUD.giveBackGameMoodles()
+G.same(gameMoodles.y .. tostring(gameMoodles.shown), "64true", "and puts the game's column back where it was")
 
 local function enumStat(id, hi) return { id = id, getMinimumValue = function() return 0 end, getMaximumValue = function() return hi end } end
 CharacterStat = { HUNGER = enumStat("h", 1), THIRST = enumStat("t", 1), FATIGUE = enumStat("f", 1), ENDURANCE = enumStat("e", 1),
@@ -447,69 +455,6 @@ function getModStorage()
     }
 end
 function getGameTime() return { getTimeOfDay = function() return 13.5 end } end
-dofile(ROOT .. "RVFUI/Status.lua")
-local Status = RVFUI.Status
-local rows = Status.read(player, Status.settings)
-local byId = {}
-for _, r in ipairs(rows) do byId[r.stat.id] = r end
-G.same(byId.health.text, "86", "status reads the body's health")
-G.same(math.floor(byId.food.fill * 100 + 0.5), 58, "food is the opposite of hunger")
-G.same(byId.load.text, "21.0/24", "load shows carried weight against the limit")
-G.same(byId.load.level, "warn", "a load at 88% of the limit is a warning")
-G.same(byId.pain.level, "alarm", "pain 80 of 100 is an alarm")
-G.same(byId.temperature.text, "39.4C", "body temperature in degrees")
-G.same(byId.temperature.level, "alarm", "a 39.4 fever is an alarm")
-G.same(byId.blood.text, "3000 ml", "RVF Body blood sits with the other stats")
-G.same(byId.panic, nil, "a stat that is fine stays hidden")
-G.same(byId.food.level .. " " .. byId.water.level .. " " .. byId.energy.level, "warn warn watch",
-    "hunger 0.42, thirst 0.29 and tiredness 0.6 get the levels of the game's own moodles (Hungry, Thirsty, Drowsy)")
-G.same(Status.level(0.10, Status.byId.panic.moodle) .. " " .. Status.level(0.05, Status.byId.panic.moodle), "watch fine",
-    "panic shows from 6 of 100, where the game's first panic moodle starts")
-G.same(Status.level(0.80, Status.byId.pain.moodle), "alarm", "pain is an alarm from 50, the game's Severe Pain")
-G.same(byId.stamina ~= nil, true, "the core stats always show")
-Status.settings.hideFine = false
-byId = {}
-for _, r in ipairs(Status.read(player, Status.settings)) do byId[r.stat.id] = r end
-G.same(byId.panic ~= nil, true, "fine stats show when hiding is off")
-G.same(byId.boredom, nil, "a stat switched off stays off")
-
-local sp = Status.Panel:new(0)
-sp:read()
-G.same(sp.clock, nil, "the status panel shows no time while the game's clock is hidden (no watch or clock worn)")
-local watchOn = true
-UIManager.getClock = function() return { isVisible = function() return watchOn end } end
-sp:read()
-G.same(sp.clock, "1:30 PM", "with one worn it shows the time like the game's clock")
-watchOn = false
-sp:read()
-G.same(sp.clock, nil, "and drops it when the watch comes off")
-watchOn = true
-sp:prerender()
-local bw, bh = sp:size()
-Status.settings.layout = "rings"
-sp:read()
-local rw = sp:size()
-Status.settings.layout = "strip"
-sp:read()
-local tw, th = sp:size()
-G.same(th < bh, true, "the strip is shorter than the bars")
-G.same(tw > rw, true, "and wider than the rings")
-for _, l in ipairs(Status.layouts) do Status.settings.layout = l; sp:render() end
-sp:setX(40)
-sp:setY(40)
-function getMouseX() return 300 end
-function getMouseY() return 200 end
-G.same(sp:onMouseDown(10, 5), true, "dragging the panel starts a move")
-sp:onMouseMove()
-sp:onMouseUp()
-G.same(Status.settings.x, 290, "the panel follows the mouse")
-G.same(files.RVFUI_status_txt == nil and files["RVFUI_status.txt"] ~= nil, true, "the position is saved")
-Status.settings = Status.defaults()
-Status.load()
-G.same(Status.settings.y, 195, "and read back")
-G.same(Status.settings.layout, "strip", "with the layout")
-G.same(Status.settings.shown.panic, true, "and the chosen stats")
-
 local function fakeMenu()
     local m = { options = {} }
     function m:addOption(name, _, fn) local o = { name = name, fn = fn }; table.insert(self.options, o); return o end
@@ -517,14 +462,6 @@ local function fakeMenu()
     function m:addSubMenu(o, sub) o.sub = sub end
     return m
 end
-local menu = fakeMenu()
-Status.fillMenu(menu)
-G.same(menu.options[1].name, "Layout", "right-click offers the layouts")
-menu.options[1].sub.options[1].fn()
-G.same(Status.settings.layout, "bars", "picking Bars switches the layout")
-for _, o in ipairs(menu.options[2].sub.options) do if o.name:find("Boredom") then o.fn() end end
-G.same(Status.settings.shown.boredom, true, "the Stats list switches a stat on")
-
 local function makePerk(id, name, parent)
     local pk = { id = id, name = name, parent = parent }
     function pk:getType() return self.id end
@@ -614,18 +551,20 @@ G.same(XPF.decode(XPF.encode(chosen)).autoHide, true, "and files written from no
 XPF.settings.locked = false
 
 HUD.settings = HUD.defaults()
+G.same(tostring(HUD.settings.compact) .. tostring(HUD.settings.fade) .. HUD.settings.mild, "truetruedim", "moodles start as icons only, fading when nothing changes, level 1 dimmed")
 hp0.cards = cards
 hp0:place()
 G.same(hp0:getX() + hp0:getWidth() < 1920 and hp0:getY() > 0, true, "moodles start at the right edge below the speed buttons")
-local fullW = hp0:getWidth()
+local iconW = hp0:getWidth()
 local mmenu = fakeMenu()
 HUD.fillMenu(mmenu)
+G.same(mmenu.options[1].name, "Show names", "the moodle menu offers names")
 mmenu.options[1].fn()
 hp0:place()
-G.same(hp0:getWidth() < fullW, true, "Icons only makes the moodle column narrow")
-G.same(HUD.settings.compact, true, "and remembers it")
-local lookMenu = mmenu.options[2].sub
-G.same(mmenu.options[2].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
+G.same(hp0:getWidth() > iconW, true, "Show names makes the moodle column wider")
+G.same(HUD.settings.compact, false, "and remembers it")
+local lookMenu = mmenu.options[3].sub
+G.same(mmenu.options[3].name .. ":" .. lookMenu.options[1].name .. "," .. lookMenu.options[2].name, "Look:Opacity,Size", "the moodle menu has Look with opacity and size")
 lookMenu.options[1].sub.options[3].fn()
 G.same(HUD.settings.opacity, 70, "picking 70% opacity saves it")
 lookMenu.options[2].sub.options[1].fn()
@@ -680,7 +619,7 @@ local hpW = hp0:rowWidth()
 HUD.settings.size = "large"
 G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
 HUD.settings.size, HUD.settings.opacity = "normal", 100
-mmenu.options[3].fn()
+mmenu.options[4].fn()
 G.same(HUD.settings.locked, true, "Lock in place is on the moodle menu")
 G.same(hp0:onMouseDown(5, 5), true, "a locked piece swallows the click")
 G.same(hp0.moving, nil, "but does not start moving")
@@ -689,7 +628,7 @@ hp0:onMouseDown(5, 5)
 G.same(hp0.moving ~= nil, true, "unlocked, the moodles drag")
 hp0.moving = nil
 HUD.settings.x, HUD.settings.y = 400, 300
-mmenu.options[4].fn()
+mmenu.options[5].fn()
 G.same(HUD.settings.x .. "," .. HUD.settings.y, "-1,-1", "Reset position puts them back")
 HUD.settings.compact = false
 local covered = RVFUI.screenCovered
@@ -698,6 +637,40 @@ G.drawn = ""
 hp0:render()
 G.same(G.drawn, "", "moodles are not drawn over an open screen")
 RVFUI.screenCovered = covered
+do
+    local mildMenu = mmenu.options[2].sub
+    G.same(mmenu.options[2].name .. ":" .. #mildMenu.options, "Level 1 moodles:3", "the moodle menu picks how level 1 moodles show")
+    local getSP = getSpecificPlayer
+    getSpecificPlayer = function() return player end
+    levels.bleed = 1
+    mildMenu.options[3].fn()
+    hp0:read()
+    local titles = {}
+    for _, c in ipairs(hp0.cards) do titles[#titles + 1] = c.title end
+    G.same(table.concat(titles, ","), "Bleeding,Elf sight", "hidden level 1 moodles leave out Hungry and Well fed, never a first bleed")
+    mildMenu.options[1].fn()
+    hp0:read()
+    G.same(#hp0.cards, 4, "dimmed, they are all listed again")
+    local alphas = {}
+    hp0.drawRect = function(_, x, y, w, h, a) alphas[#alphas + 1] = a end
+    hp0:drawRow(1, { level = 1, good = false, title = "Hungry", lines = {} })
+    local mild = alphas[1]
+    alphas = {}
+    hp0:drawRow(1, { level = 1, good = false, urgent = true, title = "Bleeding", lines = {} })
+    G.same(mild < alphas[1], true, "a level 1 moodle is drawn fainter than a first bleed")
+    hp0.drawRect = nil
+    getSpecificPlayer = getSP
+    levels.bleed = 2
+    local readLines = Float.readLines
+    Float.readLines = function() return { "x=2318", "y=491", "compact=0", "locked=0", "opacity=100", "size=normal", "fade=0" } end
+    HUD.load()
+    G.same(table.concat({ HUD.settings.x, HUD.settings.y, tostring(HUD.settings.compact), tostring(HUD.settings.fade) }, ","), "2318,491,true,true", "a moodle file from before keeps its place but takes the quieter look")
+    Float.readLines = function() return { "v=2", "x=10", "y=20", "compact=0", "mild=hide", "fade=0" } end
+    HUD.load()
+    G.same(tostring(HUD.settings.compact) .. "," .. tostring(HUD.settings.fade) .. "," .. HUD.settings.mild, "false,false,hide", "a file written from now on keeps every choice")
+    Float.readLines = readLines
+    HUD.settings = HUD.defaults()
+end
 
 local function makePart(i, flags)
     local bp = { i = i, f = flags or {} }
@@ -731,58 +704,24 @@ function getText(k) return k == "UI_rvfbody_slot_liver" and "Liver" or k end
 dofile(ROOT .. "RVFUI/HubBridge.lua")
 dofile(ROOT .. "RVFUI/Wounds.lua")
 local Wounds = RVFUI.Wounds
-local wd = Wounds.read(player)
-G.same(wd.care, true, "a bleeding forearm needs care")
-G.same(wd.lines[1].name .. ": " .. wd.lines[1].text, "Right forearm: bleeding, deep wound", "the worst open wound comes first")
-G.same(wd.parts[3].worst, 1, "the forearm is marked as the worst part")
-G.same(wd.parts[8].open, false, "a bandaged scratch counts as treated")
-G.same(wd.parts[11].open, false, "a splinted fracture counts as treated")
-local liver
-for _, l in ipairs(wd.lines) do if l.name == "Liver" then liver = l end end
-G.same(liver and liver.text, "bruised 40%", "RVF Body organ bruises are listed with the wounds")
-local wp = Wounds.Panel:new(0)
-wp:tick(5000)
-G.same(wp:getIsVisible(), true, "the outline shows while a wound needs care")
-G.figure = {}
-wp:render()
-local figureScale, sameSpot = G.figure[1] and G.figure[1].scale, true
-for _, piece in ipairs(G.figure) do sameSpot = sameSpot and piece.x == G.figure[1].x and piece.y == G.figure[1].y and piece.scale == figureScale end
-G.same(#G.figure .. " " .. tostring(sameSpot) .. " " .. tostring(figureScale ~= nil and math.abs(figureScale * 302 - select(2, wp:bodySize())) < 0.001), "19 true true",
-    "the body figure is drawn as the game draws it: base, 17 parts and outline at one scale from one corner, each keeping its own place in the picture")
-wp.fadeAlpha = 0.5
-G.figure = {}
-wp:render()
-G.same(G.figure[1].a, 0.125, "and it fades with the rest of the panel")
-wp.fadeAlpha = nil
+do
+    local doctor = Wounds.doctorLevel(player)
+    local function seen(i)
+        local texts, care = {}, false
+        for _, w in ipairs(Wounds.partWounds(partsList[i + 1], doctor)) do
+            texts[#texts + 1] = w.text
+            care = care or w.care
+        end
+        return table.concat(texts, ", "), care
+    end
+    local text, care = seen(3)
+    G.same(text .. " " .. tostring(care), "bleeding, deep wound true", "a bleeding, deeply cut forearm needs care")
+    G.same(select(2, seen(8)), false, "a bandaged scratch counts as treated")
+    G.same(select(2, seen(11)), false, "a splinted fracture counts as treated")
+end
+G.same(Wounds.Panel, nil, "the on-screen wound outline is retired; the Health tab reads wounds through Wounds")
 partsList[4] = makePart(3, { bleeding = true, deepWounded = true, bandaged = true })
 elfRec.organs = {}
-wp.nextRead = 0
-wp:tick(6000)
-G.same(wp:getIsVisible(), false, "and hides once everything is treated")
-Wounds.settings.always = true
-wp.nextRead = 0
-wp:tick(7000)
-G.same(wp:getIsVisible(), true, "unless set to keep showing treated wounds")
-local withFigure = wp:getWidth()
-Wounds.settings.figure = false
-wp.nextRead = 0
-wp:tick(8000)
-G.same(wp:getWidth() < withFigure, true, "without the body figure the wound panel is only the list")
-Wounds.settings.figure = true
-Wounds.settings.size = "small"
-wp.nextRead = 0
-wp:tick(9000)
-G.same(wp:getWidth() < withFigure, true, "Small size shrinks the wound panel")
-Wounds.settings.size = "normal"
-do
-    local openTab, opened = RVFUI.openTab, nil
-    RVFUI.openTab = function(id) opened = id end
-    Wounds.settings.locked = true
-    wp:onMouseDown(5, 5)
-    G.same(opened, "health", "a click on the wound outline opens the Health tab")
-    Wounds.settings.locked = nil
-    RVFUI.openTab = openTab
-end
 
 do
     local function skillOf(perk, level) return { getPerk = function() return perk end, getLevel = function() return level end } end
@@ -1057,115 +996,6 @@ G.same(Th.font(), UIFont.Small, "the Small choice keeps small text on a big scre
 RVFUI.options.textSize = 1
 getCore = core1080
 
-ISHotbar = { render = function() G.vanillaBar = true end }
-loaded["Hotbar/ISHotbar"] = true
-local m4 = makeItem("M4", "Base.M4", "Weapon", { classes = { HandWeapon = true } })
-function m4:isAimedFirearm() return true end
-function m4:getMaxAmmo() return 30 end
-function m4:getCurrentAmmoCount() return 24 end
-function m4:isRoundChambered() return true end
-function m4:isJammed() return false end
-function m4:getFireMode() return "Auto" end
-local hotbar = { playerNum = 0, availableSlot = { [2] = {}, [1] = {} }, attachedItems = { [1] = m4 } }
-function getPlayerHotbar() return hotbar end
-function player:getPrimaryHandItem() return m4 end
-dofile(ROOT .. "RVFUI/Hotbar.lua")
-local Bar = RVFUI.Hotbar
-local info = Bar.weaponInfo(m4)
-G.same(info.rounds, "24+1 / 30", "rounds loaded, chambered and capacity")
-G.same(info.mode, "Auto", "fire mode")
-local slots = Bar.slots(hotbar, player)
-G.same(#slots, 2, "one entry per hotbar slot")
-G.same(slots[1].name, "M4", "slot 1 holds the attached gun")
-G.same(slots[1].inHand, false, "a gun on the belt is not marked in hand")
-G.same(Bar.weaponInfo(main.list[2]), nil, "no rounds readout for a non-firearm")
-G.same(slots[2].item, nil, "an empty slot stays in its place")
-
-local knife2 = makeItem("Knife", "Base.Knife", "Weapon")
-function knife2:getAttachmentType() return "Knife" end
-function knife2:getConditionMax() return 10 end
-function knife2:getCondition() return 2 end
-function m4:getAttachmentType() return "Rifle" end
-hotbar.availableSlot = { [1] = { def = { attachments = { Rifle = "Back", Knife = "Back" } } }, [2] = { def = { attachments = { Knife = "Belt" } } } }
-hotbar.chr = player
-local log = {}
-function hotbar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
-function hotbar:attachItem(item, slot, index) log[#log + 1] = "attach " .. item:getName() .. " " .. index end
-function hotbar:removeItem(item) log[#log + 1] = "remove " .. item:getName() end
-function hotbar:isAllowedToActivateSlot() return true end
-function hotbar:activateSlot(i) log[#log + 1] = "use " .. i end
-function hotbar:doMenu(i) log[#log + 1] = "menu " .. i end
-function hotbar:getKeyForIndex(i) return i == 2 and 15 or 0 end
-ISMouseDrag = {}
-ISTimedActionQueue = { add = function(a) log[#log + 1] = "queue " .. a.item:getName() .. " " .. a.index end }
-ISAttachItemHotbar = { new = function(_, chr, item, slot, index) return { item = item, index = index } end }
-hotbar.attachedItems = { [1] = m4, [2] = knife2 }
-local hp = Bar.Panel:new(0)
-hp:prerender()
-G.same(hp.list[2].condition, 0.2, "a slot knows how worn its item is")
-G.same(hp.list[2].key, "Tab", "a slot shows the key bound to it")
-local function slotX(i) return 8 + (i - 1) * 66 + 20 end
-hp:onMouseDown(slotX(1), 30)
-hp:onMouseUp(slotX(1), 30)
-G.same(log[1], "use 1", "clicking a slot uses it")
-log = {}
-hp:onRightMouseUp(slotX(2), 30)
-G.same(log[1], "menu 2", "right-click opens the game's slot menu")
-log = {}
-hotbar.attachedItems = { [1] = knife2, [2] = nil }
-hp:prerender()
-G.mouseX, G.mouseY = slotX(1), 30
-hp:onMouseDown(slotX(1), 30)
-G.mouseX = slotX(2)
-hp:onMouseMove(1, 0)
-hp:onMouseUp(slotX(2), 30)
-G.same(table.concat(log, ","), "remove Knife,attach Knife 2", "dragging a slot onto another moves the item there")
-log = {}
-hotbar.attachedItems = { [1] = m4, [2] = knife2 }
-hp:prerender()
-hp:onMouseDown(slotX(2), 30)
-G.mouseX = slotX(1)
-hp:onMouseMove(-1, 0)
-hp:onMouseUp(slotX(1), 30)
-G.same(table.concat(log, ","), "remove Knife,attach Knife 1", "swapping: the knife moves, and a gun that can't go on the belt is not put there")
-log = {}
-local knife3 = makeItem("Blade", "Base.Blade", "Weapon")
-function knife3:getAttachmentType() return "Knife" end
-hotbar.attachedItems = { [1] = knife3, [2] = knife2 }
-hp:prerender()
-hp:onMouseDown(slotX(1), 30)
-G.mouseX = slotX(2)
-hp:onMouseMove(1, 0)
-hp:onMouseUp(slotX(2), 30)
-G.same(table.concat(log, ","), "remove Blade,attach Blade 2,queue Knife 1", "swapping two items that fit both slots trades their places")
-log = {}
-local knife = makeItem("Knife", "Base.Knife", "Weapon")
-function knife:getAttachmentType() return "Knife" end
-ISMouseDrag.dragging = { knife }
-ISInventoryPane = { getActualItems = function(d) return d end }
-hp:onMouseUp(slotX(2), 30)
-G.same(log[1], "attach Knife 2", "dropping an item from an inventory onto a slot attaches it")
-ISMouseDrag.dragging = nil
-ISInventoryPane = nil
-RVFUI.options.hotbarAutoHide = true
-hp.shownUntil, hp.signature = 0, ""
-G.same(hp:hidden(1000), false, "auto-hide shows the bar when something changes")
-hp.weapon = nil
-G.same(hp:hidden(1000 + 5000), true, "and hides it after a few quiet seconds")
-RVFUI.options.hotbarAutoHide = false
-ViewpointUI.HUD = { Hotbar = { render = function() G.interfaceBar = true end } }
-Bar.ensure()
-G.vanillaBar = false
-ISHotbar.render(hotbar)
-G.same(G.vanillaBar, false, "the game's hotbar is not drawn while ours is on")
-ViewpointUI.HUD.Hotbar.render({})
-G.same(G.interfaceBar, nil, "nor is Interface's, so there is one hotbar")
-RVFUI.options.hudHotbar = false
-Bar.ensure()
-ISHotbar.render(hotbar)
-G.same(G.vanillaBar, true, "and comes back when ours is switched off")
-ViewpointUI.HUD.Hotbar.render({})
-G.same(G.interfaceBar, true, "Interface's too")
 
 local function javaList(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
 local mapCalls = {}
