@@ -1,3 +1,12 @@
+2026.12.21.6  RVF UI 1.9.4: the moodles, XP feed, compass strip and warning arcs move into the settings window
+  - Each of them now has its own page in the RVF HUD settings window, next to the minimap's. Open it from the gear that shows while you point at a piece, or right-click > Settings...
+  - Moodles: icons only or with names, how level 1 moodles show, size, opacity, fading and lock. With no moodles, a sample shows while the page is open, so you can see each change
+  - XP feed: full bar or badge, hide when no XP comes in, and every skill as a button to switch on or off (lit means shown). Right-click can also hide the skill on show. The feed shows while its page is open
+  - Compass strip: always or only on a route, nearest map notes, size, opacity, fading and lock. The strip shows while its page is open
+  - Warning arcs: how far, how strong, the soft tick and whether they warn in a vehicle. "Zombie warning arcs..." in the minimap's and the strip's right-click menus opens their page
+  - Right-click menus are shorter: Settings first, then the quick ones (names, badge, routes, lock, reset position). Opacity is a slider now instead of five steps
+  - A page for a piece that is off in Options > Mods > RVF UI is greyed out and says so
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.21.5  RVF UI 1.9.3: the minimap gets a compass ring, the street and town under it, and a settings window
   - The minimap sits in a dark glass compass ring with a mark every 15 degrees and N, E, S and W on it (N in amber). The ring turns with the map, and an amber notch shows where you face
   - Point at the minimap for its buttons on the ring: settings (the gear), zoom in and out, the world map and lock. Drag the corner to resize it, as before
