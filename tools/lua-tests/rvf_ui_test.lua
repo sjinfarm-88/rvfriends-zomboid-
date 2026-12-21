@@ -81,15 +81,6 @@ function isCtrlKeyDown() return G.ctrl == true end
 function isShiftKeyDown() return G.shift == true end
 function isAltKeyDown() return false end
 function getPlayerHotbar() return nil end
-ISUI3DModel = Base:derive("ISUI3DModel")
-function ISUI3DModel:setState(v) self.state = v end
-function ISUI3DModel:setDirection(v) self.dir = v end
-function ISUI3DModel:getDirection() return self.dir end
-function ISUI3DModel:setIsometric() end
-function ISUI3DModel:setCharacter(c) self.character = c end
-IsoDirections = { S = 0 }
-IsoDirectionSet = { rotate = function(d, n) return d + n end }
-ItemBodyLocation = { HAT = "hat", JACKET = "jacket", BACK = "back", SHOES = "shoes" }
 function instanceof(o, cls) return o.classes and o.classes[cls] == true end
 Events.OnMainMenuEnter = Events.OnMainMenuEnter
 local modOptions = {}
@@ -182,28 +173,20 @@ function player:getMaxWeight() return 24 end
 function player:isDead() return false end
 G.players = { player }
 
-local lootPage = { backpacks = { { inventory = fridge, name = "Fridge", onclick = true }, { inventory = floor, name = "Floor", onclick = true } }, inventory = fridge }
-local invPage = { backpacks = { { inventory = main, name = "Main", onclick = true } } }
-function getPlayerLoot() return lootPage end
-function getPlayerInventory() return invPage end
-ISInventoryPage = { GetFloorContainer = function() return floor end }
+local gameInventory = {}
+ISInventoryPage = { onKeyPressed = function(key) gameInventory[#gameInventory + 1] = key end }
+ISInventoryPaneContextMenu = {}
 G.cell.drag = nil
 function G.cell:getDrag() return self.drag end
 
-local moved, menus = {}, {}
+local menus = {}
 local hubTabs, hubById, hubOpenId, resets = {}, {}, nil, 0
 local interfaceInventory = { id = "inventory", label = "Inventory", create = function() return {} end }
 local screen = { content = { x = 100, y = 80, w = 1600, h = 900 }, children = {} }
 function screen:addChild(c) c.parent = nil; table.insert(self.children, c) end
 function screen:openMenu(x, y, title, actions) menus[#menus + 1] = { title = title, actions = actions } end
 ViewpointUI = {
-    Legacy = { active = false },
-    Inventory = { Actions = {
-        move = function(p, items, dest) moved[#moved + 1] = { n = #items, dest = dest } end,
-        takeAll = function(p, c) moved[#moved + 1] = { all = c } end,
-        storeAll = function(p, dest) moved[#moved + 1] = { store = dest } end,
-        itemMenu = function() return { { label = "Inspect", run = function() end } } end,
-    } },
+    Legacy = { active = false, tabForKey = function(key) return key == 23 and "inventory" or nil end },
     Hub = {
         tabs = hubTabs, byId = hubById,
         register = function(def)
@@ -224,394 +207,45 @@ dofile(ROOT .. "RVFUI/Core.lua")
 dofile(ROOT .. "RVFUI/Theme.lua")
 dofile(ROOT .. "RVFUI/Window.lua")
 dofile(ROOT .. "RVFUI/HubBridge.lua")
-dofile(ROOT .. "RVFUI/Inventory/Panel.lua")
 
-local Model = RVFUI.Inventory.Model
-G.same(Model.categoryOf(fridge.list[1]), "food", "Food goes to Food and drink")
-G.same(Model.categoryOf(fridge.list[3]), "medical", "Bandage goes to Medical")
-G.same(Model.categoryOf(fridge.list[4]), "tools", "a ToolWeapon (hammer) goes to Tools")
-G.same(Model.categoryOf(floor.list[1]), "ammo", "an unknown category that holds rounds goes to Ammo and mags")
-G.same(Model.categoryOf(gun), "weapons", "Weapon goes to Weapons")
-G.same(Model.categoryOf(main.list[2]), "other", "an unknown mod category goes to Other")
-
-local magTags = Model.badges(player, floor.list[1])
-G.same(magTags[1] and magTags[1].text, "30/30", "a magazine row shows its rounds")
-local bottle = makeItem("Water bottle", "Base.WaterBottle", "Water")
-function bottle:getFluidContainer() return { getCapacity = function() return 1 end, getAmount = function() return 0.25 end } end
-local _, _, fill = Model.badges(player, bottle)
-G.same(fill, 0.25, "a bottle row shows how full it is")
-local axe = makeItem("Axe", "Base.Axe", "Weapon", { classes = { HandWeapon = true } })
-function axe:getConditionMax() return 10 end
-function axe:getCondition() return 2 end
-function axe:getMaxDamage() return 2.5 end
-function axe:getMaxRange() return 1.2 end
-local axeTags, axeCond = Model.badges(player, axe)
-G.same(axeCond, 0.2, "a worn tool shows its condition")
-G.same(axeTags[1] and axeTags[1].text, "low", "and is marked low")
-ISInventoryPane = { isLiteratureRead = function() return false end }
-local book = makeItem("Carpentry Vol. 1", "Base.BookCarpentry1", "SkillBook")
-function book:IsLiterature() return true end
-G.same(Model.badges(player, book)[1].text, "unread", "a book you haven't read is marked unread")
-ISInventoryPane = nil
-function gun:getMaxDamage() return 2 end
-function gun:getMaxRange() return 30 end
-G.same(Model.compare(player, axe), "vs M16A2: damage +0.5, range -28.8", "hovering a weapon compares it with the one in your hands")
-
-local groups, counts = Model.collect(player, { { container = fridge } })
-G.same(#groups, 3, "two cans stack into one row")
-G.same(counts.food, 1, "food count")
-local all = Model.filter(groups, "all", "BEA", "name")
-G.same(#all, 1, "search is case-blind")
-
-G.same(hubById.inventory.rvfriends, true, "ours answers the I key by default")
-G.same(hubById.rvf_inventory, nil, "with no second inventory icon")
-
-modOptions.RVFUI.dict.takeOverInventoryKey.value = true
-RVFUI.readOptions()
+G.same(hubById.inventory, interfaceInventory, "Interface keeps its own inventory on the I key")
+G.same(hubById.rvf_inventory, nil, "with no inventory of ours beside it")
 RVFUI.applyOptions()
-G.same(hubById.inventory.rvfriends, true, "with the option on, ours answers the I key")
-G.same(hubById.rvf_inventory, nil, "and the extra icon goes away")
-modOptions.RVFUI.dict.takeOverInventoryKey.value = false
-RVFUI.readOptions()
-RVFUI.applyOptions()
-G.same(hubById.inventory, interfaceInventory, "turning it off gives Interface its inventory back")
-G.same(resets > 0, true, "the hub is rebuilt after a switch")
+G.same(resets > 0, true, "the hub is rebuilt after options change")
 
 G.same(RVFUI.options.windowKey, 15, "Tab is the default key")
 G.fire("OnKeyPressed", 15)
-G.same(RVFUI.windowOpen(), true, "Tab opens our window in isometric view")
-G.fire("OnKeyPressed", 15)
-G.same(RVFUI.windowOpen(), false, "Tab again closes it")
+G.same(gameInventory[1], 23, "in isometric view Tab toggles the game's inventory, like I")
 G.cell.drag = { isMoveableCursor = true }
 G.fire("OnKeyPressed", 15)
-G.same(RVFUI.windowOpen(), false, "Tab is left to the furniture cursor while it is active")
+G.same(#gameInventory, 1, "Tab is left to the furniture cursor while it is active")
 G.cell.drag = nil
 ViewpointUI.Legacy.active = true
 G.fire("OnKeyPressed", 15)
-G.same(hubOpenId, "rvf_inventory", "in Viewpoint view Tab opens our tab on Interface's hub")
+G.same(hubOpenId, "inventory", "in Viewpoint view Tab opens Interface's inventory")
 hubOpenId = nil
 ViewpointUI.Legacy.active = false
 
-local inst = hubById.rvf_inventory.create(screen)
+local probeRightClick
+RVFUI.registerTab({ id = "probe", title = "Probe", order = 99, create = function(_, x, y, w, h)
+    local o = ISPanel:new(x, y, w, h)
+    function o:onRightMouseUp(rx, ry) probeRightClick = { rx, ry }; return true end
+    function o:onMouseDown() return true end
+    return o
+end })
+local inst = hubById.rvf_probe.create(screen)
 local panel = inst.panel
-G.same(panel.rvf.host, "hub", "the hub panel knows its host")
-G.same(panel.rvf.openAmount, nil, "without Interface's amount picker, ours is used")
-do
-    local amountAt
-    screen.openAmount = function(_, x, y, spec) amountAt = spec end
-    local other = hubById.rvf_inventory.create(screen).panel
-    other.rvf.openAmount(5, 5, { max = 3 })
-    G.same(amountAt and amountAt.max, 3, "with it, a hub panel can ask through Interface's screen")
-    screen.openAmount = nil
-end
-inst:layout(100, 80, 1600, 900)
-inst:open({ containers = { floor } })
-G.same(panel.sides.near.focus, floor, "quick loot's container is picked on open")
-G.same(panel.searchBox ~= nil and panel.searchBox.parent == nil, true, "the search box is a child of Interface's screen")
-G.drawn = ""
-panel:prerender()
-G.same(G.drawn:find("Ammo and mags  1", 1, true) ~= nil, true, "category tabs show counts")
-G.same(G.drawn:find("21.0 / 24.0", 1, true) ~= nil, true, "your weight is shown")
-
-panel:prerender()
-G.same(panel.avatar ~= nil and panel.avatar.character == player, true, "your character stands in the middle")
-G.same(panel.avatar.visible, true, "and shows on a wide screen")
-G.same(G.drawn:find("|Cap", 1, true) ~= nil and G.drawn:find("|Combat jacket", 1, true) ~= nil, true, "worn clothes fill the gear slots")
-G.same(G.drawn:find("|M16A2", 1, true) ~= nil, true, "the held gun fills the right hand slot")
-G.same(G.drawn:find("|Left hand", 1, true) ~= nil, true, "the off hand has its own slot")
-local headSlot
-for _, slot in ipairs(RVFUI.Inventory.Gear.slots) do if slot.id == "head" then headSlot = slot end end
-G.same(panel:gearLine(headSlot), "Head and neck: Cap   (drag it to a bag to take it off)", "hovering a slot lists what you wear there")
-do
-    local Gear = RVFUI.Inventory.Gear
-    local watch = makeItem("Wrist watch", "Base.WristWatch_Left_DigitalBlack", "Accessory", { classes = { Clothing = true } })
-    local robe = makeItem("Elven battle robe", "RVFBody.ElvenRobe", "Clothing", { classes = { Clothing = true } })
-    local face = makeItem("Face", "RVFCreator.Face", "Clothing", { classes = { Clothing = true } })
-    function face:isHidden() return true end
-    local wound = makeItem("Wound", "Base.ZedDmg", "Clothing", { classes = { Clothing = true } })
-    ItemBodyLocation.LEFT_WRIST, ItemBodyLocation.ZED_DMG = "left_wrist", "zed_dmg"
-    local getWorn = player.getWornItems
-    function player:getWornItems()
-        local worn = { { loc = "hat", item = cap }, { loc = "left_wrist", item = watch }, { loc = "rvfbody:robe", item = robe },
-            { loc = "rvfcreator:facebase", item = face }, { loc = "zed_dmg", item = wound } }
-        for _, w in ipairs(worn) do
-            function w:getLocation() return self.loc end
-            function w:getItem() return self.item end
-        end
-        return G.list(worn)
-    end
-    local gear, layers = Gear.read(player)
-    G.same(gear.hands, watch, "a watch shows in the Hands slot")
-    G.same(#layers.other .. " " .. tostring(gear.other and gear.other:getDisplayName()), "1 Elven battle robe",
-        "anything worn on a place no slot names (a mod's robe) shows under Other, so nothing worn is hidden")
-    player.getWornItems = getWorn
-    ItemBodyLocation.LEFT_WRIST, ItemBodyLocation.ZED_DMG = nil, nil
-end
-local heads = {}
-for _, h in ipairs(panel.hits) do if h.kind == "head" then heads[#heads + 1] = h.data.entry.title end end
-G.same(table.concat(heads, ","), "Fridge,Floor,Main,Pouch", "every container and bag is open at once")
-local rowHit
-for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
-G.same(rowHit ~= nil, true, "the beans row is drawn")
-G.ctrl = true
-panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-panel:onMouseUp(rowHit.x + 60, rowHit.y + 2)
-G.ctrl = false
-G.same(#moved, 1, "Ctrl+click moves")
-G.same(moved[1].n, 2, "the whole stack")
-G.same(moved[1].dest, main, "into your main inventory")
-
-G.same(panel:onRightMouseUp(rowHit.x + 60, rowHit.y + 2), false, "the panel leaves the right-click release to Interface's screen")
-G.same(#menus, 0, "so the screen does not wipe a menu the panel opened")
-G.same(inst.rightClick(inst, panel:getX() + rowHit.x + 60, panel:getY() + rowHit.y + 2), true, "the screen's rightClick reaches the row")
-G.same(#menus, 1, "right-click opens exactly one Interface menu in the hub")
-G.same(menus[1].actions[1].label, "Take (2)", "our quick move comes first")
-G.same(menus[1].actions[#menus[1].actions].label, "Inspect", "the game's actions follow")
-
+G.same(panel.rvf.host, "hub", "a tab on the hub knows its host")
+local probeBox = ISTextEntryBox:new("", 0, 0, 10, 10)
+panel.rvf.addControl(probeBox)
+G.same(probeBox.parent == nil and screen.children[#screen.children] == probeBox, true, "its text box is a child of Interface's screen")
+G.same(panel:onRightMouseUp(5, 6), false, "the panel leaves the right-click release to Interface's screen")
+G.same(inst.rightClick(inst, panel:getX() + 5, panel:getY() + 6) and probeRightClick[2], 6, "the screen's rightClick reaches the tab at the same spot")
 screen.popup = {}
 G.same(panel:onMouseDown(1, 1), false, "clicks go to Interface while its menu is open")
 screen.popup = nil
+G.same(panel:onMouseDown(1, 1), true, "and back to the tab once it closes")
 
-for _, h in ipairs(panel.hits) do
-    if h.kind == "tab" and h.data == "starred" then panel:onMouseDown(h.x + 1, h.y + 1) end
-end
-G.same(#panel.sides.you.rows, 1, "Starred shows the starred gun")
-G.same(#panel.sides.near.rows, 0, "and nothing nearby")
-
-panel.category = "all"
-panel:rebuild(false)
-local you = panel.sides.you.entries
-G.same(you[#you].container, pouch, "a bag inside your inventory gets its own section")
-G.same(you[#you].depth, 1, "marked one level in")
-
-moved = {}
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
-panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-local r = panel.sides.you.listRect
-G.mouseX, G.mouseY = r.x + 20, r.y + 20
-panel:onMouseMove(1, 1)
-panel:onMouseUp(r.x + 20, r.y + 20)
-G.same(#moved, 1, "dragging a row onto your column moves it")
-G.same(moved[1] and moved[1].dest, main, "into your main inventory")
-
-local pouchHead
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchHead = h end end
-panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-G.mouseX, G.mouseY = pouchHead.x + 2, pouchHead.y + 2
-panel:onMouseMove(1, 1)
-panel:onMouseUp(pouchHead.x + 2, pouchHead.y + 2)
-G.same(moved[2] and moved[2].dest, pouch, "dropping on a bag's title puts it in that bag")
-
-local worn = {}
-ISInventoryPaneContextMenu = { wearItem = function(item) worn[#worn + 1] = item end }
-local figureHit
-for _, h in ipairs(panel.hits) do if h.kind == "figure" then figureHit = h end end
-local hatHit
-local hat = makeItem("Beanie", "Base.Hat_Beanie", "Clothing", { classes = { Clothing = true } })
-hat.container = fridge
-table.insert(fridge.list, hat)
-panel:rebuild(false)
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.group.name == "Beanie" then hatHit = h end end
-panel:onMouseDown(hatHit.x + 60, hatHit.y + 2)
-G.mouseX, G.mouseY = figureHit.x + 5, figureHit.y + 5
-panel:onMouseMove(1, 1)
-panel:onMouseUp(figureHit.x + 5, figureHit.y + 5)
-G.same(worn[1], hat, "dropping clothing on your character wears it")
-table.remove(fridge.list)
-panel:rebuild(false)
-
-panel:onMouseDown(figureHit.x + 5, figureHit.y + 5)
-G.mouseX = figureHit.x + 60
-panel:onMouseMove(1, 0)
-panel:onMouseUp(figureHit.x + 60, figureHit.y + 5)
-G.same(panel.avatar.dir, 1, "dragging across your character turns it")
-
-local fridgeHead
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == fridge then fridgeHead = h end end
-panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
-local fridgeRows = 0
-for _, line in ipairs(panel.sides.near.lines) do if line.group and line.entry.container == fridge then fridgeRows = fridgeRows + 1 end end
-G.same(fridgeRows, 0, "clicking a title folds that container")
-panel:onMouseDown(fridgeHead.x + 2, fridgeHead.y + 2)
-
-moved = {}
-panel:rebuild(false)
-panel:prerender()
-local nearList = panel.sides.near.listRect
-local nearRows = #panel.sides.near.rows
-G.mouseX, G.mouseY = nearList.x + 30, nearList.y + nearList.h - 2
-panel:onMouseDown(G.mouseX, G.mouseY)
-G.mouseY = nearList.y + 1
-panel:onMouseMove(0, -1)
-G.same(panel:selectionCount("near"), nearRows, "dragging from empty space boxes every row it crosses")
-panel:onMouseUp(G.mouseX, G.mouseY)
-G.drawn = ""
-panel:prerender()
-local moveHit
-for _, h in ipairs(panel.hits) do if h.kind == "selMove" then moveHit = h end end
-G.same(moveHit ~= nil and moveHit.data == "near", true, "a picked group gets an action bar")
-G.same(G.drawn:find("items  ", 1, true) ~= nil, true, "the bar shows how many items and their weight")
-local pickedItems = #panel:selectedItems("near")
-panel:onMouseDown(moveHit.x + 2, moveHit.y + 2)
-panel:onMouseUp(moveHit.x + 2, moveHit.y + 2)
-G.same(moved[1] and moved[1].n, pickedItems, "Take on the bar moves the whole group at once")
-G.same(moved[1] and moved[1].dest, main, "into your main inventory")
-G.same(panel:selectionCount("near"), 0, "and clears the pick")
-
-panel:prerender()
-local rowsNear = {}
-for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" then rowsNear[#rowsNear + 1] = h end end
-G.shift = true
-for i = 1, 2 do
-    panel:onMouseDown(rowsNear[i].x + 60, rowsNear[i].y + 2)
-    panel:onMouseUp(rowsNear[i].x + 60, rowsNear[i].y + 2)
-end
-G.shift = false
-G.same(panel:selectionCount("near"), 2, "Shift+click adds rows one at a time")
-G.mouseX, G.mouseY = rowsNear[1].x + 60, rowsNear[1].y + 2
-panel:onMouseDown(G.mouseX, G.mouseY)
-G.same(panel.drag.groups, 2, "dragging a picked row carries the whole pick")
-G.same(#panel.drag.items, #panel:selectedItems("near"), "with every item in it")
-panel:onMouseUp(G.mouseX, G.mouseY)
-
-local youList = panel.sides.you.listRect
-G.mouseX, G.mouseY = youList.x + 5, youList.y + 5
-G.same(inst.consumes[Keyboard.KEY_A], false, "A alone is left to the game")
-G.ctrl = true
-G.same(inst.consumes[Keyboard.KEY_A], true, "Ctrl+A is kept from the game on the hub")
-inst:keyPressed(Keyboard.KEY_A)
-G.ctrl = false
-G.same(panel:selectionCount("you"), #panel.sides.you.rows, "Ctrl+A picks every row in the column under the mouse")
-G.same(panel:selectionCount("near"), 0, "and drops the pick in the other column")
-panel.sides.you.selected = {}
-
-moved = {}
-G.same(inst.consumes[Keyboard.KEY_W], false, "movement keys still reach the game")
-inst:keyPressed(Keyboard.KEY_R)
-G.same(moved[1] and moved[1].all ~= nil, true, "R takes all")
-inst:keyPressed(Keyboard.KEY_T)
-G.same(moved[2] and moved[2].store ~= nil, true, "T puts loose items away")
-panel.searchBox.isFocused = function() return true end
-G.same(inst.consumes[Keyboard.KEY_R], false, "keys type into the search box while it has focus")
-panel.searchBox.isFocused = nil
-
-panel:prerender()
-local pouchRow
-for _, h in ipairs(panel.hits) do if h.kind == "head" and h.data.entry.container == pouch then pouchRow = h end end
-G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
-inst:keyPressed(Keyboard.KEY_PERIOD)
-G.same(panel.lootBag, pouch, ". over a bag makes it the loot bag")
-G.same(panel:destinationFor("near"), pouch, "what you take goes into it")
-G.drawn = ""
-panel:prerender()
-G.same(G.drawn:find("|loot bag", 1, true) ~= nil, true, "its title says loot bag")
-inst:keyPressed(Keyboard.KEY_PERIOD)
-G.same(panel:destinationFor("near"), main, ". again goes back to your main inventory")
-
-local loose = makeItem("Canned beans", "Base.CannedBeans", "Food")
-function loose:isEquipped() return false end
-function loose:isFavorite() return false end
-function loose:isHidden() return false end
-table.insert(main.list, loose)
-moved = {}
-local moves = RVFUI.Inventory.Moves
-local saveLoose = moves.looseItems
-moves.looseItems = function() return { loose } end
-inst:keyPressed(Keyboard.KEY_Q)
-moves.looseItems = saveLoose
-table.remove(main.list)
-G.same(moved[1] and moved[1].dest, fridge, "Q stacks loose items into the nearby container that already has that kind")
-
-moved = {}
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "row" and h.data.side == "near" and h.data.group.name == "Canned beans" then rowHit = h end end
-if rowHit and #rowHit.data.group.items > 1 then
-    G.ctrl = true
-    panel:onMouseDown(rowHit.x + 60, rowHit.y + 2)
-    G.ctrl = false
-    G.mouseX, G.mouseY = pouchRow.x + 2, pouchRow.y + 2
-    panel:onMouseMove(1, 1)
-    panel:onMouseUp(pouchRow.x + 2, pouchRow.y + 2)
-    G.same(panel.amount ~= nil and panel.amount.dest, pouch, "Ctrl+drag asks how many before it moves")
-    panel.amount = nil
-end
-G.drawn = ""
-panel:prerender()
-G.same(G.drawn:find("|Looking at Floor", 1, true) ~= nil, true, "a line says what you're looking at")
-
-panel.view = "grid"
-panel:rebuild(false)
-G.drawn = ""
-panel:prerender()
-local tiles, tileTop = 0, {}
-for _, h in ipairs(panel.hits) do
-    if h.kind == "row" and h.data.side == "near" and h.data.entry.container == fridge then
-        tiles = tiles + 1
-        tileTop[h.y] = true
-    end
-end
-local tileRows = 0
-for _ in pairs(tileTop) do tileRows = tileRows + 1 end
-G.same(tiles, 3, "grid view shows one tile per stack")
-G.same(tileRows, 1, "side by side")
-G.same(G.drawn:find("|View: grid", 1, true) ~= nil, true, "the view button says which view is on")
-local gl = panel.sides.near.listRect
-G.mouseX, G.mouseY = gl.x + gl.w - 2, gl.y + gl.h - 2
-panel:onMouseDown(G.mouseX, G.mouseY)
-G.mouseX, G.mouseY = gl.x + 1, gl.y + 1
-panel:onMouseMove(-1, -1)
-panel:onMouseUp(G.mouseX, G.mouseY)
-G.same(panel:selectionCount("near"), #panel.sides.near.rows, "boxing tiles picks them too")
-panel.sides.near.selected = {}
-panel.view = "list"
-
-local narrow = RVFUI.Inventory.Panel:new(0, 0, 700, 600, player)
-narrow.rvf = panel.rvf
-narrow:onShow()
-narrow:prerender()
-G.same(narrow.avatar.visible, false, "a narrow window leaves the character out")
-local attachedTo
-local knife = makeItem("Knife", "Base.Knife", "Weapon")
-function knife:getAttachmentType() return "Knife" end
-local fakeBar = { attachedItems = {}, availableSlot = { [2] = { def = { attachments = { Knife = "Belt Left" } } } } }
-function fakeBar:canBeAttached(slot, item) return slot.def.attachments[item:getAttachmentType()] ~= nil end
-function fakeBar:attachItem(item, slot, index) attachedTo = { item = item, slot = slot, index = index } end
-G.same(RVFUI.Inventory.Gear.attach(fakeBar, 2, { knife }), true, "an item that fits goes on the hotbar slot")
-G.same(attachedTo and attachedTo.slot, "Belt Left", "through the game's own attach step")
-G.same(RVFUI.Inventory.Gear.attach(fakeBar, 3, { knife }), false, "a slot you don't have takes nothing")
-
-moved = {}
-panel:openAmount("near", rowHit.data.group)
-G.same(panel.amount.n, 1, "the amount picker starts at half the stack")
-panel:onMouseWheel(-1)
-panel:prerender()
-for _, h in ipairs(panel.hits) do if h.kind == "amountOk" then panel:onMouseDown(h.x + 1, h.y + 1) end end
-G.same(moved[1] and moved[1].n, 2, "and moves as many as picked")
-G.same(panel.amount, nil, "then closes")
-G.same(panel:consumesKey(Keyboard.KEY_ESCAPE), false, "Esc is not the inventory's while no amount is asked")
-panel:openAmount("near", rowHit.data.group)
-G.same(select(4, panel:amountRect()) >= panel.fontH * 3 + 70, true, "the amount box grows with the text size")
-G.same(panel:consumesKey(Keyboard.KEY_ESCAPE) and panel:keyPressed(Keyboard.KEY_ESCAPE), true, "while it is asked, Esc belongs to the amount box")
-G.same(panel.amount, nil, "and drops it without moving anything")
-moved = {}
-panel:openAmount("near", rowHit.data.group)
-panel:keyPressed(Keyboard.KEY_RETURN)
-G.same(moved[1] and moved[1].n, 1, "Enter moves the amount shown")
-moved = {}
-do
-    local asked
-    panel.rvf.openAmount = function(x, y, spec) asked = spec end
-    panel:openAmount("near", rowHit.data.group)
-    G.same(panel.amount == nil and asked ~= nil and asked.max, 2, "on the hub, Interface's own amount picker asks, so Esc and typed numbers work as in its inventory")
-    asked.onConfirm(2)
-    G.same(moved[1] and moved[1].n, 2, "and its answer moves that many")
-    panel.rvf.openAmount = nil
-end
-moved = {}
 
 local function makeSymbol(t)
     local sym = t
@@ -1062,7 +696,7 @@ local covered = RVFUI.screenCovered
 RVFUI.screenCovered = function() return true end
 G.drawn = ""
 hp0:render()
-G.same(G.drawn, "", "moodles are not drawn over the open inventory")
+G.same(G.drawn, "", "moodles are not drawn over an open screen")
 RVFUI.screenCovered = covered
 
 local function makePart(i, flags)
@@ -1505,6 +1139,8 @@ hp:onMouseMove(1, 0)
 hp:onMouseUp(slotX(2), 30)
 G.same(table.concat(log, ","), "remove Blade,attach Blade 2,queue Knife 1", "swapping two items that fit both slots trades their places")
 log = {}
+local knife = makeItem("Knife", "Base.Knife", "Weapon")
+function knife:getAttachmentType() return "Knife" end
 ISMouseDrag.dragging = { knife }
 ISInventoryPane = { getActualItems = function(d) return d end }
 hp:onMouseUp(slotX(2), 30)
@@ -1734,7 +1370,8 @@ G.same(RVFUI.windowOpen(), true, "the window opens on its first tab")
 local w = G.window
 G.drawn = ""
 w:prerender()
-G.same(G.drawn:find("|Inventory|Tab", 1, true) ~= nil, true, "tabs are named across the top, with the key beside Inventory")
+G.same(G.drawn:find("|Map notes", 1, true) ~= nil and G.drawn:find("|Inventory", 1, true) == nil, true, "tabs are named across the top, with no inventory of ours among them")
+G.same(G.drawn:find("closes", 1, true), nil, "and no Tab hint, since Tab is the inventory key now")
 G.same(select(1, w:contentRect()), 8, "the tab content uses the full width")
 local mapTab
 for _, h in ipairs(w.tabHits) do if h.id == "mapnotes" then mapTab = h end end
