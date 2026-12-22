@@ -45,6 +45,15 @@ option RVFBody.LootAmount {
     translation = RVFBody_LootAmount,
 }
 
+option RVFBody.ZombieImplants {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 10,
+    page = RVFBody,
+    translation = RVFBody_ZombieImplants,
+}
+
 option RVFBody.StartingImplants {
     type = boolean,
     default = true,

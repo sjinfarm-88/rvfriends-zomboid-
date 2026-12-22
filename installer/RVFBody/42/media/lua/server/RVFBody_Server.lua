@@ -1,6 +1,7 @@
 if isClient() then return end
 require "RVFBody/Content"
 require "RVFBody/ElvenArms"
+require "RVFBody/Zombies"
 
 local B = RVFBody
 local S = {}
@@ -1001,6 +1002,49 @@ function S.repair(p, slotId)
     return true
 end
 
+local function onZombieDead(zombie)
+    local md = B.corpseData(zombie)
+    if md and md[B.CORPSE_IMPLANT_KEY] then return end
+    local found = B.rollZombieImplant(zombie:getOutfitName(), B.sandbox("ZombieImplants", 1))
+    if found then zombie:getModData()[B.CORPSE_IMPLANT_KEY] = found end
+end
+
+local function besideCorpse(character, corpse)
+    return corpse ~= nil and corpse:getStaticMovingObjectIndex() >= 0 and not corpse:isAnimal()
+        and math.abs(corpse:getZ() - character:getZ()) < 1 and corpse:DistTo(character) <= B.SURGERY_RANGE
+end
+
+function S.searchCorpse(character, corpse)
+    if not besideCorpse(character, corpse) then return false end
+    local md = corpse:getModData()
+    md[B.CORPSE_SEARCHED_KEY] = true
+    local found = md[B.CORPSE_IMPLANT_KEY]
+    local def = found and B.implants[found.item]
+    if isServer() then corpse:transmitModData() end
+    S.tell(character, def and ("UI_rvfbody_scar_" .. def.slot) or "UI_rvfbody_noScar", def ~= nil)
+    return def ~= nil
+end
+
+function S.dissect(character, corpse)
+    local md = besideCorpse(character, corpse) and B.corpseData(corpse)
+    local found = md and md[B.CORPSE_SEARCHED_KEY] and md[B.CORPSE_IMPLANT_KEY]
+    local tools = B.findTools(character)
+    if not (found and B.implants[found.item] and B.canDissect(tools)) then return false end
+    local ok = ZombRand(100) < B.dissectChance(character, tools)
+    md[B.CORPSE_IMPLANT_KEY] = nil
+    if isServer() then corpse:transmitModData() end
+    addXp(character, Perks.Doctor, ok and 15 or 5)
+    local cond = (found.cond or 50) - (ok and 0 or B.CUT_DAMAGE)
+    local name = getItemNameFromFullType(found.item)
+    if cond <= 0 then
+        S.tell(character, "UI_rvfbody_cutRuined", false, name)
+        return false
+    end
+    giveItem(character, found.item, cond, found.tier, found.fault)
+    S.tell(character, ok and "UI_rvfbody_cutOut" or "UI_rvfbody_cutDamaged", ok, name)
+    return ok
+end
+
 function RVFBody_OnAntiRejection(item, character)
     if not character then return end
     local rec = S.record(character)
@@ -1193,3 +1237,4 @@ Events.EveryTenMinutes.Add(everyTenMinutes)
 Events.EveryHours.Add(everyHour)
 Events.OnPlayerGetDamage.Add(onPlayerGetDamage)
 Events.OnCharacterDeath.Add(S.markDead)
+Events.OnZombieDead.Add(onZombieDead)
