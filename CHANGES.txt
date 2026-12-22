@@ -1,5 +1,10 @@
-2026.12.22.1  RVF Body 1.9.0: implants inside some zombies, found by their scars and cut out with a scalpel
+2026.12.22.1  RVF Body 1.9.0: elven boots, gauntlets and gorget, so a full elven set covers the whole body, and implants inside some zombies
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New elven armour in the high, wood and dark elf looks: Moonsteel Boots, Gauntlets and Gorget. The full set now guards every part of the body, 80% or more against bites; before, hands and feet had nothing and the groin 5%
+  - The boots stomp like army boots and slow you less. They fit under the greaves and under trousers. None of the three adds discomfort, since the full set was already just under the third discomfort level
+  - Elven mail now also guards the groin, where its skirt hangs. The gorget keeps your throat covered when the helm is off or the cloak's hood is up
+  - Full elves learn to forge the boots at elven level 4, the gorget at 5 and the gauntlets at 6; half-elves learn the boots at 5. They come in grades and can become heirlooms like the rest of the set
+  - Fixed an error the game logged when a bag with its own loot list spawned
   - Some hospital patients, doctors, nurses, soldiers, militia, agents and late survivalists carry a machine implant. Right-click a body and choose Look for surgical scars: the scar tells you where it sits, then Cut out the implant with a scalpel or a surgical kit
   - A part cut from a body keeps its wear and grade, and about a third have a fault, shown before you install it. Doctor skill gives a cleaner cut; a bad cut damages the part or ruins a worn one
   - New sandbox option Implants in zombies (1 by default, 0 turns it off)

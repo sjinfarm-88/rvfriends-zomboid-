@@ -723,6 +723,21 @@ check(P7.recipes.RVF_ForgeElvenHelm and P7.recipes.RVF_ForgeElvenPauldron and P7
 p7.genes.level = 7
 B.Server.grantLore(P7, p7)
 check(P7.recipes.RVF_ForgeElvenCuirass, "the cuirass needs elven lore level 7")
+check(P7.recipes.RVF_ForgeElvenBoots and P7.recipes.RVF_ForgeElvenGorget and P7.recipes.RVF_ForgeElvenGauntlets
+    and HE.recipes.RVF_ForgeElvenBoots and not HE.recipes.RVF_ForgeElvenGauntlets and not HE.recipes.RVF_ForgeElvenGorget, "elves learn boots, gorget and gauntlets; half-elves learn the boots")
+check(B.lookType("RVFBody.ElvenBoots", "woodelf") == "RVFBody.ElvenBootsWood" and B.isGradable(item("RVFBody.ElvenGauntletsDark"))
+    and B.FORGE_SKILL.RVF_ForgeElvenBoots == 4, "the new pieces are graded and take the smith's look")
+
+local realRequire = require
+require = function() return true end
+dofile(ROOT .. "/media/lua/server/Items/RVFBody_Distributions.lua")
+require = realRequire
+local cyberType
+for fullType, def in pairs(B.implants) do if def.kind == "cyber" then cyberType = fullType end end
+local found = item(cyberType)
+local ok = pcall(fire, "OnFillContainer", "medical", "crate", { cls = "ItemContainer", getItems = function() return list({ found }) end })
+check(ok and found.md[B.TIER_ITEM_KEY] ~= nil, "an implant found in a container gets its tier")
+check(pcall(fire, "OnFillContainer", "Container", "Bag_DuffelBag", {}), "a bag's loot table, which the game passes in place of the bag, is left alone")
 check(B.lookType("RVFBody.ElvenVambraceLeft", "darkelf") == "RVFBody.ElvenVambraceLeftDark" and B.lookType("RVFBody.ElvenHelm", "woodelf") == "RVFBody.ElvenHelmWood"
     and B.isGradable(item("RVFBody.ElvenGreaveRightWood")) and not B.isGradable(item("Base.Greave_Left")), "plate pieces are graded and take the smith's lineage look")
 local function plate(ft, id)
@@ -776,9 +791,9 @@ for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+)
     end
     if not B.isElvenPlateType("RVFBody." .. item) then missing = missing or item end
 end
-check(clothingCount == 30 and missing == nil, "30 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
+check(clothingCount == 39 and missing == nil, "39 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
 local guids = io.open(ROOT .. "/media/fileGuidTable.xml"):read("*a")
-check(select(2, guids:gsub("RVFBody_Elven", "")) == 42, "every elven clothing file is in the guid table")
+check(select(2, guids:gsub("RVFBody_Elven", "")) == 51, "every elven clothing file is in the guid table")
 local meshFiles = {}
 for _, folder in ipairs({ "Skinned", "Static" }) do
     local dir = "models_X/" .. folder .. "/Clothes/"
@@ -795,20 +810,42 @@ for name in guids:gmatch("clothingItems/(RVFBody_Elven%w+)%.xml") do
         if not meshFiles[path] then lostMesh = lostMesh or (name .. " " .. model) end
     end
 end
-check(files == 42 and emptyModel == nil, "no elven clothing file names an empty mesh: the game draws nothing when it switches to an empty second mesh"
+check(files == 51 and emptyModel == nil, "no elven clothing file names an empty mesh: the game draws nothing when it switches to an empty second mesh"
     .. (emptyModel and (" (" .. emptyModel .. ")") or ""))
 check(lostMesh == nil, "every mesh an elven clothing file names is in the mod" .. (lostMesh and (": " .. lostMesh) or ""))
 local secondMeshes = 0
 for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+),") do
     local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. ci .. ".xml"):read("*a")
     local alt = x:find("<m_AltMaleModel>[^<]+_ALT%.x</m_") and x:find("<m_AltFemaleModel>[^<]+_ALT%.x</m_")
-    if item:find("^ElvenHelm") then
+    if item:find("^ElvenHelm") or item:find("^ElvenBoots") or item:find("^ElvenGauntlets") or item:find("^ElvenGorget") then
         if not x:find("m_Alt") then secondMeshes = secondMeshes + 1 end
     elseif alt then
         secondMeshes = secondMeshes + 1
     end
 end
-check(secondMeshes == 30, "plate worn over trousers or a jacket has a roomier second mesh; the helm needs none (" .. secondMeshes .. " of 30)")
+check(secondMeshes == 39, "plate worn over trousers or a jacket has a roomier second mesh; helm, boots, gauntlets and gorget fit under them and name none (" .. secondMeshes .. " of 39)")
+local function clothingXml(name) return io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a") end
+check(clothingXml("RVFBody_ElvenBootsDark"):find("<m_Masks>8</m_Masks>\r?\n%s*<m_Masks>10</m_Masks>")
+    and clothingXml("RVFBody_ElvenGauntlets"):find("<m_Masks>4</m_Masks>\r?\n%s*<m_Masks>6</m_Masks>")
+    and not clothingXml("RVFBody_ElvenGorgetWood"):find("<m_Masks>", 1, true), "boots and gauntlets hide the bare feet and hands inside them")
+
+local COVERS = {
+    Jumper = { "Torso", "UpperArms", "ForeArms" }, ShirtNoSleeves = { "Torso" }, FullHelmet = { "Head" }, Shoes = { "Feet" }, Hands = { "Hands" },
+    UpperArm_L = { "UpperArms" }, ForeArm_L = { "ForeArms" }, UpperLeg_L = { "UpperLegs" }, LowerLeg_L = { "LowerLegs" }, Neck = { "Neck" }, Groin = { "Groin" },
+}
+local armourText = io.open(SCRIPTS .. "rvfbody_elven_armour.txt"):read("*a") .. io.open(SCRIPTS .. "rvfbody_elven_lineages.txt"):read("*a")
+for _, look in ipairs({ "", "Wood", "Dark" }) do
+    local bite = {}
+    for _, piece in ipairs({ "Mail", "Cuirass", "Helm", "Gorget", "PauldronLeft", "VambraceLeft", "Gauntlets", "CuisseLeft", "GreaveLeft", "Boots" }) do
+        local block = (plateText .. armourText):match("item Elven" .. piece .. look .. "\n%s*(%b{})")
+        for part in block:match("BloodLocation = ([^,]+),"):gmatch("[^;]+") do
+            for _, zone in ipairs(COVERS[part]) do bite[zone] = (bite[zone] or 0) + tonumber(block:match("BiteDefense = (%d+)")) end
+        end
+    end
+    local weakest, zones = 100, 0
+    for _, v in pairs(bite) do zones, weakest = zones + 1, math.min(weakest, v) end
+    check(zones == 10 and weakest >= 80, "the full " .. (look == "" and "High" or look) .. " set guards all ten zones from head to feet (weakest " .. weakest .. "% against bites)")
+end
 local mailXml = io.open(ROOT .. "/media/clothing/clothingItems/RVFBody_ElvenMailWood.xml"):read("*a")
 local masks = {}
 for m in mailXml:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(masks, m) end
@@ -1172,7 +1209,7 @@ for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfb
         end
     end
 end
-check(gradable == 45 and missing == nil, "every graded piece can be tempered into an heirloom (" .. gradable .. " pieces" .. (missing and (", missing " .. missing) or "") .. ")")
+check(gradable == 54 and missing == nil, "every graded piece can be tempered into an heirloom (" .. gradable .. " pieces" .. (missing and (", missing " .. missing) or "") .. ")")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

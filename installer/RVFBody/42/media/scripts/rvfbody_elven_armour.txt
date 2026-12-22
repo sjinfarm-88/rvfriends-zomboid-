@@ -11,7 +11,7 @@ module RVFBody
         ItemType = base:clothing,
         Icon = RVFBody_ElvenMail,
         Tooltip = Tooltip_RVFBody_ElvenMail,
-        BloodLocation = Jumper,
+        BloodLocation = Jumper;Groin,
         BodyLocation = rvfbody:mail,
         ClothingItem = RVFBody_ElvenMail,
         CanHaveHoles = false,

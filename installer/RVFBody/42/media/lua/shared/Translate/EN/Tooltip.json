@@ -48,5 +48,8 @@
   "Tooltip_RVFBody_ElvenPauldron": "Shoulder guard of leaf-shaped lames. Forge one for each shoulder.",
   "Tooltip_RVFBody_ElvenVambrace": "Laminar forearm guard with a pointed elbow plate. Forge one for each arm.",
   "Tooltip_RVFBody_ElvenCuisse": "Laminar thigh guard, open at the back so you can still run. Forge one for each leg.",
-  "Tooltip_RVFBody_ElvenGreave": "Shin guard with a fanned knee cop. Forge one for each leg."
+  "Tooltip_RVFBody_ElvenGreave": "Shin guard with a fanned knee cop. Forge one for each leg.",
+  "Tooltip_RVFBody_ElvenBoots": "A pair of soft leather boots under leaf-shaped lames that bend with the foot, with a cupped heel and a slim raised toe. Tucks under the greaves, and under trousers.",
+  "Tooltip_RVFBody_ElvenGauntlets": "A pair of leather gloves with a fluted plate over the back of the hand and small lames on every finger. The palm stays bare leather for a sure grip.",
+  "Tooltip_RVFBody_ElvenGorget": "Collar of rising lames with a leaf-shaped bib. Guards the throat between helm and cuirass, also when you take the helm off."
 }

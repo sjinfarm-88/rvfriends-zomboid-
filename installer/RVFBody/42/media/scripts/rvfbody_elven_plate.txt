@@ -988,4 +988,310 @@ module RVFBody
         DiscomfortModifier = 0.03,
         Weight = 0.5,
     }
+
+    craftRecipe RVF_ForgeElvenBoots
+    {
+        OnCreate = RVFBody.onElvenForge,
+        time = 1500,
+        SkillRequired = Blacksmith:4,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:140,
+        Tags = AdvancedForge,
+        category = Armor,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 2 [RVFBody.MoonsteelIngot],
+            item 4 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenBoots,
+        }
+    }
+
+    item ElvenBoots
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 30,
+        ConditionLowerChanceOneIn = 20,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenBoots,
+        Tooltip = Tooltip_RVFBody_ElvenBoots,
+        BodyLocation = base:shoes,
+        BloodLocation = Shoes,
+        ClothingItem = RVFBody_ElvenBoots,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.98,
+        StompPower = 2.5,
+        Insulation = 0.6,
+        WaterResistance = 0.6,
+        WindResistance = 0.8,
+        RemoveOnBroken = false,
+        Weight = 1.0,
+    }
+
+    item ElvenBootsWood
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 30,
+        ConditionLowerChanceOneIn = 20,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenBootsWood,
+        Tooltip = Tooltip_RVFBody_ElvenBoots,
+        BodyLocation = base:shoes,
+        BloodLocation = Shoes,
+        ClothingItem = RVFBody_ElvenBootsWood,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.98,
+        StompPower = 2.5,
+        Insulation = 0.6,
+        WaterResistance = 0.6,
+        WindResistance = 0.8,
+        RemoveOnBroken = false,
+        Weight = 1.0,
+    }
+
+    item ElvenBootsDark
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 30,
+        ConditionLowerChanceOneIn = 20,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenBootsDark,
+        Tooltip = Tooltip_RVFBody_ElvenBoots,
+        BodyLocation = base:shoes,
+        BloodLocation = Shoes,
+        ClothingItem = RVFBody_ElvenBootsDark,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.98,
+        StompPower = 2.5,
+        Insulation = 0.6,
+        WaterResistance = 0.6,
+        WindResistance = 0.8,
+        RemoveOnBroken = false,
+        Weight = 1.0,
+    }
+
+    craftRecipe RVF_ForgeElvenGauntlets
+    {
+        OnCreate = RVFBody.onElvenForge,
+        time = 1500,
+        SkillRequired = Blacksmith:6,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:140,
+        Tags = AdvancedForge,
+        category = Armor,
+        inputs
+        {
+            item 8 tags[base:charcoal],
+            item 2 [RVFBody.MoonsteelIngot],
+            item 3 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenGauntlets,
+        }
+    }
+
+    item ElvenGauntlets
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGauntlets,
+        Tooltip = Tooltip_RVFBody_ElvenGauntlets,
+        BodyLocation = base:hands,
+        BloodLocation = Hands,
+        ClothingItem = RVFBody_ElvenGauntlets,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.99,
+        Insulation = 0.25,
+        WindResistance = 0.3,
+        Weight = 0.7,
+    }
+
+    item ElvenGauntletsWood
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGauntletsWood,
+        Tooltip = Tooltip_RVFBody_ElvenGauntlets,
+        BodyLocation = base:hands,
+        BloodLocation = Hands,
+        ClothingItem = RVFBody_ElvenGauntletsWood,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.99,
+        Insulation = 0.25,
+        WindResistance = 0.3,
+        Weight = 0.7,
+    }
+
+    item ElvenGauntletsDark
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGauntletsDark,
+        Tooltip = Tooltip_RVFBody_ElvenGauntlets,
+        BodyLocation = base:hands,
+        BloodLocation = Hands,
+        ClothingItem = RVFBody_ElvenGauntletsDark,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.99,
+        Insulation = 0.25,
+        WindResistance = 0.3,
+        Weight = 0.7,
+    }
+
+    craftRecipe RVF_ForgeElvenGorget
+    {
+        OnCreate = RVFBody.onElvenForge,
+        time = 1200,
+        SkillRequired = Blacksmith:5,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:100,
+        Tags = AdvancedForge,
+        category = Armor,
+        inputs
+        {
+            item 6 tags[base:charcoal],
+            item 1 [RVFBody.MoonsteelIngot],
+            item 1 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 RVFBody.ElvenGorget,
+        }
+    }
+
+    item ElvenGorget
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGorget,
+        Tooltip = Tooltip_RVFBody_ElvenGorget,
+        BodyLocation = base:gorget,
+        BloodLocation = Neck,
+        ClothingItem = RVFBody_ElvenGorget,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        Insulation = 0.2,
+        WindResistance = 0.4,
+        Weight = 0.6,
+    }
+
+    item ElvenGorgetWood
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGorgetWood,
+        Tooltip = Tooltip_RVFBody_ElvenGorget,
+        BodyLocation = base:gorget,
+        BloodLocation = Neck,
+        ClothingItem = RVFBody_ElvenGorgetWood,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        Insulation = 0.2,
+        WindResistance = 0.4,
+        Weight = 0.6,
+    }
+
+    item ElvenGorgetDark
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFBody_ElvenGorgetDark,
+        Tooltip = Tooltip_RVFBody_ElvenGorget,
+        BodyLocation = base:gorget,
+        BloodLocation = Neck,
+        ClothingItem = RVFBody_ElvenGorgetDark,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        Insulation = 0.2,
+        WindResistance = 0.4,
+        Weight = 0.6,
+    }
 }

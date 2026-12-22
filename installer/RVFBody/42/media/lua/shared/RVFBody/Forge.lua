@@ -20,12 +20,14 @@ B.FORGE_SKILL = {
     RVF_ForgeElvenLongsword = 5, RVF_ForgeElvenMail = 4,
     RVF_ForgeElvenCuirass = 6, RVF_ForgeElvenHelm = 6, RVF_ForgeElvenPauldron = 5,
     RVF_ForgeElvenVambrace = 5, RVF_ForgeElvenCuisse = 6, RVF_ForgeElvenGreave = 5,
+    RVF_ForgeElvenBoots = 4, RVF_ForgeElvenGauntlets = 6, RVF_ForgeElvenGorget = 5,
 }
 B.ELVEN_WEAPONS = { "ElvenLongsword", "ElvenShortsword", "ElvenDagger", "ElvenGlaive" }
 B.ELVEN_CLOTH = { "ElvenMail", "ElvenCloak", "ElvenCloakHood", "ElvenRobe" }
 B.ELVEN_PLATE = {
     "ElvenCuirass", "ElvenHelm", "ElvenPauldronLeft", "ElvenPauldronRight", "ElvenVambraceLeft", "ElvenVambraceRight",
     "ElvenCuisseLeft", "ElvenCuisseRight", "ElvenGreaveLeft", "ElvenGreaveRight",
+    "ElvenBoots", "ElvenGauntlets", "ElvenGorget",
 }
 B.LOOK_SUFFIX = { woodelf = "Wood", darkelf = "Dark" }
 B.HEIRLOOM_SYLLABLES = {

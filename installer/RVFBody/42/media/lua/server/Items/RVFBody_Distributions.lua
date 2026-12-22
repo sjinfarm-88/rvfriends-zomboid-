@@ -61,8 +61,9 @@ local function rollTier(roomName)
 end
 
 local function onFill(roomName, containerType, container)
-    local items = container and container:getItems()
-    for i = 0, (items and items:size() or 0) - 1 do
+    if not instanceof(container, "ItemContainer") then return end
+    local items = container:getItems()
+    for i = 0, items:size() - 1 do
         local item = items:get(i)
         local def = RVFBody.implants[item:getFullType()]
         if def and def.kind == "cyber" and not item:getModData()[RVFBody.TIER_ITEM_KEY] then

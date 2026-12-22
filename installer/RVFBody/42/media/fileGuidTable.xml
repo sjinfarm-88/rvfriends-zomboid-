@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <fileGuidTable>
     <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenBoots.xml</path>
+        <guid>a188367e-2886-58be-add3-5fe2645c2e3c</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenBootsDark.xml</path>
+        <guid>ebc92ec2-dc39-511f-a0a7-57b4bfa738e4</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenBootsWood.xml</path>
+        <guid>20b31b1c-246b-5183-897f-bc3d34da1465</guid>
+    </files>
+    <files>
         <path>media/clothing/clothingItems/RVFBody_ElvenCloak.xml</path>
         <guid>5152e596-a3a4-4541-ba29-f37ef8accbee</guid>
     </files>
@@ -59,6 +71,30 @@
     <files>
         <path>media/clothing/clothingItems/RVFBody_ElvenCuisseRightWood.xml</path>
         <guid>c375ba5b-e645-5099-88f8-66b3e28d4fb4</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGauntlets.xml</path>
+        <guid>1dd66502-5b44-5e8e-a91f-3372422d29ce</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGauntletsDark.xml</path>
+        <guid>0a601556-fc67-54f6-83f3-633c1544e458</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGauntletsWood.xml</path>
+        <guid>524d00be-7b70-55ea-88f9-2fa797cc182b</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGorget.xml</path>
+        <guid>43b856f2-9f2d-5dec-b9b2-5c3cb8eb118e</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGorgetDark.xml</path>
+        <guid>587d84d0-d038-5520-b088-ed94af9da03e</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBody_ElvenGorgetWood.xml</path>
+        <guid>0ed8162b-cc02-5fd1-8708-db8b99d08ecf</guid>
     </files>
     <files>
         <path>media/clothing/clothingItems/RVFBody_ElvenGreaveLeft.xml</path>
