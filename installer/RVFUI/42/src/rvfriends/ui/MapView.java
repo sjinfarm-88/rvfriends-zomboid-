@@ -116,7 +116,7 @@ public final class MapView {
         return Math.atan2(forward.z, forward.x);
     }
 
-    static void apply(WorldMapRenderer renderer, Matrix4f modelView) {
+    public static void apply(WorldMapRenderer renderer, Matrix4f modelView) {
         float[] view = VIEWS.get(renderer);
         if (view == null || modelView == null) return;
         modelView.rotateX(view[1]).rotateZ(view[0]);

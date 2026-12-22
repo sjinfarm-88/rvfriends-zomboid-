@@ -106,7 +106,6 @@ function Float.tip(text)
     return tip
 end
 
-Float.OPACITY_STEPS = { 100, 85, 70, 55, 40 }
 Float.SIZES = { small = { 0.8, -1 }, normal = { 1, 0 }, large = { 1.25, 1 } }
 Float.SIZE_ORDER = { "small", "normal", "large" }
 Float.SIZE_NAMES = { small = "Small", normal = "Normal", large = "Large" }
@@ -135,28 +134,73 @@ end
 
 function Float.sizeScale(s) return (Float.SIZES[s.size] or Float.SIZES.normal)[1] end
 
-function Float.fontFor(s)
-    return Theme.fontShift((Float.SIZES[s.size] or Float.SIZES.normal)[2])
+function Float.fontFor(s, shift)
+    return Theme.fontShift((Float.SIZES[s.size] or Float.SIZES.normal)[2] + (shift or 0))
 end
 
 function Float.sizer(settings)
     return function(v) return math.floor(v * Theme.scale() * Float.sizeScale(settings()) + 0.5) end
 end
 
-function Float.lookMenu(menu, s, save)
-    local look = menu:getNew(menu)
-    local opacity = look:getNew(look)
-    for _, pct in ipairs(Float.OPACITY_STEPS) do
-        opacity:addOption(pct .. "%" .. (s.opacity == pct and "  (on)" or ""), nil, function() s.opacity = pct; save() end)
+function Float.lookRows(settings, save, fadeTip)
+    local function bind(row, key)
+        row.get = function() return settings()[key] end
+        row.set = function(v) settings()[key] = v; save() end
+        return row
     end
-    look:addSubMenu(look:addOption("Opacity"), opacity)
-    local size = look:getNew(look)
-    for _, id in ipairs(Float.SIZE_ORDER) do
-        size:addOption(Float.SIZE_NAMES[id] .. (s.size == id and "  (on)" or ""), nil, function() s.size = id; save() end)
+    local sizes = {}
+    for _, id in ipairs(Float.SIZE_ORDER) do sizes[#sizes + 1] = { id, Float.SIZE_NAMES[id] } end
+    return {
+        bind({ kind = "choice", label = "Size", tip = "On top of the RVF UI text size in Mod Options.", choices = sizes }, "size"),
+        bind({ kind = "slider", label = "Opacity", min = 20, max = 100, step = 5, show = function(v) return math.floor(v) .. "%" end }, "opacity"),
+        bind({ kind = "tick", label = "Fade when nothing changes", tip = fadeTip }, "fade"),
+        bind({ kind = "tick", label = "Lock in place", tip = "No dragging. The gear and right-click still work." }, "locked"),
+    }
+end
+
+local SAVE_DELAY_MS = 1000
+local pendingSaves = {}
+
+function Float.saveSoon(save)
+    pendingSaves[save] = getTimestampMs() + SAVE_DELAY_MS
+end
+
+function Float.saveDue(now)
+    for save, at in pairs(pendingSaves) do
+        if not now or now >= at then
+            pendingSaves[save] = nil
+            save()
+        end
     end
-    look:addSubMenu(look:addOption("Size"), size)
-    look:addOption(Float.toggleLabel(s.fade, "Fade when nothing changes"), nil, function() s.fade = not s.fade; save() end)
-    menu:addSubMenu(menu:addOption("Look"), look)
+end
+
+Events.OnTick.Add(function() Float.saveDue(getTimestampMs()) end)
+
+Float.GEAR = "media/ui/inventoryPanes/Button_Settings.png"
+
+function Float.inGear(g, x, y)
+    local dx, dy = x - g.cx, y - g.cy
+    return dx * dx + dy * dy <= (g.r + 2) * (g.r + 2)
+end
+
+function Float.drawGear(ui, g, hot)
+    local disc, gear, glass = Theme.texture(Theme.tex.disc), Theme.texture(Float.GEAR), Theme.color.glass
+    local cx, cy, r = g.cx, g.cy, g.r
+    if disc then
+        ui:drawTextureScaled(disc, cx - r, cy - r, r * 2, r * 2, hot and 0.55 or 0.3, 1, 1, 1)
+        ui:drawTextureScaled(disc, cx - r + 1, cy - r + 1, r * 2 - 2, r * 2 - 2, 0.95, glass.r, glass.g, glass.b)
+    else
+        ui:drawRect(cx - r, cy - r, r * 2, r * 2, 0.95, glass.r, glass.g, glass.b)
+    end
+    if gear then ui:drawTextureScaled(gear, cx - r * 0.65, cy - r * 0.65, r * 1.3, r * 1.3, hot and 1 or 0.8, 1, 1, 1) end
+    if not hot then return end
+    local font = ui.rvfFont or Theme.font()
+    local text = "Settings"
+    local tw, th = Theme.textWidth(text, font), Theme.fontHeight(font)
+    local left = ui:getAbsoluteX() + cx > getCore():getScreenWidth() / 2
+    local x, y = left and (cx - r - 6 - tw) or (cx + r + 6), cy - th / 2
+    ui:drawRect(x - 4, y - 1, tw + 8, th + 2, 0.85, glass.r, glass.g, glass.b)
+    Theme.text(ui, text, x, y, Theme.color.text)
 end
 
 function Float.noteContent(panel, signature, now)

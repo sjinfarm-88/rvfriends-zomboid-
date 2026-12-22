@@ -3,6 +3,7 @@ require "ISUI/ISContextMenu"
 require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Float"
+require "RVFUI/Settings"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -224,6 +225,7 @@ function Panel:new(pn)
     o.recent = {}
     o.gain = {}
     o.current = XP.settings.last
+    if o.current and XP.settings.off[o.current] then o.current = nil end
     o.fontH = Theme.fontHeight()
     return o
 end
@@ -277,9 +279,22 @@ function Panel:poll(now)
     self.drops = kept
 end
 
+function XP.previewing() return UI.Settings.showing("xp") end
+
+function Panel:shownId()
+    if self.current or not XP.previewing() then return self.current end
+    for _, sk in ipairs(XP.skills()) do
+        if not XP.settings.off[sk.id] then return sk.id end
+    end
+end
+
+function Panel:dropHidden()
+    if self.current and XP.settings.off[self.current] then self.current = self:recentOthers()[1] end
+end
+
 function Panel:shown(now)
-    if not self.current or (UI.screenCovered and UI.screenCovered()) then return false end
-    return not XP.settings.autoHide or now - self.lastGain < SHOW_MS or #self.drops > 0 or self.moving ~= nil
+    if not self:shownId() or (UI.screenCovered and UI.screenCovered()) then return false end
+    return XP.previewing() or not XP.settings.autoHide or now - self.lastGain < SHOW_MS or #self.drops > 0 or self.moving ~= nil
 end
 
 function Panel:canMove()
@@ -317,7 +332,17 @@ function Panel:tick(now)
 end
 
 function Panel:prerender()
+    self.gearShown = self:isMouseOver() == true
     Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.92)
+end
+
+function Panel:gear()
+    if XP.settings.collapsed then
+        local r = math.floor((self.height - 6) / 2)
+        return { cx = self.width - 4 - r, cy = self.height / 2, r = r }
+    end
+    local head = math.max(self.fontH, sz(22))
+    return { cx = self.width - PAD - head / 2, cy = PAD + head / 2, r = math.floor(head / 2) }
 end
 
 Float.fadeable(Panel)
@@ -341,7 +366,7 @@ function Panel:info(id)
 end
 
 function Panel:currentInfo()
-    return self:info(self.current)
+    return self:info(self:shownId())
 end
 
 function Panel:drawDrops(now)
@@ -394,10 +419,12 @@ function Panel:render()
         self:drawRectBorder(-2, -2, self.width + 4, self.height + 4, a, C.accent.r, C.accent.g, C.accent.b)
         self:drawRectBorder(-1, -1, self.width + 2, self.height + 2, a, C.accent.r, C.accent.g, C.accent.b)
     end
+    local gearW = self.gearShown and (self:gear().r * 2 + 6) or 0
     if XP.settings.collapsed then
         local size = self.fontH + 2
         self:drawIcon(info, 4, 4, size)
-        Theme.text(self, Theme.fit(info.name .. "  " .. info.level, sz(BADGE_W) - size - 14, self.rvfFont), size + 10, 5, C.text)
+        Theme.text(self, Theme.fit(info.name .. "  " .. info.level, sz(BADGE_W) - size - 14 - gearW, self.rvfFont), size + 10, 5, C.text)
+        self:drawGearIfShown()
         return
     end
     local head = math.max(self.fontH, sz(22))
@@ -405,7 +432,7 @@ function Panel:render()
     local tx = PAD + head + 6
     Theme.text(self, info.name, tx, PAD + (head - self.fontH) / 2, C.text)
     local lvl = info.level >= info.max and ("Level " .. info.max .. " (max)") or ("Level " .. info.level)
-    Theme.textRight(self, lvl, self.width - PAD, PAD + (head - self.fontH) / 2, glow and C.accent or info.colour)
+    Theme.textRight(self, lvl, self.width - PAD - gearW, PAD + (head - self.fontH) / 2, glow and C.accent or info.colour)
     local by = PAD + head + 4
     local bw = self.width - PAD * 2
     local bh = self.fontH + 4
@@ -426,47 +453,104 @@ function Panel:render()
             y = y + self.fontH + 6
         end
     end
+    self:drawGearIfShown()
 end
 
-function XP.change(apply)
+function Panel:drawGearIfShown()
+    if not self.gearShown then return end
+    local g = self:gear()
+    Float.drawGear(self, g, Float.inGear(g, self:getMouseX(), self:getMouseY()))
+end
+
+function XP.changed(soon)
+    if soon then Float.saveSoon(XP.save) else XP.save() end
+    if XP.panel then
+        XP.panel.nextPoll = 0
+        XP.panel:dropHidden()
+    end
+end
+
+function XP.change(apply, soon)
     apply(XP.settings)
-    XP.save()
-    if XP.panel then XP.panel.nextPoll = 0 end
+    XP.changed(soon)
 end
 
 function XP.fillMenu(menu)
     local s = XP.settings
+    menu:addOption("Settings...", nil, function() UI.Settings.open("xp") end)
     menu:addOption(s.collapsed and "Show the full bar" or "Shrink to a badge", nil,
         function() XP.change(function(t) t.collapsed = not t.collapsed end) end)
     menu:addOption(Float.toggleLabel(s.autoHide, "Hide when no XP comes in"), nil,
         function() XP.change(function(t) t.autoHide = not t.autoHide end) end)
-    local byCat, order = {}, {}
-    for _, sk in ipairs(XP.skills()) do
-        if not byCat[sk.category] then
-            byCat[sk.category] = {}
-            order[#order + 1] = sk.category
-        end
-        table.insert(byCat[sk.category], sk)
+    local info = XP.panel and XP.panel:currentInfo()
+    if info and info.id ~= GENES then
+        menu:addOption("Hide " .. info.name .. " from the feed", nil, function() XP.change(function(t) t.off[info.id] = true end) end)
     end
-    local skillsMenu = menu:getNew(menu)
-    for _, cat in ipairs(order) do
-        local catMenu = skillsMenu:getNew(skillsMenu)
-        for _, sk in ipairs(byCat[cat]) do
-            catMenu:addOption(Float.toggleLabel(not s.off[sk.id], sk.name), nil,
-                function() XP.change(function(t) t.off[sk.id] = not t.off[sk.id] or nil end) end)
-        end
-        skillsMenu:addSubMenu(skillsMenu:addOption(cat), catMenu)
-    end
-    menu:addSubMenu(menu:addOption("Skills"), skillsMenu)
-    Float.lookMenu(menu, s, XP.save)
-    Float.lockOption(menu, s, XP.save)
+    Float.lockOption(menu, s, XP.changed)
     menu:addOption("Reset position", nil, function() XP.change(function(t) t.x, t.y = -1, -1 end) end)
 end
+
+function XP.skillSection()
+    local list = XP.skills()
+    if XP.sectionFor == list then return XP.section end
+    local rows, byCategory = {}, {}
+    for _, sk in ipairs(list) do
+        local row = byCategory[sk.category]
+        if not row then
+            row = { kind = "chips", label = sk.category, choices = {},
+                isOn = function(id) return not XP.settings.off[id] end,
+                toggle = function(id) XP.change(function(t) t.off[id] = not t.off[id] or nil end, true) end }
+            byCategory[sk.category] = row
+            rows[#rows + 1] = row
+        end
+        row.choices[#row.choices + 1] = { sk.id, sk.name }
+    end
+    if rows[1] then rows[1].tip = "Lit skills show in the feed. Click one to switch it off or on." end
+    XP.sectionFor, XP.section = list, { title = "Skills in the feed", rows = rows }
+    return XP.section
+end
+
+local feedSection = { title = "Feed", rows = {
+    { kind = "choice", label = "Show", tip = "The full bar shows the XP into the level, boosts and your last skills. The badge is the skill and its level.",
+        choices = { { "bar", "Full bar" }, { "badge", "Badge" } },
+        get = function() return XP.settings.collapsed and "badge" or "bar" end,
+        set = function(v) XP.change(function(t) t.collapsed = v == "badge" end, true) end },
+    { kind = "tick", label = "Hide when no XP comes in", tip = "It shows for 6 seconds after XP comes in, then hides.",
+        get = function() return XP.settings.autoHide == true end,
+        set = function(v) XP.change(function(t) t.autoHide = v end, true) end },
+} }
+local lookSection = { title = "Look", rows = Float.lookRows(function() return XP.settings end, function() XP.changed(true) end,
+    "Fades to a third 8 seconds after the last XP. Pointing at it brings it back.") }
+
+XP.PAGE = { id = "xp", title = "XP feed", order = 30, resetLabel = "Reset the XP feed",
+    note = "The feed shows while this page is open.", why = "The RVF XP feed is off in Mod Options.",
+    enabled = function() return XP.panel ~= nil end,
+    reset = function()
+        local last = XP.settings.last
+        XP.settings = XP.defaults()
+        XP.settings.last = last
+        XP.changed()
+    end,
+    sections = function()
+        local skills = XP.skillSection()
+        if not XP.sections or XP.sections[3] ~= skills then XP.sections = { feedSection, lookSection, skills } end
+        return XP.sections
+    end }
+UI.Settings.addPage(XP.PAGE)
 
 Float.movable(Panel, function(_, x, y)
     XP.settings.x, XP.settings.y = x, y
     XP.save()
 end, function() return XP.settings end)
+
+local drag = Panel.onMouseDown
+function Panel:onMouseDown(x, y)
+    if self.gearShown and Float.inGear(self:gear(), x, y) then
+        UI.Settings.open("xp")
+        return true
+    end
+    return drag(self, x, y)
+end
 
 function Panel:onRightMouseUp()
     if not self:canMove() then return false end

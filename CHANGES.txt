@@ -1,9 +1,56 @@
-2026.12.20.68  RVF Body 1.9.0: implants inside some zombies, found by their scars and cut out with a scalpel
+2026.12.22.1  RVF Body 1.9.0: implants inside some zombies, found by their scars and cut out with a scalpel
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Some hospital patients, doctors, nurses, soldiers, militia, agents and late survivalists carry a machine implant. Right-click a body and choose Look for surgical scars: the scar tells you where it sits, then Cut out the implant with a scalpel or a surgical kit
   - A part cut from a body keeps its wear and grade, and about a third have a fault, shown before you install it. Doctor skill gives a cleaner cut; a bad cut damages the part or ruins a worn one
   - New sandbox option Implants in zombies (1 by default, 0 turns it off)
 
+2026.12.21.7  RVF UI 1.10.0: RVF Body's Body and Implants and genetics move inside the Health tab
+  - Health now has a row of pages under its vitals line: Wounds (the treatment cards, as before), Body and Implants and genetics. The Body and Implants tiles leave the screen's left rail, so the rail is two tiles shorter
+  - The vitals line (health, pain, temperature, sickness, bleeding) stays at the top of every page, and Wounds gets a red dot while any card says Treat now
+  - The Health key opens the page you used last, or Wounds while you are bleeding. RVF Body's right-click "Open body and implants" still opens its own window for now
+  - The Body tab button on the vitals line is gone, since Body is a page right there now
+  - The pages look like the settings window: amber on the page you are on, and a dot when a page needs a look. Other RVF mods can put a page in Health (or another tab) and give it a dot
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.6  RVF UI 1.9.4: the moodles, XP feed, compass strip and warning arcs move into the settings window
+  - Each of them now has its own page in the RVF HUD settings window, next to the minimap's. Open it from the gear that shows while you point at a piece, or right-click > Settings...
+  - Moodles: icons only or with names, how level 1 moodles show, size, opacity, fading and lock. With no moodles, a sample shows while the page is open, so you can see each change
+  - XP feed: full bar or badge, hide when no XP comes in, and every skill as a button to switch on or off (lit means shown). Right-click can also hide the skill on show. The feed shows while its page is open
+  - Compass strip: always or only on a route, nearest map notes, size, opacity, fading and lock. The strip shows while its page is open
+  - Warning arcs: how far, how strong, the soft tick and whether they warn in a vehicle. "Zombie warning arcs..." in the minimap's and the strip's right-click menus opens their page
+  - Right-click menus are shorter: Settings first, then the quick ones (names, badge, routes, lock, reset position). Opacity is a slider now instead of five steps
+  - A page for a piece that is off in Options > Mods > RVF UI is greyed out and says so
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.5  RVF UI 1.9.3: the minimap gets a compass ring, the street and town under it, and a settings window
+  - The minimap sits in a dark glass compass ring with a mark every 15 degrees and N, E, S and W on it (N in amber). The ring turns with the map, and an amber notch shows where you face
+  - Point at the minimap for its buttons on the ring: settings (the gear), zoom in and out, the world map and lock. Drag the corner to resize it, as before
+  - Under the map: the street you are on and the town around you, then your route's next turn, or your nearest map note when you have no route
+  - New "RVF HUD settings" window, from the gear or right-click > Settings...: shape, frame (compass ring, thin line or none), buttons, size, opacity, how the map turns, zombie dots, A-Life people, your map notes and the two lines under the map. Each line says what it does, and Esc closes it
+  - The right-click menu is shorter: Settings, Route, Zombie dots, North up and Lock in place
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.4  RVF UI 1.9.2: the game's own moodles really go away, ours are quieter, and our hotbar, status bars and wound outline are retired
+  - Fixed: the game's round moodle column at the top right kept showing next to ours. The game turns it back on every frame, so it is now also moved off the screen. It comes back if you switch our moodles off
+  - Our moodles start as icons only (point at one for its name and what it does) and fade when nothing changes. Level 1 moodles, such as Slightly Thirsty, are dimmed; bleeding and infection always show in full
+  - Right-click our moodles for names, and for "Level 1 moodles": dimmed, like the rest, or hidden except bleeding and infection
+  - Your moodles keep their place, lock, size and opacity. Names and fading go back to the new defaults once
+  - Retired, because mods already on the list do them: our hotbar (Clean HotBar draws the hotbar again), our status bars (ModernStatus) and our wound outline (Mini Health; the Health key still opens our Health tab). Their ticks are gone from Options > Mods > RVF UI
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.3  RVF UI 1.9.1: the game no longer closes when it draws a map, and the minimap reads zombies more cheaply
+  - Fixed: since RVF UI 1.6.0 the game could close with an error as soon as it drew a map (the spawn map when you start a game, the world map or the minimap) once ZombieBuddy had approved RVF UI's Java part, the part that turns the minimap with you. The game could not reach it; now it can
+  - The minimap's zombie dots and the A-Life people on it are read a slice at a time over a few updates instead of all at once, and zombies out of range are skipped first, so a crowded town costs less per update. The dots look the same
+  - Its small Java part changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.21.2  RVF Creator 2.6.0: the game's character creator is back, with an Elf and implants button added
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New characters use the game's screens again, with the creator mods from before (HydeCo Character Creator+, Job Fair, Spongie's faces, NeatUI Hairstyler)
+  - The job and traits screen has a new "Elf and implants" button next to Reset. It opens a small window: Heritage (human, high elf, wood elf, dark elf, half-elf, with what each gives and costs) and Implants (what fits where, what it does, body capacity)
+  - Implants cost trait points in the game's own points count, so Next greys out when you spend too much. Reset traits clears them too
+  - The button shows your pick, for example "High elf +2" for two implants. Heritage is still a trait, so it also shows in the trait list
+  - Our full creator is off by default now. To use it again: Options > Mods > RVF Creator > "Use the full RVF creator instead of the game's"
+2026.12.21.1  RVF UI 1.9.0: Tab opens Viewpoint - Interface's inventory again, and our own inventory is retired
+  - Tab and I both open Viewpoint - Interface's inventory. Pressing Tab again closes it, and on another page of that screen Tab switches to the inventory, just like I
+  - RVF UI's own inventory is gone. It missed basics that Interface's inventory already does well, such as a Ground section to drop items on and keeping equipped items out of your list
+  - In isometric view Tab opens the game's inventory, like I. If you put the inventory key on Tab as well, Tab is left to the game
+  - Options > Mods > RVF UI: the "Inventory key opens the RVF inventory" tick is gone, and the Tab setting is now called "Second inventory key"
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.20.66  RVF Body 1.8.0: elven cloaks that fit over the plate, a yes before surgery, fixes from the quality check
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Elven cloak over the breastplate or shoulder plates: with the hood down it hangs as a cape from the back of the shoulder plates, with the hood up it becomes a mantle over them. Without plate the cloak was refitted too, and women have their own versions of every style

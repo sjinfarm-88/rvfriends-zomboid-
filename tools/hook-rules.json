@@ -418,14 +418,14 @@
         "function Hub\\.toggle\\(id, args\\)",
         "function Hub\\.close\\(\\)",
         "function Hub\\.isOpen\\(\\)",
-        "function Hub\\.activeId\\(\\)",
         "VPUI\\.UI\\.VPScreen\\s*=\\s*VPScreen",
         "function VPScreen:switchTo\\(id, args\\)",
-        "function VPScreen:openAmount\\(sx, sy, spec\\)",
         "VPUI\\.Legacy\\s*=\\s*Legacy",
-        "function Legacy\\.tabForKey\\(key, player\\)"
+        "function Legacy\\.tabForKey\\(key, player\\)",
+        "isKey\\(KeybindId\\.TOGGLE_INVENTORY, key\\)",
+        "id\\s*=\\s*\"inventory\""
       ],
-      "why": "Our tabs sit on Interface's hub: HubBridge registers them in Hub.tabs and Hub.byId, sends the Inventory, Skills and Health keys and icons to them by wrapping Hub.open, Hub.toggle, VPScreen:switchTo and Legacy.tabForKey, and asks for amounts with VPScreen:openAmount."
+      "why": "Our tabs sit on Interface's hub: HubBridge registers them in Hub.tabs and Hub.byId and sends the Skills and Health keys and icons to them by wrapping Hub.open, Hub.toggle, VPScreen:switchTo and Legacy.tabForKey. Our second inventory key (Tab) opens Interface's own inventory tab (id inventory) the way its inventory key does: Hub.toggle while the screen is open, and Legacy.tabForKey to see whether Interface leaves that key to the game's inventory windows."
     },
     {
       "fix": "RVFUI",

@@ -3,7 +3,7 @@ require "RVFUI/Core"
 local UI = RVFUI
 if UI.Bridge then return end
 
-local Bridge = { registered = {}, savedInventory = nil, savedTabs = {}, takenIds = {} }
+local Bridge = { registered = {}, savedTabs = {}, takenIds = {} }
 UI.Bridge = Bridge
 
 local REFRESH_MS = 250
@@ -92,9 +92,7 @@ local function makeInstance(def, hubId, screen)
         openMenu = function(x, y, title, actions)
             screen:openMenu(panel:getAbsoluteX() + x, panel:getAbsoluteY() + y, title, actions)
         end,
-        openAmount = screen.openAmount and function(x, y, spec)
-            screen:openAmount(panel:getAbsoluteX() + x, panel:getAbsoluteY() + y, spec)
-        end or nil,
+        guardChild = function(el) yieldToScreen(screen, el) end,
     }
     attach(screen, inst, panel)
     yieldToScreen(screen, panel)
@@ -128,33 +126,26 @@ local function unregister(Hub, id)
     Hub.byId[id] = nil
 end
 
-local function hubIdFor(def)
-    if def.replacesInventory and UI.options.takeOverInventoryKey then return "inventory" end
-    return "rvf_" .. def.id
+local function dropTile(Hub, def)
+    local id = Bridge.registered[def.id]
+    if not id then return end
+    unregister(Hub, id)
+    Bridge.registered[def.id] = nil
 end
 
 local function register(def)
     local Hub = hub()
     if not Hub then return end
-    local id = hubIdFor(def)
-    if id == "inventory" and not Bridge.savedInventory then
-        local current = Hub.byId.inventory
-        if current and not current.rvfriends then Bridge.savedInventory = current end
-    end
+    local id = "rvf_" .. def.id
     local hubDef = {
         id = id,
         rvfriends = true,
         label = def.title,
         icon = def.icon,
-        order = id == "inventory" and 10 or (10 + def.order / 1000),
+        order = 10 + def.order / 1000,
         visible = def.isVisible,
         create = function(screen) return makeInstance(def, id, screen) end,
     }
-    if id == "inventory" then
-        hubDef.key = function() return getCore():getKey(KeybindId.TOGGLE_INVENTORY) end
-    else
-        hubDef.key = def.id == "inventory" and function() return UI.options.windowKey end or nil
-    end
     local rule = TAKES_OVER[def.id]
     if rule and UI.options[rule.option] == true then
         local theirs = Hub.byId[def.id]
@@ -174,11 +165,7 @@ function Bridge.sync()
     if not Hub then return end
     if Hub.isOpen() then Hub.close() end
     for defId, hubId in pairs(Bridge.registered) do
-        if hubId == "inventory" then
-            if Bridge.savedInventory then Hub.register(Bridge.savedInventory) end
-        else
-            unregister(Hub, hubId)
-        end
+        unregister(Hub, hubId)
         Bridge.registered[defId] = nil
     end
     for interfaceId in pairs(Bridge.takenIds) do
@@ -186,7 +173,9 @@ function Bridge.sync()
         if theirs and not Hub.byId[interfaceId] then Hub.register(theirs) end
         Bridge.takenIds[interfaceId] = nil
     end
-    for _, def in ipairs(UI.tabs) do register(def) end
+    for _, def in ipairs(UI.tabs) do
+        if not UI.hostOf(def) then register(def) end
+    end
     wrapInterface()
     if Hub.reset then Hub.reset() end
 end
@@ -195,16 +184,11 @@ function Bridge.hubTabFor(defId)
     return Bridge.registered[defId]
 end
 
-local function ourHubTab(hubId)
-    if hubId == nil then return false end
-    for _, id in pairs(Bridge.registered) do
-        if id == hubId then return true end
-    end
-    return false
-end
-
 UI.onTabRegistered(function(def)
-    if hub() then register(def) end
+    local Hub = hub()
+    if not Hub then return end
+    if UI.hostOf(def) then dropTile(Hub, def) else register(def) end
+    for _, page in ipairs(UI.pagesOf(def.id)) do dropTile(Hub, page) end
 end)
 
 UI.applyOptions = function()
@@ -217,32 +201,34 @@ function UI.screenCovered()
     return UI.windowOpen ~= nil and UI.windowOpen()
 end
 
-function UI.openTab(tabId)
+function UI.openTab(tabId, args)
+    local host = UI.hostOf(UI.byId[tabId])
+    if host then return UI.openTab(host, { page = tabId }) end
     local Hub = hub()
     local id = Bridge.registered[tabId]
     if UI.viewpointView() and Hub and id then
-        Hub.open(id)
+        Hub.open(id, args)
     elseif UI.openWindow then
-        UI.openWindow(tabId)
+        UI.openWindow(tabId, args)
     end
+end
+
+local function openInventory(player)
+    local inventoryKey = getCore():getKey(KeybindId.TOGGLE_INVENTORY)
+    if UI.viewpointView() then
+        local Hub = hub()
+        if Hub.isOpen() then return Hub.toggle("inventory") end
+        if inventoryKey <= 0 or ViewpointUI.Legacy.tabForKey(inventoryKey, player) == "inventory" then return Hub.open("inventory") end
+    end
+    if inventoryKey > 0 then ISInventoryPage.onKeyPressed(inventoryKey) end
 end
 
 Events.OnKeyPressed.Add(function(key)
     if key == nil or key <= 0 or key ~= UI.options.windowKey then return end
+    if key == getCore():getKey(KeybindId.TOGGLE_INVENTORY) then return end
     local player = UI.player()
     if not player or player:isDead() then return end
     local cell = getCell()
     if cell and cell:getDrag(player:getPlayerNum()) ~= nil then return end
-    if UI.viewpointView() then
-        local Hub = hub()
-        if Hub.isOpen() and ourHubTab(Hub.activeId and Hub.activeId()) then
-            Hub.close()
-            return
-        end
-        local first = UI.visibleTabs(player)[1]
-        local id = first and Bridge.registered[first.id]
-        if id then Hub.open(id) end
-        return
-    end
-    if UI.toggleWindow then UI.toggleWindow() end
+    openInventory(player)
 end)

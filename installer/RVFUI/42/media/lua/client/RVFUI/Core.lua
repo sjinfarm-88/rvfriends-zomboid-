@@ -39,7 +39,10 @@ function UI.registerTab(def)
     end
     UI.byId[def.id] = def
     table.insert(UI.tabs, def)
-    table.sort(UI.tabs, function(a, b) return a.order < b.order end)
+    table.sort(UI.tabs, function(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        return a.id < b.id
+    end)
     for _, fn in ipairs(UI.listeners) do pcall(fn, def) end
     return true
 end
@@ -49,15 +52,37 @@ function UI.onTabRegistered(fn)
     for _, def in ipairs(UI.tabs) do pcall(fn, def) end
 end
 
+UI.defaultHosts = { body = "health", implants = "health" }
+
+local function wantedHost(def)
+    return def.host or UI.defaultHosts[def.id]
+end
+
+function UI.hostOf(def)
+    local host = def and wantedHost(def)
+    local hostDef = host and host ~= def.id and UI.byId[host]
+    if hostDef and not wantedHost(hostDef) then return host end
+    return nil
+end
+
+function UI.isShown(def, player)
+    if not def.isVisible then return true end
+    local ok, v = pcall(def.isVisible, player)
+    return ok and v ~= false
+end
+
 function UI.visibleTabs(player)
     local out = {}
     for _, def in ipairs(UI.tabs) do
-        local show = true
-        if def.isVisible then
-            local ok, v = pcall(def.isVisible, player)
-            show = ok and v ~= false
-        end
-        if show then table.insert(out, def) end
+        if not UI.hostOf(def) and UI.isShown(def, player) then table.insert(out, def) end
+    end
+    return out
+end
+
+function UI.pagesOf(hostId)
+    local out = {}
+    for _, def in ipairs(UI.tabs) do
+        if UI.hostOf(def) == hostId then table.insert(out, def) end
     end
     return out
 end
@@ -100,8 +125,8 @@ function UI.viewpointView()
     return legacy ~= nil and legacy.active == true and ViewpointUI.Hub ~= nil
 end
 
-UI.options = { windowKey = Keyboard.KEY_TAB, takeOverInventoryKey = true, takeOverSkillsKey = true, takeOverHealthKey = true, hudBars = true, hudMoodles = true, hudXP = true, hudWounds = true, hudHotbar = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
-                hotbarAutoHide = false, hotbarWarn = true, hotbarOpacity = 92, textSize = 1, hudOpacity = 100 }
+UI.options = { windowKey = Keyboard.KEY_TAB, takeOverSkillsKey = true, takeOverHealthKey = true, hudMoodles = true, hudXP = true, hudMinimap = true, hudStrip = true, hudAlarm = true,
+                textSize = 1, hudOpacity = 100 }
 UI.onOptionsApplied = {}
 
 local function tick(opts, id)
@@ -115,25 +140,17 @@ local function readOptions()
     if not opts then return end
     local key = opts:getOption("windowKey")
     if key and key.getValue then UI.options.windowKey = key:getValue() end
-    tick(opts, "takeOverInventoryKey")
     tick(opts, "takeOverSkillsKey")
     tick(opts, "takeOverHealthKey")
-    tick(opts, "hudBars")
     tick(opts, "hudMoodles")
     tick(opts, "hudXP")
-    tick(opts, "hudWounds")
-    tick(opts, "hudHotbar")
     tick(opts, "hudMinimap")
     tick(opts, "hudStrip")
     tick(opts, "hudAlarm")
-    tick(opts, "hotbarAutoHide")
-    tick(opts, "hotbarWarn")
     local size = opts:getOption("textSize")
     if size and size.getValue then UI.options.textSize = tonumber(size:getValue()) or 1 end
     local hudOpacity = opts:getOption("hudOpacity")
     if hudOpacity and hudOpacity.getValue then UI.options.hudOpacity = tonumber(hudOpacity:getValue()) or 100 end
-    local opacity = opts:getOption("hotbarOpacity")
-    if opacity and opacity.getValue then UI.options.hotbarOpacity = tonumber(opacity:getValue()) or 92 end
 end
 
 local function applyOptions()
@@ -144,24 +161,17 @@ UI.readOptions = readOptions
 
 if PZAPI and PZAPI.ModOptions then
     local opts = PZAPI.ModOptions:create("RVFUI", "RVF UI")
-    opts:addKeyBind("windowKey", "Open the RVF inventory", Keyboard.KEY_TAB)
+    opts:addKeyBind("windowKey", "Second inventory key: opens the same inventory as the game's inventory key (Viewpoint - Interface's in first and third person)", Keyboard.KEY_TAB)
     local size = opts:addComboBox("textSize", "RVF UI text size (Auto picks larger text on screens 1300 pixels tall or more)")
     for i, name in ipairs({ "Auto (larger on big screens)", "Small", "Medium", "Large" }) do size:addItem(name, i == 1) end
-    opts:addTickBox("takeOverInventoryKey", "Inventory key opens the RVF inventory (first and third person)", true)
     opts:addTickBox("takeOverSkillsKey", "Skills key and the Skills icon open the RVF Skills tab (first and third person; off leaves them to Viewpoint - Interface)", true)
     opts:addTickBox("takeOverHealthKey", "Health key and the Health icon open the RVF Health tab (first and third person; off leaves them to Viewpoint - Interface)", true)
-    opts:addSlider("hudOpacity", "RVF HUD opacity (status, moodles, XP, wounds; each one also has Look on its right-click menu)", 20, 100, 5, 100)
-    opts:addTickBox("hudBars", "RVF status panel (drag to move, right-click for layout and stats)", true)
-    opts:addTickBox("hudMoodles", "RVF moodles (top right: icon, name and level; point at one for what it does; hides the game's column)", true)
-    opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, right-click for settings)", true)
-    opts:addTickBox("hudWounds", "RVF wound outline (shows while a wound needs care; click it for the Health tab)", true)
-    opts:addTickBox("hudHotbar", "RVF hotbar with rounds and fire mode (bottom centre)", true)
-    opts:addTickBox("hotbarAutoHide", "Hotbar hides itself when nothing changes for a few seconds", false)
-    opts:addTickBox("hotbarWarn", "Hotbar slot turns red when its item is nearly broken", true)
-    opts:addSlider("hotbarOpacity", "Hotbar opacity", 30, 100, 5, 92)
-    opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: drag anywhere, corner to resize, wheel to zoom, zombie dots, your nearest notes; right-click for settings)", true)
-    opts:addTickBox("hudStrip", "RVF compass strip (top centre: headings, your route's next turn, your vehicle and nearest notes; right-click for routes and settings)", true)
-    opts:addTickBox("hudAlarm", "RVF zombie warning arcs (first and third person: only what your character can see or hear but the screen does not show)", true)
+    opts:addSlider("hudOpacity", "RVF HUD opacity (moodles, XP feed, minimap and compass)", 20, 100, 5, 100)
+    opts:addTickBox("hudMoodles", "RVF moodles (right edge: icon and level; point at one for its name and what it does; gear or right-click for settings; replaces the game's moodles)", true)
+    opts:addTickBox("hudXP", "RVF XP feed (XP numbers and the skill's level bar; drag to move, gear or right-click for settings)", true)
+    opts:addTickBox("hudMinimap", "RVF minimap (replaces the game's: compass ring that turns with the map, street and town under it, zombie dots; drag to move, corner to resize, wheel to zoom; gear on the ring or right-click for settings)", true)
+    opts:addTickBox("hudStrip", "RVF compass strip (top centre: headings, your route's next turn, your vehicle and nearest notes; right-click for routes, gear for settings)", true)
+    opts:addTickBox("hudAlarm", "RVF zombie warning arcs (first and third person: only what your character can see or hear but the screen does not show; settings in the minimap and compass strip menus)", true)
     opts.apply = function()
         readOptions()
         applyOptions()

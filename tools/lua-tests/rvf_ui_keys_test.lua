@@ -106,6 +106,8 @@ do
 end
 
 ViewpointUI = { Hub = Hub, Legacy = Legacy, UI = { VPScreen = VPScreen } }
+local gameInventory = {}
+ISInventoryPage = { onKeyPressed = function(key) gameInventory[#gameInventory + 1] = key end }
 local player = G.player({ num = 0 })
 function player:isDead() return false end
 G.players[1] = player
@@ -119,10 +121,11 @@ local function ourTab(id, order, extra)
     for k, v in pairs(extra or {}) do def[k] = v end
     UI.registerTab(def)
 end
-ourTab("inventory", 10, { replacesInventory = true })
 ourTab("mapnotes", 30)
 ourTab("skills", 40)
 ourTab("health", 45)
+ourTab("body", 20)
+ourTab("implants", 25)
 G.fire("OnGameStart")
 
 local function count(id)
@@ -134,6 +137,10 @@ end
 G.same(Hub.byId.skills == nil and Hub.byId.health == nil, true, "Interface's own Skills and Health icons leave the rail")
 G.same(count("rvf_skills") .. " " .. count("rvf_health"), "1 1", "ours stand in their place, once each")
 G.same(Hub.byId.rvf_skills.key() .. " " .. Hub.byId.rvf_health.key(), "37 35", "and answer the Skills and Health keys while the screen is open")
+G.same(count("rvf_body") + count("rvf_implants"), 0, "RVF Body's two tabs get no tiles of their own: they are pages inside Health")
+UI.openTab("implants")
+G.same(Hub.activeId(), "rvf_health", "so opening one of them opens Health")
+Hub.close()
 
 G.same(pressWhileClosed(KEYS.skills), true, "the Skills key is taken")
 G.same(Hub.activeId(), "rvf_skills", "and opens our Skills tab")
@@ -156,17 +163,38 @@ G.same(pressWhileClosed(KEYS.info), true, "the Character key is left alone")
 G.same(Hub.activeId(), "character", "and still opens Interface's Character tab")
 Hub.close()
 
+G.same(Hub.byId.inventory.rvfriends, nil, "Interface keeps its own inventory tab")
+G.same(Hub.byId.inventory.key(), KEYS.inventory, "on its own key")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.activeId(), "inventory", "Tab opens our first tab")
+G.same(Hub.activeId(), "inventory", "Tab opens Interface's inventory")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.isOpen(), false, "Tab again closes the screen")
+G.same(Hub.isOpen(), false, "Tab again closes the screen, like the inventory key")
 Hub.open("rvf_mapnotes")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.isOpen(), false, "Tab closes it from any of our tabs")
+G.same(Hub.activeId(), "inventory", "on another tab Tab switches to the inventory, like the inventory key")
 Hub.open("character")
 G.fire("OnKeyPressed", 15)
-G.same(Hub.activeId(), "inventory", "on one of Interface's tabs Tab switches to ours")
+G.same(Hub.activeId(), "inventory", "from Interface's own tabs too")
 Hub.close()
+G.same(#gameInventory, 0, "the game's inventory windows stay shut in first and third person")
+
+local tabForKey = Legacy.tabForKey
+Legacy.tabForKey = function(key) if key == KEYS.inventory then return nil end return tabForKey(key) end
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or gameInventory[1], KEYS.inventory, "with Interface set to the game's inventory windows Tab opens those, like the inventory key")
+Legacy.tabForKey = tabForKey
+gameInventory = {}
+
+Legacy.active = false
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or gameInventory[1], KEYS.inventory, "in isometric view Tab toggles the game's inventory")
+Legacy.active = true
+gameInventory = {}
+
+KEYS.inventory = 15
+G.fire("OnKeyPressed", 15)
+G.same(Hub.isOpen() and 1 or #gameInventory, 0, "with the inventory key also on Tab, Tab is left to the game so it does not toggle twice")
+KEYS.inventory = 23
 
 local wrappedOpen = Hub.open
 modOptions.RVFUI.dict.takeOverHealthKey.value = false
@@ -192,5 +220,6 @@ modOptions.RVFUI.dict.takeOverHealthKey.value = true
 UI.readOptions()
 UI.applyOptions()
 G.same(count("skills") + count("health") .. " " .. count("rvf_skills") + count("rvf_health"), "0 2", "turning both on again takes both over, with no doubles")
+G.same(count("rvf_body") + count("rvf_implants"), 0, "and the body pages still have no tiles after the rail is rebuilt")
 
 G.finish()

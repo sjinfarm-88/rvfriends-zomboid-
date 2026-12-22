@@ -8,6 +8,7 @@ require "RVFUI/Senses"
 require "RVFUI/Route"
 require "RVFUI/RouteMap"
 require "RVFUI/Alarm"
+require "RVFUI/Settings"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -170,7 +171,7 @@ end
 function Panel:wanted(player)
     if not player or player:isDead() then return false end
     if UI.screenCovered and UI.screenCovered() then return false end
-    return Strip.settings.when == "always" or Route.goal ~= nil or Route.arrived ~= nil
+    return Strip.settings.when == "always" or Route.goal ~= nil or Route.arrived ~= nil or UI.Settings.showing("strip")
 end
 
 function Panel:read(player, now)
@@ -198,7 +199,14 @@ function Panel:tick(now)
     end
 end
 
+function Panel:gear()
+    local band = self:sizes()
+    local r = math.floor(band / 2) - 2
+    return { cx = self.width - r - sz(4), cy = band / 2, r = r }
+end
+
 function Panel:prerender()
+    self.gearShown = self:isMouseOver() == true
     Float.updateFade(self, Strip.settings, getTimestampMs())
     self.fontH = Theme.fontHeight(self.rvfFont)
     if not self.moving then self:place() end
@@ -309,6 +317,10 @@ function Panel:render()
     local placed = self:layoutMarks(px, py, heading)
     for i = #placed, 1, -1 do self:drawMark(placed[i], band) end
     if self.line1 then self:drawCard(heading, px, py, band + markRow, card) end
+    if self.gearShown then
+        local g = self:gear()
+        Float.drawGear(self, g, Float.inGear(g, self:getMouseX(), self:getMouseY()))
+    end
 end
 
 function Panel:canMove() return self:getIsVisible() end
@@ -318,30 +330,50 @@ Float.movable(Panel, function(_, x, y)
     Strip.save()
 end, function() return Strip.settings end)
 
+local drag = Panel.onMouseDown
+function Panel:onMouseDown(x, y)
+    if self.gearShown and Float.inGear(self:gear(), x, y) then
+        UI.Settings.open("strip")
+        return true
+    end
+    return drag(self, x, y)
+end
+
 Float.fadeable(Panel)
+
+function Strip.changed(soon)
+    if soon then Float.saveSoon(Strip.save) else Strip.save() end
+    if Strip.panel then Strip.panel.nextRead = 0 end
+end
+local function changeSoon() Strip.changed(true) end
 
 function Strip.fillMenu(menu)
     local s = Strip.settings
+    menu:addOption("Settings...", nil, function() UI.Settings.open("strip") end)
     local player = UI.player()
     if player then Route.fillMenu(menu, player) end
-    local when = menu:getNew(menu)
-    for _, choice in ipairs(Strip.WHEN) do
-        when:addOption(choice[2] .. (s.when == choice[1] and "  (on)" or ""), nil, function() s.when = choice[1]; Strip.save() end)
-    end
-    menu:addSubMenu(menu:addOption("Show the compass"), when)
-    menu:addOption(Float.toggleLabel(s.notes, "Nearest map notes on the compass"), nil, function() s.notes = not s.notes; Strip.save() end)
-    if UI.options.hudAlarm then
-        local alarm = menu:getNew(menu)
-        UI.Alarm.fillMenu(alarm)
-        menu:addSubMenu(menu:addOption("Zombie warning arcs"), alarm)
-    end
-    Float.lookMenu(menu, s, Strip.save)
-    Float.lockOption(menu, s, Strip.save)
+    if UI.options.hudAlarm then UI.Alarm.addMenuOption(menu) end
+    Float.lockOption(menu, s, Strip.changed)
     menu:addOption("Reset position", nil, function()
         s.x, s.y = -1, -1
-        Strip.save()
+        Strip.changed()
     end)
 end
+
+Strip.PAGE = { id = "strip", title = "Compass strip", order = 40, resetLabel = "Reset the compass strip",
+    note = "The strip shows while this page is open.", why = "The RVF compass strip is off in Mod Options.",
+    enabled = function() return Strip.panel ~= nil end,
+    reset = function() Strip.settings = Strip.defaults(); Strip.changed() end, sections = {
+    { title = "Compass", rows = {
+        { kind = "choice", label = "Show", tip = "Set a route from the right-click menu on the world map, the minimap or this strip.",
+            choices = Strip.WHEN, get = function() return Strip.settings.when end, set = function(v) Strip.settings.when = v; changeSoon() end },
+        { kind = "tick", label = "Nearest map notes", tip = "Up to " .. NOTE_COUNT .. " of your notes within " .. NOTE_RANGE .. " m, with how far they are.",
+            get = function() return Strip.settings.notes == true end, set = function(v) Strip.settings.notes = v; changeSoon() end },
+    } },
+    { title = "Look", rows = Float.lookRows(function() return Strip.settings end, changeSoon,
+        "Fades to a third after 8 seconds with no new turn or note. Pointing at it brings it back.") },
+} }
+UI.Settings.addPage(Strip.PAGE)
 
 function Panel:onRightMouseUp()
     local menu = ISContextMenu.get(self.pn, getMouseX(), getMouseY())
