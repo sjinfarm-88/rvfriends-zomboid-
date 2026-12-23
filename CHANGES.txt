@@ -1,3 +1,8 @@
+2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF UI draws its panels with its own pictures and shortens long names by itself, so ZombieBuddy is the only other mod it needs. NeatUI Framework stays on the list for the NeatUI mods
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.38  RVF UI 1.17.0: the Skills page in the new look: all skills on one screen, and what every level brings
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Skills: every skill is a tile with a block for each level, the time to the next one, and its level. The chosen skill shows what each level brings: what you can make, what gets better, which recipes you learn by yourself, which need a recipe from a magazine or book first, and which need another skill too

@@ -1309,6 +1309,12 @@ do
 end
 
 local Th = RVFUI.Theme
+G.same(Th.fit("Carpentry", 63) .. "|" .. Th.fit("Carpentry and more", 98) .. "|" .. Th.fit("Carpentry", 20), "Carpentry|Carpentry a...|", "a long name is shortened to what fits, a short one stays whole")
+for _, name in ipairs({ "window", "title", "inner" }) do
+    local f = io.open("mods/Interface/RVFUI/42/" .. Th.tex[name], "rb")
+    G.same(f ~= nil, true, "the " .. name .. " picture is our own")
+    if f then f:close() end
+end
 G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
 local core1080 = getCore
 getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end, getKey = function() return 23 end } end
