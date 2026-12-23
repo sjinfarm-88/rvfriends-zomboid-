@@ -123,7 +123,7 @@ function Page:renderConvoy(P)
     local mx, my, myName = self:me()
     local list = self.list
     self:text(C.Text('ConvoyTitle', 'CONVOY'), 14, 10, P.accent, UIFont.Medium)
-    self:textRight(string.format(C.Text('ConvoyOnline', '%d on the net'), #list), self.width - 14, 14, P.muted)
+    self:textRight(C.Text('ConvoyOnline', #list .. ' on the net', #list), self.width - 14, 14, P.muted)
 
     local cx, cy, radius = 150, 220, 125
     local far = 250
@@ -188,7 +188,7 @@ local COLUMNS = {
 function Page:renderCrew(P)
     self:text(C.Text('CrewTitle', 'CREW BOARD'), 14, 10, P.accent, UIFont.Medium)
     local list = self.list
-    self:textRight(string.format(C.Text('CrewCount', '%d survivors'), #list), self.width - 14, 14, P.muted)
+    self:textRight(C.Text('CrewCount', #list .. ' survivors', #list), self.width - 14, 14, P.muted)
     local x, y, w = 10, 44, self.width - 20
     self:box(x, y, w, 22, P.rowHeader)
     for _, col in ipairs(COLUMNS) do
@@ -207,7 +207,7 @@ function Page:renderCrew(P)
         for k = 3, #COLUMNS do self:textRight(values[k - 2], x + COLUMNS[k].x + 30, y + 4, P.text) end
         if not e.online and e.seen then
             local ago = hoursNow - e.seen
-            local s = ago < 24 and string.format(C.Text('SeenHours', '%dh ago'), math.floor(ago)) or string.format(C.Text('SeenDays', '%dd ago'), math.floor(ago / 24))
+            local s = ago < 24 and C.Text('SeenHours', math.floor(ago) .. 'h ago', math.floor(ago)) or C.Text('SeenDays', math.floor(ago / 24) .. 'd ago', math.floor(ago / 24))
             self:textRight(s, x + w - 6, y + 4, P.muted)
         end
         y = y + 26

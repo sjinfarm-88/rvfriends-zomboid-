@@ -1,14 +1,40 @@
-2026.12.23.18  RVF Body Model 0.8.0: our own player body, finished
+2026.12.23.26  RVF Body Model 0.8.0: our own player body, finished
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
   - The bodies stand like real people: level shoulders, a real neck and an upright head, checked against a body survey of 6,068 adults and published posture studies
   - A player gets one by picking a body in RVF Body. The world setting "New body for everyone" gives everyone else the Average man or woman; it starts off. Picking "Game body" always keeps the game's
   - Clothes, armour, hair, beards, hats, glasses and jewellery are fitted to each body while the game loads them, without holding up the game and without opening their seams; a world setting turns this off
+  - Each finger of a glove or gauntlet follows its own finger, and long robes stay shut down the middle
   - Sleeves and elbow pads bend with our arm at the elbow. Bags carried in the hand stay as the game draws them, and parts held in the hand stay in the grip
   - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
 
+2026.12.23.20  RVF Body 1.11.0: the whole elven armour set in the leaf fan design
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - The shoulders, neck guard, arm guards, gauntlets, thigh plates, shin guards and boots now match the breastplate: fanned blades with rolled gold edges, laurel stems and tooled leather
+  - One helm for each kind of elf: a swept crest for high elves, leaf wings for wood elves and a smooth crown for dark elves
+  - The battle robe, the mail and the elven cloak have new cloth: woven borders, embroidery, finer rings, and a lily in a laurel arch on the back of the cloak
+  - Every piece comes in all three colour sets (bronze and burgundy, green bronze and forest green, dark steel and violet) with new icons
+  - Boots, gauntlets and arm guards show through each other and through trousers much less while you move
+  - Protection, weight and recipes are unchanged, and armour you already have gets the new look
+
+2026.12.23.19  RVF Log Fixes 1.3.1: roof generators while a world loads
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: a Mobile Living roof generator that was running when you saved could hit an error each tick while its vehicle was still loading
+
+2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
+  - Right-click > Open body and implants opens the Body page in Health; without RVF UI it opens its own window as before
+  - The two pages no longer repeat their title under Health's page strip
+  - Fixed: raising the elven cloak's hood over a hoodie without a hood option (Spongie's open jackets) stopped with an error
+  - Fixed: the minute-by-minute body work (implants, blood, organs) and the overload moodle asked for a Lua command the game does not have, which would stop them
+  - Elven cloak: no more gap behind the neck with the hood up, the cape over shoulder plates hangs closer to the back, and a breastplate alone keeps the full cloak over your shoulders
+  - Fixed: the chance of an operation or a clean cut read "70$s%" instead of "70%"
+  - Zombie implants: a tip says who may carry one, bodies the game places itself (such as patients in a hospital) can carry one too, and cutting stops when someone else has just taken the part
+  - The game log now names the cause of each blackout and concussion, and the mod's settings at the start
+  - RVF PDA 1.0.3: the Convoy and Crew pages no longer fill the log with warnings
 2026.12.23.17  RVF Compat 1.3.1: Viewpoint Visual Fixes loads again
   - Fixed: Viewpoint Visual Fixes did not load when the game started, and worlds made then were saved without it. RVF Compat now puts it back at its place on the mod list before the game loads the mods
   - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
