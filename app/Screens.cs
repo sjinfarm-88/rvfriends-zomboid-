@@ -9,13 +9,14 @@ namespace RVFriends;
 enum StartStage { Checking, Opening, LoadingMods, Joining, InTheWorld }
 
 // Everything the Home page can show.
-sealed class Screens
+sealed partial class Screens
 {
     readonly Flow flow;
     readonly Shell shell;
     string shown = "";
     StartStage stage;
     int modsLoaded;
+    bool hosting;
 
     public Screens(Flow flow, Shell shell) => (this.flow, this.shell) = (flow, shell);
 
@@ -208,7 +209,7 @@ sealed class Screens
 
     UIElement PlayButtons()
     {
-        if (flow.IsHost) return Ui.Actions(Ui.Main("_Play or host", () => flow.Play(false)), Ui.Soft("Opens your hosting tools, which start the game ready for hosting."));
+        if (flow.IsHost) return Ui.Actions(Ui.Main("_Play or host", () => flow.Play(false)), Ui.Plain("_Checks and last game", () => shell.GoTo(RVFriends.Page.Hosting)));
         return Ui.Actions(Ui.Main("_Play and join", () => flow.Play(true)), Ui.Plain("_Just open the game", () => flow.Play(false)));
     }
 
@@ -231,12 +232,14 @@ sealed class Screens
         return minutes < 2 ? "a moment ago" : minutes < 60 ? $"{minutes} minutes ago" : "at " + when.ToString("HH:mm");
     }
 
-    public void Starting(bool join, StartStage now, int loaded)
+    public void Starting(bool join, StartStage now, int loaded, HostStart host = null)
     {
-        (stage, modsLoaded) = (now, loaded);
-        var screen = new Screen { Title = "Starting the game" };
-        screen.Scene = () => new Scene(Mood.Driving, "On the way", "to Trevor's server", StagePercent);
-        const string whileLoading = "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
+        (stage, modsLoaded, hosting) = (now, loaded, host != null);
+        var screen = new Screen { Title = "Starting the game", AsksForSomething = hosting };
+        screen.Scene = () => new Scene(Mood.Driving, "On the way", hosting ? "ready for hosting" : "to Trevor's server", StagePercent);
+        var whileLoading = hosting ? "The game can look frozen while it loads, so give it time. Your server loads the mods' Java parts too, because you started the game here."
+            : "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
+        var inTheWorld = host?.GetsReport == true ? "You can close this window. When you quit the game, its report is on the Hosting page." : "You can close this window. Open it again before the next time you play.";
         screen.Body = () =>
         {
             var heading = Ui.Heading(StageTitle).Announced();
@@ -245,27 +248,28 @@ sealed class Screens
             var stuck = Ui.Small("It's st_uck", () => shell.Open(RVFriends.Page.Help));
             screen.Refresh = () =>
             {
-                about.Text = stage == StartStage.InTheWorld ? "You can close this window. Open it again before the next time you play." : whileLoading;
+                about.Text = stage == StartStage.InTheWorld ? inTheWorld : whileLoading;
                 stuck.Visibility = stage == StartStage.InTheWorld ? Visibility.Collapsed : Visibility.Visible;
                 if (heading.Text != StageTitle) { heading.Text = StageTitle; Ui.SayAloud(heading); }
                 steps.Child = Ui.Stack(6, StageRows().ToArray());
-                shell.Scene?.Update("On the way", "to Trevor's server", StagePercent);
+                shell.Scene?.Update("On the way", hosting ? "ready for hosting" : "to Trevor's server", StagePercent);
             };
             screen.Refresh();
             return Ui.Stack(16, heading, about,
-                join ? Ui.Columns(2, steps, JoinSteps()) : steps,
+                hosting ? Ui.Columns(2, steps, HostSteps()) : join ? Ui.Columns(2, steps, JoinSteps()) : steps,
+                hosting ? HostNotes(host) : null,
                 Ui.Actions(stuck, Ui.Small("_Back", Ready)));
         };
         Show("start", screen);
     }
 
     double StagePercent => stage switch { StartStage.Checking => 5, StartStage.Opening => 15, StartStage.LoadingMods => 20 + 40.0 * Math.Min(1, modsLoaded / (double)Math.Max(1, ModCount)), StartStage.Joining => 72, _ => 86 };
-    string StageTitle => stage == StartStage.InTheWorld ? "You're in. Have fun!" : "Joining takes a while the first time";
+    string StageTitle => stage == StartStage.InTheWorld ? "You're in. Have fun!" : hosting ? "Starting the game, ready for hosting" : "Joining takes a while the first time";
 
     IEnumerable<UIElement> StageRows()
     {
         var loading = stage == StartStage.LoadingMods && modsLoaded > 0 ? $"Loading mods: {Math.Min(modsLoaded, ModCount)} of {ModCount}" : $"Loading {ModCount} mods";
-        string[] names = { "Checking for changes", "Opening the game", loading, "Main menu, then the server and the world", "In the world" };
+        string[] names = { "Checking for changes", "Opening the game", loading, hosting ? "Main menu, then your server and the world" : "Main menu, then the server and the world", "In the world" };
         return names.Select((name, i) => i < (int)stage || stage == StartStage.InTheWorld
             ? Ui.Point(Mark.DotDone, name).NamedAs(name + ", done")
             : i == (int)stage ? Ui.Point(Mark.DotNow, name, strong: true).NamedAs(name + ", now") : Ui.Point(Mark.Dot, name, colour: "Muted").NamedAs(name + ", waiting"));
@@ -364,7 +368,7 @@ sealed class Screens
     {
         var run = flow.Run;
         run.Notes.Clear();
-        Demo.IsHost = name is "hosthome" or "hosting";
+        Demo.IsHost = name.StartsWith("host");
         switch (name)
         {
             case "hosthome": Ready(); break;
@@ -402,6 +406,7 @@ sealed class Screens
             case "problem": Problem("Something went wrong", "A game file is missing (ProjectZomboid64.json). In Steam, right-click Project Zomboid, then Properties, Installed Files, Verify.", Ready); break;
             case "askundo": AskToUndo(); break;
             case "undone": UndoDone(); break;
+            case "hosting" or "hostfine" or "hostlooking" or "hostchecks" or "hostopen" or "hostmore" or "hoststart" or "hosttests" or "hoststeam" or "hostloader": ShowHostDemo(name); break;
             default:
                 Ready();
                 shell.Open((Page)Enum.Parse(typeof(Page), name, true));

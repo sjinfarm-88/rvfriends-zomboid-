@@ -55,6 +55,14 @@ static class Steam
 
     public static bool IsGameRunning => Process.GetProcessesByName("ProjectZomboid64").Length + Process.GetProcessesByName("ProjectZomboid32").Length > 0;
 
+    public static bool Open()
+    {
+        var program = Folder == null ? "" : Path.Combine(Folder, "steam.exe");
+        if (!File.Exists(program)) return false;
+        try { Process.Start(new ProcessStartInfo(program) { UseShellExecute = false, WorkingDirectory = Folder })?.Dispose(); return true; }
+        catch (System.ComponentModel.Win32Exception e) { Files.Log("host: Steam couldn't be opened: " + e.Message); return false; }
+    }
+
     public static void StartGame(string joinAddress) =>
         Process.Start(joinAddress == null ? $"steam://rungameid/{Places.GameId}" : $"steam://run/{Places.GameId}//{Uri.EscapeDataString("+connect " + joinAddress)}/");
 }

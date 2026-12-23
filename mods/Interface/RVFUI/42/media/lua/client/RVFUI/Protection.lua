@@ -244,7 +244,7 @@ function Protection.burden(player)
     return { swing = swing, sight = player:getWornItemsVisionMultiplier(), hearing = player:getWornItemsHearingMultiplier(), discomfort = player:getClothingDiscomfortModifier() }
 end
 
-local function carriedClothing(player)
+function Protection.carriedClothing(player)
     local out, containers = {}, ISInventoryPaneContextMenu.getContainers(player)
     for c = 0, containers:size() - 1 do
         local container = containers:get(c)
@@ -259,14 +259,19 @@ local function carriedClothing(player)
     return out
 end
 
--- What a hit on each part would be stopped with this put on, after what the game takes off for it
-local function wearing(player, d, item)
-    local worn, threat, location = player:getWornItems(), d.threat, item:getBodyLocation()
-    local group, off, sum = worn:getBodyLocationGroup(), {}, {}
+-- What the game takes off when this is put on
+function Protection.comesOff(player, item)
+    local worn, location, off = player:getWornItems(), item:getBodyLocation(), {}
+    local group = worn:getBodyLocationGroup()
     for k = 0, worn:size() - 1 do
         local w = worn:get(k)
         if w:getLocation() == location or group:isExclusive(location, w:getLocation()) then off[w:getItem()] = true end
     end
+    return off
+end
+
+local function wearing(player, d, item)
+    local threat, off, sum = d.threat, Protection.comesOff(player, item), {}
     for i = 0, PARTS - 1 do
         sum[i] = 0
         for _, it in ipairs(d.parts[i].items) do if not off[it.item] then sum[i] = sum[i] + it.value end end
@@ -283,7 +288,7 @@ local BETTER_BY, SEARCH_MS = 0.03, 2000
 function Protection.better(player, d)
     local odds, best = d.front or Protection.personOdds(), {}
     local now = Protection.weighted(odds, d.parts)
-    for _, c in ipairs(carriedClothing(player)) do
+    for _, c in ipairs(Protection.carriedClothing(player)) do
         local sum, total = wearing(player, d, c.item), 0
         for i = 0, PARTS - 1 do
             sum[i] = Protection.stopChance(sum[i])

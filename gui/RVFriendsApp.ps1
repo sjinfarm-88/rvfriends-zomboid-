@@ -1,7 +1,7 @@
 # RV Friends app
 # Line 1 is read by pattern: Update.ps1 and this app take a downloaded app file only when it begins so.
 # Plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
-param([switch]$Background, [switch]$Undo, [switch]$Continue, [string]$Demo = '', [string]$Shot = '', [string]$Theme = '', [string]$AutoTest = '', [string]$TestRunner = '')
+param([switch]$Background, [switch]$Undo, [switch]$Continue, [string]$Demo = '', [string]$Shot = '', [string]$Theme = '', [string]$AutoTest = '', [string]$TestRunner = '', [string]$HostTask = '')
 
 $ErrorActionPreference = 'Stop'
 $REPO    = 'sjinfarm-88/rvfriends-zomboid-'
@@ -616,9 +616,9 @@ function New-TestsStart($gameDir, $readerOption) {
     }
     return $start
 }
-function New-DeskOnlyStart($gameDir) {
+function New-DeskOnlyStart($gameDir, $deskDir) {
     $sessionName = (Get-Date).ToString('yyyyMMdd-HHmmss')
-    return @{ Session = $sessionName; TestsDir = ''; LogsDir = [IO.Path]::Combine($S.DeskDir, 'games', $sessionName); GameDir = "$gameDir"; Running = @(); LeftOut = @(); GameOptions = @(); ServerOptions = @() }
+    return @{ Session = $sessionName; TestsDir = ''; LogsDir = [IO.Path]::Combine($deskDir, 'games', $sessionName); GameDir = "$gameDir"; Running = @(); LeftOut = @(); GameOptions = @(); ServerOptions = @() }
 }
 # Runs through cmd.exe /s /c: output into the step's log, no keyboard (a pause or a question returns at once).
 # Safe between quotes: Read-TestFile refuses ", % and a trailing backslash in paths and arguments.
@@ -965,6 +965,199 @@ function Invoke-TestRunner($planFile) {
     }
 }
 
+# PowerShell's own PSExecutionPolicyPreference is taken out: whatever the program starts would inherit it.
+# Answers process number and start time: together they name one process for good, a number alone is reused.
+function Start-Program($exePath, $inFolder, $extraVars, $startLine) {
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $exePath
+    if ($startLine) { $startInfo.Arguments = $startLine }
+    $startInfo.WorkingDirectory = $inFolder
+    $startInfo.UseShellExecute = $false
+    if ($startInfo.EnvironmentVariables.ContainsKey('PSExecutionPolicyPreference')) { $startInfo.EnvironmentVariables.Remove('PSExecutionPolicyPreference') }
+    if ($extraVars) { foreach ($extraName in @($extraVars.Keys)) { $startInfo.EnvironmentVariables[$extraName] = "$($extraVars[$extraName])" } }
+    $started = [Diagnostics.Process]::Start($startInfo)
+    $run = @{ Id = 0; StartTime = (Get-Date) }
+    try { $run.Id = [int]$started.Id; $run.StartTime = $started.StartTime } catch {}
+    try { $started.Dispose() } catch {}
+    return $run
+}
+function Test-HostAgentFile($path) {
+    try { return [bool]((Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $HOST_AGENT_SHA256)) } catch { return $false }
+}
+# A Java handed an add-on it can't load doesn't start, and the game with it: so the option is tried out first.
+function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $javaExe
+    $startInfo.Arguments = '"' + $readerOption + '" -version'
+    $startInfo.WorkingDirectory = $inFolder
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($notForJava in 'PSExecutionPolicyPreference', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS') {
+        if ($startInfo.EnvironmentVariables.ContainsKey($notForJava)) { $startInfo.EnvironmentVariables.Remove($notForJava) }
+    }
+    $tryProc = [Diagnostics.Process]::Start($startInfo)
+    try {
+        # Both outputs are read while it runs: a program whose output nobody reads can stop on a full pipe.
+        $outTask = $tryProc.StandardOutput.ReadToEndAsync(); $errTask = $tryProc.StandardError.ReadToEndAsync()
+        if (-not $tryProc.WaitForExit($HOST_AGENT_TRY_SEC * 1000)) {
+            try { $tryProc.Kill() } catch {}
+            return "the game's Java did not answer within $HOST_AGENT_TRY_SEC seconds"
+        }
+        $said = ''
+        try { if ($errTask.Wait(3000) -and $outTask.Wait(3000)) { $said = (("" + $errTask.Result + ' ' + $outTask.Result) -replace '\s+', ' ').Trim() } } catch {}
+        if ($tryProc.ExitCode -ne 0) {
+            if ($said.Length -gt 400) { $said = $said.Substring(0, 400) + '...' }
+            return "the game's Java would not start with it (code $($tryProc.ExitCode)): $said"
+        }
+        return ''
+    } finally { try { $tryProc.Dispose() } catch {} }
+}
+# The jar is used only when it is ours byte for byte, and from this app's own folder, not app\: a running
+# game keeps the file open, and an update must still be able to replace app\.
+function Get-HostAgentOption($gameDir) {
+    try {
+        $jarHome = Join-Path $base $HOST_AGENT_FILE
+        if (-not (Test-HostAgentFile $jarHome)) {
+            $jarNew = Join-Path $app ('gui\' + $HOST_AGENT_FILE)
+            if (-not (Test-HostAgentFile $jarNew)) { throw "its file ($HOST_AGENT_FILE) is missing from this app's folder, or is not the one this version of the app expects" }
+            Copy-Item -LiteralPath $jarNew -Destination $jarHome -Force
+            if (-not (Test-HostAgentFile $jarHome)) { throw "its file ($HOST_AGENT_FILE) could not be copied into this app's folder" }
+        }
+        $javaExe = Join-Path $gameDir 'jre64\bin\java.exe'
+        if (-not (Test-Path -LiteralPath $javaExe)) { throw "the game's own Java was not found ($javaExe)" }
+        $readerOption = '-javaagent:' + $jarHome
+        # The same ANSI rule as for a test's options: a folder name that doesn't survive gives Java a missing file.
+        $pcLetters = [Text.Encoding]::Default
+        if ($readerOption.Contains('"') -or $pcLetters.GetString($pcLetters.GetBytes($readerOption)) -cne $readerOption) { throw "the name of this app's folder has letters that the game's starter can't pass on to Java ($jarHome)" }
+        $startTrouble = Test-HostAgentStart $javaExe $gameDir $readerOption
+        if ($startTrouble) { throw $startTrouble }
+        return @{ Option = $readerOption; Why = '' }
+    } catch { return @{ Option = ''; Why = "$($_.Exception.Message)" } }
+}
+# ProjectZomboid64.exe gives what stands before a lone "--" on its start line to Java, after the options from
+# ProjectZomboid64.json (the starter's code, 42.22.2; the game's wiki says the same under "Startup parameters").
+function Start-GameForHosting($gameDir, $button, $deskDir, $skipped) {
+    $result = @{ ReaderWhy = ''; TestsStart = $null; Problem = ''; Details = @() }
+    $reader = Get-HostAgentOption $gameDir
+    $readerOption = $reader.Option
+    $result.ReaderWhy = $reader.Why
+    $testsStart = $null
+    try { $testsStart = New-TestsStart $gameDir $readerOption }
+    catch {
+        $testsStart = $null
+        Write-AppLog ("tests: left out of this start, because they could not be made ready: " + $_.Exception.Message)
+        $result.Details += "${button}: the tests were left out of this start: " + $_.Exception.Message
+    }
+    if ($deskDir) {
+        if (-not $testsStart) { $testsStart = New-DeskOnlyStart $gameDir $deskDir }
+        $testsStart.DeskDir = $deskDir
+        if ($null -ne $skipped) { try { Save-DeskSkipped $deskDir $skipped } catch { Write-AppLog "desk: the mods skipped at this start could not be noted: $($_.Exception.Message)" } }
+    }
+    $javaWords = @()
+    if ($readerOption) { $javaWords += ('"' + $readerOption + '"') }
+    if ($testsStart) { foreach ($testOption in @($testsStart.GameOptions)) { $javaWords += ('"' + $testOption + '"') } }
+    $startLine = $(if ($javaWords.Count -gt 0) { ($javaWords -join ' ') + ' --' } else { '' })
+    $serverOptions = $HOST_JAVA_OPTIONS
+    if ($testsStart -and @($testsStart.ServerOptions).Count -gt 0) { $serverOptions += ' ' + (Get-ServerOptionsText $testsStart.ServerOptions) }
+    $gameRun = $null
+    try { $gameRun = Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir @{ 'JDK_JAVA_OPTIONS' = $serverOptions } $startLine }
+    catch {
+        $result.Problem = "$($_.Exception.Message)"
+        $result.Details += "${button}: couldn't start the game: " + $result.Problem
+        return $result
+    }
+    Write-AppLog "host: started the game for hosting from $gameDir"
+    if ($readerOption) { Write-AppLog "host: the game got the reader for its server's error messages (its start line: $startLine)" }
+    else {
+        Write-AppLog "host: the game was started WITHOUT the reader for its server's error messages: $($reader.Why)"
+        $result.Details += "${button}: the reader for the server's error messages was left out: " + $reader.Why
+    }
+    if ($testsStart) { $result.Details += @(Start-HostTests $testsStart $gameRun $button) }
+    $result.TestsStart = $testsStart
+    return $result
+}
+# Answers the lines for the details.
+function Start-HostTests($testsStart, $gameRun, $button) {
+    $testsStart.HelperTrouble = ''
+    $helperId = 0
+    try { $helperId = Start-TestsRunner $testsStart $gameRun $button }
+    catch {
+        $testsStart.HelperTrouble = "$($_.Exception.Message)"
+        "${button}: the helper that runs the tests beside the game could not be started: " + $testsStart.HelperTrouble
+    }
+    $withGame = (@($testsStart.Running | ForEach-Object { $_.Id }) -join ', ')
+    Write-AppLog ("tests: session $($testsStart.Session), started with the game: " + $(if ($withGame) { $withGame } else { 'none' }) + $(if ($testsStart.DeskDir) { ', and the host desk' } else { '' }) +
+        $(if ($testsStart.HelperTrouble) { '; their helper could NOT be started: ' + $testsStart.HelperTrouble } elseif ($helperId) { "; their helper is process $helperId" } else { '' }))
+    foreach ($one in @($testsStart.LeftOut)) {
+        Write-AppLog "tests: $($one.Id) was left out of this start: $($one.Left)"
+        "${button}: the test ""$($one.Title)"" was left out of this start: $($one.Left)"
+    }
+}
+function New-DeskRequest($gameDir, $deskDir, $settings) {
+    return @{ ZomboidDir = (Join-Path $env:USERPROFILE 'Zomboid'); GameDir = "$gameDir"; ServerFile = (Join-Path $env:USERPROFILE $HOST_SERVER_FILE); ReviewDir = $settings.ReviewDir; DeskDir = $deskDir
+              HookRules = (Join-Path $app 'tools\hook-rules.json'); ModsDir = (Join-Path $app 'mods') }
+}
+
+# ---- one hosting job without a window (-HostTask): RVFriends.exe writes the request and reads the answer
+function ConvertTo-TaskRows($rows) { return , @($rows | ForEach-Object { [ordered]@{ place = "$($_.Place)"; glyph = "$($_.Glyph)"; text = "$($_.Text)"; more = "$($_.Sub)" } }) }
+function Get-TaskDeskDir { if ($deskLoaded) { return (Get-DeskDir $base) }; return '' }
+function Get-TaskLook($request) {
+    $answer = [ordered]@{ has_desk = $false; has_tests = [bool](Get-TestsDir); asks_first = [bool](Load-TestAnswers).ask; last_game = $null; tests = @() }
+    $answer.tests = @(Get-Tests $request.game_dir '00000000-000000' ([bool]$request.game_dir) | ForEach-Object {
+        [ordered]@{ id = $_.Id; sha256 = $_.Sha; title = $_.Title; what = $_.What; from = $_.From; state = $_.State; until = $_.UntilText
+                    sessions_to_go = $(if ($_.Sessions -gt 0) { [int]$_.Sessions - [int]$_.Counted } else { 0 }); changes_the_game = [bool]($_.ChangesGame -or $_.ChangesServer) } })
+    $deskDir = Get-TaskDeskDir
+    if (-not $deskDir) { return $answer }
+    $answer.has_desk = $true
+    $answer.desk_folder = $deskDir
+    $last = Get-DeskLastReport $deskDir
+    if ($last) {
+        $report = $last.Report
+        $answer.last_game = [ordered]@{ started = (Get-DeskTimeText $report.started); game_seconds = [int]$report.game_seconds; world_after_seconds = [int]$report.world_after_seconds; world_seconds = [int]$report.world_seconds
+            kept_logs = "$($report.kept_logs)"; file = $last.File; rows = (ConvertTo-TaskRows (Get-DeskGameRows $report)); copy_text = ((Get-DeskReportText $report $last.File) -join "`r`n") }
+    }
+    return $answer
+}
+function Get-TaskChecks($request) {
+    $deskDir = Get-TaskDeskDir
+    if (-not $deskDir) { throw 'the host desk is not set up on this PC' }
+    $checks = Get-DeskChecks (New-DeskRequest $request.game_dir $deskDir (Read-DeskSettings $deskDir))
+    return [ordered]@{ at = $checks.CheckedAt; rows = (ConvertTo-TaskRows $checks.Rows); skipped = @($checks.Skipped); copy_text = (Get-DeskChecksText $checks) }
+}
+function Start-TaskGame($request) {
+    if (Test-GameRunning) { return [ordered]@{ problem = 'Project Zomboid is already open.' } }
+    $started = Start-GameForHosting $request.game_dir "$($request.button)" (Get-TaskDeskDir) $(if ($request.checked) { @($request.skipped) } else { $null })
+    foreach ($line in @($started.Details)) { Write-AppLog "host: $line" }
+    $tests = $started.TestsStart
+    return [ordered]@{ problem = $started.Problem; reader_trouble = $started.ReaderWhy; gets_report = [bool]($tests -and $tests.DeskDir); helper_trouble = $(if ($tests) { "$($tests.HelperTrouble)" } else { '' })
+        running = @($(if ($tests) { $tests.Running | ForEach-Object { $_.Title } })); left_out = @($(if ($tests) { $tests.LeftOut | ForEach-Object { $_.Title } })) }
+}
+function Invoke-HostTask($requestFile) {
+    $request = [IO.File]::ReadAllText($requestFile) | ConvertFrom-Json
+    try {
+        $answer = switch ("$($request.task)") {
+            'look' { Get-TaskLook $request }
+            'checks' { Get-TaskChecks $request }
+            'start' { Start-TaskGame $request }
+            'answer' {
+                foreach ($one in @($request.tests)) {
+                    Set-TestAnswer $one.id $one.sha256 ([bool]$request.yes)
+                    Write-AppLog ("tests: $($one.id) was switched " + $(if ($request.yes) { 'on' } else { 'off' }) + ' in the app')
+                }
+                @{ done = $true }
+            }
+            'ask-first' { $answers = Load-TestAnswers; $answers.ask = [bool]$request.ask; Save-TestAnswers $answers; @{ done = $true } }
+            default { throw "this version of the app does not know the job '$($request.task)'" }
+        }
+    } catch {
+        Write-AppLog "host: the job '$($request.task)' failed: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+        $answer = @{ trouble = "$($_.Exception.Message)" }
+    }
+    Write-JsonFile $request.answer $answer
+}
+
 # ---- the host desk (host PC only): its own file beside this one, so that a change to it can't break a friend's app.
 # The copy here comes from the same download as the app file that runs, so the two always fit (docs\MAINTAINING.md).
 function Update-DeskFile {
@@ -986,7 +1179,7 @@ function Update-DeskFile {
 $deskFile = Join-Path $PSScriptRoot $DESK_FILE_NAME
 $deskLoaded = $false
 if (-not $Background -and ($isPreview -or (Test-HostPc))) {
-    if (-not $isPreview -and -not $TestRunner -and (Test-AtHome)) { [void](Update-DeskFile) }
+    if (-not $isPreview -and -not $TestRunner -and -not $HostTask -and (Test-AtHome)) { [void](Update-DeskFile) }
     try { if (Test-Path -LiteralPath $deskFile) { . $deskFile; $deskLoaded = $true } }
     catch { Write-AppLog "desk: its file could not be loaded: $($_.Exception.Message)" }
 }
@@ -1031,6 +1224,8 @@ if ($TestRunner) {
     catch { Write-AppLog ("tests: the helper for a session's tests stopped: " + $_.Exception.Message + " (line " + $_.InvocationInfo.ScriptLineNumber + ")") }
     exit 0
 }
+
+if ($HostTask) { Invoke-HostTask $HostTask; exit 0 }
 
 # ---- the window
 if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
@@ -1877,22 +2072,6 @@ function Get-GameDirNow {
     }
     return (Get-GameFolder (Get-SteamPath))
 }
-# PowerShell's own PSExecutionPolicyPreference is taken out: whatever the program starts would inherit it.
-# Answers process number and start time: together they name one process for good, a number alone is reused.
-function Start-Program($exePath, $inFolder, $extraVars, $startLine) {
-    $startInfo = New-Object Diagnostics.ProcessStartInfo
-    $startInfo.FileName = $exePath
-    if ($startLine) { $startInfo.Arguments = $startLine }
-    $startInfo.WorkingDirectory = $inFolder
-    $startInfo.UseShellExecute = $false
-    if ($startInfo.EnvironmentVariables.ContainsKey('PSExecutionPolicyPreference')) { $startInfo.EnvironmentVariables.Remove('PSExecutionPolicyPreference') }
-    if ($extraVars) { foreach ($extraName in @($extraVars.Keys)) { $startInfo.EnvironmentVariables[$extraName] = "$($extraVars[$extraName])" } }
-    $started = [Diagnostics.Process]::Start($startInfo)
-    $run = @{ Id = 0; StartTime = (Get-Date) }
-    try { $run.Id = [int]$started.Id; $run.StartTime = $started.StartTime } catch {}
-    try { $started.Dispose() } catch {}
-    return $run
-}
 # HKCU ...\Valve\Steam\ActiveProcess: pid = Steam's own process, ActiveUser = logged-in account (0 = nobody).
 # A Steam that was closed by force leaves both behind, so that pid must be a steam process running now.
 function Get-SteamState {
@@ -2041,108 +2220,17 @@ function Do-HostAnyway {
     Write-AppLog 'host: starting on the word of the person at the PC that Steam is ready'
     Start-HostGame
 }
-function Test-HostAgentFile($path) {
-    try { return [bool]((Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ieq $HOST_AGENT_SHA256)) } catch { return $false }
-}
-# A Java handed an add-on it can't load doesn't start, and the game with it: so the option is tried out first.
-function Test-HostAgentStart($javaExe, $inFolder, $readerOption) {
-    $startInfo = New-Object Diagnostics.ProcessStartInfo
-    $startInfo.FileName = $javaExe
-    $startInfo.Arguments = '"' + $readerOption + '" -version'
-    $startInfo.WorkingDirectory = $inFolder
-    $startInfo.UseShellExecute = $false
-    $startInfo.CreateNoWindow = $true
-    $startInfo.RedirectStandardOutput = $true
-    $startInfo.RedirectStandardError = $true
-    foreach ($notForJava in 'PSExecutionPolicyPreference', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS') {
-        if ($startInfo.EnvironmentVariables.ContainsKey($notForJava)) { $startInfo.EnvironmentVariables.Remove($notForJava) }
-    }
-    $tryProc = [Diagnostics.Process]::Start($startInfo)
-    try {
-        # Both outputs are read while it runs: a program whose output nobody reads can stop on a full pipe.
-        $outTask = $tryProc.StandardOutput.ReadToEndAsync(); $errTask = $tryProc.StandardError.ReadToEndAsync()
-        if (-not $tryProc.WaitForExit($HOST_AGENT_TRY_SEC * 1000)) {
-            try { $tryProc.Kill() } catch {}
-            return "the game's Java did not answer within $HOST_AGENT_TRY_SEC seconds"
-        }
-        $said = ''
-        try { if ($errTask.Wait(3000) -and $outTask.Wait(3000)) { $said = (("" + $errTask.Result + ' ' + $outTask.Result) -replace '\s+', ' ').Trim() } } catch {}
-        if ($tryProc.ExitCode -ne 0) {
-            if ($said.Length -gt 400) { $said = $said.Substring(0, 400) + '...' }
-            return "the game's Java would not start with it (code $($tryProc.ExitCode)): $said"
-        }
-        return ''
-    } finally { try { $tryProc.Dispose() } catch {} }
-}
-# The jar is used only when it is ours byte for byte, and from this app's own folder, not app\: a running
-# game keeps the file open, and an update must still be able to replace app\.
-function Get-HostAgentOption($gameDir) {
-    $S.HostReaderWhy = ''
-    try {
-        $jarHome = Join-Path $base $HOST_AGENT_FILE
-        if (-not (Test-HostAgentFile $jarHome)) {
-            $jarNew = Join-Path $app ('gui\' + $HOST_AGENT_FILE)
-            if (-not (Test-HostAgentFile $jarNew)) { throw "its file ($HOST_AGENT_FILE) is missing from this app's folder, or is not the one this version of the app expects" }
-            Copy-Item -LiteralPath $jarNew -Destination $jarHome -Force
-            if (-not (Test-HostAgentFile $jarHome)) { throw "its file ($HOST_AGENT_FILE) could not be copied into this app's folder" }
-        }
-        $javaExe = Join-Path $gameDir 'jre64\bin\java.exe'
-        if (-not (Test-Path -LiteralPath $javaExe)) { throw "the game's own Java was not found ($javaExe)" }
-        $readerOption = '-javaagent:' + $jarHome
-        # The same ANSI rule as for a test's options: a folder name that doesn't survive gives Java a missing file.
-        $pcLetters = [Text.Encoding]::Default
-        if ($readerOption.Contains('"') -or $pcLetters.GetString($pcLetters.GetBytes($readerOption)) -cne $readerOption) { throw "the name of this app's folder has letters that the game's starter can't pass on to Java ($jarHome)" }
-        $startTrouble = Test-HostAgentStart $javaExe $gameDir $readerOption
-        if ($startTrouble) { throw $startTrouble }
-        return $readerOption
-    } catch {
-        $S.HostReaderWhy = "$($_.Exception.Message)"
-        return ''
-    }
-}
-# ProjectZomboid64.exe gives what stands before a lone "--" on its start line to Java, after the options from
-# ProjectZomboid64.json (the starter's code, 42.22.2; the game's wiki says the same under "Startup parameters").
 function Start-HostGame {
     if ($S.Demo -or $S.Proc) { return }
     if (Test-GameRunning) { Do-HostBack; return }
     $gameDir = Get-HostGameDir
     if (-not $gameDir) { return }
-    $readerOption = Get-HostAgentOption $gameDir
-    # Whatever goes wrong with the tests, the game starts: then without them, and the details say why.
-    $S.TestsStart = $null
-    $testsStart = $null
-    try { $testsStart = New-TestsStart $gameDir $readerOption }
-    catch {
-        $testsStart = $null
-        Write-AppLog ("tests: left out of this start, because they could not be made ready: " + $_.Exception.Message)
-        Add-Detail ("$($S.HostVia): the tests were left out of this start: " + $_.Exception.Message)
-    }
-    if (Test-DeskOn) {
-        if (-not $testsStart) { $testsStart = New-DeskOnlyStart $gameDir }
-        $testsStart.DeskDir = $S.DeskDir
-        if ($S.DeskChecks) { try { Save-DeskSkipped $S.DeskDir $S.DeskChecks.Skipped } catch { Write-AppLog "desk: the mods skipped at this start could not be noted: $($_.Exception.Message)" } }
-    }
-    $javaWords = @()
-    if ($readerOption) { $javaWords += ('"' + $readerOption + '"') }
-    if ($testsStart) { foreach ($testOption in @($testsStart.GameOptions)) { $javaWords += ('"' + $testOption + '"') } }
-    $startLine = $(if ($javaWords.Count -gt 0) { ($javaWords -join ' ') + ' --' } else { '' })
-    $serverOptions = $HOST_JAVA_OPTIONS
-    if ($testsStart -and @($testsStart.ServerOptions).Count -gt 0) { $serverOptions += ' ' + (Get-ServerOptionsText $testsStart.ServerOptions) }
-    $gameRun = $null
-    try {
-        $gameRun = Start-Program (Join-Path $gameDir 'ProjectZomboid64.exe') $gameDir @{ 'JDK_JAVA_OPTIONS' = $serverOptions } $startLine
-    } catch {
-        Add-Detail ("$($S.HostVia): couldn't start the game: " + $_.Exception.Message)
-        Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $_.Exception.Message) 'Do-HostAgain'
-        return
-    }
-    Write-AppLog "host: started the game for hosting from $gameDir"
-    if ($readerOption) { Write-AppLog "host: the game got the reader for its server's error messages (its start line: $startLine)" }
-    else {
-        Write-AppLog "host: the game was started WITHOUT the reader for its server's error messages: $($S.HostReaderWhy)"
-        Add-Detail ("$($S.HostVia): the reader for the server's error messages was left out: " + $S.HostReaderWhy)
-    }
-    if ($testsStart) { Start-HostTests $testsStart $gameRun }
+    $deskDir = $(if (Test-DeskOn) { $S.DeskDir } else { '' })
+    $started = Start-GameForHosting $gameDir $S.HostVia $deskDir $(if ($S.DeskChecks) { @($S.DeskChecks.Skipped) } else { $null })
+    $S.HostReaderWhy = $started.ReaderWhy
+    $S.TestsStart = $started.TestsStart
+    foreach ($line in @($started.Details)) { Add-Detail $line }
+    if ($started.Problem) { Show-Problem 'The game couldn''t be started' ('Windows wouldn''t start Project Zomboid. ' + $started.Problem) 'Do-HostAgain'; return }
     Show-Hosting
 }
 
@@ -2159,7 +2247,7 @@ function Get-DeskCards {
 }
 function Start-DeskJob {
     if ($S.DeskJob) { return }
-    $request = @{ ZomboidDir = (Join-Path $env:USERPROFILE 'Zomboid'); GameDir = "$(Get-GameDirNow)"; ServerFile = (Join-Path $env:USERPROFILE $HOST_SERVER_FILE); ReviewDir = $S.DeskSettings.ReviewDir; DeskDir = $S.DeskDir; HookRules = (Join-Path $app 'tools\hook-rules.json'); ModsDir = (Join-Path $app 'mods') }
+    $request = New-DeskRequest (Get-GameDirNow) $S.DeskDir $S.DeskSettings
     try { $S.DeskJob = Start-DeskCheck $deskFile $request }
     catch { $S.DeskChecks = @{ Rows = @(New-DeskRow 'warn' 'The checks before hosting could not start' "$($_.Exception.Message)"); Asks = @(); Skipped = @() } }
 }
@@ -2363,23 +2451,6 @@ function Start-HostAsk {
         }
     }
     Start-HostWay
-}
-function Start-HostTests($testsStart, $gameRun) {
-    $testsStart.HelperTrouble = ''
-    $helperId = 0
-    try { $helperId = Start-TestsRunner $testsStart $gameRun $S.HostVia }
-    catch {
-        $testsStart.HelperTrouble = "$($_.Exception.Message)"
-        Add-Detail ("$($S.HostVia): the helper that runs the tests beside the game could not be started: " + $testsStart.HelperTrouble)
-    }
-    $S.TestsStart = $testsStart
-    $withGame = (@($testsStart.Running | ForEach-Object { $_.Id }) -join ', ')
-    Write-AppLog ("tests: session $($testsStart.Session), started with the game: " + $(if ($withGame) { $withGame } else { 'none' }) + $(if ($testsStart.DeskDir) { ', and the host desk' } else { '' }) +
-        $(if ($testsStart.HelperTrouble) { '; their helper could NOT be started: ' + $testsStart.HelperTrouble } elseif ($helperId) { "; their helper is process $helperId" } else { '' }))
-    foreach ($one in @($testsStart.LeftOut)) {
-        Write-AppLog "tests: $($one.Id) was left out of this start: $($one.Left)"
-        Add-Detail ("$($S.HostVia): the test ""$($one.Title)"" was left out of this start: $($one.Left)")
-    }
 }
 function Get-DemoTests {
     $recorder = @{ Number = 1; When = 'in-world'; AfterSec = 60; UntilExit = $true; Run = 'D:\Tests\Record-Fps.ps1'; Words = @() }

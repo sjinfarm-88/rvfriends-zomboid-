@@ -9,7 +9,7 @@
     <AssemblyName>RVFriends</AssemblyName>
     <RootNamespace>RVFriends</RootNamespace>
     <StartupObject>RVFriends.Program</StartupObject>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>RV Friends</Product>
     <AssemblyTitle>RV Friends</AssemblyTitle>
     <Description>Sets up, updates and starts Project Zomboid for Trevor's server</Description>
