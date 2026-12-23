@@ -1,3 +1,9 @@
+2026.12.23.26  RVF Body 1.15.0: elven armour lies on the floor as real armour
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Elven armour you drop or put on a table is now a 3D model instead of a flat picture: the breastplate, helm and greaves stand, boots and gauntlets lie in pairs, and the cloak, robe and mail are folded
+  - It works for all three looks and for armour you already have
+  - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
+
 2026.12.23.25  RVF Body 1.14.0: animals are calm near wood elves
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Farm animals within 10 tiles of a wood elf lose stress and learn to trust them sooner

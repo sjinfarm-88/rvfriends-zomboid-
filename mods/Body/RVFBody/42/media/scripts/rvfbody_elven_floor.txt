@@ -1,0 +1,77 @@
+module RVFBody
+{
+    model RVFElvenBoots_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenBoots_Ground,
+    }
+
+    model RVFElvenCloak_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenCloak_Ground,
+    }
+
+    model RVFElvenCuirass_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenCuirass_Ground,
+    }
+
+    model RVFElvenCuisse_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenCuisse_L_Ground,
+    }
+
+    model RVFElvenCuisse_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenCuisse_R_Ground,
+    }
+
+    model RVFElvenGauntlets_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenGauntlets_Ground,
+    }
+
+    model RVFElvenGorget_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenGorget_Ground,
+    }
+
+    model RVFElvenGreave_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenGreave_L_Ground,
+    }
+
+    model RVFElvenGreave_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenGreave_R_Ground,
+    }
+
+    model RVFElvenMail_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenMail_Ground,
+    }
+
+    model RVFElvenPauldron_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenPauldron_L_Ground,
+    }
+
+    model RVFElvenPauldron_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenPauldron_R_Ground,
+    }
+
+    model RVFElvenRobe_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenRobe_Ground,
+    }
+
+    model RVFElvenVambrace_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenVambrace_L_Ground,
+    }
+
+    model RVFElvenVambrace_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFElvenVambrace_R_Ground,
+    }
+}

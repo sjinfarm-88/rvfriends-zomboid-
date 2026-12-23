@@ -68,7 +68,7 @@ $OUR_JARS = @{
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '2ce8530d30e9a2fb72bd28625f694a822007ae026e9f2d8bc2959fa8a0831b19'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'f38db0470410e5cac4706d974cac037857ea9386eb94ea7f2d1dd73a865ccf1c'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '45f55c07539869e60a1e2c43e8d2c62ec8e2f7bddec7d3e2e754f58768ba3937'
-    'mods\Body\RVFBody\42\media\java\RVFBody.jar' = 'ac21fc9d71675e0df5fb997149f1c62493ce51c09b2553e973142cd98675881d'
+    'mods\Body\RVFBody\42\media\java\RVFBody.jar' = 'f61f53307bc686e9dd82450f708ea0d0437c63f7b42fcda8baf00fa27e9ccf0e'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
