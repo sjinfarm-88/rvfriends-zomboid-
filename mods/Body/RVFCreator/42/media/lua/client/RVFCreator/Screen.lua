@@ -4,7 +4,11 @@ require "ISUI/ISUI3DModel"
 require "RVFCreator/Core"
 require "RVFCreator/Model"
 require "RVFCreator/Draw"
+require "RVFCreator/Pane"
 require "RVFCreator/Sections"
+require "RVFCreator/Look"
+require "RVFCreator/Wear"
+require "RVFCreator/Job"
 require "RVFCreator/Start"
 require "RVFCreator/Body"
 require "RVFCreator/Tones"
@@ -16,6 +20,7 @@ local C = RVFCreator
 local M = C.Model
 local D = C.Draw
 local S = C.Sections
+local Look, Wear, Job = C.Look, C.Wear, C.Job
 local col = C.color
 local T = C.text
 
@@ -24,9 +29,8 @@ C.Screen = Screen
 C.Live.addTo(Screen)
 
 local sz = D.px
-local BAR, RAIL, PAD, CARD, SB = 58, 214, 14, 140, 10
-local COUNT_MS = 250
 local TRY_DELAY = 120
+local MESSAGE_MS = 5000
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
@@ -35,6 +39,8 @@ Screen.CAMERA = {
     legs = { zoom = 5, y = 0.1 },
     feet = { zoom = 9, y = 0.45 },
 }
+Screen.CAMERAS = { { "full", "UI_RVFCreator_camFull", "Full body" }, { "face", "UI_RVFCreator_camFace", "Face" }, { "torso", "UI_RVFCreator_camTorso", "Torso" },
+    { "legs", "UI_RVFCreator_camLegs", "Legs" }, { "feet", "UI_RVFCreator_camFeet", "Feet" } }
 
 Screen.POSES = {
     { id = "idle", label = "Stand" }, { id = "walk", label = "Walk", event = "EventWalk" }, { id = "run", label = "Run", event = "EventRun" },
@@ -44,23 +50,10 @@ Screen.POSES = {
     { id = "clap", label = "Clap", ext = 215, once = true },
 }
 
-local SLOT_CAMERA = {
-    { "hat", "face" }, { "mask", "face" }, { "eye", "face" }, { "ear", "face" }, { "nose", "face" }, { "neck", "face" },
-    { "scarf", "face" }, { "shoe", "feet" }, { "sock", "feet" }, { "pant", "legs" }, { "skirt", "legs" }, { "leg", "legs" },
-    { "bottom", "legs" }, { "belt", "legs" },
-}
-
-function Screen.slotCamera(loc)
-    local key = tostring(loc or ""):lower()
-    for _, pair in ipairs(SLOT_CAMERA) do
-        if key:find(pair[1], 1, true) then return pair[2] end
-    end
-    return "torso"
-end
-
-local function title(def)
-    return T(def.title, def.fallback)
-end
+Screen.VIEWS = { { "job", "UI_RVFCreator_viewJob", "Job and traits" }, { "look", "UI_RVFCreator_viewLook", "Look and clothes" } }
+Screen.GROUPS = { job = { "origin", "traits" }, look = { "body", "face", "clothes", "kit" } }
+Screen.LOCKS = { { "body", "UI_RVFCreator_keepBody", "Keep body and name" }, { "face", "UI_RVFCreator_keepFace", "Keep face and hair" },
+    { "clothes", "UI_RVFCreator_keepClothes", "Keep clothes" } }
 
 function Screen.topInset(width)
     local mods = getActivatedMods()
@@ -70,14 +63,9 @@ function Screen.topInset(width)
     return math.min(line * lines + 8, 140)
 end
 
-function Screen.resize()
-    BAR, RAIL, PAD, CARD, SB = sz(58), sz(214), sz(14), sz(140), sz(10)
-end
-
 function Screen.open()
     local ms = MainScreen.instance
-    D.setSize()
-    Screen.resize()
+    D.setSize("small")
     M.prepare()
     C.Start.reset()
     C.Body.reset()
@@ -96,67 +84,81 @@ function Screen.open()
     o:bringToTop()
     Screen.instance = o
     Screen.takeKeys(host)
-    o:selectStep(S.steps[1])
+    o:setView("look")
     C.logWindow("full creator", true)
 end
 
 function Screen:new(x, y, w, h)
     local o = ISPanel.new(self, x, y, w, h)
     o.background = false
-    o.scroll = 0
-    o.rows = {}
-    o.search = ""
     o.turnAccum = 0
     o.zoom = 0
     o.camera = "full"
+    o.tab = "look"
+    o.zones = {}
+    o.wearGroup = "torso"
+    o.panes = {}
+    for _, id in ipairs({ "people", "left", "wear", "grid", "card", "pockets", "jobs", "jobcard", "traits", "given", "skills", "traitcard" }) do
+        o.panes[id] = C.Pane.new(o, id)
+    end
     o:setAnchorRight(true)
     o:setAnchorBottom(true)
     return o
 end
 
+local function entry(screen, font, onChange)
+    local box = ISTextEntryBox:new("", 0, 0, 10, sz(26))
+    box.font = font
+    box:initialise()
+    box:instantiate()
+    box.onTextChange = onChange
+    screen:addChild(box)
+    return box
+end
+
 function Screen:createChildren()
     local screen = self
-    self.avatar = ISUI3DModel:new(0, 0, 10, 10)
-    self:addChild(self.avatar)
-    self.avatar:setState("idle")
-    self.avatar:setDirection(IsoDirections.S)
-    self.avatar:setIsometric(false)
-    self.avatar:setDoRandomExtAnimations(true)
-    self.avatar:setSurvivorDesc(MainScreen.instance.desc)
-    self.avatar.onMouseDown = function(_, x)
-        local spot = screen:spotAt(screen:getMouseX(), screen:getMouseY())
-        if spot then
-            spot.click()
-            return true
-        end
+    local avatar = ISUI3DModel:new(0, 0, 10, 10)
+    self.avatar = avatar
+    self:addChild(avatar)
+    avatar:setState("idle")
+    avatar:setDirection(IsoDirections.S)
+    avatar:setIsometric(false)
+    avatar:setDoRandomExtAnimations(true)
+    avatar:setSurvivorDesc(MainScreen.instance.desc)
+    avatar.onMouseDown = function(_, x)
+        screen.lockMenu = nil
         screen.turning = x
         return true
     end
-    self.avatar.onMouseMove = function(_, dx) screen:turn(dx) end
-    self.avatar.onMouseMoveOutside = function(_, dx) screen:turn(dx) end
-    self.avatar.onMouseUp = function() screen.turning = nil; return true end
-    self.avatar.onMouseUpOutside = function() screen.turning = nil end
-    self.avatar.onMouseWheel = function(_, del) screen:zoomBy(-del); return true end
+    avatar.onMouseMove = function(_, dx) screen:turn(dx) end
+    avatar.onMouseMoveOutside = function(_, dx) screen:turn(dx) end
+    avatar.onMouseUp = function() screen.turning = nil; return true end
+    avatar.onMouseUpOutside = function() screen.turning = nil end
+    avatar.onMouseWheel = function(_, del) screen:zoomBy(-del); return true end
+    for _, pane in pairs(self.panes) do pane.avatar = avatar end
 
-    self.searchBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
-    self.searchBox.font = D.FONT_SMALL
-    self.searchBox:initialise()
-    self.searchBox:instantiate()
-    self.searchBox:setClearButton(true)
-    self.searchBox.onTextChange = function(box) screen.search = box:getInternalText() or ""; screen.scroll = 0; screen:rebuild() end
-    self:addChild(self.searchBox)
-
-    self.firstBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
-    self.firstBox.font = D.FONT_SMALL
-    self.lastBox = ISTextEntryBox:new("", 0, 0, 10, sz(26))
-    self.lastBox.font = D.FONT_SMALL
-    for _, box in ipairs({ self.firstBox, self.lastBox }) do
-        box:initialise()
-        box:instantiate()
-        box.onTextChange = function() screen:readNames() end
-        self:addChild(box)
+    self.firstBox = entry(self, D.FONT_MEDIUM, function() screen:readNames() end)
+    self.lastBox = entry(self, D.FONT_MEDIUM, function() screen:readNames() end)
+    self.boxes = {}
+    for id, hint in pairs({ grid = { "UI_RVFCreator_searchClothes", "Search all clothes" }, jobs = { "UI_RVFCreator_searchJobs", "Search jobs" },
+        traits = { "UI_RVFCreator_searchTraits", "Search traits" }, left = { "UI_RVFCreator_searchStyles", "Search styles" } }) do
+        local pane = self.panes[id]
+        local box = entry(self, D.FONT_SMALL, function(b)
+            pane.search = b:getInternalText() or ""
+            pane.scroll = 0
+            screen:rebuild()
+        end)
+        box:setClearButton(true)
+        box:setPlaceholderText(T(hint[1], hint[2]))
+        self.boxes[id] = box
     end
     self:syncNames()
+end
+
+function Screen:clearSearch(id)
+    self.panes[id].search = ""
+    if self.boxes[id] then self.boxes[id]:setText("") end
 end
 
 function Screen:syncNames()
@@ -170,6 +172,12 @@ function Screen:liveSurvivor()
     return MainScreen.instance.desc
 end
 
+function Screen:listArea()
+    local clip = self.clip
+    if clip then return clip.x, clip.y, clip.w, clip.h end
+    return 0, 0, self.width, self.height
+end
+
 function Screen:fullName()
     local first, last = M.name()
     return (((first or "") .. " " .. (last or "")):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -179,117 +187,138 @@ function Screen:readNames()
     M.setName(self.firstBox:getInternalText(), self.lastBox:getInternalText())
 end
 
-function Screen:geometry()
-    local w, h = self.width, self.height
-    local side = math.max(sz(440), math.floor(w * 0.34))
-    local stage = { x = RAIL, y = BAR, w = w - RAIL - side, h = h - BAR }
-    local panel = { x = w - side, y = BAR, w = side, h = h - BAR }
-    return stage, panel
+-- Positions are drawn for 2560x1440 and scaled to the window
+function Screen:frame()
+    local v = self.height / 1440
+    local u = math.min(self.width / 2560, v * 1.1)
+    local function X(n) return math.floor(n * u + 0.5) end
+    local function Y(n) return math.floor(n * v + 0.5) end
+    local f = { X = X, Y = Y, pad = X(24) }
+    f.bottom = { x = X(48), y = self.height - Y(128), w = self.width - 2 * X(48) }
+    f.left = { x = X(48), y = Y(120), w = X(640), h = self.height - Y(280) }
+    f.right = { x = self.width - X(48) - X(880), y = Y(120), w = X(880), h = self.height - Y(280) }
+    local mid = f.left.x + f.left.w
+    f.stage = { x = mid + X(16), y = Y(110), w = f.right.x - mid - X(32), h = self.height - Y(110) - Y(216) }
+    f.centre = f.stage.x + f.stage.w / 2
+    return f
 end
 
-function Screen:tabsY()
-    local _, panel = self:geometry()
-    return panel.y + PAD + D.height(D.FONT_LARGE) + sz(8)
+local function placeBox(box, x, y, w, h, shown)
+    box:setX(x)
+    box:setY(y)
+    box:setWidth(w)
+    box:setHeight(h)
+    box:setVisible(shown)
 end
 
 function Screen:layout()
-    local stage, panel = self:geometry()
-    local ah = stage.h - sz(120)
-    local aw = math.min(stage.w - sz(20), math.floor(ah / 1.7))
-    self.avatar:setX(stage.x + (stage.w - aw) / 2)
-    self.avatar:setY(stage.y + sz(56))
-    self.avatar:setWidth(aw)
-    self.avatar:setHeight(ah)
-    local top = self:tabsY()
-    local tabs = self:tabRects()
-    if #tabs > 0 then top = D.rowsBottom(tabs) + sz(8) end
-    local inner = panel.w - 2 * PAD
-    self.searchBox:setX(panel.x + PAD)
-    self.searchBox:setY(top)
-    self.searchBox:setWidth(inner)
-    local half = math.floor((inner - sz(8)) / 2)
-    self.firstBox:setX(panel.x + PAD)
-    self.firstBox:setY(top + sz(4))
-    self.firstBox:setWidth(half)
-    self.lastBox:setX(panel.x + PAD + half + sz(8))
-    self.lastBox:setY(top + sz(4))
-    self.lastBox:setWidth(half)
-    local tab = self.tab
-    self.listTop = top
-    if tab and not self.drawer and tab.search then self.listTop = top + sz(36) end
-    self.searchBox:setVisible(tab ~= nil and not self.drawer and tab.search == true)
-    local names = tab ~= nil and not self.drawer and tab.names == true
-    self.firstBox:setVisible(names)
-    self.lastBox:setVisible(names)
-    self:measure()
+    local f = self:frame()
+    self.f = f
+    local X, Y = f.X, f.Y
+    local look = self.view == "look"
+    local p = self.panes
+    self.avatar:setX(f.stage.x)
+    self.avatar:setY(f.stage.y)
+    self.avatar:setWidth(f.stage.w)
+    self.avatar:setHeight(f.stage.h)
+    for _, pane in pairs(p) do pane:place(0, 0, 0, 0) end
+
+    local small, medium = D.height(D.FONT_SMALL), D.height(D.FONT_MEDIUM)
+    local boxH = math.max(Y(44), medium + sz(10))
+    local searchH = small + sz(16)
+    local l, r = f.left, f.right
+    local x, w = l.x + f.pad, l.w - 2 * f.pad
+    local rows = {}
+    f.rows = rows
+
+    rows.names = l.y + Y(18)
+    rows.boxes = rows.names + small + sz(4)
+    local nameW = math.floor((w - 2 * X(14)) * 0.325)
+    f.voice = { x = x + 2 * (nameW + X(14)), y = rows.boxes, w = w - 2 * (nameW + X(14)), h = boxH }
+    placeBox(self.firstBox, x, rows.boxes, nameW, boxH, look and not self.saved)
+    placeBox(self.lastBox, x + nameW + X(14), rows.boxes, nameW, boxH, look and not self.saved)
+    rows.people = rows.boxes + boxH + Y(20)
+    rows.tiles = rows.people + math.max(medium, small + sz(12)) + sz(8)
+    rows.tabs = rows.tiles + sz(136) + Y(14)
+    rows.tabsH = medium + sz(16)
+    local top = rows.tabs + rows.tabsH + Y(14)
+    local bottom = l.y + l.h - Y(16)
+    local searching = look and not self.saved and self.tab == "look" and self.lookPage and self.lookPage.search == true
+    placeBox(self.boxes.left, x, top, w, searchH, searching == true)
+    if searching then top = top + searchH + sz(8) end
+    if self.saved then
+        p.left:place(x, l.y + Y(20) + D.height(D.FONT_LARGE) + sz(10), w + sz(14), bottom - l.y - Y(20) - D.height(D.FONT_LARGE) - sz(10))
+    elseif look then
+        p.people:place(x, rows.tiles, w + sz(14), sz(146))
+        p.left:place(x, top, w + sz(14), bottom - top)
+    end
+
+    local jobBox = math.min(X(260), w * 0.45)
+    placeBox(self.boxes.jobs, x + w - jobBox, l.y + Y(18), jobBox, searchH, not look and not self.saved)
+    rows.jobCard = l.y + l.h - Y(16) - math.max(Y(300), sz(250))
+    if not look and not self.saved then
+        local jy = l.y + Y(18) + searchH + sz(10)
+        p.jobs:place(x, jy, w + sz(14), rows.jobCard - jy - Y(14))
+        p.jobcard:place(x + X(16), rows.jobCard + Y(16), w - X(20), l.y + l.h - Y(32) - rows.jobCard)
+    end
+
+    local rx, rw = r.x + f.pad, r.w - 2 * f.pad
+    f.rx, f.rw = rx, rw
+    rows.head = r.y + Y(20)
+    rows.body = rows.head + math.max(medium, searchH) + Y(18)
+    local chartW = math.floor(rw * 0.55)
+    local gx = rx + chartW + X(24)
+    local gw = rx + rw - gx
+    f.grid = { x = gx, w = gw }
+    rows.pockets = r.y + r.h - Y(16) - sz(84)
+    rows.pocketHead = rows.pockets - medium - sz(8)
+    rows.card = rows.pocketHead - Y(18) - math.max(Y(236), sz(200))
+    placeBox(self.boxes.grid, gx, rows.body, gw, searchH, look and self.gridPage ~= "outfits")
+    if look then
+        p.wear:place(rx, rows.body, chartW + sz(14), rows.card - rows.body - Y(18))
+        local gy = self.gridPage == "outfits" and rows.body or rows.body + searchH + sz(8)
+        p.grid:place(gx, gy, gw + sz(14), rows.card - gy - Y(18))
+        p.card:place(rx + X(20), rows.card + Y(14), rw - X(30), rows.pocketHead - Y(18) - rows.card - Y(24))
+        p.pockets:place(rx, rows.pockets, rw + sz(14), sz(84))
+    end
+
+    local traitBox = math.min(X(330), rw * 0.4)
+    placeBox(self.boxes.traits, rx + math.floor(rw * 0.16), rows.head - sz(4), traitBox, searchH, not look)
+    rows.kinds = rows.body
+    rows.traitCard = r.y + r.h - Y(16) - math.max(Y(150), sz(132))
+    rows.skills = rows.traitCard - Y(18) - math.max(Y(215), sz(170))
+    rows.skillHead = rows.skills - medium - sz(8)
+    f.givenH = sz(49) * (look and 1 or Job.givenRows(p.given, rw + sz(14)))
+    rows.given = rows.skillHead - Y(18) - f.givenH
+    rows.givenHead = rows.given - small - sz(8)
+    if not look then
+        p.traits:place(rx, rows.kinds + small + sz(8), rw + sz(14), rows.givenHead - Y(18) - rows.kinds - small - sz(8))
+        p.given:place(rx, rows.given, rw + sz(14), f.givenH)
+        p.skills:place(rx, rows.skills, rw + sz(14), rows.traitCard - Y(18) - rows.skills)
+        p.traitcard:place(rx + X(20), rows.traitCard + Y(12), rw - X(30), r.y + r.h - Y(28) - rows.traitCard)
+    end
+    for _, pane in pairs(p) do pane:measure() end
 end
 
 function Screen:onResize()
     ISPanel.onResize(self)
     self:layout()
+    self:rebuild()
 end
 
 function Screen:setCamera(name)
     local cam = Screen.CAMERA[name] or Screen.CAMERA.full
     self.camera = name
     self.zoom = cam.zoom
-    self.cameraY = cam.y
     self.avatar:setZoom(cam.zoom)
     self.avatar:setYOffset(cam.y)
 end
 
-local GL_SCALE = math.sqrt(2048)
-
-function Screen:spotXY(at)
-    local a = self.avatar
-    local y = self.cameraY or 0
-    if math.abs(y) < 0.0001 then y = -0.5 end
-    local ppu = a.height / (2 * (25 - (self.zoom or 0)) / GL_SCALE)
-    return a.x + a.width / 2 + at[1] * ppu, a.y + a.height / 2 - (at[2] + y) * ppu
-end
-
-function Screen:spotsVisible()
-    return self.spots ~= nil and #self.spots > 0 and self.avatar:getDirection() == IsoDirections.S
-end
-
-function Screen:spotAt(mx, my)
-    if not self:spotsVisible() then return nil end
-    local best, bd = nil, sz(20) * sz(20)
-    for _, spot in ipairs(self.spots) do
-        local sx, sy = self:spotXY(spot.at)
-        local d = (mx - sx) ^ 2 + (my - sy) ^ 2
-        if d < bd then best, bd = spot, d end
-    end
-    return best
-end
-
-function Screen:drawSpots()
-    if not self:spotsVisible() then return end
-    local hot = self:spotAt(self:getMouseX(), self:getMouseY())
-    local a = self.avatar
-    for _, spot in ipairs(self.spots) do
-        local sx, sy = self:spotXY(spot.at)
-        if sx >= a.x and sx <= a.x + a.width and sy >= a.y and sy <= a.y + a.height then
-        local r = (spot == hot or spot.on) and sz(9) or sz(6)
-        local c = spot.colour or (spot.on and col.accent or col.text)
-        D.rect(self, sx - r - 1, sy - r - 1, r * 2 + 2, r * 2 + 2, col.bg, 0.8)
-        D.rect(self, sx - r, sy - r, r * 2, r * 2, c, spot.on and 1 or 0.75)
-        if spot.on then D.border(self, sx - r - sz(4), sy - r - sz(4), r * 2 + sz(8), r * 2 + sz(8), col.accent) end
-        if spot == hot or spot.on then
-            local tw = D.width(D.FONT_SMALL, spot.label) + sz(12)
-            local lx = spot.at[1] < 0 and sx - r - sz(8) - tw or sx + r + sz(8)
-            D.rect(self, lx, sy - sz(9), tw, sz(18), col.panel, 0.9)
-            D.text(self, spot.label, lx + sz(6), sy - sz(8), spot == hot and col.text or col.dim)
-        end
-        end
-    end
-end
-
 function Screen:zoomBy(step)
     self.zoom = math.max(0, math.min(14, self.zoom + step))
-    self.cameraY = -0.85 * self.zoom / 11
+    self.camera = nil
     self.avatar:setZoom(self.zoom)
-    self.avatar:setYOffset(self.cameraY)
+    self.avatar:setYOffset(-0.85 * self.zoom / 11)
 end
 
 function Screen:setPose(id)
@@ -321,111 +350,108 @@ function Screen:stepPose()
     self.poseWait = 2
 end
 
-function Screen:poseRects()
-    local cams = self:cameraRects()
-    local stage = self:geometry()
-    local list = {}
-    local total = 0
-    for _, p in ipairs(Screen.POSES) do
-        local label = T("UI_RVFCreator_pose_" .. p.id, p.label)
-        local w = D.width(D.FONT_SMALL, label) + sz(16)
-        table.insert(list, { id = p.id, label = label, w = w, h = D.height(D.FONT_SMALL) + 8 })
-        total = total + w + sz(4)
-    end
-    local x = stage.x + math.max(sz(6), (stage.w - total) / 2)
-    local y = cams[1].y + cams[1].h + sz(6)
-    for _, r in ipairs(list) do
-        if x + r.w > stage.x + stage.w - sz(6) then
-            x = stage.x + sz(6)
-            y = y + r.h + sz(4)
-        end
-        r.x, r.y = x, y
-        x = x + r.w + sz(4)
-    end
-    return list
+function Screen:pickPose(id)
+    self.poseMenu = nil
+    self:setPose(id)
 end
 
-function Screen:resetView()
+function Screen:setView(view)
     self:endTry()
     self:hideLive()
-    self.scroll = 0
-    self.clothingSlot = nil
-    self.clothingRegion = nil
-    self.injuryPart = nil
-    self.pendingDelete = nil
-    self.idleCard = nil
-    self.search = ""
-    self.searchBox:setText("")
-end
-
-function Screen:selectStep(step, tab)
-    self:resetView()
-    self.drawer = false
-    self.step = step
-    self.tabs = S.visibleTabs(step)
-    self.tab = tab or self.tabs[1]
-    self:setCamera(self.tab.camera or step.camera or "full")
+    self.view = view
+    self.saved = nil
+    self:setCamera("full")
+    self:setBuilders()
     self:layout()
     self:rebuild()
 end
 
-function Screen:selectTab(tab)
-    self:resetView()
+function Screen:openTab(tab)
     self.tab = tab
-    self:setCamera(tab.camera or self.step.camera or "full")
-    if tab.spots then self.avatar:setDirection(IsoDirections.S) end
+    self:openLook(nil)
+end
+
+function Screen:openLook(id)
+    self:endTry()
+    local p = self.panes.left
+    if self.lookPage == nil and id then self.homeScroll = p.scroll end
+    self:clearSearch("left")
+    self.lookPage = nil
+    local camera = "full"
+    if self.tab == "look" and id then
+        local page, build = Look.page(id)
+        self.lookPage = page
+        self.lookBuild = build
+        camera = page.camera or "face"
+    end
+    self:setCamera(camera)
+    self:setBuilders()
+    self:layout()
+    p.scroll = not id and self.tab == "look" and self.homeScroll or 0
+    self:rebuild()
+end
+
+function Screen:openGrid(page)
+    self:endTry()
+    self:clearSearch("grid")
+    self.gridPage = page
+    self.panes.grid.scroll = 0
+    self:setBuilders()
     self:layout()
     self:rebuild()
 end
 
-function Screen:toggleDrawer()
-    self:resetView()
-    self.drawer = not self.drawer
-    self:layout()
-    self:rebuild()
+local function gridBack(title, build)
+    return function(pane)
+        local rows = { C.Widgets.back(title, { key = "grid:back", click = function() pane.screen:openGrid(nil) end }) }
+        return S.append(rows, build(pane))
+    end
 end
 
-function Screen:current()
-    return self.drawer and S.drawer or self.tab
+function Screen:setBuilders()
+    local p = self.panes
+    local look = self.view == "look"
+    for _, pane in pairs(p) do pane.build = nil end
+    if self.saved then
+        p.left.build = S.saved
+    elseif look then
+        p.people.build = Look.people
+        p.left.build = self.lookPage and self.lookBuild or Look.BUILD[self.tab]
+    else
+        p.jobs.build, p.jobcard.build = Job.list, Job.card
+    end
+    if look then
+        p.wear.build, p.card.build, p.pockets.build = Wear.chart, Wear.card, Wear.pockets
+        p.grid.build = self.gridPage == "outfits" and gridBack(T("UI_RVFCreator_outfits", "Outfits"), S.outfits)
+            or self.gridPage == "pockets" and gridBack(T("UI_RVFCreator_pockets", "Pockets"), S.pockets) or Wear.grid
+    else
+        p.traits.build, p.given.build, p.skills.build, p.traitcard.build = Job.traits, Job.given, Job.skills, Job.traitCard
+    end
+end
+
+function Screen:showSaved(on)
+    self:endTry()
+    self:hideLive()
+    self.saved = on or nil
+    self.panes.left.pendingDelete = nil
+    self.panes.left.scroll = 0
+    self:setBuilders()
+    self:layout()
+    self:rebuild()
 end
 
 function Screen:rebuild()
     if not self.trying then C.History.record() end
-    self.idleCard = nil
-    local def = self:current()
-    local ok, rows = pcall(def.build, self)
-    if not ok then
-        C.log("page " .. def.id .. " failed: " .. tostring(rows))
-        rows = {}
+    self.pointsLeft = M.points()
+    if self.view == "look" then
+        Wear.read(self)
+        Wear.slotOf(self)
     end
-    self.rows = rows
-    self.spots = nil
-    if def.spots then
-        local okSpots, spots = pcall(def.spots, self)
-        if okSpots then self.spots = spots else C.log("spots " .. def.id .. " failed: " .. tostring(spots)) end
-    end
+    if self.view == "job" and self.f.givenH ~= sz(49) * Job.givenRows(self.panes.given, self.panes.given.w) then self:layout() end
+    self.counts = { traits = #M.selectedTraits(), worn = 0 }
+    for _, g in pairs(self.wear or {}) do self.counts.worn = self.counts.worn + #g.worn end
+    for _, pane in pairs(self.panes) do pane:fill() end
     self.hover = nil
-    self:measure()
-end
-
-function Screen:measure()
-    local _, _, w = self:listArea()
-    local total = 0
-    for _, r in ipairs(self.rows or {}) do
-        if r.measure then r.h = r.measure(w) end
-        total = total + (r.h or 0)
-    end
-    self.contentHeight = total
-    self:clampScroll()
-end
-
-function Screen:maxScroll()
-    local _, _, _, lh = self:listArea()
-    return math.max(0, (self.contentHeight or 0) - lh)
-end
-
-function Screen:clampScroll()
-    self.scroll = math.max(0, math.min(self:maxScroll(), self.scroll or 0))
 end
 
 function Screen:refresh()
@@ -434,7 +460,6 @@ end
 
 function Screen:changed()
     self.trying = nil
-    self.countCache = nil
     for _, m in ipairs(self.livePool or {}) do m.stale = true end
     C.Tones.fit()
     if (C.Face.get("age") or 0) > S.ageMax() then C.Face.setDetail("age", S.ageMax()) end
@@ -442,19 +467,11 @@ function Screen:changed()
     C.Face.apply()
     C.Height.preview(self.avatar)
     self:refresh()
-    local tabs = self.step and S.visibleTabs(self.step) or {}
-    if #tabs ~= #(self.tabs or {}) then
-        self.tabs = tabs
-        local still = false
-        for _, t in ipairs(tabs) do if t == self.tab then still = true end end
-        if not still then self.tab = tabs[1] end
-        self:layout()
-    end
     self:rebuild()
 end
 
 function Screen:flash(text, good)
-    self.message = { text = text, good = good, until_ = getTimestampMs() + 4000 }
+    self.message = { text = text, good = good, until_ = getTimestampMs() + MESSAGE_MS }
 end
 
 function Screen:turn(dx)
@@ -472,26 +489,22 @@ function Screen:turn(dx)
     end
 end
 
-function Screen:listArea()
-    local _, panel = self:geometry()
-    local top = self.listTop or self:tabsY()
-    return panel.x + PAD, top, panel.w - 2 * PAD - SB - sz(6), panel.y + panel.h - top - CARD - PAD
+function Screen:zoneAt(mx, my)
+    for i = #self.zones, 1, -1 do
+        local z = self.zones[i]
+        if D.inside(mx, my, z.x, z.y, z.w, z.h) then return z end
+    end
 end
 
-function Screen:rowAt(mx, my)
-    local lx, ly, lw, lh = self:listArea()
-    if not D.inside(mx, my, lx, ly, lw, lh) then return nil end
-    local y = ly - self.scroll
-    for _, r in ipairs(self.rows) do
-        if my >= y and my < y + r.h then return r, mx - lx, my - y, lw end
-        y = y + r.h
+function Screen:paneAt(mx, my)
+    for _, pane in pairs(self.panes) do
+        if pane.h > 0 and pane:has(mx, my) then return pane end
     end
 end
 
 function Screen:targetAt(mx, my)
-    local row, rx, ry, rw = self:rowAt(mx, my)
-    if row and row.hit then return row.hit(rx, ry, rw), row end
-    return nil, row
+    local pane = self:paneAt(mx, my)
+    return pane and pane:targetAt(mx, my), pane
 end
 
 function Screen:startTry(target)
@@ -503,7 +516,7 @@ function Screen:startTry(target)
         return
     end
     if revert then
-        self.trying = { key = target.key, revert = revert, label = target.label }
+        self.trying = { key = target.key, revert = revert }
         self:refresh()
     end
 end
@@ -521,7 +534,10 @@ function Screen:update()
     if ISPanel.update then ISPanel.update(self) end
     if C.Body.retry() then self:refresh() end
     self:stepPose()
-    local target = self:targetAt(self:getMouseX(), self:getMouseY())
+    local mx, my = self:getMouseX(), self:getMouseY()
+    local zone = self:zoneAt(mx, my)
+    self.hotZone = zone and zone.key or nil
+    local target = not zone and self:targetAt(mx, my) or nil
     self.hover = target
     local key = target and target.tryOn and target.key or nil
     local now = getTimestampMs()
@@ -531,19 +547,6 @@ function Screen:update()
     end
     if self.trying and self.trying.key ~= key then self:endTry() end
     if key and not self.trying and now - (self.wantSince or now) >= TRY_DELAY then self:startTry(target) end
-end
-
-function Screen:barButtons()
-    local w = self.width
-    local h = BAR - sz(18)
-    return {
-        play = { x = w - sz(150), y = sz(9), w = sz(138), h = h },
-        random = { x = w - sz(280), y = sz(9), w = sz(120), h = h },
-        saved = { x = w - sz(450), y = sz(9), w = sz(160), h = h },
-        back = { x = w - sz(550), y = sz(9), w = sz(90), h = h },
-        redo = { x = w - sz(630), y = sz(9), w = sz(70), h = h },
-        undo = { x = w - sz(710), y = sz(9), w = sz(70), h = h },
-    }
 end
 
 function Screen:history(step)
@@ -557,225 +560,355 @@ function Screen:history(step)
     C.History.sync()
 end
 
-function Screen:resetStep()
-    local group = self.step and self.step.id
-    if self.drawer or not group or group == "review" then return end
+function Screen:resetView()
     self:endTry()
-    C.History.resetGroup(group)
+    for _, group in ipairs(Screen.GROUPS[self.view]) do C.History.resetGroup(group) end
     self:syncNames()
     self:changed()
-    self:flash(T("UI_RVFCreator_resetDone", "%1 is back to how it was when you opened the creator. Undo brings your changes back.", title(self.step)), true)
+    self:flash(T("UI_RVFCreator_resetDone2", "This page is back to how it was when you opened the creator. Undo brings your changes back."), true)
 end
 
-function Screen:resetRect()
-    if self.drawer or not self.step or self.step.id == "review" then return nil end
-    local _, panel = self:geometry()
-    local label = T("UI_RVFCreator_resetStep", "Reset step")
-    local w = D.width(D.FONT_SMALL, label) + sz(20)
-    return { x = panel.x + panel.w - PAD - w, y = panel.y + PAD + sz(2), w = w, h = D.height(D.FONT_SMALL) + sz(10), label = label }
+function Screen:setFemale(female)
+    self:endTry()
+    M.setFemale(female)
+    C.Body.apply()
+    self:syncNames()
+    self:changed()
 end
 
-function Screen:railRects()
-    local out = {}
-    local y = BAR + PAD
-    local rh = D.height(D.FONT_MEDIUM) + D.height(D.FONT_SMALL) + sz(18)
-    for i, s in ipairs(S.steps) do
-        table.insert(out, { x = PAD - sz(4), y = y, w = RAIL - 2 * PAD + sz(8), h = rh, step = s, n = i })
-        y = y + rh + sz(6)
-    end
-    return out
+function Screen:randomName()
+    SurvivorFactory.randomName(MainScreen.instance.desc)
+    M.setName(MainScreen.instance.desc:getForename(), MainScreen.instance.desc:getSurname())
+    self:syncNames()
+    self:changed()
 end
 
-function Screen:tabRects()
-    local out = {}
-    if self.drawer or #(self.tabs or {}) < 2 then return out end
-    local _, panel = self:geometry()
-    local y = self:tabsY()
-    for _, tab in ipairs(self.tabs) do
-        table.insert(out, { y = y, w = D.width(D.FONT_SMALL, title(tab)) + sz(22), h = D.height(D.FONT_SMALL) + sz(10), tab = tab })
-    end
-    return D.wrapRow(out, panel.x + PAD, panel.x + panel.w - PAD, sz(6))
+-- A clickable area for this frame; returns whether the pointer is on it
+function Screen:tap(x, y, w, h, key, method, arg)
+    table.insert(self.zones, { x = x, y = y, w = w, h = h, key = key, method = method, arg = arg })
+    return self.hotZone == key
 end
 
-function Screen:cameraRects()
-    local stage = self:geometry()
-    local list = { { id = "full", label = T("UI_RVFCreator_camFull", "Full body") }, { id = "torso", label = T("UI_RVFCreator_camTorso", "Torso") },
-        { id = "face", label = T("UI_RVFCreator_camFace", "Face") }, { id = "left", label = "<" }, { id = "right", label = ">" } }
-    local total = 0
-    for _, c in ipairs(list) do
-        c.w = D.width(D.FONT_SMALL, c.label) + sz(20)
-        total = total + c.w + sz(6)
-    end
-    local x = stage.x + (stage.w - total) / 2
-    for _, c in ipairs(list) do
-        c.x, c.y, c.h = x, stage.y + sz(14), D.height(D.FONT_SMALL) + sz(10)
-        x = x + c.w + sz(6)
-    end
-    return list
+function Screen:segment(x, y, w, h, label, on, key, method, arg, font)
+    font = font or D.FONT_SMALL
+    local hot = self:tap(x, y, w, h, key, method, arg)
+    D.rect(self, x, y, w, h, col.white, on and 0.10 or hot and 0.07 or 0.035)
+    if on then D.rect(self, x, y + h - 3, w, 3, col.accent) end
+    D.textCentre(self, D.fit(label, font, w - 6), x + w / 2, y + (h - D.height(font)) / 2, (on or hot) and col.text or col.dim, font)
 end
 
-function Screen:drawBar(mx, my)
-    D.rect(self, 0, 0, self.width, BAR, col.panel)
-    D.rect(self, 0, BAR - 1, self.width, 1, col.line)
-    D.text(self, "RVF Creator", PAD + sz(4), (BAR - D.height(D.FONT_LARGE)) / 2, col.accent, D.FONT_LARGE)
-    local first, last = M.name()
-    local x = RAIL + sz(10)
-    local name = (first or "") .. " " .. (last or "")
-    D.text(self, name, x, (BAR - D.height(D.FONT_LARGE)) / 2, col.text, D.FONT_LARGE)
-    x = x + D.width(D.FONT_LARGE, name) + sz(16)
-    local h = M.heritage()
-    local p = M.profession()
-    local cy = (BAR - D.height(D.FONT_SMALL) - sz(10)) / 2
-    if h then x = x + D.chip(self, x, cy, h.name, h.id ~= "human") + sz(6) end
-    if p then D.chip(self, x, cy, p:getUIName(), false) end
-
-    local b = self:barButtons()
-    local points = self:pointsNow()
-    local px = b.undo.x - sz(14)
-    local pv = tostring(points)
-    local pw = D.width(D.FONT_LARGE, pv) + D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + sz(30)
-    D.rect(self, px - pw, sz(9), pw, BAR - sz(18), col.row)
-    D.border(self, px - pw, sz(9), pw, BAR - sz(18), points >= 0 and col.line or col.bad)
-    D.text(self, T("UI_RVFCreator_points", "Points left"), px - pw + sz(10), (BAR - D.height(D.FONT_SMALL)) / 2, col.dim)
-    D.textRight(self, pv, px - sz(10), (BAR - D.height(D.FONT_LARGE)) / 2, points >= 0 and col.good or col.bad, D.FONT_LARGE)
-
-    D.button(self, b.back.x, b.back.y, b.back.w, b.back.h, T("UI_RVFCreator_back", "Back"), D.inside(mx, my, b.back.x, b.back.y, b.back.w, b.back.h))
-    for _, k in ipairs({ "undo", "redo" }) do
-        local r = b[k]
-        local can = k == "undo" and C.History.canUndo() or k == "redo" and C.History.canRedo()
-        if can then
-            D.button(self, r.x, r.y, r.w, r.h, T("UI_RVFCreator_" .. k, k == "undo" and "Undo" or "Redo"), D.inside(mx, my, r.x, r.y, r.w, r.h))
-        else
-            D.rect(self, r.x, r.y, r.w, r.h, col.row)
-            D.textCentre(self, T("UI_RVFCreator_" .. k, k == "undo" and "Undo" or "Redo"), r.x + r.w / 2, r.y + (r.h - D.height(D.FONT_SMALL)) / 2, col.faint)
-        end
+function Screen:push(x, y, w, h, label, key, method, arg, look)
+    look = look or {}
+    local font = look.font or D.FONT_MEDIUM
+    if look.off then
+        D.round(self, x, y, w, h, 6, col.row, 0.5)
+        D.textCentre(self, label, x + w / 2, y + (h - D.height(font)) / 2, col.faint, font)
+        return
     end
-    local savedLabel = T("UI_RVFCreator_presets", "Saved characters")
-    D.button(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, savedLabel, self.drawer or D.inside(mx, my, b.saved.x, b.saved.y, b.saved.w, b.saved.h))
-    if self.drawer then D.border(self, b.saved.x, b.saved.y, b.saved.w, b.saved.h, col.accent) end
-    D.button(self, b.random.x, b.random.y, b.random.w - sz(26), b.random.h, T("UI_RVFCreator_random", "Randomise"), D.inside(mx, my, b.random.x, b.random.y, b.random.w - sz(26), b.random.h))
-    local lockHot = self.lockMenu or D.inside(mx, my, b.random.x + b.random.w - sz(26), b.random.y, sz(26), b.random.h)
-    D.button(self, b.random.x + b.random.w - sz(24), b.random.y, sz(24), b.random.h, "v", lockHot)
-    local kept = 0
-    for _ in pairs(self.locks or {}) do kept = kept + 1 end
-    if kept > 0 then D.rect(self, b.random.x + b.random.w - sz(8), b.random.y + sz(3), sz(5), sz(5), col.accent) end
-    if points >= 0 then
-        D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_play", "Play"), D.inside(mx, my, b.play.x, b.play.y, b.play.w, b.play.h), true)
+    local hot = self:tap(x, y, w, h, key, method, arg)
+    local fill = look.main and (hot and { r = 1, g = 0.78, b = 0.42 } or col.accent) or (hot or look.on) and col.rowHover or col.row
+    D.round(self, x, y, w, h, 6, fill, look.main and 1 or 0.95)
+    if look.on then D.rect(self, x + 6, y + h - 3, w - 12, 3, col.accent) end
+    D.textCentre(self, D.fit(label, font, w - 8), x + w / 2, y + (h - D.height(font)) / 2, look.main and col.ink or col.text, font)
+end
+
+function Screen:drawTop(f)
+    local X, Y = f.X, f.Y
+    D.text(self, T("UI_RVFCreator_title", "New survivor"), X(48), Y(36), col.text, D.FONT_LARGE)
+    local w = math.max(X(236), D.width(D.FONT_MEDIUM, "Look and clothes") + sz(20))
+    local job, people = M.profession(), M.heritage()
+    local under = {
+        job = T("UI_RVFCreator_jobSummary", "%1, %2 traits", job and job:getUIName() or "", self.counts.traits),
+        look = T("UI_RVFCreator_lookSummary", "%1, %2 pieces worn", people and people.name or T("UI_RVFCreator_human", "Human"), self.counts.worn),
+    }
+    local h = D.height(D.FONT_MEDIUM) + D.height(D.FONT_SMALL) + sz(18)
+    for i, v in ipairs(Screen.VIEWS) do
+        local x = f.centre - w - X(8) + (i - 1) * (w + X(16))
+        local on = self.view == v[1]
+        local hot = self:tap(x, Y(26), w, h, "view:" .. v[1], "setView", v[1])
+        D.textCentre(self, T(v[2], v[3]), x + w / 2, Y(26) + sz(4), (on or hot) and col.text or col.dim, D.FONT_MEDIUM)
+        D.textCentre(self, D.fit(under[v[1]], D.FONT_SMALL, w), x + w / 2, Y(26) + sz(6) + D.height(D.FONT_MEDIUM), on and col.dim or col.faint)
+        if on then D.rect(self, x, Y(26) + h, w, 3, col.accent) end
+    end
+    local bw, bh = math.max(X(94), sz(70)), math.max(Y(44), sz(32))
+    local x = self.width - X(48) - 3 * bw - 2 * X(8)
+    self:push(x, Y(36), bw, bh, T("UI_RVFCreator_undo", "Undo"), "undo", "history", -1, { font = D.FONT_SMALL, off = not C.History.canUndo() })
+    self:push(x + bw + X(8), Y(36), bw, bh, T("UI_RVFCreator_redo", "Redo"), "redo", "history", 1, { font = D.FONT_SMALL, off = not C.History.canRedo() })
+    self:push(x + 2 * (bw + X(8)), Y(36), bw, bh, T("UI_RVFCreator_reset", "Reset"), "reset", "resetView", nil, { font = D.FONT_SMALL })
+end
+
+function Screen:drawLookHead(f)
+    local X, rows = f.X, f.rows
+    local x, w = f.left.x + f.pad, f.left.w - 2 * f.pad
+    local small = D.height(D.FONT_SMALL)
+    D.text(self, T("UI_RVFCreator_firstName", "First name"), x, rows.names, col.dim)
+    local lx = self.lastBox:getX()
+    D.text(self, T("UI_RVFCreator_lastName", "Last name"), lx, rows.names, col.dim)
+    local dice = T("UI_RVFCreator_randomShort", "Random")
+    local dw = D.width(D.FONT_SMALL, dice)
+    local dx = lx + self.lastBox:getWidth() - dw
+    if dx > lx + D.width(D.FONT_SMALL, "Last name") + sz(8) then
+        local hot = self:tap(dx - 4, rows.names - 2, dw + 8, small + 4, "name:random", "randomName")
+        D.text(self, dice, dx, rows.names, hot and col.text or col.accent)
+    end
+    local v = f.voice
+    D.text(self, T("UI_characreation_voice", "Voice"), v.x, rows.names, col.dim)
+    local hot = self:tap(v.x, v.y, v.w, v.h, "voice", "openVoice")
+    D.rect(self, v.x, v.y, v.w, v.h, { r = 0, g = 0, b = 0 }, 0.45)
+    D.border(self, v.x, v.y, v.w, v.h, hot and col.text or col.line)
+    D.text(self, D.fit(self:voiceName(), D.FONT_MEDIUM, v.w - sz(48)), v.x + sz(10), v.y + (v.h - D.height(D.FONT_MEDIUM)) / 2, col.text, D.FONT_MEDIUM)
+    local s = sz(26)
+    local loud = self:tap(v.x + v.w - s - sz(12), v.y, s + sz(12), v.h, "voice:play", "playVoice")
+    local icon = getTexture("media/ui/voiceon.png")
+    if icon then D.texture(self, icon, v.x + v.w - s - sz(8), v.y + (v.h - s) / 2, s, s, loud and 1 or 0.75)
+    else D.textCentre(self, ">", v.x + v.w - sz(18), v.y + (v.h - D.height(D.FONT_MEDIUM)) / 2, loud and col.text or col.dim, D.FONT_MEDIUM) end
+
+    D.text(self, T("UI_RVFCreator_people", "People"), x, rows.people, col.text, D.FONT_MEDIUM)
+    local sw, sh = math.max(X(96), sz(76)), small + sz(12)
+    self:segment(x + w - 2 * sw - 2, rows.people, sw, sh, T("IGUI_char_Female", "Female"), M.isFemale(), "sex:f", "setFemale", true)
+    self:segment(x + w - sw, rows.people, sw, sh, T("IGUI_char_Male", "Male"), not M.isFemale(), "sex:m", "setFemale", false)
+    local tw = math.floor((w - 6) / #Look.TABS)
+    for i, t in ipairs(Look.TABS) do
+        self:segment(x + (i - 1) * (tw + 2), rows.tabs, tw, rows.tabsH, T(t.key, t.label), self.tab == t.id, "tab:" .. t.id, "openTab", t.id, D.FONT_MEDIUM)
+    end
+end
+
+function Screen:voiceName()
+    local now = M.voice()
+    for _, v in ipairs(M.voices()) do
+        if v.index == now then return v.label end
+    end
+    return ""
+end
+
+function Screen:openVoice()
+    self.tab = "look"
+    self:openLook("voice")
+end
+
+function Screen:playVoice()
+    M.playVoice()
+end
+
+local function band(ui, x, y, w, h, c)
+    D.rect(ui, x, y, w, h, col.white, 0.035)
+    D.rect(ui, x, y, 3, h, c or col.accent)
+end
+
+function Screen:drawWearHead(f)
+    local rows, x, w = f.rows, f.rx, f.rw
+    D.text(self, T("UI_RVFCreator_clothes", "Clothes"), x, rows.head, col.text, D.FONT_MEDIUM)
+    local bw, bh = math.max(f.X(330), sz(220)), D.height(D.FONT_SMALL) + sz(16)
+    local bx, by = x + w - bw, rows.head - sz(4)
+    local hot = self:tap(bx, by, bw, bh, "outfits", "openGrid", self.gridPage ~= "outfits" and "outfits" or nil)
+    D.rect(self, bx, by, bw, bh, { r = 0, g = 0, b = 0 }, 0.45)
+    D.border(self, bx, by, bw, bh, (hot or self.gridPage == "outfits") and col.accent or col.line)
+    D.text(self, T("UI_RVFCreator_startOutfit", "Start from an outfit"), bx + sz(12), by + sz(8), col.text)
+    D.art(self, "down", bx + bw - sz(28), by + (bh - sz(16)) / 2, sz(16), sz(16), hot and col.accent or col.dim)
+    band(self, x, rows.card, w, rows.pocketHead - f.Y(18) - rows.card)
+    D.text(self, T("UI_RVFCreator_pockets", "Pockets"), x, rows.pocketHead, col.text, D.FONT_MEDIUM)
+    D.textRight(self, Wear.pocketText(), x + w, rows.pocketHead + sz(6), col.dim)
+end
+
+function Screen:drawJobHeads(f)
+    local rows, x, w = f.rows, f.rx, f.rw
+    local lx, lw = f.left.x + f.pad, f.left.w - 2 * f.pad
+    if not self.saved then
+        D.text(self, T("UI_RVFCreator_job", "Job"), lx, f.left.y + f.Y(22), col.text, D.FONT_MEDIUM)
+        band(self, lx, rows.jobCard, lw, f.left.y + f.left.h - f.Y(16) - rows.jobCard)
+    end
+    D.text(self, T("UI_RVFCreator_traits", "Traits"), x, rows.head, col.text, D.FONT_MEDIUM)
+    local left = self.pointsLeft
+    D.textRight(self, T("UI_RVFCreator_pointsLeft", "%1 points left", left), x + w, rows.head, left >= 0 and col.accent or col.bad, D.FONT_MEDIUM)
+    local half = math.floor((w - sz(18)) / 2)
+    D.text(self, T("UI_RVFCreator_goodCost", "Good, cost points"), x, rows.kinds, col.good)
+    D.text(self, T("UI_RVFCreator_badGive", "Bad, give points"), x + half + sz(18), rows.kinds, col.bad)
+    D.rect(self, x, rows.givenHead - f.Y(9), w, 1, col.white, 0.12)
+    D.text(self, T("UI_RVFCreator_givenTraits", "Comes with your job and people"), x, rows.givenHead, col.dim)
+    D.rect(self, x, rows.skillHead - f.Y(9), w, 1, col.white, 0.12)
+    D.text(self, T("UI_RVFCreator_skillsDayOne", "Skills on day one"), x, rows.skillHead, col.text, D.FONT_MEDIUM)
+    band(self, x, rows.traitCard, w, f.right.y + f.right.h - f.Y(16) - rows.traitCard, col.dim)
+end
+
+function Screen:drawStage(f)
+    local X, Y = f.X, f.Y
+    local s = f.stage
+    D.art(self, "glow", f.centre - X(750), Y(-60), X(1500), Y(1500), col.glow, 0.42)
+    D.art(self, "floor", f.centre - X(380), s.y + s.h - Y(96), X(760), Y(120), { r = 0, g = 0, b = 0 }, 0.8)
+end
+
+function Screen:drawStageButtons(f)
+    local s = f.stage
+    local h = D.height(D.FONT_SMALL) + sz(18)
+    local w = math.min(math.max(f.X(92), sz(64)), (s.w - sz(20)) / 7)
+    local y = s.y + s.h + f.Y(12)
+    local total = 5 * (w + 2) + sz(12) + 2 * w
+    local x = f.centre - total / 2
+    for _, c in ipairs(Screen.CAMERAS) do
+        self:segment(x, y, w, h, T(c[2], c[3]), self.camera == c[1], "cam:" .. c[1], "setCamera", c[1])
+        x = x + w + 2
+    end
+    x = x + sz(12)
+    local now = T("UI_RVFCreator_pose_idle", "Stand")
+    for _, p in ipairs(Screen.POSES) do
+        if p.id == (self.pose or "idle") then now = T("UI_RVFCreator_pose_" .. p.id, p.label) end
+    end
+    self:segment(x, y, 2 * w, h, T("UI_RVFCreator_poseIs", "Pose: %1", now), self.poseMenu, "poses", "toggle", "poseMenu")
+    f.poses = { x = x, y = y, w = 2 * w }
+    D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), f.centre, y + h + f.Y(8), col.faint)
+end
+
+function Screen:toggle(field)
+    self[field] = not self[field] or nil
+end
+
+function Screen:openSaved()
+    self:showSaved(not self.saved)
+end
+
+function Screen:drawBottom(f)
+    local X, Y = f.X, f.Y
+    local b = f.bottom
+    local h = math.max(Y(56), D.height(D.FONT_MEDIUM) + sz(14))
+    local y = b.y + Y(28)
+    D.rect(self, b.x, b.y, b.w, 1, col.white, 0.12)
+    local x = b.x
+    local function button(label, w, key, method, arg, look)
+        w = math.max(X(w), D.width((look or {}).font or D.FONT_MEDIUM, label) + sz(28))
+        self:push(x, y, w, h, label, key, method, arg, look)
+        x = x + w
+        return w
+    end
+    button(T("UI_RVFCreator_back", "Back"), 150, "back", "back")
+    x = x + X(16)
+    button(T("UI_RVFCreator_presets", "Saved characters"), 270, "saved", "openSaved", nil, { on = self.saved })
+    x = x + X(16)
+    button(T("UI_RVFCreator_random", "Randomise"), 210, "random", "randomise")
+    x = x + 2
+    f.keep = { x = x, y = y }
+    f.keep.w = button(self:keepText(), 250, "keep", "toggle", "lockMenu", { font = D.FONT_SMALL, on = self.lockMenu })
+    x = x + X(24)
+    local left = self.pointsLeft
+    local pw = math.max(X(220), sz(170))
+    local px = b.x + b.w - pw
+    if left >= 0 then
+        self:push(px, y, pw, h, T("UI_RVFCreator_play", "Play"), "play", "play", nil, { main = true })
     else
-        D.button(self, b.play.x, b.play.y, b.play.w, b.play.h, T("UI_RVFCreator_overBudget", "Too many points"), false)
+        self:push(px, y, pw, h, T("UI_RVFCreator_overBudget", "Too many points"), "play", nil, nil, { off = true })
     end
+    local tw = D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + sz(14)
+    local nw = D.width(D.FONT_LARGE, tostring(left))
+    D.textRight(self, tostring(left), px - X(20), y + (h - D.height(D.FONT_LARGE)) / 2, left >= 0 and col.accent or col.bad, D.FONT_LARGE)
+    D.textRight(self, T("UI_RVFCreator_points", "Points left"), px - X(20) - nw - sz(10), y + (h - D.height(D.FONT_SMALL)) / 2, col.dim)
+    self:drawHint(x, y, px - X(20) - nw - tw - X(24) - x, h)
 end
 
-function Screen:counts()
-    local now = getTimestampMs()
-    local c = self.countCache
-    if c and now - c.at < COUNT_MS then return c end
-    c = { at = now, points = M.points(), status = {} }
-    self.countCache = c
-    return c
+function Screen:drawHint(x, y, w, h)
+    local text, c = T("UI_RVFCreator_hint", "Point at anything to try it on. Click to keep it."), col.dim
+    if self.trying then text, c = T("UI_RVFCreator_hintTrying", "Trying it on. Click to keep it."), col.accent end
+    local m = self.message
+    if m and getTimestampMs() < m.until_ then text, c = m.text, m.good and col.good or col.bad end
+    local lines = D.wrap(text, D.FONT_SMALL, w)
+    local most = math.min(#lines, math.max(1, math.floor((h + sz(20)) / D.height(D.FONT_SMALL))))
+    if #lines > most then lines[most] = D.fit(lines[most] .. " " .. lines[most + 1], D.FONT_SMALL, w) end
+    local ty = y + (h - most * D.height(D.FONT_SMALL)) / 2
+    for i = 1, most do D.text(self, lines[i], x, ty + (i - 1) * D.height(D.FONT_SMALL), c) end
 end
 
-function Screen:pointsNow()
-    return self:counts().points
-end
-
-function Screen:railStatus(step)
-    local c = self:counts()
-    if c.status[step] == nil then
-        local ok, status = pcall(step.status)
-        c.status[step] = ok and status or ""
+function Screen:keepText()
+    local names = {}
+    for _, g in ipairs(Screen.LOCKS) do
+        if self.locks and self.locks[g[1]] then table.insert(names, T(g[2], g[3])) end
     end
-    return c.status[step]
+    if #names == 0 then return T("UI_RVFCreator_keepNothing", "Keep: nothing") end
+    if #names > 1 then return T("UI_RVFCreator_keepMany", "Keep: %1 parts", #names) end
+    return names[1]
 end
 
-function Screen:drawRail(mx, my)
-    D.rect(self, 0, BAR, RAIL, self.height - BAR, col.panel)
-    D.rect(self, RAIL - 1, BAR, 1, self.height - BAR, col.line)
-    for _, r in ipairs(self:railRects()) do
-        local on = r.step == self.step and not self.drawer
-        local hot = D.inside(mx, my, r.x, r.y, r.w, r.h)
-        if on or hot then D.rect(self, r.x, r.y, r.w, r.h, on and col.select or col.rowHover) end
-        if on then D.rect(self, r.x, r.y, sz(3), r.h, col.accent) end
-        local cx = r.x + sz(12)
-        D.rect(self, cx, r.y + sz(10), sz(24), sz(24), on and col.accent or col.row)
-        D.border(self, cx, r.y + sz(10), sz(24), sz(24), on and col.accent or col.line)
-        D.textCentre(self, tostring(r.n), cx + sz(12), r.y + sz(10) + (sz(24) - D.height(D.FONT_SMALL)) / 2, on and col.ink or col.dim)
-        D.text(self, title(r.step), cx + sz(34), r.y + sz(6), on and col.text or col.dim, D.FONT_MEDIUM)
-        local status = self:railStatus(r.step)
-        if status and status ~= "" then
-            D.text(self, D.fit(status, D.FONT_SMALL, r.w - sz(52)), cx + sz(34), r.y + sz(8) + D.height(D.FONT_MEDIUM), col.faint)
+function Screen:toggleLock(id)
+    self.locks = self.locks or {}
+    self.locks[id] = not self.locks[id] or nil
+end
+
+-- A list that opens upwards from a button
+function Screen:drawMenu(at, items)
+    local h = D.height(D.FONT_SMALL) + sz(14)
+    local w = at.w
+    for _, i in ipairs(items) do w = math.max(w, D.width(D.FONT_SMALL, i.label) + sz(40)) end
+    local y = at.y - #items * h - sz(8)
+    D.rect(self, at.x, y, w, #items * h, col.panel, 0.98)
+    for n, i in ipairs(items) do
+        local iy = y + (n - 1) * h
+        local hot = self:tap(at.x, iy, w, h, i.key, i.method, i.arg)
+        if hot or i.on then D.rect(self, at.x, iy, w, h, hot and col.rowHover or col.select) end
+        if i.on then D.rect(self, at.x, iy, 3, h, col.accent) end
+        D.text(self, i.label, at.x + sz(14), iy + sz(7), (hot or i.on) and col.text or col.dim)
+    end
+    D.border(self, at.x, y, w, #items * h, col.line)
+end
+
+function Screen:drawMenus(f)
+    if self.lockMenu and f.keep then
+        local items = {}
+        for _, g in ipairs(Screen.LOCKS) do
+            table.insert(items, { key = "lock:" .. g[1], label = T(g[2], g[3]), on = self.locks and self.locks[g[1]], method = "toggleLock", arg = g[1] })
         end
+        self:drawMenu(f.keep, items)
     end
-end
-
-function Screen:drawStage(mx, my)
-    local stage = self:geometry()
-    for _, c in ipairs(self:cameraRects()) do
-        D.chip(self, c.x, c.y, c.label, c.id == self.camera, D.inside(mx, my, c.x, c.y, c.w, c.h))
+    if self.poseMenu and f.poses then
+        local items = {}
+        for _, p in ipairs(Screen.POSES) do
+            table.insert(items, { key = "pose:" .. p.id, label = T("UI_RVFCreator_pose_" .. p.id, p.label), on = p.id == (self.pose or "idle"), method = "pickPose", arg = p.id })
+        end
+        self:drawMenu(f.poses, items)
     end
-    for _, r in ipairs(self:poseRects()) do
-        D.chip(self, r.x, r.y, r.label, r.id == (self.pose or "idle"), D.inside(mx, my, r.x, r.y, r.w, r.h))
-    end
-    D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), stage.x + stage.w / 2, stage.y + stage.h - sz(28), col.faint)
-end
-
-function Screen:drawPanelHead(mx, my)
-    local _, panel = self:geometry()
-    D.rect(self, panel.x, panel.y, panel.w, panel.h, col.panel)
-    D.rect(self, panel.x, panel.y, 1, panel.h, col.line)
-    local heading = self.drawer and title(S.drawer) or title(self.step)
-    D.text(self, heading, panel.x + PAD, panel.y + PAD, col.text, D.FONT_LARGE)
-    for _, r in ipairs(self:tabRects()) do
-        D.chip(self, r.x, r.y, title(r.tab), r.tab == self.tab, D.inside(mx, my, r.x, r.y, r.w, r.h))
-    end
-    local rr = self:resetRect()
-    if rr then D.chip(self, rr.x, rr.y, rr.label, false, D.inside(mx, my, rr.x, rr.y, rr.w, rr.h)) end
 end
 
 function Screen:prerender()
-    local mx, my = self:getMouseX(), self:getMouseY()
-    D.rect(self, 0, 0, self.width, self.height, col.bg, 0.97)
-    self:drawBar(mx, my)
-    self:drawRail(mx, my)
-    self:drawStage(mx, my)
-    self:drawPanelHead(mx, my)
+    local f = self.f
+    self.zones = {}
+    self.clip = nil
+    D.rect(self, 0, -self:getY(), self.width, self.height + self:getY(), col.bg, 1)
+    self:drawStage(f)
+    D.panel(self, f.left.x, f.left.y, f.left.w, f.left.h)
+    D.panel(self, f.right.x, f.right.y, f.right.w, f.right.h)
+    self:drawTop(f)
+    if self.saved then
+        D.text(self, T("UI_RVFCreator_presets", "Saved characters"), f.left.x + f.pad, f.left.y + f.Y(20), col.text, D.FONT_LARGE)
+    elseif self.view == "look" then
+        self:drawLookHead(f)
+    end
+    if self.view == "look" then self:drawWearHead(f) else self:drawJobHeads(f) end
+    self:drawStageButtons(f)
+    self:drawBottom(f)
 end
 
-function Screen:scrollThumb()
-    local lx, ly, lw, lh = self:listArea()
-    local content = self.contentHeight or 0
-    if content <= lh then return nil end
-    local th = math.max(sz(30), lh * lh / content)
-    local ty = ly + (lh - th) * (self.scroll / self:maxScroll())
-    return lx + lw + sz(6), ty, SB, th, ly, lh
-end
-
-function Screen:drawCard(x, y, w, h)
-    D.rect(self, x, y, w, h, col.row)
-    D.border(self, x, y, w, h, col.line)
-    local card = self.hover and self.hover.card or self.idleCard
-    if self.message and getTimestampMs() < self.message.until_ then
-        local lines = D.wrap(self.message.text, D.FONT_SMALL, w - sz(20))
-        D.rect(self, x, y, w, #lines * D.height(D.FONT_SMALL) + sz(12), self.message.good and { r = 0.12, g = 0.25, b = 0.12 } or { r = 0.32, g = 0.10, b = 0.08 })
-        for i, l in ipairs(lines) do D.text(self, l, x + sz(10), y + sz(6) + (i - 1) * D.height(D.FONT_SMALL), col.text) end
-        return
-    end
-    if not card then
-        D.text(self, T("UI_RVFCreator_pointAt", "Point at anything to see what it gives you and what it costs."), x + sz(10), y + sz(10), col.faint)
-        return
-    end
-    D.text(self, D.fit(card.title or "", D.FONT_MEDIUM, w - sz(140)), x + sz(10), y + sz(8), col.text, D.FONT_MEDIUM)
-    if card.cost then D.textRight(self, S.pointsText(card.cost), x + w - sz(10), y + sz(10), S.costColour(card.cost)) end
-    local ty = y + sz(12) + D.height(D.FONT_MEDIUM)
+function Screen:drawTip(card)
+    local w = sz(360)
     local lh = D.height(D.FONT_SMALL)
-    local labelW = sz(90)
-    for _, f in ipairs(card.lines or {}) do
-        local lines = D.wrap(f[2] or "", D.FONT_SMALL, w - labelW - sz(20))
-        if ty + lh > y + h - sz(4) then break end
-        D.text(self, f[1], x + sz(10), ty, col.dim)
-        for _, l in ipairs(lines) do
-            if ty + lh > y + h - sz(4) then break end
-            D.text(self, l, x + sz(10) + labelW, ty, f[3] or col.text)
+    local pad = sz(12)
+    local blocks, h = {}, pad * 2 + D.height(D.FONT_MEDIUM)
+    for _, l in ipairs(card.lines or {}) do
+        local text = D.wrap(l[2] or "", D.FONT_SMALL, w - 2 * pad - sz(90))
+        table.insert(blocks, { label = l[1], text = text, colour = l[3] })
+        h = h + #text * lh + sz(4)
+    end
+    if #blocks == 0 then w = D.width(D.FONT_MEDIUM, card.title or "") + 2 * pad end
+    if #blocks > 0 then h = h + sz(6) end
+    local x, y = self:getMouseX() + sz(22), self:getMouseY() + sz(18)
+    if x + w > self.width - 8 then x = self:getMouseX() - w - sz(14) end
+    y = math.max(8, math.min(y, self.height - h - 8))
+    D.rect(self, x, y, w, h, col.bg, 0.97)
+    D.border(self, x, y, w, h, col.line)
+    local cost = card.cost and S.pointsText(card.cost)
+    local cw = cost and D.width(D.FONT_SMALL, cost) + sz(10) or 0
+    D.text(self, D.fit(card.title or "", D.FONT_MEDIUM, w - 2 * pad - cw + 1), x + pad, y + pad, col.text, D.FONT_MEDIUM)
+    if cost then D.textRight(self, cost, x + w - pad, y + pad + sz(5), S.costColour(card.cost)) end
+    local ty = y + pad + D.height(D.FONT_MEDIUM) + sz(6)
+    for _, b in ipairs(blocks) do
+        D.text(self, b.label, x + pad, ty, col.dim)
+        for _, line in ipairs(b.text) do
+            D.text(self, line, x + pad + sz(90), ty, b.colour or col.text)
             ty = ty + lh
         end
         ty = ty + sz(4)
@@ -783,58 +916,26 @@ function Screen:drawCard(x, y, w, h)
 end
 
 function Screen:render()
-    local lx, ly, lw, lh = self:listArea()
-    local hoverRow
-    if self.hover then
-        local _
-        _, hoverRow = self:targetAt(self:getMouseX(), self:getMouseY())
-    end
     self.liveSeen = {}
-    self:setStencilRect(lx, ly, lw, lh)
-    local y = ly - self.scroll
-    for _, r in ipairs(self.rows) do
-        if y + r.h >= ly and y <= ly + lh then r.draw(self, lx, y, lw, r.h, r == hoverRow and self.hover or nil) end
-        y = y + r.h
-    end
-    self:clearStencilRect()
+    for _, pane in pairs(self.panes) do pane:draw(self, self.hover) end
+    self.clip = nil
     self:placeLive()
-
-    local sx, sy, sw, sh, ty, th = self:scrollThumb()
-    if sx then
-        D.rect(self, sx, ty, sw, th, col.row)
-        D.rect(self, sx, sy, sw, sh, self.barDrag and col.accent or col.dim)
-    end
-
-    local _, panel = self:geometry()
-    self:drawCard(panel.x + PAD, ly + lh + sz(8), panel.w - 2 * PAD, CARD - sz(4))
-
-    self:drawSpots()
-    self:drawLocks(self:getMouseX(), self:getMouseY())
-
-    if self.trying then
-        local stage = self:geometry()
-        local text = T("UI_RVFCreator_trying", "Trying on: %1", self.trying.label or "")
-        local w = math.max(D.width(D.FONT_MEDIUM, text), D.width(D.FONT_SMALL, T("UI_RVFCreator_keep", "Click to keep it"))) + sz(24)
-        local bx, by = stage.x + sz(16), stage.y + stage.h - sz(96)
-        D.rect(self, bx, by, w, sz(54), col.panel, 0.92)
-        D.border(self, bx, by, w, sz(54), col.accent)
-        D.text(self, text, bx + sz(12), by + sz(6), col.text, D.FONT_MEDIUM)
-        D.text(self, T("UI_RVFCreator_keep", "Click to keep it"), bx + sz(12), by + sz(10) + D.height(D.FONT_MEDIUM), col.dim)
-    end
+    self:drawMenus(self.f)
+    local h = self.hover
+    if h and h.card and not h.item and not h.inPlace then self:drawTip(h.card) end
 end
 
 function Screen:onMouseWheel(del)
-    local stage = self:geometry()
-    if D.inside(self:getMouseX(), self:getMouseY(), stage.x, stage.y, stage.w, stage.h) then
+    local mx, my = self:getMouseX(), self:getMouseY()
+    local s = self.f.stage
+    if D.inside(mx, my, s.x, s.y, s.w, s.h) then
         self:zoomBy(-del)
         return true
     end
-    self.scroll = (self.scroll or 0) + del * sz(48)
-    self:clampScroll()
+    local pane = self:paneAt(mx, my)
+    if pane then pane:wheel(del) end
     return true
 end
-
-Screen.LOCKS = { "body", "face", "clothes" }
 
 function Screen:randomise()
     self:endTry()
@@ -842,7 +943,7 @@ function Screen:randomise()
     local keep = {}
     local any = false
     for _, g in ipairs(Screen.LOCKS) do
-        if self.locks and self.locks[g] then keep[g] = true; any = true end
+        if self.locks and self.locks[g[1]] then keep[g[1]] = true; any = true end
     end
     local before = any and P.capture("-") or nil
     C.History.busy = true
@@ -858,7 +959,7 @@ function Screen:randomise()
         if not keep.face and C.Looks.available() then
             local faces = {}
             for _, o in ipairs(C.Looks.faces()) do
-                if not o.photo or self.facePhoto then table.insert(faces, o) end
+                if not o.photo or self.panes.left.facePhoto then table.insert(faces, o) end
             end
             if #faces > 0 then C.Looks.setFace(faces[ZombRand(#faces) + 1].name) end
         end
@@ -872,73 +973,25 @@ function Screen:randomise()
     self:changed()
 end
 
-function Screen:lockRects()
-    if not self.lockMenu then return {} end
-    local b = self:barButtons()
-    local labels = { body = T("UI_RVFCreator_keepBody", "Keep body and name"), face = T("UI_RVFCreator_keepFace", "Keep face and hair"),
-        clothes = T("UI_RVFCreator_keepClothes", "Keep clothes") }
-    local out = {}
-    local y = BAR + sz(6)
-    local w = 0
-    for _, g in ipairs(Screen.LOCKS) do w = math.max(w, D.width(D.FONT_SMALL, labels[g]) + sz(20)) end
-    for _, g in ipairs(Screen.LOCKS) do
-        table.insert(out, { x = b.random.x + b.random.w - w, y = y, w = w, h = D.height(D.FONT_SMALL) + sz(10), id = g, label = labels[g] })
-        y = y + D.height(D.FONT_SMALL) + sz(14)
-    end
-    return out
-end
-
-function Screen:drawLocks(mx, my)
-    local rects = self:lockRects()
-    if #rects == 0 then return end
-    local first, last = rects[1], rects[#rects]
-    D.rect(self, first.x - sz(8), first.y - sz(6), first.w + sz(16), last.y + last.h - first.y + sz(12), col.panel, 0.96)
-    D.border(self, first.x - sz(8), first.y - sz(6), first.w + sz(16), last.y + last.h - first.y + sz(12), col.accent)
-    for _, r in ipairs(rects) do
-        D.chip(self, r.x, r.y, r.label, self.locks and self.locks[r.id], D.inside(mx, my, r.x, r.y, r.w, r.h))
-    end
+function Screen:press(zone)
+    if not zone.method then return end
+    getSoundManager():playUISound("UIActivateButton")
+    local ok, err = pcall(self[zone.method], self, zone.arg)
+    if not ok then C.log(zone.key .. " failed: " .. tostring(err)) end
 end
 
 function Screen:onMouseDown(x, y)
-    local b = self:barButtons()
-    if D.inside(x, y, b.play.x, b.play.y, b.play.w, b.play.h) then self:play() return true end
-    for _, r in ipairs(self:lockRects()) do
-        if D.inside(x, y, r.x, r.y, r.w, r.h) then
-            self.locks = self.locks or {}
-            self.locks[r.id] = not self.locks[r.id] or nil
+    local zone = self:zoneAt(x, y)
+    if zone and zone.key ~= "keep" and zone.method ~= "toggleLock" then self.lockMenu = nil end
+    if zone and zone.key ~= "poses" then self.poseMenu = nil end
+    if zone then self:press(zone) return true end
+    self.lockMenu, self.poseMenu = nil, nil
+    for _, pane in pairs(self.panes) do
+        if pane.h > 0 and pane:thumbAt(x, y) then
+            pane.held = true
+            self.barDrag = { pane = pane, y = y, scroll = pane.scroll }
             return true
         end
-    end
-    if D.inside(x, y, b.random.x + b.random.w - sz(26), b.random.y, sz(26), b.random.h) then self.lockMenu = not self.lockMenu return true end
-    self.lockMenu = nil
-    if D.inside(x, y, b.random.x, b.random.y, b.random.w, b.random.h) then self:randomise() return true end
-    if D.inside(x, y, b.saved.x, b.saved.y, b.saved.w, b.saved.h) then self:toggleDrawer() return true end
-    if D.inside(x, y, b.back.x, b.back.y, b.back.w, b.back.h) then self:back() return true end
-    if D.inside(x, y, b.undo.x, b.undo.y, b.undo.w, b.undo.h) then self:history(-1) return true end
-    if D.inside(x, y, b.redo.x, b.redo.y, b.redo.w, b.redo.h) then self:history(1) return true end
-    local rr = self:resetRect()
-    if rr and D.inside(x, y, rr.x, rr.y, rr.w, rr.h) then self:resetStep() return true end
-    for _, r in ipairs(self:railRects()) do
-        if D.inside(x, y, r.x, r.y, r.w, r.h) then self:selectStep(r.step) return true end
-    end
-    for _, r in ipairs(self:tabRects()) do
-        if D.inside(x, y, r.x, r.y, r.w, r.h) then self:selectTab(r.tab) return true end
-    end
-    for _, r in ipairs(self:poseRects()) do
-        if D.inside(x, y, r.x, r.y, r.w, r.h) then self:setPose(r.id) return true end
-    end
-    for _, c in ipairs(self:cameraRects()) do
-        if D.inside(x, y, c.x, c.y, c.w, c.h) then
-            if c.id == "left" then self.avatar:setDirection(self.avatar:getDirection():RotLeft())
-            elseif c.id == "right" then self.avatar:setDirection(self.avatar:getDirection():RotRight())
-            else self:setCamera(c.id) end
-            return true
-        end
-    end
-    local sx, _, sw, _, ty, th = self:scrollThumb()
-    if sx and D.inside(x, y, sx - 2, ty, sw + 4, th) then
-        self.barDrag = { y = y, scroll = self.scroll }
-        return true
     end
     local target = self:targetAt(x, y)
     if target and target.click then
@@ -959,29 +1012,22 @@ function Screen:onRightMouseDown(x, y)
     return true
 end
 
-function Screen:dragTo(y)
-    local _, _, _, sh, _, th = self:scrollThumb()
-    if not sh or not self.barDrag then return end
-    local span = th - sh
-    if span <= 0 then return end
-    self.scroll = self.barDrag.scroll + (y - self.barDrag.y) * self:maxScroll() / span
-    self:clampScroll()
-end
-
 function Screen:onMouseMove()
-    if self.barDrag then self:dragTo(self:getMouseY()) end
+    local d = self.barDrag
+    if d then d.pane:drag(d.scroll, self:getMouseY() - d.y) end
 end
 
 function Screen:onMouseMoveOutside()
-    if self.barDrag then self:dragTo(self:getMouseY()) end
+    self:onMouseMove()
 end
 
 function Screen:onMouseUp()
+    if self.barDrag then self.barDrag.pane.held = nil end
     self.barDrag = nil
 end
 
 function Screen:onMouseUpOutside()
-    self.barDrag = nil
+    self:onMouseUp()
 end
 
 function Screen:onKeyRelease(key)

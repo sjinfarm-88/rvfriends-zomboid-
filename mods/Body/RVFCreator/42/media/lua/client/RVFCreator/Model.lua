@@ -73,6 +73,7 @@ function M.hasTrait(def)
 end
 
 function M.heritage()
+    if M.previewing then return M.previewing end
     for _, t in ipairs(M.selectedTraits()) do
         local h = isHeritage(t)
         if h then return h end

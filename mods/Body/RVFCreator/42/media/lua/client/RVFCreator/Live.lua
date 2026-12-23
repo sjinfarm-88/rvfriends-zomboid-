@@ -5,7 +5,7 @@ local C = RVFCreator
 local Live = {}
 C.Live = Live
 
-local LIVE_MAX = 18
+local LIVE_MAX = 30
 local LIVE_PER_FRAME = 3
 local LIVE_CAMERA = { zoom = 17, y = -0.88 }
 
@@ -15,10 +15,11 @@ function Live.addTo(window)
     end
 end
 
-function Live:liveTile(tile, x, y, w, h)
+function Live:liveTile(live, x, y, w, h)
     local lx, ly, lw, lh = self:listArea()
-    if y < ly or y + h > ly + lh or x < lx or x + w > lx + lw then return end
-    table.insert(self.liveSeen, { tile = tile, x = x, y = y, w = w, h = h })
+    if y < ly or y + h > ly + lh or x < lx or x + w > lx + lw then return false end
+    table.insert(self.liveSeen, { live = live, x = x, y = y, w = w, h = h })
+    return true
 end
 
 function Live:newLiveModel()
@@ -40,6 +41,17 @@ function Live:newLiveModel()
 end
 
 function Live:dressLive(m, live)
+    if live.apply then
+        local undo
+        local ok, err = pcall(function()
+            undo = live.apply()
+            m:setSurvivorDesc(self:liveSurvivor())
+        end)
+        if undo then undo() end
+        if not ok then C.log("preview tile failed: " .. tostring(err)) end
+        m.stale = false
+        return
+    end
     local hv = self:liveSurvivor():getHumanVisual()
     local hair, beard = hv:getHairModel(), hv:getBeardModel()
     local ok, err = pcall(function()
@@ -64,7 +76,7 @@ function Live:placeLive()
     local wanted, byKey, seen = {}, {}, {}
     for _, e in ipairs(self.liveSeen or {}) do
         if #wanted >= LIVE_MAX then break end
-        local base = e.tile.live.kind .. ":" .. e.tile.live.id
+        local base = e.live.kind .. ":" .. e.live.id
         seen[base] = (seen[base] or 0) + 1
         local key = base .. "#" .. seen[base]
         e.key = key
@@ -91,12 +103,12 @@ function Live:placeLive()
                 table.insert(self.livePool, m)
             end
             if m then
-                self:dressLive(m, e.tile.live)
+                self:dressLive(m, e.live)
                 m.liveKey = e.key
                 budget = budget - 1
             end
         elseif m and m.stale and budget > 0 then
-            self:dressLive(m, e.tile.live)
+            self:dressLive(m, e.live)
             budget = budget - 1
         end
         if m and m.liveKey == e.key then

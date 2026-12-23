@@ -9,6 +9,7 @@ D.FONT_MEDIUM = UIFont.Medium
 D.FONT_LARGE = UIFont.Large
 D.S = 1
 D.BIG_SCREEN_H = 1300
+D.BASE_SMALL = 19
 
 local FONT_SETS = {
     small = { "Small", "Medium", "Large" },
@@ -27,10 +28,10 @@ local function fontOf(name)
     return UIFont[name] or UIFont.Large
 end
 
-function D.setSize()
-    local set = FONT_SETS[D.sizeName()]
+function D.setSize(name)
+    local set = FONT_SETS[name or D.sizeName()]
     D.FONT_SMALL, D.FONT_MEDIUM, D.FONT_LARGE = fontOf(set[1]), fontOf(set[2]), fontOf(set[3])
-    D.S = math.max(1, D.height(D.FONT_SMALL) / math.max(1, D.height(UIFont.Small)))
+    D.S = math.max(1, D.height(D.FONT_SMALL) / D.BASE_SMALL)
     for _, measure in ipairs(D.measures) do measure() end
 end
 
@@ -54,6 +55,31 @@ end
 
 function D.border(ui, x, y, w, h, c, a)
     ui:drawRectBorder(x, y, w, h, a or 1, c.r, c.g, c.b)
+end
+
+local ART = "media/ui/RVFCreator/"
+
+function D.art(ui, name, x, y, w, h, c, a)
+    local tex = getTexture(ART .. name .. ".png")
+    if tex then ui:drawTextureScaled(tex, x, y, w, h, a or 1, c.r, c.g, c.b) end
+end
+
+function D.round(ui, x, y, w, h, r, c, a)
+    r = math.floor(math.min(r, w / 2, h / 2))
+    D.art(ui, "corner_tl", x, y, r, r, c, a)
+    D.art(ui, "corner_tr", x + w - r, y, r, r, c, a)
+    D.art(ui, "corner_bl", x, y + h - r, r, r, c, a)
+    D.art(ui, "corner_br", x + w - r, y + h - r, r, r, c, a)
+    D.rect(ui, x + r, y, w - 2 * r, r, c, a)
+    D.rect(ui, x, y + r, w, h - 2 * r, c, a)
+    D.rect(ui, x + r, y + h - r, w - 2 * r, r, c, a)
+end
+
+function D.panel(ui, x, y, w, h)
+    local c = C.color
+    D.round(ui, x, y, w, h, 12, c.panel, 0.88)
+    D.art(ui, "fade", x + 2, y + 2, w - 4, math.min(120, h / 2), c.white, 0.035)
+    D.rect(ui, x + 12, y, w - 24, 1, c.white, 0.18)
 end
 
 function D.text(ui, text, x, y, c, font, a)
@@ -95,8 +121,8 @@ end
 function D.button(ui, x, y, w, h, label, hot, filled, font)
     local c = C.color
     if filled then
-        D.rect(ui, x, y, w, h, hot and { r = 1, g = 0.65, b = 0.28 } or c.accent)
-        D.textCentre(ui, label, x + w / 2, y + (h - D.height(font or D.FONT_MEDIUM)) / 2, { r = 0.1, g = 0.06, b = 0.02 }, font or D.FONT_MEDIUM)
+        D.rect(ui, x, y, w, h, hot and { r = 1, g = 0.78, b = 0.42 } or c.accent)
+        D.textCentre(ui, label, x + w / 2, y + (h - D.height(font or D.FONT_MEDIUM)) / 2, c.ink, font or D.FONT_MEDIUM)
     else
         D.rect(ui, x, y, w, h, hot and c.rowHover or c.row)
         D.border(ui, x, y, w, h, c.line)

@@ -1,3 +1,12 @@
+2026.12.23.27  RVF Creator 3.0.0: the full creator on one screen
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
+  - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
+  - Clothes show bite and scratch protection, warmth and weight, and can be sorted by warmth or weight
+  - Your skills on day one are always in view beside the traits
+  - The game's own creation screen with the Elf and implants button stays the default
+  - Elf ears show in the preview only with one of our own bodies, as in the game
+
 2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: with the Show Wall Health mod on, the radial at a door said "Check Status" in the middle and "Door: Open Door" on the slice. It now says "Door" and "Open Door"

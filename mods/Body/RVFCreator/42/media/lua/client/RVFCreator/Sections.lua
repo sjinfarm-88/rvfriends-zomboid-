@@ -62,6 +62,8 @@ local function grantedNames(def)
     return table.concat(out, ", ")
 end
 
+S.grantedNames = grantedNames
+
 local function skillLine(def)
     local parts = {}
     for _, b in ipairs(M.boosts(def)) do
@@ -78,6 +80,8 @@ end
 local function matches(label, search)
     return search == nil or search == "" or string.find(string.lower(label or ""), string.lower(search), 1, true) ~= nil
 end
+
+S.matches = matches
 
 local function tryVia(get, set)
     return function(value)
@@ -102,6 +106,8 @@ local function heritageCard(h)
         or T("UI_RVFCreator_implantsNo", "No implants or grafts"))
     return { title = h.name, cost = h.cost, lines = lines }
 end
+
+S.heritageCard = heritageCard
 
 function S.heritage(screen)
     local rows = {}
@@ -245,7 +251,7 @@ function S.job(screen)
     for _, def in ipairs(shown) do
         local cost = -def:getCost()
         table.insert(tiles, { key = "job:" .. def:getUIName(), label = def:getUIName(), tex = def:getTexture(), texSize = 48,
-            badge = badge(cost), badgeColour = costColour(cost), picked = def == current, card = jobCard(def),
+            badge = badge(cost), badgeColour = costColour(cost), picked = def == current, card = jobCard(def), def = def, inPlace = true,
             click = function() M.setProfession(def); screen:changed() end })
     end
     table.insert(rows, W.grid(tiles, 104, 98))
@@ -268,7 +274,7 @@ local function traitTile(screen, def, picked, blocked, locked)
     local cost = def:getCost()
     return { key = "trait:" .. def:getLabel(), label = def:getLabel(), tex = def:getTexture(), texSize = 32,
         badge = locked and T("UI_RVFCreator_given", "given") or badge(cost), badgeColour = locked and col.elf or costColour(cost),
-        picked = picked, dim = blocked and not picked, card = traitCard(def),
+        picked = picked, dim = blocked and not picked, card = traitCard(def), def = def, inPlace = true,
         click = function()
             if locked then return end
             if picked then
@@ -281,61 +287,18 @@ local function traitTile(screen, def, picked, blocked, locked)
         end }
 end
 
-local function traitGrid(screen, positive)
+function S.traitTiles(screen, positive)
     local tiles = {}
-    for _, t in ipairs(M.traits(positive, screen.search)) do
-        table.insert(tiles, traitTile(screen, t.def, t.picked, t.blocked))
-    end
-    return W.grid(tiles, 96, 84), #tiles
+    for _, t in ipairs(M.traits(positive, screen.search)) do table.insert(tiles, traitTile(screen, t.def, t.picked, t.blocked)) end
+    return tiles
 end
 
-function S.skillRows()
-    local list = {}
-    for _, sk in ipairs(M.skills()) do
-        if (sk.level or 0) ~= 0 then table.insert(list, { name = sk.name, level = sk.level, colour = sk.level > 0 and col.good or col.bad }) end
+function S.givenTiles(screen)
+    local tiles = {}
+    for _, def in ipairs(M.selectedTraits()) do
+        if def:isFree() or M.isHeritage(def) ~= nil or M.isGranted(def) then table.insert(tiles, traitTile(screen, def, true, false, true)) end
     end
-    table.sort(list, function(a, b)
-        if a.level ~= b.level then return a.level > b.level end
-        return a.name < b.name
-    end)
-    local rows = { W.header(T("UI_RVFCreator_yourSkills", "Your starting skills"), T("UI_RVFCreator_skillsLive", "from job, traits and heritage")) }
-    if #list == 0 then
-        table.insert(rows, W.note(T("UI_RVFCreator_noSkills", "No skill bonuses yet.")))
-    else
-        table.insert(rows, W.bars(list, 10))
-    end
-    return rows
-end
-
-local function traitsBuild(kind)
-    return function(screen)
-        local rows = S.skillRows()
-        if kind == "yours" then
-            local tiles = {}
-            for _, def in ipairs(M.selectedTraits()) do
-                local locked = def:isFree() or M.isHeritage(def) ~= nil or M.isGranted(def)
-                table.insert(tiles, traitTile(screen, def, true, false, locked))
-            end
-            if #tiles == 0 then
-                table.insert(rows, W.note(T("UI_RVFCreator_noTraits", "You haven't picked any traits yet.")))
-            else
-                table.insert(rows, W.note(T("UI_RVFCreator_yoursNote", "Click a trait to drop it. Traits from your job or heritage are given and stay.")))
-                table.insert(rows, W.grid(tiles, 96, 84))
-            end
-            return rows
-        end
-        if kind ~= "bad" then
-            local grid, n = traitGrid(screen, true)
-            table.insert(rows, W.header(T("UI_RVFCreator_goodTraits", "Good traits"), tostring(n)))
-            table.insert(rows, grid)
-        end
-        if kind ~= "good" then
-            local grid, n = traitGrid(screen, false)
-            table.insert(rows, W.header(T("UI_RVFCreator_badTraits", "Bad traits"), tostring(n)))
-            table.insert(rows, grid)
-        end
-        return rows
-    end
+    return tiles
 end
 
 local function buildCard(b)
@@ -352,12 +315,6 @@ end
 
 function S.shape(screen)
     local rows = {}
-    table.insert(rows, W.header(T("UI_RVFCreator_sex", "Body")))
-    local female = M.isFemale()
-    table.insert(rows, W.chips({
-        { key = "sex:f", label = T("IGUI_char_Female", "Female"), on = female, click = function() M.setFemale(true); Bd.apply(); screen:syncNames(); screen:changed() end },
-        { key = "sex:m", label = T("IGUI_char_Male", "Male"), on = not female, click = function() M.setFemale(false); Bd.apply(); screen:syncNames(); screen:changed() end },
-    }))
     local builds = Bd.builds()
     if #builds > 1 then
         table.insert(rows, W.header(T("UI_RVFCreator_buildTitle", "Build")))
@@ -393,34 +350,31 @@ function S.shape(screen)
         table.insert(rows, W.header(T("UI_RVFCreator_height", "Height"), T("UI_RVFCreator_heightTip", "The range depends on your heritage. The long mark is its usual height.")))
         table.insert(rows, W.slider(lo, hi, now, def, function(v) return v .. "%" end, function(v) Ht.set(v); screen:changed() end, tryHeight))
     end
-    table.insert(rows, W.header(T("UI_SkinColor", "Skin")))
+    return rows
+end
+
+function S.skinTiles(screen)
+    local tiles = {}
     local tones = C.Tones.list()
     if tones then
         local current = C.Tones.current()
-        local tiles = {}
-        local tryTone = tryVia(function() return C.Tones.current() end, C.Tones.set)
+        local tryTone = tryVia(C.Tones.current, C.Tones.set)
         for _, tone in ipairs(tones) do
             table.insert(tiles, { key = "tone:" .. tone.id, colour = C.Tones.colour(tone), picked = current and current.id == tone.id,
-                tryOn = tryTone(tone), label = C.Tones.label(tone), click = function() C.Tones.set(tone); screen:changed() end })
+                tryOn = tryTone(tone), card = { title = C.Tones.label(tone) }, click = function() C.Tones.set(tone); screen:changed() end })
         end
-        table.insert(rows, W.grid(tiles, 84, 76))
-        return rows
+        return tiles
     end
     local skin = M.skinIndex()
-    local tiles = {}
     local trySkin = tryVia(M.skinIndex, M.setSkin)
     for i, c in ipairs(M.skinColors()) do
-        table.insert(tiles, { key = "skin:" .. i, colour = c, picked = i == skin, tryOn = trySkin(i),
-            label = T("UI_RVFCreator_tone", "Tone %1", i), oneLine = true,
-            click = function() M.setSkin(i); screen:changed() end })
+        table.insert(tiles, { key = "skin:" .. i, colour = c, picked = i == skin, tryOn = trySkin(i), click = function() M.setSkin(i); screen:changed() end })
     end
-    table.insert(rows, W.grid(tiles, 64, 64))
-    return rows
+    return tiles
 end
 
 function S.identity(screen)
     local rows = {}
-    table.insert(rows, W.space(44))
     table.insert(rows, W.button(T("UI_RVFCreator_randomName", "Random name"), function()
         SurvivorFactory.randomName(MainScreen.instance.desc)
         M.setName(MainScreen.instance.desc:getForename(), MainScreen.instance.desc:getSurname())
@@ -535,55 +489,87 @@ local function colourTiles(screen, colours, current, set, prefix, try)
         table.insert(tiles, { key = prefix .. i, colour = c, picked = current ~= nil and math.abs(c.r - current.r) < 0.02 and math.abs(c.g - current.g) < 0.02
             and math.abs(c.b - current.b) < 0.02, tryOn = try and try(c) or nil, click = function() set(c); screen:changed() end })
     end
-    return W.grid(tiles, 34, 34)
+    return tiles
+end
+S.colourTiles = colourTiles
+
+S.kitFaceTiles = kitFaceTiles
+
+function S.faceLabel()
+    if C.Face.usingFace() then
+        local list = M.isFemale() and C.FaceKit.FACES.F or C.FaceKit.FACES.M
+        local name = list[C.Face.get("face")] or ""
+        return T("UI_RVFCreator_kitFace_" .. name, name)
+    end
+    if L.available() then
+        local name = L.face()
+        for _, o in ipairs(L.faces()) do
+            if o.name == name then return o.label end
+        end
+    end
+    return T("UI_RVFCreator_kitOff", "Off")
 end
 
-function S.faceKit(screen)
+local function eyeEditor(screen)
     local Fc = C.Face
-    local FK = C.FaceKit
-    local rows = { W.note(T("UI_RVFCreator_kitNote", "Our own faces, drawn to match the game's look and your skin tone. Picking one takes off the face from the other tab.")) }
-    table.insert(rows, W.header(T("UI_characreation_face", "Face")))
-    table.insert(rows, W.grid(kitFaceTiles(screen, M.isFemale()), 92, 112))
-    if not Fc.usingFace() then return rows end
-
     local side = screen.eyeSide or "both"
-    local function eyeNow()
-        return side == "R" and Fc.get("eyeR") or Fc.get("eyeL")
-    end
-    local function setEye(c) Fc.setEyes(c, side ~= "both" and side or nil) end
-    local function tryEye(c)
+    local ed = { side = side }
+    function ed.now() return side == "R" and Fc.get("eyeR") or Fc.get("eyeL") end
+    function ed.set(c) Fc.setEyes(c, side ~= "both" and side or nil) end
+    function ed.try(c)
         return function()
             local l, r = Fc.get("eyeL"), Fc.get("eyeR")
-            setEye(c)
+            ed.set(c)
             return function() Fc.setEyes(l, "L"); Fc.setEyes(r, "R") end
         end
     end
-    table.insert(rows, W.header(T("UI_RVFCreator_eyes", "Eye colour")))
+    return ed
+end
+
+function S.eyeTiles(screen)
+    local ed = eyeEditor(screen)
+    local list = {}
+    for _, e in ipairs(C.FaceKit.EYE_COLOURS) do table.insert(list, { r = e.r, g = e.g, b = e.b }) end
+    return colourTiles(screen, list, ed.now(), ed.set, "eye:", ed.try)
+end
+
+function S.eyes(screen)
+    local rows = {}
+    if not C.Face.usingFace() then
+        table.insert(rows, W.note(T("UI_RVFCreator_eyesNeedFace", "Eye colour works with our own faces. Pick one under Face first.")))
+        return rows
+    end
+    local ed = eyeEditor(screen)
     local chips = {}
     for _, o in ipairs({ { "both", "UI_RVFCreator_eyesBoth", "Both eyes" }, { "L", "UI_RVFCreator_eyeLeft", "Left eye" }, { "R", "UI_RVFCreator_eyeRight", "Right eye" } }) do
-        table.insert(chips, { key = "eyeside:" .. o[1], label = T(o[2], o[3]), on = side == o[1],
+        table.insert(chips, { key = "eyeside:" .. o[1], label = T(o[2], o[3]), on = ed.side == o[1],
             click = function() screen.eyeSide = o[1]; screen:rebuild() end })
     end
     table.insert(rows, W.chips(chips))
-    local eyeList = {}
-    for _, e in ipairs(FK.EYE_COLOURS) do table.insert(eyeList, { r = e.r, g = e.g, b = e.b }) end
-    table.insert(rows, colourTiles(screen, eyeList, eyeNow(), setEye, "eye:", tryEye))
-    table.insert(rows, W.picker(screen.eyeHue or 0.58, eyeNow(), hsv, function(h) screen.eyeHue = h; screen:rebuild() end,
-        function(c) setEye(c); screen:changed() end, tryEye))
+    table.insert(rows, W.grid(S.eyeTiles(screen), 34, 34))
+    table.insert(rows, W.header(T("UI_RVFCreator_anyColour", "Any colour")))
+    table.insert(rows, W.picker(screen.eyeHue or 0.58, ed.now(), hsv, function(h) screen.eyeHue = h; screen:rebuild() end,
+        function(c) ed.set(c); screen:changed() end, ed.try))
+    return rows
+end
 
-    table.insert(rows, W.header(T("UI_RVFCreator_brows", "Eyebrows")))
-    table.insert(rows, W.grid(kitBrowTiles(screen), 92, 112))
-    if Fc.get("brows") > 0 then
-        local browNow = Fc.get("browColour")
-        local tryBrow = tryVia(function() return Fc.get("browColour") end, function(c) Fc.set("browColour", c, true) end)
-        local setBrow = function(c) Fc.set("browColour", c) end
-        local list = {}
-        local hair = M.hairColor()
-        if hair then table.insert(list, { r = hair.r * 0.85, g = hair.g * 0.85, b = hair.b * 0.85 }) end
-        for _, c in ipairs(BROW_COLOURS) do table.insert(list, c) end
-        table.insert(rows, W.header(T("UI_RVFCreator_browColour", "Eyebrow colour"), T("UI_RVFCreator_firstMatches", "First one matches your hair")))
-        table.insert(rows, colourTiles(screen, list, browNow, setBrow, "browc:", tryBrow))
-    end
+function S.browLabel()
+    local name = C.FaceKit.BROWS[C.Face.get("brows") or 0]
+    return name and T("UI_RVFCreator_kitBrow_" .. name, name) or T("UI_RVFCreator_none", "nothing")
+end
+
+function S.brows(screen)
+    local Fc = C.Face
+    local rows = { W.grid(kitBrowTiles(screen), 112, 132) }
+    if (Fc.get("brows") or 0) == 0 then return rows end
+    local browNow = Fc.get("browColour")
+    local tryBrow = tryVia(function() return Fc.get("browColour") end, function(c) Fc.set("browColour", c, true) end)
+    local list = {}
+    local hair = M.hairColor()
+    if hair then table.insert(list, { r = hair.r * 0.85, g = hair.g * 0.85, b = hair.b * 0.85 }) end
+    for _, c in ipairs(BROW_COLOURS) do table.insert(list, c) end
+    table.insert(rows, W.header(T("UI_RVFCreator_browColour", "Eyebrow colour"), T("UI_RVFCreator_firstMatches", "First one matches your hair")))
+    table.insert(rows, W.grid(colourTiles(screen, list, browNow, function(c) Fc.set("browColour", c) end, "browc:", tryBrow), 34, 34))
     return rows
 end
 
@@ -646,7 +632,7 @@ local function detailTiles(ed, field, names, texName, tint, textureOf, max)
                 click = function() ed.set(field, i) end })
         end
     end
-    return W.grid(tiles, 92, 112)
+    return W.grid(tiles, 112, 132)
 end
 
 local function detailColours(ed, field, list)
@@ -761,7 +747,7 @@ local function append(rows, more)
 end
 S.append = append
 
-local function styleTiles(screen, list, current, set, prefix, kind)
+local function stylePicks(screen, list, current, set, prefix, kind)
     local tiles = {}
     local try = tryVia(current, set)
     for _, s in ipairs(list) do
@@ -770,7 +756,21 @@ local function styleTiles(screen, list, current, set, prefix, kind)
                 fav = kind .. ":" .. s.id, live = { kind = kind, id = s.id }, click = function() set(s.id); screen:changed() end })
         end
     end
-    return S.starRows(screen, tiles, kind, 104, 126)
+    return tiles
+end
+
+local function styleTiles(screen, ...)
+    local kind = select(5, ...)
+    return S.starRows(screen, stylePicks(screen, ...), kind, 112, 132)
+end
+
+function S.hairNear(screen, count)
+    local list, now, at = M.hairStyles(), M.hair(), 1
+    for i, s in ipairs(list) do if s.id == now then at = i end end
+    local first = math.max(1, math.min(#list - count + 1, at - math.floor(count / 2)))
+    local near = {}
+    for i = first, math.min(#list, first + count - 1) do table.insert(near, list[i]) end
+    return stylePicks(screen, near, M.hair, M.setHair, "hair:", "hair"), at, #list
 end
 
 function S.hair(screen)
@@ -820,6 +820,11 @@ function S.colour(screen)
     return rows
 end
 
+function S.hairColourTiles(screen)
+    local try = tryVia(M.hairColor, function(c) if c then M.setHairColor(c) end end)
+    return colourTiles(screen, M.hairColors(), M.hairColor(), M.setHairColor, "hc:", try)
+end
+
 function S.details(screen)
     local rows = {}
     local looks = M.looks()
@@ -850,226 +855,9 @@ function S.details(screen)
     return rows
 end
 
-S.REGIONS = {
-    { id = "under", label = "Underwear", at = { 0.035, 0.48 }, camera = "legs",
-        words = { "underwear", "bra", "boxer", "brief", "codpiece", "belly", "groin", "tights", "stocking", "garter", "panties" } },
-    { id = "head", label = "Head", at = { 0, 0.93 }, camera = "face",
-        words = { "hat", "helmet", "mask", "eye", "ear", "nose", "face", "makeup", "balaclava", "glasses", "head", "lip" } },
-    { id = "neck", label = "Neck", at = { 0.035, 0.80 }, camera = "face", words = { "neck", "scarf", "gorget", "necklace", "collar" } },
-    { id = "torso", label = "Body", at = { 0, 0.67 }, camera = "torso",
-        words = { "robe", "poncho", "cloak", "coverall", "boilersuit", "suit", "coat", "jacket", "cuirass", "vest", "apron", "sweater", "jersey",
-            "dress", "smock", "tunic", "shirt", "top", "tank", "torso", "chest", "body" } },
-    { id = "waist", label = "Waist and gear", at = { -0.06, 0.53 }, camera = "torso",
-        words = { "belt", "fanny", "holster", "sheath", "ammo", "strap", "sling", "waist", "pouch", "back", "bag", "pack", "tail", "webbing", "scabbard" } },
-    { id = "arms", label = "Arms", at = { 0.118, 0.62 }, camera = "torso", words = { "arm", "elbow", "shoulder", "wrist", "sleeve", "bracer", "watch" } },
-    { id = "hands", label = "Hands", at = { -0.145, 0.45 }, camera = "torso", words = { "hand", "glove", "finger", "ring" } },
-    { id = "legs", label = "Legs", at = { 0.055, 0.30 }, camera = "legs", words = { "pant", "leg", "skirt", "thigh", "knee", "calf", "gaiter", "short", "trouser", "jean" } },
-    { id = "feet", label = "Feet", at = { -0.055, 0.04 }, camera = "feet", words = { "shoe", "sock", "foot", "feet", "ankle", "boot", "toe" } },
-}
-S.REGION_OTHER = { id = "other", label = "Other" }
-
-function S.regionOf(loc)
-    local key = tostring(loc):gsub("^[%w_]+:", ""):lower()
-    for _, r in ipairs(S.REGIONS) do
-        for rank, w in ipairs(r.words) do
-            if key:find(w, 1, true) then return r, rank end
-        end
-    end
-    return S.REGION_OTHER, 99
-end
-
-local function regionLabel(r)
-    return T("UI_RVFCreator_region_" .. r.id, r.label)
-end
-
-local function regionSlots(region)
-    local out = {}
-    for _, s in ipairs(M.clothingSlots()) do
-        if S.regionOf(s.loc) == region then table.insert(out, s) end
-    end
-    table.sort(out, function(a, b)
-        if (a.current ~= nil) ~= (b.current ~= nil) then return a.current ~= nil end
-        local _, ra = S.regionOf(a.loc)
-        local _, rb = S.regionOf(b.loc)
-        if ra ~= rb then return ra < rb end
-        return a.label < b.label
-    end)
-    return out
-end
-
-local function openRegion(screen, region)
-    screen.clothingRegion = region.id
-    screen.clothingSlot = nil
-    screen.scroll = 0
-    screen:setCamera(region.camera or "full")
-    screen:rebuild()
-end
-
-local function regionById(id)
-    for _, r in ipairs(S.REGIONS) do if r.id == id then return r end end
-    if id == "other" then return S.REGION_OTHER end
-    return nil
-end
-
-function S.clothingSpots(screen)
-    local spots = {}
-    local worn = {}
-    for _, s in ipairs(M.clothingSlots()) do
-        if s.current then worn[S.regionOf(s.loc)] = true end
-    end
-    for _, r in ipairs(S.REGIONS) do
-        table.insert(spots, { key = "region:" .. r.id, at = r.at, label = regionLabel(r), on = screen.clothingRegion == r.id,
-            colour = worn[r] and col.good or nil, click = function() openRegion(screen, r) end })
-    end
-    return spots
-end
-
-local function regionChips(screen)
-    local counts, worn = {}, {}
-    for _, s in ipairs(M.clothingSlots()) do
-        local r = S.regionOf(s.loc)
-        counts[r] = (counts[r] or 0) + 1
-        if s.current then worn[r] = (worn[r] or 0) + 1 end
-    end
-    local chips = {}
-    local list = {}
-    for _, id in ipairs({ "head", "neck", "torso", "arms", "hands", "waist", "under", "legs", "feet", "other" }) do table.insert(list, regionById(id)) end
-    for _, r in ipairs(list) do
-        if counts[r] then
-            local label = regionLabel(r) .. ((worn[r] or 0) > 0 and (" (" .. worn[r] .. ")") or "")
-            table.insert(chips, { key = "region:" .. r.id, label = label, on = screen.clothingRegion == r.id, click = function() openRegion(screen, r) end })
-        end
-    end
-    return W.chips(chips)
-end
-
-local function wornList(screen)
-    local rows = {}
-    local tiles = {}
-    for _, s in ipairs(M.clothingSlots()) do
-        if s.current then
-            local region = S.regionOf(s.loc)
-            table.insert(tiles, { key = "worn:" .. s.loc, label = s.current, tex = s.icon, texSize = 40, big = not s.icon and "+" or nil,
-                card = { title = s.current, lines = { { T("UI_RVFCreator_slot", "Slot"), s.label } } },
-                click = function()
-                    screen.clothingRegion = region.id
-                    screen.clothingSlot = s.loc
-                    screen.scroll = 0
-                    screen:setCamera(region.camera or "full")
-                    screen:rebuild()
-                end })
-        end
-    end
-    table.insert(rows, W.header(T("UI_RVFCreator_wearingNow", "Wearing now"), tostring(#tiles)))
-    if #tiles > 0 then table.insert(rows, W.grid(tiles, 92, 96)) end
-    return rows
-end
-
-local function searchAll(screen)
-    local rows = {}
-    local tiles = {}
-    for _, s in ipairs(M.clothingSlots()) do
-        for _, c in ipairs(M.clothingChoices(s.loc)) do
-            if c.type and (matches(c.label, screen.search) or matches(s.label, screen.search)) and #tiles < 120 then
-                local loc = s.loc
-                table.insert(tiles, { key = "find:" .. loc .. ":" .. c.index, label = c.label, tex = c.icon, texSize = 40, big = not c.icon and "-" or nil,
-                    picked = c.picked, card = { title = c.label, lines = { { T("UI_RVFCreator_slot", "Slot"), s.label } } },
-                    click = function() M.setClothing(loc, c.index); screen:changed() end })
-            end
-        end
-    end
-    table.insert(rows, W.header(T("UI_RVFCreator_found", "Found"), tostring(#tiles)))
-    table.insert(rows, W.grid(tiles, 92, 96))
-    return rows
-end
-
-function S.wearing(screen)
-    local rows = {}
-    table.insert(rows, W.note(T("UI_RVFCreator_regionNote", "Click a part of your body, or pick one below, to see what you can wear there. Point at an item to try it on.")))
-    table.insert(rows, regionChips(screen))
-    if screen.search and screen.search ~= "" then return append(rows, searchAll(screen)) end
-    local region = regionById(screen.clothingRegion)
-    if not region then return append(rows, wornList(screen)) end
-    local slots = regionSlots(region)
-    if #slots == 0 then return append(rows, wornList(screen)) end
-    local slot = screen.clothingSlot
-    local inRegion = false
-    for _, s in ipairs(slots) do if s.loc == slot then inRegion = true end end
-    if not inRegion then slot = slots[1].loc; screen.clothingSlot = slot end
-    local tiles = {}
-    for _, s in ipairs(slots) do
-        local loc = s.loc
-        table.insert(tiles, { key = "slot:" .. loc, label = s.label .. "\n" .. (s.current or T("UI_RVFCreator_none", "nothing")), tex = s.icon, texSize = 32,
-            big = not s.icon and "+" or nil, dim = s.current == nil, picked = loc == slot,
-            click = function() screen.clothingSlot = loc; screen.scroll = 0; screen:rebuild() end })
-    end
-    table.insert(rows, W.header(regionLabel(region), tostring(#slots)))
-    table.insert(rows, W.grid(tiles, 104, 84))
-    local label = M.slotLabel(slot)
-    table.insert(rows, W.header(label))
-    if M.canTint(slot) then
-        table.insert(rows, W.header(T("UI_RVFCreator_colour", "Colour")))
-        table.insert(rows, swatches(screen, extraColours(), nil, function(c) M.setTint(slot, c) end, "tint:"))
-    end
-    local count, current = M.textureChoices(slot)
-    if count > 1 then
-        table.insert(rows, W.header(T("UI_RVFCreator_pattern", "Pattern")))
-        local opts = {}
-        for i = 0, count - 1 do
-            table.insert(opts, { key = "pattern:" .. i, label = tostring(i + 1), on = i == current,
-                click = function() M.setTexture(slot, i); screen:changed() end })
-        end
-        table.insert(rows, W.chips(opts))
-    end
-    local decals = M.decals(slot)
-    if #decals > 1 then
-        table.insert(rows, W.header(T("UI_RVFCreator_decal", "Print")))
-        local opts = {}
-        for _, d in ipairs(decals) do
-            table.insert(opts, { key = "decal:" .. d.name, label = d.name, on = d.picked, click = function() M.setDecal(slot, d.name); screen:changed() end })
-        end
-        table.insert(rows, W.chips(opts))
-    end
-    local sort = screen.clothSort or "name"
-    local sorts = {}
-    for _, o in ipairs({ { "name", T("UI_RVFCreator_sortName", "A to Z") }, { "warm", T("UI_RVFCreator_sortWarm", "Warmest") },
-        { "light", T("UI_RVFCreator_sortLight", "Lightest") } }) do
-        table.insert(sorts, { key = "sort:" .. o[1], label = o[2], on = sort == o[1], click = function() screen.clothSort = o[1]; screen:rebuild() end })
-    end
-    table.insert(rows, W.chips(sorts))
-    local choices = {}
-    for _, c in ipairs(M.clothingChoices(slot)) do
-        if matches(c.label, screen.search) then
-            c.stats = c.type and M.itemStats(c.type) or {}
-            table.insert(choices, c)
-        end
-    end
-    if sort ~= "name" then
-        table.sort(choices, function(a, b)
-            if (a.type == nil) ~= (b.type == nil) then return a.type == nil end
-            if sort == "warm" then return (a.stats.warmth or 0) > (b.stats.warmth or 0) end
-            return (a.stats.weight or 0) < (b.stats.weight or 0)
-        end)
-    end
-    local tiles = {}
-    local try = tryVia(function() return M.clothingIndex(slot) end, function(i) M.setClothing(slot, i) end)
-    for _, c in ipairs(choices) do
-        do
-            local lines = { { T("UI_RVFCreator_slot", "Slot"), label } }
-            if c.stats.warmth then table.insert(lines, { T("UI_RVFCreator_warmth", "Warmth"), string.format("%d%%", math.floor(c.stats.warmth * 100 + 0.5)) }) end
-            if c.stats.weight then table.insert(lines, { T("UI_RVFCreator_weight", "Weight"), string.format("%.1f", c.stats.weight) }) end
-            table.insert(tiles, { key = "item:" .. slot .. ":" .. c.index, label = c.label, tex = c.icon, texSize = 40, big = not c.icon and "-" or nil,
-                picked = c.picked, tryOn = try(c.index), card = { title = c.label, lines = lines },
-                fav = c.type and ("cloth:" .. c.type) or nil,
-                click = function() M.setClothing(slot, c.index); screen:changed() end })
-        end
-    end
-    return append(rows, S.starRows(screen, tiles, "cloth", 92, 96, T("UI_RVFCreator_items", "Items")))
-end
-
 function S.outfits(screen)
     local rows = {}
-    table.insert(rows, W.note(T("UI_RVFCreator_outfitsNote", "A whole outfit to start from. Change single pieces afterwards under Wearing.")))
+    table.insert(rows, W.note(T("UI_RVFCreator_outfitsNote", "A whole outfit to start from. Change single pieces afterwards on the body chart.")))
     table.insert(rows, W.button(T("UI_RVFCreator_randomOutfit", "Random outfit"), function() M.randomOutfit(); screen:changed() end))
     local tiles = {}
     for _, o in ipairs(M.namedOutfits()) do
@@ -1090,13 +878,19 @@ end
 local WOUNDS = { scratch = "Scratch", cut = "Laceration", deep = "Deep wound", burn = "Burn", fracture = "Fracture",
     bandage = "Bandaged", stitch = "Stitched", splint = "Splinted" }
 
+S.WOUNDS = WOUNDS
+
 local function woundLabel(key)
     return T("UI_RVFCreator_wound_" .. key, WOUNDS[key])
 end
 
+S.woundLabel = woundLabel
+
 local function partLabel(index)
     return BodyPartType.getDisplayName(BodyPartType.FromIndex(index))
 end
+
+S.partLabel = partLabel
 
 local function summary(state)
     local parts = {}
@@ -1106,70 +900,7 @@ local function summary(state)
     return table.concat(parts, ", ")
 end
 
-S.MODEL_AT = {
-    Head = { 0, 0.885 }, Neck = { 0, 0.79 }, Torso_Upper = { 0, 0.70 }, Torso_Lower = { 0, 0.585 },
-    Groin = { 0, 0.49 }, UpperArm_L = { 0.112, 0.68 }, ForeArm_L = { 0.13, 0.56 }, Hand_L = { 0.145, 0.45 },
-    UpperLeg_L = { 0.055, 0.39 }, LowerLeg_L = { 0.05, 0.17 }, Foot_L = { 0.055, 0.035 }, UpperArm_R = { -0.112, 0.68 },
-    ForeArm_R = { -0.13, 0.56 }, Hand_R = { -0.145, 0.45 }, UpperLeg_R = { -0.055, 0.39 }, LowerLeg_R = { -0.05, 0.17 },
-    Foot_R = { -0.055, 0.035 },
-}
-
-function S.injurySpots(screen)
-    if not K.option("StartingInjuries", true) then return nil end
-    local spots = {}
-    for i = 0, K.partCount() - 1 do
-        local at = S.MODEL_AT[K.partName(i)]
-        if at then
-            local hurt = summary(St.injury(i)) ~= ""
-            table.insert(spots, { key = "part:" .. i, at = at, label = partLabel(i), on = screen.injuryPart == i, colour = hurt and col.bad or nil,
-                click = function() screen.injuryPart = i; screen:rebuild() end })
-        end
-    end
-    return spots
-end
-
-function S.injuries(screen)
-    local rows = {}
-    if not K.option("StartingInjuries", true) then
-        table.insert(rows, W.note(T("UI_RVFCreator_injuriesOff", "Starting injuries are switched off in this world's sandbox options.")))
-        return rows
-    end
-    table.insert(rows, W.note(T("UI_RVFCreator_injuriesNote2", "Click a spot on your body, or a part below, to start the game already hurt there. Starting wounds never carry the zombie infection.")))
-    local chips = {}
-    for i = 0, K.partCount() - 1 do
-        if S.MODEL_AT[K.partName(i)] then
-            local hurt = summary(St.injury(i)) ~= ""
-            table.insert(chips, { key = "part:" .. i, label = partLabel(i) .. (hurt and " *" or ""), on = screen.injuryPart == i,
-                click = function() screen.injuryPart = i; screen:rebuild() end })
-        end
-    end
-    table.insert(rows, W.chips(chips))
-    local index = screen.injuryPart
-    if index then
-        local state = St.injury(index)
-        table.insert(rows, W.header(partLabel(index)))
-        local opts = {}
-        for _, key in ipairs(K.WOUNDS) do
-            table.insert(opts, { key = "wound:" .. key, label = woundLabel(key), on = state[key] == true,
-                click = function() St.toggleInjury(index, key); screen:rebuild() end })
-        end
-        table.insert(rows, W.chips(opts))
-        local care = {}
-        local open = { bandage = state.scratch or state.cut or state.deep or state.burn, stitch = state.deep,
-            splint = state.fracture and K.allowed(index, "splint") }
-        for _, key in ipairs({ "bandage", "stitch", "splint" }) do
-            if open[key] then
-                table.insert(care, { key = "care:" .. key, label = woundLabel(key), on = state[key] == true,
-                    click = function() St.toggleInjury(index, key); screen:rebuild() end })
-            end
-        end
-        if #care > 0 then
-            table.insert(rows, W.header(T("UI_RVFCreator_care", "Already treated")))
-            table.insert(rows, W.chips(care))
-        end
-    end
-    return rows
-end
+S.woundSummary = summary
 
 function S.infoRow(target, title, text, right, rightColour, icon)
     local lh = D.height(D.FONT_SMALL)
@@ -1188,14 +919,9 @@ function S.infoRow(target, title, text, right, rightColour, icon)
     end)
 end
 
-S.SLOT_AT = {
-    brain = { 0, 0.94 }, eyes = { 0.03, 0.905 }, ears = { 0.065, 0.89 }, heart = { 0.025, 0.70 }, lungs = { -0.04, 0.715 },
-    liver = { -0.035, 0.625 }, stomach = { 0.035, 0.62 }, kidneys = { -0.03, 0.57 }, spine = { 0, 0.66 }, skin = { 0.11, 0.60 },
-    skeleton = { -0.1, 0.40 }, blood = { -0.13, 0.56 }, power = { 0.03, 0.535 },
-}
-
 local function slotName(slot)
-    return T("UI_rvfbody_slot_" .. tostring(slot), tostring(slot))
+    local name = T("UI_rvfbody_slot_" .. tostring(slot), tostring(slot))
+    return name:sub(1, 1):upper() .. name:sub(2)
 end
 
 local function implantEffect(i)
@@ -1206,23 +932,22 @@ local function implantEffect(i)
     return (fx and (fx .. ". ") or "") .. kind
 end
 
-function S.implantSpots(screen)
-    if not St.implantsOn() then return nil end
-    local counts, picked = {}, {}
-    for _, i in ipairs(St.implants()) do
-        counts[i.slot] = (counts[i.slot] or 0) + 1
-        if i.picked then picked[i.slot] = true end
-    end
-    local spots = {}
-    for slot in pairs(counts) do
-        local at = S.SLOT_AT[slot]
-        if at then
-            table.insert(spots, { key = "islot:" .. slot, at = at, label = slotName(slot), on = screen.implantSlot == slot,
-                colour = picked[slot] and col.elf or nil,
-                click = function() screen.implantSlot = screen.implantSlot ~= slot and slot or nil; screen.scroll = 0; screen:rebuild() end })
-        end
-    end
-    return spots
+S.slotName = slotName
+
+function S.implantTarget(screen, i, cap)
+    return { key = "implant:" .. i.type, picked = i.picked,
+        card = { title = i.label, cost = i.load, lines = { { T("UI_RVFCreator_slot", "Slot"), slotName(i.slot) },
+            { T("UI_RVFCreator_does", "Does"), implantEffect(i) },
+            { T("UI_RVFCreator_load", "Load"), T("UI_RVFCreator_loadOf", "%1 of your %2 capacity", i.load, cap) } } },
+        click = function()
+            local ok, why = St.toggleImplant(i.type)
+            if not ok and why == "capacity" then screen:flash(T("UI_RVFCreator_overCapacity", "That's more than this body can carry. Fitness and Strength raise the limit.")) end
+            screen:changed()
+        end }
+end
+
+function S.implantRow(screen, i, cap)
+    return S.infoRow(S.implantTarget(screen, i, cap), i.label, implantEffect(i), pointsText(i.load), costColour(i.load), M.itemIcon(i.type))
 end
 
 function S.implants(screen)
@@ -1239,7 +964,6 @@ function S.implants(screen)
     local used, cap = St.implantCost(), St.capacity()
     table.insert(rows, W.bars({ { name = T("UI_RVFCreator_capacityShort", "Body capacity"), level = used, colour = used > cap and col.bad or col.elf } }, cap))
     table.insert(rows, W.note(T("UI_RVFCreator_capacity", "Used %1 of %2. Each implant costs its load in points, one per slot. Fitness and Strength raise the limit.", used, cap)))
-    table.insert(rows, W.note(T("UI_RVFCreator_implantSpots", "Click a spot on your body, or a part below, to see what fits there.")))
     local slots, seen, picked = {}, {}, {}
     for _, i in ipairs(list) do
         if not seen[i.slot] then seen[i.slot] = true; table.insert(slots, i.slot) end
@@ -1259,16 +983,7 @@ function S.implants(screen)
                 slot = i.slot
                 table.insert(rows, W.header(slotName(slot)))
             end
-            local target = { key = "implant:" .. i.type, picked = i.picked,
-                card = { title = i.label, cost = i.load, lines = { { T("UI_RVFCreator_slot", "Slot"), slotName(i.slot) },
-                    { T("UI_RVFCreator_does", "Does"), implantEffect(i) },
-                    { T("UI_RVFCreator_load", "Load"), T("UI_RVFCreator_loadOf", "%1 of your %2 capacity", i.load, cap) } } } }
-            target.click = function()
-                local ok, why = St.toggleImplant(i.type)
-                if not ok and why == "capacity" then screen:flash(T("UI_RVFCreator_overCapacity", "That's more than this body can carry. Fitness and Strength raise the limit.")) end
-                screen:changed()
-            end
-            table.insert(rows, S.infoRow(target, i.label, implantEffect(i), pointsText(i.load), costColour(i.load), M.itemIcon(i.type)))
+            table.insert(rows, S.implantRow(screen, i, cap))
         end
     end
     return rows
@@ -1284,6 +999,8 @@ local function pocketTile(screen, entry, count)
         end,
         rightClick = function() St.addPocket(entry.type, -1); screen:rebuild() end }
 end
+
+S.pocketTile = pocketTile
 
 function S.pockets(screen)
     local rows = {}
@@ -1353,59 +1070,10 @@ function S.moodBars(m)
     return out
 end
 
-local function traitList()
-    local out = {}
-    for _, def in ipairs(M.selectedTraits()) do
-        if not M.isHeritage(def) then table.insert(out, def:getLabel()) end
-    end
-    return table.concat(out, ", ")
-end
-
-local function kitSummary()
-    local parts = {}
-    for index, state in pairs(St.choice.injuries) do table.insert(parts, partLabel(index) .. ": " .. summary(state)) end
-    table.sort(parts)
-    local implants = {}
-    for _, i in ipairs(St.pickedImplants()) do table.insert(implants, i.label) end
-    local pockets = {}
-    for _, p in ipairs(St.pocketList()) do table.insert(pockets, p.label .. (p.count > 1 and (" x" .. p.count) or "")) end
-    return table.concat(parts, "; "), table.concat(implants, ", "), table.concat(pockets, ", ")
-end
-
 function S.buildLabel()
     local build = Bd.current()
     if not build or build == Bd.GAME then return T("UI_RVFCreator_build_game", "Game body") end
     return T("UI_RVFCreator_build_" .. build, build)
-end
-
-function S.review(screen)
-    local rows = {}
-    local h = M.heritage()
-    local prof = M.profession()
-    local wounds, implants, pockets = kitSummary()
-    local first, last = M.name()
-    local facts = {}
-    addFact(facts, T("UI_RVFCreator_nameFact", "Name"), (first or "") .. " " .. (last or ""))
-    addFact(facts, T("UI_RVFCreator_heritage", "Heritage"), h and h.name or "", col.elf)
-    addFact(facts, T("UI_RVFCreator_job", "Job"), prof and prof:getUIName() or "")
-    addFact(facts, T("UI_RVFCreator_traits", "Traits"), traitList())
-    addFact(facts, T("UI_RVFCreator_bodyFact", "Body"), (M.isFemale() and T("IGUI_char_Female", "Female") or T("IGUI_char_Male", "Male")) .. ", " .. S.buildLabel())
-    addFact(facts, T("UI_RVFCreator_wounds", "Wounds"), wounds, col.bad)
-    addFact(facts, T("UI_RVFCreator_implants", "Implants"), implants, col.elf)
-    addFact(facts, T("UI_RVFCreator_pockets", "Pockets"), pockets)
-    addFact(facts, T("UI_RVFCreator_moodTab", "Mood"), S.moodLabel(St.choice.mood))
-    table.insert(rows, W.facts(facts))
-    local skills = M.skills()
-    if #skills > 0 then
-        table.insert(rows, W.header(T("UI_RVFCreator_skillsFact", "Skills")))
-        table.insert(rows, W.bars(skills, 10))
-    end
-    if M.canPlay() then
-        table.insert(rows, W.button(T("UI_RVFCreator_play", "Play"), function() screen:play() end, true))
-    else
-        table.insert(rows, W.note(T("UI_RVFCreator_overBudgetTip", "You've spent more points than you have. Drop a good trait or take a bad one."), col.bad))
-    end
-    return rows
 end
 
 local function presetRow(screen, preset)
@@ -1462,7 +1130,7 @@ function S.loadPreset(screen, preset)
     end
     local skipped = C.Presets.apply(preset, parts)
     screen:syncNames()
-    screen.drawer = false
+    screen:closeSaved()
     screen:changed()
     if #skipped > 0 then
         screen:flash(T("UI_RVFCreator_skipped", "Some parts aren't on this mod list and were left out: ") .. table.concat(skipped, ", "))
@@ -1514,84 +1182,6 @@ function S.saved(screen)
     end
     for _, p in ipairs(list) do table.insert(rows, presetRow(screen, p)) end
     return rows
-end
-
-local function countWorn()
-    local n = 0
-    for _, s in ipairs(M.clothingSlots()) do
-        if s.current then n = n + 1 end
-    end
-    return n
-end
-
-local function faceName()
-    if C.Face.usingFace() then
-        local list = M.isFemale() and C.FaceKit.FACES.F or C.FaceKit.FACES.M
-        local name = list[C.Face.get("face")] or ""
-        return T("UI_RVFCreator_kitFace_" .. name, name)
-    end
-    if not L.available() then return "" end
-    local name = L.face()
-    for _, o in ipairs(L.faces()) do
-        if o.name == name then return o.label end
-    end
-    return ""
-end
-
-S.steps = {
-    { id = "origin", title = "UI_RVFCreator_stepOrigin", fallback = "Origin",
-        status = function()
-            local h, p = M.heritage(), M.profession()
-            return (h and h.name or "") .. (p and ("  -  " .. p:getUIName()) or "")
-        end,
-        tabs = { { id = "heritage", title = "UI_RVFCreator_heritage", fallback = "Heritage", build = S.heritage },
-            { id = "name", title = "UI_RVFCreator_identity", fallback = "Name and voice", build = S.identity, names = true },
-            { id = "job", title = "UI_RVFCreator_job", fallback = "Job", build = S.job, search = true },
-            { id = "ready", title = "UI_RVFCreator_ready", fallback = "Ready-made", build = S.archetypes } } },
-    { id = "traits", title = "UI_RVFCreator_traits", fallback = "Traits",
-        status = function() return T("UI_RVFCreator_picked", "%1 picked", #M.selectedTraits()) end,
-        tabs = { { id = "all", title = "UI_RVFCreator_all", fallback = "All", build = traitsBuild("all"), search = true },
-            { id = "good", title = "UI_RVFCreator_good", fallback = "Good", build = traitsBuild("good"), search = true },
-            { id = "bad", title = "UI_RVFCreator_bad", fallback = "Bad", build = traitsBuild("bad"), search = true },
-            { id = "yours", title = "UI_RVFCreator_yours", fallback = "Yours", build = traitsBuild("yours") } } },
-    { id = "body", title = "UI_RVFCreator_stepBody", fallback = "Body",
-        status = function() return (M.isFemale() and T("IGUI_char_Female", "Female") or T("IGUI_char_Male", "Male")) .. ", " .. S.buildLabel() end,
-        tabs = { { id = "shape", title = "UI_RVFCreator_shape", fallback = "Body and skin", build = S.shape } } },
-    { id = "face", title = "UI_RVFCreator_stepFace", fallback = "Face and hair", camera = "face",
-        status = faceName,
-        tabs = { { id = "kit", title = "UI_RVFCreator_ourFaces", fallback = "Our faces", build = S.faceKit },
-            { id = "skin", title = "UI_RVFCreator_skinDetails", fallback = "Lines and scars", build = S.faceDetails },
-            { id = "makeup", title = "UI_RVFCreator_makeupTab", fallback = "Makeup and marks", build = S.makeup },
-            { id = "faces", title = "UI_RVFCreator_moreFaces", fallback = "More faces", build = S.faces },
-            { id = "hair", title = "UI_characreation_hair", fallback = "Hair", build = S.hair, search = true },
-            { id = "beard", title = "UI_characreation_beard", fallback = "Beard", build = S.beard, search = true, visible = function() return not M.isFemale() end },
-            { id = "colour", title = "UI_RVFCreator_hairColour", fallback = "Hair colour", build = S.colour },
-            { id = "details", title = "UI_RVFCreator_details", fallback = "Details", build = S.details, camera = "torso" } } },
-    { id = "clothes", title = "UI_RVFCreator_clothes", fallback = "Clothes",
-        status = function() return T("UI_RVFCreator_worn", "%1 pieces worn", countWorn()) end,
-        tabs = { { id = "wearing", title = "UI_RVFCreator_wearingTab", fallback = "Wearing", build = S.wearing, search = true, spots = S.clothingSpots },
-            { id = "outfits", title = "UI_RVFCreator_outfits", fallback = "Outfits", build = S.outfits, visible = function() return #M.outfits() > 0 end } } },
-    { id = "kit", title = "UI_RVFCreator_stepKit", fallback = "Starting kit",
-        status = function() return T("UI_RVFCreator_kitStatus", "%1 wounds, %2 implants", St.injuredCount(), #St.pickedImplants()) end,
-        tabs = { { id = "injuries", title = "UI_RVFCreator_injuries", fallback = "Injuries", build = S.injuries, spots = S.injurySpots },
-            { id = "implants", title = "UI_RVFCreator_implants", fallback = "Implants", build = S.implants, spots = S.implantSpots, search = true },
-            { id = "pockets", title = "UI_RVFCreator_pockets", fallback = "Pockets", build = S.pockets, search = true },
-            { id = "mood", title = "UI_RVFCreator_moodTab", fallback = "Mood", build = S.mood } } },
-    { id = "review", title = "UI_RVFCreator_stepReview", fallback = "Review",
-        status = function()
-            return M.points() >= 0 and T("UI_RVFCreator_ready", "Ready to play") or T("UI_RVFCreator_overBudget", "Too many points")
-        end,
-        tabs = { { id = "review", title = "UI_RVFCreator_stepReview", fallback = "Review", build = S.review } } },
-}
-
-S.drawer = { id = "saved", title = "UI_RVFCreator_presets", fallback = "Saved characters", build = S.saved }
-
-function S.visibleTabs(step)
-    local out = {}
-    for _, tab in ipairs(step.tabs) do
-        if not tab.visible or tab.visible() then table.insert(out, tab) end
-    end
-    return out
 end
 
 return S

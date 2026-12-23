@@ -45,7 +45,7 @@ function Base:bringToTop() end
 function Base:setAnchorRight() end
 function Base:setAnchorBottom() end
 function Base:onResize() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "setStencilRect", "clearStencilRect" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTextureScaledUniform", "setStencilRect", "clearStencilRect" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -57,6 +57,7 @@ ISPanelJoypad = Base:derive("ISPanelJoypad")
 ISTextEntryBox = Base:derive("ISTextEntryBox")
 function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y, w, h); o.text = text; return o end
 function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:setPlaceholderText(t) self.hint = t end
 function ISTextEntryBox:setText(t) self.text = t end
 function ISTextEntryBox:getText() return self.text end
 function ISTextEntryBox:getInternalText() return self.text end
@@ -252,6 +253,8 @@ SurvivorFactory = { randomName = function(d) d.first, d.last = "Sam", "Lee" end 
 ResourceLocation = { of = function(s) return s end }
 ItemBodyLocation = { get = function(s) return s end }
 local worn = {}
+local noItems = { size = function() return 0 end, remove = function() end }
+function desc:getWornItems() return noItems end
 local function clothing(fullType, name, tint, textures)
     local visual = { tint = { r = 0.5, g = 0.5, b = 0.5 }, choice = 0 }
     function visual:getTint() local t = self.tint; return { getRedFloat = function() return t.r end, getGreenFloat = function() return t.g end, getBlueFloat = function() return t.b end } end
@@ -384,7 +387,8 @@ function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module 
 function transformIntoKahluaTable(m) return m end
 PerkFactory = { getPerkName = function(p) return p end }
 local textures = {}
-function getTexture(path) textures[path] = (textures[path] or 0) + 1; return { path = path, getWidth = function() return 256 end, getHeight = function() return 256 end } end
+function getTexture(path) textures[path] = (textures[path] or 0) + 1; return { path = path, getWidth = function() return 256 end, getHeight = function() return 256 end,
+    getOffsetX = function() return 0 end, getOffsetY = function() return 0 end } end
 local forced = {}
 function hv:setForceModel(m) forced.model = m; G.count("force") end
 local bodyModels = { F_Average = true, M_Average = true, M_Athletic = true }
@@ -394,6 +398,10 @@ function RVFBodyModel_model(id) if not bodyLoaded then return nil end return bod
 local looksSet = {}
 RVFBody.Client = { setLook = function(_, look) looksSet[#looksSet + 1] = look end }
 G.mouseX, G.mouseY = 0, 0
+instanceItem = function(t)
+    if not catalogue[t] then return nil end
+    return { getBiteDefense = function() return 5 end, getScratchDefense = function() return 10 end, getInsulation = function() return 0.3 end, getActualWeight = function() return 1 end }
+end
 
 getActivatedMods = getActivatedMods or function() return { contains = function(_, id) return id == "ZombieBuddy" end } end
 getTextManager = getTextManager or function() return { getFontHeight = function() return 15 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
@@ -567,30 +575,42 @@ for _ = 1, 8 do St.addPocket("Base.Lighter", 1) end
 G.check(math.abs(St.pocketWeight() - 0.5) < 0.001, "pockets stop at the weight limit")
 St.choice.mood = "tired"
 
-for _, step in ipairs(C.Sections.steps) do
-    for _, tab in ipairs(C.Sections.visibleTabs(step)) do
-        S:selectStep(step, tab)
-        for _, r in ipairs(S:tabRects()) do if r.x + r.w > S.width then tabsOut = (tabsOut or 0) + 1 end end
-        local okDraw, err = pcall(function() S:update(); S:prerender(); S:render() end)
-        G.check(okDraw, "page " .. step.id .. "/" .. tab.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
-        G.check(#S.rows > 0, "page " .. step.id .. "/" .. tab.id .. " has something on it")
+local function draws(what)
+    local okDraw, err = pcall(function() S:update(); S:prerender(); S:render() end)
+    G.check(okDraw, what .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
+    for _, z in ipairs(S.zones) do
+        if z.x < 0 or z.y < 0 or z.x + z.w > S.width + 1 or z.y + z.h > S.height + 1 then G.check(false, what .. ": " .. z.key .. " is off the screen") end
     end
 end
-S:toggleDrawer()
-G.check(S.drawer and #S.rows >= 2, "Saved characters opens as a drawer")
-G.check(pcall(function() S:prerender(); S:render() end), "the drawer draws")
-S:toggleDrawer()
-
-local function stepById(id) for _, s in ipairs(C.Sections.steps) do if s.id == id then return s end end end
-local function tabById(step, id) for _, t in ipairs(step.tabs) do if t.id == id then return t end end end
+local function go(tab, page)
+    S:setView("look")
+    S:openTab(tab)
+    if page then S:openLook(page) end
+end
 local function findTarget(key)
-    local lx, ly, lw, lh = S:listArea()
-    for y = ly, ly + lh, 2 do
-        for x = lx, lx + lw, 4 do
-            local t = S:targetAt(x, y)
-            if t and t.key == key then return t, x, y end
+    for _, pane in pairs(S.panes) do
+        local keep = pane.scroll
+        for step = 0, math.ceil(pane:most() / math.max(1, pane.h * 0.7)) do
+            pane.scroll = step * pane.h * 0.7
+            pane:clamp()
+            for y = pane.y, pane.y + pane.h - 1, 3 do
+                for x = pane.x, pane.x + pane.w - 1, 5 do
+                    local t = pane:targetAt(x, y)
+                    if t and t.key == key then return t, x, y end
+                end
+            end
         end
+        pane.scroll = keep
     end
+end
+local function press(key)
+    S:prerender()
+    S:render()
+    for i = #S.zones, 1, -1 do
+        local z = S.zones[i]
+        if z.key == key then S:onMouseDown(z.x + 2, z.y + 2) return true end
+    end
+    return false
 end
 local function hoverAt(x, y, ms)
     G.mouseX, G.mouseY = x, y
@@ -601,69 +621,110 @@ local function hoverAt(x, y, ms)
     S:update()
 end
 
-local clothes = stepById("clothes")
-S:selectStep(clothes)
+for _, size in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 1366, 768 }, { 3440, 1440 } }) do
+    S:setWidth(size[1])
+    S:setHeight(size[2])
+    local name = size[1] .. "x" .. size[2]
+    for _, tab in ipairs(C.Look.TABS) do
+        go(tab.id)
+        draws(name .. " " .. tab.id)
+        G.check(#S.panes.left.rows > 0, tab.id .. " has something on it")
+    end
+    for _, page in ipairs(C.Look.PAGES) do
+        go("look", page.id)
+        draws(name .. " look/" .. page.id)
+        G.check(#S.panes.left.rows > 1, page.id .. " has something on it")
+    end
+    for _, page in ipairs({ "outfits", "pockets" }) do
+        S:openGrid(page)
+        draws(name .. " " .. page)
+    end
+    S:openGrid(nil)
+    S:setView("job")
+    draws(name .. " job")
+    for id, pane in pairs(S.panes) do G.check(pane.h >= 0 and (pane.build == nil or pane.h > 40), name .. ": " .. id .. " has room") end
+end
+S:setWidth(1920)
+S:setHeight(1080 - S.y)
+S:setView("look")
+G.check(press("saved") and S.saved and #S.panes.left.rows >= 2, "Saved characters opens in the left panel")
+draws("the saved list")
+G.check(not S.firstBox.visible, "the name boxes make room for it")
+press("saved")
+G.check(not S.saved and S.firstBox.visible, "and closes again")
+
+local Wr = C.Wear
 M.setClothing("TShirt", 1)
-G.same(C.Sections.regionOf("TShirt").id, "torso", "a T-shirt slot sits under Body")
-G.same(C.Sections.regionOf("KATTAJ1:BeltBackLeft").id, "waist", "a mod's belt slot sits under Waist and gear")
-for loc, want in pairs({ UnderwearTop = "under", ["base:calf_right"] = "legs", ["ALICE:GasMaskPouch"] = "head", ShoulderHolster = "waist",
-    Gloves = "hands", Socks = "feet", ["AZ:TorsoRigPlus2"] = "torso", Ears = "head", ["KATTAJ1:BeltBackLeft"] = "waist", Pants = "legs" }) do
-    G.same(C.Sections.regionOf(loc).id, want, loc .. " sits under " .. want)
+for loc, want in pairs({ UnderwearTop = "under", ["base:calf_right"] = "shins", ShoulderHolster = "waist", ["KATTAJ1:BeltBackLeft"] = "waist", TShirt = "shirt",
+    Gloves = "hands", Socks = "feet", Ears = "head", Pants = "legs", ["base:jacket_hat"] = "torso", ["base:mask_eyes"] = "face", ["rvfbody:mail"] = "vest",
+    ["base:left_wrist"] = "wrists", ["base:ankle_holster"] = "feet", ["base:full_suit_head"] = "body", ["base:long_skirt"] = "legs" }) do
+    G.same(Wr.groupOf(loc).id, want, loc .. " sits under " .. want)
 end
 G.same(M.slotLabel("AZ:HeadExtraHair"), "Head extra hair", "a mod slot with no translation gets a readable name")
-S.clothingRegion = "torso"
-S.clothingSlot = "TShirt"
-S:rebuild()
-local spots = S.spots or {}
-G.check(#spots >= 8, "the figure shows a spot for each body part on the clothes page")
+go("look")
+local chartT = findTarget("wear:shirt")
+G.check(chartT ~= nil, "the clothes chart shows a square for the shirt")
+chartT.click()
+G.same(S.camera, "torso", "picking a square moves the camera to that part")
+G.same(S.wearSlot, "TShirt", "and opens its first slot")
 local t, tx, ty = findTarget("item:TShirt:3")
 G.check(t ~= nil, "a clothing slot shows its items as tiles")
 hoverAt(tx, ty)
 G.check(M.wornAt("TShirt") and M.wornAt("TShirt"):getFullType() == "Base.Hoodie", "pointing at an item puts it on the figure")
 G.check(S.trying ~= nil, "the figure shows what is being tried on")
+draws("an item being tried on")
 hoverAt(1, 1)
 G.same(M.wornAt("TShirt"), nil, "moving away takes it off again")
 hoverAt(tx, ty)
 S:onMouseDown(tx, ty)
 hoverAt(1, 1)
 G.same(M.wornAt("TShirt"):getFullType(), "Base.Hoodie", "clicking keeps it on after the pointer leaves")
+local off = findTarget("takeoff")
+G.check(off ~= nil, "a worn piece can be taken off from its card")
+off.click()
+G.same(M.wornAt("TShirt"), nil, "and it comes off")
+S.boxes.grid:setText("hood")
+S.boxes.grid.onTextChange(S.boxes.grid)
+G.check(findTarget("item:TShirt:3") ~= nil and findTarget("item:TShirt:2") == nil, "the clothes search looks through every slot")
+S:openGrid(nil)
 
-local face = stepById("face")
-S:selectStep(face, tabById(face, "hair"))
-G.same(S.camera, "face", "the face step zooms the camera to the face")
+go("look", "hair")
+G.same(S.camera, "face", "the hair page zooms the camera to the face")
 desc.hair = "Short"
 t, tx, ty = findTarget("hair:Long")
 hoverAt(tx, ty)
 G.same(desc.hair, "Long", "hair is tried on while pointed at")
-S:selectStep(stepById("traits"))
-G.same(desc.hair, "Short", "changing step puts the old hair back")
-
-S:selectStep(stepById("traits"))
+S:setView("job")
+G.same(desc.hair, "Short", "changing page puts the old hair back")
 local strongTile = findTarget("trait:strong")
 G.check(strongTile and strongTile.card and strongTile.card.title == "strong", "traits are tiles with a hover card")
+local _, sxx, syy = findTarget("trait:strong")
+hoverAt(sxx, syy)
+draws("a trait pointed at")
 
-local origin = stepById("origin")
-S:selectStep(origin)
-local lx, ly = S:listArea()
-G.mouseX, G.mouseY = lx + 5, ly + 5
-local first = S:targetAt(lx + 5, ly + 5)
-S:onMouseDown(lx + 5, ly + 5)
-G.same(M.heritage().id, "human", "clicking the first heritage card picks Human")
-G.check(first and first.card and first.card.title ~= nil, "heritage cards say what you get")
+go("look")
+local first = findTarget("heritage:human")
+first.click()
+G.same(M.heritage().id, "human", "clicking a people tile picks it")
+G.check(first.card and first.card.title ~= nil, "people tiles say what you get")
+S:render()
+G.check(M.previewing == nil and M.heritage().id == "human", "drawing the people tiles leaves the character's own people alone")
 
-S.scroll = 0
-S.contentHeight = 5000
-local sx, sy = S:scrollThumb()
+local lp = S.panes.left
+lp.total = 5000
+lp.scroll = 0
+local sx, sy = lp:thumb()
 G.check(sx ~= nil, "a long page has a scrollbar")
+G.mouseX, G.mouseY = sx + 2, sy + 2
 S:onMouseDown(sx + 2, sy + 2)
-G.mouseY = sy + 200
-S:onMouseMove(0, 200)
+G.mouseY = sy + 100
+S:onMouseMove()
 S:onMouseUp()
-G.check(S.scroll > 0, "dragging the scrollbar scrolls")
-S:measure()
+G.check(lp.scroll > 0, "dragging the scrollbar scrolls")
+lp:measure()
 
 local Bd = C.Body
-S:selectStep(stepById("body"))
+go("look", "body")
 bodyLoaded = false
 Bd.set("Average")
 G.check(Bd.pending ~= nil, "the body waits while its model is still loading")
@@ -678,24 +739,24 @@ Bd.set(Bd.GAME)
 G.same(forced.model, nil, "the game body clears ours")
 Bd.set("Average")
 
-S:selectStep(face, tabById(face, "hair"))
+go("look", "hair")
 desc.hair = "Short"
 for _ = 1, 4 do S:render() end
 local shown = 0
 for _, m in ipairs(S.livePool or {}) do if m.visible and m.liveKey then shown = shown + 1 end end
 G.check(shown >= 2, "hair tiles show a live 3D model of each style")
 G.same(desc.hair, "Short", "drawing the tiles leaves the character's own hair alone")
-S:selectStep(stepById("traits"))
+S:setView("job")
 S:render()
 shown = 0
 for _, m in ipairs(S.livePool or {}) do if m.visible then shown = shown + 1 end end
 G.same(shown, 0, "the style models hide on other pages")
 
-S:selectStep(face, tabById(face, "hair"))
+go("look", "hair")
 local starT = findTarget("hair:Long")
 starT.rightClick()
 G.check(C.Favourites.starred("hair:Long"), "right-click stars a style")
-G.check(#S.rows >= 5, "starred styles get their own row at the top")
+G.check(#S.panes.left.rows >= 5, "starred styles get their own row at the top")
 findTarget("hair:Short").click()
 G.same(C.Favourites.recent("hair")[1], "hair:Short", "a picked style goes to Recently picked")
 starT.rightClick()
@@ -708,43 +769,40 @@ G.same(desc.hair, "Short", "Randomise keeps the hair when face and hair is locke
 S.locks = nil
 S:randomise()
 G.same(desc.hair, "Long", "and changes it when unlocked")
-local b = S:barButtons()
-S:onMouseDown(b.random.x + b.random.w - 10, b.random.y + 5)
-G.check(#S:lockRects() == 3, "the arrow next to Randomise opens the keep menu")
-local lr = S:lockRects()[3]
-S:onMouseDown(lr.x + 2, lr.y + 2)
-G.check(S.locks and S.locks.clothes, "ticking Keep clothes locks the clothes")
+press("keep")
+G.check(S.lockMenu, "the button next to Randomise opens the keep menu")
+G.check(press("lock:clothes") and S.locks and S.locks.clothes, "ticking Clothes keeps the clothes")
+G.check(S.lockMenu, "and the menu stays open for more")
+G.check(S:keepText():find("clothes", 1, true) ~= nil, "the button says what is kept")
 S.locks = nil
 S.lockMenu = nil
 desc.hair = "Short"
 
-S:selectStep(clothes)
+go("look")
 M.setClothing("TShirt", 3)
-S.clothingRegion = "torso"
-S.clothingSlot = "TShirt"
-S:rebuild()
+Wr.choose(S, Wr.group("shirt"), "TShirt")
 local skull = findTarget("decal:Skull")
 G.check(skull ~= nil, "a printed hoodie offers its prints")
 skull.click()
 G.same(M.wornAt("TShirt"):getVisual():getDecal(), "Skull", "clicking a print puts it on")
 findTarget("sort:light").click()
-G.same(S.clothSort, "light", "clothes can be sorted")
-S.clothSort = nil
-S.clothingSlot = nil
-S:selectStep(clothes, tabById(clothes, "outfits"))
+G.same(S.panes.grid.sort, "light", "clothes can be sorted")
+S.panes.grid.sort = nil
+S:openGrid("outfits")
 local biker = findTarget("outfit:Biker")
 G.check(biker and biker.card.lines[1][2]:find("Hoodie", 1, true), "outfit cards say what is in the outfit")
 G.same(biker and biker.badge, "2", "and how many pieces")
 
-local origin2 = stepById("origin")
 HydeCoJobFair = { JOBS = { nomad = { sector = "Travel" } } }
-S:selectStep(origin2, tabById(origin2, "job"))
+S:openGrid(nil)
+S:setView("job")
 G.check(findTarget("sector:Travel") ~= nil, "Job Fair jobs can be filtered by sector")
 findTarget("sector:Travel").click()
 G.check(findTarget("job:nomad") ~= nil and findTarget("job:doctor") == nil, "a sector shows only its jobs")
-S.jobSector = nil
+S.panes.jobs.jobSector = nil
 HydeCoJobFair = nil
-S:selectStep(origin2, tabById(origin2, "ready"))
+S:rebuild()
+findTarget("ready:open").click()
 local drifter = findTarget("arch:drifter")
 G.check(drifter and drifter.card and #drifter.card.lines >= 3, "ready-made starts say what you get")
 drifter.click()
@@ -752,9 +810,9 @@ G.same(M.profession() and M.profession():getUIName(), "unemployed", "a ready-mad
 G.same(C.Start.choice.mood, "roughNight", "and the mood")
 S:history(-1)
 
-S:selectStep(face, tabById(face, "colour"))
+go("look", "haircolour")
 local pick
-for _, r in ipairs(S.rows) do if r.h and r.h > 100 and r.hit then pick = r end end
+for _, r in ipairs(S.panes.left.rows) do if r.h and r.h > 100 and r.hit then pick = r end end
 G.check(pick ~= nil, "hair colour has a free colour picker")
 local cell = pick.hit(20, 20)
 cell.click()
@@ -763,23 +821,19 @@ G.check(hc ~= nil, "clicking the picker sets the hair colour")
 local hueT = pick.hit(14 * 15 + 14, 40)
 G.check(hueT ~= nil and hueT.key:find("hue", 1, true), "the hue strip changes the picker's colour range")
 
-local kit = stepById("kit")
 C.Start.choice.mood = "tired"
-S:selectStep(kit, tabById(kit, "mood"))
+go("mood")
 local bars = C.Sections.moodBars(C.Kit.mood("tired"))
 G.same(bars[1].level, 6, "the mood bars show how tired you start")
 G.same(bars[2].level, 7, "and how much endurance you have")
 
-local poseR = S:poseRects()
-G.check(#poseR == #C.Screen.POSES, "pose chips sit under the camera buttons")
-local sneakR
-for _, r in ipairs(poseR) do if r.id == "sneak" then sneakR = r end end
 S.avatar.events = {}
-S:onMouseDown(sneakR.x + 2, sneakR.y + 2)
+G.check(press("poses") and press("pose:sneak"), "poses open from the button under the figure")
+G.check(not S.poseMenu, "picking one closes the list")
 for _ = 1, 12 do S:update() end
 G.same(S.avatar.vars and S.avatar.vars.Ext, 201, "Sneak picks our sneak pose")
 G.same(S.avatar.events[#S.avatar.events], "EventDoExt", "and plays it after going back to standing")
-G.same(S.pose, "sneak", "the Sneak chip stays lit")
+G.same(S.pose, "sneak", "the button keeps saying Sneak")
 S:setPose("wave")
 G.same(S.pose, "idle", "a one-off move like Wave goes back to standing")
 S:setPose("idle")
@@ -789,7 +843,7 @@ local H = C.History
 desc.hair = "Short"
 H.reset()
 G.check(not H.canUndo() and not H.canRedo(), "nothing to undo when the creator opens")
-S:selectStep(face, tabById(face, "hair"))
+go("look", "hair")
 local ht, hx, hy = findTarget("hair:Long")
 S:onMouseDown(hx, hy)
 G.same(desc.hair, "Long", "clicking a hairstyle keeps it")
@@ -804,9 +858,9 @@ S:onKeyRelease(Keyboard.KEY_Z)
 G.same(desc.hair, "Short", "Ctrl+Z undoes")
 ctrlDown = false
 S:history(1)
-S:selectStep(face, tabById(face, "hair"))
-S:resetStep()
-G.same(desc.hair, "Short", "Reset step puts the face and hair back to how they were")
+go("look", "hair")
+S:resetView()
+G.same(desc.hair, "Short", "Reset puts the face and hair back to how they were")
 S:history(-1)
 G.same(desc.hair, "Long", "and Undo takes the reset back")
 
@@ -834,31 +888,18 @@ G.check(lighters and C.Start.choice.pockets["Base.Lighter"] == lighters, "and th
 C.Presets.apply(partial, { face = true })
 G.same(desc.hair, "Long", "loading the face part changes the hair")
 
-S:selectStep(stepById("saved") or clothes)
-S:toggleDrawer()
+go("look")
+S:showSaved(true)
 local copy = findTarget("button:" .. "Copy share code")
 G.check(copy ~= nil, "the saved page has a Copy share code button")
 copy.click()
 G.check(clip:match("^RVF1%.") ~= nil, "Copy share code puts a code on the clipboard")
 desc.hair = "Short"
 clip = C.Presets.toCode(partial)
-S.loadParts = { face = true }
+S.panes.left.loadParts = { face = true }
 findTarget("button:" .. "Paste share code").click()
 G.same(desc.hair, "Long", "Paste share code loads the picked parts")
-S:toggleDrawer()
-
-G.same(C.Screen.slotCamera("Shoes"), "feet", "shoes frame the feet")
-G.same(C.Screen.slotCamera("base:hat"), "face", "hats frame the face")
-G.same(C.Screen.slotCamera("Pants"), "legs", "trousers frame the legs")
-G.same(C.Screen.slotCamera("TShirt"), "torso", "shirts frame the torso")
-S:selectStep(clothes)
-S.clothingSlot = nil
-S.clothingRegion = nil
-S:rebuild()
-local regionT = findTarget("region:torso")
-if regionT then regionT.click() end
-G.same(S.camera, "torso", "picking a body part for clothes moves the camera to it")
-G.same(S.clothingSlot, "TShirt", "and opens its first slot")
+G.check(not S.saved, "loading a character closes the saved list")
 
 scripts["RVFBodyModel.Ears_M_WoodElf_Neutral"] = {}
 TEST_BODIES["M_ElfSlender"] = true
@@ -898,7 +939,7 @@ function RVFBody.skinTones(h)
 end
 S:changed()
 G.same(C.Tones.current().id, "WoodElfFawn", "a wood elf starts on a wood elf tone")
-S:selectStep(stepById("body"), tabById(stepById("body"), "shape"))
+go("look")
 local barkTile = findTarget("tone:WoodElfBark")
 G.check(barkTile ~= nil, "the Body step offers the wood elf tones")
 if barkTile then barkTile.click() end
@@ -1093,14 +1134,14 @@ CoopCharacterCreation = nil
 G.check(not C.Model.inGame(), "the main menu is not in game")
 local Dr = C.Draw
 local realText = getTextManager
-getTextManager = function() return { getFontHeight = function(_, f) return ({ S = 15, M = 20, L = 26 })[f] or 15 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
+getTextManager = function() return { getFontHeight = function(_, f) return ({ S = 19, M = 29, L = 33 })[f] or 19 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 Dr.setSize()
 G.same(Dr.FONT_SMALL, UIFont.Small, "a 1080p screen keeps the small text")
 G.same(Dr.px(58), 58, "and the sizes as drawn")
 G.screenH = 1440
 Dr.setSize()
 G.same(Dr.FONT_SMALL, UIFont.Medium, "a 1440p screen steps the text up")
-G.same(Dr.px(58), 77, "and grows the panels with it")
+G.same(Dr.px(58), 89, "and grows the panels with it")
 RVFUI = { Theme = { sizeName = function() return "small" end } }
 Dr.setSize()
 G.same(Dr.FONT_SMALL, UIFont.Small, "RVF UI's text size setting wins when it is there")
@@ -1108,6 +1149,7 @@ RVFUI = nil
 G.screenH = 1080
 Dr.setSize()
 getTextManager = realText
+for _, l in ipairs(G.printed) do if l:find("failed", 1, true) then G.check(false, l) end end
 G.same(G.logged("failed"), 0, "nothing failed inside the screen")
 G.same(tabsOut, nil, "every page's tabs stay inside the panel")
 G.same(G.logged("[RVFCreator] " .. RVFCreator.version .. " loaded, fullCreator="), 1, "the log names the version and the menu setting once")
