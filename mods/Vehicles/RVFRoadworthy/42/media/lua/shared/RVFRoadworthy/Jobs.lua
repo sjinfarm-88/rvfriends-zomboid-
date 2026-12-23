@@ -84,27 +84,80 @@ function Job:stop()
     ISBaseTimedAction.stop(self)
 end
 
+-- Books and recipes do the same: the client gives up on a job longer than half an hour otherwise
+function Job:isUsingTimeout()
+    return false
+end
+
+-- How much of the whole job this worker has done since starting
+function Job:share()
+    local clock = self.netAction
+    local part = clock and clock:getProgress() or not clock and self.action and self.action:getJobDelta() or 0
+    return math.max(0, math.min(1, part)) * (1 - self.done)
+end
+
+local crews = {}
+
+local function crewOf(job)
+    local key = job.vehicle:getId() .. job.job
+    crews[key] = crews[key] or {}
+    return crews[key], key
+end
+
+local function leave(job)
+    local crew, key = crewOf(job)
+    for i = #crew, 1, -1 do
+        if crew[i] == job then table.remove(crew, i) end
+    end
+    if #crew == 0 then crews[key] = nil end
+    return crew
+end
+
 function Job:serverStart()
-    self.began = State.now()
+    local crew = crewOf(self)
+    crew[#crew + 1] = self
 end
 
 function Job:serverStop()
-    local state = self.began and State.of(self.vehicle)
-    if not state then return end
-    State.bank(state, self.job, (State.now() - self.began) / Jobs.hours(self.job, Jobs.level(self.character, self.job)))
-    self.began = nil
+    local share = self:share()
+    leave(self)
+    local state = State.of(self.vehicle)
+    if not state or self.helped or share <= 0 then return end
+    State.bank(state, self.job, share)
     R.Server.changed(self.vehicle)
 end
 
+-- Online, everybody at the same job adds to it; it is finished once their shares make it whole
+function Jobs.finishShared()
+    if not isServer() then return end
+    for _, crew in pairs(crews) do
+        local state = State.of(crew[1].vehicle)
+        if state then
+            local whole = state.work and state.work[crew[1].job] or 0
+            for _, job in ipairs(crew) do whole = whole + job:share() end
+            if whole >= 1 then
+                for _, job in ipairs(crew) do job.netAction:forceComplete() end
+            end
+        end
+    end
+end
+
 function Job:complete()
+    local others = leave(self)
     local state = State.of(self.vehicle)
-    if not state or State.used(state, self.job, State.now()) == nil then return false end
     local service = R.SERVICES[self.job]
-    Jobs.useItems(self.character, self.job)
-    State.finish(state, self.job, State.now())
+    if not self.helped then
+        if not state or State.used(state, self.job, State.now()) == nil then return false end
+        Jobs.useItems(self.character, self.job)
+        State.finish(state, self.job, State.now())
+        for _, job in ipairs(others) do
+            job.helped = true
+            if job.netAction then job.netAction:forceComplete() end
+        end
+        print("[RVFRoadworthy] " .. service.name .. " on " .. self.vehicle:getScript():getName())
+        R.Server.changed(self.vehicle)
+    end
     if service.skill then addXp(self.character, Perks[service.skill], service.xp) end
-    print("[RVFRoadworthy] " .. service.name .. " on " .. self.vehicle:getScript():getName())
-    R.Server.changed(self.vehicle)
     return true
 end
 
@@ -118,6 +171,10 @@ function Job:new(character, vehicle, job, done)
     o.vehicle = vehicle
     o.job = job
     o.done = done or 0
+    if vehicle and not isClient() then
+        local state = State.of(vehicle)
+        o.done = state and state.work and state.work[job] or 0
+    end
     o.maxTime = math.max(50, Jobs.units(Jobs.hours(job, Jobs.level(character, job)) * (1 - o.done)))
     return o
 end

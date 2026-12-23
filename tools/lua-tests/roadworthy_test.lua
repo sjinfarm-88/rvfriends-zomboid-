@@ -193,7 +193,7 @@ G.same(job.maxTime, 1.5 * 225 * 50, "a beginner needs 1.5 shop hours for the adj
 driver.level = 10
 G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "brakeAdjust").maxTime, 0.5 * 225 * 50, "an expert half an hour")
 job:serverStart()
-clock.hours = clock.hours + 0.25
+job.action = { getJobDelta = function() return 0.5 end }
 job:serverStop()
 G.same(s.work.brakeAdjust, 0.5, "stopping halfway keeps the work done so far")
 function driver.inventory:containsTypeRecurse() return true end

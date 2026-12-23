@@ -204,6 +204,7 @@ function Server.tick()
     if ms - lastStep < STEP_MS then return end
     lastStep = ms
     stepAll()
+    R.Jobs.finishShared()
 end
 
 function Server.changed(vehicle)
