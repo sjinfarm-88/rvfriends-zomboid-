@@ -98,6 +98,8 @@ final class HeldGun {
         double lean = lean(astray) * share;
         pointsRight = mix(wanderRight + astray.dot(right) * lean, tangent(overFront, right), atEye);
         pointsUp = mix(wanderUp + astray.dot(up) * lean, tangent(overFront, up), atEye);
+        float larger = 1 + (Settings.LARGER.get() - 1) * share;
+        if (larger > 1) move.scaleAroundLocal(larger, eye.x, eye.y, eye.z);
         apply(source, drawn, values, line.redDot() && carry.raised() >= FRONT_SEEN_FROM);
         return true;
     }
