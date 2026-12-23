@@ -1,0 +1,20 @@
+module Base
+{
+    item Pistol
+    {
+        Weight = 0.95,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M9_A0;RVF_M9_A1;RVF_M9_A2;RVF_M9_A3;RVF_M9_B0;RVF_M9_B1;RVF_M9_B2;RVF_M9_B3;RVF_M9_C0;RVF_M9_C1;RVF_M9_C2;RVF_M9_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item AssaultRifle
+    {
+        Weight = 3.4,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M16A2_A0;RVF_M16A2_A1;RVF_M16A2_A2;RVF_M16A2_A3;RVF_M16A2_B0;RVF_M16A2_B1;RVF_M16A2_B2;RVF_M16A2_B3;RVF_M16A2_C0;RVF_M16A2_C1;RVF_M16A2_C2;RVF_M16A2_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+}

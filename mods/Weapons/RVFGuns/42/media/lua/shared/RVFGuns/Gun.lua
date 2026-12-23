@@ -1,0 +1,68 @@
+local Care = require("RVFGuns/Care")
+local Catalog = require("RVFGuns/Catalog")
+
+local Gun = {}
+
+local KEY = "RVFGuns"
+local JAM_HARSHNESS = { 0, 1, 3 }
+
+function Gun.info(item)
+    return item and Catalog.of(item:getFullType())
+end
+
+local function careOf(item)
+    return item:hasModData() and item:getModData()[KEY] or nil
+end
+Gun.careOf = careOf
+
+function Gun.startCare(item)
+    local care = careOf(item)
+    if care then return care, false end
+    care = Care.fromOldGun(item:getCondition(), item:getConditionMax())
+    item:getModData()[KEY] = care
+    return care, true
+end
+
+function Gun.wantedIndex(item)
+    local care = careOf(item)
+    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, care ~= nil and care.open == true, item:isContainsClip())
+end
+
+-- Returns the new picture's number when it changed.
+function Gun.updateLook(item)
+    local wanted = Gun.wantedIndex(item)
+    if item:getModelIndex() == wanted then return nil end
+    item:setModelIndex(wanted)
+    return wanted
+end
+
+-- Moves the gun's own hit chance by what the barrel lost since last time, so attachments keep their share.
+function Gun.updateHitChance(item)
+    local care = careOf(item)
+    local lostBefore = care.hitChanceLost or 0
+    local unworn = item:getHitChance() + lostBefore
+    local lost = math.floor(unworn * (1 - Care.hitChanceFactor(care)) + 0.5)
+    if lost ~= lostBefore then
+        item:setHitChance(unworn - lost)
+        care.hitChanceLost = lost
+    end
+end
+
+function Gun.updateCondition(item)
+    local wanted = Care.condition(careOf(item))
+    if item:getCondition() == wanted then return false end
+    item:setCondition(wanted)
+    return true
+end
+
+function Gun.jamHarshness()
+    local options = SandboxVars.RVFGuns
+    return JAM_HARSHNESS[options and options.Jams or 2]
+end
+
+RVFGuns = RVFGuns or {}
+function RVFGuns.onCreate(item)
+    if Gun.info(item) then Gun.updateLook(item) end
+end
+
+return Gun
