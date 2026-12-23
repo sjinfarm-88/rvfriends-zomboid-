@@ -1,4 +1,4 @@
-2026.12.23.41  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+2026.12.23.43  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - All five women's bodies are sculpted in high detail: muscles, collarbones, tendons and nails, their own skin, and hands whose fingers close around a grip. The plain underwear painted on the skin lies inside every bra, dress and pair of briefs in the game, so none of it shows beside them. The men follow
   - Five new, finely modelled women's heads, two elven and three human, fit all five women's bodies. The neck joins without a visible seam, and the head stays away under closed helmets. Elven ears lie back under hats, hoods and balaclavas
@@ -21,6 +21,12 @@
   - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
+
+2026.12.23.42  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: "Set a goal" shows the levels as buttons on the page, in its own text size, with the XP each one still takes
+  - Archery, Genetics and the three amputation skills show a picture instead of a letter
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.40  Hosting tools ready for the new RV Friends app
   - You can still join without this update, and nothing changes for players

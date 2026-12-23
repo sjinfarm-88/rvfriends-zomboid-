@@ -42,7 +42,7 @@ local SKILL_ITEMS = {
     Mining = "Base.PickAxe", Computing = "Base.Calculator",
 }
 -- For a skill whose thing has no picture of its own: The Only Cure+'s, Fletcher's and the game's
-local SKILL_PICTURES = { Reloading = "Item_BerettaClip", Archery = "Item_FletcherArrow", Side_L = "Item_HookArm", Side_R = "Item_HookArm", ProstFamiliarity = "Item_BaseMed" }
+local SKILL_PICTURES = { Reloading = "Item_BerettaClip", Archery = "Item_FletcherArrow", Side_L = "Item_HookArm", Side_R = "Item_HookArm", ProstFamiliarity = "Item_BaseMed", [GENES] = "media/ui/RVFUI/rvf_genes.png" }
 local CATEGORY_COLOURS = {
     Combat = { r = 0.86, g = 0.36, b = 0.30 }, Firearm = { r = 0.90, g = 0.66, b = 0.25 },
     Crafting = { r = 0.42, g = 0.62, b = 0.90 }, Survivalist = { r = 0.45, g = 0.78, b = 0.42 },
@@ -205,7 +205,8 @@ function XP.icon(id)
         end)
         tex = ok and t or false
     end
-    tex = tex or SKILL_PICTURES[id] and Theme.texture(SKILL_PICTURES[id]) or false
+    local name = not tex and SKILL_PICTURES[id]
+    if name then tex = Theme.texture(name) or Theme.texture("media/textures/" .. name .. ".png") or false end
     iconCache[id] = tex
     return tex or nil
 end
