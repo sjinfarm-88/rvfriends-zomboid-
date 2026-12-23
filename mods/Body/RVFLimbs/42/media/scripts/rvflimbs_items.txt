@@ -163,12 +163,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LA
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_RA
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_RA,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_RA
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_RA,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -185,12 +207,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_RL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_RL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_RL,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -207,12 +251,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LA_RA
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_RA,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_LA_LL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_LA_LL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_LA_LL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_LL,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -229,12 +295,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LA_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_RL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_RA_LL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_RA_LL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_RA_LL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_RA_LL,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -251,12 +339,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_RA_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_RA_RL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_LL_RL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_LL_RL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_LL_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LL_RL,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -273,12 +383,34 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LA_RA_LL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_RA_LL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_LA_RA_RL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_LA_RA_RL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_LA_RA_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_RA_RL,
+        BodyLocation = rvflimbs:over,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,
@@ -295,6 +427,17 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_LA_LL_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_LL_RL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_RA_LL_RL
     {
         DisplayCategory = Hidden,
@@ -306,12 +449,78 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_Over_RA_LL_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_RA_LL_RL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_Half_LA_RA_LL_RL
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_Half_LA_RA_LL_RL,
         BodyLocation = rvflimbs:half,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_Over_LA_RA_LL_RL
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_Over_LA_RA_LL_RL,
+        BodyLocation = rvflimbs:over,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoHand_L,
+        BodyLocation = rvflimbs:no_hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoHand_R,
+        BodyLocation = rvflimbs:no_hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoFoot_L,
+        BodyLocation = rvflimbs:no_foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoFoot_R,
+        BodyLocation = rvflimbs:no_foot_r,
         Weight = 0,
         CanHaveHoles = false,
         hidden = true,

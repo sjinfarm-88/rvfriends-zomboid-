@@ -4,6 +4,14 @@ local L = RVFLimbs
 
 local SKIRTS = { "SKIRT", "LONG_SKIRT", "DRESS", "LONG_DRESS", "BATH_ROBE", "FULL_ROBE" }
 
+-- These garments leave the limb on show although the game counts it as covered.
+local BARE = {
+    Arm = { "Poncho", "Football_Jersey", "WeddingDress", "Ghillie_Top" },
+    Leg = { "LongCoat_Hide", "LongCoat_Bathrobe", "WeddingDress" },
+    Foot = { "FlipFlop", "Sandal", "Shoes_Fancy", "Shoes_Strapped" },
+    Hand = {},
+}
+
 local function hasOwnModel(clothing)
     local model = clothing:getModel(false)
     return model ~= nil and model ~= ""
@@ -24,49 +32,70 @@ local function skinUnder(item)
     return under
 end
 
-local function hidesAll(under, names)
+local function covers(item, under, names, kind)
     for _, name in ipairs(names) do
         if not under[BloodBodyPartType[name]:index()] then return false end
     end
-    return true
+    for _, name in ipairs(BARE[kind]) do
+        if item:getFullType():find(name, 1, true) then return false end
+    end
+    return kind ~= "Leg" or not isSkirt(item)
 end
 
--- Limb pieces under a garment that is a real 3D shape; clothes painted on the skin hide nothing.
+-- Limb pieces under clothes: "shape" for a garment with a model of its own, "paint" for one painted on the skin.
 function L.coveredPieces(wornItems)
     local covered = {}
     for i = 0, wornItems:size() - 1 do
         local item = wornItems:getItemByIndex(i)
         local clothing = item and instanceof(item, "Clothing") and not L.isWorn(item:getFullType()) and item:getClothingItem()
-        if clothing and hasOwnModel(clothing) then
-            local under, skirt = skinUnder(item), isSkirt(item)
+        if clothing then
+            local under, how = skinUnder(item), hasOwnModel(clothing) and "shape" or "paint"
+            local function cover(piece, names, kind)
+                if covered[piece] ~= "shape" and covers(item, under, names, kind) then covered[piece] = how end
+            end
             for _, slot in ipairs(L.SLOTS) do
-                if hidesAll(under, slot.upperSkin) and not (skirt and slot.kind == "Leg") then covered[slot.id] = true end
-                if hidesAll(under, slot.tipSkin) then covered[slot.tip] = true end
+                cover(slot.id, slot.upperSkin, slot.kind)
+                cover(slot.tip, slot.tipSkin, slot.tipKind)
             end
         end
     end
     return covered
 end
 
-local function addLimb(want, slot, design, covered)
-    if not covered[slot.id] then want[slot.id] = L.wornType(design, slot.kind, slot.side) end
-    if not covered[slot.tip] then want[slot.tip] = L.wornType(design, slot.tipKind, slot.side) end
+local function onGameBody(record)
+    return not (RVFBodyModel and RVFBodyModel.wearsOurBody and RVFBodyModel.wearsOurBody(record.look))
+end
+
+-- Our own bodies end where a limb begins, paint included; with nothing of the limb on show they are whole again.
+local function hidden(slot, covered, gameBody)
+    local upper = covered[slot.id] == "shape" or gameBody and covered[slot.id] ~= nil
+    local tip = covered[slot.tip] == "shape" or covered[slot.tip] ~= nil and (gameBody or upper)
+    return upper, tip
 end
 
 -- What a player should wear for this record: body location to item type.
 function L.wanted(record, covered)
-    local want, mix = {}, {}
+    local want, half, over = {}, {}, {}
+    local gameBody = onGameBody(record)
     for _, slot in ipairs(L.SLOTS) do
         local design = L.designIn(slot, record.slots and record.slots[slot.id])
-        local stump = not design and record.gone and record.gone[slot.id]
         if design then
-            addLimb(want, slot, design, covered)
-        elseif stump then
+            local upper, tip = hidden(slot, covered, gameBody)
+            if not upper then want[slot.id] = L.wornType(design, slot.kind, slot.side) end
+            if not tip then want[slot.tip] = L.wornType(design, slot.tipKind, slot.side) end
+            if L.DESIGNS[design].half then half[#half + 1] = slot.mix end
+        elseif record.gone and record.gone[slot.id] then
             want[slot.id] = L.wornType("Stump", slot.kind, slot.side)
+            half[#half + 1] = slot.mix
+            if covered[slot.id] == "shape" then
+                want["no_" .. slot.tip] = L.wornType("No", slot.tipKind, slot.side)
+            else
+                over[#over + 1] = slot.mix
+            end
         end
-        if stump or design and L.DESIGNS[design].half then mix[#mix + 1] = slot.mix end
     end
-    if #mix > 0 then want.half = L.MODULE .. ".Worn_Half_" .. table.concat(mix, "_") end
+    if #half > 0 then want.half = L.MODULE .. ".Worn_Half_" .. table.concat(half, "_") end
+    if #over > 0 then want.over = L.MODULE .. ".Worn_Over_" .. table.concat(over, "_") end
     return want
 end
 

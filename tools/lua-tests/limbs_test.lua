@@ -40,7 +40,11 @@ local tee = garment("Base.Tshirt", "", { "UpperArm_L", "UpperArm_R", "Torso_Uppe
 local longSleeves = garment("Base.Shirt", "", ARMS)
 local jacket = garment("Base.Jacket_Padded", "skinned/jacket", ARMS)
 local gloves = garment("Base.Gloves_Leather", "skinned/gloves", { "Hand_L", "Hand_R" })
-local jeans = garment("Base.Trousers_Denim", "", LEGS)
+local longJohns = garment("Base.LongJohns", "", LEGS)
+local sandals = garment("Base.Shoes_Sandals", "skinned/sandals", { "Foot_L", "Foot_R" })
+local poncho = garment("Base.PonchoGreenDOWN", "skinned/poncho", ARMS)
+local paintedGloves = garment("Base.Gloves_LeatherGloves", "", { "Hand_L", "Hand_R" })
+local paintedBoots = garment("Base.Shoes_BlackBoots", "", { "Foot_L", "Foot_R" })
 local army = garment("Base.Trousers_Army", "skinned/trousers", LEGS)
 local shorts = garment("Base.Shorts", "skinned/shorts", { "UpperLeg_L", "UpperLeg_R" })
 local skirt = garment("Base.Skirt_Long", "skinned/skirt", LEGS, "longskirt")
@@ -109,23 +113,38 @@ local function fitted(slot, item) return { slots = { [slot] = { item = "RVFLimbs
 
 local arm, leg = fitted("arm_l", "ShellArm_L"), fitted("leg_r", "ShellLeg_R")
 local BOTH, FEET = "arm_l=ShellArm_L hand_l=ShellHand_L", "foot_r=ShellFoot_R leg_r=ShellLeg_R"
+local ourBody = false
+RVFBodyModel = { wearsOurBody = function() return ourBody end }
 same(wanted({}), "", "a whole body wears nothing of ours")
 same(wanted(arm), BOTH, "a fitted arm is two pieces")
 same(wanted(arm, tee), BOTH, "T-shirt: all of the arm shows")
-same(wanted(arm, longSleeves), BOTH, "painted sleeves hide nothing")
 same(wanted(arm, jacket), "hand_l=ShellHand_L", "a jacket hides the arm, not the hand")
-same(wanted(arm, gloves), "arm_l=ShellArm_L", "leather gloves hide the hand")
+same(wanted(arm, gloves), "arm_l=ShellArm_L", "gloves with a model hide the hand")
 same(wanted(arm, jacket, gloves), "", "jacket and gloves hide it all")
-same(wanted(leg, jeans), FEET, "painted jeans hide nothing")
 same(wanted(leg, army), "foot_r=ShellFoot_R", "military trousers hide the leg")
 same(wanted(leg, shorts), FEET, "shorts leave the leg on show")
 same(wanted(leg, skirt), FEET, "a long skirt leaves the leg on show")
 same(wanted(leg, army, boots), "", "trousers and boots hide the whole leg")
-same(wanted({ gone = { arm_l = true } }, jacket), "arm_l=StumpArm_L half=Half_LA", "a stump stays under a jacket, or the own hand would show")
+same(wanted(leg, army, sandals), "foot_r=ShellFoot_R", "sandals leave the foot on show")
+same(wanted(arm, poncho), BOTH, "a poncho leaves the arm on show")
+for _, ours in ipairs({ false, true }) do
+    ourBody = ours
+    local body = ours and "our body: " or "the game's body: "
+    same(wanted(arm, longSleeves), ours and BOTH or "hand_l=ShellHand_L", body .. "painted sleeves")
+    same(wanted(leg, longJohns), ours and FEET or "foot_r=ShellFoot_R", body .. "painted trousers")
+    same(wanted(arm, tee, paintedGloves), ours and BOTH or "arm_l=ShellArm_L", body .. "painted gloves on a bare arm")
+    same(wanted(arm, jacket, paintedGloves), "", body .. "jacket and painted gloves hide it all")
+    same(wanted(leg, army, paintedBoots), "", body .. "trousers and painted boots hide it all")
+end
+ourBody = false
+local gone = { gone = { arm_l = true } }
+same(wanted(gone), "arm_l=StumpArm_L half=Half_LA over=Over_LA", "a stump also cuts painted sleeves and gloves")
+same(wanted(gone, longSleeves, paintedGloves), "arm_l=StumpArm_L half=Half_LA over=Over_LA", "and keeps doing so under them")
+same(wanted(gone, jacket), "arm_l=StumpArm_L half=Half_LA no_hand_l=NoHand_L", "under a jacket only the glove goes, not the sleeve")
 same(wanted(fitted("arm_r", "HookArm_R")), "arm_r=HookArm_R half=Half_RA hand_r=HookHand_R", "a limb from below the elbow brings its skin masks")
 same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l = true, arm_l = true, arm_r = true, leg_r = true } }),
-    "arm_l=StumpArm_L arm_r=StumpArm_R foot_l=PegFoot_L half=Half_LA_RA_LL_RL leg_l=PegLeg_L leg_r=StumpLeg_R", "four half limbs share one mask folder")
-same(wanted(fitted("arm_l", "ShellArm_R")), "arm_l=StumpArm_L half=Half_LA", "a right arm in the left slot isn't drawn")
+    "arm_l=StumpArm_L arm_r=StumpArm_R foot_l=PegFoot_L half=Half_LA_RA_LL_RL leg_l=PegLeg_L leg_r=StumpLeg_R over=Over_LA_RA_RL", "four half limbs share one mask folder")
+same(wanted(fitted("arm_l", "ShellArm_R")), "arm_l=StumpArm_L half=Half_LA over=Over_LA", "a right arm in the left slot isn't drawn")
 
 local function onMe()
     local out = {}
@@ -158,7 +177,7 @@ slotChanged()
 same(#bag, 2, "a stranger's piece from a corpse is swept away")
 records[me] = { slots = {}, gone = { arm_l = true } }
 slotChanged()
-same(onMe(), itemsMade["RVFLimbs.Worn_StumpArm_L"] and "Half_LA StumpArm_L" or "Half_LA", "taken out again: a stump")
+same(onMe(), itemsMade["RVFLimbs.Worn_StumpArm_L"] and "Half_LA Over_LA StumpArm_L" or "Half_LA Over_LA", "taken out again: a stump")
 dead = true
 records[me] = {}
 slotChanged()
@@ -178,5 +197,5 @@ for name, item in pairs(itemsMade) do
 end
 local places = {}
 for id in read(MOD .. "registries.lua"):gmatch('"rvflimbs:([%w_]+)"') do places[#places + 1] = id end
-same(table.concat(places, " "), table.concat(L.LOCATIONS, " "), "every body location is registered, half first")
+same(table.concat(places, " "), table.concat(L.LOCATIONS, " ") .. " " .. table.concat(L.OUTER_LOCATIONS, " "), "every body location is registered, half first")
 GAME.finish()

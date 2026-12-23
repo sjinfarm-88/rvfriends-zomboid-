@@ -3,6 +3,7 @@ local L = RVFLimbs
 
 L.MODULE = "RVFLimbs"
 L.LOCATIONS = { "half", "arm_l", "hand_l", "arm_r", "hand_r", "leg_l", "foot_l", "leg_r", "foot_r" }
+L.OUTER_LOCATIONS = { "over", "no_hand_l", "no_hand_r", "no_foot_l", "no_foot_r" }
 
 L.SLOTS = {
     { id = "arm_l", tip = "hand_l", kind = "Arm", tipKind = "Hand", side = "L", upperSkin = { "UpperArm_L", "ForeArm_L" }, tipSkin = { "Hand_L" }, mix = "LA", part = "UpperArm_L", order = 20, cap = "manipulation" },
@@ -36,6 +37,12 @@ end
 
 function L.exists(fullType)
     return getScriptManager():FindItem(fullType) ~= nil
+end
+
+function L.slot(id)
+    for _, slot in ipairs(L.SLOTS) do
+        if slot.id == id then return slot end
+    end
 end
 
 -- The design fitted in a slot, or nil when the slot holds nothing of ours.

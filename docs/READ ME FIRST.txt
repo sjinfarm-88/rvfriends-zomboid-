@@ -206,7 +206,9 @@ WHAT THE SETUP CHANGES (all backed up first)
      mods\RVFLimbs: our own small mod from the download. A bionic arm or
        leg you have installed shows on your character, and other players
        see it too. A sleeve, glove, trouser leg or boot covers the part
-       under it. It needs RVF Body and changes no file of any other
+       under it. Right-click a wound on the health page to tie off or
+       cut off an arm or leg; done quickly, that stops a bite's
+       infection. It needs RVF Body and changes no file of any other
        mod. It's on the server's mod list, so every player needs it.
        Undo removes it;
      mods\RVFCreator: our own small mod from the download. It replaces

@@ -1,11 +1,13 @@
 require "RVFBody/Content"
 require "RVFLimbs/Catalogue"
+require "RVFLimbs/Losing"
 
 local L = RVFLimbs
 local B = RVFBody
 
 for _, slot in ipairs(L.SLOTS) do
-    B.registerSlot(slot.id, { group = "limbs", part = slot.part, order = slot.order, limb = { cap = slot.cap, side = slot.side } })
+    B.registerSlot(slot.id, { group = "limbs", part = slot.part, order = slot.order, limb = { cap = slot.cap, side = slot.side },
+        notYet = function(_, patient) return L.healing(patient, slot) and "UI_RVFLimbs_StumpHealing" or nil end })
 end
 
 local function definition(slot, design)

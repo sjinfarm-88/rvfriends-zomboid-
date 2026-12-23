@@ -9,7 +9,7 @@ L.Server = S
 
 local due = false
 
-local function players()
+function S.players()
     local out = {}
     if not isServer() then
         for i = 0, getNumActivePlayers() - 1 do table.insert(out, getSpecificPlayer(i)) end
@@ -90,7 +90,7 @@ end
 
 local function dressAll()
     due = false
-    for _, player in ipairs(players()) do S.dress(player) end
+    for _, player in ipairs(S.players()) do S.dress(player) end
 end
 
 local function dressSoon() due = true end

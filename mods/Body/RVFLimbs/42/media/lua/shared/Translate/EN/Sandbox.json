@@ -1,0 +1,9 @@
+{
+  "Sandbox_RVFLimbs": "RVF Limbs",
+  "Sandbox_RVFLimbs_AllowCutting": "Limbs can be cut off",
+  "Sandbox_RVFLimbs_AllowCutting_tooltip": "A limb only ever goes when you, or a friend you allow, cut it off.",
+  "Sandbox_RVFLimbs_CutStopsInfection": "A quick cut can stop a bite's infection",
+  "Sandbox_RVFLimbs_CutStopsInfection_tooltip": "95 in 100 in the first 15 minutes, 65 after an hour, nothing once the fever starts.",
+  "Sandbox_RVFLimbs_StumpDays": "Days until a stump has healed",
+  "Sandbox_RVFLimbs_StumpDays_tooltip": "A new limb can be fitted after that. 0 allows it at once."
+}

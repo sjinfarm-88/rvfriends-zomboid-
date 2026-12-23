@@ -8,7 +8,7 @@ local lastCovered = {}
 
 local function coveredText(player)
     local pieces = {}
-    for piece in pairs(L.coveredPieces(player:getWornItems())) do pieces[#pieces + 1] = piece end
+    for piece, how in pairs(L.coveredPieces(player:getWornItems())) do pieces[#pieces + 1] = piece .. how end
     table.sort(pieces)
     return table.concat(pieces, ",")
 end

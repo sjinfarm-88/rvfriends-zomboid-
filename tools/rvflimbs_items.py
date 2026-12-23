@@ -23,8 +23,8 @@ LIMBS = {
     'PlateLeg': dict(name='Plated Bionic Leg', weight=5.8),
     'FrameArm': dict(name='Frame Bionic Arm', weight=2.6),
     'FrameLeg': dict(name='Frame Bionic Leg', weight=3.4),
-    'LegendArm': dict(name='Engraved Bionic Arm', weight=3.0),
-    'LegendLeg': dict(name='Engraved Bionic Leg', weight=3.9),
+    'LegendArm': dict(name='Black Site Arm', weight=3.0),
+    'LegendLeg': dict(name='Black Site Leg', weight=3.9),
 }
 STUMPS = ('StumpArm', 'StumpLeg')
 
@@ -123,15 +123,21 @@ def write_limb(limb):
     return items
 
 
-def write_half_masks():
+def write_masks():
     items = []
+
+    def add(name, location, parts, underlay=''):
+        clothing_xml(name, masks=[MASK_PARTS[part] for part in parts], underlay=underlay, painted='clothes\\rvflimbs\\empty')
+        items.append(worn_item(name, location))
+
     for count in range(1, len(HALF_PARTS) + 1):
         for mix in combinations(HALF_PARTS, count):
-            folder = 'Half_' + '_'.join(mix)
-            name = clothing_xml(f'RVFLimbs_{folder}', masks=[MASK_PARTS[HALF_PARTS[part]] for part in mix],
-                                underlay=f'media/textures/Clothes/RVFLimbs/Masks/{folder}',
-                                painted='clothes\\rvflimbs\\empty')
-            items.append(worn_item(name, 'half'))
+            parts, limbs = [HALF_PARTS[limb] for limb in mix], '_'.join(mix)
+            folder = f'media/textures/Clothes/RVFLimbs/Masks/Half_{limbs}'
+            add(f'RVFLimbs_Half_{limbs}', 'half', parts, folder)
+            add(f'RVFLimbs_Over_{limbs}', 'over', parts, folder)
+    for part in HALF_PARTS.values():
+        add(f'RVFLimbs_No{part}', f'no_{part}'.lower(), [part])
     return items
 
 
@@ -150,7 +156,7 @@ def main():
     for old in CLOTHING.glob('*.xml'):
         old.unlink()
     limbs = [limb for limb in (*LIMBS, *STUMPS) if is_there(limb)]
-    blocks = [block for limb in limbs for block in write_limb(limb)] + write_half_masks()
+    blocks = [block for limb in limbs for block in write_limb(limb)] + write_masks()
     script = 'module RVFLimbs\n{\n' + '\n'.join(blocks) + '}\n'
     (MEDIA / 'scripts/rvflimbs_items.txt').write_text(script, encoding='utf-8', newline='\n')
     names = {f'RVFLimbs.{limb}_{side}': f'{LIMBS[limb]["name"]} ({word})'
