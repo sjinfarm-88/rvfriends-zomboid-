@@ -55,6 +55,7 @@ UIManager = { getSpeedControls = function() return { getCurrentGameSpeed = funct
 GameKeyboard = { isDoingTextEntry = function() return false end }
 local keysDown = {}
 function isKeyDown(k) return keysDown[k] == true end
+function getKeyName(k) return "key" .. k end
 local mouse = { x = 960, y = 540 }
 function getMouseX() return mouse.x end
 function getMouseY() return mouse.y end
@@ -176,6 +177,7 @@ ISVehicleMenu = {
         menu:setX(960 - menu:getWidth() / 2)
         menu:addSlice("Switch Seat", nil, function() ran[#ran + 1] = "seat" end)
         menu:addSlice("Start\nEngine", nil, function() ran[#ran + 1] = "start" end)
+        menu.sounds.undisplay = "UIVehicleMenuClose"
     end,
 }
 local vanillaRadial = { name = "vanilla radial" }
@@ -222,6 +224,8 @@ function ISPanelJoypad:update() end
 ISPanelJoypad.derive = ISUIElement.derive
 function ISUIElement:addChild(child) self.children = self.children or {}; table.insert(self.children, child) end
 function ISUIElement:getX() return self.x end
+function ISUIElement:setX(x) self.x = x end
+function ISUIElement:setY(y) self.y = y end
 function ISUIElement:getY() return self.y end
 function ISUIElement:getWidth() return self.width end
 function ISUIElement:getHeight() return self.height end
@@ -416,6 +420,22 @@ local seated = R.Gather.page(player, { seated = true })
 local seatedNames = {}
 for _, e in ipairs(seated.items) do seatedNames[#seatedNames + 1] = e.name end
 G.same(table.concat(seatedNames, " | "), "Switch Seat | Start Engine | Wipers: Auto | Wash windshield", "seated, the radial holds the in-car menu with the wiper slices our wiper mod adds")
+local showSeated = ISVehicleMenu.showRadialMenu
+ISVehicleMenu.showRadialMenu = function(p)
+    showSeated(p)
+    local menu = getPlayerRadialMenu(0)
+    G.same(menu.tankData, nil, "data a mod keeps on the menu is nil until the mod sets it")
+    menu:setSliceText(1, "Change Seat")
+    for _, slice in ipairs(menu.slices) do
+        if slice.text == "Start\nEngine" then slice.command[1] = function(who) ran[#ran + 1] = "start:" .. tostring(who) end end
+    end
+    menu:addSlice("Empty Tank", nil, function(who, amount, part) ran[#ran + 1] = who .. ":" .. tostring(amount) .. ":" .. part end, "me", nil, "tank")
+end
+seated = R.Gather.page(player, { seated = true })
+G.same(namesOf(seated.items), "Change Seat | Start Engine | Wipers: Auto | Wash windshield | Empty Tank", "seated, slices other mods add and rename after the game's menu are there")
+R.Gather.run(named(seated.items, "Empty Tank"), seated, player)
+G.same(ran[#ran], "me:nil:tank", "a mod's slice runs with all its arguments, empty ones too")
+ISVehicleMenu.showRadialMenu = showSeated
 player.getVehicle = function() return nil end
 
 R.addProvider({ id = "test", collect = function(target, p, add) add({ name = "Body", run = function() ran[#ran + 1] = "body" end }) end })
@@ -433,10 +453,21 @@ R.providers = {}
 IsoObjectPicker = { Instance = {} }
 VFA_VpView, VFA_VpMouse = true, false
 ViewpointUI = { Interaction = { Target = { get = function() return { kind = 2, object = door, square = square } end } } }
+local function frames(radial, ms, x, y, frame)
+    mouse.x, mouse.y = x, y
+    for _ = 1, math.floor(ms / (frame or 20)) do
+        clock = clock + (frame or 20)
+        G.fire("OnTick")
+        if R.current ~= radial then return end
+        radial:render()
+    end
+end
 keysDown[58] = true
 clock = 5000
 G.fire("OnKeyStartPressed", 58)
 local menu = R.current
+mouse.x, mouse.y = 960, 540
+frames(menu, 60, 960, 540)
 G.check(menu ~= nil and menu.inUI, "holding the key opens the radial")
 G.check(getmetatable(getmetatable(menu)).Type == "ISRadialMenu", "Viewpoint sees it as a radial menu, so it frees the cursor")
 G.same(menu.cx, 960, "in first person it opens at the middle of the screen")
@@ -449,21 +480,56 @@ G.same(menu.hot, 2, "flicking right picks the next slice clockwise")
 mouse.x, mouse.y = 965, 545
 menu:render()
 G.same(menu.hot, nil, "the middle picks nothing")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
+frames(menu, 340, 960, 540 - 200)
 keysDown[58] = false
 clock = 5400
-menu:update()
+G.fire("OnTick")
 G.same(ran[#ran], "door:door", "letting go of the key runs the slice under the flick")
 G.check(R.current == nil, "and closes the radial")
 
+local function pressFor(ms, frame, x, y, thenX, thenY)
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = x, y
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, x, y, 20)
+    frames(radial, ms - 60, thenX or x, thenY or y, frame)
+    keysDown[58] = false
+    clock = clock + frame
+    G.fire("OnTick")
+    local open = R.current == radial
+    R.close()
+    return open
+end
+local ranOnes = #ran
+G.check(pressFor(400, 20, 960, 540), "a long press without pointing at anything leaves the radial open for a click")
+G.check(pressFor(400, 20, 960, 540, 975, 550), "so does a long press while the mouse trembles in the centre")
+G.check(pressFor(400, 20, 960, 540 - 200) and #ran == ranOnes, "a pointer that already rested on a slice when the ring opened runs nothing")
+G.check(pressFor(360, 150, 960, 540, 960, 540 - 200) and #ran == ranOnes, "two slow frames do not turn a quick tap into a hold")
+G.check(not pressFor(400, 20, 960, 540, 960, 540 - 200) and #ran == ranOnes + 1, "a hold with a flick still runs the slice")
+G.check(not pressFor(400, 20, 960, 540 - 200, 960 - 30, 540 - 190) and #ran == ranOnes + 2, "and so does pointing from where the pointer rested")
+do
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = 960, 540
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, 960, 540)
+    frames(radial, 200, 960, 540 - 200)
+    frames(radial, 100, 960, 540)
+    keysDown[58] = false
+    G.fire("OnTick")
+    G.check(R.current == nil and #ran == ranOnes + 2, "flicking out and back to the centre cancels")
+end
+
 keysDown[58] = true
-clock = 6000
+clock = 16000
 G.fire("OnKeyStartPressed", 58)
 menu = R.current
 keysDown[58] = false
-clock = 6100
-menu:update()
+clock = 16100
+G.fire("OnTick")
 G.check(R.current == menu and menu.clickMode, "a quick tap keeps it open for clicking")
 mouse.x, mouse.y = 960 - 30, 540 - 200
 menu:render()
@@ -680,7 +746,7 @@ G.check(not qcMenu:isKeyConsumed(17), "walking keys still reach the game")
 qcMenu:onKeyPress(58)
 G.same(R.current, qcMenu, "the key press that opened it does not close it")
 keysDown[58] = false
-qcMenu:update()
+G.fire("OnTick")
 qcMenu:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.check(R.current == nil, "Esc closes it on release")
 G.fire("OnKeyStartPressed", 58)
@@ -719,11 +785,10 @@ local ranBefore = #ran
 clock = clock + 1000
 keysDown[58] = true
 local rawMenu = R.show(player, rawPage, 960, 540, 58)
-mouse.x, mouse.y = 960, 540 - 200
-rawMenu:render()
-clock = clock + 400
+frames(rawMenu, 60, 960, 540)
+frames(rawMenu, 400, 960, 540 - 200)
 keysDown[58] = false
-rawMenu:update()
+G.fire("OnTick")
 G.check(R.current == rawMenu and #ran == ranBefore, "letting go over a raw game menu picks nothing; it stays open for a click")
 R.close()
 
@@ -774,5 +839,33 @@ clock = clock + 1000
 G.fire("OnKeyStartPressed", 58)
 G.check(R.current == nil, "or over the pause screen in multiplayer")
 MainScreen = nil
+
+do
+    local ignoring
+    RVFRadial_ignoreCapsLock = function(on) ignoring = on end
+    local options = { key = R.options.key, size = R.options.size, holdMs = R.options.holdMs, deadZone = R.options.deadZone }
+    local chosen = { key = Keyboard.KEY_CAPITAL }
+    PZAPI = { ModOptions = { getOptions = function()
+        return { getOption = function(_, id) return { getValue = function() return chosen[id] end } end }
+    end } }
+    R.readOptions()
+    G.same(ignoring, true, "typing ignores Caps Lock while it is the radial key")
+    local function said(text)
+        local count = 0
+        for _, line in ipairs(G.printed) do if line:find(text, 1, true) then count = count + 1 end end
+        return count
+    end
+    R.readOptions()
+    G.same(said("[RVFRadial] " .. R.version .. " settings: key=key58 "), 1, "the log names the version and settings, once while they stay the same")
+    G.check(said("[RVFRadial] opened: ") > 0 and said(" by key") > 0, "and every opening")
+    G.check(said(" ms: picked ") > 0 and said(" ms: walked away or sprinting") > 0, "and every closing with its reason")
+    chosen.key = 34
+    R.readOptions()
+    G.same(ignoring, false, "and follows it again with another radial key")
+    RVFRadial_ignoreCapsLock = nil
+    G.check(pcall(R.readOptions), "without the Java part the options still load")
+    PZAPI = nil
+    for id, v in pairs(options) do R.options[id] = v end
+end
 
 G.finish()
