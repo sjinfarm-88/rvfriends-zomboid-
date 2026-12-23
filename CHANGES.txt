@@ -1,4 +1,4 @@
-2026.12.23.5  RVF Radial 1.2.4: opening the radial no longer turns your chat into capitals
+2026.12.23.6  RVF Radial 1.2.4: opening the radial no longer turns your chat into capitals
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Fixed: Caps Lock is the radial key, and Windows switched capitals on or off each time you pressed it. While it is the radial key, letters you type in the game's own text boxes now follow Shift only
   - Capitals in other programs still switch with the key; pick another key in Options, Mods, RVF Radial if that bothers you
