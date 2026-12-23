@@ -5,8 +5,6 @@ import java.util.Locale;
 import java.util.Map;
 import zombie.core.skinnedmodel.population.HairStyle;
 import zombie.core.skinnedmodel.population.HairStyles;
-import zombie.core.skinnedmodel.visual.BaseVisual;
-import zombie.core.skinnedmodel.visual.HumanVisual;
 
 /** Long hair rides on the skull, falls straight below it at its own length and keeps its own bones; with our skin's it spread over the arms like a cape. */
 final class Hair {
@@ -22,10 +20,6 @@ final class Hair {
         "Crown Bun", "CrownHat PonyTail", "Short RightParting", "ShortHat Hat");
 
     private Hair() {
-    }
-
-    static boolean wearsOwn(BaseVisual visual) {
-        return visual instanceof HumanVisual human && human.getHairModel() != null && human.getHairModel().startsWith(OWN_STYLE);
     }
 
     static boolean isOwn(String meshName) {

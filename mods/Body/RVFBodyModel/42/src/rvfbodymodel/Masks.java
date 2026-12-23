@@ -11,24 +11,21 @@ public final class Masks {
     private static final Object NONE = new Object();
     private static final Object HELD = new Object();
     private static final Object COVERED = new Object();
-    private static final Object OWN_HAIR = new Object();
     private static final ThreadLocal<ArrayDeque<Object>> items = ThreadLocal.withInitial(ArrayDeque::new);
 
     private Masks() {
     }
 
     public static void enter(ClothingItem item, IsoGameCharacter wearer) {
-        boolean head = Heads.isHead(item);
-        push(item, head && Heads.covered(wearer), head && Hair.wearsOwn(wearer == null ? null : wearer.getVisual()));
+        push(item, Heads.isHead(item) && Heads.covered(wearer));
     }
 
     public static void enter(ClothingItem item, AnimatedModel preview) {
-        boolean head = Heads.isHead(item);
-        push(item, head && Heads.covered(preview), head && Hair.wearsOwn(preview == null ? null : preview.getVisual()));
+        push(item, Heads.isHead(item) && Heads.covered(preview));
     }
 
-    private static void push(ClothingItem item, boolean covered, boolean ownHair) {
-        items.get().push(covered ? COVERED : ownHair ? OWN_HAIR : item == null ? NONE : item);
+    private static void push(ClothingItem item, boolean covered) {
+        items.get().push(covered ? COVERED : item == null ? NONE : item);
     }
 
     public static void enterHeld() {
@@ -37,10 +34,6 @@ public final class Masks {
 
     static boolean held() {
         return items.get().contains(HELD);
-    }
-
-    static boolean ownHair() {
-        return items.get().peek() == OWN_HAIR;
     }
 
     static boolean covered() {

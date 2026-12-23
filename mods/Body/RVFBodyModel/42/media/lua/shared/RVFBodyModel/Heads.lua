@@ -3,13 +3,25 @@ local M = RVFBodyModel
 
 M.HEAD_ITEM = "RVFBodyModel.Head_"
 M.EAR_ITEM = "RVFBodyModel.Ears_"
-M.BODIES_FOR_HEADS = { F_ElfSlender = true }
+M.BODIES_FOR_HEADS = { F_ElfSlender = true, F_Slim = true, F_Average = true, F_Athletic = true, F_Heavy = true }
 M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = true }
 M.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
     "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
 
 -- Red, green and blue at the neck of every elven tone that is painted. A tone that is missing here is drawn as the game's nearest skin.
-M.TONE_COLOURS = {}
+M.TONE_COLOURS = {
+    HighElfMoon = { 248, 213, 198 },
+    HighElfRose = { 244, 198, 182 },
+    HighElfGold = { 238, 194, 146 },
+    WoodElfFawn = { 222, 172, 132 },
+    WoodElfOlive = { 190, 143, 103 },
+    WoodElfCopper = { 172, 120, 90 },
+    WoodElfBark = { 124, 84, 61 },
+    DarkElfMoonpale = { 206, 196, 206 },
+    DarkElfAsh = { 158, 149, 162 },
+    DarkElfSlate = { 110, 106, 122 },
+    DarkElfObsidian = { 68, 60, 74 },
+}
 
 -- "default" lists the peoples who get this head when nothing was picked; without a match the first head with their kind of ears.
 M.HEADS = {

@@ -134,7 +134,6 @@ public final class Garments {
         EARS_FOLDED("~ears", "ears"),
         HEAD_LEFT_OUT("~nohead", "heads"),
         ON_THE_NECK("~neck", "heads"),
-        ON_THE_NECK_WITH_OWN_HAIR("~ownhair", "heads"),
         GONE("~gone", null);
 
         final String text;

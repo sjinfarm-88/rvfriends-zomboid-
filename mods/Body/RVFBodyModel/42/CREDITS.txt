@@ -7,7 +7,9 @@ Body shapes
   Sizes were checked against ANSUR II, a public body survey by the U.S. Army.
 
 Heads (media/models_X/Skinned/RVFBodyModel/Heads)
-  Started from ICT-FaceKit by the USC Institute for Creative Technologies. Changed for this mod. Its licence:
+  Shaped with Google GNM Head v3.0, (c) Google LLC, Apache License 2.0 (the whole text is in GNM-LICENSE.txt
+  beside this file), on the surface of ICT-FaceKit by the USC Institute for Creative Technologies. Both changed
+  for this mod. The licence of ICT-FaceKit:
 
 MIT License
 

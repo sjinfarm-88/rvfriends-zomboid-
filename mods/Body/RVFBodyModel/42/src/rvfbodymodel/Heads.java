@@ -135,26 +135,6 @@ final class Heads {
         return gone;
     }
 
-    /** The game's hair needs a skull 178 mm wide. Under hair of our own it gets its real width, 140 mm. */
-    static void realSkull(float[] p, float[] n, int[] elements) {
-        float[] was = p.clone();
-        for (int i = 0; i < p.length; i += 3) {
-            double x = p[i] / MM, y = p[i + 1] / MM, front = -p[i + 2] / MM;
-            double sides = 0.145 * smooth(1585, 1665, y) * (1 - 0.45 * smooth(25, 60, front));
-            double back = 13 * smooth(40, 150, -front) * smooth(1560, 1650, y);
-            double top = 5 * smooth(1715, 1777, y) * smooth(-75, -20, -front - back);
-            p[i] -= (float) (Math.signum(x) * Math.min(Math.abs(x), 82) * sides * MM);
-            p[i + 1] -= (float) (top * MM);
-            p[i + 2] -= (float) (back * MM);
-        }
-        turn(was, p, n, elements);
-    }
-
-    private static double smooth(double from, double to, double x) {
-        double t = Math.max(0, Math.min(1, (x - from) / (to - from)));
-        return t * t * (3 - 2 * t);
-    }
-
     /** Brings a head's neck onto the wearer's: full at the join, nothing from 46 mm above it. p and n change in place. */
     static int toNeck(Neck neck, float[] p, float[] n, int[] elements) {
         int count = p.length / 3, moved = 0;

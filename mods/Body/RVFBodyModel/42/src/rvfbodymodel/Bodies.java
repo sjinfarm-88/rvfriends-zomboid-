@@ -249,7 +249,7 @@ public final class Bodies {
 
     /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */
     private static String head(String meshName, String body) {
-        String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Masks.ownHair() ? Garments.Change.ON_THE_NECK_WITH_OWN_HAIR : Garments.Change.ON_THE_NECK);
+        String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Garments.Change.ON_THE_NECK);
         return fitted == null ? Garments.tagGone(meshName) : fitted;
     }
 

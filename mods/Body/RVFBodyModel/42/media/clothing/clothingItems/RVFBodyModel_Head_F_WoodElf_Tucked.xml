@@ -13,4 +13,15 @@
 	<textureChoices>Body\RVFHead_F_WoodElf_3</textureChoices>
 	<textureChoices>Body\RVFHead_F_WoodElf_4</textureChoices>
 	<textureChoices>Body\RVFHead_F_WoodElf_5</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_HighElfMoon</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_HighElfRose</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_HighElfGold</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_WoodElfFawn</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_WoodElfOlive</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_WoodElfCopper</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_WoodElfBark</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_DarkElfMoonpale</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_DarkElfAsh</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_DarkElfSlate</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_DarkElfObsidian</textureChoices>
 </clothingItem>
