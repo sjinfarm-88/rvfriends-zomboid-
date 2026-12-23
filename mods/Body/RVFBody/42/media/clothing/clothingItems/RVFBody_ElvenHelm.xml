@@ -9,5 +9,5 @@
 	<m_AttachBone>Bip01_Head</m_AttachBone>
 	<m_HatCategory>default</m_HatCategory>
 	<m_MasksFolder>none</m_MasksFolder>
-	<textureChoices>clothes\rvfelven\rvfelvenplate</textureChoices>
+	<textureChoices>clothes\rvfelven\rvfelvenhelm</textureChoices>
 </clothingItem>
