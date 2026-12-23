@@ -4,8 +4,7 @@ local L = RVFLimbs
 
 local SKIRTS = { "SKIRT", "LONG_SKIRT", "DRESS", "LONG_DRESS", "BATH_ROBE", "FULL_ROBE" }
 
--- These garments leave the limb on show although the game counts it as covered.
-local BARE = {
+local LEAVE_LIMB_ON_SHOW = {
     Arm = { "Poncho", "Football_Jersey", "WeddingDress", "Ghillie_Top" },
     Leg = { "LongCoat_Hide", "LongCoat_Bathrobe", "WeddingDress" },
     Foot = { "FlipFlop", "Sandal", "Shoes_Fancy", "Shoes_Strapped" },
@@ -36,7 +35,7 @@ local function covers(item, under, names, kind)
     for _, name in ipairs(names) do
         if not under[BloodBodyPartType[name]:index()] then return false end
     end
-    for _, name in ipairs(BARE[kind]) do
+    for _, name in ipairs(LEAVE_LIMB_ON_SHOW[kind]) do
         if item:getFullType():find(name, 1, true) then return false end
     end
     return kind ~= "Leg" or not isSkirt(item)
