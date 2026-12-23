@@ -198,8 +198,9 @@ WHAT THE SETUP CHANGES (all backed up first)
        you set in the game is kept in rvfriends-driving-view.properties
        in your Zomboid folder, which Undo leaves there;
      mods\RVFWalls: our own add-on for Viewpoint from the download. The
-       walls, window frames and door frames you build become real 3D
-       models, with paint and wallpaper. Viewpoint asks you once to
+       walls, window frames, door frames and doors you build become
+       real 3D models, with paint, wallpaper and the damage zombies
+       did to them. Viewpoint asks you once to
        switch it on, in its list of add-ons; until you do, walls look as
        they always have. It changes no file of any other mod. It's on
        the server's mod list, so every player needs it. Its source code

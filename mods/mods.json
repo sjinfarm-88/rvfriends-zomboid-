@@ -27,8 +27,8 @@
         {
           "id": "RVFWalls",
           "name": "RVF Walls",
-          "version": "1.0.0",
-          "what": "Real 3D walls, window frames and door frames for player-built bases, with paint and wallpaper"
+          "version": "1.1.0",
+          "what": "Real 3D walls, frames and doors for player-built bases, with paint, wallpaper and damage"
         }
       ]
     },
@@ -59,7 +59,7 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.18.1",
+          "version": "1.19.0",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {

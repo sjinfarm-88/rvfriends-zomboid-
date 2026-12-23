@@ -16,7 +16,7 @@ local RED, AMBER, GREEN, BLUE = Sheet.RED, Sheet.AMBER, Sheet.GREEN, Sheet.BLUE
 local px, high, wide, body, head = Sheet.px, Sheet.high, Sheet.wide, Sheet.body, Sheet.head
 local put, putRight, fit = Sheet.put, Sheet.putRight, Sheet.fit
 
-local BODY = { r = 0.34, g = 0.36, b = 0.40 }
+local BODY = { r = 0.56, g = 0.59, b = 0.64 }
 local NONE = {}
 -- The picture of the insides: its place in the 512 x 1024 figure, and the middle of the stomach
 local GUT = { f = { 176, 168, 156, 336, 286, 342 }, m = { 168, 164, 168, 324, 287, 332 } }

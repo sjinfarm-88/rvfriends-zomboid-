@@ -41,7 +41,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
     @{ id = 'RVFRecoil';      what = 'recoil from the hip and with the sights up that stays steady when the game runs slowly' },
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
-    @{ id = 'RVFWalls';       what = 'real 3D walls for the bases you build: notched logs, weatherboards, stone, brick and metal, with paint and wallpaper' },
+    @{ id = 'RVFWalls';       what = 'real 3D walls and doors for the bases you build: notched logs, weatherboards, stone, brick and metal, with paint, wallpaper and damage' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },

@@ -51,12 +51,21 @@ final class Site implements Plan.Map {
             return null;
         }
 
-        IsoGridSquare across = thing.getNorth() ? square(own.getX(), own.getY() - 1) : square(own.getX() - 1, own.getY());
         int here = shelter(own);
-        int there = shelter(across);
+        int there = shelter(across(thing));
         int finish = material.family().takesPlaster() ? Finishes.of(sprite) : 0;
         Lining lining = finish == 0 ? Lining.BARE : here == ROOM && there == ROOM ? Lining.BOTH_SIDES : Lining.ONE_SIDE;
         return new Wall(material, lining, finish, there > here);
+    }
+
+    private IsoGridSquare across(IsoThumpable thing) {
+        IsoGridSquare own = thing.getSquare();
+        return thing.getNorth() ? square(own.getX(), own.getY() - 1) : square(own.getX() - 1, own.getY());
+    }
+
+    /** Whether the outside of a wall or door is the square it stands on. */
+    boolean flipped(IsoThumpable thing) {
+        return shelter(across(thing)) > shelter(thing.getSquare());
     }
 
     private static final int OPEN = 0;

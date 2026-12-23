@@ -36,7 +36,7 @@ The bases you build, seen in Viewpoint.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Walls](mods/Building/RVFWalls) | 1.0.0 | Real 3D walls, window frames and door frames for player-built bases, with paint and wallpaper |
+| [RVF Walls](mods/Building/RVFWalls) | 1.1.0 | Real 3D walls, frames and doors for player-built bases, with paint, wallpaper and damage |
 
 ### [Careers and missions](mods/Careers)
 
@@ -53,7 +53,7 @@ What you see on the screen and how you reach it.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF UI](mods/Interface/RVFUI) | 1.18.1 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF UI](mods/Interface/RVFUI) | 1.19.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
 | [RVF Radial](mods/Interface/RVFRadial) | 2.0.0 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 

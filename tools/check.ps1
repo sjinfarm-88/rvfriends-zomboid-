@@ -67,9 +67,9 @@ $OUR_JARS = @{
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '4d563b6c5933c7ed45091f3b68f329f53dc7d357101b64fa2ee1de3a9f1d9776'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
-    'mods\Building\RVFWalls\42\media\viewpoint\addons\rvf-walls\RVFWalls.jar' = '5d7fa41a48a1947af97dd19ac9a54afe87acc1511b0cb9159e4ef4f8d298bbd9'
+    'mods\Building\RVFWalls\42\media\viewpoint\addons\rvf-walls\RVFWalls.jar' = 'f49b765a05ffe0f0cfd544cff5998ca6bf77af98d5e6df07ae015c285555e279'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {

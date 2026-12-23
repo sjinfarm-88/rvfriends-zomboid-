@@ -32,15 +32,23 @@ final class Plan {
     static final Wall OTHER = new Wall(new Material(null, Shape.WALL), Lining.BARE, 0, false);
 
     record Piece(String model, int turns) {
+        Piece worn(Harm harm) {
+            return new Piece(model + harm.suffix, turns);
+        }
     }
 
     private Plan() {
     }
 
+    /** Quarter turns that bring a model's outside to the north, east, south or west. */
+    static int turns(boolean north, boolean flipped) {
+        return north ? (flipped ? 2 : 0) : (flipped ? 1 : 3);
+    }
+
     static Piece piece(Map map, int x, int y, boolean north, Wall wall) {
         Family family = wall.material.family();
         boolean flipped = wall.flipped;
-        int turns = north ? (flipped ? 2 : 0) : (flipped ? 1 : 3);
+        int turns = turns(north, flipped);
         int along = north ? x : y;
         boolean forward = turns < 2;
         int index = Math.floorMod(forward ? along : -along - 1, family.pattern);

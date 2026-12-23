@@ -1,2 +1,6 @@
+1.1.0
+The five doors a player can build, three wooden and two metal, open and shut, with ledges, braces, hinges, knobs and levers on both sides.
+Walls, frames and doors show what zombies did to them: battered once a third of their health is gone, close to giving way once two thirds are gone. Each material breaks in its own way.
+
 1.0.0
 First version: walls, window frames and door frames of all nine kinds a player can build, inside and outside.
