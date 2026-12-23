@@ -14,13 +14,15 @@ B.TIERS = {
 for i, id in ipairs(B.TIER_ORDER) do B.TIERS[id].order = i end
 B.TIERS.grown.order = #B.TIER_ORDER + 1
 
+local function standsIn(def) return def.replaces or def.limb end
+
 -- Only a part that stands in for an organ can be a plain replacement, and one whose whole point is a trait starts at medical
 function B.tierOf(def, tierId)
     if def and def.kind == "bio" then return "grown" end
     if def and def.legend then return "legendary" end
     local onlyATrait = def and def.traits and not def.effects
-    if tierId == "crude" and (not def or def.replaces or not onlyATrait) then return "crude" end
-    if tierId == "replacement" and (not def or def.replaces) then return "replacement" end
+    if tierId == "crude" and (not def or standsIn(def) or not onlyATrait) then return "crude" end
+    if tierId == "replacement" and (not def or standsIn(def)) then return "replacement" end
     if tierId == "military" or tierId == "prototype" then return tierId end
     return "medical"
 end
@@ -32,7 +34,7 @@ end
 function B.giftsOf(def, tierId)
     local tier = B.TIERS[B.tierOf(def, tierId)]
     local gifts = {}
-    if tier.gift or not def.replaces then table.insert(gifts, def) end
+    if tier.gift or not standsIn(def) then table.insert(gifts, def) end
     if tier.secondGift and def.second then table.insert(gifts, def.second) end
     return gifts, tier.eff
 end

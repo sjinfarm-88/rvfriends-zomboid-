@@ -8,6 +8,7 @@ function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["RVFBody/Grades"] = "shared/RVFBody/Grades.lua",
+        ["RVFBody/Hooks"] = "shared/RVFBody/Hooks.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
         ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",

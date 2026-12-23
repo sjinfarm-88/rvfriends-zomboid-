@@ -265,7 +265,16 @@ function S.grantLore(p, rec)
     return true
 end
 
+function S.setGone(p, slotId, gone)
+    local rec = S.record(p)
+    rec.gone = rec.gone or {}
+    rec.gone[slotId] = gone and true or nil
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+end
+
 function S.refresh(p, rec)
+    B.noteSlots(user(p), rec)
     S.grantLore(p, rec)
     local fx, traits = B.collect(rec)
     applyStats(p, fx)

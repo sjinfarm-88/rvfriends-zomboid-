@@ -1,5 +1,6 @@
 RVFBody = RVFBody or {}
 require "RVFBody/Grades"
+require "RVFBody/Hooks"
 local B = RVFBody
 
 B.MODULE = "RVFBody"
@@ -254,6 +255,8 @@ function B.canInstall(rec, implantType)
     if rec.slots[def.slot] then return false, "UI_rvfbody_slotTaken" end
     local h = B.heritages[rec.heritage]
     if h and h.noImplants then return false, "UI_rvfbody_noImplants" end
+    local slot = B.slots[def.slot]
+    if slot and slot.limb and not (rec.gone and rec.gone[def.slot]) then return false, "UI_rvfbody_limbThere" end
     return true
 end
 
@@ -378,7 +381,9 @@ function B.capacities(player, rec, limbs)
     for _, cap in ipairs(B.CAPACITIES) do
         local sides = SIDE_PARTS[cap]
         if sides then
-            out[cap] = 50 * (sideFactor(bd, sides.L, limbs) + sideFactor(bd, sides.R, limbs))
+            local left = B.limbStrength(rec, cap, "L") or sideFactor(bd, sides.L, limbs)
+            local right = B.limbStrength(rec, cap, "R") or sideFactor(bd, sides.R, limbs)
+            out[cap] = 50 * (left + right)
         else
             local f = 1
             for _, n in ipairs(CAPACITY_PARTS[cap]) do f = math.min(f, partFactor(bd, n)) end

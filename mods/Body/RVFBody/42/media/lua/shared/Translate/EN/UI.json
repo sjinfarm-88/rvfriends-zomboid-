@@ -21,6 +21,7 @@
   "UI_rvfbody_unknown": "Not an implant.",
   "UI_rvfbody_slotTaken": "That slot already holds an implant.",
   "UI_rvfbody_noImplants": "Elves can't take implants or grafts.",
+  "UI_rvfbody_limbThere": "The limb you were born with is still there.",
   "UI_rvfbody_installed": "%1 installed",
   "UI_rvfbody_failed": "The operation went wrong: %1 not installed",
   "UI_rvfbody_removed": "%1 removed",

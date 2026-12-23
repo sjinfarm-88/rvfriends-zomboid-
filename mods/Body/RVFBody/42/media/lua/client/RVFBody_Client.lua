@@ -18,6 +18,7 @@ end
 local function onReceive(key, data)
     if type(key) == "string" and key:sub(1, 8) == "RVFBody_" then
         C.cache[key] = type(data) == "table" and data or nil
+        B.noteSlots(key:sub(9), C.cache[key])
     end
 end
 
