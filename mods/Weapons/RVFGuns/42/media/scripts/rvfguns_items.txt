@@ -67,7 +67,7 @@ module Base
     {
         Weight = 3.4,
         SwingSound = RVF_M16A2_Shot,
-        CyclicRateMultiplier = 1.77,
+        CyclicRateMultiplier = 4.0,
         ConditionLowerChanceOneIn = 100000000,
         JamGunChance = 0,
         WeaponSpritesByIndex = RVF_M16A2_A0;RVF_M16A2_A1;RVF_M16A2_A2;RVF_M16A2_A3;RVF_M16A2_B0;RVF_M16A2_B1;RVF_M16A2_B2;RVF_M16A2_B3;RVF_M16A2_C0;RVF_M16A2_C1;RVF_M16A2_C2;RVF_M16A2_C3,
@@ -80,7 +80,7 @@ module Base
     {
         Weight = 4.1,
         FireModePossibilities = Auto/Single,
-        CyclicRateMultiplier = 1.66,
+        CyclicRateMultiplier = 4.0,
         ConditionLowerChanceOneIn = 100000000,
         JamGunChance = 0,
         WeaponSpritesByIndex = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
