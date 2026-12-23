@@ -266,10 +266,18 @@ function S.grantLore(p, rec)
 end
 
 function S.setGone(p, slotId, gone)
+    if p:isDead() then return end
     local rec = S.record(p)
     rec.gone = rec.gone or {}
     rec.gone[slotId] = gone and true or nil
     S.refresh(p, rec)
+    S.save(user(p), rec)
+end
+
+function S.loseBlood(p, ml)
+    if p:isDead() then return end
+    local rec = S.record(p)
+    rec.blood.ml = clamp(rec.blood.ml - ml, 0, B.BLOOD_FULL)
     S.save(user(p), rec)
 end
 

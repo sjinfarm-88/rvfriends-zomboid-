@@ -148,7 +148,8 @@ end
 check(#missing == 0 and packed == 22, "every implant has a model and an icon for each grade it comes in " .. table.concat(missing, ", "))
 
 local boxed = { ft = "RVFBody.SyntheticHeart", tier = "military", pack = -1, getFullType = function(s) return s.ft end,
-    getModData = function(s) return { [B.TIER_ITEM_KEY] = s.tier } end, getModelIndex = function(s) return s.pack end, setModelIndex = function(s, i) s.pack = i end }
+    getModData = function(s) return { [B.TIER_ITEM_KEY] = s.tier } end, getModelIndex = function(s) return s.pack end, setModelIndex = function(s, i) s.pack = i end,
+    getWorldStaticModelsByIndex = function(s) return s.shapes and { size = function() return s.shapes end } end, shapes = 6 }
 B.dress(boxed)
 check(boxed.pack == 4, "a military heart lies in its army case")
 B.dress(boxed, true)
@@ -156,6 +157,12 @@ check(boxed.pack == 0, "one cut out of a body is bare")
 boxed.ft, boxed.pack = "RVFBody.BioStomach", -1
 B.dress(boxed)
 check(boxed.pack == -1, "a living graft stays in its jar")
+
+B.registerImplant("Test.HookArm", { slot = "arm_l", limb = true, tier = "replacement" })
+check(B.tierOf(B.implants["Test.HookArm"], "prototype") == "replacement" and B.tierOf(B.implants["Test.HookArm"]) == "replacement", "a part made in one grade only always has it")
+boxed.ft, boxed.shapes = "Test.HookArm", 1
+B.dress(boxed)
+check(boxed.pack == -1, "a part without packs of its own is left as it is")
 
 print(failed == 0 and "all passed" or (failed .. " FAILED"))
 os.exit(failed == 0 and 0 or 1)

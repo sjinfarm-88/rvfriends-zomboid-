@@ -90,6 +90,7 @@ local function item(fullType, cond)
     function it:isCustomName() return self.custom == true end
     function it:getFullType() return self.ft end
     function it:getType() return self.ft:gsub("^.-%.", "") end
+    function it:getWorldStaticModelsByIndex() return nil end
     function it:getModelIndex() return self.pack or -1 end
     function it:setModelIndex(i) self.pack = i end
     function it:getCondition() return self.cond end

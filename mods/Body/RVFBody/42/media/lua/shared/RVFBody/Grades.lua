@@ -20,6 +20,7 @@ local function standsIn(def) return def.replaces or def.limb end
 function B.tierOf(def, tierId)
     if def and def.kind == "bio" then return "grown" end
     if def and def.legend then return "legendary" end
+    if def and def.tier then return def.tier end
     local onlyATrait = def and def.traits and not def.effects
     if tierId == "crude" and (not def or standsIn(def) or not onlyATrait) then return "crude" end
     if tierId == "replacement" and (not def or standsIn(def)) then return "replacement" end
@@ -33,7 +34,8 @@ B.PACKS = { crude = 1, replacement = 2, medical = 3, military = 4, prototype = 5
 function B.dress(item, bare)
     local def = B.implants[item:getFullType()]
     local pack = def and B.PACKS[B.itemTier(item)]
-    if not pack then return end
+    local shapes = pack and item:getWorldStaticModelsByIndex()
+    if not shapes or shapes:size() <= B.PACKS.prototype then return end
     if bare then pack = 0 end
     if item:getModelIndex() ~= pack then item:setModelIndex(pack) end
 end
