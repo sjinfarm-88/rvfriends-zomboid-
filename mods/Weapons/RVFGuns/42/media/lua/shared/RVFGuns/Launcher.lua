@@ -15,7 +15,6 @@ for _, gun in pairs(Catalog.guns) do
     if gun.throws then isShell[gun.throws] = true end
 end
 
--- Where the shot goes, as the way from the player: the square aimed at, or far ahead when that is unknown.
 function Launcher.way(player)
     local square = player:getAttackTargetSquare()
     if square and square ~= player:getCurrentSquare() then

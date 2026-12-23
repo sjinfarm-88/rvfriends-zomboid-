@@ -69,7 +69,6 @@ function Gun.wantedIndex(item)
     return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, looksOpen(item, care), looksLoaded(item))
 end
 
--- Returns the new picture's number when it changed.
 function Gun.updateLook(item)
     local wanted = Gun.wantedIndex(item)
     if item:getModelIndex() == wanted then return nil end
