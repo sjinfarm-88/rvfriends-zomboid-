@@ -21,7 +21,9 @@ sealed class Pages
 
     public string TitleOf(Page page) => page switch { Page.Mods => "Our own mods", Page.News => "What's new", Page.Help => "Report a problem", Page.Settings => "Settings", _ => "Host a game" };
 
-    public UIElement Build(Page page) => page switch { Page.Mods => ModsPage(), Page.News => NewsPage(), Page.Help => HelpPage(), Page.Settings => SettingsPage(), _ => HostingPage() };
+    public UIElement Build(Page page) => page switch { Page.Mods => ModsPage(), Page.News => NewsPage(), Page.Help => HelpPage(), Page.Settings => SettingsPage(), _ => shell.Hosting.Page() };
+
+    public Scene SceneFor(Page page) => page == Page.Hosting ? shell.Hosting.Scene() : null;
 
     static List<OwnMod> ReadMods()
     {
@@ -160,25 +162,4 @@ sealed class Pages
         shell.Open(Page.Home);
         act();
     }
-
-    UIElement HostingPage()
-    {
-        var address = Ui.Field("Your address, as friends type it", "Your address, as friends type it", Demo.On || Settings.InviteCode == "" ? "" : Invite.Address(Settings.InviteCode));
-        var said = Ui.Soft("The code holds your address, so give it only to friends.", 15).Announced();
-        void Copy()
-        {
-            var code = Invite.Make(address.Text);
-            if (code != null && !Demo.On) Settings.InviteCode = code;
-            said.Text = code == null ? "That isn't an address like 203.0.113.7 or 203.0.113.7:16261." : Screens.TryCopy(code) ? $"Copied {code}. Send it to a friend." : $"The code is {code}.";
-            Ui.SayAloud(said);
-        }
-        var invited = Demo.On ? 5 : InvitedCount();
-        return Ui.Stack(16, Ui.Heading("Host a game"),
-            Ui.Actions(Ui.Main("Host no_w", () => shell.Flow.Play(false)), Ui.Soft("Opens your hosting tools: the checks, the tests and your last game's report.", 15)),
-            Ui.Columns(2,
-                Ui.Card("Invite code", address, Ui.Small("_Copy invite code", Copy), said),
-                Ui.Card("Who can join", Ui.Point(invited > 0 ? Mark.Ok : Mark.No, invited == 1 ? "1 friend is on the game's invite list" : $"{invited} friends are on the game's invite list"), Ui.Soft("The game only lets in people from its own Invite Friends screen.", 15))));
-    }
-
-    static int InvitedCount() => Regex.Matches(Files.ReadTrimmed(Path.Combine(Places.Zomboid, @"Lua\invited.ini")), @"7656119\d{10}").Count;
 }

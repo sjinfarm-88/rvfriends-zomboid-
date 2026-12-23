@@ -7,6 +7,7 @@ static class Demo
     {
         "welcome", "install", "update", "ready", "hosthome", "readynotes", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
         "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "hosting",
+        "hostfine", "hostlooking", "hostchecks", "hostopen", "hoststart", "hosttests", "hoststeam", "hostloader",
     };
 
     public static bool On, IsHost;

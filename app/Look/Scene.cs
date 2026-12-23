@@ -9,7 +9,9 @@ using Path = System.Windows.Shapes.Path;
 
 namespace RVFriends.Look;
 
-enum Mood { Parked, Driving, Trouble }
+enum Mood { Parked, Driving, Trouble, Inspected }
+
+enum PinSign { Waiting, Fine, Look }
 
 // The drawing is 960 by 320 units: the road stays at the bottom edge and the sky fills whatever height is left.
 sealed class Scene : Grid
@@ -40,6 +42,7 @@ sealed class Scene : Grid
         drawing.Children.Add(coach);
         if (mood == Mood.Parked) AddCampfire();
         if (mood == Mood.Trouble) AddTriangle();
+        if (mood == Mood.Inspected) coach.Children.Add(Shape("M96 -8L112 6M92 -22A22 22 0 0 0 118 8Z", "#D9D4C2", "#8B9490", 3));
         if (Palette.IsContrast) Visibility = Visibility.Collapsed;
         (coachPlace.X, coachPlace.Y) = Place(percent);
         Say(top, low);
@@ -58,7 +61,7 @@ sealed class Scene : Grid
     void Say(string top, string low)
     {
         (signTop.Text, signLow.Text) = (top, low);
-        var what = mood switch { Mood.Driving => "driving down the road", Mood.Trouble => "stopped with a warning triangle", _ => "parked by a campfire" };
+        var what = mood switch { Mood.Driving => "driving down the road", Mood.Trouble => "stopped with a warning triangle", Mood.Inspected => "being checked before it sets off", _ => "parked by a campfire" };
         AutomationProperties.SetName(this, $"{top}, {low}: a motorhome {what}");
     }
 
@@ -182,6 +185,20 @@ sealed class Scene : Grid
         fire.Children.Add(Shape("M0-48Q20-26 13-10Q0 2-13-10Q-19-24-6-32Q-6-24 0-24Q5-34 0-48z", "#FF8A3C"));
         fire.Children.Add(Shape("M1-28Q9-17 5-9Q0-4-5-9Q-8-16 1-28z", "#FFE08A"));
         drawing.Children.Add(fire);
+    }
+
+    // A numbered round sign at the spot on the motorhome that stands for one group of checks.
+    public Scene WithPin(int number, double x, double y, PinSign sign)
+    {
+        var pin = new Canvas { RenderTransform = new TranslateTransform(ParkedX + x, ParkedY + y) };
+        pin.Children.Add(Round(0, 0, 21, "#FFFFFF"));
+        pin.Children.Add(Round(0, 0, 17, sign switch { PinSign.Fine => "#0B6643", PinSign.Look => "#C2411F", _ => "#5C6B64" }));
+        var digit = new TextBlock { Text = number.ToString(), Width = 34, FontSize = 23, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White, TextAlignment = TextAlignment.Center };
+        Canvas.SetLeft(digit, -17);
+        Canvas.SetTop(digit, -14);
+        pin.Children.Add(digit);
+        drawing.Children.Add(pin);
+        return this;
     }
 
     void AddTriangle() => drawing.Children.Add(At(Shape("M0-52L30 0H-30z", "#FF7A55", "#FFFFFF", 5), new TranslateTransform(480, 254)));
