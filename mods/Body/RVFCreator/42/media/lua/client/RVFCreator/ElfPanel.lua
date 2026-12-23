@@ -19,6 +19,7 @@ C.ElfPanel = ElfPanel
 
 local sz = D.px
 local PAD, HEAD, FOOT, SB = 14, 44, 58, 10
+local BUTTON_GAP, BUTTON_PAD = 10, 60
 
 table.insert(D.measures, function() PAD, HEAD, FOOT, SB = sz(14), sz(44), sz(58), sz(10) end)
 
@@ -251,9 +252,8 @@ end
 
 function ElfPanel.addButton(prof)
     if prof.rvfElfButton or not prof.resetButton or not ElfPanel.available() then return end
-    local pad = JOYPAD_TEX_SIZE + UI_BORDER_SPACING * 2
-    local w = pad + getTextManager():MeasureStringX(UIFont.Small, T("UI_RVFCreator_elfButton", "Elf and implants")) + sz(30)
-    local button = ISButton:new(prof.resetButton:getX() - UI_BORDER_SPACING - w, prof.resetButton:getY(), w, prof.resetButton:getHeight(),
+    local w = getTextManager():MeasureStringX(UIFont.Small, T("UI_RVFCreator_elfButton", "Elf and implants")) + BUTTON_PAD
+    local button = ISButton:new(prof.resetButton:getX() - BUTTON_GAP - w, prof.resetButton:getY(), w, prof.resetButton:getHeight(),
         T("UI_RVFCreator_elfButton", "Elf and implants"), prof, ElfPanel.open)
     button:initialise()
     button:instantiate()
@@ -273,12 +273,13 @@ function ElfPanel.install()
     local create, points, mouse, prerender = P.create, P.PointToSpend, P.onOptionMouseDown, P.prerender
     P.create = function(self, ...)
         local r = create(self, ...)
-        ElfPanel.addButton(self)
+        local ok, err = pcall(ElfPanel.addButton, self)
+        if not ok then C.log("no Elf and implants button: " .. tostring(err)) end
         return r
     end
     P.PointToSpend = function(self, ...)
         local left = points(self, ...)
-        if next(St.choice.implants) == nil then return left end
+        if table.isempty(St.choice.implants) then return left end
         return left - St.implantCost()
     end
     P.onOptionMouseDown = function(self, button, ...)

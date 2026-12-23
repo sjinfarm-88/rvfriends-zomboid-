@@ -2,6 +2,7 @@ local G = dofile("tools/lua-tests/game.lua")
 local ROOT = "mods/Body/RVFCreator/42/media/lua/client/"
 local SHARED = "mods/Body/RVFCreator/42/media/lua/shared/"
 local SERVER = "mods/Body/RVFCreator/42/media/lua/server/"
+function table.isempty(t) for _ in pairs(t) do return false end return true end
 
 local loaded = {}
 function require(name)
@@ -1121,7 +1122,9 @@ function Base:addToUIManager() G.count("uiAdd") end
 function Base:removeFromUIManager() G.count("uiRemove") end
 function Base:setWantKeyEvents() end
 function Base:setAlwaysOnTop() end
-JOYPAD_TEX_SIZE, UI_BORDER_SPACING = 32, 10
+G.check(JOYPAD_TEX_SIZE == nil and UI_BORDER_SPACING == nil, "the game keeps its button sizes to itself, so ours can't lean on them")
+local realNext = next
+next = nil
 pr.children = pr.children or {}
 pr.resetButton = ISButton:new(1500, 1030, 100, 30, "Reset")
 CharacterCreationProfession.create(pr)
@@ -1169,7 +1172,7 @@ EP.install()
 CharacterCreationMain.initPlayer(main)
 G.same(G.calls["initPlayer"], 1, "the game's own start still runs")
 G.check(St.pending and St.pending.kit == nil and #St.pending.implants == 1, "starting the game keeps only the implants, so other creator mods' kits stay theirs")
-G.same(next(St.choice.implants), nil, "and the next character starts with none")
+G.check(table.isempty(St.choice.implants), "and the next character starts with none")
 G.fire("OnGameStart")
 tick(St.WAIT_TICKS)
 G.check(#sent == 1 and sent[1].module == "RVFBody" and sent[1].command == "startImplants", "only the implants are sent, no RVF kit")
@@ -1177,4 +1180,9 @@ St.pending = { kit = {}, implants = {} }
 St.commitImplants()
 G.check(St.pending.kit ~= nil, "the full creator's own start is not replaced")
 St.pending = nil
+local rest = CharacterCreationProfession.create
+pr.rvfElfButton = nil
+ISButton.new = function() error("boom") end
+G.check(pcall(rest, pr), "a button that can't be made never stops the game building its main menu")
+next = realNext
 G.finish()

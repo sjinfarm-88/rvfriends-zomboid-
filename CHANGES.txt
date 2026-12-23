@@ -1,3 +1,8 @@
+2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed
+  - Fixed: the job and traits screen would have failed next, because the points count used a Lua command the game does not have
+  - If that button ever fails again, the menu and the rest of the creator still load
 2026.12.23.3  RVF Radial 1.2.3: no action shows twice when you look at a thing in the tour coach
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Looking at a door, light switch, sink, seat, bed or cupboard of the coach, what you can do with that thing comes first on the radial, then what else is near you
