@@ -5,9 +5,16 @@ require "VLS_Generator"
 
 local config = require "VLS_Config"
 local Generator = config and config.Generator
-if not Generator or not Generator.update then return end
+if not Generator or not Generator.update or not Generator.hasMoved then return end
 
 local update = Generator.update
 function Generator.update(vehicle)
     if vehicle:getController() then return update(vehicle) end
+end
+
+local hasMoved = Generator.hasMoved
+function Generator.hasMoved(vehicle, dock)
+    if vehicle:getController() then return hasMoved(vehicle, dock) end
+    return math.abs(vehicle:getX() - dock.vx) > 0.05 or math.abs(vehicle:getY() - dock.vy) > 0.05
+        or math.floor(vehicle:getZ()) ~= dock.z
 end
