@@ -56,6 +56,8 @@ local function newGun(fullType)
     function gun:isRoundChambered() return self.chambered end
     function gun:getCurrentAmmoCount() return self.ammo end
     function gun:isJammed() return self.jammed end
+    function gun:haveChamber() return not fullType:find("Revolver") end
+    function gun:getSpentRoundCount() return self.spent or 0 end
     function gun:getFireMode() return self.fireMode end
     function gun:getAmmoType() return { getItemKey = function() return "Base.Bullets9mm" end } end
     function gun:setJammed(value) self.jammed = value end
@@ -83,6 +85,12 @@ ISRackFirearm = { removeBullet = function(self) self.gun.toPocket = true end, ra
     if self.gun.chambered then self.gun.ammo = self.gun.ammo - 1 end
 end }
 ISInsertMagazine = { loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, 15 end }
+ISReloadWeaponAction = {
+    serverStart = function(self) self.gun.spent = 0 end,
+    loadAmmo = function(self) self.gun.ammo = self.gun.ammo + 1 end,
+    complete = function() return true end,
+}
+ISUnloadBulletsFromFirearm = { serverStart = function() end, complete = function() return true end }
 ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = false, 0 end }
 
 Perks, skill = { Maintenance = "Maintenance" }, 0
@@ -177,6 +185,34 @@ gun.jammed, SandboxVars.RVFGuns.Jams = false, 1
 shoot()
 check("with jams off it never does", not gun.jammed)
 
+local snub = newGun("Base.Revolver_Short")
+RVFGuns.onCreate(snub)
+check("an empty revolver shows an empty cylinder", snub.index == 2)
+local load = { character = player, gun = snub }
+ISReloadWeaponAction.serverStart(load)
+check("loading swings the cylinder out", snub.index == 3)
+ISReloadWeaponAction.loadAmmo(load)
+check("and shows the first round in it", snub.index == 1)
+check("done, it closes, and the action still says it worked", ISReloadWeaponAction.complete(load) == true and snub.index == 0)
+SandboxVars.RVFGuns.Jams = 1
+snub.ammo, snub.spent = 0, 1
+fired(player, snub)
+check("fired cases stay in the cylinder", snub.index == 0)
+ISUnloadBulletsFromFirearm.serverStart(load)
+ISUnloadBulletsFromFirearm.serverStop(load)
+check("a broken off unloading closes it too", snub.index == 0)
+SandboxVars.RVFGuns.Jams, roll, snub.ammo = 2, 0, 3
+fired(player, snub)
+check("a dirty revolver can bind, and says so", snub.jammed and told == "IGUI_RVFGuns_Jam_bind")
+local bound = setmetatable({ character = player, gun = snub }, { __index = ISRackFirearm })
+bound:rackBullet()
+check("freeing the cylinder costs no round", not snub.jammed and snub.ammo == 3 and not snub.toPocket)
+load.gun.ammo, load.gun.toPocket = 1, false
+onGround = nil
+ISRackFirearm.removeBullet(load)
+check("rounds taken out of a revolver go in the pocket", snub.toPocket and onGround == nil)
+
+SandboxVars.RVFGuns.Jams = 1
 care.parts, gun.condition = 0.001, 1
 shoot()
 check("a worn out barrel costs a third of the hit chance", gun.hitChance == 33 and care.hitChanceLost == 17)

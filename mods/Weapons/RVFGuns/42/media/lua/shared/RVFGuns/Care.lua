@@ -106,7 +106,8 @@ function Care.jamChance(care, gun, harshness)
     return math.min(MOST_JAM_CHANCE, chance * harshness)
 end
 
-function Care.jamKind(care, roll)
+function Care.jamKind(care, gun, roll)
+    if gun.kind == "revolver" then return "bind" end
     if care.dirt >= DOUBLE_FEED_FROM_DIRT and roll < 0.2 then return "double" end
     return roll > 0.7 and "eject" or "feed"
 end

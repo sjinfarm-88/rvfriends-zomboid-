@@ -32,9 +32,17 @@ function Gun.startFound(item, wear)
     Gun.updateLook(item)
 end
 
+-- A revolver shows its rounds in the cylinder, fired cases included, where other guns show their magazine.
+local function looksLoaded(item)
+    if Gun.info(item).kind == "revolver" then
+        return item:getCurrentAmmoCount() > 0 or item:getSpentRoundCount() > 0
+    end
+    return item:isContainsClip()
+end
+
 function Gun.wantedIndex(item)
     local care = careOf(item)
-    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, care ~= nil and care.open == true, item:isContainsClip())
+    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, care ~= nil and care.open == true, looksLoaded(item))
 end
 
 -- Returns the new picture's number when it changed.

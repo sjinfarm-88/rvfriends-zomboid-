@@ -18,5 +18,6 @@
     "IGUI_RVFGuns_Spare": "a second, unloaded %1 to take apart",
     "IGUI_RVFGuns_BetterSpare": "a second, unloaded %1 with better parts",
     "IGUI_RVFGuns_Job_barrel": "Swap in barrel and slide or bolt",
-    "IGUI_RVFGuns_Job_refinish": "Refinish"
+    "IGUI_RVFGuns_Job_refinish": "Refinish",
+    "IGUI_RVFGuns_Jam_bind": "Jammed: the cylinder binds. Rack it."
 }

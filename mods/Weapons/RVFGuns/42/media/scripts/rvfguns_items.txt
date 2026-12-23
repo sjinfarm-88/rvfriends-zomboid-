@@ -22,6 +22,36 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item Revolver
+    {
+        Weight = 1.1,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M19_A0;RVF_M19_A1;RVF_M19_A2;RVF_M19_A3;RVF_M19_B0;RVF_M19_B1;RVF_M19_B2;RVF_M19_B3;RVF_M19_C0;RVF_M19_C1;RVF_M19_C2;RVF_M19_C3,
+        Icon = RVF_M19_A0,
+        IconsForTexture = RVF_M19_A0;RVF_M19_A1;RVF_M19_A2;RVF_M19_A3;RVF_M19_B0;RVF_M19_B1;RVF_M19_B2;RVF_M19_B3;RVF_M19_C0;RVF_M19_C1;RVF_M19_C2;RVF_M19_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item Revolver_Long
+    {
+        Weight = 1.28,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M29_A0;RVF_M29_A1;RVF_M29_A2;RVF_M29_A3;RVF_M29_B0;RVF_M29_B1;RVF_M29_B2;RVF_M29_B3;RVF_M29_C0;RVF_M29_C1;RVF_M29_C2;RVF_M29_C3,
+        Icon = RVF_M29_A0,
+        IconsForTexture = RVF_M29_A0;RVF_M29_A1;RVF_M29_A2;RVF_M29_A3;RVF_M29_B0;RVF_M29_B1;RVF_M29_B2;RVF_M29_B3;RVF_M29_C0;RVF_M29_C1;RVF_M29_C2;RVF_M29_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item Revolver_Short
+    {
+        Weight = 0.55,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M36_A0;RVF_M36_A1;RVF_M36_A2;RVF_M36_A3;RVF_M36_B0;RVF_M36_B1;RVF_M36_B2;RVF_M36_B3;RVF_M36_C0;RVF_M36_C1;RVF_M36_C2;RVF_M36_C3,
+        Icon = RVF_M36_A0,
+        IconsForTexture = RVF_M36_A0;RVF_M36_A1;RVF_M36_A2;RVF_M36_A3;RVF_M36_B0;RVF_M36_B1;RVF_M36_B2;RVF_M36_B3;RVF_M36_C0;RVF_M36_C1;RVF_M36_C2;RVF_M36_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item AssaultRifle
     {
         Weight = 3.4,

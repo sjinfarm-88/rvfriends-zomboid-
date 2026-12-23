@@ -13,6 +13,9 @@ Catalog.kinds = {
 Catalog.guns = {
     ["Base.Pistol"] = { name = "M9", kind = "pistol", life = 25000, jamBase = 1 / 5000, manual = "RVFGuns_Manual_M9" },
     ["Base.Pistol2"] = { name = "M1911A1", kind = "pistol" },
+    ["Base.Revolver"] = { name = "Model 19", kind = "revolver" },
+    ["Base.Revolver_Long"] = { name = "Model 29", kind = "revolver" },
+    ["Base.Revolver_Short"] = { name = "Model 36", kind = "revolver" },
     ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000, burst = 3, manual = "RVFGuns_Manual_M16A2" },
 }
 

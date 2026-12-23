@@ -8,6 +8,7 @@ require("TimedActions/ISReloadWeaponAction")
 require("TimedActions/ISRackFirearm")
 require("TimedActions/ISInsertMagazine")
 require("TimedActions/ISEjectMagazine")
+require("TimedActions/ISUnloadBulletsFromFirearm")
 require("TimedActions/ISTransferAction")
 
 local OIL_LASTS_FROM_SKILL, OIL_LASTS = 4, 1.5
@@ -47,10 +48,11 @@ local function roundWasFired(player, gun)
     Care.fire(care, info, { oilLasts = player:getPerkLevel(Perks.Maintenance) >= OIL_LASTS_FROM_SKILL and OIL_LASTS or 1 })
     care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 
-    local jammed = gun:isRoundChambered() and ZombRandFloat(0, 1) < Care.jamChance(care, info, Gun.jamHarshness())
+    local nextRoundIsIn = gun:isRoundChambered() or not gun:haveChamber() and gun:getCurrentAmmoCount() > 0
+    local jammed = nextRoundIsIn and ZombRandFloat(0, 1) < Care.jamChance(care, info, Gun.jamHarshness())
     if jammed then
         gun:setJammed(true)
-        care.jam = Care.jamKind(care, ZombRandFloat(0, 1))
+        care.jam = Care.jamKind(care, info, ZombRandFloat(0, 1))
         tellJam(player, care)
     end
     if Gun.updateCondition(gun) then syncItemFields(player, gun) end
@@ -62,7 +64,9 @@ end
 local function slideWasMoved(player, gun)
     if not Gun.info(gun) then return end
     local care = startCare(player, gun)
-    care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+    if gun:haveChamber() then
+        care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+    end
     syncHandWeaponFields(player, gun)
     Server.showLook(player, gun)
 end
@@ -94,15 +98,16 @@ end
 
 local rackBullet = ISRackFirearm.rackBullet
 function ISRackFirearm:rackBullet()
+    local wasBound = self.gun:isJammed() and not self.gun:haveChamber()
     if Gun.info(self.gun) and not jamGivesWay(self.character, self.gun) then return end
-    rackBullet(self)
+    if not wasBound then rackBullet(self) end
     slideWasMoved(self.character, self.gun)
 end
 
 local removeBullet = ISRackFirearm.removeBullet
 function ISRackFirearm:removeBullet()
     local square = self.character:getCurrentSquare()
-    if not Gun.info(self.gun) or not square or self.character:getVehicle() then return removeBullet(self) end
+    if not Gun.info(self.gun) or not self.gun:haveChamber() or not square or self.character:getVehicle() then return removeBullet(self) end
     local x, y, z = ISTransferAction.GetDropItemOffset(self.character, square, self.gun)
     square:AddWorldInventoryItem(instanceItem(self.gun:getAmmoType():getItemKey()), x, y, z)
 end
@@ -110,12 +115,28 @@ end
 local function after(action, method, react)
     local original = action[method]
     action[method] = function(self, ...)
-        local result = original(self, ...)
+        local result = original and original(self, ...)
         react(self.character, self.gun)
         return result
     end
 end
 
+local function swingCylinder(open)
+    return function(player, gun)
+        local info = Gun.info(gun)
+        if not info or info.kind ~= "revolver" then return end
+        startCare(player, gun).open = open
+        Server.showLook(player, gun)
+    end
+end
+
+for _, action in ipairs({ ISReloadWeaponAction, ISUnloadBulletsFromFirearm, ISRackFirearm }) do
+    after(action, isServer() and "serverStart" or "start", swingCylinder(true))
+    after(action, isServer() and "serverStop" or "stop", swingCylinder(false))
+    after(action, "complete", swingCylinder(false))
+end
+
+after(ISReloadWeaponAction, "loadAmmo", magazineWasMoved)
 after(ISInsertMagazine, "loadAmmo", magazineWasMoved)
 after(ISEjectMagazine, "unloadAmmo", magazineWasMoved)
 
