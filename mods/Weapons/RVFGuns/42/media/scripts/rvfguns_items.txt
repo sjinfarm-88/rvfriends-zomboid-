@@ -101,7 +101,7 @@ module Base
 
     item ShotgunSawnoff
     {
-        Weight = 2.6,
+        Weight = 2.5,
         ConditionLowerChanceOneIn = 100000000,
         JamGunChance = 0,
         WeaponSpritesByIndex = RVF_M870_A2;RVF_M870_A3;RVF_M870_A2;RVF_M870_A3;RVF_M870_B2;RVF_M870_B3;RVF_M870_B2;RVF_M870_B3;RVF_M870_C2;RVF_M870_C3;RVF_M870_C2;RVF_M870_C3,
@@ -189,7 +189,7 @@ module Base
 
     item DoubleBarrelShotgunSawnoff
     {
-        Weight = 2.6,
+        Weight = 2.05,
         ConditionLowerChanceOneIn = 100000000,
         JamGunChance = 0,
         WeaponSpritesByIndex = RVF_S311_A2;RVF_S311_A3;RVF_S311_A2;RVF_S311_A3;RVF_S311_B2;RVF_S311_B3;RVF_S311_B2;RVF_S311_B3;RVF_S311_C2;RVF_S311_C3;RVF_S311_C2;RVF_S311_C3,
