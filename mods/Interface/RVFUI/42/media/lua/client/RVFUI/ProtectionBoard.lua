@@ -172,7 +172,7 @@ local function drawPart(ui, d, index, x, y, w, h)
         put(ui, fit(it.name, right - px(12) - wide(head(), value) - px(10) - ix, head()), ix, ty + px(5), TEXT, head())
         putRight(ui, value, right - px(12), ty + px(5), it.hole and RED or AMBER, head())
         local marks = marksOf(it)
-        local layer = i == 1 and (#shown == 1 and "the only layer" or "outside") or i == #shown and more == 0 and "next to the skin" or "in between"
+        local layer = i == 1 and (#shown == 1 and "the only layer" or "hit first") or i == #shown and more == 0 and "hit last" or "hit in between"
         put(ui, marks ~= "" and layer .. ", " .. marks or layer, ix, ty + px(5) + medium, it.hole and RED or DIM)
         ty = ty + tall + px(6)
     end
