@@ -21,6 +21,7 @@ LootTables.guns = {
     M870P = { item = "Base.JS3T_Shotgun", kind = "shotgun", ammo = "Base.ShotgunShells" },
     SXS12 = { item = "Base.DoubleBarrelShotgun", kind = "shotgun", ammo = "Base.ShotgunShells" },
     M10 = { item = "RVFGuns.M10", kind = "handgun", ammo = "Base.Bullets38" },
+    G17 = { item = "RVFGuns.G17", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_G17_17" },
 }
 
 LootTables.shares = {

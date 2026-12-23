@@ -73,7 +73,7 @@ check("the rest of the list stays", weightOf(bedroom, "CarKey") == 2 and Procedu
 local boxes = weightOf(bedroom, "Base.Bullets9mmBox") + weightOf(bedroom, "Base.Bullets38Box") + weightOf(bedroom, "Base.Bullets357Box")
     + weightOf(bedroom, "Base.Bullets45Box") + weightOf(bedroom, "Base.Bullets44Box")
 check("as many boxes of rounds, now for the guns that lie there", near(boxes, 3) and weightOf(bedroom, "Base.Bullets38Box") > 1.5)
-check("no magazine is added or lost", near(weightOf(bedroom, "Base.9mmClip") + weightOf(bedroom, "Base.45Clip") + weightOf(bedroom, "Base.44Clip"), 1))
+check("no magazine is added or lost", near(weightOf(bedroom, "Base.9mmClip") + weightOf(bedroom, "RVFGuns.Mag_G17_17") + weightOf(bedroom, "Base.45Clip") + weightOf(bedroom, "Base.44Clip"), 1))
 check("a kind without shares stays as it was", weightOf(ProceduralDistributions.list.SecurityDesk.items, "Base.Shotgun") == 5)
 local survivor = ProceduralDistributions.list.FirearmWeapons.items
 check("sawn-offs keep their own weight", weightOf(survivor, "ShotgunSawnoff") == 6 and near(kindWeight(survivor, "shotgun"), 4))
@@ -95,6 +95,14 @@ check("the ankle holster stays as it is", #AttachedWeaponDefinitions.handgunHols
 
 LootSwap.swapAll()
 check("a second world start changes nothing", near(kindWeight(bedroom, "handgun"), 1) and #AttachedWeaponDefinitions.handgunHolsterPolice.weapons == 25)
+
+LootTables.guns.TEST = { item = "RVFGuns.TEST", kind = "shotgun", calibre = "410" }
+LootTables.shares.security.shotgun = { TEST = 1 }
+local desk = { "Shotgun", 5, "ShotgunShellsBox", 2 }
+ProceduralDistributions.list = { SecurityDesk = { items = desk } }
+LootSwap.swapAll()
+check("a gun of a new calibre brings boxes of its own rounds", weightOf(desk, "RVFGuns.TEST") == 5 and weightOf(desk, "RVFGuns.Box_410") == 2)
+LootTables.guns.TEST = nil
 
 missing["RVFGuns.M10"] = true
 local items = { "Pistol", 1 }

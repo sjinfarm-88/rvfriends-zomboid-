@@ -1,0 +1,127 @@
+module RVFGuns
+{
+    imports { Base }
+
+    item Round_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0095,
+        Icon = PistolAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = 9mmRounds,
+        Tags = base:ammo,
+    }
+
+    item Box_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.51,
+        Icon = HandgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = HandGunAmmoBox,
+        WorldStaticModel = HandGunAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+    }
+
+    item Carton_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 6.3,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
+
+    item Round_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.016,
+        Icon = PistolAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = 9mmRounds,
+        Tags = base:ammo,
+    }
+
+    item Box_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.83,
+        Icon = HandgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = HandGunAmmoBox,
+        WorldStaticModel = HandGunAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+    }
+
+    item Carton_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 10.2,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
+
+    item Round_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0034,
+        Icon = PistolAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = 9mmRounds,
+        Tags = base:ammo,
+    }
+
+    item Box_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = HandgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = HandGunAmmoBox,
+        WorldStaticModel = HandGunAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+    }
+
+    item Carton_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 2.6,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
+}

@@ -9,6 +9,14 @@ local function fullName(item)
     return item:find(".", 1, true) and item or "Base." .. item
 end
 
+local function boxOf(gun)
+    return gun.calibre and "RVFGuns.Box_" .. gun.calibre or gun.ammo .. "Box"
+end
+
+local function cartonOf(gun)
+    return gun.calibre and "RVFGuns.Carton_" .. gun.calibre or gun.ammo .. "Carton"
+end
+
 local function installedGuns()
     local guns = {}
     for id, gun in pairs(LootTables.guns) do
@@ -47,8 +55,8 @@ local function groups(guns)
     local groupOf = {}
     for _, gun in pairs(guns) do
         groupOf[gun.item] = gun.kind
-        groupOf[gun.ammo .. "Box"] = "box"
-        groupOf[gun.ammo .. "Carton"] = "carton"
+        groupOf[boxOf(gun)] = "box"
+        groupOf[cartonOf(gun)] = "carton"
         if gun.magazine then groupOf[gun.magazine] = "magazine" end
     end
     return groupOf
@@ -81,8 +89,8 @@ function LootSwap.swapList(items, place, guns)
         if totals[kind] then
             shared[kind] = shareOut(totals[kind], gunShares(guns, place, kind)) or taken[kind]
             for item, weight in pairs(shared[kind]) do
-                add(wanted.box, gunOf[item].ammo .. "Box", weight)
-                add(wanted.carton, gunOf[item].ammo .. "Carton", weight)
+                add(wanted.box, boxOf(gunOf[item]), weight)
+                add(wanted.carton, cartonOf(gunOf[item]), weight)
                 add(wanted.magazine, gunOf[item].magazine, weight)
             end
         end

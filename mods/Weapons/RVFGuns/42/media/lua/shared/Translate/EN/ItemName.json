@@ -23,5 +23,16 @@
     "Base.JS3T_Shotgun": "Remington 870 Police",
     "Base.DoubleBarrelShotgun": "Stevens 311A",
     "Base.DoubleBarrelShotgunSawnoff": "Sawn-Off Stevens 311A",
-    "RVFGuns.M10": "S&W Model 10"
+    "RVFGuns.M10": "S&W Model 10",
+    "RVFGuns.G17": "Glock 17",
+    "RVFGuns.Mag_G17_17": "Glock 17 Magazine",
+    "RVFGuns.Round_380": ".380 Round",
+    "RVFGuns.Box_380": "Box of .380 Rounds",
+    "RVFGuns.Carton_380": "Carton of .380 Rounds",
+    "RVFGuns.Round_40": ".40 S&W Round",
+    "RVFGuns.Box_40": "Box of .40 S&W Rounds",
+    "RVFGuns.Carton_40": "Carton of .40 S&W Rounds",
+    "RVFGuns.Round_22": ".22 LR Round",
+    "RVFGuns.Box_22": "Box of .22 LR Rounds",
+    "RVFGuns.Carton_22": "Carton of .22 LR Rounds"
 }

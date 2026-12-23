@@ -31,6 +31,7 @@ Catalog.guns = {
     ["Base.DoubleBarrelShotgun"] = { name = "Stevens 311A", kind = "shotgun", action = "break" },
     ["Base.DoubleBarrelShotgunSawnoff"] = { name = "Stevens 311A", kind = "shotgun", action = "break" },
     ["RVFGuns.M10"] = { name = "Model 10", kind = "revolver" },
+    ["RVFGuns.G17"] = { name = "Glock 17", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
 }
 
 local function withKindDefaults(gun)
