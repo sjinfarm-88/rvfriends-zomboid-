@@ -1,11 +1,11 @@
 # mesh file, how it is cut, height it hangs from, room for what is worn below (both in body heights)
 Kate_RVFElvenCloak          cloak  0.75   0.028
 Kate_RVFElvenCloakHood      cloak  0.75   0.028
-Kate_RVFElvenCloak_ALT      cloak  0.75   0.08
-Kate_RVFElvenCloakHood_ALT  cloak  0.75   0.08
+Kate_RVFElvenCloak_ALT      cloak  0.75   0.056
+Kate_RVFElvenCloakHood_ALT  cloak  0.75   0.056
 Bob_RVFElvenCloak           cloak  0.75   0.028
 Bob_RVFElvenCloakHood       cloak  0.75   0.028
-Bob_RVFElvenCloak_ALT       cloak  0.75   0.08
-Bob_RVFElvenCloakHood_ALT   cloak  0.75   0.08
+Bob_RVFElvenCloak_ALT       cloak  0.75   0.056
+Bob_RVFElvenCloakHood_ALT   cloak  0.75   0.056
 Kate_Hair_PonyTail          tail   0.851  0.012
 F_Hair_PonyTail             tail   0.851  0.012

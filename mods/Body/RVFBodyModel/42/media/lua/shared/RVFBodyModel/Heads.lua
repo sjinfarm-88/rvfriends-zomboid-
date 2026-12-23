@@ -8,6 +8,9 @@ M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = tru
 M.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
     "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
 
+-- Red, green and blue at the neck of every elven tone that is painted. A tone that is missing here is drawn as the game's nearest skin.
+M.TONE_COLOURS = {}
+
 -- "default" lists the peoples who get this head when nothing was picked; without a match the first head with their kind of ears.
 M.HEADS = {
     { id = "F_HighElf", sex = "F", pointed = true, default = { highelf = true, darkelf = true } },
@@ -27,9 +30,15 @@ end
 function M.elvenTone(look, heritage)
     if not look or not M.POINTED_EARS[heritage] then return nil end
     for i, id in ipairs(M.ELVEN_TONES) do
-        if id == look.skin then return id, 4 + i end
+        if id == look.skin and M.TONE_COLOURS[id] then return id, 4 + i end
     end
     return nil
+end
+
+function M.toneColour(id)
+    local colour = M.TONE_COLOURS[id]
+    if not colour then return nil end
+    return colour[1], colour[2], colour[3]
 end
 
 local function choices(sex, heritage)
@@ -61,7 +70,6 @@ function M.headItemFor(look, heritage, female, tucked, painted)
     return id and M.HEAD_ITEM .. id .. (tucked and "_Tucked" or "") or nil
 end
 
--- For the creator: every head this player can pick. body is optional, for a build that is not saved yet.
 function M.heads(sex, heritage, body)
     local out = {}
     local name = body or sex .. "_" .. (M.isElven(heritage) and "ElfSlender" or "Average")

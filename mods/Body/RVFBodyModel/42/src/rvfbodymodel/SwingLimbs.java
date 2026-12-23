@@ -7,7 +7,7 @@ import java.util.List;
 /** What swinging cloth may not pass through: rounded cones measured on the skin of one of our bodies. All our bodies share the game's joints. */
 final class SwingLimbs {
     private static final float MM = 1 / 1840f;
-    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 150 * MM, OVER_A_SLEEVE = 52 * MM, SHALLOW_FOLD = 30 * MM, DEEPEST_FOLD = 65 * MM;
+    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 120 * MM, OVER_A_SLEEVE = 52 * MM, SHALLOW_FOLD = 30 * MM, DEEPEST_FOLD = 65 * MM;
 
     private final Garments.Body body;
     private final List<Swing.Limb> limbs = new ArrayList<>();
@@ -49,19 +49,28 @@ final class SwingLimbs {
 
     /** Hair lies as close to the neck and the shoulders as it was combed, never closer. */
     static void asCombed(Swing.Limb[] limbs, double[] rest) {
+        for (Swing.Limb l : limbs) for (int i = 0; i < rest.length; i += 3) l.room = Math.min(l.room, gap(l, rest, i));
+    }
+
+    /** Every point of a cloak may lie as close to the trunk as it was sewn, so standing still it falls the way it was cut. */
+    static void asSewn(Swing.Limb[] limbs, double[] rest) {
         for (Swing.Limb l : limbs) {
-            for (int i = 0; i < rest.length; i += 3) {
-                double all = 0, along = 0, square = 0;
-                for (int e = 0; e < 3; e++) {
-                    double u = l.b[e] - l.a[e];
-                    all += u * u;
-                    along += u * (rest[i + e] - l.a[e]);
-                }
-                double t = Math.max(0, Math.min(1, along / Math.max(all, 1e-9)));
-                for (int e = 0; e < 3; e++) square += Math.pow(rest[i + e] - l.a[e] - t * (l.b[e] - l.a[e]), 2);
-                l.room = Math.min(l.room, Math.sqrt(square) - l.ra - (l.rb - l.ra) * t);
-            }
+            if (!l.trunk) continue;
+            l.sewn = new double[rest.length / 3];
+            for (int i = 0; i < l.sewn.length; i++) l.sewn[i] = Math.min(l.room, gap(l, rest, i * 3));
         }
+    }
+
+    private static double gap(Swing.Limb l, double[] rest, int i) {
+        double all = 0, along = 0, square = 0;
+        for (int e = 0; e < 3; e++) {
+            double u = l.b[e] - l.a[e];
+            all += u * u;
+            along += u * (rest[i + e] - l.a[e]);
+        }
+        double t = Math.max(0, Math.min(1, along / Math.max(all, 1e-9)));
+        for (int e = 0; e < 3; e++) square += Math.pow(rest[i + e] - l.a[e] - t * (l.b[e] - l.a[e]), 2);
+        return Math.sqrt(square) - l.ra - (l.rb - l.ra) * t;
     }
 
     private static double[] at(double x, double y, double z) {
@@ -76,6 +85,7 @@ final class SwingLimbs {
         l.ra = ra;
         l.rb = rb;
         l.room = room;
+        l.trunk = !bone.startsWith("Bip01_L_") && !bone.startsWith("Bip01_R_");
         limbs.add(l);
         return l;
     }

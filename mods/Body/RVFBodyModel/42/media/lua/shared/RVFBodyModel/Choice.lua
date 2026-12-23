@@ -75,3 +75,13 @@ function M.markBody(human, mark)
     visual:setAlternateModelName(mark)
     return true
 end
+
+-- The elven tone a dressed character is drawn in, or nil.
+function M.wornTone(human)
+    local visuals = human:getBodyVisuals()
+    for i = 0, visuals:size() - 1 do
+        local visual = visuals:get(i)
+        if visual:getItemType() == M.BODY_ITEM then return (visual:getAlternateModelName() or ""):match("^[^/]+/%d+/(%w+)$") end
+    end
+    return nil
+end

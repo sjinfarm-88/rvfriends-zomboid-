@@ -32,15 +32,18 @@ final class Swing {
         }
     }
 
-    /** A rounded cone between two places on the body; room is the least that cloth keeps from it, for the clothes worn there. */
+    /** A rounded cone between two places on the body; room is the least that cloth keeps from it, for the clothes worn there; sewn, where set, is each point's own. */
     static final class Limb {
         int boneA, boneB;
         double[] a, b;
         double ra, rb, room;
+        boolean trunk;
+        double[] sewn;
     }
 
     static final class Feel {
         double air = 0.65, carried = 0.35, turned = 0.65, damping = 0.6, spread = 0.96, across = 0.6, slant = 0.25, fold = 0.08, friction = 0.35;
+        double weight = 1;
         /** Keeps every point this part of its own distance from where the piece hangs: a tied bundle of hair does not crumple. */
         double bundle;
         /** Calms the movement against the wearer, where damping calms it against the ground and so works like wind. */
@@ -265,7 +268,7 @@ final class Swing {
             before[i + 1] = now[i + 1];
             before[i + 2] = now[i + 2];
             now[i] += vx + drag * n[0];
-            now[i + 1] += vy + drag * n[1] - GRAVITY * dt * dt;
+            now[i + 1] += vy + drag * n[1] - GRAVITY * feel.weight * dt * dt;
             now[i + 2] += vz + drag * n[2];
         }
         for (int i = 0; i < w * 3; i++) {
@@ -328,7 +331,7 @@ final class Swing {
             x -= t * q[o + 3];
             y -= t * q[o + 4];
             z -= t * q[o + 5];
-            double least = limbs[k].ra + (limbs[k].rb - limbs[k].ra) * t + limbs[k].room, square = x * x + y * y + z * z;
+            double least = limbs[k].ra + (limbs[k].rb - limbs[k].ra) * t + (limbs[k].sewn == null ? limbs[k].room : limbs[k].sewn[i / 3]), square = x * x + y * y + z * z;
             if (square >= least * least || square < 1e-18) continue;
             double d = Math.sqrt(square), f = (least - d) / d;
             now[i] += x * f;

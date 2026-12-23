@@ -34,6 +34,7 @@ final class SwingPiece {
         rig = laid.rig;
         limbs = SwingLimbs.of(body, kind, laid.folds());
         if (kind.cut == SwingKind.Cut.HAIR) SwingLimbs.asCombed(limbs, rig.rest);
+        if (kind.cut == SwingKind.Cut.CLOAK) SwingLimbs.asSewn(limbs, rig.rest);
         newBones = laid.newBones();
         trunk = new Trunk(body);
         skin = BackSheet.skin(body);
@@ -50,8 +51,10 @@ final class SwingPiece {
         }
         if (girth == null) return;
         for (Swing.Limb l : limbs) {
-            l.ra *= girth.getOrDefault(body.bones[l.boneA], 1f);
+            float wide = girth.getOrDefault(body.bones[l.boneA], 1f);
+            l.ra *= wide;
             l.rb *= girth.getOrDefault(body.bones[l.boneB], 1f);
+            if (l.sewn != null) for (int i = 0; i < l.sewn.length; i++) l.sewn[i] *= wide;
         }
         rig.worn = worn(body);
     }

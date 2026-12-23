@@ -17,21 +17,22 @@ import zombie.vehicles.BaseVehicle;
 
 /** Moves the swinging bones of everybody's cloaks and hair, once a frame, when the game asks for a mesh's bones. */
 public final class Swinging {
-    /** How lively cloth is. Off: it hangs from its bones as if it were stiff. */
+    /** How lively cloth is. Off: it hangs from its bones as if it were stiff. Heavier cloth falls back sooner after a heel has kicked it up. */
     enum Liveliness {
-        OFF(0, 0, 0, 0, 0),
-        CALM(0.35, 0.65, 0.85, 1.6, 0.5),
-        NATURAL(0.65, 0.35, 0.65, 0.6, 1),
-        LIVELY(1.1, 0.1, 0.4, 0.25, 1.5);
+        OFF(0, 0, 0, 0, 0, 1),
+        CALM(0.35, 0.65, 0.85, 1.6, 0.5, 2.5),
+        NATURAL(0.65, 0.35, 0.65, 0.6, 1, 1.5),
+        LIVELY(1.1, 0.1, 0.4, 0.25, 1.5, 1);
 
-        final double air, carried, turned, damping, wind;
+        final double air, carried, turned, damping, wind, weight;
 
-        Liveliness(double air, double carried, double turned, double damping, double wind) {
+        Liveliness(double air, double carried, double turned, double damping, double wind, double weight) {
             this.air = air;
             this.carried = carried;
             this.turned = turned;
             this.damping = damping;
             this.wind = wind;
+            this.weight = weight;
         }
 
         /** A tail of hair is thin and heavy: hardly any air, and it settles sooner. */
@@ -42,6 +43,7 @@ public final class Swinging {
             feel.turned = tail ? turned * 0.62 : turned;
             feel.damping = tail ? damping * 2.5 : hair ? damping * 0.5 : damping;
             feel.inner = hair ? damping * 10 : 0;
+            feel.weight = tail || hair ? 1 : weight;
             feel.fold = cut.fold;
             feel.bundle = cut.bundle;
             feel.spread = tail ? 1 : 0.96;

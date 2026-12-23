@@ -197,12 +197,22 @@ G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_WoodElf:3", "hea
 G.same(M.previewHead(visual, { body = "game" }, "highelf", true), false, "heads: on the game's body the figure needs the creator's own ears")
 records.she.look.skin = "DarkElfAsh"
 M.applyPieces(she)
+G.same(ids(shown) .. " " .. mark(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3 F_ElfSlender/106", "tones: one that isn't painted yet falls back to the game's skin")
+G.same(M.toneColour("DarkElfAsh"), nil, "tones: and has no colour to match")
+G.same(M.wornTone(visual), nil, "tones: nor is it worn")
+local painted = M.TONE_COLOURS
+M.TONE_COLOURS = { DarkElfAsh = { 158, 149, 162 }, HighElfMoon = { 248, 213, 198 } }
+M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:13", "tones: an elven tone reaches the head")
 G.same(mark(shown), "F_ElfSlender/106/DarkElfAsh", "tones: and the body, also after death")
+G.same(M.wornTone(visual), "DarkElfAsh", "tones: others can ask which one is worn")
+G.same(table.concat({ M.toneColour("DarkElfAsh") }, " "), "158 149 162", "tones: and for its colour at the neck")
 M.previewHead(visual, { body = "F_ElfSlender", skin = "HighElfMoon" }, "highelf", true)
 G.same(ids(shown) .. " " .. mark(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:5 F_ElfSlender/106/HighElfMoon", "tones: the creator's figure shows them too")
 G.same(M.markFor({ look = { body = "F_ElfSlender", skin = "DarkElfAsh" }, heritage = "human" }, true), "F_ElfSlender/100", "tones: a human has none of them")
 G.same(M.markFor({ look = { body = "F_ElfSlender", skin = "Skin02" }, heritage = "highelf" }, true), "F_ElfSlender/106", "tones: the game's own skins need no note")
+M.TONE_COLOURS = painted
+for id in pairs(painted) do G.same(table.concat(M.ELVEN_TONES, " "):find(id, 1, true) ~= nil, true, "tones: " .. id .. " is one of the elven tones") end
 records.she.look.body = "F_Heavy"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: on a build without a separate head the ear pieces come back")
