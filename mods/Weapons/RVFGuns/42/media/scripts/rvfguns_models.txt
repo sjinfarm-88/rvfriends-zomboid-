@@ -5354,4 +5354,602 @@ module Base
         }
     }
 
+    model RVF_MINI14_A0
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_0,
+        texture = weapons/rvfguns/RVF_MINI14_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_A1
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_1,
+        texture = weapons/rvfguns/RVF_MINI14_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_A2
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_2,
+        texture = weapons/rvfguns/RVF_MINI14_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_A3
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_3,
+        texture = weapons/rvfguns/RVF_MINI14_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_B0
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_0,
+        texture = weapons/rvfguns/RVF_MINI14_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_B1
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_1,
+        texture = weapons/rvfguns/RVF_MINI14_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_B2
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_2,
+        texture = weapons/rvfguns/RVF_MINI14_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_B3
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_3,
+        texture = weapons/rvfguns/RVF_MINI14_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_C0
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_0,
+        texture = weapons/rvfguns/RVF_MINI14_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_C1
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_1,
+        texture = weapons/rvfguns/RVF_MINI14_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_C2
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_2,
+        texture = weapons/rvfguns/RVF_MINI14_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14_C3
+    {
+        mesh = weapons/rvfguns/RVF_MINI14_3,
+        texture = weapons/rvfguns/RVF_MINI14_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.05527 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36126 0.04587,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.373 0.0325,
+            rotate = -90 0.0 -180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0465 0.0452,
+            rotate = -180 0.0 180,
+            scale = 1.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0413 0.0549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0346 0.0573,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.2122 0.006,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_MINI14Mag
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_Empty
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_World
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag,
+    }
+
+    model RVF_MINI14Mag_World_Empty
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag,
+    }
+
 }

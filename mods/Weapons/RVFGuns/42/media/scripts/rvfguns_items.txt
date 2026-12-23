@@ -110,6 +110,17 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item JS14_Rifle
+    {
+        Weight = 2.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_MINI14_A0;RVF_MINI14_A1;RVF_MINI14_A2;RVF_MINI14_A3;RVF_MINI14_B0;RVF_MINI14_B1;RVF_MINI14_B2;RVF_MINI14_B3;RVF_MINI14_C0;RVF_MINI14_C1;RVF_MINI14_C2;RVF_MINI14_C3,
+        Icon = RVF_MINI14_A0,
+        IconsForTexture = RVF_MINI14_A0;RVF_MINI14_A1;RVF_MINI14_A2;RVF_MINI14_A3;RVF_MINI14_B0;RVF_MINI14_B1;RVF_MINI14_B2;RVF_MINI14_B3;RVF_MINI14_C0;RVF_MINI14_C1;RVF_MINI14_C2;RVF_MINI14_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item 9mmClip
     {
         Icon = RVF_M9Mag,
@@ -143,5 +154,12 @@ module Base
         Icon = RVF_M14Mag,
         StaticModel = RVF_M14Mag,
         WorldStaticModel = RVF_M14Mag_World,
+    }
+
+    item JS14_Clip
+    {
+        Icon = RVF_MINI14Mag,
+        StaticModel = RVF_MINI14Mag,
+        WorldStaticModel = RVF_MINI14Mag_World,
     }
 }

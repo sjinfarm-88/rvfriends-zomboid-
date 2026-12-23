@@ -4,6 +4,7 @@ Catalog.kinds = {
     pistol = { life = 20000, jamBase = 1 / 2000, cleanMinutes = 15 },
     revolver = { life = 30000, jamBase = 0, cleanMinutes = 15 },
     rifle = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 30 },
+    boltrifle = { life = 15000, jamBase = 0, cleanMinutes = 20 },
     smg = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 25 },
     machinegun = { life = 25000, jamBase = 1 / 3000, cleanMinutes = 40 },
     shotgun = { life = 30000, jamBase = 0, cleanMinutes = 20 },
@@ -19,8 +20,9 @@ Catalog.guns = {
     ["Base.Revolver_Short"] = { name = "Model 36", kind = "revolver" },
     ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000, burst = 3, manual = "RVFGuns_Manual_M16A2" },
     ["Base.AssaultRifle2"] = { name = "M14", kind = "rifle" },
-    ["Base.Shotgun"] = { name = "Model 870", kind = "shotgun", pump = true },
-    ["Base.ShotgunSawnoff"] = { name = "Model 870", kind = "shotgun", pump = true },
+    ["Base.Shotgun"] = { name = "Model 870", kind = "shotgun", action = "pump" },
+    ["Base.ShotgunSawnoff"] = { name = "Model 870", kind = "shotgun", action = "pump" },
+    ["Base.JS14_Rifle"] = { name = "Mini-14", kind = "rifle" },
 }
 
 local function withKindDefaults(gun)

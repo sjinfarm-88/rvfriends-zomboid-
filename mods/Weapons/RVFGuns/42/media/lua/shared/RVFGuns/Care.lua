@@ -108,7 +108,7 @@ end
 
 function Care.jamKind(care, gun, roll)
     if gun.kind == "revolver" then return "bind" end
-    if gun.kind ~= "shotgun" and care.dirt >= DOUBLE_FEED_FROM_DIRT and roll < 0.2 then return "double" end
+    if not gun.action and care.dirt >= DOUBLE_FEED_FROM_DIRT and roll < 0.2 then return "double" end
     return roll > 0.7 and "eject" or "feed"
 end
 

@@ -68,7 +68,7 @@ local function slideWasMoved(player, gun)
     local info = Gun.info(gun)
     if not info then return end
     local care = startCare(player, gun)
-    if info.pump then
+    if info.action then
         care.open = true
         if gun:isRoundChambered() then maybeJam(player, gun, info, care) end
     elseif gun:haveChamber() then
@@ -133,20 +133,20 @@ local function setOpen(player, gun, open)
     Server.showLook(player, gun)
 end
 
-local function openCylinder(player, gun)
+local function openToLoad(player, gun)
     local info = Gun.info(gun)
-    if info and info.kind == "revolver" then setOpen(player, gun, true) end
+    if info and (info.kind == "revolver" or info.action == "bolt") then setOpen(player, gun, true) end
 end
 
-local function closeCylinderOrPump(player, gun)
+local function closeAgain(player, gun)
     local info = Gun.info(gun)
-    if info and (info.pump or info.kind == "revolver") then setOpen(player, gun, false) end
+    if info and (info.kind == "revolver" or info.action) then setOpen(player, gun, false) end
 end
 
 for _, action in ipairs({ ISReloadWeaponAction, ISUnloadBulletsFromFirearm, ISRackFirearm }) do
-    after(action, isServer() and "serverStart" or "start", openCylinder)
-    after(action, isServer() and "serverStop" or "stop", closeCylinderOrPump)
-    after(action, "complete", closeCylinderOrPump)
+    after(action, isServer() and "serverStart" or "start", openToLoad)
+    after(action, isServer() and "serverStop" or "stop", closeAgain)
+    after(action, "complete", closeAgain)
 end
 
 after(ISReloadWeaponAction, "loadAmmo", magazineWasMoved)

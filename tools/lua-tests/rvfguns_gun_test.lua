@@ -231,6 +231,15 @@ pumping:rackBullet()
 check("a dirty one can jam on the way", pump.jammed and Gun.careOf(pump).jam ~= "double")
 ISRackFirearm.complete(pumping)
 
+local Catalog = require("RVFGuns/Catalog")
+Catalog.guns["Base.TestBolt"] = { kind = "boltrifle", action = "bolt", life = 15000, jamBase = 0 }
+local bolt = newGun("Base.TestBolt")
+local loadBolt = setmetatable({ character = player, gun = bolt }, { __index = ISReloadWeaponAction })
+loadBolt:serverStart()
+check("a bolt rifle is loaded with the bolt open", bolt.index % 2 == 1)
+loadBolt:complete()
+check("and closed at the end", bolt.index % 2 == 0)
+
 local sawn = newGun("Base.ShotgunSawnoff")
 Gun.careOf(pump).dirt, Gun.careOf(pump).parts = 60, 40
 local recipe = { getFirstCreatedItem = function() return sawn end, getAllConsumedItems = function() return javaList({ hammer, pump }) end }
