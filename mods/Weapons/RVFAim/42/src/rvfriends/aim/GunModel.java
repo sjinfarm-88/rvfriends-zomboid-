@@ -65,7 +65,7 @@ final class GunModel {
         final String name;
         final ModelMesh[] meshes;
         volatile Line line;
-        volatile boolean refused, keepsLine;
+        volatile boolean refused, keepsLine, unmeasured;
 
         Gun(String name, ModelMesh[] meshes) {
             this.name = name;
@@ -125,8 +125,8 @@ final class GunModel {
         for (int i = 0; same && i < seen.length; i++) same = instances[arms.held[i]] == seen[i];
         if (!same) look(source, arms, instances);
         else root = drawOf(arms, instances, gunInstance);
-        refused = gun != null && gun.refused;
-        return gun != null && root >= 0 ? gun.line : null;
+        refused = gun != null && (gun.refused || gun.unmeasured && Aim.raised() == 0);
+        return gun != null && root >= 0 && !refused ? gun.line : null;
     }
 
     private static int drawOf(HeldArms arms, ModelInstance[] instances, ModelInstance wanted) {
@@ -164,7 +164,7 @@ final class GunModel {
         Line before = gun != null && gun.meshes[0] == made[0] ? gun.line : null;
         gun = new Gun(gunInstance.modelScript.getFullType(), made);
         gun.line = before;
-        gun.keepsLine = before != null && gunInstance == heldBefore;
+        gun.keepsLine = before != null && (gunInstance == heldBefore || Aim.raised() > 0);
         guns.add(gun);
         measure(gun, source, instances, parts);
     }
@@ -230,6 +230,7 @@ final class GunModel {
     private static void finish(Gun gun, GunShape.Sights sights, Matrix4f gunMesh) {
         if (!sights.usable()) {
             if (gun.keepsLine) {
+                gun.unmeasured = true;
                 Aim.say(gun.name + " keeps its sights with other parts on it, " + gun.madeOfNames() + ": " + sights.problem);
                 return;
             }
