@@ -1,4 +1,4 @@
-2026.12.23.5  RVF Handheld 0.1.0: the first version of our own PDA, with a perk tree of twelve roads
+2026.12.23.10  RVF Handheld 0.1.0: the first version of our own PDA, with a perk tree of twelve roads
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - New tab in the RVF inventory screen: PDA. Home shows your level, XP, points and what your perks do; Perks shows the tree
   - You earn XP from zombies, from practicing skills and from new areas, and get one point a level. No level costs more than 2,400 XP
@@ -6,6 +6,11 @@
   - Every 3 points on a road add its small bonus for free, a click buys a whole route, and you can undo a purchase for an hour
   - While the Survivor PDA is on too, the new PDA keeps your levels and perks but gives no bonuses, so nothing counts twice
   - RVF PDA 1.0.3: the Convoy and Crew pages no longer fill the log with warnings
+
+2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
+  - A new check on GitHub refuses any of our mods that calls a Lua command the game does not have
 
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
