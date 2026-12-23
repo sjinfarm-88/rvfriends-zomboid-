@@ -23,6 +23,7 @@ final class MapStore {
         NormalImage image;
         volatile Entry same;
         int layer = -1, number;
+        boolean reliefDone;
     }
 
     private final MapArray small = new MapArray(NormalImage.SMALL, ShaderEdits.SMALL_UNIT);
@@ -99,19 +100,25 @@ final class MapStore {
     }
 
     private void uploadSome(MapArray array) {
+        NormalImage shine = uploading.image.shine();
         if (uploading.layer < 0) {
-            uploading.layer = array.take();
+            uploading.layer = array.take(shine == null ? 1 : 2);
         }
         boolean full = uploading.layer < 0;
-        if (!full && !array.upload(uploading.image, uploading.layer)) {
+        if (!full && !uploading.reliefDone) {
+            uploading.reliefDone = array.upload(uploading.image, uploading.layer);
+            if (!uploading.reliefDone || shine != null) {
+                return;
+            }
+        } else if (!full && !array.upload(shine, uploading.layer + 1)) {
             return;
         }
         uploading.image.free();
         uploading.image = null;
         if (!full) {
-            uploading.number = uploading.layer + 1 | (array == large ? ShaderEdits.LARGE : 0);
+            uploading.number = uploading.layer + 1 | (array == large ? ShaderEdits.LARGE : 0) | (shine != null ? ShaderEdits.SHINES : 0);
         }
-        Log.say(uploading.file + (full ? " is not used: " + MapArray.MOST_LAYERS + " maps of its size are loaded already" : " is in use"));
+        Log.say(uploading.file + (full ? " is not used: " + "no room for more maps of its size" : " is in use"));
         uploading = null;
     }
 }

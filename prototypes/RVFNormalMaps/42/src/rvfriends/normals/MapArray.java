@@ -11,9 +11,9 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 
-/** The maps of one size on the graphics card, one layer each. */
+/** The maps of one size on the graphics card: a layer each, and one more for a map that marks shining places. */
 final class MapArray {
-    static final int MOST_LAYERS = 96;
+    static final int MOST_LAYERS = 63;
     private static final int FIRST_LAYERS = 4, TEXELS_A_FRAME = 2048 * 256;
     private static final int TARGET = GL30.GL_TEXTURE_2D_ARRAY;
 
@@ -26,13 +26,13 @@ final class MapArray {
         this.unit = unit;
     }
 
-    /** The layer for one more map, or -1 when no more fit. */
-    int take() {
-        if (used == MOST_LAYERS) {
+    /** The first of this many layers, or -1 when they don't fit. */
+    int take(int count) {
+        if (used + count > MOST_LAYERS) {
             return -1;
         }
-        nextLevel = nextRow = 0;
-        return used++;
+        used += count;
+        return used - count;
     }
 
     void bind() {
@@ -67,7 +67,11 @@ final class MapArray {
             nextRow = 0;
             nextLevel++;
         }
-        return nextLevel == image.levels.length;
+        if (nextLevel < image.levels.length) {
+            return false;
+        }
+        nextLevel = 0;
+        return true;
     }
 
     private void grow() {

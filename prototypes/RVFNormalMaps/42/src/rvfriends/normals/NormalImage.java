@@ -8,16 +8,23 @@ import java.nio.ByteBuffer;
 import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
-/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. */
+/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. Where its blue is dark, the model shines by itself. */
 final class NormalImage {
     static final int SMALL = 1024, LARGE = 2048;
+    private static final int SHINES_BELOW = 64, FLAT = 128;
 
     final int size;
     final ByteBuffer[] levels;
+    /** Its red says where the model shines, in one level only. Null for a map without such places. */
+    private NormalImage shine;
 
-    private NormalImage(int size) {
+    private NormalImage(int size, int levels) {
         this.size = size;
-        levels = new ByteBuffer[levels(size)];
+        this.levels = new ByteBuffer[levels];
+    }
+
+    NormalImage shine() {
+        return shine;
     }
 
     static int levels(int size) {
@@ -34,12 +41,20 @@ final class NormalImage {
         if (!looksLikeNormals(pixels)) {
             throw new IOException("not a tangent-space normal map");
         }
-        byte[] level = new byte[size * size * 2];
+        byte[] level = new byte[size * size * 2], shines = new byte[level.length];
+        boolean anyShines = false;
         for (int i = 0; i < pixels.length; i++) {
-            level[i * 2] = (byte) (pixels[i] >> 16);
-            level[i * 2 + 1] = (byte) (pixels[i] >> 8);
+            boolean shining = shines(pixels[i]);
+            level[i * 2] = (byte) (shining ? FLAT : pixels[i] >> 16);
+            level[i * 2 + 1] = (byte) (shining ? FLAT : pixels[i] >> 8);
+            shines[i * 2] = (byte) (shining ? 255 : 0);
+            anyShines |= shining;
         }
-        NormalImage image = new NormalImage(size);
+        NormalImage image = new NormalImage(size, levels(size));
+        if (anyShines) {
+            image.shine = new NormalImage(size, 1);
+            image.shine.levels[0] = MemoryUtil.memAlloc(shines.length).put(shines).flip();
+        }
         for (int i = 0; i < image.levels.length; i++, size /= 2) {
             image.levels[i] = MemoryUtil.memAlloc(level.length).put(level).flip();
             level = size > 1 ? halved(level, size) : level;
@@ -50,6 +65,9 @@ final class NormalImage {
     void free() {
         for (ByteBuffer level : levels) {
             MemoryUtil.memFree(level);
+        }
+        if (shine != null) {
+            shine.free();
         }
     }
 
@@ -63,13 +81,21 @@ final class NormalImage {
     }
 
     private static boolean looksLikeNormals(int[] pixels) {
-        long red = 0, green = 0, blue = 0;
+        long red = 0, green = 0, blue = 0, count = 0;
         for (int pixel : pixels) {
+            if (shines(pixel)) {
+                continue;
+            }
+            count++;
             red += pixel >> 16 & 255;
             green += pixel >> 8 & 255;
             blue += pixel & 255;
         }
-        return blue / pixels.length > 170 && Math.abs(red / pixels.length - 128) < 30 && Math.abs(green / pixels.length - 128) < 30;
+        return count > 0 && blue / count > 170 && Math.abs(red / count - 128) < 30 && Math.abs(green / count - 128) < 30;
+    }
+
+    private static boolean shines(int pixel) {
+        return (pixel & 255) < SHINES_BELOW;
     }
 
     private static byte[] halved(byte[] level, int size) {
