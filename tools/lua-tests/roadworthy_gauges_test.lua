@@ -1,0 +1,85 @@
+local G = dofile("tools/lua-tests/game.lua")
+
+local drawn, words, quads, toggled = {}, {}, 0, 0
+function require() end
+function getTexture(name) return name end
+function getText(key) return key end
+local ms = 0
+function getTimestampMs() return ms end
+ISUIHandler = { allUIVisible = true }
+UIFont = {}
+ISUIElement = {}
+function ISUIElement:derive() return setmetatable({}, { __index = self }) end
+function ISUIElement.new(class, x, y, w, h) return setmetatable({ x = x, y = y, width = w, height = h }, { __index = class }) end
+function ISUIElement:initialise() end
+function ISUIElement:instantiate() self.javaObject = { DrawTexture = function() quads = quads + 1 end } end
+function ISUIElement:addToUIManager() self.up = true end
+function ISUIElement:removeFromUIManager() self.up = false end
+function ISUIElement:getAbsoluteX() return self.x end
+function ISUIElement:getAbsoluteY() return self.y end
+function ISUIElement:setX(v) self.x = v end
+function ISUIElement:setY(v) self.y = v end
+function ISUIElement:setWidth(v) self.width = v end
+function ISUIElement:setHeight(v) self.height = v end
+function ISUIElement:drawTextureScaled(name) drawn[name:match("([%w_]+)%.png$")] = true end
+function ISUIElement:drawTextCentre(text) words[text:match("_(%w+)$")] = true end
+
+local driver, car = {}, {}
+function car:isDriver(player) return player == driver end
+function driver:getVehicle() return driver.sits and car end
+function getSpecificPlayer() return driver end
+local dashboard = { w = 1090 }
+function dashboard:getIsVisible() return true end
+function dashboard:getWidth() return self.w end
+function dashboard:getHeight() return 212 * self.w / 1090 end
+function dashboard:getX() return (2560 - self.w) / 2 end
+function dashboard:getY() return 1440 - self:getHeight() end
+function getPlayerVehicleDashboard() return dashboard end
+
+local snap = { kind = "semi", front = 120, rear = 110, trailer = 100, parked = false, lowAir = false }
+RVFRoadworthy = {
+    KINDS = { semi = { brakes = "spring" }, armytruck = { brakes = "assisted" } },
+    Client = { of = function() return snap end },
+    Menu = { togglePark = function() toggled = toggled + 1 end },
+}
+dofile("mods/Vehicles/RVFRoadworthy/42/media/lua/client/RVFRoadworthy_Gauges.lua")
+local Pod = RVFRoadworthyPod
+local pod
+local new = Pod.new
+function Pod:new() pod = new(self) return pod end
+
+local function draw(seconds)
+    ms = ms + seconds * 1000
+    drawn, words, quads = {}, {}, 0
+    G.fire("OnPreUIDraw")
+    if pod and pod.up then pod:render() end
+end
+
+draw(0)
+G.same(pod, nil, "no gauge on foot")
+driver.sits, dashboard.vehicle = true, car
+draw(0)
+G.check(pod.up and drawn.housing and quads == 2, "the driver of a semi has a gauge with two needles")
+G.check(drawn.park_in and drawn.trailer_in and words.Released and words.Supplied and not drawn.low_air, "both knobs are in while driving")
+G.check(pod.x > dashboard:getX() + dashboard.w and pod.y + pod.height == 1440, "it stands beside the dashboard, at the bottom of the screen")
+
+snap = { kind = "semi", front = 46, rear = 28, trailer = 18, parked = true, lowAir = true }
+draw(0.1)
+G.check(pod.front > 46 and pod.front < 120, "the needle swings, it doesn't jump")
+draw(5)
+G.check(math.abs(pod.front - 46) < 0.1, "and ends at the pressure")
+G.check(drawn.low_air and drawn.park_out and drawn.trailer_out and words.Set and words.NoAir, "with low air the lamp is lit and both knobs are out")
+
+G.check(pod:onMouseDown(287, 96) and toggled == 1, "a click on the yellow knob works the parking brake")
+G.check(not pod:onMouseDown(100, 200) and toggled == 1, "a click beside it does nothing")
+
+dashboard.w = 545
+draw(0.1)
+G.check(pod.width == 190 and not words.Set, "it shrinks with the dashboard, without words when they would not fit")
+snap = { kind = "armytruck", front = 100, rear = 100, parked = false, lowAir = false }
+draw(0.1)
+G.check(drawn.housing_small and not drawn.park_in, "an army truck has the gauge without the knobs")
+snap = { kind = "motorhome" }
+draw(0.1)
+G.same(pod.up, false, "no gauge without air brakes")
+G.finish()

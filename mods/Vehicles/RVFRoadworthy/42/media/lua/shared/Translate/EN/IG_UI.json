@@ -15,5 +15,12 @@
   "IGUI_RVFRoadworthy_Job_brakeAdjust": "Adjust the brakes",
   "IGUI_RVFRoadworthy_Job_linings": "Replace the brake linings",
   "IGUI_RVFRoadworthy_Job_cage": "Wind back the spring brakes by hand",
-  "IGUI_RVFRoadworthy_Job_uncage": "Let the spring brakes work again"
+  "IGUI_RVFRoadworthy_Job_uncage": "Let the spring brakes work again",
+  "IGUI_RVFRoadworthy_Front": "Front",
+  "IGUI_RVFRoadworthy_Rear": "Rear",
+  "IGUI_RVFRoadworthy_Set": "Set",
+  "IGUI_RVFRoadworthy_Released": "Released",
+  "IGUI_RVFRoadworthy_Supplied": "Supplied",
+  "IGUI_RVFRoadworthy_NoAir": "No air",
+  "IGUI_RVFRoadworthy_NoTrailer": "No trailer"
 }
