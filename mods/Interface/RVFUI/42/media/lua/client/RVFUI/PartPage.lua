@@ -59,15 +59,36 @@ function Panel:rebuild()
     self.nextRead = getTimestampMs() + READ_MS
 end
 
+-- A page that came from another mod keeps its own panel as the plain layout
+function Panel:showPlain()
+    local plain = self.page.plain
+    if not plain or self.nextRead == 0 then return end
+    local wanted, child = not self:boarded(), self.plain
+    if wanted and not child then
+        child = UI.buildPanel({ id = self.page.id, create = plain.create }, self.player, 0, 0, self.width, self.height)
+        if not child then return end
+        child.rvf = self.rvf
+        self:addChild(child)
+        local host = self.parent and self.parent.rvf
+        if host and host.guardChild then host.guardChild(child) end
+        self.plain = child
+    end
+    if not child then return end
+    child:setVisible(wanted)
+    if wanted and (child:getWidth() ~= self.width or child:getHeight() ~= self.height) then UI.resizePanel(plain, child, 0, 0, self.width, self.height) end
+end
+
 function Panel:refresh()
     if not self:getIsVisible() then return end
     if getTimestampMs() >= self.nextRead then self:rebuild() end
+    self:showPlain()
 end
 
 function Panel:onShow() self:rebuild() end
 
 function Panel:layout()
     self.wraps, self.wrapCount = {}, 0
+    self:showPlain()
 end
 
 function Panel:hit(kind, x, y, w, h, data)
@@ -275,6 +296,7 @@ function Panel:render()
         self:clearStencilRect()
         return
     end
+    if page.plain then return end
     local y = page.buttons and self:drawButtons(0) or 0
     local footerH = self.fontH + 6
     local drawing = "page draw " .. page.id
@@ -291,6 +313,7 @@ function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if not h then return true end
     local state = self.state
+    if self.page.click and self.page.click(self, h, x, y) then return true end
     if h.kind == "act" then
         UI.guard("page action", self.page.act, self, h.data)
         self:rebuild()

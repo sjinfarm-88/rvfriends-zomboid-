@@ -20,6 +20,8 @@ Sheet.TEXT, Sheet.DIM, Sheet.OFF, Sheet.PANEL, Sheet.BUTTON = TEXT, DIM, OFF, PA
 Sheet.RED, Sheet.AMBER, Sheet.GREEN, Sheet.BLUE = RED, AMBER, GREEN, BLUE
 
 local function unit() return math.max(getCore():getScreenHeight() / 1080, Theme.fontHeight(UIFont.Small) / DESIGN_FONT) end
+function Sheet.back(ui) ui:drawRect(0, 0, ui.width, ui.height, 0.8, 0.03, 0.032, 0.036) end
+
 local function px(n) return math.floor(n * unit() + 0.5) end
 local function high(font) return Theme.fontHeight(font) end
 
