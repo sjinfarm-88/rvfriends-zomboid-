@@ -26,7 +26,7 @@ import zombie.scripting.objects.ModelScript;
 /** Knows which of the drawn models is the gun, and where its sights are. Runs on the thread that draws; a new gun is
  *  measured on a thread of its own. */
 final class GunModel {
-    static final String REAR = "rvf_sight_rear", FRONT = "rvf_sight_front";
+    static final String MUZZLE = "muzzle", REAR = "rvf_sight_rear", FRONT = "rvf_sight_front";
     static final int FLOATS_A_DRAW = 68;
     static final VarHandle VALUES, PALETTE, SHADOW_PALETTE, BONES;
     private static final VarHandle MESHES, INSTANCES, ELEMENTS, BUFFER;
@@ -65,7 +65,7 @@ final class GunModel {
         final String name;
         final ModelMesh[] meshes;
         volatile Line line;
-        volatile boolean refused;
+        volatile boolean refused, keepsLine;
 
         Gun(String name, ModelMesh[] meshes) {
             this.name = name;
@@ -76,6 +76,12 @@ final class GunModel {
             if (others.length != meshes.length || others[0] != meshes[0]) return false;
             for (ModelMesh mesh : meshes) if (count(meshes, mesh) != count(others, mesh)) return false;
             return true;
+        }
+
+        private String madeOfNames() {
+            StringBuilder names = new StringBuilder("made of");
+            for (ModelMesh mesh : meshes) names.append(' ').append(mesh.getPath());
+            return names.toString();
         }
 
         private static int count(ModelMesh[] all, ModelMesh wanted) {
@@ -129,11 +135,12 @@ final class GunModel {
     }
 
     private static void look(ModelDraws source, HeldArms arms, ModelInstance[] instances) {
+        ModelInstance heldBefore = gunInstance;
         seen = new ModelInstance[arms.heldCount];
         for (int i = 0; i < seen.length; i++) seen[i] = instances[arms.held[i]];
         gunInstance = null;
         for (ModelInstance instance : seen) {
-            if (instance == null || instance.parentBoneName == null || attachment(instance, "muzzle") == null) continue;
+            if (instance == null || instance.parentBoneName == null || attachment(instance, MUZZLE) == null) continue;
             if (gunInstance == null || "Bip01_Prop1".equals(instance.parentBoneName)) gunInstance = instance;
         }
         root = drawOf(arms, instances, gunInstance);
@@ -144,7 +151,7 @@ final class GunModel {
         ModelMesh[] meshes = (ModelMesh[]) MESHES.get(source);
         List<Integer> parts = new ArrayList<>();
         parts.add(root);
-        for (int i = 0; i < seen.length; i++) if (seen[i] != gunInstance && hangsOn(seen[i])) parts.add(arms.held[i]);
+        for (int i = 0; i < seen.length; i++) if (seen[i] != gunInstance && partOf(seen[i], gunInstance)) parts.add(arms.held[i]);
         ModelMesh[] made = new ModelMesh[parts.size()];
         for (int i = 0; i < made.length; i++) made[i] = meshes[parts.get(i)];
         for (Gun known : guns) {
@@ -157,13 +164,15 @@ final class GunModel {
         Line before = gun != null && gun.meshes[0] == made[0] ? gun.line : null;
         gun = new Gun(gunInstance.modelScript.getFullType(), made);
         gun.line = before;
+        gun.keepsLine = before != null && gunInstance == heldBefore;
         guns.add(gun);
         measure(gun, source, instances, parts);
     }
 
-    private static boolean hangsOn(ModelInstance part) {
-        for (ModelInstance above = part == null ? null : part.parent; above != null; above = above.parent) {
-            if (above == gunInstance) return true;
+    /** What sits on the muzzle is no part: the flash of a shot is drawn as a model there for a moment. */
+    static boolean partOf(ModelInstance model, ModelInstance gun) {
+        for (ModelInstance at = model; at != null && !MUZZLE.equals(at.attachmentNameParent); at = at.parent) {
+            if (at.parent == gun) return true;
         }
         return false;
     }
@@ -177,7 +186,7 @@ final class GunModel {
         float[] values = (float[]) VALUES.get(source);
         Matrix4f intoGun = new Matrix4f().set(values, root * FLOATS_A_DRAW).invertAffine();
         Matrix4f gunModel = modelSpace(gun.meshes[0]), gunMesh = new Matrix4f(gunModel).invertAffine();
-        Vector3f muzzle = new Vector3f(attachment(gunInstance, "muzzle").getOffset());
+        Vector3f muzzle = new Vector3f(attachment(gunInstance, MUZZLE).getOffset());
         Vector3f rear = null, front = null;
         float[][] corners = new float[parts.size()][];
         int total = 0;
@@ -220,9 +229,13 @@ final class GunModel {
 
     private static void finish(Gun gun, GunShape.Sights sights, Matrix4f gunMesh) {
         if (!sights.usable()) {
+            if (gun.keepsLine) {
+                Aim.say(gun.name + " keeps its sights with other parts on it, " + gun.madeOfNames() + ": " + sights.problem);
+                return;
+            }
             gun.line = null;
             gun.refused = true;
-            Aim.say(gun.name + " stays at the hip: " + sights.problem);
+            Aim.say(gun.name + " stays at the hip, " + gun.madeOfNames() + ": " + sights.problem);
             return;
         }
         gun.line = new Line(gunMesh.transformPosition(vector(sights.rear)), gunMesh.transformPosition(vector(sights.front)),
