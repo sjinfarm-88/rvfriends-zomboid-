@@ -1695,4 +1695,22 @@ w:prerender()
 G.same(G.drawn:find("|Implants", 1, true) == nil and G.drawn:find("|Health", 1, true) ~= nil, true, "and the window's tab row has Health but no tab for its pages")
 RVFUI.closeWindow()
 
+do
+    local realLog, said = RVFUI.log, {}
+    RVFUI.log = function(text) said[#said + 1] = text end
+    RVFUI.openWindow("implants")
+    RVFUI.closeWindow()
+    RVFUI.closeWindow()
+    G.same(table.concat(said, ", "), "health opened, implants opened, health closed, implants closed", "the log names each screen once as it opens and closes")
+    said = {}
+    Settings.open("moodles")
+    Settings.open("xp")
+    Settings.close()
+    Settings.close()
+    G.same(table.concat(said, ", "), "HUD settings opened, HUD settings closed", "and the HUD settings window")
+    local line = RVFUI.settingsLine()
+    G.same(tostring(line:find("settings: ", 1, true)) .. " " .. tostring(line:find("hudMinimap=", 1, true) ~= nil), "1 true", "one line names every setting in use")
+    RVFUI.log = realLog
+end
+
 G.finish()

@@ -25,7 +25,7 @@ local function rememberPerkFactors(weapon)
             end
         end
     end
-    perkFactors[weapon:getID()] = next(factors) and factors or nil
+    perkFactors[weapon:getID()] = not table.isempty(factors) and factors or nil
 end
 
 local function putPerkFactorsBack(weapon)

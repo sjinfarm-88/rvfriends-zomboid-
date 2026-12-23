@@ -6,7 +6,13 @@
   - Fixed: the compass strip ran under the Survivor PDA's card, which hid its right end and its settings gear. It now stops beside the card
   - Fixed: the Skills icon on the screen's left rail was a blank white square
   - Moodles: level 1 no longer fades to almost nothing, and bleeding, infection and anything at level 3 or 4 never fade
+  - The log names each RVF UI screen as it opens and closes, and the settings in use at the start, so problems are easier to trace
   - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
+  - A new check on GitHub refuses any of our mods that calls a Lua command the game does not have
+
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed
