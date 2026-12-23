@@ -13,7 +13,7 @@ Theme.tex = {
     inner = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png",
     innerTitle = "media/ui/NeatUI/DefaultPanel/InnerTitle_BG.png",
     star = "media/ui/FavoriteStar.png",
-    disc = "media/ui/RVFUI/disc.png",
+    disc = "media/ui/RVFUI/rvf_disc.png",
 }
 
 Theme.color = {
