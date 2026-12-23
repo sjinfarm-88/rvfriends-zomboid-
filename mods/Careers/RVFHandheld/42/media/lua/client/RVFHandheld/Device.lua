@@ -1,6 +1,9 @@
 require "ISUI/ISPanel"
 require "ISUI/ISTextEntryBox"
 require "RVFHandheld/Home"
+require "RVFHandheld/JobPage"
+require "RVFHandheld/MapPage"
+require "RVFHandheld/GaragePage"
 require "RVFHandheld/PerkPage"
 require "RVFHandheld/SettingsPage"
 
@@ -11,8 +14,8 @@ local C = Draw.color
 if H.Device then return end
 
 local SHELL, SCREEN, KEYS = 16, 14, 46
-local PAGES = { { id = "home", view = H.Home }, { id = "perks", view = H.PerkPage },
-    { id = "settings", view = H.SettingsPage } }
+local PAGES = { { id = "home", view = H.Home }, { id = "jobs", view = H.JobPage }, { id = "map", view = H.MapPage }, { id = "garage", view = H.GaragePage },
+    { id = "perks", view = H.PerkPage }, { id = "settings", view = H.SettingsPage } }
 
 local Device = ISPanel:derive("RVFHandheldDevice")
 H.Device = Device
@@ -40,7 +43,22 @@ function Device:showPage(id)
     self.page = id
     self:restMouse()
     self:logPage()
-    self:placeSearch()
+    self:placeControls()
+    if id ~= "perks" and id ~= "settings" then H.Work.refresh() end
+end
+
+function Device:showJob(job)
+    H.JobPage.selected = job.id
+    self:showPage("jobs")
+end
+
+function Device:showPlaceOnMap(kind, id, spot, thing)
+    self:showPage("map")
+    H.MapPage.show(kind, id, spot, thing)
+end
+
+function Device:showJobOnMap(job, stop)
+    self:showPlaceOnMap("job", job.id, stop, job)
 end
 
 function Device:showRoad(road)
@@ -63,27 +81,52 @@ function Device:screen()
     return SHELL + SCREEN, top, self.width - (SHELL + SCREEN) * 2, self.height - top - KEYS - SCREEN
 end
 
-function Device:addSearch()
-    if self.searchBox or not self.controls then return end
+local function newBox(hint)
     local box = ISTextEntryBox:new("", 0, 0, 100, Look.fontHeight() + 12)
     box.font = Look.font()
     box:initialise()
     box:instantiate()
-    box:setPlaceholderText(H.text("Search"))
+    box:setPlaceholderText(H.text(hint))
     box:setClearButton(true)
-    box.onTextChange = function() H.PerkPage.setSearch(box:getInternalText() or "") end
     box.javaObject:setCentreVertically(true)
-    self.searchBox = box
-    self.controls.addControl(box)
-    self:placeSearch()
+    return box
 end
 
-function Device:placeSearch()
+function Device:addControls()
+    if self.searchBox or not self.controls then return end
+    self.searchBox, self.signBox = newBox("Search"), newBox("SignText")
+    self.searchBox.onTextChange = function() H.PerkPage.setSearch(self.searchBox:getInternalText() or "") end
+    self.controls.addControl(self.searchBox)
+    self.controls.addControl(self.signBox)
+    self.map = H.MapPage.newView()
+    self.controls.addControl(self.map)
+    self:placeControls()
+end
+
+function Device:placeControls()
     if not self.searchBox then return end
     local x, y, w = self:screen()
     self.searchWidth = math.floor(w * 0.18)
     self.controls.placeControl(self.searchBox, x, y, self.searchWidth, Look.fontHeight() + 12)
     self.searchBox:setVisible(self.page == "perks")
+    self.signBox:setVisible(false)
+    self.map:setVisible(self.page == "map")
+end
+
+function Device:placeMap(x, y, w, h)
+    self.controls.placeControl(self.map, x, y, w, h)
+    self.map:firstLook()
+end
+
+function Device:placeSignBox(x, y, w)
+    self.controls.placeControl(self.signBox, x, y, w, Look.fontHeight() + 12)
+    self.signBox:setVisible(true)
+end
+
+function Device:takeSignText()
+    local text = self.signBox:getInternalText() or ""
+    self.signBox:setText("")
+    return text
 end
 
 function Device:drawShell()
@@ -166,11 +209,8 @@ function Device:onMouseWheel(del)
 end
 
 function Device:onShow(args)
-    self:addSearch()
-    if args and args.page then self.page = args.page end
-    self:restMouse()
-    self:logPage()
-    self:placeSearch()
+    self:addControls()
+    self:showPage(args and args.page or self.page)
 end
 
 function Device:onHide()

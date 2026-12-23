@@ -14,7 +14,7 @@ function require(name)
             return dofile(root .. name .. ".lua")
         end
     end
-    if not name:find("^ISUI/") then S.notFound[#S.notFound + 1] = name end
+    if not name:find("^ISUI/") and not name:find("^TimedActions/") then S.notFound[#S.notFound + 1] = name end
 end
 S.loaded = loaded
 
@@ -38,6 +38,7 @@ function Base.new(class, x, y, w, h)
 end
 function Base:initialise() end
 function Base:instantiate() self.javaObject = {} end
+function Base:createChildren() end
 function Base:addChild(child) child.parent = self end
 for _, field in ipairs({ "X", "Y", "Width", "Height" }) do
     Base["set" .. field] = function(self, value) self[field:lower()] = value end
@@ -73,6 +74,7 @@ end
 function ISTextEntryBox:instantiate() self.javaObject = { setCentreVertically = function() end } end
 function ISTextEntryBox:setClearButton() end
 function ISTextEntryBox:setPlaceholderText() end
+function ISTextEntryBox:setText(text) self.text = text end
 function ISTextEntryBox:getInternalText() return self.text end
 
 local FONT_HEIGHT = { S = 18, M = 24, L = 32, T = 42 }
@@ -82,8 +84,40 @@ function getTextManager()
         MeasureStringX = function(_, font, text) return math.floor(#text * FONT_HEIGHT[font] * 0.42) end }
 end
 function getCore()
-    return { getScreenWidth = function() return S.width end, getScreenHeight = function() return S.height end, getKey = function() return 0 end }
+    return { getScreenWidth = function() return S.width end, getScreenHeight = function() return S.height end, getKey = function() return 0 end,
+        getOptionDisplayAsCelsius = function() return false end }
 end
+-- One tile is the zoom number in pixels around the middle of the map
+UIWorldMap = { new = function(ui)
+    local api = { zoom = 1, x = 0, y = 0, options = {} }
+    local quiet = { newPolygonLayer = function() return { setMinZoom = function() end, setFilter = function() end, addFill = function() end } end, clear = function() end }
+    for _, name in ipairs({ "setMapItem", "setMaxZoom", "setBoundsFromWorld", "setBackgroundRGBA", "setUnvisitedRGBA", "setUnvisitedGridRGBA" }) do api[name] = function() end end
+    function api:getStyleAPI() return quiet end
+    function api:setBoolean(name, value) self.options[name] = value end
+    function api:setZoom(zoom) self.zoom = zoom end
+    function api:getZoomF() return self.zoom end
+    function api:centerOn(x, y) self.x, self.y = x, y end
+    function api:getCenterWorldX() return self.x end
+    function api:getCenterWorldY() return self.y end
+    function api:scale() return 2 ^ (self.zoom - 16) end
+    function api:zoomAt(_, _, delta) self.zoom = self.zoom - delta / 2 end
+    function api:worldToUIX(x) return ui.width / 2 + (x - self.x) * self:scale() end
+    function api:worldToUIY(_, y) return ui.height / 2 + (y - self.y) * self:scale() end
+    function api:uiToWorldX(x) return self.x + (x - ui.width / 2) / self:scale() end
+    function api:uiToWorldY(_, y) return self.y + (y - ui.height / 2) / self:scale() end
+    local object = { getAPIv3 = function() return api end }
+    for _, name in ipairs({ "setX", "setY", "setWidth", "setHeight" }) do object[name] = function() end end
+    return object
+end }
+MapItem = { getSingleton = function() end }
+MapUtils = { initDefaultMapData = function() end }
+ISBaseTimedAction = Base:derive("ISBaseTimedAction")
+function ISBaseTimedAction.new(class, character) return setmetatable({ character = character }, class) end
+function ISBaseTimedAction:perform() end
+S.queue = {}
+ISTimedActionQueue = { add = function(action) S.queue[#S.queue + 1] = action end, clear = function() S.queue = {} end }
+function getScriptManager() return { getVehicle = function() return nil end } end
+function getTextOrNull(key) return key == "IGUI_VehicleNamePickUpTruck" and "Dash Bulldriver" or nil end
 function getPlayerMiniMap() return S.minimap end
 function Base:isReallyVisible() return self.visible end
 Keyboard = { KEY_NONE = 0, KEY_ESCAPE = 1, KEY_TAB = 15 }
@@ -156,6 +190,9 @@ end }
 local player = G.player({ username = "Rex", profession = "rvf_semidriver" })
 player.classes = { IsoPlayer = true }
 function player:isDead() return false end
+function player:getVehicle() return self.vehicle end
+function player:getX() return self.x end
+function player:getY() return self.y end
 G.players = { player }
 S.player = player
 

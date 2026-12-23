@@ -1,3 +1,8 @@
 {
-  "RVFHandheld.Handheld": "RVF PDA"
+  "RVFHandheld.Handheld": "RVF PDA",
+  "RVFHandheld.Carton": "Sealed carton",
+  "RVFHandheld.FreightSack": "Sealed sack",
+  "RVFHandheld.FreightDrum": "Sealed drum",
+  "RVFHandheld.FreightCooler": "Sealed cooler",
+  "RVFHandheld.FreightPallet": "Sealed pallet"
 }

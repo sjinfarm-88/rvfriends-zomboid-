@@ -22,7 +22,7 @@ UI.registerTab({
     order = 35,
     icon = "media/ui/RVFHandheld/tab.png",
     create = function(player, x, y, w, h) return Device:new(x, y, w, h, player) end,
-    layout = function(panel) panel:placeSearch() end,
+    layout = function(panel) panel:placeControls() end,
     onShow = function(panel, args)
         panel.controls = panel.rvf
         panel:onShow(args)

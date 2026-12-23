@@ -1,5 +1,5 @@
 -- Written by tools/handheld-icons/build.py
-RVFHandheld.ICON_COLUMNS = 16
+RVFHandheld.ICON_COLUMNS = 32
 RVFHandheld.ICONS = {
     "disc", "diamond", "haul-a0", "haul-a1", "haul-a2", "haul-a3", "haul-b0", "haul-b1", "haul-b2", "haul-b3", "haul-k0", "haul-k1", "haul-c0",
     "haul-c1", "haul-c2", "haul-m0", "nomad-a0", "nomad-a1", "nomad-a2", "nomad-a3", "nomad-b0", "nomad-b1", "nomad-b2", "nomad-b3", "nomad-k0",
@@ -17,5 +17,12 @@ RVFHandheld.ICONS = {
     "deal-a0", "deal-a1", "deal-a2", "deal-a3", "deal-b0", "deal-b1", "deal-b2", "deal-b3", "deal-k0", "deal-k1", "deal-c0", "deal-c1",
     "deal-c2", "deal-m0", "j0", "j1", "j2", "j3", "j4", "j5", "j6", "j7", "j8", "j9", "j10", "j11", "road-haul", "road-nomad", "road-prof",
     "road-gun", "road-melee", "road-ghost", "road-medic", "road-mech", "road-build", "road-home", "road-scav", "road-deal", "state-lock",
-    "state-later",
+    "state-later", "job-haul", "job-wanted", "job-clear", "job-tow", "site-fuel", "site-food", "site-warehouse", "site-medical", "site-garage",
+    "site-farm", "site-hardware", "site-study", "site-diner", "site-police", "site-church", "site-post", "map-car", "map-truck", "map-sign",
+    "map-tip", "map-me", "map-base", "map-crew", "sky-clear", "sky-clouds", "sky-showers", "sky-rain", "sky-storm", "sky-blizzard", "sky-snow",
+    "sky-fog", "goods-groceries", "goods-drinks", "goods-produce", "goods-feed", "goods-hardware", "goods-carparts", "goods-mail",
+    "goods-books", "goods-gasoline", "goods-propane", "goods-medicine", "goods-samples", "goods-machines", "want-bandages", "want-germs",
+    "want-vitamins", "want-antibiotics", "want-stitches", "want-cans", "want-staples", "want-bedding", "want-shells", "want-nails",
+    "want-lumber", "want-carbattery", "want-gascans", "want-engineparts", "want-metal", "want-batteries", "want-reading", "want-specimens",
+    "part-engine", "part-battery", "part-fuel",
 }

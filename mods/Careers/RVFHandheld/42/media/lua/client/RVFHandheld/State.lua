@@ -45,10 +45,12 @@ function H.perkText(perk, rank)
     return perkTexts[cached]
 end
 
-local function send(command, args)
+function State.send(command, args)
     local player = H.player()
     if player then sendClientCommand(player, H.MODULE, command, args or {}) end
 end
+
+local send = State.send
 
 function State.points()
     local player = H.player()
@@ -67,7 +69,8 @@ function State.note(text)
     State.log[LOG_LINES + 1] = nil
 end
 
-local function haloGood(text)
+function State.tell(text)
+    State.note(text)
     local player = H.player()
     if player then HaloTextHelper.addGoodText(player, text) end
 end
@@ -88,16 +91,18 @@ function receive.xp(args)
     if args.levels > 0 then
         local text = H.text("LevelUp", tostring((H.levelFor(State.xp))))
         State.levelUpAt = getTimestampMs()
-        State.note(text)
-        haloGood(text)
+        State.tell(text)
     end
 end
 
 function receive.lecture(args)
     local skill = H.skill(args.skill)
     local text = H.text("LectureHeard", args.from, skill and skill.name or args.skill)
-    State.note(text)
-    haloGood(text)
+    State.tell(text)
+end
+
+function State.listen(more)
+    for command, handler in pairs(more) do receive[command] = handler end
 end
 
 local function onServerCommand(module, command, args)
@@ -144,6 +149,7 @@ local function addMenu(_, context, items)
     for _, entry in ipairs(items) do
         if isDevice(entry) then
             context:addOption(H.text("OpenHome"), nil, function() H.open("home") end)
+            context:addOption(H.text("OpenBoard"), nil, function() H.open("jobs") end)
             context:addOption(H.text("OpenTree"), nil, function() H.open("perks") end)
             return
         end

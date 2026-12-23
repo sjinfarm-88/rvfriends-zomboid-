@@ -2,10 +2,11 @@ require "ISUI/ISUIElement"
 require "ISUI/ISContextMenu"
 require "RVFHandheld/Float"
 require "RVFHandheld/Draw"
+require "RVFHandheld/Work"
 
 local H = RVFHandheld
 local Look, Float = H.Look, H.Float
-local State, Draw = H.State, H.Draw
+local State, Draw, Work = H.State, H.Draw, H.Work
 local C = Draw.color
 if H.Card then return end
 
@@ -105,7 +106,7 @@ end
 function Card:place()
     local font = Look.fontHeight(self.textFont)
     self:setWidth(Float.size(Card.settings, W))
-    self:setHeight(PAD * 2 + font * 2 + 16)
+    self:setHeight(PAD * 2 + font * (Work.mine[1] and 4 or 2) + (Work.mine[1] and 24 or 16))
     local s = Card.settings
     local x, y = s.x, s.y
     if x < 0 or y < 0 then x, y = self:defaultPlace() end
@@ -116,7 +117,7 @@ end
 
 function Card:tick(now)
     self.textFont = Float.font(Card.settings)
-    Float.fade(self, Card.settings, State.xp .. ":" .. State.points(), now)
+    Float.fade(self, Card.settings, State.xp .. ":" .. State.points() .. ":" .. #Work.mine, now)
     if not self.moving then self:place() end
     local player = H.player()
     local shown = State.ready and player ~= nil and not player:isDead() and not H.isScreenCovered()
@@ -145,6 +146,13 @@ function Card:render()
         Draw.text(self, "+" .. H.groupDigits(math.max(1, gain.amount + 0.5)) .. " XP", PAD, barY + 11, C.text)
     end
     Draw.right(self, H.groupDigits(into) .. " / " .. H.groupDigits(need), right, barY + 11, C.dim)
+    if Work.mine[1] then self:drawJob(Work.mine[1], barY + 11 + font + 8) end
+end
+
+function Card:drawJob(job, y)
+    local stop, width, font = Work.nextStop(job), self.width - PAD * 2, Look.fontHeight(self.textFont)
+    Draw.text(self, Look.fit(H.text("CardJob", Work.title(job), stop.town.name), width, self.textFont), PAD, y, C.key)
+    Draw.text(self, Look.fit(Work.whereTo(stop) .. ", " .. H.timeLeft(job.due - getGameTime():getWorldAgeHours()), width, self.textFont), PAD, y + font, C.dim)
 end
 
 function Card:onMouseDown(x, y)
@@ -170,6 +178,7 @@ function Card:onRightMouseUp()
     local menu = ISContextMenu.get(0, getMouseX(), getMouseY())
     if not menu then return true end
     menu:addOption(H.text("OpenHome"), nil, function() H.open("home") end)
+    menu:addOption(H.text("OpenBoard"), nil, function() H.open("jobs") end)
     menu:addOption(H.text("OpenTree"), nil, function() H.open("perks") end)
     menu:addOption(H.text("CardSettings"), nil, function() H.open("settings") end)
     menu:addOption(H.text(Card.settings.locked and "CardUnlock" or "CardLock"), nil, function()

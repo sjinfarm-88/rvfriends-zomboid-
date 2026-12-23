@@ -2,7 +2,7 @@ local S = dofile("tools/lua-tests/handheld_screen.lua")
 local G = S.G
 local MOD = "mods/Careers/RVFHandheld/42/"
 
-local MAY_NAME = { RVFUI = { Look = true, Float = true, State = true, Tab = true }, RVFCarry = { Carry = true, Records = true, Perks = true } }
+local MAY_NAME = { RVFUI = { Look = true, Float = true, State = true, Tab = true, Way = true }, RVFCarry = { Carry = true, Records = true, Perks = true } }
 local ties = {}
 for path in io.popen("find " .. MOD .. "media/lua -name '*.lua'"):lines() do
     local file = path:match("([^/]+)%.lua$")

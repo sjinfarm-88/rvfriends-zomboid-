@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-COLUMNS, MARGIN = 16, 1
+COLUMNS, ROWS, MARGIN = 32, 16, 1
 HERE = Path(__file__).parent
 MOD = HERE.parents[1] / "mods/Careers/RVFHandheld/42/media"
 SHAPES = {"disc": '<circle cx="12" cy="12" r="11.5" fill="#fff"/>', "diamond": '<path d="M12 .5 23.5 12 12 23.5 .5 12Z" fill="#fff"/>'}
@@ -24,13 +24,13 @@ def sheet(names, svg_folder, cell, chromium, folder):
     inner = cell - 2 * MARGIN
     shapes = [f'<g transform="translate({i % COLUMNS * cell + MARGIN} {i // COLUMNS * cell + MARGIN}) scale({inner / 24})">'
               f"{drawing(name, svg_folder)}</g>" for i, name in enumerate(names)]
-    side = COLUMNS * cell
+    width, height = COLUMNS * cell, ROWS * cell
     html, shot = Path(folder, f"{cell}.html"), Path(folder, f"{cell}.png")
-    html.write_text(f'<body style="margin:0"><svg width="{side}" height="{side}">{"".join(shapes)}</svg>')
+    html.write_text(f'<body style="margin:0"><svg width="{width}" height="{height}">{"".join(shapes)}</svg>')
     subprocess.run([chromium, "--headless", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1",
-                    "--default-background-color=00000000", f"--window-size={side},{side}",
+                    "--default-background-color=00000000", f"--window-size={width},{height}",
                     f"--screenshot={shot}", html.as_uri()], check=True, capture_output=True)
-    picture = Image.new("RGBA", (side, side), "white")
+    picture = Image.new("RGBA", (width, height), "white")
     picture.putalpha(Image.open(shot).convert("RGBA").getchannel("A"))
     picture.save(MOD / f"ui/RVFHandheld/icons{cell}.png")
 
@@ -47,6 +47,8 @@ def lua_list(ids):
 
 def main(svg_folder, chromium):
     icons = [("disc", "disc"), ("diamond", "diamond")] + [tuple(line.split()) for line in (HERE / "list.txt").read_text().splitlines()]
+    if len(icons) > COLUMNS * ROWS:
+        sys.exit(f"The sheet holds {COLUMNS * ROWS} pictures, the list has {len(icons)}")
     with tempfile.TemporaryDirectory() as folder:
         for cell in (32, 64):
             sheet([source for _, source in icons], Path(svg_folder), cell, chromium, folder)

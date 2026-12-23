@@ -11,5 +11,9 @@
   "Sandbox_RVFHandheld_ImportOtherPDA": "Bring over Survivor PDA XP",
   "Sandbox_RVFHandheld_ImportOtherPDA_tooltip": "A character with Survivor PDA XP starts here with the same XP, once.",
   "Sandbox_RVFHandheld_RunBesideOtherPDA": "Bonuses beside the Survivor PDA",
-  "Sandbox_RVFHandheld_RunBesideOtherPDA_tooltip": "Off: while the Survivor PDA is on too, this PDA keeps levels and perks but gives no bonuses, so nothing counts twice."
+  "Sandbox_RVFHandheld_RunBesideOtherPDA_tooltip": "Off: while the Survivor PDA is on too, this PDA keeps levels and perks but gives no bonuses, so nothing counts twice.",
+  "Sandbox_RVFHandheld_BoardSize": "Jobs on the load board",
+  "Sandbox_RVFHandheld_BoardSize_tooltip": "How many jobs wait on the PDA's load board at once. 0 switches jobs off.",
+  "Sandbox_RVFHandheld_JobPay": "Job pay",
+  "Sandbox_RVFHandheld_JobPay_tooltip": "Multiplies what every job pays."
 }

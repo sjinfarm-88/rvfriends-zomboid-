@@ -1,8 +1,9 @@
 require "RVFHandheld/Draw"
+require "RVFHandheld/Work"
 
 local H = RVFHandheld
 local State, Draw, Tree = H.State, H.Draw, H.Tree
-local Look = H.Look
+local Look, Work = H.Look, H.Work
 local C = Draw.color
 if H.Home then return end
 
@@ -33,6 +34,42 @@ local function drawPoints(panel, x, y, w)
     local label = H.text("OpenTree")
     local buttonW = Draw.buttonSize(label)
     Draw.button(panel, label, x + w - PAD - buttonW, y + PAD, function() panel:showPage("perks") end, points > 0 and "key" or nil)
+    return y + h
+end
+
+local function drawNextJob(panel, x, y, w)
+    local line, _, buttonH = Look.fontHeight(), Draw.buttonSize("A")
+    local job, h = Work.mine[1], PAD * 2 + Look.fontHeight() * 2 + 4
+    local size = h - PAD * 2
+    Draw.box(panel, x, y, w, h)
+    Draw.icon(panel, job and Work.icon(job) or "job-haul", x + PAD + size / 2, y + h / 2, size, job and C.key or C.dim)
+    local left, label = x + PAD * 2 + size, H.text(job and "ShowOnMap" or "OpenBoard")
+    local buttonW = Draw.buttonSize(label)
+    local room = x + w - PAD * 2 - buttonW - left
+    if job then
+        local stop = Work.nextStop(job)
+        Draw.text(panel, Look.fit(H.text(stop.id == job.to and "NextTo" or "NextFrom", Work.title(job), H.siteName(stop)), room), left, y + PAD, C.text)
+        Draw.text(panel, Look.fit(Work.whereTo(stop) .. ", " .. H.timeLeft(job.due - getGameTime():getWorldAgeHours()), room), left, y + PAD + line + 4, C.dim)
+        Draw.button(panel, label, x + w - PAD - buttonW, y + (h - buttonH) / 2, function() panel:showJobOnMap(job, stop) end, "key")
+    else
+        Draw.text(panel, H.text("NoJobTaken"), left, y + PAD, C.text)
+        Draw.text(panel, Look.fit(H.text("CashAndJobs", H.money(Work.cash), tostring(Work.done)), room), left, y + PAD + line + 4, C.dim)
+        Draw.button(panel, label, x + w - PAD - buttonW, y + (h - buttonH) / 2, function() panel:showPage("jobs") end)
+    end
+    return y + h
+end
+
+local function drawForecast(panel, x, y, w)
+    local days = #Work.forecast
+    local line, gap = Look.fontHeight(), 8
+    local cell, h = (w - gap * (days - 1)) / days, line * 2 + 18
+    for i, day in ipairs(Work.forecast) do
+        local left = x + (i - 1) * (cell + gap)
+        Draw.box(panel, left, y, cell, h)
+        Draw.icon(panel, "sky-" .. day.sky, left + 10 + line, y + h / 2, line * 1.7, C.bright)
+        Draw.text(panel, Look.fit(H.text(i == 1 and "Tomorrow" or "InDays", tostring(i)), cell - line * 2 - 26), left + 20 + line * 2, y + 8, C.dim)
+        Draw.text(panel, H.text("LowHigh", H.degrees(day.low), H.degrees(day.high)), left + 20 + line * 2, y + 10 + line, C.text)
+    end
     return y + h
 end
 
@@ -76,7 +113,7 @@ local function drawActions(panel, x, y, w)
     return y
 end
 
-local LOG_ROOM = 5
+local LOG_ROOM = 4
 
 local function drawRoads(panel, x, y, w, bottom)
     local columns, gap = 3, 10
@@ -180,6 +217,8 @@ function Home.render(panel, x, y, w, h)
     local bottom = y + h
     local at = drawLevel(panel, x, y, left) + PAD
     at = drawPoints(panel, x, at, left) + PAD
+    at = drawNextJob(panel, x, at, left) + PAD
+    if Work.forecast[1] then at = drawForecast(panel, x, at, left) + PAD end
     if State.resting then at = drawNotice(panel, x, at, left, H.text("Resting")) + PAD end
     at = drawActions(panel, x, at, left)
     at = drawRoads(panel, x, at, left, bottom) + PAD

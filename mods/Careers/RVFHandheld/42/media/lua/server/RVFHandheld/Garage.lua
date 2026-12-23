@@ -33,11 +33,18 @@ local function charge(vehicle)
     return battery and math.floor(battery:getCurrentUsesFloat() * 100) or part and 0 or nil
 end
 
+local function wheels(vehicle)
+    local out = {}
+    for i, id in ipairs(TIRES) do out[i] = condition(vehicle, id) or 0 end
+    return out
+end
+
 local function look(vehicle, old)
     local tank = vehicle:getPartById("GasTank")
     return { id = vehicle:getSqlId(), script = vehicle:getScriptName(), x = math.floor(vehicle:getX()), y = math.floor(vehicle:getY()),
         hour = Server.hoursNow(), used = old and old.used or Server.hoursNow(), fuel = tank and math.floor(vehicle:getRemainingFuelPercentage()) or nil,
-        engine = condition(vehicle, "Engine"), tires = worst(vehicle, TIRES), brakes = worst(vehicle, BRAKES), battery = charge(vehicle) }
+        engine = condition(vehicle, "Engine"), tires = worst(vehicle, TIRES), brakes = worst(vehicle, BRAKES), battery = charge(vehicle),
+        wheels = wheels(vehicle) }
 end
 
 local function indexOf(garage, id)
