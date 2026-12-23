@@ -1,0 +1,5 @@
+{
+  "Sandbox_RVFKingdoms": "RVF Kingdoms",
+  "Sandbox_RVFKingdoms_LootAmount": "Armor finds",
+  "Sandbox_RVFKingdoms_LootAmount_tooltip": "Multiplies how often finished pieces turn up in loot. 0 means they can only be forged."
+}

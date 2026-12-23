@@ -1,0 +1,7 @@
+name=RVF Kingdoms
+id=RVFKingdoms
+description=Four full suits of armor for the kingdoms of men in the high fantasy tradition, our own designs, sculpted in high detail: the Citadel Soldier. Every suit is helm, gorget, cuirass, pauldrons, vambraces, gauntlets, mail shirt, mail skirt, cuisses, greaves and sabatons, and guards every part of the body. A blacksmith forges the pieces from sheet steel, wire and leather; a found piece can be researched for its recipe. Finished pieces turn up, rarely, among medieval weapons, studio props, costumes, antiques and in pawn shops (sandbox setting). Works on its own, with RVF Body and on RVF Body Model's bodies.
+author=RVF (built by Claude)
+modversion=0.1.0
+versionMin=42.23
+loadModAfter=RVFBody,RVFBodyModel
