@@ -285,6 +285,7 @@ public final class Garments {
 
     /** Neck pieces, shoulder plates and scarves: hardly any of them lies below the chest. */
     private static boolean onShoulders(Body body, boolean[] ok, float[] profile) {
+        if (mostlyHead(body, ok, profile)) return false;
         int nb = body.bones.length, points = 0;
         double there = 0;
         for (int v = 0; v < ok.length; v++) {
@@ -293,6 +294,13 @@ public final class Garments {
             for (int b = 0; b < nb; b++) if (SHOULDERS.contains(body.bones[b])) there += profile[v * nb + b];
         }
         return there > 0.95 * points;
+    }
+
+    private static boolean mostlyHead(Body body, boolean[] ok, float[] profile) {
+        int head = body.indexOf(HEAD), nb = body.bones.length, points = 0;
+        double on = 0;
+        for (int v = 0; v < ok.length; v++) if (ok[v]) { on += profile[v * nb + head]; points++; }
+        return on > 0.5 * points;
     }
 
     private static boolean[] onFingers(Body body, boolean[] ok, float[] profile) {
