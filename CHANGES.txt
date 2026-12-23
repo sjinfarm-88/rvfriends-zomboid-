@@ -1,10 +1,10 @@
-2026.12.23.26  RVF Body 1.15.0: elven armour lies on the floor as real armour
+2026.12.23.31  RVF Body 1.15.0: elven armour lies on the floor as real armour
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Elven armour you drop or put on a table is now a 3D model instead of a flat picture: the breastplate, helm and greaves stand, boots and gauntlets lie in pairs, and the cloak, robe and mail are folded
   - It works for all three looks and for armour you already have
   - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
 
-2026.12.23.25  RVF Body 1.14.0: animals are calm near wood elves
+2026.12.23.30  RVF Body 1.14.0: animals are calm near wood elves
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Farm animals within 10 tiles of a wood elf lose stress and learn to trust them sooner
   - Deer, rabbits and other wild animals let a walking wood elf come 1.5 times closer at genetics level 1 and 2.2 times at level 10. Running or taking aim breaks the calm
@@ -12,7 +12,7 @@
   - The Body page shows how close wild animals let you come, and a new sandbox option sets the strength (0 turns it off)
   - RVF Body's Java file changed and now also runs on the server, so the setup approves the new one for ZombieBuddy
 
-2026.12.23.24  RVF Body 1.13.0: a new elven cloak
+2026.12.23.29  RVF Body 1.13.0: a new elven cloak
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The elven cloak is made anew: a heavy draped cape that hangs from a jewelled leaf clasp on each shoulder, with a gold chain across the chest and the lily in a laurel wreath on its back
   - The lowered hood lies in folds over the shoulders, and the raised hood falls from the clasps and keeps your shoulder plates in sight
@@ -20,7 +20,7 @@
   - Three looks as before (burgundy, forest green and violet), with new icons for hood down and hood up. Cloaks you already have get the new look
   - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
 
-2026.12.23.23  RVF Body 1.12.0: elven blades that light up when zombies come near
+2026.12.23.28  RVF Body 1.12.0: elven blades that light up when zombies come near
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The elven longsword, short sword, dagger and glaive have a new shape: a curved leaf blade with raised wings, a line of stars in the blade, dark while they sleep, and a laurel guard, in three looks (high, wood and dark elf)
   - A blade of Fine grade or better warns you: its stars light one by one from the guard to the tip as the nearest zombie comes closer, from 16 tiles to 4, and its last lit star blinks while a zombie is after you
@@ -28,6 +28,31 @@
   - Three new sandbox options: the light on or off, how far it senses zombies, and its hum
   - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
   - RVF Body now has a small Java part for the colour of that light. The setup approves it; if ZombieBuddy asks about RVF Body, answer Yes
+
+2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Before, any bump that took 7.5 mph off your speed gave everyone in the car a concussion, every time. Now a crash that takes off less than about 19 mph never does by itself, and above that the chance grows with the speed you lose: about 13% at 25 mph, 31% at 34 mph, 52% at 45 mph
+  - Falls work the same way: a short drop never gives one, a fall from one floor rarely, unless you carry a lot
+  - A hard blow to the head can still give a concussion
+  - With "damage to players hit by a car" off in the sandbox, being hit no longer gives a concussion either
+
+2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: with the Show Wall Health mod on, the radial at a door said "Check Status" in the middle and "Door: Open Door" on the slice. It now says "Door" and "Open Door"
+  - Walk to, Sit on ground, Search for items, Everything here, Hidden and More have pictures
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.24  RVF Log Fixes 1.3.2: the minimaps know the town names again
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: Yet Another PZ Lib dropped what other mods read from the map's label file, so RVF UI's minimap, and the PZ3D Minimap with its place names on, could not name the town you are in. The big world map was not affected
+
+2026.12.23.23  RVF UI 1.11.1: your temperature unit everywhere in Health, readable hints, and room for our own PDA
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health's top line shows body temperature in the unit you picked in the game's options, like the Warmth page
+  - The hint lines at the bottom of Health, Skills and Map notes sit on a dark backing, so pieces of the HUD behind them no longer run into the words
+  - The compass strip also stops short of our own PDA's card, for when that mod is on
+  - Correction to 1.11.0: town names under the minimap still did not show. The cause is the mod Yet Another PZ Lib, which breaks the game function that reads them; RVF Log Fixes 1.3.2 repairs that. RVF UI now writes in the log how many town names it read
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
   - You need this update to join: our mods changed, so server and players must have the same versions
@@ -40,6 +65,7 @@
   - Mirror: hair and beard tiles show the real style on your character instead of a letter
   - Fixed: the mirror's last tab stuck out past the edge of the window; tabs that don't fit now go on a second row, also in the full creator
   - The log now names the creator's version and settings, and says when its windows open and close
+
 2026.12.23.20  RVF Body 1.11.0: the whole elven armour set in the leaf fan design
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The shoulders, neck guard, arm guards, gauntlets, thigh plates, shin guards and boots now match the breastplate: fanned blades with rolled gold edges, laurel stems and tooled leather

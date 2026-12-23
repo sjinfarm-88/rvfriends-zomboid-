@@ -8,7 +8,7 @@ Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multip
 
 ## [RVF Log Fixes](RVFLogFixes)
 
-Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep J10 spare tires (84 Jeep XJ ships a same-named file that hides their template), the K30 dually roof spare, the Bronco Ranger spare tire and the 93 Mustang PD gun rack; empty KI5 vehicle hooks and leftover template names; Better Backpack Bottoms and MXMS Road Lib errors on a server; tank actions missing from the vehicle menu in Viewpoint; the Vehicle tab with Interface: Plus and Vehicle Tuning Compatibility; mod buildings that error on map tiles; Mobile Living's generators on vehicles that are still loading; thirteen sandbox labels whose per cent signs the game could not format. Loads near the end of the list, after MXMS Road Lib
+Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep J10 spare tires (84 Jeep XJ ships a same-named file that hides their template), the K30 dually roof spare, the Bronco Ranger spare tire and the 93 Mustang PD gun rack; empty KI5 vehicle hooks and leftover template names; Better Backpack Bottoms and MXMS Road Lib errors on a server; tank actions missing from the vehicle menu in Viewpoint; the Vehicle tab with Interface: Plus and Vehicle Tuning Compatibility; mod buildings that error on map tiles; Mobile Living's generators on vehicles that are still loading; town names that Yet Another PZ Lib kept from the minimaps; thirteen sandbox labels whose per cent signs the game could not format. Loads near the end of the list, after MXMS Road Lib
 
 ## [RVF 42.23 Compat](RVFCompat)
 

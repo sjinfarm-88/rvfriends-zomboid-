@@ -143,7 +143,7 @@ function Learn.arrange(page)
     page.suggest = often[room + 1]
     for _, e in ipairs(listings) do shown[#shown + 1] = e end
     if #hidden > 0 then
-        shown[#shown + 1] = { name = getText("IGUI_RVFRadial_Hidden", #hidden), children = hidden, enabled = true, listing = true }
+        shown[#shown + 1] = { name = getText("IGUI_RVFRadial_Hidden", #hidden), children = hidden, enabled = true, listing = true, icon = R.Icons.list }
     end
     page.items = shown
     return page

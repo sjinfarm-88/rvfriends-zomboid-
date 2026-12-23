@@ -380,7 +380,7 @@ function Panel:render()
     if self.here then
         hint = "You are in grid " .. self.here .. ". " .. hint .. ". Type a grid like " .. self.here:match("^%S+") .. " to search by place"
     end
-    Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
+    Theme.hint(self, hint, 0, self.height - footerH + 4, self.width)
 end
 
 function Panel:onMouseDown(x, y)

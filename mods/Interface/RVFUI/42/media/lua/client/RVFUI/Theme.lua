@@ -66,6 +66,18 @@ function Theme.panel(ui, path, x, y, w, h, a, c)
     end
 end
 
+function Theme.temperature(celsius)
+    return Temperature.getTemperatureString(celsius)
+end
+
+function Theme.hint(ui, text, x, y, w)
+    text = Theme.fit(text, w - 16)
+    if text == "" then return end
+    local c = Theme.color.row
+    ui:drawRect(x, y - 2, Theme.textWidth(text) + 16, Theme.fontHeight() + 4, 0.9, c.r, c.g, c.b)
+    Theme.text(ui, text, x + 8, y, Theme.color.faint)
+end
+
 local FONT_SETS = { small = { "Small", "Medium" }, medium = { "Medium", "Large" }, large = { "Large", "Large" } }
 local BIG_SCREEN_H = 1300
 
