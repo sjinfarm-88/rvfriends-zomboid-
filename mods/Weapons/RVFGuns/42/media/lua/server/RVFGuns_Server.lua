@@ -142,12 +142,12 @@ end
 
 local function openToLoad(player, gun)
     local info = Gun.info(gun)
-    if info and (info.kind == "revolver" or info.action == "bolt" or info.action == "break") then setOpen(player, gun, true) end
+    if info and (info.kind == "revolver" or info.action == "bolt" or info.action == "break" or info.loadsOpen) then setOpen(player, gun, true) end
 end
 
 local function closeAgain(player, gun)
     local info = Gun.info(gun)
-    if info and (info.kind == "revolver" or info.action) then setOpen(player, gun, false) end
+    if info and (info.kind == "revolver" or info.action or info.loadsOpen) then setOpen(player, gun, isHeldOpen(gun, info)) end
 end
 
 for _, action in ipairs({ ISReloadWeaponAction, ISUnloadBulletsFromFirearm, ISRackFirearm }) do

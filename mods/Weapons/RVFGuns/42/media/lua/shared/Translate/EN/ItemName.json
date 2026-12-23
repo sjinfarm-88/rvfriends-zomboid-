@@ -64,5 +64,9 @@
     "RVFGuns.Carton_4570": "Carton of .45-70 Rounds",
     "RVFGuns.M1895": "Marlin 1895",
     "RVFGuns.R1022": "Ruger 10/22",
-    "RVFGuns.Mag_R1022_10": "Ruger 10/22 Magazine"
+    "RVFGuns.Mag_R1022_10": "Ruger 10/22 Magazine",
+    "RVFGuns.Round_762x39": "7.62x39 Round",
+    "RVFGuns.Box_762x39": "Box of 7.62x39 Rounds",
+    "RVFGuns.Carton_762x39": "Carton of 7.62x39 Rounds",
+    "RVFGuns.SKS": "Norinco SKS"
 }

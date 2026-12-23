@@ -266,6 +266,17 @@ tube.chambered = true
 fired(player, tube)
 check("and not before", tube.index % 2 == 0)
 
+local sks = newGun("RVFGuns.SKS")
+sks.ammo = 0
+local loadSks = setmetatable({ character = player, gun = sks }, { __index = ISReloadWeaponAction })
+loadSks:serverStart()
+check("an SKS is filled from above with its bolt open", sks.index % 2 == 1)
+loadSks:complete()
+check("which stays open while there is no round in it", sks.index % 2 == 1)
+sks.ammo = 9
+loadSks:complete()
+check("and closes over a round", sks.index % 2 == 0)
+
 local plinker = newGun("RVFGuns.R1022")
 Gun.startCare(plinker).dirt = 0
 plinker.clip = true

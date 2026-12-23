@@ -206,4 +206,45 @@ module RVFGuns
         Tags = base:hasmetal;base:ignorezombiedensity,
         DoubleClickRecipe = RVFGuns_OpenCarton12,
     }
+
+    item Round_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0165,
+        Icon = RifleAmmo308loose,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = RifleAmmo,
+        Tags = base:ammo,
+    }
+
+    item Box_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.36,
+        Icon = RifleAmmo308,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = RifleAmmoBox,
+        WorldStaticModel = RifleAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox20,
+    }
+
+    item Carton_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 4.5,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
 }
