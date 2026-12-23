@@ -52,6 +52,13 @@ LootTables.guns = {
     M16A3 = { item = "RVFGuns.M16A3", kind = "rifle", ammo = "Base.556", magazine = "Base.556Clip" },
     M11 = { item = "RVFGuns.M11", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_P228_13" },
     M1GAR = { item = "RVFGuns.M1GAR", kind = "rifle", calibre = "3006", magazine = "RVFGuns.Mag_ENBLOC_8" },
+    M1903 = { item = "RVFGuns.M1903", kind = "rifle", calibre = "3006" },
+    BAR = { item = "RVFGuns.BAR", kind = "rifle", calibre = "3006", magazine = "RVFGuns.Mag_BAR_20" },
+    M1A1T = { item = "RVFGuns.M1A1T", kind = "rifle", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_THOMP_30" },
+    M249 = { item = "RVFGuns.M249", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_BELT556_200" },
+    M60 = { item = "RVFGuns.M60", kind = "rifle", ammo = "Base.308", magazine = "RVFGuns.Mag_BELT762_100" },
+    M3A1 = { item = "RVFGuns.M3A1", kind = "rifle", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_M3_30" },
+    M10SMG = { item = "RVFGuns.M10SMG", kind = "rifle", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_M10_30" },
 }
 
 LootTables.shares = {

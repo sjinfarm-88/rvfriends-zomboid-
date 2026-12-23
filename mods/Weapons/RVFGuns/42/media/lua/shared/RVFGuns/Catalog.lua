@@ -62,6 +62,13 @@ Catalog.guns = {
     ["RVFGuns.M16A3"] = { name = "M16A3", kind = "rifle", jamBase = 1 / 1000 },
     ["RVFGuns.M11"] = { name = "M11", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
     ["RVFGuns.M1GAR"] = { name = "M1 Garand", kind = "rifle", holdsOpen = true, clipJumpsOut = true },
+    ["RVFGuns.M1903"] = { name = "M1903", kind = "manualrifle", action = "bolt" },
+    ["RVFGuns.BAR"] = { name = "M1918A2 BAR", kind = "machinegun", openBolt = true },
+    ["RVFGuns.M1A1T"] = { name = "M1A1 Thompson", kind = "smg", openBolt = true },
+    ["RVFGuns.M249"] = { name = "M249", kind = "machinegun", openBolt = true },
+    ["RVFGuns.M60"] = { name = "M60", kind = "machinegun", openBolt = true },
+    ["RVFGuns.M3A1"] = { name = "M3A1", kind = "smg", openBolt = true },
+    ["RVFGuns.M10SMG"] = { name = "MAC-10", kind = "smg", openBolt = true },
 }
 
 local function withKindDefaults(gun)

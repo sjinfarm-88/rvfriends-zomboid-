@@ -98,5 +98,18 @@
     "RVFGuns.M11": "M11 Pistol",
     "RVFGuns.Mag_P228_13": "M11 Magazine",
     "RVFGuns.M1GAR": "M1 Garand",
-    "RVFGuns.Mag_ENBLOC_8": "M1 Garand Clip"
+    "RVFGuns.Mag_ENBLOC_8": "M1 Garand Clip",
+    "RVFGuns.M1903": "M1903 Rifle",
+    "RVFGuns.BAR": "M1918A2 BAR",
+    "RVFGuns.Mag_BAR_20": "BAR Magazine",
+    "RVFGuns.M1A1T": "M1A1 Thompson",
+    "RVFGuns.Mag_THOMP_30": "Thompson Magazine",
+    "RVFGuns.M249": "M249 Machine Gun",
+    "RVFGuns.Mag_BELT556_200": "M249 Ammo Box",
+    "RVFGuns.M60": "M60 Machine Gun",
+    "RVFGuns.Mag_BELT762_100": "M60 Belt Bag",
+    "RVFGuns.M3A1": "M3A1 Submachine Gun",
+    "RVFGuns.Mag_M3_30": "M3A1 Magazine",
+    "RVFGuns.M10SMG": "MAC-10",
+    "RVFGuns.Mag_M10_30": "MAC-10 Magazine"
 }

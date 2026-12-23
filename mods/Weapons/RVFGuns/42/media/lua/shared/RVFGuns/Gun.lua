@@ -50,9 +50,15 @@ local function looksLoaded(item)
     return item:isContainsClip()
 end
 
+-- An open bolt gun is ready with its bolt back and closes on the last round.
+local function looksOpen(item, care)
+    if Gun.info(item).openBolt then return item:isRoundChambered() end
+    return care ~= nil and care.open == true
+end
+
 function Gun.wantedIndex(item)
     local care = careOf(item)
-    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, care ~= nil and care.open == true, looksLoaded(item))
+    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, looksOpen(item, care), looksLoaded(item))
 end
 
 -- Returns the new picture's number when it changed.

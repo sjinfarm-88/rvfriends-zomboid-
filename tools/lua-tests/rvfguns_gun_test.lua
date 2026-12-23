@@ -281,6 +281,20 @@ fired(player, garand)
 check("and throws it out with the last case, bolt open", not garand.clip and thrown == "RVFGuns.Mag_ENBLOC_8" and garand.index % 2 == 1)
 player.square = squareBefore
 
+local thompson = newGun("RVFGuns.M1A1T")
+thompson.clip, thompson.ammo, thompson.chambered = true, 2, true
+fired(player, thompson)
+check("an open bolt gun is ready with its bolt back", thompson.index % 4 == 1)
+thompson.clip = false
+Gun.updateLook(thompson)
+check("and stays cocked without its magazine", thompson.index % 4 == 3)
+thompson.clip, thompson.ammo, thompson.chambered = true, 0, false
+fired(player, thompson)
+check("the bolt closes on the last round", thompson.index % 4 == 0)
+thompson.clip = false
+Gun.updateLook(thompson)
+check("and stays forward with the magazine out", thompson.index % 4 == 2)
+
 local sxs = newGun("Base.DoubleBarrelShotgun")
 function sxs:haveChamber() return false end
 sxs.ammo, sxs.index = 1, 0
