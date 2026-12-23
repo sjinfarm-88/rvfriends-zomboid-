@@ -35,6 +35,7 @@ public final class Road {
     public static void frameBegins() {
         if (stopped || GameServer.server) return;
         try {
+            Lua.keepKnown();
             Slick.end();
             frame++;
             steps = 0;

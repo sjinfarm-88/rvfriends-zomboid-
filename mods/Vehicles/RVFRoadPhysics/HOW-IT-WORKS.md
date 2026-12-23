@@ -29,6 +29,8 @@
 
 The driver's machine moves the car, as in the game. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.
 
+Joining a server starts the game's Lua anew, and our Java functions can be missing there afterwards. `Lua.keepKnown` looks once for each start and gives them back.
+
 ## Where the numbers come from
 
 - Grip on dry and wet road: brake tests of the Ford Ranger EV and Chevrolet S-10. Loose gravel holds a locked wheel better than a rolling one: NHTSA, nine vehicles.

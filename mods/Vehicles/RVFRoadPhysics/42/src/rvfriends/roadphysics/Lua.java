@@ -1,5 +1,6 @@
 package rvfriends.roadphysics;
 
+import java.lang.reflect.Method;
 import se.krka.kahlua.integration.annotations.LuaMethod;
 import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
@@ -10,6 +11,7 @@ import zombie.vehicles.BaseVehicle;
 /** Both directions between this code and the mod's Lua files, whose global table is RVFRoadPhysics. */
 public final class Lua {
     private static final String TABLE = "RVFRoadPhysics";
+    private static KahluaTable knownIn;
 
     /** Calls RVFRoadPhysics.<name>(vehicle). @return its answer, or null */
     static Object ask(String name, BaseVehicle vehicle) {
@@ -17,6 +19,18 @@ public final class Lua {
         if (function == null) return null;
         Object[] answer = LuaManager.caller.pcall(LuaManager.thread, function, vehicle);
         return answer.length > 1 && Boolean.TRUE.equals(answer[0]) ? answer[1] : null;
+    }
+
+    /** Joining a server can start Lua anew without the functions below. */
+    static void keepKnown() {
+        if (LuaManager.env == null || LuaManager.env == knownIn) return;
+        knownIn = LuaManager.env;
+        if (knownIn.rawget("RVFRoadPhysics_version") != null) return;
+        for (Method method : Lua.class.getMethods()) {
+            LuaMethod named = method.getAnnotation(LuaMethod.class);
+            if (named != null) LuaManager.exposer.exposeGlobalClassFunction(knownIn, Lua.class, method, named.name());
+        }
+        Road.say("Lua had lost our functions and has them again");
     }
 
     static boolean listens() {
@@ -102,7 +116,6 @@ public final class Lua {
         return t;
     }
 
-    /** Starts to roll a car that lies on its side or roof back onto its wheels. */
     @LuaMethod(name = "RVFRoadPhysics_raise", global = true)
     public static boolean raise(BaseVehicle vehicle, IsoPlayer by) {
         return vehicle != null && by != null && Road.raise(vehicle, by);

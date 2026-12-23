@@ -25,14 +25,30 @@ if PZAPI and PZAPI.ModOptions then
     Events.OnMainMenuEnter.Add(readOptions)
 end
 
+local MOST_TICKS = 300
+
 local function start()
+    if not RVFRoadPhysics_switch then return false end
     readOptions()
-    if not RVFRoadPhysics_switch then
-        print("[RVFRoadPhysics] the Java part is not loaded, so cars drive and crash as in the unmodded game. Approve RVFRoadPhysics in ZombieBuddy.")
-        return
-    end
     local vars = SandboxVars.RVFRoadPhysics or {}
     RVFRoadPhysics_switch(vars.Driving ~= false, vars.Crashes ~= false)
+    return true
 end
 
-Events.OnGameStart.Add(start)
+--- After joining a server the Java part gives Lua its functions a moment later
+local function startSoon()
+    if start() then return end
+    local ticks = 0
+    local function again()
+        ticks = ticks + 1
+        local started = start()
+        if not started and ticks < MOST_TICKS then return end
+        Events.OnTick.Remove(again)
+        if not started then
+            print("[RVFRoadPhysics] the Java part is not loaded, so cars drive and crash as in the unmodded game. Approve RVFRoadPhysics in ZombieBuddy.")
+        end
+    end
+    Events.OnTick.Add(again)
+end
+
+Events.OnGameStart.Add(startSoon)

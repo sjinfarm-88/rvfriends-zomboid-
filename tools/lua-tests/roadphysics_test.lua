@@ -156,14 +156,21 @@ local commands = {}
 function sendClientCommand(...) commands[#commands + 1] = { ... } end
 function getPlayer() return "me" end
 dofile(MOD .. "client/RVFRoadPhysics/Client.lua")
+Events.OnTick.Remove = function(gone)
+    for i, handler in ipairs(G.events.OnTick) do if handler == gone then table.remove(G.events.OnTick, i) return end end
+end
 G.fire("OnGameStart")
-G.same(G.logged("the Java part is not loaded"), 1, "without the Java part the log says what to do")
+G.fire("OnTick")
+G.same(G.logged("the Java part is not loaded"), 0, "the Java part may take a moment")
+for _ = 1, 400 do G.fire("OnTick") end
+G.check(G.logged("the Java part is not loaded") == 1 and #G.events.OnTick == 0, "without it the log says once what to do")
+G.fire("OnGameStart")
 function RVFRoadPhysics_setHelp(help) chosen = help end
 local switched
 function RVFRoadPhysics_switch(driving, crashes) switched = { driving, crashes } end
 SandboxVars.RVFRoadPhysics.Crashes = false
-G.fire("OnGameStart")
-G.check(chosen == 0.7 and switched[1] == true and switched[2] == false, "at the start Java gets the driving help and the world's two switches")
+G.fire("OnTick")
+G.check(chosen == 0.7 and switched[1] == true and switched[2] == false, "as soon as it is there, Java gets the driving help and the world's two switches")
 box.value = 3
 options.apply()
 G.same(chosen, 0, "changing the driving help takes effect at once")
