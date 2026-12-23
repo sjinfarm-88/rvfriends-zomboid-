@@ -127,13 +127,18 @@ function XP.progress(player, perk)
     return level, cur, need, clamp(cur / math.max(need, 1))
 end
 
-function XP.boostText(player, perk)
-    local parts = {}
+function XP.boosts(player, perk)
     local xp = player:getXp()
     local mult = num(function() return xp:getMultiplier(perk:getType()) end) or 0
-    if mult > 0 then parts[#parts + 1] = string.format("XP x%g", math.floor(mult * 100 + 0.5) / 100) end
     local boost = num(function() return xp:getPerkBoost(perk:getType()) end) or 0
-    if BOOST_RATE[boost] then parts[#parts + 1] = BOOST_RATE[boost] .. " from traits" end
+    return math.floor(mult * 100 + 0.5) / 100, BOOST_RATE[boost]
+end
+
+function XP.boostText(player, perk)
+    local parts = {}
+    local mult, rate = XP.boosts(player, perk)
+    if mult > 0 then parts[#parts + 1] = string.format("XP x%g", mult) end
+    if rate then parts[#parts + 1] = rate .. " from traits" end
     return table.concat(parts, "   ")
 end
 
