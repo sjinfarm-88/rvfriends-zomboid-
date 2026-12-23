@@ -2,6 +2,7 @@ if isClient() then return end
 require "RVFBody/Content"
 require "RVFBody/ElvenArms"
 require "RVFBody/Zombies"
+require "RVFBody/Animals"
 
 local B = RVFBody
 local S = {}
@@ -621,6 +622,27 @@ function S.markDead(character)
     S.save(user(character), rec)
 end
 
+local calmSaid = {}
+
+function S.animalMinute(p, rec)
+    local calm = B.animalCalm(rec)
+    if RVFBody_animalCalm then RVFBody_animalCalm(p, calm) end
+    if calmSaid[user(p)] ~= calm then
+        calmSaid[user(p)] = calm
+        if calm > 0 then S.log(p, "animals are calm nearby, strength " .. string.format("%.2f", calm)) end
+    end
+    if calm <= 0 or p:isRunning() or p:isSprinting() then return end
+    local animals = p:getCell():getAnimals()
+    for i = 0, animals:size() - 1 do
+        local a = animals:get(i)
+        if not a:isWild() and not a:isDead() and a:DistTo(p) <= B.CALM_TILES and math.abs(a:getZ() - p:getZ()) < 1 then
+            local stress, trust = B.farmMinute(calm, a:getStress(), a:getAcceptanceLevel(p))
+            a:changeStress(stress)
+            a:setDebugAcceptance(p, trust)
+        end
+    end
+end
+
 local function everyMinute()
     for _, p in ipairs(S.allPlayers()) do
         if p:isDead() then S.markDead(p) end
@@ -637,6 +659,7 @@ local function everyMinute()
         if not table.isempty(rec.slots) and bodyTick(p, rec, fx) then changed = true end
         if S.healthMinute(p, rec, fx) then changed = true end
         if changed or ended or rec.reverie then S.save(user(p), rec) end
+        S.animalMinute(p, rec)
     end
 end
 

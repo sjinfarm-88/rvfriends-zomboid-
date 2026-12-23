@@ -1,6 +1,7 @@
 require "ISUI/ISPanel"
 require "ISUI/ISCollapsableWindow"
 require "RVFBody_Client"
+require "RVFBody/Animals"
 require "RVFBody_Figure"
 
 local B = RVFBody
@@ -392,6 +393,10 @@ function RVFBodyPanel:heritageFacts(rec, h, g, x, y, w)
     local fx = h.atLevel(g.level, rec.branch)
     y = self:para(getText("UI_rvfbody_elfNow", pct((1 - fx.hungerMul) * 100), pct((1 - fx.panicMul) * 100)), x, y, w, COL.natural)
     y = self:para(getText("UI_rvfbody_born_" .. h.id), x, y, w, COL.dim)
+    local calm = B.animalCalm(rec)
+    if calm > 0 then
+        y = self:para(getText("UI_rvfbody_animalCalm", string.format("%.1f", B.wildCloser(calm))), x, y, w, COL.natural)
+    end
     if h.drawback then
         y = self:para(getText("UI_rvfbody_price", getText("UI_rvfbody_drawback_" .. h.drawback)), x, y, w, COL.bad)
     end

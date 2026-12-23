@@ -1,3 +1,11 @@
+2026.12.23.25  RVF Body 1.14.0: animals are calm near wood elves
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Farm animals within 10 tiles of a wood elf lose stress and learn to trust them sooner
+  - Deer, rabbits and other wild animals let a walking wood elf come 1.5 times closer at genetics level 1 and 2.2 times at level 10. Running or taking aim breaks the calm
+  - Beastfriends are the calmest: 3 times closer at level 10. Half-elves have a weaker calm, high and dark elves none
+  - The Body page shows how close wild animals let you come, and a new sandbox option sets the strength (0 turns it off)
+  - RVF Body's Java file changed and now also runs on the server, so the setup approves the new one for ZombieBuddy
+
 2026.12.23.24  RVF Body 1.13.0: a new elven cloak
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The elven cloak is made anew: a heavy draped cape that hangs from a jewelled leaf clasp on each shoulder, with a gold chain across the chest and the lily in a laurel wreath on its back

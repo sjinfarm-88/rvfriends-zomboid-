@@ -10,7 +10,7 @@ function require(name)
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
         ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
-        ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua" }
+        ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["RVFBody/Animals"] = "shared/RVFBody/Animals.lua" }
     if not map[name] then error("no module " .. name) end
     local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
     loaded[name] = r
@@ -47,6 +47,7 @@ function addXpMultiplier(p, perk, mul) multipliers[perk] = mul end
 local daylight = 0.9
 function getClimateManager() return { getDayLightStrength = function() return daylight end } end
 local zombieAt = nil
+herd = {}
 function getCell() return { getGridSquare = function(_, x, y) return { getMovingObjects = function()
     local l = (zombieAt and zombieAt[1] == x and zombieAt[2] == y) and { "zombie" } or {}
     return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end } end
@@ -122,6 +123,9 @@ local function makePlayer(nameStr, traits)
     function p:getX() return self.x end
     function p:getY() return self.y end
     function p:getZ() return 0 end
+    function p:isRunning() return p.running == true end
+    function p:isSprinting() return false end
+    function p:getCell() return { getAnimals = function() return { size = function() return #herd end, get = function(_, i) return herd[i + 1] end } end } end
     function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
         getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end,
         remove = function(_, it) for i, x in ipairs(w) do if x == it then table.remove(w, i) return end end end } end
@@ -257,6 +261,51 @@ cur = W
 W.worn = { armour("Base", 80), armour("Base", 80), armour("Base", 10), armour("RVFBody", 80) }
 fire("EveryOneMinute")
 check(math.abs(W.stats.UNHAPPINESS - 0.3) < 1e-9 and math.abs(W.stats.ENDURANCE - 0.398) < 1e-9, "Iron-sick: two heavy metal pieces, light and elven ones ignored")
+
+do
+    local function animal(tiles, wild)
+        local a = { stress = 80, trust = 10 }
+        function a:isWild() return wild == true end
+        function a:isDead() return false end
+        function a:DistTo() return tiles end
+        function a:getZ() return 0 end
+        function a:getStress() return a.stress end
+        function a:changeStress(by) a.stress = math.max(0, a.stress + by) end
+        function a:getAcceptanceLevel() return a.trust end
+        function a:setDebugAcceptance(_, v) a.trust = v end
+        return a
+    end
+    local calmTold = {}
+    function RVFBody_animalCalm(p, calm) calmTold[p] = calm end
+    local cow, farCow, deer = animal(5), animal(14), animal(5, true)
+    herd = { cow, farCow, deer }
+    W.worn = {}
+    local wrec = B.Server.record(W)
+    wrec.genes.level = 1
+    fire("EveryOneMinute")
+    check(cow.stress < 80 and cow.trust > 10, "a farm animal near a wood elf loses stress and gains trust")
+    check(farCow.stress == 80 and farCow.trust == 10 and deer.stress == 80, "animals beyond 10 tiles and wild ones keep theirs")
+    check(math.abs(calmTold[W] - 0.24) < 1e-9, "the Java part hears how calm a level 1 wood elf is")
+    local slow = 80 - cow.stress
+    wrec.genes.level, wrec.branch = 10, "beastfriend"
+    cow.stress, cow.trust = 80, 10
+    fire("EveryOneMinute")
+    check(calmTold[W] == 1 and 80 - cow.stress > 4 * slow, "a level 10 Beastfriend is the calmest of all")
+    for _ = 1, 3000 do fire("EveryOneMinute") end
+    check(cow.stress == 0 and math.abs(cow.trust - 90) < 1e-6, "being near takes trust to 90 at most; the rest needs care")
+    cow.stress, W.running = 80, true
+    fire("EveryOneMinute")
+    check(cow.stress == 80, "a running elf calms nobody")
+    W.running = nil
+    SandboxVars.RVFBody.AnimalCalm = 0
+    fire("EveryOneMinute")
+    check(cow.stress == 80 and calmTold[W] == 0, "the sandbox can switch it off")
+    SandboxVars.RVFBody.AnimalCalm = nil
+    wrec.genes.level, wrec.branch = 1, nil
+    check(math.abs(B.wildCloser(1) - 3) < 1e-9 and B.animalCalm({ heritage = "halfelf", genes = { level = 5 } }) < B.animalCalm({ heritage = "woodelf", genes = { level = 5 } })
+        and B.animalCalm({ heritage = "highelf", genes = { level = 10 } }) == 0, "half-elves calm animals less than wood elves, high elves not at all")
+    herd = {}
+end
 
 local HE = makePlayer("hale", { "rvfbody:halfelf" })
 cur = HE

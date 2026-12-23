@@ -22,6 +22,8 @@
   "Sandbox_RVFBody_Blackouts_tooltip": "With very low blood or after a huge hit, you black out: you fall and can't move while the screen goes dark.",
   "Sandbox_RVFBody_BlackoutSeconds": "Blackout length (seconds)",
   "Sandbox_RVFBody_BlackoutSeconds_tooltip": "How long a blackout lasts, in real seconds.",
+  "Sandbox_RVFBody_AnimalCalm": "Elves calm animals",
+  "Sandbox_RVFBody_AnimalCalm_tooltip": "How strongly wood elves and half-elves calm animals: farm animals near them lose stress and trust them sooner, and wild animals let them come closer. It grows with their genetics level and is strongest on the Beastfriend path. 0 turns it off.",
   "Sandbox_RVFBody_BladeLight": "Elven blades warn of zombies",
   "Sandbox_RVFBody_BladeLight_tooltip": "An elven blade of Fine grade or better, held in the hand, fills with light from the guard to the tip as zombies come near. The light also lets them see you more easily; sheathe the blade to put it out.",
   "Sandbox_RVFBody_BladeRange": "Blade warning distance (tiles)",
