@@ -1,3 +1,11 @@
+2026.12.23.27  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list
+  - Screen layout: the first page of the HUD settings (the gear on the minimap, moodles or XP) has "Corners". It puts the body and its warnings bottom left, the map bottom right and the PDA card top left, and a status ring only shows when it passes its warning level (bleeding always shows). "Put every old place back" undoes all of it. It is off until you choose it
+  - Health has a Food page: weight, calories, carbohydrates, fat and protein, and whether you are gaining or losing weight
+  - Other mods' rings and cards no longer shine through the open Interface screens
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: with the Show Wall Health mod on, the radial at a door said "Check Status" in the middle and "Door: Open Door" on the slice. It now says "Door" and "Open Door"

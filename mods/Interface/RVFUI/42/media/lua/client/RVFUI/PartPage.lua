@@ -18,6 +18,7 @@ UI.PartPage = PartPage
 local READ_MS = 500
 local DETAIL_LINES = 7
 local WRAP_CACHE = 400
+local TWO_COLUMNS = 760
 
 function PartPage.wrap(text, width, font)
     local lines, line = {}, ""
@@ -236,6 +237,18 @@ function Panel:drawBody(y, bodyH)
     self:drawDetails(overFigure or self.rowOver or state.part, lx, y + listH + 6, lw, detailsH)
 end
 
+function Panel:drawColumns(y, bodyH)
+    local page, d = self.page, self.data
+    local lines, stores = page.lines(d), page.stores(d)
+    if self.width < TWO_COLUMNS * Theme.scale() then
+        for _, line in ipairs(stores) do lines[#lines + 1] = line end
+        return self:drawLines(lines, 0, y, self.width, bodyH)
+    end
+    local w = math.floor((self.width - 8) / 2)
+    self:drawLines(stores, w + 8, y, w, bodyH)
+    self:drawLines(lines, 0, y, w, bodyH)
+end
+
 function Panel:render()
     self.hits = {}
     self.fontH = Theme.fontHeight()
@@ -248,7 +261,7 @@ function Panel:render()
         Theme.text(self, failed and "This page stopped after an error (see the console)" or "Reading...", 8, y + 8, failed and C.warn or C.faint)
         return
     end
-    UI.guard(drawing, self.drawBody, self, y, self.height - y - footerH)
+    UI.guard(drawing, page.stores and self.drawColumns or self.drawBody, self, y, self.height - y - footerH)
     Theme.hint(self, page.hint or "", 0, self.height - footerH + 4, self.width)
 end
 

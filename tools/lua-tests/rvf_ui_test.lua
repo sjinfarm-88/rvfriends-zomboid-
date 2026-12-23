@@ -1721,4 +1721,54 @@ do
     RVFUI.log = realLog
 end
 
+do
+    require "RVFUI/Inventory"
+    local Inv = RVFUI.Inventory
+    Inv.install()
+    G.same(tostring(Inv.installed) .. " " .. tostring(Inv.active()), "nil false", "without Interface the inventory leaves everything alone")
+    local kept = Inv.decode(Inv.encode({ layout = "plain", view = "rows", proximity = true }))
+    G.same(kept.layout .. " " .. kept.view .. " " .. tostring(kept.proximity), "plain rows true", "the inventory settings survive saving")
+    local odd = Inv.decode({ "layout=other", "view=9" })
+    G.same(odd.layout .. " " .. odd.view .. " " .. tostring(odd.proximity), "new tiles false", "and a broken file gives the standard ones")
+
+    local rows = { { kind = "header" } }
+    for i = 1, 7 do rows[#rows + 1] = { kind = "item" } end
+    rows[#rows + 1] = { kind = "header" }
+    rows[#rows + 1] = { kind = "item" }
+    local function placed(view)
+        Inv.settings.view = view
+        local list = { w = 700, rows = rows }
+        Inv.rects(list)
+        local clash
+        for i, a in ipairs(list.rects) do
+            if a.x < 0 or a.x + a.w > list.w or a.y + a.h > list.content then clash = "outside " .. i end
+            for j = i + 1, #list.rects do
+                local b = list.rects[j]
+                if a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h then clash = i .. " over " .. j end
+            end
+        end
+        return tostring(clash) .. " " .. #list.rects .. " " .. tostring(list.rects[2].y == list.rects[3].y)
+    end
+    G.same(placed("tiles"), "nil 10 true", "tiles stand side by side, none over another or outside the list")
+    G.same(placed("rows"), "nil 10 false", "the compact list has one item per line")
+    Inv.settings.view = "tiles"
+
+    local cells = {}
+    for _, id in ipairs({ "head", "face", "outer", "back", "belt", "feet", "tail", "wings" }) do cells[#cells + 1] = { kind = "wear", slot = id } end
+    cells[#cells + 1] = { kind = "hand", hand = "primary" }
+    cells[#cells + 1] = { kind = "hand", hand = "secondary" }
+    for i = 1, 9 do cells[#cells + 1] = { kind = "attach" } end
+    local panel = { x = 20, y = 60, w = 560, h = 900, cells = cells }
+    Inv.placeSlots(panel)
+    local bad
+    for i, a in ipairs(cells) do
+        if not a.x or a.x < panel.x or a.x + a.w > panel.x + panel.w or a.y + a.h > panel.y + panel.h then bad = "cell " .. i .. " outside" end
+        for j = i + 1, #cells do
+            local b = cells[j]
+            if a.x and b.x and a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h then bad = i .. " over " .. j end
+        end
+    end
+    G.same(tostring(bad), "nil", "every slot has its own place inside the panel, also slots other mods add")
+end
+
 G.finish()
