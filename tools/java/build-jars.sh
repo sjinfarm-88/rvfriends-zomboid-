@@ -20,7 +20,7 @@ mods="$*"
 failed=0
 for mod in $mods; do
     src="$(ls -d mods/*/"$mod"/42/src)"
-    jar="$(find "${src%/src}/media/java" -name '*.jar')"
+    jar="$(find "${src%/src}/media" -name '*.jar')"
     out="$WORK/$mod"
     mkdir -p "$out/classes"
     find "$src" -name '*.java' | sort > "$out/files"

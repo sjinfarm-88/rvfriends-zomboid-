@@ -1,0 +1,2 @@
+1.0.0
+First version: walls, window frames and door frames of all nine kinds a player can build, inside and outside.

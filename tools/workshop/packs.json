@@ -71,11 +71,11 @@
     },
     {
       "id": "homestead", "title": "RVF Homestead", "tags": ["Build 42", "building", "Models", "Multiplayer"],
-      "mods": ["RVFRoofEaves", "RVFBarricades"],
+      "mods": ["RVFWalls", "RVFRoofEaves", "RVFBarricades"],
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D", "ViewpointRoofs": "only for RVF Roof Eaves"},
       "lead": "Bases that look solid from every side.",
-      "features": ["Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
-      "todo": ["give the barricades the high-detail pass", "add our own 3D walls"]
+      "features": ["Walls, window frames and door frames as real 3D models: notched logs, weatherboards, stone, brick and metal, with paint and wallpaper", "Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
+      "todo": ["give the barricades the high-detail pass"]
     },
     {
       "id": "relief", "title": "RVF Relief", "tags": ["Build 42", "Framework", "Textures", "Models"],

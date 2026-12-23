@@ -41,6 +41,13 @@ for _, info in ipairs(output("ls mods/*/*/42/mod.info")) do
 end
 G.check(withJar > 0, withJar .. " of our mods carry a jar")
 
+for _, addon in ipairs(output("ls mods/*/*/42/media/viewpoint/addons/*/addon.properties")) do
+    local info = addon:match("^(.+/42)/") .. "/mod.info"
+    local inInfo, inAddon = versionInInfo(read(info)), ("\n" .. read(addon)):match("\nversion=(%S+)")
+    G.check(inInfo ~= nil and inInfo == inAddon,
+        addon .. " is version " .. tostring(inAddon) .. " for Viewpoint and " .. tostring(inInfo) .. " in the mod.info")
+end
+
 local pinned = {}
 local pins = 0
 for path, hash in read("tools/check.ps1"):gmatch("'([^'\r\n]+%.jar)' = '(%x+)'") do

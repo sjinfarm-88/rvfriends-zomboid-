@@ -20,6 +20,19 @@
       ]
     },
     {
+      "id": "Building",
+      "title": "Building",
+      "about": "The bases you build, seen in Viewpoint.",
+      "mods": [
+        {
+          "id": "RVFWalls",
+          "name": "RVF Walls",
+          "version": "1.0.0",
+          "what": "Real 3D walls, window frames and door frames for player-built bases, with paint and wallpaper"
+        }
+      ]
+    },
+    {
       "id": "Careers",
       "title": "Careers and missions",
       "about": "Ways to start and things to do.",
