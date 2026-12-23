@@ -37,7 +37,7 @@ public final class Fallen {
             visual.setForceModel(model);
             heights.put(visual, Integer.parseInt(mark.group(2)) / 100f);
         }
-        if (model == null ? Bodies.isKnown(body) : !Bodies.complete(model, visual)) drawnTooEarly.add(dead);
+        if (model == null ? Bodies.isKnown(body) : !Bodies.complete(model, dead.getWornItems(), visual)) drawnTooEarly.add(dead);
     }
 
     private static Matcher markOn(HumanVisual visual) {
@@ -72,8 +72,8 @@ public final class Fallen {
         HumanVisual visual = dead.getHumanVisual();
         Matcher mark = visual == null ? null : markOn(visual);
         if (mark == null) return true;
-        Model model = Bodies.readyModel(mark.group(1));
-        return model != null && Bodies.complete(model, visual);
+        Model model = Bodies.modelFor(mark.group(1), dead.getWornItems(), dead.isFemale(), visual);
+        return model != null && Bodies.complete(model, dead.getWornItems(), visual);
     }
 
     public static void stretch(AnimatedModel model, BaseVisual looks) {

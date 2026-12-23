@@ -29,6 +29,8 @@ public final class Garments {
     static final float BOX_MARGIN = 0.15f;
     static final double MAX_CONDITION = 1e4;
     static final String HEAD = "Bip01_Head";
+    /** Set beside the hidden parts, which use the low 16 bits, and Hair.HAIR: made for this body, so it is not fitted. */
+    static final int AS_MADE = 1 << 17;
     static final float WHOLE = 0.99f;
     private static final Set<String> SHOULDERS = Set.of(HEAD, "Bip01_Neck", "Bip01_Spine1", "Bip01_L_Clavicle", "Bip01_R_Clavicle", "Bip01_L_UpperArm", "Bip01_R_UpperArm");
     private static final Pattern LEG = Pattern.compile("Bip01_R_(Thigh|Calf|Foot|Toe).*");
@@ -71,6 +73,13 @@ public final class Garments {
         if (meshName == null || !fileHookLive || file == null || !file.isFile()) return null;
         canonical.putIfAbsent(body.toLowerCase(Locale.ROOT), body);
         return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + change.text);
+    }
+
+    /** A body that ends where a limb is replaced, with or without another change. */
+    static String tagCut(String meshName, String body, Change change, String cuts) {
+        if (meshName == null || !fileHookLive) return null;
+        canonical.putIfAbsent(body.toLowerCase(Locale.ROOT), body);
+        return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + (change == null ? "" : change.text) + cuts);
     }
 
     /** The mesh with nothing to see in it. */
@@ -142,12 +151,19 @@ public final class Garments {
         final int hidden;
         final String bone;
         final Change change;
+        final String cuts;
 
-        Tag(String body, int hidden, String bone, Change change) {
+        Tag(String body, int hidden, String bone, Change change, String cuts) {
             this.body = body;
             this.hidden = hidden;
             this.bone = bone;
             this.change = change;
+            this.cuts = cuts;
+        }
+
+        /** Changed as the tag says, not fitted. */
+        boolean ownMesh() {
+            return change != null || !cuts.equals(Cuts.NONE);
         }
     }
 
@@ -156,8 +172,12 @@ public final class Garments {
         if (at < 0) return null;
         int end = path.indexOf('|', at);
         String s = path.substring(at + TAG.length(), end < 0 ? path.length() : end);
-        String bone = null;
-        int hidden = 0;
+        String bone = null, cuts = Cuts.NONE;
+        int hidden = 0, c = s.indexOf(Cuts.TAG);
+        if (c >= 0) {
+            cuts = s.substring(c);
+            s = s.substring(0, c);
+        }
         int b = s.indexOf('@');
         if (b >= 0) {
             bone = s.substring(b + 1);
@@ -169,15 +189,15 @@ public final class Garments {
             s = s.substring(0, h);
         }
         Change change = null;
-        for (Change c : Change.values()) if (s.endsWith(c.text)) change = c;
+        for (Change known : Change.values()) if (s.endsWith(known.text)) change = known;
         if (change != null) s = s.substring(0, s.length() - change.text.length());
-        return s.isEmpty() ? null : new Tag(s, hidden, bone, change);
+        return s.isEmpty() ? null : new Tag(s, hidden, bone, change, cuts);
     }
 
     /** True for clothes that are fitted to one of our bodies while they load. */
     static boolean fits(String path) {
         Tag tag = parse(path);
-        return tag != null && tag.change == null && tag.bone == null;
+        return tag != null && !tag.ownMesh() && tag.bone == null;
     }
 
     static final class Result {
@@ -248,14 +268,14 @@ public final class Garments {
             direct[v] = ok[v] && all;
         }
         Result r = new Result();
+        if ((hidden & AS_MADE) != 0) {
+            r.onOurBody = onBody(body, raw, blend, ok, r);
+            r.positions = r.onOurBody == null ? null : raw;
+            return r;
+        }
         if (onlyOnTheHead(body, ok, profile)) return fitHard(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
         float[] p = onBody(body, raw, blend, ok, r);
         if (p == null) return r;
-        if ((hidden & Hair.OWN) != 0) {
-            r.onOurBody = p;
-            r.positions = raw;
-            return r;
-        }
         boolean hair = (hidden & Hair.HAIR) != 0;
         float[] g = follow(body, p, ok, profile, !hair, deadline);
         if (g == null) return Result.skip(TOO_SLOW);

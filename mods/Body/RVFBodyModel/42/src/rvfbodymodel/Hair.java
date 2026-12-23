@@ -11,7 +11,6 @@ import zombie.core.skinnedmodel.visual.HumanVisual;
 /** Long hair rides on the skull, falls straight below it at its own length and keeps its own bones; with our skin's it spread over the arms like a cape. */
 final class Hair {
     static final int HAIR = 1 << 16;
-    static final int OWN = 1 << 17;
 
     private static final float SKULL_ENDS_ABOVE_JOINT = 0.03f;
 

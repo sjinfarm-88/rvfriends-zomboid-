@@ -59,6 +59,18 @@ final class SkirtPanels {
         }).orElse(null);
     }
 
+    /** Which of these points of the body, in the bind pose, are on a sheet. */
+    static boolean[] on(String body, float[] p) {
+        boolean[] out = new boolean[p.length / 3];
+        SkirtPanels panels = of(body);
+        if (panels == null) return out;
+        PointGrid sheets = new PointGrid(panels.place, 3, CELL);
+        int[] idx = new int[1];
+        float[] dist = new float[1];
+        for (int v = 0; v < out.length; v++) out[v] = sheets.nearest(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], 1, 2 / PER_UNIT, idx, dist) > 0;
+        return out;
+    }
+
     /** Called while a garment loads. mesh: its path with our tag; p: its points on our body in the bind pose. */
     static void remember(String mesh, String body, float[] p, int[] elements) {
         SkirtPanels panels = of(body);
