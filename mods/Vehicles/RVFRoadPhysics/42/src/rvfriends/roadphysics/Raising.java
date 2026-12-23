@@ -5,9 +5,6 @@ import java.util.List;
 import org.joml.Vector3f;
 import zombie.characters.IsoPlayer;
 import zombie.core.physics.Bullet;
-import zombie.network.GameClient;
-import zombie.network.PacketTypes;
-import zombie.network.packets.INetworkPacket;
 import zombie.vehicles.BaseVehicle;
 
 /** Rolled cars that people here are putting back on their wheels. */
@@ -23,13 +20,9 @@ final class Raising {
         heave = new Heave(vehicle.getFudgedMass(), vehicle.getScript().getExtents().x, vehicle.getX() - by.getX(), vehicle.getY() - by.getY());
     }
 
-    /** On a server this machine first takes the car over, as the game does when a player bumps into a parked one. */
     static boolean begin(BaseVehicle vehicle, IsoPlayer by) {
         if (vehicle.getController() == null || vehicle.getDriver() != null || has(vehicle)) return false;
-        if (GameClient.client) {
-            INetworkPacket.send(PacketTypes.PacketType.VehicleCollide, vehicle, by, true);
-            vehicle.authorizationClientCollide(by);
-        }
+        Road.takeOver(vehicle, by);
         vehicle.setPhysicsActive(true);
         GOING.add(new Raising(vehicle, by));
         return true;

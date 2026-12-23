@@ -250,6 +250,8 @@ end
 
 ISBaseTimedAction = { derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end, perform = function() end,
     new = function(self, character) return setmetatable({ character = character }, { __index = self }) end }
+function RVFRoadPhysics_near() return {} end
+dofile(MOD .. "shared/RVFRoadPhysics/Winch.lua")
 dofile(MOD .. "shared/RVFRoadPhysics/Upright.lua")
 dofile(MOD .. "shared/TimedActions/RVFRightVehicle.lua")
 local Upright = R.Upright
@@ -290,7 +292,6 @@ G.check(Upright.check("rope", roped, lying, { carThatIs(1, "Base.PickUpTruck", 9
 
 local raised, sounds, told = nil, 0, nil
 function RVFRoadPhysics_raise(vehicle, by) raised = { vehicle, by } return true end
-function RVFRoadPhysics_near() return {} end
 function RVFRoadPhysics_spots() return { 1, 2, 0 } end
 function addSound() sounds = sounds + 1 end
 HaloTextHelper = { addText = function(_, text) told = text end }
@@ -347,5 +348,163 @@ local context = contextMenu()
 ISVehicleMenu.FillMenuOutsideVehicle(0, context, lying, false)
 local ways = context.options[1].sub.options
 G.check(#ways == 3 and ways[1].notAvailable and not ways[2].notAvailable and ways[2].toolTip.description:find("Car jack", 1, true), "the right-click menu has the same three with their needs")
+
+-- The winch
+local function vec(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end
+Vector3f = { new = function() return {} end }
+local ids = {}
+local function winchCar(id, x, y, winch)
+    local it = carThatIs(1, "Base.PickUpTruck", 1600, false)
+    it.at = { x, y }
+    it.shown, it.charge, it.sounds = {}, 0.5, {}
+    function it:getId() return id end
+    function it:getX() return self.at[1] end
+    function it:getY() return self.at[2] end
+    function it:getScript() return { getExtents = function() return vec(1.8, 1.5, 5) end, getCenterOfMassOffset = function() return vec(0, 0.3, 0) end } end
+    function it:getWorldPos(lx, _, lz) return vec(self.at[1] + lx, self.at[2] + lz, 0) end
+    function it:getBatteryCharge() return self.charge end
+    function it:getBattery()
+        return { getInventoryItem = function() return { getCurrentUsesFloat = function() return it.charge end, setUsedDelta = function(_, left) it.charge = left end } end }
+    end
+    function it:transmitPartUsedDelta() self.batterySent = true end
+    function it:getEmitter()
+        return { playSound = function(_, name) it.sounds[name] = true return 1 end, stopSoundByName = function(_, name) it.sounds[name] = nil end }
+    end
+    if winch then
+        it.parts.RVFFront = { condition = 80, getCondition = function(self) return self.condition end, setModelVisible = function(_, name, there) it.shown[name] = there end }
+    end
+    ids[id] = it
+    return it
+end
+local function winchPlayer(x, y)
+    local it = person(x, 3)
+    it.y, it.number = y, 0
+    function it:getY() return self.y end
+    function it:getPlayerNum() return self.number end
+    function it:isLocalPlayer() return true end
+    function it:isRunning() return self.runs == true end
+    function it:isSprinting() return false end
+    return it
+end
+RVFVehicles = { fitted = function(vehicle, slot) return slot == "RVFFront" and vehicle.parts.RVFFront and { winch = 3600, line = 30 } or nil end }
+local ranger, wreck = winchCar(21, 100, 100, true), winchCar(22, 100, 120)
+local puller = winchPlayer(100, 104)
+local sight, clock, java, now = "Clear", 1000, {}, nil
+function getVehicleById(id) return ids[id] end
+function getSpecificPlayer() return puller end
+function getCell() return {} end
+function getTimestampMs() return clock end
+function RVFRoadPhysics_near() return { ranger, wreck } end
+function RVFRoadPhysics_winch(truck, state) java[truck:getId()] = state return state ~= nil end
+function RVFRoadPhysics_winchNow(truck) return java[truck:getId()] and now end
+LosUtil = { lineClear = function() return sight end }
+HaloTextHelper.addBadText = function(_, text) told = text end
+ISBaseTimedAction.setActionAnim = function() end
+local gone, heard = {}, {}
+function addSound(_, _, _, _, radius) heard[#heard + 1] = radius end
+function sendClientCommand(player, module, command, args)
+    gone[#gone + 1] = command
+    G.fire("OnClientCommand", module, command, player, args)
+end
+dofile(MOD .. "server/RVFRoadPhysics/Winches.lua")
+dofile(MOD .. "shared/TimedActions/RVFWinchHook.lua")
+dofile(MOD .. "client/RVFRoadPhysics/Ropes.lua")
+local Winch, Ropes, Winches = R.Winch, R.Ropes, R.Winches
+
+G.check(Winch.of(ranger) and not Winch.of(wreck), "only a truck with the winch bumper has a winch")
+local target = Winch.toVehicle(wreck, ranger)
+G.check(target.front == false and target.y == 117.5, "the hook goes to the end that is closer to the truck")
+G.same(Winch.whyNot(ranger, target, puller), nil, "a wreck 15 squares ahead can be pulled")
+wreck.at[2] = 140
+G.same(Winch.whyNot(ranger, Winch.toVehicle(wreck, ranger), puller), "The rope is 30 squares long, this is 35 away", "one too far off can't")
+wreck.at[2] = 120
+sight = "Blocked"
+G.same(Winch.whyNot(ranger, target, puller), "Something is in the way of the rope", "nor one behind a wall")
+sight = "Clear"
+ranger.charge = 0
+G.same(Winch.whyNot(ranger, target, puller), "The battery of the winch truck is flat", "nor with a flat battery")
+ranger.charge = 0.5
+ranger.parts.RVFFront.condition = 0
+G.same(Winch.whyNot(ranger, target, puller), "The winch is broken", "nor with a broken bumper")
+ranger.parts.RVFFront.condition = 80
+local function tree(size) return { class = "IsoTree", getSize = function() return size end, getSquare = function() return { getX = function() return 110 end, getY = function() return 110 end, getZ = function() return 0 end } end } end
+G.check(Winch.whyNot(ranger, Winch.toTree(tree(2)), puller) and not Winch.whyNot(ranger, Winch.toTree(tree(4)), puller), "a grown tree holds a truck, a sapling doesn't")
+
+ISToolTip.new = function() return { initialise = function() end, setVisible = function() end, setName = function() end } end
+ISVehicleMenu.getVehicleDisplayName = function() return "Ford Ranger" end
+ISVehicleMenu.showRadialMenu = function() menu.slices = {} menu:addSlice("Lights") end
+ISVehicleMenu.onExit = function() queue = { "exit" } end
+dofile(MOD .. "client/RVFRoadPhysics/WinchMenu.lua")
+ISPathFindAction.pathToNearest = function(_, _, spots) spots.setOnFail = function(self, what, who) self.fails = function() what(who) end end return spots end
+local function rightClickOn(vehicle)
+    local it = contextMenu()
+    ISVehicleMenu.FillMenuOutsideVehicle(0, it, vehicle, false)
+    return it.options
+end
+local function choose(option) option.action(option.args[1], option.args[2], option.args[3], option.args[4]) end
+
+local options = rightClickOn(wreck)
+G.check(#options == 1 and options[1].name == "Winch it to the Ford Ranger" and not options[1].notAvailable, "right-clicking the wreck offers the Ranger's winch")
+G.same(#rightClickOn(ranger), 0, "the Ranger doesn't offer to pull itself")
+choose(options[1])
+G.check(#queue == 4 and queue[2].job == "take" and queue[4].job == "tie" and queue[4].load == wreck and #queue[1] == 9, "the character walks to the truck, takes the hook, walks to the wreck and ties it")
+
+queue[3].fails()
+G.same(told, "There is no way to get there", "a wreck that can't be reached is said so")
+G.check(queue[2]:isValid(), "beside the bumper the hook can be taken")
+G.check(queue[2]:complete() and java[21].carrier == puller and ranger.shown.Hook == false, "then it is in the character's hand and no longer on the bumper")
+G.check(not queue[2]:complete(), "nobody else can take it now")
+G.check(not queue[4]:isValid(), "from here it can't be tied to the wreck")
+puller.y = 116.5
+G.check(queue[4]:isValid() and queue[4]:complete() and java[21].load == wreck and java[21].carrier == nil and java[21].front == false, "at the wreck it can, and the rope goes to its tail")
+
+options = rightClickOn(wreck)
+G.check(#options == 2 and options[1].name == "Reel in" and options[2].name == "Take the hook off", "now the wreck offers to reel in or take the hook off")
+choose(options[1])
+G.check(java[21].reels and java[21].by == puller and ranger.sounds.RVFWinchReel, "reeling in starts the pull and the whine")
+now = { still = 0, home = false, ampSeconds = 2160 }
+clock = 2000
+G.fire("OnTick")
+G.check(math.abs(ranger.charge - 0.49) < 1e-6 and ranger.batterySent and heard[#heard] == 20, "it takes a hundredth of the battery for each 0.6 amp-hours, and zombies hear it")
+ISVehicleMenu.showRadialMenu(setmetatable({ getVehicle = function() return ranger end }, { __index = puller }))
+G.check(menu.slices[2].text == "Stop the winch", "the driver can stop it from the seat")
+now = { still = 5, home = false, ampSeconds = 0 }
+clock = 3000
+G.fire("OnTick")
+G.check(not java[21].reels and told == "It won't move any further" and not ranger.sounds.RVFWinchReel, "a load that doesn't come stops the winch by itself")
+choose(rightClickOn(wreck)[1])
+now = { still = 0, home = true, ampSeconds = 0 }
+clock = 4000
+told = nil
+G.fire("OnTick")
+G.check(not java[21].reels and told == nil, "and so does one that has arrived at the bumper")
+choose(rightClickOn(wreck)[1])
+ranger.charge = 1e-9
+now = { still = 0, home = false, ampSeconds = 500 }
+clock = 5000
+G.fire("OnTick")
+G.check(ranger.charge == 0 and not java[21].reels and told == "The battery of the winch truck is flat", "a battery that runs flat ends the pull")
+ranger.charge = 0.5
+
+choose(rightClickOn(wreck)[2])
+G.check(#queue == 2 and queue[2].job == "free" and queue[2]:complete() and java[21] == nil and ranger.shown.Hook == true, "taking the hook off brings it home to the bumper")
+Winches.take(puller, ranger)
+puller.runs = true
+clock = 6000
+G.fire("OnTick")
+G.check(java[21] == nil and told == "The hook is back at the truck", "whoever runs lets go of the hook")
+puller.runs = false
+Winches.take(puller, ranger)
+Winches.tie(puller, ranger, target)
+wreck.at[2] = 160
+G.fire("EveryOneMinute")
+G.check(java[21] == nil and told == "The rope ran out and the hook came off", "a rope pulled out to its end comes off")
+wreck.at[2] = 120
+
+local context2 = contextMenu()
+G.fire("OnFillWorldObjectContextMenu", 0, context2, { tree(5) }, false)
+G.same(context2.options[1] and context2.options[1].name, "Winch the Ford Ranger to this tree", "a tree offers to pull the truck itself")
+wreck.up = -1
+G.check(Upright.check("rope", roped, wreck, {}), "a truck with a winch pulls a rolled car over without a second engine or a rope")
 
 G.finish()

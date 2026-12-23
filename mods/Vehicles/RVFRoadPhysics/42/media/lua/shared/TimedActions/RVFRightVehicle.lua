@@ -31,7 +31,8 @@ end
 --- Runs on the player's machine, which then rolls the car over for everyone. Helpers may have walked away meanwhile.
 function RVFRightVehicle:perform()
     ISBaseTimedAction.perform(self)
-    local ready, needs = Upright.check(self.way, self.character, self.vehicle, RVFRoadPhysics_near(self.vehicle, Upright.ROPE_REACH))
+    local near = RVFRoadPhysics_near(self.vehicle:getX(), self.vehicle:getY(), Upright.ROPE_REACH)
+    local ready, needs = Upright.check(self.way, self.character, self.vehicle, near)
     if not ready then
         HaloTextHelper.addText(self.character, "Needs: " .. Upright.missing(needs))
         return

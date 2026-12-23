@@ -1,0 +1,4 @@
+module Base
+{
+    sound RVFWinchReel { category = Vehicle, loop = true, is3D = true, clip { file = media/sound/rvfroadphysics_winch.ogg, distanceMin = 3, distanceMax = 30, volume = 0.6, } }
+}

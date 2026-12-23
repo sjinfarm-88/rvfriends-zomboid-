@@ -21,7 +21,7 @@ function Menu.applies(vehicle)
 end
 
 function Menu.addSlices(menu, player, vehicle)
-    local near = RVFRoadPhysics_near(vehicle, Upright.ROPE_REACH)
+    local near = RVFRoadPhysics_near(vehicle:getX(), vehicle:getY(), Upright.ROPE_REACH)
     for _, way in ipairs(Upright.WAYS) do
         local ready, needs = Upright.check(way, player, vehicle, near)
         local picture = getTexture(PICTURES[way])
@@ -45,7 +45,7 @@ local function tooltip(way, needs)
 end
 
 function Menu.fill(context, player, vehicle)
-    local near = RVFRoadPhysics_near(vehicle, Upright.ROPE_REACH)
+    local near = RVFRoadPhysics_near(vehicle:getX(), vehicle:getY(), Upright.ROPE_REACH)
     local ways = ISContextMenu:getNew(context)
     context:addSubMenu(context:addOption(TITLE), ways)
     for _, way in ipairs(Upright.WAYS) do

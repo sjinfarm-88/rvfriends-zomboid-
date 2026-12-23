@@ -14,6 +14,7 @@ final class Motion {
     final float[] spring = new float[4];
     float x;
     float y;
+    float height;
     float vx;
     float vUp;
     float vy;
@@ -27,6 +28,7 @@ final class Motion {
         }
         x = TOLD[0];
         y = TOLD[1];
+        height = TOLD[2];
         turn.set(TOLD[3], TOLD[4], TOLD[5], TOLD[6]);
         vx = TOLD[7];
         vUp = TOLD[8];

@@ -81,7 +81,6 @@ public final class Lua {
         Figures.forget();
     }
 
-    /** For a dash or a test: how a driven car does at the moment, nil when it isn't on our tires. */
     @LuaMethod(name = "RVFRoadPhysics_read", global = true)
     public static KahluaTable read(BaseVehicle vehicle) {
         Rig rig = vehicle == null ? null : Road.rig(vehicle);
@@ -126,12 +125,32 @@ public final class Lua {
         return Lying.spots(vehicle);
     }
 
+    /** state: kg the winch can pull, then carrier or load and front or x, y, z, and reels and by; nil takes the rope away. @return whether the rope is out here */
+    @LuaMethod(name = "RVFRoadPhysics_winch", global = true)
+    public static boolean winch(BaseVehicle truck, KahluaTable state) {
+        return truck != null && Road.winch(truck, state);
+    }
+
+    /** What a rope that is out does now, with the ampere-seconds it took since the last call, or nil. */
+    @LuaMethod(name = "RVFRoadPhysics_winchNow", global = true)
+    public static KahluaTable winchNow(BaseVehicle truck) {
+        Winch winch = truck == null ? null : Winch.of(truck);
+        if (winch == null) return null;
+        KahluaTable t = LuaManager.platform.newTable();
+        t.rawset("length", (double) winch.cable.length);
+        t.rawset("pull", (double) (winch.cable.tension / CarSpec.GRAVITY));
+        t.rawset("still", (double) winch.still);
+        t.rawset("home", winch.home);
+        t.rawset("ampSeconds", (double) winch.ampSeconds);
+        winch.ampSeconds = 0f;
+        return t;
+    }
+
     @LuaMethod(name = "RVFRoadPhysics_near", global = true)
-    public static KahluaTable near(BaseVehicle vehicle, double squares) {
+    public static KahluaTable near(double x, double y, double squares) {
         KahluaTable list = LuaManager.platform.newTable();
         for (BaseVehicle other : IsoWorld.instance.currentCell.getVehicles()) {
-            if (other == vehicle || Math.hypot(other.getX() - vehicle.getX(), other.getY() - vehicle.getY()) > squares) continue;
-            list.rawset(list.len() + 1, other);
+            if (Math.hypot(other.getX() - x, other.getY() - y) <= squares) list.rawset(list.len() + 1, other);
         }
         return list;
     }

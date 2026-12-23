@@ -20,6 +20,19 @@ The driver's machine notices a hit from the car's own motion: where it landed, h
 
 Bolt-on guards and bumpers of RVF Vehicles keep part of a light hit off the truck, up to half with the steel winch bumper. They help fully up to about 10 mph lost and not at all from about 25 mph, they get dented themselves, and a broken one does nothing. Zombies, people and animals always count as light hits.
 
+Burnt wrecks are no longer glued to the road. A pickup shoves a car's wreck aside and can tow it; a small car struggles with a heavy one.
+
+## The winch
+
+The steel winch bumper of our Ford Ranger pulls. Right-click a wreck, a car or a tree within 30 squares and choose the winch: your character takes the hook from the bumper, walks the rope over and ties it on. "Reel in", "Stop the winch" and "Take the hook off" are in the right-click menu and in the vehicle wheel, at the truck, at the load and in the seat.
+
+- What is lighter or stands less firmly comes. A wreck comes to the truck, a parked van stays and the truck slides to it, and a tree pulls the truck out of the mud.
+- It stops by itself when the load is at the bumper or doesn't move any more.
+- The menu says why it can't be done: rope too short, a wall in between, a flat battery, a broken bumper, a thin tree, another floor.
+- It takes real power: a light wreck a twentieth of the battery, a van on its brakes a third. A running engine charges it meanwhile.
+- Zombies hear it within 20 squares. Whoever runs with the hook lets go of it.
+- It also rolls a car back onto its wheels.
+
 ## Putting a rolled car back on its wheels
 
 A car that lies on its side or roof offers three ways in the vehicle wheel and the right-click menu. What is missing is written there.
@@ -28,9 +41,11 @@ A car that lies on its side or roof offers three ways in the vehicle wheel and t
 |---|---|---|
 | Push it over | people at the car: each manages 45 kg plus 15 per level of Strength, and the car asks for a fifth of its weight. A hatchback takes two, a sedan three | 5 s |
 | Jack it up | a car jack and two planks, which you keep; at most 2,400 kg | about 20 minutes of a one-hour day, less with Strength and Mechanics |
-| Pull it over | a rope or heavy chain, which you keep, and another vehicle within 10 squares with its engine running and at least half the weight | 10 s |
+| Pull it over | a rope or heavy chain, which you keep, and another vehicle within 10 squares with its engine running and at least half the weight. Or a truck with a working winch within its 30 squares, and nothing else | 10 s |
 
 The car rolls away from the people. Pushing and jacking cost breath and a stiff back, and all three can be heard.
+
+`RVFVehicles.fitted(vehicle, "RVFFront")` with `winch` (kg) and `line` (squares) makes any vehicle's bumper a winch. Its script needs an attachment `winch` where the rope comes out.
 
 ## Switches
 

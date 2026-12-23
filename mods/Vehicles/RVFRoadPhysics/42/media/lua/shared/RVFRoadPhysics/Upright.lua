@@ -1,4 +1,4 @@
-require "RVFRoadPhysics/Figures"
+require "RVFRoadPhysics/Winch"
 
 -- What it takes to put a car that lies on its side or roof back on its wheels, in three ways.
 local R = RVFRoadPhysics
@@ -86,10 +86,11 @@ function NEEDS.jack(character, vehicle)
 end
 
 function NEEDS.rope(character, vehicle, near)
+    if R.Winch.forRolled(vehicle) then return { need("A truck with a winch", true) } end
     local inventory = character:getInventory()
     return {
         need("Rope or heavy chain", inventory:containsTypeRecurse("Rope") or inventory:containsTypeRecurse("HeavyChain")),
-        need(string.format("Another vehicle within %d squares, engine running, at least %d kg", Upright.ROPE_REACH, Upright.weight(vehicle) * PULLER_SHARE),
+        need(string.format("Another vehicle within %d squares, engine running, at least %d kg, or a truck with a winch", Upright.ROPE_REACH, Upright.weight(vehicle) * PULLER_SHARE),
             Upright.puller(vehicle, near) ~= nil),
     }
 end

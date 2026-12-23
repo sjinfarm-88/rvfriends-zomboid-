@@ -6,12 +6,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import org.joml.Vector3f;
+import se.krka.kahlua.vm.KahluaTable;
 import zombie.GameTime;
 import zombie.characters.IsoGameCharacter;
 import zombie.characters.IsoPlayer;
 import zombie.iso.IsoWorld;
 import zombie.network.GameClient;
 import zombie.network.GameServer;
+import zombie.network.PacketTypes;
+import zombie.network.packets.INetworkPacket;
 import zombie.vehicles.BaseVehicle;
 
 /** What the patches call. Anything thrown in here gives every car back to the game instead of breaking its physics. */
@@ -42,6 +45,8 @@ public final class Road {
             frame++;
             steps = 0;
             Raising.frame();
+            Wreck.frameBegins();
+            Winch.frame(sinceLast());
             findDriven();
             if (driven.isEmpty()) return;
             Weather.look();
@@ -57,10 +62,12 @@ public final class Road {
     }
 
     public static void step() {
-        if (stopped || driven.isEmpty() && !Raising.any()) return;
+        if (stopped || driven.isEmpty() && !Raising.any() && !Wreck.any() && !Winch.any()) return;
         try {
             steps++;
             Raising.step(motion, STEP);
+            Wreck.step(motion, STEP);
+            Winch.step(motion, STEP);
             for (Watch watch : WATCHED.values()) {
                 if (!watch.vehicle.isPhysicsActive() || !motion.read(watch.vehicle.vehicleId)) {
                     watch.impact.forget();
@@ -137,6 +144,15 @@ public final class Road {
         }
     }
 
+    static boolean winch(BaseVehicle truck, KahluaTable state) {
+        try {
+            return !stopped && Winch.set(truck, state);
+        } catch (Throwable problem) {
+            stop("laying out a winch rope", problem);
+            return false;
+        }
+    }
+
     static Rig rig(BaseVehicle vehicle) {
         return RIGS.get(vehicle);
     }
@@ -179,6 +195,7 @@ public final class Road {
                 if (figures != null) Weight.set(vehicle, figures.kg);
             }
             watch.lastFrame = frame;
+            if (Wreck.is(vehicle)) Wreck.loosen(vehicle);
         }
         WATCHED.values().removeIf(watch -> watch.lastFrame != frame && watch.crash.quiet());
     }
@@ -187,6 +204,13 @@ public final class Road {
     static boolean ours(BaseVehicle vehicle) {
         return !GameClient.client || !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.Remote)
             && !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.RemoteCollide);
+    }
+
+    /** On a server the machine of a player who moves a car takes it over first, as the game does when they bump into a parked one. */
+    static void takeOver(BaseVehicle vehicle, IsoPlayer by) {
+        if (!GameClient.client || vehicle.isLocalPhysicSim() || vehicle.getDriver() != null) return;
+        INetworkPacket.send(PacketTypes.PacketType.VehicleCollide, vehicle, by, true);
+        vehicle.authorizationClientCollide(by);
     }
 
     private static boolean isNear(BaseVehicle vehicle) {
@@ -211,6 +235,8 @@ public final class Road {
         WATCHED.clear();
         driven.clear();
         Raising.forget();
+        Wreck.forget();
+        Winch.forget();
     }
 
     static void say(String line) {
