@@ -24,6 +24,7 @@ public final class Walls implements Addon {
 
     private final Map<IsoThumpable, ModelRef> shown = new IdentityHashMap<>();
     private final ArrayDeque<IsoThumpable> round = new ArrayDeque<>();
+    private final GameDoors gameDoors = new GameDoors();
     private AddonModels host;
     private AddonSettings settings;
     private Models models;
@@ -34,12 +35,17 @@ public final class Walls implements Addon {
         settings = context.settings();
         models = new Models(host);
         host.provide((object, sprite) -> object instanceof IsoThumpable thing ? show(thing) : ModelRef.NONE, sprites());
-        context.view().listen(state -> lookAgain());
+        context.view().listen(state -> eachFrame());
         for (String setting : SETTINGS) {
-            context.settings().onChange(setting, () -> shown.keySet().forEach(host::changed));
+            context.settings().onChange(setting, this::redraw);
         }
 
         context.shaders().snippets().add(SnippetPoint.SURFACE, "rvfPaint", Paint.GLSL);
+    }
+
+    @Override
+    public void disable() {
+        gameDoors.bringBack();
     }
 
     private String[] sprites() {
@@ -99,6 +105,24 @@ public final class Walls implements Addon {
 
     private boolean wanted(Family family) {
         return settings.toggle(family.setting);
+    }
+
+    private void redraw() {
+        chooseDoors();
+        shown.keySet().forEach(host::changed);
+    }
+
+    private void eachFrame() {
+        chooseDoors();
+        lookAgain();
+    }
+
+    private void chooseDoors() {
+        if (settings.toggle("doors")) {
+            gameDoors.putAway(host::changed);
+        } else {
+            gameDoors.bringBack();
+        }
     }
 
     /** A new neighbour, a roof, a closed room or a blow changes walls that were drawn before, so each is asked again now and then. */
