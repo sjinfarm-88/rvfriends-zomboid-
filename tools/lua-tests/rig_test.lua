@@ -50,6 +50,23 @@ G.same(G.logged("trailer Base.Wagon left out: attachment ball of Base.Tractor co
 
 G.same(park(nil, nil, function() error("the kit broke") end), true, "a fill that throws leaves the rig parked")
 G.check(G.logged("Base.Tractor: fill failed: ") == 1 and G.logged("the kit broke") == 1, "and the log gives its error")
+local stepVan = R.vehicles.rvf_semidriver[2]
+G.script("Base.StepVan", 5, { trailer = -2.12 })
+G.script("Base.TrailerCover", 2, { trailer = 1.48 }, 0.25)
+G.same(table.concat(R.rigOrder("rvf_semidriver"), " "), "Base.StepVan", "without the W900 mod the driver gets the game's step van")
+G.script("Base.SemiTruck", 8, {})
+G.same(table.concat(R.rigOrder("rvf_semidriver"), " "), "Base.SemiTruck", "and with it the semi alone")
+G.partsOf = { ["Base.StepVan"] = { "Engine", "TruckBed" }, ["Base.TrailerCover"] = { "TrailerTrunk" } }
+G.land(function() return "open" end)
+G.placed, G.hitch, G.printed = {}, nil, {}
+R.parkRig(driver, stepVan, CX, CY)
+local van, cover = G.placed[#G.placed - 1], G.placed[#G.placed]
+G.check(van:getVehicleTowing() == cover and G.logged("trailer Base.TrailerCover hitched") == 1, "the step van tows its trailer")
+G.check(van:getPartById("Engine").repaired and cover:getPartById("TrailerTrunk").repaired, "both are made new")
+local back = math.max(math.abs(cover.x - van.x), math.abs(cover.y - van.y))
+G.check(3 + back + 0.85 <= stepVan.length, "the two fit their strip of " .. stepVan.length .. " squares")
+G.partsOf = {}
+
 local filled
 park(nil, nil, function(first, second, player) filled = first == G.placed[1] and second == G.placed[2] and player == driver end)
 G.same(filled, true, "the fill gets the truck, the trailer and the player")

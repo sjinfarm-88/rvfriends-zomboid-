@@ -14,15 +14,17 @@ local function scripts()
     for _, spec in ipairs(R.vehicles.rvf_nomad) do names[#names + 1] = spec.script end
     return table.concat(names, " ")
 end
-G.same(scripts(), "Base.EarlyRig Base.86bounder Base.GridRV Base.DaleChieftainRV", "the Nomad's list keeps what another mod added first")
+local VANS = "Base.VanSeats_Space Base.VanSeats_Trippy Base.VanSeats_Valkyrie Base.VanSeats_Creature"
+G.same(scripts(), "Base.EarlyRig Base.86bounder Base.GridRV Base.DaleChieftainRV " .. VANS,
+    "the Nomad's list keeps what another mod added first")
 
 local function has(...)
     G.scripts = {}
     for _, name in ipairs({ ... }) do G.script(name, 7, {}) end
 end
 
-has("Base.86bounder", "Base.GridRV")
-G.same(#R.rigOrder("rvf_nomad"), 2, "only vehicles this game has are given")
+has("Base.86bounder", "Base.GridRV", "Base.VanSeats_Space", "Base.VanSeats_Trippy")
+G.same(#R.rigOrder("rvf_nomad"), 2, "only vehicles this game has are given, and no van beside a home")
 
 local nomad = G.player({ profession = "rvf_nomad", x = CX + 0.5, y = CY + 0.5 })
 G.players = { nomad }
@@ -73,6 +75,12 @@ G.same(start(yard), "Base.86bounder", "no clear space for the long one: the Noma
 G.same(G.logged("p:0: no clear space for the Base.GridRV"), 1, "and the log says why")
 G.same(start(function() return "solid" end), nil, "nowhere to park: no vehicle")
 G.same(G.modData[R.PENDING]["p:0"], nil, "and the job ends")
+has("Base.VanSeats_Space", "Base.VanSeats_Trippy")
+local van = start()
+G.check(van == "Base.VanSeats_Space" or van == "Base.VanSeats_Trippy", "a game without any home on wheels gives a painted van")
+SandboxVars = { RVFCareers = { NomadRig = 3 } }
+G.check(start():find("^Base.VanSeats_") ~= nil, "also when the settings ask for a home it does not have")
+SandboxVars = nil
 has()
 start()
 G.same(G.logged("p:0: this game has no vehicle for rvf_nomad"), 1, "a game without any of them says so")

@@ -152,15 +152,21 @@ local function scriptExists(name)
     return ok and script ~= nil
 end
 
--- The scripts of a career's vehicles this game has, in the order to try them: the one the world's settings ask for
--- (R.wanted[key]), then those given least often in this world, at random among equals
+local function scriptsHere(key, standIns)
+    local here = {}
+    for _, spec in ipairs(R.vehicles[key] or {}) do
+        if (spec.fallback == true) == standIns and scriptExists(spec.script) then here[#here + 1] = spec.script end
+    end
+    return here
+end
+
+-- The order to try a career's vehicles in: the one the world's settings ask for (R.wanted[key]), then those given least
+-- often in this world, at random among equals. The stand-ins count only in a game that has none of the others
 function R.rigOrder(key)
     local wanted = R.wanted[key] and R.wanted[key]() or nil
     local given = ModData.getOrCreate(R.GIVEN)
-    local left, order = {}, {}
-    for _, spec in ipairs(R.vehicles[key] or {}) do
-        if scriptExists(spec.script) then left[#left + 1] = spec.script end
-    end
+    local left, order = scriptsHere(key, false), {}
+    if #left == 0 then left = scriptsHere(key, true) end
     while #left > 0 do
         local least, best = nil, {}
         for i, script in ipairs(left) do
@@ -314,7 +320,7 @@ function R.repair(v, spec)
         end
     end
     local summerCar = MSC and MSC.EngineDebugRepair and MSC.EngineDebugRepair.repairVehicle
-    local engineDone = summerCar and summerCar(v)
+    local engineDone = summerCar and v:getPartById("Engine") and summerCar(v)
     for i = 0, v:getPartCount() - 1 do
         local part = v:getPartByIndex(i)
         if not without[part:getId()] then
@@ -330,6 +336,14 @@ function R.repair(v, spec)
     v:transmitRust()
     for _, side in ipairs({ "Front", "Rear", "Left", "Right" }) do v:setBloodIntensity(side, 0) end
     v:transmitBlood()
+end
+
+-- The first of these item types the game has. A string stands for itself
+function R.itemHere(types)
+    for _, fullType in ipairs(type(types) == "table" and types or { types }) do
+        if getScriptManager():FindItem(fullType) then return fullType end
+    end
+    return nil
 end
 
 -- Puts an item into the first of these parts' containers that has room for it, the last one if none has. The game empties

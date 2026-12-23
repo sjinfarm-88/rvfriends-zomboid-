@@ -3,8 +3,6 @@ require "RVFCareers_Semi"
 require "RVFCareers_Nomad"
 require "RVFCareers_Professor"
 local R = RVFCareers
-local LONG_HAULER, PLACEHOLDER = { "Long Hauler" }, { "our placeholder" }
-G.traits = { ["hydecojobfair:longhauler"] = LONG_HAULER, ["rvfriendscareers:rvf_longhauler2"] = PLACEHOLDER }
 
 local function find(container, fullType)
     for _, item in ipairs(container.items) do
@@ -22,10 +20,8 @@ G.same(find(driver.inventory, "Base.Toolbox_Mechanic").inside:types(),
     "Base.Wrench Base.Screwdriver Base.LugWrench Base.Jack Base.ElectricWire Base.ElectronicsScrap Base.DuctTape",
     "Semi Truck Driver: what is in the toolbox")
 G.same(find(driver.inventory, "Base.JerryCan").fluid.litres, 20, "Semi Truck Driver: the jerry can is full of petrol")
-G.same(driver:hasTrait(LONG_HAULER), true, "Semi Truck Driver: has Job Fair's Long Hauler")
 
 local nomad = G.player({ profession = "rvf_nomad" })
-nomad.traits[PLACEHOLDER] = true
 R.kits.rvf_nomad(nomad)
 G.same(nomad.inventory:types(), "Base.Bag_BigHikingBag Base.HandTorch Base.WalkieTalkie3", "Nomad: what is in the pockets")
 local bag = find(nomad.inventory, "Base.Bag_BigHikingBag").inside
@@ -33,7 +29,6 @@ G.same(bag:types(), "Base.Map Base.CompassDirectional Base.FirstAidKit_Camping B
     .. "Base.WaterPurificationTablets Base.Canteen", "Nomad: what is in the hiking bag")
 local canteen = find(bag, "Base.Canteen").fluid
 G.check(canteen.kind == "Water" and canteen.litres == canteen:getCapacity(), "Nomad: the canteen is filled with water")
-G.check(nomad:hasTrait(LONG_HAULER) and not nomad:hasTrait(PLACEHOLDER), "Nomad: the placeholder trait becomes Long Hauler")
 
 local function outfit(script, bags, capacity)
     local ids = {}
@@ -51,6 +46,7 @@ local function outfit(script, bags, capacity)
     return function(id) return rv:getPartById(id).item and rv:getPartById(id).item.inside end, rv
 end
 
+local trunk = "Base.BigTrunk2"
 local bounder, motorhome = outfit("Base.86bounder", { TruckBed = "Base.BigTrunk2" })
 G.loot(motorhome)
 local storage = bounder("TruckBed")
@@ -65,7 +61,14 @@ G.server = false
 outfit("Base.86bounder", { TruckBed = false })
 G.same(G.logged("nomad: kit: 0 of 20 items in the Base.86bounder"), 1, "Nomad: an RV without its trunk gets no kit, and the log says so")
 
-local trunk = "Base.BigTrunk2"
+G.lacks = function(fullType) return not fullType:find("^Base%.") or fullType == "Base.NomadCampingLantern" end
+G.same(outfit("Base.VanSeats_Space", { TruckBed = trunk })("TruckBed"):types(), "Base.SleepingBag_HighQuality_Brown_Packed Base.Pillow "
+    .. "Base.Pot Base.Kettle Base.Mov_FoldingChair Base.FirewoodBundle Base.PropaneTank Base.Cooler Base.Lantern_Propane "
+    .. "Base.FishingRod Base.FishingLine Base.HandAxe Base.Tarp Base.Rope Base.Wrench Base.LugWrench Base.TirePump Base.JerryCan",
+    "Nomad: without the camping mods the painted van holds the game's own gear")
+G.same(G.logged("nomad: kit: 18 of 18 items in the Base.VanSeats_Space"), 1, "Nomad: and the log counts only what the game has")
+G.lacks = nil
+
 local bay, grid = outfit("Base.GridRV", { RVBayLeftRear = trunk, RVBayLeftFront = trunk, RVBayRightRear = trunk, RVBayRightFront = trunk,
     RVArmorDoor = false, RVRack = false, TireFrontLeft = false }, 6)
 G.same(#bay("RVBayLeftRear").items .. " " .. #bay("RVBayLeftFront").items .. " " .. #bay("RVBayRightRear").items .. " "

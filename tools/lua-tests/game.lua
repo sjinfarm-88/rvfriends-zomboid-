@@ -199,6 +199,7 @@ end
 function sendAddItemToContainer(container, item) container.sent[#container.sent + 1] = item end
 
 G.traits = {}
+CharacterStat = { FATIGUE = "fatigue" }
 ResourceLocation = { of = function(id) return id end }
 CharacterTrait = { get = function(id) return G.traits[id] end }
 
@@ -222,6 +223,11 @@ function G.player(spec)
     function p:getY() return self.y end
     function p:getPlayerNum() return spec.num or 0 end
     function p:getUsername() return spec.username end
+    function p:getVehicle() return self.vehicle end
+    p.stats = { fatigue = 0 }
+    function p.stats:get(stat) return self[stat] end
+    function p.stats:remove(stat, much) self[stat] = self[stat] - much end
+    function p:getStats() return self.stats end
     function p:hasTrait(t) return self.traits[t] == true end
     function p:getCharacterTraits()
         return {
@@ -248,9 +254,13 @@ local function vector(x, z)
     return { x = function() return x end, z = function() return z end }
 end
 
+-- G.lacks(fullType): the item types this game does not have
 G.scripts = {}
 function getScriptManager()
-    return { getVehicle = function(_, name) return G.scripts[name] end }
+    return {
+        getVehicle = function(_, name) return G.scripts[name] end,
+        FindItem = function(_, name) return not (G.lacks and G.lacks(name)) and {} or nil end,
+    }
 end
 
 -- long = the body's length; attachments = { name = how far in front of the model }; model = its offset

@@ -4,7 +4,7 @@ Ways to start and things to do. Versions are on the [front page](../../README.md
 
 ## [RVF Careers](RVFCareers)
 
-Our own local mod with three careers: Semi Truck Driver (starts with a semi and a container trailer), Nomad (starts with a home on wheels: one of the RVs the game has, by turns or picked in the sandbox settings) and Professor (starts at a school). It needs the mod HydeCo Job Fair, which is on the list.
+Three careers: Semi Truck Driver (starts with a semi and a container trailer), Nomad (starts with a home on wheels: one of the RVs the game has, by turns or picked in the sandbox settings) and Professor (starts in a school classroom). It works on its own: without a semi truck mod the driver gets a step van with a trailer, without a camper or tour coach the Nomad gets a painted van.
 
 ## [RVF PDA](RVFPDA)
 
