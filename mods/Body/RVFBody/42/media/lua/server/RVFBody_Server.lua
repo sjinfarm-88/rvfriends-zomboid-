@@ -1009,11 +1009,14 @@ function S.repair(p, slotId)
     return true
 end
 
-local function onZombieDead(zombie)
-    local md = B.corpseData(zombie)
-    if md and md[B.CORPSE_IMPLANT_KEY] then return end
-    local found = B.rollZombieImplant(zombie:getOutfitName(), B.sandbox("ZombieImplants", 1))
-    if found then zombie:getModData()[B.CORPSE_IMPLANT_KEY] = found end
+local function rollImplant(body)
+    local md = B.corpseData(body)
+    if md and (md[B.CORPSE_IMPLANT_KEY] or md[B.CORPSE_ROLLED_KEY]) then return end
+    local outfit = body:getOutfitName()
+    if not B.zombiePool(outfit) then return end
+    md = body:getModData()
+    md[B.CORPSE_ROLLED_KEY] = true
+    md[B.CORPSE_IMPLANT_KEY] = B.rollZombieImplant(outfit, B.sandbox("ZombieImplants", 1))
 end
 
 local function besideCorpse(character, corpse)
@@ -1023,6 +1026,7 @@ end
 
 function S.searchCorpse(character, corpse)
     if not besideCorpse(character, corpse) then return false end
+    rollImplant(corpse)
     local md = corpse:getModData()
     md[B.CORPSE_SEARCHED_KEY] = true
     local found = md[B.CORPSE_IMPLANT_KEY]
@@ -1253,4 +1257,4 @@ Events.EveryTenMinutes.Add(everyTenMinutes)
 Events.EveryHours.Add(everyHour)
 Events.OnPlayerGetDamage.Add(onPlayerGetDamage)
 Events.OnCharacterDeath.Add(S.markDead)
-Events.OnZombieDead.Add(onZombieDead)
+Events.OnZombieDead.Add(rollImplant)

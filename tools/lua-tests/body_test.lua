@@ -8,6 +8,7 @@ function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
+        ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
         ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua" }
     if not map[name] then error("no module " .. name) end
@@ -899,8 +900,10 @@ check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
 check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
     "the raised hood hides hats, helmets and shoulder plates under it without taking them off")
-check(altModel["CUIRASS>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
-    "over plate both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
+check(altModel["SHOULDERPAD_LEFT>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
+    "over shoulder plates both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
+check(altModel["CUIRASS>rvfbody:cloakhood"] and not altModel["CUIRASS>rvfbody:cloak"],
+    "a breastplate alone keeps the cloak that lies on the shoulders")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
@@ -1007,7 +1010,8 @@ local function zombie(outfit)
     return z
 end
 local function corpseOf(z, x)
-    local c = { x = x or 11.5, y = 10.5, sent = 0 }
+    local c = { x = x or 11.5, y = 10.5, sent = 0, outfit = z.outfit }
+    function c:getOutfitName() return self.outfit end
     if z.md then c.md = {}; for k, v in pairs(z.md) do c.md[k] = v end end
     function c:hasModData() return self.md ~= nil end
     function c:getModData() self.md = self.md or {}; return self.md end
@@ -1031,7 +1035,12 @@ check(found and found.item == "RVFBody.SyntheticHeart" and found.tier == "medica
 local missZ = zombie("HospitalPatient")
 rolls = { 40 }
 fire("OnZombieDead", missZ)
-check(missZ.md == nil, "a patient zombie that rolls no implant gets no data on its body")
+check(missZ.md[B.CORPSE_IMPLANT_KEY] == nil and missZ.md[B.CORPSE_ROLLED_KEY], "a patient zombie that rolls no implant is marked as rolled")
+rolls = { 0, 0, 50, 40, 99 }
+check(not B.Server.searchCorpse(ZD, corpseOf(missZ)) and #rolls == 5, "searching its body gives no second chance")
+local placed = corpseOf(zombie("HospitalPatient"))
+check(B.Server.searchCorpse(ZD, placed) and placed.md[B.CORPSE_IMPLANT_KEY].item == "RVFBody.SyntheticHeart",
+    "a body the game placed itself, with no death to roll at, rolls when it is searched")
 local officeZ = zombie("OfficeWorker")
 rolls = { 0 }
 fire("OnZombieDead", officeZ)
@@ -1046,7 +1055,7 @@ SandboxVars.RVFBody.ZombieImplants = 0
 local offZ = zombie("Agent")
 rolls = { 0 }
 fire("OnZombieDead", offZ)
-check(offZ.md == nil, "sandbox 0 turns implants in zombies off")
+check(offZ.md[B.CORPSE_IMPLANT_KEY] == nil, "sandbox 0 turns implants in zombies off")
 SandboxVars.RVFBody.ZombieImplants = nil
 local risen = zombie("Agent")
 risen.md = { [B.CORPSE_IMPLANT_KEY] = found }
@@ -1124,6 +1133,18 @@ loaded["TimedActions/ISBaseTimedAction"] = true
 ISBaseTimedAction = { derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end,
     new = function(cls, character) return setmetatable({ character = character }, { __index = cls }) end }
 require "TimedActions/RVFBodySurgery"
+require "TimedActions/RVFBodyDissect"
+do
+    local cutter = { character = SV, corpse = corpseOf(zombie("Agent")), mode = "cut" }
+    local isValid = RVFBodyDissect.isValid
+    table.insert(SV.inv, item("Base.Scalpel"))
+    check(not isValid(cutter), "cutting a body with no implant in it can't start")
+    cutter.corpse:getModData()[B.CORPSE_IMPLANT_KEY] = { item = "RVFBody.ThreatLens" }
+    check(isValid(cutter), "cutting runs while the implant is there")
+    cutter.corpse:getModData()[B.CORPSE_IMPLANT_KEY] = nil
+    check(not isValid(cutter), "and stops when another player has taken it")
+    table.remove(SV.inv)
+end
 local now, online, toClient = 0, {}, {}
 function getTimestampMs() return now end
 function getPlayerByOnlineID(id) return online[id] end

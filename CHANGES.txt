@@ -1,11 +1,15 @@
-2026.12.23.14  RVF Body 1.10.1: warning dots on the Body and Implants pages, and a Lua command the game lacks is gone
+2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
   - Right-click > Open body and implants opens the Body page in Health; without RVF UI it opens its own window as before
   - The two pages no longer repeat their title under Health's page strip
   - Fixed: raising the elven cloak's hood over a hoodie without a hood option (Spongie's open jackets) stopped with an error
   - Fixed: the minute-by-minute body work (implants, blood, organs) and the overload moodle asked for a Lua command the game does not have, which would stop them
+  - Elven cloak: no more gap behind the neck with the hood up, the cape over shoulder plates hangs closer to the back, and a breastplate alone keeps the full cloak over your shoulders
+  - Fixed: the chance of an operation or a clean cut read "70$s%" instead of "70%"
+  - Zombie implants: a tip says who may carry one, bodies the game places itself (such as patients in a hospital) can carry one too, and cutting stops when someone else has just taken the part
   - The game log now names the cause of each blackout and concussion, and the mod's settings at the start
+  - RVF PDA 1.0.3: the Convoy and Crew pages no longer fill the log with warnings
 
 2026.12.23.9  RVF UI 1.11.0: Protection and Warmth pages inside Health, town names on the minimap, and fixes from the first pictures taken in the game
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

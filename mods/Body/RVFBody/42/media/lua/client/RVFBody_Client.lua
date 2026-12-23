@@ -280,7 +280,8 @@ local function corpseOptions(context, player)
     if not corpse or corpse:isAnimal() then return end
     local md = B.corpseData(corpse) or {}
     if not md[B.CORPSE_SEARCHED_KEY] then
-        context:addOption(getText("UI_rvfbody_searchCorpse"), player, C.dissect, corpse, "search")
+        local search = context:addOption(getText("UI_rvfbody_searchCorpse"), player, C.dissect, corpse, "search")
+        toolTip(search, getText("UI_rvfbody_searchWho"))
         return
     end
     local found = md[B.CORPSE_IMPLANT_KEY]
