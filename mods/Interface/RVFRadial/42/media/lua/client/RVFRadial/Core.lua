@@ -2,8 +2,16 @@ RVFRadial = RVFRadial or {}
 local R = RVFRadial
 if R.addProvider then return end
 
-R.version = "1.2.4"
+R.version = "1.2.6"
 R.providers = {}
+R.Icons = {
+    walk = "media/ui/emotes/autowalk_on.png",
+    sit = "media/ui/emotes/sit_on.png",
+    searchOn = "media/ui/foraging/eyeconOn.png",
+    searchOff = "media/ui/foraging/eyeconOff.png",
+    list = "media/ui/craftingMenus/Icon_List.png",
+    more = "media/ui/craftingMenus/Icon_Grid.png",
+}
 R.options = {
     key = Keyboard.KEY_CAPITAL,
     rightClickCrosshair = false,

@@ -8,13 +8,13 @@
         {
           "id": "RVFBody",
           "name": "RVF Body",
-          "version": "1.11.0",
+          "version": "1.11.1",
           "what": "Elf and half-elf heritage, implants and surgery, elven arms and armour"
         },
         {
           "id": "RVFBodyModel",
           "name": "RVF Body Model",
-          "version": "0.8.0",
+          "version": "0.9.0",
           "what": "A detailed player body in five builds, with clothes, hair and hats fitted to it and elf ears that grow from the head"
         },
         {
@@ -52,13 +52,13 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.11.0",
+          "version": "1.11.1",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {
           "id": "RVFRadial",
           "name": "RVF Radial",
-          "version": "1.2.4",
+          "version": "1.2.6",
           "what": "A radial menu on Caps Lock with every right-click action"
         },
         {
@@ -127,7 +127,7 @@
         {
           "id": "RVFLogFixes",
           "name": "RVF Log Fixes",
-          "version": "1.3.1",
+          "version": "1.3.2",
           "what": "Fixes for errors the game logs with our mod list"
         },
         {

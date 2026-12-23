@@ -876,6 +876,10 @@ pda.y, pda.shown = 4, false
 strip:prerender()
 G.same(strip:getWidth(), 691, "or a hidden one")
 G.pdaMod = false
+RVFHandheld = { Card = { shown = { getX = function() return 1200 end, getY = function() return 4 end, getHeight = function() return 90 end, getIsVisible = function() return true end } } }
+strip:prerender()
+G.same(strip:getWidth(), 580, "our own PDA's card gets the same room")
+RVFHandheld = nil
 strip:prerender()
 G.quads, G.drawn = {}, ""
 strip:render()
