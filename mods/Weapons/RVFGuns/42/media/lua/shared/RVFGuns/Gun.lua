@@ -23,7 +23,6 @@ function Gun.startCare(item)
     return care, true
 end
 
--- For a gun made out of another one, such as a sawn-off: same dirt, oil, rust and wear.
 function Gun.passCareOn(from, to)
     local care = {}
     for key, value in pairs(Gun.startCare(from)) do care[key] = value end
