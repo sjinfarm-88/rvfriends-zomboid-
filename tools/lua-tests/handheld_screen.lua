@@ -122,6 +122,7 @@ function getPlayerMiniMap() return S.minimap end
 function Base:isReallyVisible() return self.visible end
 Keyboard = { KEY_NONE = 0, KEY_ESCAPE = 1, KEY_TAB = 15 }
 KeybindId = {}
+function getItemNameFromFullType(fullType) return ({ ["Base.Bandage"] = "Bandage", ["Base.AlcoholBandage"] = "Sterilized Bandage" })[fullType] or fullType end
 function getTexture(path) return { path = path } end
 local now = 1000
 function getTimestampMs() return now end

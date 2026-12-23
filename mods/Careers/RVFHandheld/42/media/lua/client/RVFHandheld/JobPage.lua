@@ -102,16 +102,21 @@ local function drawRoute(panel, job, x, y, w)
     local from, to = job.from and H.siteById[job.from], H.siteById[job.to]
     local stop, line, middle = Work.nextStop(job), Look.fontHeight(), y + STATION
     local x1, x2, third = x + STATION, x + w - STATION, w / 2 - PAD
-    if from then
-        local isOnWay = Work.isMine(job) and stop == to
-        for at = x1 + STATION + 8, x2 - STATION - ROAD_DASH, ROAD_DASH * 2 do Draw.rect(panel, at, middle - 2, ROAD_DASH, 4, isOnWay and C.key or C.half) end
-        local truck = isOnWay and (x1 + x2) / 2 or x1 + STATION * 2
-        Draw.rect(panel, truck - 28, middle - 20, 56, 40, C.panel)
-        Draw.icon(panel, job.kind == "tow" and "job-tow" or "job-haul", truck, middle, 40, isOnWay and C.key or C.soft)
-        drawStation(panel, from, x1, middle, stop == from)
-        Draw.text(panel, Look.fit(H.siteName(from), third), x, middle + STATION + 6, C.text)
-        Draw.text(panel, Look.fit(Work.whereTo(from), third), x, middle + STATION + 6 + line, C.dim)
+    if not from then
+        drawStation(panel, to, x1, middle, stop == to)
+        local left = x1 + STATION + 12
+        Draw.text(panel, Look.fit(H.siteName(to), x + w - left), left, middle - line, C.text)
+        Draw.text(panel, Look.fit(Work.whereTo(to), x + w - left), left, middle, C.dim)
+        return middle + STATION + PAD
     end
+    local isOnWay = Work.isMine(job) and stop == to
+    for at = x1 + STATION + 8, x2 - STATION - ROAD_DASH, ROAD_DASH * 2 do Draw.rect(panel, at, middle - 2, ROAD_DASH, 4, isOnWay and C.key or C.half) end
+    local truck = isOnWay and (x1 + x2) / 2 or x1 + STATION * 2
+    Draw.rect(panel, truck - 28, middle - 20, 56, 40, C.panel)
+    Draw.icon(panel, job.kind == "tow" and "job-tow" or "job-haul", truck, middle, 40, isOnWay and C.key or C.soft)
+    drawStation(panel, from, x1, middle, stop == from)
+    Draw.text(panel, Look.fit(H.siteName(from), third), x, middle + STATION + 6, C.text)
+    Draw.text(panel, Look.fit(Work.whereTo(from), third), x, middle + STATION + 6 + line, C.dim)
     drawStation(panel, to, x2, middle, stop == to)
     Draw.right(panel, Look.fit(H.siteName(to), third), x + w, middle + STATION + 6, C.text)
     Draw.right(panel, Look.fit(Work.whereTo(to), third), x + w, middle + STATION + 6 + line, C.dim)
@@ -134,11 +139,23 @@ local function drawCells(panel, job, x, y, w)
     return y + math.ceil(job.units / perRow) * (size + CELL_GAP) + 8
 end
 
+local function namesOf(want)
+    local names, known = {}, {}
+    for _, fullType in ipairs(Freight.wantedById[want].items) do
+        local name = getItemNameFromFullType(fullType)
+        if not known[name] then names[#names + 1] = name end
+        known[name] = true
+    end
+    return table.concat(names, ", ")
+end
+
 local function drawFacts(panel, job, x, y, w)
     if job.kind == "haul" then
         local weight = Freight.UNIT_WEIGHT[job.unit]
         y = line(panel, H.text("Load"), H.text("LoadIs", tostring(job.units), H.text("unit_" .. job.unit), tostring(weight), tostring(weight * job.units)), x, y, w)
     end
+    if job.kind == "wanted" then y = line(panel, H.text("Wanted"), H.text("AnyOf", tostring(job.units), namesOf(job.want)), x, y, w) end
+    if job.kind == "clear" then y = line(panel, H.text("Wanted"), H.text("ZombiesThere", tostring(job.units)), x, y, w) end
     if Work.isMine(job) then
         y = line(panel, H.text("Due"), H.timeLeft(job.due - getGameTime():getWorldAgeHours()), x, y, w, C.key)
         if job.kind == "haul" then
