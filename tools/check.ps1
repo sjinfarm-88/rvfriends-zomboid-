@@ -67,6 +67,7 @@ $OUR_JARS = @{
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '2ce8530d30e9a2fb72bd28625f694a822007ae026e9f2d8bc2959fa8a0831b19'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'f38db0470410e5cac4706d974cac037857ea9386eb94ea7f2d1dd73a865ccf1c'
+    'mods\Body\RVFBodyModel\42\media\java\client\RVFBodyModel.jar' = 'e2090586cb3b4b81c4411c343cc3d4ae932d7ba999c3dd4ace0240cdae0629fe'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = 'dea4debf59e812fe62ef7e0a1dabc00acda401882db747a900b75b03d74a2735'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }

@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -28,6 +28,7 @@ Who your character is: heritage, implants, armour and the character creator.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Body](mods/Body/RVFBody) | 1.10.0 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
+| [RVF Body Model](mods/Body/RVFBodyModel) | 0.8.0 | A detailed player body in five builds, with clothes, hair and hats fitted to it and elf ears that grow from the head |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.1 | Heritage and starting implants on the character creation screen |
 
 ### [Careers and missions](mods/Careers)

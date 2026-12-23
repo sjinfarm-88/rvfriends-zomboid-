@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 public final class Garments {
     public static final String TAG = "#rvf.";
@@ -21,10 +22,13 @@ public final class Garments {
     static final int SAMPLE_K = 48;
     static final float SAMPLE_REACH = 0.12f;
     static final float WEIGHT_FLOOR = 0.05f;
+    static final float HANG_NEAR = 0.022f;
+    static final float HANG_FAR = 0.044f;
     static final float BOX_MARGIN = 0.15f;
     static final double MAX_CONDITION = 1e4;
     static final String HEAD = "Bip01_Head";
     static final float WHOLE = 0.99f;
+    private static final Pattern LEG = Pattern.compile("Bip01_R_(Thigh|Calf|Foot|Toe).*");
     private static final String TOO_SLOW = "over the time limit";
 
     private static final Map<String, String> canonical = new ConcurrentHashMap<>();
@@ -201,13 +205,15 @@ public final class Garments {
         if (onlyOnTheHead(body, ok, profile)) return fitHard(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
         float[] p = onBody(body, raw, blend, ok, r);
         if (p == null) return r;
-        float[] g = follow(body, p, ok, profile, deadline);
+        float[] g = follow(body, p, ok, profile, true, deadline);
         if (g == null) return Result.skip(TOO_SLOW);
         for (int v = 0; v < n; v++) {
             if (!ok[v] || share[v] >= 1f) continue;
             for (int k = v * 3; k < v * 3 + 3; k++) g[k] = p[k] + share[v] * (g[k] - p[k]);
         }
-        together(p, g, Clearance.copiesOf(raw, ok));
+        int[] first = Clearance.copiesOf(raw, ok);
+        together(p, g, first);
+        FingerParts.keepWhole(body, p, g, ok, profile, elements, first);
         GarmentRig rig = new GarmentRig(body, direct, profile, offsets, toBody, used);
         float[] weights = blendWeights.clone();
         int[] bones = blendBones.clone();
@@ -285,7 +291,7 @@ public final class Garments {
         Result r = new Result();
         float[] p = onBody(body, raw, blend, ok, r);
         if (p == null) return r;
-        float[] g = follow(body, p, ok, profile, deadline);
+        float[] g = follow(body, p, ok, profile, false, deadline);
         if (g == null || !HardItem.fit(body, hidden, raw, p, g, elements, deadline)) return Result.skip(TOO_SLOW);
         r.positions = solve(raw, blend, ok, g);
         return r;
@@ -317,8 +323,10 @@ public final class Garments {
         return out;
     }
 
-    static float[] follow(Body body, float[] p, boolean[] ok, float[] profile, long deadline) {
+    /** Cloth moves with the skin it lies on. Cloth that hangs well clear of the skin goes with both legs, so a skirt's halves stay together. */
+    static float[] follow(Body body, float[] p, boolean[] ok, float[] profile, boolean cloth, long deadline) {
         int n = p.length / 3, nb = body.bones.length;
+        double[] pooled = new double[nb];
         float[] out = p.clone();
         int[] idx = new int[SAMPLE_K];
         float[] dist = new float[SAMPLE_K];
@@ -330,6 +338,13 @@ public final class Garments {
             double gl = 0;
             for (int b = 0; b < nb; b++) gl += profile[v * nb + b] * profile[v * nb + b];
             gl = Math.sqrt(gl) + 1e-9;
+            double hanging = cloth ? Math.min(1.0, (dist[0] - HANG_NEAR) / (HANG_FAR - HANG_NEAR)) : 0, pl = 0;
+            if (hanging > 0) {
+                Arrays.fill(pooled, 0);
+                for (int b = 0; b < nb; b++) pooled[body.eitherLeg[b]] += profile[v * nb + b];
+                for (int b = 0; b < nb; b++) pl += pooled[b] * pooled[b];
+                pl = Math.sqrt(pl) + 1e-9;
+            }
             double sw = 0, dx = 0, dy = 0, dz = 0;
             for (int j = 0; j < found; j++) {
                 int s = idx[j];
@@ -338,6 +353,11 @@ public final class Garments {
                 double dot = 0;
                 for (int k = 0; k < 4; k++) dot += body.sampleWeights[s * 4 + k] * profile[v * nb + (body.sampleBones[s * 4 + k] & 0xff)];
                 double sim = dot / (gl * (body.sampleWeightLength[s] + 1e-9));
+                if (hanging > 0) {
+                    double both = 0;
+                    for (int k = 0; k < 4; k++) both += body.sampleWeights[s * 4 + k] * pooled[body.eitherLeg[body.sampleBones[s * 4 + k] & 0xff]];
+                    sim = (1 - hanging) * sim + hanging * both / (pl * (body.samplePooledLength[s] + 1e-9));
+                }
                 w *= Math.min(1.0, Math.max(0.0, sim)) + WEIGHT_FLOOR;
                 dx += w * body.samples[s * 6 + 3];
                 dy += w * body.samples[s * 6 + 4];
@@ -360,6 +380,9 @@ public final class Garments {
         final byte[] sampleBones;
         final float[] sampleWeights;
         final float[] sampleWeightLength;
+        final float[] samplePooledLength;
+        /** Each bone's own number; a right leg bone has its left twin's. */
+        final int[] eitherLeg;
         final byte[] targetBones;
         final float[] targetWeights;
         final float[] cloud;
@@ -394,11 +417,24 @@ public final class Garments {
             this.gameSkin = gameSkin;
             this.stand = stand;
             int ns = samples.length / 6;
+            eitherLeg = new int[bones.length];
+            for (int b = 0; b < bones.length; b++) {
+                int twin = LEG.matcher(bones[b]).matches() ? indexOf(bones[b].replace("_R_", "_L_")) : -1;
+                eitherLeg[b] = twin < 0 ? b : twin;
+            }
             sampleWeightLength = new float[ns];
+            samplePooledLength = new float[ns];
             for (int s = 0; s < ns; s++) {
-                double l = 0;
-                for (int k = 0; k < 4; k++) l += sampleWeights[s * 4 + k] * sampleWeights[s * 4 + k];
+                double l = 0, both = 0;
+                for (int k = 0; k < 4; k++) {
+                    float w = sampleWeights[s * 4 + k];
+                    l += w * w;
+                    for (int j = 0; j < 4; j++) {
+                        if (eitherLeg[sampleBones[s * 4 + k] & 0xff] == eitherLeg[sampleBones[s * 4 + j] & 0xff]) both += w * sampleWeights[s * 4 + j];
+                    }
+                }
                 sampleWeightLength[s] = (float) Math.sqrt(l);
+                samplePooledLength[s] = (float) Math.sqrt(both);
             }
             this.sampleGrid = sampleGrid != null ? sampleGrid : new PointGrid(samples, 6, 0.03f);
             this.cloudGrid = new PointGrid(cloud, 6, 0.02f);
