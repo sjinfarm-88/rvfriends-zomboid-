@@ -59,15 +59,36 @@ function Panel:rebuild()
     self.nextRead = getTimestampMs() + READ_MS
 end
 
+-- A page that came from another mod keeps its own panel as the plain layout
+function Panel:showPlain()
+    local plain = self.page.plain
+    if not plain or self.nextRead == 0 then return end
+    local wanted, child = not self:boarded(), self.plain
+    if wanted and not child then
+        child = UI.buildPanel({ id = self.page.id, create = plain.create }, self.player, 0, 0, self.width, self.height)
+        if not child then return end
+        child.rvf = self.rvf
+        self:addChild(child)
+        local host = self.parent and self.parent.rvf
+        if host and host.guardChild then host.guardChild(child) end
+        self.plain = child
+    end
+    if not child then return end
+    child:setVisible(wanted)
+    if wanted and (child:getWidth() ~= self.width or child:getHeight() ~= self.height) then UI.resizePanel(plain, child, 0, 0, self.width, self.height) end
+end
+
 function Panel:refresh()
     if not self:getIsVisible() then return end
     if getTimestampMs() >= self.nextRead then self:rebuild() end
+    self:showPlain()
 end
 
 function Panel:onShow() self:rebuild() end
 
 function Panel:layout()
     self.wraps, self.wrapCount = {}, 0
+    self:showPlain()
 end
 
 function Panel:hit(kind, x, y, w, h, data)
@@ -249,10 +270,33 @@ function Panel:drawColumns(y, bodyH)
     self:drawLines(lines, 0, y, w, bodyH)
 end
 
+function Panel:boardName() return "page layout " .. self.page.id end
+
+-- The new look, drawn by the page itself, when the Health window has it on and there is room
+function Panel:boarded()
+    return self.page.board ~= nil and self.data ~= nil and self.parent ~= nil and self.parent.board ~= nil
+        and not UI.stopped[self:boardName()] and self.parent:board()
+end
+
+-- The part whose row was under the mouse in the last picture
+function Panel:rowUnder(x, y)
+    for _, h in ipairs(self.lastHits or {}) do
+        if h.kind == "row" and x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h then return h.data end
+    end
+    return nil
+end
+
 function Panel:render()
+    self.lastHits = self.hits
     self.hits = {}
     self.fontH = Theme.fontHeight()
     local page = self.page
+    if self:boarded() then
+        UI.guard(self:boardName(), page.board, self, self.data)
+        self:clearStencilRect()
+        return
+    end
+    if page.plain then return end
     local y = page.buttons and self:drawButtons(0) or 0
     local footerH = self.fontH + 6
     local drawing = "page draw " .. page.id
@@ -269,13 +313,17 @@ function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if not h then return true end
     local state = self.state
-    if h.kind == "button" then
+    if self.page.click and self.page.click(self, h, x, y) then return true end
+    if h.kind == "act" then
+        UI.guard("page action", self.page.act, self, h.data)
+        self:rebuild()
+    elseif h.kind == "button" then
         self.page.press(state, h.data)
         self:rebuild()
     elseif h.kind == "row" then
         state.part = state.part ~= h.data and h.data or nil
     elseif h.kind == "figure" then
-        local part = Figure.partAt(self.figure, x, y)
+        local part = self:boarded() and UI.Mannequin.partAt(self.mannequin, x, y) or not self:boarded() and Figure.partAt(self.figure, x, y) or nil
         state.part = state.part ~= part and part or nil
     end
     return true
