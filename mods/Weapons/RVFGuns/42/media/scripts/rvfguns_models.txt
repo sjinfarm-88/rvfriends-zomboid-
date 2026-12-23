@@ -64,6 +64,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_A1
@@ -129,6 +139,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -196,6 +216,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_A3
@@ -261,6 +291,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -328,6 +368,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_B1
@@ -393,6 +443,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -460,6 +520,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_B3
@@ -525,6 +595,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -592,6 +672,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_C1
@@ -657,6 +747,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -724,6 +824,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M9_C3
@@ -789,6 +899,16 @@ module Base
             offset = 0.0 0.07321 -0.03961,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08227 -0.00866,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -858,6 +978,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_A1
@@ -925,6 +1057,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -994,6 +1138,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_A3
@@ -1061,6 +1217,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -1130,6 +1298,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_B1
@@ -1197,6 +1377,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -1266,6 +1458,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_B3
@@ -1333,6 +1537,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -1402,6 +1618,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_C1
@@ -1469,6 +1697,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -1538,6 +1778,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2_C3
@@ -1606,6 +1858,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M1911A1_A0
@@ -1671,6 +1935,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -1738,6 +2012,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_A2
@@ -1803,6 +2087,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -1870,6 +2164,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_B0
@@ -1935,6 +2239,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -2002,6 +2316,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_B2
@@ -2067,6 +2391,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -2134,6 +2468,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_C0
@@ -2199,6 +2543,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -2266,6 +2620,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_C2
@@ -2332,6 +2696,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1911A1_C3
@@ -2397,6 +2771,16 @@ module Base
             offset = 0.0 0.07529 -0.03837,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07599 -0.00443,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4203,6 +4587,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_A1
@@ -4267,6 +4661,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4333,6 +4737,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_A3
@@ -4397,6 +4811,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4463,6 +4887,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_B1
@@ -4527,6 +4961,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4593,6 +5037,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_B3
@@ -4657,6 +5111,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4723,6 +5187,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_C1
@@ -4787,6 +5261,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4853,6 +5337,16 @@ module Base
             rotate = 180 0.0 180,
             scale = 1.2824,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_DE44_C3
@@ -4917,6 +5411,16 @@ module Base
             offset = 0.0 0.08983 -0.04451,
             rotate = 180 0.0 180,
             scale = 1.2824,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07659 -0.00547,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4986,6 +5490,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_A1
@@ -5053,6 +5569,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5122,6 +5650,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_A3
@@ -5189,6 +5729,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5258,6 +5810,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_B1
@@ -5325,6 +5889,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5394,6 +5970,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_B3
@@ -5461,6 +6049,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5530,6 +6130,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_C1
@@ -5597,6 +6209,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5666,6 +6290,18 @@ module Base
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M14_C3
@@ -5733,6 +6369,18 @@ module Base
         {
             offset = 0.0 0.11851 0.05139,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.37123 0.02654,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13469 -0.02013,
+            rotate = 2.73 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -5971,6 +6619,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_A1
@@ -6038,6 +6692,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_A2
@@ -6089,6 +6749,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_A3
@@ -6139,6 +6805,12 @@ module Base
         {
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
         }
     }
 
@@ -6207,6 +6879,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_B1
@@ -6274,6 +6952,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_B2
@@ -6325,6 +7009,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_B3
@@ -6375,6 +7065,12 @@ module Base
         {
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
         }
     }
 
@@ -6443,6 +7139,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_C1
@@ -6510,6 +7212,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_C2
@@ -6561,6 +7269,12 @@ module Base
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
+        }
     }
 
     model RVF_M870_C3
@@ -6611,6 +7325,12 @@ module Base
         {
             offset = 0.0 0.0826 0.04061,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1626 -0.03012,
+            rotate = 1.65 0.0 0.0,
+            scale = 0.988,
         }
     }
 
@@ -6674,6 +7394,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_A1
@@ -6735,6 +7461,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -6798,6 +7530,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_A3
@@ -6859,6 +7597,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -6922,6 +7666,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_B1
@@ -6983,6 +7733,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -7046,6 +7802,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_B3
@@ -7107,6 +7869,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -7170,6 +7938,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_C1
@@ -7231,6 +8005,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -7294,6 +8074,12 @@ module Base
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
+        }
     }
 
     model RVF_MINI14_C3
@@ -7355,6 +8141,12 @@ module Base
         {
             offset = 0.0 0.10125 0.04804,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.30669 0.02754,
+            rotate = 180 0.0 180,
+            scale = 0.6238,
         }
     }
 
@@ -7454,6 +8246,12 @@ module Base
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
+        }
     }
 
     model RVF_M700V_A1
@@ -7517,6 +8315,12 @@ module Base
         {
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
         }
     }
 
@@ -7582,6 +8386,12 @@ module Base
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
+        }
     }
 
     model RVF_M700V_B1
@@ -7645,6 +8455,12 @@ module Base
         {
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
         }
     }
 
@@ -7710,6 +8526,12 @@ module Base
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
+        }
     }
 
     model RVF_M700V_C1
@@ -7773,6 +8595,12 @@ module Base
         {
             offset = 0.0 0.09749 0.05017,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13976 -0.01993,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.038,
         }
     }
 
@@ -7838,6 +8666,12 @@ module Base
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
+        }
     }
 
     model RVF_M24_A1
@@ -7901,6 +8735,12 @@ module Base
         {
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
         }
     }
 
@@ -7966,6 +8806,12 @@ module Base
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
+        }
     }
 
     model RVF_M24_B1
@@ -8029,6 +8875,12 @@ module Base
         {
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
         }
     }
 
@@ -8094,6 +8946,12 @@ module Base
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
+        }
     }
 
     model RVF_M24_C1
@@ -8157,6 +9015,12 @@ module Base
         {
             offset = 0.0 0.10178 0.04919,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.39037 0.02554,
+            rotate = 180 0.0 180,
+            scale = 0.9514,
         }
     }
 
@@ -8568,6 +9432,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
+        }
     }
 
     model RVF_M94_A1
@@ -8599,6 +9469,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
         }
     }
 
@@ -8632,6 +9508,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
+        }
     }
 
     model RVF_M94_B1
@@ -8663,6 +9545,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
         }
     }
 
@@ -8696,6 +9584,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
+        }
     }
 
     model RVF_M94_C1
@@ -8727,6 +9621,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13761 -0.02807,
+            rotate = 1.38 0.0 0.0,
+            scale = 0.933,
         }
     }
 
@@ -8927,6 +9827,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_A1
@@ -8969,6 +9875,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -9013,6 +9925,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_A3
@@ -9055,6 +9973,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -9099,6 +10023,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_B1
@@ -9141,6 +10071,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -9185,6 +10121,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_B3
@@ -9227,6 +10169,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -9271,6 +10219,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_C1
@@ -9313,6 +10267,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -9357,6 +10317,12 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
+        }
     }
 
     model RVF_S311_C3
@@ -9399,6 +10365,12 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14824 -0.03886,
+            rotate = 1.85 0.0 0.0,
+            scale = 1.044,
         }
     }
 
@@ -10103,6 +11075,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_A1
@@ -10145,6 +11127,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10189,6 +11181,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_A3
@@ -10231,6 +11233,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10275,6 +11287,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_B1
@@ -10317,6 +11339,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10361,6 +11393,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_B3
@@ -10403,6 +11445,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10447,6 +11499,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_C1
@@ -10489,6 +11551,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10533,6 +11605,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G17_C3
@@ -10575,6 +11657,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10653,6 +11745,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_A1
@@ -10695,6 +11797,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10739,6 +11851,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_A3
@@ -10781,6 +11903,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10825,6 +11957,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_B1
@@ -10867,6 +12009,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10911,6 +12063,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_B3
@@ -10953,6 +12115,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -10997,6 +12169,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_C1
@@ -11039,6 +12221,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11083,6 +12275,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G22_C3
@@ -11125,6 +12327,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08392 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11203,6 +12415,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_A1
@@ -11245,6 +12467,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11289,6 +12521,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_A3
@@ -11331,6 +12573,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11375,6 +12627,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_B1
@@ -11417,6 +12679,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11461,6 +12733,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_B3
@@ -11503,6 +12785,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11547,6 +12839,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_C1
@@ -11589,6 +12891,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11633,6 +12945,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_G21_C3
@@ -11675,6 +12997,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08582 0.0017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -12781,6 +14113,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_A1
@@ -12823,6 +14165,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -12867,6 +14219,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_A3
@@ -12909,6 +14271,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -12953,6 +14325,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_B1
@@ -12995,6 +14377,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13039,6 +14431,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_B3
@@ -13081,6 +14483,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13125,6 +14537,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_C1
@@ -13167,6 +14589,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13211,6 +14643,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P226_C3
@@ -13253,6 +14695,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0839 -0.00243,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13331,6 +14783,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_A1
@@ -13373,6 +14835,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13417,6 +14889,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_A3
@@ -13459,6 +14941,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13503,6 +14995,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_B1
@@ -13545,6 +15047,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13589,6 +15101,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_B3
@@ -13631,6 +15153,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13675,6 +15207,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_C1
@@ -13717,6 +15259,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13761,6 +15313,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_P89_C3
@@ -13803,6 +15365,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08231 -0.0014,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15052,6 +16624,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_A1
@@ -15119,6 +16703,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -15188,6 +16784,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_A3
@@ -15255,6 +16863,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -15324,6 +16944,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_B1
@@ -15391,6 +17023,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -15460,6 +17104,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_B3
@@ -15527,6 +17183,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -15596,6 +17264,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_C1
@@ -15663,6 +17343,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -15732,6 +17424,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15_C3
@@ -15800,6 +17504,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1445 -0.00098,
+            rotate = 4.11 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_AR15Mag
@@ -15866,6 +17582,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
+        }
     }
 
     model RVF_W1887_A1
@@ -15897,6 +17619,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
         }
     }
 
@@ -15930,6 +17658,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
+        }
     }
 
     model RVF_W1887_B1
@@ -15961,6 +17695,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
         }
     }
 
@@ -15994,6 +17734,12 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
+        }
     }
 
     model RVF_W1887_C1
@@ -16025,6 +17771,12 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.12595 -0.02954,
+            rotate = 1.46 0.0 0.0,
+            scale = 0.952,
         }
     }
 
@@ -16527,6 +18279,12 @@ module Base
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
+        }
     }
 
     model RVF_M60R_A1
@@ -16583,6 +18341,12 @@ module Base
         {
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
         }
     }
 
@@ -16641,6 +18405,12 @@ module Base
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
+        }
     }
 
     model RVF_M60R_B1
@@ -16697,6 +18467,12 @@ module Base
         {
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
         }
     }
 
@@ -16755,6 +18531,12 @@ module Base
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
+        }
     }
 
     model RVF_M60R_C1
@@ -16811,6 +18593,12 @@ module Base
         {
             offset = 0.0 0.08288 0.0427,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14313 -0.02446,
+            rotate = -0.05 0.0 0.0,
+            scale = 0.984,
         }
     }
 
@@ -17553,6 +19341,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_A1
@@ -17609,6 +19403,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -17667,6 +19467,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_A3
@@ -17723,6 +19529,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -17781,6 +19593,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_B1
@@ -17837,6 +19655,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -17895,6 +19719,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_B3
@@ -17951,6 +19781,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -18009,6 +19845,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_C1
@@ -18065,6 +19907,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -18123,6 +19971,12 @@ module Base
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
+        }
     }
 
     model RVF_R1022_C3
@@ -18179,6 +20033,12 @@ module Base
         {
             offset = 0.0 0.08138 0.03574,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14366 -0.02654,
+            rotate = 4.28 0.0 0.0,
+            scale = 0.88,
         }
     }
 
@@ -18271,6 +20131,12 @@ module Base
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
+        }
     }
 
     model RVF_SKS_A1
@@ -18327,6 +20193,12 @@ module Base
         {
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
         }
     }
 
@@ -18385,6 +20257,12 @@ module Base
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
+        }
     }
 
     model RVF_SKS_B1
@@ -18441,6 +20319,12 @@ module Base
         {
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
         }
     }
 
@@ -18499,6 +20383,12 @@ module Base
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
+        }
     }
 
     model RVF_SKS_C1
@@ -18555,6 +20445,12 @@ module Base
         {
             offset = 0.0 0.06616 0.04578,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13736 -0.01645,
+            rotate = 4.5 0.0 0.0,
+            scale = 0.926,
         }
     }
 
@@ -18613,6 +20509,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_A1
@@ -18669,6 +20571,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -18727,6 +20635,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_A3
@@ -18783,6 +20697,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -18841,6 +20761,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_B1
@@ -18897,6 +20823,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -18955,6 +20887,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_B3
@@ -19011,6 +20949,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -19069,6 +21013,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_C1
@@ -19125,6 +21075,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -19183,6 +21139,12 @@ module Base
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
+        }
     }
 
     model RVF_M1CARB_C3
@@ -19239,6 +21201,12 @@ module Base
         {
             offset = 0.0 0.09021 0.04509,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14021 -0.01991,
+            rotate = -0.62 0.0 0.0,
+            scale = 0.871,
         }
     }
 
@@ -19684,6 +21652,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_A1
@@ -19751,6 +21731,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -19820,6 +21812,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_A3
@@ -19887,6 +21891,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -19956,6 +21972,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_B1
@@ -20023,6 +22051,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -20092,6 +22132,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_B3
@@ -20159,6 +22211,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -20228,6 +22292,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_C1
@@ -20295,6 +22371,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -20364,6 +22452,18 @@ module Base
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A1_C3
@@ -20431,6 +22531,18 @@ module Base
         {
             offset = 0.0 0.06629 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.01841,
+            rotate = 180 0.0 180,
+            scale = 0.6659,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.14459 -0.00098,
+            rotate = 3.87 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -20853,6 +22965,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_A1
@@ -20895,6 +23017,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20939,6 +23071,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_A3
@@ -20981,6 +23123,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21025,6 +23177,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_B1
@@ -21067,6 +23229,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21111,6 +23283,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_B3
@@ -21153,6 +23335,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21197,6 +23389,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_C1
@@ -21239,6 +23441,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21283,6 +23495,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW5906_C3
@@ -21325,6 +23547,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.0795 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21403,6 +23635,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_A1
@@ -21445,6 +23687,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21489,6 +23741,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_A3
@@ -21531,6 +23793,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21575,6 +23847,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_B1
@@ -21617,6 +23899,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21661,6 +23953,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_B3
@@ -21703,6 +24005,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21747,6 +24059,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_C1
@@ -21789,6 +24111,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21833,6 +24165,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SW1076_C3
@@ -21875,6 +24217,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.07902 -0.003,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21978,6 +24330,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_A1
@@ -22045,6 +24403,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22114,6 +24478,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_A3
@@ -22181,6 +24551,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22250,6 +24626,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_B1
@@ -22317,6 +24699,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22386,6 +24774,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_B3
@@ -22453,6 +24847,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22522,6 +24922,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_C1
@@ -22589,6 +24995,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22658,6 +25070,12 @@ module Base
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
+        }
     }
 
     model RVF_XM177_C3
@@ -22725,6 +25143,12 @@ module Base
         {
             offset = 0.0 0.06634 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.23754 0.01621,
+            rotate = 180 0.0 180,
+            scale = 0.942,
         }
     }
 
@@ -22794,6 +25218,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_A1
@@ -22861,6 +25291,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -22930,6 +25366,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_A3
@@ -22997,6 +25439,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -23066,6 +25514,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_B1
@@ -23133,6 +25587,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -23202,6 +25662,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_B3
@@ -23269,6 +25735,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -23338,6 +25810,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_C1
@@ -23405,6 +25883,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -23474,6 +25958,12 @@ module Base
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
+        }
     }
 
     model RVF_M653_C3
@@ -23541,6 +26031,12 @@ module Base
         {
             offset = 0.0 0.06645 0.0681,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.01854,
+            rotate = 180 0.0 180,
+            scale = 0.6496,
         }
     }
 
@@ -23610,6 +26106,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_A1
@@ -23677,6 +26179,12 @@ module Base
         {
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
         }
     }
 
@@ -23746,6 +26254,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_A3
@@ -23813,6 +26327,12 @@ module Base
         {
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
         }
     }
 
@@ -23882,6 +26402,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_B1
@@ -23949,6 +26475,12 @@ module Base
         {
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
         }
     }
 
@@ -24018,6 +26550,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_B3
@@ -24085,6 +26623,12 @@ module Base
         {
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
         }
     }
 
@@ -24154,6 +26698,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_C1
@@ -24221,6 +26771,12 @@ module Base
         {
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
         }
     }
 
@@ -24290,6 +26846,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_XM4_C3
@@ -24358,6 +26920,12 @@ module Base
             offset = 0.0 0.06645 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.25124 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
     }
 
     model RVF_M11_A0
@@ -24400,6 +26968,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24444,6 +27022,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_A2
@@ -24486,6 +27074,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24530,6 +27128,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_B0
@@ -24572,6 +27180,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24616,6 +27234,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_B2
@@ -24658,6 +27286,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24702,6 +27340,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_C0
@@ -24744,6 +27392,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24788,6 +27446,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_C2
@@ -24831,6 +27499,16 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M11_C3
@@ -24873,6 +27551,16 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflight
+        {
+            offset = 0.0 0.08246 -0.00215,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -24976,6 +27664,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_A1
@@ -25043,6 +27743,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -25112,6 +27824,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_A3
@@ -25179,6 +27903,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -25248,6 +27984,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_B1
@@ -25315,6 +28063,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -25384,6 +28144,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_B3
@@ -25451,6 +28223,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -25520,6 +28304,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_C1
@@ -25587,6 +28383,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -25656,6 +28464,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A3_C3
@@ -25724,6 +28544,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M1GAR_A0
@@ -25765,6 +28597,12 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -25808,6 +28646,12 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M1GAR_B0
@@ -25849,6 +28693,12 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -25892,6 +28742,12 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M1GAR_C0
@@ -25934,6 +28790,12 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
+        }
     }
 
     model RVF_M1GAR_C1
@@ -25975,6 +28837,12 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13931 -0.02014,
+            rotate = 2.95 0.0 0.0,
+            scale = 0.998,
         }
     }
 
@@ -26067,6 +28935,12 @@ module Base
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
+        }
     }
 
     model RVF_M1903_A1
@@ -26123,6 +28997,12 @@ module Base
         {
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
         }
     }
 
@@ -26181,6 +29061,12 @@ module Base
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
+        }
     }
 
     model RVF_M1903_B1
@@ -26237,6 +29123,12 @@ module Base
         {
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
         }
     }
 
@@ -26295,6 +29187,12 @@ module Base
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
+        }
     }
 
     model RVF_M1903_C1
@@ -26351,6 +29249,12 @@ module Base
         {
             offset = 0.0 0.10616 0.04817,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.13808 -0.01367,
+            rotate = -1.39 0.0 0.0,
+            scale = 1.007,
         }
     }
 
@@ -26802,6 +29706,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_A1
@@ -26833,6 +29743,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -26866,6 +29782,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_A3
@@ -26897,6 +29819,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -26930,6 +29858,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_B1
@@ -26961,6 +29895,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -26994,6 +29934,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_B3
@@ -27025,6 +29971,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -27058,6 +30010,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_C1
@@ -27089,6 +30047,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -27122,6 +30086,12 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
+        }
     }
 
     model RVF_M1A1T_C3
@@ -27153,6 +30123,12 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.19284 -0.05706,
+            rotate = 0.42 0.0 0.0,
+            scale = 0.999,
         }
     }
 
@@ -30089,6 +33065,12 @@ module Base
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
+        }
     }
 
     model RVF_M1897_A1
@@ -30155,6 +33137,12 @@ module Base
         {
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
         }
     }
 
@@ -30223,6 +33211,12 @@ module Base
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
+        }
     }
 
     model RVF_M1897_B1
@@ -30289,6 +33283,12 @@ module Base
         {
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
         }
     }
 
@@ -30357,6 +33357,12 @@ module Base
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
+        }
     }
 
     model RVF_M1897_C1
@@ -30423,6 +33429,12 @@ module Base
         {
             offset = 0.0 0.09029 0.0421,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15615 -0.02417,
+            rotate = 5.98 0.0 0.0,
+            scale = 0.943,
         }
     }
 
@@ -30900,6 +33912,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_A1
@@ -30967,6 +33991,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -31036,6 +34072,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_A3
@@ -31103,6 +34151,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -31172,6 +34232,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_B1
@@ -31239,6 +34311,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -31308,6 +34392,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_B3
@@ -31375,6 +34471,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -31444,6 +34552,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_C1
@@ -31511,6 +34631,18 @@ module Base
         {
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
         }
     }
 
@@ -31580,6 +34712,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M16A2G_C3
@@ -31648,6 +34792,18 @@ module Base
             offset = 0.0 0.06629 0.06838,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.32717 0.0175,
+            rotate = 180 0.0 180,
+            scale = 0.7798,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.15312 -0.00098,
+            rotate = 4.1 0.0 0.0,
+            scale = 1.042,
+        }
     }
 
     model RVF_M788_A0
@@ -31711,6 +34867,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -31776,6 +34938,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_A2
@@ -31839,6 +35007,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -31904,6 +35078,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_B0
@@ -31967,6 +35147,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -32032,6 +35218,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_B2
@@ -32095,6 +35287,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -32160,6 +35358,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_C0
@@ -32223,6 +35427,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -32288,6 +35498,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_C2
@@ -32352,6 +35568,12 @@ module Base
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
+        }
     }
 
     model RVF_M788_C3
@@ -32415,6 +35637,12 @@ module Base
         {
             offset = 0.0 0.10719 0.04617,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfpad
+        {
+            offset = 0.0 -0.1473 -0.02523,
+            rotate = 0.58 0.0 0.0,
+            scale = 1.024,
         }
     }
 
@@ -32514,6 +35742,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_A1
@@ -32577,6 +35811,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -32642,6 +35882,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_A3
@@ -32705,6 +35951,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -32770,6 +36022,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_B1
@@ -32833,6 +36091,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -32898,6 +36162,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_B3
@@ -32961,6 +36231,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -33026,6 +36302,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_C1
@@ -33089,6 +36371,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -33154,6 +36442,12 @@ module Base
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
+        }
     }
 
     model RVF_CAMP45_C3
@@ -33217,6 +36511,12 @@ module Base
         {
             offset = 0.0 0.06575 0.03739,
             rotate = 0.0 0.0 0.0,
+        }
+        attachment rvflaser
+        {
+            offset = 0.0 0.27119 0.01708,
+            rotate = 180 0.0 180,
+            scale = 0.6823,
         }
     }
 
@@ -33529,6 +36829,11 @@ module Base
             offset = 0.0 -0.03315 0.01881,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvf_sight_dot
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_RedDot5000_Side
@@ -33548,6 +36853,11 @@ module Base
         attachment rvf_sight_rim
         {
             offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_dot
+        {
+            offset = 0.0 0.04424 0.01152,
             rotate = 0.0 0.0 0.0,
         }
     }
@@ -33571,6 +36881,11 @@ module Base
             offset = 0.0 -0.03315 0.01881,
             rotate = 0.0 0.0 0.0,
         }
+        attachment rvf_sight_dot
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_RedDot5000_Handle
@@ -33590,6 +36905,11 @@ module Base
         attachment rvf_sight_rim
         {
             offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_dot
+        {
+            offset = 0.0 0.04424 0.01152,
             rotate = 0.0 0.0 0.0,
         }
     }
@@ -33628,6 +36948,60 @@ module Base
     {
         mesh = weapons/rvfguns/RVF_RedDot5000_Lens,
         texture = weapons/rvfguns/RVF_RedDot5000_Lens,
+    }
+
+    model RVF_Light310
+    {
+        mesh = weapons/rvfguns/RVF_Light310_0,
+        texture = weapons/rvfguns/RVF_Light310,
+    }
+
+    model RVF_Light310_World
+    {
+        mesh = weapons/rvfguns/RVF_Light310_World_0,
+        texture = weapons/rvfguns/RVF_Light310,
+    }
+
+    model RVF_Laser93
+    {
+        mesh = weapons/rvfguns/RVF_Laser93_0,
+        texture = weapons/rvfguns/RVF_Laser93,
+    }
+
+    model RVF_Laser93_Barrel
+    {
+        mesh = weapons/rvfguns/RVF_Laser93_1,
+        texture = weapons/rvfguns/RVF_Laser93,
+    }
+
+    model RVF_Laser93_World
+    {
+        mesh = weapons/rvfguns/RVF_Laser93_World_0,
+        texture = weapons/rvfguns/RVF_Laser93,
+    }
+
+    model RVF_RecoilPad
+    {
+        mesh = weapons/rvfguns/RVF_RecoilPad_0,
+        texture = weapons/rvfguns/RVF_RecoilPad,
+    }
+
+    model RVF_RecoilPad_World
+    {
+        mesh = weapons/rvfguns/RVF_RecoilPad_World_0,
+        texture = weapons/rvfguns/RVF_RecoilPad,
+    }
+
+    model RVF_ChokeFull_World
+    {
+        mesh = weapons/rvfguns/RVF_Choke_0,
+        texture = weapons/rvfguns/RVF_Choke,
+    }
+
+    model RVF_ChokeImproved_World
+    {
+        mesh = weapons/rvfguns/RVF_Choke_1,
+        texture = weapons/rvfguns/RVF_Choke,
     }
 
 }

@@ -25,6 +25,37 @@ module Base
         WorldStaticModel = RVF_RedDot5000_World,
     }
 
+    item GunLight
+    {
+        Icon = RVF_Light310,
+        StaticModel = RVF_Light310_World,
+        WorldStaticModel = RVF_Light310_World,
+    }
+
+    item Laser
+    {
+        Icon = RVF_Laser93,
+        WorldStaticModel = RVF_Laser93_World,
+    }
+
+    item RecoilPad
+    {
+        Icon = RVF_RecoilPad,
+        WorldStaticModel = RVF_RecoilPad_World,
+    }
+
+    item ChokeTubeFull
+    {
+        Icon = RVF_ChokeFull,
+        WorldStaticModel = RVF_ChokeFull_World,
+    }
+
+    item ChokeTubeImproved
+    {
+        Icon = RVF_ChokeImproved,
+        WorldStaticModel = RVF_ChokeImproved_World,
+    }
+
     item RVFGunsRearGlass
     {
         DisplayCategory = WeaponPart,

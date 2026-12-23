@@ -11,6 +11,8 @@ module Base
         OnCreate = RVFGuns.onCreate,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
     }
 
     item Pistol2
@@ -24,6 +26,8 @@ module Base
         OnCreate = RVFGuns.onCreate,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
     }
 
     item Pistol3
@@ -37,6 +41,8 @@ module Base
         OnCreate = RVFGuns.onCreate,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
     }
 
     item Revolver
@@ -87,6 +93,8 @@ module Base
         ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     item AssaultRifle2
@@ -104,6 +112,8 @@ module Base
         ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     /* No magazine to show, so both halves of a look are the same two pictures: pump forward, pump back. */
@@ -118,6 +128,7 @@ module Base
         OnCreate = RVFGuns.onCreate,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     item ShotgunSawnoff
@@ -144,6 +155,7 @@ module Base
         ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
     }
 
     item VarmintRifle
@@ -159,6 +171,7 @@ module Base
         ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     item MSR7T_Rifle
@@ -174,6 +187,7 @@ module Base
         ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
     }
 
     item JS3T_Shotgun
@@ -198,6 +212,7 @@ module Base
         Icon = RVF_M94_A0,
         IconsForTexture = RVF_M94_A0;RVF_M94_A1;RVF_M94_A0;RVF_M94_A1;RVF_M94_B0;RVF_M94_B1;RVF_M94_B0;RVF_M94_B1;RVF_M94_C0;RVF_M94_C1;RVF_M94_C0;RVF_M94_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     item L92_Carbine
@@ -220,6 +235,7 @@ module Base
         Icon = RVF_S311_A0,
         IconsForTexture = RVF_S311_A0;RVF_S311_A1;RVF_S311_A0;RVF_S311_A1;RVF_S311_B0;RVF_S311_B1;RVF_S311_B0;RVF_S311_B1;RVF_S311_C0;RVF_S311_C1;RVF_S311_C0;RVF_S311_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
 
     item DoubleBarrelShotgunSawnoff
@@ -291,6 +307,7 @@ module Base
         ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
     }
     item TrapperCarbine
     {
@@ -304,5 +321,6 @@ module Base
         ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
         ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
         ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
     }
 }

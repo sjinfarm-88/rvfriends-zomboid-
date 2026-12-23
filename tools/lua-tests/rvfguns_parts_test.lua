@@ -74,6 +74,7 @@ local line = written["Base.x4Scope"]
 check("guns of the game and of other mods stay on the list", line:find("^MountOn = Base%.AssaultRifle;OtherMod%.Rifle;RVFGuns%.SKS;") ~= nil)
 check("ours are added", line:find(";RVFGuns%.AR15;") ~= nil and line:find("RVFGuns%.M336") ~= nil)
 check("and none stands there twice", select(2, line:gsub("RVFGuns%.SKS", "")) == 1)
+check("a gun can be taken off a list", Parts.mountOn(newPart(newList("Base.A", "Base.B")), { { "SKS" } }, "Base.A") == "Base.B;RVFGuns.SKS")
 check("a part that fits everything stays that way", written["Base.RecoilPad"] == nil)
 
 local function models(fullType) return table.concat(parts[fullType]:getModelWeaponPart(), " ") end

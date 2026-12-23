@@ -14,14 +14,18 @@ Parts.fits = {
     ["Base.x4Scope"] = { AR15_FAMILY, HUNTING_RIFLES, CARBINES },
     ["Base.x8Scope"] = { HUNTING_RIFLES },
     ["Base.RedDot"] = { AR15_FAMILY, HUNTING_RIFLES, CARBINES, SLUG_SHOTGUNS, SCOPED_HANDGUNS },
-    ["Base.Laser"] = { AR15_FAMILY, SERVICE_PISTOLS },
+    ["Base.Laser"] = { AR15_FAMILY, SERVICE_PISTOLS, { "Base.JS14_Rifle" } },
     ["Base.GunLight"] = { SERVICE_PISTOLS },
     ["Base.TritiumSights"] = { SERVICE_PISTOLS },
-    ["Base.RecoilPad"] = { { "M336", "M1895", "SKS", "M1903", "M1GAR", "M500", "PUMP20", "OU12", "W1887", "M1897" } },
+    ["Base.RecoilPad"] = { { "AR15", "M16A1", "M16A3", "Base.AssaultRifle", "SKS", "M1903", "M1GAR", "M1CARB", "M60R", "R1022", "M1A1T",
+        "W1887", "M1897" } },
     ["Base.AmmoStraps"] = { { "M336", "M1895", "W1873", "M1903", "M500", "PUMP20", "OU12", "W1887", "M1897" } },
     ["Base.ChokeTubeFull"] = { SHOTGUNS_WITH_CHOKES },
     ["Base.ChokeTubeImproved"] = { SHOTGUNS_WITH_CHOKES },
 }
+
+-- The M24 has a rubber butt from the factory.
+Parts.fitsNoMore = { ["Base.RecoilPad"] = "Base.MSR7T_Rifle" }
 
 -- The rear glass of a sight is a model of its own, so that RVF Aim can look through it.
 Parts.rearGlass = {
@@ -33,9 +37,9 @@ function Parts.fullType(id)
     return id:find(".", 1, true) and id or "RVFGuns." .. id
 end
 
--- The game's script can only replace the whole list, so what is there already, also from other mods, is written back with ours.
-function Parts.mountOn(part, groups)
-    local names, known = {}, {}
+-- The script can only replace the whole list, so what is there, also from other mods, is written back.
+function Parts.mountOn(part, groups, without)
+    local names, known = {}, { [without or ""] = true }
     local function add(name)
         if known[name] then return end
         known[name] = true
@@ -54,12 +58,11 @@ function Parts.fitAll()
     for fullType, groups in pairs(Parts.fits) do
         local script = ScriptManager.instance:getItem(fullType)
         local part = script and instanceItem(fullType)
-        local names = part and Parts.mountOn(part, groups)
+        local names = part and Parts.mountOn(part, groups, Parts.fitsNoMore[fullType])
         if names then script:DoParam("MountOn = " .. names) end
     end
 end
 
--- A script line can name one model per part, and every copy of a gun shares this list.
 function Parts.addModels(gun, extra)
     local list, seen, models = gun:getModelWeaponPart(), {}, {}
     for _, from in ipairs({ list, extra }) do
