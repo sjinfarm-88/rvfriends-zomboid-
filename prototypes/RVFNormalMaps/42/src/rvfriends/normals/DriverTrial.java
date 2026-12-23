@@ -3,21 +3,24 @@ package rvfriends.normals;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL20;
 
-/** Asks the graphics driver once whether it takes our shader lines. */
+/** Our lines in the smallest shaders that hold them all: asks the graphics driver once whether it takes them. */
 final class DriverTrial {
-    private static volatile Boolean refused;
+    private final String vertex, fragment;
+    private volatile Boolean refused;
 
-    private DriverTrial() {
+    DriverTrial(String vertex, String fragment) {
+        this.vertex = vertex;
+        this.fragment = fragment;
     }
 
-    static boolean refused() {
+    boolean refused() {
         return Boolean.TRUE.equals(refused);
     }
 
     /** Viewpoint also reads shaders ahead on a thread that cannot draw: nobody can be asked there yet. */
-    static synchronized boolean refuses(String vertex, String fragment) {
+    synchronized boolean refuses() {
         if (refused == null && canDraw()) {
-            String problem = problem(vertex, fragment);
+            String problem = problem();
             refused = problem != null;
             if (problem != null) {
                 Log.say("the graphics driver refuses our lines, so Viewpoint's shaders stay as they are: " + problem);
@@ -35,7 +38,7 @@ final class DriverTrial {
         }
     }
 
-    private static String problem(String vertex, String fragment) {
+    private String problem() {
         int program = GL20.glCreateProgram();
         int[] shaders = {GL20.glCreateShader(GL20.GL_VERTEX_SHADER), GL20.glCreateShader(GL20.GL_FRAGMENT_SHADER)};
         String[] sources = {vertex, fragment};

@@ -35,7 +35,7 @@ final class MapStore {
     private final Map<File, Entry> byFile = new HashMap<>();
     private final Map<ByteBuffer, Entry> byContent = new HashMap<>();
     private final ConcurrentLinkedQueue<Entry> decoded = new ConcurrentLinkedQueue<>();
-    private final ExecutorService reader = Executors.newSingleThreadExecutor(task -> {
+    static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "RVF normal maps");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);
@@ -85,7 +85,7 @@ final class MapStore {
     private Entry request(File file) {
         Entry entry = new Entry();
         entry.file = file;
-        reader.execute(() -> read(entry));
+        READER.execute(() -> read(entry));
         return entry;
     }
 

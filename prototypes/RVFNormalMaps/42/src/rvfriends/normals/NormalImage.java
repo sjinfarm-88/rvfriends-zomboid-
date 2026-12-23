@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
@@ -32,15 +33,9 @@ final class NormalImage {
     }
 
     static NormalImage read(byte[] file) throws IOException {
-        BufferedImage picture = ImageIO.read(new ByteArrayInputStream(file));
-        if (picture == null) {
-            throw new IOException("not a picture");
-        }
+        BufferedImage picture = picture(file);
         int size = Math.max(picture.getWidth(), picture.getHeight()) > SMALL ? LARGE : SMALL;
-        int[] pixels = sized(picture, size).getRGB(0, 0, size, size, null, 0, size);
-        if (!looksLikeNormals(pixels)) {
-            throw new IOException("not a tangent-space normal map");
-        }
+        int[] pixels = directions(picture, size, size);
         byte[] level = new byte[size * size * 2], shines = new byte[level.length];
         boolean anyShines = false;
         for (int i = 0; i < pixels.length; i++) {
@@ -57,7 +52,31 @@ final class NormalImage {
         }
         for (int i = 0; i < image.levels.length; i++, size /= 2) {
             image.levels[i] = MemoryUtil.memAlloc(level.length).put(level).flip();
-            level = size > 1 ? halved(level, size) : level;
+            level = size > 1 ? halved(level, size, size) : level;
+        }
+        return image;
+    }
+
+    /** The map of a picture on a shared page: signed, so that nothing there means flat, and with the page's gap at its right and lower side. */
+    static NormalImage readForPage(byte[] file, int width, int height, int pageWidth, int pageHeight, int levels) throws IOException {
+        int[] pixels = directions(picture(file), width, height);
+        byte[] level = new byte[pageWidth * pageHeight * 2];
+        Arrays.fill(level, (byte) FLAT);
+        for (int i = 0; i < pixels.length; i++) {
+            if (!shines(pixels[i])) {
+                int at = (i / width * pageWidth + i % width) * 2;
+                level[at] = (byte) (pixels[i] >> 16);
+                level[at + 1] = (byte) (pixels[i] >> 8);
+            }
+        }
+        NormalImage image = new NormalImage(Math.max(width, height), levels);
+        for (int i = 0; i < levels; i++) {
+            byte[] signed = new byte[level.length];
+            for (int at = 0; at < level.length; at++) {
+                signed[at] = (byte) (level[at] ^ FLAT);
+            }
+            image.levels[i] = MemoryUtil.memAlloc(level.length).put(signed).flip();
+            level = halved(level, pageWidth >> i, pageHeight >> i);
         }
         return image;
     }
@@ -71,11 +90,27 @@ final class NormalImage {
         }
     }
 
-    private static BufferedImage sized(BufferedImage picture, int size) {
-        BufferedImage sized = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
+    private static BufferedImage picture(byte[] file) throws IOException {
+        BufferedImage picture = ImageIO.read(new ByteArrayInputStream(file));
+        if (picture == null) {
+            throw new IOException("not a picture");
+        }
+        return picture;
+    }
+
+    private static int[] directions(BufferedImage picture, int width, int height) throws IOException {
+        int[] pixels = sized(picture, width, height).getRGB(0, 0, width, height, null, 0, width);
+        if (!looksLikeNormals(pixels)) {
+            throw new IOException("not a tangent-space normal map");
+        }
+        return pixels;
+    }
+
+    private static BufferedImage sized(BufferedImage picture, int width, int height) {
+        BufferedImage sized = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         var graphics = sized.createGraphics();
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        graphics.drawImage(picture, 0, 0, size, size, null);
+        graphics.drawImage(picture, 0, 0, width, height, null);
         graphics.dispose();
         return sized;
     }
@@ -98,14 +133,14 @@ final class NormalImage {
         return (pixel & 255) >= SHINES_FROM && (pixel >> 8 & 255) >= SHINES_FROM && (pixel >> 16 & 255) >= SHINES_FROM;
     }
 
-    private static byte[] halved(byte[] level, int size) {
-        int half = size / 2;
-        byte[] smaller = new byte[half * half * 2];
-        for (int y = 0; y < half; y++) {
+    private static byte[] halved(byte[] level, int width, int height) {
+        int half = width / 2, rows = height / 2;
+        byte[] smaller = new byte[half * rows * 2];
+        for (int y = 0; y < rows; y++) {
             for (int x = 0; x < half; x++) {
                 for (int channel = 0; channel < 2; channel++) {
-                    int at = (y * 2 * size + x * 2) * 2 + channel;
-                    int sum = (level[at] & 255) + (level[at + 2] & 255) + (level[at + size * 2] & 255) + (level[at + size * 2 + 2] & 255);
+                    int at = (y * 2 * width + x * 2) * 2 + channel;
+                    int sum = (level[at] & 255) + (level[at + 2] & 255) + (level[at + width * 2] & 255) + (level[at + width * 2 + 2] & 255);
                     smaller[(y * half + x) * 2 + channel] = (byte) ((sum + 2) / 4);
                 }
             }

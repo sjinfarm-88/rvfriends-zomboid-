@@ -3,12 +3,14 @@ package rvfriends.normals;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import viewpoint.render.ModelDraws;
+import viewpoint.render.PackData;
 import zombie.core.textures.Texture;
 
 public final class Hooks {
     private static final DrawMarker MARKER = new DrawMarker();
     private static final SmallerCopies COPIES = new SmallerCopies();
-    private static volatile boolean mapsOff, copiesOff;
+    private static final WallMaps WALLS = new WallMaps(MapStore.READER);
+    private static volatile boolean mapsOff, copiesOff, wallsOff;
     private static VarHandle drawn;
 
     private Hooks() {
@@ -54,6 +56,31 @@ public final class Hooks {
                 failedCopies(problem);
             }
         }
+    }
+
+    public static void wallPicturePlaced(PackData picture, int page, int[] corner) {
+        if (!wallsOff) {
+            try {
+                WALLS.placed(picture, page, corner);
+            } catch (Throwable problem) {
+                failedWalls(problem);
+            }
+        }
+    }
+
+    public static void wallPageUsed(int page, int texture) {
+        if (!wallsOff && ShaderEdits.wallsReady()) {
+            try {
+                WALLS.used(page, texture);
+            } catch (Throwable problem) {
+                failedWalls(problem);
+            }
+        }
+    }
+
+    private static void failedWalls(Throwable problem) {
+        wallsOff = true;
+        Log.failed("normal maps on walls", problem);
     }
 
     private static void failedCopies(Throwable problem) {

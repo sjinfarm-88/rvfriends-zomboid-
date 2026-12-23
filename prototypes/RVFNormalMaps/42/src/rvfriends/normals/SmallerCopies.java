@@ -21,7 +21,7 @@ final class SmallerCopies {
     /** For each picture's number on the graphics card: one of the above, or the frame from which on it counts as settled. */
     private int[] states = new int[4096];
     private int frame, made, refused, nextReport = 1;
-    private long bytes, spent, slowest;
+    private long bytes, waited, spent, slowest;
     private MethodHandle viewpointForget;
 
     void frame(Texture[] textures, int count) throws Throwable {
@@ -68,8 +68,11 @@ final class SmallerCopies {
     }
 
     private void make(int id) throws Throwable {
-        long began = System.nanoTime();
+        long asked = System.nanoTime();
         int bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        // The first question waits until the driver has caught up with the game, or with the screen. That is not our work.
+        long began = System.nanoTime();
+        waited += began - asked;
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
         boolean has = state(id) == NEW && levelWidth(1) > 0 && GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL) > 0;
         if (!has) {
@@ -88,7 +91,7 @@ final class SmallerCopies {
     }
 
     private static int copiesFor(int size) {
-        return Math.min(COPIES, 31 - Integer.numberOfLeadingZeros(Math.max(size, 1)));
+        return Math.min(COPIES, Math.max(29 - Integer.numberOfLeadingZeros(Math.max(size, 1)), 0));
     }
 
     private void count(boolean worked, long texels, long nanos) {
@@ -102,8 +105,8 @@ final class SmallerCopies {
         }
         if (made + refused == nextReport) {
             nextReport *= 4;
-            Log.say(String.format(Locale.ENGLISH, "smaller copies: %d pictures, %d refused, about %.1f MB, %.2f ms each, slowest %.2f ms",
-                    made, refused, bytes / 1e6, spent / 1e6 / (made + refused), slowest / 1e6));
+            Log.say(String.format(Locale.ENGLISH, "smaller copies: %d pictures, %d refused, about %.1f MB, %.2f ms each, slowest %.2f ms, waiting before it %.2f ms",
+                    made, refused, bytes / 1e6, spent / 1e6 / (made + refused), slowest / 1e6, waited / 1e6 / (made + refused)));
         }
     }
 

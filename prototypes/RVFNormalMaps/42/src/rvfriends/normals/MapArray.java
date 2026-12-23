@@ -1,11 +1,10 @@
 package rvfriends.normals;
 
+import java.nio.ByteBuffer;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL21;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL42;
@@ -51,17 +50,8 @@ final class MapArray {
         }
         int width = size >> nextLevel, rows = Math.min(TEXELS_A_FRAME / width, width - nextRow);
         GL11.glBindTexture(TARGET, texture);
-        int unpack = GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING);
-        int alignment = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
-        int rowLength = GL11.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH);
-        GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, 0);
-        GL12.glTexSubImage3D(TARGET, nextLevel, 0, nextRow, layer, width, rows, 1, GL30.GL_RG, GL11.GL_UNSIGNED_BYTE,
-                image.levels[nextLevel].position(nextRow * width * 2));
-        GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, rowLength);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, alignment);
-        GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, unpack);
+        ByteBuffer pixels = image.levels[nextLevel].position(nextRow * width * 2);
+        PlainPixels.handOver(() -> GL12.glTexSubImage3D(TARGET, nextLevel, 0, nextRow, layer, width, rows, 1, GL30.GL_RG, GL11.GL_UNSIGNED_BYTE, pixels));
         nextRow += rows;
         if (nextRow == width) {
             nextRow = 0;
@@ -92,7 +82,7 @@ final class MapArray {
         layers = more;
     }
 
-    private static int makeSampler() {
+    static int makeSampler() {
         int made = GL33.glGenSamplers();
         GL33.glSamplerParameteri(made, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
         GL33.glSamplerParameteri(made, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
