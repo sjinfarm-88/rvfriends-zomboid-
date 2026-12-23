@@ -34,14 +34,13 @@ for _, over in ipairs({ L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY, L.JACKET_HAT, L
 end
 group:setHideModel(L.BOILERSUIT, MAIL)
 
--- The raised hood goes over whatever is on the head and over the shoulders, so those stay worn but are not drawn
-for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
+-- The raised hood goes over whatever is on the head, so that stays worn but is not drawn. Shoulder plates show below it
+for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP }) do
     group:setHideModel(HOOD, under)
 end
 group:setAltModel(HOOD, L.MASK)
 
-group:setAltModel(L.CUIRASS, HOOD)
-for _, plate in ipairs({ L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
+for _, plate in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
     group:setAltModel(plate, CLOAK)
     group:setAltModel(plate, HOOD)
 end

@@ -898,12 +898,12 @@ check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail 
 check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
     "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
-check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
-    "the raised hood hides hats, helmets and shoulder plates under it without taking them off")
+check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and not hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
+    "the raised hood hides hats and helmets under it without taking them off, and leaves shoulder plates in sight")
 check(altModel["SHOULDERPAD_LEFT>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
     "over shoulder plates both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
-check(altModel["CUIRASS>rvfbody:cloakhood"] and not altModel["CUIRASS>rvfbody:cloak"],
-    "a breastplate alone keeps the cloak that lies on the shoulders")
+check(altModel["CUIRASS>rvfbody:cloakhood"] and altModel["CUIRASS>rvfbody:cloak"],
+    "a breastplate alone is enough for the armour mesh, so its back plate stays under the cloth")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")

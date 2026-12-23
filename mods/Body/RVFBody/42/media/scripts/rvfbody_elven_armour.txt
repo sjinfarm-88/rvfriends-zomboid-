@@ -52,7 +52,7 @@ module RVFBody
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        Icon = RVFBody_ElvenCloak,
+        Icon = RVFBody_ElvenCloakHood,
         Tooltip = Tooltip_RVFBody_ElvenCloak,
         BloodLocation = Jumper;FullHelmet,
         BodyLocation = rvfbody:cloakhood,
