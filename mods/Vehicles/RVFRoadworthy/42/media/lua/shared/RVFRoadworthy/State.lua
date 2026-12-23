@@ -9,6 +9,10 @@ R.State = State
 
 local HOURS_A_DAY = 24
 
+local function chance(share)
+    return ZombRandFloat(0, 1) < share
+end
+
 local function between(range)
     return range[1] + (range[2] - range[1]) * ZombRandFloat(0, 1)
 end
@@ -43,13 +47,14 @@ local function found(kind, now)
     if R.hasAir(kind) then
         state.front, state.rear, state.parked = 0, 0, R.KINDS[kind].brakes == "spring"
         state.water = ZombRandFloat(0, 0.6)
-        if ZombRandFloat(0, 1) < R.FOUND_WITH_A_LEAK then State.splitHose(state) end
+        if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
+    state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
     return state
 end
 
 function State.splitHose(state)
-    local where = not R.KINDS[state.kind].trailer and ZombRandFloat(0, 1) < 0.5 and "leakFront" or "leakRear"
+    local where = not R.KINDS[state.kind].trailer and chance(0.5) and "leakFront" or "leakRear"
     state[where] = between(R.HOSE_LEAK_PSI_A_MINUTE)
 end
 
@@ -78,6 +83,11 @@ function State.used(state, id, now)
     return used / (done.lasts or 1)
 end
 
+-- 0 until the service is due, 1 when a whole interval has passed since then
+function State.late(state, id, now)
+    return clamp((State.used(state, id, now) or 0) - 1, 0, 1)
+end
+
 function State.word(used)
     if not used or used < R.SOON then return nil end
     return used < 1 and "soon" or used < R.OVERDUE and "due" or "overdue"
@@ -99,6 +109,13 @@ function State.brakeHealth(state, now)
     return (1 - 0.43 * slack) * (1 - 0.7 * worn), 1 + slack
 end
 
+local function hubFails(state, miles, now)
+    if not R.SERVICES.bearings.on[state.kind] or state.hotHub then return false end
+    local between = R.MILES_BETWEEN_HOT_HUBS
+    local risk = 1 / between.cared + State.late(state, "bearings", now) / between.unserviced + State.late(state, "hubOil", now) / between.dry
+    return chance(miles * risk)
+end
+
 function State.drive(state, miles, now)
     if miles <= 0 then return end
     state.miles = state.miles + miles
@@ -108,9 +125,22 @@ function State.drive(state, miles, now)
         state.lining = math.min(1, (state.lining or 0) + miles / plan.life * (late and R.OVERDUE_WEAR or 1))
     end
     if R.hasAir(state.kind) and (state.leakFront or 0) + (state.leakRear or 0) == 0
-        and ZombRandFloat(0, 1) < miles / R.MILES_BETWEEN_SPLIT_HOSES then
+        and chance(miles / R.MILES_BETWEEN_SPLIT_HOSES) then
         State.splitHose(state)
     end
+    if hubFails(state, miles, now) then state.hotHub = true end
+    state.dryMiles = (state.dryMiles or 0) + miles * State.late(state, "chassis", now)
+end
+
+-- Condition points the suspension has lost to dry joints since the last call
+function State.dryWear(state)
+    local points = math.floor((state.dryMiles or 0) / R.DRY_CHASSIS_MILES_A_POINT)
+    state.dryMiles = (state.dryMiles or 0) - points * R.DRY_CHASSIS_MILES_A_POINT
+    return points
+end
+
+function State.roofLeaks(state, now)
+    return State.late(state, "roof", now) > 0
 end
 
 local CODES = {
@@ -143,7 +173,11 @@ end
 function State.brakes(state, now, tower)
     local brakes = R.KINDS[state.kind].brakes
     local health = State.brakeHealth(state, now)
-    if brakes == "electric" then return { pedal = 1, springs = 0, towed = tower ~= nil and 0.8 * health or 0 } end
+    local drag = state.hotHub and tower ~= nil and R.HOT_HUB_DRAG or 0
+    if brakes == "electric" then
+        local wired = 1 - 0.6 * State.late(state, "magnets", now)
+        return { pedal = 1, springs = drag, towed = tower ~= nil and 0.8 * health * wired or 0 }
+    end
     if brakes == "assisted" then
         return { pedal = (0.35 + 0.65 * Air.pedal(math.min(state.front, state.rear))) * health, springs = 0, towed = 0 }
     end
@@ -151,7 +185,7 @@ function State.brakes(state, now, tower)
     if tower ~= nil then
         local line = tower and math.min(Air.supply(tower), state.rear) or 0
         local springs = state.caged and 0 or Air.springs(line)
-        return { pedal = 1, springs = springs, towed = line > 0 and Air.pedal(line) * health or 0 }
+        return { pedal = 1, springs = math.max(springs, drag), towed = line > 0 and Air.pedal(line) * health or 0 }
     end
     local psi = math.min(state.front, state.rear)
     local springs = state.caged and 0 or state.parked and 1 or Air.springs(psi)
@@ -165,6 +199,7 @@ local DONE = {
     end,
     airLines = function(state) state.leakFront, state.leakRear = nil, nil end,
     linings = function(state) state.lining = 0 end,
+    hub = function(state) state.hotHub = nil end,
     cage = function(state) state.caged = true end,
     uncage = function(state) state.caged = nil end,
 }
@@ -190,7 +225,7 @@ function State.snapshot(state, now, running, brakes, trailer)
         kind = state.kind, miles = round(state.miles, 0.1), engineHours = round(state.engineHours, 0.1),
         pedal = round(brakes.pedal, 0.01), springs = round(brakes.springs, 0.01), towed = round(brakes.towed, 0.01),
         codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
-        caged = state.caged, coolant = state.heat and round(state.heat, 1),
+        caged = state.caged, hotHub = state.hotHub, roofLeaks = State.roofLeaks(state, now) or nil, coolant = state.heat and round(state.heat, 1),
     }
     for _, id in ipairs(R.SERVICE_ORDER) do
         local used = State.used(state, id, now)
@@ -217,6 +252,7 @@ end
 function State.key(snap)
     local parts = { snap.front or "", snap.rear or "", snap.trailer or "", tostring(snap.parked), round(snap.springs, 0.05),
         round(snap.pedal, 0.05), round(snap.towed, 0.05), #snap.codes, #snap.due, snap.purges or 0, tostring(snap.caged),
+        tostring(snap.hotHub),
         snap.coolant or "", math.floor(snap.miles) }
     for i, part in ipairs(parts) do parts[i] = tostring(part) end
     return table.concat(parts, "|")

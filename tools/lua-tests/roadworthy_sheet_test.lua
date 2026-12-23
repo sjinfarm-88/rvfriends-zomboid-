@@ -48,7 +48,12 @@ local screen = { w = 2560, h = 1440 }
 function getCore() return { getScreenWidth = function() return screen.w end, getScreenHeight = function() return screen.h end } end
 Keyboard = { KEY_ESCAPE = 1, KEY_W = 17 }
 JoypadState = { players = {} }
-Perks = { Mechanics = "Mechanics" }
+local function perk(name) return { getName = function() return name end } end
+Perks = { Mechanics = perk("Mechanics"), Electricity = perk("Electrical"), Maintenance = perk("Maintenance") }
+ISAttachTrailerToVehicle = { new = function() return { maxTime = 100 } end }
+ISDetachTrailerFromVehicle = { new = function() return { maxTime = 100 } end }
+local raining = false
+function getClimateManager() return { isRaining = function() return raining end } end
 ISVehicleMenu = {}
 ISBaseTimedAction = { derive = function(class) return setmetatable({}, { __index = class }) end }
 
@@ -88,8 +93,8 @@ function player:getY() return 0 end
 function player:getPerkLevel() return level end
 function player:getInventory()
     return {
-        containsTypeRecurse = function(_, type) return carries["Base." .. type] ~= nil end,
         getItemCountRecurse = function(_, type) return carries[type] or 0 end,
+        getUsesTypeRecurse = function(_, type) return carries[type] or 0 end,
     }
 end
 
@@ -152,7 +157,7 @@ show(semi)
 local order = {}
 for i, entry in ipairs(sheet.work) do order[i] = entry.index .. entry.id end
 G.same(table.concat(order, " "),
-    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 2brakeAdjust 2linings 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
+    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 2brakeAdjust 2linings 1chassis 1dryer 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
 G.check(said["Semi truck + Semi trailer"], "both vehicles are named")
 G.check(said["412,306 miles   Air at 118 psi   Loses 6 psi a minute"], "the headline gives the mileage and the air")
 G.check(said["Semi truck: 16,870 of 15,000 miles"], "a job by distance says how far")
@@ -182,10 +187,10 @@ draw()
 G.same(sheet:chosenEntry().id .. sheet:chosenEntry().index, "airDrain2", "a click on a label in the drawing shows that job")
 sheet:onMouseWheel(1)
 draw()
-G.same(sheet.scroll, 1, "the wheel scrolls to the ninth job")
-sheet:onMouseWheel(1)
+G.same(sheet.scroll, 1, "the wheel scrolls to the next jobs")
+for _ = 1, 9 do sheet:onMouseWheel(1) end
 draw()
-G.same(sheet.scroll, 1, "and no further than the end")
+G.same(sheet.scroll, math.ceil((#sheet.work - 8) / 2), "and no further than the end")
 sheet:onMouseDown(middle(sheet.button))
 G.check(started and started.vehicle == semi[2] and started.id == "airDrain" and not sheet.up, "the button starts the work and closes the sheet")
 
@@ -215,6 +220,7 @@ for _, size in ipairs({ { 2560, 1440 }, { 1920, 1080 }, { 1366, 768 }, { 3440, 1
     for _, names in ipairs(every) do
         local cars = rig(unpack(names))
         for _, car in ipairs(cars) do
+            if car.state then car.state.hotHub = R.KINDS[car.state.kind].trailer end
             if car.state and car.state.front then car.state.caged, car.state.leakRear = names[1] == "Truck" or nil, 4 end
         end
         show(cars)
@@ -231,6 +237,29 @@ end
 G.same(table.concat(bad, ", "), "", "every job of every vehicle has its steps, its place in the drawing and fits five screen sizes")
 G.same(table.concat(unknownTexts, " "), "", "no text is missing")
 G.same(table.concat(unknownArt, " "), "", "no picture is missing")
+
+screen.w, screen.h, level = 2560, 1440, 5
+local coach = rig("TRV_TourCoach")
+coach[1].state.done.roof.at = 5000 - 24 * 500
+show(coach)
+sheet.chosen = "1roof"
+carries["RVFRoadworthy.CaulkingGun"], carries["RVFRoadworthy.RoofSealant"] = 1, 2
+draw()
+G.check(said["Do the work"] and drawnArt.coach_roof, "the roof can be sealed in dry weather and lights up in the drawing")
+raining = true
+draw()
+G.check(said["Wait until the rain stops"], "not in the rain")
+sheet:close()
+
+local box = rig("SemiTrailerBox")[1]
+local function coupling(daysAgo)
+    box.state.done.legs.at = 5000 - 24 * daysAgo
+    look({ box })
+    return ISAttachTrailerToVehicle.new(ISAttachTrailerToVehicle, player, semi[1], box).maxTime
+end
+G.same(coupling(10), 100, "coupling takes its usual time with greased landing legs")
+G.same(coupling(400), 400, "and four times as long with dry ones")
+G.same(ISDetachTrailerFromVehicle.new(ISDetachTrailerFromVehicle, player, box).maxTime, 400, "uncoupling too")
 
 snaps = {}
 sheet = R.Sheet.show(player, semi[1])

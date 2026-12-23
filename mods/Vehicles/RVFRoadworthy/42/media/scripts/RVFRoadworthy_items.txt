@@ -1,0 +1,139 @@
+module RVFRoadworthy
+{
+    imports
+    {
+        Base
+    }
+
+    item GreaseGun
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.4,
+        Icon = RVFRoadworthy_GreaseGun,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.GreaseGun,
+        Tooltip = Tooltip_RVFRoadworthy_GreaseGun,
+    }
+
+    item GreaseTube
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_GreaseTube,
+        MechanicsItem = true,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.GreaseTube,
+        Tooltip = Tooltip_RVFRoadworthy_GreaseTube,
+    }
+
+    item GearOil
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_GearOil,
+        MechanicsItem = true,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.GearOil,
+        Tooltip = Tooltip_RVFRoadworthy_GearOil,
+    }
+
+    item DryerCartridge
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 2.8,
+        Icon = RVFRoadworthy_DryerCartridge,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.DryerCartridge,
+        Tooltip = Tooltip_RVFRoadworthy_DryerCartridge,
+    }
+
+    item BearingSet
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 3.2,
+        Icon = RVFRoadworthy_BearingSet,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.BearingSet,
+        Tooltip = Tooltip_RVFRoadworthy_BearingSet,
+    }
+
+    item RoofSealant
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_RoofSealant,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.RoofSealant,
+        Tooltip = Tooltip_RVFRoadworthy_RoofSealant,
+    }
+
+    item CaulkingGun
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.7,
+        Icon = RVFRoadworthy_CaulkingGun,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CaulkingGun,
+        Tooltip = Tooltip_RVFRoadworthy_CaulkingGun,
+    }
+
+    model GreaseGun
+    {
+        mesh = RVFRoadworthy/GreaseGun,
+        texture = RVFRoadworthy/GreaseGun,
+        scale = 1.0,
+    }
+
+    model GreaseTube
+    {
+        mesh = RVFRoadworthy/GreaseTube,
+        texture = RVFRoadworthy/GreaseTube,
+        scale = 1.0,
+    }
+
+    model GearOil
+    {
+        mesh = RVFRoadworthy/GearOil,
+        texture = RVFRoadworthy/GearOil,
+        scale = 1.0,
+    }
+
+    model DryerCartridge
+    {
+        mesh = RVFRoadworthy/DryerCartridge,
+        texture = RVFRoadworthy/DryerCartridge,
+        scale = 1.0,
+    }
+
+    model BearingSet
+    {
+        mesh = RVFRoadworthy/BearingSet,
+        texture = RVFRoadworthy/BearingSet,
+        scale = 1.0,
+    }
+
+    model RoofSealant
+    {
+        mesh = RVFRoadworthy/RoofSealant,
+        texture = RVFRoadworthy/RoofSealant,
+        scale = 1.0,
+    }
+
+    model CaulkingGun
+    {
+        mesh = RVFRoadworthy/CaulkingGun,
+        texture = RVFRoadworthy/CaulkingGun,
+        scale = 1.0,
+    }
+}

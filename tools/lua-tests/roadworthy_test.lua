@@ -19,13 +19,14 @@ function getGameTime()
     return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end }
 end
 function getTimestampMs() return clock.ms end
-function getClimateManager() return { getTemperature = function() return 10 end } end
+function getClimateManager() return { getTemperature = function() return 10 end, isRaining = function() return clock.rain == true end,
+        getRainIntensity = function() return 1 end } end
 function getText(key, ...) return table.concat({ key, ... }, " ") end
 function getItemNameFromFullType(item) return item end
 function sendRemoveItemFromContainer() end
 G.xp = {}
 function addXp(_, skill, amount) G.xp[skill] = (G.xp[skill] or 0) + amount end
-Perks = { Mechanics = "Mechanics" }
+Perks = { Mechanics = "Mechanics", Electricity = "Electricity", Maintenance = "Maintenance" }
 Metabolics = {}
 HaloTextHelper = { addText = function(_, text) G.told = text end }
 ISBaseTimedAction = {}
@@ -196,7 +197,7 @@ job:serverStart()
 job.action = { getJobDelta = function() return 0.5 end }
 job:serverStop()
 G.same(s.work.brakeAdjust, 0.5, "stopping halfway keeps the work done so far")
-function driver.inventory:containsTypeRecurse() return true end
+function driver.inventory:getUsesTypeRecurse() return 5 end
 function driver.inventory:getItemCountRecurse() return 5 end
 function driver.inventory:getFirstTypeRecurse() return nil end
 G.check(job:complete(), "the job completes")
@@ -205,6 +206,83 @@ G.same(s.work.brakeAdjust, nil, "and no half-done work is left")
 G.same(G.xp.Mechanics, 6, "it teaches mechanics")
 G.same(job:complete(), true, "a job that is never faulty can be done again")
 G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "airLines"):complete(), false, "a sound hose is not replaced")
+
+s.hotHub = true
+box.towedBy = semi
+local semiState = State.of(semi)
+semiState.front, semiState.rear, semiState.parked, s.rear, s.caged = 120, 120, false, 120, nil
+G.same(State.brakes(s, clock.hours, semiState).springs, R.HOT_HUB_DRAG, "a failed bearing drags behind the truck")
+G.check(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "hub"):complete(), "it can be replaced")
+G.same(State.brakes(s, clock.hours, semiState).springs, 0, "and then rolls freely")
+box.towedBy = nil
+
+local seed = 0.5
+local function failsAfter(serviced)
+    local miles = 0
+    s.hotHub = nil
+    while not s.hotHub and miles < 5000000 do
+        s.done.bearings = { miles = serviced and s.miles or s.miles - 200000, engineHours = 0, at = clock.hours }
+        s.done.hubOil = { miles = s.miles, engineHours = 0, at = clock.hours }
+        State.drive(s, 500, clock.hours)
+        miles = miles + 500
+        seed = (seed * 16807 + 0.12345) % 1
+        luck = seed
+    end
+    luck = 0.5
+    return miles
+end
+local cared, late = 0, 0
+for _ = 1, 40 do cared, late = cared + failsAfter(true) / 40, late + failsAfter(false) / 40 end
+G.check(cared > 200000 and late < 20000, "bearings last with care and fail without: " .. cared .. " and " .. late .. " miles")
+s.hotHub = nil
+
+local bed = State.of(camper)
+bed.done.magnets = { miles = bed.miles, engineHours = 0, at = clock.hours }
+local good = State.brakes(bed, clock.hours, false).towed
+bed.done.magnets.at = clock.hours - 24 * 360
+G.check(math.abs(State.brakes(bed, clock.hours, false).towed / good - 0.4) < 0.01, "neglected magnets cost 60 percent of a camper's braking")
+
+local wet = { wetness = 0, getWetness = function(self) return self.wetness end, setWetness = function(self, v) self.wetness = v end,
+    syncItemFields = function(self) self.synced = true end }
+function instanceof() return true end
+local shirts = { getItems = function() return { size = function() return 1 end, get = function() return wet end } end }
+function camper:getPartCount() return 1 end
+function camper:getPartByIndex() return { getItemContainer = function() return shirts end } end
+clock.rain, bed.done.roof = true, { miles = 0, engineHours = 0, at = clock.hours }
+bed.at = clock.hours - 1
+R.Server.step(camper)
+G.same(wet.wetness, 0, "a sound roof keeps the clothes in a camper dry")
+bed.done.roof.at, bed.at = clock.hours - 24 * 500, clock.hours - 1
+R.Server.step(camper)
+G.check(wet.wetness > 8 and wet.wetness < 9 and wet.synced, "an old one lets the rain in, soaked after twelve hours")
+G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, camper, "roof"):isValid(), false, "nobody seals a wet roof")
+clock.rain = false
+
+semi.springs = { condition = 80, getCondition = function(self) return self.condition end, setCondition = function(self, v) self.condition = v end,
+    getInventoryItem = function() return {} end }
+function semi:getPartById(id) return id == "SuspensionFrontLeft" and self.springs or nil end
+function semi:transmitPartCondition(part) self.told = part end
+semiState.done.chassis = { miles = semiState.miles - 30000, engineHours = 0, at = clock.hours }
+State.drive(semiState, 1000, clock.hours)
+R.Server.step(semi)
+G.check(semi.springs.condition == 78 and semi.told == semi.springs, "dry joints cost the suspension a point every 500 miles")
+semiState.done.dryer = { miles = 0, engineHours = 0, at = clock.hours - 24 * 3000 }
+G.same(State.late(semiState, "dryer", clock.hours), 1, "a cartridge long past its time dries nothing")
+
+local tube = { uses = 4, UseAndSync = function(self) self.uses = self.uses - 1 end }
+function driver.inventory:getFirstTypeRecurse(type) return type == "RVFRoadworthy.GreaseTube" and tube or nil end
+driver.level = 4
+R.Jobs.useItems(driver, "chassis", "semi")
+G.same(tube.uses, 2, "greasing the truck takes half a tube")
+R.Jobs.useItems(driver, "bearings", "semitrailer")
+G.same(tube.uses, 2, "a semi trailer's bearings run in oil, not grease")
+
+driver.level, tube.uses = 8, 4
+R.Jobs.useItems(driver, "chassis", "semi")
+G.same(tube.uses, 3, "a careful hand spills nothing and needs half")
+s.done.legs = { miles = 0, engineHours = 0, at = clock.hours - 24 * 400 }
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "legs"):complete()
+G.check(math.abs(State.used(s, "legs", clock.hours + 24 * 180) - 0.8) < 0.001, "and its work lasts a quarter longer")
 
 G.server = true
 G.sent = {}

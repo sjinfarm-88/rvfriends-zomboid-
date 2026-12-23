@@ -1,0 +1,38 @@
+require "Items/ProceduralDistributions"
+require "Vehicles/VehicleDistributions"
+
+local LOOT = {
+    MechanicShelfTools = { GreaseGun = 8, CaulkingGun = 1 },
+    MechanicShelfMisc = { GreaseTube = 10, GearOil = 8, DryerCartridge = 2, BearingSet = 3 },
+    MechanicShelfBrakes = { DryerCartridge = 4, BearingSet = 8, GreaseTube = 4 },
+    MechanicShelfSuspension = { GreaseTube = 8, BearingSet = 4 },
+    MechanicSpecial = { GreaseGun = 4, DryerCartridge = 3, BearingSet = 4 },
+    ToolCabinetMechanics = { GreaseGun = 6, GreaseTube = 6 },
+    CrateMechanics = { GreaseGun = 2, GreaseTube = 8, GearOil = 8, DryerCartridge = 3, BearingSet = 5 },
+    StoreShelfMechanics = { GreaseGun = 3, GreaseTube = 8, GearOil = 8, BearingSet = 2 },
+    CarSupplyTools = { GreaseGun = 6, GreaseTube = 10, GearOil = 8 },
+    GasStorageMechanics = { GreaseTube = 6, GearOil = 6, GreaseGun = 2 },
+    GarageMechanics = { GreaseGun = 3, GreaseTube = 5, GearOil = 4 },
+    ArmyHangarMechanics = { GreaseGun = 6, GreaseTube = 10, GearOil = 10, DryerCartridge = 4, BearingSet = 6 },
+    FireStorageMechanics = { GreaseGun = 4, GreaseTube = 6, DryerCartridge = 5 },
+    ToolStoreMisc = { RoofSealant = 6, CaulkingGun = 5 },
+    ToolStorePaint = { RoofSealant = 8, CaulkingGun = 6 },
+    CampingStoreGear = { RoofSealant = 3 },
+    GarageTools = { CaulkingGun = 3, RoofSealant = 2, GreaseGun = 1 },
+    BarnTools = { GreaseGun = 6, GreaseTube = 8 },
+}
+
+local TRUCKS = {
+    MechanicTruckBed = { GreaseGun = 6, GreaseTube = 8, GearOil = 6, BearingSet = 3, DryerCartridge = 2 },
+}
+
+local function add(list, name, items)
+    if not (list and list.items) then return print("[RVFRoadworthy] loot list not found: " .. name) end
+    for item, weight in pairs(items) do
+        table.insert(list.items, "RVFRoadworthy." .. item)
+        table.insert(list.items, weight)
+    end
+end
+
+for name, items in pairs(LOOT) do add(ProceduralDistributions.list[name], name, items) end
+for name, items in pairs(TRUCKS) do add(VehicleDistributions[name], name, items) end

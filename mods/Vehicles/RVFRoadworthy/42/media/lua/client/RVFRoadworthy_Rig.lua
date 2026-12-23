@@ -57,8 +57,8 @@ end
 
 local function note(snap, id)
     local service = R.SERVICES[id]
-    if service.faulty then return text("Loses", grouped(math.max(1, leak(snap)))) end
-    if service.offered then return text("Note_" .. id) end
+    if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
+    if service.offered or service.faulty then return text("Note_" .. id) end
     local plan = service.on[snap.kind]
     if plan.life then return text("Worn", tostring(math.floor(snap.used[id] * 100 + 0.5))) end
     local since = snap.since[id] or { miles = 0, days = 0 }
@@ -69,18 +69,18 @@ end
 
 local function condition(snap, id)
     local service = R.SERVICES[id]
-    if service.faulty then return "leaking", 100 end
+    if service.faulty then return id == "airLines" and "leaking" or "failed", 100 end
     if id == "uncage" then return "woundback", 1.1 end
     if service.offered then return "offered", -1 end
     return State.word(snap.used[id]) or "good", snap.used[id]
 end
 
 local function place(snap, id)
-    if id ~= "airLines" then return R.SERVICES[id].place == "tanks" and "tanks" or "wheel" end
+    if id ~= "airLines" then return R.SERVICES[id].place end
     return snap.leakFront and "leakFront" or "leakRear"
 end
 
-local BRAKES_HAVE_OWN_WORDS = { electric = { brakeAdjust = true }, assisted = { airLines = true } }
+local BRAKES_HAVE_OWN_WORDS = { electric = { brakeAdjust = true, bearings = true }, assisted = { airLines = true } }
 
 local function words(kind, id)
     local own = BRAKES_HAVE_OWN_WORDS[R.KINDS[kind].brakes]
@@ -151,20 +151,27 @@ function Rig.banked(entry)
     return part >= 0.01 and text("PartDone", tostring(math.floor(part * 100))) or nil
 end
 
+-- What the player's own practice adds to this job
+function Rig.practice(entry, player)
+    local service, lines = R.SERVICES[entry.id], {}
+    local plan = service.on[entry.snap.kind]
+    if plan and not plan.life and Jobs.lasts(player) then lines[1] = text("Lasts", tostring(math.floor((Jobs.lasts(player) - 1) * 100 + 0.5))) end
+    if service.fill and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.thrifty then lines[#lines + 1] = text("Thrifty") end
+    return #lines > 0 and table.concat(lines, " ") or nil
+end
+
 function Rig.needs(entry, player)
-    local service, list = R.SERVICES[entry.id], {}
-    for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = "Base." .. tool, count = 1 } end
-    for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
+    local service, list = R.SERVICES[entry.id], Jobs.needs(entry.id, entry.snap.kind)
     local missing = {}
-    for _, type in ipairs(Jobs.missing(player, entry.id)) do missing[type] = true end
+    for _, type in ipairs(Jobs.missing(player, entry.id, entry.snap.kind)) do missing[type] = true end
     for _, need in ipairs(list) do
         local script = getScriptManager():FindItem(need.type)
-        need.name = getItemNameFromFullType(need.type) .. (need.count > 1 and " x" .. need.count or "")
+        need.name = getItemNameFromFullType(need.type) .. (need.count > 1 and not need.partly and " x" .. need.count or "")
         need.icon = script and script:getNormalTexture()
         need.have = not missing[need.type]
     end
     if service.level then
-        list[#list + 1] = { name = text("SkillLevel", service.skill, tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
+        list[#list + 1] = { name = text("SkillLevel", Menu.skillName(entry.id), tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
     end
     return list
 end

@@ -1,4 +1,6 @@
 require "Vehicles/ISUI/ISVehicleMenu"
+require "Vehicles/TimedActions/ISAttachTrailerToVehicle"
+require "Vehicles/TimedActions/ISDetachTrailerFromVehicle"
 require "RVFRoadworthy_Client"
 
 local R = RVFRoadworthy
@@ -24,20 +26,25 @@ local function minutesLeft(player, snap, id)
     return math.max(1, math.floor(hours * 60 + 0.5))
 end
 
-local function why(player, id)
+function Menu.skillName(id)
+    return Perks[R.SERVICES[id].skill]:getName()
+end
+
+local function why(player, id, kind)
     if player:getVehicle() then return getText("IGUI_RVFRoadworthy_GetOut") end
     if Jobs.unskilled(player, id) then
-        return getText("IGUI_RVFRoadworthy_Skill", R.SERVICES[id].skill, tostring(R.SERVICES[id].level))
+        return getText("IGUI_RVFRoadworthy_Skill", Menu.skillName(id), tostring(R.SERVICES[id].level))
     end
+    if Jobs.tooWet(id) then return getText("IGUI_RVFRoadworthy_TooWet") end
     local names = {}
-    for _, item in ipairs(Jobs.missing(player, id)) do names[#names + 1] = getItemNameFromFullType(item) end
+    for _, item in ipairs(Jobs.missing(player, id, kind)) do names[#names + 1] = getItemNameFromFullType(item) end
     if #names > 0 then return getText("IGUI_RVFRoadworthy_Need", table.concat(names, ", ")) end
     return nil
 end
 
 function Menu.start(player, vehicle, id)
     local snap = R.Client.of(vehicle)
-    if not snap or why(player, id) then return end
+    if not snap or why(player, id, snap.kind) then return end
     ISTimedActionQueue.clear(player)
     ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
     ISTimedActionQueue.add(RVFRoadworthyJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
@@ -52,7 +59,7 @@ function Menu.jobs(vehicle, player, place)
     for _, id in ipairs(R.SERVICE_ORDER) do
         local service = R.SERVICES[id]
         if snap.used[id] and (not place or service.place == place) then
-            local reason = why(player, id)
+            local reason = why(player, id, snap.kind)
             list[#list + 1] = {
                 id = id, label = label(snap, id), icon = service.icon, enabled = reason == nil, why = reason,
                 minutes = minutesLeft(player, snap, id), run = function() Menu.start(player, vehicle, id) end,
@@ -62,7 +69,7 @@ function Menu.jobs(vehicle, player, place)
     return list
 end
 
-local PLACES = { steerbay = "tanks" }
+local PLACES = { steerbay = "tanks", roof = "roof" }
 
 -- For the coach: the work that belongs to one of its doors, wheels or bays
 function R.placeActions(vehicle, place, player)
@@ -144,6 +151,22 @@ function ISVehicleMenu.FillMenuOutsideVehicle(index, context, vehicle, test)
     local result = fillOutside(index, context, vehicle, test)
     if not test and R.kindOf(vehicle) then addToContext(getSpecificPlayer(index), context, vehicle) end
     return result
+end
+
+-- Cranking the landing legs is most of the work of coupling a semi trailer, and dry ones crank four times as slowly
+local function crank(action, trailer)
+    local snap = trailer and R.kindOf(trailer) and R.Client.of(trailer)
+    local late = snap and snap.used.legs and math.max(0, math.min(1, snap.used.legs - 1)) or 0
+    if action.maxTime > 1 then action.maxTime = action.maxTime * (1 + 3 * late) end
+    return action
+end
+
+local attach, detach = ISAttachTrailerToVehicle.new, ISDetachTrailerFromVehicle.new
+function ISAttachTrailerToVehicle:new(character, tower, trailer, ...)
+    return crank(attach(self, character, tower, trailer, ...), trailer)
+end
+function ISDetachTrailerFromVehicle:new(character, vehicle, ...)
+    return crank(detach(self, character, vehicle, ...), vehicle:getVehicleTowing() or vehicle)
 end
 
 wrap("showRadialMenu", function(player) return player:getVehicle() end, addParkSlice)

@@ -26,18 +26,44 @@ function Jobs.level(character, id)
     return skill and character:getPerkLevel(Perks[skill]) or 0
 end
 
+local function fullType(tool)
+    return string.find(tool, ".", 1, true) and tool or "Base." .. tool
+end
+
+-- Everything the work takes: tools stay, items are used up whole, a fill takes some of a tube or bottle
+function Jobs.needs(id, kind)
+    local service, list = R.SERVICES[id], {}
+    for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = fullType(tool), count = 1 } end
+    for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
+    local fill = service.fill and service.fill[R.KINDS[kind].brakes]
+    if fill then list[#list + 1] = { type = fill[1], count = fill[2], usedUp = true, partly = true } end
+    return list
+end
+
+local function has(bag, need)
+    if need.partly then return bag:getUsesTypeRecurse(need.type) >= need.count end
+    return bag:getItemCountRecurse(need.type) >= need.count
+end
+
 -- Returns what is still needed as item types; an empty list means the work can start
-function Jobs.missing(character, id)
-    local service = R.SERVICES[id]
-    local bag = character:getInventory()
-    local list = {}
-    for _, tool in ipairs(service.tools or {}) do
-        if not bag:containsTypeRecurse(tool) then list[#list + 1] = "Base." .. tool end
-    end
-    for _, need in ipairs(service.items or {}) do
-        if bag:getItemCountRecurse(need[1]) < need[2] then list[#list + 1] = need[1] end
+function Jobs.missing(character, id, kind)
+    local bag, list = character:getInventory(), {}
+    for _, need in ipairs(Jobs.needs(id, kind)) do
+        if not has(bag, need) then list[#list + 1] = need.type end
     end
     return list
+end
+
+function Jobs.tooWet(id)
+    return R.SERVICES[id].dry == true and getClimateManager():isRaining()
+end
+
+local function care(character)
+    return character:getPerkLevel(Perks.Maintenance)
+end
+
+function Jobs.lasts(character)
+    return care(character) >= R.CAREFUL.level and R.CAREFUL.lasts or nil
 end
 
 function Jobs.unskilled(character, id)
@@ -45,12 +71,15 @@ function Jobs.unskilled(character, id)
     return service.level ~= nil and Jobs.level(character, id) < service.level
 end
 
-function Jobs.useItems(character, id)
-    local bag = character:getInventory()
-    for _, need in ipairs(R.SERVICES[id].items or {}) do
-        for _ = 1, need[2] do
-            local item = bag:getFirstTypeRecurse(need[1])
-            if item then
+function Jobs.useItems(character, id, kind)
+    local bag, thrifty = character:getInventory(), care(character) >= R.CAREFUL.thrifty
+    for _, need in ipairs(Jobs.needs(id, kind)) do
+        local count = need.partly and thrifty and math.ceil(need.count / 2) or need.count
+        for _ = 1, need.usedUp and count or 0 do
+            local item = bag:getFirstTypeRecurse(need.type)
+            if item and need.partly then
+                item:UseAndSync()
+            elseif item then
                 local holder = item:getContainer()
                 holder:Remove(item)
                 sendRemoveItemFromContainer(holder, item)
@@ -61,7 +90,7 @@ end
 
 function Job:isValid()
     return self.vehicle ~= nil and self.vehicle:getSquare() ~= nil and self.character:getVehicle() == nil
-        and #Jobs.missing(self.character, self.job) == 0
+        and #Jobs.missing(self.character, self.job, R.kindOf(self.vehicle)) == 0 and not Jobs.tooWet(self.job)
 end
 
 function Job:waitToStart()
@@ -148,8 +177,8 @@ function Job:complete()
     local service = R.SERVICES[self.job]
     if not self.helped then
         if not state or State.used(state, self.job, State.now()) == nil then return false end
-        Jobs.useItems(self.character, self.job)
-        State.finish(state, self.job, State.now())
+        Jobs.useItems(self.character, self.job, state.kind)
+        State.finish(state, self.job, State.now(), Jobs.lasts(self.character))
         for _, job in ipairs(others) do
             job.helped = true
             if job.netAction then job.netAction:forceComplete() end

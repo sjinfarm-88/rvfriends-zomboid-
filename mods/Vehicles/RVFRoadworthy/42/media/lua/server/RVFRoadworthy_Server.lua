@@ -85,6 +85,38 @@ local function driven(vehicle, state, now)
     if far < JUMP_TILES then State.drive(state, far / R.TILES_PER_MILE, now) end
 end
 
+local SUSPENSION = { "SuspensionFrontLeft", "SuspensionFrontRight", "SuspensionRearLeft", "SuspensionRearRight" }
+
+local function wearSuspension(vehicle, state)
+    local points = State.dryWear(state)
+    if points <= 0 then return end
+    for _, id in ipairs(SUSPENSION) do
+        local part = vehicle:getPartById(id)
+        if part and part:getInventoryItem() then
+            part:setCondition(math.max(0, part:getCondition() - points))
+            vehicle:transmitPartCondition(part)
+        end
+    end
+end
+
+-- Rain through an unsealed roof soaks the clothes stored under it
+local function soak(vehicle, state, minutes, now)
+    local climate = getClimateManager()
+    if not State.roofLeaks(state, now) or not climate:isRaining() then return end
+    local wetter = 100 * math.min(minutes, 60) / 60 / R.ROOF_SOAKS_HOURS * climate:getRainIntensity()
+    for i = 0, vehicle:getPartCount() - 1 do
+        local container = vehicle:getPartByIndex(i):getItemContainer()
+        local items = container and container:getItems()
+        for j = 0, items and items:size() - 1 or -1 do
+            local item = items:get(j)
+            if instanceof(item, "Clothing") then
+                item:setWetness(math.min(100, item:getWetness() + wetter))
+                item:syncItemFields()
+            end
+        end
+    end
+end
+
 local WARM, WARM_UP, COOL_DOWN = 190, 12, 90
 
 local function heat(state, running, minutes)
@@ -98,7 +130,7 @@ local function stepAir(vehicle, state, running, minutes)
     local trailer = airTrailer(vehicle)
     local revs = (vehicle:getEngineSpeed() - 700) / 1100
     if math.abs(vehicle:getCurrentSpeedKmHour()) > 10 then revs = math.max(revs, 0.7) end
-    local env = { running = running, revs = revs, compressor = 1, dryer = 1 }
+    local env = { running = running, revs = revs, compressor = 1, dryer = 1 - State.late(state, "dryer", State.now()) }
     local steps = running and math.min(30, math.ceil(minutes)) or 1
     for _ = 1, steps do Air.step(state, minutes / steps, env, trailer) end
     if R.KINDS[state.kind].brakes ~= "spring" then return end
@@ -125,6 +157,8 @@ function Server.step(vehicle)
         State.readCodes(state, running, now)
     end
     driven(vehicle, state, now)
+    wearSuspension(vehicle, state)
+    soak(vehicle, state, minutes, now)
     return state
 end
 

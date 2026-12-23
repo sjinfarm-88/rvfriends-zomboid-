@@ -32,7 +32,7 @@ local function newPeer(role, me)
         return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end }
     end
     env.getTimestampMs = function() return clock.ms end
-    env.getClimateManager = function() return { getTemperature = function() return 10 end } end
+    env.getClimateManager = function() return { getTemperature = function() return 10 end, isRaining = function() return false end } end
     env.getText = function(key) return key end
     env.sendRemoveItemFromContainer = function() end
     env.addXp = function(player, _, amount) player.xp = (player.xp or 0) + amount end
@@ -116,7 +116,7 @@ local function join(name)
     function player:getPerkLevel() return self.level or 0 end
     function player:getVehicle() return self.sits and (peers.now or peer).car(self.sits) end
     function player:getInventory()
-        return { containsTypeRecurse = function() return true end, getItemCountRecurse = function() return 5 end,
+        return { getUsesTypeRecurse = function() return 5 end, getItemCountRecurse = function() return 5 end,
             getFirstTypeRecurse = function(_, item)
                 player.used = (player.used or 0) + (item == "Base.NormalBrake2" and 1 or 0)
             end }

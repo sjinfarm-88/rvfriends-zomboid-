@@ -10,6 +10,8 @@ local A = "https://dds.georgia.gov/section-62"
 local PREVOST = "https://techpub.prevostcar.com"
 local GREAT_DANE = "trailer owner's manual, on the plan page"
 local SEMI = "1990s tractor service books, on the plan page"
+local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
+local DEXTER = "Dexter trailer axle schedule, on the plan page"
 local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 
 R.SERVICES = {
@@ -55,6 +57,94 @@ R.SERVICES = {
         skill = "Mechanics", xp = 20,
         level = 3,
     },
+    hub = {
+        name = "Replace a failed wheel bearing", icon = "Item_RVFRoadworthy_BearingSet",
+        on = {},
+        faulty = function(state) return state.hotHub == true end,
+        source = "by condition: the hub runs hot and drags",
+        place = "wheel",
+        hours = { 1.5, 3 },
+        tools = { "Wrench", "LugWrench", "Jack", "Hammer" },
+        items = { { "RVFRoadworthy.BearingSet", 1 } },
+        fill = { spring = { "RVFRoadworthy.GearOil", 1 }, electric = { "RVFRoadworthy.GreaseTube", 1 } },
+        skill = "Mechanics", xp = 15,
+        level = 3,
+    },
+    bearings = {
+        name = "Service the wheel bearings", icon = "Item_RVFRoadworthy_BearingSet",
+        on = { semitrailer = { miles = 100000, days = 365 }, camper = { miles = 12000, days = 365 },
+            bigtrailer = { miles = 12000, days = 365 } },
+        source = GREAT_DANE .. ", " .. DEXTER,
+        place = "wheel",
+        hours = { 2, 5 },
+        tools = { "Wrench", "LugWrench", "Jack" },
+        fill = { spring = { "RVFRoadworthy.GearOil", 4 }, electric = { "RVFRoadworthy.GreaseTube", 3 } },
+        skill = "Mechanics", xp = 15,
+        level = 2,
+    },
+    hubOil = {
+        name = "Check the hub oil", icon = "Item_RVFRoadworthy_GearOil",
+        on = { semitrailer = { miles = 1000 } },
+        source = GREAT_DANE,
+        place = "wheel",
+        hours = { 0.1, 0.25 },
+        fill = { spring = { "RVFRoadworthy.GearOil", 1 } },
+        skill = "Mechanics", xp = 1,
+    },
+    magnets = {
+        name = "Check the brake magnets and wiring", icon = "Item_ElectricWire",
+        on = { camper = { miles = 6000, days = 180 }, bigtrailer = { miles = 6000, days = 180 } },
+        source = DEXTER,
+        place = "wheel",
+        hours = { 0.5, 1.5 },
+        tools = { "Screwdriver", "Pliers" },
+        items = { { "Base.ElectricWire", 1 } },
+        skill = "Electricity", xp = 8,
+        level = 1,
+    },
+    legs = {
+        name = "Grease the landing legs", icon = "Item_RVFRoadworthy_GreaseGun",
+        on = { semitrailer = { days = 180 } },
+        source = GREAT_DANE,
+        place = "legs",
+        hours = { 0.15, 0.3 },
+        tools = { "RVFRoadworthy.GreaseGun" },
+        fill = { spring = { "RVFRoadworthy.GreaseTube", 1 } },
+        skill = "Mechanics", xp = 2,
+    },
+    chassis = {
+        name = "Grease the steering and suspension", icon = "Item_RVFRoadworthy_GreaseGun",
+        on = { semi = { miles = 15000 }, truck = { miles = 15000 }, bus = { miles = 15000 }, coach = { days = 180 } },
+        source = PREVOST .. "; the trucks and buses get it with the brake adjustment, our estimate",
+        place = "chassis",
+        hours = { 0.5, 1 },
+        tools = { "RVFRoadworthy.GreaseGun" },
+        fill = { spring = { "RVFRoadworthy.GreaseTube", 2 } },
+        skill = "Mechanics", xp = 5,
+    },
+    dryer = {
+        name = "Replace the air dryer cartridge", icon = "Item_RVFRoadworthy_DryerCartridge",
+        on = { semi = { miles = 300000, days = 1095 }, truck = { miles = 200000, days = 730 }, bus = { miles = 100000, days = 365 },
+            coach = { days = 730 } },
+        source = BENDIX .. " (1 to 3 years by use), " .. PREVOST,
+        place = "dryer",
+        hours = { 0.5, 1 },
+        tools = { "Wrench" },
+        items = { { "RVFRoadworthy.DryerCartridge", 1 } },
+        skill = "Mechanics", xp = 8,
+        level = 1,
+    },
+    roof = {
+        name = "Reseal the roof", icon = "Item_RVFRoadworthy_RoofSealant",
+        on = { coach = { days = 365 }, camper = { days = 365 } },
+        source = "motorhome and trailer owner's manuals, on the plan page",
+        place = "roof",
+        hours = { 3, 6 },
+        tools = { "RVFRoadworthy.CaulkingGun" },
+        items = { { "RVFRoadworthy.RoofSealant", 2 } },
+        dry = true,
+        skill = "Maintenance", xp = 10,
+    },
     cage = {
         name = "Wind back the spring brakes by hand", icon = "Item_Wrench",
         on = {},
@@ -77,15 +167,25 @@ R.SERVICES = {
     },
 }
 
-R.SERVICE_ORDER = { "airLines", "airDrain", "brakeAdjust", "linings", "cage", "uncage" }
+R.SERVICE_ORDER = { "airLines", "hub", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
+    "roof", "cage", "uncage" }
 
 -- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
 R.SOON = 0.9
 R.OVERDUE = 1.25
 R.OVERDUE_WEAR = 2
 
+-- What practice is worth: from this Maintenance level work lasts longer, from the second nothing is spilt
+R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8 }
+
 R.HOSE_LEAK_PSI_A_MINUTE = { 3, 10 }
 R.MILES_BETWEEN_SPLIT_HOSES = 60000
+
+-- a neglected bearing fails after a few thousand miles, a cared for one hardly ever
+R.MILES_BETWEEN_HOT_HUBS = { cared = 600000, dry = 12000, unserviced = 8000 }
+R.HOT_HUB_DRAG = 0.15
+R.DRY_CHASSIS_MILES_A_POINT = 500
+R.ROOF_SOAKS_HOURS = 12
 
 R.FOUND_MILES = {
     semi = { 200000, 800000 }, truck = { 20000, 120000 }, bus = { 60000, 180000 }, coach = { 100000, 500000 },
@@ -93,4 +193,5 @@ R.FOUND_MILES = {
     bigtrailer = { 2000, 30000 }, motorhome = { 20000, 90000 },
 }
 R.FOUND_WITH_A_LEAK = 0.15
+R.FOUND_WITH_A_HOT_HUB = 0.1
 R.FOUND_LATE_UP_TO = 1.4

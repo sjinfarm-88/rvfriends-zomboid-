@@ -23,17 +23,23 @@ local BIG_TEXT_FROM = 0.9
 local INK, QUIET = { 0.93, 0.91, 0.88 }, { 0.64, 0.64, 0.61 }
 local PANEL, BUTTON_TEXT = { 0.086, 0.094, 0.102 }, { 0.1, 0.08, 0.03 }
 local RED, AMBER, GREEN = { 0.94, 0.33, 0.25 }, { 0.94, 0.69, 0.3 }, { 0.58, 0.78, 0.52 }
-local COLOURS = { leaking = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET }
+local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET }
 
 -- Where each drawing couples to the next one, and where the work on it is done
 local ART = {
-    semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 } },
-    semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 } },
-    truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 } },
-    bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 } },
-    coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 } },
+    semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
+        chassis = { 192, 526 }, dryer = { 468, 554 } },
+    semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 },
+        legs = { 310, 540 } },
+    truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 },
+        chassis = { 196, 526 }, dryer = { 440, 554 } },
+    bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 },
+        chassis = { 214, 526 }, dryer = { 560, 496 } },
+    coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 },
+        chassis = { 250, 526 }, dryer = { 570, 484 }, roof = { 735, 132 } },
     armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
-    camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 } },
+    camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
+        roof = { 600, 158 } },
     bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
 }
 
@@ -44,9 +50,20 @@ local PICTURES = {
     brakeAdjust = { "adjust", { "Nut", 442, 146, AMBER }, { "Travel", 235, 52, INK, true }, { "Chamber", 97, 214, QUIET, true } },
     brakeAdjust_electric = { "star", { "Star", 382, 196, AMBER }, { "Lining", 382, 78, INK } },
     linings = { "linings", { "Lining", 382, 70, AMBER }, { "Drum", 382, 36, INK } },
+    hub = { "bearing", { "Bearing", 150, 10, AMBER, true }, { "Cup", 296, 12, INK, true }, { "Seal", 412, 52, RED, true } },
+    bearings = { "bearing", { "Bearing", 150, 10, AMBER, true }, { "Cup", 296, 12, INK, true }, { "Seal", 412, 52, RED, true } },
+    bearings_electric = { "bearing", { "Bearing", 150, 10, AMBER, true }, { "Cup", 296, 12, INK, true }, { "Seal", 412, 52, RED, true } },
+    hubOil = { "hub", { "Plug", 442, 80, RED }, { "Line", 442, 170, INK } },
+    magnets = { "magnet", { "Wire", 442, 40, GREEN }, { "Magnet", 442, 184, AMBER } },
+    legs = { "legs", { "Fitting2", 442, 126, AMBER }, { "Crank", 430, 158, INK } },
+    chassis = { "grease", { "Grease", 442, 34, RED }, { "Fitting2", 442, 196, AMBER } },
+    dryer = { "dryer", { "Base", 442, 58, INK }, { "Cartridge", 442, 200, AMBER } },
+    roof = { "roof", { "Vent", 442, 24, INK }, { "Bead", 442, 200, AMBER } },
     cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
+
+local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", legs = "_legs", roof = "_roof" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)
@@ -183,6 +200,7 @@ function Sheet:refresh()
     self.chosen = entry.key
     self.detail = {
         effect = Rig.effect(entry), steps = Rig.steps(entry), needs = Rig.needs(entry, self.player), banked = Rig.banked(entry),
+        practice = Rig.practice(entry, self.player),
     }
     self.detail.time, self.detail.real = Rig.time(entry)
 end
@@ -234,10 +252,12 @@ function Sheet:drawVehicle(index)
     if place.art.leakFront then self:layer(kind .. "_front", place, lineColour(snap.leakFront, snap)) end
     self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap))
     if place.art.tanks then self:layer(kind .. "_tanks", place, worst(self.work, index, "airDrain")) end
-    local chosen = self:chosenEntry()
+    local chosen, drawn = self:chosenEntry(), {}
     for _, entry in ipairs(self.work) do
-        if entry.index == index and entry.place == "wheel" and (entry.rank >= 1 or entry == chosen) then
-            return self:layer(kind .. "_brakes", place, COLOURS[entry.state])
+        local layer = LAYERS[entry.place]
+        if entry.index == index and layer and not drawn[layer] and (entry.rank >= 1 or entry == chosen) then
+            drawn[layer] = true
+            self:layer(kind .. layer, place, COLOURS[entry.state])
         end
     end
 end
@@ -362,7 +382,7 @@ function Sheet:drawNeed(need, x, y, w)
     self:rounded(x, y, w, h, 6 * s, INK, 0.06)
     self:fill(x, y, math.max(2, 4 * s), h, need.have and GREEN or RED, 1)
     if need.icon then self:drawTextureScaledAspect(need.icon, x + 14 * s, y + 3 * s, h - 6 * s, h - 6 * s, need.have and 1 or 0.45, 1, 1, 1) end
-    local word = text(need.have and (need.usedUp and "UsedUp" or need.type and "YouHave" or "YouKnow") or need.type and "Missing" or "TooLow")
+    local word = text(need.have and (need.partly and "UsesSome" or need.usedUp and "UsedUp" or need.type and "YouHave" or "YouKnow") or need.type and "Missing" or "TooLow")
     local from = x + (need.icon and 26 * s + h or 18 * s)
     self:write(self:short(need.name, self.body, x + w - from - wide(word, self.small) - 30 * s), from, y + (h - tall(self.body)) / 2, self.body, INK)
     self:write(word, x + w - 16 * s, y + (h - tall(self.small)) / 2, self.small, need.have and QUIET or RED, "right")
@@ -414,6 +434,7 @@ function Sheet:drawDetail()
     y = self:heading("HowLong", x, y + 18 * s)
     y = self:paragraph(detail.time, x, y, w, self.body, INK)
     y = self:paragraph(detail.banked and detail.real .. " " .. detail.banked or detail.real, x, y, w, self.small, QUIET)
+    if detail.practice then y = self:paragraph(detail.practice, x, y + 6 * s, w, self.small, GREEN) end
     y = self:heading("HowTo", x, y + 22 * s)
     for i, step in ipairs(detail.steps) do y = self:drawStep(i, step, x, y, w) end
     local bottom = area.y + area.h - (DETAIL.button + 34) * s
