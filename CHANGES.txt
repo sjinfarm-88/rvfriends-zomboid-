@@ -3,7 +3,14 @@
   - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
   - Right-click > Open body and implants opens the Body page in Health; without RVF UI it opens its own window as before
   - The two pages no longer repeat their title under Health's page strip
+  - Fixed: raising the elven cloak's hood over a hoodie without a hood option (Spongie's open jackets) stopped with an error
   - Fixed: the minute-by-minute body work (implants, blood, organs) and the overload moodle asked for a Lua command the game does not have, which would stop them
+  - The game log now names the cause of each blackout and concussion, and the mod's settings at the start
+
+2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
+  - A new check on GitHub refuses any of our mods that calls a Lua command the game does not have
 
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

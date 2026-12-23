@@ -586,10 +586,22 @@ check(gr.concussion == 104, "a car crash concusses")
 gr.concussion = nil
 
 gr.blackoutAt = nil
-check(B.Server.blackout(G, gr) and not B.Server.blackout(G, gr), "blackout, then not again within half an hour")
+local say, logged = print, {}
+print = function(line) table.insert(logged, line) end
+local first, second = B.Server.blackout(G, gr, "a test"), B.Server.blackout(G, gr, "a test")
+B.Server.concuss(G, gr, "a test")
+SandboxVars.RVFBody.PowerDrain, SandboxVars.RVFBody.Blackouts = 2, true
+fire("OnGameStart")
+print = say
+SandboxVars.RVFBody.PowerDrain, SandboxVars.RVFBody.Blackouts = 1, nil
+check(first and not second, "blackout, then not again within half an hour")
+check(logged[1]:find("blackout of 60 s from a test, blood at 100%", 1, true) and logged[2]:find("concussion of 4 h from a test", 1, true) and #logged == 3,
+    "a blackout and a concussion each log one line with the cause: " .. logged[1])
+check(logged[3]:find("^%[RVFBody%] settings: Blackouts=true .*PowerDrain=2"), "the start logs the sandbox settings: " .. logged[3])
+gr.concussion = nil
 gr.blackoutAt = nil
 SandboxVars.RVFBody.Blackouts = false
-check(not B.Server.blackout(G, gr), "sandbox switch turns blackouts off")
+check(not B.Server.blackout(G, gr, "a test"), "sandbox switch turns blackouts off")
 SandboxVars.RVFBody.Blackouts = nil
 
 check(B.canGiveBlood("O-", "AB+") and B.canGiveBlood("B+", "AB+") and B.canGiveBlood("A-", "A+"), "blood types: O- to anyone, B+ to AB+, A- to A+")
