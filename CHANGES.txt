@@ -1,3 +1,9 @@
+2026.12.23.40  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: "Set a goal" shows the levels as buttons on the page, in its own text size, with the XP each one still takes
+  - Archery, Genetics and the three amputation skills show a picture instead of a letter
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Skills: searching for a thing picks the skill that makes it by itself before one that needs another skill too, recipes that other mods left with a code name read like words, and more skills have a picture
