@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import zombie.ZomboidFileSystem;
@@ -17,6 +18,8 @@ import zombie.ZomboidFileSystem;
 /** Finds normal maps by the name of the colour texture they belong to, reads them and hands them to the graphics card. */
 final class MapStore {
     private static final String FOLDER = "media/textures/";
+    /** Pictures of one model that differ only in wear share the map without the letter. */
+    private static final Pattern WEAR_PICTURE = Pattern.compile("_[abc]$");
 
     private static final class Entry {
         File file;
@@ -73,6 +76,9 @@ final class MapStore {
         path = folder < 0 ? FOLDER + path : path.substring(folder);
         path = path.endsWith(".png") ? path.substring(0, path.length() - 4) : path;
         String found = ZomboidFileSystem.instance.activeFileMap.get(path + "_n.png");
+        if (found == null && WEAR_PICTURE.matcher(path).find()) {
+            found = ZomboidFileSystem.instance.activeFileMap.get(path.substring(0, path.length() - 2) + "_n.png");
+        }
         return found == null ? new Entry() : byFile.computeIfAbsent(new File(found), this::request);
     }
 
