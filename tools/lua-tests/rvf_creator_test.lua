@@ -1070,6 +1070,15 @@ if barkTile then barkTile.click() end
 S:changed()
 G.same(C.Tones.saved(), "WoodElfBark", "picking an elf tone keeps it")
 G.same(M.skinIndex(), 5, "and the preview uses the nearest game skin")
+do
+    local shown
+    RVFBodyModel = { previewHead = function(_, look) shown = look; return true end }
+    Bd.setAuto()
+    G.same(shown and shown.skin, "WoodElfBark", "the figure's head and body get the picked elf tone")
+    Bd.clear()
+    G.check(shown.body == Bd.GAME and shown.skin == nil, "and the game's own body gets none")
+    RVFBodyModel = nil
+end
 G.same(C.Presets.capture("x").tone, "WoodElfBark", "saved characters keep the tone")
 M.setHeritage(M.heritages()[1])
 S:changed()

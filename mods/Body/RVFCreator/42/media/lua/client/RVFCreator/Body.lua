@@ -115,7 +115,9 @@ end
 local function wearHead(head, body)
     local model = RVFBodyModel
     if not model or not model.previewHead then return false end
-    return model.previewHead(desc():getHumanVisual(), { body = body or Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
+    body = body or Bd.id() or Bd.GAME
+    local skin = body ~= Bd.GAME and C.Tones and C.Tones.saved() or nil
+    return model.previewHead(desc():getHumanVisual(), { body = body, head = head, skin = skin }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
 end
 
 function Bd.earType()
