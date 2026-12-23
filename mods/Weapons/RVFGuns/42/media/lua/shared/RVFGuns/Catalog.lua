@@ -23,6 +23,7 @@ Catalog.guns = {
     ["Base.Shotgun"] = { name = "Model 870", kind = "shotgun", action = "pump" },
     ["Base.ShotgunSawnoff"] = { name = "Model 870", kind = "shotgun", action = "pump" },
     ["Base.JS14_Rifle"] = { name = "Mini-14", kind = "rifle" },
+    ["Base.VarmintRifle"] = { name = "Model 700 Varmint", kind = "boltrifle", action = "bolt" },
 }
 
 local function withKindDefaults(gun)

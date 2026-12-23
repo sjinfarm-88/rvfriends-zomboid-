@@ -121,6 +121,17 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item VarmintRifle
+    {
+        Weight = 4.1,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_C0;RVF_M700V_C1;RVF_M700V_C0;RVF_M700V_C1,
+        Icon = RVF_M700V_A0,
+        IconsForTexture = RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_C0;RVF_M700V_C1;RVF_M700V_C0;RVF_M700V_C1,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item 9mmClip
     {
         Icon = RVF_M9Mag,
