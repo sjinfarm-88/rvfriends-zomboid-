@@ -11,6 +11,7 @@ import zombie.core.skinnedmodel.animation.AnimationPlayer;
 import zombie.core.skinnedmodel.model.Model;
 import zombie.core.skinnedmodel.model.ModelMesh;
 import zombie.core.skinnedmodel.population.ClothingItem;
+import zombie.core.skinnedmodel.population.HairStyle;
 import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.inventory.InventoryItem;
 import zombie.scripting.ScriptManager;
@@ -188,9 +189,18 @@ public final class Bodies {
     public static String garment(String meshName, AnimationPlayer player) {
         String body = player == null ? null : bodyOf(player.getModel());
         if (Heads.isHead(meshName)) return head(meshName, body);
-        if (body == null || Masks.held()) return meshName;
+        if (body == null) {
+            HairStyle games = Hair.onTheGamesBody(meshName);
+            return games == null ? meshName : Masks.normal(games.model);
+        }
+        if (Masks.held()) return meshName;
         ClothingItem item = Masks.itemFor(meshName);
         return Garments.tag(meshName, body, item != null ? Masks.hidden(item) : Hair.isOwn(meshName) ? Hair.HAIR | Hair.OWN : Hair.isHair(meshName) ? Hair.HAIR : 0);
+    }
+
+    public static String picture(String meshName, String texture, AnimationPlayer player) {
+        HairStyle games = player != null && bodyOf(player.getModel()) != null ? null : Hair.onTheGamesBody(meshName);
+        return games == null ? texture : games.texture;
     }
 
     /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */
