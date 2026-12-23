@@ -10,6 +10,11 @@
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
 
+2026.12.23.21  RVF Creator 2.6.2: a tidier mirror window
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Mirror: hair and beard tiles show the real style on your character instead of a letter
+  - Fixed: the mirror's last tab stuck out past the edge of the window; tabs that don't fit now go on a second row, also in the full creator
+  - The log now names the creator's version and settings, and says when its windows open and close
 2026.12.23.20  RVF Body 1.11.0: the whole elven armour set in the leaf fan design
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The shoulders, neck guard, arm guards, gauntlets, thigh plates, shin guards and boots now match the breastplate: fanned blades with rolled gold edges, laurel stems and tooled leather
