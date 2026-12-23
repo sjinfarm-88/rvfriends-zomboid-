@@ -104,6 +104,12 @@
           "name": "RVF True Ballistics Freeze Fix",
           "version": "1.0.1",
           "what": "Stops the freeze True Ballistics can hit while aiming"
+        },
+        {
+          "id": "RVFGuns",
+          "name": "RVF Guns",
+          "version": "0.1.0",
+          "what": "Our own gun pack: real guns whose look and jams follow how you care for them"
         }
       ]
     },

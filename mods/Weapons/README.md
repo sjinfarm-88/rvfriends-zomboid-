@@ -13,3 +13,7 @@ Our own ZombieBuddy add-on: recoil for the player's own shots in Viewpoint, from
 ## [RVF True Ballistics Freeze Fix](RVFTBFreezeFix)
 
 Our own ZombieBuddy add-on: stops the True Ballistics aim freeze without changing any file of True Ballistics. The jar and its source.
+
+## [RVF Guns](RVFGuns)
+
+Our own gun pack, in the making. Every gun is a real gun. Firing makes a gun dirty, dries its oil and wears its parts, and that shows on the gun and in how often it jams. It starts with the M9 and the M16A2. It is not part of the setup yet.
