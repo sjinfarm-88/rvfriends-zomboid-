@@ -773,7 +773,10 @@ function Screen:drawStageButtons(f)
     end
     self:segment(x, y, 2 * w, h, T("UI_RVFCreator_poseIs", "Pose: %1", now), self.poseMenu, "poses", "toggle", "poseMenu")
     f.poses = { x = x, y = y, w = 2 * w }
-    D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), f.centre, y + h + f.Y(8), col.faint)
+    local hintY = y + h + f.Y(8)
+    if hintY + D.height(D.FONT_SMALL) <= f.bottom.y then
+        D.textCentre(self, T("UI_RVFCreator_drag", "Drag to turn, scroll to zoom"), f.centre, hintY, col.faint)
+    end
 end
 
 function Screen:toggle(field)
