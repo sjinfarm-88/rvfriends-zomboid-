@@ -112,7 +112,7 @@ local function onKey(key)
     if key == 0 or key ~= R.options.key then return end
     if getTimestampMs() - (R.closedAt or -100000) < 200 then return end
     if R.isOpen() then
-        R.close()
+        R.close("key pressed again")
         return
     end
     local player = getSpecificPlayer(0)

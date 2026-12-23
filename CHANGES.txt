@@ -1,6 +1,40 @@
-2026.12.23.11  RVF Compat 1.3.1: Viewpoint Visual Fixes loads again
+2026.12.23.17  RVF Compat 1.3.1: Viewpoint Visual Fixes loads again
   - Fixed: Viewpoint Visual Fixes did not load when the game started, and worlds made then were saved without it. RVF Compat now puts it back at its place on the mod list before the game loads the mods
   - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.23.16  Tien's Ammo Bags added: keep magazines, rounds and ammo boxes in a bag you wear
+  - You need this update to join: Tien's Ammo Bags is a new Workshop mod on the server list, and the app subscribes you to it
+  - Assign a bag, pouch or holster you wear as your ammo bag from its right-click menu
+  - The firearm radial menu then stores magazines, loose rounds and boxes, reloads every magazine, and fetches fresh ammunition
+  - It works with every gun of the pack that uses Guns of Marz ammunition, revolvers and shotguns too
+
+2026.12.23.15  RVF Radial 1.2.4: other mods' vehicle actions are back, and the radial no longer turns your chat into capitals
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Fixed: Caps Lock is the radial key, and Windows switched capitals on or off each time you pressed it. While it is the radial key, letters you type in the game's own text boxes now follow Shift only
+  - Capitals in other programs still switch with the key; pick another key in Options, Mods, RVF Radial if that bothers you
+  - Fixed: a tap of the radial key could close the radial again at once, or run the slice the pointer happened to rest on (starting the engine, for example). Letting go now runs a slice only after you moved the mouse to it; otherwise the radial stays open for a click
+  - The log now names RVF Radial's settings at the start, and every time the radial opens or closes with the reason
+  - Fixed: on the vehicle radial, slices that other mods add were missing, because the game's own menu stopped with an error in our copy of it
+  - RVF Radial now has a small Java part for this. The setup approves it for you, otherwise ZombieBuddy asks once when the game starts
+
+2026.12.23.14  RVF Log Fixes 1.3.0: tank actions on trailers, the Vehicle tab and car lifts
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: looking at a trailer or truck with MXMS tanks in Viewpoint now lists its tank actions; they were left out, with an error each time
+  - Fixed: RVF Radial opened from a vehicle's seat shows the slices other mods add there; an error used to stop the list after the game's own
+  - Fixed: Viewpoint's Vehicle tab lays out again when Interface: Plus and Vehicle Tuning Compatibility are both on, and "Tuning / Armor" sits beside Storage
+  - Fixed: the car lifts on the map no longer log an error each time one loads
+  - Fixed: Mobile Living's roof generators no longer error on a vehicle that is still loading or unloading
+
+2026.12.23.9  RVF UI 1.11.0: Protection and Warmth pages inside Health, town names on the minimap, and fixes from the first pictures taken in the game
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New page Protection in the Health tab: what your clothes stop on each part of the body against bites, scratches and bullets, how open you are to zombies from the front, from behind and to crawlers, which pieces have holes, and what your gear costs you in sight, hearing, swing speed and comfort
+  - New page Warmth: how warm or cold each part of you is, what wind and wet clothes do to it, and what to put on, take off or dry. It gets a dot when you are too cold or too hot
+  - Fixed: the minimap never showed a town's name. The map marks hardly any town centre as a town, so RVF UI now goes by the buildings around you
+  - Fixed: the compass strip ran under the Survivor PDA's card, which hid its right end and its settings gear. It now stops beside the card
+  - Fixed: the Skills icon on the screen's left rail was a blank white square
+  - Moodles: level 1 no longer fades to almost nothing, and bleeding, infection and anything at level 3 or 4 never fade
+  - The log names each RVF UI screen as it opens and closes, and the settings in use at the start, so problems are easier to trace
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
