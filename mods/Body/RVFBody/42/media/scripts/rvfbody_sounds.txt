@@ -1,0 +1,6 @@
+module Base
+{
+    sound RVFBodyBeltClick { category = UI, clip { file = media/sound/rvfbody_belt_click.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFBodyBeltOpen { category = UI, clip { file = media/sound/rvfbody_belt_open.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFBodyBeltChime { category = UI, clip { file = media/sound/rvfbody_belt_chime.ogg, distanceMax = 5, volume = 0.35, } }
+}

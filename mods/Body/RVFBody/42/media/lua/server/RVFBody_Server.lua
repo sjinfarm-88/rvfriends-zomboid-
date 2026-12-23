@@ -1,5 +1,6 @@
 if isClient() then return end
 require "RVFBody/Content"
+require "RVFBody/Belts"
 require "RVFBody/ElvenArms"
 require "RVFBody/Zombies"
 
@@ -597,11 +598,31 @@ local function organMinute(rec, st, bits)
     return false
 end
 
+local BELT_BRUISE_HOURS, BELT_BRUISE_PAIN = 24, 25
+
+local function beltBruiseMinute(p, rec)
+    local bruise = rec.beltBruise
+    if not bruise then return false end
+    local left = bruise.ends - getGameTime():getWorldAgeHours()
+    if left <= 0 then
+        rec.beltBruise = nil
+        return true
+    end
+    local part = p:getBodyDamage():getBodyPart(BodyPartType[bruise.part])
+    local pain = BELT_BRUISE_PAIN * left / BELT_BRUISE_HOURS
+    if part:getAdditionalPain() < pain then
+        part:setAdditionalPain(pain)
+        if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+    end
+    return false
+end
+
 function S.healthMinute(p, rec, fx)
     local st, bits = p:getStats(), {}
     local changed = bloodMinute(p, rec, fx, st, bits)
     changed = hitMinute(p, rec) or changed
     changed = organMinute(rec, st, bits) or changed
+    changed = beltBruiseMinute(p, rec) or changed
     syncStats(p, bits)
     return changed
 end
@@ -659,22 +680,68 @@ function S.concussionChance(damageType, damage)
     return math.min(CONCUSSION_MAX, rule.base + (damage - rule.from) * CONCUSSION_PER_POINT)
 end
 
-local function hitText(damageType, damage)
+local function hitText(damageType, damage, belt)
     local text = damageType .. " " .. math.floor(damage)
     if damageType ~= "CARCRASHDAMAGE" then return text end
-    return text .. " (" .. math.floor(damage * MPH_PER_CRASH_DAMAGE + 0.5) .. " mph lost)"
+    return text .. " (" .. math.floor(damage * MPH_PER_CRASH_DAMAGE + 0.5) .. " mph lost, " .. (belt or "no") .. " belt)"
+end
+
+function S.belt(p, on)
+    local rec = S.record(p)
+    local vehicle = p:getVehicle()
+    local seat = vehicle and vehicle:getSeat(p)
+    local buckled = on and B.beltFor(vehicle, seat) ~= nil
+    if not buckled and not rec.belt then return false end
+    rec.belt = buckled and { seat = seat } or nil
+    S.save(user(p), rec)
+    return buckled
+end
+
+-- Called by our Java add-on before the game hurts someone in a crash. The new crash physics can name a zone.
+function B.crashDamage(character, damage, zone)
+    if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return damage end
+    local belt = B.beltWorn(character, S.record(character))
+    return belt and damage * (1 - B.BELT_CUT[belt][B.beltZone(zone)]) or damage
+end
+
+local BELT_BRUISE_FROM, BELT_RIB_FROM = 20, 35
+
+-- A lap belt bruises the belly, a shoulder belt the chest, and that one can crack a rib.
+function S.beltMark(p, rec, belt, damage)
+    local mph = damage * MPH_PER_CRASH_DAMAGE
+    if mph < BELT_BRUISE_FROM then return false end
+    local bruised = false
+    local where = belt == "lap" and "Torso_Lower" or "Torso_Upper"
+    if ZombRand(100) < math.min(80, 30 + (mph - BELT_BRUISE_FROM) * 2) then
+        rec.beltBruise = { part = where, ends = getGameTime():getWorldAgeHours() + BELT_BRUISE_HOURS }
+        S.tell(p, "UI_rvfbody_beltBruise_" .. belt, false)
+        S.log(p, "belt bruise on " .. where)
+        bruised = true
+    end
+    if belt ~= "shoulder" or mph < BELT_RIB_FROM or SandboxVars.BoneFracture == false then return bruised end
+    local part = p:getBodyDamage():getBodyPart(BodyPartType[where])
+    if part:getFractureTime() <= 0 and ZombRand(100) < math.min(20, 5 + mph - BELT_RIB_FROM) then
+        part:setFractureTime(20 + ZombRand(15))
+        if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
+        S.tell(p, "UI_rvfbody_beltRib", false)
+        S.log(p, "cracked rib from the belt")
+    end
+    return bruised
 end
 
 local function onPlayerGetDamage(character, damageType, damage)
     if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return end
     if CONCUSSING[damageType] and (damage or 0) >= LOG_HIT_FROM then
-        local cause, chance = hitText(damageType, damage), S.concussionChance(damageType, damage)
+        local rec = S.record(character)
+        local belt = damageType == "CARCRASHDAMAGE" and B.beltWorn(character, rec) or nil
+        local cause, chance = hitText(damageType, damage, belt), S.concussionChance(damageType, damage)
+        if belt then chance = chance * B.BELT_CONCUSSION[belt].any end
         S.log(character, cause .. ", concussion chance " .. math.floor(chance) .. "%")
         if ZombRand(100) < chance then
-            local rec = S.record(character)
             S.concuss(character, rec, cause)
             S.save(user(character), rec)
         end
+        if belt and S.beltMark(character, rec, belt, damage) then S.save(user(character), rec) end
     end
     if character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
     S.secondHeart(character, S.record(character))
@@ -1247,6 +1314,8 @@ local function onClientCommand(module, command, p, args)
     if command == "hello" then
         local rec = S.record(p)
         S.save(user(p), rec)
+    elseif command == "belt" and type(args) == "table" then
+        S.belt(p, args.on == true)
     elseif command == "charge" then
         S.charge(p)
     elseif command == "branch" and type(args) == "table" then
