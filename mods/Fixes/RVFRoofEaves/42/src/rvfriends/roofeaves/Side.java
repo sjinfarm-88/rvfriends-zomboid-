@@ -7,16 +7,18 @@ import zombie.iso.SpriteDetails.IsoFlagType;
 
 /** The two sides of a building that the game's own view never shows. */
 enum Side {
-    WEST(RoofPiece.W, "roofs_accents_01_18", IsoDirections.W, IsoFlagType.WallW, IsoFlagType.WindowW, IsoFlagType.DoorWallW),
-    NORTH(RoofPiece.N, "roofs_accents_01_17", IsoDirections.N, IsoFlagType.WallN, IsoFlagType.WindowN, IsoFlagType.DoorWallN);
+    WEST(RoofPiece.W, RoofPiece.E, "roofs_accents_01_18", IsoDirections.W, IsoFlagType.WallW, IsoFlagType.WindowW, IsoFlagType.DoorWallW),
+    NORTH(RoofPiece.N, RoofPiece.S, "roofs_accents_01_17", IsoDirections.N, IsoFlagType.WallN, IsoFlagType.WindowN, IsoFlagType.DoorWallN);
 
     final String board;
     final IsoDirections direction;
+    final byte opposite;
     private final byte facing;
     private final IsoFlagType[] walls;
 
-    Side(byte facing, String board, IsoDirections direction, IsoFlagType... walls) {
+    Side(byte facing, byte opposite, String board, IsoDirections direction, IsoFlagType... walls) {
         this.facing = facing;
+        this.opposite = opposite;
         this.board = board;
         this.direction = direction;
         this.walls = walls;

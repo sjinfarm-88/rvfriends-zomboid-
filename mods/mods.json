@@ -133,7 +133,7 @@
         {
           "id": "RVFRoofEaves",
           "name": "RVF Roof Eaves",
-          "version": "1.0.0",
+          "version": "1.1.0",
           "what": "Closes the gaps under the west and north edges of roofs in Viewpoint"
         },
         {

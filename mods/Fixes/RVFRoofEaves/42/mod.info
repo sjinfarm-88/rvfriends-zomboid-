@@ -1,8 +1,8 @@
 name=RVF Roof Eaves
 id=RVFRoofEaves
-description=In Viewpoint, many roofs show a gap under their west and north edges, with the sky and the ceiling lamps in it: the map leaves the edge board off there, because the game's own view never shows those sides. This closes the gap with the game's own white edge board, the one the front of the same roof already has. It only changes what Viewpoint draws, never the save, and leaves alone every edge that already has a wall or a board. Works together with Viewpoint Roofs, whose roof pieces it follows; without that mod it does nothing.
+description=In Viewpoint, many roofs show a gap under their west and north edges, with the sky and the ceiling lamps in it: the map leaves the edge board off there, because the game's own view never shows those sides. This closes the gap with the game's own white edge board, the one the front of the same roof already has, and gives barns the steep lower part of the roof that is missing on those sides. It only changes what Viewpoint draws, never the save, and leaves alone every edge that already has a wall or a board. Works together with Viewpoint Roofs, whose roof pieces it follows; without that mod it does nothing.
 author=RVFriends (built by Claude)
-modversion=1.0.0
+modversion=1.1.0
 versionMin=42.23
 require=\ZombieBuddy
 ZBVersionMin=2.3.0
