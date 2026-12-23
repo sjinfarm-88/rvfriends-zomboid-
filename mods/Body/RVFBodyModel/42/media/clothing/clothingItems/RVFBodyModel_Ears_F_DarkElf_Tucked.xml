@@ -8,9 +8,20 @@
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
 	<m_MasksFolder>none</m_MasksFolder>
-	<textureChoices>Body\FemaleBody01</textureChoices>
-	<textureChoices>Body\FemaleBody02</textureChoices>
-	<textureChoices>Body\FemaleBody03</textureChoices>
-	<textureChoices>Body\FemaleBody04</textureChoices>
-	<textureChoices>Body\FemaleBody05</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_1</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_2</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_3</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_4</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_5</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_HighElfMoon</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_HighElfRose</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_HighElfGold</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_WoodElfFawn</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_WoodElfOlive</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_WoodElfCopper</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_WoodElfBark</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_DarkElfMoonpale</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_DarkElfAsh</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_DarkElfSlate</textureChoices>
+	<textureChoices>Body\RVF_F_Ears_DarkElfObsidian</textureChoices>
 </clothingItem>

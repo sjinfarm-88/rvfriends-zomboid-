@@ -91,9 +91,7 @@ final class StainPainter {
 
     static Reach reach(File file, int picture) throws IOException {
         Pixels p = Pixels.of(picture);
-        boolean whole = true;
-        for (float[] spot : FACE_SPOTS) whole &= p.alpha((int) (spot[0] * p.width), (int) (spot[1] * p.height)) > SOLID;
-        if (whole) return Reach.WHOLE_FACE;
+        if (wholeFace(p)) return Reach.WHOLE_FACE;
         boolean[] used = used(columns(file));
         for (int y = 0; y < p.height; y++) {
             for (int x = 0; x < p.width; x++) {
@@ -101,6 +99,11 @@ final class StainPainter {
             }
         }
         return Reach.NOTHING;
+    }
+
+    static boolean wholeFace(Pixels p) {
+        for (float[] spot : FACE_SPOTS) if (p.alpha((int) (spot[0] * p.width), (int) (spot[1] * p.height)) <= SOLID) return false;
+        return true;
     }
 
     /** A picture read back from the graphics card. */
@@ -113,11 +116,28 @@ final class StainPainter {
             ByteBuffer rgba = BufferUtils.createByteBuffer(width * height * 4);
             GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, rgba);
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
+            if (width == 0 || height == 0) throw new IllegalStateException("picture " + picture + " is empty");
             return new Pixels(width, height, rgba);
         }
 
         int alpha(int x, int y) {
             return rgba.get((y * width + x) * 4 + 3) & 0xFF;
+        }
+
+        /** How far a dot of another picture is from the colour here at the same place, by its worst channel. */
+        float apart(Pixels other, int x, int y) {
+            float u = Math.max(0, Math.min(width - 1, (x + 0.5f) * width / other.width - 0.5f)), v = Math.max(0, Math.min(height - 1, (y + 0.5f) * height / other.height - 0.5f));
+            int x0 = Math.min(width - 2, (int) u), y0 = Math.min(height - 2, (int) v), at = (y0 * width + x0) * 4, from = (y * other.width + x) * 4;
+            float worst = 0;
+            for (int c = 0; c < 3; c++, at++, from++) {
+                float upper = mix(rgba.get(at) & 0xFF, rgba.get(at + 4) & 0xFF, u - x0), lower = mix(rgba.get(at + width * 4) & 0xFF, rgba.get(at + width * 4 + 4) & 0xFF, u - x0);
+                worst = Math.max(worst, Math.abs(mix(upper, lower, v - y0) - (other.rgba.get(from) & 0xFF)));
+            }
+            return worst;
+        }
+
+        private static float mix(float a, float b, float t) {
+            return a + (b - a) * t;
         }
     }
 

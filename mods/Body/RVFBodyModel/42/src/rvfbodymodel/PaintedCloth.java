@@ -24,7 +24,7 @@ public final class PaintedCloth {
 
     /** The picture to paint instead. The game reads it when the whole character is done, so each garment needs one to itself. */
     public static Texture cleaned(ModelInstanceTextureCreator creator, Object item, Texture picture) {
-        if (broken || picture == null || !picture.isReady() || picture.getWidth() > LARGEST_COARSE || picture.getWidth() != picture.getHeight()
+        if (broken || picture == null || !picture.isReady() || picture.getID() <= 0 || picture.getWidth() > LARGEST_COARSE || picture.getWidth() != picture.getHeight()
             || picture.getWidth() != picture.getWidthHW()) return picture;
         try {
             Stains.Garment garment = Stains.onOurSkin(creator, item);
@@ -40,6 +40,7 @@ public final class PaintedCloth {
         } catch (IOException | ReflectiveOperationException | RuntimeException e) {
             broken = true;
             System.out.println("[RVFBodyModel] painted clothes keep the game's edges from now on: " + e);
+            e.printStackTrace(System.out);
             return picture;
         }
     }

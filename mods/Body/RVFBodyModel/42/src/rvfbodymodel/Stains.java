@@ -125,6 +125,18 @@ public final class Stains {
         return new Garment(picture, id(skin), isSkirt(picture, skin) ? underCoat(f, (List<?>) f.items.get(creator), item) : null);
     }
 
+    /** Something the game paints on our own skin that may be a face, with the graphics number of its picture. */
+    record Face(String path, int picture, boolean female) {
+    }
+
+    static Face faceOnOurSkin(ModelInstanceTextureCreator creator, Object item) throws ReflectiveOperationException {
+        Fields f = fields(creator);
+        String skin = (String) f.skin.get(f.character.get(creator)), picture = (String) f.picture.get(item);
+        if (f.instance.get(item) != null || picture == null || meshFor(skin) == null || OTHER_FACE.matcher(picture).find()) return null;
+        int texture = id(picture);
+        return texture == 0 ? null : new Face(picture, texture, skin.contains("RVF_F_"));
+    }
+
     private static boolean isSkirt(String picture, String skin) {
         Boolean known = skirts.get(picture);
         if (known != null) return known;
@@ -156,11 +168,12 @@ public final class Stains {
         return mesh == null || mesh.getPath() == null ? null : mesh;
     }
 
-    /** True while a coat over a skirt is still loading, since only then it is known what it hides. The game goes on showing the clothes from before. */
-    public static boolean waitsForCoat(ModelInstanceTextureCreator creator) {
+    /** True while a picture is on its way to the graphics card, or a coat over a skirt is loading, which shows what it hides. The game goes on showing the clothes from before. */
+    public static boolean waits(ModelInstanceTextureCreator creator) {
         if (broken || creator.isRendered()) return false;
         try {
-            if (!coatLoading(fields(creator), creator)) return false;
+            Fields f = fields(creator);
+            if (!pictureOnItsWay(f, creator) && !coatLoading(f, creator)) return false;
         } catch (ReflectiveOperationException | RuntimeException e) {
             giveUp(e);
             return false;
@@ -168,6 +181,32 @@ public final class Stains {
         long now = System.nanoTime(), since = waiting.computeIfAbsent(creator, c -> now);
         if (now - since > FORGOTTEN) waiting.put(creator, since = now);
         return now - since < PATIENCE;
+    }
+
+    /** The game calls a picture ready as soon as it has read the file. The graphics card gets it, and gives it a number, a frame later. */
+    private static boolean pictureOnItsWay(Fields f, ModelInstanceTextureCreator creator) throws ReflectiveOperationException {
+        Object character = f.character.get(creator);
+        String skin = (String) f.skin.get(character);
+        if (meshFor(skin) == null) return false;
+        if (onItsWay(skin) || stainOnItsWay("BloodOverlay", (float[]) f.blood.get(character)) || stainOnItsWay("GrimeOverlay", (float[]) f.dirt.get(character))) return true;
+        List<?> items = (List<?>) f.allItems.get(creator);
+        for (int i = 0; i < items.size(); i++) if (onItsWay((String) f.picture.get(items.get(i)))) return true;
+        return false;
+    }
+
+    private static boolean stainOnItsWay(String overlay, float[] amounts) {
+        if (!any(amounts)) return false;
+        for (int i = 0; i < amounts.length; i++) if (amounts[i] > 0 && onItsWay(BLOOD + CharacterSmartTexture.MaskFiles[i] + ".png")) return true;
+        return onItsWay(BLOOD + overlay + ".png");
+    }
+
+    private static boolean onItsWay(String picture) {
+        Texture texture = picture == null || picture.isEmpty() ? null : shared(picture);
+        return texture != null && texture.isReady() && texture.getID() < 0;
+    }
+
+    private static boolean drawable(Texture texture) {
+        return texture != null && texture.isReady() && texture.getID() > 0;
     }
 
     private static boolean isLoading(ModelMesh mesh) {
@@ -221,7 +260,7 @@ public final class Stains {
             if (f.instance.get(item) == null) add(paints, (String) f.picture.get(item), (ImmutableColor) f.tint.get(item), f.hue.getFloat(item), picture);
         }
         Texture clean = shared(picture);
-        if (clean == null || !clean.isReady()) return;
+        if (!drawable(clean)) return;
         if (paints.isEmpty() && !any(blood) && !any(dirt) || !StainPainter.ready()) {
             SmallerCopies.makeOnce(clean);
             return;
@@ -242,7 +281,7 @@ public final class Stains {
     private static void add(List<StainPainter.Paint> to, String picture, ImmutableColor tint, float hue, String head) throws IOException {
         if (OTHER_FACE.matcher(picture).find()) return;
         Texture texture = shared(picture);
-        if (texture == null || !texture.isReady()) return;
+        if (!drawable(texture)) return;
         Reach reach = reaching.get(picture);
         if (reach == null) reaching.put(picture, reach = StainPainter.reach(meshFor(head), texture.getID()));
         boolean hairs = picture.contains("Stubble"), soft = picture.contains("shadow"), drawn = picture.contains("MakeUp");
@@ -253,7 +292,7 @@ public final class Stains {
 
     private static void paint(Texture onto, String picture, float[] blood, float[] dirt, List<StainPainter.Paint> paints) throws IOException {
         Texture clean = shared(picture);
-        if (onto == null || clean == null) return;
+        if (onto == null || !drawable(clean)) return;
         StainPainter.lastError();
         StainPainter.paint(new StainPainter.Job(onto.getID(), clean.getID(), onto.getWidth(), meshFor(picture),
             id(BLOOD + "BloodOverlay.png"), parts(blood), id(BLOOD + "GrimeOverlay.png"), parts(dirt), paints));
@@ -272,7 +311,7 @@ public final class Stains {
 
     private static int id(String picture) {
         Texture texture = shared(picture);
-        return texture == null || !texture.isReady() ? 0 : texture.getID();
+        return drawable(texture) ? texture.getID() : 0;
     }
 
     private static Texture shared(String picture) {
@@ -301,5 +340,6 @@ public final class Stains {
         broken = true;
         heldBlood = heldDirt = noBlood;
         System.out.println("[RVFBodyModel] could not paint blood on our skins, the game paints it from now on: " + e);
+        e.printStackTrace(System.out);
     }
 }

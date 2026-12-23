@@ -109,4 +109,114 @@ module RVFBodyModel
         WorldRender = false,
         Hidden = true,
     }
+
+    item Head_M_HighElf
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_HighElf,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_HighElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_HighElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_DarkElf
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_DarkElf,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_DarkElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_DarkElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Cole
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Cole,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Cole_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Cole_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Dante
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Dante,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Dante_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Dante_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Vic
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Vic,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_M_Vic_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_M_Vic_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
 }

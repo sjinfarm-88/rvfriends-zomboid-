@@ -85,7 +85,7 @@ G.same(M.earSetFor(noPick), "HighElf", "ears: and their ears")
 G.same(M.bodyFor(onGame), nil, "body: the game's body stays picked with the sandbox option on")
 
 local known = RVFBodyModel_isKnown
-function RVFBodyModel_isKnown(id) return id == "F_Heavy" or id == "F_ElfSlender" end
+function RVFBodyModel_isKnown(id) return id == "F_Heavy" or id == "F_ElfSlender" or id == "M_ElfSlender" end
 G.same(M.headFor({ body = "F_ElfSlender" }, "highelf", true), "F_HighElf", "heads: a high elf woman gets hers without picking")
 G.same(M.headFor({ body = "F_ElfSlender" }, "woodelf", true), "F_WoodElf", "heads: so does a wood elf")
 G.same(M.headFor({ body = "F_ElfSlender" }, "human", true), "F_Ruth", "heads: a human never gets pointed ears")
@@ -93,14 +93,17 @@ G.same(M.headFor({ body = "F_ElfSlender", head = "F_Joon" }, "human", true), "F_
 G.same(M.headFor({ body = "F_ElfSlender", head = "F_Joon" }, "highelf", true), "F_HighElf", "heads: an elf keeps pointed ears")
 G.same(M.headFor({ body = "F_ElfSlender", head = "F_Gone" }, "highelf", true), "F_HighElf", "heads: a head we no longer have falls back")
 G.same(M.headFor({ body = "game", head = "F_HighElf" }, "highelf", true), nil, "heads: none on the game's body")
-G.same(M.headFor({ body = "F_ElfSlender", head = "F_HighElf" }, "highelf", false), nil, "heads: a man can't wear a woman's")
+G.same(M.headFor({ body = "M_ElfSlender", head = "F_HighElf" }, "highelf", false), "M_HighElf", "heads: a man can't wear a woman's")
+G.same(M.headFor({ body = "M_ElfSlender" }, "darkelf", false), "M_DarkElf", "heads: a dark elf gets his")
+G.same(M.headFor({ body = "M_ElfSlender" }, "human", false), "M_Cole", "heads: a human man gets a human head")
 function getText(key) return key end
 G.same(#M.heads("F", "highelf"), 2, "heads: the creator sees both elven women")
 G.same(M.heads("F", "highelf")[1].default, true, "heads: the usual one is marked")
 G.same(M.heads("F", "woodelf")[1].default, false, "heads: and only that one")
 G.same(#M.heads("F", "human"), 3, "heads: a human woman has three")
 G.same(#M.heads("F", "human", "F_ElfSlender"), 3, "heads: a build picked but not saved counts")
-G.same(#M.heads("M", "highelf"), 0, "heads: none for men yet")
+G.same(#M.heads("M", "highelf"), 2, "heads: the creator sees both elven men")
+G.same(#M.heads("M", "human"), 3, "heads: a human man has three")
 
 local function dressed(name, look, heritage)
     records[name] = { heritage = heritage or "highelf", look = look }
@@ -240,6 +243,19 @@ for _, head in ipairs(M.HEADS) do
         for _, name in ipairs(want) do G.same(io.open(MOD .. "textures/Body/" .. name .. ".png", "rb") ~= nil, true, "tones: " .. name .. ".png is there") end
     end
 end
+for _, sex in ipairs({ "F", "M" }) do
+    local want = {}
+    for i = 1, 5 do want[i] = "RVF_" .. sex .. "_Ears_" .. i end
+    for _, id in ipairs(M.ELVEN_TONES) do want[#want + 1] = "RVF_" .. sex .. "_Ears_" .. id end
+    for _, set in ipairs({ "HighElf", "WoodElf", "DarkElf", "HalfElf" }) do
+        for _, pose in ipairs({ "Neutral", "Droop", "Perk", "Tucked" }) do
+            local pictures = {}
+            for name in io.open(MOD .. "clothing/clothingItems/RVFBodyModel_Ears_" .. sex .. "_" .. set .. "_" .. pose .. ".xml"):read("*a"):gmatch("<textureChoices>Body\\(.-)</textureChoices>") do pictures[#pictures + 1] = name end
+            G.same(table.concat(pictures, " "), table.concat(want, " "), "tones: the pictures of the " .. sex .. " " .. set .. " " .. pose .. " ears stand in the order of the tones")
+        end
+    end
+    for _, name in ipairs({ "RVF_" .. sex .. "_Ears", unpack(want) }) do G.same(io.open(MOD .. "textures/Body/" .. name .. ".png", "rb") ~= nil, true, "tones: " .. name .. ".png is there") end
+end
 for body in pairs(M.BODIES_FOR_HEADS) do
     for _, file in ipairs({ "RVFBodyModel/heads/" .. body .. ".bin", "RVFBodyModel/ears/" .. body .. ".bin", "RVFBodyModel/conform/" .. body .. ".bin", "textures/Body/RVF_" .. body .. ".png" }) do
         G.same(io.open(MOD .. file, "rb") ~= nil, true, "heads: " .. file .. " is there")
@@ -250,7 +266,7 @@ M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:13", "heads: every woman's build wears them")
 M.BODIES_FOR_HEADS.F_Heavy = nil
 M.applyPieces(she)
-G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: on a build without a separate head the ear pieces come back")
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:13", "heads: on a build without a separate head the ear pieces come back, in her elven tone")
 records.she.look.body = "game"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil", "heads: the game's body wears neither")

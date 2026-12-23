@@ -7,7 +7,7 @@ import zombie.core.skinnedmodel.model.ModelInstanceTextureCreator;
 public class Patch_StainedHead {
     @Patch.OnEnter(skipOn = true)
     public static boolean enter(@Patch.This ModelInstanceTextureCreator creator) {
-        return Stains.waitsForCoat(creator);
+        return Stains.waits(creator);
     }
 
     @Patch.OnExit

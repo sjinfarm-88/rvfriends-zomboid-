@@ -3,7 +3,8 @@ local M = RVFBodyModel
 
 M.HEAD_ITEM = "RVFBodyModel.Head_"
 M.EAR_ITEM = "RVFBodyModel.Ears_"
-M.BODIES_FOR_HEADS = { F_ElfSlender = true, F_Slim = true, F_Average = true, F_Athletic = true, F_Heavy = true }
+M.BODIES_FOR_HEADS = { F_ElfSlender = true, F_Slim = true, F_Average = true, F_Athletic = true, F_Heavy = true,
+    M_ElfSlender = true, M_Slim = true, M_Average = true, M_Athletic = true, M_Heavy = true }
 M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = true }
 M.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
     "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
@@ -30,6 +31,11 @@ M.HEADS = {
     { id = "F_Ruth", sex = "F" },
     { id = "F_Mara", sex = "F" },
     { id = "F_Joon", sex = "F" },
+    { id = "M_HighElf", sex = "M", pointed = true, default = { highelf = true, woodelf = true, halfelf = true } },
+    { id = "M_DarkElf", sex = "M", pointed = true, default = { darkelf = true } },
+    { id = "M_Cole", sex = "M" },
+    { id = "M_Dante", sex = "M" },
+    { id = "M_Vic", sex = "M" },
 }
 
 M.WOMENS_HAIR_OVER_EARS = { Braids = true, Grungey = true, Grungey02 = true, OverEye = true, OverEyeCurly = true, OverLeftEye = true }
@@ -100,10 +106,8 @@ end
 -- Puts one head or pair of ears on in the player's skin tone and takes any other off; nil takes all off. True when something changed.
 function M.wearPiece(human, target, look, heritage)
     local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
-    if target and target:sub(1, #M.HEAD_ITEM) == M.HEAD_ITEM then
-        local _, elven = M.elvenTone(look, heritage)
-        tone = elven or tone
-    end
+    local _, elven = M.elvenTone(look, heritage)
+    tone = elven or tone
     local changed, worn = false, false
     local visuals = human:getBodyVisuals()
     for i = visuals:size() - 1, 0, -1 do

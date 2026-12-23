@@ -172,4 +172,44 @@
         <path>media/clothing/clothingItems/RVFBodyModel_Body.xml</path>
         <guid>78719b0b-a31c-52bc-b33d-e02c53c61756</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_HighElf.xml</path>
+        <guid>730a7769-4dd9-527c-981e-9850866bd623</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_HighElf_Tucked.xml</path>
+        <guid>5a4e9f5b-3915-51ca-b731-e58c81309478</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_DarkElf.xml</path>
+        <guid>563d3797-7c05-57b2-85a4-29a9341eba17</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_DarkElf_Tucked.xml</path>
+        <guid>a1b6531d-954e-53a7-b0c6-a402df18dc2c</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Cole.xml</path>
+        <guid>8ab5c2b8-cfa8-503f-9de3-991edb4d5b6b</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Cole_Tucked.xml</path>
+        <guid>ce7a34a0-45ce-53cb-ae75-ff0773da0363</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Dante.xml</path>
+        <guid>4fb8627c-5c76-55f4-bfdf-d778505b8474</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Dante_Tucked.xml</path>
+        <guid>04d4d551-1a41-5dfa-bfbb-5f669bfef7fa</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Vic.xml</path>
+        <guid>21247c02-ec8d-5460-9744-4c635ca2ddc8</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_M_Vic_Tucked.xml</path>
+        <guid>9bd50cdf-01df-5bb4-9bc6-455099baeea3</guid>
+    </files>
 </fileGuidTable>
