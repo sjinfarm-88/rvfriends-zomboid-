@@ -11,6 +11,17 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item Pistol2
+    {
+        Weight = 1.1,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M1911A1_A0;RVF_M1911A1_A1;RVF_M1911A1_A2;RVF_M1911A1_A3;RVF_M1911A1_B0;RVF_M1911A1_B1;RVF_M1911A1_B2;RVF_M1911A1_B3;RVF_M1911A1_C0;RVF_M1911A1_C1;RVF_M1911A1_C2;RVF_M1911A1_C3,
+        Icon = RVF_M1911A1_A0,
+        IconsForTexture = RVF_M1911A1_A0;RVF_M1911A1_A1;RVF_M1911A1_A2;RVF_M1911A1_A3;RVF_M1911A1_B0;RVF_M1911A1_B1;RVF_M1911A1_B2;RVF_M1911A1_B3;RVF_M1911A1_C0;RVF_M1911A1_C1;RVF_M1911A1_C2;RVF_M1911A1_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item AssaultRifle
     {
         Weight = 3.4,
@@ -28,6 +39,13 @@ module Base
         Icon = RVF_M9Mag,
         StaticModel = RVF_M9Mag,
         WorldStaticModel = RVF_M9Mag_World,
+    }
+
+    item 45Clip
+    {
+        Icon = RVF_M1911A1Mag,
+        StaticModel = RVF_M1911A1Mag,
+        WorldStaticModel = RVF_M1911A1Mag_World,
     }
 
     item 556Clip

@@ -648,6 +648,40 @@ module Base
         }
     }
 
+    model RVF_M9Mag
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_0,
+        texture = weapons/rvfguns/RVF_M9Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_Empty
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_1,
+        texture = weapons/rvfguns/RVF_M9Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_World
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_0,
+        texture = weapons/rvfguns/RVF_M9Mag,
+    }
+
+    model RVF_M9Mag_World_Empty
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_1,
+        texture = weapons/rvfguns/RVF_M9Mag,
+    }
+
     model RVF_M16A2_A0
     {
         mesh = weapons/rvfguns/RVF_M16A2_0,
@@ -1284,40 +1318,6 @@ module Base
         }
     }
 
-    model RVF_M9Mag
-    {
-        mesh = weapons/rvfguns/RVF_M9Mag_0,
-        texture = weapons/rvfguns/RVF_M9Mag,
-        attachment Bip01_Prop2
-        {
-            offset = -0.0001 0.0 -0.0054,
-            rotate = 0.0 -88.8495 -6.8957,
-        }
-    }
-
-    model RVF_M9Mag_Empty
-    {
-        mesh = weapons/rvfguns/RVF_M9Mag_1,
-        texture = weapons/rvfguns/RVF_M9Mag,
-        attachment Bip01_Prop2
-        {
-            offset = -0.0001 0.0 -0.0054,
-            rotate = 0.0 -88.8495 -6.8957,
-        }
-    }
-
-    model RVF_M9Mag_World
-    {
-        mesh = weapons/rvfguns/RVF_M9Mag_World_0,
-        texture = weapons/rvfguns/RVF_M9Mag,
-    }
-
-    model RVF_M9Mag_World_Empty
-    {
-        mesh = weapons/rvfguns/RVF_M9Mag_World_1,
-        texture = weapons/rvfguns/RVF_M9Mag,
-    }
-
     model RVF_M16A2Mag
     {
         mesh = weapons/rvfguns/RVF_M16A2Mag_0,
@@ -1350,6 +1350,688 @@ module Base
     {
         mesh = weapons/rvfguns/RVF_M16A2Mag_World_1,
         texture = weapons/rvfguns/RVF_M16A2Mag,
+    }
+
+    model RVF_M1911A1_A0
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_0,
+        texture = weapons/rvfguns/RVF_M1911A1_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_A1
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_1,
+        texture = weapons/rvfguns/RVF_M1911A1_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_A2
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_2,
+        texture = weapons/rvfguns/RVF_M1911A1_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_A3
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_3,
+        texture = weapons/rvfguns/RVF_M1911A1_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_B0
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_0,
+        texture = weapons/rvfguns/RVF_M1911A1_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_B1
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_1,
+        texture = weapons/rvfguns/RVF_M1911A1_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_B2
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_2,
+        texture = weapons/rvfguns/RVF_M1911A1_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_B3
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_3,
+        texture = weapons/rvfguns/RVF_M1911A1_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_C0
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_0,
+        texture = weapons/rvfguns/RVF_M1911A1_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_C1
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_1,
+        texture = weapons/rvfguns/RVF_M1911A1_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_C2
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_2,
+        texture = weapons/rvfguns/RVF_M1911A1_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1_C3
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1_3,
+        texture = weapons/rvfguns/RVF_M1911A1_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.02065 -0.03492,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.13649 -0.03227,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.14388 -0.0222,
+            rotate = -90 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.047 -0.0337,
+            rotate = 1 1 1,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0975 0.0083,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0475 -0.0395,
+            rotate = 180 0.0 -180,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0018,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_M1911A1Mag
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_Empty
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_World
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag,
+    }
+
+    model RVF_M1911A1Mag_World_Empty
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag,
     }
 
 }
