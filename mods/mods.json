@@ -66,13 +66,19 @@
     {
       "id": "Vehicles",
       "title": "Vehicles",
-      "about": "Driving in Viewpoint.",
+      "about": "Driving and crashes.",
       "mods": [
         {
           "id": "RVFDrivingView",
           "name": "RVF Driving View",
           "version": "1.0.3",
           "what": "See-through trailers, seat height and a look-back key"
+        },
+        {
+          "id": "RVFRoadPhysics",
+          "name": "RVF Road Physics",
+          "version": "0.1.0",
+          "what": "Real driving by tire, ground and weather, and crashes that damage what was hit"
         },
         {
           "id": "RVFWiperMenu",

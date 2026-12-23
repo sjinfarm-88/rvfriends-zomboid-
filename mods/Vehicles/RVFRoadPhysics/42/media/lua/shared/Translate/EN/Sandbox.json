@@ -1,0 +1,7 @@
+{
+  "Sandbox_RVFRoadPhysics": "RVF Road Physics",
+  "Sandbox_RVFRoadPhysics_Driving": "Real driving",
+  "Sandbox_RVFRoadPhysics_Driving_tooltip": "Tires grip like real ones on road, gravel, grass, sand, rain, snow and ice, and cars have the weight, engine and gears of the real ones. Off: cars drive as in the unmodded game.",
+  "Sandbox_RVFRoadPhysics_Crashes": "Real crashes",
+  "Sandbox_RVFRoadPhysics_Crashes_tooltip": "A crash damages the parts where the car was hit, by how much speed it lost. Off: the unmodded game's crash damage. The game's own setting Damage On Impact still scales it."
+}

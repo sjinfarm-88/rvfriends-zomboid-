@@ -1,0 +1,15 @@
+VERSION = 1,
+
+option RVFRoadPhysics.Driving {
+    type = boolean,
+    default = true,
+    page = RVFRoadPhysics,
+    translation = RVFRoadPhysics_Driving,
+}
+
+option RVFRoadPhysics.Crashes {
+    type = boolean,
+    default = true,
+    page = RVFRoadPhysics,
+    translation = RVFRoadPhysics_Crashes,
+}
