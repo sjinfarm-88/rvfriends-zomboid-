@@ -61,9 +61,13 @@ function Bd.id()
     return sex() .. "_" .. build
 end
 
+local function showsOurBody()
+    return Bd.available() and Bd.id() ~= nil and Bd.exists(Bd.current())
+end
+
 function Bd.earType()
     local ears = Bd.EARS[heritageId()]
-    if not ears then return nil end
+    if not ears or not showsOurBody() then return nil end
     local fullType = "RVFBodyModel.Ears_" .. sex() .. "_" .. ears .. "_Neutral"
     if not getScriptManager():FindItem(fullType) then return nil end
     return fullType
@@ -88,7 +92,7 @@ function Bd.apply()
     if not okEars then C.log("ear preview failed: " .. tostring(err)) end
     local hv = desc():getHumanVisual()
     local id = Bd.id()
-    if not id or not Bd.available() or not Bd.exists(Bd.current()) then
+    if not showsOurBody() then
         hv:setForceModel(nil)
         Bd.pending = nil
         return true
