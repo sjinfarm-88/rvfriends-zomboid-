@@ -1,0 +1,32 @@
+local Catalog = {}
+
+Catalog.kinds = {
+    pistol = { life = 20000, jamBase = 1 / 2000, cleanMinutes = 15 },
+    revolver = { life = 30000, jamBase = 0, cleanMinutes = 15 },
+    rifle = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 30 },
+    smg = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 25 },
+    machinegun = { life = 25000, jamBase = 1 / 3000, cleanMinutes = 40 },
+    shotgun = { life = 30000, jamBase = 0, cleanMinutes = 20 },
+    blackpowder = { life = 5000, jamBase = 0, cleanMinutes = 40 },
+}
+
+Catalog.guns = {
+    ["Base.Pistol"] = { name = "M9", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
+    ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000 },
+}
+
+local function withKindDefaults(gun)
+    local kind = Catalog.kinds[gun.kind]
+    for _, key in ipairs({ "life", "jamBase", "cleanMinutes" }) do
+        if gun[key] == nil then gun[key] = kind[key] end
+    end
+    return gun
+end
+
+for _, gun in pairs(Catalog.guns) do withKindDefaults(gun) end
+
+function Catalog.of(fullType)
+    return Catalog.guns[fullType]
+end
+
+return Catalog
