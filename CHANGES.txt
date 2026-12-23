@@ -1,3 +1,33 @@
+2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
+  - Right-click > Open body and implants opens the Body page in Health; without RVF UI it opens its own window as before
+  - The two pages no longer repeat their title under Health's page strip
+  - Fixed: raising the elven cloak's hood over a hoodie without a hood option (Spongie's open jackets) stopped with an error
+  - Fixed: the minute-by-minute body work (implants, blood, organs) and the overload moodle asked for a Lua command the game does not have, which would stop them
+  - Elven cloak: no more gap behind the neck with the hood up, the cape over shoulder plates hangs closer to the back, and a breastplate alone keeps the full cloak over your shoulders
+  - Fixed: the chance of an operation or a clean cut read "70$s%" instead of "70%"
+  - Zombie implants: a tip says who may carry one, bodies the game places itself (such as patients in a hospital) can carry one too, and cutting stops when someone else has just taken the part
+  - The game log now names the cause of each blackout and concussion, and the mod's settings at the start
+  - RVF PDA 1.0.3: the Convoy and Crew pages no longer fill the log with warnings
+2026.12.23.17  RVF Compat 1.3.1: Viewpoint Visual Fixes loads again
+  - Fixed: Viewpoint Visual Fixes did not load when the game started, and worlds made then were saved without it. RVF Compat now puts it back at its place on the mod list before the game loads the mods
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+2026.12.23.16  Tien's Ammo Bags added: keep magazines, rounds and ammo boxes in a bag you wear
+  - You need this update to join: Tien's Ammo Bags is a new Workshop mod on the server list, and the app subscribes you to it
+  - Assign a bag, pouch or holster you wear as your ammo bag from its right-click menu
+  - The firearm radial menu then stores magazines, loose rounds and boxes, reloads every magazine, and fetches fresh ammunition
+  - It works with every gun of the pack that uses Guns of Marz ammunition, revolvers and shotguns too
+
+2026.12.23.15  RVF Radial 1.2.4: other mods' vehicle actions are back, and the radial no longer turns your chat into capitals
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Fixed: Caps Lock is the radial key, and Windows switched capitals on or off each time you pressed it. While it is the radial key, letters you type in the game's own text boxes now follow Shift only
+  - Capitals in other programs still switch with the key; pick another key in Options, Mods, RVF Radial if that bothers you
+  - Fixed: a tap of the radial key could close the radial again at once, or run the slice the pointer happened to rest on (starting the engine, for example). Letting go now runs a slice only after you moved the mouse to it; otherwise the radial stays open for a click
+  - The log now names RVF Radial's settings at the start, and every time the radial opens or closes with the reason
+  - Fixed: on the vehicle radial, slices that other mods add were missing, because the game's own menu stopped with an error in our copy of it
+  - RVF Radial now has a small Java part for this. The setup approves it for you, otherwise ZombieBuddy asks once when the game starts
+
 2026.12.23.14  RVF Log Fixes 1.3.0: tank actions on trailers, the Vehicle tab and car lifts
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: looking at a trailer or truck with MXMS tanks in Viewpoint now lists its tank actions; they were left out, with an error each time

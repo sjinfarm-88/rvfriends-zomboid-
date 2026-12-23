@@ -93,6 +93,13 @@ function RVFBodyPanel:heading(t, x, y, w)
     return y + 6
 end
 
+function RVFBodyPanel:title(textId, pad)
+    if self.rvf and self.rvf.host == "page" then return pad end
+    local scrolled = self.view == "implants" and self.scroll or 0
+    self:drawText(getText(textId), pad, pad - scrolled, COL.head[1], COL.head[2], COL.head[3], 1, FM)
+    return pad + fh(FM) + 10
+end
+
 function RVFBodyPanel:icon(fullType, x, y, size)
     local script = getScriptManager():FindItem(fullType)
     local tex = script and script:getNormalTexture()
@@ -154,8 +161,7 @@ end
 function RVFBodyPanel:drawBody(rec)
     local pad = 12
     local lh = fh(FS) + 4
-    local top = pad + fh(FM) + 10
-    self:drawText(getText("UI_rvfbody_tabBody"), pad, pad, COL.head[1], COL.head[2], COL.head[3], 1, FM)
+    local top = self:title("UI_rvfbody_tabBody", pad)
     local figH = math.max(200, self.height - top - pad - lh)
     local figW = math.min(math.floor(figH * 0.55), math.floor((self.width - pad * 2) * 0.42))
     figH = math.min(figH, math.floor(figW / 0.5))
@@ -438,10 +444,7 @@ function RVFBodyPanel:drawImplants(rec)
     local pad = 12
     local w = self.width - pad * 2
     local lh = fh(FS) + 4
-    local y = pad
-    self:text(getText("UI_rvfbody_tabImplants"), pad, y, COL.head, FM)
-    y = y + fh(FM) + 10
-    y = self:drawHeritage(rec, pad, y, w)
+    local y = self:drawHeritage(rec, pad, self:title("UI_rvfbody_tabImplants", pad), w)
     local h0 = B.heritages[rec.heritage]
     if not (h0 and h0.noImplants) then y = self:drawLoad(rec, pad, y, w) end
     y = self:heading(getText("UI_rvfbody_installedHead"), pad, y, w)
@@ -570,11 +573,34 @@ local function makeTab(view)
     end
 end
 
+local function worst(...)
+    local level = math.max(...)
+    return level >= 3 and "bad" or level > 0
+end
+
+function UI.bodyBadge(player)
+    local rec = B.Client.get(player)
+    if not rec then return false end
+    local levels = B.Moodles.levels(player, rec)
+    return worst(levels.RVFBloodLoss, levels.RVFConcussion, rec.organs and not table.isempty(rec.organs) and 1 or 0)
+end
+
+function UI.implantBadge(player)
+    local rec = B.Client.get(player)
+    if not rec then return false end
+    for _, e in pairs(rec.slots) do
+        if e.fault then return "bad" end
+    end
+    local levels = B.Moodles.levels(player, rec)
+    local rejection = levels.RVFRejection
+    return worst(levels.RVFLowPower, levels.RVFOverload, rejection > 1 and rejection or 0)
+end
+
 local function registerTabs()
     if type(RVFUI) ~= "table" or type(RVFUI.registerTab) ~= "function" then return end
-    RVFUI.registerTab({ id = "body", title = getText("UI_rvfbody_tabBody"), order = 20, create = makeTab("body"),
+    RVFUI.registerTab({ id = "body", title = getText("UI_rvfbody_tabBody"), order = 20, host = "health", create = makeTab("body"), badge = UI.bodyBadge,
         layout = function(panel, w, h) panel:setWidth(w) panel:setHeight(h) end })
-    RVFUI.registerTab({ id = "implants", title = getText("UI_rvfbody_tabImplants"), order = 25, create = makeTab("implants"),
+    RVFUI.registerTab({ id = "implants", title = getText("UI_rvfbody_tabImplants"), order = 25, host = "health", create = makeTab("implants"), badge = UI.implantBadge,
         layout = function(panel, w, h) panel:setWidth(w) panel:setHeight(h) end })
 end
 

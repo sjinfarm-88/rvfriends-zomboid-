@@ -13,6 +13,8 @@ local PER_RING = 8
 local SLOTS_OF = { [4] = { 1, 2, 3, 4 }, [8] = { 1, 3, 5, 7, 2, 4, 6, 8 } }
 local OPEN_MS = 120
 local WALK_AWAY = 2
+local LONGEST_FRAME_MS = 50
+local SETTLE_MS = 60
 local TOAST_MS = 2200
 
 local FALLBACK = {
@@ -81,6 +83,10 @@ function Menu:new(player, page, cx, cy, holdKey)
     o.holdKey = holdKey
     o.clickMode = holdKey == nil
     o.openedAt = now()
+    o.watchedAt = o.openedAt
+    o.heldMs = 0
+    o.centred = false
+    o.pointed = false
     local scale = math.max(1, getTextManager():getFontHeight(UIFont.Small) / 15) * (R.options.size or 160) / 100
     scale = math.min(scale, (math.min(w, h) / 2 - 60) / 215)
     o.scale = scale
@@ -160,9 +166,14 @@ function Menu:angleOf(ring, i)
     return -math.pi / 2 + (slots[i] - 1) * 2 * math.pi / count, 2 * math.pi / count
 end
 
-function Menu:hovered(ring)
+function Menu:inDeadZone()
     local dx, dy = self:getMouseX() - self.cx, self:getMouseY() - self.cy
-    if dx * dx + dy * dy < (self.inner * (R.options.deadZone or 55) / 100) ^ 2 or #ring == 0 then return nil end
+    return dx * dx + dy * dy < (self.inner * (R.options.deadZone or 55) / 100) ^ 2, dx, dy
+end
+
+function Menu:hovered(ring)
+    local centre, dx, dy = self:inDeadZone()
+    if centre or #ring == 0 then return nil end
     local count, slots = self:slots(ring)
     local step = 2 * math.pi / count
     local angle = math.atan2(dy, dx) + math.pi / 2 + step / 2
@@ -393,7 +404,7 @@ function Menu:back()
     if #self.stack > 1 then
         if table.remove(self.stack).search and self.searchBox then self.searchBox:setText("") end
     else
-        self:close()
+        self:close("nothing picked")
     end
 end
 
@@ -414,7 +425,7 @@ function Menu:activate(index)
         return
     end
     if not entry.enabled then return end
-    self:close()
+    self:close("picked " .. tostring(entry.name))
     R.Learn.used(self.root.kind, entry.name)
     R.Gather.run(entry, self.root, self.player)
 end
@@ -459,23 +470,49 @@ function Menu:keyHeld()
     return isKeyDown(key)
 end
 
-function Menu:update()
-    ISPanelJoypad.update(self)
-    if self.player:isDead() or self:walkedAway() then
-        self:close()
+-- The pointer may rest on a slice, or still jump, when the ring opens. Letting go of the key picks a slice only once the player has pointed.
+function Menu:watchPointer()
+    local x, y = self:getMouseX(), self:getMouseY()
+    local centre = self:inDeadZone()
+    self.centred = self.centred or centre
+    if self.heldMs <= SETTLE_MS then
+        self.restX, self.restY = x, y
+    elseif not centre then
+        local dx, dy = x - self.restX, y - self.restY
+        self.pointed = self.pointed or self.centred or dx * dx + dy * dy > (self.inner * 0.2) ^ 2
+    end
+end
+
+function Menu:letGo()
+    self.clickMode = true
+    local rawRoot = self.root.raw and #self.stack == 1
+    if self.heldMs >= R.options.holdMs and self.pointed and not rawRoot then
+        self:activate(self:hovered(self:ring()))
+    end
+end
+
+-- Runs every game tick: the game calls an element's update only ten times a second, too rarely to tell a tap from a hold.
+-- A slow frame counts for LONGEST_FRAME_MS at most, or a stutter would turn a tap into a hold.
+function Menu:watchKey()
+    if not self:keyHeld() then
+        self.keyLetGo = true
+        if not self.clickMode then self:letGo() end
         return
     end
+    if self.clickMode then return end
+    local t = now()
+    self.heldMs = self.heldMs + math.min(t - self.watchedAt, LONGEST_FRAME_MS)
+    self.watchedAt = t
+    self:watchPointer()
+end
+
+function Menu:update()
+    ISPanelJoypad.update(self)
+    if self.player:isDead() then return self:close("player died") end
+    if self:walkedAway() then return self:close("walked away or sprinting") end
     local hotbar = getPlayerHotbar and getPlayerHotbar(self.playerNum)
     if hotbar then hotbar.radialWasVisible = true end
     self:steer(true)
-    if not self:keyHeld() then self.keyLetGo = true end
-    if not self.clickMode and not self:keyHeld() then
-        self.clickMode = true
-        local rawRoot = self.root.raw and #self.stack == 1
-        if now() - self.openedAt >= R.options.holdMs and not rawRoot then
-            self:activate(self.hot)
-        end
-    end
 end
 
 function Menu:overSearch(margin)
@@ -521,7 +558,7 @@ function Menu:onKeyPress(key)
     if isNumberKey(key) then
         self:numberKey(key)
     elseif key == R.options.key and self.keyLetGo then
-        self:close()
+        self:close("key pressed again")
     end
 end
 
@@ -531,7 +568,7 @@ function Menu:onKeyRelease(key)
             self.searchBox:setText("")
             self:search("")
         else
-            self:close()
+            self:close("Esc")
         end
     end
 end
@@ -562,8 +599,9 @@ function Menu:onMouseWheel(del)
     return true
 end
 
-function Menu:close()
+function Menu:close(why)
     R.closedAt = now()
+    R.log("closed after " .. (R.closedAt - self.openedAt) .. " ms: " .. (why or "by other code"))
     self:steer(false)
     if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:showTip(nil)
@@ -576,12 +614,16 @@ function R.isOpen()
     return R.current ~= nil and R.current:isVisible()
 end
 
-function R.close()
-    if R.current then R.current:close() end
+function R.close(why)
+    if R.current then R.current:close(why) end
 end
 
+Events.OnTick.Add(function()
+    if R.isOpen() then R.current:watchKey() end
+end)
+
 function R.show(player, page, cx, cy, holdKey)
-    R.close()
+    R.close("replaced by a new one")
     local menu = Menu:new(player, page, cx, cy, holdKey)
     menu:initialise()
     menu:instantiate()
@@ -590,6 +632,7 @@ function R.show(player, page, cx, cy, holdKey)
     menu:addToUIManager()
     menu:setAlwaysOnTop(true)
     R.current = menu
+    R.log("opened: " .. tostring(page.title) .. ", " .. #page.items .. " entries, " .. (holdKey and holdKey < 10000 and "by key" or "by right click"))
     if page.suggest then menu:toast(getText("IGUI_RVFRadial_Suggest", page.suggest.name)) end
     return menu
 end

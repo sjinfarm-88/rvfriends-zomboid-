@@ -337,14 +337,14 @@
   "UI_RVFPDA_MenuConvoy": "PDA: Convoy",
   "UI_RVFPDA_MenuCrew": "PDA: Crew board",
   "UI_RVFPDA_ConvoyTitle": "CONVOY",
-  "UI_RVFPDA_ConvoyOnline": "%d on the net",
+  "UI_RVFPDA_ConvoyOnline": "%1 on the net",
   "UI_RVFPDA_Driving": "Driving",
   "UI_RVFPDA_Riding": "Riding in",
   "UI_RVFPDA_OnFoot": "On foot",
   "UI_RVFPDA_Health": "Health",
   "UI_RVFPDA_Fuel": "Fuel",
   "UI_RVFPDA_CrewTitle": "CREW BOARD",
-  "UI_RVFPDA_CrewCount": "%d survivors",
+  "UI_RVFPDA_CrewCount": "%1 survivors",
   "UI_RVFPDA_ColName": "Survivor",
   "UI_RVFPDA_ColCareer": "Career",
   "UI_RVFPDA_ColLevel": "Lv",
@@ -352,6 +352,6 @@
   "UI_RVFPDA_ColDays": "Days",
   "UI_RVFPDA_ColKm": "Km driven",
   "UI_RVFPDA_ColMissions": "Missions",
-  "UI_RVFPDA_SeenHours": "%dh ago",
-  "UI_RVFPDA_SeenDays": "%dd ago"
+  "UI_RVFPDA_SeenHours": "%1h ago",
+  "UI_RVFPDA_SeenDays": "%1d ago"
 }
