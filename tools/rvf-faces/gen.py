@@ -8,6 +8,16 @@ S = 2
 SS = 4
 CX = 127.5       # face centre line in game texels
 
+# The skin of our own bodies (RVFBodyModel) round the face, tones 1 to 5; it is less yellow than the game's
+OWN_SKIN = [(247, 197, 167), (241, 182, 145), (203, 144, 107), (149, 99, 73), (107, 71, 55)]
+
+# TONE_COLOURS of the body mod, in the order of ELVEN_TONES in FaceKit.lua. The game darkens soft edges of a tinted picture, so each tone has its own
+ELVEN_SKIN = {
+    'HighElfMoon': (248, 213, 198), 'HighElfRose': (244, 198, 182), 'HighElfGold': (238, 194, 146),
+    'WoodElfFawn': (222, 172, 132), 'WoodElfOlive': (190, 143, 103), 'WoodElfCopper': (172, 120, 90), 'WoodElfBark': (124, 84, 61),
+    'DarkElfMoonpale': (206, 196, 206), 'DarkElfAsh': (158, 149, 162), 'DarkElfSlate': (110, 106, 122), 'DarkElfObsidian': (68, 60, 74),
+}
+
 def game_skin(sex, tone):
     return np.asarray(Image.open(REF + '%sBody0%d.png' % ('Male' if sex == 'M' else 'Female', tone)).convert('RGB')).astype(float) / 255
 
@@ -19,6 +29,11 @@ def clean_skin(sex, tone):
         out[:, :, c] = gaussian_filter(ch, 1.6)
     up = np.asarray(Image.fromarray((out * 255).astype(np.uint8)).resize((256 * S, 256 * S), Image.BICUBIC)).astype(float) / 255
     return up
+
+def own_skin(sex, tone, colour):
+    skin = clean_skin(sex, tone)
+    face = mask_of(ellipse(CX, 39.5, 17.5, 13.5)) > 0.5
+    return skin * (np.array(colour) / 255 / np.median(skin[face], axis=0))
 
 def canvas():
     return Image.new('L', (256 * S * SS, 256 * S * SS), 0)
@@ -64,8 +79,11 @@ def eye_shape(p, side):
         pts.append((x, bot - tilt * x / w))
     return [(cx + (x * side * -1 if side < 0 else x), cy + y) for x, y in pts], (cx, cy)
 
-def build(p, sex, tone):
-    skin = clean_skin(sex, tone)
+def nearest_tone(colour):
+    return 1 + min(range(5), key=lambda i: abs(sum(OWN_SKIN[i]) - sum(colour)))
+
+def build(p, sex, tone, colour=None):
+    skin = own_skin(sex, tone, colour) if colour else clean_skin(sex, tone)
     H = 256 * S
     col = skin.copy()
     def shade(mask, rgb, amount):
@@ -76,7 +94,7 @@ def build(p, sex, tone):
     # structure: sockets, cheekbones, nose sides, jaw, chin
     for side in (-1, 1):
         ex = CX + side * p['eyeGap']
-        shade(mask_of(ellipse(ex, p['eyeY'] - 0.3, p['eyeW'] + 2.2, 2.6), 1.6), (0.80, 0.70, 0.66), p['socket'])
+        shade(mask_of(ellipse(ex, p['eyeY'] - 0.6, p['eyeW'] + 1.9, 2.4), 1.5), (0.80, 0.70, 0.66), p['socket'])
         shade(mask_of(ellipse(CX + side * 10.5, 41.5, 3.2, 5.0), 2.0), (0.90, 0.85, 0.83), p['cheek'])
     shade(mask_of(poly([(CX - 1.2, 35), (CX - p['noseW'] - 0.6, 42.5), (CX - p['noseW'] + 0.6, 43.2), (CX - 0.4, 38)]), 0.8), (0.80, 0.74, 0.72), 0.55)
     shade(mask_of(poly(mirror_pts([(CX - 1.2, 35), (CX - p['noseW'] - 0.6, 42.5), (CX - p['noseW'] + 0.6, 43.2), (CX - 0.4, 38)])), 0.8), (0.86, 0.80, 0.78), 0.35)
@@ -84,7 +102,7 @@ def build(p, sex, tone):
     for side in (-1, 1):
         shade(mask_of(ellipse(CX + side * (p['noseW'] * 0.55), p['noseY'] + 0.6, 0.6, 0.45), 0.2), (0.45, 0.36, 0.34), 0.8)
     shade(mask_of(ellipse(CX, p['noseY'] - 1.5, 0.9, 2.8), 0.9), (1.10, 1.08, 1.06), 0.35)
-    shade(mask_of(ellipse(CX, p['mouthY'] + 4.0, 4.2 * p['chinW'], 1.6), 1.2), (0.84, 0.78, 0.76), 0.6)
+    shade(mask_of(ellipse(CX, p['mouthY'] + p['lipLo'] + 0.45, 2.6 * p['chinW'], 0.3), 0.35), (0.84, 0.78, 0.76), 0.55)
     shade(mask_of(ellipse(CX, p['mouthY'] - 1.8, 0.7, 1.0), 0.5), (0.85, 0.79, 0.77), 0.5)
 
     # lips
@@ -95,7 +113,7 @@ def build(p, sex, tone):
     lipc = np.array(p['lipTint'])
     shade(mask_of(poly(up), 0.25), lipc * 0.92, 0.85)
     shade(mask_of(poly(lo), 0.25), lipc, 0.8)
-    shade(mask_of(poly([(CX - lw - 0.2, my - 0.25), (CX + lw + 0.2, my - 0.25), (CX + lw + 0.2, my + 0.25), (CX - lw - 0.2, my + 0.25)]), 0.15), (0.42, 0.30, 0.30), 0.85)
+    shade(mask_of(poly([(CX - lw - 0.2, my - 0.22), (CX + lw + 0.2, my - 0.22), (CX + lw + 0.2, my + 0.1), (CX - lw - 0.2, my + 0.1)]), 0.12), (0.48, 0.34, 0.33), 0.8)
 
     # eyes: white, lid line, lashes (iris is its own layer)
     eye_masks = []
@@ -130,7 +148,7 @@ def iris_layer(p, side, style='round'):
     iris = np.clip((r - d) * S * 0.9, 0, 1)
     g = 0.55 + 0.45 * np.clip(d / r, 0, 1)
     g = g * (1 - 0.35 * np.clip((cy - yy) / r + 0.4, 0, 1))
-    pupil = np.clip((r * 0.42 - d) * S * 1.2, 0, 1)
+    pupil = np.clip((r * 0.36 - d) * S * 1.2, 0, 1)
     lum = g * (1 - pupil)
     hl = np.clip((0.35 - np.sqrt((xx - cx - r * 0.35) ** 2 + (yy - cy + r * 0.35) ** 2)) * S * 2, 0, 1)
     lum = np.maximum(lum, hl)

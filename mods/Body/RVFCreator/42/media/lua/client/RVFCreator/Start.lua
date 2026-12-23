@@ -109,6 +109,12 @@ function St.injuredCount()
     return n
 end
 
+St.HANDY = { "Base.LighterDisposable", "Base.Matches", "Base.Bandage", "Base.Bandaid", "Base.AlcoholWipes", "Base.Pills",
+    "Base.PillsBeta", "Base.PillsVitamins", "Base.Needle", "Base.Thread", "Base.KnifePocket", "Base.PenLight",
+    "Base.Battery", "Base.CompassDirectional", "Base.Whistle", "Base.Tweezers", "Base.Notepad", "Base.Pen",
+    "Base.Pencil", "Base.CigarettePack", "Base.Chocolate", "Base.Crisps", "Base.Gum", "Base.MintCandy",
+    "Base.Comb", "Base.Razor", "Base.Paperclip", "Base.Tissue", "Base.Harmonica" }
+
 local catalogue
 
 function St.searchItems(text, limit)
@@ -134,6 +140,15 @@ function St.searchItems(text, limit)
             table.insert(out, entry)
             if #out >= (limit or 30) then break end
         end
+    end
+    return out
+end
+
+function St.handyItems()
+    local out = {}
+    for _, fullType in ipairs(St.HANDY) do
+        local script, weight = K.pocketItem(fullType)
+        if script then table.insert(out, { type = fullType, label = script:getDisplayName() or fullType, weight = weight }) end
     end
     return out
 end

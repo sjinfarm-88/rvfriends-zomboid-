@@ -70,7 +70,7 @@ function getAllBeardStyles() return G.list({ "", "Full" }) end
 function getHairStylesInstance()
     local function find(_, id)
         if id == "Short" or id == "Long" or id == "" then return { isNoChoose = function() return false end } end
-        if id == "Hidden" then return { isNoChoose = function() return true end } end
+        if id == "Hidden" or id == "RVFHair_Loose" then return { isNoChoose = function() return true end } end
     end
     return { FindFemaleStyle = find, FindMaleStyle = find }
 end
@@ -97,6 +97,7 @@ local function newDesc()
     function hv:getHairColor() return self.colour end
     function hv:setForceModel(m) self.force = m end
     function hv:getSkinTextureIndex() return 2 end
+    function hv:getBodyVisuals() return { size = function() return 0 end } end
     function d:getHumanVisual() return hv end
     function d:getWornItems()
         return { clear = function() d.worn = {} end, size = function() return #d.worn end, get = function(_, i) return d.worn[i + 1] end,
@@ -189,6 +190,15 @@ G.same(ask({ hair = "Long" }).reason, "noMirror", "away from a mirror nothing ch
 G.same(player.hv.hair, "Short", "and the hair stays")
 table.insert(items, tool("Mirror"))
 G.same(ask({ hair = "Hidden" }).reason, "style", "styles the game hides from players are refused")
+do
+    local plain = getAllHairStyles
+    getAllHairStyles = function() return G.list({ "", "Short", "Hidden", "RVFHair_Loose" }) end
+    RVFBodyModel = { isOwnHair = function(id) return id:sub(1, 8) == "RVFHair_" end, ownHair = function() return { "RVFHair_Loose" } end, fitsOwnHair = function(body) return body == "F_ElfSlender" end }
+    G.same(table.concat(C.Hair.list(true, "F_ElfSlender"), ","), ",RVFHair_Loose,Short", "our own hairstyles come first on a body they fit")
+    G.same(table.concat(C.Hair.list(true, nil), ","), ",Short", "and stay away from the game's body")
+    G.check(C.Hair.valid(true, "RVFHair_Loose") and not C.Hair.valid(true, "Hidden"), "the server takes our styles and still refuses hidden ones")
+    RVFBodyModel, getAllHairStyles = nil, plain
+end
 G.same(ask({ beard = "Full", colour = { r = 2, g = 0, b = 0 } }).reason, "colour", "colours outside 0..1 are refused")
 G.same(ask({ face = "Locked" }).reason, "face", "locked faces are refused")
 G.same(ask({ body = "../x" }).reason, "body", "odd build ids are refused")

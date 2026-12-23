@@ -2,24 +2,26 @@ RVFCreator = RVFCreator or {}
 local C = RVFCreator
 if C.install then return end
 
-C.version = "2.6.2"
+C.version = "3.0.0"
 C.options = { enabled = false }
 
 C.color = {
-    bg = { r = 0.055, g = 0.06, b = 0.05 },
-    panel = { r = 0.085, g = 0.09, b = 0.075 },
-    row = { r = 0.13, g = 0.135, b = 0.115 },
-    rowHover = { r = 0.19, g = 0.19, b = 0.16 },
-    line = { r = 0.24, g = 0.24, b = 0.20 },
-    select = { r = 0.30, g = 0.19, b = 0.08 },
-    accent = { r = 0.94, g = 0.54, b = 0.16 },
+    bg = { r = 0.030, g = 0.032, b = 0.036 },
+    panel = { r = 0.085, g = 0.090, b = 0.098 },
+    row = { r = 0.126, g = 0.131, b = 0.138 },
+    rowHover = { r = 0.185, g = 0.190, b = 0.198 },
+    line = { r = 0.215, g = 0.220, b = 0.228 },
+    select = { r = 0.225, g = 0.185, b = 0.115 },
+    accent = { r = 0.94, g = 0.69, b = 0.30 },
     text = { r = 0.93, g = 0.92, b = 0.88 },
-    dim = { r = 0.64, g = 0.63, b = 0.57 },
-    faint = { r = 0.42, g = 0.42, b = 0.37 },
-    good = { r = 0.60, g = 0.88, b = 0.52 },
-    bad = { r = 1.00, g = 0.58, b = 0.50 },
-    elf = { r = 0.20, g = 0.79, b = 0.75 },
-    ink = { r = 0.10, g = 0.06, b = 0.02 },
+    dim = { r = 0.64, g = 0.64, b = 0.61 },
+    faint = { r = 0.46, g = 0.46, b = 0.44 },
+    good = { r = 0.58, g = 0.78, b = 0.52 },
+    bad = { r = 0.90, g = 0.40, b = 0.34 },
+    elf = { r = 0.50, g = 0.76, b = 0.72 },
+    ink = { r = 0.08, g = 0.06, b = 0.03 },
+    white = { r = 1, g = 1, b = 1 },
+    glow = { r = 0.95, g = 0.82, b = 0.62 },
 }
 
 function C.log(text)

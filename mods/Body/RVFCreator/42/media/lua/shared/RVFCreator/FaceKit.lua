@@ -48,6 +48,10 @@ FK.DETAILS = {
     { field = "mark", item = "RVFFace_Mark", max = #FK.MARKS, colour = "markColour", default = { r = 0.85, g = 0.78, b = 0.5 } },
 }
 
+-- Each has its own pictures of all faces, in this order after those for human skins
+FK.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
+    "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
+
 local function sex(female)
     return female and "F" or "M"
 end
@@ -105,14 +109,19 @@ function FK.isEmpty(look)
     return not look or (look.face == 0 and not FK.hasDetails(look))
 end
 
-local function detailTexture(look, d)
+-- Lips come once for each sex, because the mouths sit at different heights
+local function detailTexture(look, d, female)
     local v = look[d.field]
+    if d.field == "lips" and not female then return v - 1 + #FK.STRENGTHS end
     if d.field == "freckles" then return (v - 1) * 2 + (look.freckleSpread or 0) end
     return v - 1
 end
 
-local function detailTint(look, d, tone)
-    if d.field == "age" then return FK.AGE_TINTS[tone + 1] or FK.AGE_TINTS[1] end
+local function detailTint(look, d, skin)
+    if d.field == "age" then
+        local c = skin.colour
+        return c and { r = c.r * 0.68, g = c.g * 0.6, b = c.b * 0.58 } or FK.AGE_TINTS[skin.tone + 1] or FK.AGE_TINTS[1]
+    end
     if d.field == "moles" then return FK.MOLE_TINT end
     return look[d.colour] or d.default
 end
@@ -122,18 +131,65 @@ function FK.toneOf(humanVisual)
     return math.max(0, math.min(FK.TONES - 1, i))
 end
 
-function FK.pieces(look, female, tone)
+-- Our own bodies have their own skin colours, so every face comes in both. In the game an unseen piece names the body.
+function FK.hasOwnSkin(body)
+    if not body then return false end
+    return getScriptManager():getModelScript("RVFBodyModel_" .. body) ~= nil
+end
+
+function FK.wearsOwnSkin(humanVisual)
+    local visuals = humanVisual:getBodyVisuals()
+    for i = 0, visuals:size() - 1 do
+        local visual = visuals:get(i)
+        if visual:getItemType() == "RVFBodyModel.Body" then
+            return FK.hasOwnSkin(tostring(visual:getAlternateModelName()):match("^([%w_]+)"))
+        end
+    end
+    return false
+end
+
+-- The skin a face has to match: the game's tone, whether one of our bodies wears it, and the colour of an elven tone
+function FK.skin(humanVisual, ownSkin, elvenTone)
+    local skin = { tone = FK.toneOf(humanVisual), own = ownSkin == true }
+    local toneColour = RVFBodyModel and RVFBodyModel.toneColour
+    if skin.own and elvenTone and toneColour then
+        local r, g, b = toneColour(elvenTone)
+        if r then
+            skin.colour = { r = r / 255, g = g / 255, b = b / 255 }
+            for i, id in ipairs(FK.ELVEN_TONES) do
+                if id == elvenTone then skin.elven = i end
+            end
+        end
+    end
+    return skin
+end
+
+function FK.wornSkin(humanVisual)
+    local wornTone = RVFBodyModel and RVFBodyModel.wornTone
+    return FK.skin(humanVisual, FK.wearsOwnSkin(humanVisual), wornTone and wornTone(humanVisual))
+end
+
+-- Five pictures of a face for the game's skins, five for ours and one for every elven tone
+function FK.base(face, skin)
+    local faces = #FK.FACES.M
+    if skin.elven then return (2 * FK.TONES + skin.elven - 1) * faces + face - 1 end
+    return (face - 1) * FK.TONES + skin.tone + (skin.own and faces * FK.TONES or 0)
+end
+
+FK.WHITE = { r = 1, g = 1, b = 1 }
+
+function FK.pieces(look, female, skin)
     local out = {}
     if not look then return out end
     if look.face > 0 then
-        table.insert(out, { type = FK.fullType("base", female), texture = (look.face - 1) * FK.TONES + tone })
+        table.insert(out, { type = FK.fullType("base", female), texture = FK.base(look.face, skin), tint = FK.WHITE })
         if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
         if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
         if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
     end
     for _, d in ipairs(FK.DETAILS) do
         if (look[d.field] or 0) > 0 then
-            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d), tint = detailTint(look, d, tone) })
+            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d, female), tint = detailTint(look, d, skin) })
         end
     end
     return out
@@ -161,10 +217,10 @@ function FK.wornKitItems(wornItems)
     return out
 end
 
-function FK.dressDesc(desc, look)
+function FK.dressDesc(desc, look, ownSkin, elvenTone)
     local worn = desc:getWornItems()
     for _, item in ipairs(FK.wornKitItems(worn)) do worn:remove(item) end
-    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.toneOf(desc:getHumanVisual()))) do
+    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.skin(desc:getHumanVisual(), ownSkin, elvenTone))) do
         local item = FK.makeItem(piece)
         if item then desc:setWornItem(item:getBodyLocation(), item) end
     end

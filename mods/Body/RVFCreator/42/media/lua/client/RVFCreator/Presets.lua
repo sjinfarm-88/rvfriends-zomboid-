@@ -64,13 +64,14 @@ function P.capture(name)
         faceKit = C.Face and C.Face.encode(C.Face.look) or "",
         clothes = table.concat(clothes, "|"),
         body = C.Body and C.Body.saved() or "",
+        head = C.Body and C.Body.head or "",
     }
     for k, v in pairs(C.Start.serialize()) do out[k] = v end
     return out
 end
 
 local ORDER = { "name", "heritage", "job", "traits", "female", "first", "last", "voice", "pitch", "skin", "tone", "height", "hair", "beard",
-    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "faceKit", "clothes", "body",
+    "hairColor", "chestHair", "hairStubble", "beardStubble", "face", "details", "faceKit", "clothes", "body", "head",
     "kitImplants", "kitInjuries", "kitPockets", "kitMood" }
 
 P.GROUPS = { "origin", "traits", "body", "face", "clothes", "kit" }
@@ -215,7 +216,10 @@ function P.apply(preset, parts)
             if preset.body == C.Body.GAME or C.Body.exists(preset.body) then C.Body.set(preset.body) else table.insert(skipped, preset.body) end
         end
     end
-    if want.face then P.applyFace(preset) end
+    if want.face then
+        P.applyFace(preset)
+        if C.Body then C.Body.setHead(preset.head ~= "" and preset.head or nil) end
+    end
     if want.clothes then P.applyClothes(preset, skipped) end
     if want.kit then C.Start.restore(preset) end
     return skipped

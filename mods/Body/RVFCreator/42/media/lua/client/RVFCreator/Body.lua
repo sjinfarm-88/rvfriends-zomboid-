@@ -44,6 +44,7 @@ end
 function Bd.reset()
     Bd.choice = Bd.available() and "Average" or Bd.GAME
     Bd.auto = Bd.available()
+    Bd.head = nil
     Bd.pending = nil
 end
 
@@ -61,9 +62,67 @@ function Bd.id()
     return sex() .. "_" .. build
 end
 
+function Bd.showsOurBody()
+    return Bd.available() and Bd.id() ~= nil and Bd.exists(Bd.current())
+end
+
+function Bd.heads()
+    local model = RVFBodyModel
+    if not model or not model.heads or not Bd.id() then return {} end
+    local ok, list = pcall(model.heads, sex(), heritageId(), Bd.id())
+    if ok and list then return list end
+    C.log("heads failed: " .. tostring(list))
+    return {}
+end
+
+function Bd.paintedFace()
+    if C.Face and C.Face.usingFace() then return true end
+    local photo = C.Looks and C.Looks.face()
+    return photo ~= nil and not photo:find("Default", 1, true)
+end
+
+-- As in the game: the picked head, else the body's own when a painted face is on, else the usual one of these people
+function Bd.shownHead()
+    local usual
+    for _, head in ipairs(Bd.heads()) do
+        if head.id == Bd.head then return head end
+        if head.default then usual = usual or head end
+    end
+    if Bd.paintedFace() then return nil end
+    return usual
+end
+
+function Bd.setHead(id)
+    Bd.head = id
+    return Bd.apply()
+end
+
+-- The body's own head shows with a painted face, so one is put on when there is none yet; returns the way back
+function Bd.paintFace(tryingOn)
+    local head, kit = Bd.head, C.Face.look
+    local face = kit and kit.face
+    Bd.head = nil
+    if not Bd.paintedFace() then C.Face.set("face", 1, tryingOn) end
+    Bd.apply()
+    return function()
+        if kit then kit.face = face end
+        C.Face.look = kit
+        C.Face.apply()
+        Bd.setHead(head)
+    end
+end
+
+local function wearHead(head, body)
+    local model = RVFBodyModel
+    if not model or not model.previewHead then return false end
+    body = body or Bd.id() or Bd.GAME
+    local skin = body ~= Bd.GAME and C.Tones and C.Tones.saved() or nil
+    return model.previewHead(desc():getHumanVisual(), { body = body, head = head, skin = skin }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
+end
+
 function Bd.earType()
     local ears = Bd.EARS[heritageId()]
-    if not ears then return nil end
+    if not ears or not Bd.showsOurBody() then return nil end
     local fullType = "RVFBodyModel.Ears_" .. sex() .. "_" .. ears .. "_Neutral"
     if not getScriptManager():FindItem(fullType) then return nil end
     return fullType
@@ -71,24 +130,31 @@ end
 
 function Bd.applyEars()
     local hv = desc():getHumanVisual()
-    local want = Bd.earType()
+    local want = not wearHead(Bd.head) and Bd.earType() or nil
     if Bd.shownEars then
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil
     end
-    if want then
+    if not want then return end
+    if RVFBodyModel and RVFBodyModel.wearPiece then
+        RVFBodyModel.wearPiece(hv, want, { skin = C.Tones and C.Tones.saved() }, heritageId())
+    else
         local visual = hv:addBodyVisualFromItemType(want)
         if visual then visual:setTextureChoice(hv:getSkinTextureIndex()) end
-        Bd.shownEars = want
     end
+    Bd.shownEars = want
 end
 
 function Bd.apply()
     local okEars, err = pcall(Bd.applyEars)
     if not okEars then C.log("ear preview failed: " .. tostring(err)) end
+    if Bd.facedFor ~= Bd.showsOurBody() then
+        Bd.facedFor = Bd.showsOurBody()
+        if C.Face then C.Face.apply() end
+    end
     local hv = desc():getHumanVisual()
     local id = Bd.id()
-    if not id or not Bd.available() or not Bd.exists(Bd.current()) then
+    if not Bd.showsOurBody() then
         hv:setForceModel(nil)
         Bd.pending = nil
         return true
@@ -129,6 +195,7 @@ function Bd.clear()
     if not d then return end
     local hv = d:getHumanVisual()
     hv:setForceModel(nil)
+    pcall(wearHead, nil, Bd.GAME)
     if Bd.shownEars then
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil
@@ -138,7 +205,7 @@ end
 function Bd.look()
     local id = Bd.id()
     if not id or not Bd.available() then return nil end
-    return { body = id }
+    return { body = id, head = Bd.head }
 end
 
 Bd.reset()
