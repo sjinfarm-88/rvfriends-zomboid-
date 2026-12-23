@@ -23,6 +23,7 @@ public final class Aim {
     private static volatile double raised;
     private static volatile boolean sightsDrawn;
     private static volatile double drawnRight, drawnUp;
+    private static volatile DrawnLine drawnLine;
     private static volatile double wanderRight, wanderUp;
     private static volatile long wanderNanos = System.nanoTime() - WANDER_KEPT_NANOS;
 
@@ -109,6 +110,17 @@ public final class Aim {
     /** The game's own shares for skill and strength in a gun's recoil delay, with 5 of each as 1. */
     static double steadied(int aiming, int strength) {
         return (1 - aiming / 40.0) / (1 - 5 / 40.0) * (1 - (2 * strength - 10) / 40.0);
+    }
+
+    /** The end of the line that Viewpoint sends the player's shot along. */
+    public static void shotWentTo(double east, double south, double up) {
+        DrawnLine drawn = drawnLine;
+        if (stopped || drawn == null || raised <= 0) return;
+        try {
+            Trace.shotWentTo(east, south, up, drawn);
+        } catch (Throwable problem) {
+            stop("comparing a shot with the sights", problem);
+        }
     }
 
     public static double swayRight(double viewpoints) {
@@ -201,6 +213,8 @@ public final class Aim {
                 drawnUp = HeldGun.pointsUp;
             }
             sightsDrawn = drawnUpToEye;
+            drawnLine = drawnUpToEye && Settings.LOG.get()
+                ? new DrawnLine(HeldGun.overFront, HeldGun.barrel(), carry.raised(), began) : null;
             if (!gunReady && carry.raised() > 0) {
                 carry.rest();
                 raised = 0;

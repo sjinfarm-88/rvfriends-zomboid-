@@ -2,6 +2,9 @@ package rvfriends.aim;
 
 import java.util.Locale;
 
+import org.joml.Vector3d;
+
+import viewpoint.input.CrosshairAim;
 import viewpoint.input.Look;
 
 final class Trace {
@@ -15,6 +18,23 @@ final class Trace {
         Aim.say(String.format(Locale.ROOT,
             "shot: %s, %s, climb %.2f deg, raised %.2f, look %.4f %.4f, sights %.5f right %.5f up",
             gun, cartridge, climb, raised, Look.yaw, Look.pitch, right, up));
+    }
+
+    static void shotWentTo(double east, double south, double up, DrawnLine drawn) {
+        double[] eye = new double[3];
+        CrosshairAim.camera(eye);
+        Vector3d way = new Vector3d(east - eye[0], south - eye[1], up - eye[2]);
+        double far = way.length();
+        double[] off = drawn.offFront(way.normalize());
+        Aim.say(String.format(Locale.ROOT,
+            "shot went %.3f deg from the drawn front sight (%.3f right, %.3f up), %.3f deg from the barrel's line, %.1f squares far, "
+                + "raised %.2f, sights drawn %.1f ms before",
+            degrees(way, drawn.overFront), off[0], off[1], degrees(way, drawn.barrel), far, drawn.raised,
+            (System.nanoTime() - drawn.nanos) * 1e-6));
+    }
+
+    private static double degrees(Vector3d one, Vector3d other) {
+        return Math.toDegrees(one.angle(other));
     }
 
     /** After each drawn frame: when the sights came up or went down, and how a string of shots came to rest. */

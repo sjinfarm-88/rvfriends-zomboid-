@@ -25,8 +25,13 @@ final class HeldGun {
     private static final int[] moved = new int[64];
     private static int movedCount;
 
-    /** Where the gun as drawn points, as tangents right and up of the look. */
+    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight once the gun is up, along the barrel on the way. */
     static double pointsRight, pointsUp;
+    static final Vector3f overFront = new Vector3f();
+
+    static Vector3f barrel() {
+        return way;
+    }
 
     /** @return false, with nothing changed, when the gun can't be placed */
     static boolean draw(ModelDraws source, ModelDraws drawn, GunModel.Line line, Carry carry, Recoil recoil, boolean rifle) {
@@ -39,7 +44,8 @@ final class HeldGun {
 
         model.set(values, GunModel.root() * GunModel.FLOATS_A_DRAW);
         model.transformPosition(rear.set(line.rear));
-        model.transformPosition(way.set(line.front)).sub(rear).normalize();
+        model.transformPosition(overFront.set(line.front));
+        way.set(overFront).sub(rear).normalize();
         model.transformDirection(top.set(line.up));
         top.fma(-top.dot(way), way).normalize();
         way.cross(top, side);
@@ -71,13 +77,16 @@ final class HeldGun {
         if (!move.isFinite()) return false;
 
         turn.transform(way);
-        double depth = way.dot(ahead);
-        double sideways = way.dot(right) / depth, upwards = way.dot(up) / depth;
-        boolean forward = depth > 0.2;
-        pointsRight = mix(carry.wanderRight(), forward ? sideways : 0, share);
-        pointsUp = mix(carry.wanderUp(), forward ? upwards : 0, share);
+        move.transformPosition(overFront).sub(eye).normalize();
+        pointsRight = mix(carry.wanderRight(), mix(tangent(way, right), tangent(overFront, right), share), share);
+        pointsUp = mix(carry.wanderUp(), mix(tangent(way, up), tangent(overFront, up), share), share);
         apply(source, drawn, values);
         return true;
+    }
+
+    private static double tangent(Vector3f direction, Vector3f along) {
+        float depth = direction.dot(ahead);
+        return depth > 0.2f ? direction.dot(along) / depth : 0;
     }
 
     private static double mix(double from, double to, double share) {

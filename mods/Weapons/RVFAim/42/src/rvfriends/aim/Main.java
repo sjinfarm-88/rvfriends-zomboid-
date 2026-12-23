@@ -1,9 +1,9 @@
 package rvfriends.aim;
 
 public class Main {
-    public static final String VERSION = "0.1.2";
+    public static final String VERSION = "0.1.3";
     private static final String[] PATCHED = {
-        "viewpoint.input.Look", "viewpoint.render.ArmsTurn", "viewpoint.gunplay.Gunplay", "viewpoint.camera.Impulses",
+        "viewpoint.input.Look", "viewpoint.render.ArmsTurn", "viewpoint.gunplay.Gunplay", "viewpoint.gunplay.ShotDebug", "viewpoint.camera.Impulses",
         "viewpoint.core.View", "viewpoint.camera.AddonLayers", "zombie.characters.component.CharacterInputComponent"};
 
     public static void main(String[] args) {
