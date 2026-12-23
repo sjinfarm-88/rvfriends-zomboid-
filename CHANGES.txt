@@ -1,3 +1,7 @@
+2026.12.23.19  RVF Log Fixes 1.3.1: roof generators while a world loads
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: a Mobile Living roof generator that was running when you saved could hit an error each tick while its vehicle was still loading
+
 2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
