@@ -35,7 +35,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm;RVFGuns.Carton_3006] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -52,6 +52,7 @@ module Base
             RVFGuns.Box_30C = RVFGuns.Carton_30C,
             RVFGuns.Box_20ga = RVFGuns.Carton_20ga,
             RVFGuns.Box_10mm = RVFGuns.Carton_10mm,
+            RVFGuns.Box_3006 = RVFGuns.Carton_3006,
         }
     }
 
@@ -89,7 +90,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Box_4570;RVFGuns.Box_762x39] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Box_4570;RVFGuns.Box_762x39;RVFGuns.Box_3006] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -99,6 +100,7 @@ module Base
         {
             RVFGuns.Round_4570 = RVFGuns.Box_4570,
             RVFGuns.Round_762x39 = RVFGuns.Box_762x39,
+            RVFGuns.Round_3006 = RVFGuns.Box_3006,
         }
     }
 
@@ -110,7 +112,7 @@ module Base
         Tags = InHandCraft,
         inputs
         {
-            item 20 [RVFGuns.Round_4570;RVFGuns.Round_762x39] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+            item 20 [RVFGuns.Round_4570;RVFGuns.Round_762x39;RVFGuns.Round_3006] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
         }
         outputs
         {
@@ -120,6 +122,7 @@ module Base
         {
             RVFGuns.Box_4570 = RVFGuns.Round_4570,
             RVFGuns.Box_762x39 = RVFGuns.Round_762x39,
+            RVFGuns.Box_3006 = RVFGuns.Round_3006,
         }
     }
 

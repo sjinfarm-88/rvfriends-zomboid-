@@ -268,6 +268,19 @@ check("a bolt rifle is loaded with the bolt open", bolt.index % 2 == 1)
 loadBolt:complete()
 check("and closed at the end", bolt.index % 2 == 0)
 
+local garand, thrown = newGun("RVFGuns.M1GAR"), nil
+function garand:getMagazineType() return "RVFGuns.Mag_ENBLOC_8" end
+function garand:setContainsClip(value) self.clip = value end
+local squareBefore = player.square
+player.square = { AddWorldInventoryItem = function(_, item) thrown = item end }
+garand.clip, garand.ammo, garand.chambered = true, 1, true
+fired(player, garand)
+check("the Garand keeps its clip while rounds are left", garand.clip and not thrown)
+garand.ammo, garand.chambered = 0, false
+fired(player, garand)
+check("and throws it out with the last case, bolt open", not garand.clip and thrown == "RVFGuns.Mag_ENBLOC_8" and garand.index % 2 == 1)
+player.square = squareBefore
+
 local sxs = newGun("Base.DoubleBarrelShotgun")
 function sxs:haveChamber() return false end
 sxs.ammo, sxs.index = 1, 0

@@ -56,12 +56,25 @@ local function isHeldOpen(gun, info)
     return stays and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 end
 
+-- The M1 Garand throws its clip out with the last case.
+local function throwClip(player, gun)
+    gun:setContainsClip(false)
+    local clip, square = instanceItem(gun:getMagazineType()), player:getCurrentSquare()
+    if square and not player:getVehicle() then
+        local x, y, z = ISTransferAction.GetDropItemOffset(player, square, clip)
+        square:AddWorldInventoryItem(clip, x, y, z)
+    else
+        sendAddItemToContainer(player:getInventory(), player:getInventory():AddItem(clip))
+    end
+end
+
 local function roundWasFired(player, gun)
     local info = Gun.info(gun)
     if not info then return end
     local care = startCare(player, gun)
     Care.fire(care, info, { oilLasts = player:getPerkLevel(Perks.Maintenance) >= OIL_LASTS_FROM_SKILL and OIL_LASTS or 1 })
     care.open = isHeldOpen(gun, info)
+    if info.clipJumpsOut and care.open and gun:isContainsClip() then throwClip(player, gun) end
 
     local nextRoundIsIn = gun:isRoundChambered()
         or not gun:haveChamber() and info.action ~= "break" and gun:getCurrentAmmoCount() > 0

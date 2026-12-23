@@ -10,6 +10,10 @@ Magazines.accepts = {
     ["Base.AssaultRifle"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
     ["RVFGuns.AR15"] = { "RVFGuns.Mag_STANAG_20", "Base.556Clip" },
     ["RVFGuns.M16A1"] = { "RVFGuns.Mag_STANAG_20", "Base.556Clip" },
+    ["RVFGuns.M16A3"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
+    ["RVFGuns.CAR15"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
+    ["RVFGuns.M4"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
+    ["RVFGuns.XM177"] = { "RVFGuns.Mag_STANAG_20", "Base.556Clip" },
 }
 
 local ROUNDS = { ["Base.556Clip"] = 30, ["RVFGuns.Mag_STANAG_20"] = 20 }

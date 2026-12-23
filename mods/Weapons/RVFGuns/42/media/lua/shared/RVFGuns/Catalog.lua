@@ -56,6 +56,12 @@ Catalog.guns = {
     ["RVFGuns.OU12"] = { name = "Browning Citori", kind = "shotgun", action = "break" },
     ["RVFGuns.M5906"] = { name = "S&W Model 5906", kind = "pistol", life = 25000 },
     ["RVFGuns.M1076"] = { name = "S&W Model 1076", kind = "pistol", life = 25000 },
+    ["RVFGuns.XM177"] = { name = "XM177E2", kind = "rifle", jamBase = 1 / 1000 },
+    ["RVFGuns.CAR15"] = { name = "Colt 653", kind = "rifle", jamBase = 1 / 1000 },
+    ["RVFGuns.M4"] = { name = "XM4", kind = "rifle", jamBase = 1 / 1000, burst = 3 },
+    ["RVFGuns.M16A3"] = { name = "M16A3", kind = "rifle", jamBase = 1 / 1000 },
+    ["RVFGuns.M11"] = { name = "M11", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
+    ["RVFGuns.M1GAR"] = { name = "M1 Garand", kind = "rifle", holdsOpen = true, clipJumpsOut = true },
 }
 
 local function withKindDefaults(gun)
