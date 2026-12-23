@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -77,6 +77,7 @@ Repairs for the game and for other authors' mods, without changing their files.
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
 | [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.3.2 | Fixes for errors the game logs with our mod list |
 | [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.4.1 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF Roof Eaves](mods/Fixes/RVFRoofEaves) | 1.0.0 | Closes the gaps under the west and north edges of roofs in Viewpoint |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
 
 <!-- end of our mods -->

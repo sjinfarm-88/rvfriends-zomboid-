@@ -43,6 +43,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
+    @{ id = 'RVFRoofEaves';   what = 'no more gaps under the west and north edges of roofs in Viewpoint: the missing edge board is drawn there' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },

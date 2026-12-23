@@ -131,6 +131,12 @@
           "what": "Keeps mods made for game 42.22 working on 42.23"
         },
         {
+          "id": "RVFRoofEaves",
+          "name": "RVF Roof Eaves",
+          "version": "1.0.0",
+          "what": "Closes the gaps under the west and north edges of roofs in Viewpoint"
+        },
+        {
           "id": "RVFScriptFiles",
           "name": "RVF Script Files",
           "version": "1.1.0",
