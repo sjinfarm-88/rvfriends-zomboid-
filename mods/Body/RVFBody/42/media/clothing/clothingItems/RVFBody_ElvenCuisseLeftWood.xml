@@ -10,5 +10,5 @@
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone>Bip01_L_Thigh</m_AttachBone>
 	<m_MasksFolder>none</m_MasksFolder>
-	<textureChoices>clothes\rvfelven\rvfelvenplate_wood</textureChoices>
+	<textureChoices>clothes\rvfelven\rvfelvencuisse_wood</textureChoices>
 </clothingItem>
