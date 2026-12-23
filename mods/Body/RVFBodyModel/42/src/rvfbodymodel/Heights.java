@@ -3,6 +3,7 @@ package rvfbodymodel;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import org.lwjgl.util.vector.Matrix4f;
@@ -16,6 +17,7 @@ public final class Heights {
     private static final Map<String, Float> byPlayer = new ConcurrentHashMap<>();
     private static final Map<AnimationPlayer, Float> bySkeleton = new ConcurrentHashMap<>();
     private static final Map<AnimatedModel, Float> byPreview = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Set<AnimatedModel> ofTheDead = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static Field modelTransforms;
     private static Field previewModel;
     private static boolean broken;
@@ -68,6 +70,16 @@ public final class Heights {
         if (Math.abs(h - 1f) < 0.001f) byPreview.remove(model);
         else byPreview.put(model, h);
         preview(model.getAnimationPlayer(), h);
+    }
+
+    /** The game draws many dead with one and the same model, so a height must not stay behind for the next. */
+    static void lay(AnimatedModel model, Float height) {
+        if (height == null) {
+            if (!ofTheDead.isEmpty() && ofTheDead.remove(model)) previewUI(model, 1f);
+            return;
+        }
+        ofTheDead.add(model);
+        previewUI(model, height);
     }
 
     public static void follow(AnimatedModel model, AnimationPlayer skeleton) {

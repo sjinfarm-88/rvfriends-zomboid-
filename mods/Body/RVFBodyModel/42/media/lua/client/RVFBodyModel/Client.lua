@@ -10,29 +10,9 @@ local function lookOf(player)
     return client and client.lookOf and client.lookOf(player) or nil
 end
 
-M.HEIGHTS = {
-    human = { min = 95, max = 105, default = 100 },
-    halfelf = { min = 97, max = 107, default = 102 },
-    highelf = { min = 103, max = 110, default = 106 },
-    woodelf = { min = 94, max = 101, default = 97 },
-    darkelf = { min = 98, max = 105, default = 101 },
-}
-
-function M.heightRange(heritage)
-    if RVFBody and type(RVFBody.heightRange) == "function" then
-        local range = RVFBody.heightRange(heritage)
-        if type(range) == "table" and range.min and range.max and range.default then return range end
-    end
-    return M.HEIGHTS[heritage] or M.HEIGHTS.human
-end
-
 function M.heightFor(player)
     local client = RVFBody and RVFBody.Client
-    local rec = client and client.get and client.get(player)
-    local range = M.heightRange(rec and rec.heritage)
-    local picked = tonumber(rec and rec.look and rec.look.height)
-    if not picked then return range.default end
-    return math.max(range.min, math.min(range.max, picked))
+    return M.heightIn(client and client.get and client.get(player))
 end
 
 function M.bodyFor(player)
@@ -76,6 +56,7 @@ local function check()
     if now - lastCheck < M.CHECK_EVERY_MS then return end
     lastCheck = now
     each(M.apply)
+    if RVFBodyModel_redrawFallen then RVFBodyModel_redrawFallen() end
 end
 
 local function onReceive(key)

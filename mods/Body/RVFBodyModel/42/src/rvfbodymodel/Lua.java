@@ -38,6 +38,11 @@ public final class Lua {
         return Bodies.shownFor(username);
     }
 
+    @LuaMethod(name = "RVFBodyModel_redrawFallen", global = true)
+    public static void redrawFallen() {
+        Fallen.redraw();
+    }
+
     @LuaMethod(name = "RVFBodyModel_setHeight", global = true)
     public static float setHeight(String username, float height) {
         return Heights.set(username, height);

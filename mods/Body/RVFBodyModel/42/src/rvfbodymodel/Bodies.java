@@ -42,11 +42,31 @@ public final class Bodies {
     }
 
     public static Model modelFor(IsoGameCharacter chr, String body) {
+        return modelFor(body, chr == null ? null : chr.getWornItems(), chr != null && chr.isFemale(), chr instanceof IsoPlayer player ? player.getHumanVisual() : null);
+    }
+
+    static Model modelFor(String body, WornItems worn, boolean female, HumanVisual visual) {
         Model bare = body == null ? null : load(body);
         if (bare == null || !bare.isReady()) return null;
         Model shod = loadedShod.get(body);
-        Model model = shod != null && shod.isReady() && chr != null && wantsShod(chr) ? shod : bare;
-        return chr instanceof IsoPlayer player ? asWorn(model, player.getHumanVisual()) : model;
+        Model model = shod != null && shod.isReady() && wantsShod(worn, female) ? shod : bare;
+        return visual == null ? model : asWorn(model, visual);
+    }
+
+    /** What these looks show. Whoever has turned, or is down to the bones, goes back to the game's own body. */
+    public static Model shown(Model model, HumanVisual visual) {
+        if (model == null || !bodyByModel.containsKey(model)) return model;
+        ModelManager game = ModelManager.instance;
+        if (visual.isSkeleton()) return visual.isFemale() ? game.skeletonFemaleModel : game.skeletonMaleModel;
+        if (visual.isZombie()) return visual.isFemale() ? game.femaleModel : game.maleModel;
+        return asWorn(model, visual);
+    }
+
+    /** False while the version of this body that goes with the worn head or ears is still loading. */
+    static boolean complete(Model model, HumanVisual visual) {
+        Model plain = plainByModel.getOrDefault(model, model);
+        Model part = Heads.worn(visual) ? headlessByModel.get(plain) : ElfEars.worn(visual) ? foldedByModel.get(plain) : null;
+        return part == null || part.isReady() || part.isFailure();
     }
 
     /** The same body without its own head while one of our heads is worn, or with its ears folded away under elf ears. */
@@ -69,13 +89,12 @@ public final class Bodies {
         return bodyByModel.isEmpty() ? gameSkin : Skins.forBody(bodyOf(visual.getModel()), gameSkin);
     }
 
-    static boolean wantsShod(IsoGameCharacter chr) {
-        WornItems worn = chr.getWornItems();
+    private static boolean wantsShod(WornItems worn, boolean female) {
         if (worn == null) return false;
         InventoryItem shoes = worn.getItem(ItemBodyLocation.SHOES);
-        if (shoes != null) return painted(shoes, chr.isFemale());
+        if (shoes != null) return painted(shoes, female);
         InventoryItem socks = worn.getItem(ItemBodyLocation.SOCKS);
-        return socks != null && painted(socks, chr.isFemale());
+        return socks != null && painted(socks, female);
     }
 
     private static boolean painted(InventoryItem item, boolean female) {

@@ -5,6 +5,7 @@
   - A drawn or photo face you picked in the creator stays: you then keep the body's own head, unless you pick one of the new heads yourself
   - Blood, dirt, stubble and make-up on these bodies and heads have sharp edges instead of the game's coarse ones
   - Skin stays calm from a distance instead of glittering
+  - A dead player keeps this body, height and face, blood and make-up included, also when you come back later to fetch your things. Whoever turns into a zombie or is down to the bones gets the game's body
   - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
   - The bodies stand like real people: level shoulders, a real neck and an upright head, checked against a body survey of 6,068 adults and published posture studies
   - Armour keeps the shape it was made in: plates, rims and straps move with the body around them and no longer crumple or tear at the arms, neck and back, standing or moving. Pieces worn over each other stay in order, and gloves that cover the whole hand keep their own fingers. Clothes and helmets load many times faster. Hair, hats, masks and glasses are fitted to the new heads

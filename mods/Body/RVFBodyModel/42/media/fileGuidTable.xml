@@ -168,4 +168,8 @@
         <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Joon_Tucked.xml</path>
         <guid>cec9aad6-1d4f-5736-841b-2a85dd70c5ac</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Body.xml</path>
+        <guid>78719b0b-a31c-52bc-b33d-e02c53c61756</guid>
+    </files>
 </fileGuidTable>

@@ -8,6 +8,6 @@ import zombie.core.skinnedmodel.visual.HumanVisual;
 public class Patch_VisualModel {
     @Patch.OnExit
     public static void exit(@Patch.This HumanVisual visual, @Patch.Return(readOnly = false) Model model) {
-        model = Bodies.asWorn(model, visual);
+        model = Bodies.shown(model, visual);
     }
 }

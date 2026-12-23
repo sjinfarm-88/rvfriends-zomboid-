@@ -109,7 +109,8 @@ local function dressed(name, look, heritage)
         getBodyVisuals = function() return { size = function() return #shown end, get = function(_, i) return shown[i + 1] end } end,
         addBodyVisualFromItemType = function(_, id)
             local v = { id = id, getItemType = function(v) return v.id end, getTextureChoice = function(v) return v.choice end,
-                setTextureChoice = function(v, n) v.choice = n end }
+                setTextureChoice = function(v, n) v.choice = n end, getAlternateModelName = function(v) return v.text end,
+                setAlternateModelName = function(v, text) v.text = text end }
             shown[#shown + 1] = v
             return v
         end,
@@ -125,8 +126,17 @@ local function dressed(name, look, heritage)
 end
 local function ids(shown)
     local out = {}
-    for _, v in ipairs(shown) do out[#out + 1] = v.id .. ":" .. tostring(v.choice) end
+    for _, v in ipairs(shown) do
+        if v.id ~= M.BODY_ITEM then out[#out + 1] = v.id .. ":" .. tostring(v.choice) end
+    end
     return table.concat(out, " ")
+end
+local function mark(shown)
+    local found = {}
+    for _, v in ipairs(shown) do
+        if v.id == M.BODY_ITEM then found[#found + 1] = tostring(v.text) end
+    end
+    return table.concat(found, " ")
 end
 function isServer() return false end
 local she, shown, visual, setTone, hats = dressed("she", { body = "F_ElfSlender" })
@@ -136,6 +146,16 @@ M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:1", "heads: the head replaces the ear pieces and leaves other things alone")
 M.applyPieces(she)
 G.same(she.redrawn, 1, "heads: nothing changed, nothing is redrawn")
+G.same(mark(shown), "F_ElfSlender/106", "the dead: she carries her body and height for later")
+records.she.look.height = 109
+M.applyPieces(she)
+G.same(mark(shown), "F_ElfSlender/109", "the dead: a new height is noted")
+records.she.look.height = 250
+M.applyPieces(she)
+G.same(mark(shown), "F_ElfSlender/110", "the dead: never more than her people grow")
+records.she.look.height = nil
+M.applyPieces(she)
+she.redrawn = 1
 setTone(3)
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3", "heads: a new skin tone reaches the head")
@@ -169,6 +189,11 @@ G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:
 records.she.look.body = "game"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil", "heads: the game's body wears neither")
+G.same(mark(shown), "", "the dead: whoever has the game's body carries no note")
+G.same(M.markFor(nil, false), "M_Average/100", "the dead: with a new body for everyone the plain one is noted")
+SandboxVars.RVFBodyModel.EveryoneAverage = false
+G.same(M.markFor(nil, true), nil, "the dead: no record, no note")
+SandboxVars.RVFBodyModel.EveryoneAverage = true
 RVFBodyModel_isKnown = known
 
 local core = io.open("mods/Body/RVFBody/42/media/lua/shared/RVFBody/Core.lua"):read("*a")
