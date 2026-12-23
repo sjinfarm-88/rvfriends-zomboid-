@@ -12,7 +12,7 @@ Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep 
 
 ## [RVF 42.23 Compat](RVFCompat)
 
-Our own ZombieBuddy add-on for game 42.23: points True Ballistics' and Recoil & ADS's calls at the game methods 42.23 changed, and keeps PatchBundle's animation file paths that 42.23 drops. Also lets Viewpoint Visual Fixes, whose mod.info stops at 42.22, load on 42.23. Changes no file of any other mod.
+Our own ZombieBuddy add-on for game 42.23: points True Ballistics' and Recoil & ADS's calls at the game methods 42.23 changed, and keeps PatchBundle's animation file paths that 42.23 drops. Also lets Viewpoint Visual Fixes, whose mod.info stops at 42.22, load on 42.23, and puts the glow of neon tubes on buildings at the tube in Viewpoint, where it hung in the sky as a row of dots. Changes no file of any other mod.
 
 ## [RVF Script Files](RVFScriptFiles)
 

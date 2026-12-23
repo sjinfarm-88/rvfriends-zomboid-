@@ -53,6 +53,7 @@ for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "d
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
 function Base:drawTextRight(t) G.drawn = (G.drawn or "") .. "|" .. t end
+function Base:drawTextZoomed(t) G.drawn = (G.drawn or "") .. "|" .. t end
 G.figure = {}
 function Base:drawTextureScaledUniform(tex, x, y, scale, a) G.figure[#G.figure + 1] = { tex = tex, x = x, y = y, scale = scale, a = a } end
 ISUIElement = Base
@@ -1101,8 +1102,7 @@ do
     G.same(dropped and #dropped.items, 2, "clicking Stitch hands the needle and thread to the game")
 
     local rowOf = function(list, label) for _, n in ipairs(list) do if n.label == label then return n end end end
-    G.same(Health.look, "plain", "the new Wounds layout is off until it is chosen")
-    hpn:setLook("new")
+    G.same(Health.look, "new", "the new Wounds layout is what you get")
     G.same(tostring(hpn:board()), "false", "and a panel too small for it keeps the plain one")
     local big = Health.Panel:new(0, 0, 2430, 1330, player)
     big:onShow()
@@ -1131,6 +1131,13 @@ do
     partsList[6] = part(5, { haveGlass = true, deepWounded = true, injury = true })
     local glass = Health.needs(partsList[6], Health.carried(player), 0)
     G.same(rowOf(glass, "Stitch the deep wound").missing .. " " .. tostring(rowOf(glass, "Stitch the deep wound").have), "once the glass is out false", "a deep wound with glass inside says that the stitches come after it")
+    partsList[6] = part(5, { isInfectedWound = true, infection = 5, scratched = true, injury = true })
+    G.same(rowOf(Health.needs(partsList[6], Health.carried(player)), "Disinfect") ~= nil, true, "an infected wound asks for alcohol")
+    partsList[6].f.alcohol = 2
+    G.same(rowOf(Health.needs(partsList[6], Health.carried(player)), "Disinfect"), nil, "once there is alcohol on it, it no longer does, though the infection takes time to go")
+    partsList[6] = part(5, { fracture = 20, injury = true })
+    local broken = Health.needs(partsList[6], Health.carried(player))
+    G.same(#broken .. " " .. broken[1].label, "1 Splint the fracture", "a broken bone without an open wound only needs a splint")
     partsList[6] = part(5)
 
     local queue, ran = {}, {}
@@ -1897,10 +1904,7 @@ do
     G.events.OnGameStart[#G.events.OnGameStart]()
     G.check(#G.events.OnGameStart > before, "the status block starts with the game")
     draw()
-    G.same(tostring(Vitals.active()) .. " " .. shown(), "false true false true true shown", "it is off until chosen, and touches nothing")
-    Vitals.settings.on = true
-    draw()
-    G.same(shown(), "false false true false hidden", "switched on, Mini Health, the rings and the moodles step aside")
+    G.same(tostring(Vitals.active()) .. " " .. shown(), "true false false true false hidden", "while it is on, Mini Health, the other rings and the moodles step aside")
     G.same(RVFUI.HUD.readMoodles(man, 0)[1], nil, "our moodle column has nothing to draw")
 
     cards = { { name = "THIRST", level = 2, title = "Thirsty", lines = { "Thirsty", "Drink" }, good = false },
@@ -1913,16 +1917,16 @@ do
         for _, row in ipairs(Vitals.rows(man, clock)) do out[#out + 1] = row.title .. (row.trend and " " .. row.trend or "") end
         return table.concat(out, ", ")
     end
-    G.same(rows(), "Fed, High Exertion, Thirsty, Bleeding", "the worst sits at the bottom, bleeding below all, and wounds are on the body instead")
-    G.same(Vitals.share(man, cards[1]) .. " " .. Vitals.share(man, cards[2]) .. " " .. Vitals.share(man, cards[5]), "0.4 0.25 0.25", "bars show how bad it is, from the game's own numbers where it has them")
+    G.same(rows(), "Bleeding, Thirsty, High Exertion, Fed", "the worst stands next to the body, bleeding before all, and wounds are on the body instead")
+    G.same(Vitals.share(man, cards[1]) .. " " .. Vitals.share(man, cards[2]) .. " " .. Vitals.share(man, cards[5]), "0.4 0.25 0.25", "rings show how bad it is, from the game's own numbers where it has them")
     clock, stats.thirst, stats.endurance = clock + 30000, 0.43, 0.85
-    G.same(rows(), "Fed, High Exertion down, Thirsty up, Bleeding", "an arrow says which way each one goes")
+    G.same(rows(), "Bleeding, Thirsty up, High Exertion down, Fed", "an arrow says which way each one goes")
     clock = clock + 61000
     rows()
     clock = clock + 61000
-    G.same(rows(), "Fed, High Exertion, Thirsty, Bleeding", "and goes away when nothing changed for a minute")
+    G.same(rows(), "Bleeding, Thirsty, High Exertion, Fed", "and goes away when nothing changed for a minute")
     Vitals.settings.mild = "hide"
-    G.same(rows(), "Thirsty, Bleeding", "mild ones can be hidden, bleeding never")
+    G.same(rows(), "Bleeding, Thirsty", "mild ones can be hidden, bleeding never")
     Vitals.settings.mild = "show"
 
     local panel = Vitals.panel
@@ -1931,8 +1935,19 @@ do
     G.same(panel.looks[3] and panel.looks[3].text, "bleeding", "the wound colours its part of the body")
     G.same(panel.y + panel.height, 1440 - math.floor(28), "it stands at the bottom left")
     G.drawn = ""
+    G.mouseX, G.mouseY = panel:ringAt(1)
     panel:render()
-    G.same(tostring(RVFUI.stopped["status block"]) .. " " .. tostring(G.drawn:find("Thirsty", 1, true) ~= nil), "nil true", "and draws without an error")
+    G.mouseX, G.mouseY = nil, nil
+    G.same(tostring(RVFUI.stopped["status block"]) .. " " .. tostring(G.drawn:find("Bleeding", 1, true) ~= nil), "nil true", "it draws without an error, and pointing at a ring names it")
+    local many = {}
+    for i = 1, 8 do many[i] = {} end
+    panel.rows = many
+    panel:place()
+    local x1, y1 = panel:ringAt(1)
+    local x7, y7 = panel:ringAt(7)
+    G.same(tostring(x1 == x7 and y7 < y1) .. " " .. panel.height, "true 256", "more than six stand in a second row, and the block gets no taller")
+    panel.nextRead = 0
+    panel:prerender()
     local wide = panel.width
     cards = {}
     clock = clock + 2000

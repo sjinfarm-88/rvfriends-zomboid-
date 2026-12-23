@@ -12,6 +12,7 @@ UI.HealthBoard = Board
 local ART = "media/ui/RVFUI/rvf_"
 local DESIGN_FONT = 14.25
 local MIN_W, MIN_H = 1100, 640
+local BACK = 0.8
 local TEXT, DIM, OFF = { r = 0.93, g = 0.92, b = 0.88 }, { r = 0.64, g = 0.64, b = 0.61 }, { r = 0.46, g = 0.46, b = 0.44 }
 local RED, AMBER, GREEN, BLUE = { r = 0.92, g = 0.36, b = 0.30 }, { r = 0.94, g = 0.69, b = 0.30 }, { r = 0.52, g = 0.76, b = 0.46 }, { r = 0.42, g = 0.65, b = 0.92 }
 local PANEL, CHOSEN = { r = 0.085, g = 0.09, b = 0.098 }, { r = 0.115, g = 0.12, b = 0.13 }
@@ -25,10 +26,28 @@ local function unit() return math.max(getCore():getScreenHeight() / 1080, Theme.
 local function px(n) return math.floor(n * unit() + 0.5) end
 Board.px = px
 local function high(font) return Theme.fontHeight(font) end
+
+-- The text sizes the page was drawn with, at 1080p. The game's own text can be a good deal smaller on a big screen.
+local SIZES, LADDER = { body = 14.25, head = 21.75, name = 24.75 }, { "Small", "Medium", "Large" }
+local NEAR = 0.88
+local function sized(role)
+    for _, name in ipairs(LADDER) do if high(UIFont[name]) >= SIZES[role] * unit() * NEAR then return UIFont[name] end end
+    return UIFont.Large
+end
+local function body() return sized("body") end
+local function head() return sized("head") end
+
+-- Wound names are larger than any text the game has at that size, so they are drawn enlarged
+local function nameZoom() return math.max(1, SIZES.name * unit() / high(UIFont.Large)) end
+local function nameHigh() return math.floor(high(UIFont.Large) * nameZoom() + 0.5) end
+local function putName(ui, value, x, y, c, w)
+    local zoom = nameZoom()
+    ui:drawTextZoomed(Theme.fit(value, w / zoom, UIFont.Large), x, y, zoom, c.r, c.g, c.b, 1, UIFont.Large)
+end
 local function wide(font, value) return Theme.textWidth(value, font) end
-local function put(ui, value, x, y, c, font, a) Theme.text(ui, value, x, y, c, a, font or UIFont.Small) end
-local function putRight(ui, value, x, y, c, font) Theme.textRight(ui, value, x, y, c, 1, font or UIFont.Small) end
-local function fit(value, w, font) return Theme.fit(value, w, font or UIFont.Small) end
+local function put(ui, value, x, y, c, font, a) Theme.text(ui, value, x, y, c, a, font or body()) end
+local function putRight(ui, value, x, y, c, font) Theme.textRight(ui, value, x, y, c, 1, font or body()) end
+local function fit(value, w, font) return Theme.fit(value, w, font or body()) end
 
 local function art(ui, name, x, y, w, h, a, c)
     local tex = Theme.texture(ART .. name .. ".png")
@@ -52,7 +71,7 @@ local function over(ui, x, y, w, h)
 end
 
 local function button(ui, label, x, y, w, kind, data)
-    local font = UIFont.Medium
+    local font = head()
     local h = high(font) + px(6)
     w = w or wide(font, label) + px(20)
     local hot = over(ui, x, y, w, h)
@@ -67,18 +86,18 @@ local function badge(ui, x, y, number, c)
     local r = px(12)
     art(ui, "disc", x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4, 1, INK)
     art(ui, "disc", x - r, y - r, r * 2, r * 2, 1, c)
-    local font = UIFont.Medium
+    local font = head()
     put(ui, number, x - wide(font, tostring(number)) / 2, y - high(font) / 2, INK, font)
 end
 
 function Board.fits(ui) return ui.width >= MIN_W * unit() and ui.height >= MIN_H * unit() end
 
-local function tabsHeight() return high(UIFont.Medium) + px(8) end
-local function vitalsHeight() return high(UIFont.Small) + high(UIFont.Medium) + px(8) end
+local function tabsHeight() return high(head()) + px(8) end
+local function vitalsHeight() return high(body()) + high(head()) + px(8) end
 function Board.headHeight() return tabsHeight() + px(10) + vitalsHeight() + px(14) end
 
 local function drawTabs(ui)
-    local font, h, x = UIFont.Medium, tabsHeight(), 0
+    local font, h, x = head(), tabsHeight(), 0
     for _, page in ipairs(ui:pages()) do
         local w, on, mark = wide(font, page.title) + px(22), page.id == ui.pageId, ui.badges[page.id]
         local c = on and AMBER or DIM
@@ -91,9 +110,9 @@ local function drawTabs(ui)
         x = x + w + px(6)
     end
     local label = "Plain layout"
-    local w = wide(UIFont.Small, label) + px(16)
+    local w = wide(body(), label) + px(16)
     ui:drawRect(ui.width - w, 0, w, h, 0.8, PANEL.r, PANEL.g, PANEL.b)
-    put(ui, label, ui.width - w + px(8), (h - high(UIFont.Small)) / 2, DIM)
+    put(ui, label, ui.width - w + px(8), (h - high(body())) / 2, DIM)
     ui:hit("look", ui.width - w, 0, w, h, "plain")
 end
 
@@ -128,7 +147,7 @@ function Board.vitals(data)
 end
 
 local function drawVitals(ui, y)
-    local small, medium = high(UIFont.Small), UIFont.Medium
+    local small, medium = high(body()), head()
     local list = Board.vitals(ui.data)
     local step = ui.width / #list
     for i, v in ipairs(list) do
@@ -182,11 +201,11 @@ local function picture(ui, need, x, y, size, dimmed)
     if tex then ui:drawTextureScaledAspect(tex, x, y, size, size, a, 1, 1, 1) end
 end
 
-local function chipHeight() return high(UIFont.Small) * 2 + px(6) end
+local function chipHeight() return high(body()) * 2 + px(6) end
 local CHIP_COLUMNS = 2
 
 local function cardHeight(card, open)
-    local h = px(9) + high(UIFont.Large) + high(UIFont.Small) + px(12)
+    local h = px(9) + nameHigh() + high(body()) + px(12)
     if not open or #card.needs == 0 then return h end
     return h + math.ceil(#card.needs / CHIP_COLUMNS) * (chipHeight() + px(6)) + px(4)
 end
@@ -202,7 +221,7 @@ local function drawChip(ui, card, need, x, y, w)
     picture(ui, need, x + px(8), y + px(4), size, not ready)
     local tx, line, colour = x + size + px(16), lineOf(need)
     put(ui, fit(titleOf(need), x + w - tx - px(4)), tx, y + px(3), ready and TEXT or DIM)
-    put(ui, fit(line, x + w - tx - px(4)), tx, y + px(3) + high(UIFont.Small), colour)
+    put(ui, fit(line, x + w - tx - px(4)), tx, y + px(3) + high(body()), colour)
     if need.have then ui:hit("step", x, y, w, h, { card = card, need = need }) end
 end
 
@@ -214,28 +233,30 @@ local function drawCard(ui, card, number, x, y, w, open)
     ui:hit("card", x, y, w, h, card)
     local state = UI.Health.triageText[card.triage]
     local tx, right = x + px(18), x + w - px(12)
-    put(ui, fit(card.name, right - tx - wide(UIFont.Medium, state) - px(8), UIFont.Large), tx, y + px(9), TEXT, UIFont.Large)
-    putRight(ui, state, right, y + px(12), c, UIFont.Medium)
+    putName(ui, card.name, tx, y + px(9), TEXT, right - tx - wide(head(), state) - px(8))
+    putRight(ui, state, right, y + px(12), c, head())
     local text = card.hoursLeft and card.text .. ", healed in " .. daysText(card.hoursLeft) or card.text
-    put(ui, fit(string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2), right - tx), tx, y + px(9) + high(UIFont.Large), DIM)
+    put(ui, fit(string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2), right - tx), tx, y + px(9) + nameHigh(), DIM)
     if open then
-        local top = y + px(9) + high(UIFont.Large) + high(UIFont.Small) + px(12)
+        local top = y + px(9) + nameHigh() + high(body()) + px(12)
         local cw = math.floor((right - tx - px(6)) / CHIP_COLUMNS)
         for i, need in ipairs(card.needs) do
             local row, col = math.floor((i - 1) / CHIP_COLUMNS), UI.floorMod(i - 1, CHIP_COLUMNS)
             drawChip(ui, card, need, tx + col * (cw + px(6)), top + row * (chipHeight() + px(6)), cw)
         end
     end
-    badge(ui, x, y + px(9) + high(UIFont.Large) / 2, number, c)
+    badge(ui, x, y + px(9) + nameHigh() / 2, number, c)
     return h
 end
 
 local function joinToBody(ui, card, x, y)
     local bx, by = Mannequin.centre(ui.mannequin, card.index)
-    local bend, c = x - px(36), COLOUR[card.triage]
+    local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
+    local bend, c = left + x - px(36), COLOUR[card.triage]
+    -- drawLine2 takes places on the screen, unlike the other draw calls
     for d = 0, 1 do
-        ui:drawLine2(bx, by + d, bend, y + d, 0.8, c.r, c.g, c.b)
-        ui:drawLine2(bend, y + d, x, y + d, 0.8, c.r, c.g, c.b)
+        ui:drawLine2(left + bx, top + by + d, bend, top + y + d, 0.8, c.r, c.g, c.b)
+        ui:drawLine2(bend, top + y + d, left + x, top + y + d, 0.8, c.r, c.g, c.b)
     end
 end
 
@@ -256,7 +277,7 @@ local function drawCards(ui, x, y, w, h)
     local cy, joined = y - ui.scroll, nil
     for _, card in ipairs(cards) do
         local tall = cardHeight(card, all or card.index == ui.selected)
-        if card.index == ui.selected then joined = { card, cy + px(9) + high(UIFont.Large) / 2 } end
+        if card.index == ui.selected then joined = { card, cy + px(9) + nameHigh() / 2 } end
         cy = cy + tall + gap
     end
     if joined and joined[2] > y and joined[2] < y + h then joinToBody(ui, joined[1], x, joined[2]) end
@@ -283,8 +304,8 @@ end
 
 local STEP_H, STEP_GAP = 69, 6
 
-local function stepsFoot() return high(UIFont.Medium) + px(6) + high(UIFont.Small) + px(30) end
-local function stepsHead() return px(22) + high(UIFont.Large) + high(UIFont.Small) end
+local function stepsFoot() return high(head()) + px(6) + high(body()) + px(30) end
+local function stepsHead() return px(22) + nameHigh() + high(body()) end
 local function stepsHeight(card) return stepsHead() + #card.needs * px(STEP_H + STEP_GAP) + stepsFoot() end
 
 local function allLabel(ready, steps)
@@ -297,9 +318,9 @@ local function drawSteps(ui, card, x, y, w, h)
     box(ui, x, y, w, h)
     ui:drawRect(x, y, w, px(2), 1, AMBER.r, AMBER.g, AMBER.b)
     local tx, right = x + px(18), x + w - px(18)
-    put(ui, fit(card.name, right - tx, UIFont.Large), tx, y + px(12), TEXT, UIFont.Large)
-    local top = y + px(12) + high(UIFont.Large)
-    local steps, small, medium = card.needs, high(UIFont.Small), high(UIFont.Medium)
+    putName(ui, card.name, tx, y + px(12), TEXT, right - tx)
+    local top = y + px(12) + nameHigh()
+    local steps, small, medium = card.needs, high(body()), high(head())
     local note = #steps == 0 and "Nothing to do here but wait." or "In this order. You can also drag one of your things onto the body."
     put(ui, fit(note, right - tx), tx, top, DIM)
     top = y + stepsHead()
@@ -308,19 +329,19 @@ local function drawSteps(ui, card, x, y, w, h)
     for i, need in ipairs(steps) do
         local cy, line, colour = top + (i - 1) * (tall + px(6)), lineOf(need)
         ui:drawRect(tx, cy, right - tx, tall, 0.05, 1, 1, 1)
-        put(ui, i, tx + px(11), cy + (tall - high(UIFont.Large)) / 2, AMBER, UIFont.Large)
+        putName(ui, i, tx + px(11), cy + (tall - nameHigh()) / 2, AMBER, px(24))
         local size = math.min(px(48), tall - px(6))
         picture(ui, need, tx + px(36), cy + (tall - size) / 2, size, not need.have or need.byHand)
         local lx, room = tx + px(36) + size + px(14), right - px(12)
         if need.have then
             local label = buttonOf(need)
-            local bw = wide(UIFont.Medium, label) + px(20)
+            local bw = wide(head(), label) + px(20)
             room = room - bw
             button(ui, label, room, cy + (tall - medium - px(6)) / 2, bw, "step", { card = card, need = need })
             if not need.caution then ready = ready + 1 end
         end
         local ty = cy + (tall - medium - small) / 2
-        put(ui, fit(titleOf(need), room - lx - px(8), UIFont.Medium), lx, ty, need.have and TEXT or DIM, UIFont.Medium)
+        put(ui, fit(titleOf(need), room - lx - px(8), head()), lx, ty, need.have and TEXT or DIM, head())
         put(ui, fit(line, room - lx - px(8)), lx, ty + medium, colour)
     end
     local cy = top + #steps * (tall + px(6)) + px(6)
@@ -338,7 +359,7 @@ end
 
 local THING_COLUMNS, LEAST_ROWS = 3, 2
 
-local function thingsHeight(rows) return high(UIFont.Medium) + px(24) + rows * (high(UIFont.Small) * 2 + px(18)) end
+local function thingsHeight(rows) return high(head()) + px(24) + rows * (high(body()) * 2 + px(18)) end
 
 local function amountOf(thing)
     local item = thing.item
@@ -352,13 +373,13 @@ Board.amountOf = amountOf
 local function drawThings(ui, x, y, w, h, rows)
     box(ui, x, y, w, h)
     local things = ui.data.kits.things or {}
-    local tx, right, small = x + px(18), x + w - px(18), high(UIFont.Small)
-    put(ui, "Your medical things", tx, y + px(9), TEXT, UIFont.Medium)
+    local tx, right, small = x + px(18), x + w - px(18), high(body())
+    put(ui, "Your medical things", tx, y + px(9), TEXT, head())
     local shown = THING_COLUMNS * rows
-    putRight(ui, #things > shown and "and " .. (#things - shown) .. " more in your bags" or "bags included", right, y + px(13), DIM)
-    local top, gap = y + px(9) + high(UIFont.Medium) + px(6), px(6)
+    if #things > 0 then putRight(ui, #things > shown and "and " .. (#things - shown) .. " more in your bags" or "bags included", right, y + px(13), DIM) end
+    local top, gap = y + px(9) + high(head()) + px(6), px(6)
     if #things == 0 then
-        put(ui, "None. Clean rags, a bandage and alcohol are the first things to look for.", tx, top + px(4), RED)
+        put(ui, "None. Clean rags, a bandage and alcohol are the first things to look for.", tx, top + px(4), AMBER)
         return
     end
     local cw, tall = math.floor((right - tx - gap * (THING_COLUMNS - 1)) / THING_COLUMNS), small * 2 + px(12)
@@ -378,8 +399,8 @@ end
 local function drawWell(ui, x, y, w, h)
     box(ui, x, y, w, h)
     local tx = x + px(18)
-    put(ui, ui.failed and "Your health could not be read" or "No wounds", tx, y + px(12), ui.failed and RED or GREEN, UIFont.Large)
-    put(ui, "New ones show here and on the body, worst first, with what to do about each.", tx, y + px(14) + high(UIFont.Large), DIM)
+    putName(ui, ui.failed and "Your health could not be read" or "No wounds", tx, y + px(12), ui.failed and RED or GREEN, w)
+    put(ui, "New ones show here and on the body, worst first, with what to do about each.", tx, y + px(14) + nameHigh(), DIM)
 end
 
 local function chosenCard(ui)
@@ -390,7 +411,7 @@ local function chosenCard(ui)
 end
 
 local function drawWounds(ui, top)
-    local hint, gap = high(UIFont.Small) + px(6), px(18)
+    local hint, gap = high(body()) + px(6), px(18)
     local h = ui.height - top - hint
     local figure = math.min(math.floor(ui.width * 0.3), math.floor(h * 0.56))
     local card = chosenCard(ui)
@@ -398,7 +419,8 @@ local function drawWounds(ui, top)
     local x = figure + px(30)
     local w = ui.width - x
     local wanted = math.ceil(#(ui.data.kits.things or {}) / THING_COLUMNS)
-    local rows, tall = LEAST_ROWS, h - thingsHeight(LEAST_ROWS) - gap
+    local rows = math.min(LEAST_ROWS, math.max(1, wanted))
+    local tall = h - thingsHeight(rows) - gap
     local needed = card and math.max(cardsHeight(ui, true), stepsHeight(card)) or px(80)
     while rows < wanted and h - thingsHeight(rows + 1) - gap >= needed do rows = rows + 1 end
     tall = math.min(tall, math.max(needed, card and px(320) or 0))
@@ -411,7 +433,7 @@ local function drawWounds(ui, top)
     end
     drawThings(ui, x, top + tall + gap, w, thingsHeight(rows), rows)
     local note = under and UI.Figure.partName(under) .. ". Right-click for every treatment the game offers." or "Click a part or a card to choose it. Right-click for everything the game offers."
-    put(ui, note, x, ui.height - high(UIFont.Small), OFF)
+    put(ui, note, x, ui.height - high(body()), OFF)
     if ui.dragged then
         local size = px(36)
         ui:drawItemIcon(ui.dragged.item, ui:getMouseX() - size / 2, ui:getMouseY() - size / 2, 0.9, size, size)
@@ -419,7 +441,7 @@ local function drawWounds(ui, top)
 end
 
 function Board.draw(ui)
-    ui:drawRect(0, 0, ui.width, ui.height, 0.35, 0.03, 0.032, 0.036)
+    ui:drawRect(0, 0, ui.width, ui.height, BACK, 0.03, 0.032, 0.036)
     drawTabs(ui)
     drawVitals(ui, tabsHeight() + px(10))
     if ui.pageId == "wounds" then drawWounds(ui, Board.headHeight()) end

@@ -1,10 +1,14 @@
-2026.12.23.32  RVF UI 1.13.0: two new looks to try, a Wounds page and one block for body and needs
+2026.12.23.34  RVF UI 1.13.0: a new Wounds page, and your body and needs in one place on the screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
-  - Both are off until you choose them, and nothing changes until then
-  - Wounds page: the "RVF layout" button at the top right of Health, Wounds. A real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do all of them one after another. Things can be dragged onto the body, and broken bones show the bone. "Plain layout" goes back
-  - One block for body and needs: HUD settings, page "Body and needs", "Show it". Your body with its wounds and your health at the bottom left, and a named bar for each need that is a problem, with an arrow for better or worse. The outline body, the status rings and the moodles step aside while it is on
+  - Health, Wounds: a real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do them one after another. Things can be dragged onto the body, and a broken bone shows the bone. "Plain layout" at the top right brings the old page back
+  - On the screen: your body with its wounds and your health at the bottom left, and a ring for each need that is a problem, with an arrow for better or worse. Point at one for its name. It takes the place of the outline body, the status rings and the moodles. Click it for the Wounds page, drag it where you like, right-click for its settings. "Show it" there switches it off and brings the others back
+  - A wound that has been disinfected no longer asks for it again while the infection goes down, and a broken bone without an open wound only asks for a splint
   - Stitching now shows as a later step while there is glass in a deep wound, and wounds say how long they still need to heal once that has been measured
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.31  RVF Compat 1.4.1: no more glowing dots in the sky above neon-lit buildings
+  - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a haze at night. Their light in the air is now faint at night and gone by day, and the walls they shine on stay as bright
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

@@ -20,15 +20,19 @@ local FILE = "RVFUI_vitals.txt"
 local MARGIN = 21
 local BODY_H, BODY_W = 192, 96
 local HEALTH_X, HEALTH_W = 102, 7
-local ROWS_X, ROW_H = 122, 39
-local ICON, BAR_W, BAR_H, ARROW = 30, 135, 4, 10
+local RINGS_X, PITCH, ROW_H, PER_ROW = 122, 57, 72, 6
+local RING, ICON, ARROW, ARROW_DISC = 49, 28, 9, 17
+local RING_FOOT, ARROW_FOOT = 42, 8
+local STEPS = 32
 local GEAR_R = 11
 local READ_MS, BODY_MS, LOOK_MS = 500, 1000, 500
 local SAMPLE_MS, TREND_MS, STILL = 2000, 60000, 0.004
 local CLICK = 4
 local HELD = { red = 0.95, yellow = 0.85, green = 0.55 }
 local ARROWS = { up = "media/ui/RVFUI/rvf_arrow_up.png", down = "media/ui/RVFUI/rvf_arrow_down.png" }
-local SHADE = "media/ui/RVFUI/rvf_shade.png"
+local RINGS = "media/ui/RVFUI/rvf_ring_%02d.png"
+local ICONS = { BLEEDING = "media/ui/RVFUI/rvf_blood.png" }
+local DARK = { r = 0.03, g = 0.035, b = 0.04 }
 local SKIN = { r = 0.82, g = 0.84, b = 0.88 }
 local C = Board.colours
 
@@ -36,7 +40,7 @@ local STAT_OF = { THIRST = "THIRST", HUNGRY = "HUNGER", TIRED = "FATIGUE", ENDUR
     UNHAPPY = "UNHAPPINESS", BORED = "BOREDOM", DRUNK = "INTOXICATION", WET = "WETNESS", UNCOMFORTABLE = "DISCOMFORT", ANGRY = "ANGER" }
 local FALLS = { ENDURANCE = true }
 
-function Vitals.defaults() return Float.lookDefaults({ on = false, x = -1, y = -1, mild = "show", locked = false }, false) end
+function Vitals.defaults() return Float.lookDefaults({ on = true, x = -1, y = -1, mild = "show", locked = false }, false) end
 Vitals.settings = Vitals.defaults()
 local function settings() return Vitals.settings end
 
@@ -46,7 +50,7 @@ end
 
 function Vitals.decode(lines)
     local kv, s = Float.pairsOf(lines), Vitals.defaults()
-    s.on, s.locked = kv.on == "1", kv.locked == "1"
+    s.on, s.locked = kv.on ~= "0", kv.locked == "1"
     s.x, s.y = tonumber(kv.x) or s.x, tonumber(kv.y) or s.y
     for _, m in ipairs(HUD.MILD) do if kv.mild == m then s.mild = m end end
     return Float.decodeLook(kv, s)
@@ -69,7 +73,7 @@ end
 
 local track = {}
 
--- "up" when the bar grows, compared with up to a minute ago
+-- "up" when it gets more, compared with up to a minute ago
 function Vitals.trend(name, share, now)
     local list = track[name] or {}
     track[name] = list
@@ -80,10 +84,10 @@ function Vitals.trend(name, share, now)
     return change > 0 and "up" or "down"
 end
 
-local function worseLast(a, b)
-    if a.good ~= b.good then return a.good end
-    if a.urgent ~= b.urgent then return b.urgent end
-    if a.level ~= b.level then return a.level < b.level end
+local function worseFirst(a, b)
+    if a.good ~= b.good then return b.good end
+    if a.urgent ~= b.urgent then return a.urgent end
+    if a.level ~= b.level then return a.level > b.level end
     return a.at < b.at
 end
 
@@ -105,7 +109,7 @@ function Vitals.rows(player, now)
         end
     end
     for key in pairs(track) do if not seen[key] then track[key] = nil end end
-    table.sort(rows, worseLast)
+    table.sort(rows, worseFirst)
     return rows
 end
 
@@ -133,8 +137,9 @@ function Panel:new()
 end
 
 function Panel:place()
-    local rows = #self.rows
-    local w, h = rows > 0 and px(ROWS_X + ICON + BAR_W + ARROW + 24) or px(HEALTH_X + HEALTH_W), math.max(px(BODY_H), rows * px(ROW_H))
+    local rings = #self.rows
+    local w = rings > 0 and px(RINGS_X + math.min(rings, PER_ROW) * PITCH) or px(HEALTH_X + HEALTH_W)
+    local h = math.max(px(BODY_H), math.ceil(rings / PER_ROW) * px(ROW_H))
     self:setWidth(w)
     self:setHeight(h)
     local s = Vitals.settings
@@ -184,34 +189,43 @@ function Panel:drawHealth()
     self:drawRect(x + 1, y + h - 1 - full, px(HEALTH_W) - 2, full, 0.95, c.r, c.g, c.b)
 end
 
-function Panel:rowTop(i) return self.height - (#self.rows - i + 1) * px(ROW_H) end
-
-function Panel:drawRow(i, row)
-    local y, mild = self:rowTop(i), Vitals.settings.mild == "dim" and HUD.isMild(row)
-    local a, x, font = mild and 0.55 or 1, px(ROWS_X), self.rvfFont
-    local icon = row.icon
-    if type(icon) == "string" then icon = Theme.texture(icon) end
-    if icon then self:drawTextureScaled(icon, x, y + (px(ROW_H) - px(ICON)) / 2, px(ICON), px(ICON), a, 1, 1, 1) end
-    local tx, high = x + px(ICON + 8), Theme.fontHeight(font)
-    local top = y + math.floor((px(ROW_H) - high - px(BAR_H) - px(2)) / 2)
-    local noteW = row.note and Theme.textWidth(row.note, font) + px(6) or 0
-    Theme.text(self, Theme.fit(row.title, px(BAR_W) - noteW, font), tx, top, C.text, a)
-    if row.note then Theme.textRight(self, row.note, tx + px(BAR_W), top, row.c, a) end
-    local by = top + high + px(2)
-    self:drawRect(tx, by, px(BAR_W), px(BAR_H), 0.3 * a, 1, 1, 1)
-    self:drawRect(tx, by, math.max(1, math.floor(px(BAR_W) * math.max(0, math.min(1, row.share)))), px(BAR_H), a, row.c.r, row.c.g, row.c.b)
-    local arrow = row.trend and Theme.texture(ARROWS[row.trend])
-    if not arrow then return end
-    local better = (row.trend == "down") ~= row.good
-    local c = better and C.good or row.c
-    self:drawTextureScaled(arrow, tx + px(BAR_W + 7), by - px(4), px(ARROW), px(ARROW), a, c.r, c.g, c.b)
+function Panel:ringAt(i)
+    local col, row = UI.floorMod(i - 1, PER_ROW), math.floor((i - 1) / PER_ROW)
+    return px(RINGS_X + RING / 2 + col * PITCH), self.height - px(RING_FOOT + row * ROW_H)
 end
 
-local function boxed(ui, lines, x, y, c)
+local function centred(ui, path, x, y, size, a, c)
+    local tex = path and Theme.texture(path)
+    if tex then ui:drawTextureScaled(tex, x - size / 2, y - size / 2, size, size, a, c.r, c.g, c.b) end
+end
+
+local WHITE = { r = 1, g = 1, b = 1 }
+
+function Panel:drawRing(i, row)
+    local x, y = self:ringAt(i)
+    local a = Vitals.settings.mild == "dim" and HUD.isMild(row) and 0.55 or 1
+    local steps = math.max(1, math.min(STEPS, math.floor(row.share * STEPS + 0.5)))
+    centred(self, Theme.tex.disc, x, y, px(RING), 0.8 * a, DARK)
+    centred(self, string.format(RINGS, STEPS), x, y, px(RING), 0.22 * a, WHITE)
+    centred(self, string.format(RINGS, steps), x, y, px(RING), a, row.c)
+    local icon = ICONS[row.name] or row.icon
+    if type(icon) == "string" then
+        centred(self, icon, x, y, px(ICON), a, WHITE)
+    elseif icon then
+        self:drawTextureScaled(icon, x - px(ICON) / 2, y - px(ICON) / 2, px(ICON), px(ICON), a, 1, 1, 1)
+    end
+    if not row.trend then return end
+    local foot = y + px(RING_FOOT - ARROW_FOOT)
+    centred(self, Theme.tex.disc, x, foot, px(ARROW_DISC), 0.8 * a, DARK)
+    centred(self, ARROWS[row.trend], x, foot, px(ARROW), a, (row.trend == "down") ~= row.good and C.good or row.c)
+end
+
+local function boxed(ui, lines, x, y, c, above)
     local font, w = ui.rvfFont, 0
     for _, line in ipairs(lines) do w = math.max(w, Theme.textWidth(line, font)) end
     local high = Theme.fontHeight(font)
     local h = #lines * high + px(10)
+    if above then y = y - h end
     Theme.panel(ui, Theme.tex.inner, x, y, w + px(18), h, 0.95)
     ui:drawRect(x, y, px(2), h, 1, c.r, c.g, c.b)
     for i, line in ipairs(lines) do Theme.text(ui, line, x + px(9), y + px(5) + (i - 1) * high, i == 1 and C.text or C.dim) end
@@ -220,11 +234,11 @@ end
 function Panel:drawPointedAt(f)
     local mx, my = self:getMouseX(), self:getMouseY()
     for i, row in ipairs(self.rows) do
-        local y = self:rowTop(i)
-        if mx >= px(ROWS_X) and my >= y and my < y + px(ROW_H) then
-            local lines = { row.title }
+        local x, y = self:ringAt(i)
+        if math.abs(mx - x) < px(PITCH) / 2 and math.abs(my - y) < px(RING) / 2 then
+            local lines = { row.note and row.title .. ", " .. row.note or row.title }
             for n = 1, math.min(6, #row.lines) do lines[#lines + 1] = row.lines[n] end
-            return boxed(self, lines, self.width + px(6), y, row.c)
+            return boxed(self, lines, x - px(RING) / 2, y - px(RING) / 2 - px(6), row.c, true)
         end
     end
     local part = mx < px(HEALTH_X) and Mannequin.partAt(f, mx, my)
@@ -236,15 +250,11 @@ end
 function Panel:gear() return { cx = px(GEAR_R), cy = self.height - px(BODY_H) + px(GEAR_R), r = px(GEAR_R) } end
 
 function Panel:draw()
-    local f, rows = self:figure(), #self.rows
-    if rows > 0 then
-        local shade, pad, h = Theme.texture(SHADE), px(26), rows * px(ROW_H)
-        if shade then self:drawTextureScaled(shade, px(ROWS_X) - pad, self.height - h - pad, self.width - px(ROWS_X) + pad * 2, h + pad * 2, 0.62, 1, 1, 1) end
-    end
+    local f = self:figure()
     Mannequin.shade(self, f, 0.7)
     Mannequin.draw(self, f, self.looks, nil, SKIN)
     self:drawHealth()
-    for i, row in ipairs(self.rows) do self:drawRow(i, row) end
+    for i, row in ipairs(self.rows) do self:drawRing(i, row) end
     if not self:isMouseOver() or self.moving then return end
     self:drawPointedAt(f)
     local g = self:gear()
@@ -349,7 +359,7 @@ Vitals.PAGE = { id = "vitals", title = "Body and needs", order = 15, resetLabel 
         Vitals.changed()
     end, sections = {
     { title = "One block for body and needs", rows = {
-        { kind = "tick", label = "Show it", tip = "Your body with its wounds, your health, and a named bar for every need that is a problem. The rings, the outline body and the moodles step aside.",
+        { kind = "tick", label = "Show it", tip = "Your body with its wounds, your health, and a ring for every need that is a problem. The other rings, the outline body and the moodles step aside.",
             get = function() return Vitals.settings.on end, set = function(v) Vitals.settings.on = v; Vitals.changed() end },
         { kind = "choice", label = "Mild ones", tip = "The first step of a need, such as Slightly Thirsty. Bleeding always shows in full.",
             choices = { { "show", "Like the rest" }, { "dim", "Dimmed" }, { "hide", "Hidden" } },
