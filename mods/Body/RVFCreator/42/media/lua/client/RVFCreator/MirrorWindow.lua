@@ -8,6 +8,7 @@ require "RVFCreator/Mirror"
 require "RVFCreator/Face"
 require "RVFCreator/FaceKit"
 require "RVFCreator/Sections"
+require "RVFCreator/Live"
 
 local C = RVFCreator
 local D = C.Draw
@@ -21,6 +22,7 @@ local T = C.text
 
 local MirrorWindow = ISPanel:derive("RVFCreatorMirror")
 C.MirrorWindow = MirrorWindow
+C.Live.addTo(MirrorWindow)
 
 local sz = D.px
 local PAD, HEAD, FOOT, STAGE, SB = 14, 44, 58, 300, 10
@@ -144,6 +146,7 @@ function MirrorWindow.open(player)
     o:setWantKeyEvents(true)
     o:setAlwaysOnTop(true)
     MirrorWindow.instance = o
+    C.logWindow("mirror window", true)
     return o
 end
 
@@ -175,6 +178,10 @@ function MirrorWindow:createChildren()
     self.avatar.onMouseUp = function() self.turning = nil; return true end
     self.avatar.onMouseUpOutside = function() self.turning = nil end
     self:rebuild()
+end
+
+function MirrorWindow:liveSurvivor()
+    return self.desc
 end
 
 function MirrorWindow:turn(dx)
@@ -250,6 +257,7 @@ function MirrorWindow:dress()
         hv:setForceModel(nil)
     end
     self.avatar:setSurvivorDesc(desc)
+    for _, m in ipairs(self.livePool or {}) do m.stale = true end
 end
 
 function MirrorWindow:changes()
@@ -293,11 +301,11 @@ function MirrorWindow:styleRows(female, beard)
         local style = not beard and (female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id))
         if beard or not (style and style:isNoChoose()) then
             local label = beard and styleLabel(id, "IGUI_Beard_", "IGUI_Beard_None") or styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald")
-            table.insert(tiles, { key = (beard and "beard:" or "hair:") .. id, label = label, oneLine = true, big = string.upper(string.sub(label, 1, 1)),
+            table.insert(tiles, { key = (beard and "beard:" or "hair:") .. id, label = label, oneLine = true, live = { kind = beard and "beard" or "hair", id = id },
                 picked = id == current, click = function() self:pick(beard and "beard" or "hair", id) end })
         end
     end
-    return { W.grid(tiles, 96, 76) }
+    return { W.grid(tiles, 104, 126) }
 end
 
 function MirrorWindow:colourRows()
@@ -460,7 +468,7 @@ end
 
 function MirrorWindow:listArea()
     local x = PAD + STAGE + PAD
-    local y = HEAD + D.height(D.FONT_SMALL) + sz(22)
+    local y = math.max(HEAD, D.rowsBottom(self:tabRects())) + sz(8)
     return x, y, self.width - x - PAD - SB - sz(4), self.height - y - FOOT
 end
 
@@ -491,15 +499,11 @@ end
 
 function MirrorWindow:tabRects()
     local out = {}
-    local x = PAD + STAGE + PAD
-    local h = D.height(D.FONT_SMALL) + sz(10)
     for _, t in ipairs(self.tabs or {}) do
         local label = T(t.label, t.fallback)
-        local w = D.width(D.FONT_SMALL, label) + sz(20)
-        table.insert(out, { tab = t.id, label = label, x = x, y = HEAD + sz(4), w = w, h = h })
-        x = x + w + sz(6)
+        table.insert(out, { tab = t.id, label = label, y = HEAD + sz(4), w = D.width(D.FONT_SMALL, label) + sz(20), h = D.height(D.FONT_SMALL) + sz(10) })
     end
-    return out
+    return D.wrapRow(out, PAD + STAGE + PAD, self.width - PAD, sz(6))
 end
 
 function MirrorWindow:buttonRects()
@@ -539,6 +543,7 @@ function MirrorWindow:render()
     end
     local hover, hoverRow = self:targetAt(mx, my)
     local lx, ly, lw, lh = self:listArea()
+    self.liveSeen = {}
     self:setStencilRect(lx, ly, lw, lh)
     local y = ly - self.scroll
     for _, r in ipairs(self.rows) do
@@ -546,6 +551,7 @@ function MirrorWindow:render()
         y = y + r.h
     end
     self:clearStencilRect()
+    self:placeLive()
     local total = self.contentHeight or 0
     if total > lh then
         local th = math.max(sz(30), lh * lh / total)
@@ -640,7 +646,10 @@ end
 function MirrorWindow:close()
     self:setVisible(false)
     self:removeFromUIManager()
-    if MirrorWindow.instance == self then MirrorWindow.instance = nil end
+    if MirrorWindow.instance == self then
+        MirrorWindow.instance = nil
+        C.logWindow("mirror window", false)
+    end
 end
 
 local function onWorldMenu(playerNum, context, worldobjects, test)
