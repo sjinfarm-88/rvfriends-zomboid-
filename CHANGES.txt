@@ -1,4 +1,4 @@
-2026.12.23.26  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
+2026.12.23.28  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The inner ring always shows the same eight categories in the same places: Rest, Water, Cooking, Light and power, Build and repair, Ground, Doors and moving, More. Point at one and its actions fan out around it
   - What you look at opens its own category at once: a bed Rest, a sink Water, a door Doors. Its main action lies straight out, so holding Caps Lock, pointing that way and letting go is enough
@@ -6,6 +6,13 @@
   - Other mods' submenus are folders under More, and so is the right-click menu as the game builds it. Long rows such as washing each piece of clothing are one folder
   - Number keys 1 to 9 pick from the outer ring and 0 turns its page. The search box looks through everything. The dead zone setting is gone
   - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Before, any bump that took 7.5 mph off your speed gave everyone in the car a concussion, every time. Now a crash that takes off less than about 19 mph never does by itself, and above that the chance grows with the speed you lose: about 13% at 25 mph, 31% at 34 mph, 52% at 45 mph
+  - Falls work the same way: a short drop never gives one, a fall from one floor rarely, unless you carry a lot
+  - A hard blow to the head can still give a concussion
+  - With "damage to players hit by a car" off in the sandbox, being hit no longer gives a concussion either
 
 2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
