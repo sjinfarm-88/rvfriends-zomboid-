@@ -16,7 +16,7 @@ end
 
 function M.earSetFor(player)
     local rec = record(player)
-    if not rec then return nil end
+    if not rec or not M.wearsOurBody(rec.look) then return nil end
     local picked = rec.look and rec.look.ears
     if picked == "none" then return nil end
     if picked and M.EAR_SETS[picked] then return picked end

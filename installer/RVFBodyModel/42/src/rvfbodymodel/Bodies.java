@@ -9,9 +9,14 @@ import zombie.core.skinnedmodel.ModelManager;
 import zombie.core.skinnedmodel.advancedanimation.AnimatedModel;
 import zombie.core.skinnedmodel.animation.AnimationPlayer;
 import zombie.core.skinnedmodel.model.Model;
+import zombie.core.skinnedmodel.model.ModelMesh;
 import zombie.core.skinnedmodel.population.ClothingItem;
+import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.inventory.InventoryItem;
+import zombie.scripting.ScriptManager;
+import zombie.scripting.objects.AnimationsMesh;
 import zombie.scripting.objects.ItemBodyLocation;
+import zombie.scripting.objects.ModelScript;
 
 public final class Bodies {
     private static final String SCRIPT_PREFIX = "RVFBodyModel_";
@@ -22,6 +27,8 @@ public final class Bodies {
     private static final Map<String, Model> loadedShod = new ConcurrentHashMap<>();
     private static final Map<Model, Map<String, Float>> girthByModel = new ConcurrentHashMap<>();
     private static final Map<Model, String> bodyByModel = new ConcurrentHashMap<>();
+    private static final Map<Model, Model> foldedByModel = new ConcurrentHashMap<>();
+    private static final Map<Model, Model> plainByModel = new ConcurrentHashMap<>();
 
     private Bodies() {
     }
@@ -37,7 +44,16 @@ public final class Bodies {
         Model bare = body == null ? null : load(body);
         if (bare == null || !bare.isReady()) return null;
         Model shod = loadedShod.get(body);
-        return shod != null && shod.isReady() && chr != null && wantsShod(chr) ? shod : bare;
+        Model model = shod != null && shod.isReady() && chr != null && wantsShod(chr) ? shod : bare;
+        return chr instanceof IsoPlayer player ? withEars(model, player.getHumanVisual()) : model;
+    }
+
+    /** The same body with its own ears folded away while elf ears are worn. */
+    public static Model withEars(Model model, HumanVisual visual) {
+        if (model == null || !bodyByModel.containsKey(model)) return model;
+        Model plain = plainByModel.getOrDefault(model, model);
+        Model folded = foldedByModel.get(plain);
+        return folded != null && folded.isReady() && ElfEars.worn(visual) ? folded : plain;
     }
 
     static boolean wantsShod(IsoGameCharacter chr) {
@@ -100,13 +116,28 @@ public final class Bodies {
     }
 
     private static Model register(String body, String script) {
-        if (zombie.scripting.ScriptManager.instance.getModelScript(script) == null) return null;
+        ModelScript found = ScriptManager.instance.getModelScript(script);
+        if (found == null) return null;
         Model model = ModelManager.instance.getLoadedModel(script);
         if (model == null) return null;
+        remember(model, body);
+        String name = Garments.tagFolded(found.getMeshName(), body);
+        AnimationsMesh animations = found.animationsMesh == null ? null : ScriptManager.instance.getAnimationsMesh(found.animationsMesh);
+        ModelMesh skeleton = animations == null ? null : animations.modelMesh;
+        Model folded = name == null || skeleton == null ? null
+            : ModelManager.instance.loadModel(name, found.getTextureName(), skeleton, found.getShaderName());
+        if (folded != null) {
+            remember(folded, body);
+            foldedByModel.put(model, folded);
+            plainByModel.put(folded, model);
+        }
+        return model;
+    }
+
+    private static void remember(Model model, String body) {
         bodyByModel.put(model, body);
         Map<String, Float> girth = Girth.forBody(body);
         if (girth != null) girthByModel.put(model, girth);
-        return model;
     }
 
     public static String bodyOf(Model model) {

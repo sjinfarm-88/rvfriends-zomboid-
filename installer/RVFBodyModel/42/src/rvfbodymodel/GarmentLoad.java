@@ -50,6 +50,10 @@ public final class GarmentLoad {
         try {
             Garments.Body body = Garments.load(tag.body);
             if (body == null) return;
+            if (tag.folded) {
+                System.out.println("[RVFBodyModel] folded the ears of " + Garments.untag(path) + " (" + folded(scene, body, tag.body) + " vertices)");
+                return;
+            }
             long deadline = start + BUDGET_NANOS;
             Garments.Result r = tag.bone == null ? skinned(scene, body, tag, deadline) : statik(scene, body, tag, deadline);
             long ms = (System.nanoTime() - start) / 1_000_000;
@@ -104,6 +108,27 @@ public final class GarmentLoad {
         return f;
     }
 
+    private static int folded(Object scene, Garments.Body body, String name) throws ReflectiveOperationException {
+        sceneFields(scene);
+        Map<?, ?> boneIndices = (Map<?, ?>) boneIndicesField.get(skeletonField.get(scene));
+        List<?> offsetList = (List<?>) offsetsField.get(skeletonField.get(scene));
+        VertexArray va = (VertexArray) verticesField.get(skinnedMeshField.get(scene));
+        int pos = va.format.indexOf(VertexType.VertexArray);
+        float[] bind = body.bindOf(Garments.HEAD);
+        if (pos < 0 || bind == null || !(boneIndices.get(Garments.HEAD) instanceof Integer head)) throw new IllegalStateException("no head in the file");
+        float[] moves;
+        try {
+            moves = ElfEars.read(Garments.earFile(name));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        float[] raw = new float[va.numVertices * 3];
+        for (int v = 0; v < va.numVertices; v++) for (int k = 0; k < 3; k++) raw[v * 3 + k] = va.getElementFloat(v, pos, k);
+        int moved = ElfEars.fold(moves, bind, rows((Matrix4f) offsetList.get(head)), raw);
+        write(va, pos, raw);
+        return moved;
+    }
+
     private static Garments.Result skinned(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
         sceneFields(scene);
         Object skeleton = skeletonField.get(scene);
@@ -152,6 +177,8 @@ public final class GarmentLoad {
             va.setElement(v, bw, r.weights[o], r.weights[o + 1], r.weights[o + 2], r.weights[o + 3]);
             va.setElement(v, bi, r.bones[o], r.bones[o + 1], r.bones[o + 2], r.bones[o + 3]);
         }
+        @SuppressWarnings("unchecked") List<Object> writable = (List<Object>) offsetList;
+        for (int i = 0; i < r.offsets.length; i++) if (r.offsets[i] != null) writable.set(i, matrix(r.offsets[i]));
         return r;
     }
 
@@ -186,6 +213,27 @@ public final class GarmentLoad {
 
     private static void write(VertexArray va, int pos, float[] p) {
         for (int v = 0; v < va.numVertices; v++) va.setElement(v, pos, p[v * 3], p[v * 3 + 1], p[v * 3 + 2]);
+    }
+
+    private static Matrix4f matrix(float[] r) {
+        Matrix4f m = new Matrix4f();
+        m.m00 = r[0];
+        m.m01 = r[1];
+        m.m02 = r[2];
+        m.m03 = r[3];
+        m.m10 = r[4];
+        m.m11 = r[5];
+        m.m12 = r[6];
+        m.m13 = r[7];
+        m.m20 = r[8];
+        m.m21 = r[9];
+        m.m22 = r[10];
+        m.m23 = r[11];
+        m.m30 = r[12];
+        m.m31 = r[13];
+        m.m32 = r[14];
+        m.m33 = r[15];
+        return m;
     }
 
     static float[] rows(Matrix4f m) {

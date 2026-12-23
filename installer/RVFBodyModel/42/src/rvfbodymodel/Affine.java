@@ -16,6 +16,17 @@ final class Affine {
         }
     }
 
+    /** a * b for 3x4 matrices whose last row is 0 0 0 1. */
+    static void multiply(double[] a, int ao, double[] b, int bo, double[] out, int oo) {
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 4; c++) {
+                double s = c == 3 ? a[ao + r * 4 + 3] : 0;
+                for (int k = 0; k < 3; k++) s += a[ao + r * 4 + k] * b[bo + k * 4 + c];
+                out[oo + r * 4 + c] = s;
+            }
+        }
+    }
+
     static void apply(double[] m, int off, float x, float y, float z, float[] out, int at) {
         out[at] = (float) (m[off] * x + m[off + 1] * y + m[off + 2] * z + m[off + 3]);
         out[at + 1] = (float) (m[off + 4] * x + m[off + 5] * y + m[off + 6] * z + m[off + 7]);
@@ -44,6 +55,23 @@ final class Affine {
         out[3] = -(out[0] * tx + out[1] * ty + out[2] * tz);
         out[7] = -(out[4] * tx + out[5] * ty + out[6] * tz);
         out[11] = -(out[8] * tx + out[9] * ty + out[10] * tz);
+    }
+
+    /** inverse(a) * b as a full 4x4, row by row. */
+    static float[] inverseTimes(float[] a, double[] b) {
+        double[] m = new double[12], inv = new double[12];
+        for (int i = 0; i < 12; i++) m[i] = a[i];
+        invert(m, 0, inv);
+        float[] out = new float[16];
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 4; c++) {
+                double s = c == 3 ? inv[r * 4 + 3] : 0;
+                for (int k = 0; k < 3; k++) s += inv[r * 4 + k] * b[k * 4 + c];
+                out[r * 4 + c] = (float) s;
+            }
+        }
+        out[15] = 1f;
+        return out;
     }
 
     static boolean wellConditioned(double[] m, int off, double maxCondition) {

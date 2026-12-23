@@ -4,15 +4,9 @@ local M = RVFBodyModel
 M.CHECK_EVERY_MS = 1000
 local lastCheck = 0
 
-local function sandboxDefault()
-    local opts = SandboxVars and SandboxVars.RVFBodyModel
-    return opts ~= nil and opts.EveryoneAverage == true
-end
-
-local function pickedBody(player)
+local function lookOf(player)
     local client = RVFBody and RVFBody.Client
-    local look = client and client.lookOf and client.lookOf(player)
-    return look and look.body
+    return client and client.lookOf and client.lookOf(player) or nil
 end
 
 local function isElf(player)
@@ -48,12 +42,10 @@ function M.heightFor(player)
 end
 
 function M.bodyFor(player)
-    local picked = pickedBody(player)
-    if picked and RVFBodyModel_isKnown(picked) then return picked end
-    if picked or sandboxDefault() then
-        return (player:isFemale() and "F_" or "M_") .. (isElf(player) and "ElfSlender" or "Average")
-    end
-    return nil
+    local look = lookOf(player)
+    if not M.wearsOurBody(look) then return nil end
+    if look and look.body and RVFBodyModel_isKnown(look.body) then return look.body end
+    return (player:isFemale() and "F_" or "M_") .. (isElf(player) and "ElfSlender" or "Average")
 end
 
 function M.apply(player)

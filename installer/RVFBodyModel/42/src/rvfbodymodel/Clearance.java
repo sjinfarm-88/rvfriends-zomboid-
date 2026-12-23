@@ -1,0 +1,281 @@
+package rvfbodymodel;
+
+import java.util.Arrays;
+import java.util.HashSet;
+
+/** Pushes a garment out of the visible skin, in the bind pose and as it hangs in the standing pose. */
+final class Clearance {
+    static final float GAP = 0.0014f;
+    static final float INSIDE = 0.0008f;
+    static final float REACH = 0.04f;
+    static final float QUERY = 0.06f;
+    static final float FAR_QUERY = 0.3f;
+    static final float STEP = 0.006f;
+    static final float MOST = 0.02f;
+    static final float DEEP = 0.012f;
+    static final int PASSES = 8;
+    static final int K = 4;
+    static final float[][] EDGE_SPOTS = {{0.5f, 0.5f}, {0.75f, 0.25f}, {0.25f, 0.75f}};
+    static final float[][] FACE_SPOTS = {{1f / 3, 1f / 3, 1f / 3}, {2f / 3, 1f / 6, 1f / 6}, {1f / 6, 2f / 3, 1f / 6}, {1f / 6, 1f / 6, 2f / 3}};
+
+    private final Garments.Body body;
+    private final int visible;
+    private final float[] g;
+    private final int[] first;
+    private final double[] stand;
+    private final double[] back;
+    private final float[] hung;
+    private final float[] best;
+    private final float[] push;
+    private final int[] idx = new int[K];
+    private final float[] dist = new float[K];
+    private final Side side = new Side();
+
+    private Clearance(Garments.Body body, int hidden, float[] g, int[] first, double[] stand) {
+        this.body = body;
+        this.visible = ~hidden & 0xffff;
+        this.g = g;
+        this.first = first;
+        this.stand = stand;
+        int n = first.length;
+        best = new float[n];
+        push = new float[n * 3];
+        hung = new float[n * 3];
+        back = new double[n * 12];
+        double[] inv = new double[12];
+        for (int v = 0; v < n; v++) {
+            Affine.invert(stand, v * 12, inv);
+            System.arraycopy(inv, 0, back, v * 12, 12);
+        }
+    }
+
+    /** g: bind positions, moved in place. p: where the garment sits on the game's body. share: how much of a point's weight our
+     *  body carries. stand: each point's blend into the standing pose. */
+    static boolean run(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, boolean[] ok, float[] share, double[] stand,
+                       int[] elements, long deadline) {
+        int n = ok.length;
+        int[] faces = openFaces(body, p, g, facesOf(elements, ok, n), deadline);
+        if (faces == null) return false;
+        if (faces.length == 0) return true;
+        float[] start = g.clone();
+        if (!new Clearance(body, hidden, g, copiesOf(raw, ok), stand).push(start, faces, deadline)) return false;
+        for (int v = 0; v < n; v++) {
+            if (share[v] >= 1f) continue;
+            for (int k = v * 3; k < v * 3 + 3; k++) g[k] = start[k] + share[v] * (g[k] - start[k]);
+        }
+        return true;
+    }
+
+    private boolean push(float[] start, int[] faces, long deadline) {
+        int n = first.length;
+        long[] edges = edgesOf(faces);
+        boolean[] used = new boolean[n];
+        for (int v : faces) used[v] = true;
+        boolean[] moved = new boolean[n];
+        Arrays.fill(moved, true);
+        for (int pass = 0; pass < PASSES; pass++) {
+            Arrays.fill(best, 0f);
+            for (int v = 0; v < n; v++) if (moved[v]) Affine.apply(stand, v * 12, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], hung, v * 3);
+            for (int v = 0; v < n; v++) {
+                if ((v & 255) == 0 && System.nanoTime() > deadline) return false;
+                if (used[v] && moved[v]) spot(v, v, v, 1f, 0f, 0f);
+            }
+            for (int e = 0; e < edges.length; e++) {
+                if ((e & 255) == 0 && System.nanoTime() > deadline) return false;
+                int a = (int) (edges[e] >>> 32), b = (int) edges[e];
+                if (moved[a] || moved[b]) for (float[] w : EDGE_SPOTS) spot(a, b, b, w[0], w[1], 0f);
+            }
+            for (int t = 0; t < faces.length; t += 3) {
+                if (t % 768 == 0 && System.nanoTime() > deadline) return false;
+                int a = faces[t], b = faces[t + 1], c = faces[t + 2];
+                if (moved[a] || moved[b] || moved[c]) for (float[] w : FACE_SPOTS) spot(a, b, c, w[0], w[1], w[2]);
+            }
+            boolean any = false;
+            for (int v = 0; v < n; v++) {
+                int from = first[v];
+                moved[v] = best[from] >= 1e-6f;
+                if (!moved[v]) continue;
+                any = true;
+                float step = Math.min(best[from], STEP), far = 0f;
+                for (int k = 0; k < 3; k++) {
+                    g[v * 3 + k] += push[from * 3 + k] * step;
+                    float d = g[v * 3 + k] - start[v * 3 + k];
+                    far += d * d;
+                }
+                far = (float) Math.sqrt(far);
+                if (far > MOST) for (int k = v * 3; k < v * 3 + 3; k++) g[k] = start[k] + (g[k] - start[k]) * MOST / far;
+            }
+            if (!any) break;
+        }
+        return true;
+    }
+
+    private void spot(int a, int b, int c, float wa, float wb, float wc) {
+        int found = body.cloudGrid.nearest(at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2), K, QUERY, idx, dist);
+        if (found == 0 || dist[0] >= REACH) return;
+        side.of(body.cloud, 6, idx, found, at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2));
+        double shown = side.shown(body.cloudBits, visible, idx, found);
+        if (shown <= 0) return;
+        need((float) (Math.max(0.0, GAP - side.d) * shown), a, b, c, false);
+        side.of(body.standing(), 6, idx, found, at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2));
+        need((float) (Math.max(0.0, GAP - side.d) * shown), a, b, c, true);
+    }
+
+    static float at(float[] q, int a, int b, int c, float wa, float wb, float wc, int k) {
+        return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
+    }
+
+    private void need(float amount, int a, int b, int c, boolean standing) {
+        if (amount <= 0f) return;
+        claim(first[a], amount, standing);
+        if (b != a) claim(first[b], amount, standing);
+        if (c != b) claim(first[c], amount, standing);
+    }
+
+    private void claim(int v, float amount, boolean standing) {
+        if (amount <= best[v]) return;
+        best[v] = amount;
+        for (int k = 0; k < 3; k++) {
+            push[v * 3 + k] = !standing ? (float) side.n[k]
+                : (float) (back[v * 12 + k * 4] * side.n[0] + back[v * 12 + k * 4 + 1] * side.n[1] + back[v * 12 + k * 4 + 2] * side.n[2]);
+        }
+    }
+
+    /** Signed distance of a spot from its nearest skin points, and the blended normal there. */
+    static final class Side {
+        final double[] n = new double[3];
+        final double[] w = new double[K];
+        double d;
+
+        void of(float[] points, int stride, int[] idx, int found, float x, float y, float z) {
+            double sum = 0;
+            for (int j = 0; j < found; j++) {
+                int o = idx[j] * stride;
+                double ex = x - points[o], ey = y - points[o + 1], ez = z - points[o + 2];
+                w[j] = 1.0 / (Math.sqrt(ex * ex + ey * ey + ez * ez) + 1e-5);
+                sum += w[j];
+            }
+            Arrays.fill(n, 0);
+            for (int j = 0; j < found; j++) {
+                w[j] /= sum;
+                for (int k = 0; k < 3; k++) n[k] += w[j] * points[idx[j] * stride + 3 + k];
+            }
+            double len = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) + 1e-12;
+            for (int k = 0; k < 3; k++) n[k] /= len;
+            d = 0;
+            for (int j = 0; j < found; j++) {
+                int o = idx[j] * stride;
+                d += w[j] * ((x - points[o]) * n[0] + (y - points[o + 1]) * n[1] + (z - points[o + 2]) * n[2]);
+            }
+        }
+
+        /** How much of the skin around the spot is drawn, 0 to 1. */
+        double shown(short[] bits, int visible, int[] idx, int found) {
+            double out = 0;
+            for (int j = 0; j < found; j++) if ((bits[idx[j]] & visible) != 0) out += w[j];
+            return out;
+        }
+    }
+
+    /** Leaves out the discs that close a waistband, hem or cuff. They cut through the body and never show, so they must not push the edge out. */
+    static int[] openFaces(Garments.Body body, float[] p, float[] g, int[] faces, long deadline) {
+        int nf = faces.length / 3, n = g.length / 3;
+        int[] idx = new int[K];
+        float[] dist = new float[K];
+        Side side = new Side();
+        boolean[] deep = new boolean[n], seen = new boolean[n];
+        double[] facing = new double[nf];
+        boolean[] inside = new boolean[nf];
+        double vote = 0, whole = 0;
+        for (int t = 0; t < nf; t++) {
+            if ((t & 127) == 0 && System.nanoTime() > deadline) return null;
+            int a = faces[t * 3] * 3, b = faces[t * 3 + 1] * 3, c = faces[t * 3 + 2] * 3;
+            for (int v : new int[]{a / 3, b / 3, c / 3}) {
+                if (seen[v]) continue;
+                seen[v] = true;
+                int found = body.sampleGrid.nearest(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], K, FAR_QUERY, idx, dist);
+                if (found == 0) continue;
+                side.of(body.gameSkin, 6, idx, found, p[v * 3], p[v * 3 + 1], p[v * 3 + 2]);
+                deep[v] = side.d < -DEEP;
+            }
+            float x = (g[a] + g[b] + g[c]) / 3f, y = (g[a + 1] + g[b + 1] + g[c + 1]) / 3f, z = (g[a + 2] + g[b + 2] + g[c + 2]) / 3f;
+            int found = body.cloudGrid.nearest(x, y, z, K, FAR_QUERY, idx, dist);
+            if (found == 0) continue;
+            side.of(body.cloud, 6, idx, found, x, y, z);
+            double ux = g[b] - g[a], uy = g[b + 1] - g[a + 1], uz = g[b + 2] - g[a + 2], vx = g[c] - g[a], vy = g[c + 1] - g[a + 1], vz = g[c + 2] - g[a + 2];
+            double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            double cross = nx * side.n[0] + ny * side.n[1] + nz * side.n[2];
+            facing[t] = cross / (Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-15);
+            inside[t] = side.d < INSIDE;
+            if (dist[0] < QUERY) {
+                vote += cross;
+                whole += Math.abs(cross);
+            }
+        }
+        boolean oneSided = Math.abs(vote) > 0.3 * whole;
+        int[] out = new int[faces.length];
+        int kept = 0;
+        for (int t = 0; t < nf; t++) {
+            double front = oneSided ? facing[t] * Math.signum(vote) : Math.abs(facing[t]);
+            if (inside[t] && front < 0.5 || deep[faces[t * 3]] || deep[faces[t * 3 + 1]] || deep[faces[t * 3 + 2]]) continue;
+            System.arraycopy(faces, t * 3, out, kept, 3);
+            kept += 3;
+        }
+        return Arrays.copyOf(out, kept);
+    }
+
+    /** For each point, the first ok point at exactly the same raw position. */
+    static int[] copiesOf(float[] raw, boolean[] ok) {
+        int n = raw.length / 3;
+        int[] first = new int[n];
+        int size = Integer.highestOneBit(Math.max(2, n)) << 2;
+        int[] table = new int[size];
+        Arrays.fill(table, -1);
+        for (int v = 0; v < n; v++) {
+            first[v] = v;
+            if (!ok[v]) continue;
+            int x = Float.floatToIntBits(raw[v * 3]), y = Float.floatToIntBits(raw[v * 3 + 1]), z = Float.floatToIntBits(raw[v * 3 + 2]);
+            int h = x * 0x9E3779B1 ^ y * 0x85EBCA77 ^ z * 0xC2B2AE3D;
+            for (int slot = (h ^ h >>> 16) & (size - 1); ; slot = (slot + 1) & (size - 1)) {
+                int u = table[slot];
+                if (u < 0) {
+                    table[slot] = v;
+                    break;
+                }
+                if (Float.floatToIntBits(raw[u * 3]) == x && Float.floatToIntBits(raw[u * 3 + 1]) == y && Float.floatToIntBits(raw[u * 3 + 2]) == z) {
+                    first[v] = u;
+                    break;
+                }
+            }
+        }
+        return first;
+    }
+
+    static int[] facesOf(int[] elements, boolean[] ok, int n) {
+        int[] out = new int[elements.length - elements.length % 3];
+        int at = 0;
+        for (int t = 0; t + 2 < elements.length; t += 3) {
+            int a = elements[t], b = elements[t + 1], c = elements[t + 2];
+            if (a < 0 || b < 0 || c < 0 || a >= n || b >= n || c >= n || !ok[a] || !ok[b] || !ok[c]) continue;
+            out[at++] = a;
+            out[at++] = b;
+            out[at++] = c;
+        }
+        return Arrays.copyOf(out, at);
+    }
+
+    static long[] edgesOf(int[] faces) {
+        HashSet<Long> set = new HashSet<>();
+        for (int t = 0; t + 2 < faces.length; t += 3) {
+            for (int k = 0; k < 3; k++) {
+                int a = faces[t + k], b = faces[t + (k + 1) % 3];
+                set.add(((long) Math.min(a, b) << 32) | (Math.max(a, b) & 0xffffffffL));
+            }
+        }
+        long[] out = new long[set.size()];
+        int i = 0;
+        for (long e : set) out[i++] = e;
+        Arrays.sort(out);
+        return out;
+    }
+}
