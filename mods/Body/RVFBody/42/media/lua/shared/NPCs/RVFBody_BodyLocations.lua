@@ -12,9 +12,8 @@ group:getOrCreateLocation(CLOAK)
 group:getOrCreateLocation(HOOD)
 group:getOrCreateLocation(ROBE)
 
--- The game draws and masks worn items in list order. Mail sits over shirts, sweaters and trousers and under jackets
+-- The game draws and masks worn items in list order. Robe and mail go over shirts, skirts and trousers and under jackets: the robe's mask 11 would cut long coats too
 group:moveLocationToIndex(MAIL, group:indexOf(L.JACKET))
--- The robe takes a knee-length skirt or dress off the body's skirt sheets (mask 11). Coats use that part of the sheet too, so it sits below them
 group:moveLocationToIndex(ROBE, group:indexOf(MAIL))
 
 local function exclusive(location, others)
