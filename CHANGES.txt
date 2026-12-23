@@ -1,3 +1,11 @@
+2026.12.23.1  RVF Radial 1.2.2: a vehicle's radial has every right-click action, and the tour coach's own actions come first
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Everything here was missing from the radial on vehicles, so actions other mods add to a vehicle's right-click menu could not be reached from it, such as the tour coach's Open the door
+  - What a mod lists under the vehicle's own name now sits first on the radial: for the tour coach, step aboard, the door, luggage bays, seats, beds, power panel, slide-outs and remodel
+  - Standing inside the coach they show there too, whether you look at the coach, the floor or something in it
+  - The fuel, tire and other vehicle options are for the vehicle you look at, also when the mouse is somewhere else
+  - The radial's search also finds the vehicle menu's own slices and those other RVF mods add
+
 2026.12.22.1  RVF Body 1.9.0: elven boots, gauntlets and gorget, so a full elven set covers the whole body, and implants inside some zombies
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - New elven armour in the high, wood and dark elf looks: Moonsteel Boots, Gauntlets and Gorget. The full set now guards every part of the body, 80% or more against bites; before, hands and feet had nothing and the groin 5%
