@@ -56,7 +56,6 @@ public final class Road {
         }
     }
 
-    /** Before each of the library's steps. */
     public static void step() {
         if (stopped || driven.isEmpty() && !Raising.any()) return;
         try {
