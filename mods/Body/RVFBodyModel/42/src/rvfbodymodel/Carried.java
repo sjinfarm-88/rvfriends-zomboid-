@@ -9,6 +9,7 @@ import zombie.vehicles.BaseVehicle;
 /** Where somebody stands inside our driving coach. Its miles are not their own steps. Without the coach's mod nobody is carried. */
 final class Carried {
     private static final long LOOK_AGAIN_NANOS = 5_000_000_000L;
+    private static final float FAR_ENOUGH_FOR_A_STEADY_HEADING = 100;
 
     private static Method rideVehicle, rideX, rideZ;
     private static long lookedAt;
@@ -22,14 +23,10 @@ final class Carried {
         if (!(chr instanceof IsoPlayer) || !found()) return null;
         try {
             if (!(rideVehicle.invoke(null, chr) instanceof BaseVehicle coach)) return null;
-            double x = (Double) rideX.invoke(null, chr), z = (Double) rideZ.invoke(null, chr);
-            Vector3f middle = coach.getWorldPos(0, 0, 0, new Vector3f()), side = coach.getWorldPos(1, 0, 0, new Vector3f()).sub(middle);
-            Vector3f ahead = coach.getWorldPos(0, 0, 1, new Vector3f()).sub(middle);
-            double heading = Math.atan2(ahead.y, ahead.x), c = Math.cos(heading), s = Math.sin(heading);
-            double east = x * side.x + z * ahead.x, south = x * side.y + z * ahead.y;
-            place[0] = c * east + s * south;
-            place[1] = c * south - s * east;
-            place[2] = heading;
+            place[0] = (Double) rideZ.invoke(null, chr);
+            place[1] = -(Double) rideX.invoke(null, chr);
+            Vector3f middle = coach.getWorldPos(0, 0, 0, new Vector3f()), ahead = coach.getWorldPos(0, 0, FAR_ENOUGH_FOR_A_STEADY_HEADING, new Vector3f());
+            place[2] = Math.atan2(ahead.y - middle.y, ahead.x - middle.x);
             return coach;
         } catch (ReflectiveOperationException | RuntimeException e) {
             off = true;
