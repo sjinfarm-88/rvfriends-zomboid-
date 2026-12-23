@@ -1,8 +1,8 @@
 name=RVF 42.23 Compat
 id=RVFCompat
-description=Game 42.23 changed a few game methods that True Ballistics and Project Viewpoint ADS call, and it drops the "./" file paths PatchBundle uses for animations, so a hosted server lost some reload, slicing and vehicle aim animations. This points those calls at the 42.23 methods while the game runs and keeps PatchBundle's paths. It also lets Viewpoint Visual Fixes load on 42.23: its mod.info stops at 42.22, but its code uses nothing 42.23 removed. A ZombieBuddy add-on: it changes no file of any other mod, and once those mods are updated for 42.23 it has nothing left to do. Runs on the client and on a hosted server.
+description=Game 42.23 changed a few game methods that True Ballistics and Project Viewpoint ADS call, and it drops the "./" file paths PatchBundle uses for animations, so a hosted server lost some reload, slicing and vehicle aim animations. This points those calls at the 42.23 methods while the game runs and keeps PatchBundle's paths. It also lets Viewpoint Visual Fixes load on 42.23: its mod.info stops at 42.22, but its code uses nothing 42.23 removed. In Viewpoint, neon tubes on buildings glow where the tube is instead of as a row of dots in the sky. A ZombieBuddy add-on: it changes no file of any other mod, and what those mods repair themselves it leaves alone. Runs on the client and on a hosted server.
 author=RVFriends (built by Claude)
-modversion=1.3.0
+modversion=1.4.1
 versionMin=42.23
 require=\ZombieBuddy
 ZBVersionMin=2.3.0

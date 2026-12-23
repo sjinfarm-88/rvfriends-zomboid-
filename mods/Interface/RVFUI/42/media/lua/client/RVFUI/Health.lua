@@ -491,7 +491,7 @@ function Panel:drawVitals(y)
     if v.pain then x = x + self:vitalChip("Pain " .. math.floor(v.pain + 0.5) .. Health.arrow("pain", 1), x, y, v.pain > 50 and C.warn or C.text) end
     if v.temperature then
         local tc = (v.temperature >= 38 or v.temperature <= 35.5) and C.warn or C.text
-        x = x + self:vitalChip(string.format("Temp %.1f", v.temperature) .. Health.arrow("temperature", 0.05), x, y, tc)
+        x = x + self:vitalChip("Temp " .. Theme.temperature(v.temperature) .. Health.arrow("temperature", 0.05), x, y, tc)
     end
     if v.sickness and v.sickness > 0.05 then
         x = x + self:vitalChip("Sick " .. math.floor(v.sickness * 100 + 0.5) .. "%" .. Health.arrow("sickness", 0.01), x, y, C.accent)
@@ -625,7 +625,7 @@ function Panel:drawWounds(top)
         Theme.text(self, self.failed and "Your health could not be read" or "No injuries", lx + 14, top + 12, self.failed and C.warn or C.good)
     end
     local hint = "Click a green or orange line to treat it. Right-click a part or card for every treatment the game offers"
-    Theme.text(self, Theme.fit(hint, self.width), 0, self.height - footerH + 4, C.faint)
+    Theme.hint(self, hint, 0, self.height - footerH + 4, self.width)
 end
 
 function Panel:partFromFigure(x, y)

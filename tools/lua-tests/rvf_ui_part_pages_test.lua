@@ -631,4 +631,28 @@ G.check(drawn(broken):find("This page stopped after an error", 1, true) ~= nil, 
 broken:rebuild()
 G.same(G.logged("page broken stopped until the next start"), 1, "and logs the error once")
 
+CharacterTrait = CharacterTrait or {}
+CharacterTrait.WEIGHT_GAIN, CharacterTrait.WEIGHT_LOSS = "gains", "loses"
+local function eater(weight, calories, carbs, fat, protein, trait)
+    local n = { getWeight = function() return weight end, getCalories = function() return calories end, getCarbohydrates = function() return carbs end,
+        getLipids = function() return fat end, getProteins = function() return protein end }
+    return { getNutrition = function() return n end, hasTrait = function(_, t) return t == trait end, isDead = function() return false end, isFemale = function() return false end }
+end
+dofile(CLIENT .. "RVFUI/Food.lua")
+local Food = UI.Food
+local even = Food.read(eater(80, 500, 100, 100, 100))
+G.same(even.gainAt .. " " .. even.loseAt .. " " .. even.perDay, "1000 0 0", "at 80 kg weight holds between 0 and 1000 calories")
+G.same(Food.read(eater(80, 500, 0, 0, 0, "gains")).gainAt .. " " .. Food.read(eater(80, 500, 0, 0, 0, "loses")).gainAt, "700 1800", "the weight traits move the gaining mark")
+G.same(Food.read(eater(60, -200, 0, 0, 0)).loseAt, -300, "a light body only loses below a deeper mark")
+G.check(near(Food.read(eater(80, 2000, 0, 0, 0)).perDay, 1.3e-5 * 0.5 * 86400, 1e-6), "half the full rate at 2000 calories")
+G.check(near(Food.read(eater(80, 2000, 401, 0, 0)).perDay, 1.3e-5 * 86400, 1e-6) and near(Food.read(eater(80, 2000, 0, 701, 0)).perDay, 1.3e-5 * 1.5 * 86400, 1e-6),
+    "much carbohydrate or fat makes the gain two or three times as fast")
+G.check(near(Food.read(eater(80, -1250, 900, 0, 0)).perDay, -8.5e-6 * 0.5 * 86400, 1e-6), "losing does not care about carbohydrates")
+G.same(Food.weightClass(50).name .. "|" .. Food.weightClass(65).name .. "|" .. Food.weightClass(80).name .. "|" .. Food.weightClass(100).name, "Emaciated|Very underweight|Healthy weight|Obese",
+    "weight classes change where the game changes the traits")
+G.same(tostring(Food.badge(eater(80, 0, 0, 0, 0))) .. " " .. tostring(Food.badge(eater(101, 0, 0, 0, 0))), "nil bad", "only a weight far out marks the page")
+text = drawn(open("food", eater(82.44, 640, 210, 180, 120)))
+G.check(text:find("82.4 kg", 1, true) ~= nil and text:find("640", 1, true) ~= nil and text:find("Protein", 1, true) ~= nil and text:find("1.5 times as fast now", 1, true) ~= nil,
+    "the Food page shows weight, calories and what was eaten")
+
 G.finish()

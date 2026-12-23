@@ -10,11 +10,6 @@ local LIBRARIES = {
         .. "sqrt tan tanh max min",
     os = "date difftime time",
 }
--- Reported 2026-12-23; take a line out once its file is fixed
-local KNOWN = {
-    ["mods/Body/RVFBody/42/media/lua/server/RVFBody_Server.lua next"] = true,
-    ["mods/Body/RVFBody/42/media/lua/client/RVFBody_Moodles.lua next"] = true,
-}
 
 local members = {}
 for library, names in pairs(LIBRARIES) do
@@ -47,10 +42,7 @@ local files, broken = 0, {}
 local pipe = io.popen("find mods -name '*.lua' | sort")
 for path in pipe:lines() do
     files = files + 1
-    for _, name in ipairs(missingFrom(path)) do
-        local use = path .. " " .. name
-        if not KNOWN[use] then broken[#broken + 1] = use end
-    end
+    for _, name in ipairs(missingFrom(path)) do broken[#broken + 1] = path .. " " .. name end
 end
 pipe:close()
 G.check(files > 100, files .. " Lua files of our mods read")

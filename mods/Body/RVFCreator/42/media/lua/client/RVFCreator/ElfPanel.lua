@@ -46,6 +46,7 @@ function ElfPanel.open()
     o:setAlwaysOnTop(true)
     ElfPanel.instance = o
     o:rebuild()
+    C.logWindow("Elf and implants window", true)
     return o
 end
 
@@ -238,7 +239,10 @@ end
 function ElfPanel:close()
     self:setVisible(false)
     self:removeFromUIManager()
-    if ElfPanel.instance == self then ElfPanel.instance = nil end
+    if ElfPanel.instance == self then
+        ElfPanel.instance = nil
+        C.logWindow("Elf and implants window", false)
+    end
 end
 
 function ElfPanel.buttonLabel()

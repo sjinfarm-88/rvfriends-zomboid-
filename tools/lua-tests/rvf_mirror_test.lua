@@ -49,7 +49,7 @@ Base.drawTextCentre = Base.drawText
 ISPanel = Base:derive("ISPanel")
 ISUI3DModel = Base:derive("ISUI3DModel")
 local preview = {}
-for _, f in ipairs({ "setState", "setIsometric" }) do ISUI3DModel[f] = function() end end
+for _, f in ipairs({ "setState", "setIsometric", "setDoRandomExtAnimations", "setZoom", "setYOffset", "setX", "setY", "setWidth", "setHeight" }) do ISUI3DModel[f] = function() end end
 function ISUI3DModel:setDirection(d) self.dir = d end
 function ISUI3DModel:getDirection() return self.dir end
 function ISUI3DModel:setSurvivorDesc(d) G.count("preview"); preview.desc = d end
@@ -232,6 +232,20 @@ local worn = {}
 for _, x in ipairs(preview.desc.worn) do worn[x.item:getFullType()] = true end
 G.check(worn["Base.Hoodie"] and worn["SPNCC.Freckles"], "the preview wears the player's clothes and markings")
 
+for frame = 1, 8 do w:prerender(); w:render() end
+local live = {}
+for _, m in ipairs(w.livePool or {}) do if m.visible and m.liveKey then live[m.liveKey] = true end end
+G.check(live["hair:Long#1"] and live["hair:Short#1"], "hair tiles show the real style, not a letter")
+G.same(preview.desc.hv.hair, "Short", "drawing the tiles leaves the preview's own hair alone")
+local out, rows = 0, {}
+for _, r in ipairs(w:tabRects()) do
+    rows[r.y] = true
+    if r.x + r.w > w.width then out = out + 1 end
+end
+G.same(out, 0, "every tab stays inside the window")
+local _, listTop = w:listArea()
+for y in pairs(rows) do G.check(listTop > y + 20, "the list starts below the tab row at " .. y) end
+
 local function clickTile(key)
     local lx, ly, lw = w:listArea()
     local y = ly - w.scroll
@@ -305,5 +319,7 @@ change = w:changes()
 G.check(change and change.faceKit.liner == 3 and change.faceKit.freckles == 2 and change.faceKit.linerColour, "makeup adds to the same face kit, with its colour")
 w:onMouseDown(b.cancel.x + 2, b.cancel.y + 2)
 G.check(Mw.instance == nil, "Close closes it")
-G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the window")
+G.same(G.logged("failed"), 0, "nothing failed inside the window")
+G.same(G.logged("[RVFCreator] mirror window opened"), 1, "the log says when the mirror window opens")
+G.same(G.logged("[RVFCreator] mirror window closed"), 1, "and when it closes")
 G.finish()

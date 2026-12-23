@@ -35,11 +35,14 @@ function H.nameOf(player)
     return tostring(player:getUsername() or "")
 end
 
--- Two PDAs that both hand out bonuses would stack, so ours rests while the Survivor PDA runs, unless the host allows both
-function H.isResting()
-    if H.sandbox("RunBesideOtherPDA", false) then return false end
+function H.otherPDAIsOn()
     if H.otherRuns == nil then H.otherRuns = getActivatedMods():contains(H.OTHER_PDA) end
     return H.otherRuns
+end
+
+-- Two PDAs that both hand out bonuses would stack, so ours rests while the Survivor PDA runs, unless the host allows both
+function H.isResting()
+    return not H.sandbox("RunBesideOtherPDA", false) and H.otherPDAIsOn()
 end
 
 function H.xpForNext(level)

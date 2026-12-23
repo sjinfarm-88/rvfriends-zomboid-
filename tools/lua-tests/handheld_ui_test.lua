@@ -293,8 +293,26 @@ H.Card.shown:prerender()
 H.Card.shown:render()
 picture("card")
 shows("PDA level 20", "the card shows the level")
-local strip = { SCREEN_W * 0.3, SCREEN_W * 0.72, 120 }
-G.check(H.Card.shown.x + H.Card.shown.width < strip[1] and H.Card.shown.y > strip[3], "and stays clear of the compass strip")
+local strip = { SCREEN_W * 0.3, SCREEN_W * 0.72 }
+local STATUS_RINGS_RIGHT = 64
+G.check(H.Card.shown.x > STATUS_RINGS_RIGHT and H.Card.shown.x + H.Card.shown.width < strip[1], "and stands between the status rings and the compass strip")
+local otherCard = Base:new(28, 28, 330, 100)
+local plainRequire = require
+function require(name)
+    if name == "PRPGE_PlayerCard" then return { card = otherCard } end
+    return plainRequire(name)
+end
+H.otherRuns = true
+H.Card.shown:place()
+G.same(H.Card.shown.y, 136, "it moves under the Survivor PDA's card when that one stands top left")
+otherCard:setX(1480)
+H.Card.shown:place()
+G.same(H.Card.shown.y, 12, "and back up when that one stands somewhere else")
+otherCard:setX(28)
+otherCard:setVisible(false)
+H.Card.shown:place()
+G.same(H.Card.shown.y, 12, "or is hidden")
+H.otherRuns, require = nil, plainRequire
 
 local item = { classes = { InventoryItem = true }, getFullType = function() return H.ITEM end }
 local options = {}

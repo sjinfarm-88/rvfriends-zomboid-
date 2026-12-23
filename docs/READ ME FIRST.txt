@@ -235,10 +235,10 @@ WHAT THE SETUP CHANGES (all backed up first)
        sandbox labels show their per cent signs. It's on the server's
        mod list, so every player needs it. Undo removes it;
      mods\RVFRadial: our own small mod from the download. Caps Lock
-       opens a radial menu on what you look at with everything its
-       right-click menu offers, which often does not open with
-       Viewpoint. Right click is unchanged. It's on the server's mod
-       list, so every player needs it. Undo removes it;
+       opens a menu of two rings on what you look at, with everything
+       its right-click menu offers sorted by what it is about and a
+       picture for each action. Right click is unchanged. It's on the
+       server's mod list, so every player needs it. Undo removes it;
      mods\RVFWiperMenu: our own small mod from the download. It
        puts the windshield wipers (Off, Auto, Slow, Fast) and the washer
        on the vehicle menu you open with V. The wiper key still works.

@@ -14,7 +14,7 @@ if H.Card then return end
 local FILE = "RVFHandheld_card.txt"
 local W, PAD = 250, 10
 local GAIN_MS, LEVEL_MS = 4000, 6000
-local LEFT, TOP_SHARE = 8, 0.76
+local LEFT, TOP, GAP = 80, 12, 8
 
 local Card = ISUIElement:derive("RVFHandheldCard")
 H.Card = Card
@@ -44,13 +44,28 @@ function Card:new()
     return o
 end
 
+local function otherCard()
+    if not H.otherPDAIsOn() then return nil end
+    local other = require "PRPGE_PlayerCard"
+    local card = type(other) == "table" and other.card
+    return card and card:getIsVisible() and card or nil
+end
+
+-- Top left, right of the status rings, and under the Survivor PDA's card when that one stands there
+function Card:defaultPlace()
+    local card = UI.guard("find the other PDA's card", otherCard)
+    if not card or card:getX() >= LEFT + self.width or card:getX() + card:getWidth() <= LEFT then return LEFT, TOP end
+    if card:getY() >= TOP + self.height or card:getY() + card:getHeight() <= TOP then return LEFT, TOP end
+    return LEFT, card:getY() + card:getHeight() + GAP
+end
+
 function Card:place()
     local font = Theme.fontHeight(self.rvfFont)
     self:setWidth(size(W))
     self:setHeight(PAD * 2 + font * 2 + 16)
     local s = Card.settings
-    local x = s.x >= 0 and s.x or LEFT
-    local y = s.y >= 0 and s.y or math.floor(getCore():getScreenHeight() * TOP_SHARE)
+    local x, y = s.x, s.y
+    if x < 0 or y < 0 then x, y = self:defaultPlace() end
     x, y = Float.clampToScreen(self, x, y)
     self:setX(x)
     self:setY(y)

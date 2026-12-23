@@ -12,6 +12,10 @@ local ALL_PART_FLAGS = 0xFFFFFFFFFFF
 
 local function user(p) return p and tostring(p:getUsername() or "") or "" end
 
+function S.log(p, text)
+    print("[RVFBody] " .. user(p) .. ": " .. text)
+end
+
 function S.allPlayers()
     local out = {}
     if B.isSingle() then
@@ -501,12 +505,13 @@ local BLACKOUT_COOLDOWN_HOURS = 0.5
 local ORGANS_OF = { Torso_Upper = { "heart", "lungs" }, Torso_Lower = { "liver", "kidneys", "stomach" } }
 local lastHealth = {}
 
-function S.blackout(p, rec)
+function S.blackout(p, rec, cause)
     if not B.sandboxOn("Blackouts") then return false end
     local now = getGameTime():getWorldAgeHours()
     if (rec.blackoutAt or -1) + BLACKOUT_COOLDOWN_HOURS > now then return false end
     rec.blackoutAt = now
     local secs = B.sandbox("BlackoutSeconds", 60)
+    S.log(p, "blackout of " .. secs .. " s from " .. cause .. ", blood at " .. math.floor(B.bloodPct(rec) * 100) .. "%")
     if B.isSingle() then
         if B.Client and B.Client.blackout then B.Client.blackout(p, secs) end
     else
@@ -515,11 +520,12 @@ function S.blackout(p, rec)
     return true
 end
 
-function S.concuss(p, rec)
+function S.concuss(p, rec, cause)
     local hours = CONCUSSION_HOURS[1] + ZombRand(CONCUSSION_HOURS[2] - CONCUSSION_HOURS[1] + 1)
     local brain = rec.slots.brain
     if brain and brain.item == "RVFBody.NeuralRegulator" and B.isWorking(brain) then hours = hours / 2 end
     rec.concussion = math.max(rec.concussion or 0, getGameTime():getWorldAgeHours() + hours)
+    S.log(p, "concussion of " .. hours .. " h from " .. cause)
     S.tell(p, "UI_rvfbody_concussed", false)
 end
 
@@ -541,7 +547,7 @@ local function bloodMinute(p, rec, fx, st, bits)
     local pct = B.bloodPct(rec)
     if pct < 0.85 then addStat(st, bits, "ENDURANCE", -0.001 * rt) end
     if pct < 0.7 then addStat(st, bits, "FATIGUE", 0.001) end
-    if pct < 0.4 and ZombRand(100) < 25 or pct < 0.55 and ZombRand(100) < 5 then S.blackout(p, rec) end
+    if pct < 0.4 and ZombRand(100) < 25 or pct < 0.55 and ZombRand(100) < 5 then S.blackout(p, rec, "blood loss") end
     return b.ml ~= before
 end
 
@@ -555,9 +561,10 @@ local function hitMinute(p, rec)
         local h = part and part:getHealth() or 100
         local drop = (seen[name] or h) - h
         seen[name] = h
-        if drop >= HUGE_HIT and S.blackout(p, rec) then changed = true end
+        local cause = name .. " losing " .. math.floor(drop) .. " health"
+        if drop >= HUGE_HIT and S.blackout(p, rec, cause) then changed = true end
         if name == "Head" and drop >= HEAD_HIT and not (part:bitten() or part:scratched() or part:isCut()) then
-            S.concuss(p, rec)
+            S.concuss(p, rec, cause)
             changed = true
         elseif ORGANS_OF[name] and drop >= ORGAN_HIT and ZombRand(100) < ORGAN_HIT_CHANCE then
             local list = ORGANS_OF[name]
@@ -627,21 +634,47 @@ local function everyMinute()
         local ended = reverieTick(p, rec, st, bits)
         syncStats(p, bits)
         local changed, fx = S.refresh(p, rec)
-        if next(rec.slots) and bodyTick(p, rec, fx) then changed = true end
+        if not table.isempty(rec.slots) and bodyTick(p, rec, fx) then changed = true end
         if S.healthMinute(p, rec, fx) then changed = true end
         if changed or ended or rec.reverie then S.save(user(p), rec) end
     end
 end
 
-local CRASH_HIT = 10
-local CONCUSSING = { CARHITDAMAGE = true, CARCRASHDAMAGE = true, FALLDOWN = true }
+-- In a crash the game's damage is 3 for each m/s of speed lost: 25 is 19 mph, 45 is 34 mph.
+local MPH_PER_CRASH_DAMAGE = 0.746
+local CONCUSSION_MAX = 90
+local CONCUSSING = {
+    CARCRASHDAMAGE = { from = 25, base = 0 },
+    FALLDOWN = { from = 15, base = 0 },
+    CARHITDAMAGE = { from = 10, base = CONCUSSION_MAX },
+}
+local CONCUSSION_PER_POINT = 1.5
+local LOG_HIT_FROM = 10
+local CAR_HITS_OFF = 1
+
+function S.concussionChance(damageType, damage)
+    local rule = CONCUSSING[damageType]
+    if not rule or (damage or 0) < rule.from then return 0 end
+    if damageType == "CARHITDAMAGE" and SandboxVars.DamageToPlayerFromHitByACar == CAR_HITS_OFF then return 0 end
+    return math.min(CONCUSSION_MAX, rule.base + (damage - rule.from) * CONCUSSION_PER_POINT)
+end
+
+local function hitText(damageType, damage)
+    local text = damageType .. " " .. math.floor(damage)
+    if damageType ~= "CARCRASHDAMAGE" then return text end
+    return text .. " (" .. math.floor(damage * MPH_PER_CRASH_DAMAGE + 0.5) .. " mph lost)"
+end
 
 local function onPlayerGetDamage(character, damageType, damage)
     if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return end
-    if CONCUSSING[damageType] and (damage or 0) >= CRASH_HIT then
-        local rec = S.record(character)
-        S.concuss(character, rec)
-        S.save(user(character), rec)
+    if CONCUSSING[damageType] and (damage or 0) >= LOG_HIT_FROM then
+        local cause, chance = hitText(damageType, damage), S.concussionChance(damageType, damage)
+        S.log(character, cause .. ", concussion chance " .. math.floor(chance) .. "%")
+        if ZombRand(100) < chance then
+            local rec = S.record(character)
+            S.concuss(character, rec, cause)
+            S.save(user(character), rec)
+        end
     end
     if character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
     S.secondHeart(character, S.record(character))
@@ -1002,11 +1035,14 @@ function S.repair(p, slotId)
     return true
 end
 
-local function onZombieDead(zombie)
-    local md = B.corpseData(zombie)
-    if md and md[B.CORPSE_IMPLANT_KEY] then return end
-    local found = B.rollZombieImplant(zombie:getOutfitName(), B.sandbox("ZombieImplants", 1))
-    if found then zombie:getModData()[B.CORPSE_IMPLANT_KEY] = found end
+local function rollImplant(body)
+    local md = B.corpseData(body)
+    if md and (md[B.CORPSE_IMPLANT_KEY] or md[B.CORPSE_ROLLED_KEY]) then return end
+    local outfit = body:getOutfitName()
+    if not B.zombiePool(outfit) then return end
+    md = body:getModData()
+    md[B.CORPSE_ROLLED_KEY] = true
+    md[B.CORPSE_IMPLANT_KEY] = B.rollZombieImplant(outfit, B.sandbox("ZombieImplants", 1))
 end
 
 local function besideCorpse(character, corpse)
@@ -1016,6 +1052,7 @@ end
 
 function S.searchCorpse(character, corpse)
     if not besideCorpse(character, corpse) then return false end
+    rollImplant(corpse)
     local md = corpse:getModData()
     md[B.CORPSE_SEARCHED_KEY] = true
     local found = md[B.CORPSE_IMPLANT_KEY]
@@ -1231,10 +1268,19 @@ local function onClientCommand(module, command, p, args)
     end
 end
 
+local function logSettings()
+    local list = {}
+    for name, value in pairs(SandboxVars.RVFBody or {}) do table.insert(list, name .. "=" .. tostring(value)) end
+    table.sort(list)
+    print("[RVFBody] settings: " .. table.concat(list, " "))
+end
+
+Events.OnGameStart.Add(logSettings)
+Events.OnServerStarted.Add(logSettings)
 Events.OnClientCommand.Add(onClientCommand)
 Events.EveryOneMinute.Add(everyMinute)
 Events.EveryTenMinutes.Add(everyTenMinutes)
 Events.EveryHours.Add(everyHour)
 Events.OnPlayerGetDamage.Add(onPlayerGetDamage)
 Events.OnCharacterDeath.Add(S.markDead)
-Events.OnZombieDead.Add(onZombieDead)
+Events.OnZombieDead.Add(rollImplant)

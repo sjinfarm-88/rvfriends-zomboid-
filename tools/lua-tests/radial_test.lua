@@ -55,6 +55,7 @@ UIManager = { getSpeedControls = function() return { getCurrentGameSpeed = funct
 GameKeyboard = { isDoingTextEntry = function() return false end }
 local keysDown = {}
 function isKeyDown(k) return keysDown[k] == true end
+function getKeyName(k) return "key" .. k end
 local mouse = { x = 960, y = 540 }
 function getMouseX() return mouse.x end
 function getMouseY() return mouse.y end
@@ -176,6 +177,7 @@ ISVehicleMenu = {
         menu:setX(960 - menu:getWidth() / 2)
         menu:addSlice("Switch Seat", nil, function() ran[#ran + 1] = "seat" end)
         menu:addSlice("Start\nEngine", nil, function() ran[#ran + 1] = "start" end)
+        menu.sounds.undisplay = "UIVehicleMenuClose"
     end,
 }
 local vanillaRadial = { name = "vanilla radial" }
@@ -210,9 +212,14 @@ function ISUIElement:getMouseY() return mouse.y - self.y end
 function ISUIElement:getAbsoluteX() return self.x end
 function ISUIElement:getAbsoluteY() return self.y end
 function ISUIElement:drawRect() end
-function ISUIElement:drawText() G.count("text") end
-function ISUIElement:drawTextCentre() end
-function ISUIElement:drawTextureScaledAspect() G.count("icon") end
+local written, painted = {}, {}
+function ISUIElement:drawText(text) G.count("text"); written[#written + 1] = text end
+function ISUIElement:drawTextCentre(text) written[#written + 1] = text end
+function ISUIElement:drawTextureScaledAspect(tex, x, y, w, h, a, r, g, b)
+    G.count("icon")
+    painted[#painted + 1] = { tex = tex, r = r, g = g, b = b }
+end
+ISInventoryItem = { renderItemIcon = function(_, item) painted[#painted + 1] = { item = item } end }
 ISPanelJoypad = class("ISPanelJoypad", ISUIElement)
 function ISPanelJoypad.new(self, x, y, w, h)
     local o = setmetatable({ x = x, y = y, width = w, height = h }, self)
@@ -222,6 +229,8 @@ function ISPanelJoypad:update() end
 ISPanelJoypad.derive = ISUIElement.derive
 function ISUIElement:addChild(child) self.children = self.children or {}; table.insert(self.children, child) end
 function ISUIElement:getX() return self.x end
+function ISUIElement:setX(x) self.x = x end
+function ISUIElement:setY(y) self.y = y end
 function ISUIElement:getY() return self.y end
 function ISUIElement:getWidth() return self.width end
 function ISUIElement:getHeight() return self.height end
@@ -271,52 +280,58 @@ local R = RVFRadial
 
 G.same(R.options.key, 58, "the radial key is Caps Lock unless changed in Mod Options")
 
-local before = {}
-ViewpointInteract.actions = before
-ViewpointInteract.target = "theirs"
-local page = R.Gather.page(player, { viewpoint = true, object = door, square = square })
-local names = {}
-for _, e in ipairs(page.items) do names[#names + 1] = e.name end
-G.same(table.concat(names, " | "), "Close Door | Lock Door | IGUI_RVFRadial_Everything", "a door shows its own actions first, then everything")
-G.check(ViewpointInteract.actions == before and ViewpointInteract.target == "theirs", "Viewpoint's own interaction list is left as it was")
-G.same(page.items[2].enabled, false, "an action the game greys out stays greyed")
-local whole = page.items[3].children
-local wholeNames = {}
-for _, e in ipairs(whole) do wholeNames[#wholeNames + 1] = e.name .. (e.children and ">" or "") end
-G.same(table.concat(wholeNames, " | "), "Walk to | Close Door | Lock Door | Turn On Stove | Build>", "everything here holds the whole right-click menu with its submenus")
-G.check(not ui:getIsVisible(), "the game's own right-click menu is hidden again")
-
-R.Gather.run(page.items[1], page, player)
-G.same(ran[#ran], "door:door", "running Close Door calls the game's door action with the right door")
-G.check(ViewpointInteract.actions == before, "running through Viewpoint puts its list back")
-R.Gather.run(page.items[2], page, player)
-G.same(#ran, 1, "a greyed out action does nothing")
-R.Gather.run(whole[4], page, player)
-G.same(ran[#ran], "stove:stove", "an action from Everything here runs too")
-
-G.calls.debugMenu, G.calls.halo = nil, nil
-local iso = R.Gather.page(player, { viewpoint = false, object = nil, square = square })
-G.same(G.calls.debugMenu, nil, "the debug menu is not built for the radial")
-G.same(G.calls.halo, nil, "no halo text pops up while the menu is built")
-G.same(#iso.items, 5, "in isometric view the radial is the whole right-click menu")
-G.same(#built[#built], 3, "isometric view builds the menu for every object on the square")
-
-local car = { name = "Van", is = { BaseVehicle = true, IsoMovingObject = true } }
-function car:getCurrentSquare() return square end
-local carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
-G.same(carPage.items[1] and carPage.items[1].name, "Open Trunk", "a car shows the game's own outside vehicle menu")
-R.Gather.run(carPage.items[1], carPage, player)
-G.same(ran[#ran], "trunk:Van", "the vehicle slice acts on the car looked at")
-G.check(getPlayerRadialMenu() == vanillaRadial, "the game's radial menu is given back")
-
 local function namesOf(entries)
     local names = {}
-    for _, e in ipairs(entries or {}) do names[#names + 1] = e.name end
+    for _, e in ipairs(entries or {}) do names[#names + 1] = R.Learn.nameOf(e) .. (e.children and ">" or "") end
     return table.concat(names, " | ")
 end
 local function named(entries, name)
     for _, e in ipairs(entries or {}) do if e.name == name then return e end end
 end
+-- Every filled category with what it holds, in the order they stand on the ring.
+local function sorted(page)
+    local out = {}
+    for _, category in ipairs(R.Topics.categories) do
+        if #page.shown[category.id] > 0 then out[#out + 1] = category.id .. ": " .. namesOf(page.shown[category.id]) end
+    end
+    return table.concat(out, "; ")
+end
+local function opens(page) return page.context .. ": " .. namesOf(page.shown[page.context]) end
+
+local before = {}
+ViewpointInteract.actions = before
+ViewpointInteract.target = "theirs"
+local page = R.Gather.page(player, { viewpoint = true, object = door, square = square })
+G.same(opens(page), "doors: Close Door | Lock Door | Walk to", "a door opens Doors, move, with its own actions first")
+G.same(sorted(page), "cook: Turn On Stove; build: Wooden Wall; doors: Close Door | Lock Door | Walk to; more: IGUI_RVFRadial_Everything>", "the rest of the right-click menu is sorted by what it is about")
+G.check(ViewpointInteract.actions == before and ViewpointInteract.target == "theirs", "Viewpoint's own interaction list is left as it was")
+G.same(page.shown.doors[2].enabled, false, "an action the game greys out stays greyed")
+local whole = named(page.shown.more, "IGUI_RVFRadial_Everything").children
+G.same(#whole, 5, "the right-click menu itself is kept whole under More")
+G.check(not ui:getIsVisible(), "the game's own right-click menu is hidden again")
+
+R.Gather.run(page.shown.doors[1], page, player)
+G.same(ran[#ran], "door:door", "running Close Door calls the game's door action with the right door")
+G.check(ViewpointInteract.actions == before, "running through Viewpoint puts its list back")
+R.Gather.run(page.shown.doors[2], page, player)
+G.same(#ran, 1, "a greyed out action does nothing")
+R.Gather.run(whole[4], page, player)
+G.same(ran[#ran], "stove:stove", "an action from the whole menu runs too")
+
+G.calls.debugMenu, G.calls.halo = nil, nil
+local iso = R.Gather.page(player, { viewpoint = false, object = nil, square = square })
+G.same(G.calls.debugMenu, nil, "the debug menu is not built for the radial")
+G.same(G.calls.halo, nil, "no halo text pops up while the menu is built")
+G.same(sorted(iso), sorted(page):gsub("Close Door | Lock Door | Walk to", "Walk to | Close Door | Lock Door"), "in isometric view the same actions are sorted the same way")
+G.same(#built[#built], 3, "isometric view builds the menu for every object on the square")
+
+local car = { name = "Van", is = { BaseVehicle = true, IsoMovingObject = true } }
+function car:getCurrentSquare() return square end
+local carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
+G.same(carPage.shown[carPage.context][1].name, "Open Trunk", "a car shows the game's own outside vehicle menu")
+R.Gather.run(carPage.shown[carPage.context][1], carPage, player)
+G.same(ran[#ran], "trunk:Van", "the vehicle slice acts on the car looked at")
+G.check(getPlayerRadialMenu() == vanillaRadial, "the game's radial menu is given back")
 
 local filledFor, mouseCar = {}, nil
 function ISVehicleMenu.FillMenuOutsideVehicle(num, context, vehicle)
@@ -338,8 +353,8 @@ function W.createMenu(...)
 end
 
 carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
-G.same(namesOf(carPage.items), "Open Trunk | IGUI_RVFRadial_Everything", "a vehicle also lists everything the right-click menu has")
-G.check(named(carPage.items[2].children, "Refuel Van"), "the game's own vehicle options are in it when the mouse is not over the vehicle")
+G.check(named(carPage.shown.build, "Refuel Van"), "a vehicle also gets the right-click menu, sorted")
+G.check(named(carPage.whole, "Refuel Van"), "the game's own vehicle options are in it when the mouse is not over the vehicle")
 mouseCar = { name = "Other car" }
 carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
 G.same(filledFor[#filledFor], "Van", "the options are for the vehicle looked at, not the one under the mouse")
@@ -351,14 +366,15 @@ coachNear = true
 local coach = { name = "Tour coach", is = { BaseVehicle = true, IsoMovingObject = true } }
 function coach:getSquare() return square end
 local coachPage = R.Gather.page(player, { viewpoint = false, object = coach })
-G.same(namesOf(coachPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "what a mod lists under the vehicle's own name comes first on the radial")
-R.Gather.run(named(coachPage.items, "Open the door"), coachPage, player)
+G.same(opens(coachPage), "doors: Open Trunk | Step aboard | Open the door | Walk to | Close Door | Lock Door", "what a mod lists under the vehicle's own name is sorted one by one")
+G.same(namesOf(coachPage.shown.build), "Remodel: Galley: Oak | Wooden Wall | Refuel Tour coach", "in its category too")
+R.Gather.run(named(coachPage.shown.doors, "Open the door"), coachPage, player)
 G.same(ran[#ran], "open:Tour coach", "the coach's door opens from the radial")
 G.same(#R.Learn.search(coachPage, "open the door"), 1, "search finds the coach's door once")
 G.same(#R.Learn.search(coachPage, "open trunk"), 1, "search finds the vehicle radial's own slices")
 G.same(#R.Learn.search(coachPage, "galley"), 1, "search looks inside the coach's groups")
 carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
-G.same(carPage.items[1].name, "Open Trunk", "another vehicle near the coach keeps its own actions first")
+G.same(carPage.shown.doors[1].name, "Open Trunk", "another vehicle near the coach keeps its own actions first")
 
 ISInventoryBuildMenu = { onTakeThing = function() end }
 local harvestVehicle = ViewpointInteract.harvestVehicle
@@ -374,34 +390,48 @@ local function aimedAt(title, names, first)
     return R.Gather.page(player, { viewpoint = true, object = coach, square = square })
 end
 local doorPage = aimedAt("Entry door", { "Open the door [EC_Locked]", "Knock", "Knock" }, 1)
-G.same(namesOf(doorPage.items), "Open the door [EC_Locked] | Knock | Knock | Step aboard | Remodel | IGUI_RVFRadial_Everything", "aiming at one thing of a vehicle, its own actions come first and none shows twice")
+G.same(opens(doorPage), "doors: Open the door [EC_Locked] | Knock | Step aboard | Walk to | Close Door | Lock Door", "aiming at one thing of a vehicle, its own actions come first and none shows twice")
 G.same(doorPage.title, "Entry door", "the page is named after that thing")
 G.same(#R.Learn.search(doorPage, "open the door"), 1, "search lists an action both offer once")
-local everythingHere = named(doorPage.items, "IGUI_RVFRadial_Everything").children
-G.check(named(named(everythingHere, "Tour coach").children, "Open the door"), "Everything here stays the whole menu")
+local everythingHere = named(doorPage.shown.more, "IGUI_RVFRadial_Everything").children
+G.check(named(named(everythingHere, "Tour coach").children, "Open the door"), "the right-click menu under More stays whole")
 local bodyPage = aimedAt("Tour coach", { "Get in", "Mechanics", "Step aboard" }, 1)
-G.same(namesOf(bodyPage.items), "Get in | Step aboard | Open the door | Remodel | Mechanics | IGUI_RVFRadial_Everything", "aiming at the vehicle itself, its usual action leads, then the mod's own, then the rest")
+G.same(opens(bodyPage), "doors: Get in | Step aboard | Open the door | Walk to | Close Door | Lock Door", "aiming at the vehicle itself, its usual action leads")
+G.same(namesOf(bodyPage.shown.build), "Mechanics | Remodel: Galley: Oak | Wooden Wall | Refuel Tour coach", "and the others sit in their categories")
 G.same(#R.Learn.search(bodyPage, "step aboard"), 1, "search lists that one once too")
 local drawerPage = aimedAt("Drawers", {})
-G.same(namesOf(drawerPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "a thing with nothing to do keeps the vehicle's page")
+G.same(opens(drawerPage), opens(coachPage), "a thing with nothing to do keeps the vehicle's page")
 ViewpointInteract.harvestVehicle = harvestVehicle
+
+local harvest = ViewpointInteract.harvest
+local function housePage(title, actions)
+    function ViewpointInteract.harvest()
+        for _, a in ipairs(actions) do a.fn, a.args, a.n, a.enabled = function() end, {}, 0, true end
+        ViewpointInteract.actions = actions
+        return { title = title }
+    end
+    return R.Gather.page(player, { viewpoint = true, object = stove, square = square })
+end
+local houseDoor = housePage("Check Status", { { name = "Door: Open Door", group = "Door", first = true }, { name = "Check Door", group = "Check Status" } })
+G.same(houseDoor.title, "Door", "a door is titled by the game's own submenu, not by another mod's that comes first")
+G.same(opens(houseDoor), "doors: Open Door | Check Door | Walk to | Close Door | Lock Door", "and its name is not repeated in front of its actions")
+G.same(housePage("Fence", { { name = "Check", group = "Fence" } }).title, "Fence", "without an action of the game's, Viewpoint's title stays")
+ViewpointInteract.harvest = harvest
 
 function TRVEngine_rideVehicle() return coach end
 local floorPage = R.Gather.page(player, { viewpoint = true, square = square, ground = true })
-G.same(floorPage.items[1].name, "Step aboard", "standing in the coach, looking at the floor offers the coach's actions first")
+G.same(floorPage.context, "doors", "standing in the coach, looking at the floor opens the category of its nearest action")
 G.same(floorPage.title, "Tour coach", "that page is named after the coach")
-G.same(floorPage.items[#floorPage.items].name, "IGUI_RVFRadial_Everything", "and still ends with everything else")
-G.check(not floorPage.raw, "the coach's actions can be flicked to")
 local ovenPage = R.Gather.page(player, { viewpoint = true, object = stove, square = square })
-G.same(ovenPage.items[1].name, "Turn On Stove", "in the coach, a thing looked at keeps its own actions first")
-G.check(named(ovenPage.items, "Open the door"), "with the coach's actions after them")
+G.same(opens(ovenPage), "cook: Turn On Stove", "in the coach, a thing looked at opens its own category")
+G.check(named(ovenPage.shown.doors, "Open the door"), "with the coach's actions in theirs")
 local rawPage = R.Gather.page(player, { viewpoint = false, square = square })
-G.same(namesOf(rawPage.items), "Step aboard | Open the door | Remodel | IGUI_RVFRadial_Everything", "the plain right-click menu folds away behind the coach's actions")
+G.same(rawPage.context, "doors", "with the free cursor too")
 TRVEngine_rideVehicle = nil
 
 function W.createMenu() return nil end
 carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
-G.same(namesOf(carPage.items), "Open Trunk", "with no menu from the game the vehicle radial still shows")
+G.same(sorted(carPage), "doors: Open Trunk", "with no menu from the game the vehicle radial still shows")
 G.same(#R.Learn.search(carPage, "trunk"), 1, "and can still be searched")
 W.createMenu, coachNear = plainMenu, false
 
@@ -413,105 +443,213 @@ function getPlayerRadialMenu() return vanillaRadial end
 dofile("mods/Vehicles/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 player.getVehicle = function() return wiperCar end
 local seated = R.Gather.page(player, { seated = true })
-local seatedNames = {}
-for _, e in ipairs(seated.items) do seatedNames[#seatedNames + 1] = e.name end
-G.same(table.concat(seatedNames, " | "), "Switch Seat | Start Engine | Wipers: Auto | Wash windshield", "seated, the radial holds the in-car menu with the wiper slices our wiper mod adds")
+G.same(sorted(seated), "build: Wipers: Auto | Wash windshield; more: Switch Seat | Start Engine", "seated, the radial holds the in-car menu with the wiper slices our wiper mod adds")
+local showSeated = ISVehicleMenu.showRadialMenu
+ISVehicleMenu.showRadialMenu = function(p)
+    showSeated(p)
+    local menu = getPlayerRadialMenu(0)
+    G.same(menu.tankData, nil, "data a mod keeps on the menu is nil until the mod sets it")
+    menu:setSliceText(1, "Change Seat")
+    for _, slice in ipairs(menu.slices) do
+        if slice.text == "Start\nEngine" then slice.command[1] = function(who) ran[#ran + 1] = "start:" .. tostring(who) end end
+    end
+    menu:addSlice("Empty Tank", nil, function(who, amount, part) ran[#ran + 1] = who .. ":" .. tostring(amount) .. ":" .. part end, "me", nil, "tank")
+end
+seated = R.Gather.page(player, { seated = true })
+G.same(sorted(seated), "build: Wipers: Auto | Wash windshield; more: Change Seat | Start Engine | Empty Tank", "seated, slices other mods add and rename after the game's menu are there")
+R.Gather.run(named(seated.shown.more, "Empty Tank"), seated, player)
+G.same(ran[#ran], "me:nil:tank", "a mod's slice runs with all its arguments, empty ones too")
+ISVehicleMenu.showRadialMenu = showSeated
 player.getVehicle = function() return nil end
 
 R.addProvider({ id = "test", collect = function(target, p, add) add({ name = "Body", run = function() ran[#ran + 1] = "body" end }) end })
 local withProvider = R.Gather.page(player, { viewpoint = true, object = door, square = square })
-G.same(withProvider.items[1].name, "Body", "other RVF mods can add their own slices first")
+G.check(named(withProvider.shown.doors, "Body"), "other RVF mods can add their own actions to the thing looked at")
 G.same(#R.Learn.search(withProvider, "body"), 1, "search finds the slices other RVF mods add")
 R.addProvider({ id = "test", collect = function(target, p, add)
     add({ name = "First", run = function() end })
     add({ name = "Second", run = function() end })
 end })
 local ordered = R.Gather.page(player, { viewpoint = true, object = door, square = square })
-G.same(ordered.items[1].name .. " | " .. ordered.items[2].name, "First | Second", "slices from other RVF mods keep the order they were added in")
+G.same(opens(ordered), "doors: Close Door | Lock Door | First | Second | Walk to", "slices from other RVF mods keep the order they were added in")
 R.providers = {}
 
 IsoObjectPicker = { Instance = {} }
 VFA_VpView, VFA_VpMouse = true, false
 ViewpointUI = { Interaction = { Target = { get = function() return { kind = 2, object = door, square = square } end } } }
+local function frames(radial, ms, x, y, frame)
+    mouse.x, mouse.y = x, y
+    for _ = 1, math.floor(ms / (frame or 20)) do
+        clock = clock + (frame or 20)
+        G.fire("OnTick")
+        if R.current ~= radial then return end
+        radial:render()
+    end
+end
 keysDown[58] = true
 clock = 5000
 G.fire("OnKeyStartPressed", 58)
 local menu = R.current
+mouse.x, mouse.y = 960, 540
+frames(menu, 60, 960, 540)
 G.check(menu ~= nil and menu.inUI, "holding the key opens the radial")
 G.check(getmetatable(getmetatable(menu)).Type == "ISRadialMenu", "Viewpoint sees it as a radial menu, so it frees the cursor")
 G.same(menu.cx, 960, "in first person it opens at the middle of the screen")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
-G.same(menu.hot, 1, "flicking up picks the first slice")
-mouse.x, mouse.y = 960 + 200, 540
-menu:render()
-G.same(menu.hot, 2, "flicking right picks the next slice clockwise")
-mouse.x, mouse.y = 965, 545
-menu:render()
-G.same(menu.hot, nil, "the middle picks nothing")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
+-- The screen is 1080 high, so a design pixel is 1.2 of its pixels at the usual size.
+local function at(degrees, radius)
+    return 960 + radius * 1.2 * math.sin(math.rad(degrees)), 540 - radius * 1.2 * math.cos(math.rad(degrees))
+end
+local RING, ARC = 140, 270
+local DOORS = 6 * 45
+G.same(menu.category, "doors", "a door looked at has its category open from the start")
+menu:follow()
+G.check(menu.hot == nil and menu:inCentre(), "the middle picks nothing")
+frames(menu, 340, at(DOORS, ARC))
+G.same(menu.hot and menu.hot.name, "Close Door", "straight out in that direction is its first action")
+frames(menu, 40, at(DOORS + 34, ARC))
+G.same(menu.hot and menu.hot.name, "Lock Door", "the second lies beside it, clockwise")
+frames(menu, 40, at(DOORS - 34, ARC))
+G.same(menu.hot and menu.hot.name, "Walk to", "the third on the other side")
+frames(menu, 40, at(DOORS, ARC))
 keysDown[58] = false
-clock = 5400
-menu:update()
-G.same(ran[#ran], "door:door", "letting go of the key runs the slice under the flick")
+clock = clock + 20
+G.fire("OnTick")
+G.same(ran[#ran], "door:door", "letting go of the key runs the action pointed at")
 G.check(R.current == nil, "and closes the radial")
 
+local function pressFor(ms, frame, x, y, thenX, thenY)
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = x, y
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, x, y, 20)
+    frames(radial, ms - 60, thenX or x, thenY or y, frame)
+    keysDown[58] = false
+    clock = clock + frame
+    G.fire("OnTick")
+    local open = R.current == radial
+    R.close()
+    return open
+end
+local ranOnes = #ran
+G.check(pressFor(400, 20, 960, 540), "a long press without pointing at anything leaves the radial open for a click")
+G.check(pressFor(400, 20, 960, 540, 975, 550), "so does a long press while the mouse trembles in the centre")
+local closeX, closeY = at(DOORS, ARC)
+G.check(pressFor(400, 20, closeX, closeY) and #ran == ranOnes, "a pointer that already rested on an action when the menu opened runs nothing")
+G.check(pressFor(360, 150, 960, 540, closeX, closeY) and #ran == ranOnes, "two slow frames do not turn a quick tap into a hold")
+G.check(not pressFor(400, 20, 960, 540, closeX, closeY) and #ran == ranOnes + 1, "a hold with a flick still runs the action")
+G.check(not pressFor(400, 20, closeX, closeY, closeX + 5, closeY + 40) and #ran == ranOnes + 2, "and so does pointing from where the pointer rested")
+do
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = 960, 540
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, 960, 540)
+    frames(radial, 200, closeX, closeY)
+    frames(radial, 100, 960, 540)
+    keysDown[58] = false
+    G.fire("OnTick")
+    G.check(R.current == nil and #ran == ranOnes + 2, "flicking out and back to the centre cancels")
+end
+
 keysDown[58] = true
-clock = 6000
+clock = 16000
 G.fire("OnKeyStartPressed", 58)
 menu = R.current
 keysDown[58] = false
-clock = 6100
-menu:update()
+clock = 16100
+G.fire("OnTick")
 G.check(R.current == menu and menu.clickMode, "a quick tap keeps it open for clicking")
-mouse.x, mouse.y = 960 - 30, 540 - 200
-menu:render()
-mouse.x, mouse.y = 960, 540 + 120
-menu:render()
-G.same(menu.hot, 3, "straight down is Everything here, the third slice")
-menu:onMouseDown()
-G.same(#menu.stack, 2, "clicking Everything here opens its ring")
-menu:onRightMouseDown()
-G.same(#menu.stack, 1, "right click goes back")
-menu:onRightMouseDown()
-G.check(R.current == nil, "right click at the first ring closes it")
 
-local many = {}
-for i = 1, 20 do many[i] = { name = "A" .. i, enabled = true, fn = function() end, args = {}, n = 0 } end
-R.show(player, { title = "Lots", items = many, target = { viewpoint = false } }, 960, 540, nil)
-menu = R.current
-local ring = menu:ring()
-G.same(#ring, 8, "a long menu shows 7 slices and a More slice, eight in all")
-G.same(ring[8].more, true, "the last slice is More")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
-G.same(menu.hot, 1, "the first slice is straight up")
-mouse.x, mouse.y = 960 + 200, 540
-menu:render()
-G.same(menu.hot, 2, "the second is straight right")
-mouse.x, mouse.y = 960, 540 + 200
-menu:render()
-G.same(menu.hot, 3, "the third is straight down")
-mouse.x, mouse.y = 960 - 200, 540
-menu:render()
-G.same(menu.hot, 4, "the fourth is straight left")
-mouse.x, mouse.y = 960 + 140, 540 - 140
-menu:render()
-G.same(menu.hot, 5, "the fifth sits between up and right")
-mouse.x, mouse.y = 960 - 140, 540 - 140
-menu:render()
-G.same(menu.hot, 8, "More sits up-left")
-menu:activate(8)
-G.same(menu:ring()[1].name, "A8", "More turns to the next slices")
+do
+    local COOK, WATER, BUILD, MORE = 2 * 45, 45, 4 * 45, 7 * 45
+    frames(menu, 20, at(COOK, RING))
+    G.same(menu.category, "doors", "crossing a category does not open it yet")
+    frames(menu, 100, at(COOK, RING))
+    G.same(menu.category, "cook", "resting on it does")
+    G.same(menu:arc()[1].name, "Turn On Stove", "and its actions fan out")
+    frames(menu, 100, at(WATER, RING))
+    G.same(menu.category, "cook", "an empty category does not open")
+    for radius = 90, 190, 4 do
+        mouse.x, mouse.y = at(BUILD, radius)
+        clock = clock + 5
+        menu:render()
+    end
+    G.same(menu.category, "cook", "moving straight out over a category keeps the open one")
+    frames(menu, 100, at(BUILD, ARC))
+    G.same(menu.category, "build", "unless nothing lies there to pick: then the category in that direction opens")
+    frames(menu, 100, at(DOORS, RING))
+    frames(menu, 60, at(DOORS + 34, ARC))
+    G.same(menu.hot and menu.hot.name, "Lock Door", "an action over the next category's direction is picked,")
+    frames(menu, 400, at(MORE, ARC))
+    G.same(menu.category, "doors", "and moving on past the last action does not swap the arc")
+    frames(menu, 100, at(MORE, RING))
+    G.same(menu.category, "more", "going back to the ring does")
+    frames(menu, 20, at(MORE, ARC))
+    menu:onMouseDown()
+    G.same(#menu.path, 1, "clicking a folder opens it in the same place")
+    G.same(#menu:arc(), 5, "with what it holds")
+    menu:onRightMouseDown()
+    G.same(#menu.path, 0, "right click goes back")
+    menu:onRightMouseDown()
+    G.check(R.current == nil, "right click with no folder open closes it")
+
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = 960, 540
+    G.fire("OnKeyStartPressed", 58)
+    menu = R.current
+    frames(menu, 60, 960, 540)
+    frames(menu, 300, at(COOK, RING))
+    keysDown[58] = false
+    G.fire("OnTick")
+    G.check(R.current == menu and menu.category == "cook" and menu.clickMode, "letting go over a category leaves it open for a click")
+    R.close()
+end
+
+-- A page as Gather makes it, with these entries in one category.
+local function madePage(title, entries, category)
+    local page = { title = title, kind = title, aimed = entries, context = category or "more", target = { viewpoint = false } }
+    R.Sort.page(page)
+    return R.Learn.arrange(page)
+end
+local function numbered(letter, count)
+    local out = {}
+    for i = 1, count do out[i] = { name = letter .. i, enabled = true, run = function() ran[#ran + 1] = letter .. i end } end
+    return out
+end
+
+menu = R.show(player, madePage("Lots", numbered("A", 25), "ground"), 960, 540, nil)
+local arc = menu:arc()
+G.same(#arc, 10, "a long category shows 9 actions and More, ten in all")
+G.same(arc[10].more, true, "the last one is More")
+for i, entry in ipairs(arc) do
+    local angle = menu:arcAngle(i, #arc)
+    mouse.x, mouse.y = at(math.deg(angle), ARC)
+    menu:render()
+    if menu.hot ~= entry then G.same(menu.hot and menu.hot.name, entry.name, "each action is picked where it is drawn") end
+end
+menu:onMouseDown()
+G.same(menu:arc()[1].name, "A10", "More turns to the next actions")
 hotbar.radialWasVisible = false
-G.fire("OnKeyPressed", Keyboard.KEY_1 + 8)
-G.same(menu:ring()[1].name, "A15", "the 9 key turns the ring too")
+G.fire("OnKeyPressed", Keyboard.KEY_0)
+G.same(namesOf(menu:arc()), "A19 | A20 | A21 | A22 | A23 | A24 | A25 | IGUI_RVFRadial_More:18", "the 0 key turns it too, and the last page holds only what is left")
 G.same(hotbar.radialWasVisible, true, "and the hotbar ignores that number key")
+menu:nextPage(1)
+G.same(menu:arc()[1].name, "A1", "More after the last page goes back to the first")
+menu:nextPage(-1)
+G.same(menu:arc()[1].name, "A19", "wheeling back from the first page goes to the last")
+hotbar.radialWasVisible = false
 menu:update()
 G.same(hotbar.radialWasVisible, true, "while the radial is open the hotbar keys stay off")
+clock = clock + 200
 G.fire("OnKeyPressed", Keyboard.KEY_1 + 1)
-G.check(R.current == nil, "number 2 picks the second slice and closes the radial")
+G.check(R.current == nil and ran[#ran] == "A20", "number 2 picks the second action and closes the radial")
+menu = R.show(player, madePage("Lots", numbered("A", 25), "ground"), 960, 540, nil)
+G.fire("OnKeyPressed", Keyboard.KEY_1 + 8)
+G.same(ran[#ran], "A9", "and number 9 the ninth")
 R.close()
 
 local learnPage = R.Gather.page(player, { viewpoint = true, object = door, square = square })
@@ -519,51 +657,60 @@ G.same(learnPage.kind, learnPage.title, "what is learned is kept per kind of thi
 local kind = learnPage.kind
 local wallFlat = nil
 for _, e in ipairs(learnPage.flat) do if e.name == "Wooden Wall" then wallFlat = e end end
-G.same(wallFlat and wallFlat.path, "Build", "every action in the whole menu is listed with where it sits")
-for i = 1, 3 do R.Learn.used(kind, "Turn On Stove") end
+G.same(wallFlat and wallFlat.path, "IGUI_RVFRadial_Category_build", "every action in the whole menu is listed with where it sits")
+for i = 1, 3 do R.Learn.used(kind, "Wooden Wall") end
 local learned = R.Gather.page(player, { viewpoint = true, object = door, square = square })
-local learnedNames = {}
-for _, e in ipairs(learned.items) do learnedNames[#learnedNames + 1] = e.name end
-G.same(table.concat(learnedNames, " | "), "Close Door | Lock Door | Turn On Stove | IGUI_RVFRadial_Everything",
-    "an action picked three times from Everything here fills a free slot, and nothing already there moves")
+G.same(sorted(learned), sorted(learnPage), "picking an action often moves nothing that is already in the open")
 R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
-G.same(R.Learn.count(kind, "Turn On Stove"), 3, "what was learned is saved to a file and read back")
+G.same(R.Learn.count(kind, "Wooden Wall"), 3, "what was learned is saved to a file and read back")
+do
+    local folder = { name = "Tools", enabled = true, children = numbered("T", 5) }
+    for i = 1, 3 do R.Learn.used("Shed", "T4") end
+    G.same(namesOf(madePage("Shed", { { name = "Look", enabled = true, run = function() end }, folder }, "build").shown.build), "T4 | Look | Tools>",
+        "an action picked three times from a folder comes out of it")
+end
 
-R.show(player, learned, 960, 540, nil)
-menu = R.current
-mouse.x, mouse.y = 960 + 200, 540
-menu:render()
+local function pointAt(name)
+    for i, entry in ipairs(menu:arc()) do
+        if entry.name == name then
+            local angle = menu:arcAngle(i, #menu:arc())
+            mouse.x, mouse.y = at(math.deg(angle), ARC)
+        end
+    end
+    menu:render()
+    G.same(menu.hot and menu.hot.name, name, "pointing at " .. name)
+end
+menu = R.show(player, learned, 960, 540, nil)
+pointAt("Lock Door")
 shiftDown = true
 menu:onMouseDown()
 shiftDown = false
 G.same(R.current, menu, "shift+click pins instead of acting")
-G.same(menu:ring()[1].name, "Lock Door", "a pinned action goes first")
-G.same(menu.toastText, "IGUI_RVFRadial_Pinned", "and the radial says so")
-mouse.x, mouse.y = 960 + 200, 540
-menu:render()
+G.same(namesOf(menu:arc()), "Lock Door | Close Door | Walk to", "a pinned action goes first")
+G.same(menu.toastText, "IGUI_RVFRadial_Pinned", "and the menu says so")
+pointAt("Close Door")
 shiftDown = true
 menu:onRightMouseDown()
-shiftDown = false
-local afterHide = {}
-for _, e in ipairs(menu:ring()) do afterHide[#afterHide + 1] = e.name end
-G.same(table.concat(afterHide, " | "), "Lock Door | Turn On Stove | IGUI_RVFRadial_Everything | IGUI_RVFRadial_Hidden:1",
-    "shift+right click hides an action and a Hidden slice keeps it")
-menu:activate(4)
-G.same(menu:ring()[1].name, "Close Door", "the Hidden slice lists it")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
-shiftDown = true
+G.same(namesOf(menu:arc()), "Lock Door | Walk to", "shift+right click hides an action")
+menu:openCategory("more")
+G.same(namesOf(menu:arc()), "IGUI_RVFRadial_Everything> | IGUI_RVFRadial_Hidden:1>", "and a Hidden folder under More keeps it")
+menu:activate(menu:arc()[2])
+pointAt("Close Door")
 menu:onRightMouseDown()
 shiftDown = false
 G.same(menu.toastText, "IGUI_RVFRadial_Shown", "shift+right click there shows it again")
-G.same(#menu.stack, 1, "and goes back to the first ring")
+G.check(#menu.path == 0 and namesOf(menu.root.shown.doors) == "Lock Door | Close Door | Walk to", "in its place")
 
 menu.searchBox:type("wall")
-G.same(#menu.stack, 2, "typing in the search box opens a ring of matches")
-G.same(menu:ring()[1] and menu:ring()[1].name, "Wooden Wall", "found in a submenu of Everything here")
+G.same(namesOf(menu:arc()), "Wooden Wall", "typing in the search box shows the matches of every category")
+mouse.x, mouse.y = 960, 540 - ARC * 1.2
+menu:render()
+G.same(menu.hot and menu.hot.name, "Wooden Wall", "straight up")
+frames(menu, 300, at(2 * 45, RING))
+G.check(menu.found, "crossing a category does not end the search")
 menu.searchBox:onCommandEntered()
 G.same(ran[#ran], "wall", "Enter runs the first match")
-G.check(R.current == nil, "and closes the radial")
+G.check(R.current == nil, "and closes the menu")
 R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
 files = {}
 G.check(R.Gather.iconFor({ fn = W.onLockDoor, args = {}, n = 0 }) ~= nil or not REAL, "an action with no icon gets Viewpoint's icon for it")
@@ -571,9 +718,10 @@ G.check(R.Gather.iconFor({ fn = W.onLockDoor, args = {}, n = 0 }) ~= nil or not 
 R.show(player, R.Gather.page(player, { viewpoint = true, object = door, square = square }), 960, 540, nil)
 menu = R.current
 menu.searchBox:type("zzz")
-G.same(#menu:ring(), 0, "a search with no match shows an empty ring")
+menu:render()
+G.same(#menu:arc(), 0, "a search with no match shows no actions")
 menu.searchBox:type("")
-G.same(#menu.stack, 1, "clearing the search goes back")
+G.same(menu:arc()[1].name, "Close Door", "clearing the search goes back")
 player.px = 13
 menu:update()
 G.check(R.current == nil, "walking away closes the radial")
@@ -608,7 +756,7 @@ steerMenu:update()
 G.same(wrapped, 0, "Viewpoint Interface's radial wrapper never sees our menu (it would call a Java slice test we don't have)")
 local last = steered[#steered]
 G.check(last and last[1] == true and last[2] == steerMenu.cx and last[3] == steerMenu.cy, "we steer Interface's mouse pointer round our own ring centre")
-G.check(last[5] > steerMenu.outer and last[5] < 960, "and only as far out as our labels and search box reach")
+G.check(last[5] > 338 * steerMenu.scale and last[5] < 540, "and only as far out as our arc and search box reach")
 R.close()
 G.check(steered[#steered][1] == false, "closing hands the mouse back")
 ISRadialMenu.addToUIManager = addBefore
@@ -650,7 +798,7 @@ VFA_VpMouse = false
 clock = 12000
 G.fire("OnRightMouseDown", 960, 540)
 G.check(R.current ~= nil, "with the crosshair and no gun in hand, right click opens the radial on what you look at")
-G.same(R.current.holdKey, 10001, "holding right click and letting go picks the slice under the flick")
+G.same(R.current.holdKey, 10001, "holding right click and letting go picks the action pointed at")
 R.current:update()
 G.check(R.current ~= nil, "it stays open while right click is held")
 R.close()
@@ -680,7 +828,7 @@ G.check(not qcMenu:isKeyConsumed(17), "walking keys still reach the game")
 qcMenu:onKeyPress(58)
 G.same(R.current, qcMenu, "the key press that opened it does not close it")
 keysDown[58] = false
-qcMenu:update()
+G.fire("OnTick")
 qcMenu:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.check(R.current == nil, "Esc closes it on release")
 G.fire("OnKeyStartPressed", 58)
@@ -700,32 +848,17 @@ luautils.walk = function(p, sq) walked = sq end
 local far = setmetatable({}, { __index = square })
 ui:hideAndChildren()
 local ground = R.Gather.page(player, { viewpoint = true, square = far, ground = true })
-local groundNames = {}
-for _, e in ipairs(ground.items) do groundNames[#groundNames + 1] = e.name end
 G.same(ground.title, "IGUI_RVFRadial_Ground", "bare ground is titled Ground, not Gardening")
-G.same(table.concat(groundNames, " | "), "ContextMenu_Walk_to | ContextMenu_SitGround | IGUI_RVFRadial_SearchOn | IGUI_RVFRadial_Everything",
-    "it holds a few real actions and the rest under Everything here")
-R.Gather.run(ground.items[1], ground, player)
+G.same(sorted(ground), "rest: ContextMenu_SitGround; cook: Turn On Stove; build: Wooden Wall; ground: IGUI_RVFRadial_SearchOn; doors: Walk to | Close Door | Lock Door | ContextMenu_Walk_to; more: IGUI_RVFRadial_Everything>",
+    "sitting, searching and walking are always there, each in its category")
+G.same(ground.context, "ground", "and the ground opens Ground")
+R.Gather.run(named(ground.shown.doors, "ContextMenu_Walk_to"), ground, player)
 G.same(walked, far, "Walk to walks there")
-R.Gather.run(ground.items[2], ground, player)
+R.Gather.run(ground.shown.rest[1], ground, player)
 G.check(queued[1] and queued[1].sit == player, "Sit on ground queues the game's own sit action")
-R.Gather.run(ground.items[3], ground, player)
+R.Gather.run(ground.shown.ground[1], ground, player)
 G.check(searching, "Search for items turns on the game's search mode")
 ViewpointGround, ISSearchManager = oldGround, oldPick
-
-local rawPage = { title = "Raw", items = {}, kind = "Raw", raw = true }
-for i = 1, 3 do rawPage.items[i] = { name = "R" .. i, enabled = true, run = function() ran[#ran + 1] = "raw" end } end
-local ranBefore = #ran
-clock = clock + 1000
-keysDown[58] = true
-local rawMenu = R.show(player, rawPage, 960, 540, 58)
-mouse.x, mouse.y = 960, 540 - 200
-rawMenu:render()
-clock = clock + 400
-keysDown[58] = false
-rawMenu:update()
-G.check(R.current == rawMenu and #ran == ranBefore, "letting go over a raw game menu picks nothing; it stays open for a click")
-R.close()
 
 R.Learn.used("Forget", "Thing")
 R.Learn.toggle("Forget", "Thing", "pin")
@@ -733,18 +866,9 @@ R.Learn.reset()
 R.Learn.loaded, R.Learn.counts, R.Learn.marks = false, {}, {}
 G.check(R.Learn.count("Forget", "Thing") == 0 and R.Learn.mark("Forget", "Thing") == nil, "Forget in Mod Options clears picks, pins and hides, also in the saved file")
 
-local tenPage = { title = "Ten", items = {}, kind = "Ten" }
-for i = 1, 10 do tenPage.items[i] = { name = "T" .. i, enabled = true, run = function() end } end
-local tenMenu = R.show(player, tenPage, 960, 540, nil)
-tenMenu:nextPage(1)
-local second = {}
-for _, e in ipairs(tenMenu:ring()) do second[#second + 1] = e.name end
-G.same(table.concat(second, " | "), "T8 | T9 | T10 | IGUI_RVFRadial_More:7", "the second page holds only what is left, nothing repeats")
-tenMenu:nextPage(1)
-G.same(tenMenu:ring()[1].name, "T1", "and More after the last page goes back to the first")
-tenMenu:nextPage(-1)
-G.same(tenMenu:ring()[1].name, "T8", "wheeling back from the first page goes to the last")
-for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu" }) do
+local tenMenu = R.show(player, madePage("Ten", numbered("T", 10)), 960, 540, nil)
+G.same(#tenMenu:arc(), 10, "ten actions fit without More")
+for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu", "Sort", "Topics" }) do
     local f = io.open("mods/Interface/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
     local code = f:read("*a")
     f:close()
@@ -774,5 +898,122 @@ clock = clock + 1000
 G.fire("OnKeyStartPressed", 58)
 G.check(R.current == nil, "or over the pause screen in multiplayer")
 MainScreen = nil
+
+do
+    local ignoring
+    RVFRadial_ignoreCapsLock = function(on) ignoring = on end
+    local options = { key = R.options.key, size = R.options.size, holdMs = R.options.holdMs }
+    local chosen = { key = Keyboard.KEY_CAPITAL }
+    PZAPI = { ModOptions = { getOptions = function()
+        return { getOption = function(_, id) return { getValue = function() return chosen[id] end } end }
+    end } }
+    R.readOptions()
+    G.same(ignoring, true, "typing ignores Caps Lock while it is the radial key")
+    local function said(text)
+        local count = 0
+        for _, line in ipairs(G.printed) do if line:find(text, 1, true) then count = count + 1 end end
+        return count
+    end
+    R.readOptions()
+    G.same(said("[RVFRadial] " .. R.version .. " settings: key=key58 "), 1, "the log names the version and settings, once while they stay the same")
+    G.check(said("[RVFRadial] opened: ") > 0 and said(" by key") > 0, "and every opening")
+    G.check(said(" ms: picked ") > 0 and said(" ms: walked away or sprinting") > 0, "and every closing with its reason")
+    chosen.key = 34
+    R.readOptions()
+    G.same(ignoring, false, "and follows it again with another radial key")
+    RVFRadial_ignoreCapsLock = nil
+    G.check(pcall(R.readOptions), "without the Java part the options still load")
+    PZAPI = nil
+    for id, v in pairs(options) do R.options[id] = v end
+end
+
+do
+    local context = newContext()
+    local gear = { is = { Texture = true } }
+    local paint = { is = { Texture = true } }
+    local nails = { getTex = function() return "nails" end }
+    context:addOption("Drink", nil, W.onBuildWall).iconTexture = gear
+    context:addOption("Unknown", nil, W.onBuildWall)
+    context:addOption("Pictured", nil, W.onBuildWall).iconTexture = gear
+    context:addOption("Nails", nil, W.onBuildWall).itemForTexture = nails
+    local dyed = context:addOption("Red paint", nil, W.onBuildWall)
+    dyed.iconTexture, dyed.color = paint, { r = 1, g = 0, b = 0 }
+    context:addOption("Too far (Walk closer)", nil, W.onBuildWall).notAvailable = true
+    menu = R.show(player, madePage("Pictures", R.Gather.snapshot(context, 0), "build"), 960, 540, nil)
+    menu.root.shown.build[1].iconTried = true
+    mouse.x, mouse.y = 960, 540
+    written, painted = {}, {}
+    menu:render()
+    G.same(menu.root.shown.build[1].name, "Unknown", "an action nothing is known about belongs to the thing looked at")
+    G.same(menu.root.shown.water[1].name, "Drink", "a known one to its own category")
+    local function actions(name) return "media/ui/RVFUI/actions/rvf_" .. name .. ".png" end
+    G.same(painted[1].tex.path, actions("repair"), "without a picture of its own an action has its category's")
+    G.same(painted[2].tex, gear, "another mod's option has the picture its mod gave it")
+    G.same(painted[2].r, 1, "in its own colours")
+    G.same(painted[3].item, nails, "an item its own, drawn as the game draws it")
+    G.check(painted[4].tex == paint and painted[4].g == 0, "and a tinted picture its tint")
+    G.same(painted[6].tex.path, actions("bed"), "then the eight categories have theirs")
+    menu:openCategory("water")
+    painted = {}
+    menu:render()
+    G.same(painted[1].tex.path, actions("drink"), "a known action has the picture of our set")
+    menu:openCategory("build")
+    pointAt("Too far (Walk closer)")
+    written = {}
+    menu:render()
+    G.same(written[#written - 1], "Walk closer", "the centre says why a greyed out action can't be done")
+    R.close()
+end
+
+-- The settings page as the game's options screen reads it: an id and a name for each, and four numbers for a slider.
+do
+    local loaded, ids = RVFRadial, {}
+    local function named(kind)
+        return function(_, id, name, a, b, step, value)
+            G.check(type(id) == "string" and id:match("^%w+$") and type(name) == "string", kind .. " " .. tostring(id) .. " has an id and a name")
+            G.check(not ids[id], "of its own")
+            ids[id] = true
+            if kind == "slider" then
+                G.check(type(value) == "number" and a <= value and value <= b and step > 0, "and " .. id .. " a start between its ends")
+            end
+        end
+    end
+    local page = { addKeyBind = named("key"), addSlider = named("slider"), addTickBox = named("tick box"), addButton = named("button") }
+    RVFRadial, PZAPI = nil, { ModOptions = { create = function() return page end } }
+    dofile("mods/Interface/RVFRadial/42/media/lua/client/RVFRadial/Core.lua")
+    for name in pairs(RVFRadial.options) do G.check(ids[name], name .. " can be set") end
+    RVFRadial, PZAPI = loaded, nil
+end
+
+do
+    local two = { name = "Television", enabled = true, children = { { name = "Turn on the TV", enabled = true, run = function() end }, { name = "TV channels", enabled = true, run = function() end } } }
+    local lounge = { title = "Lounge", kind = "Lounge", aimed = {}, whole = { two }, context = "power", target = { viewpoint = false } }
+    R.Sort.page(lounge)
+    G.same(namesOf(R.Learn.arrange(lounge).shown.power), "Turn on the TV | TV channels", "a submenu of two actions needs no folder")
+    menu = R.show(player, madePage("Lounge", { two }, "power"), 960, 540, nil)
+    G.check(menu.searchBox:getY() > menu.cy, "the search box is under the rings")
+    R.close()
+    local onFoot = player.getVehicle
+    player.getVehicle = function() return wiperCar end
+    menu = R.show(player, madePage("Lounge", { two }, "power"), 960, 540, nil)
+    G.check(menu.searchBox:getY() + menu.searchBox:getHeight() < menu.cy - 300 and menu.searchBox:getY() >= 0, "and over them behind the wheel, clear of the speedometer")
+    R.close()
+    player.getVehicle = onFoot
+end
+
+-- Every picture that is named has its file, and every file is used.
+do
+    local used = {}
+    for _, name in ipairs(R.Topics.pictures()) do
+        used[name] = true
+        local file = io.open("mods/Interface/RVFRadial/42/media/ui/RVFUI/actions/rvf_" .. name .. ".png")
+        G.check(file, name .. ".png is there")
+        if file then file:close() end
+    end
+    for line in io.lines("tools/action-icons/list.txt") do
+        local name = line:match("^%S+")
+        G.check(used[name], name .. " belongs to a category")
+    end
+end
 
 G.finish()

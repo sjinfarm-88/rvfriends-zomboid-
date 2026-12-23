@@ -7,7 +7,10 @@ local B = RVFBody
 
 function RVFBodyDissect:isValid()
     if not self.corpse or self.corpse:getStaticMovingObjectIndex() < 0 then return false end
-    if self.mode == "cut" then return B.canDissect(B.findTools(self.character)) end
+    if self.mode == "cut" then
+        local md = B.corpseData(self.corpse)
+        return md ~= nil and md[B.CORPSE_IMPLANT_KEY] ~= nil and B.canDissect(B.findTools(self.character))
+    end
     return true
 end
 
