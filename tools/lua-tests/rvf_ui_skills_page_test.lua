@@ -117,6 +117,15 @@ local function says(text) return drawn:find(text, 1, true) ~= nil end
 
 local ui = open(1800, 1000)
 G.same(ui:board(), true, "the Skills page opens in the new look")
+do
+    local filled
+    function ui:drawRect(x, y, w, h) if x == 0 and y == 0 and w == ui.width and h == ui.height then filled = (filled or 0) + 1 end end
+    ui:prerender()
+    G.same(filled, 1, "on a dark that is laid down before it")
+    ui:render()
+    G.same(filled, 1, "and never over it")
+    ui.drawRect = nil
+end
 local tiles = 0
 for _, h in ipairs(ui.hits) do if h.kind == "skill" and h.y > 100 then tiles = tiles + 1 end end
 G.same(tiles, 5, "with a tile for every skill")

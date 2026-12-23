@@ -552,6 +552,10 @@ function Panel:drawDetails(y, h)
     end
 end
 
+function Panel:prerender()
+    if self:board() then UI.Sheet.back(self) end
+end
+
 function Panel:render()
     self.hits = {}
     self.hover = nil
