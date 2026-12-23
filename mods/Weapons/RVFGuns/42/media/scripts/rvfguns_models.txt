@@ -6246,4 +6246,298 @@ module Base
         }
     }
 
+    model RVF_M24_A0
+    {
+        mesh = weapons/rvfguns/RVF_M24_0,
+        texture = weapons/rvfguns/RVF_M24_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M24_A1
+    {
+        mesh = weapons/rvfguns/RVF_M24_1,
+        texture = weapons/rvfguns/RVF_M24_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M24_B0
+    {
+        mesh = weapons/rvfguns/RVF_M24_0,
+        texture = weapons/rvfguns/RVF_M24_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M24_B1
+    {
+        mesh = weapons/rvfguns/RVF_M24_1,
+        texture = weapons/rvfguns/RVF_M24_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M24_C0
+    {
+        mesh = weapons/rvfguns/RVF_M24_0,
+        texture = weapons/rvfguns/RVF_M24_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M24_C1
+    {
+        mesh = weapons/rvfguns/RVF_M24_1,
+        texture = weapons/rvfguns/RVF_M24_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06971 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45233 0.04163,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4719 0.0331,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.065 0.0541,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0353,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.064 0.0524,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.128 -0.0104,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.076 0.046,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+        attachment world
+        {
+            offset = 0.02 0.15 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }
