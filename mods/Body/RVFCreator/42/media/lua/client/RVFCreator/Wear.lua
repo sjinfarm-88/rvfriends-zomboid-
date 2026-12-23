@@ -88,6 +88,29 @@ function Wear.groupOf(loc)
     return found
 end
 
+local function isLayer(item)
+    local clothing = item and item:getClothingItem()
+    return not clothing or not clothing:hasModel()
+end
+
+-- Painted faces and makeup are worn items too, without a model of their own
+function Wear.isFacePaint(loc, item)
+    return Wear.groupOf(loc).id == "face" and isLayer(item)
+end
+
+local HEADWEAR = { "hat", "hood", "helm", "mask", "head" }
+
+function Wear.coversHead(loc, item)
+    if isLayer(item) then return false end
+    local group = Wear.groupOf(loc).id
+    if group == "head" or group == "eyes" or group == "face" then return true end
+    local key = tostring(loc):lower()
+    for _, word in ipairs(HEADWEAR) do
+        if key:find(word, 1, true) then return true end
+    end
+    return false
+end
+
 function Wear.label(g)
     return T("UI_RVFCreator_wear_" .. g.id, g.label)
 end

@@ -105,8 +105,10 @@ function FK.isEmpty(look)
     return not look or (look.face == 0 and not FK.hasDetails(look))
 end
 
-local function detailTexture(look, d)
+-- Lips come once for each sex, because the mouths sit at different heights
+local function detailTexture(look, d, female)
     local v = look[d.field]
+    if d.field == "lips" and not female then return v - 1 + #FK.STRENGTHS end
     if d.field == "freckles" then return (v - 1) * 2 + (look.freckleSpread or 0) end
     return v - 1
 end
@@ -133,7 +135,7 @@ function FK.pieces(look, female, tone)
     end
     for _, d in ipairs(FK.DETAILS) do
         if (look[d.field] or 0) > 0 then
-            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d), tint = detailTint(look, d, tone) })
+            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d, female), tint = detailTint(look, d, tone) })
         end
     end
     return out

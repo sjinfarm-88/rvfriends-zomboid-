@@ -1,4 +1,4 @@
-2026.12.23.29  RVF Creator 3.0.0: the full creator on one screen
+2026.12.23.33  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -8,6 +8,26 @@
   - Elf ears show in the preview only with one of our own bodies, as in the game
   - Our sculpted heads have their own row above the face pages, with your own character on every tile. Needs RVF Body Model 0.9.0 or later. A painted or photo face keeps the body's own head until you pick a sculpted one, and Randomise picks among the sculpted heads where the body takes them
   - The pockets page starts with small useful things instead of an empty list
+  - Every outfit tile shows your own character in that outfit, head to toe, and a click gives you exactly the version on the tile
+  - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
+
+2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list
+  - Screen layout: the first page of the HUD settings (the gear on the minimap, moodles or XP) has "Corners". It puts the body and its warnings bottom left, the map bottom right and the PDA card top left, and a status ring only shows when it passes its warning level (bleeding always shows). "Put every old place back" undoes all of it. It is off until you choose it
+  - Health has a Food page: weight, calories, carbohydrates, fat and protein, and whether you are gaining or losing weight
+  - Dropping rounds on a magazine in the inventory loads it now, in Interface's own layout too
+  - Other mods' rings and cards no longer shine through the open Interface screens
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.28  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The inner ring always shows the same eight categories in the same places: Rest, Water, Cooking, Light and power, Build and repair, Ground, Doors and moving, More. Point at one and its actions fan out around it
+  - What you look at opens its own category at once: a bed Rest, a sink Water, a door Doors. Its main action lies straight out, so holding Caps Lock, pointing that way and letting go is enough
+  - Every known action has a picture (101 new ones), and other mods' options keep theirs. Sit on ground, Search for items and Walk to are always there
+  - Other mods' submenus are folders under More, and so is the right-click menu as the game builds it. Long rows such as washing each piece of clothing are one folder
+  - Number keys 1 to 9 pick from the outer ring and 0 turns its page. The search box looks through everything. The dead zone setting is gone
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

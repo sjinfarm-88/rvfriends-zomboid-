@@ -51,20 +51,15 @@ def age_layer(level):
         y = 22.5 - i * 2.2
         lines = np.maximum(lines, stroke(curve((CX - 9 + i, y), (CX + 9 - i, y), -0.8), 0.4, 0.6) * (0.16 + 0.06 * k))
     for side in (-1, 1):
-        ex = CX + side * 10.2
+        ex = CX + side * 8.4
         for j in range(min(k, 3)):
             a = math.radians(-25 + j * 25)
-            pts = [(ex + side * math.cos(a) * r, 33 + math.sin(a) * r) for r in (0.6, 2.6 + 0.3 * k)]
+            pts = [(ex + side * math.cos(a) * r, 34.3 + math.sin(a) * r) for r in (0.6, 2.6 + 0.3 * k)]
             lines = np.maximum(lines, stroke(pts, (0.35, 0.08), 0.5) * (0.12 + 0.06 * k))
-        nl = curve((CX + side * 3.2, 41.8), (CX + side * 5.6, 48.6), side * -0.9)
+        nl = curve((CX + side * 3.2, 41.8), (CX + side * 5.2, 46.6), side * -0.8)
         lines = np.maximum(lines, stroke(nl, (0.7, 0.2), 0.7) * min(0.6, 0.15 + 0.09 * k))
-        bag = blob(CX + side * 6.6, 36.2, 3.2, 1.1) * 0.06 * k
+        bag = blob(CX + side * 5.0, 36.9, 2.6, 0.9) * 0.06 * k
         lines = np.maximum(lines, bag)
-        if k >= 3:
-            jowl = curve((CX + side * 6.2, 49), (CX + side * 7.2, 51.6), side * 0.6)
-            lines = np.maximum(lines, stroke(jowl, (0.5, 0.15), 0.6) * 0.06 * k)
-            mar = curve((CX + side * 3.6, 47.5), (CX + side * 4.6, 51.2), side * 0.3)
-            lines = np.maximum(lines, stroke(mar, (0.45, 0.12), 0.6) * 0.06 * k)
     if k >= 2:
         g = stroke([(CX - 1.1, 27.2), (CX - 0.8, 30.2)], 0.22) + stroke([(CX + 1.1, 27.2), (CX + 0.8, 30.2)], 0.22)
         lines = np.maximum(lines, np.clip(g, 0, 1) * 0.07 * k)
@@ -87,7 +82,7 @@ def freckles_layer(level, spread, seed=7):
     tries = 0
     while n > 0 and tries < 20000:
         tries += 1
-        x, y = rng.uniform(CX - 20, CX + 20), rng.uniform(12, 56)
+        x, y = rng.uniform(CX - 20, CX + 20), rng.uniform(12, 47)
         w = zone[int(y * S), int(x * S)]
         if rng.random() > w or eye_clear(x, y) or mouth_clear(x, y):
             continue
@@ -98,28 +93,28 @@ def freckles_layer(level, spread, seed=7):
 
 
 def eye_clear(x, y):
-    return min(math.hypot((x - (CX - 6.5)) / 4.4, (y - 33) / 2.0), math.hypot((x - (CX + 6.5)) / 4.4, (y - 33) / 2.0)) < 1
+    return min(math.hypot((x - (CX - 5)) / 3.4, (y - 34.4) / 1.8), math.hypot((x - (CX + 5)) / 3.4, (y - 34.4) / 1.8)) < 1
 
 
 def mouth_clear(x, y):
-    return math.hypot((x - CX) / 4.8, (y - 46.6) / 1.4) < 1
+    return math.hypot((x - CX) / 4.8, (y - 46.4) / 1.6) < 1
 
 
-MOLES = [('Cheek', [(CX - 8.5, 42.5)]), ('Lip', [(CX + 3.6, 44.6)]), ('Chin and jaw', [(CX + 5.5, 50.6), (CX - 9.5, 46.5)])]
+MOLES = [('Cheek', [(CX - 8.5, 42.5)]), ('Lip', [(CX + 3.6, 44.6)]), ('Chin and jaw', [(CX + 4.6, 47.4), (CX - 9.5, 45.5)])]
 
 
 def moles_layer(which):
     out = np.zeros((H, H))
     for x, y in MOLES[which][1]:
-        out = np.maximum(out, blob(x, y, 0.55, 0.55) ** 0.5)
+        out = np.maximum(out, blob(x, y, 0.55, 0.55 if y < 46 else 0.25) ** 0.5)
     return rgba(gaussian_filter(out, 0.12 * S) * 0.9, 1.0)
 
 
 SCARS = [
-    ('Brow cut', lambda: stroke(curve((CX - 9.5, 26.5), (CX - 6.0, 31.8), 0.4), (0.18, 0.32))),
+    ('Brow cut', lambda: stroke(curve((CX - 8.0, 27.0), (CX - 5.4, 32.8), 0.4), (0.18, 0.32))),
     ('Cheek slash', lambda: stroke(curve((CX + 5.5, 37.5), (CX + 12.5, 45.5), -0.8), (0.42, 0.2))),
-    ('Lip split', lambda: stroke([(CX + 1.6, 44.2), (CX + 2.1, 48.4)], (0.25, 0.18))),
-    ('Jaw line', lambda: stroke(curve((CX - 13, 46), (CX - 7.0, 51.0), 1.0), (0.3, 0.42))),
+    ('Lip split', lambda: stroke([(CX + 1.6, 44.2), (CX + 1.9, 47.6)], (0.25, 0.18))),
+    ('Jaw line', lambda: stroke(curve((CX - 13, 43.5), (CX - 7.5, 47.0), 0.8), (0.3, 0.42))),
     ('Claw marks', lambda: np.maximum.reduce([stroke(curve((CX - 15 + i * 2.2, 31 + i * 0.6), (CX - 9 + i * 2.2, 44 + i * 0.6), 0.5), (0.15, 0.3)) for i in range(3)])),
     ('Burn', lambda: burn(CX + 10.5, 40, 5.5, 6.5)),
 ]
@@ -144,20 +139,25 @@ def scar_layer(which):
 MAKEUP = ['Eyeliner', 'Eye shadow', 'Blush', 'Lips']
 
 
-def makeup_layer(kind, strength):
+# The mouth sits lower on the game's male head
+LIPS = {'F': (46.1, 1.15, 0.8), 'M': (47.0, 1.0, 0.3)}
+
+
+def makeup_layer(kind, strength, sex='F'):
     s = [0.45, 0.7, 0.95][strength]
     if kind == 0:
-        m = both(lambda side: stroke(curve((CX + side * 3.6, 32.0), (CX + side * 10.6, 31.6), side * 0.5), (0.16, 0.3)))
-        m = np.maximum(m, both(lambda side: stroke([(CX + side * 10.4, 31.7), (CX + side * 11.9, 30.9)], (0.26, 0.05))))
+        m = both(lambda side: stroke(curve((CX + side * 2.5, 33.7), (CX + side * 7.7, 33.3), side * 0.45), (0.14, 0.26)))
+        m = np.maximum(m, both(lambda side: stroke([(CX + side * 7.6, 33.4), (CX + side * 8.7, 32.8)], (0.26, 0.05))))
         return rgba(gaussian_filter(m, 0.08 * S) * s, 1.0)
     if kind == 1:
-        m = both(lambda side: blob(CX + side * 6.9, 31.0, 4.4, 1.9) ** 0.7)
+        m = both(lambda side: blob(CX + side * 5.1, 32.5, 3.3, 1.5) ** 0.7)
         return rgba(gaussian_filter(m, 0.5 * S) * s * 0.8, 1.0)
     if kind == 2:
         m = both(lambda side: blob(CX + side * 9.4, 41.0, 4.2, 2.8))
         return rgba(gaussian_filter(m, 1.0 * S) * s * 0.55, 1.0)
-    m = blob(CX, 46.7, 4.1, 1.25) ** 0.5
-    return rgba(gaussian_filter(m, 0.15 * S) * s * 0.8, 1.0)
+    y, up, low = LIPS[sex]
+    m = np.where(YY < y, blob(CX, y, 3.4, up + 0.1), blob(CX, y, 3.3, low + 0.1)) ** 0.5
+    return rgba(gaussian_filter(m, 0.1 * S) * s * 0.7, 1.0)
 
 
 MARKS = [
@@ -171,8 +171,8 @@ MARKS = [
         stroke(curve((CX + side * 10.5, 42.6), (CX + side * 12.5, 40.4), side * -0.4), (0.18, 0.05))]))),
     ('Dark elf lines', lambda: np.maximum.reduce([
         stroke([(CX, 16), (CX, 29.5)], (0.12, 0.3)),
-        both(lambda side: stroke([(CX + side * 6.5, 35.2), (CX + side * 6.9, 41.5)], (0.25, 0.06))),
-        stroke([(CX, 48.8), (CX, 51.6)], (0.26, 0.06))])),
+        both(lambda side: stroke([(CX + side * 5.0, 36.0), (CX + side * 5.3, 41.5)], (0.25, 0.06))),
+        stroke([(CX, 47.6), (CX, 48.6)], (0.26, 0.1))])),
     ('Brow dots', lambda: both(lambda side: np.maximum.reduce([blob(CX + side * (2.5 + i * 2.6), 25.2 - i * 0.6, 0.42, 0.42) ** 0.5 for i in range(4)]))),
 ]
 

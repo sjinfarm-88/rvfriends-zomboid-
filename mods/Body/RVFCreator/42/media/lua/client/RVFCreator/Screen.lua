@@ -44,11 +44,13 @@ Screen.CAMERAS = { { "full", "UI_RVFCreator_camFull", "Full body" }, { "face", "
 
 Screen.POSES = {
     { id = "idle", label = "Stand" }, { id = "walk", label = "Walk", event = "EventWalk" }, { id = "run", label = "Run", event = "EventRun" },
-    { id = "sneak", label = "Sneak", ext = 201 }, { id = "crouch", label = "Crouch", ext = 202 }, { id = "aim", label = "Aim", ext = 203 },
-    { id = "wave", label = "Wave", ext = 211, once = true }, { id = "salute", label = "Salute", ext = 212, once = true },
-    { id = "shrug", label = "Shrug", ext = 213, once = true }, { id = "thumbsup", label = "Thumbs up", ext = 214, once = true },
-    { id = "clap", label = "Clap", ext = 215, once = true },
+    { id = "sneak", label = "Sneak", ext = 42201 }, { id = "crouch", label = "Crouch", ext = 42202 }, { id = "aim", label = "Aim", ext = 42203 },
+    { id = "wave", label = "Wave", ext = 42211, once = true }, { id = "salute", label = "Salute", ext = 42212, once = true },
+    { id = "shrug", label = "Shrug", ext = 42213, once = true }, { id = "thumbsup", label = "Thumbs up", ext = 42214, once = true },
+    { id = "clap", label = "Clap", ext = 42215, once = true },
 }
+-- Small movements while standing; numbers of our own, because other mods add moves under the game's
+Screen.FIDGETS = { 42221, 42222, 42223 }
 
 Screen.VIEWS = { { "job", "UI_RVFCreator_viewJob", "Job and traits" }, { "look", "UI_RVFCreator_viewLook", "Look and clothes" } }
 Screen.GROUPS = { job = { "origin", "traits" }, look = { "body", "face", "clothes", "kit" } }
@@ -71,6 +73,7 @@ function Screen.open()
     C.Body.reset()
     C.Body.apply()
     C.Face.reset()
+    C.Face.clearSpongieFace()
     C.Tones.reset()
     C.Height.reset()
     C.History.reset()
@@ -122,10 +125,9 @@ function Screen:createChildren()
     local avatar = ISUI3DModel:new(0, 0, 10, 10)
     self.avatar = avatar
     self:addChild(avatar)
-    avatar:setState("idle")
     avatar:setDirection(IsoDirections.S)
     avatar:setIsometric(false)
-    avatar:setDoRandomExtAnimations(true)
+    avatar:setDoRandomExtAnimations(false)
     avatar:setSurvivorDesc(MainScreen.instance.desc)
     avatar.onMouseDown = function(_, x)
         screen.lockMenu = nil
@@ -171,6 +173,11 @@ end
 
 function Screen:liveSurvivor()
     return MainScreen.instance.desc
+end
+
+-- Head tiles show the head, whatever is worn over it
+function Screen:bareHead()
+    return M.without(Wear.coversHead)
 end
 
 function Screen:listArea()
@@ -349,7 +356,6 @@ function Screen:setPose(id)
     local steps = { "EventWalk", "EventIdle" }
     if pose.event then steps = { "EventIdle", pose.event } end
     if pose.ext then table.insert(steps, { ext = pose.ext }) end
-    self.avatar:setDoRandomExtAnimations(pose.id == "idle" or pose.once == true)
     self.poseSteps = steps
     self.poseWait = 0
 end
@@ -366,6 +372,16 @@ function Screen:stepPose()
         self.avatar:reportEvent(step)
     end
     self.poseWait = 2
+end
+
+function Screen:fidget(now)
+    self.nextFidget = self.nextFidget or now + 6000 + ZombRand(8000)
+    if now < self.nextFidget then return end
+    self.nextFidget = nil
+    local standing = (self.pose or "idle") == "idle" and #(self.poseSteps or {}) == 0
+    if standing and self.camera == "full" and not self.trying then
+        self.poseSteps = { { ext = Screen.FIDGETS[ZombRand(#Screen.FIDGETS) + 1] } }
+    end
 end
 
 function Screen:pickPose(id)
@@ -552,6 +568,7 @@ function Screen:update()
     if ISPanel.update then ISPanel.update(self) end
     if C.Body.retry() then self:refresh() end
     self:stepPose()
+    self:fidget(getTimestampMs())
     local mx, my = self:getMouseX(), self:getMouseY()
     local zone = self:zoneAt(mx, my)
     self.hotZone = zone and zone.key or nil
@@ -590,6 +607,7 @@ function Screen:setFemale(female)
     self:endTry()
     M.setFemale(female)
     C.Body.apply()
+    self:setPose("idle")
     self:syncNames()
     self:changed()
 end
@@ -995,6 +1013,7 @@ function Screen:randomise()
     C.History.busy = false
     if not ok then C.log("randomise failed: " .. tostring(err)) end
     C.Body.apply()
+    self:setPose("idle")
     self:syncNames()
     self:changed()
 end

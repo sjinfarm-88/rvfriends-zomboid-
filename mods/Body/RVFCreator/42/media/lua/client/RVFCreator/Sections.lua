@@ -868,10 +868,11 @@ function S.outfits(screen)
             icon = icon or M.itemIcon(it.type)
         end
         local lines = { { T("UI_RVFCreator_outfitWears", "Wears"), #names > 0 and table.concat(names, ", ") or T("UI_RVFCreator_none", "nothing") } }
-        table.insert(tiles, { key = "outfit:" .. o.id, label = o.label, tex = icon, texSize = 40, badge = #names > 0 and tostring(#names) or nil,
-            card = { title = o.label, lines = lines }, click = function() M.setOutfit(o.index); screen:changed() end })
+        local try = function() return M.tryOutfit(o.id, C.Wear.isFacePaint) end
+        table.insert(tiles, { key = "outfit:" .. o.id, label = o.label, oneLine = true, tex = icon, texSize = 40,
+            card = { title = o.label, lines = lines }, tryOn = #contents > 0 and try or nil, live = #contents > 0 and { kind = "outfit", id = o.id, apply = try } or nil, click = function() M.setOutfit(o.index); screen:changed() end })
     end
-    table.insert(rows, W.grid(tiles, 112, 100))
+    table.insert(rows, W.grid(tiles, 104, 196))
     return rows
 end
 
@@ -1076,6 +1077,17 @@ function S.buildLabel()
     return T("UI_RVFCreator_build_" .. build, build)
 end
 
+function S.presetSummary(preset)
+    local people, job = preset.heritage or "", preset.job or ""
+    for _, h in ipairs(M.heritages()) do
+        if h.id == people then people = h.name end
+    end
+    for _, def in ipairs(M.professions()) do
+        if tostring(def:getType()) == job then job = def:getUIName() end
+    end
+    return people .. (people ~= "" and job ~= "" and ", " or "") .. job
+end
+
 local function presetRow(screen, preset)
     local load = { key = "load:" .. preset.name, click = function() S.loadPreset(screen, preset) end }
     local code = { key = "code:" .. preset.name, click = function() S.copyCode(screen, preset) end }
@@ -1089,7 +1101,7 @@ local function presetRow(screen, preset)
         screen:rebuild()
     end }
     local bw = sz(66)
-    local sub = (preset.heritage or "") .. "  -  " .. (preset.job or "")
+    local sub = S.presetSummary(preset)
     return {
         h = sz(58),
         draw = function(ui, x, y, w, hh, hover)

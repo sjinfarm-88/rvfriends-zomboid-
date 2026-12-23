@@ -46,13 +46,13 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.11.1",
+          "version": "1.12.0",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {
           "id": "RVFRadial",
           "name": "RVF Radial",
-          "version": "1.2.6",
+          "version": "2.0.0",
           "what": "A radial menu on Caps Lock with every right-click action"
         },
         {

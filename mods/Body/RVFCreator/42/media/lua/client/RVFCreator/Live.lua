@@ -12,7 +12,8 @@ local LIVE_CAMERA = {
     hair = { zoom = 18.9, y = -0.895 },
     beard = { zoom = 20.6, y = -0.875 },
     people = { zoom = 19.6, y = -0.89 },
-    try = { zoom = 20.4, y = -0.893 },
+    try = { zoom = 21.4, y = -0.887 },
+    outfit = { zoom = 0.5, y = -0.03 },
 }
 
 function Live.addTo(window)
@@ -48,6 +49,13 @@ function Live:dressLive(m, live)
     local camera = LIVE_CAMERA[live.kind] or LIVE_CAMERA.try
     m:setZoom(camera.zoom)
     m:setYOffset(camera.y)
+    local ok, putBack = pcall(function() return live.kind ~= "outfit" and self.bareHead and self:bareHead() or nil end)
+    self:dressLiveAs(m, live)
+    if ok and putBack then putBack() end
+    if not ok then C.log("bare head failed: " .. tostring(putBack)) end
+end
+
+function Live:dressLiveAs(m, live)
     if live.apply then
         local undo
         local ok, err = pcall(function()

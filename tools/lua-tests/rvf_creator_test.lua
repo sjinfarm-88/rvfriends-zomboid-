@@ -254,8 +254,18 @@ SurvivorFactory = { randomName = function(d) d.first, d.last = "Sam", "Lee" end 
 ResourceLocation = { of = function(s) return s end }
 ItemBodyLocation = { get = function(s) return s end }
 local worn = {}
-local noItems = { size = function() return 0 end, remove = function() end }
-function desc:getWornItems() return noItems end
+local function wornRows()
+    local rows = {}
+    for loc, item in pairs(worn) do rows[#rows + 1] = { getLocation = function() return loc end, getItem = function() return item end } end
+    table.sort(rows, function(a, b) return a.getLocation() < b.getLocation() end)
+    return rows
+end
+local wornView = { size = function() return #wornRows() end, get = function(_, i) return wornRows()[i + 1] end,
+    getItemByIndex = function(_, i) return wornRows()[i + 1].getItem() end,
+    clear = function() for loc in pairs(worn) do worn[loc] = nil end end,
+    remove = function(_, item) for loc, it in pairs(worn) do if it == item then worn[loc] = nil end end end }
+function desc:getWornItems() return wornView end
+CharacterCreationMain = {}
 local function clothing(fullType, name, tint, textures)
     local visual = { tint = { r = 0.5, g = 0.5, b = 0.5 }, choice = 0 }
     function visual:getTint() local t = self.tint; return { getRedFloat = function() return t.r end, getGreenFloat = function() return t.g end, getBlueFloat = function() return t.b end } end
@@ -283,7 +293,8 @@ SurvivorType = { Neutral = 0 }
 SurvivorFactory = { CreateSurvivor = function()
     local d = { items = {} }
     function d:dressInNamedOutfit(n) self.items = n == "Biker" and { clothing("Base.Hoodie", "Hoodie"), clothing("Base.Tshirt", "T-shirt") } or {} end
-    function d:getWornItems() local items = self.items; return { size = function() return #items end, getItemByIndex = function(_, i) return items[i + 1] end } end
+    function d:getWornItems() local items = self.items; return { size = function() return #items end, getItemByIndex = function(_, i) return items[i + 1] end,
+        get = function(_, i) return { getLocation = function() return i == 0 and "SweaterHat" or "TShirt" end } end } end
     return d
 end }
 local catalogue = { ["Base.Tshirt"] = { "T-shirt", true, { "a", "b", "c" } }, ["Base.Hoodie"] = { "Hoodie", false } }
@@ -301,6 +312,7 @@ function main:onClothingColorPicked(color, _, loc) if worn[loc] then worn[loc].v
 function main:onClothingTextureComboSelected(c, loc) if worn[loc] then worn[loc].visual.choice = c.selected - 1 end end
 function main:onOutfitSelected(c) G.count("outfit" .. tostring(c:getOptionData(c.selected))) end
 function main:onRandomizeOutfitClicked() G.count("randomOutfit") end
+function main:disableBtn() end
 
 local function menu(opts, isFace)
     local m = { options = opts, selectedOptions = {}, isFacePanel = isFace }
@@ -424,6 +436,7 @@ G.check(S ~= nil, "opening the job screen opens RVF Creator instead")
 G.check(pr.visible == false, "the game's job screen stays hidden underneath")
 G.same(G.calls["mainSetVisibletrue"], 1, "the game's look screen is prepared once (outfit, Spongie's refresh)")
 G.check(main.visible == false, "the game's look screen stays hidden too")
+G.check(CharacterCreationMain.forceUpdateCombo == true, "the game is told to fill its clothes lists on the first opening")
 G.check(S.parent == MainScreen.instance, "RVF Creator sits on the main screen")
 G.check((G.calls["avatar"] or 0) >= 1, "the 3D figure gets the character as soon as it is made, or the game throws every frame")
 
@@ -519,6 +532,30 @@ local count, current = M.textureChoices("TShirt")
 G.check(count == 3 and current == 2, "texture choice goes through the game's combo")
 M.setOutfit(2)
 G.same(G.calls["outfitFormal"], 1, "outfits go through the game's handler")
+G.same(M.wornAt("TShirt"):getFullType(), "Base.Tshirt", "an outfit with nothing in it leaves the game's choice alone")
+do
+    local shirt = M.wornAt("TShirt")
+    local undo = M.tryOutfit("Biker", C.Wear.isFacePaint)
+    G.same(M.wornAt("SweaterHat"):getFullType(), "Base.Hoodie", "an outfit tile dresses the character in the whole outfit")
+    G.check(M.wornAt("TShirt") ~= shirt, "in place of what was worn")
+    local roll = M.wornAt("SweaterHat")
+    local putBack = M.without(C.Wear.coversHead)
+    G.check(M.wornAt("SweaterHat") == nil and M.wornAt("TShirt") ~= nil, "head tiles take off a hood, not the shirt")
+    putBack()
+    G.check(M.wornAt("SweaterHat") == roll, "and put it back on")
+    undo()
+    G.check(M.wornAt("SweaterHat") == nil and M.wornAt("TShirt") == shirt, "looking away puts the old clothes back")
+    M.setOutfit(3)
+    G.check(M.wornAt("SweaterHat") == roll, "a click gives exactly the version the tile showed")
+    M.tryOutfit("Biker", C.Wear.isFacePaint)()
+    G.check(M.outfitContents("Biker")[1].item ~= roll, "and the next one is dressed anew")
+    M.without(C.Wear.coversHead)
+    desc:setWornItem("TShirt", shirt)
+end
+G.same(M.slotLabel("tw:twlegharnessover"), "Leg harness over", "joined slot names come apart")
+G.same(M.slotLabel("x:leg_accessory_l"), "Leg accessory left", "l and r are sides")
+G.same(M.slotLabel("x:leg_prost_r"), "Leg prosthesis right", "short words are written out")
+G.same(M.slotLabel("rvfbody:cloakhood"), "Elven cloak hood", "our elven slots say so")
 
 local P = C.Presets
 G.check(P.save("Ash Rowe"), "a preset saves")
@@ -792,7 +829,7 @@ S.panes.grid.sort = nil
 S:openGrid("outfits")
 local biker = findTarget("outfit:Biker")
 G.check(biker and biker.card.lines[1][2]:find("Hoodie", 1, true), "outfit cards say what is in the outfit")
-G.same(biker and biker.badge, "2", "and how many pieces")
+G.check(biker and biker.live and biker.live.kind == "outfit" and biker.tryOn ~= nil, "and show the character in it, head to toe")
 
 HydeCoJobFair = { JOBS = { nomad = { sector = "Travel" } } }
 S:openGrid(nil)
@@ -832,11 +869,29 @@ S.avatar.events = {}
 G.check(press("poses") and press("pose:sneak"), "poses open from the button under the figure")
 G.check(not S.poseMenu, "picking one closes the list")
 for _ = 1, 12 do S:update() end
-G.same(S.avatar.vars and S.avatar.vars.Ext, 201, "Sneak picks our sneak pose")
+G.same(S.avatar.vars and S.avatar.vars.Ext, 42201, "Sneak picks our sneak pose")
 G.same(S.avatar.events[#S.avatar.events], "EventDoExt", "and plays it after going back to standing")
 G.same(S.pose, "sneak", "the button keeps saying Sneak")
 S:setPose("wave")
 G.same(S.pose, "idle", "a one-off move like Wave goes back to standing")
+do
+    S:setPose("walk")
+    S:randomise()
+    G.same(S.pose, "idle", "Randomise puts the figure back to standing")
+    for _ = 1, 20 do S:stepPose() end
+    S:setCamera("full")
+    S.nextFidget = 0
+    S:fidget(1)
+    for _ = 1, 3 do S:stepPose() end
+    G.check(S.avatar.vars.Ext > 42220, "a standing figure moves now and then, with moves of our own")
+    S.nextFidget = 0
+    S:setCamera("face")
+    S:fidget(1)
+    G.same(#S.poseSteps, 0, "but holds still for the close-up of the face")
+    S:setCamera("full")
+end
+G.same(C.Sections.presetSummary({ heritage = "gone", job = "" }), "gone", "a saved character from another mod list keeps its raw name")
+G.same(C.Sections.presetSummary({ heritage = M.heritages()[2].id, job = tostring(profs[1]:getType()) }), M.heritages()[2].name .. ", " .. profs[1]:getUIName(), "saved characters show names, not ids")
 S:setPose("idle")
 for _ = 1, 12 do S:update() end
 
@@ -923,6 +978,8 @@ local worn
 RVFBodyModel = { heads = function(sex, _, body) return body == "M_ElfSlender" and { { id = sex .. "_HighElf", name = "High elf", default = true }, { id = sex .. "_Vic", name = "Vic" } } or {} end,
     previewHead = function(_, look, _, _, painted) worn = look.body == "M_ElfSlender" and (look.head or not painted and "M_HighElf") or nil; return worn ~= nil end }
 S:setView("look")
+G.check(not Bd.paintedFace(), "a new character starts without the face mod's random face")
+C.Looks.setFace("Scar")
 S:changed()
 G.same(worn, nil, "a photo face stays on the body's own head")
 C.Looks.setFace("Default")
@@ -1264,7 +1321,7 @@ G.same(EP.instance, nil, "Next closes the window")
 sent = {}
 St.pending = nil
 main.forenameEntry = { getText = function() return "A" end }
-CharacterCreationMain = { initPlayer = function() G.count("initPlayer") end }
+CharacterCreationMain.initPlayer = function() G.count("initPlayer") end
 EP.installed = nil
 EP.install()
 CharacterCreationMain.initPlayer(main)
