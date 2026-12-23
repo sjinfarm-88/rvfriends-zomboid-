@@ -121,7 +121,7 @@
         {
           "id": "RVFLogFixes",
           "name": "RVF Log Fixes",
-          "version": "1.2.0",
+          "version": "1.3.0",
           "what": "Fixes for errors the game logs with our mod list"
         },
         {
