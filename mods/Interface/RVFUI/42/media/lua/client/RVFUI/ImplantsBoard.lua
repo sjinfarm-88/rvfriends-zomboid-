@@ -29,7 +29,7 @@ local GAP = 18
 local ART = "media/ui/RVFUI/rvf_imp_"
 local LOW_POWER, LOW_CONDITION, PATH_LEVEL = 25, 30, 5
 -- Where each place sits in the 512 x 1024 picture of the body
-local SPOT = { eyes = { 278, 100 }, ears = { 206, 106 }, lungs = { 306, 262 }, kidneys = { 298, 366 }, brain = { 256, 66 }, heart = { 262, 260 }, stomach = { 288, 334 }, liver = { 206, 326 }, spine = { 256, 404 }, skin = { 330, 210 }, skeleton = { 206, 640 }, blood = { 366, 392 },
+local SPOT = { eyes = { 278, 100 }, ears = { 206, 106 }, lungs = { 306, 262 }, kidneys = { 298, 366 }, brain = { 256, 66 }, heart = { 262, 260 }, stomach = { 288, 334 }, liver = { 206, 326 }, spine = { 256, 404 }, skin = { 330, 210 }, skeleton = { 200, 640 }, blood = { 378, 404 },
     power = { 300, 470 } }
 local MIDDLE = { 256, 512 }
 local LEFT = { brain = true, ears = true, heart = true, liver = true, spine = true, skeleton = true }
@@ -156,14 +156,9 @@ end
 
 -- A line from the middle of a tile's inner edge to its place in the body
 local function lead(ui, bx, by, x, y, c, leftSide, a)
-    local bend = leftSide and x + px(24) or x - px(24)
-    local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
-    ui:drawRect(math.min(x, bend), y, px(24), 2, a, c.r, c.g, c.b)
-    local steep = math.abs(by - y) > math.abs(bend - bx)
-    for n = 0, 1 do
-        local dx, dy = steep and n or 0, steep and 0 or n
-        ui:drawLine2(left + bend + dx, top + y + dy, left + bx + dx, top + by + dy, a, c.r, c.g, c.b)
-    end
+    local bend, thick = leftSide and x + px(24) or x - px(24), px(2)
+    ui:drawRect(math.min(x, bend), math.floor(y - thick / 2), px(24), thick, a, c.r, c.g, c.b)
+    Sheet.stroke(ui, bend, y, bx, by, c, a)
 end
 
 local function underMouse(ui)

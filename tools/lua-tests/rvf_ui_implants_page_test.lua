@@ -38,7 +38,7 @@ local texts = {}
 function Base:drawText(text) texts[#texts + 1] = text end
 Base.drawTextRight, Base.drawTextZoomed = Base.drawText, Base.drawText
 for _, name in ipairs({ "initialise", "setX", "setY", "drawRect", "drawRectBorder", "drawTextureScaled", "drawTextureScaledUniform", "drawTextureScaledAspect",
-    "drawItemIcon", "drawLine2", "setStencilRect", "clearStencilRect" }) do Base[name] = function() end end
+    "drawItemIcon", "drawLine2", "drawTextureAllPoint", "setStencilRect", "clearStencilRect" }) do Base[name] = function() end end
 ISPanel, ISUIElement = Base:derive("ISPanel"), Base
 UIFont, Keyboard = { Small = "S", Medium = "M", Large = "L" }, {}
 function getTextManager() return { getFontHeight = function(_, font) return font == "S" and 16 or font == "M" and 23 or 26 end, MeasureStringX = function(_, _, text) return #text * 7 end } end

@@ -89,15 +89,16 @@ local function badge(ui, x, y, number, c)
 end
 
 -- drawTextureAllPoint takes places on the screen, unlike the other draw calls; half the picture's width is the line, the rest fades
-local function stroke(ui, x1, y1, x2, y2, c)
+local function stroke(ui, x1, y1, x2, y2, c, a)
     local dx, dy = x2 - x1, y2 - y1
     local long = math.sqrt(dx * dx + dy * dy)
     if long < 1 then return end
     local left, top, thick = ui:getAbsoluteX(), ui:getAbsoluteY(), px(2)
     local nx, ny = -dy / long * thick, dx / long * thick
     x1, y1, x2, y2 = left + x1, top + y1, left + x2, top + y2
-    ui:drawTextureAllPoint(Theme.texture(ART .. "line.png"), x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, x1 + nx, y1 + ny, c.r, c.g, c.b, 0.9)
+    ui:drawTextureAllPoint(Theme.texture(ART .. "line.png"), x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, x1 + nx, y1 + ny, c.r, c.g, c.b, a or 0.9)
 end
+Sheet.stroke = stroke
 
 local function join(ui, bx, by, x, y, c)
     local bend, thick = x - px(36), px(2)
