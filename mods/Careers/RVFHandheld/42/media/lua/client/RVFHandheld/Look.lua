@@ -96,3 +96,9 @@ end
 function Look.wrap(text, width, font)
     return remember("wrap", tostring(text), width, font, split)
 end
+
+function H.groupDigits(number)
+    local digits = string.format("%d", math.floor(number))
+    local out = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    return (out:gsub("^,", ""))
+end

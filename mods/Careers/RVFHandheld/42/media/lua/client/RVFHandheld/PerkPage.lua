@@ -10,8 +10,9 @@ local Page = { search = "", scroll = 0 }
 H.PerkPage = Page
 local PAD = 12
 local SURE_MS = 4000
-local LEGEND = { { color = C.bright, full = true, text = "LegendOwned" }, { color = C.text, text = "LegendOpen" }, { color = C.dim, text = "LegendLocked" },
-    { color = C.faint, text = "LegendLater" } }
+local LEGEND = { { look = "owned", text = "LegendOwned" }, { look = "open", text = "LegendOpen" }, { look = "locked", text = "LegendLocked" },
+    { look = "later", text = "LegendLater" } }
+local LEGEND_PERK = { id = "medic-a2" }
 
 function Page.setSearch(text)
     text = text:lower()
@@ -103,18 +104,19 @@ local function drawDetail(panel, x, y, w, h)
         y = Draw.paragraph(panel, H.text("PickStop"), x, y, w, C.text) + 10
         y = Draw.paragraph(panel, H.text("TreeHelp", tostring(H.HABIT_POINTS)), x, y, w, C.dim) + 14
         for _, entry in ipairs(LEGEND) do
-            local middle = y + Look.fontHeight() / 2
-            Draw.disc(panel, x + 8, middle, 8, entry.color)
-            if not entry.full then Draw.disc(panel, x + 8, middle, 5, C.panel) end
-            Draw.text(panel, H.text(entry.text), x + 26, y, C.text)
-            y = y + Look.fontHeight() + 8
+            local size = Look.fontHeight() * 1.5
+            Draw.stop(panel, LEGEND_PERK, x + size / 2, y + size / 2, size / 2, Draw.looks[entry.look])
+            Draw.text(panel, H.text(entry.text), x + size + 12, y + Look.fontHeight() / 4, C.text)
+            y = y + size + 8
         end
         return
     end
     local rank, title = Tree.rank(State.ranks, perk), UIFont.Large
-    y = Draw.paragraph(panel, H.perkName(perk), x, y, w, C.bright, title) + 4
-    Draw.pips(panel, x, y, 12, rank, perk.max)
-    y = y + 12 + PAD
+    local size = Look.fontHeight(title) * 2
+    Draw.stop(panel, perk, x + size / 2, y + size / 2, size / 2, Draw.lookOf(perk))
+    local below = Draw.paragraph(panel, H.perkName(perk), x + size + PAD, y + 2, w - size - PAD, C.bright, title) + 6
+    Draw.pips(panel, x + size + PAD, below, 12, rank, perk.max)
+    y = math.max(y + size, below + 12) + PAD
     if rank > 0 then y = Draw.paragraph(panel, H.text("Now", H.perkText(perk, rank)), x, y, w, C.text) + 6 end
     if rank == 0 then
         y = Draw.paragraph(panel, H.perkText(perk), x, y, w, C.text) + 6
@@ -126,24 +128,23 @@ local function drawDetail(panel, x, y, w, h)
 end
 
 local function cardHeight(perk, w)
-    return PAD + Look.fontHeight() + 8 + 10 + 6 + #Look.wrap(H.perkText(perk), w - PAD) * (Look.fontHeight() + 1) + PAD / 2
+    return PAD * 1.5 + Look.fontHeight() * 2 + #Look.wrap(H.perkText(perk), w - PAD) * (Look.fontHeight() + 1) + PAD / 2
 end
 
 local function drawCard(panel, perk, x, y, w)
     local h = cardHeight(perk, w)
-    local rank, lock = Tree.rank(State.ranks, perk), Tree.lock(State.ranks, perk)
-    Draw.box(panel, x, y, w, h)
-    if Page.selected == perk then
-        Draw.frame(panel, x, y, w, h, C.key)
-    elseif rank > 0 or not lock then
-        Draw.frame(panel, x, y, w, h, rank > 0 and C.bright or C.dim)
-    end
-    local ink = rank > 0 and C.bright or (perk.stage == 1 and C.text or C.faint)
-    Draw.text(panel, Look.fit(H.perkName(perk), w - PAD), x + PAD / 2, y + PAD / 2, ink)
-    local at = y + PAD / 2 + Look.fontHeight() + 4
-    Draw.pips(panel, x + PAD / 2, at, 10, rank, perk.max)
-    Draw.paragraph(panel, H.perkText(perk), x + PAD / 2, at + 16, w - PAD, perk.stage == 1 and C.dim or C.faint)
-    Draw.Hits.add(panel, x, y, w, h, function() panel:pick(perk) end)
+    local look, line = Draw.lookOf(perk), Look.fontHeight()
+    local chosen = Page.selected == perk or Draw.isOver(panel, x, y, w, h)
+    Draw.rect(panel, x, y, w, h, look.badge and C.panel or C.lit)
+    Draw.frame(panel, x, y, w, h, chosen and C.key or look.badge and C.line or look.ring)
+    local size, badge = line * 2, look.badge and line * 0.8 or 0
+    local left = x + PAD / 2 + size + 8
+    Draw.stop(panel, perk, x + PAD / 2 + size / 2, y + PAD / 2 + size / 2, size / 2, look)
+    Draw.text(panel, Look.fit(H.perkName(perk), x + w - PAD - badge - left), left, y + PAD / 2, look.name)
+    Draw.pips(panel, left, y + PAD / 2 + line + 5, 10, Tree.rank(State.ranks, perk), perk.max)
+    if look.badge then Draw.icon(panel, look.badge, x + w - PAD / 2 - badge / 2, y + PAD / 2 + line / 2, badge, look.ink) end
+    Draw.paragraph(panel, H.perkText(perk), x + PAD / 2, y + PAD + size, w - PAD, look.text)
+    Draw.Hits.add(panel, x, y, w, h, function() panel:pick(perk) end, perk)
     return h
 end
 
@@ -159,9 +160,12 @@ local function drawRoad(panel, road, x, y, w, h)
     View.hover = nil
     local used = Tree.pointsOn(State.ranks, road.id)
     local head = Look.fontHeight(UIFont.Large) + 6
-    Draw.text(panel, H.text("road_" .. road.id) .. "   " .. H.text("RoadPoints", tostring(used), tostring(H.ROAD_RANKS)), x, y, C.bright, UIFont.Large)
+    Draw.icon(panel, "road-" .. road.id, x + head / 2, y + head / 2 - 3, head, C.bright)
+    Draw.text(panel, H.text("road_" .. road.id) .. "   " .. H.text("RoadPoints", tostring(used), tostring(H.ROAD_RANKS)), x + head + 8, y, C.bright, UIFont.Large)
     local times = math.floor(used / H.HABIT_POINTS)
-    y = Draw.paragraph(panel, H.text("Habit", tostring(H.HABIT_POINTS), H.text("habit_" .. road.id), tostring(times)), x, y + head, w, C.dim) + 8
+    local habit = H.text("Habit", tostring(H.HABIT_POINTS), H.text("habit_" .. road.id))
+    if times > 0 then habit = habit .. " " .. (times == 1 and H.text("HabitOnce") or H.text("HabitTimes", tostring(times))) end
+    y = Draw.paragraph(panel, habit, x, y + head + 4, w, C.dim) + 8
     local top, bottom = y, panel.pageBottom
     Page.scroll = H.clamp(Page.scroll, 0, math.max(0, (Page.contentHeight or 0) - (bottom - top)))
     panel:setStencilRect(x, top, w, bottom - top)
@@ -172,7 +176,7 @@ local function drawRoad(panel, road, x, y, w, h)
         local cx, cy = x + (i - 1) * (columnW + gap), top - Page.scroll
         local open = used >= tier.mile
         Draw.rect(panel, cx, cy, columnW, 3, open and C.bright or C.line)
-        Draw.text(panel, Look.fit(H.text("Tier_" .. tier.id, tostring(tier.mile)), columnW), cx, cy + 6, open and C.text or C.faint)
+        Draw.text(panel, Look.fit(H.text("Tier_" .. tier.id, tostring(tier.mile)), columnW), cx, cy + 6, open and C.text or C.dim)
         cy = cy + 6 + Look.fontHeight() + 6
         for _, perk in ipairs(road.perks) do
             if perk.tier == tier.id then cy = cy + drawCard(panel, perk, cx, cy, columnW) + gap end

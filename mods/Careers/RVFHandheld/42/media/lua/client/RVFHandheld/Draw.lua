@@ -1,8 +1,9 @@
 require "ISUI/ISPanel"
 require "RVFHandheld/State"
+require "RVFHandheld/IconList"
 
 local H = RVFHandheld
-local Look = H.Look
+local Look, State = H.Look, H.State
 if H.Draw then return end
 
 local Draw = {}
@@ -10,8 +11,8 @@ H.Draw = Draw
 
 Draw.color = {
     shell = { r = 0.21, g = 0.22, b = 0.215 }, edge = { r = 0.34, g = 0.36, b = 0.35 }, glass = { r = 0.025, g = 0.070, b = 0.055 },
-    panel = { r = 0.045, g = 0.125, b = 0.095 }, line = { r = 0.13, g = 0.33, b = 0.25 }, text = { r = 0.72, g = 1.00, b = 0.87 },
-    dim = { r = 0.42, g = 0.68, b = 0.57 }, faint = { r = 0.24, g = 0.43, b = 0.35 }, bright = { r = 0.40, g = 1.00, b = 0.72 },
+    panel = { r = 0.045, g = 0.125, b = 0.095 }, lit = { r = 0.09, g = 0.25, b = 0.19 }, line = { r = 0.13, g = 0.33, b = 0.25 }, text = { r = 0.72, g = 1.00, b = 0.87 },
+    dim = { r = 0.49, g = 0.76, b = 0.65 }, faint = { r = 0.33, g = 0.54, b = 0.45 }, bright = { r = 0.40, g = 1.00, b = 0.72 },
     key = { r = 0.93, g = 0.47, b = 0.08 }, ink = { r = 0.03, g = 0.06, b = 0.05 }, warn = { r = 1.00, g = 0.55, b = 0.40 },
 }
 local C = Draw.color
@@ -41,8 +42,43 @@ function Draw.disc(ui, x, y, radius, color, alpha)
     end
 end
 
-function Draw.diamond(ui, x, y, radius, color, alpha)
-    ui:drawPolygon(nil, x, y - radius, x + radius, y, x, y + radius, x - radius, y, color.r, color.g, color.b, alpha or 1)
+local SMALL_CELL, BIG_CELL = 32, 64
+local place, sheets = {}, {}
+for i, name in ipairs(H.ICONS) do place[name] = i - 1 end
+
+-- The picture stands around x, y
+function Draw.icon(ui, name, x, y, size, color)
+    local cell = size <= SMALL_CELL and SMALL_CELL or BIG_CELL
+    sheets[cell] = sheets[cell] or getTexture("media/ui/RVFHandheld/icons" .. cell .. ".png")
+    if not sheets[cell] then return end
+    local row = math.floor(place[name] / H.ICON_COLUMNS)
+    local column = place[name] - row * H.ICON_COLUMNS
+    ui:drawSubTexture(sheets[cell], column * cell, row * cell, cell, cell, x - size / 2, y - size / 2, size, size, 1, color.r, color.g, color.b)
+end
+
+Draw.looks = {
+    owned = { ring = C.bright, fill = C.bright, ink = C.ink, name = C.bright, text = C.text },
+    started = { ring = C.bright, fill = C.lit, ink = C.bright, name = C.bright, text = C.text },
+    open = { ring = C.text, fill = C.lit, ink = C.text, name = C.text, text = C.text },
+    locked = { ring = C.line, fill = C.panel, ink = C.dim, name = C.dim, text = C.dim, badge = "state-lock" },
+    later = { ring = C.panel, fill = C.glass, ink = C.faint, name = C.faint, text = C.faint, badge = "state-later" },
+    found = { ring = C.key, fill = C.lit, ink = C.key },
+}
+
+function Draw.lookOf(perk)
+    local rank = H.Tree.rank(State.ranks, perk)
+    if rank > 0 then return rank < perk.max and Draw.looks.started or Draw.looks.owned end
+    if not H.Tree.works(perk) then return Draw.looks.later end
+    return H.Tree.lock(State.ranks, perk) and Draw.looks.locked or Draw.looks.open
+end
+
+local RING, PICTURE = 0.84, 1.28
+
+function Draw.stop(ui, perk, x, y, radius, look)
+    local shape = perk.keystone and "diamond" or "disc"
+    Draw.icon(ui, shape, x, y, radius * 2, look.ring)
+    Draw.icon(ui, shape, x, y, radius * 2 * RING, look.fill)
+    Draw.icon(ui, perk.id, x, y, radius * (perk.keystone and 1 or PICTURE), look.ink)
 end
 
 -- The game moves each corner of a line by its thickness, so a line comes out twice as wide as asked
@@ -94,8 +130,8 @@ function Draw.Hits.clear(panel)
     panel.hits = {}
 end
 
-function Draw.Hits.add(panel, x, y, w, h, action, tip)
-    panel.hits[#panel.hits + 1] = { x = x, y = y, w = w, h = h, action = action, tip = tip }
+function Draw.Hits.add(panel, x, y, w, h, action, perk)
+    panel.hits[#panel.hits + 1] = { x = x, y = y, w = w, h = h, action = action, perk = perk and perk.id }
 end
 
 function Draw.Hits.at(panel, x, y)

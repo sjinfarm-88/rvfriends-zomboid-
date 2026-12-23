@@ -56,6 +56,7 @@ function Base:addToUIManager() self.onScreen = true end
 function Base:removeFromUIManager() self.onScreen = false end
 function Base:setCapture() end
 for _, name in ipairs({ "drawRect", "drawRectBorder", "drawLine", "drawPolygon", "setStencilRect", "clearStencilRect", "drawTextureScaled", "drawText",
+    "drawSubTexture",
     "drawTextRight" }) do
     Base[name] = function(self, ...) record(name, self, ...) end
 end
@@ -69,6 +70,7 @@ function ISTextEntryBox.new(class, text, x, y, w, h)
     box.text = text
     return box
 end
+function ISTextEntryBox:instantiate() self.javaObject = { setCentreVertically = function() end } end
 function ISTextEntryBox:setClearButton() end
 function ISTextEntryBox:setPlaceholderText() end
 function ISTextEntryBox:getInternalText() return self.text end

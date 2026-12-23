@@ -28,7 +28,7 @@ G.check(H.Card.shown:getIsVisible(), "the card stands on the screen")
 H.open()
 local window = H.Window.shown
 G.check(window.onScreen and window:getIsVisible(), "the PDA opens in its own window")
-G.same(window.width, math.floor(2560 * 0.62), "which takes about two thirds of the screen")
+G.same(window.width, math.floor(2560 * 0.9), "which takes most of the screen")
 G.fire("OnTick")
 G.check(not H.Card.shown:getIsVisible(), "the card makes room while it is open")
 S.draw(window, "alone-home")

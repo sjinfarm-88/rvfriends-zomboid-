@@ -84,7 +84,7 @@ end
 function receive.xp(args)
     State.xp, State.kills = args.xp, args.kills
     State.lastGain = { amount = args.gain, reason = args.reason, at = getTimestampMs() }
-    State.note(H.text("gain_" .. tostring(args.reason), string.format("%d", math.max(1, math.floor(args.gain + 0.5)))))
+    State.note(H.text("gain_" .. tostring(args.reason), H.groupDigits(math.max(1, args.gain + 0.5))))
     if args.levels > 0 then
         local text = H.text("LevelUp", tostring((H.levelFor(State.xp))))
         State.levelUpAt = getTimestampMs()

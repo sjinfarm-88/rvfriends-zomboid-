@@ -8,7 +8,7 @@ local UI = RVFUI
 local tab = UI.byId.handheld
 G.check(tab ~= nil, "the PDA is a tab of RVF UI")
 local device = tab.create(player, 90, 90, 2380, 1240)
-device.rvf = { addControl = function() end, placeControl = function(box, x, y, w, h) box:setX(x) box:setY(y) box:setWidth(w) box:setHeight(h) end }
+device.controls = { addControl = function() end, placeControl = function(box, x, y, w, h) box:setX(x) box:setY(y) box:setWidth(w) box:setHeight(h) end }
 local function draw(name) S.draw(device, name) end
 local function clickText(text) S.clickText(device, text) end
 
@@ -29,13 +29,14 @@ end
 state({ user = "Someone else", xp = 5 })
 G.same(H.State.ready, false, "another player's state is not ours")
 state()
-G.fire("OnServerCommand", H.MODULE, "xp", { user = "Rex", xp = 14242, kills = 1206, gain = 32, reason = "kill", levels = 0 })
+G.fire("OnServerCommand", H.MODULE, "xp", { user = "Rex", xp = 14242, kills = 1206, gain = 1032, reason = "kill", levels = 0 })
 G.fire("OnServerCommand", H.MODULE, "xp", { user = "Rex", xp = 14252, kills = 1206, gain = 10, reason = "area", levels = 0 })
 draw("home")
 shows("Level 20", "Home shows the level")
 shows("1,206 zombies stopped", "and the kills")
 shows("Center Mass", "and what the perks do")
 shows("+10 XP for a new area", "and what gave XP lately")
+shows("+1,032 XP for zombies stopped", "with commas in large numbers")
 G.same(H.State.points(), 20 - 1 + 1 - 18, "points: one per level, one for the career, less the spent ones")
 
 clickText("Open the perk tree")
@@ -63,7 +64,22 @@ device:showPerk(H.perkById["haul-a0"])
 draw()
 shows("Not ready yet: it needs a test in the game first.", "a perk of a later stage says so")
 
+local pictured = {}
+for _, name in ipairs(H.ICONS) do pictured[name] = true end
+for _, perk in ipairs(H.PERKS) do G.check(pictured[perk.id], "a picture for " .. perk.id) end
+for _, road in ipairs(H.ROADS) do G.check(pictured["road-" .. road.id], "a picture for the road " .. road.id) end
+
 device:showRoad(nil)
+H.PerkPage.selected = nil
+draw()
+for _, hit in ipairs(device.hits) do
+    if hit.perk == "medic-a0" then G.mouseX, G.mouseY = hit.x + hit.w / 2, hit.y + hit.h / 2 end
+end
+draw("pointing")
+local _, times = drawnText():gsub("Quick Hands|", "")
+G.same(times, 2, "the stop under the mouse shows its name, and the panel too")
+G.same(H.TreeView.hover.id, "medic-a0", "and only that stop is pointed at")
+G.mouseX, G.mouseY = nil, nil
 device:pick(H.perkById["haul-a0"])
 H.PerkPage.setSearch("fuel")
 draw("search")
@@ -81,6 +97,12 @@ state({ resetDays = 4 })
 draw()
 shows("Take back in 4 days", "or says when it can")
 
+state({ ranks = {} })
+device:showPage("home")
+draw("fresh")
+shows("Good first perks", "without perks Home names some to start with")
+clickText("Quick Hands")
+G.same(H.PerkPage.selected.id, "medic-a0", "and a click opens one")
 state({ resting = true, ranks = { ["prof-c0"] = 1, ["prof-k0"] = 1 } })
 device:showPage("home")
 draw("resting")

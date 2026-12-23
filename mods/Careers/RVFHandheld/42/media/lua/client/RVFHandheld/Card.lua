@@ -126,7 +126,7 @@ function Card:render()
     Draw.bar(self, PAD, barY, self.width - PAD * 2, 8, into / need)
     local gain = State.lastGain
     if gain and now - gain.at < GAIN_MS then
-        Draw.text(self, "+" .. math.max(1, math.floor(gain.amount + 0.5)) .. " XP", PAD, barY + 11, C.text)
+        Draw.text(self, "+" .. H.groupDigits(math.max(1, gain.amount + 0.5)) .. " XP", PAD, barY + 11, C.text)
     end
     Draw.right(self, H.groupDigits(into) .. " / " .. H.groupDigits(need), right, barY + 11, C.dim)
 end

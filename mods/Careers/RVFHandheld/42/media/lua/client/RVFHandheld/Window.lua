@@ -5,7 +5,7 @@ local H = RVFHandheld
 local Look, Float = H.Look, H.Float
 if H.Window then return end
 
-local SHARE_W, SHARE_H = 0.62, 0.70
+local SHARE_W, SHARE_H = 0.90, 0.90
 local LEAST_W, LEAST_H, EDGE = 1180, 700, 20
 
 local Window = H.Device:derive("RVFHandheldWindow")

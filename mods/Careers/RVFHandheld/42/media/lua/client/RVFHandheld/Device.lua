@@ -66,6 +66,7 @@ function Device:addSearch()
     box:setPlaceholderText(H.text("Search"))
     box:setClearButton(true)
     box.onTextChange = function() H.PerkPage.setSearch(box:getInternalText() or "") end
+    box.javaObject:setCentreVertically(true)
     self.searchBox = box
     self.controls.addControl(box)
     self:placeSearch()

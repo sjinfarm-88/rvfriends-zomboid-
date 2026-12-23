@@ -10,12 +10,6 @@ local Home = { scroll = 0 }
 H.Home = Home
 local PAD = 14
 
-function H.groupDigits(number)
-    local digits = string.format("%d", math.floor(number))
-    local out = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-    return (out:gsub("^,", ""))
-end
-
 local function drawLevel(panel, x, y, w)
     local level, into, need = H.levelFor(State.xp)
     local big, line = UIFont.Title or UIFont.Large, Look.fontHeight()
@@ -82,34 +76,41 @@ local function drawActions(panel, x, y, w)
     return y
 end
 
-local function drawRoads(panel, x, y, w)
+local LOG_ROOM = 5
+
+local function drawRoads(panel, x, y, w, bottom)
     local columns, gap = 3, 10
-    local line = Look.fontHeight()
-    local cellW, cellH = math.floor((w - gap * (columns - 1)) / columns), line + 30
+    local rows, line = math.ceil(#H.ROADS / columns), Look.fontHeight()
+    local room = math.floor((bottom - y - LOG_ROOM * (line + 2)) / rows) - gap
+    local cellW, cellH = math.floor((w - gap * (columns - 1)) / columns), H.clamp(room, line + 30, line * 4.2)
+    local picture = math.min(cellH - 16, line * 2.5)
     for i, road in ipairs(H.ROADS) do
         local row = math.floor((i - 1) / columns)
         local cx, cy = x + (i - 1 - row * columns) * (cellW + gap), y + row * (cellH + gap)
         local used = Tree.pointsOn(State.ranks, road.id)
+        local over = Draw.isOver(panel, cx, cy, cellW, cellH)
         Draw.box(panel, cx, cy, cellW, cellH)
-        if Draw.isOver(panel, cx, cy, cellW, cellH) then Draw.frame(panel, cx, cy, cellW, cellH, C.key) end
-        Draw.text(panel, H.text("road_" .. road.id), cx + 10, cy + 6, used > 0 and C.bright or C.dim)
-        Draw.right(panel, tostring(used), cx + cellW - 10, cy + 6, used > 0 and C.text or C.faint)
-        Draw.bar(panel, cx + 10, cy + line + 12, cellW - 20, 8, used / H.ROAD_RANKS)
+        if over then Draw.frame(panel, cx, cy, cellW, cellH, C.key) end
+        Draw.icon(panel, "road-" .. road.id, cx + 10 + picture / 2, cy + cellH / 2, picture, over and C.key or used > 0 and C.bright or C.dim)
+        local left, top = cx + picture + 22, cy + (cellH - line - 14) / 2
+        Draw.text(panel, H.text("road_" .. road.id), left, top, used > 0 and C.bright or C.text)
+        Draw.right(panel, tostring(used), cx + cellW - 10, top, used > 0 and C.text or C.dim)
+        Draw.bar(panel, left, top + line + 6, cx + cellW - 10 - left, 8, used / H.ROAD_RANKS)
         Draw.Hits.add(panel, cx, cy, cellW, cellH, function()
             panel:showRoad(road)
             panel:showPage("perks")
         end)
     end
-    return y + math.ceil(#H.ROADS / columns) * (cellH + gap)
+    return y + rows * (cellH + gap)
 end
 
 local function drawLog(panel, x, y, w, bottom)
     Draw.text(panel, H.text("Recent"), x, y, C.dim)
     y = y + Look.fontHeight() + 6
-    if #State.log == 0 then Draw.paragraph(panel, H.text("NoRecent"), x, y, w, C.faint) end
+    if #State.log == 0 then Draw.paragraph(panel, H.text("NoRecent"), x, y, w, C.dim) end
     for i, text in ipairs(State.log) do
         if y + Look.fontHeight() > bottom then break end
-        Draw.text(panel, Look.fit(text, w), x, y, i == 1 and C.text or C.faint)
+        Draw.text(panel, Look.fit(text, w), x, y, i == 1 and C.text or C.dim)
         y = y + Look.fontHeight() + 2
     end
 end
@@ -122,28 +123,50 @@ local function bonusLines()
     end
     for _, road in ipairs(H.ROADS) do
         local times = H.HABITS[road.id] and math.floor(Tree.pointsOn(State.ranks, road.id) / H.HABIT_POINTS) or 0
-        if times > 0 then lines[#lines + 1] = { name = H.text("road_" .. road.id), text = H.text("habit_" .. road.id) .. (times > 1 and " x" .. times or "") } end
+        if times > 0 then lines[#lines + 1] = { name = H.text("road_" .. road.id), text = H.text("habit_" .. road.id) .. (times > 1 and " x" .. times or ""), road = road } end
     end
     return lines
 end
 
+local FIRST_PERKS = { "medic-a0", "melee-a0", "scav-a0", "prof-a0", "haul-a1", "ghost-a2" }
+
+local function firstPerks()
+    local lines = {}
+    for _, id in ipairs(FIRST_PERKS) do
+        local perk = H.perkById[id]
+        lines[#lines + 1] = { name = H.perkName(perk), text = H.perkText(perk), perk = perk }
+    end
+    return lines
+end
+
+local function drawLine(panel, line, x, y, w, size)
+    local left = x + size + PAD
+    if line.perk then
+        Draw.stop(panel, line.perk, x + size / 2, y + size / 2, size / 2, Draw.lookOf(line.perk))
+    else
+        Draw.icon(panel, "road-" .. line.road.id, x + size / 2, y + size / 2, size * 0.8, C.bright)
+    end
+    Draw.text(panel, line.name, left, y, C.bright)
+    return math.max(y + size, Draw.paragraph(panel, line.text, left, y + Look.fontHeight() + 1, x + w - left, C.text)) + 10
+end
+
 local function drawBonuses(panel, x, y, w, h)
     Draw.box(panel, x, y, w, h)
-    Draw.text(panel, H.text("YourPerks"), x + PAD, y + PAD, C.dim)
-    local top = y + PAD + Look.fontHeight() + 8
-    local lines, inner = bonusLines(), w - PAD * 2
+    local lines, inner, top = bonusLines(), w - PAD * 2, y + PAD
+    Draw.text(panel, H.text("YourPerks"), x + PAD, top, C.dim)
+    top = top + Look.fontHeight() + 8
     if #lines == 0 then
-        Draw.paragraph(panel, H.text("NoPerks"), x + PAD, top, inner, C.faint)
-        return
+        top = Draw.paragraph(panel, H.text("NoPerks"), x + PAD, top, inner, C.text) + PAD * 2
+        Draw.text(panel, H.text("GoodStarts"), x + PAD, top, C.dim)
+        top, lines = top + Look.fontHeight() + 8, firstPerks()
     end
     local visible = y + h - PAD - top
     Home.scroll = H.clamp(Home.scroll, 0, math.max(0, (Home.contentHeight or 0) - visible))
     panel:setStencilRect(x, top, w, visible)
-    local at = top - Home.scroll
+    local at, size = top - Home.scroll, Look.fontHeight() * 2 + 2
     for _, line in ipairs(lines) do
         local start = at
-        Draw.text(panel, line.name, x + PAD, at, C.bright)
-        at = Draw.paragraph(panel, line.text, x + PAD, at + Look.fontHeight() + 1, inner, C.text) + 8
+        at = drawLine(panel, line, x + PAD, at, inner, size)
         if line.perk and start >= top and at <= top + visible then
             Draw.Hits.add(panel, x, start, w, at - start, function() panel:showPerk(line.perk) end)
         end
@@ -159,7 +182,7 @@ function Home.render(panel, x, y, w, h)
     at = drawPoints(panel, x, at, left) + PAD
     if State.resting then at = drawNotice(panel, x, at, left, H.text("Resting")) + PAD end
     at = drawActions(panel, x, at, left)
-    at = drawRoads(panel, x, at, left) + PAD
+    at = drawRoads(panel, x, at, left, bottom) + PAD
     drawLog(panel, x, at, left, bottom)
     drawBonuses(panel, x + left + PAD, y, w - left - PAD, h)
 end
