@@ -16,6 +16,7 @@ local DRAWING = { x = 70, y = 250, w = 1660, h = 640, biggest = 1.15 }
 local CALLOUT = { y = 186, w = 300, h = 66, gap = 14, most = 5 }
 local LIST = { x = 80, y = 930, w = 1640, h = 430, top = 56, row = 90, rowW = 780, column = 805, rows = 4 }
 local DETAIL = { x = 1770, y = 70, w = 710, h = 1290, pad = 34, button = 70, picture = 250 }
+local BINDER = { x = 1400, y = 78, w = 330, h = 62 }
 local TOO_FAR = 12
 local REFRESH_MS = 250
 local BIG_TEXT_FROM = 0.9
@@ -462,6 +463,15 @@ function Sheet:drawClose()
     self:drawTextureScaled(art("close"), self.cross.x, self.cross.y, size, size, hot and 1 or 0.65, 1, 1, 1)
 end
 
+function Sheet:drawBinderButton()
+    local s, box = self.scale, self:box(BINDER)
+    local hot = inside(box, self:getMouseX(), self:getMouseY())
+    self:rounded(box.x, box.y, box.w, box.h, 8 * s, PANEL, 0.92)
+    self:outline(box.x, box.y, box.w, box.h, 8 * s, hot and AMBER or QUIET)
+    self:write(text("OpenBinder"), box.x + box.w / 2, box.y + (box.h - tall(self.body)) / 2, self.body, hot and AMBER or INK, "centre")
+    self.binder = box
+end
+
 function Sheet:prerender()
     self:layout()
     self:refresh()
@@ -472,13 +482,14 @@ function Sheet:render()
     if not self.work then return end
     local s = self.scale
     local x = self.left + 110 * s
-    self:write(self:short(self.name, self.title, 1560 * s), x, self.top + 62 * s, self.title, INK)
+    self:write(self:short(self.name, self.title, (BINDER.x - 140) * s), x, self.top + 62 * s, self.title, INK)
     self:write(self.facts, x, self.top + 62 * s + tall(self.title) + 4 * s, self.body, QUIET)
     self:arrange()
     for i = #self.vehicles, 1, -1 do
         if self.places[i] then self:drawVehicle(i) end
     end
     self:drawClose()
+    self:drawBinderButton()
     if #self.work == 0 then return end
     self:drawCallouts()
     self:drawWork()
@@ -493,6 +504,10 @@ end
 function Sheet:onMouseDown(x, y)
     if inside(self.cross, x, y) then
         self:close()
+        return true
+    end
+    if inside(self.binder, x, y) then
+        R.Binder.show(self.player, self.vehicle, self.work and self:chosenEntry())
         return true
     end
     for _, list in ipairs({ self.callouts or {}, self.rows or {} }) do
@@ -544,14 +559,17 @@ function Sheet:new(player, vehicle)
     return o
 end
 
-function Sheet.show(player, vehicle)
+function Sheet.put(window)
     if Sheet.open then Sheet.open:close() end
-    local sheet = Sheet:new(player, vehicle)
-    sheet:initialise()
-    sheet:instantiate()
-    sheet:setWantKeyEvents(true)
-    sheet:addToUIManager()
-    sheet:setAlwaysOnTop(true)
-    Sheet.open = sheet
-    return sheet
+    window:initialise()
+    window:instantiate()
+    window:setWantKeyEvents(true)
+    window:addToUIManager()
+    window:setAlwaysOnTop(true)
+    Sheet.open = window
+    return window
+end
+
+function Sheet.show(player, vehicle)
+    return Sheet.put(Sheet:new(player, vehicle))
 end

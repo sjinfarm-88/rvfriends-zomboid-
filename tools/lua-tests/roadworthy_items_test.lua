@@ -30,6 +30,13 @@ for model, body in scripts:gmatch("model (%w+)%s*(%b{})") do
 end
 G.same(table.concat(wrong, ", "), "", "every item has its name, tooltip, icon, model and texture")
 
+local taught = {}
+for recipe in scripts:gmatch("LearnedRecipes = ([^,]+),") do taught[recipe] = true end
+for manual, recipe in pairs(RVFRoadworthy.MANUALS) do
+    need(taught[recipe], "nothing teaches " .. recipe)
+    need(items[RVFRoadworthy.MANUAL_ITEMS[manual]], "no manual for " .. manual)
+end
+
 local function known(type) return not type:find("^RVFRoadworthy%.") or items[type:sub(15)] end
 for id, service in pairs(RVFRoadworthy.SERVICES) do
     for _, tool in ipairs(service.tools or {}) do need(known(tool), id .. " needs " .. tool) end
@@ -42,7 +49,8 @@ end
 G.same(table.concat(wrong, ", "), "", "every job asks for things that exist")
 
 local lists = setmetatable({}, { __index = function(all, name) all[name] = { items = {} } return all[name] end })
-ProceduralDistributions, VehicleDistributions = { list = lists }, { MechanicTruckBed = { items = {} } }
+ProceduralDistributions = { list = lists }
+VehicleDistributions = { MechanicTruckBed = { items = {} }, MechanicGloveBox = { items = {} }, TrunkHeavy = { items = {} } }
 dofile(MOD .. "media/lua/server/Items/RVFRoadworthy_Distributions.lua")
 local found = {}
 for _, list in pairs(lists) do

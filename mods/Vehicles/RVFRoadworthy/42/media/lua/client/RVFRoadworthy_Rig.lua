@@ -21,6 +21,8 @@ local function grouped(number)
     return table.concat(parts, ",")
 end
 
+Rig.grouped = grouped
+
 -- Everything coupled together that we look after, from the front to the back
 function Rig.vehicles(vehicle)
     for _ = 1, MAX_LENGTH do
@@ -180,9 +182,42 @@ function Rig.needs(entry, player)
         list[#list + 1] = { name = text("SkillLevel", Menu.skillName(entry.id), tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
     end
     if service.big and Jobs.level(player, entry.id) < R.FROM_MEMORY then
-        list[#list + 1] = { name = manual(entry), read = true, have = not Jobs.untaught(player, entry.id, entry.snap.kind) }
+        local item = R.MANUAL_ITEMS[Jobs.manual(entry.id, entry.snap.kind)]
+        list[#list + 1] = { name = manual(entry), read = true, icon = getTexture("Item_RVFRoadworthy_" .. item), have = not Jobs.untaught(player, entry.id, entry.snap.kind) }
     end
     return list
+end
+
+-- What the log's "next due" box says, most urgent first, and whether nothing at all is waiting
+function Rig.due(vehicle, snap)
+    local list, good = {}, true
+    for id, used in pairs(snap.used) do
+        local service, plan = R.SERVICES[id], R.SERVICES[id].on[snap.kind]
+        local when
+        used = service.faulty and 100 or service.offered and -1 or used
+        if used >= 1 then
+            when, good = text("Now"), false
+        elseif plan and plan.life then
+            when = used >= R.SOON and text("Soon")
+        elseif plan then
+            local since = snap.since[id] or { miles = 0, days = 0 }
+            local byMiles, byDays = plan.miles and since.miles / plan.miles or -1, plan.days and since.days / plan.days or -1
+            local left = 1 / math.max(used, 0.001) - 1
+            if byDays > byMiles or not plan.miles then
+                local days = since.days > 0 and since.days * left or plan.days
+                when = days < 1.5 and text("Tomorrow") or R.Log.short(R.Log.today() + math.floor(days))
+            else
+                when = text("AtMiles", grouped(snap.miles + (since.miles > 0 and since.miles * left or plan.miles)))
+            end
+        end
+        if when then list[#list + 1] = { rank = used, id = id, words = text("Due_" .. id) .. ": " .. when } end
+    end
+    table.sort(list, function(a, b)
+        if a.rank ~= b.rank then return a.rank > b.rank end
+        return a.id < b.id
+    end)
+    for i, entry in ipairs(list) do list[i] = entry.words end
+    return list, good
 end
 
 function Rig.near(vehicles, player, reach)

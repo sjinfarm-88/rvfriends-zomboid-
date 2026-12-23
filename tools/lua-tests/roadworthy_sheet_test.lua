@@ -40,8 +40,8 @@ end
 function getGameTime() return { getWorldAgeHours = function() return 5000 end, getMinutesPerDay = function() return 90 end,
         getYear = function() return 1993 end, getMonth = function() return 6 end, getDayPlusOne = function() return 9 end } end
 function ZombRandFloat(low, high) return low + (high - low) * 0.4 end
-UIFont = { Small = 1, Medium = 2, Large = 3 }
-local TALL = { 19, 23, 29 }
+UIFont = { Small = 1, Medium = 2, Large = 3, Handwritten = 4 }
+local TALL = { 19, 23, 29, 40 }
 function getTextManager()
     return { MeasureStringX = function(_, font, text) return #text * TALL[font] * 0.45 end, getFontHeight = function(_, font) return TALL[font] end }
 end
@@ -84,6 +84,11 @@ local function write(self, text, x, y)
 end
 ISUIElement.drawText, ISUIElement.drawTextCentre, ISUIElement.drawTextRight = write, write, write
 
+function ISUIElement:drawTextZoomed(text, x, y, zoom)
+    write(self, text, x, y)
+    drawn(x, y, #text * 18 * zoom, 40 * zoom)
+end
+
 local carries, level, sits = {}, 3, nil
 local player = { x = 0 }
 function player:getPlayerNum() return 0 end
@@ -104,8 +109,8 @@ end
 for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRoadworthy
 local snaps, started = {}, nil
-R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end }
-for _, name in ipairs({ "Menu", "Rig", "Sheet" }) do dofile(MOD .. "lua/client/RVFRoadworthy_" .. name .. ".lua") end
+R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
+for _, name in ipairs({ "Menu", "Rig", "Sheet", "Binder" }) do dofile(MOD .. "lua/client/RVFRoadworthy_" .. name .. ".lua") end
 R.Menu.start = function(_, vehicle, id) started = { vehicle = vehicle, id = id } end
 
 local function rig(...)
@@ -280,5 +285,84 @@ sheet.readAt = nil
 draw()
 G.same(#sheet.detail.steps, 4, "once read, the steps are there")
 G.check(said["you have read it"], "and the list says so")
+
+said = {}
+sheet:onMouseDown(middle(sheet.binder))
+local binder = R.Sheet.open
+sheet = binder
+G.check(binder ~= nil and binder.tabs == nil and binder.manual == "airBrakes", "the button opens the binder")
+draw()
+G.check(drawnArt.page_linings, "at the page of the job that was chosen")
+G.check(said["Semi truck"], "and the log of that vehicle")
+semi[1].state.log = nil
+draw()
+G.check(said["Nothing written down yet"], "which may be empty")
+
+local log = {}
+for i, id in ipairs(R.SERVICE_ORDER) do
+    log[i] = { day = R.Log.today() - 20 + i, miles = 100000 + i, id = id, by = i < 5 and "R.T." or "Trevor, Dee, Ann", parts = { { "Base.NutsBolts", 1 }, { "Base.RubberHose", 1 } } }
+end
+semi[1].state.log = log
+said = {}
+draw()
+G.check(said["Resealed the roof"] and said["1 hose"] and said["7/03/93"] and not said["New air hose"], "the newest lines show first")
+G.check(said["Trevor, Dee, Ann"], "with who did it")
+binder:onMouseWheel(-1)
+draw()
+G.check(said["New air hose"], "older ones by scrolling")
+
+local seen = {}
+for _, tab in ipairs({ 1, 2, 3 }) do
+    for _, name in pairs(R.MANUALS) do read[name] = true end
+    binder:onMouseDown(middle(binder.tabs[tab]))
+    for _ = 1, 9 do
+        draw()
+        seen[binder.manual .. binder.page] = true
+        if binder.forward then binder:onMouseDown(middle(binder.forward)) end
+    end
+end
+local count = 0
+for _ in pairs(seen) do count = count + 1 end
+G.same(count, 16, "every page of the three manuals can be turned to")
+read = {}
+draw()
+G.check(said["RV and Coach House manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")
+binder:onMouseDown(middle(binder.other))
+draw()
+G.same(binder.index, 2, "the arrow changes to the trailer's log")
+
+local lost, places = {}, { ["1brakeAdjust"] = "airBrakes2", ["1bearings"] = "trailers3", ["1linings"] = "trailers7", ["1roof"] = "house1" }
+for _, name in pairs(R.MANUALS) do read[name] = true end
+show(rig("Trailer54FlyingCloud"))
+places["1brakeAdjust"] = "trailers6"
+for key, at in pairs(places) do
+    local entry
+    for _, work in ipairs(sheet.work) do if work.key == key then entry = work end end
+    local book = R.Binder.show(player, sheet.vehicle, entry)
+    if book.manual .. book.page ~= at then lost[#lost + 1] = key .. " at " .. book.manual .. book.page end
+end
+G.same(table.concat(lost, ", "), "", "a camper's jobs open at the pages for electric brakes")
+
+for _, size in ipairs({ { 1920, 1080 }, { 1366, 768 }, { 3440, 1440 }, { 1280, 1024 } }) do
+    screen.w, screen.h = size[1], size[2]
+    sheet = R.Sheet.open
+    draw()
+    if outside > 0 then lost[#lost + 1] = size[1] end
+end
+G.same(table.concat(lost, ", "), "", "the binder fits every screen size")
+R.Sheet.open:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.check(R.Sheet.open and R.Sheet.open.detail == nil and R.Sheet.open.binder == nil, "Esc goes back to the service sheet")
+R.Sheet.open:close()
+
+snaps[semi[1]].used = { airDrain = 0.4, brakeAdjust = 0.5 }
+snaps[semi[1]].since = { airDrain = { miles = 1, days = 0.4 }, brakeAdjust = { miles = 7500, days = 3 } }
+snaps[semi[1]].miles = 100000
+local due, good = R.Rig.due(semi[1], snaps[semi[1]])
+G.same(table.concat(due, ", "), "brakes: 107,500 mi, air tanks: tomorrow", "what is next, the most urgent first")
+G.check(good, "nothing waiting: it gets the roadworthy stamp")
+snaps[semi[1]].used.brakeAdjust = 1.1
+due, good = R.Rig.due(semi[1], snaps[semi[1]])
+G.check(due[1] == "brakes: now" and not good, "and none when a job is due")
+G.same(table.concat(unknownTexts, " ") .. table.concat(unknownArt, " "), "", "no text or picture is missing from the binder")
 
 G.finish()

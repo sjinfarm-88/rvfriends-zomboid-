@@ -191,6 +191,7 @@ R.OVERDUE_WEAR = 2
 
 -- What a manual teaches is known for good, like a recipe. From this level nobody needs the manual for a big job
 R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair" }
+R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse" }
 R.FROM_MEMORY = 8
 
 -- What practice is worth: from this Maintenance level work lasts longer, from the second nothing is spilt

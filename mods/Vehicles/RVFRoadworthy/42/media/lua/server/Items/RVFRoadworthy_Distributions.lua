@@ -22,7 +22,15 @@ local LOOT = {
     BarnTools = { GreaseGun = 6, GreaseTube = 8 },
 }
 
+local BOOKS = {
+    BookstoreAutomotive = 6, CarSupplyLiterature = 10, CarSupplyMagazines = 5, MechanicShelfBooks = 12, MechanicSpecial = 3, CrateMechanics = 2,
+    StoreShelfMechanics = 3, GasStorageMechanics = 3, GarageMechanics = 2, ToolStoreBooks = 3, CarDealerDesk = 1, LibraryBooks = 0.5,
+    ArmyHangarMechanics = 3, FireStorageMechanics = 3,
+}
+
 local TRUCKS = {
+    MechanicGloveBox = { ManualAirBrakes = 6, ManualTrailers = 4 },
+    TrunkHeavy = { ManualAirBrakes = 1, ManualTrailers = 1 },
     MechanicTruckBed = { GreaseGun = 6, GreaseTube = 8, GearOil = 6, BearingSet = 3, DryerCartridge = 2 },
 }
 
@@ -34,5 +42,11 @@ local function add(list, name, items)
     end
 end
 
+for name, weight in pairs(BOOKS) do
+    add(ProceduralDistributions.list[name], name, { ManualAirBrakes = weight, ManualTrailers = weight, ManualHouse = weight * 0.6 })
+end
+for _, name in ipairs({ "CampingStoreBooks", "BookstoreOutdoors", "LibraryOutdoors" }) do
+    add(ProceduralDistributions.list[name], name, { ManualHouse = 3, ManualTrailers = 1 })
+end
 for name, items in pairs(LOOT) do add(ProceduralDistributions.list[name], name, items) end
 for name, items in pairs(TRUCKS) do add(VehicleDistributions[name], name, items) end

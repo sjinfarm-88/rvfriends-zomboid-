@@ -5,5 +5,8 @@
   "RVFRoadworthy.DryerCartridge": "Air Dryer Cartridge",
   "RVFRoadworthy.BearingSet": "Wheel Bearing Set",
   "RVFRoadworthy.RoofSealant": "Roof Sealant",
-  "RVFRoadworthy.CaulkingGun": "Caulking Gun"
+  "RVFRoadworthy.CaulkingGun": "Caulking Gun",
+  "RVFRoadworthy.ManualAirBrakes": "Long Haul Manual: Air Brakes",
+  "RVFRoadworthy.ManualTrailers": "Long Haul Manual: Trailers",
+  "RVFRoadworthy.ManualHouse": "Long Haul Manual: RV and Coach House"
 }

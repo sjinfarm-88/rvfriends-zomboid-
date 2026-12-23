@@ -88,6 +88,48 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_CaulkingGun,
     }
 
+    item ManualAirBrakes
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualAirBrakes,
+        BoredomChange = -10,
+        LearnedRecipes = Air Brake Repair,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualAirBrakes,
+        Tooltip = Tooltip_RVFRoadworthy_ManualAirBrakes,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item ManualTrailers
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualTrailers,
+        BoredomChange = -10,
+        LearnedRecipes = Trailer Repair,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualTrailers,
+        Tooltip = Tooltip_RVFRoadworthy_ManualTrailers,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item ManualHouse
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualHouse,
+        BoredomChange = -10,
+        LearnedRecipes = RV and Coach House Repair,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualHouse,
+        Tooltip = Tooltip_RVFRoadworthy_ManualHouse,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
     model GreaseGun
     {
         mesh = RVFRoadworthy/GreaseGun,
@@ -134,6 +176,27 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/CaulkingGun,
         texture = RVFRoadworthy/CaulkingGun,
+        scale = 1.0,
+    }
+
+    model ManualAirBrakes
+    {
+        mesh = RVFRoadworthy/ManualAirBrakes,
+        texture = RVFRoadworthy/ManualAirBrakes,
+        scale = 1.0,
+    }
+
+    model ManualTrailers
+    {
+        mesh = RVFRoadworthy/ManualTrailers,
+        texture = RVFRoadworthy/ManualTrailers,
+        scale = 1.0,
+    }
+
+    model ManualHouse
+    {
+        mesh = RVFRoadworthy/ManualHouse,
+        texture = RVFRoadworthy/ManualHouse,
         scale = 1.0,
     }
 }
