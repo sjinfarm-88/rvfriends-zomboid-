@@ -8,5 +8,5 @@
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
 	<m_MasksFolder>none</m_MasksFolder>
-	<textureChoices>clothes\rvfelven\rvfelvenlimbs</textureChoices>
+	<textureChoices>clothes\rvfelven\rvfelvengorget</textureChoices>
 </clothingItem>
