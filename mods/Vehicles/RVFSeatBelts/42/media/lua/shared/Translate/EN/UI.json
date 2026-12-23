@@ -1,0 +1,11 @@
+{
+  "UI_RVFSeatBelts_prompt": "Buckle up",
+  "UI_RVFSeatBelts_buckling": "Buckling up",
+  "UI_RVFSeatBelts_on": "Buckle seat belt",
+  "UI_RVFSeatBelts_off": "Take off seat belt",
+  "UI_RVFSeatBelts_none": "This seat has no belt",
+  "UI_RVFSeatBelts_key": "Seat belt (tap in a vehicle)",
+  "UI_RVFSeatBelts_bruise_shoulder": "The belt bruised your chest",
+  "UI_RVFSeatBelts_bruise_lap": "The belt bruised your belly",
+  "UI_RVFSeatBelts_rib": "The belt cracked a rib"
+}

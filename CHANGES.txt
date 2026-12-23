@@ -1,4 +1,4 @@
-2026.12.23.39  RVF Creator 3.0.0: the full creator on one screen
+2026.12.23.40  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -11,6 +11,32 @@
   - Every outfit tile shows your own character in that outfit, head to toe, and a click gives you exactly the version on the tile
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
   - Painted faces have the same skin colour as the neck and ears of our own bodies
+
+2026.12.23.35  RVF UI 1.14.0: Food and Protection in the new look, with buttons to eat, drink and wear
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Food: what is good to eat now from your bags and from what is near, what spoils soonest first, with buttons to eat or drink all or half. Cans say whether you can open them. Your energy, what you ate and your weight are on the same page
+  - Health, Protection: where you are weakest, and for each gap the best thing you have for it or that lies near, with a button to wear it. The body shows it in colour. Point at a part to see what covers it
+  - "Plain layout" at the top right brings the old pages back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.34  RVF UI 1.13.0: a new Wounds page, and your body and needs in one place on the screen
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Wounds: a real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do them one after another. Things can be dragged onto the body, and a broken bone shows the bone. "Plain layout" at the top right brings the old page back
+  - On the screen: your body with its wounds and your health at the bottom left, and a ring for each need that is a problem, with an arrow for better or worse. Point at one for its name. It takes the place of the outline body, the status rings and the moodles. Click it for the Wounds page, drag it where you like, right-click for its settings. "Show it" there switches it off and brings the others back
+  - A wound that has been disinfected no longer asks for it again while the infection goes down, and a broken bone without an open wound only asks for a splint
+  - A stitched wound asks for a bandage, which makes it heal more than twice as fast. Bandaged wounds stay on the page while they heal, and it says when the bandage can come off. With First Aid 7 you are told when the stitches can come out
+  - Stitching now shows as a later step while there is glass in a deep wound, and wounds say how long they still need to heal once that has been measured
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.33  New mod RVF Seat Belts 1.0.0
+  - You need this update to join: the server's mod list changed
+  - Tap B in a vehicle seat to buckle up, or pick it on the V wheel. A shoulder belt takes half off a crash's injuries and two thirds off the chance of a concussion (RVF Body 1.11.2); a lap belt helps less
+  - Without a belt, a light stays on over the dash while the engine runs, and a chime sounds for 6 seconds when it starts. Zombies don't hear it
+  - Getting out is still one press: the belt comes off first, which takes half a second, or up to a second and a half when you panic
+  - In a hard crash the belt can bruise you for a day, and sometimes crack a rib
+  - Seats have the belts of their time: lap belts in the back of cars before 1990 and in semis, only the driver's in buses and the coach, none in wrecks
+  - B still opens crafting on foot; in a seat with a belt, hold it. The key can be changed in the mod options
+  - RVF Seat Belts has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.31  RVF Compat 1.4.1: no more glowing dots in the sky above neon-lit buildings
   - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a haze at night. Their light in the air is now faint at night and gone by day, and the walls they shine on stay as bright
