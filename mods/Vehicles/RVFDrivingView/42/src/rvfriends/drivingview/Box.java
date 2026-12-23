@@ -5,11 +5,14 @@ import org.joml.Vector3f;
 
 /** The box round everything one towed vehicle draws, lying along the vehicle, in the scene's own coordinates. */
 final class Box {
-    private final Matrix4f sceneToBox;
+    final int vehicle;
+    private final Matrix4f sceneToBox, boxToScene;
     private final float lowX, lowY, lowZ, highX, highY, highZ;
 
-    private Box(Matrix4f sceneToBox, Vector3f low, Vector3f high) {
+    private Box(int vehicle, Matrix4f sceneToBox, Matrix4f boxToScene, Vector3f low, Vector3f high) {
+        this.vehicle = vehicle;
         this.sceneToBox = sceneToBox;
+        this.boxToScene = boxToScene;
         lowX = low.x;
         lowY = low.y;
         lowZ = low.z;
@@ -35,6 +38,22 @@ final class Box {
         return (inside[1] - inside[0]) * (float) Math.sqrt(x * x + y * y + z * z);
     }
 
+    /** How far a scene point is from the box, in scene units: 0 inside it. */
+    float distance(float x, float y, float z) {
+        Matrix4f m = sceneToBox;
+        float bx = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
+        float by = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
+        float bz = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
+        float dx = bx - Math.max(lowX, Math.min(highX, bx));
+        float dy = by - Math.max(lowY, Math.min(highY, by));
+        float dz = bz - Math.max(lowZ, Math.min(highZ, bz));
+        Matrix4f b = boxToScene;
+        float sx = b.m00() * dx + b.m10() * dy + b.m20() * dz;
+        float sy = b.m01() * dx + b.m11() * dy + b.m21() * dz;
+        float sz = b.m02() * dx + b.m12() * dy + b.m22() * dz;
+        return (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
+    }
+
     private static boolean clip(float from, float step, float low, float high, float[] inside) {
         if (Math.abs(step) < 1e-6f) return from >= low && from <= high;
         float enters = (low - from) / step, leaves = (high - from) / step;
@@ -50,11 +69,13 @@ final class Box {
 
     /** Collects the models of one vehicle as Viewpoint places them; the first model sets which way the box lies. */
     static final class Builder {
-        private final Matrix4f sceneToBox = new Matrix4f(), modelToBox = new Matrix4f();
+        private final Matrix4f sceneToBox = new Matrix4f(), boxToScene = new Matrix4f(), modelToBox = new Matrix4f();
         private final Vector3f low = new Vector3f(), high = new Vector3f(), corner = new Vector3f();
         private boolean started, usable;
+        private int vehicle;
 
-        void clear() {
+        void clear(int vehicle) {
+            this.vehicle = vehicle;
             started = usable = false;
         }
 
@@ -64,7 +85,10 @@ final class Box {
                 started = true;
                 float size = placed.determinant3x3();
                 usable = size != 0f && Float.isFinite(size);
-                if (usable) placed.invertAffine(sceneToBox);
+                if (usable) {
+                    placed.invertAffine(sceneToBox);
+                    boxToScene.set(placed);
+                }
                 low.set(Float.POSITIVE_INFINITY);
                 high.set(Float.NEGATIVE_INFINITY);
             }
@@ -81,7 +105,7 @@ final class Box {
 
         Box build() {
             boolean whole = started && usable && low.isFinite() && high.isFinite();
-            return whole ? new Box(new Matrix4f(sceneToBox), low, high) : null;
+            return whole ? new Box(vehicle, new Matrix4f(sceneToBox), new Matrix4f(boxToScene), low, high) : null;
         }
     }
 }

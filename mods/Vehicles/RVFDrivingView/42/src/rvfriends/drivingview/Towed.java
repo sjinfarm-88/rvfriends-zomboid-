@@ -10,7 +10,7 @@ import zombie.vehicles.BaseVehicle;
 /** Finds, on the game's main thread, where Viewpoint draws what the player's vehicle tows. */
 final class Towed {
     static final int LONGEST_TRAIN = 3;
-    private static final Box[] NOTHING = new Box[0];
+    static final Box[] NOTHING = new Box[0];
 
     private static final BaseVehicle[] train = new BaseVehicle[LONGEST_TRAIN];
     private static final Box.Builder[] builders = new Box.Builder[LONGEST_TRAIN];
@@ -26,6 +26,7 @@ final class Towed {
      *  leaves both as they are, so the see-through is as it was when the view returns. */
     static void frameBegins(IsoGameCharacter player, boolean lookingBack) {
         collecting = -1;
+        LeftOut.drawing(LeftOut.NOT_TOWED);
         paused = lookingBack;
         if (paused) return;
         hand();
@@ -34,15 +35,15 @@ final class Towed {
         if (own == null || !Settings.SEE_THROUGH.get() || !View.thirdPerson) return;
         for (BaseVehicle next = own.getVehicleTowing(); next != null && next != own && towed < LONGEST_TRAIN;
                 next = next.getVehicleTowing()) {
-            builders[towed].clear();
+            builders[towed].clear(next.getId());
             train[towed++] = next;
         }
     }
 
     static void vehicleBegins(BaseVehicle vehicle) {
         collecting = -1;
-        if (paused) return;
-        for (int i = 0; i < towed; i++) if (train[i] == vehicle) collecting = i;
+        if (!paused) for (int i = 0; i < towed; i++) if (train[i] == vehicle) collecting = i;
+        LeftOut.drawing(collecting >= 0 ? vehicle.getId() : LeftOut.NOT_TOWED);
     }
 
     static void model(Matrix4f placed, Vector3f meshLow, Vector3f meshHigh) {
@@ -51,6 +52,7 @@ final class Towed {
 
     static void vehicleEnds() {
         collecting = -1;
+        LeftOut.drawing(LeftOut.NOT_TOWED);
     }
 
     static Box[] drawn() {

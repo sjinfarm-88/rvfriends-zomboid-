@@ -190,7 +190,8 @@ WHAT THE SETUP CHANGES (all backed up first)
      mods\RVFDrivingView: our own small ZombieBuddy add-on from the
        download. It makes it easier to see while driving under Viewpoint:
        a trailer that hides your vehicle from the third-person camera
-       turns see-through, first person gets a seat height for each kind
+       turns see-through, and one the camera ends up inside is left out
+       of the picture, first person gets a seat height for each kind
        of vehicle, and a look-back key (backslash) shows the view back
        along the side of your vehicle. It changes no file of any other
        mod. It's on the server's mod list, so every player needs it. Its

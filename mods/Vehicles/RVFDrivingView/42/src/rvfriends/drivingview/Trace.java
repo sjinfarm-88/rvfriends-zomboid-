@@ -23,6 +23,21 @@ final class Trace {
         DrivingView.say(now.length + " towed vehicle(s) drawn in third person" + sizes);
     }
 
+    static void leftOut(int[] before, int[] now) {
+        if (!Settings.LOG.get()) return;
+        for (int vehicle : now) {
+            if (!contains(before, vehicle)) DrivingView.say("the camera is inside towed vehicle " + vehicle + ": left out of the picture, shadow kept");
+        }
+        for (int vehicle : before) {
+            if (!contains(now, vehicle)) DrivingView.say("towed vehicle " + vehicle + " is back in the picture");
+        }
+    }
+
+    private static boolean contains(int[] vehicles, int vehicle) {
+        for (int each : vehicles) if (each == vehicle) return true;
+        return false;
+    }
+
     static void seeThrough(float before, float open) {
         if (before == open || !Settings.LOG.get()) return;
         if (before == 0f) DrivingView.say("see-through opening: what you tow is between the camera and your vehicle");
