@@ -1,8 +1,8 @@
 name=RVF Aim
 id=RVFAim
-description=Our own aiming down the sights and recoil for Viewpoint's first person. A quick right click brings the gun's own iron sights to your eye and another lowers them; holding right click still aims from the hip. With the sights up a shot goes where the front sight points. The kick follows the cartridge and the gun's weight, about half of it comes back by itself and the rest is yours to pull down, and it feels the same however slowly the game runs. The sights are measured on the gun's own model, so no gun needs a patch. First version: iron sights, on foot, your own character. Its settings are in Viewpoint's settings window under RVF. Not for use together with Recoil & ADS or RVF Steady Recoil. A ZombieBuddy add-on written from scratch: it changes no file of any other mod.
+description=Our own aiming down the sights and recoil for Viewpoint's first person. A quick right click brings the gun's own iron sights to your eye and another lowers them; holding right click still aims from the hip. With the sights up a shot goes where the front sight points. The kick follows the cartridge and the gun's weight, about half of it comes back by itself and the rest is yours to pull down, and it feels the same however slowly the game runs. The sights are measured on the gun's own model, so no gun needs a patch. A red dot sight that carries our marks works too: its dot shows where the shot goes. So far: iron sights and such red dots, on foot, your own character. Its settings are in Viewpoint's settings window under RVF. Not for use together with Recoil & ADS or RVF Steady Recoil. A ZombieBuddy add-on written from scratch: it changes no file of any other mod.
 author=RVFriends (built by Claude)
-modversion=0.1.8
+modversion=0.2.0
 versionMin=42.23
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=Viewpoint

@@ -12,7 +12,7 @@ final class Trigger {
     static final long QUICK_CLICK_NANOS = 300_000_000L;
 
     static volatile boolean raise;
-    static volatile boolean moving, twoHanded;
+    static volatile boolean moving, twoHanded, optic;
     static volatile double raiseSeconds = 0.3;
 
     private static boolean wanted, wantedBefore, down, forced;
@@ -33,7 +33,7 @@ final class Trigger {
             wanted = false;
             held = weapon;
         }
-        if (weapon == null || !weapon.isRanged() || !weapon.isAimedFirearm() || weapon.getWeaponPart("Scope") != null) {
+        if (weapon == null || !weapon.isRanged() || !weapon.isAimedFirearm() || !Optic.usable(weapon)) {
             lower(input);
             return;
         }
@@ -42,6 +42,7 @@ final class Trigger {
         boolean free = !player.hasTimedActions() && !player.isClimbing() && !player.isDoShove();
         moving = player.isPlayerMoving();
         twoHanded = weapon.isTwoHandWeapon();
+        optic = Optic.on(weapon);
         raiseSeconds = Settings.handling().raiseSeconds(twoHanded, player.getPerkLevel(Perks.Aiming));
         boolean raiseNow = wanted && free && player.isAiming();
         if (raise && !raiseNow && Settings.LOG.get()) {

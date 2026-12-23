@@ -27,6 +27,7 @@ import zombie.scripting.objects.ModelScript;
  *  measured on a thread of its own. */
 final class GunModel {
     static final String MUZZLE = "muzzle", REAR = "rvf_sight_rear", FRONT = "rvf_sight_front";
+    static final String DOT = "rvf_sight_dot", RIM = "rvf_sight_rim", LENS = "_Lens";
     static final int FLOATS_A_DRAW = 68;
     static final VarHandle VALUES, PALETTE, SHADOW_PALETTE, BONES;
     private static final VarHandle MESHES, INSTANCES, ELEMENTS, BUFFER;
@@ -49,14 +50,26 @@ final class GunModel {
         }
     }
 
-    /** A sight line and which way is up, in the space of the gun's own mesh. */
+    /** A sight line and which way is up, in the space of the gun's own mesh. For a red dot sight also the radius of its tube,
+     *  0 on iron sights, and how far its rear lies ahead of the gun's rearmost point. */
     static final class Line {
         final Vector3f rear, front, up;
+        final float opening, aheadOfButt;
 
         Line(Vector3f rear, Vector3f front, Vector3f up) {
+            this(rear, front, up, 0, 0);
+        }
+
+        Line(Vector3f rear, Vector3f front, Vector3f up, float opening, float aheadOfButt) {
             this.rear = rear;
             this.front = front;
             this.up = up;
+            this.opening = opening;
+            this.aheadOfButt = aheadOfButt;
+        }
+
+        boolean redDot() {
+            return opening > 0;
         }
     }
 
@@ -125,8 +138,15 @@ final class GunModel {
         for (int i = 0; same && i < seen.length; i++) same = instances[arms.held[i]] == seen[i];
         if (!same) look(source, arms, instances);
         else root = drawOf(arms, instances, gunInstance);
-        refused = gun != null && (gun.refused || gun.unmeasured && Aim.raised() == 0);
+        boolean wrongSight = gun != null && gun.line != null && Trigger.optic && !gun.line.redDot();
+        refused = gun != null && (gun.refused || wrongSight || gun.unmeasured && Aim.raised() == 0);
         return gun != null && root >= 0 && !refused ? gun.line : null;
+    }
+
+    /** The coated rear lens is for looking at the sight, not through it. */
+    static boolean lens(ModelDraws source, int draw) {
+        ModelInstance instance = ((ModelInstance[]) INSTANCES.get(source))[draw];
+        return instance != null && instance.modelScript != null && instance.modelScript.getName().endsWith(LENS);
     }
 
     private static int drawOf(HeldArms arms, ModelInstance[] instances, ModelInstance wanted) {
@@ -188,6 +208,7 @@ final class GunModel {
         Matrix4f gunModel = modelSpace(gun.meshes[0]), gunMesh = new Matrix4f(gunModel).invertAffine();
         Vector3f muzzle = new Vector3f(attachment(gunInstance, MUZZLE).getOffset());
         Vector3f rear = null, front = null;
+        float opening = 0;
         float[][] corners = new float[parts.size()][];
         int total = 0;
         for (int i = 0; i < corners.length; i++) {
@@ -198,14 +219,18 @@ final class GunModel {
             total += corners[i].length;
             ModelAttachment ownRear = attachment(instances[draw], REAR), ownFront = attachment(instances[draw], FRONT);
             if (ownRear == null || ownFront == null) continue;
+            ModelAttachment rim = attachment(instances[draw], RIM);
+            boolean redDot = rim != null && attachment(instances[draw], DOT) != null;
+            if (rim != null && !redDot || rim == null && opening > 0) continue;
             Matrix4f fromModel = place.mul(modelSpace(gun.meshes[i]).invertAffine());
             rear = fromModel.transformPosition(new Vector3f(ownRear.getOffset()));
             front = fromModel.transformPosition(new Vector3f(ownFront.getOffset()));
+            if (redDot) opening = fromModel.transformPosition(new Vector3f(rim.getOffset())).distance(rear);
         }
         if (rear != null) {
             double up = rear.z >= muzzle.z ? 1 : -1;
             finish(gun, GunShape.Sights.found(new double[] {rear.x, rear.y, rear.z}, new double[] {front.x, front.y, front.z},
-                up, "its own marks"), gunMesh);
+                up, opening > 0 ? "red dot" : "its own marks"), gunMesh, opening, opening > 0 ? rear.y - rearmost(corners) : 0);
             return;
         }
         float[] all = new float[total];
@@ -223,11 +248,17 @@ final class GunModel {
             } catch (Throwable problem) {
                 sights = GunShape.Sights.none("measuring it failed: " + problem);
             }
-            finish(gun, sights, gunMesh);
+            finish(gun, sights, gunMesh, 0, 0);
         });
     }
 
-    private static void finish(Gun gun, GunShape.Sights sights, Matrix4f gunMesh) {
+    private static float rearmost(float[][] corners) {
+        float least = Float.POSITIVE_INFINITY;
+        for (float[] part : corners) for (int i = 1; i < part.length; i += 3) least = Math.min(least, part[i]);
+        return least;
+    }
+
+    private static void finish(Gun gun, GunShape.Sights sights, Matrix4f gunMesh, float opening, float aheadOfButt) {
         if (!sights.usable()) {
             if (gun.keepsLine) {
                 gun.unmeasured = true;
@@ -239,8 +270,9 @@ final class GunModel {
             Aim.say(gun.name + " stays at the hip, " + gun.madeOfNames() + ": " + sights.problem);
             return;
         }
+        float toMesh = gunMesh.getScale(new Vector3f()).y;
         gun.line = new Line(gunMesh.transformPosition(vector(sights.rear)), gunMesh.transformPosition(vector(sights.front)),
-            gunMesh.transformDirection(new Vector3f(0, 0, (float) sights.up)));
+            gunMesh.transformDirection(new Vector3f(0, 0, (float) sights.up)), opening * toMesh, aheadOfButt * toMesh);
         Aim.say(String.format(Locale.ROOT, "%s, %d parts: %s, rear %.4f %.4f %.4f, front %.4f %.4f %.4f, up %+.0f",
             gun.name, gun.meshes.length, sights.kind, sights.rear[0], sights.rear[1], sights.rear[2], sights.front[0],
             sights.front[1], sights.front[2], sights.up));

@@ -3,7 +3,7 @@ package rvfriends.aim;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-/** Where the gun pointed in one drawn frame, east, south and up: from the eye over its front sight, and along its barrel. */
+/** Where the gun pointed in one drawn frame, east, south and up: from the eye over its front sight or through its red dot, and along its barrel. */
 final class DrawnLine {
     final Vector3d overFront, barrel;
     final double raised;

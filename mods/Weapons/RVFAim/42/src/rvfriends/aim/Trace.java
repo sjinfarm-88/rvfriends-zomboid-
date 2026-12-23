@@ -27,7 +27,7 @@ final class Trace {
         double far = way.length();
         double[] off = drawn.offFront(way.normalize());
         Aim.say(String.format(Locale.ROOT,
-            "shot went %.3f deg from the drawn front sight (%.3f right, %.3f up), %.3f deg from the barrel's line, %.1f squares far, "
+            "shot went %.3f deg from the drawn sight (%.3f right, %.3f up), %.3f deg from the barrel's line, %.1f squares far, "
                 + "raised %.2f, sights drawn %.1f ms before",
             degrees(way, drawn.overFront), off[0], off[1], degrees(way, drawn.barrel), far, drawn.raised,
             (System.nanoTime() - drawn.nanos) * 1e-6));
@@ -64,7 +64,7 @@ final class Trace {
         most = Math.max(most, nanos);
         if (++calls < EVERY) return;
         if (Settings.LOG.get()) {
-            Aim.say(String.format(Locale.ROOT, "cost: %.1f us a call, longest %.1f us, two calls a frame", total / 1e3 / calls, most / 1e3));
+            Aim.say(String.format(Locale.ROOT, "cost: %.1f us a call, longest %.1f us, two calls a frame, three with a red dot", total / 1e3 / calls, most / 1e3));
         }
         total = most = calls = 0;
     }

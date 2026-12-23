@@ -4,6 +4,7 @@ import java.util.Random;
 
 import viewpoint.core.View;
 import viewpoint.input.Look;
+import viewpoint.render.FrameContext;
 import viewpoint.render.ModelDraws;
 import zombie.GameTime;
 import zombie.characters.IsoGameCharacter;
@@ -199,6 +200,7 @@ public final class Aim {
         if (idle) {
             carry.rest();
             sightsDrawn = false;
+            Dot.hide();
         }
     }
 
@@ -228,6 +230,17 @@ public final class Aim {
             }
         } catch (Throwable problem) {
             stop("placing the gun", problem);
+        }
+        Trace.spent(System.nanoTime() - began);
+    }
+
+    public static void frameDrawn(FrameContext frame) {
+        if (stopped || !Dot.wanted()) return;
+        long began = System.nanoTime();
+        try {
+            Dot.draw(frame);
+        } catch (Throwable problem) {
+            stop("drawing the red dot", problem);
         }
         Trace.spent(System.nanoTime() - began);
     }
