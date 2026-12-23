@@ -92,3 +92,26 @@ option RVFBody.BlackoutSeconds {
     page = RVFBody,
     translation = RVFBody_BlackoutSeconds,
 }
+
+option RVFBody.BladeLight {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_BladeLight,
+}
+
+option RVFBody.BladeRange {
+    type = integer,
+    default = 16,
+    min = 6,
+    max = 30,
+    page = RVFBody,
+    translation = RVFBody_BladeRange,
+}
+
+option RVFBody.BladeHum {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_BladeHum,
+}

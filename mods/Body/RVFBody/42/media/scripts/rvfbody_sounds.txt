@@ -1,0 +1,14 @@
+module Base
+{
+    sound RVFBodyBladeWakes
+    {
+        category = Item, loop = false, is3D = false,
+        clip { file = media/sound/rvfbody_blade_wakes.ogg, distanceMax = 5, volume = 0.45, }
+    }
+
+    sound RVFBodyBladeWarns
+    {
+        category = Item, loop = false, is3D = false,
+        clip { file = media/sound/rvfbody_blade_warns.ogg, distanceMax = 5, volume = 0.55, }
+    }
+}

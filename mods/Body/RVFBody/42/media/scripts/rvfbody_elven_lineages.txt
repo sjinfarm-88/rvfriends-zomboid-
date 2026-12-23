@@ -8,7 +8,7 @@ module RVFBody
     model RVFElvenLongswordWood
     {
         mesh = weapons/rvfelvenlongsword,
-        texture = weapons/RVFElvenArms_Wood,
+        texture = weapons/RVFElvenLongsword_Wood,
         attachment Bip01_Prop2
         {
             offset = -0.013 0.0001 0.0025,
@@ -75,7 +75,7 @@ module RVFBody
     model RVFElvenShortswordWood
     {
         mesh = weapons/rvfelvenshortsword,
-        texture = weapons/RVFElvenArms_Wood,
+        texture = weapons/RVFElvenShortsword_Wood,
         attachment Bip01_Prop2
         {
             offset = -0.013 0.0001 0.0025,
@@ -142,7 +142,7 @@ module RVFBody
     model RVFElvenDaggerWood
     {
         mesh = weapons/rvfelvendagger,
-        texture = weapons/RVFElvenArms_Wood,
+        texture = weapons/RVFElvenDagger_Wood,
         attachment world
         {
             offset = 0.0022 0.115 -0.0089,
@@ -213,7 +213,7 @@ module RVFBody
     model RVFElvenGlaiveWood
     {
         mesh = weapons/rvfelvenglaive,
-        texture = weapons/RVFElvenArms_Wood,
+        texture = weapons/RVFElvenGlaive_Wood,
         attachment Bip01_Prop2
         {
             offset = 0.0 0.0 0.0,
@@ -281,7 +281,7 @@ module RVFBody
     model RVFElvenLongswordDark
     {
         mesh = weapons/rvfelvenlongsword,
-        texture = weapons/RVFElvenArms_Dark,
+        texture = weapons/RVFElvenLongsword_Dark,
         attachment Bip01_Prop2
         {
             offset = -0.013 0.0001 0.0025,
@@ -348,7 +348,7 @@ module RVFBody
     model RVFElvenShortswordDark
     {
         mesh = weapons/rvfelvenshortsword,
-        texture = weapons/RVFElvenArms_Dark,
+        texture = weapons/RVFElvenShortsword_Dark,
         attachment Bip01_Prop2
         {
             offset = -0.013 0.0001 0.0025,
@@ -415,7 +415,7 @@ module RVFBody
     model RVFElvenDaggerDark
     {
         mesh = weapons/rvfelvendagger,
-        texture = weapons/RVFElvenArms_Dark,
+        texture = weapons/RVFElvenDagger_Dark,
         attachment world
         {
             offset = 0.0022 0.115 -0.0089,
@@ -486,7 +486,7 @@ module RVFBody
     model RVFElvenGlaiveDark
     {
         mesh = weapons/rvfelvenglaive,
-        texture = weapons/RVFElvenArms_Dark,
+        texture = weapons/RVFElvenGlaive_Dark,
         attachment Bip01_Prop2
         {
             offset = 0.0 0.0 0.0,

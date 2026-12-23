@@ -26,7 +26,7 @@ def main():
         for w in WEAPONS:
             model = block(source, "model", "RVFElven" + w)
             model = model.replace("model RVFElven%s\n" % w, "model RVFElven%s%s\n" % (w, look))
-            model = model.replace("texture = weapons/RVFElvenArms,", "texture = weapons/RVFElvenArms_%s," % look)
+            model = model.replace("texture = weapons/RVFElven%s," % w, "texture = weapons/RVFElven%s_%s," % (w, look))
             item = block(source, "item", "Elven" + w)
             item = item.replace("item Elven%s\n" % w, "item Elven%s%s\n" % (w, look))
             item = item.replace("Icon = RVFBody_Elven%s," % w, "Icon = RVFBody_Elven%s%s," % (w, look))
@@ -62,6 +62,25 @@ def main():
         text = text.replace("</fileGuidTable>", "    <files>\n        <path>media/clothing/clothingItems/%s.xml</path>\n        <guid>%s</guid>\n    </files>\n</fileGuidTable>" % (name, g))
     table.write_text(sorted_table(text))
     write_heirloom_inputs(source)
+    write_light_stages(source)
+
+
+def write_light_stages(source):
+    """One model per lit star: the same blade, with that many stars on the bright half of its texture."""
+    out = ["module RVFBody\n{\n    imports\n    {\n        Base\n    }\n"]
+    for w in WEAPONS:
+        mesh = "rvfelven" + w.lower()
+        stars = len(list((MEDIA / "models_X/weapons").glob(mesh + "_*.x")))
+        for look in [""] + LOOKS:
+            for lit in range(1, stars + 1):
+                model = block(source, "model", "RVFElven" + w)
+                model = model.replace("model RVFElven%s\n" % w, "model RVFElven%s%s_%d\n" % (w, look, lit))
+                model = model.replace("mesh = weapons/%s," % mesh, "mesh = weapons/%s_%d," % (mesh, lit))
+                if look:
+                    model = model.replace("texture = weapons/RVFElven%s," % w, "texture = weapons/RVFElven%s_%s," % (w, look))
+                out.append("\n" + model)
+    out.append("}\n")
+    (SCRIPTS / "rvfbody_elven_light.txt").write_text("".join(out))
 
 
 def write_heirloom_inputs(source):
