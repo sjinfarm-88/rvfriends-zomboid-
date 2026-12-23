@@ -19,7 +19,7 @@ Parts.fits = {
     ["Base.TritiumSights"] = { SERVICE_PISTOLS },
     ["Base.RecoilPad"] = { { "AR15", "M16A1", "M16A3", "Base.AssaultRifle", "SKS", "M1903", "M1GAR", "M1CARB", "M60R", "R1022", "M1A1T",
         "W1887", "M1897" } },
-    ["Base.AmmoStraps"] = { { "M336", "M1895", "W1873", "M1903", "M500", "PUMP20", "OU12", "W1887", "M1897" } },
+    ["Base.AmmoStraps"] = { { "M336", "M1895", "W1873", "M1903", "M500", "PUMP20", "OU12", "SINGLE", "W1887", "M1897" } },
     ["Base.ChokeTubeFull"] = { SHOTGUNS_WITH_CHOKES },
     ["Base.ChokeTubeImproved"] = { SHOTGUNS_WITH_CHOKES },
 }

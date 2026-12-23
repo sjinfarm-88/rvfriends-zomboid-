@@ -50,11 +50,13 @@ function Gun.startFound(item, wear)
     Gun.updateLook(item)
 end
 
--- A revolver shows its rounds in the cylinder, fired cases included, where other guns show their magazine.
+-- A revolver shows its rounds in the cylinder, fired cases included, and the Topper its cocked hammer, where other guns show their magazine.
 local function looksLoaded(item)
-    if Gun.info(item).kind == "revolver" then
+    local info = Gun.info(item)
+    if info.kind == "revolver" then
         return item:getCurrentAmmoCount() > 0 or item:getSpentRoundCount() > 0
     end
+    if info.showsHammer then return item:getCurrentAmmoCount() > 0 end
     return item:isContainsClip()
 end
 

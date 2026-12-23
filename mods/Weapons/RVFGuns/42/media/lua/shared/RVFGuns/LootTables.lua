@@ -67,6 +67,8 @@ LootTables.guns = {
     PYTHON = { item = "RVFGuns.PYTHON", kind = "handgun", ammo = "Base.Bullets357" },
     P25 = { item = "RVFGuns.P25", kind = "handgun", calibre = "25", magazine = "RVFGuns.Mag_P25_6" },
     P380 = { item = "RVFGuns.P380", kind = "handgun", calibre = "380", magazine = "RVFGuns.Mag_P380_5" },
+    MAK90 = { item = "RVFGuns.MAK90", kind = "rifle", calibre = "762x39", magazine = "RVFGuns.Mag_AK762_30" },
+    SINGLE = { item = "RVFGuns.SINGLE", kind = "shotgun", ammo = "Base.ShotgunShells" },
 }
 
 -- Added on top, as a part of what the list's rifles weigh.

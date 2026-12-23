@@ -81,6 +81,8 @@ Catalog.guns = {
     ["RVFGuns.PYTHON"] = { name = "Colt Python", kind = "revolver" },
     ["RVFGuns.P25"] = { name = "Raven MP-25", kind = "pistol", life = 1500, jamBase = 1 / 150, holdsOpen = false },
     ["RVFGuns.P380"] = { name = "Davis P-380", kind = "pistol", life = 1000, jamBase = 1 / 100, holdsOpen = false },
+    ["RVFGuns.MAK90"] = { name = "Norinco MAK-90", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.SINGLE"] = { name = "H&R Topper 158", kind = "shotgun", action = "break", showsHammer = true },
 }
 
 local function withKindDefaults(gun)

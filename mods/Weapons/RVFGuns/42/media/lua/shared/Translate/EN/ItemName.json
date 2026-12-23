@@ -155,5 +155,8 @@
     "RVFGuns.Crate_44": "Crate of .44 Rounds",
     "RVFGuns.Crate_3030": "Crate of .30-30 Rounds",
     "RVFGuns.Crate_762N": "Crate of .308 Rounds",
-    "RVFGuns.Crate_12ga": "Crate of 12 Gauge Rounds"
+    "RVFGuns.Crate_12ga": "Crate of 12 Gauge Rounds",
+    "RVFGuns.MAK90": "Norinco MAK-90",
+    "RVFGuns.Mag_AK762_30": "30-Round AK Magazine (7.62x39)",
+    "RVFGuns.SINGLE": "H&R Topper 158"
 }

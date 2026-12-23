@@ -509,6 +509,14 @@ fresh.index = 4
 RVFGuns.loadAhead(fresh)
 check("the last look follows when the second one shows", #pictures == 12 and pictures[12] == "Base.Pistol2 11")
 
+local topper = newGun("RVFGuns.SINGLE")
+topper.ammo = 1
+Gun.updateLook(topper)
+local cocked = topper.index
+topper.ammo = 0
+Gun.updateLook(topper)
+check("the Topper's hammer is cocked over a shell and down without one", cocked == 0 and topper.index == 2)
+
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
 function require() return {} end
 dofile(LUA .. "server/RVFGuns_Loot.lua")
