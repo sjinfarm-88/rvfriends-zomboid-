@@ -200,7 +200,7 @@ local function drawPart(ui, d, index, x, y, w, h)
         if #shown < LAYERS then shown[#shown + 1] = it else more = more + 1 end
     end
     for i, it in ipairs(shown) do
-        local note = PartSheet.place(shown, more, i) .. (it.hole and ", hole: no warmth here" or it.wet > 0.05 and ", " .. percent(it.wet) .. " wet" or "")
+        local note = it.hole and "hole: no warmth here" or it.wet > 0.05 and percent(it.wet) .. " wet" or "whole and dry"
         list[i] = { item = it.item, name = it.name, right = it.hole and "0" or "+" .. math.floor(it.warmth * 100 + 0.5), c = it.hole and RED or AMBER, note = note, noteColour = it.hole and RED or it.wet > 0.05 and BLUE or DIM }
     end
     local y2 = PartSheet.layers(ui, list, more, tx, top, right)
