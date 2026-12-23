@@ -45,6 +45,7 @@ sealed class Shell : Window
 
     public readonly Flow Flow;
     public readonly Pages Pages;
+    public readonly Hosting Hosting;
     public Page Page { get; private set; } = Page.Home;
     public bool ClosesForGood;
 
@@ -61,6 +62,7 @@ sealed class Shell : Window
 
         Flow = new Flow(this);
         Pages = new Pages(this);
+        Hosting = new Hosting(this);
         BuildFrame();
         ApplyZoom();
         PreviewKeyDown += OnKey;
@@ -83,7 +85,7 @@ sealed class Shell : Window
         {
             var item = new RadioButton { Content = name, Tag = Geometry.Parse(icon), GroupName = "pages" };
             item.SetResourceReference(StyleProperty, "Rail");
-            item.Checked += (_, _) => { if (!switchingByCode) Open(page); };
+            item.Checked += (_, _) => { if (!switchingByCode) GoTo(page); };
             rail[page] = item;
             items.Children.Add(item);
         }
@@ -115,6 +117,12 @@ sealed class Shell : Window
         TaskbarItemInfo.ProgressValue = percent / 100;
     }
 
+    public void GoTo(Page page)
+    {
+        if (page == Page.Hosting) Flow.LookAtHosting();
+        Open(page);
+    }
+
     public void Open(Page page)
     {
         var body = page == Page.Home ? home?.Body() : Pages.Build(page);
@@ -125,13 +133,15 @@ sealed class Shell : Window
         rail[page].IsChecked = true;
         switchingByCode = false;
         var words = new Border { Padding = new Thickness(26, 22, 26, 24), Child = body };
-        Scene = page == Page.Home ? home.Scene?.Invoke() : null;
+        Scene = page == Page.Home ? home.Scene?.Invoke() : Pages.SceneFor(page);
         view.Content = Scene != null ? new SceneAndWords(Scene, words, view) : words;
         view.ScrollToTop();
         var title = page == Page.Home ? home.Title : Pages.TitleOf(page);
         Title = "RV Friends - " + title;
         FocusFirst(words, page);
     }
+
+    public void ScrollDown() => view.ScrollToEnd();
 
     void FocusFirst(DependencyObject words, Page page)
     {

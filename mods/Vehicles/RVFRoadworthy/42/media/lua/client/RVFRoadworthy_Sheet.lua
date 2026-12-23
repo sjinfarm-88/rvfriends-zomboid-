@@ -16,6 +16,7 @@ local DRAWING = { x = 70, y = 250, w = 1660, h = 640, biggest = 1.15 }
 local CALLOUT = { y = 186, w = 300, h = 66, gap = 14, most = 5 }
 local LIST = { x = 80, y = 930, w = 1640, h = 430, top = 56, row = 90, rowW = 780, column = 805, rows = 4 }
 local DETAIL = { x = 1770, y = 70, w = 710, h = 1290, pad = 34, button = 70, picture = 250 }
+local SWAP = { x = 1055, y = 78, w = 330, h = 62 }
 local BINDER = { x = 1400, y = 78, w = 330, h = 62 }
 local TOO_FAR = 12
 local REFRESH_MS = 250
@@ -30,32 +31,45 @@ local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, wound
 local ART = {
     semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
         chassis = { 192, 526 }, dryer = { 468, 554 }, compressor = { 218, 428 },
-        engine = { 262, 412 }, fuel = { 392, 538 }, cooling = { 118, 410 }, intake = { 272, 326 } },
+        battery = { 430, 470 }, hitch = { 694, 492 }, engine = { 262, 412 }, fuel = { 392, 538 }, cooling = { 118, 410 }, intake = { 272, 326 } },
     semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 },
         legs = { 310, 540 } },
     truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 },
         chassis = { 196, 526 }, dryer = { 440, 554 }, compressor = { 214, 448 },
-        engine = { 238, 412 }, fuel = { 366, 534 }, cooling = { 108, 420 }, intake = { 232, 344 } },
+        battery = { 392, 470 }, engine = { 238, 412 }, fuel = { 366, 534 }, cooling = { 108, 420 }, intake = { 232, 344 } },
     bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 },
         chassis = { 214, 526 }, dryer = { 560, 496 }, compressor = { 232, 434 },
-        engine = { 226, 410 }, fuel = { 676, 548 }, cooling = { 107, 424 }, intake = { 206, 356 } },
+        battery = { 300, 440 }, engine = { 226, 410 }, fuel = { 676, 548 }, cooling = { 107, 424 }, intake = { 206, 356 } },
     coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 },
         chassis = { 250, 526 }, dryer = { 570, 484 }, compressor = { 1172, 444 }, roof = { 735, 132 }, slides = { 558, 154 }, waste = { 666, 494 }, freshTank = { 818, 494 },
         units = { 895, 125 }, batteries = { 400, 494 },
-        engine = { 1112, 432 }, fuel = { 528, 520 }, cooling = { 1226, 430 }, intake = { 1160, 356 } },
+        battery = { 1044, 470 }, engine = { 1112, 432 }, fuel = { 528, 520 }, cooling = { 1226, 430 }, intake = { 1160, 356 } },
     armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 },
-        engine = { 240, 412 }, fuel = { 528, 552 }, cooling = { 108, 416 }, intake = { 258, 358 } },
+        battery = { 400, 482 }, engine = { 240, 412 }, fuel = { 528, 552 }, cooling = { 108, 416 }, intake = { 258, 358 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
     motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 },
-        engine = { 199, 478 }, fuel = { 540, 526 }, cooling = { 94, 478 }, intake = { 224, 412 }, gearbox = { 336, 486 } },
-    car = { w = 850, back = 812, towing = 0.76, engine = { 196, 512 }, fuel = { 614, 526 }, cooling = { 102, 510 }, intake = { 202, 464 }, gearbox = { 316, 514 } },
-    pickup = { w = 940, back = 912, towing = 0.8, engine = { 206, 478 }, fuel = { 586, 522 }, cooling = { 104, 478 }, intake = { 220, 418 }, gearbox = { 336, 488 } },
-    van = { w = 930, back = 900, towing = 0.8, engine = { 204, 486 }, fuel = { 574, 522 }, cooling = { 98, 490 }, intake = { 230, 424 }, gearbox = { 338, 496 } },
+        wheel = { 716, 563 }, battery = { 148, 430 }, engine = { 199, 478 }, fuel = { 540, 526 }, cooling = { 94, 478 }, intake = { 224, 412 }, gearbox = { 336, 486 } },
+    car = { w = 850, back = 812, towing = 0.76, wheel = { 640, 558 }, battery = { 152, 493 }, engine = { 196, 512 }, fuel = { 614, 526 }, cooling = { 102, 510 }, intake = { 202, 464 }, gearbox = { 316, 514 } },
+    pickup = { w = 940, back = 912, towing = 0.8, wheel = { 724, 551 }, battery = { 150, 446 }, engine = { 206, 478 }, fuel = { 586, 522 }, cooling = { 104, 478 }, intake = { 220, 418 }, gearbox = { 336, 488 } },
+    van = { w = 930, back = 900, towing = 0.8, wheel = { 716, 553 }, battery = { 150, 452 }, engine = { 204, 486 }, fuel = { 574, 522 }, cooling = { 98, 490 }, intake = { 230, 424 }, gearbox = { 338, 496 } },
     bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
 }
 
+ART.dieselpickup = setmetatable({ like = "pickup" }, { __index = ART.pickup })
+ART.dieselvan = setmetatable({ like = "van" }, { __index = ART.van })
+
 local PICTURES = {
+    pullEngine = { "lift", { "Leveler", 442, 62, INK }, { "Engine", 442, 120, AMBER }, { "HoistLegs", 442, 230, INK } },
+    swap_mounts = { "mounts", { "Rubber", 442, 30, RED }, { "Weld", 442, 200, AMBER } },
+    swap_firewall = { "firewall", { "Cardboard", 442, 14, INK }, { "Panel", 442, 170, AMBER } },
+    swap_gearbox = { "gearbox", { "Clutches", 442, 14, AMBER }, { "Seal", 442, 180, RED }, { "Gears", 442, 236, INK } },
+    swap_springs = { "springs", { "Spring", 442, 80, AMBER }, { "Jack", 442, 202, RED } },
+    swap_cooling = { "radiator", { "Cap", 442, 20, AMBER }, { "DrainCock", 442, 232, AMBER } },
+    swap_exhaust = { "exhaust", { "Hanger", 442, 60, INK }, { "Clamp", 442, 188, AMBER } },
+    swap_fuel = { "fuellines", { "Supply", 442, 66, AMBER }, { "Return", 442, 236, INK } },
+    swap_wiring = { "wires", { "Fuse", 442, 14, INK }, { "Harness", 442, 120, AMBER }, { "Ground", 442, 206, INK } },
+    swap_start = { "oilgauge", { "OilGauge", 442, 34, AMBER }, { "Starter", 442, 105, INK } },
     airDrain = { "drain", { "Valve", 442, 180, AMBER }, { "Water", 442, 128, INK } },
     airLines = { "hose", { "Fitting", 136, 212, AMBER, true }, { "Leak", 304, 32, RED, true } },
     airLines_assisted = { "hose", { "Fitting", 136, 212, AMBER, true }, { "Leak", 304, 32, RED, true } },
@@ -79,6 +93,15 @@ local PICTURES = {
     houseBatteries = { "battery", { "Clamp", 442, 18, AMBER }, { "Level", 442, 158, INK } },
     engineOil = { "oil", { "OilFilter", 442, 90, AMBER }, { "DrainPlug", 442, 222, AMBER } },
     fuelWater = { "separator", { "Fuel", 442, 146, AMBER }, { "Water", 442, 192, INK } },
+    drainFuel = { "drainfuel", { "Fuel", 442, 90, AMBER }, { "DrainPlug", 442, 152, AMBER } },
+    glowPlugs = { "glow", { "Connector", 442, 34, RED }, { "GlowPlug", 442, 112, AMBER } },
+    exhaustFluid = { "exhaustfluid", { "ExhaustFluid", 442, 34, AMBER }, { "BlueCap", 442, 112, INK }, { "Fuel", 442, 186, AMBER } },
+    treatFuel = { "additive", { "Additive", 442, 34, AMBER }, { "Tank2", 442, 146, INK } },
+    clearWax = { "wax", { "Additive", 442, 82, AMBER }, { "FuelFilter", 442, 190, INK } },
+    fitWarmer = { "warmer", { "Warmer", 442, 34, AMBER }, { "Cord", 442, 192, AMBER } },
+    plugIn = { "cord", { "Cord", 268, 30, AMBER, true }, { "Outlet", 442, 126, INK } },
+    fluidHolder = { "holder", { "Can", 442, 30, AMBER }, { "Holder", 442, 80, INK } },
+    sprayFluid = { "holder", { "Can", 442, 30, AMBER }, { "Holder", 442, 80, INK } },
     fuelFilter = { "fuelfilter", { "Seal", 442, 84, RED }, { "FuelFilter", 442, 200, AMBER } },
     bleed = { "bleed", { "HandPump", 442, 160, INK }, { "BleedScrew", 442, 232, AMBER } },
     engineAir = { "airfilter", { "AirFilter", 442, 26, AMBER }, { "Housing", 442, 240, INK } },
@@ -97,12 +120,28 @@ local PICTURES = {
     gearboxFluid = { "gearoil", { "FluidFilter", 442, 56, AMBER }, { "Gasket", 442, 105, AMBER }, { "Pan", 442, 166, RED } },
     gearbox = { "gearbox", { "Clutches", 442, 14, AMBER }, { "Seal", 442, 180, RED }, { "Gears", 442, 236, INK } },
     turbo = { "turbo", { "Bearings", 442, 34, AMBER }, { "TurboWheel", 442, 222, INK } },
+    alternator = { "alternator", { "AdjustBolt", 442, 20, AMBER }, { "BatteryOff", 442, 46, RED }, { "Belt", 442, 200, AMBER } },
+    starter = { "starter", { "BatteryOff", 442, 30, RED }, { "RingGear", 442, 126, INK }, { "StarterBolts", 442, 222, AMBER } },
+    tapStarter = { "tap", { "NotHere", 146, 14, RED }, { "Hammer", 442, 56, INK }, { "TapHere", 442, 206, AMBER } },
+    waterPump = { "waterpump", { "Gasket", 442, 26, RED }, { "Pulley", 442, 104, INK }, { "WeepHole", 442, 214, GREEN } },
+    fuelPump = { "fuelpump", { "LockRing", 442, 40, AMBER }, { "Seal", 442, 84, RED }, { "Pump", 442, 146, AMBER }, { "Strainer", 442, 212, INK } },
+    radiatorSolder = { "solder", { "BrightMetal", 442, 46, AMBER }, { "Solder", 442, 150, INK }, { "Flame", 442, 216, INK } },
+    radiator = { "radiator", { "Cap", 442, 20, AMBER }, { "DrainCock", 442, 232, AMBER } },
+    topUp = { "topup", { "Cap", 442, 128, AMBER }, { "FullMark", 442, 190, INK } },
+    rebuildAlternator = { "brushes", { "Bearing", 442, 34, AMBER }, { "BrushPin", 442, 166, INK }, { "Brushes", 442, 226, AMBER } },
+    brakePads = { "pads", { "Caliper", 442, 8, INK }, { "Pad", 442, 114, AMBER }, { "Squealer", 442, 204, RED } },
+    tireRotation = { "rotate", { "RearTires", 442, 22, INK }, { "FrontTires", 442, 210, AMBER } },
+    batteryTerminals = { "terminals", { "Crust", 442, 16, GREEN }, { "BakingSoda", 442, 132, AMBER }, { "BlackFirst", 442, 208, INK } },
+    hitchPlate = { "hitch", { "Grease", 442, 14, AMBER }, { "Jaws", 442, 102, RED } },
     cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
+PICTURES.refitEngine, PICTURES.swap_out, PICTURES.swap_fit = PICTURES.pullEngine, PICTURES.pullEngine, PICTURES.pullEngine
+PICTURES.mountWeld, PICTURES.rebuildStarter = PICTURES.swap_mounts, PICTURES.rebuildAlternator
 
 local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", compressor = "_compressor", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
-    freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake", gearbox = "_gearbox" }
+    freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake", gearbox = "_gearbox",
+    battery = "_battery", hitch = "_hitch" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)
@@ -253,7 +292,7 @@ function Sheet:arrange()
         if drawing then
             local overlap = x > 0 and (behind == "semi" and drawing.fifthWheel or drawing.pin) or 0
             local size = #self.vehicles > 1 and drawing.towing or 1
-            at[i] = { x = x - overlap, art = drawing, size = size, kind = R.kindOf(vehicle), snap = R.Client.of(vehicle) }
+            at[i] = { x = x - overlap, art = drawing, size = size, kind = drawing.like or R.kindOf(vehicle), snap = R.Client.of(vehicle) }
             behind = at[i].kind
             from, to = math.min(from, at[i].x), math.max(to, at[i].x + drawing.w * size)
             x = at[i].x + drawing.back * size
@@ -291,7 +330,7 @@ function Sheet:drawVehicle(index)
     self:layer(kind, place, WHITE)
     if not snap then return end
     if place.art.leakFront then self:layer(kind .. "_front", place, lineColour(snap.leakFront, snap)) end
-    if place.art.wheel then self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap)) end
+    if place.art.wheel and R.KINDS[kind].brakes ~= "hydraulic" then self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap)) end
     if place.art.tanks then self:layer(kind .. "_tanks", place, worst(self.work, index, "airDrain")) end
     local chosen, drawn = self:chosenEntry(), {}
     for _, entry in ipairs(self.work) do
@@ -433,6 +472,7 @@ end
 
 function Sheet:drawPicture(entry, x, y, w)
     local picture = PICTURES[entry.words]
+    if not picture then return end
     local size = w / 642
     self:drawTextureScaled(art("how_" .. picture[1]), x, y, w, DETAIL.picture * size, 1, 1, 1, 1)
     for i = 2, #picture do
@@ -469,7 +509,7 @@ function Sheet:drawDetail()
     y = y + 20 * s
     self:write(self:short(entry.note, self.small, w), x, y, self.small, INK)
     y = self:heading("Effect", x, y + tall(self.small) + 22 * s)
-    y = self:paragraph(detail.effect, x, y, w, self.body, INK)
+    y = self:paragraph(detail.effect, x, y, w, self.body, entry.job.danger and RED or INK)
     y = self:heading("YouNeed", x, y + 22 * s)
     if #detail.needs == 0 then y = self:paragraph(text("ByHand"), x, y, w, self.body, INK) end
     for _, need in ipairs(detail.needs) do y = self:drawNeed(need, x, y, w) end
@@ -502,13 +542,21 @@ function Sheet:drawClose()
     self:drawTextureScaled(art("close"), self.cross.x, self.cross.y, size, size, hot and 1 or 0.65, 1, 1, 1)
 end
 
-function Sheet:drawBinderButton()
-    local s, box = self.scale, self:box(BINDER)
+function Sheet:drawTopButton(area, word)
+    local s, box = self.scale, self:box(area)
     local hot = inside(box, self:getMouseX(), self:getMouseY())
     self:rounded(box.x, box.y, box.w, box.h, 8 * s, PANEL, 0.92)
     self:outline(box.x, box.y, box.w, box.h, 8 * s, hot and AMBER or QUIET)
-    self:write(text("OpenBinder"), box.x + box.w / 2, box.y + (box.h - tall(self.body)) / 2, self.body, hot and AMBER or INK, "centre")
-    self.binder = box
+    self:write(text(word), box.x + box.w / 2, box.y + (box.h - tall(self.body)) / 2, self.body, hot and AMBER or INK, "centre")
+    return box
+end
+
+-- Which of the coupled vehicles can take another engine
+function Sheet:swappable()
+    for _, vehicle in ipairs(self.vehicles) do
+        if R.Swap.engines(vehicle) and R.Client.of(vehicle) then return vehicle end
+    end
+    return nil
 end
 
 function Sheet:prerender()
@@ -521,14 +569,15 @@ function Sheet:render()
     if not self.work then return end
     local s = self.scale
     local x = self.left + 110 * s
-    self:write(self:short(self.name, self.title, (BINDER.x - 140) * s), x, self.top + 62 * s, self.title, INK)
+    self:write(self:short(self.name, self.title, ((self:swappable() and SWAP.x or BINDER.x) - 140) * s), x, self.top + 62 * s, self.title, INK)
     self:write(self.facts, x, self.top + 62 * s + tall(self.title) + 4 * s, self.body, QUIET)
     self:arrange()
     for i = #self.vehicles, 1, -1 do
         if self.places[i] then self:drawVehicle(i) end
     end
     self:drawClose()
-    self:drawBinderButton()
+    self.binder = self:drawTopButton(BINDER, "OpenBinder")
+    self.swap = self:swappable() and self:drawTopButton(SWAP, "OpenSwap") or nil
     if #self.work == 0 then return end
     self:drawCallouts()
     self:drawWork()
@@ -547,6 +596,10 @@ function Sheet:onMouseDown(x, y)
     end
     if inside(self.binder, x, y) then
         R.Binder.show(self.player, self.vehicle, self.work and self:chosenEntry())
+        return true
+    end
+    if inside(self.swap, x, y) then
+        R.SwapSheet.show(self.player, self:swappable())
         return true
     end
     for _, list in ipairs({ self.callouts or {}, self.rows or {} }) do

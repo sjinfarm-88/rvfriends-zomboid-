@@ -50,7 +50,7 @@ function getCore() return { getScreenWidth = function() return screen.w end, get
 Keyboard = { KEY_ESCAPE = 1, KEY_W = 17 }
 JoypadState = { players = {} }
 local function perk(name) return { getName = function() return name end } end
-Perks = { Mechanics = perk("Mechanics"), Electricity = perk("Electrical"), Maintenance = perk("Maintenance") }
+Perks = { Mechanics = perk("Mechanics"), Electricity = perk("Electrical"), Maintenance = perk("Maintenance"), MetalWelding = perk("Welding") }
 ISAttachTrailerToVehicle = { new = function() return { maxTime = 100 } end }
 ISDetachTrailerFromVehicle = { new = function() return { maxTime = 100 } end }
 local raining = false
@@ -108,7 +108,7 @@ function player:getInventory()
     }
 end
 
-for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "Engine", "Petrol", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
+for _, name in ipairs({ "Kinds", "Air", "Schedule", "Swap", "Hoist", "Log", "Fuel", "Cold", "Exhaust", "Parts", "Engine", "Petrol", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRoadworthy
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
@@ -171,7 +171,7 @@ show(semi)
 local order = {}
 for i, entry in ipairs(sheet.work) do order[i] = entry.index .. entry.id end
 G.same(table.concat(order, " "),
-    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 1fuelWater 2brakeAdjust 1turbo 2linings 1engineOil 1fuelFilter 1engineAir 1coolantTest 1coolant 1belts 1chassis 1dryer 1compressor 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
+    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 1fuelWater 2brakeAdjust 1turbo 1alternator 1starter 1waterPump 2linings 1engineOil 1fuelFilter 1engineAir 1coolantTest 1coolant 1belts 1chassis 1dryer 1compressor 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
 G.check(said["Semi truck + Semi trailer"], "both vehicles are named")
 G.check(said["412,306 miles   Air at 118 psi   Loses 6 psi a minute"], "the headline gives the mileage and the air")
 G.check(said["Semi truck: 16,870 of 15,000 miles"], "a job by distance says how far")
@@ -341,7 +341,7 @@ local seen = {}
 for _, tab in ipairs({ 1, 2, 3, 4 }) do
     for _, name in pairs(R.MANUALS) do read[name] = true end
     binder:onMouseDown(middle(binder.tabs[tab]))
-    for _ = 1, 11 do
+    for _ = 1, 40 do
         draw()
         seen[binder.manual .. binder.page] = true
         if binder.forward then binder:onMouseDown(middle(binder.forward)) end
@@ -349,7 +349,7 @@ for _, tab in ipairs({ 1, 2, 3, 4 }) do
 end
 local count = 0
 for _ in pairs(seen) do count = count + 1 end
-G.same(count, 32, "every page of the four manuals can be turned to")
+G.same(count, 48, "every page of the four manuals can be turned to")
 read = {}
 draw()
 G.check(said["Diesel Engines manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")
@@ -368,6 +368,12 @@ for key, at in pairs(places) do
     if book.manual .. book.page ~= at then lost[#lost + 1] = key .. " at " .. book.manual .. book.page end
 end
 G.same(table.concat(lost, ", "), "", "a camper's jobs open at the pages for electric brakes")
+
+for _, at in ipairs({ { "drainFuel", "car", "petrol10" }, { "drainFuel", "semi", "diesel11" }, { "glowPlugs", "dieselpickup", "diesel12" }, { "clearWax", "bus", "diesel13" }, { "plugIn", "semi", "diesel14" }, { "fluidHolder", "bus", "diesel15" }, { "exhaustFluid", "coach", "diesel16" } }) do
+    local book = R.Binder.show(player, sheet.vehicle, { index = 1, key = "1roof", id = at[1], snap = { kind = at[2] } })
+    if book.manual .. book.page ~= at[3] then lost[#lost + 1] = at[1] .. " at " .. book.manual .. book.page end
+end
+G.same(table.concat(lost, ", "), "", "wrong fuel and winter work open at their own pages")
 
 for _, size in ipairs({ { 1920, 1080 }, { 1366, 768 }, { 3440, 1440 }, { 1280, 1024 } }) do
     screen.w, screen.h = size[1], size[2]
@@ -398,6 +404,109 @@ local nextUp = table.concat(R.Rig.due(fresh[1], snaps[fresh[1]]), ", ")
 G.check(nextUp:find("engine oil: 88,900 mi", 1, true) and nextUp:find("coolant: 121,400 mi", 1, true) and nextUp:find("air filter: 113,900 mi", 1, true),
     "right after a service the next one is a whole interval away: " .. nextUp)
 sheet:close()
+
+RVFVehicles = { engines = { d8_73 = { fuel = "diesel" } }, factoryEngine = function() return "i4_23" end, refresh = function() end }
+local ranger = rig("RVF_Ranger91_Long2WD")
+local swap = ranger[1].state
+swap.mountCracked, swap.engine = true, { id = "d8_73", diesel = true, miles = 0, hours = 0, from = { miles = swap.miles, hours = 0 } }
+swap.kind = "dieselpickup"
+swap.swap = { to = "d8_73", recipe = "d8", done = {} }
+show(ranger)
+G.check(said["Weld the cracked engine mounts"] and said["Diesel pickup"], "a truck with a diesel swapped in has a sheet of its own")
+for _, step in ipairs(R.Swap.STEPS) do
+    swap.swap.done, swap.swap.engine = {}, {}
+    for _, before in ipairs(R.Swap.STEPS) do swap.swap.done[before.id] = before.id ~= step.id or nil end
+    look(ranger)
+    ms = ms + 1000
+    sheet:prerender()
+    for i, entry in ipairs(sheet.work) do
+        if entry.id == R.Swap.id("d8", step.id) then
+            sheet.chosen = entry.key
+            draw()
+            G.same(#R.Rig.steps(entry, player), 4, "the sheet explains how to: " .. entry.name)
+        end
+    end
+end
+sheet:close()
+-- The swap screen, from a stock truck to one with only the last jobs left
+for _, name in ipairs({ "showRadialMenuOutside", "FillMenuOutsideVehicle" }) do ISVehicleMenu[name] = function() end end
+ISInventoryTransferAction, ISGrabItemAction, ISWorldObjectContextMenu = { isValid = function() end }, { isValid = function() end }, {}
+function isClient() return false end
+dofile(MOD .. "lua/shared/RVFRoadworthy/HoistJob.lua")
+for _, name in ipairs({ "Hoist", "SwapSheet" }) do dofile(MOD .. "lua/client/RVFRoadworthy_" .. name .. ".lua") end
+local function engine(name, hp, lbft, kg, fuel) return { name = name, hp = hp, lbft = lbft, kg = kg, fuel = fuel } end
+RVFVehicles.engines = {
+    i4_23 = engine("2.3 four", 100, 133, 181, "gasoline"), v6_29 = engine("2.9 V6", 140, 170, 166, "gasoline"), v6_30 = engine("3.0 V6", 145, 165, 160, "gasoline"),
+    v6_40 = engine("4.0 V6", 160, 225, 170, "gasoline"), v8_50 = engine("5.0 V8", 215, 288, 209, "gasoline"),
+    d4_39 = engine("3.9 diesel four", 105, 267, 365, "diesel"), d8_73 = engine("7.3 diesel V8", 185, 338, 465, "diesel"),
+}
+local around = { hoists = {}, engines = {}, pallets = {}, beds = {} }
+function R.Hoist.look() return around end
+local truck = rig("RVF_Ranger91_Long2WD")
+local held = truck[1].state
+truck[1].getZ = function() return 0 end
+function R.Client.send(_, command, _, args)
+    if command == "planSwap" then R.Swap.plan(held, truck[1], args.engine) else R.Swap.cancel(held) end
+    look(truck)
+end
+show(truck)
+sheet:onMouseDown(middle(sheet.swap))
+sheet = R.Sheet.open
+draw()
+G.check(#sheet.cards == 7 and said["In it now"] and said["Fit a 7.3 diesel V8"] and said["1,025"], "the button on the sheet opens the swap screen")
+local lacks = {}
+for _, need in ipairs(sheet.needed) do lacks[need.name] = not need.have end
+G.check(lacks["Engine hoist close by"] and lacks["7.3 diesel V8 engine"] and lacks["Welding 7"] and lacks["Base.BlowTorch, 44 uses"] and lacks["Base.RubberHose x3"],
+    "all that the whole swap takes is on one list, parts added up")
+for i, card in ipairs(sheet.cards) do
+    sheet:onMouseDown(middle(sheet.cards[i]))
+    draw()
+    G.check(sheet.engine == card.id and outside == 0, "every engine can be looked at: " .. card.id)
+end
+sheet:onMouseDown(middle(sheet.button))
+draw()
+G.check(held.swap.to == "d8_73" and sheet.planned and said["Go to the next job"], "the button plans the swap")
+sheet:onMouseDown(middle(sheet.drop))
+draw()
+G.check(not held.swap and said["Plan this swap"], "and the plan can be dropped")
+R.Client.send(player, "planSwap", truck[1], { engine = "d8_73" })
+draw()
+sheet:onMouseDown(middle(sheet.bars[1]))
+sheet = R.Sheet.open
+draw()
+G.same(sheet.chosen, truck[1]:getId() .. "swap_d8_out", "a job that can start leads to its page on the service sheet")
+held.engine, held.built = { id = "none", diesel = false, miles = 0, hours = 0, from = { miles = 0, hours = 0 } }, "i4_23"
+for _, step in ipairs({ "out", "mounts" }) do held.swap.done[step] = true end
+local lifted = 0
+local function loose(id, on)
+    local square = { getZ = function() return 0 end }
+    local item = { getID = function() return #around.engines + 1 end, getActualWeight = function() return 90 end }
+    around.engines[#around.engines + 1] = { item = item, on = on, engine = { id = id, miles = 88200, hours = 0, condition = 71, on = on, hoist = 9 },
+        object = { getWorldPosX = function() return 0 end, getWorldPosY = function() return 0 end, getSquare = function() return square end } }
+end
+around.hoists[1] = { item = { getID = function() return 9 end } }
+loose("d8_73", "hoist")
+loose("i4_23", "pallet")
+R.Lifts.start = function(_, work) lifted = work end
+for _, size in ipairs({ { 2560, 1440 }, { 1920, 1080 }, { 1280, 720 }, { 3440, 1440 } }) do
+    screen.w, screen.h = size[1], size[2]
+    look(truck)
+    R.SwapSheet.show(player, truck[1])
+    sheet = R.Sheet.open
+    draw()
+    G.check(outside == 0 and not sheet.drop and #sheet.offers == 4, "with work begun it fits " .. size[1] .. " x " .. size[2])
+end
+sheet:onMouseDown(middle(sheet.offers[1]))
+G.same(lifted, "down", "engines close by can be moved from here")
+R.SwapSheet.show(player, truck[1])
+sheet = R.Sheet.open
+draw()
+sheet:pick("v8_50")
+draw()
+G.check(sheet.locked and said["First finish the 7.3 diesel V8 engine"], "a swap that was begun has to be finished")
+sheet:onKeyRelease(Keyboard.KEY_ESCAPE)
+G.check(R.Sheet.open and not R.Sheet.open.cards, "Esc goes back to the service sheet")
+R.Sheet.open:close()
 G.same(table.concat(unknownTexts, " ") .. table.concat(unknownArt, " "), "", "no text or picture is missing from the binder")
 
 G.finish()

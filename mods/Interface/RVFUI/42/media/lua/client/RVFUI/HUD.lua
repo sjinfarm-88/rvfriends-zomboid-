@@ -97,20 +97,22 @@ function HUD.sampleCards()
     local cards = {}
     for _, m in ipairs(HUD.SAMPLES) do
         cards[#cards + 1] = card(m[2], false, m[3], "A sample while the settings window is open.", ICON_DIR .. HUD.moodleIcons[m[1]] .. ".png", ALWAYS_FULL[m[1]])
+        cards[#cards].name = m[1]
     end
     return cards
 end
 
-function HUD.readMoodles(player, pn)
+function HUD.readMoodles(player, pn, every)
     if not moodleTypes then resolveMoodleTypes() end
     local cards = {}
     local moodles = player:getMoodles()
     for _, m in ipairs(moodleTypes) do
         local t = m.type
         local level = moodles:getMoodleLevel(t)
-        if level and level > 0 then
+        if level and level > 0 and (every or not (HUD.coveredBy and HUD.coveredBy(m.name))) then
             table.insert(cards, card(level, moodles:getGoodBadNeutral(t) == 1, moodles:getMoodleDisplayString(t),
                 moodles:getMoodleDescriptionString(t), m.icon, ALWAYS_FULL[m.name]))
+            cards[#cards].name = m.name
         end
     end
     local custom = MF and MF.MoodlesStorage and MF.MoodlesStorage[pn]
@@ -218,6 +220,7 @@ function Panel:place()
     local s = HUD.settings
     local x = s.x >= 0 and s.x or getCore():getScreenWidth() - w - MARGIN
     local y = s.y >= 0 and s.y or sz(TOP)
+    if HUD.foot then x, y = HUD.foot.x, HUD.foot.y - h end
     x, y = Float.clampToScreen(self, x, y)
     self:setX(x)
     self:setY(y)
@@ -227,6 +230,8 @@ function Panel:canMove() return #self.cards > 0 end
 
 Float.movable(Panel, function(_, x, y)
     HUD.settings.x, HUD.settings.y = x, y
+    if HUD.foot and HUD.leftFoot then HUD.leftFoot() end
+    HUD.foot = nil
     HUD.save()
 end, function() return HUD.settings end)
 
@@ -278,7 +283,7 @@ end
 
 function Panel:read()
     local player = getSpecificPlayer(self.pn)
-    if not player or player:isDead() then
+    if not player or player:isDead() or UI.Vitals and UI.Vitals.active() then
         self.cards = {}
         return
     end

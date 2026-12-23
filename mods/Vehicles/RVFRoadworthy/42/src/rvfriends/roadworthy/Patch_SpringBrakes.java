@@ -7,6 +7,7 @@ import zombie.core.physics.CarController;
 public class Patch_SpringBrakes {
     @Patch.OnExit
     public static void exit(@Patch.This CarController self) {
+        Brakes.limited(self);
         Brakes.driven(self);
     }
 }

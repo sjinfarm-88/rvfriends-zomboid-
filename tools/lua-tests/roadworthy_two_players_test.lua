@@ -2,6 +2,7 @@ local G = dofile("tools/lua-tests/game.lua")
 
 local ROOT = "mods/Vehicles/RVFRoadworthy/42/media/lua/"
 local LATENCY = 2
+SandboxVars = { RVFRoadworthy = {} }
 local clock = { hours = 1000, ms = 1000000, turn = 0 }
 local world, players, mail = {}, {}, {}
 
@@ -87,6 +88,7 @@ local function newPeer(role, me)
         function car:getScript() return { getName = function() return real.script end } end
         function car:getModData() return data end
         function car:getPartById() return nil end
+        function car:getPartCount() return 0 end
         function car:getX() return real.x end
         function car:getY() return real.y end
         function car:isEngineRunning() return real.engine end

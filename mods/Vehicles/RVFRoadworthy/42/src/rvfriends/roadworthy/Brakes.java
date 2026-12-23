@@ -16,6 +16,28 @@ public final class Brakes {
 
     private static final Map<BaseVehicle, State> STATES = Collections.synchronizedMap(new WeakHashMap<>());
 
+    private static final Map<BaseVehicle, Float> LIMITS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** The most this vehicle's engine will do in km/h, 0 for no limit. */
+    static void limit(BaseVehicle vehicle, float kmh) {
+        if (kmh <= 0f) LIMITS.remove(vehicle);
+        else LIMITS.put(vehicle, kmh);
+    }
+
+    static float share(float speed, float limit) {
+        return Math.max(0f, Math.min(1f, (limit - Math.abs(speed)) / (limit * 0.25f)));
+    }
+
+    public static void limited(CarController car) {
+        BaseVehicle vehicle = car.vehicleObject;
+        Float limit = LIMITS.get(vehicle);
+        if (limit == null || GameServer.server || vehicle.getVehicleTowedBy() != null || vehicle.getDriver() == null) return;
+        float share = share(vehicle.getCurrentSpeedKmHour(), limit);
+        if (share >= 1f || car.engineForce == 0f) return;
+        car.engineForce *= share;
+        Bullet.controlVehicle(vehicle.vehicleId, car.engineForce, car.brakingForce, car.getVehicleSteering());
+    }
+
     /** All shares from 0 to 1: pedal left, springs applied, own brakes while towed (0 as in the unmodded game). */
     static void set(BaseVehicle vehicle, float pedal, float springs, float towed) {
         if (pedal == 1f && springs == 0f && towed == 0f) STATES.remove(vehicle);

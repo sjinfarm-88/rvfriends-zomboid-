@@ -1,9 +1,14 @@
 require "RVFRoadworthy/Kinds"
 require "RVFRoadworthy/Air"
 require "RVFRoadworthy/Schedule"
+require "RVFRoadworthy/Swap"
+require "RVFRoadworthy/Hoist"
 require "RVFRoadworthy/Log"
+require "RVFRoadworthy/Fuel"
+require "RVFRoadworthy/Cold"
 require "RVFRoadworthy/Engine"
 require "RVFRoadworthy/Petrol"
+require "RVFRoadworthy/Gear"
 
 local R = RVFRoadworthy
 local Air = R.Air
@@ -11,7 +16,7 @@ local State = {}
 R.State = State
 
 local HOURS_A_DAY = 24
-local VERSION = 3
+local VERSION = 5
 
 local function chance(share)
     return ZombRandFloat(0, 1) < share
@@ -35,12 +40,12 @@ local function version()
 end
 
 local function planOf(service, kind)
-    if service.engine and not R.enginesOurs() then return nil end
+    if (service.engine or service.gear) and not R.enginesOurs() then return nil end
     return service.on[kind]
 end
 
 -- A vehicle's past, made up once when somebody first uses it: real mileage, and services that are partly late
-local function found(kind, name, now)
+local function found(kind, name, now, engine)
     local state = { v = version(), kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
     state.engineHours = R.KINDS[kind].engine and state.miles / 35 or 0
     for id, service in pairs(R.SERVICES) do
@@ -63,7 +68,7 @@ local function found(kind, name, now)
         state.water = ZombRandFloat(0, 0.6)
         if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
-    if R.engineOf(kind) then R.engineOf(kind).found(state, name) end
+    if R.engineOf(kind) then R.engineOf(kind).found(state, name, engine) end
     if R.SERVICES.waste.on[kind] then state.waste = R.WASTE_TANK * ZombRandFloat(0, 0.8) end
     state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
     R.Log.found(state, now)
@@ -89,7 +94,11 @@ function State.of(vehicle)
     local kind = R.kindOf(vehicle)
     if not kind then return nil end
     local data = vehicle:getModData()
-    if not data.RVFRoadworthy then data.RVFRoadworthy = found(kind, vehicle:getScript():getName(), State.now()) end
+    if not data.RVFRoadworthy then
+        local factory = RVFVehicles and RVFVehicles.factoryEngine(vehicle) or R.Hoist.donor(vehicle, kind)
+        data.RVFRoadworthy = found(kind, vehicle:getScript():getName(), State.now(), factory)
+    end
+    if data.RVFRoadworthy.donor == nil then data.RVFRoadworthy.donor = R.Hoist.donor(vehicle, kind) or false end
     if data.RVFRoadworthy.v ~= version() then catchUp(data.RVFRoadworthy, State.now()) end
     return data.RVFRoadworthy
 end
@@ -98,10 +107,11 @@ end
 function State.used(state, id, now)
     local service = R.SERVICES[id]
     if service.engine and not R.engineOf(state.kind) then return nil end
+    if service.engine and service.on[state.kind] and R.Swap.isOut(state) then return nil end
     if service.faulty then return service.faulty(state) and R.OVERDUE or nil end
     if service.fitted and not service.fitted(state) then return nil end
-    if service.offered then return service.offered(state) and 0 or nil end
-    local plan = service.on[state.kind]
+    if service.offered then return service.offered(state) and (service.pressing and service.pressing(state) or 0) or nil end
+    local plan = planOf(service, state.kind)
     if not plan then return nil end
     if service.broken and service.broken(state) then return R.OVERDUE end
     if plan.life then return state[service.wears] or 0 end
@@ -151,7 +161,7 @@ end
 function State.drive(state, miles, now)
     if miles <= 0 then return end
     state.miles = state.miles + miles
-    local plan = R.SERVICES.linings.on[state.kind]
+    local plan = planOf(R.SERVICES.linings, state.kind) or planOf(R.SERVICES.brakePads, state.kind)
     if plan then
         local late = (State.used(state, "brakeAdjust", now) or 0) >= R.OVERDUE
         state.lining = math.min(1, (state.lining or 0) + miles / plan.life * (late and R.OVERDUE_WEAR or 1))
@@ -163,6 +173,7 @@ function State.drive(state, miles, now)
     if hubFails(state, miles, now) then state.hotHub = true end
     if R.engineOf(state.kind) then R.engineOf(state.kind).drive(state, miles, now) end
     state.dryMiles = (state.dryMiles or 0) + miles * State.late(state, "chassis", now)
+    R.Swap.drive(state, miles)
 end
 
 -- Condition points the suspension has lost to dry joints since the last call
@@ -206,10 +217,17 @@ local function codesOf(state)
     return list
 end
 
+function State.hasComputer(state)
+    local engine = R.engineOf(state.kind)
+    return engine ~= nil and engine.hasComputer(state) == true
+end
+
 function State.readCodes(state, running, now)
     if not running then return end
     for _, code in ipairs(codesOf(state)) do
-        if code.bad(state, now) then state.codes[tostring(code.pid)] = now end
+        local pid = tostring(code.pid)
+        if code.bad(state, now) then state.codes[pid] = now end
+        if R.KINDS[state.kind].petrol and state.codes[pid] and now - state.codes[pid] > R.CAR_FORGETS_HOURS then state.codes[pid] = nil end
     end
 end
 
@@ -239,7 +257,7 @@ function State.brakes(state, now, tower)
     if brakes == "assisted" then
         return { pedal = (0.35 + 0.65 * Air.pedal(math.min(state.front, state.rear))) * health, springs = 0, towed = 0 }
     end
-    if brakes ~= "spring" then return { pedal = 1, springs = 0, towed = 0 } end
+    if brakes ~= "spring" then return { pedal = health, springs = 0, towed = 0 } end
     if tower ~= nil then
         local line = tower and math.min(Air.supply(tower), state.rear) or 0
         local springs = state.caged and 0 or Air.springs(line)
@@ -251,12 +269,14 @@ function State.brakes(state, now, tower)
 end
 
 local DONE = {
+    drainFuel = R.Fuel.drained,
     airDrain = function(state)
         state.water, state.front, state.rear = 0, 0, 0
         if R.KINDS[state.kind].brakes == "spring" then state.parked = true end
     end,
     airLines = function(state) state.leakFront, state.leakRear = nil, nil end,
     linings = function(state) state.lining = 0 end,
+    brakePads = function(state) state.lining = 0 end,
     hub = function(state) state.hotHub = nil end,
     waste = function(state) state.waste = 0 end,
     freshTank = function(state, now) state.bleached = now end,
@@ -285,17 +305,21 @@ end
 function State.snapshot(state, now, running, brakes, trailer)
     local snap = {
         logged = state.logged,
+        fitted = state.engine and state.engine.id, built = state.built, swap = R.Swap.view(state), donor = state.donor or nil, mountCracked = state.mountCracked,
         kind = state.kind, miles = round(state.miles, 0.1), engineHours = round(state.engineHours, 0.1),
         pedal = round(brakes.pedal, 0.01), springs = round(brakes.springs, 0.01), towed = round(brakes.towed, 0.01),
-        codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
+        codes = State.codeList(state, running, now), computer = State.hasComputer(state), due = State.due(state, now), used = {}, since = {}, work = state.work,
         caged = state.caged, hotHub = state.hotHub, roofLeaks = State.roofLeaks(state, now) or nil, coolant = state.heat and round(state.heat, 1),
     }
     local engine = R.engineOf(state.kind)
     if engine then
         snap.power, snap.boost = round(engine.power(state, now), 0.02), round(engine.boost(state, now), 0.02)
+        snap.slip = round(engine.slip(state), 0.01)
         snap.oil, snap.lamps = state.oilPsi and round(state.oilPsi, 1), engine.lamps(state, now)
         snap.fuelWater, snap.coolantLevel = round(math.min(state.fuelWater or 0, 2), 0.02), round(engine.coolant(state), 0.05)
-        snap.airInFuel = state.airInFuel
+        snap.airInFuel, snap.charging, snap.clicks = state.airInFuel, round(R.Parts.charging(state), 0.1), state.clicks
+        snap.wrongFuel = state.diesel and round(R.Fuel.wrong(state), 0.05)
+        snap.cold, snap.def = R.Cold.view(state), R.Exhaust.view(state)
     end
     snap.house, snap.waste = State.house(state, now), state.waste and round(state.waste, 5)
     for _, id in ipairs(R.SERVICE_ORDER) do
@@ -330,7 +354,8 @@ function State.key(snap)
     local parts = { snap.front or "", snap.rear or "", snap.trailer or "", tostring(snap.parked), round(snap.springs, 0.05),
         round(snap.pedal, 0.05), round(snap.towed, 0.05), #snap.codes, #snap.due, snap.purges or 0, tostring(snap.caged),
         tostring(snap.hotHub), snap.waste or "", snap.house and tostring(snap.house.tainted) or "",
-        snap.coolant or "", math.floor(snap.miles), snap.power or "", snap.lamps and State.lampKey(snap.lamps) or "", tostring(snap.airInFuel) }
+        snap.coolant or "", math.floor(snap.miles), snap.power or "", snap.lamps and State.lampKey(snap.lamps) or "", tostring(snap.airInFuel), snap.wrongFuel or "", snap.charging or "", snap.clicks or 0,
+        R.Cold.key(snap.cold), R.Exhaust.key(snap.def) }
     for i, part in ipairs(parts) do parts[i] = tostring(part) end
     return table.concat(parts, "|")
 end

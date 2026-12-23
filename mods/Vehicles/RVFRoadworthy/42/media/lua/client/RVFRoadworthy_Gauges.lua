@@ -4,7 +4,7 @@ require "RVFRoadworthy_Client"
 
 local R = RVFRoadworthy
 
--- The air gauge and the warning lamps beside the dashboard. Every size below is in the pixels of a 1090 wide dashboard, as at 2560x1440
+-- For whoever keeps the game's own dashboard: the air gauge and the warning lamps beside it. Every size below is in the pixels of a 1090 wide dashboard, as at 2560x1440
 RVFRoadworthyPod = ISUIElement:derive("RVFRoadworthyPod")
 local Pod = RVFRoadworthyPod
 R.Pod = Pod
@@ -146,7 +146,7 @@ function Pod.tick()
     local vehicle = player and player:getVehicle()
     local snap = vehicle and vehicle:isDriver(player) and R.Client.of(vehicle)
     local dashboard = snap and (snap.front or snap.lamps) and getPlayerVehicleDashboard(0)
-    local on = dashboard and dashboard.vehicle and dashboard:getIsVisible() and ISUIHandler.allUIVisible
+    local on = dashboard and not (R.Dash and R.Dash.hides) and dashboard.vehicle and dashboard:getIsVisible() and ISUIHandler.allUIVisible
     if not on then
         if pod then pod:show(false) end
         return

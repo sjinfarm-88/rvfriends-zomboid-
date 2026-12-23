@@ -2,6 +2,8 @@ require "Vehicles/ISUI/ISVehicleMenu"
 require "Vehicles/TimedActions/ISAttachTrailerToVehicle"
 require "Vehicles/TimedActions/ISDetachTrailerFromVehicle"
 require "RVFRoadworthy_Client"
+require "RVFRoadworthy_Reader"
+require "RVFRoadworthy_Flash"
 
 local R = RVFRoadworthy
 local Jobs, State = R.Jobs, R.State
@@ -12,7 +14,7 @@ local SERVICE_ICON = "media/ui/vehicles/vehicle_repair.png"
 local STATES = { soon = "IGUI_RVFRoadworthy_Soon", due = "IGUI_RVFRoadworthy_Due", overdue = "IGUI_RVFRoadworthy_Overdue" }
 
 function Menu.jobName(id)
-    return getText("IGUI_RVFRoadworthy_Job_" .. id)
+    return getText("IGUI_RVFRoadworthy_Job_" .. R.wordsFor(id))
 end
 
 local function label(snap, id)
@@ -34,7 +36,7 @@ function Menu.manualName(manual)
     return getText("IGUI_RVFRoadworthy_Manual_" .. manual)
 end
 
-local function why(player, id, kind)
+local function why(player, id, kind, vehicle)
     if player:getVehicle() then return getText("IGUI_RVFRoadworthy_GetOut") end
     if Jobs.unskilled(player, id) then
         return getText("IGUI_RVFRoadworthy_Skill", Menu.skillName(id), tostring(R.SERVICES[id].level))
@@ -42,6 +44,9 @@ local function why(player, id, kind)
     if Jobs.untaught(player, id, kind) then
         return getText("IGUI_RVFRoadworthy_ReadFirst", Menu.manualName(Jobs.manual(id, kind)), Menu.skillName(id), tostring(R.FROM_MEMORY))
     end
+    if R.SERVICES[id].cord and R.Winter and not R.Winter.nearPower(vehicle) then return getText("IGUI_RVFRoadworthy_NoOutlet") end
+    local hoist = Jobs.hoistMissing(vehicle, id)
+    if hoist then return getText("IGUI_RVFRoadworthy_" .. hoist) end
     if Jobs.tooWet(id) then return getText("IGUI_RVFRoadworthy_TooWet") end
     local names = {}
     for _, item in ipairs(Jobs.missing(player, id, kind)) do names[#names + 1] = getItemNameFromFullType(item) end
@@ -51,7 +56,7 @@ end
 
 function Menu.start(player, vehicle, id)
     local snap = R.Client.of(vehicle)
-    if not snap or why(player, id, snap.kind) then return end
+    if not snap or why(player, id, snap.kind, vehicle) then return end
     ISTimedActionQueue.clear(player)
     if not (TRVEngine_isInsideCabin and TRVEngine_isInsideCabin(player, vehicle)) then
         ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
@@ -68,9 +73,9 @@ function Menu.jobs(vehicle, player, place)
     for _, id in ipairs(R.SERVICE_ORDER) do
         local service = R.SERVICES[id]
         if snap.used[id] and (not place or service.place == place) then
-            local reason = why(player, id, snap.kind)
+            local reason = why(player, id, snap.kind, vehicle)
             list[#list + 1] = {
-                id = id, label = label(snap, id), icon = R.own(service, snap.kind, "icon"), enabled = reason == nil, why = reason,
+                danger = service.danger, id = id, label = label(snap, id), icon = R.own(service, snap.kind, "icon"), enabled = reason == nil, why = reason,
                 minutes = minutesLeft(player, snap, id), run = function() Menu.start(player, vehicle, id) end,
             }
         end
@@ -105,7 +110,7 @@ local function addToContext(player, context, vehicle)
         line.iconTexture = getTexture(entry.icon)
         line.notAvailable = not entry.enabled
         local tip = ISWorldObjectContextMenu.addToolTip()
-        tip.description = told(entry)
+        tip.description = (entry.danger and "<RGB:1,0.3,0.25>" .. getText("IGUI_RVFRoadworthy_Danger") .. " <LINE> <RGB:1,1,1>" or "") .. told(entry)
         line.toolTip = tip
     end
 end
@@ -146,6 +151,23 @@ local function addParkSlice(menu, player, vehicle)
     menu:addSlice(getText(key), getTexture("Item_CarBrakes"), Menu.togglePark, player, vehicle)
 end
 
+-- Computer engines tell the driver what is wrong: through the reader, or by counting the lamp's flashes
+local function addCodeSlices(menu, player, vehicle)
+    local snap = R.Client.of(vehicle)
+    if not snap or not snap.computer or not vehicle:isDriver(player) then return end
+    if not R.KINDS[snap.kind].petrol and R.Codes.hasReader(player, vehicle) then
+        menu:addSlice(getText("IGUI_RVFRoadworthy_ReadCodes"), getTexture("Item_RVFRoadworthy_CodeReader"), R.Reader.show, player, vehicle)
+    end
+    if R.DashRead.powered(vehicle) then
+        menu:addSlice(getText("IGUI_RVFRoadworthy_CountFlashes"), getTexture("media/ui/RVFRoadworthy/rvfr_dash_icon_check.png"), R.Flash.start, player, vehicle)
+    end
+end
+
+local function addSeatSlices(menu, player, vehicle)
+    addParkSlice(menu, player, vehicle)
+    addCodeSlices(menu, player, vehicle)
+end
+
 local function wrap(name, vehicleOf, add)
     local before = ISVehicleMenu[name]
     ISVehicleMenu[name] = function(player, ...)
@@ -180,7 +202,7 @@ function ISDetachTrailerFromVehicle:new(character, vehicle, ...)
     return crank(detach(self, character, vehicle, ...), vehicle:getVehicleTowing() or vehicle)
 end
 
-wrap("showRadialMenu", function(player) return player:getVehicle() end, addParkSlice)
+wrap("showRadialMenu", function(player) return player:getVehicle() end, addSeatSlices)
 wrap("showRadialMenuOutside", function(player) return not player:getVehicle() and ISVehicleMenu.getVehicleToInteractWith(player) end,
     function(menu, player, vehicle)
         if #Menu.jobs(vehicle, player) == 0 then return end

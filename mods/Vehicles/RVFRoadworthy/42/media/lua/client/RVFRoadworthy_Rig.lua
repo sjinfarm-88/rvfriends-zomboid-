@@ -72,7 +72,8 @@ end
 local function note(snap, id, player)
     local service = R.SERVICES[id]
     if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
-    if service.offered or service.faulty then return text("Note_" .. id) end
+    if id == "exhaustFluid" then return text("Note_exhaustFluid", tostring(math.floor(snap.def.level * 100 + 0.5))) end
+    if service.offered or service.faulty then return text("Note_" .. R.wordsFor(id)) end
     if service.share then return text("Note_" .. id, tostring(math.floor(math.min(1, id == "waste" and (snap.waste or 0) / R.WASTE_TANK or snap.used[id]) * 100 + 0.5))) end
     if service.broken and snap.used[id] == R.OVERDUE then return text("Note_" .. id) end
     local plan = service.on[snap.kind]
@@ -83,11 +84,13 @@ local function note(snap, id, player)
     return text("MilesOf", grouped(since.miles), grouped(plan.miles))
 end
 
+local LEAKS = { airLines = true, coolantHose = true, radiator = true, radiatorSolder = true }
+
 local function condition(snap, id)
     local service = R.SERVICES[id]
-    if service.faulty then return (id == "airLines" or id == "coolantHose") and "leaking" or "failed", 100 end
+    if service.faulty then return LEAKS[id] and "leaking" or "failed", 100 end
     if id == "uncage" then return "woundback", 1.1 end
-    if service.offered then return "offered", -1 end
+    if service.offered and snap.used[id] < R.SOON then return "offered", -1 end
     return State.word(snap.used[id]) or "good", snap.used[id]
 end
 
@@ -101,7 +104,7 @@ local BRAKES_HAVE_OWN_WORDS = { electric = { brakeAdjust = true, bearings = true
 local function words(kind, id)
     if R.KINDS[kind].petrol and R.SERVICES[id].petrol then return id .. "_petrol" end
     local own = BRAKES_HAVE_OWN_WORDS[R.KINDS[kind].brakes]
-    return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or id
+    return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or R.wordsFor(id)
 end
 
 -- All work on the coupled vehicles, most urgent first
@@ -165,6 +168,8 @@ local function clock(minutes)
     return text("HoursMinutes", tostring(hours), tostring(rest))
 end
 
+Rig.clock = clock
+
 function Rig.time(entry)
     local real = entry.job.minutes * getGameTime():getMinutesPerDay() / 1440
     return clock(entry.job.minutes), text("ForYou", clock(math.max(1, math.floor(real + 0.5))))
@@ -214,7 +219,7 @@ function Rig.due(vehicle, snap)
     for id, used in pairs(snap.used) do
         local service, plan = R.SERVICES[id], R.SERVICES[id].on[snap.kind]
         local when
-        used = service.faulty and 100 or service.offered and -1 or used
+        used = service.faulty and 100 or service.offered and used < R.SOON and -1 or used
         if used >= 1 then
             when, good = text("Now"), false
         elseif plan and (plan.life or service.share) then

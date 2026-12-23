@@ -148,7 +148,7 @@ function Protection.read(player, threatId)
             local i = part:index()
             local hole = visual ~= nil and visual:getHole(part) > 0
             table.insert(parts[i].items, {
-                name = item:getDisplayName(), hidden = item:isHidden(), hole = hole, broken = item:isBroken(),
+                item = item, name = item:getDisplayName(), hidden = item:isHidden(), hole = hole, broken = item:isBroken(),
                 value = item:getDefForPart(part, threat.bite, threat.bullet), tearDef = item:getDefForPart(part, tearBite, false),
                 patched = item:getPatchType(part) ~= nil, canTear = item:getCanHaveHoles() == true,
             })
@@ -236,6 +236,73 @@ end
 local function named(text, names)
     if #names == 0 then return text end
     return text .. " (" .. listNames(names) .. ")"
+end
+
+function Protection.burden(player)
+    local swing = 1
+    for _, item in ipairs(Protection.wornClothing(player)) do swing = swing + item:getCombatSpeedModifier() - 1 end
+    return { swing = swing, sight = player:getWornItemsVisionMultiplier(), hearing = player:getWornItemsHearingMultiplier(), discomfort = player:getClothingDiscomfortModifier() }
+end
+
+function Protection.carriedClothing(player)
+    local out, containers = {}, ISInventoryPaneContextMenu.getContainers(player)
+    for c = 0, containers:size() - 1 do
+        local container = containers:get(c)
+        local items, mine = container:getItems(), container:isInCharacterInventory(player)
+        for i = 0, items:size() - 1 do
+            local item = items:get(i)
+            if instanceof(item, "Clothing") and item:getBodyLocation() and not item:isBroken() and not player:isEquippedClothing(item) then
+                out[#out + 1] = { item = item, mine = mine }
+            end
+        end
+    end
+    return out
+end
+
+-- What the game takes off when this is put on
+function Protection.comesOff(player, item)
+    local worn, location, off = player:getWornItems(), item:getBodyLocation(), {}
+    local group = worn:getBodyLocationGroup()
+    for k = 0, worn:size() - 1 do
+        local w = worn:get(k)
+        if w:getLocation() == location or group:isExclusive(location, w:getLocation()) then off[w:getItem()] = true end
+    end
+    return off
+end
+
+local function wearing(player, d, item)
+    local threat, off, sum = d.threat, Protection.comesOff(player, item), {}
+    for i = 0, PARTS - 1 do
+        sum[i] = 0
+        for _, it in ipairs(d.parts[i].items) do if not off[it.item] then sum[i] = sum[i] + it.value end end
+    end
+    for _, part in ipairs(Protection.covering(item)) do
+        sum[part:index()] = sum[part:index()] + item:getDefForPart(part, threat.bite, threat.bullet)
+    end
+    return sum
+end
+
+local BETTER_BY, SEARCH_MS = 0.03, 2000
+
+-- For each part the best thing you have for it, only when it makes you safer as a whole
+function Protection.better(player, d)
+    local odds, best = d.front or Protection.personOdds(), {}
+    local now = Protection.weighted(odds, d.parts)
+    for _, c in ipairs(Protection.carriedClothing(player)) do
+        local sum, total = wearing(player, d, c.item), 0
+        for i = 0, PARTS - 1 do
+            sum[i] = Protection.stopChance(sum[i])
+            total = total + odds[i] * sum[i]
+        end
+        if total > now then
+            for i = 0, PARTS - 1 do
+                if sum[i] >= d.parts[i].stop + BETTER_BY and (not best[i] or sum[i] > best[i].stop) then
+                    best[i] = { item = c.item, name = c.item:getDisplayName(), stop = sum[i], mine = c.mine }
+                end
+            end
+        end
+    end
+    return best
 end
 
 function Protection.costs(player)
@@ -335,6 +402,13 @@ function Protection.page()
             local d = Protection.read(player, state.threat)
             d.warnings = Protection.warnings(d)
             d.costs = Protection.costs(player)
+            d.burden = Protection.burden(player)
+            local now = getTimestampMs()
+            if state.searched ~= d.threat.id or now >= (state.searchAt or 0) then
+                state.better = UI.guard("better clothes", Protection.better, player, d) or {}
+                state.searched, state.searchAt = d.threat.id, now + SEARCH_MS
+            end
+            d.better = state.better
             return d
         end,
         colour = function(d, index)
@@ -358,6 +432,9 @@ function Protection.page()
             return out
         end,
         details = Protection.details,
+        strip = function(d) return UI.ProtectionBoard.strip(d) end,
+        board = function(ui, d) UI.ProtectionBoard.draw(ui, d) end,
+        act = function(ui, data) UI.ProtectionBoard.act(ui, data) end,
     }
 end
 

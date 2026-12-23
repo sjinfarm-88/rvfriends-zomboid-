@@ -99,6 +99,27 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_CaulkingGun,
     }
 
+    item DieselCan
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 3.2,
+        Icon = RVFRoadworthy_DieselCan,
+        StaticModel = RVFRoadworthy.DieselCanHand,
+        WorldStaticModel = RVFRoadworthy.DieselCan,
+        Tags = base:helditemblocksshove,
+        Tooltip = Tooltip_RVFRoadworthy_DieselCan,
+        component FluidContainer
+        {
+            ContainerName = DieselCan,
+            Capacity = 19.0,
+            Fluids
+            {
+                fluid = RVFDiesel:1.0,
+            }
+        }
+    }
+
     item DieselOil
     {
         DisplayCategory = VehicleMaintenance,
@@ -111,6 +132,74 @@ module RVFRoadworthy
         ConsolidateOption = ContextMenu_Merge,
         WorldStaticModel = RVFRoadworthy.DieselOil,
         Tooltip = Tooltip_RVFRoadworthy_DieselOil,
+    }
+
+    item ExhaustFluid
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 5.0,
+        Icon = RVFRoadworthy_ExhaustFluid,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.ExhaustFluid,
+        Tooltip = Tooltip_RVFRoadworthy_ExhaustFluid,
+    }
+
+    item CodeReader
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = RVFRoadworthy_CodeReader,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CodeReader,
+        Tooltip = Tooltip_RVFRoadworthy_CodeReader,
+    }
+
+    item WinterAdditive
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = RVFRoadworthy_WinterAdditive,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.WinterAdditive,
+        Tooltip = Tooltip_RVFRoadworthy_WinterAdditive,
+    }
+
+    item StartingFluid
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_StartingFluid,
+        MechanicsItem = true,
+        UseDelta = 0.05,
+        UseWhileEquipped = false,
+        WorldStaticModel = RVFRoadworthy.StartingFluid,
+        Tooltip = Tooltip_RVFRoadworthy_StartingFluid,
+    }
+
+    item EngineWarmer
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.6,
+        Icon = RVFRoadworthy_EngineWarmer,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.EngineWarmer,
+        Tooltip = Tooltip_RVFRoadworthy_EngineWarmer,
+    }
+
+    item GlowPlugs
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = RVFRoadworthy_GlowPlugs,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.GlowPlugs,
+        Tooltip = Tooltip_RVFRoadworthy_GlowPlugs,
     }
 
     item OilFilter
@@ -382,6 +471,142 @@ module RVFRoadworthy
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }
 
+    item EngineHoist
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 17.0,
+        Icon = RVFRoadworthy_EngineHoist,
+        MechanicsItem = true,
+        MetalValue = 300.0,
+        WorldStaticModel = RVFRoadworthy.EngineHoist,
+        Tooltip = Tooltip_RVFRoadworthy_EngineHoist,
+    }
+
+    item LooseEngine
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 40.0,
+        Icon = RVFRoadworthy_LooseEngine,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.EnginePallet,
+        Tooltip = Tooltip_RVFRoadworthy_LooseEngine,
+    }
+
+    item EnginePallet
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 4.0,
+        Icon = RVFRoadworthy_EnginePallet,
+        WorldStaticModel = RVFRoadworthy.EnginePallet,
+        Tooltip = Tooltip_RVFRoadworthy_EnginePallet,
+    }
+
+    item EngineKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 3.0,
+        Icon = RVFRoadworthy_EngineKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.EngineKit,
+        Tooltip = Tooltip_RVFRoadworthy_EngineKit,
+    }
+
+    item Alternator
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 5.5,
+        Icon = RVFRoadworthy_Alternator,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.Alternator,
+        Tooltip = Tooltip_RVFRoadworthy_Alternator,
+    }
+
+    item Starter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 6.0,
+        Icon = RVFRoadworthy_Starter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.Starter,
+        Tooltip = Tooltip_RVFRoadworthy_Starter,
+    }
+
+    item WaterPump
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 2.5,
+        Icon = RVFRoadworthy_WaterPump,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.WaterPump,
+        Tooltip = Tooltip_RVFRoadworthy_WaterPump,
+    }
+
+    item FuelPump
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = RVFRoadworthy_FuelPump,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.FuelPump,
+        Tooltip = Tooltip_RVFRoadworthy_FuelPump,
+    }
+
+    item Radiator
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 9.0,
+        Icon = RVFRoadworthy_Radiator,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.Radiator,
+        Tooltip = Tooltip_RVFRoadworthy_Radiator,
+    }
+
+    item BrushKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFRoadworthy_BrushKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.BrushKit,
+        Tooltip = Tooltip_RVFRoadworthy_BrushKit,
+    }
+
+    item BrakePads
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 3.0,
+        Icon = RVFRoadworthy_BrakePads,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.BrakePads,
+        Tooltip = Tooltip_RVFRoadworthy_BrakePads,
+    }
+
+    item ManualSwaps
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualSwaps,
+        BoredomChange = -10,
+        LearnedRecipes = Engine Swapping,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualSwaps,
+        Tooltip = Tooltip_RVFRoadworthy_ManualSwaps,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
     model GreaseGun
     {
         mesh = RVFRoadworthy/GreaseGun,
@@ -438,10 +663,66 @@ module RVFRoadworthy
         scale = 1.0,
     }
 
+    model DieselCan
+    {
+        mesh = RVFRoadworthy/DieselCan,
+        texture = RVFRoadworthy/DieselCan,
+        scale = 1.0,
+    }
+
+    model DieselCanHand
+    {
+        mesh = RVFRoadworthy/DieselCanHand,
+        texture = RVFRoadworthy/DieselCan,
+        scale = 1.0,
+    }
+
     model DieselOil
     {
         mesh = RVFRoadworthy/DieselOil,
         texture = RVFRoadworthy/DieselOil,
+        scale = 1.0,
+    }
+
+    model ExhaustFluid
+    {
+        mesh = RVFRoadworthy/ExhaustFluid,
+        texture = RVFRoadworthy/ExhaustFluid,
+        scale = 1.0,
+    }
+
+    model CodeReader
+    {
+        mesh = RVFRoadworthy/CodeReader,
+        texture = RVFRoadworthy/CodeReader,
+        scale = 1.0,
+    }
+
+    model WinterAdditive
+    {
+        mesh = RVFRoadworthy/WinterAdditive,
+        texture = RVFRoadworthy/WinterAdditive,
+        scale = 1.0,
+    }
+
+    model StartingFluid
+    {
+        mesh = RVFRoadworthy/StartingFluid,
+        texture = RVFRoadworthy/StartingFluid,
+        scale = 1.0,
+    }
+
+    model EngineWarmer
+    {
+        mesh = RVFRoadworthy/EngineWarmer,
+        texture = RVFRoadworthy/EngineWarmer,
+        scale = 1.0,
+    }
+
+    model GlowPlugs
+    {
+        mesh = RVFRoadworthy/GlowPlugs,
+        texture = RVFRoadworthy/GlowPlugs,
         scale = 1.0,
     }
 
@@ -596,6 +877,83 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/ManualPetrol,
         texture = RVFRoadworthy/ManualPetrol,
+        scale = 1.0,
+    }
+
+    model EngineHoist
+    {
+        mesh = RVFRoadworthy/EngineHoist,
+        texture = RVFRoadworthy/EngineHoist,
+        scale = 1.0,
+    }
+
+    model EnginePallet
+    {
+        mesh = RVFRoadworthy/EnginePallet,
+        texture = RVFRoadworthy/EnginePallet,
+        scale = 1.0,
+    }
+
+    model EngineKit
+    {
+        mesh = RVFRoadworthy/EngineKit,
+        texture = RVFRoadworthy/EngineKit,
+        scale = 1.0,
+    }
+
+    model Alternator
+    {
+        mesh = RVFRoadworthy/Alternator,
+        texture = RVFRoadworthy/Alternator,
+        scale = 1.0,
+    }
+
+    model Starter
+    {
+        mesh = RVFRoadworthy/Starter,
+        texture = RVFRoadworthy/Starter,
+        scale = 1.0,
+    }
+
+    model WaterPump
+    {
+        mesh = RVFRoadworthy/WaterPump,
+        texture = RVFRoadworthy/WaterPump,
+        scale = 1.0,
+    }
+
+    model FuelPump
+    {
+        mesh = RVFRoadworthy/FuelPump,
+        texture = RVFRoadworthy/FuelPump,
+        scale = 1.0,
+    }
+
+    model Radiator
+    {
+        mesh = RVFRoadworthy/Radiator,
+        texture = RVFRoadworthy/Radiator,
+        scale = 1.0,
+    }
+
+    model BrushKit
+    {
+        mesh = RVFRoadworthy/BrushKit,
+        texture = RVFRoadworthy/BrushKit,
+        scale = 1.0,
+    }
+
+    model BrakePads
+    {
+        mesh = RVFRoadworthy/BrakePads,
+        texture = RVFRoadworthy/BrakePads,
+        scale = 1.0,
+    }
+
+    model ManualSwaps
+    {
+        mesh = RVFRoadworthy/ManualSwaps,
+        texture = RVFRoadworthy/ManualSwaps,
         scale = 1.0,
     }
 }

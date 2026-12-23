@@ -640,15 +640,42 @@ local function everyMinute()
     end
 end
 
-local CRASH_HIT = 10
-local CONCUSSING = { CARHITDAMAGE = true, CARCRASHDAMAGE = true, FALLDOWN = true }
+-- In a crash the game's damage is 3 for each m/s of speed lost: 25 is 19 mph, 45 is 34 mph.
+local MPH_PER_CRASH_DAMAGE = 0.746
+local CONCUSSION_MAX = 90
+local CONCUSSING = {
+    CARCRASHDAMAGE = { from = 25, base = 0 },
+    FALLDOWN = { from = 15, base = 0 },
+    CARHITDAMAGE = { from = 10, base = CONCUSSION_MAX },
+}
+local CONCUSSION_PER_POINT = 1.5
+local LOG_HIT_FROM = 10
+local CAR_HITS_OFF = 1
+
+function S.concussionChance(damageType, damage)
+    local rule = CONCUSSING[damageType]
+    if not rule or (damage or 0) < rule.from then return 0 end
+    if damageType == "CARHITDAMAGE" and SandboxVars.DamageToPlayerFromHitByACar == CAR_HITS_OFF then return 0 end
+    return math.min(CONCUSSION_MAX, rule.base + (damage - rule.from) * CONCUSSION_PER_POINT)
+end
+
+local function hitText(damageType, damage)
+    local text = damageType .. " " .. math.floor(damage)
+    if damageType ~= "CARCRASHDAMAGE" then return text end
+    return text .. " (" .. math.floor(damage * MPH_PER_CRASH_DAMAGE + 0.5) .. " mph lost)"
+end
 
 local function onPlayerGetDamage(character, damageType, damage)
     if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return end
-    if CONCUSSING[damageType] and (damage or 0) >= CRASH_HIT then
-        local rec = S.record(character)
-        S.concuss(character, rec, damageType .. " " .. math.floor(damage))
-        S.save(user(character), rec)
+    if CONCUSSING[damageType] and (damage or 0) >= LOG_HIT_FROM then
+        local cause, chance = hitText(damageType, damage), S.concussionChance(damageType, damage)
+        if damageType == "CARCRASHDAMAGE" and RVFSeatBelts then chance = chance * RVFSeatBelts.concussionShare(character) end
+        S.log(character, cause .. ", concussion chance " .. math.floor(chance) .. "%")
+        if ZombRand(100) < chance then
+            local rec = S.record(character)
+            S.concuss(character, rec, cause)
+            S.save(user(character), rec)
+        end
     end
     if character:getBodyDamage():getOverallBodyHealth() >= SECOND_HEART_AT then return end
     S.secondHeart(character, S.record(character))

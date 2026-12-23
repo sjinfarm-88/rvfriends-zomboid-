@@ -1,0 +1,107 @@
+{
+  "viewpointOptional": ["RVFBodyModel", "RVFCompat"],
+  "packs": [
+    {
+      "id": "roadworthy", "title": "RVF Roadworthy", "tags": ["Build 42", "Vehicles", "Realistic", "Multiplayer"],
+      "mods": ["RVFRoadworthy", "RVFSeatBelts", "RVFRoadPhysics", "RVFDrivingView"],
+      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "only for RVF Driving View"},
+      "lead": "Trucks, cars and coaches wear out the way real ones do, and you keep them alive.",
+      "features": ["More than 45 service jobs with real shop intervals, from an oil change to a transmission rebuild", "Air brakes that run on real air: lose the pressure and the spring brakes clamp on", "A binder with six manuals, service records and a how-to picture for each job", "RVF Driving View: see past your trailer, and set the seat height"]
+    },
+    {
+      "id": "motor-pool", "title": "RVF Motor Pool", "tags": ["Build 42", "Vehicles", "Models", "Multiplayer"],
+      "mods": ["RVFVehicles"], "outside": {},
+      "lead": "Real vehicles, modeled by us from the ground up. First one: the 1991 Ford Ranger.",
+      "features": ["Three bodies, two or four wheel drive, and the engines it was sold with", "Opening doors, hood and tailgate, and a real cab"]
+    },
+    {
+      "id": "rolling-home", "title": "RVF Rolling Home", "tags": ["Build 42", "Vehicles", "Models", "Multiplayer"],
+      "mods": ["Trevors_RV_Engine", "Trevors_RVs_and_friends"],
+      "leaveOut": {"Trevors_RVs_and_friends": ["media/lua/client/TRV_TestMenu.lua"]},
+      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the coach in 3D so that you can walk through it"},
+      "lead": "A 41-foot tour coach you live in. Walk aboard, cook, wash, sleep, then drive the whole house to the next town.",
+      "features": ["Three luxury looks: Trail lodge, Streamliner and Grand tourer", "Slide-outs, awning, armor plates and roof gear", "25 rooms to swap, built from materials you find", "A dash with a map that guides you", "Six coaches in a whole world"]
+    },
+    {
+      "id": "lifelike", "title": "RVF Lifelike", "tags": ["Build 42", "Models", "Textures", "Multiplayer"],
+      "mods": ["RVFBodyModel", "RVFCreator"], "outside": {"ZombieBuddy": "loads the new body"},
+      "lead": "New bodies, faces and hair, and a character creator to put them together.",
+      "features": ["Detailed men and women on the game's own skeleton", "Ten faces and seven hairstyles", "A full character creator with looks, clothes, traits and job in one place"],
+      "credits": ["MakeHuman (CC0)", "BodyParts3D, The Database Center for Life Science (CC BY 4.0)", "ICT-FaceKit (MIT)"]
+    },
+    {
+      "id": "elvenkind", "title": "RVF Elvenkind", "tags": ["Build 42", "Clothing/Armor", "Weapons", "Multiplayer"],
+      "mods": ["RVFElvenkind"], "outside": {},
+      "lead": "Play an elf or half-elf, with armor and blades made for them.",
+      "features": ["High, Wood and Dark elf heritage with gifts that grow", "A full set of leaf plate in three colorways", "Dagger, shortsword, longsword and glaive that glow in warning"],
+      "todo": ["take the elves out of RVFBody into RVFElvenkind"]
+    },
+    {
+      "id": "bionics", "title": "RVF Bionics", "tags": ["Build 42", "Realistic", "Items", "Multiplayer"],
+      "mods": ["RVFBody", "RVFCarry"], "outside": {},
+      "lead": "Surgery, implants and grafts, down to a blood bag and the rejection pills.",
+      "features": ["29 implants and grafts in 13 places, each with its own power, wear and side effects", "A higher ceiling on what you can lift, with a price in speed and back strain"],
+      "todo": ["wait until the elves are out of RVFBody"]
+    },
+    {
+      "id": "day-jobs", "title": "RVF Day Jobs", "tags": ["Build 42", "Multiplayer", "Misc"],
+      "mods": ["RVFCareers"], "outside": {},
+      "lead": "Start your story with a job, a vehicle and a reason to be there.",
+      "features": ["Semi Truck Driver, Nomad and Professor", "Each starts in a fitting place with its own gear and skills", "Works without any other mod, and uses the big trucks and motorhomes of a few others when you have them"]
+    },
+    {
+      "id": "armory", "title": "RVF Armory", "tags": ["Build 42", "Weapons", "Realistic", "Multiplayer"],
+      "mods": ["RVFGuns", "RVFAim"],
+      "outside": {"ZombieBuddy": "only for RVF Aim", "Viewpoint": "only for RVF Aim"},
+      "lead": "Real guns with real wear, and sights you actually look through.",
+      "features": ["Real guns only, no made-up ones", "Dirt, oil, rust and worn parts change how a gun looks and how often it jams", "Cleaning, barrel swaps and manuals", "RVF Aim: bring the gun's own iron sights to your eye in first person"]
+    },
+    {
+      "id": "readout", "title": "RVF Readout", "tags": ["Build 42", "Interface", "QOL", "Multiplayer"],
+      "mods": ["RVFUI", "RVFRadial"], "outside": {"ZombieBuddy": "loads the Java parts"},
+      "lead": "Screens that tell you what matters, and a radial menu for what you can do about it.",
+      "features": ["Wounds in the order to treat them, each a click", "Skills with goals and what each level unlocks", "A radial menu that opens on whatever you look at, with pictures"],
+      "credits": ["Material Design Icons (Apache 2.0)", "MakeHuman (CC0)", "BodyParts3D, The Database Center for Life Science (CC BY 4.0)"]
+    },
+    {
+      "id": "handheld", "title": "RVF Handheld", "tags": ["Build 42", "Interface", "Multiplayer"],
+      "mods": ["RVFHandheld"], "outside": {},
+      "lead": "A pocket computer with levels and a perk tree of twelve roads.",
+      "features": ["180 perks, 47 of them working in this first version", "XP from zombies, skills and travel, kept by the server"]
+    },
+    {
+      "id": "homestead", "title": "RVF Homestead", "tags": ["Build 42", "building", "Models", "Multiplayer"],
+      "mods": ["RVFRoofEaves", "RVFBarricades"],
+      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D", "ViewpointRoofs": "only for RVF Roof Eaves"},
+      "lead": "Bases that look solid from every side.",
+      "features": ["Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
+      "todo": ["give the barricades the high-detail pass", "add our own 3D walls"]
+    },
+    {
+      "id": "relief", "title": "RVF Relief", "tags": ["Build 42", "Framework", "Textures", "Models"],
+      "mods": ["RVFNormalMaps"],
+      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the models"},
+      "lead": "Lets 3D models catch the light in their engraving, rivets and folds.",
+      "features": ["Any mod can use it: put a picture named like the texture, with _n added, beside it", "Fine detail doesn't glitter from afar"]
+    },
+    {
+      "id": "tune-up", "title": "RVF Tune-Up", "tags": ["Build 42", "QOL"],
+      "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave", "RVFEngineFixesBase", "RVFLoadFixesBase", "RVFMenuFix"],
+      "outside": {"ZombieBuddy": "loads the Java parts"},
+      "lead": "Fixes and tuning for the game itself.",
+      "features": ["Fixes for the base game", "Changes to how the game loads code and map, each its own switch"],
+      "credits": ["The idea of a limit on map work per frame comes from PzPerformanceFixes by Alex. The code here is our own."],
+      "todo": ["run it in the game with a short mod list, alone and with two players"]
+    },
+    {
+      "id": "patch-kit", "title": "RVF Patch Kit", "tags": ["Build 42", "QOL", "Misc", "Multiplayer"],
+      "mods": ["RVFFixes", "RVFMarz", "RVFRecoil", "RVFTBFreezeFix", "RVFHeldItemsFix", "RVFWiperMenu", "RVFPDA", "RVFLogFixes", "RVFCompat", "RVFScriptFiles"],
+      "outside": {
+        "ZombieBuddy": "for the parts written in Java", "Viewpoint": "for the parts that mend it",
+        "ViewpointWindshield": "only for RVF Wiper Menu", "ViewpointTrueBallistics": "only for RVF TB Freeze Fix", "ProjectRPGExpanded": "only for RVF PDA"
+      },
+      "lead": "Small add-ons that mend or extend other people's mods. Turn on only the ones whose mod you play.",
+      "features": ["Each one is its own switch in the mod list", "None of them changes a file of the mod it mends"]
+    }
+  ]
+}

@@ -12,10 +12,12 @@ local REFUSED_MS = 4000
 
 local seen, asked, logs = {}, {}, {}
 local triedRelease, toldRefused, buzzer = 0, 0, nil
-local toldAir
+local toldAir, toldFuel
+local toldExhaust = {}
 
-function Client.send(player, command, vehicle)
-    local args = { id = vehicle:getId() }
+function Client.send(player, command, vehicle, args)
+    args = args or {}
+    args.id = vehicle:getId()
     if isClient() then
         sendClientCommand(player, R.MODULE, command, args)
     elseif R.Server then
@@ -63,6 +65,7 @@ local function apply(vehicle, snap)
         R.setPower(vehicle, powers[vehicle:getId()], snap.power)
     end
     if RVFRoadworthy_setBrakes then RVFRoadworthy_setBrakes(vehicle, snap.pedal, snap.springs, snap.towed) end
+    if RVFRoadworthy_setLimit then RVFRoadworthy_setLimit(vehicle, snap.def and snap.def.crawls and R.Exhaust.CRAWL_KMH or 0) end
 end
 
 local function heard(vehicle, before, snap)
@@ -72,10 +75,22 @@ local function heard(vehicle, before, snap)
     if (snap.purges or 0) > (before.purges or 0) then vehicle:playSound("RVFAirDryerPurge") end
 end
 
+-- Online, the engine a swap has put in is news to this client
+local function fitted(vehicle, snap)
+    if not isClient() or not snap.fitted then return end
+    local data = vehicle:getModData()
+    data.RVFRoadworthy = data.RVFRoadworthy or {}
+    local engine = data.RVFRoadworthy.engine
+    if engine and engine.id == snap.fitted then return end
+    data.RVFRoadworthy.engine = { id = snap.fitted, diesel = R.KINDS[snap.kind].diesel }
+    if RVFVehicles then RVFVehicles.refresh(vehicle) end
+end
+
 function Client.receive(args)
     local vehicle = getVehicleById(args.id)
     if not vehicle then return end
     local before = Client.of(vehicle)
+    fitted(vehicle, args.snap)
     seen[args.id] = args.snap
     apply(vehicle, args.snap)
     heard(vehicle, before, args.snap)
@@ -121,6 +136,25 @@ local function tellAirInFuel(player, vehicle, snap)
     end
 end
 
+local EXHAUST = { "crawls", "empty", "low" }
+
+local function tellExhaustFluid(player, vehicle, snap)
+    local now
+    for i = #EXHAUST, 1, -1 do if snap.def and snap.def[EXHAUST[i]] then now = EXHAUST[i] end end
+    if now and (toldExhaust.vehicle ~= vehicle or toldExhaust.word ~= now) then say(player, "IGUI_RVFRoadworthy_Exhaust_" .. now) end
+    toldExhaust.vehicle, toldExhaust.word = vehicle, now
+end
+
+-- Once a drive, as soon as the engine burns what it shouldn't
+local function tellWrongFuel(player, vehicle, snap)
+    if not snap.wrongFuel then
+        toldFuel = nil
+    elseif toldFuel ~= vehicle and vehicle:isEngineRunning() then
+        toldFuel = vehicle
+        say(player, R.KINDS[snap.kind].diesel and "IGUI_RVFRoadworthy_GasInDiesel" or "IGUI_RVFRoadworthy_DieselInGas")
+    end
+end
+
 function Client.tick()
     local player = getSpecificPlayer(0)
     local vehicle = player and player:getVehicle()
@@ -131,6 +165,8 @@ function Client.tick()
     local snap = Client.of(vehicle)
     if not snap then return Client.ask(player, vehicle) end
     tellAirInFuel(player, vehicle, snap)
+    tellWrongFuel(player, vehicle, snap)
+    tellExhaustFluid(player, vehicle, snap)
     if not snap.front then return end
     buzz(vehicle, snap.lowAir and vehicle:isEngineRunning())
     if snap.parked and RVFRoadworthy_onThrottle and RVFRoadworthy_onThrottle(vehicle) and vehicle:isEngineRunning() then
@@ -138,12 +174,13 @@ function Client.tick()
     end
 end
 
-local function volts(vehicle)
-    if vehicle:isEngineRunning() then return 14.1 end
+function Client.volts(vehicle)
+    local charging = vehicle:isEngineRunning() and (Client.of(vehicle) or {}).charging or 1
+    if vehicle:isEngineRunning() and charging >= R.Parts.COVERS then return 11.8 + 2.3 * charging end
     return 11.8 + 0.9 * vehicle:getBatteryCharge()
 end
 
-local function oilPsi(vehicle)
+function Client.oilPsi(vehicle)
     if not vehicle:isEngineRunning() then return 0 end
     local engine = vehicle:getPartById("Engine")
     local health = engine and engine:getCondition() / 100 or 1
@@ -162,9 +199,16 @@ function R.readings(vehicle)
     return {
         kind = snap.kind, front = snap.front, rear = snap.rear, trailer = snap.trailer, lowAir = snap.lowAir,
         parked = snap.parked, springs = snap.springs, miles = snap.miles, engineHours = snap.engineHours,
-        boost = snap.boost or 1, oil = snap.oil or oilPsi(vehicle), lamps = snap.lamps, power = snap.power, coolant = snap.coolant, volts = volts(vehicle), def = nil,
+        boost = snap.boost or 1, oil = snap.oil or Client.oilPsi(vehicle), lamps = snap.lamps, power = snap.power, coolant = snap.coolant, volts = Client.volts(vehicle), def = snap.def,
         codes = snap.codes, due = snap.due,
     }
+end
+
+-- Shares from 0 to 1 for mods that move the car themselves. The game's braking force and engine power already hold them; slip is part of power
+function R.driving(vehicle)
+    local snap = Client.of(vehicle)
+    return snap and { pedal = snap.pedal, springs = snap.springs, towed = snap.towed, power = snap.power or 1, slip = snap.slip or 0,
+        crawls = snap.def and snap.def.crawls and R.Exhaust.CRAWL_KMH or nil }
 end
 
 local function entered(player)

@@ -1,3 +1,105 @@
+2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
+  - The body stands naturally, arms at its sides, and the lines from a wound to its card are solid and go around other wounds
+  - In a small window the texts on Wounds and Protection are no longer cut off, and no empty gray box is left where the XP feed goes
+  - The small block on the screen shows a plain figure without a face, with a line between the parts and stronger colors
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.42  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: "Set a goal" shows the levels as buttons on the page, in its own text size, with the XP each one still takes
+  - Archery, Genetics and the three amputation skills show a picture instead of a letter
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.40  Hosting tools ready for the new RV Friends app
+  - You can still join without this update, and nothing changes for players
+  - On the PC that hosts, the new app being tested can now show the checks before hosting and the report after a game itself
+
+2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: searching for a thing picks the skill that makes it by itself before one that needs another skill too, recipes that other mods left with a code name read like words, and more skills have a picture
+  - The label of a body part on the screen no longer covers the rings, and "Set a goal" opens its list under the button
+  - RVF UI draws its panels with its own pictures and shortens long names by itself, so ZombieBuddy is the only other mod it needs. NeatUI Framework stays on the list for the NeatUI mods
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.38  RVF UI 1.17.0: the Skills page in the new look: all skills on one screen, and what every level brings
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: every skill is a tile with a block for each level, the time to the next one, and its level. The chosen skill shows what each level brings: what you can make, what gets better, which recipes you learn by yourself, which need a recipe from a magazine or book first, and which need another skill too
+  - Search for a skill or for the thing you want to make ("door", "backpack"): the skills that make it stay lit, with the level it takes
+  - Click a level to make it your goal. "Begun" and "Pinned" show fewer skills, and the top names the level you reach soonest, how fast you learn, and the skill books at work
+  - "Plain layout" at the top right brings the old list back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.37  RVF UI 1.16.0: the Body page in the new look, with your organs on the figure
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Body: your blood on a scale with what each loss does to you, how fast it falls or comes back, and which blood you can take. The figure shows your brain, heart, lungs, liver, kidneys and stomach, coloured when one is bruised or replaced, and a card for each says how it is and when it heals
+  - "What your body needs" lists the most urgent first, with buttons to go to the wounds or the implants, or to use a bag of blood that suits you
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.36  RVF UI 1.15.0: Warmth in the new look, with buttons to put on something warmer or take a layer off
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Warmth: a body coloured by how warm your clothes keep each part, your core temperature on a scale with how fast it changes, and what the cold or heat costs you. Too cold, it lists where your clothes are thinnest and the warmest thing you have for it, with what it would do before you put it on. Too hot, it lists what keeps you warm, with a button to take it off
+  - In multiplayer the page shows the warmth of your clothes at once, without waiting for the server
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.35  RVF UI 1.14.0: Food and Protection in the new look, with buttons to eat, drink and wear
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Food: what is good to eat now from your bags and from what is near, what spoils soonest first, with buttons to eat or drink all or half. Cans say whether you can open them. Your energy, what you ate and your weight are on the same page
+  - Health, Protection: where you are weakest, and for each gap the best thing you have for it or that lies near, with a button to wear it. The body shows it in colour. Point at a part to see what covers it
+  - "Plain layout" at the top right brings the old pages back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.34  RVF UI 1.13.0: a new Wounds page, and your body and needs in one place on the screen
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Wounds: a real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do them one after another. Things can be dragged onto the body, and a broken bone shows the bone. "Plain layout" at the top right brings the old page back
+  - On the screen: your body with its wounds and your health at the bottom left, and a ring for each need that is a problem, with an arrow for better or worse. Point at one for its name. It takes the place of the outline body, the status rings and the moodles. Click it for the Wounds page, drag it where you like, right-click for its settings. "Show it" there switches it off and brings the others back
+  - A wound that has been disinfected no longer asks for it again while the infection goes down, and a broken bone without an open wound only asks for a splint
+  - A stitched wound asks for a bandage, which makes it heal more than twice as fast. Bandaged wounds stay on the page while they heal, and it says when the bandage can come off. With First Aid 7 you are told when the stitches can come out
+  - Stitching now shows as a later step while there is glass in a deep wound, and wounds say how long they still need to heal once that has been measured
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.33  New mod RVF Seat Belts 1.0.0
+  - You need this update to join: the server's mod list changed
+  - Tap B in a vehicle seat to buckle up, or pick it on the V wheel. A shoulder belt takes half off a crash's injuries and two thirds off the chance of a concussion (RVF Body 1.11.2); a lap belt helps less
+  - Without a belt, a light stays on over the dash while the engine runs, and a chime sounds for 6 seconds when it starts. Zombies don't hear it
+  - Getting out is still one press: the belt comes off first, which takes half a second, or up to a second and a half when you panic
+  - In a hard crash the belt can bruise you for a day, and sometimes crack a rib
+  - Seats have the belts of their time: lap belts in the back of cars before 1990 and in semis, only the driver's in buses and the coach, none in wrecks
+  - B still opens crafting on foot; in a seat with a belt, hold it. The key can be changed in the mod options
+  - RVF Seat Belts has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.31  RVF Compat 1.4.1: no more glowing dots in the sky above neon-lit buildings
+  - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a haze at night. Their light in the air is now faint at night and gone by day, and the walls they shine on stay as bright
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list
+  - Screen layout: the first page of the HUD settings (the gear on the minimap, moodles or XP) has "Corners". It puts the body and its warnings bottom left, the map bottom right and the PDA card top left, and a status ring only shows when it passes its warning level (bleeding always shows). "Put every old place back" undoes all of it. It is off until you choose it
+  - Health has a Food page: weight, calories, carbohydrates, fat and protein, and whether you are gaining or losing weight
+  - Dropping rounds on a magazine in the inventory loads it now, in Interface's own layout too
+  - Other mods' rings and cards no longer shine through the open Interface screens
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.28  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The inner ring always shows the same eight categories in the same places: Rest, Water, Cooking, Light and power, Build and repair, Ground, Doors and moving, More. Point at one and its actions fan out around it
+  - What you look at opens its own category at once: a bed Rest, a sink Water, a door Doors. Its main action lies straight out, so holding Caps Lock, pointing that way and letting go is enough
+  - Every known action has a picture (101 new ones), and other mods' options keep theirs. Sit on ground, Search for items and Walk to are always there
+  - Other mods' submenus are folders under More, and so is the right-click menu as the game builds it. Long rows such as washing each piece of clothing are one folder
+  - Number keys 1 to 9 pick from the outer ring and 0 turns its page. The search box looks through everything. The dead zone setting is gone
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Before, any bump that took 7.5 mph off your speed gave everyone in the car a concussion, every time. Now a crash that takes off less than about 19 mph never does by itself, and above that the chance grows with the speed you lose: about 13% at 25 mph, 31% at 34 mph, 52% at 45 mph
+  - Falls work the same way: a short drop never gives one, a fall from one floor rarely, unless you carry a lot
+  - A hard blow to the head can still give a concussion
+  - With "damage to players hit by a car" off in the sandbox, being hit no longer gives a concussion either
+
 2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: with the Show Wall Health mod on, the radial at a door said "Check Status" in the middle and "Door: Open Door" on the slice. It now says "Door" and "Open Door"

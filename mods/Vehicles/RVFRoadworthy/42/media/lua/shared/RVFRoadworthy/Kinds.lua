@@ -1,13 +1,13 @@
 RVFRoadworthy = RVFRoadworthy or {}
 local R = RVFRoadworthy
 
-R.VERSION = "0.1.0"
+R.VERSION = "0.2.0"
 R.MODULE = "RVFRoadworthy"
 
 -- brakes: "spring" = air brakes with spring parking brakes, "assisted" = hydraulic brakes with an air booster,
 -- "electric" = worked by the tow vehicle. computer = the engine stores fault codes
 R.KINDS = {
-    coach = { brakes = "spring", engine = true, diesel = true, computer = true, house = true },
+    coach = { brakes = "spring", engine = true, diesel = true, computer = true, house = true, exhaustFluid = true },
     semi = { brakes = "spring", engine = true, diesel = true, computer = true },
     bus = { brakes = "spring", engine = true, diesel = true },
     truck = { brakes = "spring", engine = true, diesel = true },
@@ -18,7 +18,9 @@ R.KINDS = {
     motorhome = { brakes = "hydraulic", engine = true, petrol = true, house = true },
     car = { brakes = "hydraulic", engine = true, petrol = true },
     pickup = { brakes = "hydraulic", engine = true, petrol = true },
+    dieselpickup = { brakes = "hydraulic", engine = true, diesel = true },
     van = { brakes = "hydraulic", engine = true, petrol = true },
+    dieselvan = { brakes = "hydraulic", engine = true, diesel = true },
 }
 
 local NAMES = {
@@ -59,8 +61,12 @@ local function oneOf(patterns, name)
     return false
 end
 
+-- Step vans and ambulances of the time: the first mostly had a 3.9 four, the second nearly all a 7.3 V8, both diesels
+local DIESEL_VANS = { "^StepVan", "^VanAmbulance" }
+
 function R.petrolKind(name)
     if oneOf(NOT_A_CAR, name) then return nil end
+    if oneOf(DIESEL_VANS, name) then return "dieselvan" end
     return oneOf(PICKUPS, name) and "pickup" or oneOf(VANS, name) and "van" or "car"
 end
 
@@ -72,10 +78,16 @@ local function find(vehicle, name)
     return R.petrolKind(name)
 end
 
+local function burnsDiesel(vehicle)
+    local state = vehicle:getModData().RVFRoadworthy
+    return state ~= nil and state.engine ~= nil and state.engine.diesel == true
+end
+
 function R.kindOf(vehicle)
     local name = vehicle:getScript():getName()
     if known[name] == nil then known[name] = find(vehicle, name) or false end
-    return known[name] or nil
+    local kind = known[name] or nil
+    return kind == "pickup" and burnsDiesel(vehicle) and "dieselpickup" or kind
 end
 
 function R.hasAir(kind)
@@ -83,7 +95,6 @@ function R.hasAir(kind)
     return brakes == "spring" or brakes == "assisted"
 end
 
--- While one of these mods looks after the engines, ours keeps its hands off them
 local ENGINE_MODS = { "MaskaradsSummerCar", "VehicleMaintenanceOverhaul" }
 local ours
 

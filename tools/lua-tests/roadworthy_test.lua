@@ -12,6 +12,7 @@ function require(name)
     dofile(ROOT .. (shared and "shared/" or "client/") .. name .. ".lua")
 end
 
+SandboxVars = { RVFRoadworthy = {} }
 local clock = { hours = 1000, ms = 1000000 }
 local luck = 0.5
 function ZombRandFloat(low, high) return low + (high - low) * luck end
@@ -156,6 +157,8 @@ G.check(#R.readings(semi).codes > 0 and R.readings(semi).codes[1].active == fals
 semi.towing, box.towedBy = box, semi
 tick(40)
 local full = R.readings(semi)
+local driving = R.driving(semi)
+G.check(driving.pedal > 0.9 and driving.springs == 0 and driving.towed == 0, "a mod that drives the truck reads good brakes and free springs: " .. driving.pedal)
 G.check(full.trailer and full.trailer > 90, "the trailer's tank fills: " .. tostring(full.trailer) .. " psi")
 G.check(brakes[box] and brakes[box].springs == 0 and brakes[box].towed > 0.3, "the trailer brakes with the truck")
 
@@ -257,7 +260,7 @@ local wet = { wetness = 0, getWetness = function(self) return self.wetness end, 
 function instanceof() return true end
 local shirts = { getItems = function() return { size = function() return 1 end, get = function() return wet end } end }
 function camper:getPartCount() return 1 end
-function camper:getPartByIndex() return { getItemContainer = function() return shirts end } end
+function camper:getPartByIndex() return { getId = function() return "Bed" end, getInventoryItem = function() end, getItemContainer = function() return shirts end } end
 clock.rain, bed.done.roof = true, { miles = 0, engineHours = 0, at = clock.hours }
 bed.at = clock.hours - 1
 R.Server.step(camper)
@@ -401,7 +404,7 @@ end
 local Engine = R.Engine
 local hauler = vehicle("SemiTruckBox", 80)
 local block = { condition = 100, getCondition = function(self) return self.condition end, setCondition = function(self, v) self.condition = v end }
-local fuel = { litres = 50, getContainerContentAmount = function(self) return self.litres end }
+local fuel = { litres = 50, getContainerContentAmount = function(self) return self.litres end, getContainerCapacity = function() return 400 end }
 function hauler:getPartById(id) return id == "Engine" and block or id == "GasTank" and fuel or nil end
 local rig = State.of(hauler)
 local function run(minutes)
@@ -584,7 +587,7 @@ G.check(own.kind == "car" and sedan.power == 1000 and math.abs(own.heat - 190) <
 G.check(math.abs(sedan.tank.litres - 36) < 0.01, "and burns no more than the game says")
 local list = {}
 for _, id in ipairs(R.SERVICE_ORDER) do if State.used(own, id, clock.hours) then list[#list + 1] = id end end
-G.same(table.concat(list, " "), "engineOil fuelFilter engineAir ignition coolant belts gearboxFluid gearbox", "its list has petrol work only, and no timing belt where a chain does the job")
+G.same(table.concat(list, " "), "engineOil fuelFilter engineAir alternator starter fuelPump ignition waterPump coolant tireRotation batteryTerminals belts gearboxFluid gearbox brakePads", "its list has gasoline work only, and no timing belt where a chain does the job")
 
 own.done.ignition.miles = own.miles - 60000
 luck = 0.999

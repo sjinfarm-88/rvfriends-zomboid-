@@ -12,7 +12,7 @@ local LOG = { x = 211, y = 80, w = 1044, h = 1280 }
 local PAGE = { x = 1304, y = 80, w = 956, h = 1280 }
 local RINGS = { x = 1224, y = 200, w = 112, h = 1040 }
 local STAMP = { x = 480, y = 850, w = 616, h = 200 }
-local TAB = { x = 2254, y = 140, w = 84, h = 236, step = 248 }
+local TAB = { x = 2254, y = 100, w = 80, h = 198, step = 208 }
 local NAME = { x = 58, y = 149, w = 600, h = 70 }
 local MILES = { x = 692, y = 149 }
 local COVER_OF_UNREAD = { x = 1586, y = 280, w = 390, h = 512 }
@@ -24,16 +24,30 @@ local FOOT = { y = 1212, size = 60 }
 local PEN, OLD_PEN, PRINT, FADED = { 0.13, 0.2, 0.44 }, { 0.2, 0.18, 0.17 }, { 0.09, 0.1, 0.11 }, { 0.42, 0.44, 0.47 }
 local INK = { 0.93, 0.91, 0.88 }
 
-local MANUALS = { "airBrakes", "trailers", "house", "diesel", "petrol" }
+local MANUALS = { "airBrakes", "trailers", "house", "diesel", "petrol", "swaps" }
+local ALL_ENGINES = { "alternator", "starter", "waterPump", "radiator", "rebuild", "brakePads", "tireRotation", "batteryTerminals" }
 local PAGES = {
     airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis", "compressor" },
-    trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs" },
+    trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs", "hitchPlate" },
     house = { "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries" },
-    diesel = { "engineOil", "fuelWater", "fuelFilter", "bleed", "engineAir", "coolantTest", "coolant", "coolantHose", "belts", "turbo" },
-    petrol = { "petrolOil", "ignition", "petrolFuel", "petrolAir", "petrolCoolant", "petrolBelts", "timingBelt", "gearboxFluid", "gearbox" },
+    diesel = { "engineOil", "fuelWater", "fuelFilter", "bleed", "engineAir", "coolantTest", "coolant", "coolantHose", "belts", "turbo", "drainFuel",
+        "glowPlugs", "winterFuel", "engineWarmer", "startingFluid", "exhaustFluid", "codes" },
+    petrol = { "petrolOil", "ignition", "petrolFuel", "petrolAir", "petrolCoolant", "petrolBelts", "timingBelt", "gearboxFluid", "gearbox", "petrolDrain", "petrolCodes", "fuelPump" },
+    swaps = { "hoistWork", "engineOut", "engineMounts", "firewall", "swapGearbox", "swapSprings", "engineIn", "swapCooling", "swapExhaust", "swapFuel", "swapWiring",
+        "firstStart", "engineRebuild" },
 }
-local PETROL = { engineOil = "petrolOil", fuelFilter = "petrolFuel", engineAir = "petrolAir", coolant = "petrolCoolant", coolantHose = "petrolCoolant", belts = "petrolBelts" }
+for _, manual in ipairs({ "diesel", "petrol" }) do
+    for _, id in ipairs(ALL_ENGINES) do table.insert(PAGES[manual], id) end
+end
+local PETROL = { engineOil = "petrolOil", fuelFilter = "petrolFuel", engineAir = "petrolAir", coolant = "petrolCoolant", coolantHose = "petrolCoolant", belts = "petrolBelts",
+    drainFuel = "petrolDrain", topUp = "petrolCoolant" }
+local WINTER = { treatFuel = "winterFuel", clearWax = "winterFuel", fitWarmer = "engineWarmer", plugIn = "engineWarmer", fluidHolder = "startingFluid", sprayFluid = "startingFluid" }
+local WORN = { tapStarter = "starter", rebuildStarter = "rebuild", rebuildAlternator = "rebuild", radiatorSolder = "radiator", topUp = "coolant" }
 local ELECTRIC = { brakeAdjust = "electricAdjust", linings = "electricLinings", bearings = "greaseBearings" }
+
+local SWAPS = { pullEngine = "engineOut", refitEngine = "engineIn", mountWeld = "engineMounts", swap_out = "engineOut", swap_mounts = "engineMounts",
+    swap_firewall = "firewall", swap_gearbox = "swapGearbox", swap_springs = "swapSprings", swap_fit = "engineIn", swap_cooling = "swapCooling",
+    swap_exhaust = "swapExhaust", swap_fuel = "swapFuel", swap_wiring = "swapWiring", swap_start = "firstStart" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)
@@ -49,8 +63,9 @@ end
 
 local function pageOf(id, kind)
     if id == "uncage" then return "cage" end
+    if SWAPS[R.SERVICES[id].words or id] then return SWAPS[R.SERVICES[id].words or id] end
     if R.KINDS[kind].petrol and PETROL[id] then return PETROL[id] end
-    return R.KINDS[kind].brakes == "electric" and ELECTRIC[id] or id
+    return R.KINDS[kind].brakes == "electric" and ELECTRIC[id] or WINTER[id] or WORN[id] or id
 end
 
 function Binder:picture(name, area, alpha)
@@ -80,7 +95,7 @@ end
 function Binder:drawLine(line, row)
     local mine = not string.match(line.by, "^%u%.%u%.$")
     local cells = {
-        day = Log.short(line.day), miles = Rig.grouped(line.miles), work = text("Log_" .. line.id), parts = partsUsed(line.parts), by = line.by,
+        day = Log.short(line.day), miles = Rig.grouped(line.miles), work = text("Log_" .. R.wordsFor(line.id)), parts = partsUsed(line.parts), by = line.by,
     }
     for name, column in pairs(COLUMNS) do
         if cells[name] ~= "" then

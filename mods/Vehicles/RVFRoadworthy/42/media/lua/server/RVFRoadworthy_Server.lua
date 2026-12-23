@@ -2,6 +2,7 @@ if isClient() then return end
 
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
+require "RVFRoadworthy/Codes"
 
 local R = RVFRoadworthy
 local State, Air = R.State, R.Air
@@ -82,7 +83,9 @@ local function driven(vehicle, state, now)
     local x, y = vehicle:getX(), vehicle:getY()
     local far = math.sqrt((x - run.x) ^ 2 + (y - run.y) ^ 2)
     run.x, run.y = x, y
-    if far < JUMP_TILES then State.drive(state, far / R.TILES_PER_MILE, now) end
+    local miles = far < JUMP_TILES and far / R.TILES_PER_MILE or 0
+    State.drive(state, miles, now)
+    return miles
 end
 
 local SUSPENSION = { "SuspensionFrontLeft", "SuspensionFrontRight", "SuspensionRearLeft", "SuspensionRearRight" }
@@ -119,9 +122,10 @@ end
 
 local WARM, WARM_UP, COOL_DOWN = 190, 12, 90
 
-local function heat(state, running, minutes)
+local function heat(vehicle, state, running, minutes)
     if not R.KINDS[state.kind].engine then return end
     local outside = getClimateManager():getTemperature() * 9 / 5 + 32
+    R.Cold.checkCord(state, vehicle, running)
     if R.engineOf(state.kind) then return R.engineOf(state.kind).step(state, running, minutes, outside, State.now()) end
     local goal, pace = running and WARM or outside, running and WARM_UP or COOL_DOWN
     state.heat = goal + ((state.heat or outside) - goal) * math.exp(-minutes / pace)
@@ -149,24 +153,49 @@ local function wearEngine(vehicle, state)
 end
 
 -- A misfiring engine burns more: that share is taken on top of what the game took since the last look
-local function burnMore(vehicle, tank, share)
+local function burnMore(vehicle, state, tank, share, running, minutes)
     local run, litres = runtime(vehicle), tank:getContainerContentAmount()
     local used = (run.litres or litres) - litres
-    if used > 0 and used < 1 and share > 0 then
+    if R.Exhaust.fitted(state) then
+        local still = math.abs(vehicle:getCurrentSpeedKmHour()) < 1
+        R.Exhaust.step(state, running and used < 1 and math.max(0, used) or 0, math.max(0, -used), still and minutes or 0, tank:getContainerCapacity())
+    end
+    if used > 0 and used < 1 and share > 0 and running then
         litres = math.max(0, litres - used * share)
         tank:setContainerContentAmount(litres)
     end
     run.litres = litres
 end
 
+-- A worn alternator lets the battery run down while the engine runs; returns whether the engine goes out for want of it
+local function stepBattery(vehicle, state, minutes)
+    local part = vehicle:getPartById("Battery")
+    local battery = part and part:getInventoryItem()
+    if not battery or not R.Parts.short(state) then return false end
+    local charge = R.Parts.battery(state, battery:getCurrentUsesFloat(), minutes, vehicle:getHeadlightsOn())
+    battery:setUsedDelta(charge)
+    vehicle:transmitPartUsedDelta(part)
+    return R.Parts.goesDark(state, charge)
+end
+
 local function stepEngine(vehicle, state, rules, running, minutes, now)
     local tank, engine = vehicle:getPartById("GasTank"), vehicle:getPartById("Engine")
-    if tank and tank:getContainerContentAmount() <= 0 then rules.ranDry(state) end
-    if tank and running then burnMore(vehicle, tank, rules.thirst(state, now)) end
+    if tank and tank:getContainerContentAmount() <= 0 then
+        rules.ranDry(state)
+        state.diesel = nil
+    end
+    if tank then burnMore(vehicle, state, tank, rules.thirst(state, now), running, minutes) end
+    state.towing = vehicle:getVehicleTowing() ~= nil or nil
     state.oilPsi = running and rules.oilPsi(state, (vehicle:getEngineSpeed() - 700) / 1100, engine and engine:getCondition() or 100, now) or nil
+    if tank and R.KINDS[state.kind].diesel then
+        R.Cold.step(state, running, minutes, (vehicle:getEngineSpeed() - 700) / 1100, tank:getContainerContentAmount(), tank:getContainerCapacity())
+    end
     wearEngine(vehicle, state)
+    R.Swap.keepOff(vehicle, state)
+    if running then R.Fuel.running(state, minutes) end
     if not isServer() then R.setPower(vehicle, state, rules.power(state, now)) end
-    if running and rules.stalls(state, minutes, now) then vehicle:engineDoStalling() end
+    local dark = running and stepBattery(vehicle, state, minutes)
+    if dark or running and rules.stalls(state, minutes, now) then vehicle:engineDoStalling() end
 end
 
 local COACH_SHELL = "TRV_Shell"
@@ -185,7 +214,7 @@ function Server.step(vehicle)
     state.at = now
     local running = vehicle:isEngineRunning()
     if running then state.engineHours = state.engineHours + minutes / 60 end
-    heat(state, running, minutes)
+    heat(vehicle, state, running, minutes)
     local rules = R.engineOf(state.kind)
     if rules then stepEngine(vehicle, state, rules, running, minutes, now) end
     if state.front then
@@ -198,7 +227,7 @@ function Server.step(vehicle)
     State.readCodes(state, running, now)
     local litres = state.waste and freshWater(vehicle)
     if litres then State.water(state, litres) end
-    driven(vehicle, state, now)
+    R.Gear.step(vehicle, state, driven(vehicle, state, now), minutes, now)
     wearSuspension(vehicle, state)
     soak(vehicle, state, minutes, now)
     return state
@@ -335,10 +364,26 @@ function COMMANDS.park(player, vehicle)
     Server.changed(vehicle)
 end
 
+function COMMANDS.clearCodes(player, vehicle)
+    local state = State.of(vehicle)
+    if not state or not vehicle:isDriver(player) or not R.Codes.hasReader(player, vehicle) then return end
+    if R.Codes.clear(state, vehicle:isEngineRunning(), State.now()) > 0 then Server.changed(vehicle) end
+end
+
+function COMMANDS.planSwap(_, vehicle, args)
+    local state = State.of(vehicle)
+    if state and R.Swap.plan(state, vehicle, args.engine) then Server.changed(vehicle) end
+end
+
+function COMMANDS.cancelSwap(_, vehicle)
+    local state = State.of(vehicle)
+    if state and R.Swap.cancel(state) then Server.changed(vehicle) end
+end
+
 function Server.command(module, command, player, args)
     if module ~= R.MODULE or not COMMANDS[command] then return end
     local vehicle = args and args.id and getVehicleById(args.id)
-    if vehicle and near(player, vehicle) then COMMANDS[command](player, vehicle) end
+    if vehicle and near(player, vehicle) then COMMANDS[command](player, vehicle, args) end
 end
 
 Events.OnTick.Add(Server.tick)

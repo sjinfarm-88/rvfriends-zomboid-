@@ -1,5 +1,6 @@
 require "TimedActions/ISBaseTimedAction"
 require "RVFRoadworthy/State"
+require "RVFRoadworthy/Hoist"
 
 local R = RVFRoadworthy
 local State = R.State
@@ -34,6 +35,11 @@ function R.fillOf(service, kind)
     return service.fill and (service.fill[kind] or service.fill[R.KINDS[kind].brakes])
 end
 
+-- The same step of two engine swaps goes by one set of texts
+function R.wordsFor(id)
+    return R.SERVICES[id].words or id
+end
+
 -- What a petrol engine has of its own for a job that diesels need too
 function R.own(service, kind, field)
     local own = R.KINDS[kind].petrol and service.petrol
@@ -47,6 +53,7 @@ function Jobs.needs(id, kind)
     for _, item in ipairs(R.own(service, kind, "items") or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
     local fill = R.fillOf(service, kind)
     if fill then list[#list + 1] = { type = fill[1], count = fill[2], usedUp = true, partly = true } end
+    for _, more in ipairs(service.fills or {}) do list[#list + 1] = { type = more[1], count = more[2], usedUp = true, partly = true } end
     local fluid = service.fluid
     if fluid then list[#list + 1] = { type = fluid[1], count = 1, usedUp = true, fluid = Fluid[fluid[2]], litres = fluid[3] } end
     return list
@@ -138,13 +145,28 @@ function Jobs.useItems(character, id, kind)
     return #used > 0 and used or nil
 end
 
+function Jobs.emptyTank(vehicle, state)
+    local tank = vehicle:getPartById("GasTank")
+    if not tank then return end
+    state.diesel = nil
+    tank:setContainerContentAmount(0)
+    vehicle:transmitPartModData(tank)
+end
+
+-- What the hoist needs for this job; nil when it can start. Both sides ask, each from what it knows
+function Jobs.hoistMissing(vehicle, id)
+    if not R.SERVICES[id].hoist then return nil end
+    local known = isClient() and R.Client.of(vehicle) or not isClient() and State.of(vehicle)
+    return known and R.Hoist.missing(vehicle, R.SERVICES[id], R.Swap.takes(known, id))
+end
+
 local function firstName(character)
     return character:getDescriptor():getForename()
 end
 
 function Job:isValid()
     return self.vehicle ~= nil and self.vehicle:getSquare() ~= nil and self.character:getVehicle() == nil
-        and #Jobs.missing(self.character, self.job, R.kindOf(self.vehicle)) == 0 and not Jobs.tooWet(self.job)
+        and #Jobs.missing(self.character, self.job, R.kindOf(self.vehicle)) == 0 and not Jobs.tooWet(self.job) and not Jobs.hoistMissing(self.vehicle, self.job)
 end
 
 function Job:waitToStart()
@@ -158,7 +180,7 @@ function Job:update()
 end
 
 function Job:start()
-    self:setActionAnim(R.SERVICES[self.job].place == "wheel" and "VehicleWorkOnTire" or "VehicleWorkOnMid")
+    self:setActionAnim(R.SERVICES[self.job].anim or R.SERVICES[self.job].place == "wheel" and "VehicleWorkOnTire" or "VehicleWorkOnMid")
     if not isClient() then self:serverStart() end
 end
 
@@ -231,14 +253,22 @@ function Job:complete()
     local service = R.SERVICES[self.job]
     if not self.helped then
         if not state or State.used(state, self.job, State.now()) == nil then return false end
+        local takes = R.Swap.takes(state, self.job)
+        local engine = takes and R.Hoist.fetch(self.vehicle, takes)
+        if takes and not engine then return false end
         local parts, by = Jobs.useItems(self.character, self.job, state.kind), firstName(self.character)
         State.finish(state, self.job, State.now(), Jobs.lasts(self.character))
+        local old = R.Swap.finish(state, self.vehicle, self.job, Jobs.level(self.character, self.job), engine)
+        if old then R.Hoist.pulled(self.vehicle, old) end
+        if self.job == "tireRotation" then R.Gear.rotate(self.vehicle) end
+        if self.job == "plugIn" then R.Cold.plugIn(state, self.vehicle) end
+        if R.EMPTIES_TANK[R.wordsFor(self.job)] then Jobs.emptyTank(self.vehicle, state) end
         for _, job in ipairs(others) do
             job.helped = true
             by = by .. " + " .. firstName(job.character)
             if job.netAction then job.netAction:forceComplete() end
         end
-        R.Log.write(state, self.job, by, parts)
+        if not service.unlogged then R.Log.write(state, self.job, by, parts) end
         print("[RVFRoadworthy] " .. service.name .. " on " .. self.vehicle:getScript():getName())
         R.Server.changed(self.vehicle)
     end

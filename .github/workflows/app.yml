@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['app/**', '.github/workflows/app.yml']
   pull_request:
-    paths: ['app/**', 'gui/rvfriends.ico', 'installer/**', 'mods/mods.json', 'tools/check.ps1', 'tools/check-exe.ps1', '.github/workflows/app.yml']
+    paths: ['app/**', 'gui/**', 'installer/**', 'mods/mods.json', 'tools/check.ps1', 'tools/check-exe.ps1', '.github/workflows/app.yml']
 permissions:
   contents: read
 concurrency:
@@ -53,6 +53,9 @@ jobs:
             run: -Helper -HelperShots "$env:RUNNER_TEMP\screens"
           - name: First start from a download, closing during the setup, the app updating itself
             run: -ExeStart -StartShots "$env:RUNNER_TEMP\screens"
+          - name: Hosting from the app, against a stand-in game and a stand-in Steam
+            run: -HostStart -StartShots "$env:RUNNER_TEMP\screens"
+            java: true
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +63,11 @@ jobs:
         with:
           name: RVFriends
           path: built
+      - if: matrix.java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
       - shell: powershell
         run: ./tools/check.ps1 -Exe built\RVFriends.exe -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*') ${{ matrix.run }}
       - if: always()

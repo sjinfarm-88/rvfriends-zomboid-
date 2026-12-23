@@ -34,7 +34,7 @@ local function num(f)
 end
 
 function Skills.defaults()
-    return { pinned = {}, goals = {}, trained = false, folded = {} }
+    return { pinned = {}, goals = {}, trained = false, folded = {}, look = "new", show = "all" }
 end
 Skills.settings = Skills.defaults()
 
@@ -50,7 +50,7 @@ function Skills.encode(s)
     for id, level in pairs(s.goals) do goals[#goals + 1] = id .. ":" .. level end
     table.sort(goals)
     return { "pinned=" .. keys(s.pinned), "goals=" .. table.concat(goals, ","), "trained=" .. (s.trained and "1" or "0"),
-        "folded=" .. keys(s.folded) }
+        "folded=" .. keys(s.folded), "look=" .. s.look, "show=" .. s.show }
 end
 
 function Skills.decode(lines)
@@ -60,6 +60,8 @@ function Skills.decode(lines)
     for id in (kv.folded or ""):gmatch("[^,]+") do s.folded[id] = true end
     for id, level in (kv.goals or ""):gmatch("([^,:]+):(%d+)") do s.goals[id] = tonumber(level) end
     s.trained = kv.trained == "1"
+    if kv.look == "plain" then s.look = "plain" end
+    if kv.show == "begun" or kv.show == "pinned" then s.show = kv.show end
     return s
 end
 
@@ -129,17 +131,32 @@ local function recipeName(recipe)
     return ok and name or "?"
 end
 
-local function addSkills(index, recipe, countFn, getFn, kind)
+local function addSkills(index, recipe, countFn, getFn, kind, together)
     local count = num(function() return recipe[countFn](recipe) end) or 0
+    local asked = {}
     for i = 0, count - 1 do
         local ok, req = pcall(function() return recipe[getFn](recipe, i) end)
         if ok and req then
-            local id = perkId(req:getPerk())
+            local perk = req:getPerk()
+            local id = perkId(perk)
             local level = num(function() return req:getLevel() end)
-            if id and level and level > 0 and level <= 10 then
-                index[id] = index[id] or {}
-                table.insert(index[id], { level = level, kind = kind, recipe = recipe, name = recipeName(recipe) })
-            end
+            if id and level and level > 0 and level <= 10 then asked[#asked + 1] = { id = id, level = level, perk = perk } end
+        end
+    end
+    for _, a in ipairs(asked) do
+        index[a.id] = index[a.id] or {}
+        table.insert(index[a.id], { level = a.level, kind = kind, recipe = recipe, name = recipeName(recipe),
+            asked = together and #asked > 1 and asked or nil })
+    end
+end
+
+-- "Wooden Floor" is three recipes, one for each quality, so a later one of the same name is a better one
+local function markBetter(unlocks)
+    local first = {}
+    for _, u in ipairs(unlocks) do
+        if u.kind == "need" then
+            u.better = first[u.name] ~= nil and first[u.name] ~= u.recipe
+            first[u.name] = first[u.name] or u.recipe
         end
     end
 end
@@ -166,9 +183,9 @@ function Skills.indexStep(budgetMs)
         else
             local recipe = list:get(job.at)
             job.at = job.at + 1
-            addSkills(job.index, recipe, "getAutoLearnAllSkillCount", "getAutoLearnAllSkill", "learn")
+            addSkills(job.index, recipe, "getAutoLearnAllSkillCount", "getAutoLearnAllSkill", "learn", true)
             addSkills(job.index, recipe, "getAutoLearnAnySkillCount", "getAutoLearnAnySkill", "learn")
-            addSkills(job.index, recipe, "getRequiredSkillCount", "getRequiredSkill", "need")
+            addSkills(job.index, recipe, "getRequiredSkillCount", "getRequiredSkill", "need", true)
             if stopAt and getTimestampMs() >= stopAt then return false end
         end
     end
@@ -178,6 +195,7 @@ function Skills.indexStep(budgetMs)
             if a.name ~= b.name then return a.name < b.name end
             return a.kind < b.kind
         end)
+        markBetter(unlocks)
     end
     Skills.index, Skills.indexJob = job.index, nil
     return true
@@ -194,7 +212,9 @@ function Skills.unlocksAt(player, id, level)
         if u.level == level and not seen[u.name] then
             seen[u.name] = true
             local ok, known = pcall(function() return player:isRecipeKnown(u.recipe) end)
-            out[#out + 1] = { name = u.name, kind = u.kind, known = ok and known == true }
+            local taughtOk, taught = pcall(function() return u.recipe:needToBeLearn() end)
+            out[#out + 1] = { name = u.name, kind = u.kind, known = ok and known == true, better = u.better, asked = u.asked,
+                taught = taughtOk and taught == true }
         end
     end
     return out
@@ -220,40 +240,53 @@ function Skills.unlockText(unlocks)
     return text
 end
 
-function Skills.branchBonus(player, id)
+function Skills.branchRate(player, id)
     local B = RVFBody
     if not B or not B.Client or not B.branchOf then return nil end
     local ok, rec = pcall(B.Client.get, player)
     local branch = ok and rec and B.branchOf(rec)
-    local mul = branch and branch.xp and branch.xp[id]
+    return branch and branch.xp and branch.xp[id], branch
+end
+
+function Skills.branchBonus(player, id)
+    local mul, branch = Skills.branchRate(player, id)
     if not mul then return nil end
     local nameOk, name = pcall(getText, "UI_rvfbody_branch_" .. branch.id)
     return string.format("x%g XP from your %s path", mul, nameOk and name or branch.id)
 end
 
-function Skills.rows(player, search, settings)
-    local rows, byCat, cats = {}, {}, {}
-    search = (search or ""):lower()
+function Skills.read(player)
+    local cats, byName = {}, {}
     for _, s in ipairs(XP.skills()) do
         local level, cur, need, fill = XP.progress(player, s.perk)
         local total = num(function() return player:getXp():getXP(s.perk) end) or 0
-        local match = search == "" or s.name:lower():find(search, 1, true) or s.category:lower():find(search, 1, true)
-        if match and (not settings.trained or total > 0 or level > 0) then
-            local row = { id = s.id, name = s.name, category = s.category, categoryId = s.categoryId, perk = s.perk,
-                level = level, cur = cur, need = need, fill = fill, total = total }
-            if not byCat[s.category] then
-                byCat[s.category] = {}
-                cats[#cats + 1] = { name = s.category, id = s.categoryId }
-            end
-            table.insert(byCat[s.category], row)
+        local cat = byName[s.category]
+        if not cat then
+            cat = { name = s.category, id = s.categoryId, list = {} }
+            byName[s.category], cats[#cats + 1] = cat, cat
         end
+        table.insert(cat.list, { id = s.id, name = s.name, category = s.category, categoryId = s.categoryId, perk = s.perk,
+            level = level, cur = cur, need = need, fill = fill, total = total, max = 10, begun = total > 0 or level > 0 })
     end
     local g = XP.genes(player)
-    if g and (search == "" or ("genetics"):find(search, 1, true)) then
-        local cat = "Genetics"
-        byCat[cat] = { { id = GENES, name = "Genetics", category = cat, categoryId = "Genetics", level = g.level,
-            cur = g.xp, need = g.need, fill = math.min(1, g.xp / math.max(g.need, 1)), total = g.xp, max = g.max, genes = true } }
-        cats[#cats + 1] = { name = cat, id = "Genetics" }
+    if g then
+        cats[#cats + 1] = { name = "Genetics", id = "Genetics", list = { { id = GENES, name = "Genetics", category = "Genetics",
+            categoryId = "Genetics", level = g.level, cur = g.xp, need = g.need, fill = math.min(1, g.xp / math.max(g.need, 1)),
+            total = g.xp, max = g.max, genes = true, begun = true } } }
+    end
+    return cats
+end
+
+function Skills.rows(player, search, settings, read)
+    local rows, byCat, cats = {}, {}, {}
+    search = (search or ""):lower()
+    for _, cat in ipairs(read or Skills.read(player)) do
+        local list = {}
+        for _, r in ipairs(cat.list) do
+            local match = search == "" or r.name:lower():find(search, 1, true) or r.category:lower():find(search, 1, true)
+            if match and (not settings.trained or r.begun) then list[#list + 1] = r end
+        end
+        if #list > 0 then byCat[cat.name], cats[#cats + 1] = list, cat end
     end
     local pinned = {}
     for _, cat in ipairs(cats) do
@@ -332,6 +365,9 @@ function Skills.details(player, row)
     return lines
 end
 
+require "RVFUI/SkillRoad"
+require "RVFUI/SkillsBoard"
+
 local Panel = ISPanel:derive("RVFUISkills")
 Skills.Panel = Panel
 
@@ -357,6 +393,7 @@ function Panel:ensureControls()
     box.onTextChange = function()
         self.search = box:getInternalText() or ""
         self.scroll = 0
+        self.searched = true
         self:rebuild()
     end
     self.rvf.addControl(box)
@@ -365,30 +402,37 @@ function Panel:ensureControls()
     self:layout()
 end
 
+function Panel:board()
+    return Skills.settings.look == "new" and not UI.stopped[UI.SkillsBoard.WHAT] and UI.SkillsBoard.fits(self)
+end
+
 function Panel:layout()
     if not self.searchBox or not self.rvf then return end
-    self.rvf.placeControl(self.searchBox, 0, 0, math.floor(self.width * 0.32), self.fontH + 8)
+    local w = self:board() and UI.SkillsBoard.searchWidth() or math.floor(self.width * 0.32)
+    self.rvf.placeControl(self.searchBox, 0, 0, w, self.fontH + 8)
+    self.searchBox:setPlaceholderText(self:board() and UI.SkillsBoard.SEARCH or "")
 end
 
 function Panel:rebuild()
     if not self.player then return end
-    local ok, rows = pcall(Skills.rows, self.player, self.search, Skills.settings)
+    local readOk, all = pcall(Skills.read, self.player)
+    self.all = readOk and all or {}
+    local ok, rows = pcall(Skills.rows, self.player, self.search, Skills.settings, self.all)
     self.rows = ok and rows or {}
-    self.failed = not ok
+    self.failed = not (ok and readOk)
     local now = getTimestampMs()
-    for _, r in ipairs(self.rows) do
-        if not r.header then
+    local last, first, picked = XP.settings and XP.settings.last, nil, nil
+    for _, cat in ipairs(self.all) do
+        for _, r in ipairs(cat.list) do
             local before = self.levels[r.id]
             if before and r.level > before then self.flash[r.id] = now end
             self.levels[r.id] = r.level
+            first = first or r.id
+            if r.id == last then picked = r.id end
         end
     end
-    if not self.selected then
-        local last = XP.settings and XP.settings.last
-        for _, r in ipairs(self.rows) do
-            if not r.header and (r.id == last or not self.selected) then self.selected = r.id end
-        end
-    end
+    self.selected = self.selected or picked or first
+    if self:board() then UI.guard(UI.SkillsBoard.WHAT, UI.SkillsBoard.read, self) end
 end
 
 function Panel:refresh()
@@ -508,12 +552,26 @@ function Panel:drawDetails(y, h)
     end
 end
 
+function Panel:prerender()
+    if self:board() then UI.Sheet.back(self) end
+end
+
 function Panel:render()
     self.hits = {}
     self.hover = nil
     local now = getTimestampMs()
+    if self:board() then
+        self.bar = nil
+        UI.guard(UI.SkillsBoard.WHAT, UI.SkillsBoard.draw, self)
+        if UI.stopped[UI.SkillsBoard.WHAT] then
+            self:clearStencilRect()
+            self:layout()
+        end
+        return
+    end
     local x0 = math.floor(self.width * 0.32) + 10
-    self:button("Trained only", x0, 0, "trained", nil, Skills.settings.trained)
+    x0 = x0 + self:button("Trained only", x0, 0, "trained", nil, Skills.settings.trained) + 8
+    if UI.SkillsBoard.fits(self) then self:button("RVF layout", x0, 0, "look", "new") end
     local hint = "Right-click a skill to pin it or set a goal"
     local hintW = Theme.textWidth(hint) + 16
     Theme.hint(self, hint, self.width - hintW, 4, hintW)
@@ -543,9 +601,14 @@ function Panel:render()
 end
 
 function Panel:onMouseDown(x, y)
-    local h = self:hitAt(x, y)
+    local h, picking = self:hitAt(x, y), self.picking
+    self.picking = nil
     if not h then return true end
-    if h.kind == "trained" then
+    if h.kind == "goal" then
+        self.picking = picking ~= h.data.id and h.data.id or nil
+    elseif h.kind == "picker" then
+        self.picking = picking
+    elseif h.kind == "trained" then
         Skills.settings.trained = not Skills.settings.trained
         Skills.save()
         self.scroll = 0
@@ -557,6 +620,25 @@ function Panel:onMouseDown(x, y)
         self:rebuild()
     elseif h.kind == "skill" then
         self.selected = h.data.id
+        self:rebuild()
+    elseif h.kind == "look" then
+        Skills.settings.look = h.data
+        Skills.save()
+        self.scroll = 0
+        self:layout()
+        self:rebuild()
+    elseif h.kind == "show" then
+        Skills.settings.show = h.data
+        Skills.save()
+        self.scroll = 0
+        self:rebuild()
+    elseif h.kind == "pin" then
+        Skills.togglePin(h.data.id)
+        self:rebuild()
+    elseif h.kind == "level" then
+        local row, level = h.data.row, h.data.level
+        Skills.setGoal(row.id, Skills.settings.goals[row.id] ~= level and level or nil)
+        self:rebuild()
     end
     return true
 end
@@ -589,18 +671,21 @@ function Skills.actions(row, after)
     return list
 end
 
-function Panel:onRightMouseUp(x, y)
-    local h = self:hitAt(x, y)
-    if not h or h.kind ~= "skill" then return true end
-    local actions = Skills.actions(h.data, function() self:rebuild() end)
+function Panel:openActions(row, x, y)
+    local actions = Skills.actions(row, function() self:rebuild() end)
     if self.rvf and self.rvf.host == "hub" and self.rvf.openMenu then
-        self.rvf.openMenu(x, y, h.data.name, actions)
-        return true
+        self.rvf.openMenu(x, y, row.name, actions)
+        return
     end
     local menu = ISContextMenu.get(self.player:getPlayerNum(), getMouseX(), getMouseY())
     if menu then
         for _, a in ipairs(actions) do menu:addOption(a.label, nil, a.run) end
     end
+end
+
+function Panel:onRightMouseUp(x, y)
+    local h = self:hitAt(x, y)
+    if h and h.kind == "skill" then self:openActions(h.data, x, y) end
     return true
 end
 
