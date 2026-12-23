@@ -1,6 +1,7 @@
 package rvfriends.roadphysics;
 
 import org.joml.Vector3f;
+import se.krka.kahlua.vm.KahluaTable;
 import zombie.characters.IsoGameCharacter;
 import zombie.core.physics.Bullet;
 import zombie.core.physics.CarController;
@@ -31,6 +32,7 @@ final class Rig {
     /** Below this a car without gas is held, so that it doesn't creep away, m/s. */
     private static final float HOLDS_BELOW = 1.2f;
     private static final float DRIES = 0.2f;
+    private static final float SLIPS_UP = 0.6f;
 
     final BaseVehicle vehicle;
     final CarSpec car = new CarSpec();
@@ -54,6 +56,8 @@ final class Rig {
     private float borrowed;
     private boolean backward;
     private float loose;
+    private float crawls = TOP;
+    private float slips;
 
     Rig(BaseVehicle vehicle) {
         this.vehicle = vehicle;
@@ -111,7 +115,7 @@ final class Rig {
     /** What the game shows and plays: engine speed, gear and the squeal of the tires. */
     void show() {
         if (power != null && vehicle.isEngineRunning()) {
-            vehicle.setEngineSpeed(power.rpm);
+            vehicle.setEngineSpeed(power.rpm + SLIPS_UP * slips * hands.gas * Math.max(0f, power.redline - power.rpm));
             vehicle.transmissionNumber = TransmissionNumber.fromIndex(power.gear);
         }
         for (int i = 0; i < 4; i++) {
@@ -167,6 +171,7 @@ final class Rig {
         float top = power == null ? TOP : figures.top > 0f ? figures.top : TOP;
         if (backward) top = 40f;
         if (slowHands()) top *= 0.75f;
+        top = Math.min(top, crawls);
         return GameClient.client ? (float) Math.min(top, ServerOptions.instance.speedLimit.getValue()) : top;
     }
 
@@ -231,6 +236,13 @@ final class Rig {
         load();
         tires();
         strength();
+        wear();
+    }
+
+    private void wear() {
+        KahluaTable worn = Lua.ask("wear", vehicle) instanceof KahluaTable t ? t : null;
+        crawls = worn == null ? TOP : Figures.number(worn, "crawls", TOP);
+        slips = worn == null ? 0f : Figures.number(worn, "slip", 0f);
     }
 
     private void build() {

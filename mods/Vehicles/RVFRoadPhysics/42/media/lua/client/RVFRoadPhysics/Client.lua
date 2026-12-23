@@ -11,6 +11,11 @@ function R.crashed(vehicle, report)
     sendClientCommand(getPlayer(), "RVFRoadPhysics", "crash", report)
 end
 
+--- Java asks once a second: RVF Roadworthy's slip of the gearbox (0 to 1) and the speed a car is held to (crawls, km/h)
+function R.wear(vehicle)
+    return RVFRoadworthy and RVFRoadworthy.driving and RVFRoadworthy.driving(vehicle) or nil
+end
+
 local function readOptions()
     local options = PZAPI and PZAPI.ModOptions and PZAPI.ModOptions:getOptions("RVFRoadPhysics")
     local help = options and options:getOption("help")

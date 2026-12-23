@@ -177,6 +177,11 @@ G.same(chosen, 0, "changing the driving help takes effect at once")
 R.crashed(newCar(7, "Base.PickUpTruck"), { id = 3 })
 G.check(commands[1][2] == "RVFRoadPhysics" and commands[1][3] == "crash" and commands[1][4].vehicle == 7, "a crash is sent to the server with the car's number")
 
+G.same(R.wear({}), nil, "without RVF Roadworthy no car is worn")
+RVFRoadworthy = { driving = function(vehicle) return vehicle.worn end }
+G.check(R.wear({ worn = { slip = 0.4, crawls = 8 } }).crawls == 8 and R.wear({}) == nil, "with it Java hears how a car slips and what it is held to")
+RVFRoadworthy = nil
+
 -- Putting a rolled car back on its wheels
 CharacterStat, Perks = { ENDURANCE = "endurance" }, { Strength = "strength", Mechanics = "mechanics" }
 local people = {}
