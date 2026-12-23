@@ -16540,4 +16540,190 @@ module Base
         }
     }
 
+    model RVF_CITORI_A0
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_0,
+        texture = weapons/rvfguns/RVF_CITORI_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_CITORI_A1
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_1,
+        texture = weapons/rvfguns/RVF_CITORI_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_CITORI_B0
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_0,
+        texture = weapons/rvfguns/RVF_CITORI_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_CITORI_B1
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_1,
+        texture = weapons/rvfguns/RVF_CITORI_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_CITORI_C0
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_0,
+        texture = weapons/rvfguns/RVF_CITORI_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_CITORI_C1
+    {
+        mesh = weapons/rvfguns/RVF_CITORI_1,
+        texture = weapons/rvfguns/RVF_CITORI_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0782 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.46267 0.03955,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4668 0.0305,
+            rotate = -90 0.0 180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
 }
