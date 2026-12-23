@@ -119,6 +119,23 @@ function D.chip(ui, x, y, label, on, hot, font)
     return w, h
 end
 
+function D.wrapRow(rects, left, right, gap)
+    local x, down = left, 0
+    for _, r in ipairs(rects) do
+        if x > left and x + r.w > right then
+            x, down = left, down + r.h + gap
+        end
+        r.x, r.y = x, r.y + down
+        x = x + r.w + gap
+    end
+    return rects
+end
+
+function D.rowsBottom(rects)
+    local last = rects[#rects]
+    return last and last.y + last.h or 0
+end
+
 function D.texture(ui, tex, x, y, w, h, a)
     if tex then ui:drawTextureScaledAspect(tex, x, y, w, h, a or 1, 1, 1, 1) end
 end

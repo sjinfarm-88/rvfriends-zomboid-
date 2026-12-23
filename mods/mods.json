@@ -14,7 +14,7 @@
         {
           "id": "RVFCreator",
           "name": "RVF Creator",
-          "version": "2.6.1",
+          "version": "2.6.2",
           "what": "Heritage and starting implants on the character creation screen"
         }
       ]
@@ -46,13 +46,13 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.11.0",
+          "version": "1.11.1",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {
           "id": "RVFRadial",
           "name": "RVF Radial",
-          "version": "1.2.4",
+          "version": "1.2.5",
           "what": "A radial menu on Caps Lock with every right-click action"
         },
         {

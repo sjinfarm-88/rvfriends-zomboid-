@@ -126,7 +126,10 @@ function Place.nearestTown(x, y, inTown)
 end
 
 function Place.town(x, y, now)
-    if not Place.towns then Place.towns = Place.readTowns() end
+    if not Place.towns then
+        Place.towns = Place.readTowns()
+        UI.log("town names: " .. #Place.towns .. " read from the map")
+    end
     if not Place.countBuildings() then return nil end
     local town = Place.nearestTown(x, y, Place.isBuiltUp(x, y))
     if town then

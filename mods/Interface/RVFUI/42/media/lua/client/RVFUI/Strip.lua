@@ -149,6 +149,11 @@ function Strip.pdaCard()
     return card and card:getIsVisible() and card or nil
 end
 
+function Strip.handheldCard()
+    local card = RVFHandheld and RVFHandheld.Card and RVFHandheld.Card.shown
+    return card and card:getIsVisible() and card or nil
+end
+
 function Strip.widthBeside(card, x, y, full, height)
     if not card then return full end
     local left, top = card:getX(), card:getY()
@@ -184,7 +189,9 @@ function Panel:place()
     local x = s.x >= 0 and s.x or math.floor((core:getScreenWidth() - self.width) / 2)
     local y = s.y >= 0 and s.y or sz(10)
     x, y = Float.clampToScreen(self, x, y)
-    self:setWidth(Strip.widthBeside(UI.guard("strip beside the PDA card", Strip.pdaCard), x, y, self.full, self.height))
+    local besideTheirs = Strip.widthBeside(UI.guard("strip beside the PDA card", Strip.pdaCard), x, y, self.full, self.height)
+    local besideOurs = Strip.widthBeside(UI.guard("strip beside our PDA's card", Strip.handheldCard), x, y, self.full, self.height)
+    self:setWidth(math.min(besideTheirs, besideOurs))
     self:setX(x)
     self:setY(y)
 end
