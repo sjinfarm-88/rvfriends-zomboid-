@@ -85,8 +85,9 @@ final class Winch {
         return !OUT.isEmpty();
     }
 
-    static boolean pulls(BaseVehicle vehicle) {
-        for (Winch winch : OUT.values()) if (winch.reels && (winch.truck == vehicle || winch.load == vehicle)) return true;
+    /** Whether a driver should let this vehicle roll: it is the load, or its own winch pulls it to a tree. */
+    static boolean moves(BaseVehicle vehicle) {
+        for (Winch winch : OUT.values()) if (winch.reels && (winch.load == null ? winch.truck : winch.load) == vehicle) return true;
         return false;
     }
 

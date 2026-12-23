@@ -147,7 +147,7 @@ final class Rig {
         float works = c.isBreak() ? Math.min(1f, c.brakingForce / full / (lever ? LEVER_IS_STRONGER : 1f)) : 0f;
         brakeKey = onlyLever ? 0f : works;
         if (!c.isBreak() && c.brakingForce > SPRING_BRAKES) brakeKey = Math.min(1f, c.brakingForce / full);
-        if (gasKey == 0f && brakeKey == 0f && Math.abs(drive.vFront) < HOLDS_BELOW && !Winch.pulls(vehicle)) brakeKey = 0.35f;
+        if (gasKey == 0f && brakeKey == 0f && Math.abs(drive.vFront) < HOLDS_BELOW && !Winch.moves(vehicle)) brakeKey = 0.35f;
         drive.handbrake = lever ? 1f : 0f;
 
         float most = GAME_PUSHES * vehicle.getEnginePower();
