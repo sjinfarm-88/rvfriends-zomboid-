@@ -31,7 +31,7 @@ sealed class Hosting
     string Title => GameIsOpen ? "Project Zomboid is open"
         : !HasDesk ? "Host a game"
         : Checks == null ? "Walking around the coach..."
-        : Problems.Count == 0 ? "Good to go"
+        : Problems.Count == 0 ? Unchecked == 0 ? "Good to go" : "No problems found"
         : $"Good to go, with {(Problems.Count == 1 ? "one thing" : Problems.Count + " things")} to look at";
 
     public Scene Scene()
@@ -39,14 +39,18 @@ sealed class Hosting
         if (!HasDesk) return null;
         var (top, low) = GameIsOpen ? ("On the road", "the game is open")
             : Checks == null ? ("One moment", "checking")
-            : Problems.Count == 0 ? ("Good to go", $"{Checks.Rows.Count} checks are fine")
+            : Problems.Count == 0 ? Unchecked == 0 ? ("Good to go", $"{Checks.Rows.Count} checks are fine") : ("No problems", $"{Stations.Length - Unchecked} of {Stations.Length} stops checked")
             : ($"{Problems.Count} to look at", $"{Checks.Rows.Count - Problems.Count} of {Checks.Rows.Count} are fine");
         var scene = new Scene(Mood.Inspected, top, low);
         for (var i = 0; i < Stations.Length; i++) scene.WithPin(i + 1, Stations[i].PinX, Stations[i].PinY, SignOf(Stations[i].Place));
         return scene;
     }
 
-    PinSign SignOf(string place) => Checks == null ? PinSign.Waiting : Problems.Any(p => p.Place == place) ? PinSign.Look : PinSign.Fine;
+    int Unchecked => Stations.Count(s => SignOf(s.Place) == PinSign.Waiting);
+
+    PinSign SignOf(string place) => Checks == null ? PinSign.Waiting
+        : Problems.Any(p => p.Place == place) ? PinSign.Look
+        : Checks.Rows.Any(r => r.Place == place && r.Glyph == Glyph.Ok) ? PinSign.Fine : PinSign.Waiting;
 
     public UIElement Page() => Ui.Stack(16,
         Ui.Heading(Title).Announced(),
@@ -95,7 +99,7 @@ sealed class Hosting
         var bad = Problems.FirstOrDefault(p => p.Place == station.Place);
         if (bad != null) return Ui.Point(Mark.Look, name, bad.Text);
         var note = Checks.Rows.FirstOrDefault(r => r.Place == station.Place && r.Glyph == Glyph.Info);
-        return Ui.Point(Mark.Ok, name, note?.Text ?? station.Fine);
+        return SignOf(station.Place) == PinSign.Fine ? Ui.Point(Mark.Ok, name, note?.Text ?? station.Fine) : Ui.Point(Mark.Dot, name, note?.Text ?? "Not checked this time");
     }
 
     static UIElement RowOf(DeskRow row) => Ui.Point(row.Glyph switch { Glyph.Ok => Mark.Ok, Glyph.Info => Mark.Dot, _ => Mark.Look }, row.Text, row.More == "" ? null : row.More);

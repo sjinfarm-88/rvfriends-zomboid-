@@ -136,7 +136,8 @@ static class Ui
     {
         var box = new CheckBox { IsChecked = on }.Named(name);
         box.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
-        box.Click += (_, _) => changed(box.IsChecked == true);
+        box.Checked += (_, _) => changed(true);
+        box.Unchecked += (_, _) => changed(false);
         return box;
     }
 

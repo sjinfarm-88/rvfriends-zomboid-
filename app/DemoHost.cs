@@ -11,7 +11,7 @@ static class DemoHost
 {""place"":""ours"",""glyph"":""ok"",""text"":""Our own 21 mods match the download"",""more"":""""},
 {""place"":""ours"",""glyph"":""ok"",""text"":""Our fixes' hooks still fit"",""more"":""None of the mods they lean on changed since the review.""}";
 
-    public const string FineChecks = @"{""rows"":[" + FineRows + @"],""skipped"":[""ViewpointVisualFixes""],""copy_text"":""preview""}";
+    public const string FineChecks = @"{""rows"":[" + FineRows + @",{""place"":""mods"",""glyph"":""ok"",""text"":""The mod review is up to date"",""more"":""Last run Tue 22 Dec, 2:10 PM; nothing on your list changed since.""}],""skipped"":[""ViewpointVisualFixes""],""copy_text"":""preview""}";
 
     public const string Checks = @"{""rows"":[" + FineRows + @",
 {""place"":""mods"",""glyph"":""warn"",""text"":""The mod review is due"",""more"":""It last ran Mon 21 Dec, 6:25 PM. 12 mods on your list changed since then, 3 of them with Java files.""}],
