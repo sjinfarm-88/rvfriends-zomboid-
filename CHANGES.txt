@@ -1,3 +1,11 @@
+2026.12.23.2  RVF Body 1.10.0: a new elven breastplate, sculpted in high detail
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - The Moonsteel Cuirass has a new design in the high, wood and dark elf looks: blades fan out from a jewelled lily over a panel of scales, with rolled gold edges, laurel stems, wrapped cloth at the waist and a lily banner front and back
+  - The hip plates sweep back like folded leaves, and the banners move with the robe as you walk
+  - Protection, weight and recipe stay the same, and cuirasses you already have change by themselves
+  - The elven robe no longer has a torn dent beside each hip
+  - The other elven pieces follow in the same style
+
 2026.12.23.1  RVF Radial 1.2.2: a vehicle's radial has every right-click action, and the tour coach's own actions come first
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Everything here was missing from the radial on vehicles, so actions other mods add to a vehicle's right-click menu could not be reached from it, such as the tour coach's Open the door
