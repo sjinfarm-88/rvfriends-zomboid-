@@ -1,4 +1,4 @@
-2026.12.23.28  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+2026.12.23.29  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The slender elven woman is the first body sculpted in high detail: muscles, collarbones, tendons and nails, her own skin in all five tones, and hands whose fingers close around a grip. The other nine follow
   - She has a separate, finely modelled head; her neck joins the body without a visible seam, and the head stays away under closed helmets. There are five women's heads to choose from, two elven and three human, each in all five skin tones. Elven ears lie back under hats, hoods and balaclavas
@@ -16,6 +16,15 @@
   - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
+
+2026.12.23.28  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The inner ring always shows the same eight categories in the same places: Rest, Water, Cooking, Light and power, Build and repair, Ground, Doors and moving, More. Point at one and its actions fan out around it
+  - What you look at opens its own category at once: a bed Rest, a sink Water, a door Doors. Its main action lies straight out, so holding Caps Lock, pointing that way and letting go is enough
+  - Every known action has a picture (101 new ones), and other mods' options keep theirs. Sit on ground, Search for items and Walk to are always there
+  - Other mods' submenus are folders under More, and so is the right-click menu as the game builds it. Long rows such as washing each piece of clothing are one folder
+  - Number keys 1 to 9 pick from the outer ring and 0 turns its page. The search box looks through everything. The dead zone setting is gone
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
