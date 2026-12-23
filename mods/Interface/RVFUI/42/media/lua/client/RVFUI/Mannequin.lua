@@ -15,7 +15,7 @@ local SMALL_BELOW = 300
 local REACH = 58
 local SHADE_PAD, SHADE_W, SHADE_H = 80, 672, 1184
 local UNDER_BONE = { r = 0.32, g = 0.24, b = 0.12 }
-Mannequin.SKIN = { r = 0.56, g = 0.59, b = 0.64 }
+local WHITE = { r = 1, g = 1, b = 1 }
 
 function Mannequin.place(female, x, y, w, h)
     local key = female and "f" or "m"
@@ -53,10 +53,8 @@ local function piece(ui, f, path, i, c, a)
     if tex then ui:drawTextureScaled(tex, f.x + p[1] * f.scale, f.y + p[2] * f.scale, p[3] * f.scale, p[4] * f.scale, a, c.r, c.g, c.b) end
 end
 
-local WHITE = { r = 1, g = 1, b = 1 }
-
 function Mannequin.draw(ui, f, looks, lit, tint)
-    local base, skin = Theme.texture(f.art .. ".png"), tint or Mannequin.SKIN
+    local base, skin = Theme.texture(f.art .. ".png"), tint or WHITE
     if base then ui:drawTextureScaled(base, f.x, f.y, f.w, f.h, 1, skin.r, skin.g, skin.b) end
     for i = 0, LAST do
         local look = looks[i]
