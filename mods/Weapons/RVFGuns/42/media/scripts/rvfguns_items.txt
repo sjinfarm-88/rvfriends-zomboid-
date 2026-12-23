@@ -176,6 +176,28 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item DoubleBarrelShotgun
+    {
+        Weight = 3.4,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_S311_A0;RVF_S311_A1;RVF_S311_A0;RVF_S311_A1;RVF_S311_B0;RVF_S311_B1;RVF_S311_B0;RVF_S311_B1;RVF_S311_C0;RVF_S311_C1;RVF_S311_C0;RVF_S311_C1,
+        Icon = RVF_S311_A0,
+        IconsForTexture = RVF_S311_A0;RVF_S311_A1;RVF_S311_A0;RVF_S311_A1;RVF_S311_B0;RVF_S311_B1;RVF_S311_B0;RVF_S311_B1;RVF_S311_C0;RVF_S311_C1;RVF_S311_C0;RVF_S311_C1,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item DoubleBarrelShotgunSawnoff
+    {
+        Weight = 2.6,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_S311_A2;RVF_S311_A3;RVF_S311_A2;RVF_S311_A3;RVF_S311_B2;RVF_S311_B3;RVF_S311_B2;RVF_S311_B3;RVF_S311_C2;RVF_S311_C3;RVF_S311_C2;RVF_S311_C3,
+        Icon = RVF_S311_A2,
+        IconsForTexture = RVF_S311_A2;RVF_S311_A3;RVF_S311_A2;RVF_S311_A3;RVF_S311_B2;RVF_S311_B3;RVF_S311_B2;RVF_S311_B3;RVF_S311_C2;RVF_S311_C3;RVF_S311_C2;RVF_S311_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item 9mmClip
     {
         Icon = RVF_M9Mag,

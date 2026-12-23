@@ -244,6 +244,19 @@ check("a bolt rifle is loaded with the bolt open", bolt.index % 2 == 1)
 loadBolt:complete()
 check("and closed at the end", bolt.index % 2 == 0)
 
+local sxs = newGun("Base.DoubleBarrelShotgun")
+function sxs:haveChamber() return false end
+sxs.ammo, sxs.index = 1, 0
+Gun.startCare(sxs).dirt = 100
+roll = 0
+fired(player, sxs)
+check("a double barrel has no action that could jam", not sxs.jammed)
+local loadSxs = setmetatable({ character = player, gun = sxs }, { __index = ISReloadWeaponAction })
+loadSxs:serverStart()
+check("it breaks open to be loaded", sxs.index % 2 == 1)
+loadSxs:complete()
+check("and closes at the end", sxs.index % 2 == 0)
+
 animEvents = 0
 ISRackFirearm.animEvent({ gun = pump }, "changeWeaponSprite", "original")
 check("the game's models are not swapped in for ours", animEvents == 0)
@@ -257,7 +270,7 @@ local recipe = { getFirstCreatedItem = function() return sawn end, getAllConsume
 RecipeCodeOnCreate.shotgunSawnoff(recipe, player)
 check("a sawn-off keeps the old gun's dirt and wear", recipe.done and Gun.careOf(sawn).dirt == 60 and sawn.condition == 4 and sawn.index == 6)
 check("but not its jam, and the two are separate guns", Gun.careOf(sawn).jam == nil and Gun.careOf(sawn) ~= Gun.careOf(pump))
-local double = newGun("Base.DoubleBarrelShotgunSawnoff")
+local double = newGun("Other.SawnOff")
 recipe.getFirstCreatedItem = function() return double end
 RecipeCodeOnCreate.shotgunSawnoff(recipe, player)
 check("other sawn-offs are left alone", not double:hasModData())
@@ -386,7 +399,7 @@ handlers.OnFillContainer("Container", "Bag_Police", {})
 check("a loot table passed as a bag does no harm", true)
 
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
-function require() return true end
+function require() return {} end
 dofile(LUA .. "server/RVFGuns_Loot.lua")
 check("cleaning items are added where the list exists", #ProceduralDistributions.list.GunStoreAccessories.items == 8)
 

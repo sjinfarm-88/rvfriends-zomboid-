@@ -56,7 +56,8 @@ local function roundWasFired(player, gun)
     Care.fire(care, info, { oilLasts = player:getPerkLevel(Perks.Maintenance) >= OIL_LASTS_FROM_SKILL and OIL_LASTS or 1 })
     care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 
-    local nextRoundIsIn = gun:isRoundChambered() or not gun:haveChamber() and gun:getCurrentAmmoCount() > 0
+    local nextRoundIsIn = gun:isRoundChambered()
+        or not gun:haveChamber() and info.action ~= "break" and gun:getCurrentAmmoCount() > 0
     local jammed = nextRoundIsIn and maybeJam(player, gun, info, care)
     if Gun.updateCondition(gun) then syncItemFields(player, gun) end
     Gun.updateHitChance(gun)
@@ -135,7 +136,7 @@ end
 
 local function openToLoad(player, gun)
     local info = Gun.info(gun)
-    if info and (info.kind == "revolver" or info.action == "bolt") then setOpen(player, gun, true) end
+    if info and (info.kind == "revolver" or info.action == "bolt" or info.action == "break") then setOpen(player, gun, true) end
 end
 
 local function closeAgain(player, gun)

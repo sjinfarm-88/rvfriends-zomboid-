@@ -28,6 +28,9 @@ Catalog.guns = {
     ["Base.JS3T_Shotgun"] = { name = "Model 870 Police", kind = "shotgun", action = "pump" },
     ["Base.L94_Rifle"] = { name = "Model 94", kind = "manualrifle", action = "lever" },
     ["Base.L92_Carbine"] = { name = "Rossi 92", kind = "manualrifle", action = "lever" },
+    ["Base.DoubleBarrelShotgun"] = { name = "Stevens 311A", kind = "shotgun", action = "break" },
+    ["Base.DoubleBarrelShotgunSawnoff"] = { name = "Stevens 311A", kind = "shotgun", action = "break" },
+    ["RVFGuns.M10"] = { name = "Model 10", kind = "revolver" },
 }
 
 local function withKindDefaults(gun)

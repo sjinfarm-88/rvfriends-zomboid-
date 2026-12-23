@@ -68,6 +68,7 @@ local lists = {
 }
 
 local placeOfList = {}
+Places.ofList = placeOfList
 for place, names in pairs(lists) do
     for _, name in ipairs(names) do placeOfList[name] = place end
 end

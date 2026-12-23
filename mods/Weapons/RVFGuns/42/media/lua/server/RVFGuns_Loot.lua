@@ -30,3 +30,5 @@ for list, weights in pairs(careItems) do
         end
     end
 end
+
+Events.OnPostDistributionMerge.Add(require("RVFGuns/LootSwap").swapAll)

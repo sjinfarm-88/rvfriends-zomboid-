@@ -7176,4 +7176,1036 @@ module Base
         }
     }
 
+    model RVF_S311_A0
+    {
+        mesh = weapons/rvfguns/RVF_S311_0,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_A1
+    {
+        mesh = weapons/rvfguns/RVF_S311_1,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_A2
+    {
+        mesh = weapons/rvfguns/RVF_S311_2,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_A3
+    {
+        mesh = weapons/rvfguns/RVF_S311_3,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_B0
+    {
+        mesh = weapons/rvfguns/RVF_S311_0,
+        texture = weapons/rvfguns/RVF_S311_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_B1
+    {
+        mesh = weapons/rvfguns/RVF_S311_1,
+        texture = weapons/rvfguns/RVF_S311_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_B2
+    {
+        mesh = weapons/rvfguns/RVF_S311_2,
+        texture = weapons/rvfguns/RVF_S311_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_B3
+    {
+        mesh = weapons/rvfguns/RVF_S311_3,
+        texture = weapons/rvfguns/RVF_S311_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_C0
+    {
+        mesh = weapons/rvfguns/RVF_S311_0,
+        texture = weapons/rvfguns/RVF_S311_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_C1
+    {
+        mesh = weapons/rvfguns/RVF_S311_1,
+        texture = weapons/rvfguns/RVF_S311_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_C2
+    {
+        mesh = weapons/rvfguns/RVF_S311_2,
+        texture = weapons/rvfguns/RVF_S311_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_S311_C3
+    {
+        mesh = weapons/rvfguns/RVF_S311_3,
+        texture = weapons/rvfguns/RVF_S311_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model RVF_M10_A0
+    {
+        mesh = weapons/rvfguns/RVF_M10_0,
+        texture = weapons/rvfguns/RVF_M10_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_A1
+    {
+        mesh = weapons/rvfguns/RVF_M10_1,
+        texture = weapons/rvfguns/RVF_M10_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_A2
+    {
+        mesh = weapons/rvfguns/RVF_M10_2,
+        texture = weapons/rvfguns/RVF_M10_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_A3
+    {
+        mesh = weapons/rvfguns/RVF_M10_3,
+        texture = weapons/rvfguns/RVF_M10_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_B0
+    {
+        mesh = weapons/rvfguns/RVF_M10_0,
+        texture = weapons/rvfguns/RVF_M10_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_B1
+    {
+        mesh = weapons/rvfguns/RVF_M10_1,
+        texture = weapons/rvfguns/RVF_M10_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_B2
+    {
+        mesh = weapons/rvfguns/RVF_M10_2,
+        texture = weapons/rvfguns/RVF_M10_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_B3
+    {
+        mesh = weapons/rvfguns/RVF_M10_3,
+        texture = weapons/rvfguns/RVF_M10_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_C0
+    {
+        mesh = weapons/rvfguns/RVF_M10_0,
+        texture = weapons/rvfguns/RVF_M10_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_C1
+    {
+        mesh = weapons/rvfguns/RVF_M10_1,
+        texture = weapons/rvfguns/RVF_M10_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_C2
+    {
+        mesh = weapons/rvfguns/RVF_M10_2,
+        texture = weapons/rvfguns/RVF_M10_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
+    model RVF_M10_C3
+    {
+        mesh = weapons/rvfguns/RVF_M10_3,
+        texture = weapons/rvfguns/RVF_M10_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.04948 -0.03802,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.14755 -0.04143,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.15431 -0.0307,
+            rotate = -90 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0573 -0.0502,
+            rotate = -180 0.0 -180,
+            scale = 0.845,
+        }
+        attachment reddot
+        {
+            offset = 0.0006 0.067 -0.0386,
+            rotate = 1 1 1,
+            scale = 0.5363,
+        }
+        attachment world
+        {
+            offset = -0.0136 0.069 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0542 0.0363 0.0009,
+            rotate = 90.0038 0.2177 -90.9911,
+        }
+    }
+
 }
