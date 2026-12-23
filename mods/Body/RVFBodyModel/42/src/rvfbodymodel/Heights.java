@@ -45,6 +45,11 @@ public final class Heights {
         return h == null ? 1f : h;
     }
 
+    static float of(AnimationPlayer skeleton) {
+        Float h = bySkeleton.isEmpty() ? null : bySkeleton.get(skeleton);
+        return h == null ? 1f : h;
+    }
+
     public static void note(AnimationPlayer skeleton, IsoGameCharacter chr) {
         if (skeleton == null || chr == null || (byPlayer.isEmpty() && bySkeleton.isEmpty())) return;
         Float h = null;

@@ -8,5 +8,6 @@ public class Patch_PlayerReleased {
     @Patch.OnEnter
     public static void enter(@Patch.This AnimationPlayer skeleton) {
         Heights.forget(skeleton);
+        Swinging.forget(skeleton);
     }
 }

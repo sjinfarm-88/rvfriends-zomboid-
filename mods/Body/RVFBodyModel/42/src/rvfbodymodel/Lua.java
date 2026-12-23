@@ -53,6 +53,11 @@ public final class Lua {
         return Heights.get(username);
     }
 
+    @LuaMethod(name = "RVFBodyModel_swing", global = true)
+    public static String swing(String liveliness) {
+        return Swinging.choose(liveliness);
+    }
+
     @LuaMethod(name = "RVFBodyModel_previewHeight", global = true)
     public static void previewHeight(zombie.core.skinnedmodel.animation.AnimationPlayer skeleton, float height) {
         Heights.preview(skeleton, height);

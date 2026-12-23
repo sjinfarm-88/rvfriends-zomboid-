@@ -216,4 +216,29 @@ for id, range in pairs(theirs) do
         "heights: built-in " .. id .. " range matches RVF Body's")
 end
 
+local swung, picked, item = {}, nil, { labels = {} }
+function item:addItem(label, isStandard)
+    self.labels[#self.labels + 1] = label
+    if isStandard then picked = #self.labels end
+end
+function item:getValue() return picked end
+local page = { addComboBox = function() return item end, getOption = function(_, id) return id == "swing" and item or nil end }
+PZAPI = { ModOptions = { create = function() return page end, getOptions = function(_, id) return id == "RVFBodyModel" and page or nil end } }
+RVFBodyModel_swing = function(word) swung[#swung + 1] = word end
+local atStart
+local keptEvents, keptText = Events, getText
+Events = { OnMainMenuEnter = { Add = function() end }, OnGameStart = { Add = function(fn) atStart = fn end } }
+function getText(key) return key end
+dofile(ROOT .. "client/RVFBodyModel/Options.lua")
+G.same(#item.labels, 4, "swing: four settings to pick from")
+atStart()
+picked = 1
+page.apply()
+picked = 4
+page.apply()
+picked = nil
+page.apply()
+G.same(table.concat(swung, " "), "natural off lively natural", "swing: natural until the player picks another")
+PZAPI, RVFBodyModel_swing, Events, getText = nil, nil, keptEvents, keptText
+
 G.finish()

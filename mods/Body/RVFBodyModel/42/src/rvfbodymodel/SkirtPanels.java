@@ -63,7 +63,7 @@ final class SkirtPanels {
     static void remember(String mesh, String body, float[] p, int[] elements) {
         SkirtPanels panels = of(body);
         if (panels == null) return;
-        byte[] map = panels.map(panels.under(p, elements));
+        byte[] map = p == null ? null : panels.map(panels.under(p, elements));
         covered.put(mesh, map == null ? NOTHING : map);
     }
 

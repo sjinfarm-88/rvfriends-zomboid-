@@ -9,5 +9,6 @@ public class Patch_HeightOwner {
     @Patch.OnEnter
     public static void enter(@Patch.This AnimationPlayer skeleton, @Patch.Argument(0) IsoGameCharacter chr) {
         Heights.note(skeleton, chr);
+        Swinging.note(skeleton, chr);
     }
 }

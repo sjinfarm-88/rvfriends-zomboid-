@@ -3,5 +3,11 @@
   "UI_RVFBodyModel_Head_F_WoodElf": "Wood elf",
   "UI_RVFBodyModel_Head_F_Ruth": "Ruth",
   "UI_RVFBodyModel_Head_F_Mara": "Mara",
-  "UI_RVFBodyModel_Head_F_Joon": "Joon"
+  "UI_RVFBodyModel_Head_F_Joon": "Joon",
+  "UI_RVFBodyModel_Swing": "Cloaks and ponytails swing",
+  "UI_RVFBodyModel_Swing_tooltip": "How lively long cloaks and ponytails move with your steps and the wind. Off keeps them stiff, as in the base game.",
+  "UI_RVFBodyModel_Swing_off": "Off",
+  "UI_RVFBodyModel_Swing_calm": "Calm",
+  "UI_RVFBodyModel_Swing_natural": "Natural",
+  "UI_RVFBodyModel_Swing_lively": "Lively"
 }

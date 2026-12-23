@@ -23,6 +23,8 @@ public final class GarmentLoad {
     private static Field boneIndicesField;
     private static Field parentsField;
     private static Field offsetsField;
+    private static Field bindPoseField;
+    private static Field unbindPoseField;
     private static Field verticesField;
     private static Field elementsField;
     private static Field staticVerticesField;
@@ -97,6 +99,8 @@ public final class GarmentLoad {
         boneIndicesField = open(skeletonField.getType(), "boneIndices");
         parentsField = open(skeletonField.getType(), "skeletonHierarchy");
         offsetsField = open(skeletonField.getType(), "skinOffsetMatrices");
+        bindPoseField = open(skeletonField.getType(), "bindPose");
+        unbindPoseField = open(skeletonField.getType(), "invBindPose");
         verticesField = open(skinnedMeshField.getType(), "vertices");
         elementsField = open(skinnedMeshField.getType(), "elements");
         Class<?> staticType = Class.forName(type.getPackageName() + ".ImportedStaticMesh", false, type.getClassLoader());
@@ -215,17 +219,59 @@ public final class GarmentLoad {
         }
         Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, parents, elements, deadline);
         if (r.positions == null) return r;
-        if (r.onOurBody != null) SkirtPanels.remember(path, tag.body, r.onOurBody, elements);
         write(va, pos, r.positions);
-        if (r.weights == null) return r;
-        for (int v = 0; v < n; v++) {
-            int o = v * 4;
-            va.setElement(v, bw, r.weights[o], r.weights[o + 1], r.weights[o + 2], r.weights[o + 3]);
-            va.setElement(v, bi, r.bones[o], r.bones[o + 1], r.bones[o + 2], r.bones[o + 3]);
+        if (r.weights != null) {
+            weights = r.weights;
+            bones = r.bones;
+            share(va, bw, bi, weights, bones);
+            @SuppressWarnings("unchecked") List<Object> writable = (List<Object>) offsetList;
+            for (int i = 0; i < r.offsets.length; i++) {
+                if (r.offsets[i] == null) continue;
+                writable.set(i, matrix(r.offsets[i]));
+                offsets[i] = r.offsets[i];
+            }
         }
-        @SuppressWarnings("unchecked") List<Object> writable = (List<Object>) offsetList;
-        for (int i = 0; i < r.offsets.length; i++) if (r.offsets[i] != null) writable.set(i, matrix(r.offsets[i]));
+        SwingKind kind = r.onOurBody == null ? null : SwingKind.of(path, tag.body);
+        boolean swings = false;
+        if (kind != null) {
+            String did;
+            try {
+                SwingPiece.Mesh hung = SwingPiece.hang(body, kind, names, offsets, r.positions, r.onOurBody, weights, bones);
+                swings = hung.left == null;
+                did = swings ? letSwing(skeleton, va, new int[] {pos, bw, bi}, hung) : "does not swing, " + hung.left;
+            } catch (RuntimeException e) {
+                swings = false;
+                did = "does not swing: " + e;
+            }
+            System.out.println("[RVFBodyModel] " + Garments.untag(path) + " on " + tag.body + " " + did);
+        }
+        if (r.onOurBody != null) SkirtPanels.remember(path, tag.body, swings ? null : r.onOurBody, elements);
         return r;
+    }
+
+    private static void share(VertexArray va, int bw, int bi, float[] weights, int[] bones) {
+        for (int v = 0; v < va.numVertices; v++) {
+            int o = v * 4;
+            va.setElement(v, bw, weights[o], weights[o + 1], weights[o + 2], weights[o + 3]);
+            va.setElement(v, bi, bones[o], bones[o + 1], bones[o + 2], bones[o + 3]);
+        }
+    }
+
+    /** Adds the swinging bones to the mesh's own skeleton; the game sizes the mesh's bone list by it. */
+    @SuppressWarnings("unchecked")
+    private static String letSwing(Object skeleton, VertexArray va, int[] elements, SwingPiece.Mesh hung) throws ReflectiveOperationException {
+        List<Object> parents = (List<Object>) parentsField.get(skeleton);
+        List<Object> offsets = (List<Object>) offsetsField.get(skeleton), binds = (List<Object>) bindPoseField.get(skeleton), unbinds = (List<Object>) unbindPoseField.get(skeleton);
+        int first = offsets.size();
+        if (parents.size() != first || binds.size() != first || unbinds.size() != first) throw new IllegalStateException("bone lists of different lengths");
+        for (int k = 0; k < hung.piece.newBones; k++) {
+            parents.add(0);
+            for (List<Object> list : List.of(offsets, binds, unbinds)) list.add(new Matrix4f());
+        }
+        hung.piece.nameBones((Map<Object, Object>) boneIndicesField.get(skeleton), first);
+        write(va, elements[0], hung.positions);
+        share(va, elements[1], elements[2], hung.weights, hung.bones);
+        return "swings on " + hung.piece.newBones + " bones of its own, " + (first + hung.piece.newBones) + " in all";
     }
 
     private static Garments.Result statik(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
