@@ -65,8 +65,9 @@ $OUR_JARS = @{
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '2ce8530d30e9a2fb72bd28625f694a822007ae026e9f2d8bc2959fa8a0831b19'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'f38db0470410e5cac4706d974cac037857ea9386eb94ea7f2d1dd73a865ccf1c'
+    'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = 'dea4debf59e812fe62ef7e0a1dabc00acda401882db747a900b75b03d74a2735'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -2017,7 +2018,10 @@ if ($Helper) {
             $bodyModelHash = $OUR_JARS['mods\Body\RVFBodyModel\42\media\java\client\RVFBodyModel.jar']
             $bodyModel = @($am | Where-Object { $_.id -eq 'RVFBodyModel' })
             Check ($bodyModel.Count -eq 1 -and $bodyModel[0].jar_hash -eq $bodyModelHash -and $bodyModel[0].decision -eq $true -and @($bodyModel[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Body Model approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 12) "the second run added nothing twice ($($am.Count) approvals, 12 expected)"
+            $radialHash = $OUR_JARS['mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar']
+            $radial = @($am | Where-Object { $_.id -eq 'RVFRadial' })
+            Check ($radial.Count -eq 1 -and $radial[0].jar_hash -eq $radialHash -and $radial[0].decision -eq $true -and @($radial[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Radial''s typing part approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 13) "the second run added nothing twice ($($am.Count) approvals, 13 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2107,7 +2111,7 @@ if ($Helper) {
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $bodyModelHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $bodyModelHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
             Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
             Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
