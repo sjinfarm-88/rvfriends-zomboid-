@@ -20,7 +20,13 @@ local GROUPS = {
     { id = "asks", label = "With another skill" },
 }
 
-local function plainName(name) return (name:gsub("^Make ", "")) end
+-- Some mods leave a recipe with its code name, such as "NCR_SewBandolier"
+local function plainName(name)
+    if not name:find(" ", 1, true) then
+        name = name:gsub("_", " "):gsub("(%l)(%u)", "%1 %2"):gsub("(%u)(%u%l)", "%1 %2")
+    end
+    return (name:gsub("^Make ", ""))
+end
 
 local function nameOf(id)
     for _, s in ipairs(XP.skills()) do if s.id == id then return s.name end end
@@ -44,7 +50,7 @@ local function groupOf(u, lacking)
 end
 
 local function isFound(name, search)
-    return #search >= SEARCH_FROM and name:lower():find(search, 1, true) ~= nil
+    return #search >= SEARCH_FROM and plainName(name):lower():find(search, 1, true) ~= nil
 end
 
 local function levelOf(player, row, level, search)
@@ -86,13 +92,17 @@ function Road.levels(player, row, search)
     return out
 end
 
--- The lowest level of a skill that allows something with these words in its name
+-- The lowest level of a skill that allows something with these words in its name, by itself if it can
 function Road.find(id, search)
     if #search < SEARCH_FROM then return nil end
+    local shared
     for _, u in ipairs(UI.Skills.unlockIndex()[id] or {}) do
-        if isFound(u.name, search) then return { name = plainName(u.name), level = u.level } end
+        if isFound(u.name, search) then
+            if not u.asked then return { name = plainName(u.name), level = u.level, alone = true } end
+            shared = shared or { name = plainName(u.name), level = u.level }
+        end
     end
-    return nil
+    return shared
 end
 
 function Road.hours(row)

@@ -76,6 +76,8 @@ local recipes = {
     recipe("Stag Trophy", { { "Woodwork", 2 } }, { { "Woodwork", 4 } }, true),
     recipe("Framepack", { { "Woodwork", 2 }, { "Tailoring", 3 } }, {}), recipe("Knit Hat", { { "Tailoring", 1 } }, {}),
 }
+recipes[#recipes + 1] = recipe("Garage Gate", { { "Cooking", 1 }, { "Tailoring", 5 } }, {})
+recipes[#recipes + 1] = recipe("NCR_WoodenGateFrame", { { "Woodwork", 3 } }, {})
 for i = 1, 40 do recipes[#recipes + 1] = recipe("Bookcase number " .. i, { { "Woodwork", 6 } }, {}) end
 function getScriptManager()
     return { getAllCraftRecipes = function() return G.list(recipes) end, getAllBuildableRecipes = function() return G.list({}) end }
@@ -166,6 +168,12 @@ box.text = "knit"
 box.onTextChange()
 G.same(ui.selected, "Tailoring", "searching for a thing to make chooses the skill that makes it")
 G.same(ui.view.found.Tailoring.level .. tostring(ui.view.found.Axe), "1nil", "and names the level")
+box.text = "gate frame"
+box.onTextChange()
+G.same(ui.view.found.Woodwork and ui.view.found.Woodwork.name, "NCR Wooden Gate Frame", "a recipe a mod left with its code name reads like words")
+box.text = "gate"
+box.onTextChange()
+G.same(ui.selected .. ui.view.found.Cooking.level, "Woodwork1", "a skill that makes it by itself goes before one that needs another skill too")
 box.text = "axe"
 box.onTextChange()
 G.same(ui.selected, "Axe", "searching for a skill chooses it")
@@ -193,13 +201,14 @@ Skills.pace = function(id) return id == "Fitness" and 540 or nil end
 ui:rebuild()
 G.same(ui.view.strip[1][2] .. " " .. ui.view.strip[1][3], "Fitness 3 in 30 min", "a skill being learned right now comes first")
 
-local offered
-ui.rvf.host, ui.rvf.openMenu = "hub", function(_, _, title) offered = title end
+local offered, offeredY
+ui.rvf.host, ui.rvf.openMenu = "hub", function(_, y, title) offered, offeredY = title, y end
 local goal = hit(ui, "goal")
 ui:onMouseDown(goal.x + 2, goal.y + 2)
 G.same(offered, nil, "the goal menu waits for the button to be let go")
 ui:onMouseUp(goal.x + 2, goal.y + 2)
 G.same(offered, ui.view.row.name, "and then opens")
+G.same(offeredY >= goal.y + goal.h, true, "under the button, not over it")
 
 press(ui, hit(ui, "look"))
 G.same(tostring(ui:board()) .. tostring(says("RVF layout")), "falsetrue", "Plain layout brings the list back, with the way to return")

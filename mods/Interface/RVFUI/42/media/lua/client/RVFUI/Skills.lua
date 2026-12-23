@@ -643,7 +643,7 @@ end
 function Panel:onMouseUp(x, y)
     local pressed, h = self.pressed, self:hitAt(x, y)
     self.pressed = nil
-    if pressed == "goal" and h and h.kind == "goal" then self:openActions(h.data, x, y) end
+    if pressed == "goal" and h and h.kind == "goal" then self:openActions(h.data, h.x, h.y + h.h + 4) end
     return true
 end
 

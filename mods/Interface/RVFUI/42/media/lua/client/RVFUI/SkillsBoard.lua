@@ -52,12 +52,17 @@ local function columns(cats)
     return cols
 end
 
+local function closer(a, b)
+    if (a.alone == true) ~= (b.alone == true) then return a.alone == true end
+    return a.level < b.level
+end
+
 local function firstFound(rows, found)
     local best
     for _, r in ipairs(rows) do
         local hit = found[r.id]
         if hit and hit.named then return r.id end
-        if hit and (not best or hit.level < found[best].level) then best = r.id end
+        if hit and (not best or closer(hit, found[best])) then best = r.id end
     end
     return best
 end

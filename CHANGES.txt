@@ -1,5 +1,7 @@
 2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: searching for a thing picks the skill that makes it by itself before one that needs another skill too, recipes that other mods left with a code name read like words, and more skills have a picture
+  - The label of a body part on the screen no longer covers the rings, and "Set a goal" opens its list under the button
   - RVF UI draws its panels with its own pictures and shortens long names by itself, so ZombieBuddy is the only other mod it needs. NeatUI Framework stays on the list for the NeatUI mods
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
