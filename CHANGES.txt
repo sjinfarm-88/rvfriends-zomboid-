@@ -1,3 +1,15 @@
+2026.12.23.34  RVF Body 1.18.0: a field operating unit, a scanner ring, and a new hospital robot
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Medical tents of army camps can now have a field operating unit: a folding table and a steel case with two arms and its own sleep gas. 85% chance that an operation goes well
+  - It runs on the grid, a generator or a car battery you carry. One operation takes half of a full charge. If the power fails, a charged battery in your inventory takes over
+  - The medical room of the secret underground laboratory has a scanner ring: an X-ray arch with three arms, its table and a cart with two screens. 95% chance. Hospitals with a laboratory sometimes have it instead of their robot. It needs the grid or a generator
+  - Both put machine implants in and take them out like the hospital robot, and need a bottle of halothane
+  - The hospital robot, its table and its sleep machine have new, far more detailed models
+  - The robot now fits beside real hospital beds. A cabinet beside the pillow kept it out of nearly every hospital, so the table can turn round now
+  - The patient now lies under a surgical cloth with the sleep mask on, the ring swings around the patient to scan, and the bellows move while you sleep
+  - You can take all of them home. A machine goes beside the head half of its own table, on the patient's left. The sleep machine or picture cart goes behind the head end, right beside the machine and facing the same way
+  - Only camps, laboratories and hospitals nobody has visited yet can have them. Four new sandbox options set how often they appear and how well they operate
+
 2026.12.23.33  RVF Body 1.17.0: the elven cloak sits back on the shoulders
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The elven cloak is cut narrower and hangs down the back in real folds, for men and women, over armour and over clothes. The old one was as wide as both arms
