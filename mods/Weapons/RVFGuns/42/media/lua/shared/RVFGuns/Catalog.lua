@@ -4,7 +4,7 @@ Catalog.kinds = {
     pistol = { life = 20000, jamBase = 1 / 2000, cleanMinutes = 15 },
     revolver = { life = 30000, jamBase = 0, cleanMinutes = 15 },
     rifle = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 30 },
-    boltrifle = { life = 15000, jamBase = 0, cleanMinutes = 20 },
+    manualrifle = { life = 15000, jamBase = 0, cleanMinutes = 20 },
     smg = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 25 },
     machinegun = { life = 25000, jamBase = 1 / 3000, cleanMinutes = 40 },
     shotgun = { life = 30000, jamBase = 0, cleanMinutes = 20 },
@@ -23,9 +23,11 @@ Catalog.guns = {
     ["Base.Shotgun"] = { name = "Model 870", kind = "shotgun", action = "pump" },
     ["Base.ShotgunSawnoff"] = { name = "Model 870", kind = "shotgun", action = "pump" },
     ["Base.JS14_Rifle"] = { name = "Mini-14", kind = "rifle" },
-    ["Base.VarmintRifle"] = { name = "Model 700 Varmint", kind = "boltrifle", action = "bolt" },
-    ["Base.MSR7T_Rifle"] = { name = "M24", kind = "boltrifle", action = "bolt" },
+    ["Base.VarmintRifle"] = { name = "Model 700 Varmint", kind = "manualrifle", action = "bolt" },
+    ["Base.MSR7T_Rifle"] = { name = "M24", kind = "manualrifle", action = "bolt" },
     ["Base.JS3T_Shotgun"] = { name = "Model 870 Police", kind = "shotgun", action = "pump" },
+    ["Base.L94_Rifle"] = { name = "Model 94", kind = "manualrifle", action = "lever" },
+    ["Base.L92_Carbine"] = { name = "Rossi 92", kind = "manualrifle", action = "lever" },
 }
 
 local function withKindDefaults(gun)

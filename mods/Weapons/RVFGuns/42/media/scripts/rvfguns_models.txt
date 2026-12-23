@@ -6828,4 +6828,352 @@ module Base
         }
     }
 
+    model RVF_M94_A0
+    {
+        mesh = weapons/rvfguns/RVF_M94_0,
+        texture = weapons/rvfguns/RVF_M94_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M94_A1
+    {
+        mesh = weapons/rvfguns/RVF_M94_1,
+        texture = weapons/rvfguns/RVF_M94_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M94_B0
+    {
+        mesh = weapons/rvfguns/RVF_M94_0,
+        texture = weapons/rvfguns/RVF_M94_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M94_B1
+    {
+        mesh = weapons/rvfguns/RVF_M94_1,
+        texture = weapons/rvfguns/RVF_M94_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M94_C0
+    {
+        mesh = weapons/rvfguns/RVF_M94_0,
+        texture = weapons/rvfguns/RVF_M94_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M94_C1
+    {
+        mesh = weapons/rvfguns/RVF_M94_1,
+        texture = weapons/rvfguns/RVF_M94_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36933 0.03713,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0292,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_A0
+    {
+        mesh = weapons/rvfguns/RVF_M92_0,
+        texture = weapons/rvfguns/RVF_M92_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_A1
+    {
+        mesh = weapons/rvfguns/RVF_M92_1,
+        texture = weapons/rvfguns/RVF_M92_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_B0
+    {
+        mesh = weapons/rvfguns/RVF_M92_0,
+        texture = weapons/rvfguns/RVF_M92_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_B1
+    {
+        mesh = weapons/rvfguns/RVF_M92_1,
+        texture = weapons/rvfguns/RVF_M92_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_C0
+    {
+        mesh = weapons/rvfguns/RVF_M92_0,
+        texture = weapons/rvfguns/RVF_M92_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M92_C1
+    {
+        mesh = weapons/rvfguns/RVF_M92_1,
+        texture = weapons/rvfguns/RVF_M92_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1378 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36607 0.0368,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.0268,
+            rotate = -90 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }

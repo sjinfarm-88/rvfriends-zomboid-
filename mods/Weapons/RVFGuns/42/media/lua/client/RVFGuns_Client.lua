@@ -1,4 +1,7 @@
-require("RVFGuns/Gun")
+local Gun = require("RVFGuns/Gun")
+require("TimedActions/ISReloadWeaponAction")
+require("TimedActions/ISRackFirearm")
+require("TimedActions/ISUnloadBulletsFromFirearm")
 
 local function showLook(args)
     local player = getPlayerByOnlineID(args.player)
@@ -12,6 +15,15 @@ end
 
 function RVFGuns.showJam(player, kind)
     HaloTextHelper.addBadText(player, getText("IGUI_RVFGuns_Jam_" .. kind))
+end
+
+-- The game's reload animations swap in its own models by name; our guns have their pictures for that.
+for _, action in ipairs({ ISReloadWeaponAction, ISRackFirearm, ISUnloadBulletsFromFirearm }) do
+    local animEvent = action.animEvent
+    function action:animEvent(event, parameter)
+        if event == "changeWeaponSprite" and Gun.info(self.gun) then return end
+        animEvent(self, event, parameter)
+    end
 end
 
 local function onServerCommand(module, command, args)

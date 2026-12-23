@@ -110,6 +110,10 @@ RecipeCodeOnCreate = { shotgunSawnoff = function(recipe) recipe.done = true end 
 
 dofile(LUA .. "server/RVFGuns_Server.lua")
 dofile(LUA .. "server/RVFGuns_Time.lua")
+local animEvents = 0
+for _, action in ipairs({ ISReloadWeaponAction, ISRackFirearm, ISUnloadBulletsFromFirearm }) do
+    action.animEvent = function() animEvents = animEvents + 1 end
+end
 dofile(LUA .. "client/RVFGuns_Client.lua")
 local fired = handlers.OnWeaponSwingHitPoint
 local Gun = require("RVFGuns/Gun")
@@ -232,13 +236,20 @@ check("a dirty one can jam on the way", pump.jammed and Gun.careOf(pump).jam ~= 
 ISRackFirearm.complete(pumping)
 
 local Catalog = require("RVFGuns/Catalog")
-Catalog.guns["Base.TestBolt"] = { kind = "boltrifle", action = "bolt", life = 15000, jamBase = 0 }
+Catalog.guns["Base.TestBolt"] = { kind = "manualrifle", action = "bolt", life = 15000, jamBase = 0 }
 local bolt = newGun("Base.TestBolt")
 local loadBolt = setmetatable({ character = player, gun = bolt }, { __index = ISReloadWeaponAction })
 loadBolt:serverStart()
 check("a bolt rifle is loaded with the bolt open", bolt.index % 2 == 1)
 loadBolt:complete()
 check("and closed at the end", bolt.index % 2 == 0)
+
+animEvents = 0
+ISRackFirearm.animEvent({ gun = pump }, "changeWeaponSprite", "original")
+check("the game's models are not swapped in for ours", animEvents == 0)
+ISRackFirearm.animEvent({ gun = pump }, "rackBullet")
+ISRackFirearm.animEvent({ gun = newGun("Base.OtherGun") }, "changeWeaponSprite", "original")
+check("all else goes on as before", animEvents == 2)
 
 local sawn = newGun("Base.ShotgunSawnoff")
 Gun.careOf(pump).dirt, Gun.careOf(pump).parts = 60, 40

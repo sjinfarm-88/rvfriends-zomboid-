@@ -154,6 +154,28 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item L94_Rifle
+    {
+        Weight = 2.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M94_A0;RVF_M94_A1;RVF_M94_A0;RVF_M94_A1;RVF_M94_B0;RVF_M94_B1;RVF_M94_B0;RVF_M94_B1;RVF_M94_C0;RVF_M94_C1;RVF_M94_C0;RVF_M94_C1,
+        Icon = RVF_M94_A0,
+        IconsForTexture = RVF_M94_A0;RVF_M94_A1;RVF_M94_A0;RVF_M94_A1;RVF_M94_B0;RVF_M94_B1;RVF_M94_B0;RVF_M94_B1;RVF_M94_C0;RVF_M94_C1;RVF_M94_C0;RVF_M94_C1,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item L92_Carbine
+    {
+        Weight = 2.7,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M92_A0;RVF_M92_A1;RVF_M92_A0;RVF_M92_A1;RVF_M92_B0;RVF_M92_B1;RVF_M92_B0;RVF_M92_B1;RVF_M92_C0;RVF_M92_C1;RVF_M92_C0;RVF_M92_C1,
+        Icon = RVF_M92_A0,
+        IconsForTexture = RVF_M92_A0;RVF_M92_A1;RVF_M92_A0;RVF_M92_A1;RVF_M92_B0;RVF_M92_B1;RVF_M92_B0;RVF_M92_B1;RVF_M92_C0;RVF_M92_C1;RVF_M92_C0;RVF_M92_C1,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item 9mmClip
     {
         Icon = RVF_M9Mag,
