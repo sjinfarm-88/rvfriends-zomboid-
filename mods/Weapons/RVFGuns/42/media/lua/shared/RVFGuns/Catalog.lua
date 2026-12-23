@@ -12,7 +12,7 @@ Catalog.kinds = {
 
 Catalog.guns = {
     ["Base.Pistol"] = { name = "M9", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
-    ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000 },
+    ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000, burst = 3 },
 }
 
 local function withKindDefaults(gun)

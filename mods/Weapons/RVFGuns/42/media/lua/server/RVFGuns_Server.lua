@@ -6,6 +6,7 @@ require("TimedActions/ISReloadWeaponAction")
 require("TimedActions/ISRackFirearm")
 require("TimedActions/ISInsertMagazine")
 require("TimedActions/ISEjectMagazine")
+require("TimedActions/ISTransferAction")
 
 local Server = {}
 
@@ -17,6 +18,14 @@ function Server.showLook(player, gun)
         sendServerCommand("RVFGuns", "look", { player = player:getOnlineID(), item = gun:getID(), index = index })
     else
         player:resetEquippedHandsModels()
+    end
+end
+
+local function tellJam(player, care)
+    if isServer() then
+        sendServerCommand(player, "RVFGuns", "jam", { kind = care.jam })
+    else
+        RVFGuns.showJam(player, care.jam)
     end
 end
 
@@ -35,7 +44,11 @@ local function roundWasFired(player, gun)
     care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 
     local jammed = gun:isRoundChambered() and ZombRandFloat(0, 1) < Care.jamChance(care, info, Gun.jamHarshness())
-    if jammed then gun:setJammed(true) end
+    if jammed then
+        gun:setJammed(true)
+        care.jam = Care.jamKind(care, ZombRandFloat(0, 1))
+        tellJam(player, care)
+    end
     if Gun.updateCondition(gun) then syncItemFields(player, gun) end
     Gun.updateHitChance(gun)
     if jammed or care.open then syncHandWeaponFields(player, gun) end
@@ -56,6 +69,40 @@ local function magazineWasMoved(player, gun)
     Server.showLook(player, gun)
 end
 
+-- Returns whether this pull of the slide may go through.
+local function jamGivesWay(player, gun)
+    local care = Gun.careOf(gun)
+    if not gun:isJammed() or not care then return true end
+    if care.jam == "double" and gun:isContainsClip() then
+        tellJam(player, care)
+        return false
+    end
+    if care.jam == "eject" then
+        care.jam = "feed"
+        syncHandWeaponFields(player, gun)
+        tellJam(player, care)
+        return false
+    end
+    care.jam = nil
+    gun:setJammed(false)
+    return true
+end
+
+local rackBullet = ISRackFirearm.rackBullet
+function ISRackFirearm:rackBullet()
+    if Gun.info(self.gun) and not jamGivesWay(self.character, self.gun) then return end
+    rackBullet(self)
+    slideWasMoved(self.character, self.gun)
+end
+
+local removeBullet = ISRackFirearm.removeBullet
+function ISRackFirearm:removeBullet()
+    local square = self.character:getCurrentSquare()
+    if not Gun.info(self.gun) or not square or self.character:getVehicle() then return removeBullet(self) end
+    local x, y, z = ISTransferAction.GetDropItemOffset(self.character, square, self.gun)
+    square:AddWorldInventoryItem(instanceItem(self.gun:getAmmoType():getItemKey()), x, y, z)
+end
+
 local function after(action, method, react)
     local original = action[method]
     action[method] = function(self, ...)
@@ -65,7 +112,6 @@ local function after(action, method, react)
     end
 end
 
-after(ISRackFirearm, "rackBullet", slideWasMoved)
 after(ISInsertMagazine, "loadAmmo", magazineWasMoved)
 after(ISEjectMagazine, "unloadAmmo", magazineWasMoved)
 

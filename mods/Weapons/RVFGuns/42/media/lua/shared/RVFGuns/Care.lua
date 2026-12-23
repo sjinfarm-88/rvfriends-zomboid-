@@ -17,6 +17,7 @@ local WORN_BARREL_BELOW = 35
 local MOST_HIT_CHANCE_LOST = 1 / 3
 local JAM_CHANCE_FULLY_DIRTY = 0.01
 local MOST_JAM_CHANCE = 0.08
+local DOUBLE_FEED_FROM_DIRT = 50
 local MOST_JAM_CHANCE_HAND_WORKED = 0.002
 
 local function clamp(value)
@@ -87,6 +88,11 @@ function Care.jamChance(care, gun, harshness)
     end
     local chance = gun.jamBase * (JAM_CHANCE_FULLY_DIRTY / gun.jamBase) ^ (care.dirt / 100) * worn
     return math.min(MOST_JAM_CHANCE, chance * harshness)
+end
+
+function Care.jamKind(care, roll)
+    if care.dirt >= DOUBLE_FEED_FROM_DIRT and roll < 0.2 then return "double" end
+    return roll > 0.7 and "eject" or "feed"
 end
 
 function Care.hitChanceFactor(care)

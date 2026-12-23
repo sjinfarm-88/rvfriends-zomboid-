@@ -1,0 +1,5 @@
+{
+    "IGUI_RVFGuns_Jam_feed": "Jammed: round didn't feed. Rack it.",
+    "IGUI_RVFGuns_Jam_eject": "Jammed: empty case stuck. Rack it twice.",
+    "IGUI_RVFGuns_Jam_double": "Jammed: double feed. Take the magazine out, then rack it."
+}

@@ -14,7 +14,7 @@ end
 
 local handlers = {}
 Events = setmetatable({}, { __index = function(_, event)
-    return { Add = function(handler) handlers[event] = handler end }
+    return { Add = function(handler) handlers[event] = handler end, Remove = function() handlers[event] = nil end }
 end })
 
 local onServer, roll, sent, synced = true, 1, {}, 0
@@ -22,7 +22,17 @@ function isClient() return false end
 function isServer() return onServer end
 function instanceof(object, class) return object.class == class end
 function ZombRandFloat() return roll end
-function sendServerCommand(module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
+function getText(key) return key end
+HaloTextHelper = { addBadText = function(_, text) told = text end }
+function sendServerCommand(first, ...)
+    if first == player then
+        local _, command, args = ...
+        handlers.OnServerCommand("RVFGuns", command, args)
+        return
+    end
+    local module, command, args = first, ...
+    sent[#sent + 1] = { module = module, command = command, args = args }
+end
 function syncItemFields() synced = synced + 1 end
 function syncHandWeaponFields() end
 SandboxVars = { RVFGuns = { Jams = 2 } }
@@ -43,17 +53,29 @@ local function newGun(fullType)
     function gun:isContainsClip() return self.clip end
     function gun:isRoundChambered() return self.chambered end
     function gun:getCurrentAmmoCount() return self.ammo end
+    function gun:isJammed() return self.jammed end
+    function gun:getFireMode() return self.fireMode end
+    function gun:getAmmoType() return { getItemKey = function() return "Base.Bullets9mm" end } end
     function gun:setJammed(value) self.jammed = value end
     return gun
 end
 
-local player = { class = "IsoPlayer", resets = 0 }
+player = { class = "IsoPlayer", resets = 0 }
 function player:getOnlineID() return 3 end
 function player:getPrimaryHandItem() return self.gun end
 function player:resetEquippedHandsModels() self.resets = self.resets + 1 end
+function player:getCurrentSquare() return self.square end
+function player:getVehicle() return nil end
+function player:isLocalPlayer() return true end
+function player:isAttackButtonDown() return self.trigger end
+function player:setBannedAttacking(value) self.banned = value end
+function getPlayer() return player end
 function getPlayerByOnlineID(id) return id == 3 and player or nil end
 
-ISRackFirearm = { rackBullet = function(self)
+ISTransferAction = { GetDropItemOffset = function() return 0.5, 0.5, 0 end }
+function instanceItem(key) return key end
+ISRackFirearm = { removeBullet = function(self) self.gun.toPocket = true end, rackBullet = function(self)
+    if self.gun.chambered then ISRackFirearm.removeBullet(self) end
     self.gun.chambered = self.gun.ammo > 0
     if self.gun.chambered then self.gun.ammo = self.gun.ammo - 1 end
 end }
@@ -62,6 +84,7 @@ ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = f
 
 dofile(LUA .. "server/RVFGuns_Server.lua")
 dofile(LUA .. "client/RVFGuns_Client.lua")
+local fired = handlers.OnWeaponSwingHitPoint
 local Gun = require("RVFGuns/Gun")
 
 local gun = newGun("Base.Pistol")
@@ -78,7 +101,7 @@ check("taking an old gun in hand starts its care and tells its owner", care.dirt
 local function shoot()
     gun.chambered = gun.ammo > 0
     if gun.chambered then gun.ammo = gun.ammo - 1 end
-    handlers.OnWeaponSwingHitPoint(player, gun)
+    fired(player, gun)
 end
 
 ISInsertMagazine.loadAmmo({ character = player, gun = gun })
@@ -116,6 +139,23 @@ roll = 0
 gun.ammo = 5
 shoot()
 check("a bad roll jams the gun", gun.jammed)
+local rack = { character = player, gun = gun }
+setmetatable(rack, { __index = ISRackFirearm })
+care.jam, gun.ammo, gun.chambered = "double", 5, true
+rack:rackBullet()
+check("a double feed holds while the magazine is in", gun.jammed and told == "IGUI_RVFGuns_Jam_double")
+gun.clip = false
+local onGround
+player.square = { AddWorldInventoryItem = function(_, item) onGround = item end }
+rack:rackBullet()
+check("with the magazine out one rack clears it", not gun.jammed and care.jam == nil)
+check("the live round falls on the ground and not in a pocket", onGround == "Base.Bullets9mm" and not gun.toPocket)
+gun.clip, gun.jammed, care.jam = true, true, "eject"
+rack:rackBullet()
+local afterOne = gun.jammed
+rack:rackBullet()
+check("a stuck case takes two racks", afterOne and not gun.jammed)
+gun.ammo = 5
 gun.jammed, SandboxVars.RVFGuns.Jams = false, 1
 shoot()
 check("with jams off it never does", not gun.jammed)
@@ -135,6 +175,26 @@ Gun.updateLook(gun)
 care.dirt = 96
 RVFGuns.Server.showLook(player, gun)
 check("alone, the look changes at once without a message", gun.index >= 8 and player.resets == 1)
+
+dofile(LUA .. "client/RVFGuns_Burst.lua")
+local count = handlers.OnWeaponSwingHitPoint
+local rifle = newGun("Base.AssaultRifle")
+rifle.fireMode, player.trigger = "Auto", true
+local bannedAfter = {}
+for round = 1, 3 do
+    count(player, rifle)
+    handlers.OnTick()
+    bannedAfter[round] = player.banned or false
+end
+check("the M16A2 stops after its third round", not bannedAfter[1] and not bannedAfter[2] and bannedAfter[3])
+player.trigger = false
+handlers.OnTick()
+check("letting go of the trigger allows the next burst, and nothing keeps running", player.banned == false and handlers.OnTick == nil)
+rifle.fireMode, player.trigger = "Single", true
+count(player, rifle)
+gun.fireMode = nil
+count(player, gun)
+check("single shots and the M9 are not counted", handlers.OnTick == nil)
 
 print(failed == 0 and "RVF Guns gun: all passed" or ("RVF Guns gun: " .. failed .. " failed"))
 os.exit(failed == 0 and 0 or 1)
