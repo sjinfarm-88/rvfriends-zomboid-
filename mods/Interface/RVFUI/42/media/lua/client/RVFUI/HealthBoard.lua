@@ -218,7 +218,7 @@ end
 
 local function buttonOf(need)
     if need.byHand then return "By hand" end
-    return need.label == "Take the bandage off first" and "Take off" or need.label == "Change the dirty bandage" and "Change" or "Start"
+    return string.find(need.label, "Take the bandage off", 1, true) and "Take off" or need.label == "Change the dirty bandage" and "Change" or "Start"
 end
 
 local STEP_H, STEP_GAP = 69, 6
@@ -359,8 +359,10 @@ local function drawWounds(ui, top)
     end
 end
 
+-- The game draws the other pages between our prerender and our render, so what lies behind them comes first
+function Board.back(ui) ui:drawRect(0, 0, ui.width, ui.height, BACK, 0.03, 0.032, 0.036) end
+
 function Board.draw(ui)
-    ui:drawRect(0, 0, ui.width, ui.height, BACK, 0.03, 0.032, 0.036)
     drawTabs(ui)
     drawVitals(ui, tabsHeight() + px(10))
     if ui.pageId == "wounds" then drawWounds(ui, Board.headHeight()) end
