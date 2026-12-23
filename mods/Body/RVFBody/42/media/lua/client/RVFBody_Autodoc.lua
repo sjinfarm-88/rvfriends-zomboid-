@@ -20,7 +20,8 @@ local function registerPack()
     print("[RVFBody] Autodoc 3D models " .. (K.packed and "handed to Viewpoint" or "not taken by Viewpoint: " .. tostring(res)))
 end
 
-local COLOURS = { back = { 0.02, 0.06, 0.12 }, frame = { 0.62, 0.60, 0.54 }, line = { 0.32, 0.72, 0.86 }, dim = { 0.18, 0.36, 0.46 }, warm = { 0.95, 0.72, 0.30 } }
+local BLUE = { back = { 0.02, 0.06, 0.12 }, frame = { 0.62, 0.60, 0.54 }, line = { 0.32, 0.72, 0.86 }, dim = { 0.18, 0.36, 0.46 }, warm = { 0.95, 0.72, 0.30 } }
+local ARMY_GREEN = { back = { 0.01, 0.05, 0.02 }, frame = { 0.24, 0.26, 0.16 }, line = { 0.30, 0.85, 0.40 }, dim = { 0.12, 0.36, 0.17 }, warm = { 0.78, 1.00, 0.58 } }
 local BEAT = { { 0.00, 0 }, { 0.10, 0.12 }, { 0.16, 0 }, { 0.24, -0.12 }, { 0.28, 1 }, { 0.33, -0.3 }, { 0.38, 0 }, { 0.52, 0.22 }, { 0.62, 0 }, { 1.00, 0 } }
 
 local function heartLine(t)
@@ -35,15 +36,16 @@ end
 local function rect(ui, x, y, w, h, c, a) ui:drawRect(x, y, w, h, a, c[1], c[2], c[3]) end
 
 function K.drawMonitor(ui, x, y, w, h, op, alpha)
-    rect(ui, x - 8, y - 8, w + 16, h + 16, COLOURS.frame, alpha)
-    rect(ui, x, y, w, h, COLOURS.back, alpha)
+    local colours = op.machine == "field" and ARMY_GREEN or BLUE
+    rect(ui, x - 8, y - 8, w + 16, h + 16, colours.frame, alpha)
+    rect(ui, x, y, w, h, colours.back, alpha)
     local small, medium = UIFont.Small, UIFont.Medium
     local line = getTextManager():getFontHeight(small) + 4
     local head = getText("UI_rvfbody_autodoc_screen_" .. op.mode, getItemNameFromFullType(op.implant))
-    ui:drawText(head, x + 12, y + 8, COLOURS.line[1], COLOURS.line[2], COLOURS.line[3], alpha, medium)
+    ui:drawText(head, x + 12, y + 8, colours.line[1], colours.line[2], colours.line[3], alpha, medium)
     local top = y + 16 + getTextManager():getFontHeight(medium)
     for i, ph in ipairs(A.PHASES) do
-        local c = i == op.phase and COLOURS.warm or i < op.phase and COLOURS.line or COLOURS.dim
+        local c = i == op.phase and colours.warm or i < op.phase and colours.line or colours.dim
         ui:drawText(getText("UI_rvfbody_autodoc_phase_" .. ph.id), x + 28, top + (i - 1) * line, c[1], c[2], c[3], alpha, small)
         if i <= op.phase then rect(ui, x + 14, top + (i - 1) * line + line / 2 - 4, 6, 6, c, alpha) end
     end
@@ -53,14 +55,14 @@ function K.drawMonitor(ui, x, y, w, h, op, alpha)
     for px = 0, gw - step, step do
         local v = mid - heartLine((now - (gw - px) / 90) * 0.95) * tall
         local from = last or v
-        rect(ui, gx + px, math.min(from, v), step, math.abs(v - from) + 2, COLOURS.line, alpha)
+        rect(ui, gx + px, math.min(from, v), step, math.abs(v - from) + 2, colours.line, alpha)
         last = v
     end
     local ph = A.PHASES[op.phase]
     local done = ph and math.min(1, (now - op.at) / ph.secs) or 1
     local by = y + h - 22
-    rect(ui, gx, by, gw, 8, COLOURS.dim, alpha * 0.6)
-    rect(ui, gx, by, gw * done, 8, COLOURS.warm, alpha)
+    rect(ui, gx, by, gw, 8, colours.dim, alpha * 0.6)
+    rect(ui, gx, by, gw * done, 8, colours.warm, alpha)
 end
 
 RVFBodyAutodocSleep = ISUIElement:derive("RVFBodyAutodocSleep")
@@ -254,23 +256,27 @@ local function option(menu, label, player, rec, set, item, slotId, mode)
     local opt = menu:addOption(label, player, K.lieDown, set, item, slotId, mode)
     local why = A.refuses(player, rec, set, implantType, mode)
     opt.notAvailable = why ~= nil
-    C.toolTip(opt, why and getText(why) or getText("UI_rvfbody_autodoc_about", tostring(A.odds())))
+    local about = getText("UI_rvfbody_autodoc_about", tostring(A.odds(set.machine)))
+    if not why and not A.powered(set.robotSquare) then about = about .. " " .. getText("UI_rvfbody_autodoc_onBattery") end
+    C.toolTip(opt, why and getText(why) or about)
 end
 
 local function clickedSet(worldobjects)
     for _, o in ipairs(worldobjects) do
         local sq = o:getSquare()
-        if sq and A.pieceOn(sq) then return sq end
+        local _, piece = A.pieceOn(sq)
+        if piece then return sq, piece.machine end
     end
 end
 
 local function onWorldMenu(playerIndex, context, worldobjects, test)
     if test and ISWorldObjectContextMenu.Test then return true end
     local player = getSpecificPlayer(playerIndex)
-    local sq = player and not player:isDead() and clickedSet(worldobjects)
+    if not player or player:isDead() then return end
+    local sq, clicked = clickedSet(worldobjects)
     if not sq then return end
     local set, why = A.find(sq)
-    local parent = context:addOption(getText("UI_rvfbody_autodoc"))
+    local parent = context:addOption(getText("UI_rvfbody_autodoc_" .. (set and set.machine or clicked)))
     local op = set and set.head and K.ops[A.key(set.head)]
     if why and not op then
         parent.notAvailable = true

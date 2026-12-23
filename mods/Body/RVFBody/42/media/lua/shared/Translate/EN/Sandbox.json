@@ -33,5 +33,13 @@
   "Sandbox_RVFBody_AutodocOdds": "Hospital robot: success chance",
   "Sandbox_RVFBody_AutodocOdds_tooltip": "Percent chance that an operation by the hospital robot goes well. It is the same for everyone, whatever their First Aid level.",
   "Sandbox_RVFBody_AutodocChance": "Hospital robot: chance per hospital",
-  "Sandbox_RVFBody_AutodocChance_tooltip": "Percent chance that a hospital you haven't visited yet has one hospital robot. Clinics have a third of this chance. 0 turns it off."
+  "Sandbox_RVFBody_AutodocChance_tooltip": "Percent chance that a hospital you haven't visited yet has one hospital robot. Clinics have a third of this chance. 0 turns it off.",
+  "Sandbox_RVFBody_AutodocOddsField": "Field operating unit: success chance",
+  "Sandbox_RVFBody_AutodocOddsField_tooltip": "Percent chance that an operation by the army's field operating unit goes well. It is the same for everyone, whatever their First Aid level.",
+  "Sandbox_RVFBody_AutodocOddsRing": "Scanner ring: success chance",
+  "Sandbox_RVFBody_AutodocOddsRing_tooltip": "Percent chance that an operation by the scanner ring goes well. It is the same for everyone, whatever their First Aid level.",
+  "Sandbox_RVFBody_AutodocCampChance": "Field operating unit: chance per army camp",
+  "Sandbox_RVFBody_AutodocCampChance_tooltip": "Percent chance that the medical tent of an army camp you haven't visited yet has a field operating unit. 0 turns it off.",
+  "Sandbox_RVFBody_AutodocLabChance": "Scanner ring: chance in the secret laboratory",
+  "Sandbox_RVFBody_AutodocLabChance_tooltip": "Percent chance that the medical room of the secret underground laboratory has the scanner ring. A hospital with a laboratory gets the ring instead of its robot one time in three. 0 turns the ring in the secret laboratory off."
 }

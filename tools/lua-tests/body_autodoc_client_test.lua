@@ -90,6 +90,7 @@ local function person(id)
     function p:getCurrentSquare() return nil end
     function p:getInventory() return {
         getFirstTypeRecurse = function() return self.bottle end,
+        getFirstEvalRecurse = function(_, f) return self.battery and f(self.battery) and self.battery or nil end,
         getAllEvalRecurse = function(_, f)
             local l = {}
             for _, it in ipairs(self.items) do if f(it) then table.insert(l, it) end end
@@ -153,10 +154,10 @@ end
 function getCell() return { getGridSquare = function(_, x, y) return square(x, y) end } end
 table.insert(square(10, 10).objs, thing(A.tableSprite("E", true)))
 table.insert(square(11, 10).objs, thing(A.tableSprite("E", false)))
-local robot = thing(A.robotSprite("N", "park"))
-robot.getSquare = function() return square(10, 11) end
-table.insert(square(10, 11).objs, robot)
-table.insert(square(9, 11).objs, thing(A.sleepSprite("N", false)))
+local robot = thing(A.robotSprite("S", "park"))
+robot.getSquare = function() return square(10, 9) end
+table.insert(square(10, 9).objs, robot)
+table.insert(square(9, 9).objs, thing(A.sleepSprite("S", false)))
 me.items, me.bottle = { item("RVFBody.Eye", "Eye (Medical)"), item("RVFBody.Leaf", "Leaf") }, { getCurrentUsesFloat = function() return 1 end }
 local function open() local m = menu(); fire("OnFillWorldObjectContextMenu", 0, m, { robot }, false); return m.options[1] end
 local top = open()
@@ -175,11 +176,30 @@ check("idle: one machine implant to put in, one to take out, no graft", #top.sub
 check("and it says the odds", not top.sub.options[1].notAvailable and top.sub.options[1].tip == "UI_rvfbody_autodoc_about(90)", top.sub.options[1].tip)
 local o = top.sub.options[1]
 o.fn(o.target, unpack(o.args))
-check("choosing it walks you there and lies you down", queue[1].walk == square(10, 9) and queue[2].mode == "install" and queue[2].slot == "eyes" and queue[2].robot == robot)
+check("choosing it walks you there and lies you down", queue[1].walk == square(10, 11) and queue[2].mode == "install" and queue[2].slot == "eyes" and queue[2].robot == robot)
 me.bottle = nil
 check("without anaesthetic it is greyed out", open().sub.options[1].notAvailable and open().sub.options[1].tip == "UI_rvfbody_autodoc_noGas")
-square(9, 11).objs = {}
-check("an incomplete machine says what is missing", open().notAvailable and open().tip == "UI_rvfbody_autodoc_noSleep")
+square(9, 9).objs = {}
+check("an incomplete machine says what is missing", open().notAvailable and open().tip == "UI_rvfbody_autodoc_noSleep_robot")
+
+local power = false
+ItemTag = { CAR_BATTERY = "battery" }
+for _, sq in pairs(squares) do sq.objs = {} end
+square(10, 9).haveElectricity = function() return power end
+table.insert(square(10, 10).objs, thing(A.tableSprite("E", true, "field")))
+table.insert(square(11, 10).objs, thing(A.tableSprite("E", false, "field")))
+robot = thing(A.robotSprite("S", "park", "field"))
+robot.getSquare = function() return square(10, 9) end
+table.insert(square(10, 9).objs, robot)
+me.bottle = { getCurrentUsesFloat = function() return 1 end }
+top = open()
+check("the field unit has its own name and needs no sleep machine", top.label == "UI_rvfbody_autodoc_field" and not top.notAvailable, top.tip)
+check("without power it asks for a battery", top.sub.options[1].tip == "UI_rvfbody_autodoc_noPowerField", top.sub.options[1].tip)
+me.battery = { hasTag = function(_, t) return t == "battery" end, getCurrentUsesFloat = function() return 0.6 end }
+top = open()
+check("with one it says so and gives its own odds", top.sub.options[1].tip == "UI_rvfbody_autodoc_about(85) UI_rvfbody_autodoc_onBattery", top.sub.options[1].tip)
+power = true
+check("with power it leaves the battery alone", open().sub.options[1].tip == "UI_rvfbody_autodoc_about(85)")
 
 print(failed == 0 and "all passed" or failed .. " failed")
 os.exit(failed == 0 and 0 or 1)

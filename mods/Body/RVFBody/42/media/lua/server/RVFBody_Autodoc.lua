@@ -12,6 +12,7 @@ local TICK_MS = 250
 local LONGEST_STEP = 0.5
 local POSE_SECS = 1.6
 local NOISE_SECS = 3
+local BREATH_SECS = 2.1
 local ZOMBIE_WAKES_AT = 1
 
 local function send(args)
@@ -29,7 +30,28 @@ local function setSprite(obj, name)
 end
 
 local function pose(op, name)
-    setSprite(op.set.robot, A.robotSprite(op.set.robotFace, name))
+    setSprite(op.set.robot, A.robotSprite(op.set.robotFace, name, op.set.machine))
+end
+
+local function cover(op, used)
+    local set = op.set
+    setSprite(set.table, A.tableSprite(set.face, true, set.machine, used))
+    setSprite(set.tableFoot, A.tableSprite(set.face, false, set.machine, used))
+end
+
+local function breathe(op, on)
+    local set = op.set
+    if set.sleep then setSprite(set.sleep, A.sleepSprite(set.sleepFace, on, set.machine)) end
+end
+
+local function plugIn(op)
+    if op.battery or A.powered(op.set.robotSquare) then return true end
+    local battery = A.battery(op.patient, op.set.machine)
+    if not battery then return false end
+    battery:setUsedDelta(battery:getCurrentUsesFloat() - A.BATTERY_USE)
+    syncItemFields(op.patient, battery)
+    op.battery = true
+    return true
 end
 
 function D.start(p, sq, item, slotId, mode)
@@ -47,10 +69,12 @@ function D.start(p, sq, item, slotId, mode)
     A.gas(p):UseAndSync()
     if mode == "install" then slotId = B.implants[implantType].slot end
     local op = { key = A.key(set.head), set = set, patient = p, name = S.user(p), item = item, slot = slotId, mode = mode,
-        implant = implantType, phase = 0, left = 0, sinceNoise = 0 }
+        implant = implantType, phase = 0, left = 0, sinceNoise = 0, sinceBreath = 0, breaths = 0 }
     D.running[op.key] = op
-    setSprite(set.sleep, A.sleepSprite(set.sleepFace, true))
-    S.log(p, "autodoc starts: " .. mode .. " " .. implantType)
+    plugIn(op)
+    cover(op, true)
+    breathe(op, 0)
+    S.log(p, set.machine .. " autodoc starts: " .. mode .. " " .. implantType)
     D.nextPhase(op)
     return true
 end
@@ -59,18 +83,19 @@ function D.nextPhase(op)
     op.phase = op.phase + 1
     local ph = A.PHASES[op.phase]
     if not ph then return D.finish(op) end
-    op.left, op.sincePose, op.poseAt = ph.secs, 0, 1
-    pose(op, ph.poses[1])
+    op.left, op.sincePose, op.poseAt, op.poses = ph.secs, 0, 1, A.posesFor(op.set.machine, ph)
+    pose(op, op.poses[1])
     local h = op.set.head
     local x, y, dx, dy = A.lyingAt(h, op.set.face)
-    send({ key = op.key, phase = op.phase, id = op.patient:getOnlineID(), implant = op.implant, mode = op.mode,
+    send({ key = op.key, machine = op.set.machine, phase = op.phase, id = op.patient:getOnlineID(), implant = op.implant, mode = op.mode,
         x = x, y = y, z = h:getZ(), dx = dx, dy = dy, bx = op.set.step:getX() + 0.5, by = op.set.step:getY() + 0.5 })
 end
 
 local function release(op, why)
     D.running[op.key] = nil
     pose(op, "park")
-    setSprite(op.set.sleep, A.sleepSprite(op.set.sleepFace, false))
+    cover(op, false)
+    breathe(op, false)
     send({ key = op.key, phase = 0, id = op.patient:getOnlineID(), why = why })
 end
 
@@ -113,7 +138,7 @@ local function placeImplant(op)
         D.stop(op, "UI_rvfbody_autodoc_implantGone")
         return false
     end
-    local odds = A.odds()
+    local odds = A.odds(op.set.machine)
     op.ok = ZombRand(100) < odds
     op.news, op.good = S.changeImplant(op.patient, op.patient, op.item, op.implant, op.slot, op.mode, odds, op.ok)
     return true
@@ -122,8 +147,10 @@ end
 local function trouble(op)
     local p, set = op.patient, op.set
     if p:isDead() or not p:getCurrentSquare() or (isServer() and getPlayerByOnlineID(p:getOnlineID()) ~= p) then return "UI_rvfbody_autodoc_stopped" end
-    if set.robot:getObjectIndex() == -1 or set.table:getObjectIndex() == -1 or set.sleep:getObjectIndex() == -1 then return "UI_rvfbody_autodoc_moved" end
-    if not A.powered(set.robotSquare) then return "UI_rvfbody_autodoc_powerCut" end
+    for _, piece in ipairs({ set.robot, set.table, set.tableFoot, set.sleep }) do
+        if piece:getObjectIndex() == -1 then return "UI_rvfbody_autodoc_moved" end
+    end
+    if not plugIn(op) then return "UI_rvfbody_autodoc_powerCut" end
     if S.zombieNear(p, ZOMBIE_WAKES_AT) then return "UI_rvfbody_autodoc_attacked" end
 end
 
@@ -132,9 +159,14 @@ local function step(op, dt)
     if why then return D.stop(op, why) end
     local ph = A.PHASES[op.phase]
     op.left, op.sincePose, op.sinceNoise = op.left - dt, op.sincePose + dt, op.sinceNoise + dt
-    if #ph.poses > 1 and op.sincePose >= POSE_SECS then
-        op.sincePose, op.poseAt = 0, op.poseAt % #ph.poses + 1
-        pose(op, ph.poses[op.poseAt])
+    if #op.poses > 1 and op.sincePose >= POSE_SECS then
+        op.sincePose, op.poseAt = 0, op.poseAt % #op.poses + 1
+        pose(op, op.poses[op.poseAt])
+    end
+    op.sinceBreath = op.sinceBreath + dt
+    if op.sinceBreath >= BREATH_SECS then
+        op.sinceBreath, op.breaths = 0, op.breaths + 1
+        breathe(op, op.breaths)
     end
     if ph.noise and op.sinceNoise >= NOISE_SECS then
         op.sinceNoise = 0
@@ -165,19 +197,21 @@ function D.stopBy(p, key)
     return true
 end
 
+local function atRest(piece)
+    if piece.kind == "robot" then return A.robotSprite(piece.face, "park", piece.machine) end
+    if piece.kind == "sleep" then return A.sleepSprite(piece.face, false, piece.machine) end
+    return A.tableSprite(piece.face, piece.head, piece.machine)
+end
+
 local function parkLeftover(obj)
     local piece = A.parse(obj:getSprite():getName())
-    if not piece then return end
-    setSprite(obj, piece.kind == "robot" and A.robotSprite(piece.face, "park") or A.sleepSprite(piece.face, false))
+    if piece then setSprite(obj, atRest(piece)) end
 end
 
 local function leftoverSprites()
     local list = {}
-    for _, face in ipairs({ "E", "S", "W", "N" }) do
-        table.insert(list, A.sleepSprite(face, true))
-        for _, p in ipairs(A.POSES) do
-            if p ~= "park" then table.insert(list, A.robotSprite(face, p)) end
-        end
+    for name, piece in pairs(A.pieces()) do
+        if atRest(piece) ~= name then table.insert(list, name) end
     end
     return list
 end
