@@ -238,6 +238,39 @@ local function joined(first, second)
     return out
 end
 
+local function sameWords(a, b)
+    if a == b then return true end
+    if #a > #b then a, b = b, a end
+    local after = b:sub(#a + 1, #a + 2)
+    return b:sub(1, #a) == a and (after == " (" or after == " [")
+end
+
+local function offered(entries, name)
+    for _, e in ipairs(entries) do
+        if not e.children and sameWords(tostring(e.name), tostring(name)) then return true end
+    end
+    return false
+end
+
+local function without(page, entries, shown)
+    local out = {}
+    for _, e in ipairs(entries) do
+        if not e.children and offered(shown, e.name) then page.dropped[e] = true else out[#out + 1] = e end
+    end
+    return out
+end
+
+local function vehicleItems(page, own, group, aimedAtThing)
+    if aimedAtThing then return joined(own, without(page, group, own)) end
+    local lead, rest = {}, {}
+    for _, e in ipairs(own) do
+        local list = e.first and lead or rest
+        list[#list + 1] = e
+    end
+    group = without(page, group, lead)
+    return joined(joined(lead, group), without(page, rest, group))
+end
+
 local function groupNamed(whole, name)
     for _, e in ipairs(whole or {}) do
         if e.children and e.name == name then return e.children end
@@ -260,9 +293,9 @@ local function addAboardActions(page, player)
         table.remove(page.items)
     end
     if page.target.object then
-        page.items = joined(page.items, own)
+        page.items = joined(page.items, without(page, own, page.items))
     else
-        page.items = joined(own, page.items)
+        page.items = joined(own, without(page, page.items, own))
         page.title = nameOf(vehicle)
     end
     everything(page, page.whole)
@@ -297,7 +330,7 @@ local function groundPage(page, player, square, got)
 end
 
 function Gather.page(player, target)
-    local page = { title = nil, items = {}, target = target }
+    local page = { title = nil, items = {}, target = target, dropped = {} }
     local square = target.square
     local object = target.object
 
@@ -311,12 +344,13 @@ function Gather.page(player, target)
             local got = viewpointHarvest(function() return ViewpointInteract.harvestVehicle(player, object) end)
             if got then page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title or page.title end
         end
+        local aimedAtThing = #page.items > 0 and page.title ~= nameOf(object)
         if #page.items == 0 then page.items = Gather.vehicleRadial(player, object, false) end
         page.extra = page.items
         square = square or object:getSquare()
         local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square), square, object)
         page.whole, page.why = whole or {}, why
-        page.items = joined(groupNamed(whole, page.title), page.items)
+        page.items = vehicleItems(page, page.items, groupNamed(whole, nameOf(object)), aimedAtThing)
         everything(page, whole)
     elseif target.viewpoint and ViewpointInteract and ViewpointInteract.harvest and object then
         local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
@@ -355,7 +389,7 @@ function Gather.page(player, target)
     page.kind = target.seated and ("seat " .. page.title) or page.title
     page.picture = Gather.picture(target)
     page.own = page.items
-    local seen = {}
+    local seen = page.dropped
     page.flat = R.Learn.flatten(page.whole or page.items, nil, R.Learn.flatten(page.extra, nil, nil, seen), seen)
     return R.Learn.arrange(page)
 end
