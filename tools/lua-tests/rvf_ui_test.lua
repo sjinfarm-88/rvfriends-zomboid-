@@ -773,7 +773,7 @@ local function makePart(i, flags)
     end
     function bp:getFractureTime() return self.f.fracture or 0 end
     function bp:getSplintFactor() return self.f.splint or 0 end
-    for _, m in ipairs({ "getBurnTime", "getScratchTime", "getCutTime", "getDeepWoundTime", "getBiteTime" }) do bp[m] = function() return 0 end end
+    for _, m in ipairs({ "getStitchTime", "getBurnTime", "getScratchTime", "getCutTime", "getDeepWoundTime", "getBiteTime" }) do bp[m] = function() return 0 end end
     function bp:getBandageLife() return self.f.life or 1 end
     function bp:getType() return self.i end
     return bp
@@ -1138,9 +1138,40 @@ do
     partsList[6] = part(5, { fracture = 20, injury = true })
     local broken = Health.needs(partsList[6], Health.carried(player))
     G.same(#broken .. " " .. broken[1].label, "1 Splint the fracture", "a broken bone without an open wound only needs a splint")
-    partsList[6] = part(5)
+    local sewn = part(5, { stitched = true })
+    function sewn:getStitchTime() return self.f.sewn or 5 end
+    partsList[6] = sewn
+    local function told(level)
+        local out = {}
+        for _, w in ipairs(Wounds.partWounds(sewn, level)) do out[#out + 1] = w.text .. " " .. tostring(w.care) end
+        for _, n in ipairs(Health.needs(sewn, Health.carried(player), level)) do out[#out + 1] = (n.have and "+" or "-") .. n.label end
+        return table.concat(out, ", ")
+    end
+    G.same(told(3), "stitched true, -Disinfect, +Bandage it", "stitches end the deep wound in the game, and the page still asks for the bandage over them")
+    sewn.f.bandaged = true
+    G.same(told(3), "stitched false", "under a bandage they are looked after")
+    sewn.f.sewn, sewn.f.bandaged = 45, nil
+    G.same(told(3), "stitched false", "a closed wound asks for nothing more")
+    G.same(told(8), "stitches can come out false, +Take out the stitches", "and First Aid 7 sees that the stitches can come out")
 
+    partsList[6] = part(5, { deepWounded = true, injury = true, alcohol = 2 })
+    sewn = partsList[6]
+    function sewn:getStitchTime() return 5 end
     local queue, ran = {}, {}
+    ISTimedActionQueue = { getTimedActionQueue = function() return { queue = queue } end }
+    local startStep = Health.start
+    Health.start = function(_, card, need)
+        ran[#ran + 1] = need.label
+        if need.label == "Bandage it" then card.bp.f.bandaged = true
+        else card.bp.f.stitched, card.bp.f.deepWounded, card.bp.f.injury = true, false, false end
+        return true
+    end
+    Health.treatAll(5)
+    for _ = 1, 4 do Health.continueAll(player) end
+    G.same(table.concat(ran, ","), "Stitch the deep wound,Bandage it", "doing all in order goes on from the stitches to the bandage")
+    Health.start, Health.all, partsList[6] = startStep, nil, part(5)
+
+    queue, ran = {}, {}
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = queue } end }
     local card = { index = 3, bp = partsList[4], needs = {} }
     local realRead, realStart = Health.read, Health.start

@@ -89,11 +89,13 @@ end
 local function join(ui, bx, by, x, y, c)
     local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
     local bend = left + x - px(36)
-    -- drawLine2 takes places on the screen, unlike the other draw calls
+    -- drawLine2 takes places on the screen, unlike the other draw calls, and shows nothing for a level line
+    local steep = math.abs(by - y) > math.abs(bend - left - bx)
     for d = 0, 1 do
-        ui:drawLine2(left + bx, top + by + d, bend, top + y + d, 0.8, c.r, c.g, c.b)
-        ui:drawLine2(bend, top + y + d, left + x, top + y + d, 0.8, c.r, c.g, c.b)
+        local dx, dy = steep and d or 0, steep and 0 or d
+        ui:drawLine2(left + bx + dx, top + by + dy, bend + dx, top + y + dy, 0.8, c.r, c.g, c.b)
     end
+    ui:drawRect(bend - left, y, x - bend + left, 2, 0.8, c.r, c.g, c.b)
 end
 
 local function dot(ui, x, y, c)

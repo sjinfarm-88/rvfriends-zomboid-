@@ -232,19 +232,20 @@ local function itemNames(list)
 end
 
 local function takesOff(action) return action.label == getText("ContextMenu_Remove_Bandage") end
+local function unstitches(action) return action.label == getText("ContextMenu_Remove_Stitch") end
 local function byHand(action) return action.args ~= nil and action.args[2] == "Hands" end
 local function splints(item)
     return function(action) return action.args ~= nil and action.args[3] == item:getFullType() end
 end
 
-local OPEN_WOUNDS = { "scratched", "isCut", "bitten", "isDeepWounded", "stitched", "bleeding", "haveGlass", "haveBullet" }
+local OPEN_WOUNDS = { "scratched", "isCut", "bitten", "isDeepWounded", "bleeding", "haveGlass", "haveBullet" }
 
 function Health.openWound(bp)
     for _, name in ipairs(OPEN_WOUNDS) do if yes(function() return bp[name](bp) end) then return true end end
     return (num(function() return bp:getBurnTime() end) or 0) > 0
 end
 
-function Health.needs(bp, kits)
+function Health.needs(bp, kits, doctor)
     local out = {}
     local function ready(icon, label, items, pick)
         out[#out + 1] = { icon = icon, label = label, items = items, have = true, menu = pick ~= nil or nil, pick = pick, what = itemNames(items) }
@@ -252,6 +253,9 @@ function Health.needs(bp, kits)
     end
     local function lacking(icon, label, missing)
         out[#out + 1] = { icon = icon, label = label, have = false, missing = missing }
+    end
+    if Wounds.stitchesOut(bp, doctor or 0) then
+        ready("SutureNeedle", "Take out the stitches", {}, unstitches).what = "the wound has closed"
     end
     local onlyDirty = count(kits, "bandage") == 0 and count(kits, "dirty") > 0
     if yes(function() return bp:bandaged() end) then
@@ -277,7 +281,7 @@ function Health.needs(bp, kits)
         else lacking("Tweezers", "Remove the bullet", "needs tweezers or a suture needle holder") end
     end
     local fracture = (num(function() return bp:getFractureTime() end) or 0) > 0
-    local wounded = yes(function() return bp:HasInjury() end) and (not fracture or Health.openWound(bp))
+    local wounded = Wounds.stitches(bp) == "fresh" or yes(function() return bp:HasInjury() end) and (not fracture or Health.openWound(bp))
     if wounded and (num(function() return bp:getAlcoholLevel() end) or 0) <= 0 then
         if count(kits, "alcohol") > 0 then ready("Alcohol", "Disinfect", { kits.alcohol[1] })
         else lacking("Alcohol", "Disinfect", "needs alcohol or disinfectant") end
@@ -346,7 +350,7 @@ function Health.read(player)
             local okN, name = pcall(function() return BodyPartType.getDisplayName(bp:getType()) end)
             local card = { index = i, bp = bp, name = okN and name or ("part " .. i), text = table.concat(texts, ", "),
                 broken = (num(function() return bp:getFractureTime() end) or 0) > 0, hoursLeft = Health.hoursLeft(i),
-                triage = Health.triage(wounds), bleeding = yes(function() return bp:bleeding() end), needs = Health.needs(bp, kits) }
+                triage = Health.triage(wounds), bleeding = yes(function() return bp:bleeding() end), needs = Health.needs(bp, kits, doctor) }
             cards[#cards + 1] = card
             parts[i] = card.triage
         end
