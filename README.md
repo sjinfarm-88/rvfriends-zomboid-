@@ -76,7 +76,7 @@ Repairs for the game and for other authors' mods, without changing their files.
 |---|---|---|
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
 | [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.2.0 | Fixes for errors the game logs with our mod list |
-| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.0 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.1 | Keeps mods made for game 42.22 working on 42.23 |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
 
 <!-- end of our mods -->
