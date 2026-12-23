@@ -12,6 +12,7 @@ local lastSeen = {}
 local ALL_PART_FLAGS = 0xFFFFFFFFFFF
 
 local function user(p) return p and tostring(p:getUsername() or "") or "" end
+S.user = user
 
 function S.log(p, text)
     print("[RVFBody] " .. user(p) .. ": " .. text)
@@ -955,9 +956,42 @@ local function wound(patient, slotId, failed, sterile)
     end
     if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
 end
+S.wound = wound
 
 local CRUDE_FAULT_CHANCE = 25
 local FIX_FAULT_SKILL = 4
+
+function S.changeImplant(holder, patient, item, implantType, slotId, mode, chance, ok)
+    local rec, def = S.record(patient), B.implants[implantType]
+    local news, good
+    if mode == "install" then
+        local cond = item:getCondition()
+        local tier = B.itemTier(item)
+        local fault = item:getModData()[B.FAULT_ITEM_KEY]
+        takeItem(holder, item)
+        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40)
+        if ok or seatFaulty then
+            if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
+                fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
+            end
+            rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
+                settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
+            news, good = fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault
+        else
+            if cond > 40 then giveItem(holder, implantType, cond - 40, tier, fault) end
+            news, good = "UI_rvfbody_failed", false
+        end
+    else
+        local entry = rec.slots[slotId]
+        rec.slots[slotId] = nil
+        local cond = (entry.cond or 100) - (ok and 0 or 40)
+        if cond > 0 then giveItem(holder, implantType, cond, entry.tier, entry.fault) end
+        news, good = ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok
+    end
+    S.refresh(patient, rec)
+    S.save(user(patient), rec)
+    return news, good
+end
 
 function S.operate(surgeon, patient, item, slotId, mode)
     local tools = B.findTools(surgeon)
@@ -974,33 +1008,8 @@ function S.operate(surgeon, patient, item, slotId, mode)
     useTools(tools)
     wound(patient, slotId, not ok, tools.sterile ~= nil)
     addXp(surgeon, Perks.Doctor, ok and 25 or 10)
-    local def = B.implants[implantType]
-    if mode == "install" then
-        local cond = item:getCondition()
-        local tier = B.itemTier(item)
-        local fault = item:getModData()[B.FAULT_ITEM_KEY]
-        takeItem(surgeon, item)
-        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40)
-        if ok or seatFaulty then
-            if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
-                fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
-            end
-            rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
-                settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
-            S.tell(patient, fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault, getItemNameFromFullType(implantType))
-        else
-            if cond > 40 then giveItem(surgeon, implantType, cond - 40, tier, fault) end
-            S.tell(patient, "UI_rvfbody_failed", false, getItemNameFromFullType(implantType))
-        end
-    else
-        local entry = rec.slots[slotId]
-        rec.slots[slotId] = nil
-        local cond = (entry.cond or 100) - (ok and 0 or 40)
-        if cond > 0 then giveItem(surgeon, implantType, cond, entry.tier, entry.fault) end
-        S.tell(patient, ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok, getItemNameFromFullType(implantType))
-    end
-    S.refresh(patient, rec)
-    S.save(user(patient), rec)
+    local news, good = S.changeImplant(surgeon, patient, item, implantType, slotId, mode, chance, ok)
+    S.tell(patient, news, good, getItemNameFromFullType(implantType))
     return ok
 end
 

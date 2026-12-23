@@ -1,3 +1,12 @@
+2026.12.23.32  RVF Body 1.16.0: the hospital robot operates on you
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Some hospitals now have a surgery robot with its operating table and sleep machine. It puts machine implants in and takes them out while you sleep, with a 90% chance for everyone, whatever their First Aid level
+  - It needs power, a bottle of halothane (found with medical supplies, enough for four operations) and an implant or an occupied slot. Right-click it to lie down
+  - It is loud. If the power fails or a zombie reaches you after the first cut, you wake up with the wound still open. A friend beside you can watch the screen and press stop
+  - You can take all three pieces home: the robot goes beside the head half of the table with its arms facing it, the sleep machine next to the head end
+  - Only hospitals nobody has visited yet can have one. Two new sandbox options set how often, and how well it operates
+  - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
+
 2026.12.23.31  RVF Body 1.15.0: elven armour lies on the floor as real armour
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Elven armour you drop or put on a table is now a 3D model instead of a flat picture: the breastplate, helm and greaves stand, boots and gauntlets lie in pairs, and the cloak, robe and mail are folded

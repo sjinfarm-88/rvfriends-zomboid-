@@ -124,3 +124,21 @@ option RVFBody.AnimalCalm {
     page = RVFBody,
     translation = RVFBody_AnimalCalm,
 }
+
+option RVFBody.AutodocOdds {
+    type = integer,
+    default = 90,
+    min = 5,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocOdds,
+}
+
+option RVFBody.AutodocChance {
+    type = integer,
+    default = 50,
+    min = 0,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocChance,
+}

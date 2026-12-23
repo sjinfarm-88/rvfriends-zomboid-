@@ -139,6 +139,7 @@ local function toolTip(option, text)
     tip.description = text
     option.toolTip = tip
 end
+C.toolTip = toolTip
 
 local function surgeryOption(menu, player, patient, item, slotId, mode, label)
     local tools = B.findTools(player)

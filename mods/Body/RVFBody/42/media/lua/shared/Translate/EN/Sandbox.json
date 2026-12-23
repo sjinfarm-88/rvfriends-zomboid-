@@ -29,5 +29,9 @@
   "Sandbox_RVFBody_BladeRange": "Blade warning distance (tiles)",
   "Sandbox_RVFBody_BladeRange_tooltip": "How near a zombie has to be before the first star lights. All stars are lit at 4 tiles.",
   "Sandbox_RVFBody_BladeHum": "Blade hum",
-  "Sandbox_RVFBody_BladeHum_tooltip": "A soft hum when the blade wakes and once more when a zombie is within 4 tiles. Only you hear it."
+  "Sandbox_RVFBody_BladeHum_tooltip": "A soft hum when the blade wakes and once more when a zombie is within 4 tiles. Only you hear it.",
+  "Sandbox_RVFBody_AutodocOdds": "Hospital robot: success chance",
+  "Sandbox_RVFBody_AutodocOdds_tooltip": "Percent chance that an operation by the hospital robot goes well. It is the same for everyone, whatever their First Aid level.",
+  "Sandbox_RVFBody_AutodocChance": "Hospital robot: chance per hospital",
+  "Sandbox_RVFBody_AutodocChance_tooltip": "Percent chance that a hospital you haven't visited yet has one hospital robot. Clinics have a third of this chance. 0 turns it off."
 }

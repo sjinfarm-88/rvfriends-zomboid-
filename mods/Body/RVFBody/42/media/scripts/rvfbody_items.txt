@@ -126,6 +126,19 @@ module RVFBody
         UseWhileEquipped = false,
     }
 
+    item Halothane
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        Weight = 0.5,
+        Icon = RVFBody_Halothane,
+        Tooltip = Tooltip_RVFBody_Halothane,
+        WorldStaticModel = RVFBody_Halothane_Ground,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+        Medical = true,
+    }
+
     item ZoomOptic
     {
         DisplayCategory = FirstAid,
@@ -379,5 +392,11 @@ module RVFBody
         Icon = RVFBody_BloodBag,
         Medical = true,
         Tooltip = Tooltip_RVFBody_BloodBag,
+    }
+
+    model RVFBody_Halothane_Ground
+    {
+        mesh = WorldItems/Medical/RVFBody_Halothane_Ground,
+        texture = RVFBody_Halothane,
     }
 }
