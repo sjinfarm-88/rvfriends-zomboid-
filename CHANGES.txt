@@ -1,3 +1,7 @@
+2026.12.23.20  RVF Compat 1.4.0: no more glowing dots in the sky above neon-lit buildings
+  - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a green haze at night. Their glow now sits at the tube, faint at night and gone by day
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.19  RVF Log Fixes 1.3.1: roof generators while a world loads
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: a Mobile Living roof generator that was running when you saved could hit an error each tick while its vehicle was still loading
