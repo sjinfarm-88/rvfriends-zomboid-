@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+18 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -38,6 +38,7 @@ Ways to start and things to do.
 |---|---|---|
 | [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
 | [RVF PDA](mods/Careers/RVFPDA) | 1.0.3 | Road missions, career dispatches and trader stock for the Survivor PDA |
+| [RVF Handheld](mods/Careers/RVFHandheld) | 0.1.0 | Our own PDA: levels, XP and a perk tree of twelve roads |
 
 ### [Interface](mods/Interface)
 

@@ -1,0 +1,15 @@
+{
+  "Sandbox_RVFHandheld": "RVF PDA",
+  "Sandbox_RVFHandheld_BonusStrength": "Perk strength",
+  "Sandbox_RVFHandheld_BonusStrength_tooltip": "Multiplies every perk number. 1 is what the texts say.",
+  "Sandbox_RVFHandheld_XPSpeed": "PDA XP speed",
+  "Sandbox_RVFHandheld_XPSpeed_tooltip": "Multiplies all PDA XP.",
+  "Sandbox_RVFHandheld_KeepOnDeath": "PDA XP kept after death",
+  "Sandbox_RVFHandheld_KeepOnDeath_tooltip": "How much of your PDA XP a new character starts with, in percent.",
+  "Sandbox_RVFHandheld_GiveDevice": "Give every survivor a PDA",
+  "Sandbox_RVFHandheld_GiveDevice_tooltip": "Each new survivor gets one RVF PDA. Your level never depends on carrying it.",
+  "Sandbox_RVFHandheld_ImportOtherPDA": "Bring over Survivor PDA XP",
+  "Sandbox_RVFHandheld_ImportOtherPDA_tooltip": "A character with Survivor PDA XP starts here with the same XP, once.",
+  "Sandbox_RVFHandheld_RunBesideOtherPDA": "Bonuses beside the Survivor PDA",
+  "Sandbox_RVFHandheld_RunBesideOtherPDA_tooltip": "Off: while the Survivor PDA is on too, this PDA keeps levels and perks but gives no bonuses, so nothing counts twice."
+}
