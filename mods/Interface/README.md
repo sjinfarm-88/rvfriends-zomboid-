@@ -4,7 +4,7 @@ What you see on the screen and how you reach it. Versions are on the [front page
 
 ## [RVF UI](RVFUI)
 
-Our own Lua UI framework (RVF UI): Skills, Health (with RVF Body's Body and Implants and genetics as pages inside it) and Map notes tabs, HUD pieces (moodles, XP feed, minimap with a compass ring and the street and town under it, compass strip, warning arcs, one RVF HUD settings window with a page for each) and `RVFUI.registerTab` for other RVF mods to add tabs or pages inside a tab. In first and third person its tabs sit on Viewpoint - Interface's own screen through Interface's public `ViewpointUI.Hub.register`; in isometric view in its own NeatUI-styled window. The inventory is Interface's; Tab opens it as well as the inventory key. Client only.
+Our own Lua UI framework (RVF UI): Skills, Health (with RVF Body's Body and Implants and genetics as pages inside it) and Map notes tabs, HUD pieces (moodles, XP feed, minimap with a compass ring and the street and town under it, compass strip, warning arcs, one RVF HUD settings window with a page for each) and `RVFUI.registerTab` for other RVF mods to add tabs or pages inside a tab. In first and third person its tabs sit on Viewpoint - Interface's own screen through Interface's public `ViewpointUI.Hub.register`; in isometric view in its own window. The inventory is Interface's; Tab opens it as well as the inventory key. Client only.
 
 ## [RVF Radial](RVFRadial)
 

@@ -18,7 +18,6 @@ local put, putRight, fit, putName, nameHigh = Sheet.put, Sheet.putRight, Sheet.f
 local art, box, over, button, badge = Sheet.art, Sheet.box, Sheet.over, Sheet.button, Sheet.badge
 
 local MIN_W, MIN_H = 1100, 640
-local BACK = 0.8
 local CHOSEN = { r = 0.115, g = 0.12, b = 0.13 }
 local MEDICAL = { r = 0.93, g = 0.57, b = 0.71 }
 local COLOUR = { red = RED, yellow = AMBER, green = GREEN }
@@ -360,7 +359,7 @@ local function drawWounds(ui, top)
 end
 
 -- The game draws the other pages between our prerender and our render, so what lies behind them comes first
-function Board.back(ui) ui:drawRect(0, 0, ui.width, ui.height, BACK, 0.03, 0.032, 0.036) end
+Board.back = Sheet.back
 
 function Board.draw(ui)
     drawTabs(ui)

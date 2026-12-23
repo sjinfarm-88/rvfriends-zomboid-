@@ -62,6 +62,7 @@ ISPanel = Base:derive("ISPanel")
 ISTextEntryBox = Base:derive("ISTextEntryBox")
 function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y, w, h); o.text = text; return o end
 function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:setPlaceholderText(text) self.placeholder = text end
 function ISTextEntryBox:getInternalText() return self.text end
 ISCollapsableWindow = Base:derive("ISCollapsableWindow")
 function ISCollapsableWindow:setTitle(t) self.title = t end
@@ -851,7 +852,7 @@ do
     Skills.settings.folded.Crafting = true
     G.same(#Skills.rows(player, "", Skills.settings), 5, "a folded category shows only its header")
     Skills.settings.folded = {}
-    local back = Skills.decode(Skills.encode({ pinned = { Carpentry = true }, goals = { Carpentry = 5 }, trained = true, folded = { Crafting = true } }))
+    local back = Skills.decode(Skills.encode({ pinned = { Carpentry = true }, goals = { Carpentry = 5 }, trained = true, folded = { Crafting = true }, look = "plain", show = "begun" }))
     G.same(tostring(back.pinned.Carpentry) .. back.goals.Carpentry .. tostring(back.trained) .. tostring(back.folded.Crafting), "true5truetrue", "pins, goals and folds are remembered")
 
     Skills.track = { playMs = 0, lastMs = nil, nextSample = 0, samples = {} }
@@ -1308,6 +1309,12 @@ do
 end
 
 local Th = RVFUI.Theme
+G.same(Th.fit("Carpentry", 63) .. "|" .. Th.fit("Carpentry and more", 98) .. "|" .. Th.fit("Carpentry", 20), "Carpentry|Carpentry a...|", "a long name is shortened to what fits, a short one stays whole")
+for _, name in ipairs({ "window", "title", "inner" }) do
+    local f = io.open("mods/Interface/RVFUI/42/" .. Th.tex[name], "rb")
+    G.same(f ~= nil, true, "the " .. name .. " picture is our own")
+    if f then f:close() end
+end
 G.same(Th.font(), UIFont.Small, "1080p keeps the small text")
 local core1080 = getCore
 getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end, getKey = function() return 23 end } end
