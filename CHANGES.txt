@@ -1,3 +1,6 @@
+2026.12.23.17  RVF Compat 1.3.1: Viewpoint Visual Fixes loads again
+  - Fixed: Viewpoint Visual Fixes did not load when the game started, and worlds made then were saved without it. RVF Compat now puts it back at its place on the mod list before the game loads the mods
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.23.16  Tien's Ammo Bags added: keep magazines, rounds and ammo boxes in a bag you wear
   - You need this update to join: Tien's Ammo Bags is a new Workshop mod on the server list, and the app subscribes you to it
   - Assign a bag, pouch or holster you wear as your ammo bag from its right-click menu
