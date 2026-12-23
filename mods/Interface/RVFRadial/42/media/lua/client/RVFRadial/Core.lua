@@ -2,7 +2,7 @@ RVFRadial = RVFRadial or {}
 local R = RVFRadial
 if R.addProvider then return end
 
-R.version = "1.2.3"
+R.version = "1.2.4"
 R.providers = {}
 R.options = {
     key = Keyboard.KEY_CAPITAL,
@@ -57,6 +57,7 @@ local function readOptions()
         local v = value(id)
         if v ~= nil then R.options[id] = v == true end
     end
+    if RVFRadial_ignoreCapsLock then RVFRadial_ignoreCapsLock(R.options.key == Keyboard.KEY_CAPITAL) end
 end
 R.readOptions = readOptions
 

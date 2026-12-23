@@ -775,4 +775,23 @@ G.fire("OnKeyStartPressed", 58)
 G.check(R.current == nil, "or over the pause screen in multiplayer")
 MainScreen = nil
 
+do
+    local ignoring
+    RVFRadial_ignoreCapsLock = function(on) ignoring = on end
+    local options = { key = R.options.key, size = R.options.size, holdMs = R.options.holdMs, deadZone = R.options.deadZone }
+    local chosen = { key = Keyboard.KEY_CAPITAL }
+    PZAPI = { ModOptions = { getOptions = function()
+        return { getOption = function(_, id) return { getValue = function() return chosen[id] end } end }
+    end } }
+    R.readOptions()
+    G.same(ignoring, true, "typing ignores Caps Lock while it is the radial key")
+    chosen.key = 34
+    R.readOptions()
+    G.same(ignoring, false, "and follows it again with another radial key")
+    RVFRadial_ignoreCapsLock = nil
+    G.check(pcall(R.readOptions), "without the Java part the options still load")
+    PZAPI = nil
+    for id, v in pairs(options) do R.options[id] = v end
+end
+
 G.finish()
