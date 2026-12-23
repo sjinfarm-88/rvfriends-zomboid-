@@ -25,7 +25,7 @@ sealed class LastGame
     public DateTime Started;
     public int Seconds, WorldAfterSeconds, WorldSeconds;
     public List<DeskRow> Rows = new();
-    public string CopyText = "", LogsFolder = "";
+    public string CopyText = "", LogsFolder = "", File = "";
 }
 
 sealed class HostTest
@@ -41,7 +41,16 @@ sealed class HostDesk
 {
     public bool HasDesk, HasTests, AsksFirst = true;
     public LastGame Last;
+    public string DeskFolder = "";
     public List<HostTest> Tests = new();
+
+    // Written by the helper a moment after the game has ended.
+    public string NewestReport()
+    {
+        var games = Path.Combine(DeskFolder, "games");
+        if (!HasDesk || !Directory.Exists(games)) return null;
+        return Directory.GetDirectories(games).OrderByDescending(f => f, StringComparer.Ordinal).Select(f => Path.Combine(f, "report.json")).FirstOrDefault(File.Exists);
+    }
 
     public static HostDesk Read(string json)
     {
@@ -49,6 +58,7 @@ sealed class HostDesk
         return new HostDesk
         {
             HasDesk = IsTrue(top, "has_desk"),
+            DeskFolder = Text(top, "desk_folder"),
             HasTests = IsTrue(top, "has_tests"),
             AsksFirst = IsTrue(top, "asks_first"),
             Last = top.TryGetValue("last_game", out var last) && last is Dictionary<string, object> game ? ReadGame(game) : null,
@@ -77,6 +87,7 @@ sealed class HostDesk
         Rows = Items(game, "rows").Select(ReadRow).ToList(),
         CopyText = Text(game, "copy_text"),
         LogsFolder = Text(game, "kept_logs"),
+        File = Text(game, "file"),
     };
 
     static HostTest ReadTest(Dictionary<string, object> test) => new()

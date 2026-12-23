@@ -141,6 +141,8 @@ sealed class Shell : Window
         FocusFirst(words, page);
     }
 
+    public void ScrollDown() => view.ScrollToEnd();
+
     void FocusFirst(DependencyObject words, Page page)
     {
         if (!IsLoaded || page != Page.Home) return;

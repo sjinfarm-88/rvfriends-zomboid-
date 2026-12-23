@@ -113,7 +113,7 @@ sealed class Hosting
         parts.AddRange(rows.Select(r => showsWholeGame ? RowOf(r) : Ui.Point(r.NeedsALook ? Mark.Look : Mark.Ok, r.Text)));
         parts.Add(Ui.Actions(
             Ui.Small(showsWholeGame ? "Show less" : "Show e_verything", () => { showsWholeGame = !showsWholeGame; Redraw(); }),
-            Ui.Small("Open the _logs", () => { if (!Demo.On && Directory.Exists(game.LogsFolder)) Process.Start("explorer.exe", $"\"{game.LogsFolder}\""); })));
+            Ui.Small("Open the lo_gs", () => { if (!Demo.On && Directory.Exists(game.LogsFolder)) Process.Start("explorer.exe", $"\"{game.LogsFolder}\""); })));
         parts.Add(CopyButton("Copy the repo_rt for Claude", game.CopyText, "Copied. Paste it in a message to Claude."));
         return Ui.Card(parts.ToArray());
     }

@@ -45,7 +45,7 @@ static class Ui
     {
         foreach (var child in children.Where(c => c != null))
         {
-            if (panel.Children.Count > 0 && child is FrameworkElement element) element.Margin = gap;
+            if (panel.Children.Count > 0 && child is FrameworkElement element) element.Margin = new Thickness(gap.Left, gap.Top, element.Margin.Right, element.Margin.Bottom);
             panel.Children.Add(child);
         }
         return panel;

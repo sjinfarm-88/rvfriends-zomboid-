@@ -28,7 +28,7 @@ sealed partial class Screens
 
     public void HostWaitsForSteam(bool openedIt) => Show("hoststeam", new Screen
     {
-        Title = "Waiting for Steam",
+        Title = openedIt ? "Opening Steam first" : "Waiting for Steam",
         Scene = () => new Scene(Mood.Driving, "One moment", openedIt ? "opening Steam" : "waiting for Steam", 8),
         AsksForSomething = true,
         Taskbar = System.Windows.Shell.TaskbarItemProgressState.Indeterminate,
@@ -38,7 +38,7 @@ sealed partial class Screens
     });
 
     public void HostAsksAboutSteam() => ShowTrouble("hoststeamask", "Is Steam ready?", "Is Steam ready?", "We can't tell whether Steam has finished starting. When you see your Library there, press Start the game. A game that starts too early runs without the mods.",
-        () => new UIElement[] { Ui.Actions(Ui.Main("_Start the game", flow.HostAnyway), Ui.Plain("_Cancel", flow.CancelHosting)) });
+        () => new UIElement[] { Ui.Actions(Ui.Main("S_tart the game", flow.HostAnyway), Ui.Plain("_Cancel", flow.CancelHosting)) });
 
     public void HostNeedsSteam() => ShowTrouble("hostnosteam", "Open Steam first", "Steam is closed", "We couldn't open it for you. Open Steam and log in. When you see your Library there, press Try again.",
         () => new UIElement[] { Ui.Actions(Ui.Main("_Try again", () => flow.Play(false)), Ui.Plain("_Back", Ready)) });
@@ -60,7 +60,7 @@ sealed partial class Screens
             AsksForSomething = true,
             Body = () => Page(title,
                 Ui.Soft("A test records something while you play, so that a problem can be looked into afterwards. The game starts either way, and you can change your mind on the Hosting page."),
-                Ui.Actions(Ui.Main(one ? "_Yes, start it too" : "_Yes, start them too", () => flow.AnswerNewTests(tests, true)), Ui.Plain(one ? "_Not this one" : "_Not these", () => flow.AnswerNewTests(tests, false))),
+                Ui.Actions(Ui.Main(one ? "_Yes, start it too" : "_Yes, start them too", () => flow.AnswerNewTests(tests, true)), Ui.Plain(one ? "No_t this one" : "No_t these", () => flow.AnswerNewTests(tests, false))),
                 Ui.Columns(2, tests.Select(TestCard).ToArray())),
         });
     }
@@ -86,6 +86,7 @@ sealed partial class Screens
             default:
                 Ready();
                 shell.Open(RVFriends.Page.Hosting);
+                if (name == "hostmore") shell.ScrollDown();
                 break;
         }
     }

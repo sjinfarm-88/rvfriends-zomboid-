@@ -235,7 +235,7 @@ sealed partial class Screens
     public void Starting(bool join, StartStage now, int loaded, HostStart host = null)
     {
         (stage, modsLoaded, hosting) = (now, loaded, host != null);
-        var screen = new Screen { Title = "Starting the game" };
+        var screen = new Screen { Title = "Starting the game", AsksForSomething = hosting };
         screen.Scene = () => new Scene(Mood.Driving, "On the way", hosting ? "ready for hosting" : "to Trevor's server", StagePercent);
         var whileLoading = hosting ? "The game can look frozen while it loads, so give it time. Your server loads the mods' Java parts too, because you started the game here."
             : "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
@@ -406,7 +406,7 @@ sealed partial class Screens
             case "problem": Problem("Something went wrong", "A game file is missing (ProjectZomboid64.json). In Steam, right-click Project Zomboid, then Properties, Installed Files, Verify.", Ready); break;
             case "askundo": AskToUndo(); break;
             case "undone": UndoDone(); break;
-            case "hosting" or "hostfine" or "hostlooking" or "hostchecks" or "hostopen" or "hoststart" or "hosttests" or "hoststeam" or "hostloader": ShowHostDemo(name); break;
+            case "hosting" or "hostfine" or "hostlooking" or "hostchecks" or "hostopen" or "hostmore" or "hoststart" or "hosttests" or "hoststeam" or "hostloader": ShowHostDemo(name); break;
             default:
                 Ready();
                 shell.Open((Page)Enum.Parse(typeof(Page), name, true));

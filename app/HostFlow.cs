@@ -5,19 +5,38 @@ namespace RVFriends;
 // Hosting: asks about new tests, waits for Steam, then lets the tested PowerShell part start the game.
 sealed partial class Flow
 {
-    const int LoginLooksInARow = 3, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15;
+    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15;
 
-    bool stopsWaiting, steamIsReadyBySay;
+    bool stopsWaiting, steamIsReadyBySay, watches;
     int looks;
+    string lastSeenReport;
 
     public void LookAtHosting()
     {
         if (Demo.On || !IsHost || !HostTask.IsThere) return;
-        LoadDesk();
+        _ = LoadDesk();
         LoadChecks();
+        if (!watches) WatchWhileShown();
     }
 
-    async void LoadDesk()
+    async void WatchWhileShown()
+    {
+        watches = true;
+        do
+        {
+            await Task.Delay(3000);
+            var page = shell.Hosting;
+            if (page.GameIsOpen != Steam.IsGameRunning) { page.GameIsOpen = !page.GameIsOpen; page.Redraw(); }
+            var report = page.Desk?.NewestReport();
+            if (report == page.Desk?.Last?.File || report == lastSeenReport) continue;
+            lastSeenReport = report;
+            await LoadDesk();
+        }
+        while (shell.Page == Page.Hosting);
+        watches = false;
+    }
+
+    async Task LoadDesk()
     {
         var page = shell.Hosting;
         page.GameIsOpen = Steam.IsGameRunning;
@@ -102,7 +121,7 @@ sealed partial class Flow
         // A Steam that restarts shows its new number next to the old account for a moment, so one look isn't enough.
         for (var good = 0; good < LoginLooksInARow; good = Steam.State == SteamState.Ready ? good + 1 : 0)
         {
-            await Task.Delay(500);
+            for (var wait = 0; wait < SecondsBetweenLooks * 5 && !stopsWaiting && !steamIsReadyBySay; wait++) await Task.Delay(200);
             if (stopsWaiting) { screens.Ready(); return false; }
             if (steamIsReadyBySay && Steam.State != SteamState.Closed) { Files.Log("host: starting on the word of the person at the PC that Steam is ready"); return true; }
             if (hasAsked || good > 0 || began.Elapsed.TotalSeconds < (opensIt ? AskWhenOpenedSeconds : AskWhenOpenSeconds)) continue;
@@ -126,7 +145,6 @@ sealed partial class Flow
             screens.Problem("The game couldn't be started", start.Problem, () => Play(false));
             return;
         }
-        shell.Hosting.GameIsOpen = true;
         Settings.PlayedVersion = Versions.Local;
         Follow(log, false, start);
     }

@@ -220,7 +220,6 @@ sealed partial class Flow
             screens.FollowStart(stage, log.ModsLoaded);
             await Task.Delay(1500);
         }
-        if (host != null) shell.Hosting.GameIsOpen = false;
         if (!IsWorking && screens.IsStarting) screens.Ready();
     }
 
