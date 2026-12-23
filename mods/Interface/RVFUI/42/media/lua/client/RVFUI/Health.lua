@@ -6,6 +6,7 @@ require "RVFUI/Float"
 require "RVFUI/Wounds"
 require "RVFUI/Scroll"
 require "RVFUI/Figure"
+require "RVFUI/HealthBoard"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -77,6 +78,33 @@ function Health.perMinute(key)
     return (b - a) / ((last.at - first.at) / 60000)
 end
 
+local HEALING = { "getScratchTime", "getCutTime", "getDeepWoundTime", "getBurnTime", "getFractureTime", "getBiteTime" }
+local MIN_HEAL_HOURS = 0.25
+Health.healing = {}
+
+function Health.sampleHealing(player)
+    local hours = getGameTime():getWorldAgeHours()
+    local list = player:getBodyDamage():getBodyParts()
+    for i = 0, list:size() - 1 do
+        local bp, longest = list:get(i), 0
+        for _, name in ipairs(HEALING) do longest = math.max(longest, bp[name](bp)) end
+        local h = Health.healing[i]
+        if longest <= 0 then
+            Health.healing[i] = nil
+        elseif not h or longest > h.now + 0.001 then
+            Health.healing[i] = { from = longest, at = hours, now = longest, hours = 0 }
+        else
+            h.now, h.hours = longest, hours - h.at
+        end
+    end
+end
+
+function Health.hoursLeft(index)
+    local h = Health.healing[index]
+    if not h or h.hours < MIN_HEAL_HOURS or h.from <= h.now then return nil end
+    return h.now * h.hours / (h.from - h.now)
+end
+
 function Health.arrow(key, deadband)
     local rate = Health.perMinute(key)
     if not rate or math.abs(rate) < (deadband or 0.2) then return "" end
@@ -122,6 +150,27 @@ function Health.classify(item, kits)
     end
 end
 
+local MEDICAL = "FirstAid"
+local SHOWN_KITS = { "bandage", "dirty", "suture", "needle", "thread", "glass", "bullet", "splint", "alcohol" }
+
+function Health.noteMedical(item, kits)
+    local shown = item:getDisplayCategory() == MEDICAL
+    for _, kit in ipairs(SHOWN_KITS) do
+        local list = kits[kit]
+        shown = shown or (list ~= nil and list[#list] == item)
+    end
+    if not shown then return end
+    kits.things = kits.things or {}
+    local kind = item:getFullType()
+    for _, thing in ipairs(kits.things) do
+        if thing.kind == kind then
+            thing.count = thing.count + 1
+            return
+        end
+    end
+    kits.things[#kits.things + 1] = { kind = kind, item = item, name = item:getDisplayName(), count = 1 }
+end
+
 local function betterBandage(a, b)
     if a.sterile ~= b.sterile then return a.sterile end
     if a.power ~= b.power then return a.power > b.power end
@@ -154,6 +203,7 @@ function Health.carried(player)
                 scan(item:getInventory())
             else
                 pcall(Health.classify, item, kits)
+                Health.noteMedical(item, kits)
             end
         end
     end
@@ -181,14 +231,20 @@ local function itemNames(list)
     return table.concat(names, ", ")
 end
 
+local function takesOff(action) return action.label == getText("ContextMenu_Remove_Bandage") end
+local function byHand(action) return action.args ~= nil and action.args[2] == "Hands" end
+local function splints(item)
+    return function(action) return action.args ~= nil and action.args[3] == item:getFullType() end
+end
+
 function Health.needs(bp, kits, doctor)
     local out = {}
-    local function ready(label, items, viaMenu)
-        out[#out + 1] = { label = label, items = items, have = true, menu = viaMenu, what = itemNames(items) }
+    local function ready(icon, label, items, pick)
+        out[#out + 1] = { icon = icon, label = label, items = items, have = true, menu = pick ~= nil or nil, pick = pick, what = itemNames(items) }
         return out[#out]
     end
-    local function lacking(label, missing)
-        out[#out + 1] = { label = label, have = false, missing = missing }
+    local function lacking(icon, label, missing)
+        out[#out + 1] = { icon = icon, label = label, have = false, missing = missing }
     end
     local onlyDirty = count(kits, "bandage") == 0 and count(kits, "dirty") > 0
     if yes(function() return bp:bandaged() end) then
@@ -196,51 +252,54 @@ function Health.needs(bp, kits, doctor)
         if yes(function() return bp:haveGlass() end) then inside[#inside + 1] = "glass" end
         if yes(function() return bp:haveBullet() end) then inside[#inside + 1] = "a bullet" end
         if #inside > 0 then
-            ready("Take the bandage off first", {}, true).what = table.concat(inside, " and ") .. " inside"
+            ready("Bandage", "Take the bandage off first", {}, takesOff).what = table.concat(inside, " and ") .. " inside"
         elseif yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
-            if count(kits, "bandage") > 0 then ready("Change the dirty bandage", { kits.bandage[1] }, true)
-            elseif onlyDirty then lacking("Change the dirty bandage", "only dirty ones carried, wash or sterilize one first")
-            else lacking("Change the dirty bandage", "no clean bandage carried") end
+            if count(kits, "bandage") > 0 then ready("BandageDirty", "Change the dirty bandage", { kits.bandage[1] }, takesOff)
+            elseif onlyDirty then lacking("BandageDirty", "Change the dirty bandage", "only dirty ones carried, wash or sterilize one first")
+            else lacking("BandageDirty", "Change the dirty bandage", "no clean bandage carried") end
         end
         return out
     end
     local glass = yes(function() return bp:haveGlass() end)
     if glass then
-        if count(kits, "glass") > 0 then ready("Remove the glass", { kits.glass[1] })
-        else ready("Remove the glass by hand (tweezers are safer)", {}, true) end
+        if count(kits, "glass") > 0 then ready("Tweezers", "Remove the glass", { kits.glass[1] })
+        else ready("Tweezers", "Remove the glass by hand (tweezers are safer)", {}, byHand).byHand = true end
     end
     if yes(function() return bp:haveBullet() end) then
-        if count(kits, "bullet") > 0 then ready("Remove the bullet", { kits.bullet[1] })
-        else lacking("Remove the bullet", "needs tweezers or a suture needle holder") end
+        if count(kits, "bullet") > 0 then ready("Tweezers", "Remove the bullet", { kits.bullet[1] })
+        else lacking("Tweezers", "Remove the bullet", "needs tweezers or a suture needle holder") end
     end
     local wounded = yes(function() return bp:HasInjury() end)
     if wounded and (Health.infectedShown(bp, doctor or 0) or (num(function() return bp:getAlcoholLevel() end) or 0) <= 0) then
-        if count(kits, "alcohol") > 0 then ready("Disinfect", { kits.alcohol[1] })
-        else lacking("Disinfect", "needs alcohol or disinfectant") end
+        if count(kits, "alcohol") > 0 then ready("Alcohol", "Disinfect", { kits.alcohol[1] })
+        else lacking("Alcohol", "Disinfect", "needs alcohol or disinfectant") end
     end
     if yes(function() return bp:isDeepWounded() end) and not yes(function() return bp:stitched() end) and not glass then
-        if count(kits, "suture") > 0 then ready("Stitch the deep wound", { kits.suture[1] })
-        elseif count(kits, "needle") > 0 and count(kits, "thread") > 0 then ready("Stitch the deep wound", { kits.needle[1], kits.thread[1] })
-        else lacking("Stitch the deep wound", "needs a needle and thread, or a suture needle") end
+        if count(kits, "suture") > 0 then ready("SutureNeedle", "Stitch the deep wound", { kits.suture[1] })
+        elseif count(kits, "needle") > 0 and count(kits, "thread") > 0 then ready("SutureNeedle", "Stitch the deep wound", { kits.needle[1], kits.thread[1] })
+        else lacking("SutureNeedle", "Stitch the deep wound", "needs a needle and thread, or a suture needle") end
+    elseif glass and yes(function() return bp:isDeepWounded() end) then
+        lacking("SutureNeedle", "Stitch the deep wound", "once the glass is out")
+        out[#out].later = true
     end
     local fracture = (num(function() return bp:getFractureTime() end) or 0) > 0
     if fracture and (num(function() return bp:getSplintFactor() end) or 0) <= 0 and not NO_SPLINT[Health.partIndex(bp)] then
-        if count(kits, "splint") > 0 then ready("Splint the fracture", { kits.splint[1] }, true)
-        elseif count(kits, "wood") > 0 and count(kits, "sheet") > 0 then ready("Splint the fracture", { kits.wood[1], kits.sheet[1] }, true)
-        else lacking("Splint the fracture", "needs a splint, or a plank or branch and ripped sheets") end
+        if count(kits, "splint") > 0 then ready("Splint", "Splint the fracture", { kits.splint[1] }, splints(kits.splint[1]))
+        elseif count(kits, "wood") > 0 and count(kits, "sheet") > 0 then ready("Splint", "Splint the fracture", { kits.wood[1], kits.sheet[1] }, splints(kits.wood[1]))
+        else lacking("Splint", "Splint the fracture", "needs a splint, or a plank or branch and ripped sheets") end
     end
     if yes(function() return bp:isNeedBurnWash() end) then
-        if count(kits, "burnwash") > 0 then ready("Clean the burn", { kits.burnwash[1] })
-        elseif count(kits, "bandage") + count(kits, "dirty") > 0 then lacking("Clean the burn", "needs a bandage or a clean rag, the ones carried are too small or dirty")
-        else lacking("Clean the burn", "needs a bandage or a clean rag") end
+        if count(kits, "burnwash") > 0 then ready("Bandage", "Clean the burn", { kits.burnwash[1] })
+        elseif count(kits, "bandage") + count(kits, "dirty") > 0 then lacking("Bandage", "Clean the burn", "needs a bandage or a clean rag, the ones carried are too small or dirty")
+        else lacking("Bandage", "Clean the burn", "needs a bandage or a clean rag") end
     end
     if wounded then
         if count(kits, "bandage") > 0 then
-            ready("Bandage it", { kits.bandage[1] }).count = count(kits, "bandage")
+            ready("Bandage", "Bandage it", { kits.bandage[1] }).count = count(kits, "bandage")
         elseif onlyDirty then
-            ready("Bandage it with a dirty one", { kits.dirty[1] }).caution = "more likely to infect, change it for a clean one soon"
+            ready("BandageDirty", "Bandage it with a dirty one", { kits.dirty[1] }).caution = "more likely to infect, change it for a clean one soon"
         else
-            lacking("Bandage it", "needs a bandage or a rag")
+            lacking("Bandage", "Bandage it", "needs a bandage or a rag")
         end
     end
     return out
@@ -279,6 +338,7 @@ function Health.read(player)
             for _, w in ipairs(wounds) do texts[#texts + 1] = w.text end
             local okN, name = pcall(function() return BodyPartType.getDisplayName(bp:getType()) end)
             local card = { index = i, bp = bp, name = okN and name or ("part " .. i), text = table.concat(texts, ", "),
+                broken = (num(function() return bp:getFractureTime() end) or 0) > 0, hoursLeft = Health.hoursLeft(i),
                 triage = Health.triage(wounds), bleeding = yes(function() return bp:bleeding() end), needs = Health.needs(bp, kits, doctor) }
             cards[#cards + 1] = card
             parts[i] = card.triage
@@ -320,6 +380,49 @@ function Health.hubMenu(player, bp)
     return ok and actions or nil
 end
 
+function Health.start(player, card, need)
+    if not need.pick then return Health.treat(player, card.bp, need.items) end
+    for _, action in ipairs(Health.hubMenu(player, card.bp) or {}) do
+        if action.enabled and need.pick(action) then
+            action.run()
+            return true
+        end
+    end
+    return false
+end
+
+local function busy(player)
+    local queue = ISTimedActionQueue.getTimedActionQueue(player)
+    return queue ~= nil and queue.queue[1] ~= nil
+end
+
+function Health.nextStep(card)
+    for _, need in ipairs(card and card.needs or {}) do
+        if need.have and not need.caution then return need end
+    end
+end
+
+function Health.treatAll(index) Health.all = { index = index } end
+
+local SETTLE_MS = 1500
+
+-- A step still wanted a while after it ran was broken off, by moving or by a fight: then the rest is not started
+function Health.continueAll(player)
+    local all, now = Health.all, getTimestampMs()
+    if not all then return end
+    if busy(player) then all.idle = nil return end
+    all.idle = all.idle or now
+    local card
+    for _, one in ipairs(Health.read(player).cards) do if one.index == all.index then card = one end end
+    local need = Health.nextStep(card)
+    if need and need.label == all.last and now - all.idle < SETTLE_MS then return end
+    if not need or need.label == all.last or not Health.start(player, card, need) then
+        Health.all = nil
+        return
+    end
+    all.last, all.idle = need.label, nil
+end
+
 function Health.openMenu(panel, player, bp, x, y, title)
     if panel.rvf and panel.rvf.host == "hub" and panel.rvf.openMenu then
         local actions = Health.hubMenu(player, bp)
@@ -331,13 +434,26 @@ function Health.openMenu(panel, player, bp, x, y, title)
     pcall(view.doBodyPartContextMenu, view, bp, getMouseX() - view:getAbsoluteX(), getMouseY() - view:getAbsoluteY())
 end
 
+local FILE = "RVFUI_health.txt"
+Health.look = "plain"
+
+function Health.setLook(look)
+    Health.look = look
+    UI.Float.writeLines(FILE, { "look=" .. look })
+end
+
+Events.OnGameStart.Add(function()
+    local kv = UI.Float.pairsOf(UI.Float.readLines(FILE))
+    if kv.look == "new" then Health.look = "new" end
+end)
+
 local TRIAGE_COLOUR = {
     red = { r = 0.92, g = 0.33, b = 0.27 },
     yellow = { r = 0.92, g = 0.70, b = 0.25 },
     green = { r = 0.45, g = 0.80, b = 0.40 },
 }
 local TRIAGE_TEXT = { red = "Treat now", yellow = "Treat soon", green = "Treated" }
-Health.colours = TRIAGE_COLOUR
+Health.colours, Health.triageText = TRIAGE_COLOUR, TRIAGE_TEXT
 local UNHURT = { r = 0.32, g = 0.30, b = 0.28 }
 
 local Panel = ISPanel:derive("RVFUIHealth")
@@ -402,12 +518,16 @@ function Panel:hasPage(id)
     return false
 end
 
+function Panel:board()
+    return Health.look == "new" and not UI.stopped[UI.HealthBoard.WHAT] and UI.HealthBoard.fits(self)
+end
+
 function Panel:stripHeight()
     return #self:pages() > 1 and self.fontH + 16 or 0
 end
 
 function Panel:pageRect()
-    local top = self.fontH + 14 + self:stripHeight()
+    local top = self:board() and UI.HealthBoard.headHeight() or self.fontH + 14 + self:stripHeight()
     return 0, top, self.width, math.max(0, self.height - top)
 end
 
@@ -596,6 +716,15 @@ end
 function Panel:render()
     self.hits = {}
     self.bar = nil
+    if self:board() then
+        UI.guard(UI.HealthBoard.WHAT, UI.HealthBoard.draw, self)
+        if UI.stopped[UI.HealthBoard.WHAT] then
+            self:clearStencilRect()
+            self:layout()
+        end
+        return
+    end
+    self:drawLookButton()
     self:drawPages(self:drawVitals(0))
     local _, top = self:pageRect()
     if self.pageId == WOUNDS then self:drawWounds(top) end
@@ -629,6 +758,7 @@ function Panel:drawWounds(top)
 end
 
 function Panel:partFromFigure(x, y)
+    if self:board() then return UI.Mannequin.partAt(self.mannequin, x, y) end
     return Figure.partAt(self.figure, x, y)
 end
 
@@ -637,10 +767,52 @@ function Panel:bodyPart(index)
     return ok and bp or nil
 end
 
+function Panel:drawLookButton()
+    if not UI.HealthBoard.fits(self) then return end
+    local w = Theme.textWidth("RVF layout") + 20
+    self:drawRect(self.width - w, 0, w, self.fontH + 8, 0.9, C.row.r, C.row.g, C.row.b)
+    Theme.text(self, "RVF layout", self.width - w + 10, 4, C.dim)
+    self:hit("look", self.width - w, 0, w, self.fontH + 8, "new")
+end
+
+function Panel:setLook(look)
+    Health.setLook(look)
+    self:layout()
+end
+
+function Panel:startStep(card, need, x, y)
+    self.selected, self.nextRead = card.index, 0
+    if not Health.start(self.player, card, need) then Health.openMenu(self, self.player, card.bp, x, y, card.name) end
+end
+
+function Panel:onMouseUp(x, y)
+    local thing = self.dragged
+    self.dragged = nil
+    local h = thing and self:hitAt(x, y)
+    if not h then return true end
+    local card
+    if h.kind == "card" then card = h.data end
+    local index = h.kind == "figure" and self:partFromFigure(x, y) or card and card.index
+    if h.kind == "thing" and h.data == thing then index = self.selected end
+    local bp = index and self:bodyPart(index)
+    if not bp then return true end
+    self.selected, self.nextRead = index, 0
+    Health.treat(self.player, bp, { thing.item })
+    return true
+end
+
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if not h then return true end
-    if h.kind == "page" then
+    if h.kind == "look" then
+        self:setLook(h.data)
+    elseif h.kind == "thing" then
+        self.dragged = h.data
+    elseif h.kind == "step" then
+        self:startStep(h.data.card, h.data.need, x, y)
+    elseif h.kind == "all" then
+        if Health.all then Health.all = nil else Health.treatAll(h.data) end
+    elseif h.kind == "page" then
         self:setPage(h.data)
     elseif h.kind == "need" then
         local need, card = h.data.need, h.data.card
@@ -688,6 +860,8 @@ function Health.onTick()
     local player = getSpecificPlayer(0)
     if not player or player:isDead() then return end
     pcall(Health.sample, player, now, isGamePaused and isGamePaused() == true)
+    UI.guard("healing times", Health.sampleHealing, player)
+    UI.guard("treating in order", Health.continueAll, player)
 end
 
 Events.OnTick.Add(Health.onTick)

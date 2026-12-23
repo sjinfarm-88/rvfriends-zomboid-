@@ -48,7 +48,7 @@ function Base:bringToTop() end
 function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:setCapture(v) self.captured = v end
 function Base:update() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre", "drawLine2", "drawItemIcon" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -772,7 +772,7 @@ local function makePart(i, flags)
     end
     function bp:getFractureTime() return self.f.fracture or 0 end
     function bp:getSplintFactor() return self.f.splint or 0 end
-    function bp:getBurnTime() return 0 end
+    for _, m in ipairs({ "getBurnTime", "getScratchTime", "getCutTime", "getDeepWoundTime", "getBiteTime" }) do bp[m] = function() return 0 end end
     function bp:getBandageLife() return self.f.life or 1 end
     function bp:getType() return self.i end
     return bp
@@ -907,11 +907,14 @@ do
     local function medItem(t, extra)
         local it = { t = t, x = extra or {} }
         function it:getType() return self.t end
+        function it:getFullType() return "Base." .. self.t end
+        function it:getDisplayCategory() return self.x.category or "FirstAid" end
         function it:getDisplayName() return self.x.name or self.t end
         function it:getBandagePower() return self.x.power or 0 end
         function it:isAlcoholic() return self.x.sterile == true end
         function it:hasTag(tag) return self.x.tag == tag end
         function it:hasComponent() return false end
+        function it:getFluidContainer() return nil end
         function it:IsDrainable() return self.x.alcohol ~= nil end
         function it:getAlcoholPower() return self.x.alcohol or 0 end
         function it:IsInventoryContainer() return self.x.inside ~= nil end
@@ -1096,6 +1099,80 @@ do
     dropped = nil
     hpn:onMouseDown(needHit.x + 2, needHit.y + 2)
     G.same(dropped and #dropped.items, 2, "clicking Stitch hands the needle and thread to the game")
+
+    local rowOf = function(list, label) for _, n in ipairs(list) do if n.label == label then return n end end end
+    G.same(Health.look, "plain", "the new Wounds layout is off until it is chosen")
+    hpn:setLook("new")
+    G.same(tostring(hpn:board()), "false", "and a panel too small for it keeps the plain one")
+    local big = Health.Panel:new(0, 0, 2430, 1330, player)
+    big:onShow()
+    G.drawn = ""
+    big:render()
+    G.same(tostring(RVFUI.stopped[RVFUI.HealthBoard.WHAT]), "nil", "the new layout draws without an error")
+    G.same(big:board() and G.drawn:find("Treat now", 1, true) ~= nil and G.drawn:find("Your medical things", 1, true) ~= nil, true, "with the wounds and what you carry")
+    local function boardHit(kind, label)
+        for _, h in ipairs(big.hits) do
+            if h.kind == kind and (not label or (h.data.need and h.data.need.label or h.data.name) == label) then return h end
+        end
+    end
+    big:onMouseDown(boardHit("card").x + 40, boardHit("card").y + 4)
+    big:render()
+    dropped = nil
+    local step = boardHit("step", "Stitch the deep wound")
+    big:onMouseDown(step.x + 2, step.y + 2)
+    G.same(dropped and #dropped.items, 2, "Start on a step hands the same things to the game as the plain line")
+    dropped = nil
+    big:render()
+    local thing, chosen = boardHit("thing", "Bandage"), boardHit("card")
+    big:onMouseDown(thing.x + 2, thing.y + 2)
+    big:onMouseUp(chosen.x + 40, chosen.y + 4)
+    G.same(dropped and dropped.items[1]:getType() .. " " .. tostring(dropped.bp == partsList[chosen.data.index + 1]), "Bandage true", "a thing dragged onto a wound's card is used there")
+
+    partsList[6] = part(5, { haveGlass = true, deepWounded = true, injury = true })
+    local glass = Health.needs(partsList[6], Health.carried(player), 0)
+    G.same(rowOf(glass, "Stitch the deep wound").missing .. " " .. tostring(rowOf(glass, "Stitch the deep wound").have), "once the glass is out false", "a deep wound with glass inside says that the stitches come after it")
+    partsList[6] = part(5)
+
+    local queue, ran = {}, {}
+    ISTimedActionQueue = { getTimedActionQueue = function() return { queue = queue } end }
+    local card = { index = 3, bp = partsList[4], needs = {} }
+    local realRead, realStart = Health.read, Health.start
+    Health.read = function() return { cards = { card } } end
+    Health.start = function(_, _, need) ran[#ran + 1] = need.label queue[1] = {} return true end
+    card.needs = { { label = "Disinfect", have = true }, { label = "Stitch", have = false }, { label = "Bandage it", have = true } }
+    Health.treatAll(3)
+    Health.continueAll(player)
+    Health.continueAll(player)
+    G.same(table.concat(ran, ","), "Disinfect", "treating in order waits while a step runs")
+    queue[1] = nil
+    Health.continueAll(player)
+    table.remove(card.needs, 1)
+    Health.continueAll(player)
+    G.same(table.concat(ran, ","), "Disinfect,Bandage it", "goes on to the next one you can do, also when the wound is updated a moment late")
+    queue[1] = nil
+    for _ = 1, 4 do Health.continueAll(player) end
+    G.same(#ran .. " " .. tostring(Health.all), "2 nil", "and stops when a step was broken off")
+    Health.read, Health.start = realRead, realStart
+    ISTimedActionQueue = nil
+
+    local hours = 10
+    local realTime = getGameTime
+    getGameTime = function() return { getWorldAgeHours = function() return hours end } end
+    Health.healing = {}
+    local scratch = part(5, { injury = true })
+    partsList[6] = scratch
+    local left = 8
+    scratch.getScratchTime = function() return left end
+    Health.sampleHealing(player)
+    G.same(Health.hoursLeft(5), nil, "no healing time before it is measured")
+    left, hours = 7, 12
+    Health.sampleHealing(player)
+    G.same(Health.hoursLeft(5), 14, "then it follows from how fast the wound heals: one step in two hours, seven to go")
+    left = 9
+    Health.sampleHealing(player)
+    G.same(Health.hoursLeft(5), nil, "and starts over when the wound gets worse")
+    partsList[6], getGameTime, Health.healing = part(5), realTime, {}
+    hpn:setLook("plain")
     getPlayerInfoPanel = nil
 
     local pageIds = {}
@@ -1773,6 +1850,113 @@ do
     local lines = { x = 1300, y = 1240 }
     G.same(Inv.belowLines(2100, 1150, 200, lines, 1440) .. " " .. Inv.belowLines(1160, 1196, 170, lines, 1440), "1150 1246", "a wide item text goes below the card's numbers, a narrow one stays beside them")
     G.same(Inv.belowLines(1160, 1100, 260, lines, 1440), 1180, "and it never runs off the screen")
+end
+
+do
+    local saved = { getSpecificPlayer, UIManager, CharacterStat, getCore, getTimestampMs }
+    local function stat(id, top) return { id = id, getMinimumValue = function() return 0 end, getMaximumValue = function() return top end } end
+    CharacterStat = { THIRST = stat("thirst", 1), ENDURANCE = stat("endurance", 1), PAIN = stat("pain", 100) }
+    getCore = function() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end } end
+    local clock = 5000000
+    getTimestampMs = function() return clock end
+    local stats, wounds, health = { thirst = 0.4, endurance = 0.75, pain = 30 }, {}, 70
+    for i = 0, 16 do
+        wounds[i + 1] = makePart(i)
+        wounds[i + 1].getWoundInfectionLevel = function() return 0 end
+        wounds[i + 1].isDeepWounded = function() return false end
+    end
+    wounds[4].f.bleeding = true
+    local man = { isDead = function() return false end, isFemale = function() return true end, getPerkLevel = function() return 3 end,
+        getStats = function() return { get = function(_, id) return stats[id.id] end } end,
+        getBodyDamage = function() return { getHealth = function() return health end, getBodyParts = function() return G.list(wounds) end } end }
+    getSpecificPlayer = function() return man end
+    local cards = {}
+    local realMoodles, realHide, realCustom, realGame = RVFUI.HUD.readMoodles, RVFUI.HUD.hideGameMoodles, RVFUI.HUD.giveBackCustomMoodles, RVFUI.HUD.giveBackGameMoodles
+    local moodles = "shown"
+    RVFUI.HUD.readMoodles = function(_, _, every) return every and cards or {} end
+    RVFUI.HUD.hideGameMoodles = function() moodles = "hidden" end
+    RVFUI.HUD.giveBackCustomMoodles = function() end
+    RVFUI.HUD.giveBackGameMoodles = function() moodles = "shown" end
+
+    local before = G.events.OnGameStart and #G.events.OnGameStart or 0
+    dofile(ROOT .. "RVFUI/Vitals.lua")
+    local Vitals = RVFUI.Vitals
+    local ring, hiddenRing, other = Base:new(0, 0, 64, 64), Base:new(0, 0, 64, 64), Base:new(0, 0, 9, 9)
+    ring.Type, hiddenRing.Type, other.Type = "MS_ThirstIndicator", "MS_HungerIndicator", "Other"
+    mhpHandle = Base:new(0, 0, 100, 240)
+    local all = { ring, hiddenRing, other, mhpHandle }
+    for _, el in ipairs(all) do
+        el.shown = el ~= hiddenRing
+        el.getTable = function(self) return self end
+        el.isVisible = function(self) return self.shown end
+        el.setVisible = function(self, v) self.shown = v end
+    end
+    UIManager = { getUI = function() return G.list(all) end }
+    local function shown() return tostring(ring.shown) .. " " .. tostring(hiddenRing.shown) .. " " .. tostring(other.shown) .. " " .. tostring(mhpHandle.shown) .. " " .. moodles end
+    local draw = G.events.OnPreUIDraw[#G.events.OnPreUIDraw]
+    G.events.OnGameStart[#G.events.OnGameStart]()
+    G.check(#G.events.OnGameStart > before, "the status block starts with the game")
+    draw()
+    G.same(tostring(Vitals.active()) .. " " .. shown(), "false true false true true shown", "it is off until chosen, and touches nothing")
+    Vitals.settings.on = true
+    draw()
+    G.same(shown(), "false false true false hidden", "switched on, Mini Health, the rings and the moodles step aside")
+    G.same(RVFUI.HUD.readMoodles(man, 0)[1], nil, "our moodle column has nothing to draw")
+
+    cards = { { name = "THIRST", level = 2, title = "Thirsty", lines = { "Thirsty", "Drink" }, good = false },
+        { name = "ENDURANCE", level = 1, title = "High Exertion", lines = {}, good = false },
+        { name = "INJURED", level = 3, title = "Injured", lines = {}, good = false },
+        { name = "FOOD_EATEN", level = 1, title = "Fed", lines = {}, good = true },
+        { name = "BLEEDING", level = 1, title = "Bleeding", lines = {}, good = false, urgent = true } }
+    local function rows()
+        local out = {}
+        for _, row in ipairs(Vitals.rows(man, clock)) do out[#out + 1] = row.title .. (row.trend and " " .. row.trend or "") end
+        return table.concat(out, ", ")
+    end
+    G.same(rows(), "Fed, High Exertion, Thirsty, Bleeding", "the worst sits at the bottom, bleeding below all, and wounds are on the body instead")
+    G.same(Vitals.share(man, cards[1]) .. " " .. Vitals.share(man, cards[2]) .. " " .. Vitals.share(man, cards[5]), "0.4 0.25 0.25", "bars show how bad it is, from the game's own numbers where it has them")
+    clock, stats.thirst, stats.endurance = clock + 30000, 0.43, 0.85
+    G.same(rows(), "Fed, High Exertion down, Thirsty up, Bleeding", "an arrow says which way each one goes")
+    clock = clock + 61000
+    rows()
+    clock = clock + 61000
+    G.same(rows(), "Fed, High Exertion, Thirsty, Bleeding", "and goes away when nothing changed for a minute")
+    Vitals.settings.mild = "hide"
+    G.same(rows(), "Thirsty, Bleeding", "mild ones can be hidden, bleeding never")
+    Vitals.settings.mild = "show"
+
+    local panel = Vitals.panel
+    clock = clock + 2000
+    panel:prerender()
+    G.same(panel.looks[3] and panel.looks[3].text, "bleeding", "the wound colours its part of the body")
+    G.same(panel.y + panel.height, 1440 - math.floor(28), "it stands at the bottom left")
+    G.drawn = ""
+    panel:render()
+    G.same(tostring(RVFUI.stopped["status block"]) .. " " .. tostring(G.drawn:find("Thirsty", 1, true) ~= nil), "nil true", "and draws without an error")
+    local wide = panel.width
+    cards = {}
+    clock = clock + 2000
+    panel:prerender()
+    G.check(panel.width < wide / 2, "with no problem only the body and the health bar are left")
+
+    local opened, realOpen = nil, RVFUI.openTab
+    RVFUI.openTab = function(id, how) opened = id .. " " .. how.page end
+    panel:onMouseDown(60, 150)
+    panel:onMouseUp(60, 150)
+    G.same(opened, "health wounds", "a click opens Health on Wounds")
+    RVFUI.openTab = realOpen
+    local kept = Vitals.decode(Vitals.encode(Vitals.settings))
+    G.same(tostring(kept.on) .. " " .. kept.mild .. " " .. kept.x .. " " .. kept.y, "true show -1 -1", "its settings are saved")
+    local column = RVFUI.options.hudMoodles
+    RVFUI.options.hudMoodles = false
+    Vitals.settings.on = false
+    draw()
+    RVFUI.options.hudMoodles = column
+    G.same(shown(), "true false true true shown", "switched off, all of them come back, except what was already hidden")
+
+    mhpHandle = nil
+    RVFUI.HUD.readMoodles, RVFUI.HUD.hideGameMoodles, RVFUI.HUD.giveBackCustomMoodles, RVFUI.HUD.giveBackGameMoodles = realMoodles, realHide, realCustom, realGame
+    getSpecificPlayer, UIManager, CharacterStat, getCore, getTimestampMs = saved[1], saved[2], saved[3], saved[4], saved[5]
 end
 
 G.finish()

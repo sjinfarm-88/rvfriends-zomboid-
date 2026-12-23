@@ -1,3 +1,11 @@
+2026.12.23.32  RVF UI 1.13.0: two new looks to try, a Wounds page and one block for body and needs
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Both are off until you choose them, and nothing changes until then
+  - Wounds page: the "RVF layout" button at the top right of Health, Wounds. A real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do all of them one after another. Things can be dragged onto the body, and broken bones show the bone. "Plain layout" goes back
+  - One block for body and needs: HUD settings, page "Body and needs", "Show it". Your body with its wounds and your health at the bottom left, and a named bar for each need that is a problem, with an arrow for better or worse. The outline body, the status rings and the moodles step aside while it is on
+  - Stitching now shows as a later step while there is glass in a deep wound, and wounds say how long they still need to heal once that has been measured
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list

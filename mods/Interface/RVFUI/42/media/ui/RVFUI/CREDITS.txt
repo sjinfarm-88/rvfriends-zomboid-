@@ -1,0 +1,4 @@
+Body pictures (rvf_fig_*.png)
+Skeleton: BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution 4.0 International
+  https://creativecommons.org/licenses/by/4.0/ - reshaped to fit the bodies, rendered and cut into parts
+Bodies: MakeHuman base mesh and targets, CC0, https://www.makehumancommunity.org

@@ -45,7 +45,7 @@ What you see on the screen and how you reach it.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF UI](mods/Interface/RVFUI) | 1.12.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF UI](mods/Interface/RVFUI) | 1.13.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
 | [RVF Radial](mods/Interface/RVFRadial) | 2.0.0 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 
