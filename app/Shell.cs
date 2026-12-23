@@ -65,7 +65,11 @@ sealed class Shell : Window
         ApplyZoom();
         PreviewKeyDown += OnKey;
         Closing += OnClosing;
-        ContentRendered += (_, _) => { ShowInFront(); FocusFirst((DependencyObject)view.Content, Page); };
+        ContentRendered += (_, _) =>
+        {
+            ShowInFront();
+            if (view.Content is DependencyObject words) FocusFirst(words, Page);
+        };
         SystemEvents.UserPreferenceChanged += OnWindowsLookChanged;
         Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnWindowsLookChanged;
     }
