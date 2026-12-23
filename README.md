@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -64,6 +64,7 @@ Guns, recoil and aiming.
 
 | Mod | Version | What it does |
 |---|---|---|
+| [RVF Aim](mods/Weapons/RVFAim) | 0.1.0 | Our own aiming down the sights and recoil (first version, in testing, on no list yet) |
 | [RVF Marz](mods/Weapons/RVFMarz) | 1.6.2 | Brings every other mod's guns up to the Guns of Marz standard |
 | [RVF Steady Recoil](mods/Weapons/RVFRecoil) | 1.2.2 | Recoil that stays steady when the game runs slowly |
 | [RVF True Ballistics Freeze Fix](mods/Weapons/RVFTBFreezeFix) | 1.0.1 | Stops the freeze True Ballistics can hit while aiming |
