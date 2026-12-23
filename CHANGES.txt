@@ -1,3 +1,7 @@
+2026.12.23.20  RVF Log Fixes 1.3.2: the minimaps know the town names again
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: Yet Another PZ Lib dropped what other mods read from the map's label file, so RVF UI's minimap, and the PZ3D Minimap with its place names on, could not name the town you are in. The big world map was not affected
+
 2026.12.23.19  RVF Log Fixes 1.3.1: roof generators while a world loads
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: a Mobile Living roof generator that was running when you saved could hit an error each tick while its vehicle was still loading
