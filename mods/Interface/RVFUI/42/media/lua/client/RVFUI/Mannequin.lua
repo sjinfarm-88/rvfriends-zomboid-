@@ -22,7 +22,7 @@ function Mannequin.place(female, x, y, w, h)
     local scale = math.min(w / Mannequin.W, h / Mannequin.H)
     local fw, fh = Mannequin.W * scale, Mannequin.H * scale
     return { x = x + (w - fw) / 2, y = y + (h - fh) / 2, w = fw, h = fh, scale = scale, map = UI.MannequinMap[key],
-        art = ART .. key .. (fh < SMALL_BELOW and "s" or ""), big = ART .. key }
+        art = ART .. key .. (fh < SMALL_BELOW and "s" or ""), big = ART .. key, small = fh < SMALL_BELOW }
 end
 
 local function fromLine(p, x, y)
@@ -67,6 +67,8 @@ function Mannequin.draw(ui, f, looks, lit, tint)
         end
         if lit == i then piece(ui, f, f.art .. "_" .. i, i, WHITE, 0.25) end
     end
+    local rim = f.small and Theme.texture(f.art .. "_rim.png")
+    if rim then ui:drawTextureScaled(rim, f.x, f.y, f.w, f.h, 0.55, 0.88, 0.88, 0.85) end
 end
 
 function Mannequin.shade(ui, f, a)
