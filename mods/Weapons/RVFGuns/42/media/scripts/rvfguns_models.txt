@@ -6540,4 +6540,292 @@ module Base
         }
     }
 
+    model RVF_M870P_A0
+    {
+        mesh = weapons/rvfguns/RVF_M870P_0,
+        texture = weapons/rvfguns/RVF_M870P_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
+    model RVF_M870P_A1
+    {
+        mesh = weapons/rvfguns/RVF_M870P_1,
+        texture = weapons/rvfguns/RVF_M870P_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
+    model RVF_M870P_B0
+    {
+        mesh = weapons/rvfguns/RVF_M870P_0,
+        texture = weapons/rvfguns/RVF_M870P_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
+    model RVF_M870P_B1
+    {
+        mesh = weapons/rvfguns/RVF_M870P_1,
+        texture = weapons/rvfguns/RVF_M870P_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
+    model RVF_M870P_C0
+    {
+        mesh = weapons/rvfguns/RVF_M870P_0,
+        texture = weapons/rvfguns/RVF_M870P_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
+    model RVF_M870P_C1
+    {
+        mesh = weapons/rvfguns/RVF_M870P_1,
+        texture = weapons/rvfguns/RVF_M870P_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.1863 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.3761 0.03898,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3924 0.0267,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.165 -0.0335,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3195 0.0267,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.067 0.0377,
+            rotate = 180 0.0 180,
+            scale = 0.74,
+        }
+    }
+
 }
