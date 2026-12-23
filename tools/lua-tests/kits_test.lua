@@ -51,9 +51,10 @@ local function outfit(script, bags, capacity)
     return function(id) return rv:getPartById(id).item and rv:getPartById(id).item.inside end, rv
 end
 
-local bounder = outfit("Base.86bounder", { TruckBed = "Base.BigTrunk2" })
+local bounder, motorhome = outfit("Base.86bounder", { TruckBed = "Base.BigTrunk2" })
+G.loot(motorhome)
 local storage = bounder("TruckBed")
-G.same(#storage.items, 20, "Nomad: the Bounder's storage gets the 20 things of the kit")
+G.same(#storage.items, 20, "Nomad: the Bounder's storage gets the 20 things of the kit, and the game's loot leaves them there")
 G.same(G.logged("nomad: kit: 20 of 20 items in the Base.86bounder"), 1, "Nomad: the log counts them")
 G.same(find(storage, "Base.JerryCan").fluid.litres, 20, "Nomad: the jerry can in the RV is full of petrol")
 G.same(#storage.sent, 0, "Nomad: single player sends no item")

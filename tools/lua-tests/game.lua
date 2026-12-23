@@ -156,6 +156,7 @@ function G.container()
         return item
     end
     function c:getItems() return G.list(self.items) end
+    function c:setExplored(explored) self.explored = explored end
     function c:Remove(item)
         for i, one in ipairs(self.items) do
             if one == item then table.remove(self.items, i) return end
@@ -169,6 +170,14 @@ function G.container()
         return table.concat(out, " ")
     end
     return c
+end
+
+-- What the game does to a new vehicle that has a loot table, once it stands: all containers not searched yet are emptied
+function G.loot(vehicle)
+    for _, part in ipairs(vehicle.parts) do
+        local container = part:getItemContainer()
+        if container and not container.explored then container.items = { G.item("Base.GroceryBag1") } end
+    end
 end
 
 G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true,

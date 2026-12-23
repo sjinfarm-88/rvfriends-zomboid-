@@ -332,7 +332,8 @@ function R.repair(v, spec)
     v:transmitBlood()
 end
 
--- Puts an item into the first of these parts' containers that has room for it, the last one if none has
+-- Puts an item into the first of these parts' containers that has room for it, the last one if none has. The game empties
+-- a new vehicle's containers for its loot unless they count as searched.
 function R.stow(v, partIds, fullType)
     local container, item = nil, nil
     for _, id in ipairs(partIds) do
@@ -340,6 +341,7 @@ function R.stow(v, partIds, fullType)
         local c = part and part:getItemContainer()
         if c then
             if item then container:Remove(item) end
+            c:setExplored(true)
             container, item = c, c:AddItem(fullType)
             if not item or c:getContentsWeight() <= c:getCapacity() then break end
         end
