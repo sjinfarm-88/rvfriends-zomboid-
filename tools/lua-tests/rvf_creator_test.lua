@@ -1192,7 +1192,7 @@ G.same(pieces[3].tint.r, 0.3, "each eye keeps its own colour")
 G.same(FK.pieces({ face = 2, brows = 0 }, true, { tone = 4, own = true })[1].texture, 49, "our own bodies get the face in their skin colour")
 do
     local before, visual = RVFBodyModel, { getSkinTextureIndex = function() return 2 end }
-    RVFBodyModel = { toneColour = function(id) if id == "DarkElfAsh" then return 0.62, 0.58, 0.64 end end }
+    RVFBodyModel = { toneColour = function(id) if id == "DarkElfAsh" then return 158, 149, 162 end end }
     local base = FK.pieces({ face = 2, brows = 0, age = 1 }, true, FK.skin(visual, true, "DarkElfAsh"))
     G.check(base[1].texture == 81 and math.abs(base[1].tint.r - 0.639) < 0.01, "an elven tone colours the face picture that is near white")
     G.check(base[2].tint.b > base[2].tint.r * 0.8, "and its age lines")

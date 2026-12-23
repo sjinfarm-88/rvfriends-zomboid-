@@ -150,7 +150,7 @@ function FK.skin(humanVisual, ownSkin, elvenTone)
     local toneColour = RVFBodyModel and RVFBodyModel.toneColour
     if skin.own and elvenTone and toneColour then
         local r, g, b = toneColour(elvenTone)
-        if r then skin.colour = { r = r, g = g, b = b } end
+        if r then skin.colour = { r = r / 255, g = g / 255, b = b / 255 } end
     end
     return skin
 end
