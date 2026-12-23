@@ -1,5 +1,6 @@
 if isClient() then return end
 require "RVFRoadPhysics/Damage"
+require "RVFRoadPhysics/Guards"
 require "RVFRoadPhysics/RVFCrash"
 
 -- The driver's machine moves the car and notices the hit; what it breaks and whom it hurts is decided here.
@@ -90,7 +91,7 @@ function Crashes.report(vehicle, r, seats)
 end
 
 function Crashes.apply(vehicle, r)
-    local parts, seats = R.Damage.of(r)
+    local parts, seats = R.Damage.of(r, R.guard(vehicle, R.Damage.guardedEnd(r)))
     local report = Crashes.report(vehicle, r, seats)
     for _, listener in ipairs(RVFCrash.listeners) do
         local ok, problem = pcall(listener, vehicle, report)

@@ -77,7 +77,7 @@
         {
           "id": "RVFRoadPhysics",
           "name": "RVF Road Physics",
-          "version": "0.2.3",
+          "version": "0.2.4",
           "what": "Real driving by tire, ground and weather, and crashes that damage what was hit"
         },
         {

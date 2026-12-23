@@ -42,7 +42,7 @@ SandboxVars = { CarDamageOnImpact = 3, RVFRoadPhysics = { Driving = true, Crashe
 local cars = {}
 function getVehicleById(id) return cars[id] end
 
-for _, file in ipairs({ "shared/RVFRoadPhysics/Cars.lua", "shared/RVFRoadPhysics/Figures.lua", "shared/RVFRoadPhysics/Damage.lua", "shared/RVFRoadPhysics/RVFCrash.lua",
+for _, file in ipairs({ "shared/RVFRoadPhysics/Cars.lua", "shared/RVFRoadPhysics/Figures.lua", "shared/RVFRoadPhysics/Damage.lua", "shared/RVFRoadPhysics/Guards.lua", "shared/RVFRoadPhysics/RVFCrash.lua",
     "server/RVFRoadPhysics/Crashes.lua" }) do dofile(MOD .. file) end
 local R = RVFRoadPhysics
 
@@ -106,6 +106,36 @@ G.check(car.hurt[1].report and car.hurt[1].report.zone == "front" and RVFCrash.n
 G.check(math.abs(crash({ dvFront = -4, speed = 4 }).hurt[1].amount - 4) < 0.01, "a third of it below 6 m/s, as in the game")
 car = crash(nil, function(_, driver) driver.god = true end)
 G.same(car.parts.EngineDoor.condition, 100, "a driver in god mode keeps the car whole")
+
+-- Bolt-on guards of RVF Vehicles
+local function guarded(share, values, condition)
+    RVFVehicles = { fitted = function(vehicle, slot) return vehicle.fitted == slot and { guard = share } or nil end }
+    local slot = values and values.dvFront and values.dvFront > 0 and "RVFRear" or "RVFFront"
+    local it = crash(values, function(vehicle)
+        vehicle.fitted = slot
+        vehicle.parts[slot] = { condition = condition or 100, item = { name = slot }, getInventoryItem = vehicle.parts.Engine.getInventoryItem, getItemType = vehicle.parts.Engine.getItemType,
+            getCondition = vehicle.parts.Engine.getCondition, damage = vehicle.parts.Engine.damage }
+    end)
+    RVFVehicles = nil
+    return it, it.parts[slot].condition
+end
+local function lost(vehicle, part) return 100 - vehicle.parts[part].condition end
+local bump, wreck = { dvFront = -5.5, speed = 5.5 }, { dvFront = -13.4, speed = 13.4 }
+local bare = lost(crash(bump), "EngineDoor")
+local steel, steelLeft = guarded(0.5, bump)
+G.check(bare > 5 and lost(steel, "EngineDoor") < 0.7 * bare, "a steel bumper keeps much of a 12 mph bump off the hood: " .. lost(steel, "EngineDoor") .. " instead of " .. bare)
+G.check(steelLeft < 100 and steelLeft > 80, "and takes a dent itself: " .. steelLeft)
+G.check(lost(guarded(0.85, bump), "EngineDoor") > lost(steel, "EngineDoor"), "the factory guard keeps less off")
+G.same(lost(guarded(0.5, wreck), "Engine"), lost(crash(wreck), "Engine"), "at 30 mph into a wall it is folded flat and saves nothing")
+G.same(lost(guarded(0.5, bump, 0), "EngineDoor"), bare, "a broken one saves nothing either")
+G.same(lost(guarded(0.5, { dvFront = 0, dvLeft = -8, atFront = 0.1, atLeft = 1 }), "DoorFrontLeft"), lost(crash({ dvFront = 0, dvLeft = -8, atFront = 0.1, atLeft = 1 }), "DoorFrontLeft"), "nor does it help the doors")
+local behind = { dvFront = 5.5, speed = 5.5 }
+G.check(lost(guarded(0.65, behind), "TrunkDoor") < lost(crash(behind), "TrunkDoor"), "the tube bumper does the same at the back")
+RVFVehicles = { fitted = function(_, slot) return slot == "RVFFront" and { guard = 0.6 } or nil end }
+local truck = newCar(7, "Base.PickUpTruck")
+truck.parts.RVFFront = truck.parts.Engine
+G.check(R.guardFront(truck) == 0.6 and R.guardRear(truck) == 1, "Java asks for the share of a zombie's damage by end")
+RVFVehicles = nil
 
 -- What other mods get
 local seen

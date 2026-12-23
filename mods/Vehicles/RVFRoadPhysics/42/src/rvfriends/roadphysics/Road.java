@@ -5,7 +5,9 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import org.joml.Vector3f;
 import zombie.GameTime;
+import zombie.characters.IsoGameCharacter;
 import zombie.characters.IsoPlayer;
 import zombie.iso.IsoWorld;
 import zombie.network.GameClient;
@@ -115,6 +117,15 @@ public final class Road {
     /** Whether we report the crashes of this vehicle, so that the game shouldn't. */
     public static boolean reports(BaseVehicle vehicle) {
         return !stopped && crashes && !GameServer.server && WATCHED.containsKey(vehicle) && Lua.listens();
+    }
+
+    /** Zombies, people and animals are light hits, so a bolt-on guard takes its share of every one of them. */
+    public static int pastGuard(BaseVehicle vehicle, IsoGameCharacter hit, int damage) {
+        if (stopped || !crashes || damage <= 1) return damage;
+        Vector3f ahead = vehicle.getForwardVector(new Vector3f());
+        boolean front = (hit.getX() - vehicle.getX()) * ahead.x + (hit.getY() - vehicle.getY()) * ahead.z > 0f;
+        Object share = Lua.ask(front ? "guardFront" : "guardRear", vehicle);
+        return share instanceof Double through ? Math.max(1, (int) Math.round(damage * through)) : damage;
     }
 
     /** @return whether the car is on its way back to its wheels */

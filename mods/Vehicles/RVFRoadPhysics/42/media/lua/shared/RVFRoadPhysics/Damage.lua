@@ -9,6 +9,8 @@ local BUMPERS_TAKE = 2.2
 local CRUSH_PER_SPEED = 0.045
 local NARROW = 1.3
 local CORNER = 0.4
+-- A guard stands this far in front of the metal, in metres: up to the first it does all it can, past the second it is folded flat
+local GUARD_HOLDS, GUARD_FOLDS = 0.10, 0.40
 
 local function ramp(x, from, to)
     return math.max(0, math.min(1, (x - from) / (to - from)))
@@ -133,15 +135,21 @@ local function underneath(put, c)
     return {}
 end
 
+local function pastGuard(share, c)
+    return share + (1 - share) * ramp(c, GUARD_HOLDS, GUARD_FOLDS)
+end
+
+--- @param guard share of a light hit that a bolt-on guard on that end lets through, and guardPart the part that takes the rest; both may be nil
 --- @return share of its condition each part loses, by part id, and how far the body is pushed into each seat, by seat number
-function D.of(report)
+function D.of(report, guard, guardPart)
     local parts = {}
     local zone = D.zone(report)
     local face, along = D.face(report)
     local corner = (face == "front" or face == "rear") and math.abs(along) > CORNER
     local c = crush(report, zone ~= "underbody" and face or nil, corner)
+    local through = guard and pastGuard(guard, c) or 1
     local function put(id, share)
-        local loss = math.min(1, share) * soften(c)
+        local loss = math.min(1, share) * soften(c) * through
         if loss > 0.02 then parts[id] = math.max(parts[id] or 0, loss) end
     end
     local wide = report.hit ~= "tree" and not corner
@@ -152,5 +160,11 @@ function D.of(report)
     elseif face == "front" then seats = front(put, c, along, wide)
     elseif face == "rear" then seats = rear(put, c, along, wide)
     else seats = side(put, c, along, face == "left" and "Left" or "Right") end
+    if guardPart and c > 0 then parts[guardPart] = ramp(c, 0, 0.6) * soften(c) end
     return parts, seats, c
+end
+
+function D.guardedEnd(report)
+    local zone = D.zone(report)
+    return zone:find("^front") and "front" or zone:find("^rear") and "rear" or nil
 end

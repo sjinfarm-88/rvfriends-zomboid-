@@ -18,6 +18,8 @@ Cars that nobody drives, and trailers, stay with the game. "Driving help" in the
 
 The driver's machine notices a hit from the car's own motion: where it landed, how much speed it took, and what was hit. The server decides what breaks (`shared/RVFRoadPhysics/Damage.lua`). Parts lose about half of what crash tests say, so a tree at 30 mph dents the truck instead of ending the trip. The game's sandbox option "Damage on impact" still scales it.
 
+Bolt-on guards and bumpers of RVF Vehicles keep part of a light hit off the truck, up to half with the steel winch bumper. They help fully up to about 10 mph lost and not at all from about 25 mph, they get dented themselves, and a broken one does nothing. Zombies, people and animals always count as light hits.
+
 ## Putting a rolled car back on its wheels
 
 A car that lies on its side or roof offers three ways in the vehicle wheel and the right-click menu. What is missing is written there.
