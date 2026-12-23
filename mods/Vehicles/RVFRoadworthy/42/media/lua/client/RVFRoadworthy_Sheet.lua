@@ -37,7 +37,8 @@ local ART = {
     bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 },
         chassis = { 214, 526 }, dryer = { 560, 496 } },
     coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 },
-        chassis = { 250, 526 }, dryer = { 570, 484 }, roof = { 735, 132 } },
+        chassis = { 250, 526 }, dryer = { 570, 484 }, roof = { 735, 132 }, slides = { 558, 154 }, waste = { 666, 494 }, freshTank = { 818, 494 },
+        units = { 895, 125 }, batteries = { 400, 494 } },
     armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
@@ -60,11 +61,17 @@ local PICTURES = {
     chassis = { "grease", { "Grease", 442, 34, RED }, { "Fitting2", 442, 196, AMBER } },
     dryer = { "dryer", { "Base", 442, 58, INK }, { "Cartridge", 442, 200, AMBER } },
     roof = { "roof", { "Vent", 442, 24, INK }, { "Bead", 442, 200, AMBER } },
+    slideSeals = { "slides", { "Wall", 442, 20, INK }, { "Seal", 442, 114, AMBER } },
+    waste = { "waste", { "Tank", 442, 48, INK }, { "Handle", 442, 130, AMBER } },
+    freshTank = { "water", { "Bleach", 442, 32, AMBER }, { "Fresh", 442, 108, INK } },
+    airFilters = { "filter", { "Filter", 442, 116, AMBER }, { "Grille", 442, 184, INK } },
+    houseBatteries = { "battery", { "Clamp", 442, 18, AMBER }, { "Level", 442, 158, INK } },
     cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
 
-local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", legs = "_legs", roof = "_roof" }
+local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
+    freshTank = "_freshTank", units = "_units", batteries = "_batteries" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)

@@ -328,6 +328,64 @@ G.check(R.Jobs.untaught(driver, "linings", "camper"), "electric trailer brakes a
 driver.level, read = 8, {}
 G.check(not R.Jobs.untaught(driver, "linings", "semi"), "and level 8 knows it by heart")
 
+Fluid = { Bleach = "Bleach" }
+local function bottle(litres)
+    local self = { amount = litres, syncItemFields = function() end }
+    function self:getFluidContainer() return self end
+    function self:contains(fluid) return fluid == "Bleach" and self.amount > 0 end
+    function self:getAmount() return self.amount end
+    function self:adjustAmount(to) self.amount = to end
+    return self
+end
+
+driver.level = 0
+local coach = vehicle("TRV_TourCoach", 90)
+local shell = { modData = { water = 300 }, getModData = function(self) return self.modData end, getItemContainer = function() end }
+function coach:getPartById(id) return id == "TRV_Shell" and shell or nil end
+local rooms = State.of(coach)
+G.check(rooms.waste > 0 and rooms.waste < R.WASTE_TANK, "a found coach has something in its waste tank")
+for id in pairs(rooms.done) do rooms.done[id].at = clock.hours end
+rooms.waste, rooms.at = 0, clock.hours
+G.vehicles = { coach, box }
+G.fire("EveryOneMinute")
+shell.modData.water = 120
+G.fire("EveryOneMinute")
+G.same(rooms.waste, 180, "what leaves the fresh water tank of a parked coach ends up in the waste tank")
+shell.modData.water = 400
+G.fire("EveryOneMinute")
+G.same(rooms.waste, 180, "filling up adds nothing")
+local house = R.house(coach)
+G.same(house.climateDraw .. " " .. house.chargeRate .. " " .. tostring(house.tainted) .. " " .. tostring(house.wasteFull), "1 1 false false", "a cared for coach has nothing wrong")
+G.same(State.word(State.used(rooms, "waste", clock.hours)), nil, "less than half a tank is no work yet")
+shell.modData.water = 280
+G.fire("EveryOneMinute")
+G.same(State.word(State.used(rooms, "waste", clock.hours)), "due", "from three quarters it should be emptied")
+shell.modData.water = 100
+G.fire("EveryOneMinute")
+G.check(rooms.waste == R.WASTE_TANK and R.house(coach).wasteFull, "and it cannot take more than it holds")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, coach, "waste"):complete()
+G.check(rooms.waste == 0 and not R.house(coach).wasteFull, "emptied, the drains work again")
+for _, id in ipairs({ "airFilters", "houseBatteries", "freshTank" }) do rooms.done[id].at = clock.hours - 24 * 400 end
+house = R.house(coach)
+G.same(house.climateDraw .. " " .. house.chargeRate .. " " .. tostring(house.tainted), "1.15 0.7 true", "neglect costs power, charge and clean water")
+
+local bottles = { bottle(0.3), bottle(0.3) }
+function driver.inventory:getAllTypeRecurse(type) return G.list(type == "Base.Bleach" and bottles or {}) end
+function driver.inventory:getItemCountRecurse() return 1 end
+G.same(#R.Jobs.missing(driver, "freshTank", "coach"), 0, "two bottles of bleach make up one amount")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, coach, "freshTank"):complete()
+G.check(bottles[1].amount == 0 and math.abs(bottles[2].amount - 0.2) < 0.001, "the first is emptied, then the second is used")
+G.same(R.Jobs.missing(driver, "freshTank", "coach")[1], "Base.Bleach", "what is left is not enough for a second time")
+G.same(R.house(coach).tainted, true, "nobody drinks the bleach")
+clock.hours = clock.hours + 5
+G.same(R.house(coach).tainted, false, "after four hours the water is clean")
+rooms.done.slideSeals.at = clock.hours - 24 * 400
+G.same(State.roofLeaks(rooms, clock.hours), true, "dry slide seals let the rain in as well")
+rooms.done.slideSeals, rooms.v = nil, 1
+State.of(coach)
+G.same(rooms.done.slideSeals.at, clock.hours, "work added by an update counts from that day")
+G.same(R.house(box), nil, "a trailer has no rooms")
+
 G.server = true
 G.sent = {}
 function sendServerCommand(player, module, command, args) G.sent[#G.sent + 1] = { player, module, command, args } end

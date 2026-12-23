@@ -89,6 +89,7 @@ function ISUIElement:drawTextZoomed(text, x, y, zoom)
     drawn(x, y, #text * 18 * zoom, 40 * zoom)
 end
 
+Fluid = { Bleach = 1 }
 local carries, level, sits = {}, 3, nil
 local player = { x = 0 }
 function player:getPlayerNum() return 0 end
@@ -103,6 +104,7 @@ function player:getInventory()
     return {
         getItemCountRecurse = function(_, type) return carries[type] or 0 end,
         getUsesTypeRecurse = function(_, type) return carries[type] or 0 end,
+        getAllTypeRecurse = function() return G.list({}) end,
     }
 end
 
@@ -307,7 +309,7 @@ said = {}
 draw()
 G.check(said["Resealed the roof"] and said["1 hose"] and said["7/03/93"] and not said["New air hose"], "the newest lines show first")
 G.check(said["Trevor, Dee, Ann"], "with who did it")
-binder:onMouseWheel(-1)
+for _ = 1, 9 do binder:onMouseWheel(-1) end
 draw()
 G.check(said["New air hose"], "older ones by scrolling")
 
@@ -323,7 +325,7 @@ for _, tab in ipairs({ 1, 2, 3 }) do
 end
 local count = 0
 for _ in pairs(seen) do count = count + 1 end
-G.same(count, 16, "every page of the three manuals can be turned to")
+G.same(count, 21, "every page of the three manuals can be turned to")
 read = {}
 draw()
 G.check(said["RV and Coach House manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")

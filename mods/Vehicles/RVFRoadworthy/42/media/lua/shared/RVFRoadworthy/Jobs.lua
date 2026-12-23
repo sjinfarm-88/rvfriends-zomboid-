@@ -37,10 +37,28 @@ function Jobs.needs(id, kind)
     for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
     local fill = service.fill and service.fill[R.KINDS[kind].brakes]
     if fill then list[#list + 1] = { type = fill[1], count = fill[2], usedUp = true, partly = true } end
+    local fluid = service.fluid
+    if fluid then list[#list + 1] = { type = fluid[1], count = 1, usedUp = true, fluid = Fluid[fluid[2]], litres = fluid[3] } end
     return list
 end
 
+local function pour(bag, need, wanted)
+    local items, left = bag:getAllTypeRecurse(need.type), wanted
+    for i = 0, items:size() - 1 do
+        local container = items:get(i):getFluidContainer()
+        local here = container and container:contains(need.fluid) and container:getAmount() or 0
+        local taken = math.min(here, left)
+        if taken > 0 and need.pouring then
+            container:adjustAmount(here - taken)
+            items:get(i):syncItemFields()
+        end
+        left = left - taken
+    end
+    return left <= 0.001
+end
+
 local function has(bag, need)
+    if need.fluid then return pour(bag, need, need.litres) end
     if need.partly then return bag:getUsesTypeRecurse(need.type) >= need.count end
     return bag:getItemCountRecurse(need.type) >= need.count
 end
@@ -90,9 +108,13 @@ function Jobs.useItems(character, id, kind)
     local bag, thrifty = character:getInventory(), care(character) >= R.CAREFUL.thrifty
     local used = {}
     for _, need in ipairs(Jobs.needs(id, kind)) do
-        if need.usedUp then used[#used + 1] = { need.type, need.partly and 0 or need.count } end
+        if need.usedUp then used[#used + 1] = { need.type, (need.partly or need.fluid) and 0 or need.count } end
         local count = need.partly and thrifty and math.ceil(need.count / 2) or need.count
-        for _ = 1, need.usedUp and count or 0 do
+        if need.fluid then
+            need.pouring = true
+            pour(bag, need, need.litres)
+        end
+        for _ = 1, need.usedUp and not need.fluid and count or 0 do
             local item = bag:getFirstTypeRecurse(need.type)
             if item and need.partly then
                 item:UseAndSync()

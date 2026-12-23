@@ -138,6 +138,13 @@ local function stepAir(vehicle, state, running, minutes)
     if Air.valve(state) then print("[RVFRoadworthy] low air set the parking brake of " .. vehicle:getScript():getName()) end
 end
 
+local COACH_SHELL = "TRV_Shell"
+
+local function freshWater(vehicle)
+    local shell = vehicle:getPartById(COACH_SHELL)
+    return shell and tonumber(shell:getModData().water)
+end
+
 -- Brings one vehicle up to now, however long ago it was last touched
 function Server.step(vehicle)
     local state = State.of(vehicle)
@@ -156,6 +163,8 @@ function Server.step(vehicle)
         end
         State.readCodes(state, running, now)
     end
+    local litres = state.waste and freshWater(vehicle)
+    if litres then State.water(state, litres) end
     driven(vehicle, state, now)
     wearSuspension(vehicle, state)
     soak(vehicle, state, minutes, now)
@@ -241,6 +250,19 @@ function Server.tick()
     R.Jobs.finishShared()
 end
 
+-- Water also runs in a parked coach, which nothing else here looks at
+local function lookAtHouses()
+    local vehicles = getCell():getVehicles():iterator()
+    while vehicles:hasNext() do
+        local vehicle = vehicles:next()
+        local kind = R.kindOf(vehicle)
+        if kind and R.SERVICES.waste.on[kind] then
+            local state = Server.step(vehicle)
+            show(vehicle, state)
+        end
+    end
+end
+
 function Server.changed(vehicle)
     local state = Server.step(vehicle)
     if state then show(vehicle, state, true) end
@@ -287,5 +309,6 @@ function Server.command(module, command, player, args)
 end
 
 Events.OnTick.Add(Server.tick)
+Events.EveryOneMinute.Add(lookAtHouses)
 Events.OnClientCommand.Add(Server.command)
 print("[RVFRoadworthy] " .. R.VERSION .. " server side ready")

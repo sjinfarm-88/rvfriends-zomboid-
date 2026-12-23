@@ -53,7 +53,9 @@ function Menu.start(player, vehicle, id)
     local snap = R.Client.of(vehicle)
     if not snap or why(player, id, snap.kind) then return end
     ISTimedActionQueue.clear(player)
-    ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
+    if not (TRVEngine_isInsideCabin and TRVEngine_isInsideCabin(player, vehicle)) then
+        ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
+    end
     ISTimedActionQueue.add(RVFRoadworthyJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
 end
 
@@ -76,7 +78,8 @@ function Menu.jobs(vehicle, player, place)
     return list
 end
 
-local PLACES = { steerbay = "tanks", roof = "roof" }
+local PLACES = { steerbay = "tanks", roof = "roof", waste = "waste", waterinlet = "freshTank", roofunit = "units", batteries = "batteries",
+    slides = "slides" }
 
 -- For the coach: the work that belongs to one of its doors, wheels or bays
 function R.placeActions(vehicle, place, player)

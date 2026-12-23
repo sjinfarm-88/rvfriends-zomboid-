@@ -61,6 +61,7 @@ local function note(snap, id)
     local service = R.SERVICES[id]
     if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
     if service.offered or service.faulty then return text("Note_" .. id) end
+    if service.share then return text("Note_" .. id, tostring(math.floor((snap.waste or 0) / R.WASTE_TANK * 100 + 0.5))) end
     local plan = service.on[snap.kind]
     if plan.life then return text("Worn", tostring(math.floor(snap.used[id] * 100 + 0.5))) end
     local since = snap.since[id] or { miles = 0, days = 0 }
@@ -163,8 +164,9 @@ end
 function Rig.practice(entry, player)
     local service, lines = R.SERVICES[entry.id], {}
     local plan = service.on[entry.snap.kind]
-    if plan and not plan.life and Jobs.lasts(player) then lines[1] = text("Lasts", tostring(math.floor((Jobs.lasts(player) - 1) * 100 + 0.5))) end
-    if service.fill and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.thrifty then lines[#lines + 1] = text("Thrifty") end
+    if plan and not plan.life and not service.share and Jobs.lasts(player) then lines[1] = text("Lasts", tostring(math.floor((Jobs.lasts(player) - 1) * 100 + 0.5))) end
+    local fill = service.fill and service.fill[R.KINDS[entry.snap.kind].brakes]
+    if fill and fill[2] > 1 and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.thrifty then lines[#lines + 1] = text("Thrifty") end
     return #lines > 0 and table.concat(lines, " ") or nil
 end
 
@@ -197,7 +199,7 @@ function Rig.due(vehicle, snap)
         used = service.faulty and 100 or service.offered and -1 or used
         if used >= 1 then
             when, good = text("Now"), false
-        elseif plan and plan.life then
+        elseif plan and (plan.life or service.share) then
             when = used >= R.SOON and text("Soon")
         elseif plan then
             local since = snap.since[id] or { miles = 0, days = 0 }

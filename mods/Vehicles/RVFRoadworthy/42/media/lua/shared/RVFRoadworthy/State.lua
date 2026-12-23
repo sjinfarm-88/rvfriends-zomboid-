@@ -9,6 +9,7 @@ local State = {}
 R.State = State
 
 local HOURS_A_DAY = 24
+local VERSION = 2
 
 local function chance(share)
     return ZombRandFloat(0, 1) < share
@@ -28,7 +29,7 @@ end
 
 -- A vehicle's past, made up once when somebody first uses it: real mileage, and services that are partly late
 local function found(kind, now)
-    local state = { v = 1, kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
+    local state = { v = VERSION, kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
     state.engineHours = R.KINDS[kind].engine and state.miles / 35 or 0
     for id, service in pairs(R.SERVICES) do
         local plan = service.on[kind]
@@ -50,6 +51,7 @@ local function found(kind, now)
         state.water = ZombRandFloat(0, 0.6)
         if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
+    if R.SERVICES.waste.on[kind] then state.waste = R.WASTE_TANK * ZombRandFloat(0, 0.8) end
     state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
     R.Log.found(state, now)
     return state
@@ -60,11 +62,22 @@ function State.splitHose(state)
     state[where] = between(R.HOSE_LEAK_PSI_A_MINUTE)
 end
 
+-- Work this vehicle did not know when it was first used counts from today
+local function catchUp(state, now)
+    for id, service in pairs(R.SERVICES) do
+        if service.on[state.kind] and not state.done[id] then
+            state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = now }
+        end
+    end
+    state.v = VERSION
+end
+
 function State.of(vehicle)
     local kind = R.kindOf(vehicle)
     if not kind then return nil end
     local data = vehicle:getModData()
     if not data.RVFRoadworthy then data.RVFRoadworthy = found(kind, State.now()) end
+    if data.RVFRoadworthy.v ~= VERSION then catchUp(data.RVFRoadworthy, State.now()) end
     return data.RVFRoadworthy
 end
 
@@ -76,6 +89,7 @@ function State.used(state, id, now)
     local plan = service.on[state.kind]
     if not plan then return nil end
     if plan.life then return state.lining or 0 end
+    if service.share then return service.share(state) end
     local done = state.done[id]
     if not done then return 0 end
     local used = 0
@@ -142,7 +156,25 @@ function State.dryWear(state)
 end
 
 function State.roofLeaks(state, now)
-    return State.late(state, "roof", now) > 0
+    return State.late(state, "roof", now) > 0 or State.late(state, "slideSeals", now) > 0
+end
+
+-- What leaves the fresh water tank ends up in the waste tank
+function State.water(state, litres)
+    if state.fresh and litres < state.fresh then state.waste = math.min(R.WASTE_TANK, (state.waste or 0) + state.fresh - litres) end
+    state.fresh = litres
+end
+
+-- What the upkeep of a coach's rooms means for its power and water; nil for anything without such rooms
+function State.house(state, now)
+    if not R.SERVICES.waste.on[state.kind] then return nil end
+    return {
+        climateDraw = 1 + R.DIRTY_FILTERS_DRAW * State.late(state, "airFilters", now),
+        chargeRate = 1 - R.DIRTY_TERMINALS_LOSE * State.late(state, "houseBatteries", now),
+        tainted = State.used(state, "freshTank", now) >= R.OVERDUE 
+            or state.bleached ~= nil and now - state.bleached < R.BLEACH_STANDS_HOURS,
+        wasteFull = (state.waste or 0) >= R.WASTE_TANK,
+    }
 end
 
 local CODES = {
@@ -202,12 +234,14 @@ local DONE = {
     airLines = function(state) state.leakFront, state.leakRear = nil, nil end,
     linings = function(state) state.lining = 0 end,
     hub = function(state) state.hotHub = nil end,
+    waste = function(state) state.waste = 0 end,
+    freshTank = function(state, now) state.bleached = now end,
     cage = function(state) state.caged = true end,
     uncage = function(state) state.caged = nil end,
 }
 
 function State.finish(state, id, now, lasts)
-    if DONE[id] then DONE[id](state) end
+    if DONE[id] then DONE[id](state, now) end
     if state.work then state.work[id] = nil end
     state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = now, lasts = lasts }
 end
@@ -230,6 +264,7 @@ function State.snapshot(state, now, running, brakes, trailer)
         codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
         caged = state.caged, hotHub = state.hotHub, roofLeaks = State.roofLeaks(state, now) or nil, coolant = state.heat and round(state.heat, 1),
     }
+    snap.house, snap.waste = State.house(state, now), state.waste and round(state.waste, 5)
     for _, id in ipairs(R.SERVICE_ORDER) do
         local used = State.used(state, id, now)
         snap.used[id] = used and round(used, 0.01)
@@ -255,8 +290,19 @@ end
 function State.key(snap)
     local parts = { snap.front or "", snap.rear or "", snap.trailer or "", tostring(snap.parked), round(snap.springs, 0.05),
         round(snap.pedal, 0.05), round(snap.towed, 0.05), #snap.codes, #snap.due, snap.purges or 0, tostring(snap.caged),
-        tostring(snap.hotHub),
+        tostring(snap.hotHub), snap.waste or "", snap.house and tostring(snap.house.tainted) or "",
         snap.coolant or "", math.floor(snap.miles) }
     for i, part in ipairs(parts) do parts[i] = tostring(part) end
     return table.concat(parts, "|")
+end
+
+-- For the coach, on the server and on clients. nil while there is nothing to say about the vehicle
+function R.house(vehicle)
+    if not isClient() then
+        local state = State.of(vehicle)
+        return state and State.house(state, State.now())
+    end
+    local snap, player = R.Client.of(vehicle), getSpecificPlayer(0)
+    if not snap and player then R.Client.ask(player, vehicle) end
+    return snap and snap.house
 end

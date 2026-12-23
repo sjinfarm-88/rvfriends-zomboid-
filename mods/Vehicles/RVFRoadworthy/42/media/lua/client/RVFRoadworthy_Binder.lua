@@ -28,7 +28,7 @@ local MANUALS = { "airBrakes", "trailers", "house" }
 local PAGES = {
     airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis" },
     trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs" },
-    house = { "roof" },
+    house = { "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries" },
 }
 local ELECTRIC = { brakeAdjust = "electricAdjust", linings = "electricLinings", bearings = "greaseBearings" }
 

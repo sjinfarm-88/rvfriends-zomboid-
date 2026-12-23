@@ -12,6 +12,7 @@ local GREAT_DANE = "trailer owner's manual, on the plan page"
 local SEMI = "1990s tractor service books, on the plan page"
 local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
 local DEXTER = "Dexter trailer axle schedule, on the plan page"
+local TIFFIN = "https://knowledge.tiffinmotorhomes.com"
 local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 
 R.SERVICES = {
@@ -157,6 +158,60 @@ R.SERVICES = {
         dry = true,
         skill = "Maintenance", xp = 10,
     },
+    slideSeals = {
+        name = "Wash the slide-out seals", icon = "Item_Sponge",
+        manual = "house",
+        on = { coach = { days = 180 } },
+        source = TIFFIN .. " (every 3 to 6 months)",
+        place = "slides",
+        hours = { 0.5, 1 },
+        tools = { "Sponge" },
+        fill = { spring = { "Base.Soap2", 2 } },
+        skill = "Maintenance", xp = 4,
+    },
+    waste = {
+        name = "Empty the waste tank", icon = "Item_RubberHose",
+        manual = "house",
+        on = { coach = {} },
+        share = function(state) return (state.waste or 0) / R.WASTE_TANK / 0.75 end,
+        source = TIFFIN .. " (from three quarters full); tank size: a 1999 bus conversion holds as much waste as fresh water",
+        place = "waste",
+        hours = { 0.25, 0.5 },
+        tools = { "RubberHose" },
+        skill = "Maintenance", xp = 1,
+    },
+    freshTank = {
+        name = "Disinfect the fresh water tank", icon = "Item_Bleach",
+        manual = "house",
+        on = { coach = { days = 90 } },
+        source = "1996 motorhome owner's manual, https://www.manualslib.com/manual/805410/Fleetwood-1996.html?page=122",
+        place = "freshTank",
+        hours = { 0.5, 1 },
+        tools = { "Funnel" },
+        fluid = { "Base.Bleach", "Bleach", 0.4 },
+        skill = "Maintenance", xp = 4,
+    },
+    airFilters = {
+        name = "Wash the air conditioning filters", icon = "Item_Soap",
+        manual = "house",
+        on = { coach = { days = 60 } },
+        source = "https://support.dometic.com, roof air conditioners (every 2 months when lived in)",
+        place = "units",
+        hours = { 0.2, 0.5 },
+        fill = { spring = { "Base.Soap2", 1 } },
+        skill = "Maintenance", xp = 2,
+    },
+    houseBatteries = {
+        name = "Clean and top up the house batteries", icon = "Item_CarBattery",
+        manual = "house",
+        on = { coach = { days = 30 } },
+        source = "https://www.trojanbattery.com/battery-maintenance (every month)",
+        place = "batteries",
+        hours = { 0.5, 1 },
+        tools = { "Wrench" },
+        fill = { spring = { "Base.BakingSoda", 1 } },
+        skill = "Electricity", xp = 3,
+    },
     cage = {
         name = "Wind back the spring brakes by hand", icon = "Item_Wrench",
         manual = "airBrakes",
@@ -182,7 +237,7 @@ R.SERVICES = {
 }
 
 R.SERVICE_ORDER = { "airLines", "hub", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
-    "roof", "cage", "uncage" }
+    "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "cage", "uncage" }
 
 -- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
 R.SOON = 0.9
@@ -205,6 +260,12 @@ R.MILES_BETWEEN_HOT_HUBS = { cared = 600000, dry = 12000, unserviced = 8000 }
 R.HOT_HUB_DRAG = 0.15
 R.DRY_CHASSIS_MILES_A_POINT = 500
 R.ROOF_SOAKS_HOURS = 12
+
+-- A coach's rooms. The filters' share is the Department of Energy's 5 to 15 %; what dirty terminals cost is our estimate
+R.WASTE_TANK = 400
+R.DIRTY_FILTERS_DRAW = 0.15
+R.DIRTY_TERMINALS_LOSE = 0.3
+R.BLEACH_STANDS_HOURS = 4
 
 R.FOUND_MILES = {
     semi = { 200000, 800000 }, truck = { 20000, 120000 }, bus = { 60000, 180000 }, coach = { 100000, 500000 },
