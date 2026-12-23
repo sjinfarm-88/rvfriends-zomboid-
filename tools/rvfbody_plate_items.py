@@ -10,8 +10,8 @@ SIDES = {"Left": ("L", "Right"), "Right": ("R", "Left")}
 COMMON = """        DisplayCategory = ProtectiveGear,
         ItemType = base:clothing,
         CanHaveHoles = false,
-        ConditionMax = 8,
-        ConditionLowerChanceOneIn = 6,
+        ConditionMax = {condition},
+        ConditionLowerChanceOneIn = {wear},
         BreakSound = ArmourBreakMetal,
         BulletHitArmourSound = ArmourFirearmHitMetal,
         WeaponHitArmourSound = ArmourMeleeHitMetal,
@@ -39,6 +39,16 @@ PIECES = [
     dict(name="Greave", sided="calf", mesh="Static", bone="Bip01_{s}_Calf", location="base:calf_{side_l}", blood="LowerLeg_{s}",
          option="{Side}Shin", stats=dict(BiteDefense=85, ScratchDefense=95, BulletDefense=15, RunSpeedModifier=0.97,
                                          Insulation=0.2, DiscomfortModifier=0.03, Weight=0.5), skill=5, ingots=1, straps=1, buckles=1),
+    dict(name="Boots", mesh="Skinned", location="base:shoes", blood="Shoes", stats=dict(
+        BiteDefense=100, ScratchDefense=100, BulletDefense=15, RunSpeedModifier=0.98, StompPower=2.5, Insulation=0.6,
+        WaterResistance=0.6, WindResistance=0.8, RemoveOnBroken="false", Weight=1.0), condition=30, wear=20,
+        skill=4, ingots=2, straps=4, buckles=2, sheet="limbs", one_mesh=True, masks=(8, 10)),
+    dict(name="Gauntlets", mesh="Skinned", location="base:hands", blood="Hands", stats=dict(
+        BiteDefense=85, ScratchDefense=95, BulletDefense=15, CombatSpeedModifier=0.99, Insulation=0.25, WindResistance=0.3,
+        Weight=0.7), skill=6, ingots=2, straps=3, buckles=2, sheet="limbs", one_mesh=True, masks=(4, 6)),
+    dict(name="Gorget", mesh="Skinned", location="base:gorget", blood="Neck", stats=dict(
+        BiteDefense=100, ScratchDefense=100, BulletDefense=15, Insulation=0.2, WindResistance=0.4, Weight=0.6),
+        skill=5, ingots=1, straps=1, buckles=1, sheet="limbs", one_mesh=True),
 ]
 
 
@@ -68,7 +78,7 @@ def clothing_xml(p, side, look):
     lines = ['<?xml version="1.0" encoding="utf-8"?>', "<clothingItem>"]
     for who, tag in (("Bob", "m_MaleModel"), ("Kate", "m_FemaleModel")):
         lines.append("\t<%s>media\\models_X\\%s\\Clothes\\%s_%s.x</%s>" % (tag, folder, who, mesh, tag))
-    if not p.get("hat"):
+    if not (p.get("hat") or p.get("one_mesh")):
         for who, tag in (("Bob", "m_AltMaleModel"), ("Kate", "m_AltFemaleModel")):
             lines.append("\t<%s>media\\models_X\\%s\\Clothes\\%s_%s_ALT.x</%s>" % (tag, folder, who, mesh, tag))
     lines += ["\t<m_GUID>%s</m_GUID>" % guid(xml_name(p, side, look)),
@@ -77,8 +87,9 @@ def clothing_xml(p, side, look):
               "\t<m_AttachBone>%s</m_AttachBone>" % (fill(p["bone"], side) if p["mesh"] == "Static" else "")]
     if p.get("hat"):
         lines.append("\t<m_HatCategory>default</m_HatCategory>")
+    lines += ["\t<m_Masks>%d</m_Masks>" % part for part in p.get("masks", ())]
     lines += ["\t<m_MasksFolder>none</m_MasksFolder>",
-              "\t<textureChoices>clothes\\rvfelven\\rvfelvenplate%s</textureChoices>" % LOOKS[look].lower(), "</clothingItem>", ""]
+              "\t<textureChoices>clothes\\rvfelven\\rvfelven%s%s</textureChoices>" % (p.get("sheet", "plate"), LOOKS[look].lower()), "</clothingItem>", ""]
     return "\n".join(lines)
 
 
@@ -92,7 +103,7 @@ def xml_name(p, side, look):
 
 def item_block(p, side, look):
     t = item_type(p, side, look)
-    out = ["    item %s" % t, "    {", COMMON.rstrip("\n"),
+    out = ["    item %s" % t, "    {", COMMON.format(condition=p.get("condition", 8), wear=p.get("wear", 6)).rstrip("\n"),
            "        Icon = RVFBody_Elven%s%s," % (p["name"], look),
            "        Tooltip = Tooltip_RVFBody_Elven%s," % p["name"],
            "        BodyLocation = %s," % fill(p["location"], side),
@@ -147,7 +158,7 @@ def main():
     (MEDIA / "scripts/rvfbody_elven_plate.txt").write_text("".join(script))
     table = MEDIA / "fileGuidTable.xml"
     text = table.read_text()
-    text = re.sub(r"\s*<files>\s*<path>media/clothing/clothingItems/RVFBody_Elven(?:Cuirass|Helm|Pauldron|Vambrace|Cuisse|Greave)[^<]*</path>\s*<guid>[^<]*</guid>\s*</files>", "", text)
+    text = re.sub(r"\s*<files>\s*<path>media/clothing/clothingItems/RVFBody_Elven(?:%s)[^<]*</path>\s*<guid>[^<]*</guid>\s*</files>" % "|".join(p["name"] for p in PIECES), "", text)
     entries = "".join("    <files>\n        <path>media/clothing/clothingItems/%s.xml</path>\n        <guid>%s</guid>\n    </files>\n" % (n, guid(n)) for n in names)
     text = text.replace("</fileGuidTable>", entries + "</fileGuidTable>")
     table.write_text(sorted_table(text))

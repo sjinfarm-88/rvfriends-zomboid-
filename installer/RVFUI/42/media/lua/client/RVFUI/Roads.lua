@@ -339,8 +339,8 @@ function Roads.nearest(x, y, reach, component, noRail)
     return best
 end
 
-function Roads.streetAt(x, y, reach)
-    local hit = Roads.nearest(x, y, reach or 12)
+function Roads.streetAt(x, y, reach, noRail)
+    local hit = Roads.nearest(x, y, reach or 12, nil, noRail)
     return hit and Roads.graph.ename[hit.edge] or nil
 end
 

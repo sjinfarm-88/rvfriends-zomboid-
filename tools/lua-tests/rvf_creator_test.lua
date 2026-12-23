@@ -206,11 +206,15 @@ local function arrayList()
     function l:clear() self.items = {} end
     return l
 end
-local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = arrayList() }, { __index = ISPanelJoypad })
+CharacterCreationProfession = setmetatable({}, { __index = ISPanelJoypad })
+function CharacterCreationProfession:PointToSpend() return self.pointToSpend + self.cost + 4 end
+function CharacterCreationProfession:create() end
+function CharacterCreationProfession:prerender() end
+function CharacterCreationProfession:onOptionMouseDown(b) G.count("prof" .. b.internal) end
+local pr = setmetatable({ visible = false, pointToSpend = 0, cost = 0, freeTraits = arrayList() }, { __index = CharacterCreationProfession })
 pr.listboxTraitSelected = { items = {} }
 pr.listboxProf = { items = {} }
 function pr:isTraitEnabled() return true end
-function pr:PointToSpend() return self.pointToSpend + self.cost + 4 end
 function pr:checkXPBoost() end
 function pr:addTrait(def)
     self.pointToSpend = self.pointToSpend - def:getCost()
@@ -228,9 +232,7 @@ function pr:removeTrait(i)
     end
 end
 function pr:onSelectProf(p) self.profession = p; self.cost = p:getCost() end
-function pr:onOptionMouseDown(b) G.count("prof" .. b.internal) end
 
-CharacterCreationProfession = {}
 function CharacterCreationProfession.setVisible(self, v) G.count("vanillaShown" .. tostring(v)); self.visible = v end
 ISPanelJoypad.setVisible = function(self, v) self.visible = v end
 
@@ -401,6 +403,7 @@ dofile(ROOT .. "RVFCreator/Draw.lua")
 dofile(ROOT .. "RVFCreator/Model.lua")
 dofile(ROOT .. "RVFCreator/Sections.lua")
 dofile(ROOT .. "RVFCreator/Screen.lua")
+dofile(ROOT .. "RVFCreator/ElfPanel.lua")
 G.fire("OnGameBoot")
 local C, M = RVFCreator, RVFCreator.Model
 pr:onSelectProf(profs[1])
@@ -1105,4 +1108,73 @@ local broken = { key = "broken", tryOn = function() tries = tries + 1 error("boo
 S:startTry(broken)
 S:startTry(broken)
 G.same(tries, 1, "a try-on that failed is not tried again")
+local EP = C.ElfPanel
+ISButton = Base:derive("ISButton")
+function ISButton.new(cls, x, y, w, h, title, target, onclick)
+    local o = Base.new(cls, x, y, w, h); o.title, o.target, o.onclick = title, target, onclick; return o
+end
+function ISButton:setAnchorLeft() end
+function ISButton:setAnchorTop() end
+function ISButton:setTooltip(t) self.tooltip = t end
+function ISButton:setTitle(t) self.title = t end
+function Base:addToUIManager() G.count("uiAdd") end
+function Base:removeFromUIManager() G.count("uiRemove") end
+function Base:setWantKeyEvents() end
+function Base:setAlwaysOnTop() end
+JOYPAD_TEX_SIZE, UI_BORDER_SPACING = 32, 10
+pr.children = pr.children or {}
+pr.resetButton = ISButton:new(1500, 1030, 100, 30, "Reset")
+CharacterCreationProfession.create(pr)
+local eb = pr.rvfElfButton
+G.check(eb ~= nil and eb.parent == pr, "the job screen gets an Elf and implants button")
+G.check(eb.x + eb.width <= pr.resetButton.x, "it sits left of Reset, not over it")
+CharacterCreationProfession.create(pr)
+G.same(pr.rvfElfButton, eb, "only one button, however often the screen is built")
+eb.onclick(eb.target, eb)
+local panel = EP.instance
+G.check(panel ~= nil and #panel.rows > 0, "the button opens the heritage page")
+local elf = M.heritages()[3]
+for _, r in ipairs(panel.rows) do
+    local t = r.hit and r.hit(0, 0, 400)
+    if t and t.key == "heritage:" .. elf.id then t.click() end
+end
+G.same(M.heritage().id, elf.id, "picking a card there sets the heritage trait on the job screen")
+CharacterCreationProfession.prerender(pr)
+G.same(eb.title, elf.name, "the button shows the heritage picked")
+panel.tab = "implants"; panel:rebuild()
+G.check(#panel.rows == 1, "a full elf gets the no-implants note")
+panel:prerender(); panel:render()
+panel.tab = "heritage"; panel:rebuild(); G.mouseX, G.mouseY = 30, 120
+panel:prerender(); panel:render()
+G.check(G.drawn:find("Points left", 1, true) ~= nil, "the window shows the points left")
+G.mouseX, G.mouseY = 0, 0
+M.setHeritage(M.heritages()[1])
+St.choice.implants = {}
+St.toggleImplant("RVFBody.OpticImplant")
+local base = pr.pointToSpend + pr.cost + 4
+G.same(pr:PointToSpend(), base - 4, "the game's own points count includes implants, so its Next button greys out when over")
+CharacterCreationProfession.prerender(pr)
+G.check(eb.title:find("+1", 1, true) ~= nil, "the button counts the picked implants")
+CharacterCreationProfession.onOptionMouseDown(pr, { internal = "RESETTRAITS" })
+G.same(pr:PointToSpend(), base, "Reset traits also clears implants")
+St.toggleImplant("RVFBody.OpticImplant")
+CharacterCreationProfession.onOptionMouseDown(pr, { internal = "NEXT" })
+G.same(EP.instance, nil, "Next closes the window")
+sent = {}
+St.pending = nil
+main.forenameEntry = { getText = function() return "A" end }
+CharacterCreationMain = { initPlayer = function() G.count("initPlayer") end }
+EP.installed = nil
+EP.install()
+CharacterCreationMain.initPlayer(main)
+G.same(G.calls["initPlayer"], 1, "the game's own start still runs")
+G.check(St.pending and St.pending.kit == nil and #St.pending.implants == 1, "starting the game keeps only the implants, so other creator mods' kits stay theirs")
+G.same(next(St.choice.implants), nil, "and the next character starts with none")
+G.fire("OnGameStart")
+tick(St.WAIT_TICKS)
+G.check(#sent == 1 and sent[1].module == "RVFBody" and sent[1].command == "startImplants", "only the implants are sent, no RVF kit")
+St.pending = { kit = {}, implants = {} }
+St.commitImplants()
+G.check(St.pending.kit ~= nil, "the full creator's own start is not replaced")
+St.pending = nil
 G.finish()

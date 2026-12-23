@@ -4,6 +4,7 @@ require "RVFUI/Theme"
 require "RVFUI/Float"
 require "RVFUI/Senses"
 require "RVFUI/RouteMap"
+require "RVFUI/Settings"
 
 local UI = RVFUI
 local Theme = UI.Theme
@@ -173,24 +174,36 @@ function Layer:render()
     for _, arc in ipairs(arcs) do self:drawArc(arc, now) end
 end
 
-function Alarm.fillMenu(menu)
-    local s = Alarm.settings
-    local ranges = menu:getNew(menu)
-    for _, r in ipairs(Alarm.RANGES) do
-        ranges:addOption(r .. " tiles" .. (s.range == r and "  (on)" or ""), nil, function() s.range = r; Alarm.save() end)
-    end
-    local option = menu:addOption("Warn about zombies at the edge of your eye within")
-    option.toolTip = Float.tip("Arcs at the screen edge show zombies your character can see or hear but your screen does not show. Amber at the edge of your eye, red and pulsing within " ..
-        Alarm.RED_RANGE .. " tiles. Nothing behind walls or out of earshot is ever shown.")
-    menu:addSubMenu(option, ranges)
-    local strengths = menu:getNew(menu)
-    for _, choice in ipairs(Alarm.STRENGTHS) do
-        strengths:addOption(choice[2] .. (s.strength == choice[1] and "  (on)" or ""), nil, function() s.strength = choice[1]; Alarm.save() end)
-    end
-    menu:addSubMenu(menu:addOption("How strongly the arcs are drawn"), strengths)
-    menu:addOption(Float.toggleLabel(s.sound, "Soft tick when one gets within " .. Alarm.RED_RANGE .. " tiles"), nil, function() s.sound = not s.sound; Alarm.save() end)
-    menu:addOption(Float.toggleLabel(s.vehicles, "Also warn while in a vehicle"), nil, function() s.vehicles = not s.vehicles; Alarm.save() end)
+function Alarm.changed() Float.saveSoon(Alarm.save) end
+
+function Alarm.addMenuOption(menu)
+    menu:addOption("Zombie warning arcs...", nil, function() UI.Settings.open("arcs") end)
 end
+
+local ranges, strengths = {}, {}
+for _, r in ipairs(Alarm.RANGES) do ranges[#ranges + 1] = { r, r .. " tiles" } end
+for _, choice in ipairs(Alarm.STRENGTHS) do strengths[#strengths + 1] = { choice[1], choice[2] } end
+
+local function bind(row, key)
+    row.get = function() return Alarm.settings[key] end
+    row.set = function(v) Alarm.settings[key] = v; Alarm.changed() end
+    return row
+end
+
+Alarm.PAGE = { id = "arcs", title = "Warning arcs", order = 50, resetLabel = "Reset the warning arcs",
+    note = "Arcs show in first and third person, not in the isometric view.", why = "The RVF zombie warning arcs are off in Mod Options.",
+    enabled = function() return Alarm.layer ~= nil end,
+    reset = function() Alarm.settings = Alarm.defaults(); Alarm.save() end, sections = {
+    { title = "Warning arcs", rows = {
+        bind({ kind = "choice", label = "Warn within", choices = ranges,
+            tip = "Arcs at the screen edge show zombies your character can see or hear but your screen does not show. Nothing behind walls or out of earshot." }, "range"),
+        bind({ kind = "choice", label = "Strength", choices = strengths,
+            tip = "Amber at the edge of your eye, red and pulsing within " .. Alarm.RED_RANGE .. " tiles." }, "strength"),
+        bind({ kind = "tick", label = "Sound", tip = "A soft tick when one gets within " .. Alarm.RED_RANGE .. " tiles." }, "sound"),
+        bind({ kind = "tick", label = "In a vehicle", tip = "Also warn while you drive or ride." }, "vehicles"),
+    } },
+} }
+UI.Settings.addPage(Alarm.PAGE)
 
 function Alarm.ensure()
     if not getSpecificPlayer(0) then return end

@@ -4,7 +4,8 @@ function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
-        ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua" }
+        ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
+        ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua" }
     if not map[name] then error("no module " .. name) end
     local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
     loaded[name] = r
@@ -722,6 +723,21 @@ check(P7.recipes.RVF_ForgeElvenHelm and P7.recipes.RVF_ForgeElvenPauldron and P7
 p7.genes.level = 7
 B.Server.grantLore(P7, p7)
 check(P7.recipes.RVF_ForgeElvenCuirass, "the cuirass needs elven lore level 7")
+check(P7.recipes.RVF_ForgeElvenBoots and P7.recipes.RVF_ForgeElvenGorget and P7.recipes.RVF_ForgeElvenGauntlets
+    and HE.recipes.RVF_ForgeElvenBoots and not HE.recipes.RVF_ForgeElvenGauntlets and not HE.recipes.RVF_ForgeElvenGorget, "elves learn boots, gorget and gauntlets; half-elves learn the boots")
+check(B.lookType("RVFBody.ElvenBoots", "woodelf") == "RVFBody.ElvenBootsWood" and B.isGradable(item("RVFBody.ElvenGauntletsDark"))
+    and B.FORGE_SKILL.RVF_ForgeElvenBoots == 4, "the new pieces are graded and take the smith's look")
+
+local realRequire = require
+require = function() return true end
+dofile(ROOT .. "/media/lua/server/Items/RVFBody_Distributions.lua")
+require = realRequire
+local cyberType
+for fullType, def in pairs(B.implants) do if def.kind == "cyber" then cyberType = fullType end end
+local found = item(cyberType)
+local ok = pcall(fire, "OnFillContainer", "medical", "crate", { cls = "ItemContainer", getItems = function() return list({ found }) end })
+check(ok and found.md[B.TIER_ITEM_KEY] ~= nil, "an implant found in a container gets its tier")
+check(pcall(fire, "OnFillContainer", "Container", "Bag_DuffelBag", {}), "a bag's loot table, which the game passes in place of the bag, is left alone")
 check(B.lookType("RVFBody.ElvenVambraceLeft", "darkelf") == "RVFBody.ElvenVambraceLeftDark" and B.lookType("RVFBody.ElvenHelm", "woodelf") == "RVFBody.ElvenHelmWood"
     and B.isGradable(item("RVFBody.ElvenGreaveRightWood")) and not B.isGradable(item("Base.Greave_Left")), "plate pieces are graded and take the smith's lineage look")
 local function plate(ft, id)
@@ -775,9 +791,9 @@ for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+)
     end
     if not B.isElvenPlateType("RVFBody." .. item) then missing = missing or item end
 end
-check(clothingCount == 30 and missing == nil, "30 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
+check(clothingCount == 39 and missing == nil, "39 plate items, each with its clothing file and Bob/Kate meshes (" .. clothingCount .. (missing and (", missing " .. missing) or "") .. ")")
 local guids = io.open(ROOT .. "/media/fileGuidTable.xml"):read("*a")
-check(select(2, guids:gsub("RVFBody_Elven", "")) == 42, "every elven clothing file is in the guid table")
+check(select(2, guids:gsub("RVFBody_Elven", "")) == 51, "every elven clothing file is in the guid table")
 local meshFiles = {}
 for _, folder in ipairs({ "Skinned", "Static" }) do
     local dir = "models_X/" .. folder .. "/Clothes/"
@@ -794,20 +810,42 @@ for name in guids:gmatch("clothingItems/(RVFBody_Elven%w+)%.xml") do
         if not meshFiles[path] then lostMesh = lostMesh or (name .. " " .. model) end
     end
 end
-check(files == 42 and emptyModel == nil, "no elven clothing file names an empty mesh: the game draws nothing when it switches to an empty second mesh"
+check(files == 51 and emptyModel == nil, "no elven clothing file names an empty mesh: the game draws nothing when it switches to an empty second mesh"
     .. (emptyModel and (" (" .. emptyModel .. ")") or ""))
 check(lostMesh == nil, "every mesh an elven clothing file names is in the mod" .. (lostMesh and (": " .. lostMesh) or ""))
 local secondMeshes = 0
 for item, ci in plateText:gmatch("item (Elven%w+)\n%s*{.-ClothingItem = ([%w_]+),") do
     local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. ci .. ".xml"):read("*a")
     local alt = x:find("<m_AltMaleModel>[^<]+_ALT%.x</m_") and x:find("<m_AltFemaleModel>[^<]+_ALT%.x</m_")
-    if item:find("^ElvenHelm") then
+    if item:find("^ElvenHelm") or item:find("^ElvenBoots") or item:find("^ElvenGauntlets") or item:find("^ElvenGorget") then
         if not x:find("m_Alt") then secondMeshes = secondMeshes + 1 end
     elseif alt then
         secondMeshes = secondMeshes + 1
     end
 end
-check(secondMeshes == 30, "plate worn over trousers or a jacket has a roomier second mesh; the helm needs none (" .. secondMeshes .. " of 30)")
+check(secondMeshes == 39, "plate worn over trousers or a jacket has a roomier second mesh; helm, boots, gauntlets and gorget fit under them and name none (" .. secondMeshes .. " of 39)")
+local function clothingXml(name) return io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a") end
+check(clothingXml("RVFBody_ElvenBootsDark"):find("<m_Masks>8</m_Masks>\r?\n%s*<m_Masks>10</m_Masks>")
+    and clothingXml("RVFBody_ElvenGauntlets"):find("<m_Masks>4</m_Masks>\r?\n%s*<m_Masks>6</m_Masks>")
+    and not clothingXml("RVFBody_ElvenGorgetWood"):find("<m_Masks>", 1, true), "boots and gauntlets hide the bare feet and hands inside them")
+
+local COVERS = {
+    Jumper = { "Torso", "UpperArms", "ForeArms" }, ShirtNoSleeves = { "Torso" }, FullHelmet = { "Head" }, Shoes = { "Feet" }, Hands = { "Hands" },
+    UpperArm_L = { "UpperArms" }, ForeArm_L = { "ForeArms" }, UpperLeg_L = { "UpperLegs" }, LowerLeg_L = { "LowerLegs" }, Neck = { "Neck" }, Groin = { "Groin" },
+}
+local armourText = io.open(SCRIPTS .. "rvfbody_elven_armour.txt"):read("*a") .. io.open(SCRIPTS .. "rvfbody_elven_lineages.txt"):read("*a")
+for _, look in ipairs({ "", "Wood", "Dark" }) do
+    local bite = {}
+    for _, piece in ipairs({ "Mail", "Cuirass", "Helm", "Gorget", "PauldronLeft", "VambraceLeft", "Gauntlets", "CuisseLeft", "GreaveLeft", "Boots" }) do
+        local block = (plateText .. armourText):match("item Elven" .. piece .. look .. "\n%s*(%b{})")
+        for part in block:match("BloodLocation = ([^,]+),"):gmatch("[^;]+") do
+            for _, zone in ipairs(COVERS[part]) do bite[zone] = (bite[zone] or 0) + tonumber(block:match("BiteDefense = (%d+)")) end
+        end
+    end
+    local weakest, zones = 100, 0
+    for _, v in pairs(bite) do zones, weakest = zones + 1, math.min(weakest, v) end
+    check(zones == 10 and weakest >= 80, "the full " .. (look == "" and "High" or look) .. " set guards all ten zones from head to feet (weakest " .. weakest .. "% against bites)")
+end
 local mailXml = io.open(ROOT .. "/media/clothing/clothingItems/RVFBody_ElvenMailWood.xml"):read("*a")
 local masks = {}
 for m in mailXml:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(masks, m) end
@@ -945,6 +983,104 @@ local again = plate("RVFBody.ElvenMail", 77)
 again.md = reload.md
 check(B.applyGrade(again) and again.bite == reload.bite and again.clc == reload.clc, "an item loaded again (same id, script stats) gets its grade back")
 
+local function zombie(outfit)
+    local z = { outfit = outfit }
+    function z:getOutfitName() return self.outfit end
+    function z:hasModData() return self.md ~= nil end
+    function z:getModData() self.md = self.md or {}; return self.md end
+    return z
+end
+local function corpseOf(z, x)
+    local c = { x = x or 11.5, y = 10.5, sent = 0 }
+    if z.md then c.md = {}; for k, v in pairs(z.md) do c.md[k] = v end end
+    function c:hasModData() return self.md ~= nil end
+    function c:getModData() self.md = self.md or {}; return self.md end
+    function c:getStaticMovingObjectIndex() return 0 end
+    function c:isAnimal() return false end
+    function c:getZ() return 0 end
+    function c:DistTo(o) return math.sqrt((self.x - o.x) ^ 2 + (self.y - o.y) ^ 2) end
+    function c:transmitModData() self.sent = self.sent + 1 end
+    return c
+end
+do
+local ZD = makePlayer("zed", {})
+ZD.doctor = 2
+cur = ZD
+local patientZ = zombie("HospitalPatient")
+rolls = { 39, 0, 50, 40, 99 }
+fire("OnZombieDead", patientZ)
+local found = patientZ.md and patientZ.md[B.CORPSE_IMPLANT_KEY]
+check(found and found.item == "RVFBody.SyntheticHeart" and found.tier == "medical" and found.cond == 70 and found.fault == nil,
+    "a hospital patient zombie can carry a machine implant (4 in 100)")
+local missZ = zombie("HospitalPatient")
+rolls = { 40 }
+fire("OnZombieDead", missZ)
+check(missZ.md == nil, "a patient zombie that rolls no implant gets no data on its body")
+local officeZ = zombie("OfficeWorker")
+rolls = { 0 }
+fire("OnZombieDead", officeZ)
+check(officeZ.md == nil and #rolls == 1, "an office worker zombie never carries one")
+local lateZ = zombie("Survivalist03_Late")
+rolls = { 0, 0, 10, 0, 0, 1 }
+fire("OnZombieDead", lateZ)
+local lateFound = lateZ.md and lateZ.md[B.CORPSE_IMPLANT_KEY] or {}
+check(lateFound.item == "RVFBody.KineticCore" and lateFound.tier == "crude" and lateFound.cond == 30 and lateFound.fault == "twitch",
+    "a late survivalist can carry a crude power implant, sometimes faulty")
+SandboxVars.RVFBody.ZombieImplants = 0
+local offZ = zombie("Agent")
+rolls = { 0 }
+fire("OnZombieDead", offZ)
+check(offZ.md == nil, "sandbox 0 turns implants in zombies off")
+SandboxVars.RVFBody.ZombieImplants = nil
+local risen = zombie("Agent")
+risen.md = { [B.CORPSE_IMPLANT_KEY] = found }
+rolls = { 0, 3 }
+fire("OnZombieDead", risen)
+check(risen.md[B.CORPSE_IMPLANT_KEY] == found and #rolls == 2, "a zombie that rose again keeps what it carried")
+local notMachine
+for _, def in pairs(B.ZOMBIE_POOLS) do
+    for _, t in ipairs(def.items) do
+        if not (B.implants[t] and B.implants[t].kind == "cyber") then notMachine = t end
+    end
+end
+check(notMachine == nil, "zombies carry only machine implants" .. (notMachine and (", not " .. notMachine) or ""))
+
+local body = corpseOf(patientZ)
+check(not B.Server.dissect(ZD, body), "a body nobody has searched can't be cut")
+check(B.Server.searchCorpse(ZD, body) and body.md[B.CORPSE_SEARCHED_KEY] and said[#said] == "+UI_rvfbody_scar_heart",
+    "searching the body finds a scar down the breastbone")
+check(not B.Server.dissect(ZD, body) and body.md[B.CORPSE_IMPLANT_KEY], "cutting needs a scalpel or a surgical kit")
+table.insert(ZD.inv, item("Base.Scalpel"))
+check(B.dissectChance(ZD, B.findTools(ZD)) == 56, "cut chance: 40 + 6 per Doctor level + 2 per Electrical level")
+rolls = { 55 }
+check(B.Server.dissect(ZD, body) and body.md[B.CORPSE_IMPLANT_KEY] == nil, "a clean cut takes the implant out")
+local cutOut = ZD.inv[#ZD.inv]
+check(cutOut.ft == "RVFBody.SyntheticHeart" and cutOut.cond == 70 and cutOut.md[B.TIER_ITEM_KEY] == "medical",
+    "the part keeps the condition and grade it had in the body")
+check(not B.Server.dissect(ZD, body), "a body gives up its implant only once")
+local wornOut = zombie("Agent")
+wornOut.md = { [B.CORPSE_IMPLANT_KEY] = { item = "RVFBody.ThreatLens", tier = "military", cond = 30 } }
+local wornBody = corpseOf(wornOut)
+B.Server.searchCorpse(ZD, wornBody)
+local before = #ZD.inv
+rolls = { 99 }
+check(not B.Server.dissect(ZD, wornBody) and #ZD.inv == before and said[#said] == "-UI_rvfbody_cutRuined(RVFBody.ThreatLens)",
+    "a bad cut ruins a worn part")
+local faulty = zombie("Agent")
+faulty.md = { [B.CORPSE_IMPLANT_KEY] = { item = "RVFBody.ThreatLens", tier = "prototype", cond = 80, fault = "static" } }
+local faultyBody = corpseOf(faulty)
+B.Server.searchCorpse(ZD, faultyBody)
+rolls = { 99 }
+B.Server.dissect(ZD, faultyBody)
+cutOut = ZD.inv[#ZD.inv]
+check(cutOut.ft == "RVFBody.ThreatLens" and cutOut.cond == 40 and cutOut.md[B.FAULT_ITEM_KEY] == "static",
+    "a bad cut damages the part, and its fault comes out with it")
+local farBody = corpseOf(zombie("Agent"), 20)
+check(not B.Server.searchCorpse(ZD, farBody) and farBody.md == nil, "a body across the room can't be searched")
+check(not B.Server.searchCorpse(ZD, corpseOf(zombie("OfficeWorker"))) and said[#said] == "-UI_rvfbody_noScar", "an empty body shows no scars")
+cur = P
+end
+
 local SV = makePlayer("sv", {})
 cur = SV
 local svr = B.Server.record(SV)
@@ -990,6 +1126,21 @@ end
 local DOC, PAT, BY = onlinePlayer("doc", 1, 10.5), onlinePlayer("pat", 2, 12.5), onlinePlayer("by", 3, 11.5)
 local function lastTo(p) for i = #toClient, 1, -1 do if toClient[i].to == p then return toClient[i] end end end
 local function operate(mode, slotId, it) RVFBodySurgery:new(DOC, PAT, it, slotId, mode):complete() end
+do
+require "TimedActions/RVFBodyDissect"
+local docBody = corpseOf(zombie("Doctor"))
+docBody.md = { [B.CORPSE_IMPLANT_KEY] = { item = "RVFBody.MemoryChip", tier = "medical", cond = 90 } }
+table.insert(DOC.inv, item("Base.Scalpel"))
+RVFBodyDissect:new(DOC, docBody, "search"):complete()
+check(docBody.sent == 1 and lastTo(DOC).command == "msg" and lastTo(DOC).args.key == "UI_rvfbody_scar_brain",
+    "server: a search sends the body's data to nearby players and tells the searcher")
+rolls = { 0 }
+RVFBodyDissect:new(DOC, docBody, "cut"):complete()
+check(docBody.sent == 2 and docBody.md[B.CORPSE_IMPLANT_KEY] == nil and sent[#sent] == "+RVFBody.MemoryChip",
+    "server: the cut part is sent to the surgeon's inventory and the emptied body to nearby players")
+check(RVFBodyDissect:new(DOC, docBody, "cut"):getDuration() == 610 and RVFBodyDissect:new(DOC, docBody, "search"):getDuration() == 150,
+    "cutting takes 700 ticks less 30 per Doctor level, a search 150")
+end
 local function drawFromPat()
     local bag = item("Base.BloodBagEmpty"); table.insert(DOC.inv, bag)
     operate("draw", "blood", bag)
@@ -1058,7 +1209,7 @@ for _, f in ipairs({ "rvfbody_elven_arms.txt", "rvfbody_elven_armour.txt", "rvfb
         end
     end
 end
-check(gradable == 45 and missing == nil, "every graded piece can be tempered into an heirloom (" .. gradable .. " pieces" .. (missing and (", missing " .. missing) or "") .. ")")
+check(gradable == 54 and missing == nil, "every graded piece can be tempered into an heirloom (" .. gradable .. " pieces" .. (missing and (", missing " .. missing) or "") .. ")")
 
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do

@@ -1,6 +1,7 @@
 require "RVFBody/Content"
 require "RVFBody/ElvenArms"
 require "TimedActions/RVFBodySurgery"
+require "TimedActions/RVFBodyDissect"
 
 local B = RVFBody
 local C = {}
@@ -268,10 +269,38 @@ function C.chooseBranch(player, branchId)
     end
 end
 
+function C.dissect(player, corpse, mode)
+    if luautils.walkAdj(player, corpse:getSquare()) then
+        ISTimedActionQueue.add(RVFBodyDissect:new(player, corpse, mode))
+    end
+end
+
+local function corpseOptions(context, player)
+    local corpse = ISWorldObjectContextMenu.fetchVars and ISWorldObjectContextMenu.fetchVars.body
+    if not corpse or corpse:isAnimal() then return end
+    local md = B.corpseData(corpse) or {}
+    if not md[B.CORPSE_SEARCHED_KEY] then
+        context:addOption(getText("UI_rvfbody_searchCorpse"), player, C.dissect, corpse, "search")
+        return
+    end
+    local found = md[B.CORPSE_IMPLANT_KEY]
+    local def = found and B.implants[found.item]
+    if not def then return end
+    local opt = context:addOption(getText("UI_rvfbody_cutOutOption", getText("UI_rvfbody_slot_" .. def.slot)), player, C.dissect, corpse, "cut")
+    local tools = B.findTools(player)
+    if B.canDissect(tools) then
+        toolTip(opt, getText("UI_rvfbody_cutChance", tostring(B.dissectChance(player, tools))))
+    else
+        opt.notAvailable = true
+        toolTip(opt, getText("UI_rvfbody_needScalpel"))
+    end
+end
+
 local function onWorldMenu(playerIndex, context, worldobjects, test)
     if test and ISWorldObjectContextMenu.Test then return true end
     local player = getSpecificPlayer(playerIndex)
     if not player or player:isDead() then return end
+    corpseOptions(context, player)
     local parent = context:addOption(getText("UI_rvfbody_menu"))
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(parent, sub)

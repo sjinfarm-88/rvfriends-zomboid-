@@ -55,11 +55,13 @@ function Senses.zombies(player, list, range)
     local r2 = range * range
     for i = 0, list:size() - 1 do
         local z = list:get(i)
-        if z and not z:isDead() and math.abs(z:getZ() - frame.z) < 1 then
-            local dx, dy = z:getX() - frame.x, z:getY() - frame.y
+        if z then
+            local zx, zy = z:getX(), z:getY()
+            local dx, dy = zx - frame.x, zy - frame.y
             local d2 = dx * dx + dy * dy
-            if d2 <= r2 and z:getTargetAlpha(frame.pn) > 0 and Senses.within(frame, dx, dy) and not UI.ALife.isPerson(z) then
-                out[#out + 1] = { x = z:getX(), y = z:getY(), dist = math.sqrt(d2) }
+            if d2 <= r2 and math.abs(z:getZ() - frame.z) < 1 and not z:isDead() and z:getTargetAlpha(frame.pn) > 0
+                    and Senses.within(frame, dx, dy) and not UI.ALife.isPerson(z) then
+                out[#out + 1] = { x = zx, y = zy, dist = math.sqrt(d2) }
             end
         end
     end

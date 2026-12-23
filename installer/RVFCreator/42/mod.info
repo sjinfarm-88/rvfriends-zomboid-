@@ -1,7 +1,7 @@
 name=RVF Creator
 id=RVFCreator
-description=Our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview. It fills the game's own character record, so other job, trait and look mods keep working and multiplayer gets the same character. Turn it off in Options > Mods > RVF Creator to get the game's screens back.
+description=Adds an Elf and implants button to the game's character creation: pick human, elf or half-elf heritage and the implants you start with, priced in the game's own trait points. Works beside the other creator mods. The full RVF creator is still there: switch it on in Options > Mods > RVF Creator.
 author=RVF (built by Claude)
-modversion=2.5.0
+modversion=2.6.0
 versionMin=42.23
 loadModAfter=SPNCC,NeatUI_Hairstyler,HydeCoCharacterCreatorPlus,HydeCoJobFair,RVFBody,RVFUI
