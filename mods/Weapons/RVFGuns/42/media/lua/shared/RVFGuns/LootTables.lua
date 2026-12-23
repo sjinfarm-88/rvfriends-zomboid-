@@ -35,6 +35,7 @@ LootTables.guns = {
     W1887 = { item = "RVFGuns.W1887", kind = "shotgun", ammo = "Base.ShotgunShells" },
     SP101 = { item = "RVFGuns.SP101", kind = "handgun", ammo = "Base.Bullets357" },
     M60R = { item = "RVFGuns.M60R", kind = "rifle", calibre = "22" },
+    M336 = { item = "RVFGuns.M336", kind = "rifle", ammo = "Base.3030" },
 }
 
 LootTables.shares = {

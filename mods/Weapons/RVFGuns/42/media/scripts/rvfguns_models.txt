@@ -13664,4 +13664,256 @@ module Base
         }
     }
 
+    model RVF_M336_A0
+    {
+        mesh = weapons/rvfguns/RVF_M336_0,
+        texture = weapons/rvfguns/RVF_M336_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M336_A1
+    {
+        mesh = weapons/rvfguns/RVF_M336_1,
+        texture = weapons/rvfguns/RVF_M336_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M336_B0
+    {
+        mesh = weapons/rvfguns/RVF_M336_0,
+        texture = weapons/rvfguns/RVF_M336_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M336_B1
+    {
+        mesh = weapons/rvfguns/RVF_M336_1,
+        texture = weapons/rvfguns/RVF_M336_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M336_C0
+    {
+        mesh = weapons/rvfguns/RVF_M336_0,
+        texture = weapons/rvfguns/RVF_M336_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M336_C1
+    {
+        mesh = weapons/rvfguns/RVF_M336_1,
+        texture = weapons/rvfguns/RVF_M336_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16927 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37743 0.0407,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3883 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }
