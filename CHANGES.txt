@@ -6,6 +6,35 @@
   - Every 3 points on a road add its small bonus for free, a click buys a whole route, and you can undo a purchase for an hour
   - While the Survivor PDA is on too, the new PDA keeps your levels and perks but gives no bonuses, so nothing counts twice
 
+2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: searching for a thing picks the skill that makes it by itself before one that needs another skill too, recipes that other mods left with a code name read like words, and more skills have a picture
+  - The label of a body part on the screen no longer covers the rings, and "Set a goal" opens its list under the button
+  - RVF UI draws its panels with its own pictures and shortens long names by itself, so ZombieBuddy is the only other mod it needs. NeatUI Framework stays on the list for the NeatUI mods
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.38  RVF UI 1.17.0: the Skills page in the new look: all skills on one screen, and what every level brings
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: every skill is a tile with a block for each level, the time to the next one, and its level. The chosen skill shows what each level brings: what you can make, what gets better, which recipes you learn by yourself, which need a recipe from a magazine or book first, and which need another skill too
+  - Search for a skill or for the thing you want to make ("door", "backpack"): the skills that make it stay lit, with the level it takes
+  - Click a level to make it your goal. "Begun" and "Pinned" show fewer skills, and the top names the level you reach soonest, how fast you learn, and the skill books at work
+  - "Plain layout" at the top right brings the old list back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.37  RVF UI 1.16.0: the Body page in the new look, with your organs on the figure
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Body: your blood on a scale with what each loss does to you, how fast it falls or comes back, and which blood you can take. The figure shows your brain, heart, lungs, liver, kidneys and stomach, coloured when one is bruised or replaced, and a card for each says how it is and when it heals
+  - "What your body needs" lists the most urgent first, with buttons to go to the wounds or the implants, or to use a bag of blood that suits you
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.36  RVF UI 1.15.0: Warmth in the new look, with buttons to put on something warmer or take a layer off
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Warmth: a body coloured by how warm your clothes keep each part, your core temperature on a scale with how fast it changes, and what the cold or heat costs you. Too cold, it lists where your clothes are thinnest and the warmest thing you have for it, with what it would do before you put it on. Too hot, it lists what keeps you warm, with a button to take it off
+  - In multiplayer the page shows the warmth of your clothes at once, without waiting for the server
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.35  RVF UI 1.14.0: Food and Protection in the new look, with buttons to eat, drink and wear
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Health, Food: what is good to eat now from your bags and from what is near, what spoils soonest first, with buttons to eat or drink all or half. Cans say whether you can open them. Your energy, what you ate and your weight are on the same page

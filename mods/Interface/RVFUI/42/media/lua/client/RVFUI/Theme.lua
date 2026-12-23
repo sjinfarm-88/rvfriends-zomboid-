@@ -7,11 +7,9 @@ local Theme = {}
 UI.Theme = Theme
 
 Theme.tex = {
-    window = "media/ui/NeatUI/DefaultPanel/MainPanelBG_RoundTop.png",
-    title = "media/ui/NeatUI/DefaultPanel/MainTitle_BG.png",
-    content = "media/ui/NeatUI/DefaultPanel/ContentPanel_BG.png",
-    inner = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png",
-    innerTitle = "media/ui/NeatUI/DefaultPanel/InnerTitle_BG.png",
+    window = "media/ui/RVFUI/rvf_window.png",
+    title = "media/ui/RVFUI/rvf_title.png",
+    inner = "media/ui/RVFUI/rvf_panel.png",
     star = "media/ui/FavoriteStar.png",
     disc = "media/ui/RVFUI/rvf_disc.png",
 }
@@ -114,13 +112,17 @@ function Theme.textWidth(text, font)
     return getTextManager():MeasureStringX(font or Theme.font(), tostring(text))
 end
 
+-- The text, or as much of it as fits with "..." after it
 function Theme.fit(text, maxWidth, font)
     text = tostring(text)
-    if NeatTool and NeatTool.truncateText then
-        local ok, fitted = pcall(NeatTool.truncateText, text, maxWidth, font or Theme.font(), "...")
-        if ok and fitted then return fitted end
+    if Theme.textWidth(text, font) <= maxWidth then return text end
+    local fits, tooLong = 0, #text
+    while tooLong - fits > 1 do
+        local try = math.floor((fits + tooLong) / 2)
+        if Theme.textWidth(text:sub(1, try) .. "...", font) <= maxWidth then fits = try else tooLong = try end
     end
-    return text
+    if fits == 0 then return "" end
+    return (text:sub(1, fits):gsub("%s+$", "")) .. "..."
 end
 
 function Theme.text(ui, text, x, y, c, a, font)

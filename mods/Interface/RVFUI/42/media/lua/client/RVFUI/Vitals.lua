@@ -243,18 +243,24 @@ local function boxed(ui, lines, x, y, c)
     for i, line in ipairs(lines) do Theme.text(ui, line, x + px(9), y + px(5) + (i - 1) * high, i == 1 and C.text or C.dim) end
 end
 
+function Panel:aboveRings()
+    local _, highest = self:ringAt(#self.rows)
+    return highest - px(RING) / 2 - px(6)
+end
+
 function Panel:drawPointedAt(f, ring)
     if ring then
-        local row, x, _, highest = self.rows[ring], self:ringAt(ring), self:ringAt(#self.rows)
+        local row, x = self.rows[ring], self:ringAt(ring)
         local lines = { row.note and row.title .. ", " .. row.note or row.title }
         for n = 1, math.min(6, #row.lines) do lines[#lines + 1] = row.lines[n] end
-        return boxed(self, lines, x - px(RING) / 2, highest - px(RING) / 2 - px(6), row.c)
+        return boxed(self, lines, x - px(RING) / 2, self:aboveRings(), row.c)
     end
     local mx, my = self:getMouseX(), self:getMouseY()
     local part = mx < px(HEALTH_X) and Mannequin.partAt(f, mx, my)
     if not part then return end
     local look = self.looks[part]
-    boxed(self, { UI.Figure.partName(part), look and look.text or "no wound", "Click for the Health page" }, mx + px(16), my - px(6), look and look.c or C.good)
+    local lines = { UI.Figure.partName(part), look and look.text or "no wound", "Click for the Health page" }
+    boxed(self, lines, px(RINGS_X), #self.rows > 0 and self:aboveRings() or my - px(6), look and look.c or C.good)
 end
 
 function Panel:gear() return { cx = px(GEAR_R), cy = self.height - px(BODY_H) + px(GEAR_R), r = px(GEAR_R) } end
