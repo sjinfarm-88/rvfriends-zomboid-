@@ -11,12 +11,15 @@ JAR="$(realpath "${1:-$MOD/media/java/client/RVFRoofEaves.jar}")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 home="$WORK/home"
-mkdir -p "$WORK/test" "$WORK/run/media" "$WORK/models" "$home/mods/ZombieBuddy/42" "$home/mods/ZombieBuddy/common" "$home/mods/RVFRoofEaves/42/media/java/client" "$home/mods/RVFRoofEaves/common"
+mkdir -p "$WORK/test" "$WORK/run/media" "$WORK/models" "$home/mods/RVFRoofEaves/42/media/java/client" "$home/mods/RVFRoofEaves/common"
 "${BIN}javac" -nowarn -d "$WORK/test" -cp "$GAME:$VIEWPOINT" tools/java/tests/RVFRoofEaves/EavesTest.java
-printf 'name=ZombieBuddy\nid=ZombieBuddy\n' > "$home/mods/ZombieBuddy/42/mod.info"
+for needed in ZombieBuddy Viewpoint ViewpointRoofs; do
+    mkdir -p "$home/mods/$needed/42" "$home/mods/$needed/common"
+    printf 'name=%s\nid=%s\n' $needed $needed > "$home/mods/$needed/42/mod.info"
+done
 cp "$MOD/mod.info" "$home/mods/RVFRoofEaves/42/"
 cp "$JAR" "$home/mods/RVFRoofEaves/42/media/java/client/RVFRoofEaves.jar"
-printf 'VERSION = 1,\nmods {\n    mod = ZombieBuddy,\n    mod = RVFRoofEaves,\n}\nmaps {\n}\n' > "$home/mods/default.txt"
+printf 'VERSION = 1,\nmods {\n    mod = ZombieBuddy,\n    mod = Viewpoint,\n    mod = ViewpointRoofs,\n    mod = RVFRoofEaves,\n}\nmaps {\n}\n' > "$home/mods/default.txt"
 failed=0
 (cd "$WORK/run" && "${BIN}java" -javaagent:"$ZB"=policy=allow-all,config_dir="$home/zb" -Djava.awt.headless=true \
     -cp "$WORK/test:$GAME:$VIEWPOINT" EavesTest "$home" "$WORK/models") > "$WORK/log" 2>&1 || failed=1
