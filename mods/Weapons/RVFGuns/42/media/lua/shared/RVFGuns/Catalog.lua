@@ -47,6 +47,7 @@ Catalog.guns = {
     ["RVFGuns.M60R"] = { name = "Marlin Model 60", kind = "rifle", holdsOpen = true },
     ["RVFGuns.M336"] = { name = "Marlin 336", kind = "manualrifle", action = "lever" },
     ["RVFGuns.M1895"] = { name = "Marlin 1895", kind = "manualrifle", action = "lever" },
+    ["RVFGuns.R1022"] = { name = "Ruger 10/22", kind = "rifle", holdsOpen = false },
 }
 
 local function withKindDefaults(gun)

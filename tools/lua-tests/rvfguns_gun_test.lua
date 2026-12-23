@@ -266,6 +266,12 @@ tube.chambered = true
 fired(player, tube)
 check("and not before", tube.index % 2 == 0)
 
+local plinker = newGun("RVFGuns.R1022")
+Gun.startCare(plinker).dirt = 0
+plinker.clip = true
+fired(player, plinker)
+check("a Ruger 10/22 closes on its last round", plinker.index % 2 == 0)
+
 animEvents = 0
 ISRackFirearm.animEvent({ gun = pump }, "changeWeaponSprite", "original")
 check("the game's models are not swapped in for ours", animEvents == 0)

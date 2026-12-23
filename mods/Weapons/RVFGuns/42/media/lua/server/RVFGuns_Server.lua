@@ -50,7 +50,9 @@ local function maybeJam(player, gun, info, care)
 end
 
 local function isHeldOpen(gun, info)
-    return (gun:isContainsClip() or info.holdsOpen == true) and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+    local stays = info.holdsOpen
+    if stays == nil then stays = gun:isContainsClip() end
+    return stays and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 end
 
 local function roundWasFired(player, gun)
