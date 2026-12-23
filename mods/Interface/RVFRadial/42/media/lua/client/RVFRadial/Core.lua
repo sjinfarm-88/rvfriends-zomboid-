@@ -41,6 +41,17 @@ function R.addProvider(def)
     return true
 end
 
+local OPTION_ORDER = { "size", "holdMs", "deadZone", "closeWhenMoving", "rightClickCrosshair", "gunsAim", "rightClickFreeCursor", "rightClickIsometric" }
+local loggedOptions
+
+local function logOptions()
+    local parts = { "key=" .. tostring(getKeyName(R.options.key)) }
+    for _, id in ipairs(OPTION_ORDER) do parts[#parts + 1] = id .. "=" .. tostring(R.options[id]) end
+    local line = R.version .. " settings: " .. table.concat(parts, " ")
+    if line ~= loggedOptions then R.log(line) end
+    loggedOptions = line
+end
+
 local function readOptions()
     local api = PZAPI and PZAPI.ModOptions
     local opts = api and api:getOptions("RVFRadial")
@@ -58,6 +69,7 @@ local function readOptions()
         if v ~= nil then R.options[id] = v == true end
     end
     if RVFRadial_ignoreCapsLock then RVFRadial_ignoreCapsLock(R.options.key == Keyboard.KEY_CAPITAL) end
+    logOptions()
 end
 R.readOptions = readOptions
 

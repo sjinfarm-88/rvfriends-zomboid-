@@ -404,7 +404,7 @@ function Menu:back()
     if #self.stack > 1 then
         if table.remove(self.stack).search and self.searchBox then self.searchBox:setText("") end
     else
-        self:close()
+        self:close("nothing picked")
     end
 end
 
@@ -425,7 +425,7 @@ function Menu:activate(index)
         return
     end
     if not entry.enabled then return end
-    self:close()
+    self:close("picked " .. tostring(entry.name))
     R.Learn.used(self.root.kind, entry.name)
     R.Gather.run(entry, self.root, self.player)
 end
@@ -508,10 +508,8 @@ end
 
 function Menu:update()
     ISPanelJoypad.update(self)
-    if self.player:isDead() or self:walkedAway() then
-        self:close()
-        return
-    end
+    if self.player:isDead() then return self:close("player died") end
+    if self:walkedAway() then return self:close("walked away or sprinting") end
     local hotbar = getPlayerHotbar and getPlayerHotbar(self.playerNum)
     if hotbar then hotbar.radialWasVisible = true end
     self:steer(true)
@@ -560,7 +558,7 @@ function Menu:onKeyPress(key)
     if isNumberKey(key) then
         self:numberKey(key)
     elseif key == R.options.key and self.keyLetGo then
-        self:close()
+        self:close("key pressed again")
     end
 end
 
@@ -570,7 +568,7 @@ function Menu:onKeyRelease(key)
             self.searchBox:setText("")
             self:search("")
         else
-            self:close()
+            self:close("Esc")
         end
     end
 end
@@ -601,8 +599,9 @@ function Menu:onMouseWheel(del)
     return true
 end
 
-function Menu:close()
+function Menu:close(why)
     R.closedAt = now()
+    R.log("closed after " .. (R.closedAt - self.openedAt) .. " ms: " .. (why or "by other code"))
     self:steer(false)
     if self.searchBox and self.searchBox:isFocused() then self.searchBox:unfocus() end
     self:showTip(nil)
@@ -615,8 +614,8 @@ function R.isOpen()
     return R.current ~= nil and R.current:isVisible()
 end
 
-function R.close()
-    if R.current then R.current:close() end
+function R.close(why)
+    if R.current then R.current:close(why) end
 end
 
 Events.OnTick.Add(function()
@@ -624,7 +623,7 @@ Events.OnTick.Add(function()
 end)
 
 function R.show(player, page, cx, cy, holdKey)
-    R.close()
+    R.close("replaced by a new one")
     local menu = Menu:new(player, page, cx, cy, holdKey)
     menu:initialise()
     menu:instantiate()
@@ -633,6 +632,7 @@ function R.show(player, page, cx, cy, holdKey)
     menu:addToUIManager()
     menu:setAlwaysOnTop(true)
     R.current = menu
+    R.log("opened: " .. tostring(page.title) .. ", " .. #page.items .. " entries, " .. (holdKey and holdKey < 10000 and "by key" or "by right click"))
     if page.suggest then menu:toast(getText("IGUI_RVFRadial_Suggest", page.suggest.name)) end
     return menu
 end

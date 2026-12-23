@@ -55,6 +55,7 @@ UIManager = { getSpeedControls = function() return { getCurrentGameSpeed = funct
 GameKeyboard = { isDoingTextEntry = function() return false end }
 local keysDown = {}
 function isKeyDown(k) return keysDown[k] == true end
+function getKeyName(k) return "key" .. k end
 local mouse = { x = 960, y = 540 }
 function getMouseX() return mouse.x end
 function getMouseY() return mouse.y end
@@ -849,6 +850,15 @@ do
     end } }
     R.readOptions()
     G.same(ignoring, true, "typing ignores Caps Lock while it is the radial key")
+    local function said(text)
+        local count = 0
+        for _, line in ipairs(G.printed) do if line:find(text, 1, true) then count = count + 1 end end
+        return count
+    end
+    R.readOptions()
+    G.same(said("[RVFRadial] " .. R.version .. " settings: key=key58 "), 1, "the log names the version and settings, once while they stay the same")
+    G.check(said("[RVFRadial] opened: ") > 0 and said(" by key") > 0, "and every opening")
+    G.check(said(" ms: picked ") > 0 and said(" ms: walked away or sprinting") > 0, "and every closing with its reason")
     chosen.key = 34
     R.readOptions()
     G.same(ignoring, false, "and follows it again with another radial key")
