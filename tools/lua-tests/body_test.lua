@@ -940,7 +940,7 @@ for _, name in ipairs({ "RVFBody_ElvenCloak", "RVFBody_ElvenCloakHoodDark", "RVF
     local own = {}
     for m in x:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(own, m) end
     check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
-    check(table.concat(own, ",") == (name:find("ElvenRobe") and "11" or ""), name .. " takes only what it covers off the clothes beneath: the robe the skirt sheets, the others nothing")
+    check(table.concat(own, ",") == (name:find("ElvenRobe") and "11,15" or ""), name .. " takes only what it covers off the clothes beneath: the robe the skirt sheets, the others nothing")
 end
 
 local order = { "SHIRT", "PANTS", "SWEATER", "PANTS_EXTRA", "JACKET", "CUIRASS", "ZED_DMG" }
@@ -963,8 +963,8 @@ BodyLocations = { getGroup = function() return fakeGroup end }
 function require(name) if name ~= "NPCs/BodyLocations" then return savedRequire(name) end end
 dofile(ROOT .. "/media/lua/shared/NPCs/RVFBody_BodyLocations.lua")
 ItemBodyLocation, require = savedLocations, savedRequire
-check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:robe rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood",
-    "robe and mail are layered over shirts, trousers and sweaters and under jackets; cloak and raised hood go on top (" .. table.concat(order, " ") .. ")")
+check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail rvfbody:robe JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood",
+    "mail, then the robe, go over shirts, trousers and sweaters and under jackets; cloak and raised hood go on top (" .. table.concat(order, " ") .. ")")
 check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
     "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
@@ -976,6 +976,8 @@ check(altModel["JACKET>rvfbody:cloak"] and altModel["JACKET_BULKY>rvfbody:cloakh
     "jackets draw the roomier cloak too, so they no longer come through it")
 check(altModel["CUIRASS>rvfbody:cloakhood"] and altModel["CUIRASS>rvfbody:cloak"],
     "a breastplate alone is enough for the armour mesh, so its back plate stays under the cloth")
+check(altModel["CUIRASS>rvfbody:robe"] and altModel["THIGH_LEFT>rvfbody:robe"] and altModel["THIGH_RIGHT>rvfbody:robe"] and not altModel["JACKET>rvfbody:robe"],
+    "a breastplate or a thigh plate loosens the robe; alone or under a jacket it fits the waist")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
