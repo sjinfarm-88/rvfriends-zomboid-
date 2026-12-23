@@ -35,7 +35,7 @@ final class FingerParts {
         }
     }
 
-    private static double onFingers(Garments.Body body, float[] profile, int v) {
+    static double onFingers(Garments.Body body, float[] profile, int v) {
         double sum = 0;
         for (String bone : BONES) {
             int b = body.indexOf(bone);

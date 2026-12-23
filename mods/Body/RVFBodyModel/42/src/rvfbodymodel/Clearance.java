@@ -13,6 +13,8 @@ final class Clearance {
     static final float STEP = 0.006f;
     static final float MOST = 0.02f;
     static final float DEEP = 0.012f;
+    static final float SUNK_FROM = 0.0025f;
+    static final float SUNK_TO = 0.005f;
     static final int PASSES = 8;
     static final int K = 4;
     static final float[][] EDGE_SPOTS = {{0.5f, 0.5f}, {0.75f, 0.25f}, {0.25f, 0.75f}};
@@ -20,20 +22,25 @@ final class Clearance {
 
     private final Garments.Body body;
     private final int visible;
+    private final float[] p;
     private final float[] g;
     private final int[] first;
     private final double[] stand;
     private final double[] back;
     private final float[] hung;
+    private final float[] onGame;
     private final float[] best;
     private final float[] push;
     private final int[] idx = new int[K];
     private final float[] dist = new float[K];
     private final Side side = new Side();
+    private final Side now = new Side();
+    private Spread spread;
 
-    private Clearance(Garments.Body body, int hidden, float[] g, int[] first, double[] stand) {
+    private Clearance(Garments.Body body, int hidden, float[] p, float[] g, int[] first, double[] stand) {
         this.body = body;
         this.visible = ~hidden & 0xffff;
+        this.p = p;
         this.g = g;
         this.first = first;
         this.stand = stand;
@@ -41,6 +48,8 @@ final class Clearance {
         best = new float[n];
         push = new float[n * 3];
         hung = new float[n * 3];
+        onGame = new float[n * 3];
+        for (int v = 0; v < n; v++) Affine.apply(stand, v * 12, p[v * 3], p[v * 3 + 1], p[v * 3 + 2], onGame, v * 3);
         back = new double[n * 12];
         double[] inv = new double[12];
         for (int v = 0; v < n; v++) {
@@ -52,18 +61,29 @@ final class Clearance {
     /** g: bind positions, moved in place. p: where the garment sits on the game's body. share: how much of a point's weight our
      *  body carries. stand: each point's blend into the standing pose. */
     static boolean run(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, boolean[] ok, float[] share, double[] stand,
-                       int[] elements, long deadline) {
+                       int[] elements, boolean[] alone, long deadline) {
         int n = ok.length;
         int[] faces = openFaces(body, p, g, facesOf(elements, ok, n), deadline);
         if (faces == null) return false;
         if (faces.length == 0) return true;
         float[] start = g.clone();
-        if (!new Clearance(body, hidden, g, copiesOf(raw, ok), stand).push(start, faces, deadline)) return false;
+        Clearance clearance = new Clearance(body, hidden, p, g, copiesOf(raw, ok), stand);
+        clearance.spread = new Spread(p, ok, clearance.first, alone);
+        if (!clearance.push(start, faces, deadline)) return false;
         for (int v = 0; v < n; v++) {
             if (share[v] >= 1f) continue;
             for (int k = v * 3; k < v * 3 + 3; k++) g[k] = start[k] + share[v] * (g[k] - start[k]);
         }
         return true;
+    }
+
+    /** 1 for a spot that shows on the game's body, 0 for one that is sunk into it. Its maker hid that on purpose, so it may stay in ours. */
+    private double meant(PointGrid grid, float[] gameSkin, float[] q, int a, int b, int c, float wa, float wb, float wc) {
+        float x = at(q, a, b, c, wa, wb, wc, 0), y = at(q, a, b, c, wa, wb, wc, 1), z = at(q, a, b, c, wa, wb, wc, 2);
+        int found = grid.nearest(x, y, z, K, FAR_QUERY, idx, dist);
+        if (found == 0) return 1;
+        now.of(gameSkin, 6, idx, found, x, y, z);
+        return Math.max(0, Math.min(1, (now.d + SUNK_TO) / (SUNK_TO - SUNK_FROM)));
     }
 
     private boolean push(float[] start, int[] faces, long deadline) {
@@ -90,6 +110,7 @@ final class Clearance {
                 int a = faces[t], b = faces[t + 1], c = faces[t + 2];
                 if (moved[a] || moved[b] || moved[c]) for (float[] w : FACE_SPOTS) spot(a, b, c, w[0], w[1], w[2]);
             }
+            spread.run(best, push, STEP);
             boolean any = false;
             for (int v = 0; v < n; v++) {
                 int from = first[v];
@@ -116,28 +137,40 @@ final class Clearance {
         side.of(body.cloud, 6, idx, found, at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2));
         double shown = side.shown(body.cloudBits, visible, idx, found);
         if (shown <= 0) return;
-        need((float) (Math.max(0.0, GAP - side.d) * shown), a, b, c, false);
+        double bind = side.d;
+        double[] way = side.n.clone();
         side.of(body.standing(), 6, idx, found, at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2));
-        need((float) (Math.max(0.0, GAP - side.d) * shown), a, b, c, true);
+        if (bind < GAP) need((GAP - bind) * shown * meant(body.sampleGrid, body.gameSkin, p, a, b, c, wa, wb, wc), a, b, c, way, false);
+        if (side.d >= GAP) return;
+        double much = Math.min(GAP - side.d, nowNeeded(at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2)));
+        if (much > 0) need(much * shown * meant(body.gameStandingGrid(), body.gameStanding(), onGame, a, b, c, wa, wb, wc), a, b, c, side.n, true);
+    }
+
+    /** An arm that hangs down has left the plate it was next to in the bind pose; only the skin that is nearest now can press on it. */
+    private double nowNeeded(float x, float y, float z) {
+        int found = body.standingGrid().nearest(x, y, z, K, QUERY, idx, dist);
+        if (found == 0) return 0;
+        now.of(body.standing(), 6, idx, found, x, y, z);
+        return (GAP - now.d) * now.shown(body.cloudBits, visible, idx, found);
     }
 
     static float at(float[] q, int a, int b, int c, float wa, float wb, float wc, int k) {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
-    private void need(float amount, int a, int b, int c, boolean standing) {
-        if (amount <= 0f) return;
-        claim(first[a], amount, standing);
-        if (b != a) claim(first[b], amount, standing);
-        if (c != b) claim(first[c], amount, standing);
+    private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
+        if (amount <= 0) return;
+        claim(first[a], (float) amount, way, standing);
+        if (b != a) claim(first[b], (float) amount, way, standing);
+        if (c != b) claim(first[c], (float) amount, way, standing);
     }
 
-    private void claim(int v, float amount, boolean standing) {
+    private void claim(int v, float amount, double[] way, boolean standing) {
         if (amount <= best[v]) return;
         best[v] = amount;
         for (int k = 0; k < 3; k++) {
-            push[v * 3 + k] = !standing ? (float) side.n[k]
-                : (float) (back[v * 12 + k * 4] * side.n[0] + back[v * 12 + k * 4 + 1] * side.n[1] + back[v * 12 + k * 4 + 2] * side.n[2]);
+            push[v * 3 + k] = !standing ? (float) way[k]
+                : (float) (back[v * 12 + k * 4] * way[0] + back[v * 12 + k * 4 + 1] * way[1] + back[v * 12 + k * 4 + 2] * way[2]);
         }
     }
 

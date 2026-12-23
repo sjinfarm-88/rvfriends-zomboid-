@@ -186,6 +186,18 @@ final class Heads {
         return moved;
     }
 
+    /** How many places on the wearer's neck ring no point of the head reaches. */
+    static int openJoins(Neck neck, float[] p) {
+        PointGrid head = new PointGrid(p, 3, CELL);
+        int[] idx = new int[1];
+        float[] dist = new float[1];
+        int open = 0;
+        for (int r = 0; r < neck.ring.length; r += 6) {
+            if (head.nearest(neck.ring[r] + neck.ring[r + 3], neck.ring[r + 1] + neck.ring[r + 4], neck.ring[r + 2] + neck.ring[r + 5], 1, SAME_POINT, idx, dist) == 0) open++;
+        }
+        return open;
+    }
+
     /** Turns each normal as far as the surface under it has turned. A point without one gets the surface's own. */
     private static void turn(float[] was, float[] now, float[] n, int[] elements) {
         boolean[] all = new boolean[was.length / 3];

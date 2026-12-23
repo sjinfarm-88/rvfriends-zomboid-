@@ -142,7 +142,8 @@ public final class GarmentLoad {
             for (int i = 0; i < p.length; i += 3) Affine.apply(toBind, 0, raw[i], raw[i + 1], raw[i + 2], p, i);
             if (tag.change == Garments.Change.HEAD_LEFT_OUT) return "left the body's own head out, " + Heads.leaveOut(neck, p, elements) + " triangles";
             float[] n = turned(toBind, read(va, normal)), was = p.clone();
-            int moved = Heads.toNeck(neck, p, n, elements);
+            int moved = Heads.toNeck(neck, p, n, elements), open = Heads.openJoins(neck, p);
+            if (open > 0) System.out.println("[RVFBodyModel] could not close the neck between " + tag.body + " and this head at " + open + " points");
             for (int i = 0; i < p.length; i += 3) {
                 if (p[i] != was[i] || p[i + 1] != was[i + 1] || p[i + 2] != was[i + 2]) Affine.apply(toRaw, 0, p[i], p[i + 1], p[i + 2], raw, i);
             }

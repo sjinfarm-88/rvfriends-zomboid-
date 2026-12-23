@@ -10,6 +10,7 @@ final class SkinWeights {
     /** Skin that hangs on other bones than the garment point is another limb: below ALIEN it is not followed, from KIN on fully. */
     private static final double ALIEN = 0.4;
     private static final double KIN = 0.8;
+    private static final double LEAST_CHANGE = 1e-4;
 
     private SkinWeights() {
     }
@@ -21,7 +22,7 @@ final class SkinWeights {
 
     /** Returns how many points changed, or -1 when out of time. A bone the garment never used gets its main bone's offset. */
     static int apply(Garments.Body body, float[] g, boolean[] direct, float[] profile, float[] weights, int[] bones, GarmentRig rig,
-                     boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
+                     Neighbours neighbours, boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
         int n = direct.length, nb = body.bones.length;
         if (rig.main < 0) return 0;
         boolean[] free = new boolean[nb];
@@ -30,7 +31,7 @@ final class SkinWeights {
         float[] dist = new float[Clearance.K];
         int head = body.indexOf(Garments.HEAD);
         double[] fromSkin = new double[nb], next = new double[nb], tw = new double[4], m = new double[12];
-        int changed = 0;
+        float[] change = new float[n * nb];
         for (int v = 0; v < n; v++) {
             if ((v & 255) == 0 && WorkClock.now() > deadline) return -1;
             if (!direct[v] || head >= 0 && profile[v * nb + head] >= Garments.WHOLE) continue;
@@ -52,9 +53,20 @@ final class SkinWeights {
                 * clamp((alike(profile, v * nb, fromSkin) - ALIEN) / (KIN - ALIEN));
             if (t <= 0 || own <= 1e-9) continue;
             for (int b = 0; b < nb; b++) {
-                double w = profile[v * nb + b];
-                next[b] = stays(body.bones[b]) ? w : (1 - t) * w + (free[b] ? own * t * fromSkin[b] / covered : 0);
+                if (!stays(body.bones[b])) change[v * nb + b] = (float) (t * ((free[b] ? own * fromSkin[b] / covered : 0) - profile[v * nb + b]));
             }
+        }
+        neighbours.average(change, nb);
+        int changed = 0;
+        for (int v = 0; v < n; v++) {
+            if (!direct[v] || head >= 0 && profile[v * nb + head] >= Garments.WHOLE) continue;
+            double most = 0;
+            for (int b = 0; b < nb; b++) {
+                next[b] = Math.max(0, profile[v * nb + b] + change[v * nb + b]);
+                if (rig.toBind[b] == null) next[b] = 0;
+                most = Math.max(most, Math.abs(change[v * nb + b]));
+            }
+            if (most < LEAST_CHANGE) continue;
             heaviest(next, top, tw);
             Arrays.fill(m, 0);
             for (int k = 0; k < 4; k++) if (tw[k] > 0) for (int e = 0; e < 12; e++) m[e] += tw[k] * rig.toBind[top[k]][e];

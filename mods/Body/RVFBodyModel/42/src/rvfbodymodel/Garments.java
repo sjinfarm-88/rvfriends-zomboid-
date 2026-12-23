@@ -24,6 +24,8 @@ public final class Garments {
     static final float WEIGHT_FLOOR = 0.05f;
     static final float HANG_NEAR = 0.022f;
     static final float HANG_FAR = 0.044f;
+    static final float CLOUD_CELL = 0.012f;
+    static final float SAMPLE_CELL = 0.03f;
     static final float BOX_MARGIN = 0.15f;
     static final double MAX_CONDITION = 1e4;
     static final String HEAD = "Bip01_Head";
@@ -237,15 +239,21 @@ public final class Garments {
         int[] first = Clearance.copiesOf(raw, ok);
         together(p, g, first);
         FingerParts.keepWhole(body, p, g, ok, profile, elements, first);
+        Neighbours neighbours = Neighbours.of(body, p, ok, profile, first, deadline);
+        if (neighbours == null) return Result.skip(TOO_SLOW);
+        neighbours.keepShape(p, g);
         GarmentRig rig = new GarmentRig(body, direct, profile, offsets, toBody, used);
         float[] weights = blendWeights.clone();
         int[] bones = blendBones.clone();
         float[][] newOffsets = new float[ns][];
-        int changed = SkinWeights.apply(body, g, direct, profile, weights, bones, rig, used, blend, newOffsets, deadline);
+        int changed = SkinWeights.apply(body, g, direct, profile, weights, bones, rig, neighbours, used, blend, newOffsets, deadline);
         if (changed < 0) return Result.skip(TOO_SLOW);
         double[] stand = rig.hang(body, ok, profile, blend);
-        if ((hidden & Shoulders.UPPER_BODY) != 0) Shoulders.rest(body, g, ok, share, stand);
-        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, deadline)) return Result.skip(TOO_SLOW);
+        if ((hidden & Shoulders.UPPER_BODY) != 0) {
+            Shoulders.rest(body, g, ok, share, stand);
+            neighbours.keepShape(p, g);
+        }
+        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {
             r.weights = weights;
             r.bones = bones;
@@ -253,6 +261,12 @@ public final class Garments {
         }
         r.positions = solve(raw, blend, ok, g);
         return r.positions == null ? Result.skip(BROKEN) : r;
+    }
+
+    private static boolean[] onFingers(Body body, boolean[] ok, float[] profile) {
+        boolean[] out = new boolean[ok.length];
+        for (int v = 0; v < out.length; v++) out[v] = FingerParts.onFingers(body, profile, v) > 0.25;
+        return out;
     }
 
     /** Points that touch in the file share the mean of their moves, so a hood stays on its cloak. */
@@ -430,6 +444,9 @@ public final class Garments {
         final float[] box = new float[6];
         private volatile Body forStatics;
         private float[] standing;
+        private PointGrid standingGrid;
+        private float[] gameStanding;
+        private PointGrid gameStandingGrid;
 
         Body(String id, String[] bones, float[] samples, byte[] sampleBones, float[] sampleWeights, byte[] targetBones,
              float[] targetWeights, float[] cloud, short[] cloudBits, byte[] cloudBones, float[] cloudWeights, float[][] binds,
@@ -469,8 +486,8 @@ public final class Garments {
                 sampleWeightLength[s] = (float) Math.sqrt(l);
                 samplePooledLength[s] = (float) Math.sqrt(both);
             }
-            this.sampleGrid = sampleGrid != null ? sampleGrid : new PointGrid(samples, 6, 0.03f);
-            this.cloudGrid = new PointGrid(cloud, 6, 0.012f);
+            this.sampleGrid = sampleGrid != null ? sampleGrid : new PointGrid(samples, 6, SAMPLE_CELL);
+            this.cloudGrid = new PointGrid(cloud, 6, CLOUD_CELL);
             Arrays.fill(box, 0, 3, Float.MAX_VALUE);
             Arrays.fill(box, 3, 6, -Float.MAX_VALUE);
             for (int i = 0; i < cloud.length; i += 6) {
@@ -498,15 +515,31 @@ public final class Garments {
 
         /** Our skin points and normals in the standing pose. */
         synchronized float[] standing() {
-            if (standing == null) standing = moved(cloud, stand);
+            if (standing == null) standing = moved(cloud, stand, cloudBones, cloudWeights);
             return standing;
         }
 
-        private float[] moved(float[] from, double[][] perBone) {
+        /** The same for the game's own skin. */
+        synchronized float[] gameStanding() {
+            if (gameStanding == null) gameStanding = moved(gameSkin, stand, sampleBones, sampleWeights);
+            return gameStanding;
+        }
+
+        synchronized PointGrid gameStandingGrid() {
+            if (gameStandingGrid == null) gameStandingGrid = new PointGrid(gameStanding(), 6, SAMPLE_CELL);
+            return gameStandingGrid;
+        }
+
+        synchronized PointGrid standingGrid() {
+            if (standingGrid == null) standingGrid = new PointGrid(standing(), 6, CLOUD_CELL);
+            return standingGrid;
+        }
+
+        private float[] moved(float[] from, double[][] perBone, byte[] skinBones, float[] skinWeights) {
             float[] out = from.clone();
             double[] m = new double[12], inv = new double[12];
             for (int c = 0; c < from.length / 6; c++) {
-                Affine.blend(perBone, cloudBones, cloudWeights, c * 4, m);
+                Affine.blend(perBone, skinBones, skinWeights, c * 4, m);
                 Affine.apply(m, 0, from[c * 6], from[c * 6 + 1], from[c * 6 + 2], out, c * 6);
                 Affine.invert(m, 0, inv);
                 double[] n = new double[3];
@@ -542,7 +575,7 @@ public final class Garments {
                 Affine.apply(m, 0, tx, ty, tz, t, 0);
                 for (int k = 0; k < 3; k++) s2[s * 6 + 3 + k] = t[k] - samples[s * 6 + k];
             }
-            float[] c2 = moved(cloud, scale);
+            float[] c2 = moved(cloud, scale, cloudBones, cloudWeights);
             return new Body(id, bones, s2, sampleBones, sampleWeights, targetBones, targetWeights, c2, cloudBits, cloudBones, cloudWeights,
                 binds, gameSkin, stand, sampleGrid);
         }
