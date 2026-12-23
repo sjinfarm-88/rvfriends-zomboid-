@@ -85,16 +85,13 @@
       "features": ["Any mod can use it: put a picture named like the texture, with _n added, beside it", "Fine detail doesn't glitter from afar"]
     },
     {
-      "id": "tune-up", "title": "RVF Tune-Up", "tags": ["Build 42", "QOL", "Multiplayer"],
-      "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave", "RVFMenuFix"],
+      "id": "tune-up", "title": "RVF Tune-Up", "tags": ["Build 42", "QOL"],
+      "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave", "RVFEngineFixesBase", "RVFLoadFixesBase", "RVFMenuFix"],
       "outside": {"ZombieBuddy": "loads the Java parts"},
       "lead": "Fixes and tuning for the game itself.",
       "features": ["Fixes for the base game", "Changes to how the game loads code and map, each its own switch"],
-      "todo": [
-        "move the base game fixes out of RVFEngineFixes and RVFLoadFixes",
-        "use RVFStreamSave 1.0.1 or newer, because 1.0.0 can lose map notes",
-        "compare each Java mod with the game's own code, and test it with a short mod list"
-      ]
+      "credits": ["The idea of a limit on map work per frame comes from PzPerformanceFixes by Alex. The code here is our own."],
+      "todo": ["run it in the game with a short mod list, alone and with two players"]
     },
     {
       "id": "patch-kit", "title": "RVF Patch Kit", "tags": ["Build 42", "QOL", "Misc", "Multiplayer"],
