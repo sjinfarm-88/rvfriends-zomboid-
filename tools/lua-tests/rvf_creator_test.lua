@@ -921,7 +921,7 @@ G.same(Bd.id(), "M_Average", "picking a build overrides the elf default")
 Bd.setAuto()
 local worn
 RVFBodyModel = { heads = function(sex, _, body) return body == "M_ElfSlender" and { { id = sex .. "_HighElf", name = "High elf", default = true }, { id = sex .. "_Vic", name = "Vic" } } or {} end,
-    previewHead = function(_, look, _, _, painted) worn = look.body == "M_ElfSlender" and look.head ~= "none" and (look.head or not painted and "M_HighElf") or nil; return worn ~= nil end }
+    previewHead = function(_, look, _, _, painted) worn = look.body == "M_ElfSlender" and (look.head or not painted and "M_HighElf") or nil; return worn ~= nil end }
 S:setView("look")
 S:changed()
 G.same(worn, nil, "a photo face stays on the body's own head")
@@ -934,7 +934,12 @@ G.same(worn, "M_Vic", "another head can be picked")
 G.same(Bd.look().head, "M_Vic", "and goes with the character")
 G.check(findTarget("kitface:1") == nil, "painted faces are not offered on a sculpted head")
 local withHead = C.Presets.decode(C.Presets.encode(C.Presets.capture("h")))
-findTarget("head:none").click()
+local tile = findTarget("head:painted")
+local undo = tile.tryOn()
+G.check(worn == nil and C.Face.usingFace(), "pointing at the painted face shows one")
+undo()
+G.check(worn == "M_Vic" and not C.Face.usingFace(), "and leaving it brings the sculpted head back")
+tile.click()
 G.same(worn, nil, "the painted face takes the head off")
 G.check(findTarget("kitface:1") ~= nil and hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and brings the faces and ears back")
 C.Presets.apply(withHead, { face = true })

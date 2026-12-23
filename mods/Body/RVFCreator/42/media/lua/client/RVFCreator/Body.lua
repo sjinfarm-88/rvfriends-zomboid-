@@ -66,8 +66,6 @@ local function showsOurBody()
     return Bd.available() and Bd.id() ~= nil and Bd.exists(Bd.current())
 end
 
-Bd.OWN_HEAD = "none"
-
 function Bd.heads()
     local model = RVFBodyModel
     if not model or not model.heads or not Bd.id() then return {} end
@@ -85,7 +83,6 @@ end
 
 -- As in the game: the picked head, else the body's own when a painted face is on, else the usual one of these people
 function Bd.shownHead()
-    if Bd.head == Bd.OWN_HEAD then return nil end
     local usual
     for _, head in ipairs(Bd.heads()) do
         if head.id == Bd.head then return head end
@@ -100,10 +97,25 @@ function Bd.setHead(id)
     return Bd.apply()
 end
 
-local function wearHead(head)
+-- The body's own head shows with a painted face, so one is put on when there is none yet; returns the way back
+function Bd.paintFace(tryingOn)
+    local head, kit = Bd.head, C.Face.look
+    local face = kit and kit.face
+    Bd.head = nil
+    if not Bd.paintedFace() then C.Face.set("face", 1, tryingOn) end
+    Bd.apply()
+    return function()
+        if kit then kit.face = face end
+        C.Face.look = kit
+        C.Face.apply()
+        Bd.setHead(head)
+    end
+end
+
+local function wearHead(head, body)
     local model = RVFBodyModel
     if not model or not model.previewHead then return false end
-    return model.previewHead(desc():getHumanVisual(), { body = Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
+    return model.previewHead(desc():getHumanVisual(), { body = body or Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
 end
 
 function Bd.earType()
@@ -174,7 +186,7 @@ function Bd.clear()
     if not d then return end
     local hv = d:getHumanVisual()
     hv:setForceModel(nil)
-    pcall(wearHead, Bd.OWN_HEAD)
+    pcall(wearHead, nil, Bd.GAME)
     if Bd.shownEars then
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil

@@ -118,17 +118,19 @@ end
 -- Whole sculpted heads, for the bodies that take them; the painted faces go on the body's own head
 local function headTiles(pane, heads, shown)
     local tiles = {}
-    local function add(id, label, picked)
-        local function try()
-            local before = C.Body.head
-            C.Body.setHead(id)
-            return function() C.Body.setHead(before) end
-        end
+    local function add(id, label, picked, try, click)
         table.insert(tiles, { key = "head:" .. id, label = label, oneLine = true, picked = picked, tryOn = try, live = { kind = "try", id = "head:" .. id, apply = try },
-            click = function() C.Body.setHead(id); pane:changed() end })
+            click = function() click(); pane:changed() end })
     end
-    for _, h in ipairs(heads) do add(h.id, h.name, shown ~= nil and shown.id == h.id) end
-    add(C.Body.OWN_HEAD, T("UI_RVFCreator_paintedFace", "Painted face"), shown == nil)
+    for _, h in ipairs(heads) do
+        add(h.id, h.name, shown ~= nil and shown.id == h.id, function()
+            local before = C.Body.head
+            C.Body.setHead(h.id)
+            return function() C.Body.setHead(before) end
+        end, function() C.Body.setHead(h.id) end)
+    end
+    add("painted", T("UI_RVFCreator_paintedFace", "Painted face"), shown == nil,
+        function() return C.Body.paintFace(true) end, function() C.Body.paintFace() end)
     return tiles
 end
 
