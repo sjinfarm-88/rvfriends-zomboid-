@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -27,7 +27,7 @@ Who your character is: heritage, implants, armour and the character creator.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Body](mods/Body/RVFBody) | 1.11.1 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
+| [RVF Body](mods/Body/RVFBody) | 1.11.2 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.2 | Heritage and starting implants on the character creation screen |
 
 ### [Careers and missions](mods/Careers)
@@ -45,7 +45,7 @@ What you see on the screen and how you reach it.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF UI](mods/Interface/RVFUI) | 1.12.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF UI](mods/Interface/RVFUI) | 1.18.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
 | [RVF Radial](mods/Interface/RVFRadial) | 2.0.0 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 
@@ -57,6 +57,7 @@ Driving in Viewpoint.
 |---|---|---|
 | [RVF Driving View](mods/Vehicles/RVFDrivingView) | 1.0.3 | See-through trailers, seat height and a look-back key |
 | [RVF Wiper Menu](mods/Vehicles/RVFWiperMenu) | 1.0.1 | Windshield wipers and washer on the vehicle menu (V) |
+| [RVF Seat Belts](mods/Vehicles/RVFSeatBelts) | 1.0.0 | Seat belts for every vehicle: buckle up and a crash hurts half as much |
 
 ### [Weapons](mods/Weapons)
 

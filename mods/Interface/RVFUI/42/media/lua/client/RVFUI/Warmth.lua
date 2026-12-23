@@ -215,13 +215,93 @@ function Warmth.coverage(player)
             local visual = item:getVisual()
             for _, part in ipairs(Protection.covering(item)) do
                 table.insert(covered[part:index()], {
-                    name = item:getDisplayName(), warmth = item:getInsulation(), wind = item:getWindresistance(),
+                    item = item, name = item:getDisplayName(), warmth = item:getInsulation(), wind = item:getWindresistance(),
                     wet = item:getWetness() / 100, hole = visual ~= nil and visual:getHole(part) > 0,
                 })
             end
         end
     end
     return covered
+end
+
+-- As the game adds it up (Thermoregulator, 42.23): each layer without a hole there, less when wet or worn out, a little for every layer,
+-- and then as a share of what it reckons with for that part
+local LAYER = 0.05
+local SHARE = { [0] = 1, 1, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5 }
+
+local function addLayer(sums, item, sign)
+    local visual = item:getVisual()
+    if not visual or item:getInsulation() <= 0 and item:getWindresistance() <= 0 then return end
+    local whole = Temperature.getTrueInsulationValue(item:getInsulation()) * (1 - 0.75 * math.min(1, item:getWetness() / 100))
+        * (0.5 + 0.5 * math.max(0, math.min(1, item:getCurrentCondition() / 100)))
+    for _, part in ipairs(Protection.covering(item)) do
+        local i = part:index()
+        sums[i] = sums[i] + sign * (LAYER + (visual:getHole(part) > 0 and 0 or whole))
+    end
+end
+
+local function shares(sums)
+    local out = {}
+    for i = 0, Figure.PARTS - 1 do out[i] = math.max(0, math.min(1, sums[i] * SHARE[i])) end
+    return out
+end
+
+function Warmth.sums(player)
+    local sums = {}
+    for i = 0, Figure.PARTS - 1 do sums[i] = 0 end
+    for _, item in ipairs(Protection.wornClothing(player)) do addLayer(sums, item, 1) end
+    return sums
+end
+
+local WARMER_BY, SEARCH_MS = 0.03, 2000
+
+-- For each part the warmest thing you have for it, only when it leaves you warmer as a whole
+function Warmth.warmer(player)
+    local sums, best = Warmth.sums(player), {}
+    local now = shares(sums)
+    for _, c in ipairs(Protection.carriedClothing(player)) do
+        local after, gain = {}, 0
+        for i = 0, Figure.PARTS - 1 do after[i] = sums[i] end
+        for item in pairs(Protection.comesOff(player, c.item)) do if instanceof(item, "Clothing") then addLayer(after, item, -1) end end
+        addLayer(after, c.item, 1)
+        after = shares(after)
+        for i = 0, Figure.PARTS - 1 do gain = gain + after[i] - now[i] end
+        if gain > 0 then
+            for i = 0, Figure.PARTS - 1 do
+                if after[i] >= now[i] + WARMER_BY and (not best[i] or after[i] > best[i].warmth) then
+                    best[i] = { item = c.item, name = c.item:getDisplayName(), warmth = after[i], mine = c.mine }
+                end
+            end
+        end
+    end
+    return best
+end
+
+function Warmth.search(player)
+    return { worn = shares(Warmth.sums(player)), better = Warmth.warmer(player), pieces = Warmth.pieces(player) }
+end
+
+-- What you wear with how much warmth each piece adds, the warmest first
+function Warmth.pieces(player)
+    local sums, out = Warmth.sums(player), {}
+    local now = shares(sums)
+    for order, item in ipairs(Protection.wornClothing(player)) do
+        local without, total = {}, 0
+        for i = 0, Figure.PARTS - 1 do without[i] = sums[i] end
+        addLayer(without, item, -1)
+        without = shares(without)
+        for i = 0, Figure.PARTS - 1 do total = total + now[i] - without[i] end
+        if total > 0.01 and not item:isHidden() then
+            local parts = {}
+            for _, part in ipairs(Protection.covering(item)) do parts[#parts + 1] = part:index() end
+            out[#out + 1] = { item = item, name = item:getDisplayName(), warmth = total / Figure.PARTS, parts = parts, order = order }
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.warmth ~= b.warmth then return a.warmth > b.warmth end
+        return a.order < b.order
+    end)
+    return out
 end
 
 function Warmth.read(player, now)
@@ -629,8 +709,15 @@ function Warmth.page()
         badge = Warmth.badge,
         hint = "Point at a part for its warmth and what covers it",
         empty = "Point at a part for its warmth",
-        read = function(player)
-            return Warmth.read(player, getTimestampMs())
+        read = function(player, state)
+            local now = getTimestampMs()
+            local d = Warmth.read(player, now)
+            if UI.WarmthBoard and now >= (state.searchAt or 0) then
+                state.warm = UI.guard("warmer clothes", Warmth.search, player) or { worn = {}, better = {}, pieces = {} }
+                state.searchAt = now + SEARCH_MS
+            end
+            d.warm = state.warm
+            return d
         end,
         colour = Warmth.colour,
         label = function(d, index)
@@ -641,6 +728,9 @@ function Warmth.page()
         end,
         lines = Warmth.lines,
         details = Warmth.details,
+        strip = function(d) return UI.WarmthBoard.strip(d) end,
+        board = function(ui, d) UI.WarmthBoard.draw(ui, d) end,
+        act = function(ui, data) UI.WarmthBoard.act(ui, data) end,
     }
 end
 

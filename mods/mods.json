@@ -8,7 +8,7 @@
         {
           "id": "RVFBody",
           "name": "RVF Body",
-          "version": "1.11.1",
+          "version": "1.11.2",
           "what": "Elf and half-elf heritage, implants and surgery, elven arms and armour"
         },
         {
@@ -46,7 +46,7 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.12.0",
+          "version": "1.18.0",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {
@@ -79,6 +79,12 @@
           "name": "RVF Wiper Menu",
           "version": "1.0.1",
           "what": "Windshield wipers and washer on the vehicle menu (V)"
+        },
+        {
+          "id": "RVFSeatBelts",
+          "name": "RVF Seat Belts",
+          "version": "1.0.0",
+          "what": "Seat belts for every vehicle: buckle up and a crash hurts half as much"
         }
       ]
     },

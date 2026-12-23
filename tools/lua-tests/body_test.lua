@@ -603,6 +603,11 @@ rolls = { 29, 0 }
 fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
 check(gr.concussion == 104, "a crash at 30%: a roll of 29 concusses")
 gr.concussion = nil
+RVFSeatBelts = { concussionShare = function() return 0.33 end }
+rolls = { 10 }
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
+check(gr.concussion == nil, "with RVF Seat Belts, a belt leaves a third of the risk: a roll of 10 does not concuss")
+RVFSeatBelts = nil
 
 gr.blackoutAt = nil
 local say, logged = print, {}
