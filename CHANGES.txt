@@ -1,3 +1,9 @@
+2026.12.23.16  Tien's Ammo Bags added: keep magazines, rounds and ammo boxes in a bag you wear
+  - You need this update to join: Tien's Ammo Bags is a new Workshop mod on the server list, and the app subscribes you to it
+  - Assign a bag, pouch or holster you wear as your ammo bag from its right-click menu
+  - The firearm radial menu then stores magazines, loose rounds and boxes, reloads every magazine, and fetches fresh ammunition
+  - It works with every gun of the pack that uses Guns of Marz ammunition, revolvers and shotguns too
+
 2026.12.23.15  RVF Radial 1.2.4: other mods' vehicle actions are back, and the radial no longer turns your chat into capitals
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Fixed: Caps Lock is the radial key, and Windows switched capitals on or off each time you pressed it. While it is the radial key, letters you type in the game's own text boxes now follow Shift only
