@@ -12,6 +12,7 @@ local REFUSED_MS = 4000
 
 local seen, asked, logs = {}, {}, {}
 local triedRelease, toldRefused, buzzer = 0, 0, nil
+local toldAir
 
 function Client.send(player, command, vehicle)
     local args = { id = vehicle:getId() }
@@ -54,7 +55,13 @@ function Client.log(player, vehicle)
     return log and log.lines
 end
 
+local powers = {}
+
 local function apply(vehicle, snap)
+    if snap.power and isClient() then
+        powers[vehicle:getId()] = powers[vehicle:getId()] or {}
+        R.setPower(vehicle, powers[vehicle:getId()], snap.power)
+    end
     if RVFRoadworthy_setBrakes then RVFRoadworthy_setBrakes(vehicle, snap.pedal, snap.springs, snap.towed) end
 end
 
@@ -104,6 +111,16 @@ local function buzz(vehicle, on)
     end
 end
 
+-- Once for every time the engine stands still with air in its fuel
+local function tellAirInFuel(player, vehicle, snap)
+    if vehicle:isEngineRunning() or not snap.airInFuel then
+        toldAir = nil
+    elseif toldAir ~= vehicle then
+        toldAir = vehicle
+        say(player, "IGUI_RVFRoadworthy_AirInFuel")
+    end
+end
+
 function Client.tick()
     local player = getSpecificPlayer(0)
     local vehicle = player and player:getVehicle()
@@ -113,6 +130,7 @@ function Client.tick()
     end
     local snap = Client.of(vehicle)
     if not snap then return Client.ask(player, vehicle) end
+    tellAirInFuel(player, vehicle, snap)
     if not snap.front then return end
     buzz(vehicle, snap.lowAir and vehicle:isEngineRunning())
     if snap.parked and RVFRoadworthy_onThrottle and RVFRoadworthy_onThrottle(vehicle) and vehicle:isEngineRunning() then
@@ -144,7 +162,7 @@ function R.readings(vehicle)
     return {
         kind = snap.kind, front = snap.front, rear = snap.rear, trailer = snap.trailer, lowAir = snap.lowAir,
         parked = snap.parked, springs = snap.springs, miles = snap.miles, engineHours = snap.engineHours,
-        boost = 1, oil = oilPsi(vehicle), coolant = snap.coolant, volts = volts(vehicle), def = nil,
+        boost = snap.boost or 1, oil = snap.oil or oilPsi(vehicle), lamps = snap.lamps, power = snap.power, coolant = snap.coolant, volts = volts(vehicle), def = nil,
         codes = snap.codes, due = snap.due,
     }
 end

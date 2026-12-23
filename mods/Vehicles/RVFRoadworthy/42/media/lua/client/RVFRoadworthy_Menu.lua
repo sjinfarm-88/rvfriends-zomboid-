@@ -79,7 +79,7 @@ function Menu.jobs(vehicle, player, place)
 end
 
 local PLACES = { steerbay = "tanks", roof = "roof", waste = "waste", waterinlet = "freshTank", roofunit = "units", batteries = "batteries",
-    slides = "slides", compressor = "compressor" }
+    slides = "slides", compressor = "compressor", engine = "engine", fuel = "fuel", cooling = "cooling", intake = "intake" }
 
 -- For the coach: the work that belongs to one of its doors, wheels or bays
 function R.placeActions(vehicle, place, player)

@@ -26,6 +26,7 @@ function ISUIElement:drawTextCentre(text) words[text:match("_(%w+)$")] = true en
 
 local driver, car = {}, {}
 function car:isDriver(player) return player == driver end
+function car:isEngineRunning() return car.runs == true end
 function driver:getVehicle() return driver.sits and car end
 function getSpecificPlayer() return driver end
 local dashboard = { w = 1090 }
@@ -82,4 +83,20 @@ G.check(drawn.housing_small and not drawn.park_in, "an army truck has the gauge 
 snap = { kind = "motorhome" }
 draw(0.1)
 G.same(pod.up, false, "no gauge without air brakes")
+
+snap = { kind = "semi", front = 120, rear = 120, parked = false, lowAir = false, lamps = { water = true, check = false, stop = false } }
+dashboard.w = 1090
+draw(0.1)
+G.check(drawn.lamps and drawn.lamp_water and not drawn.lamp_check and not drawn.lamp_stop, "a diesel has a lamp strip, lit where something is wrong")
+car.runs = true
+draw(1)
+G.check(drawn.lamp_check and drawn.lamp_stop, "starting the engine lights all of them for a moment")
+draw(3)
+G.check(drawn.lamp_water and not drawn.lamp_check and not drawn.lamp_stop, "and then only what is wrong stays lit")
+snap = { kind = "armytruck", front = 100, rear = 100, parked = false, lowAir = false, lamps = { water = false, check = false, stop = true } }
+draw(0.1)
+G.check(drawn.lamps_small and drawn.lamp_stop_small and not drawn.lamps, "the small gauge has the small strip")
+snap.lamps = nil
+draw(0.1)
+G.same(drawn.lamps_small, nil, "no lamps where another mod has the engine")
 G.finish()

@@ -30,12 +30,16 @@ local function fullType(tool)
     return string.find(tool, ".", 1, true) and tool or "Base." .. tool
 end
 
+function R.fillOf(service, kind)
+    return service.fill and (service.fill[kind] or service.fill[R.KINDS[kind].brakes])
+end
+
 -- Everything the work takes: tools stay, items are used up whole, a fill takes some of a tube or bottle
 function Jobs.needs(id, kind)
     local service, list = R.SERVICES[id], {}
     for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = fullType(tool), count = 1 } end
     for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
-    local fill = service.fill and service.fill[R.KINDS[kind].brakes]
+    local fill = R.fillOf(service, kind)
     if fill then list[#list + 1] = { type = fill[1], count = fill[2], usedUp = true, partly = true } end
     local fluid = service.fluid
     if fluid then list[#list + 1] = { type = fluid[1], count = 1, usedUp = true, fluid = Fluid[fluid[2]], litres = fluid[3] } end
@@ -105,7 +109,7 @@ function Jobs.untaught(character, id, kind)
 end
 
 function Jobs.useItems(character, id, kind)
-    local bag, thrifty = character:getInventory(), care(character) >= R.CAREFUL.thrifty
+    local bag, thrifty = character:getInventory(), not R.SERVICES[id].exact and care(character) >= R.CAREFUL.thrifty
     local used = {}
     for _, need in ipairs(Jobs.needs(id, kind)) do
         if need.usedUp then used[#used + 1] = { need.type, (need.partly or need.fluid) and 0 or need.count } end

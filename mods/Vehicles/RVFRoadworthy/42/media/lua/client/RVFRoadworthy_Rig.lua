@@ -73,7 +73,8 @@ local function note(snap, id, player)
     local service = R.SERVICES[id]
     if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
     if service.offered or service.faulty then return text("Note_" .. id) end
-    if service.share then return text("Note_" .. id, tostring(math.floor((snap.waste or 0) / R.WASTE_TANK * 100 + 0.5))) end
+    if service.share then return text("Note_" .. id, tostring(math.floor(math.min(1, id == "waste" and (snap.waste or 0) / R.WASTE_TANK or snap.used[id]) * 100 + 0.5))) end
+    if service.broken and snap.used[id] == R.OVERDUE then return text("Note_" .. id) end
     local plan = service.on[snap.kind]
     if plan.life then return judge(snap.used[id], player) end
     local since = snap.since[id] or { miles = 0, days = 0 }
@@ -84,7 +85,7 @@ end
 
 local function condition(snap, id)
     local service = R.SERVICES[id]
-    if service.faulty then return id == "airLines" and "leaking" or "failed", 100 end
+    if service.faulty then return (id == "airLines" or id == "coolantHose") and "leaking" or "failed", 100 end
     if id == "uncage" then return "woundback", 1.1 end
     if service.offered then return "offered", -1 end
     return State.word(snap.used[id]) or "good", snap.used[id]
@@ -178,8 +179,8 @@ function Rig.practice(entry, player)
     local service, lines = R.SERVICES[entry.id], {}
     local plan = service.on[entry.snap.kind]
     if plan and not plan.life and not service.share and Jobs.lasts(player) then lines[1] = text("Lasts", tostring(math.floor((Jobs.lasts(player) - 1) * 100 + 0.5))) end
-    local fill = service.fill and service.fill[R.KINDS[entry.snap.kind].brakes]
-    if fill and fill[2] > 1 and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.thrifty then lines[#lines + 1] = text("Thrifty") end
+    local fill = R.fillOf(service, entry.snap.kind)
+    if fill and fill[2] > 1 and not service.exact and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.thrifty then lines[#lines + 1] = text("Thrifty") end
     return #lines > 0 and table.concat(lines, " ") or nil
 end
 

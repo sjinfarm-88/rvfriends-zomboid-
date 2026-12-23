@@ -43,7 +43,7 @@ for id, service in pairs(RVFRoadworthy.SERVICES) do
     for _, item in ipairs(service.items or {}) do need(known(item[1]), id .. " needs " .. item[1]) end
     for _, fill in pairs(service.fill or {}) do need(known(fill[1]), id .. " needs " .. fill[1]) end
     for kind in pairs(service.fill and service.on or {}) do
-        need(service.fill[RVFRoadworthy.KINDS[kind].brakes], id .. " does not say what fills a " .. kind)
+        need(service.fill[kind] or service.fill[RVFRoadworthy.KINDS[kind].brakes], id .. " does not say what fills a " .. kind)
     end
 end
 G.same(table.concat(wrong, ", "), "", "every job asks for things that exist")

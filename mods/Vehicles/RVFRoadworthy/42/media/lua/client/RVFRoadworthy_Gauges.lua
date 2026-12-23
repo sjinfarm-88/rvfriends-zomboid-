@@ -17,6 +17,9 @@ local NEEDLE = 200
 local KNOB = 100
 local PARK = { x = 287, y = 96 }
 local TRAILER = { x = 287, y = 203 }
+local LAMPS = { inset = 16, bottom = 19, height = 75, edge = 10, gap = 4, glow = 10, cellTop = 11, cell = 49 }
+local LAMP_ORDER = { "water", "check", "stop" }
+local LAMPS_PROVE_MS = 2500
 local WORDS_FROM_SCALE = 0.85
 local NEEDLE_LAG_MS = 250
 
@@ -49,10 +52,28 @@ function Pod:word(key, x, y, lit)
     self:drawTextCentre(getText("IGUI_RVFRoadworthy_" .. key), x * self.scale, y * self.scale, r, g, b, 1, UIFont.Small)
 end
 
+-- All lamps light up for a moment when the engine starts, so that a dead bulb would show
+function Pod:drawLamps(width, lamps)
+    local size = self.wide and "" or "_small"
+    local cell = (width - 2 * LAMPS.edge - 2 * LAMPS.gap) / 3
+    local shrink = (width - 2 * LAMPS.inset) / width
+    local function place(art, x, y, w, h)
+        self:put(art .. size, LAMPS.inset + x * shrink, LAMPS.bottom + (y - LAMPS.height) * shrink, w * shrink, h * shrink)
+    end
+    place("lamps", 0, 0, width, LAMPS.height)
+    for i, name in ipairs(LAMP_ORDER) do
+        if lamps[name] or self.lastMs < (self.proveUntil or 0) then
+            place("lamp_" .. name, LAMPS.edge + (i - 1) * (cell + LAMPS.gap) - LAMPS.glow, LAMPS.cellTop - LAMPS.glow,
+                cell + 2 * LAMPS.glow, LAMPS.cell + 2 * LAMPS.glow)
+        end
+    end
+end
+
 function Pod:render()
     local snap = self.snap
     if not snap then return end
     local width = self.wide and WIDE or NARROW
+    if snap.lamps then self:drawLamps(width, snap.lamps) end
     self:put(self.wide and "housing" or "housing_small", 0, 0, width, HEIGHT)
     if snap.lowAir then self:put("low_air", width / 2 - 80, 8, 160, 60) end
     self:put("dial", 0, 0, NARROW, HEIGHT)
@@ -85,7 +106,9 @@ end
 function Pod:follow(player, vehicle, snap, dashboard)
     local ms = getTimestampMs()
     local passed = vehicle == self.vehicle and ms - (self.lastMs or ms) or 60000
-    self.lastMs, self.player, self.vehicle, self.snap = ms, player, vehicle, snap
+    local running = vehicle:isEngineRunning()
+    if running and vehicle == self.vehicle and not self.running then self.proveUntil = ms + LAMPS_PROVE_MS end
+    self.lastMs, self.player, self.vehicle, self.snap, self.running = ms, player, vehicle, snap, running
     self.front = towards(self.front, snap.front, passed)
     self.rear = towards(self.rear, snap.rear, passed)
     self.wide = R.KINDS[snap.kind].brakes == "spring"

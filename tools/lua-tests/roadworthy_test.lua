@@ -45,7 +45,7 @@ function getVehicleById(id) return byId[id] end
 
 local function vehicle(script, id)
     local v = G.vehicle({ script = "Base." .. script })
-    v.id, v.speed, v.rpm, v.sounds = id, 0, 700, {}
+    v.id, v.speed, v.rpm, v.sounds, v.power, v.loud, v.stalls = id, 0, 700, {}, 1000, 30, 0
     byId[id] = v
     local s = v:getScript()
     function s:getName() return script end
@@ -61,6 +61,12 @@ local function vehicle(script, id)
     function v:playSound(name) self.sounds[#self.sounds + 1] = name return #self.sounds end
     function v:stopSound() self.stopped = true end
     function v:getSquare() return {} end
+    function v:getEnginePower() return self.power end
+    function v:getEngineLoudness() return self.loud end
+    function v:getEngineQuality() return 80 end
+    function v:setEngineFeature(_, loudness, power) self.loud, self.power = math.floor(loudness * 0.37037036), math.floor(power) end
+    function v:engineDoStalling() self.engine, self.stalls = false, self.stalls + 1 end
+    function v:transmitPartCondition(part) self.told = part end
     return v
 end
 
@@ -386,6 +392,136 @@ State.of(coach)
 G.same(rooms.done.slideSeals.at, clock.hours, "work added by an update counts from that day")
 G.same(R.house(box), nil, "a trailer has no rooms")
 
+local function serviced(state)
+    for id in pairs(state.done) do state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = clock.hours } end
+    state.fuelWater, state.turboWorn, state.engineWear, state.lining, state.airInFuel, state.beltGone, state.splitCoolant = 0, 0, 0, 0, nil, nil, nil
+    state.coolantLevel, state.at = 1, clock.hours
+end
+
+local Engine = R.Engine
+local hauler = vehicle("SemiTruckBox", 80)
+local block = { condition = 100, getCondition = function(self) return self.condition end, setCondition = function(self, v) self.condition = v end }
+local fuel = { litres = 50, getContainerContentAmount = function(self) return self.litres end }
+function hauler:getPartById(id) return id == "Engine" and block or id == "GasTank" and fuel or nil end
+local rig = State.of(hauler)
+local function run(minutes)
+    for _ = 1, minutes do
+        clock.hours = clock.hours + 1 / 60
+        if not hauler.engine then return end
+        R.Server.step(hauler)
+    end
+end
+local function codes()
+    local list = {}
+    for _, code in ipairs(R.readings(hauler).codes) do if code.active then list[#list + 1] = code.pid end end
+    return table.concat(list, " ")
+end
+local function look()
+    clock.ms = clock.ms + 10000
+    R.Server.changed(hauler)
+    return R.Client.of(hauler)
+end
+driver.x = 0
+serviced(rig)
+hauler.engine, hauler.rpm = true, 1800
+run(60)
+local snap = look()
+G.same(snap.power .. " " .. State.lampKey(snap.lamps) .. " " .. codes(), "1  ", "a cared for diesel has full power, no lamp and no code")
+G.check(math.abs(rig.heat - 190) < 3 and block.condition == 100 and hauler.power == 1000, "and runs at 190 degrees without harm")
+
+rig.done.engineOil.miles, rig.fuelWater = rig.miles - 30000, -9
+State.drive(rig, 3000, clock.hours)
+run(1)
+G.check(block.condition >= 86 and block.condition <= 91, "3,000 miles on oil a whole interval late cost about ten points of engine: " .. block.condition)
+G.check(rig.turboWorn > 0.017 and rig.turboWorn < 0.02, "and wear the turbo five times as fast")
+hauler.rpm = 700
+run(1)
+G.check(look().lamps.stop and codes():find("100"), "at idle the thin oil lights the stop lamp with code 100")
+
+serviced(rig)
+rig.splitCoolant, hauler.rpm = true, 1800
+run(4)
+G.check(look().lamps.stop and codes():find("111"), "a split hose shows as low coolant before anything breaks")
+local whole = block.condition
+run(20)
+look()
+G.check(rig.heat > Engine.DAMAGE and block.condition < whole - 5 and codes():find("110"), "driving on overheats and eats the engine: " .. block.condition)
+hauler.engine = false
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "coolantHose"):complete()
+G.check(rig.coolantLevel == 1 and State.used(rig, "coolantHose", clock.hours) == nil, "a new hose and fresh coolant end it")
+
+serviced(rig)
+rig.beltGone = true
+G.same(State.word(State.used(rig, "belts", clock.hours)), "overdue", "a snapped belt is work for now")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "belts"):complete()
+G.same(State.used(rig, "belts", clock.hours), 0, "and new belts count from now")
+
+serviced(rig)
+rig.done.fuelFilter.miles = rig.miles - 22500
+hauler.engine = true
+run(1)
+G.check(math.abs(hauler.power - 800) <= 20 and hauler.loud == 30, "a fuel filter half an interval late costs a fifth of the power: " .. hauler.power)
+rig.done.fuelFilter.miles = rig.miles
+run(1)
+G.same(hauler.power, 1000, "a new one gives all of it back")
+hauler.power = 700
+run(1)
+rig.turboWorn = 1
+run(1)
+G.check(hauler.power > 430 and hauler.power < 460, "a dead turbo takes over a third, also from a power another mod has set: " .. hauler.power)
+rig.turboWorn = 0
+run(1)
+G.same(hauler.power, 700, "and that power comes back after the rebuild")
+
+fuel.litres = 0
+run(1)
+G.check(rig.airInFuel and hauler.stalls == 1, "a tank run dry stops the engine")
+local seat, before = driver.vehicle, hauler.driver
+driver.vehicle, hauler.driver, G.told = hauler, driver, nil
+look()
+G.fire("OnTick")
+G.same(G.told, "IGUI_RVFRoadworthy_AirInFuel", "and the driver is told that it needs bleeding")
+G.told = nil
+G.fire("OnTick")
+G.same(G.told, nil, "once")
+driver.vehicle, hauler.driver = seat, before
+fuel.litres, hauler.engine = 50, true
+run(1)
+G.check(not hauler.engine and hauler.stalls == 2, "filling up is not enough, there is air in the lines")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "bleed"):complete()
+hauler.engine = true
+run(5)
+G.check(hauler.engine and State.used(rig, "bleed", clock.hours) == nil, "after bleeding it runs")
+
+State.drive(rig, 1400, clock.hours)
+run(1)
+G.check(look().lamps.water and State.word(State.used(rig, "fuelWater", clock.hours)) == "soon", "after 1,400 miles the water lamp asks for the separator")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "fuelWater"):complete()
+G.check(not look().lamps.water, "drained, it goes out")
+
+local function goesAfter(field, late)
+    local miles = 0
+    for _ = 1, 30 do
+        serviced(rig)
+        rig.done.belts.miles, rig.done.coolant.miles = late and -1e7 or 1e9, late and -1e7 or 1e9
+        while not rig[field] and miles < 3e7 do
+            Engine.drive(rig, 200, clock.hours)
+            miles, seed = miles + 200 / 30, (seed * 16807 + 0.12345) % 1
+            luck = seed
+        end
+    end
+    luck = 0.5
+    return miles
+end
+local old = goesAfter("beltGone", true)
+G.check(old > 2500 and old < 9000, "belts a whole life too old snap after about 5,000 miles: " .. math.floor(old))
+local fresh, tired = goesAfter("splitCoolant", false), goesAfter("splitCoolant", true)
+G.check(fresh > 60000 and tired < 25000, "coolant hoses last with fresh coolant: " .. math.floor(fresh) .. " and " .. math.floor(tired) .. " miles")
+
+serviced(rig)
+G.check(R.Jobs.needs("engineOil", "semi")[4].count == 10 and R.Jobs.needs("engineOil", "armytruck")[4].count == 5, "a semi takes ten gallons of oil, an army truck five")
+G.same(State.of(vehicle("SemiTrailerVan", 81)).fuelWater, nil, "a trailer has no engine to look after")
+
 local function fillTime(late)
     local rigged = vehicle("SemiTruckBox", 92 + late)
     local air = State.of(rigged)
@@ -412,6 +548,18 @@ G.same(table.concat(due, " "), "chassis roof", "a motorhome is greased every 7,5
 G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.roofLeaks(rv, clock.hours), "it brakes as the game has it, and its roof leaks when late")
 RVFRoadworthyJob.new(RVFRoadworthyJob, driver, motorhome, "chassis"):complete()
 G.same(rv.log[#rv.log].id .. " " .. #State.due(rv, clock.hours), "chassis 1", "greasing it is written into its log")
+
+local before = R.enginesOurs
+function R.enginesOurs() return false end
+local quiet = vehicle("SemiTruckBox", 82)
+local left = State.of(quiet)
+G.check(not left.done.engineOil and left.fuelWater == nil and State.used(left, "engineOil", clock.hours) == nil, "while another mod has the engines, ours has no engine work")
+quiet.engine, quiet.power, left.airInFuel = true, 555, true
+R.Server.step(quiet)
+G.check(quiet.power == 555 and quiet.engine and R.Client.of(hauler), "and touches neither power nor engine")
+R.enginesOurs = before
+State.of(quiet)
+G.same(State.used(left, "engineOil", clock.hours), 0, "once that mod is gone the engine's work counts from that day")
 
 G.server = true
 G.sent = {}

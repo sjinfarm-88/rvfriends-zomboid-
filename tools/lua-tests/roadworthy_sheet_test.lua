@@ -108,7 +108,7 @@ function player:getInventory()
     }
 end
 
-for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
+for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "Engine", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRoadworthy
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
@@ -161,13 +161,14 @@ local truck, trailer = semi[1].state, semi[2].state
 truck.miles, truck.front, truck.rear, truck.parked, truck.leakRear, truck.lining = 412306, 118, 118, false, 6.2, 0.72
 truck.done = { airDrain = { miles = 412306, at = 4975 }, brakeAdjust = { miles = 412306 - 16870, at = 0 } }
 trailer.rear, trailer.lining = 112, 0.29
+truck.turboWorn, truck.fuelWater = 0.6, 0.7
 trailer.done = { airDrain = { miles = trailer.miles, at = 4924 }, brakeAdjust = { miles = trailer.miles - 9200, at = 4000 } }
 show(semi)
 
 local order = {}
 for i, entry in ipairs(sheet.work) do order[i] = entry.index .. entry.id end
 G.same(table.concat(order, " "),
-    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 2brakeAdjust 2linings 1chassis 1dryer 1compressor 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
+    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 1fuelWater 2brakeAdjust 1turbo 2linings 1engineOil 1fuelFilter 1engineAir 1coolantTest 1coolant 1belts 1chassis 1dryer 1compressor 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
 G.check(said["Semi truck + Semi trailer"], "both vehicles are named")
 G.check(said["412,306 miles   Air at 118 psi   Loses 6 psi a minute"], "the headline gives the mileage and the air")
 G.check(said["Semi truck: 16,870 of 15,000 miles"], "a job by distance says how far")
@@ -319,8 +320,9 @@ semi[1].state.log = nil
 draw()
 G.check(said["Nothing written down yet"], "which may be empty")
 
-local log = {}
-for i, id in ipairs(R.SERVICE_ORDER) do
+local log, brakesToRoof = {}, {}
+for _, id in ipairs(R.SERVICE_ORDER) do if not R.SERVICES[id].engine then table.insert(brakesToRoof, id) end end
+for i, id in ipairs(brakesToRoof) do
     log[i] = { day = R.Log.today() - 20 + i, miles = 100000 + i, id = id, by = i < 5 and "R.T." or "Trevor, Dee, Ann", parts = { { "Base.NutsBolts", 1 }, { "Base.RubberHose", 1 } } }
 end
 semi[1].state.log = log
@@ -333,10 +335,10 @@ draw()
 G.check(said["New air hose"], "older ones by scrolling")
 
 local seen = {}
-for _, tab in ipairs({ 1, 2, 3 }) do
+for _, tab in ipairs({ 1, 2, 3, 4 }) do
     for _, name in pairs(R.MANUALS) do read[name] = true end
     binder:onMouseDown(middle(binder.tabs[tab]))
-    for _ = 1, 9 do
+    for _ = 1, 11 do
         draw()
         seen[binder.manual .. binder.page] = true
         if binder.forward then binder:onMouseDown(middle(binder.forward)) end
@@ -344,10 +346,10 @@ for _, tab in ipairs({ 1, 2, 3 }) do
 end
 local count = 0
 for _ in pairs(seen) do count = count + 1 end
-G.same(count, 22, "every page of the three manuals can be turned to")
+G.same(count, 32, "every page of the four manuals can be turned to")
 read = {}
 draw()
-G.check(said["RV and Coach House manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")
+G.check(said["Diesel Engines manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")
 binder:onMouseDown(middle(binder.other))
 draw()
 G.same(binder.index, 2, "the arrow changes to the trailer's log")

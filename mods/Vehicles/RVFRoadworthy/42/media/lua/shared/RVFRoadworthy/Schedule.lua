@@ -15,6 +15,9 @@ local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
 local DEXTER = "Dexter trailer axle schedule, on the plan page"
 local GM_VAN = "https://www.manualowl.com/am/GMC/1996-Savana%20Van/Manual/580?page=302"
 local TIFFIN = "https://knowledge.tiffinmotorhomes.com"
+local BUSES = "North Carolina school bus maintenance manual, https://itre.ncsu.edu/ncbussurplus/wp-content/uploads/sites/6/2020/09/PMMANUAL.pdf"
+local ARMY = "Army lubrication order LO 9-2320-272-12, https://trucks5ton.tpub.com"
+local OVERDRIVE = "https://www.overdriveonline.com/business/article/"
 local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 
 R.SERVICES = {
@@ -57,6 +60,7 @@ R.SERVICES = {
         on = { semi = { life = 300000 }, truck = { life = 110000 }, bus = { life = 110000 }, coach = { life = 200000 },
             semitrailer = { life = 300000 }, camper = { life = 50000 }, bigtrailer = { life = 50000 } },
         source = SHOES .. "; the coach and the small trailers are our estimate",
+        wears = "lining",
         place = "wheel",
         hours = { 2, 4 },
         tools = { "Wrench", "LugWrench", "Jack" },
@@ -228,6 +232,124 @@ R.SERVICES = {
         fill = { spring = { "Base.BakingSoda", 1 } },
         skill = "Electricity", xp = 3,
     },
+    engineOil = {
+        name = "Change the engine oil and filter", icon = "Item_RVFRoadworthy_DieselOil",
+        manual = "diesel", engine = true, exact = true,
+        on = { semi = { miles = 15000 }, truck = { miles = 6000, days = 365 }, bus = { miles = 6000, days = 365 },
+            armytruck = { miles = 6000, days = 180 }, coach = { miles = 40000, days = 365 } },
+        source = SEMI .. "; " .. BUSES .. "; " .. ARMY .. "; " .. PREVOST .. "; 40 quarts: Detroit Series 60 manual, page 149",
+        place = "engine",
+        hours = { 0.75, 1.5 },
+        tools = { "Wrench", "Base.Bucket" },
+        items = { { "RVFRoadworthy.OilFilter", 1 } },
+        fill = { semi = { "RVFRoadworthy.DieselOil", 10 }, coach = { "RVFRoadworthy.DieselOil", 10 }, truck = { "RVFRoadworthy.DieselOil", 7 },
+            bus = { "RVFRoadworthy.DieselOil", 7 }, armytruck = { "RVFRoadworthy.DieselOil", 5 } },
+        skill = "Mechanics", xp = 6,
+    },
+    fuelWater = {
+        name = "Drain the water separator", icon = "Item_MetalBucket",
+        manual = "diesel", engine = true,
+        on = { semi = {}, truck = {}, bus = {}, armytruck = {}, coach = {} },
+        share = function(state) return state.fuelWater or 0 end,
+        source = "https://www.overdriveonline.com (drained before shutting down, or when the lamp lights)",
+        place = "fuel",
+        hours = { 0.05, 0.1 },
+        skill = "Mechanics", xp = 1,
+    },
+    fuelFilter = {
+        name = "Replace the fuel filter", icon = "Item_RVFRoadworthy_FuelFilter",
+        manual = "diesel", engine = true,
+        on = { semi = { miles = 15000 }, truck = { miles = 12000 }, bus = { miles = 12000 }, armytruck = { miles = 3000, days = 90 },
+            coach = { miles = 40000, days = 365 } },
+        source = SEMI .. "; " .. BUSES .. "; " .. ARMY .. "; the coach gets it with its oil",
+        place = "fuel",
+        hours = { 0.25, 0.75 },
+        tools = { "Wrench" },
+        items = { { "RVFRoadworthy.FuelFilter", 1 } },
+        skill = "Mechanics", xp = 5,
+    },
+    bleed = {
+        name = "Bleed the air out of the fuel system", icon = "Item_Wrench",
+        manual = "diesel", engine = true,
+        on = {},
+        faulty = function(state) return state.airInFuel == true end,
+        source = "https://highwayandheavyparts.com (after running dry)",
+        place = "fuel",
+        hours = { 0.25, 0.75 },
+        tools = { "Wrench" },
+        skill = "Mechanics", xp = 6,
+    },
+    engineAir = {
+        name = "Replace the engine air filter", icon = "Item_RVFRoadworthy_AirFilter",
+        manual = "diesel", engine = true,
+        on = { semi = { miles = 150000 }, coach = { miles = 150000 }, truck = { miles = 30000 }, bus = { miles = 30000 }, armytruck = { miles = 30000 } },
+        source = OVERDRIVE .. "14878038/clean-air (standard filters at 150,000 miles); the smaller diesels: Ford 6.9 and 7.3 schedule, dieselhub.com",
+        place = "intake",
+        hours = { 0.2, 0.4 },
+        items = { { "RVFRoadworthy.AirFilter", 1 } },
+        skill = "Mechanics", xp = 3,
+    },
+    coolantTest = {
+        name = "Test the coolant and add conditioner", icon = "Item_RVFRoadworthy_CoolantConditioner",
+        manual = "diesel", engine = true,
+        on = { semi = { miles = 15000 }, truck = { miles = 12000 }, bus = { miles = 12000 }, armytruck = { days = 180 }, coach = { days = 365 } },
+        source = OVERDRIVE .. "14878759/be-really-cool (every 15,000 to 20,000 miles); " .. BUSES .. "; " .. PREVOST,
+        place = "cooling",
+        hours = { 0.1, 0.25 },
+        fill = { spring = { "RVFRoadworthy.CoolantConditioner", 1 }, assisted = { "RVFRoadworthy.CoolantConditioner", 1 } },
+        skill = "Mechanics", xp = 2,
+    },
+    coolant = {
+        name = "Change the coolant", icon = "Item_RVFRoadworthy_Coolant",
+        manual = "diesel", engine = true, exact = true,
+        on = { semi = { miles = 150000 }, truck = { miles = 48000 }, bus = { miles = 48000 }, armytruck = { days = 1095 }, coach = { miles = 150000 } },
+        source = OVERDRIVE .. "14878759/be-really-cool (150,000 to 240,000 miles); " .. BUSES,
+        place = "cooling",
+        hours = { 1, 2 },
+        tools = { "Screwdriver", "Base.Bucket" },
+        fill = { semi = { "RVFRoadworthy.Coolant", 20 }, coach = { "RVFRoadworthy.Coolant", 24 }, truck = { "RVFRoadworthy.Coolant", 12 },
+            bus = { "RVFRoadworthy.Coolant", 12 }, armytruck = { "RVFRoadworthy.Coolant", 12 } },
+        skill = "Mechanics", xp = 6,
+    },
+    coolantHose = {
+        name = "Replace a split coolant hose", icon = "Item_RubberHose",
+        manual = "diesel", engine = true, exact = true,
+        on = {},
+        faulty = function(state) return state.splitCoolant == true end,
+        source = "by condition: coolant under the truck, the needle climbs",
+        place = "cooling",
+        hours = { 0.5, 1.5 },
+        tools = { "Screwdriver" },
+        items = { { "Base.RubberHose", 1 } },
+        fill = { spring = { "RVFRoadworthy.Coolant", 8 }, assisted = { "RVFRoadworthy.Coolant", 8 } },
+        skill = "Mechanics", xp = 8,
+    },
+    belts = {
+        name = "Replace the engine belts", icon = "Item_RVFRoadworthy_BeltSet",
+        manual = "diesel", engine = true,
+        on = { semi = { miles = 200000 }, coach = { miles = 100000 }, truck = { miles = 100000 }, bus = { miles = 100000 }, armytruck = { miles = 100000 } },
+        broken = function(state) return state.beltGone == true end,
+        source = "https://www.ccjdigital.com/business/article/14939866 (100,000 miles in hard service, up to 300,000 on the highway)",
+        place = "cooling",
+        hours = { 0.5, 1.5 },
+        tools = { "Wrench" },
+        items = { { "RVFRoadworthy.BeltSet", 1 } },
+        skill = "Mechanics", xp = 8,
+        level = 1,
+    },
+    turbo = {
+        name = "Rebuild the turbocharger", icon = "Item_RVFRoadworthy_TurboKit",
+        manual = "diesel", engine = true, big = true,
+        on = { semi = { life = 800000 }, coach = { life = 800000 }, truck = { life = 300000 }, bus = { life = 300000 }, armytruck = { life = 300000 } },
+        wears = "turboWorn",
+        source = "https://www.4statetrucks.com (800,000 miles and more with clean oil); the smaller diesels are our estimate",
+        place = "intake",
+        hours = { 4, 8 },
+        tools = { "Wrench", "Ratchet", "Screwdriver" },
+        items = { { "RVFRoadworthy.TurboKit", 1 } },
+        skill = "Mechanics", xp = 30,
+        level = 5,
+    },
     cage = {
         name = "Wind back the spring brakes by hand", icon = "Item_Wrench",
         manual = "airBrakes",
@@ -252,7 +374,8 @@ R.SERVICES = {
     },
 }
 
-R.SERVICE_ORDER = { "airLines", "hub", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
+R.SERVICE_ORDER = { "bleed", "coolantHose", "airLines", "hub", "fuelWater", "engineOil", "fuelFilter", "engineAir", "coolantTest", "coolant", "belts",
+    "turbo", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
     "compressor", "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "cage", "uncage" }
 
 -- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
@@ -261,8 +384,9 @@ R.OVERDUE = 1.25
 R.OVERDUE_WEAR = 2
 
 -- What a manual teaches is known for good, like a recipe. From this level nobody needs the manual for a big job
-R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair" }
-R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse" }
+R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair",
+    diesel = "Diesel Engine Repair" }
+R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse", diesel = "ManualDiesel" }
 R.FROM_MEMORY = 8
 
 -- From these Mechanics levels a look tells roughly, or exactly, how worn a part is

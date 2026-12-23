@@ -24,11 +24,12 @@ local FOOT = { y = 1212, size = 60 }
 local PEN, OLD_PEN, PRINT, FADED = { 0.13, 0.2, 0.44 }, { 0.2, 0.18, 0.17 }, { 0.09, 0.1, 0.11 }, { 0.42, 0.44, 0.47 }
 local INK = { 0.93, 0.91, 0.88 }
 
-local MANUALS = { "airBrakes", "trailers", "house" }
+local MANUALS = { "airBrakes", "trailers", "house", "diesel" }
 local PAGES = {
     airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis", "compressor" },
     trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs" },
     house = { "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries" },
+    diesel = { "engineOil", "fuelWater", "fuelFilter", "bleed", "engineAir", "coolantTest", "coolant", "coolantHose", "belts", "turbo" },
 }
 local ELECTRIC = { brakeAdjust = "electricAdjust", linings = "electricLinings", bearings = "greaseBearings" }
 

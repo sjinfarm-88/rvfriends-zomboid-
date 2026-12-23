@@ -4,7 +4,7 @@ require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 
 local R = RVFRoadworthy
-local State, Air = R.State, R.Air
+local State, Air, Engine = R.State, R.Air, R.Engine
 local Server = {}
 R.Server = Server
 
@@ -122,6 +122,7 @@ local WARM, WARM_UP, COOL_DOWN = 190, 12, 90
 local function heat(state, running, minutes)
     if not R.KINDS[state.kind].engine then return end
     local outside = getClimateManager():getTemperature() * 9 / 5 + 32
+    if R.ourDiesel(state.kind) then return Engine.step(state, running, minutes, outside, State.now()) end
     local goal, pace = running and WARM or outside, running and WARM_UP or COOL_DOWN
     state.heat = goal + ((state.heat or outside) - goal) * math.exp(-minutes / pace)
 end
@@ -138,6 +139,22 @@ local function stepAir(vehicle, state, running, minutes)
     if R.KINDS[state.kind].brakes ~= "spring" then return end
     if not vehicle:getDriver() then state.parked = true end
     if Air.valve(state) then print("[RVFRoadworthy] low air set the parking brake of " .. vehicle:getScript():getName()) end
+end
+
+local function wearEngine(vehicle, state)
+    local points, engine = Engine.wear(state), vehicle:getPartById("Engine")
+    if points <= 0 or not engine then return end
+    engine:setCondition(math.max(0, engine:getCondition() - points))
+    vehicle:transmitPartCondition(engine)
+end
+
+local function stepDiesel(vehicle, state, running, minutes, now)
+    local tank, engine = vehicle:getPartById("GasTank"), vehicle:getPartById("Engine")
+    if tank and tank:getContainerContentAmount() <= 0 then state.airInFuel = true end
+    state.oilPsi = running and Engine.oilPsi(state, (vehicle:getEngineSpeed() - 700) / 1100, engine and engine:getCondition() or 100, now) or nil
+    wearEngine(vehicle, state)
+    if not isServer() then R.setPower(vehicle, state, Engine.power(state, now)) end
+    if running and Engine.stalls(state, minutes, now) then vehicle:engineDoStalling() end
 end
 
 local COACH_SHELL = "TRV_Shell"
@@ -157,6 +174,7 @@ function Server.step(vehicle)
     local running = vehicle:isEngineRunning()
     if running then state.engineHours = state.engineHours + minutes / 60 end
     heat(state, running, minutes)
+    if R.ourDiesel(state.kind) then stepDiesel(vehicle, state, running, minutes, now) end
     if state.front then
         if R.KINDS[state.kind].trailer then
             Air.leakTrailer(state, minutes)

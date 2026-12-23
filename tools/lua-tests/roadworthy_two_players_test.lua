@@ -99,6 +99,12 @@ local function newPeer(role, me)
         function car:getVehicleTowedBy() return real.towedBy and peer.car(real.towedBy) end
         function car:getVehicleTowing() return real.towing and peer.car(real.towing) end
         function car:getSquare() return {} end
+        car.power = 1000
+        function car:getEnginePower() return self.power end
+        function car:getEngineQuality() return 100 end
+        function car:getEngineLoudness() return 40 end
+        function car:setEngineFeature(_, _, power) self.power = power end
+        function car:engineDoStalling() end
         function car:playSound(name) peer.sounds[#peer.sounds + 1] = name return 1 end
         function car:stopSound() end
         return car

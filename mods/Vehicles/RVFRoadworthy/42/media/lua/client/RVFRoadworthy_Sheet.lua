@@ -29,17 +29,22 @@ local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, wound
 -- Where each drawing couples to the next one, and where the work on it is done
 local ART = {
     semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
-        chassis = { 192, 526 }, dryer = { 468, 554 }, compressor = { 218, 428 } },
+        chassis = { 192, 526 }, dryer = { 468, 554 }, compressor = { 218, 428 },
+        engine = { 262, 412 }, fuel = { 392, 538 }, cooling = { 118, 410 }, intake = { 272, 326 } },
     semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 },
         legs = { 310, 540 } },
     truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 },
-        chassis = { 196, 526 }, dryer = { 440, 554 }, compressor = { 214, 448 } },
+        chassis = { 196, 526 }, dryer = { 440, 554 }, compressor = { 214, 448 },
+        engine = { 238, 412 }, fuel = { 366, 534 }, cooling = { 108, 420 }, intake = { 232, 344 } },
     bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 },
-        chassis = { 214, 526 }, dryer = { 560, 496 }, compressor = { 232, 434 } },
+        chassis = { 214, 526 }, dryer = { 560, 496 }, compressor = { 232, 434 },
+        engine = { 226, 410 }, fuel = { 676, 548 }, cooling = { 107, 424 }, intake = { 206, 356 } },
     coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 },
         chassis = { 250, 526 }, dryer = { 570, 484 }, compressor = { 1172, 444 }, roof = { 735, 132 }, slides = { 558, 154 }, waste = { 666, 494 }, freshTank = { 818, 494 },
-        units = { 895, 125 }, batteries = { 400, 494 } },
-    armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
+        units = { 895, 125 }, batteries = { 400, 494 },
+        engine = { 1112, 432 }, fuel = { 528, 520 }, cooling = { 1226, 430 }, intake = { 1160, 356 } },
+    armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 },
+        engine = { 240, 412 }, fuel = { 528, 552 }, cooling = { 108, 416 }, intake = { 258, 358 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
     motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 } },
@@ -68,12 +73,22 @@ local PICTURES = {
     freshTank = { "water", { "Bleach", 442, 32, AMBER }, { "Fresh", 442, 108, INK } },
     airFilters = { "filter", { "Filter", 442, 116, AMBER }, { "Grille", 442, 184, INK } },
     houseBatteries = { "battery", { "Clamp", 442, 18, AMBER }, { "Level", 442, 158, INK } },
+    engineOil = { "oil", { "OilFilter", 442, 90, AMBER }, { "DrainPlug", 442, 222, AMBER } },
+    fuelWater = { "separator", { "Fuel", 442, 146, AMBER }, { "Water", 442, 192, INK } },
+    fuelFilter = { "fuelfilter", { "Seal", 442, 84, RED }, { "FuelFilter", 442, 200, AMBER } },
+    bleed = { "bleed", { "HandPump", 442, 160, INK }, { "BleedScrew", 442, 232, AMBER } },
+    engineAir = { "airfilter", { "AirFilter", 442, 26, AMBER }, { "Housing", 442, 240, INK } },
+    coolantTest = { "strip", { "Strip", 442, 20, INK }, { "Conditioner", 442, 161, RED } },
+    coolant = { "radiator", { "Cap", 442, 20, AMBER }, { "DrainCock", 442, 232, AMBER } },
+    coolantHose = { "coolhose", { "Clamp", 442, 52, AMBER }, { "Split", 442, 214, RED } },
+    belts = { "belts", { "Belt", 442, 110, AMBER }, { "Pulley", 442, 214, INK } },
+    turbo = { "turbo", { "Bearings", 442, 34, AMBER }, { "TurboWheel", 442, 222, INK } },
     cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
 
 local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", compressor = "_compressor", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
-    freshTank = "_freshTank", units = "_units", batteries = "_batteries" }
+    freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)

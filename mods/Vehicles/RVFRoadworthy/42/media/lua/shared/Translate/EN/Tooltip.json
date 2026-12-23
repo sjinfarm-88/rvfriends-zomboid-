@@ -9,5 +9,14 @@
   "Tooltip_RVFRoadworthy_ManualAirBrakes": "Every air brake job on trucks, buses, coaches and their trailers, from draining the tanks to new linings.",
   "Tooltip_RVFRoadworthy_ManualTrailers": "Hubs, wheel bearings, electric brakes and landing legs, step by step.",
   "Tooltip_RVFRoadworthy_ManualHouse": "Work on the living quarters of coaches, campers and motorhomes.",
-  "Tooltip_RVFRoadworthy_CompressorKit": "Pistons, rings, valves and gaskets for the air compressor of a truck, bus or coach."
+  "Tooltip_RVFRoadworthy_CompressorKit": "Pistons, rings, valves and gaskets for the air compressor of a truck, bus or coach.",
+  "Tooltip_RVFRoadworthy_DieselOil": "Five gallons for the engines of trucks, buses and coaches.",
+  "Tooltip_RVFRoadworthy_OilFilter": "Goes on new with every oil change.",
+  "Tooltip_RVFRoadworthy_FuelFilter": "Keeps water and dirt away from the injectors.",
+  "Tooltip_RVFRoadworthy_AirFilter": "For the engines of trucks, buses and coaches. Do not wash it.",
+  "Tooltip_RVFRoadworthy_CoolantConditioner": "Protects the cylinder liners of diesel engines.",
+  "Tooltip_RVFRoadworthy_Coolant": "Mix half and half with water. Poisonous.",
+  "Tooltip_RVFRoadworthy_BeltSet": "Drives the fan, water pump, alternator and compressor of a truck, bus or coach.",
+  "Tooltip_RVFRoadworthy_TurboKit": "A balanced cartridge with new seals and rings.",
+  "Tooltip_RVFRoadworthy_ManualDiesel": "Oil, fuel, coolant, belts and the turbocharger of truck, bus and coach engines, step by step."
 }

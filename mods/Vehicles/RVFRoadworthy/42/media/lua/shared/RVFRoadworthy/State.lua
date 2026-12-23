@@ -2,14 +2,15 @@ require "RVFRoadworthy/Kinds"
 require "RVFRoadworthy/Air"
 require "RVFRoadworthy/Schedule"
 require "RVFRoadworthy/Log"
+require "RVFRoadworthy/Engine"
 
 local R = RVFRoadworthy
-local Air = R.Air
+local Air, Engine = R.Air, R.Engine
 local State = {}
 R.State = State
 
 local HOURS_A_DAY = 24
-local VERSION = 2
+local VERSION = 3
 
 local function chance(share)
     return ZombRandFloat(0, 1) < share
@@ -27,16 +28,26 @@ function State.now()
     return getGameTime():getWorldAgeHours()
 end
 
+-- Engine work comes and goes with the mod that is in charge of engines
+local function version()
+    return VERSION + (R.enginesOurs() and 0.5 or 0)
+end
+
+local function planOf(service, kind)
+    if service.engine and not R.enginesOurs() then return nil end
+    return service.on[kind]
+end
+
 -- A vehicle's past, made up once when somebody first uses it: real mileage, and services that are partly late
 local function found(kind, now)
-    local state = { v = VERSION, kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
+    local state = { v = version(), kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
     state.engineHours = R.KINDS[kind].engine and state.miles / 35 or 0
     for id, service in pairs(R.SERVICES) do
-        local plan = service.on[kind]
+        local plan = planOf(service, kind)
         if plan then
             local ago = R.FOUND_LATE_UP_TO * ZombRandFloat(0, 1)
             if plan.life then
-                state.lining = ZombRandFloat(0, 0.95)
+                state[service.wears] = ZombRandFloat(0, 0.95)
             else
                 state.done[id] = {
                     miles = state.miles - ago * (plan.miles or 0),
@@ -51,6 +62,7 @@ local function found(kind, now)
         state.water = ZombRandFloat(0, 0.6)
         if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
+    if R.ourDiesel(kind) then Engine.found(state) end
     if R.SERVICES.waste.on[kind] then state.waste = R.WASTE_TANK * ZombRandFloat(0, 0.8) end
     state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
     R.Log.found(state, now)
@@ -65,11 +77,11 @@ end
 -- Work this vehicle did not know when it was first used counts from today
 local function catchUp(state, now)
     for id, service in pairs(R.SERVICES) do
-        if service.on[state.kind] and not state.done[id] then
+        if planOf(service, state.kind) and not state.done[id] then
             state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = now }
         end
     end
-    state.v = VERSION
+    state.v = version()
 end
 
 function State.of(vehicle)
@@ -77,18 +89,20 @@ function State.of(vehicle)
     if not kind then return nil end
     local data = vehicle:getModData()
     if not data.RVFRoadworthy then data.RVFRoadworthy = found(kind, State.now()) end
-    if data.RVFRoadworthy.v ~= VERSION then catchUp(data.RVFRoadworthy, State.now()) end
+    if data.RVFRoadworthy.v ~= version() then catchUp(data.RVFRoadworthy, State.now()) end
     return data.RVFRoadworthy
 end
 
 -- How much of the service's interval is used up: 1 = due now, nil = this vehicle never needs it
 function State.used(state, id, now)
     local service = R.SERVICES[id]
+    if service.engine and not R.ourDiesel(state.kind) then return nil end
     if service.faulty then return service.faulty(state) and R.OVERDUE or nil end
     if service.offered then return service.offered(state) and 0 or nil end
     local plan = service.on[state.kind]
     if not plan then return nil end
-    if plan.life then return state.lining or 0 end
+    if service.broken and service.broken(state) then return R.OVERDUE end
+    if plan.life then return state[service.wears] or 0 end
     if service.share then return service.share(state) end
     local done = state.done[id]
     if not done then return 0 end
@@ -145,6 +159,7 @@ function State.drive(state, miles, now)
         State.splitHose(state)
     end
     if hubFails(state, miles, now) then state.hotHub = true end
+    if R.ourDiesel(state.kind) then Engine.drive(state, miles, now) end
     state.dryMiles = (state.dryMiles or 0) + miles * State.late(state, "chassis", now)
 end
 
@@ -182,21 +197,29 @@ local CODES = {
     { pid = 117, fmi = 1, text = "Rear brake air low", bad = function(s) return s.rear < Air.LOW end },
 }
 
+local function codesOf(state)
+    if not R.KINDS[state.kind].computer or not R.enginesOurs() then return CODES end
+    local list = {}
+    for _, code in ipairs(CODES) do list[#list + 1] = code end
+    for _, code in ipairs(Engine.CODES) do list[#list + 1] = code end
+    return list
+end
+
 function State.readCodes(state, running, now)
     if not running or not state.front then return end
-    for _, code in ipairs(CODES) do
-        if code.bad(state) then state.codes[tostring(code.pid)] = now end
+    for _, code in ipairs(codesOf(state)) do
+        if code.bad(state, now) then state.codes[tostring(code.pid)] = now end
     end
 end
 
 function State.codeList(state, running, now)
     local active, stored = {}, {}
-    for _, code in ipairs(CODES) do
+    for _, code in ipairs(codesOf(state)) do
         local seen = state.codes[tostring(code.pid)]
         if seen then
-            local isActive = running and code.bad(state)
+            local isActive = running and code.bad(state, now)
             local list = isActive and active or stored
-            list[#list + 1] = { pid = code.pid, fmi = code.fmi, text = code.text, active = isActive, lastSeen = seen }
+            list[#list + 1] = { pid = code.pid, fmi = code.fmi, flash = code.flash, text = code.text, active = isActive, lastSeen = seen }
         end
     end
     for _, code in ipairs(stored) do active[#active + 1] = code end
@@ -241,7 +264,8 @@ local DONE = {
 }
 
 function State.finish(state, id, now, lasts)
-    if DONE[id] then DONE[id](state, now) end
+    local done = DONE[id] or Engine.DONE[id]
+    if done then done(state, now) end
     if state.work then state.work[id] = nil end
     state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = now, lasts = lasts }
 end
@@ -264,6 +288,12 @@ function State.snapshot(state, now, running, brakes, trailer)
         codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
         caged = state.caged, hotHub = state.hotHub, roofLeaks = State.roofLeaks(state, now) or nil, coolant = state.heat and round(state.heat, 1),
     }
+    if R.ourDiesel(state.kind) then
+        snap.power, snap.boost = round(Engine.power(state, now), 0.02), round(Engine.boost(state, now), 0.02)
+        snap.oil, snap.lamps = state.oilPsi and round(state.oilPsi, 1), Engine.lamps(state, now)
+        snap.fuelWater, snap.coolantLevel = round(math.min(state.fuelWater or 0, 2), 0.02), round(Engine.coolant(state), 0.05)
+        snap.airInFuel = state.airInFuel
+    end
     snap.house, snap.waste = State.house(state, now), state.waste and round(state.waste, 5)
     for _, id in ipairs(R.SERVICE_ORDER) do
         local used = State.used(state, id, now)
@@ -286,12 +316,16 @@ function State.snapshot(state, now, running, brakes, trailer)
     return snap
 end
 
+function State.lampKey(lamps)
+    return (lamps.water and "w" or "") .. (lamps.check and "c" or "") .. (lamps.stop and "s" or "")
+end
+
 -- Two snapshots with the same key look the same on a dash
 function State.key(snap)
     local parts = { snap.front or "", snap.rear or "", snap.trailer or "", tostring(snap.parked), round(snap.springs, 0.05),
         round(snap.pedal, 0.05), round(snap.towed, 0.05), #snap.codes, #snap.due, snap.purges or 0, tostring(snap.caged),
         tostring(snap.hotHub), snap.waste or "", snap.house and tostring(snap.house.tainted) or "",
-        snap.coolant or "", math.floor(snap.miles) }
+        snap.coolant or "", math.floor(snap.miles), snap.power or "", snap.lamps and State.lampKey(snap.lamps) or "", tostring(snap.airInFuel) }
     for i, part in ipairs(parts) do parts[i] = tostring(part) end
     return table.concat(parts, "|")
 end

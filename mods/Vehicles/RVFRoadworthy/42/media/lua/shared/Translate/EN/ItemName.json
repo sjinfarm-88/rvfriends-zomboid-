@@ -9,5 +9,14 @@
   "RVFRoadworthy.ManualAirBrakes": "Long Haul Manual: Air Brakes",
   "RVFRoadworthy.ManualTrailers": "Long Haul Manual: Trailers",
   "RVFRoadworthy.ManualHouse": "Long Haul Manual: RV and Coach House",
-  "RVFRoadworthy.CompressorKit": "Air Compressor Rebuild Kit"
+  "RVFRoadworthy.CompressorKit": "Air Compressor Rebuild Kit",
+  "RVFRoadworthy.DieselOil": "Diesel Engine Oil 15W-40",
+  "RVFRoadworthy.OilFilter": "Diesel Oil Filter",
+  "RVFRoadworthy.FuelFilter": "Diesel Fuel Filter",
+  "RVFRoadworthy.AirFilter": "Truck Air Filter",
+  "RVFRoadworthy.CoolantConditioner": "Coolant Conditioner",
+  "RVFRoadworthy.Coolant": "Antifreeze",
+  "RVFRoadworthy.BeltSet": "Engine Belt Set",
+  "RVFRoadworthy.TurboKit": "Turbocharger Rebuild Kit",
+  "RVFRoadworthy.ManualDiesel": "Long Haul Manual: Diesel Engines"
 }

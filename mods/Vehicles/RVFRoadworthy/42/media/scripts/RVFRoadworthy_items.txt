@@ -99,6 +99,103 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_CaulkingGun,
     }
 
+    item DieselOil
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 8,
+        Icon = RVFRoadworthy_DieselOil,
+        MechanicsItem = true,
+        UseDelta = 0.2,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.DieselOil,
+        Tooltip = Tooltip_RVFRoadworthy_DieselOil,
+    }
+
+    item OilFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.3,
+        Icon = RVFRoadworthy_OilFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.OilFilter,
+        Tooltip = Tooltip_RVFRoadworthy_OilFilter,
+    }
+
+    item FuelFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_FuelFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.FuelFilter,
+        Tooltip = Tooltip_RVFRoadworthy_FuelFilter,
+    }
+
+    item AirFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 2.2,
+        Icon = RVFRoadworthy_AirFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.AirFilter,
+        Tooltip = Tooltip_RVFRoadworthy_AirFilter,
+    }
+
+    item CoolantConditioner
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_CoolantConditioner,
+        MechanicsItem = true,
+        UseDelta = 0.5,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.CoolantConditioner,
+        Tooltip = Tooltip_RVFRoadworthy_CoolantConditioner,
+    }
+
+    item Coolant
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 2,
+        Icon = RVFRoadworthy_Coolant,
+        MechanicsItem = true,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.Coolant,
+        Tooltip = Tooltip_RVFRoadworthy_Coolant,
+    }
+
+    item BeltSet
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.1,
+        Icon = RVFRoadworthy_BeltSet,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.BeltSet,
+        Tooltip = Tooltip_RVFRoadworthy_BeltSet,
+    }
+
+    item TurboKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 5,
+        Icon = RVFRoadworthy_TurboKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.TurboKit,
+        Tooltip = Tooltip_RVFRoadworthy_TurboKit,
+    }
+
     item ManualAirBrakes
     {
         DisplayCategory = RecipeResource,
@@ -138,6 +235,20 @@ module RVFRoadworthy
         StaticModel = Book,
         WorldStaticModel = RVFRoadworthy.ManualHouse,
         Tooltip = Tooltip_RVFRoadworthy_ManualHouse,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item ManualDiesel
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualDiesel,
+        BoredomChange = -10,
+        LearnedRecipes = Diesel Engine Repair,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualDiesel,
+        Tooltip = Tooltip_RVFRoadworthy_ManualDiesel,
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }
 
@@ -197,6 +308,62 @@ module RVFRoadworthy
         scale = 1.0,
     }
 
+    model DieselOil
+    {
+        mesh = RVFRoadworthy/DieselOil,
+        texture = RVFRoadworthy/DieselOil,
+        scale = 1.0,
+    }
+
+    model OilFilter
+    {
+        mesh = RVFRoadworthy/OilFilter,
+        texture = RVFRoadworthy/OilFilter,
+        scale = 1.0,
+    }
+
+    model FuelFilter
+    {
+        mesh = RVFRoadworthy/FuelFilter,
+        texture = RVFRoadworthy/FuelFilter,
+        scale = 1.0,
+    }
+
+    model AirFilter
+    {
+        mesh = RVFRoadworthy/AirFilter,
+        texture = RVFRoadworthy/AirFilter,
+        scale = 1.0,
+    }
+
+    model CoolantConditioner
+    {
+        mesh = RVFRoadworthy/CoolantConditioner,
+        texture = RVFRoadworthy/CoolantConditioner,
+        scale = 1.0,
+    }
+
+    model Coolant
+    {
+        mesh = RVFRoadworthy/Coolant,
+        texture = RVFRoadworthy/Coolant,
+        scale = 1.0,
+    }
+
+    model BeltSet
+    {
+        mesh = RVFRoadworthy/BeltSet,
+        texture = RVFRoadworthy/BeltSet,
+        scale = 1.0,
+    }
+
+    model TurboKit
+    {
+        mesh = RVFRoadworthy/TurboKit,
+        texture = RVFRoadworthy/TurboKit,
+        scale = 1.0,
+    }
+
     model ManualAirBrakes
     {
         mesh = RVFRoadworthy/ManualAirBrakes,
@@ -215,6 +382,13 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/ManualHouse,
         texture = RVFRoadworthy/ManualHouse,
+        scale = 1.0,
+    }
+
+    model ManualDiesel
+    {
+        mesh = RVFRoadworthy/ManualDiesel,
+        texture = RVFRoadworthy/ManualDiesel,
         scale = 1.0,
     }
 }

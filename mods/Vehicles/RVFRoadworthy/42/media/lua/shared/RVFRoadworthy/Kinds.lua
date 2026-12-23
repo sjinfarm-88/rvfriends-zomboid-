@@ -6,12 +6,13 @@ R.MODULE = "RVFRoadworthy"
 
 -- brakes: "spring" = air brakes with spring parking brakes, "assisted" = hydraulic brakes with an air booster,
 -- "electric" = small trailer brakes worked by the tow vehicle. Anything else brakes as the game has it.
+-- computer = the engine stores fault codes
 R.KINDS = {
-    coach = { brakes = "spring", engine = true, house = true },
-    semi = { brakes = "spring", engine = true },
-    bus = { brakes = "spring", engine = true },
-    truck = { brakes = "spring", engine = true },
-    armytruck = { brakes = "assisted", engine = true },
+    coach = { brakes = "spring", engine = true, diesel = true, computer = true, house = true },
+    semi = { brakes = "spring", engine = true, diesel = true, computer = true },
+    bus = { brakes = "spring", engine = true, diesel = true },
+    truck = { brakes = "spring", engine = true, diesel = true },
+    armytruck = { brakes = "assisted", engine = true, diesel = true },
     semitrailer = { brakes = "spring", trailer = true },
     camper = { brakes = "electric", trailer = true, house = true },
     bigtrailer = { brakes = "electric", trailer = true },
@@ -56,4 +57,22 @@ end
 function R.hasAir(kind)
     local brakes = kind and R.KINDS[kind].brakes
     return brakes == "spring" or brakes == "assisted"
+end
+
+-- While one of these mods looks after the engines, ours keeps its hands off them
+local ENGINE_MODS = { "MaskaradsSummerCar", "VehicleMaintenanceOverhaul" }
+local ours
+
+function R.enginesOurs()
+    if ours == nil then
+        ours = true
+        for _, id in ipairs(ENGINE_MODS) do
+            if getActivatedMods():contains(id) then ours = false end
+        end
+    end
+    return ours
+end
+
+function R.ourDiesel(kind)
+    return R.KINDS[kind].diesel == true and R.enginesOurs()
 end
