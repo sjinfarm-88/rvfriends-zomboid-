@@ -395,6 +395,21 @@ local drawerPage = aimedAt("Drawers", {})
 G.same(namesOf(drawerPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "a thing with nothing to do keeps the vehicle's page")
 ViewpointInteract.harvestVehicle = harvestVehicle
 
+local harvest = ViewpointInteract.harvest
+local function housePage(title, actions)
+    function ViewpointInteract.harvest()
+        for _, a in ipairs(actions) do a.fn, a.args, a.n, a.enabled = function() end, {}, 0, true end
+        ViewpointInteract.actions = actions
+        return { title = title }
+    end
+    return R.Gather.page(player, { viewpoint = true, object = stove, square = square })
+end
+local houseDoor = housePage("Check Status", { { name = "Door: Open Door", group = "Door", first = true }, { name = "Check Door", group = "Check Status" } })
+G.same(houseDoor.title, "Door", "a door is titled by the game's own submenu, not by another mod's that comes first")
+G.same(houseDoor.items[1].name .. " | " .. houseDoor.items[2].name, "Open Door | Check Door", "and its name is not repeated in front of its actions")
+G.same(housePage("Fence", { { name = "Check", group = "Fence" } }).title, "Fence", "without an action of the game's, Viewpoint's title stays")
+ViewpointInteract.harvest = harvest
+
 function TRVEngine_rideVehicle() return coach end
 local floorPage = R.Gather.page(player, { viewpoint = true, square = square, ground = true })
 G.same(floorPage.items[1].name, "Step aboard", "standing in the coach, looking at the floor offers the coach's actions first")
@@ -776,6 +791,7 @@ for _, e in ipairs(ground.items) do groundNames[#groundNames + 1] = e.name end
 G.same(ground.title, "IGUI_RVFRadial_Ground", "bare ground is titled Ground, not Gardening")
 G.same(table.concat(groundNames, " | "), "ContextMenu_Walk_to | ContextMenu_SitGround | IGUI_RVFRadial_SearchOn | IGUI_RVFRadial_Everything",
     "it holds a few real actions and the rest under Everything here")
+for _, e in ipairs(ground.items) do G.check(e.icon, e.name .. " has a picture") end
 R.Gather.run(ground.items[1], ground, player)
 G.same(walked, far, "Walk to walks there")
 R.Gather.run(ground.items[2], ground, player)
