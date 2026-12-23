@@ -4,7 +4,6 @@ description=A radial menu for the right-click actions, which often do not open w
 author=RVF (built by Claude)
 modversion=2.0.0
 versionMin=42.23
-require=\ZombieBuddy
 loadModAfter=Viewpoint,ViewpointUI,ViewpointMouseRightClick,RVFUI,RVFWiperMenu
 ZBVersionMin=2.3.0
 javaJarFile=media/java/client/RVFRadial.jar

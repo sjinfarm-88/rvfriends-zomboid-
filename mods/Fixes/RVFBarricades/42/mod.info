@@ -1,7 +1,0 @@
-name=RVF Barricades
-id=RVFBarricades
-description=Barricades and welded furniture you can see from every side in Project Viewpoint. Planks, welded metal sheets and metal bars stand on the side of the window or door where you put them, with one to four planks and with damaged sheets. The welded metal crates, the big and small lockers and the counters (straight and corner) have detailed models with their own painted metal. It only changes what Viewpoint draws: no item, recipe or save changes, and you can add or remove it at any time.
-author=RVF (built by Claude)
-modversion=1.0.0
-versionMin=42.23
-require=\Viewpoint

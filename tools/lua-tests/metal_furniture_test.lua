@@ -1,10 +1,10 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "mods/Fixes/RVFBarricades/42/"
-local FILE = MOD .. "media/lua/client/RVFBarricades_MetalFurniture.lua"
+local MOD = "mods/Fixes/RVFFixes/42/"
+local FILE = MOD .. "media/lua/client/RVFFixes_MetalFurniture.lua"
 
 local id, path = io.open(FILE):read("*a"):match("ModelPacks%s*[.:]%s*register%s*%(([^,()]*),([^()]*)%)")
 local function quoted(text) return text and text:match('^%s*"([^"]*)"%s*$') end
-G.same(quoted(id), "RVFBarricades", "Viewpoint's scan finds the register call and reads the mod's id")
+G.same(quoted(id), "RVFFixes", "Viewpoint's scan finds the register call and reads the mod's id")
 G.same(quoted(path), "media/rvf_metal_furniture_3d/package.properties", "and the pack's path as a quoted string")
 G.check(io.open(MOD .. tostring(quoted(path))) ~= nil, "that path is a file of the mod")
 
@@ -18,7 +18,7 @@ Viewpoint = { ModelPacks = { register = function(mod, manifest)
 end } }
 G.fire("OnGameBoot")
 G.fire("OnGameStart")
-G.same(table.concat(handed, "; "), "RVFBarricades media/rvf_metal_furniture_3d/package.properties",
+G.same(table.concat(handed, "; "), "RVFFixes media/rvf_metal_furniture_3d/package.properties",
     "with Viewpoint the pack is handed over once")
 G.same(G.logged("3D metal furniture pack handed to Viewpoint"), 1, "and the log says so")
 

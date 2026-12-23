@@ -1,6 +1,0 @@
-name=RVF Menu Fix
-id=RVFMenuFix
-description=The right-click menu opens again when you carry a tool that clears ashes. With such a tool in the bag, the game reads the picture name of every object on the clicked square, and a single object without one made the whole menu fail. This keeps the game from failing there and changes nothing else. It works with any mod list, runs only on your own computer, and you can add or remove it at any time.
-author=RVF (built by Claude)
-modversion=1.0.0
-versionMin=42.23

@@ -658,9 +658,9 @@
       "when": [
         "PZVoxelStudioViewpoint"
       ],
-      "needs": "RVFBarricades",
+      "needs": "RVFFixes",
       "since": "2026-12-12",
-      "why": "The 6282 3D models pack places inside-facing welded metal sheets a tile away. RVFBarricades carries its own barricade pack, which must stay above it in Viewpoint's add-on order."
+      "why": "The 6282 3D models pack places inside-facing welded metal sheets a tile away. RVFriendsFixes carries its own barricade pack, which must stay above it in Viewpoint's add-on order."
     },
     {
       "when": [
@@ -700,8 +700,8 @@
   ],
   "java_anchors": [
     {
-      "fix": "RVFMenuFix",
-      "file": "media/lua/client/RVFMenuFix_Ashes.lua",
+      "fix": "RVFFixes",
+      "file": "media/lua/client/RVFFixes_AshesMenu.lua",
       "static": "ISWorldObjectContextMenuLogic.fetch",
       "why": "The ashes menu fix wraps the game's ISWorldObjectContextMenuLogic.fetch."
     }

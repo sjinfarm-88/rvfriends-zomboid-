@@ -1,5 +1,5 @@
 -- 42.22.2: fetch (Java) calls .equals on a null sprite name when an ash-clearing tool is carried: the menu is lost
-local TAG = "[RVFMenuFix] "
+local TAG = "[RVFFixes] "
 local original = nil
 local reports = 0
 local MAX_REPORTS = 5
