@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Checks that each Workshop pack in packs.json works alone, and builds its upload folder.
+
+    pack.py check [pack ...] [--from FOLDER ...]
+    pack.py build [pack ...] [--from FOLDER ...] --out FOLDER
+
+--from names a folder that holds mods of ours (default: this repository's mods).
+Nothing is uploaded, and no mod in the --from folders is changed.
+"""
+import argparse
+import json
+import re
+import shutil
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DESCRIPTION_LIMIT = 8000
+PRIVATE_WORDS = re.compile(r"RV ?Friends|Trevor|not on the Workshop|our mod list", re.I)
+CODE = {'.lua', '.txt', '.java'}
+
+
+class Mod:
+    def __init__(self, info):
+        self.folder = info.parent.parent
+        self.version = info.parent
+        self.info = info.read_text(encoding='utf-8-sig')
+        self.id = self.value('id')
+
+    def value(self, key):
+        found = re.search(rf'(?m)^{key}=(.*?)\s*$', self.info)
+        return found.group(1) if found else ''
+
+    @property
+    def requires(self):
+        return [part.strip().lstrip('\\') for part in self.value('require').split(',') if part.strip()]
+
+    def files(self, *suffixes):
+        return [p for p in self.version.rglob('*') if p.suffix.lower() in suffixes and p.is_file()]
+
+    def text(self, *suffixes):
+        return '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in self.files(*suffixes))
+
+    def lua_names(self):
+        names = set()
+        for path in self.files('.lua'):
+            parts = path.relative_to(self.version).parts
+            if parts[:2] == ('media', 'lua') and len(parts) > 3:
+                names.add('/'.join(parts[3:])[:-4].lower())
+        return names
+
+    def item_modules(self):
+        scripts = '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in self.files('.txt')
+                            if 'scripts' in p.parts)
+        return set(re.findall(r'(?m)^\s*module\s+(\w+)', scripts)) - {'Base'}
+
+
+def find_mods(folders):
+    mods = {}
+    for folder in folders:
+        for info in sorted(Path(folder).glob('**/42/mod.info')):
+            mod = Mod(info)
+            mods[mod.id] = mod
+    return mods
+
+
+def check_mod(mod, pack, mods, viewpoint_optional):
+    allowed = set(pack['mods']) | set(pack['outside'])
+    errors, notes = [], []
+    for needed in mod.requires:
+        if needed not in allowed:
+            errors.append(f'{mod.id} needs {needed}, which is not in this pack')
+
+    own_lua = mod.lua_names()
+    asked = {name.lower() for name in re.findall(r'''require\s*\(?\s*["']([^"']+)["']''', mod.text('.lua'))}
+    for name in sorted(asked - own_lua):
+        for other in mods.values():
+            if other.id != mod.id and other.id not in allowed and name in other.lua_names():
+                errors.append(f'{mod.id} loads the Lua file {name}, which only {other.id} has')
+
+    code = mod.text(*CODE)
+    for other in mods.values():
+        if other.id in allowed:
+            continue
+        for module in other.item_modules() - mod.item_modules():
+            if re.search(rf'\b{module}\.[A-Z]\w+', code):
+                notes.append(f"{mod.id} names things of {other.id} ({module}.*): make sure it runs without them")
+        if re.search(rf'''["']{other.id}["']''', code):
+            notes.append(f'{mod.id} looks for {other.id}: make sure it runs without it')
+
+    java = mod.text('.java')
+    jars = mod.files('.jar')
+    if jars and not java:
+        errors.append(f'{mod.id} has a jar without its source')
+    if jars and 'ZombieBuddy' not in mod.requires:
+        notes.append(f'{mod.id} has a jar but does not require ZombieBuddy')
+    if re.search(r'(?m)^import (static )?viewpoint\.', java) and 'Viewpoint' not in mod.requires:
+        line = f'{mod.id} uses Viewpoint without requiring it'
+        (notes if mod.id in viewpoint_optional else errors).append(line)
+
+    words = sorted({w.strip() for w in PRIVATE_WORDS.findall(mod.value('name') + ' ' + mod.value('description'))})
+    if words:
+        errors.append(f"{mod.id}'s mod.info is written for friends ({', '.join(words)})")
+    return errors, notes
+
+
+def png_size(path):
+    head = path.read_bytes()[:24]
+    return struct.unpack('>II', head[16:24]) if head[:8] == b'\x89PNG\r\n\x1a\n' else None
+
+
+def check_pack(pack, mods, viewpoint_optional=()):
+    errors, notes = [], []
+    for mod_id in pack['mods']:
+        if mod_id not in mods:
+            errors.append(f'{mod_id} was not found')
+            continue
+        mod_errors, mod_notes = check_mod(mods[mod_id], pack, mods, viewpoint_optional)
+        errors += mod_errors
+        notes += mod_notes
+    errors += [f'still to do: {job}' for job in pack.get('todo', [])]
+    if png_size(HERE / 'covers' / f"{pack['id']}.png") != (256, 256):
+        errors.append('the cover must be a 256 x 256 PNG')
+    if len(description(pack, mods)) > DESCRIPTION_LIMIT:
+        errors.append(f'the description is over {DESCRIPTION_LIMIT} characters')
+    return errors, notes
+
+
+def description(pack, mods):
+    def listed(lines):
+        return '[list]\n' + '\n'.join(f'[*]{line}' for line in lines) + '\n[/list]'
+
+    parts = [f"[b]{pack['lead']}[/b]", '[h2]What you get[/h2]', listed(pack['features'])]
+    outside = [f'{name}: {why}' for name, why in pack['outside'].items()]
+    parts += ['[h2]What it needs[/h2]', listed(outside) if outside else 'Nothing but Project Zomboid, Build 42.']
+    if any(m in mods and mods[m].files('.jar') for m in pack['mods']):
+        parts += ['[h2]Java[/h2]', 'Part of this is written in Java. ZombieBuddy asks you to approve it once. '
+                  'The full source code is in the download, in each mod\'s src folder.']
+    if pack.get('credits'):
+        parts += ['[h2]Credits[/h2]', listed(pack['credits'])]
+    parts += ['[h2]Mod IDs[/h2]', listed(pack['mods'])]
+    return '\n\n'.join(parts)
+
+
+def build_pack(pack, mods, out):
+    target = Path(out) / pack['title']
+    if target.exists():
+        raise SystemExit(f'{target} is already there. Move it away or pick another --out.')
+    cover = HERE / 'covers' / f"{pack['id']}.png"
+    for mod_id in pack['mods']:
+        copy = target / 'Contents' / 'mods' / mod_id
+        shutil.copytree(mods[mod_id].folder, copy)
+        (copy / 'common').mkdir(exist_ok=True)
+        (copy / 'common' / 'about.txt').write_text('The game wants this folder beside 42.\n', encoding='utf-8')
+        info = copy / '42' / 'mod.info'
+        text = info.read_text(encoding='utf-8-sig')
+        if not mods[mod_id].value('poster'):
+            shutil.copyfile(cover, copy / '42' / 'poster.png')
+            info.write_text(text.rstrip('\n') + '\nposter=poster.png\n', encoding='utf-8')
+    shutil.copyfile(cover, target / 'preview.png')
+    lines = ['version=1', f"title={pack['title']}"]
+    lines += [f'description={line}' for line in description(pack, mods).split('\n')]
+    lines += [f"tags={';'.join(pack['tags'])}", 'visibility=private']
+    (target / 'workshop.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return target
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('action', choices=['check', 'build'])
+    parser.add_argument('packs', nargs='*')
+    parser.add_argument('--from', dest='folders', action='append')
+    parser.add_argument('--out')
+    args = parser.parse_args(argv)
+    if args.action == 'build' and not args.out:
+        parser.error('build needs --out')
+
+    data = json.loads((HERE / 'packs.json').read_text(encoding='utf-8'))
+    unknown = set(args.packs) - {pack['id'] for pack in data['packs']}
+    if unknown:
+        parser.error(f"no such pack: {', '.join(sorted(unknown))}")
+    mods = find_mods(args.folders or [HERE.parent.parent / 'mods'])
+
+    failed = False
+    for pack in data['packs']:
+        if args.packs and pack['id'] not in args.packs:
+            continue
+        errors, notes = check_pack(pack, mods, data['viewpointOptional'])
+        print(f"{pack['title']}: {'ready' if not errors else f'{len(errors)} to fix'}")
+        for line in errors:
+            print(f'  FIX  {line}')
+        for line in notes:
+            print(f'  look {line}')
+        failed = failed or bool(errors)
+        if args.action == 'build' and not errors:
+            print(f'  built {build_pack(pack, mods, args.out)}')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

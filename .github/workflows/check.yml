@@ -76,6 +76,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: The tests of our mods' Lua
         run: sh tools/lua-tests/run.sh
+      - name: The tests of the Workshop packing tool
+        if: ${{ !cancelled() }}
+        run: cd tools/workshop && python3 test_pack.py
       - name: A Java kit for the next step
         if: ${{ !cancelled() }}
         uses: actions/setup-java@v4
