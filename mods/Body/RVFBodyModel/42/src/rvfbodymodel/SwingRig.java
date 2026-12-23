@@ -1,11 +1,14 @@
 package rvfbodymodel;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /** Lays the swinging grid into a mesh that hangs down the back, and shares the mesh out to the grid's bones. */
 final class SwingRig {
     private static final int EVERY = 2, LEVELS = 24;
-    private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15;
+    private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15, MOST = 0.9;
 
     final Swing.Rig rig = new Swing.Rig();
     /** Per vertex four bones and shares; bones from the first new one on are the swinging ones. */
@@ -17,6 +20,7 @@ final class SwingRig {
 
     private final float[] at;
     private final int columns, rows;
+    private final int[] boneRows;
     private final double pin;
     private final boolean[] back;
     private final double[] loose;
@@ -29,6 +33,7 @@ final class SwingRig {
         this.pin = pin;
         columns = cut.columns;
         rows = cut.rows;
+        boneRows = cut.boneRows;
         loose = loose(bones, shares, back);
         swings = new boolean[at.length / 3];
     }
@@ -39,11 +44,12 @@ final class SwingRig {
         s.outline();
         s.grid(bones, shares);
         s.share(bones, shares, back.length, cut.fade);
+        s.thickness();
         return s;
     }
 
     int newBones() {
-        return ((columns - 1) / EVERY + 1) * ((rows - 1) / EVERY + 1);
+        return ((columns - 1) / EVERY + 1) * boneRows.length;
     }
 
     /** How much of each vertex is carried by the back and not by an arm or the head. */
@@ -111,6 +117,7 @@ final class SwingRig {
         rig.columns = columns;
         rig.rows = rows;
         rig.every = EVERY;
+        rig.boneRows = boneRows;
         int n = columns * rows;
         rig.worn = rig.rest = new double[n * 3];
         rig.carriers = new int[n * 4];
@@ -155,6 +162,25 @@ final class SwingRig {
         return n == 0 ? 0 : in[(int) (0.95 * (n - 1))];
     }
 
+    private void thickness() {
+        rig.inward = new double[columns * rows];
+        rig.outward = new double[columns * rows];
+        List<List<Double>> near = new ArrayList<>();
+        for (int i = 0; i < columns * rows; i++) near.add(new ArrayList<>());
+        for (int v = 0; v < swings.length; v++) {
+            if (!swings[v]) continue;
+            double x = at[v * 3], y = Math.min(at[v * 3 + 1], pin), u = across(x, y, lowest), d = Math.max(0, Math.min(1, (pin - y) / (pin - read(hem, u))));
+            near.get((int) Math.round(d * (rows - 1)) * columns + (int) Math.round(u * (columns - 1))).add(at[v * 3 + 2] - laid(u, d));
+        }
+        for (int i = 0; i < near.size(); i++) {
+            List<Double> z = near.get(i);
+            if (z.isEmpty()) continue;
+            Collections.sort(z);
+            rig.inward[i] = Math.max(0, -z.get((int) ((1 - MOST) * (z.size() - 1))));
+            rig.outward[i] = Math.max(0, z.get((int) (MOST * (z.size() - 1))));
+        }
+    }
+
     private double laid(double u, double d) {
         double cu = u * (columns - 1), ru = Math.max(0, Math.min(1, d)) * (rows - 1);
         int c = Math.min(columns - 2, (int) cu), r = Math.min(rows - 2, (int) ru), i = (r * columns + c) * 3 + 2, below = i + columns * 3;
@@ -191,14 +217,14 @@ final class SwingRig {
     private void share(int[] oldBones, float[] oldShares, int first, double fade) {
         bones = oldBones.clone();
         shares = oldShares.clone();
-        int wide = (columns - 1) / EVERY + 1, tall = (rows - 1) / EVERY + 1;
+        int wide = (columns - 1) / EVERY + 1;
         for (int v = 0; v < at.length / 3; v++) {
             double y = at[v * 3 + 1], own = Math.max(0, Math.min(1, (pin + fade - y) / fade)) * loose[v];
             if (own <= 0) continue;
             double u = across(at[v * 3], Math.min(y, pin), lowest), d = Math.max(0, Math.min(1, (pin - y) / (pin - read(hem, u))));
-            double cu = u * (wide - 1), ru = d * (tall - 1);
-            int c = Math.min(wide - 2, (int) cu), r = Math.min(Math.max(0, tall - 2), (int) ru);
-            double fc = cu - c, fr = ru - r;
+            double cu = u * (wide - 1), row = d * (rows - 1);
+            int c = Math.min(wide - 2, (int) cu), r = rig.boneRowAbove(row);
+            double fc = cu - c, fr = rig.pastBoneRow(r, row);
             int[] b = {first + r * wide + c, first + r * wide + c + 1, first + (r + 1) * wide + c, first + (r + 1) * wide + c + 1};
             double[] w = {(1 - fc) * (1 - fr), fc * (1 - fr), (1 - fc) * fr, fc * fr};
             if (own < 0.98) mix(v, b, w, own, fr > 0.5);

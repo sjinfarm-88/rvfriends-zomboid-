@@ -2,15 +2,28 @@ package rvfbodymodel;
 
 import zombie.core.skinnedmodel.population.HairStyle;
 import zombie.core.skinnedmodel.population.HairStyles;
+import zombie.core.skinnedmodel.visual.BaseVisual;
+import zombie.core.skinnedmodel.visual.HumanVisual;
 
 /** Long hair rides on the skull, falls straight below it at its own length and keeps its own bones; with our skin's it spread over the arms like a cape. */
 final class Hair {
     /** Set among the hidden parts of a mesh tag; the parts themselves use the low 16 bits. */
     static final int HAIR = 1 << 16;
+    static final int OWN = 1 << 17;
 
     private static final float SKULL_ENDS_ABOVE_JOINT = 0.03f;
 
+    private static final String OWN_STYLE = "RVFHair_";
+
     private Hair() {
+    }
+
+    static boolean wearsOwn(BaseVisual visual) {
+        return visual instanceof HumanVisual human && human.getHairModel() != null && human.getHairModel().startsWith(OWN_STYLE);
+    }
+
+    static boolean isOwn(String meshName) {
+        return meshName != null && Masks.normal(meshName).contains("/rvfhair/");
     }
 
     static boolean isHair(String meshName) {

@@ -125,6 +125,7 @@ public final class Garments {
         EARS_FOLDED("~ears", "ears"),
         HEAD_LEFT_OUT("~nohead", "heads"),
         ON_THE_NECK("~neck", "heads"),
+        ON_THE_NECK_WITH_OWN_HAIR("~ownhair", "heads"),
         GONE("~gone", null);
 
         final String text;
@@ -250,6 +251,11 @@ public final class Garments {
         if (onlyOnTheHead(body, ok, profile)) return fitHard(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
         float[] p = onBody(body, raw, blend, ok, r);
         if (p == null) return r;
+        if ((hidden & Hair.OWN) != 0) {
+            r.onOurBody = p;
+            r.positions = raw;
+            return r;
+        }
         boolean hair = (hidden & Hair.HAIR) != 0;
         float[] g = follow(body, p, ok, profile, !hair, deadline);
         if (g == null) return Result.skip(TOO_SLOW);

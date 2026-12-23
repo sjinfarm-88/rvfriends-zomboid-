@@ -21,7 +21,7 @@ final class SwingLimbs {
     /** Armour makes the trunk thicker, but hardly the arms and shins. Deep folds need more room behind the body, or what is worn below shows in them. */
     static Swing.Limb[] of(Garments.Body body, SwingKind kind, double folds) {
         boolean cloak = kind.cut == SwingKind.Cut.CLOAK;
-        double deep = cloak ? Math.max(0, Math.min(folds, DEEPEST_FOLD) - SHALLOW_FOLD) : 0;
+        double deep = cloak ? Math.max(0, Math.min(folds, DEEPEST_FOLD) - SHALLOW_FOLD) : kind.cut == SwingKind.Cut.HAIR ? Math.min(folds, DEEPEST_FOLD) : 0;
         SwingLimbs s = new SwingLimbs(body, kind.room + deep);
         double skirt = cloak ? UNDER_A_SKIRT + deep : kind.room, sleeve = Math.min(kind.room, OVER_A_SLEEVE);
         s.trunk("Bip01_Pelvis", 930, 75).room = Math.max(skirt, kind.room + deep);
@@ -45,6 +45,23 @@ final class SwingLimbs {
         s.add("Bip01_Neck", at(0, 1470, s.backmost(1480, 0, 12, 25) - 52 * MM), at(0, 1560, s.backmost(1560, 0, 12, 25) - 52 * MM), 52 * MM, 52 * MM);
         s.add(Garments.HEAD, at(0, 1650, s.backmost(1650, 0, 12, 25) - 78 * MM), at(0, 1690, s.backmost(1690, 0, 12, 25) - 78 * MM), 78 * MM, 78 * MM);
         return s.limbs.toArray(new Swing.Limb[0]);
+    }
+
+    /** Hair lies as close to the neck and the shoulders as it was combed, never closer. */
+    static void asCombed(Swing.Limb[] limbs, double[] rest) {
+        for (Swing.Limb l : limbs) {
+            for (int i = 0; i < rest.length; i += 3) {
+                double all = 0, along = 0, square = 0;
+                for (int e = 0; e < 3; e++) {
+                    double u = l.b[e] - l.a[e];
+                    all += u * u;
+                    along += u * (rest[i + e] - l.a[e]);
+                }
+                double t = Math.max(0, Math.min(1, along / Math.max(all, 1e-9)));
+                for (int e = 0; e < 3; e++) square += Math.pow(rest[i + e] - l.a[e] - t * (l.b[e] - l.a[e]), 2);
+                l.room = Math.min(l.room, Math.sqrt(square) - l.ra - (l.rb - l.ra) * t);
+            }
+        }
     }
 
     private static double[] at(double x, double y, double z) {

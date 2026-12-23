@@ -13,16 +13,20 @@ import java.util.Set;
 /** Which meshes swing, and how: one line per mesh in swing.txt. */
 final class SwingKind {
     enum Cut {
-        CLOAK(7, 11, 0.05, 0.4, 0, 1, Set.of("Bip01_Spine", "Bip01_Pelvis", "Bip01_Spine1", "Bip01_BackPack")),
-        TAIL(3, 9, 0.006, 0.8, 0.85, 1.06, Set.of(Garments.HEAD, "Bip01_Neck", "Bip01_Spine1"));
+        CLOAK(7, new int[] {0, 2, 4, 6, 8, 10}, 0.05, 0.4, 0, 1, Set.of("Bip01_Spine", "Bip01_Pelvis", "Bip01_Spine1", "Bip01_BackPack")),
+        TAIL(3, new int[] {0, 2, 4, 6, 8}, 0.006, 0.8, 0.85, 1.06, Set.of(Garments.HEAD, "Bip01_Neck", "Bip01_Spine1")),
+        HAIR(7, new int[] {0, 1, 2, 4, 6, 8}, 0.03, 0.06, 0, 1, Set.of(Garments.HEAD, "Bip01_Neck", "Bip01_Spine1", "Bip01_Spine"));
 
         final int columns, rows;
+        /** The rows of the grid that have bones, closer together where the piece bends most. */
+        final int[] boneRows;
         final double fade, fold, bundle, reach;
         final Set<String> hangsOn;
 
-        Cut(int columns, int rows, double fade, double fold, double bundle, double reach, Set<String> hangsOn) {
+        Cut(int columns, int[] boneRows, double fade, double fold, double bundle, double reach, Set<String> hangsOn) {
             this.columns = columns;
-            this.rows = rows;
+            this.boneRows = boneRows;
+            rows = boneRows[boneRows.length - 1] + 1;
             this.fade = fade;
             this.fold = fold;
             this.bundle = bundle;

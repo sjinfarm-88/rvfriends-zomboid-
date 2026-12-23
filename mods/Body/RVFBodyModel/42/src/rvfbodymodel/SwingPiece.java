@@ -21,6 +21,8 @@ final class SwingPiece {
     final Swing.Limb[] limbs;
     final SwingKind kind;
     final int newBones;
+    final Trunk trunk;
+    private final BackSheet skin;
     final String[] bodyBones;
     final float[][] fromBind;
     /** From the mesh file's own space to the bind pose. */
@@ -31,7 +33,10 @@ final class SwingPiece {
         this.toBind = toBind;
         rig = laid.rig;
         limbs = SwingLimbs.of(body, kind, laid.folds());
+        if (kind.cut == SwingKind.Cut.HAIR) SwingLimbs.asCombed(limbs, rig.rest);
         newBones = laid.newBones();
+        trunk = new Trunk(body);
+        skin = BackSheet.skin(body);
         boolean[] needed = new boolean[body.bones.length];
         for (Swing.Limb l : limbs) needed[l.boneA] = needed[l.boneB] = true;
         for (int b : rig.carriers) needed[b] = true;
@@ -72,6 +77,11 @@ final class SwingPiece {
             Swing.apply(part, 0, rig.rest[p], rig.rest[p + 1], rig.rest[p + 2], rig.shares[i], out, p);
         }
         return out;
+    }
+
+    /** For hair, what keeps it outside of the clothes; null for anything else. */
+    HairBed bed() {
+        return kind.cut == SwingKind.Cut.HAIR ? new HairBed(trunk, skin, rig) : null;
     }
 
     private static float[] whole(float[] m) {

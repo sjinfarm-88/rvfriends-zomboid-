@@ -36,18 +36,19 @@ public final class Swinging {
 
         /** A tail of hair is thin and heavy: hardly any air, and it settles sooner. */
         void set(Swing.Feel feel, SwingKind.Cut cut) {
-            boolean tail = cut == SwingKind.Cut.TAIL;
-            feel.air = tail ? air * 0.11 : air;
+            boolean tail = cut == SwingKind.Cut.TAIL, hair = cut == SwingKind.Cut.HAIR;
+            feel.air = tail ? air * 0.11 : hair ? air * 0.3 : air;
             feel.carried = tail ? carried * 0.86 : carried;
             feel.turned = tail ? turned * 0.62 : turned;
-            feel.damping = tail ? damping * 2.5 : damping;
+            feel.damping = tail ? damping * 2.5 : hair ? damping * 0.5 : damping;
+            feel.inner = hair ? damping * 10 : 0;
             feel.fold = cut.fold;
             feel.bundle = cut.bundle;
             feel.spread = tail ? 1 : 0.96;
         }
     }
 
-    private static final long SAME_FRAME_NANOS = 4_000_000L;
+    private static final long SAME_FRAME_NANOS = 4_000_000L, TAKEN_OFF_NANOS = 300_000_000L;
     private static final double TILE = 1.5, STOREY = 2.4494896, WIND_AT_THE_BODY = 0.35, STRONGEST_WIND = 6;
 
     private static final Map<AnimationPlayer, Wearer> wearers = Collections.synchronizedMap(new WeakHashMap<>());
@@ -77,15 +78,18 @@ public final class Swinging {
     public static void pose(AnimationPlayer skeleton, SkinningData mesh, Matrix4f[] bones) {
         if (broken || SwingPiece.none() || mesh == null || bones == null) return;
         int first = SwingPiece.firstBone(mesh);
-        if (first < 0) return;
         try {
+            BackSheet sheet = BackSheet.of(mesh);
+            Wearer already = sheet == null ? null : wearers.get(skeleton);
+            if (already != null) already.wears(sheet);
+            if (first < 0) return;
             SwingPiece piece = pieces.computeIfAbsent(mesh, SwingPiece::of);
             if (piece == null || first + piece.newBones > bones.length) return;
             Wearer w = wearers.computeIfAbsent(skeleton, s -> new Wearer());
             synchronized (w) {
                 Cloth cloth = w.cloths.computeIfAbsent(piece, Cloth::new);
                 double height = Heights.of(skeleton);
-                cloth.advance(skeleton, w.chr.get(), height);
+                cloth.advance(skeleton, w.chr.get(), height, w);
                 for (int k = 0; k < piece.newBones; k++) piece.write(cloth.swung, k, height, bones[first + k]);
             }
         } catch (RuntimeException | LinkageError e) {
@@ -98,18 +102,45 @@ public final class Swinging {
     static int hairBones(SkinningData mesh) {
         if (SwingPiece.none() || mesh == null || SwingPiece.firstBone(mesh) < 0) return 0;
         SwingPiece piece = pieces.computeIfAbsent(mesh, SwingPiece::of);
-        return piece != null && piece.kind.cut == SwingKind.Cut.TAIL ? piece.newBones : 0;
+        return piece != null && piece.kind.cut != SwingKind.Cut.CLOAK ? piece.newBones : 0;
     }
 
     private static final class Wearer {
         final Map<SwingPiece, Cloth> cloths = new IdentityHashMap<>();
         WeakReference<IsoGameCharacter> chr = new WeakReference<>(null);
+        private final Map<BackSheet, Long> worn = new IdentityHashMap<>();
+        private final BackSheet all = new BackSheet();
+
+        synchronized void wears(BackSheet sheet) {
+            worn.put(sheet, System.nanoTime());
+        }
+
+        boolean hasLongHair() {
+            for (Cloth c : cloths.values()) if (c.bed != null) return true;
+            return false;
+        }
+
+        /** What the hair lies on: every garment drawn until just before the hair was last drawn. */
+        BackSheet clothes(long lastDrawn) {
+            worn.values().removeIf(seen -> seen < lastDrawn - TAKEN_OFF_NANOS);
+            all.clear();
+            for (BackSheet sheet : worn.keySet()) all.outermost(sheet);
+            return all;
+        }
+
+        Drape cloak(long lastDrawn) {
+            for (Cloth c : cloths.values()) if (c.hanging != null && c.at >= lastDrawn - TAKEN_OFF_NANOS) return c.hanging;
+            return null;
+        }
     }
 
     private static final class Cloth {
         final SwingPiece piece;
         final Swing swing;
         final float[] posed, swung;
+        final HairBed bed;
+        /** A cloak as it hangs now, for the hair above it. */
+        Drape hanging;
         final double[] root = new double[4], wind = new double[3], aboard = new double[3];
         long at;
         boolean drawn, walked;
@@ -120,14 +151,17 @@ public final class Swinging {
             swing = new Swing(piece.rig, piece.limbs, new Swing.Feel());
             posed = new float[piece.bodyBones.length * 12];
             swung = new float[piece.newBones * 12];
+            bed = piece.bed();
+            swing.liesOn(bed);
         }
 
-        void advance(AnimationPlayer skeleton, IsoGameCharacter chr, double height) {
+        void advance(AnimationPlayer skeleton, IsoGameCharacter chr, double height, Wearer wearer) {
             long now = System.nanoTime();
             if (drawn && now - at < SAME_FRAME_NANOS) return;
             double passed = drawn ? (now - at) * 1e-9 : 0;
             if (!place(chr, skeleton, height)) chr = null;
             bones(skeleton, height);
+            if (bed != null) bed.frame(wearer.clothes(drawn ? at : now), wearer.cloak(drawn ? at : now), posed);
             Liveliness lively = liveliness;
             if (lively == Liveliness.OFF) {
                 swing.still(posed, root);
@@ -142,8 +176,16 @@ public final class Swinging {
                 swing.read(root, swung);
                 break;
             }
+            if (piece.kind.cut == SwingKind.Cut.CLOAK && wearer.hasLongHair()) hang();
             at = now;
             drawn = true;
+        }
+
+        private void hang() {
+            if (hanging == null) hanging = new Drape(piece.rig);
+            double[] ways = new double[Trunk.NUMBERS];
+            piece.trunk.back(posed, ways);
+            swing.drawOn(hanging, piece.trunk, ways);
         }
 
         /** Where the whole body stands and which way it faces, aboard our coach seen from inside it; false for somebody who only moves within a seat or a picture. */

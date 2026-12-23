@@ -190,12 +190,12 @@ public final class Bodies {
         if (Heads.isHead(meshName)) return head(meshName, body);
         if (body == null || Masks.held()) return meshName;
         ClothingItem item = Masks.itemFor(meshName);
-        return Garments.tag(meshName, body, item == null && Hair.isHair(meshName) ? Hair.HAIR : Masks.hidden(item));
+        return Garments.tag(meshName, body, item != null ? Masks.hidden(item) : Hair.isOwn(meshName) ? Hair.HAIR | Hair.OWN : Hair.isHair(meshName) ? Hair.HAIR : 0);
     }
 
     /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */
     private static String head(String meshName, String body) {
-        String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Garments.Change.ON_THE_NECK);
+        String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Masks.ownHair() ? Garments.Change.ON_THE_NECK_WITH_OWN_HAIR : Garments.Change.ON_THE_NECK);
         return fitted == null ? Garments.tagGone(meshName) : fitted;
     }
 
