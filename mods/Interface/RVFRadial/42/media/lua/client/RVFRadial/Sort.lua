@@ -10,7 +10,7 @@ R.Sort = Sort
 
 -- The names of these say what they do without the name of the submenu they come from.
 local CLEAR = {}
-for picture in ("drink bed sleep ground door lock window curtain ladder climb rope walk corpse shovel axe grass glass fish hammer"):gmatch("%S+") do
+for picture in ("tv thermometer meditate drink bed sleep ground door lock window curtain ladder climb rope walk corpse shovel axe grass glass fish hammer"):gmatch("%S+") do
     CLEAR[picture] = true
 end
 
@@ -92,7 +92,7 @@ function Sorter:addFolder(folder)
     if tostring(folder.name) == self.vehicle then return end
     local found = survey(folder)
     if found.known == 0 and self:allPlaced(folder) then return end
-    if found.leaves == 1 or (found.known > 0 and (found.mixed or found.leaves < FOLDER_FROM)) then
+    if found.leaves < FOLDER_FROM or found.mixed then
         local picture, category = Topics.of(folder)
         self:addAll(folder.children, tostring(folder.name), { picture = picture, category = found.category or category })
     else

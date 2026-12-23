@@ -40,7 +40,7 @@ def main(svg_folder, chromium):
         x, y = i % COLUMNS * SIZE, i // COLUMNS * SIZE
         picture = Image.new("RGBA", (SIZE, SIZE), "white")
         picture.putalpha(alpha.crop((x, y, x + SIZE, y + SIZE)))
-        picture.save(OUT / f"{name}.png")
+        picture.save(OUT / f"rvf_{name}.png")
     print(f"{len(icons)} pictures in {OUT}")
 
 

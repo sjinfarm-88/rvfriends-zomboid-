@@ -76,7 +76,6 @@ if PZAPI and PZAPI.ModOptions then
     opts:addKeyBind("key", "Radial menu (hold, point, let go; or tap and click)", Keyboard.KEY_CAPITAL)
     opts:addSlider("size", "Radial size (%)", 100, 250, 10, 160)
     opts:addSlider("holdMs", "Hold time before letting go picks (ms)", 120, 600, 20, 220)
-    opts:addSlider("Centre dead zone (% of the centre circle)", 30, 100, 5, 55)
     opts:addTickBox("rightClickCrosshair", "Right click opens the radial in first and third person", false)
     opts:addTickBox("gunsAim", "With a gun in hand, right click aims instead", true)
     opts:addTickBox("rightClickFreeCursor", "Right click opens the radial while Viewpoint's cursor is free", false)

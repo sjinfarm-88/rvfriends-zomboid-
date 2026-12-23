@@ -34,8 +34,8 @@ local COLORS = {
     panel = { r = 0.085, g = 0.09, b = 0.098 },
     text = { r = 0.93, g = 0.92, b = 0.88 },
     quiet = { r = 0.64, g = 0.64, b = 0.61 },
-    off = { r = 0.42, g = 0.42, b = 0.40 },
-    empty = { r = 0.30, g = 0.30, b = 0.29 },
+    off = { r = 0.60, g = 0.60, b = 0.57 },
+    empty = { r = 0.42, g = 0.42, b = 0.41 },
     accent = { r = 0.94, g = 0.69, b = 0.30 },
     danger = { r = 0.86, g = 0.31, b = 0.26 },
 }
@@ -114,7 +114,10 @@ function Menu:new(player, page, cx, cy, holdKey)
     o.font = UIFont.Medium
     local reach = REACH * o.scale
     o.cx = math.max(reach, math.min(w - reach, (cx or (x + w / 2)) - x))
-    o.cy = math.max(reach, math.min(h - reach - searchHeight - 8, (cy or (y + h / 2)) - y))
+    -- Behind the wheel the search box goes above the rings, clear of the speedometer.
+    o.searchAbove = player:getVehicle() ~= nil
+    local above, below = o.searchAbove and searchHeight + 8 or 0, o.searchAbove and 0 or searchHeight + 8
+    o.cy = math.max(reach + above, math.min(h - reach - below, (cy or (y + h / 2)) - y))
     o.startX, o.startY = player:getX(), player:getY()
     o:openCategory(page.context)
     return o
@@ -123,7 +126,9 @@ end
 function Menu:addSearch()
     local fontH = getTextManager():getFontHeight(self.font)
     local width = math.floor(260 * self.scale)
-    local box = ISTextEntryBox:new("", self.cx - width / 2, self.cy + REACH * self.scale, width, fontH + 8)
+    local reach = REACH * self.scale
+    local y = self.searchAbove and self.cy - reach - fontH - 8 or self.cy + reach
+    local box = ISTextEntryBox:new("", self.cx - width / 2, y, width, fontH + 8)
     box.font = self.font
     box:initialise()
     box:instantiate()
@@ -355,7 +360,7 @@ local function lines(text, width, font, most)
     return out
 end
 
--- Text in as many rows as it needs, at most two, centred on x and starting at y.
+-- Text rows, centred on x and starting at y.
 function Menu:rows(rows, x, y, font, c, alpha)
     local height = getTextManager():getFontHeight(font)
     for i, row in ipairs(rows) do
@@ -398,7 +403,7 @@ function Menu:drawCategory(category, fade)
     local angle = directionOf(category.id)
     local filled, open = self:has(category.id), category.id == self.category and not self.found
     self:wedge(angle - SECTOR / 2 + GAP, angle + SECTOR / 2 - GAP, RING_FROM, RING_TO,
-        open and category.color or COLORS.panel, (open and 0.95 or filled and 0.92 or 0.6) * fade)
+        open and category.color or COLORS.panel, (open and 0.95 or filled and 0.92 or 0.75) * fade)
     if self.hotCategory == category.id and not open then
         self:wedge(angle - SECTOR / 2 + GAP, angle + SECTOR / 2 - GAP, RING_FROM, RING_TO, category.color, 0.25 * fade)
     end
@@ -425,7 +430,7 @@ function Menu:drawAction(entry, i, count, category, fade)
     local x, y = point(self.cx, self.cy, radius * s, angle)
     local font = self.arcFont
     local room = math.min(2 * radius * math.sin(width / 2) - 8, ARC_TO - ARC_FROM - 12) * s
-    local rows = lines(R.Learn.nameOf(entry), room, font, 2)
+    local rows = lines(R.Learn.nameOf(entry), room, font, 3)
     local size = ARC_PICTURE * s
     local top = y - (size + #rows * getTextManager():getFontHeight(font)) / 2
     self:picture(entry, x, top + size / 2, size, ink, fade, category)
@@ -493,7 +498,8 @@ function Menu:drawToast()
     if not self.toastText or now() >= self.toastUntil then return end
     local width = getTextManager():MeasureStringX(self.font, self.toastText)
     local height = getTextManager():getFontHeight(self.font)
-    local y = math.max(4, self.cy - REACH * self.scale - height - 6)
+    local reach = REACH * self.scale
+    local y = self.searchAbove and self.cy + reach + 6 or math.max(4, self.cy - reach - height - 6)
     local c = COLORS.accent
     self:drawRect(self.cx - width / 2 - 8, y - 3, width + 16, height + 6, 0.9, c.r, c.g, c.b)
     self:rows({ self.toastText }, self.cx, y, self.font, COLORS.panel, 1)

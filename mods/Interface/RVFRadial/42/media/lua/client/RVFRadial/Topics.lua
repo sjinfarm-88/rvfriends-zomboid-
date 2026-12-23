@@ -6,7 +6,8 @@ local R = RVFRadial
 local Topics = {}
 R.Topics = Topics
 
-local PICTURES = "media/ui/RVFUI/actions/"
+-- getTexture gives a picture of the game's texture packs with the same file name first, so ours start with rvf_.
+local PICTURES = "media/ui/RVFUI/actions/rvf_"
 
 -- Clockwise from the top. A category never changes its place, so the hand can learn it.
 Topics.categories = {
@@ -27,7 +28,7 @@ local HOLDS = {
     power = "lamp lampoff lamps tv radio thermometer engine battery panel plug headlight horn",
     build = "hammer repair wrench saw barricade remodel mechanics tire fuel carwash shield crafting roof antenna",
     ground = "search searchoff hand grab place corpse shovel axe plant grass fish trap broom glass paw compost pickaxe hook package",
-    doors = "door doorclosed lock key window curtain blinds ladder climb walk cardoor exit seat trailer slideout slidein bay rope",
+    doors = "door doorclosed lock key window curtain blinds awning ladder climb walk cardoor exit seat trailer slideout slidein bay rope",
     more = "medical people trade home info list more mod",
 }
 
@@ -171,15 +172,20 @@ local WORDS = {
     { "^turn off the .*light", "lampoff" }, { "^turn off every light", "lampoff" }, { "^turn on .*light", "lamp" }, { "^lights$", "lamps" },
     { "tv", "tv" }, { "television", "tv" }, { "radio", "radio" }, { "heating", "thermometer" },
     { "battery charger", "battery" }, { "power panel", "panel" }, { "generator", "engine" },
-    { "tires", "tire" }, { "tyres", "tire" }, { "mechanics", "mechanics" }, { "salvage vehicle", "saw" }, { "refuel", "fuel" },
+    { "tires", "tire" }, { "tyres", "tire" }, { "mechanics", "mechanics" }, { "salvage vehicle", "saw" }, { "refuel", "fuel" }, { "^push vehicle", "walk" },
     { "^build$", "hammer" }, { "^building craft", "hammer" }, { "^more builds", "crafting" }, { "^remodel", "remodel" }, { "^disassemble", "saw" }, { "knox buildworks", "remodel" },
     { "^search for items", "search" }, { "^stop searching", "searchoff" },
-    { "shade", "blinds" }, { "windscreen curtain", "curtain" }, { "^slide", "slideout" }, { "luggage bay", "bay" }, { "trunk", "bay" }, { "^enter ", "cardoor" }, { "^exit ", "exit" },
+    { "^check door", "info", "doors" }, { "^check window", "info", "doors" }, { "^do not re%-equip", "settings", "more" },
+    { "awning", "awning" }, { "shade", "blinds" }, { "windscreen curtain", "curtain" }, { "^slide", "slideout" }, { "luggage bay", "bay" }, { "trunk", "bay" }, { "^enter ", "cardoor" }, { "^exit ", "exit" },
     { "^step aboard", "walk" }, { "^step off", "exit" }, { "^get in", "cardoor" },
     { "^open door", "door" }, { "^close door", "door" }, { "^open the door", "door" }, { "^close the door", "door" },
     { "^lock ", "lock" }, { "^unlock ", "key" }, { "^walk to", "walk" },
     { "body and implants", "medical" }, { "^bases$", "home" }, { "connected base", "home" }, { "^%[a%-life", "people" },
     { "fish tank", "fish", "more" },
+    { "^wet bath laundry", "washer", "build" }, { "^wet bath med", "medical", "build" }, { "^armory", "shield", "build" }, { "^guard post", "shield", "build" },
+    { "^workshop", "hammer", "build" }, { "^workbench", "hammer", "build" }, { "^storage hold", "package", "build" }, { "^lockers", "package", "build" },
+    { "^bunk", "bed", "build" }, { "^crew bunks", "bed", "build" }, { "^drop down bunks", "bed", "build" }, { "^twin beds", "bed", "build" },
+    { "^canning", "pot", "build" }, { "^pantry", "fridge", "build" }, { "^party lounge", "sofa", "build" }, { " coach$", "home", "build" },
     { "^bath", "shower", "build" }, { "^bedroom", "bed", "build" }, { "^galley", "pot", "build" }, { "^hall$", "door", "build" }, { "^lounge", "sofa", "build" },
 }
 

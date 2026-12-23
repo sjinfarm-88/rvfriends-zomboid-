@@ -78,6 +78,7 @@ key key
 window window-open-variant
 curtain curtains
 blinds blinds-horizontal
+awning awning-outline
 ladder ladder
 climb human-male-height-variant
 walk walk

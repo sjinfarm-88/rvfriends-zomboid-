@@ -946,7 +946,7 @@ do
     menu:render()
     G.same(menu.root.shown.build[1].name, "Unknown", "an action nothing is known about belongs to the thing looked at")
     G.same(menu.root.shown.water[1].name, "Drink", "a known one to its own category")
-    local function actions(name) return "media/ui/RVFUI/actions/" .. name .. ".png" end
+    local function actions(name) return "media/ui/RVFUI/actions/rvf_" .. name .. ".png" end
     G.same(painted[1].tex.path, actions("repair"), "without a picture of its own an action has its category's")
     G.same(painted[2].tex, gear, "another mod's option has the picture its mod gave it")
     G.same(painted[2].r, 1, "in its own colours")
@@ -965,12 +965,48 @@ do
     R.close()
 end
 
+-- The settings page as the game's options screen reads it: an id and a name for each, and four numbers for a slider.
+do
+    local loaded, ids = RVFRadial, {}
+    local function named(kind)
+        return function(_, id, name, a, b, step, value)
+            G.check(type(id) == "string" and id:match("^%w+$") and type(name) == "string", kind .. " " .. tostring(id) .. " has an id and a name")
+            G.check(not ids[id], "of its own")
+            ids[id] = true
+            if kind == "slider" then
+                G.check(type(value) == "number" and a <= value and value <= b and step > 0, "and " .. id .. " a start between its ends")
+            end
+        end
+    end
+    local page = { addKeyBind = named("key"), addSlider = named("slider"), addTickBox = named("tick box"), addButton = named("button") }
+    RVFRadial, PZAPI = nil, { ModOptions = { create = function() return page end } }
+    dofile("mods/Interface/RVFRadial/42/media/lua/client/RVFRadial/Core.lua")
+    for name in pairs(RVFRadial.options) do G.check(ids[name], name .. " can be set") end
+    RVFRadial, PZAPI = loaded, nil
+end
+
+do
+    local two = { name = "Television", enabled = true, children = { { name = "Turn on the TV", enabled = true, run = function() end }, { name = "TV channels", enabled = true, run = function() end } } }
+    local lounge = { title = "Lounge", kind = "Lounge", aimed = {}, whole = { two }, context = "power", target = { viewpoint = false } }
+    R.Sort.page(lounge)
+    G.same(namesOf(R.Learn.arrange(lounge).shown.power), "Turn on the TV | TV channels", "a submenu of two actions needs no folder")
+    menu = R.show(player, madePage("Lounge", { two }, "power"), 960, 540, nil)
+    G.check(menu.searchBox:getY() > menu.cy, "the search box is under the rings")
+    R.close()
+    local onFoot = player.getVehicle
+    player.getVehicle = function() return wiperCar end
+    menu = R.show(player, madePage("Lounge", { two }, "power"), 960, 540, nil)
+    G.check(menu.searchBox:getY() + menu.searchBox:getHeight() < menu.cy - 300 and menu.searchBox:getY() >= 0, "and over them behind the wheel, clear of the speedometer")
+    R.close()
+    player.getVehicle = onFoot
+end
+
 -- Every picture that is named has its file, and every file is used.
 do
     local used = {}
     for _, name in ipairs(R.Topics.pictures()) do
         used[name] = true
-        local file = io.open("mods/Interface/RVFRadial/42/media/ui/RVFUI/actions/" .. name .. ".png")
+        local file = io.open("mods/Interface/RVFRadial/42/media/ui/RVFUI/actions/rvf_" .. name .. ".png")
         G.check(file, name .. ".png is there")
         if file then file:close() end
     end
