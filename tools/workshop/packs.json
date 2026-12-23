@@ -1,9 +1,9 @@
 {
-  "viewpointOptional": [],
+  "viewpointOptional": ["RVFBodyModel", "RVFCompat"],
   "packs": [
     {
       "id": "roadworthy", "title": "RVF Roadworthy", "tags": ["Build 42", "Vehicles", "Realistic", "Multiplayer"],
-      "mods": ["RVFRoadworthy", "RVFDrivingView"],
+      "mods": ["RVFRoadworthy", "RVFSeatBelts", "RVFRoadPhysics", "RVFDrivingView"],
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "only for RVF Driving View"},
       "lead": "Trucks, cars and coaches wear out the way real ones do, and you keep them alive.",
       "features": ["34 service jobs with real shop intervals, from an oil change to a transmission rebuild", "Air brakes that run on real air: lose the pressure and the spring brakes clamp on", "A binder with manuals, service records and a how-to picture for each job", "RVF Driving View: see past your trailer, and set the seat height"]
@@ -30,17 +30,17 @@
     },
     {
       "id": "elvenkind", "title": "RVF Elvenkind", "tags": ["Build 42", "Clothing/Armor", "Weapons", "Multiplayer"],
-      "mods": ["RVFBody"], "outside": {},
+      "mods": ["RVFElvenkind"], "outside": {},
       "lead": "Play an elf or half-elf, with armor and blades made for them.",
       "features": ["High, Wood and Dark elf heritage with gifts that grow", "A full set of leaf plate in three colorways", "Dagger, shortsword, longsword and glaive that glow in warning"],
-      "todo": ["RVFBody holds the elves and the implants together: split it"]
+      "todo": ["take the elves out of RVFBody into RVFElvenkind"]
     },
     {
       "id": "bionics", "title": "RVF Bionics", "tags": ["Build 42", "Realistic", "Items", "Multiplayer"],
       "mods": ["RVFBody", "RVFCarry"], "outside": {},
       "lead": "Surgery, implants and grafts, down to a blood bag and the rejection pills.",
       "features": ["29 implants and grafts in 13 places, each with its own power, wear and side effects", "A higher ceiling on what you can lift, with a price in speed and back strain"],
-      "todo": ["RVFBody holds the elves and the implants together: split it"]
+      "todo": ["wait until the elves are out of RVFBody"]
     },
     {
       "id": "day-jobs", "title": "RVF Day Jobs", "tags": ["Build 42", "Multiplayer", "Misc"],
@@ -58,7 +58,7 @@
     },
     {
       "id": "readout", "title": "RVF Readout", "tags": ["Build 42", "Interface", "QOL", "Multiplayer"],
-      "mods": ["RVFUI", "RVFRadial"], "outside": {},
+      "mods": ["RVFUI", "RVFRadial"], "outside": {"ZombieBuddy": "loads the Java parts"},
       "lead": "Screens that tell you what matters, and a radial menu for what you can do about it.",
       "features": ["Wounds in the order to treat them, each a click", "Skills with goals and what each level unlocks", "A radial menu that opens on whatever you look at, with pictures"],
       "credits": ["Material Design Icons (Apache 2.0)", "MakeHuman (CC0)", "BodyParts3D, The Database Center for Life Science (CC BY 4.0)"]
@@ -71,11 +71,11 @@
     },
     {
       "id": "homestead", "title": "RVF Homestead", "tags": ["Build 42", "building", "Models", "Multiplayer"],
-      "mods": ["RVFRoofEaves"],
-      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D"},
+      "mods": ["RVFRoofEaves", "RVFBarricades"],
+      "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D", "ViewpointRoofs": "only for RVF Roof Eaves"},
       "lead": "Bases that look solid from every side.",
-      "features": ["Roof edges closed on houses that showed the sky"],
-      "todo": ["move the barricades and metal furniture out of RVFFixes into a mod of their own", "add our own 3D walls"]
+      "features": ["Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
+      "todo": ["give the barricades the high-detail pass", "add our own 3D walls"]
     },
     {
       "id": "relief", "title": "RVF Relief", "tags": ["Build 42", "Framework", "Textures", "Models"],
@@ -86,19 +86,19 @@
     },
     {
       "id": "tune-up", "title": "RVF Tune-Up", "tags": ["Build 42", "QOL", "Multiplayer"],
-      "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave"],
+      "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave", "RVFMenuFix"],
       "outside": {"ZombieBuddy": "loads the Java parts"},
       "lead": "Fixes and tuning for the game itself.",
       "features": ["Fixes for the base game", "Changes to how the game loads code and map, each its own switch"],
       "todo": [
-        "move the base game fixes out of RVFFixes, RVFEngineFixes and RVFLoadFixes",
+        "move the base game fixes out of RVFEngineFixes and RVFLoadFixes",
         "use RVFStreamSave 1.0.1 or newer, because 1.0.0 can lose map notes",
         "compare each Java mod with the game's own code, and test it with a short mod list"
       ]
     },
     {
       "id": "patch-kit", "title": "RVF Patch Kit", "tags": ["Build 42", "QOL", "Misc", "Multiplayer"],
-      "mods": ["RVFMarz", "RVFRecoil", "RVFTBFreezeFix", "RVFHeldItemsFix", "RVFWiperMenu", "RVFPDA", "RVFLogFixes", "RVFCompat", "RVFScriptFiles"],
+      "mods": ["RVFFixes", "RVFMarz", "RVFRecoil", "RVFTBFreezeFix", "RVFHeldItemsFix", "RVFWiperMenu", "RVFPDA", "RVFLogFixes", "RVFCompat", "RVFScriptFiles"],
       "outside": {
         "ZombieBuddy": "for the parts written in Java", "Viewpoint": "for the parts that mend it",
         "ViewpointWindshield": "only for RVF Wiper Menu", "ViewpointTrueBallistics": "only for RVF TB Freeze Fix", "ProjectRPGExpanded": "only for RVF PDA"

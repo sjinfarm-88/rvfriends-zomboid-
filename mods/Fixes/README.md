@@ -4,7 +4,15 @@ Repairs for the game and for other authors' mods, without changing their files. 
 
 ## [RVF Fixes](RVFFixes)
 
-Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multiplayer pump/revolver rack fix, Motorious cargo van size fix, other mods' map setup on a server with Let Me Drive, attachments for the Service Rifle, clearer iron sights on five Guns of Marz guns).
+Repairs for other authors' mods: the multiplayer pump and revolver rack stroke with Gunworks and Fletcher, the Motorious cargo van's size, other mods' map setup on a server with Let Me Drive, attachments for the Service Rifle, clearer iron sights on five Guns of Marz guns, and missing item, recipe and vehicle parts.
+
+## [RVF Barricades](RVFBarricades)
+
+Planks, welded sheets and metal bars on the side of the window or door where they were put, and detailed welded crates, lockers and counters, in Viewpoint. Split off RVF Fixes 1.11.0.
+
+## [RVF Menu Fix](RVFMenuFix)
+
+The game's right-click menu no longer fails on an object without a picture name while you carry a tool that clears ashes. Split off RVF Fixes 1.11.0.
 
 ## [RVF Log Fixes](RVFLogFixes)
 

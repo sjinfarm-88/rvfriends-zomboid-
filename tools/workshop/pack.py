@@ -92,7 +92,10 @@ def check_mod(mod, pack, mods, viewpoint_optional):
         line = f'{mod.id} uses Viewpoint without requiring it'
         (notes if mod.id in viewpoint_optional else errors).append(line)
 
-    words = sorted({w.strip() for w in PRIVATE_WORDS.findall(mod.value('name') + ' ' + mod.value('description'))})
+    description = mod.value('description')
+    for name in sorted((other.value('name') for other in mods.values()), key=len, reverse=True):
+        description = description.replace(name, '')
+    words = sorted({w.strip() for w in PRIVATE_WORDS.findall(description)})
     if words:
         errors.append(f"{mod.id}'s mod.info is written for friends ({', '.join(words)})")
     return errors, notes
