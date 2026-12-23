@@ -63,22 +63,25 @@ function Magazines.choose(player, gun)
     gun:setMagazineType(best and best:getFullType() or accepted[1])
 end
 
-local loadAmmo = ISInsertMagazine.loadAmmo
-function ISInsertMagazine:loadAmmo()
-    Magazines.remember(self.gun, self.magazine:getFullType())
-    loadAmmo(self)
+local function before(action, method, prepare)
+    local original = action[method]
+    action[method] = function(self, ...)
+        prepare(self)
+        return original(self, ...)
+    end
 end
 
-local perform = ISInsertMagazine.perform
-function ISInsertMagazine:perform()
-    if isClient() then Magazines.remember(self.gun, self.magazine:getFullType()) end
-    perform(self)
+local function rememberMagazine(self)
+    if self.gun and self.magazine then Magazines.remember(self.gun, self.magazine:getFullType()) end
 end
 
-local unloadAmmo = ISEjectMagazine.unloadAmmo
-function ISEjectMagazine:unloadAmmo()
-    Magazines.fit(self.gun)
-    unloadAmmo(self)
+local function fitGun(self)
+    if self.gun then Magazines.fit(self.gun) end
+end
+
+for _, method in ipairs({ "start", "serverStart" }) do
+    before(ISInsertMagazine, method, rememberMagazine)
+    before(ISEjectMagazine, method, fitGun)
 end
 
 return Magazines

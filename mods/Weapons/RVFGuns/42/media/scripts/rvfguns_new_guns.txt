@@ -2033,7 +2033,7 @@ module RVFGuns
         DoorDamage = 5,
         FireMode = Auto,
         FireModePossibilities = Auto/Single,
-        CyclicRateMultiplier = 1.0,
+        CyclicRateMultiplier = 1.66,
         HitChance = 50,
         HitSound = BulletImpact,
         IdleAnim = Idle_Weapon2,

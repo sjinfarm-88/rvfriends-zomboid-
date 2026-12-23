@@ -14,8 +14,6 @@ end
 Events = setmetatable({}, { __index = function(_, event)
     return { Add = function(handler) handlers[event] = handler end }
 end })
-local onClient = false
-function isClient() return onClient end
 function instanceof(object, class) return object.class == class end
 
 local SIZES = { ["Base.556Clip"] = 30, ["RVFGuns.Mag_STANAG_20"] = 20 }
@@ -50,9 +48,10 @@ end
 local cameOut
 ISInsertMagazine = {
     loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, self.magazine:getCurrentAmmoCount() end,
-    perform = function() end,
+    start = function() end,
+    serverStart = function() end,
 }
-ISEjectMagazine = { unloadAmmo = function(self) cameOut, self.gun.clip = self.gun:getMagazineType(), false end }
+ISEjectMagazine = { start = function() end, serverStart = function() end, unloadAmmo = function(self) cameOut, self.gun.clip = self.gun:getMagazineType(), false end }
 local seen
 ISReloadWeaponAction = {
     ReloadBestMagazine = function(player, gun) seen = gun:getBestMagazine(player) end,
@@ -68,6 +67,19 @@ ISInventoryPaneContextMenu = {
 }
 local Magazines = require("RVFGuns/Magazines")
 dofile(LUA .. "client/RVFGuns_Magazines.lua")
+
+-- Another mod's own versions, put in place after ours were loaded.
+ISInsertMagazine.loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, self.magazine:getCurrentAmmoCount() end
+ISEjectMagazine.unloadAmmo = function(self) cameOut, self.gun.clip = self.gun:getMagazineType(), false end
+local function insert(gun, magazine)
+    local action = { gun = gun, magazine = magazine }
+    ISInsertMagazine.serverStart(action)
+    ISInsertMagazine.loadAmmo(action)
+end
+local function eject(gun)
+    ISEjectMagazine.start({ gun = gun })
+    ISEjectMagazine.unloadAmmo({ gun = gun })
+end
 
 local gun = newGun("RVFGuns.M16A1", "RVFGuns.Mag_STANAG_20")
 local player = { getInventory = function()
@@ -87,7 +99,7 @@ check("the wheel shows the kind that is carried", seen == short)
 ISInventoryPaneContextMenu.doReloadMenuForMagazine(player, long)
 check("a magazine's own menu offers the gun", matches)
 
-ISInsertMagazine.loadAmmo({ gun = gun, magazine = long })
+insert(gun, long)
 check("the gun now holds thirty", gun.max == 30 and gun.ammo == 25)
 gun.kind, gun.max = "RVFGuns.Mag_STANAG_20", 20
 handlers.OnCreatePlayer(0, { getPrimaryHandItem = function() return gun end })
@@ -96,17 +108,16 @@ carried = { short }
 ISReloadWeaponAction.BeginAutomaticReload(player, gun)
 check("looking for the next magazine leaves the one in the gun alone", seen == short and gun.kind == "Base.556Clip")
 gun.kind = "RVFGuns.Mag_STANAG_20"
-ISEjectMagazine.unloadAmmo({ gun = gun })
+eject(gun)
 check("the magazine that went in comes out", cameOut == "Base.556Clip")
 
 local found = newGun("RVFGuns.AR15", "RVFGuns.Mag_STANAG_20")
 found.clip = true
-ISEjectMagazine.unloadAmmo({ gun = found })
+eject(found)
 check("a found gun gives the magazine it is found with", cameOut == "RVFGuns.Mag_STANAG_20")
 
-onClient = true
 local friends = newGun("Base.AssaultRifle", "Base.556Clip")
-ISInsertMagazine.perform({ gun = friends, magazine = short })
+ISInsertMagazine.start({ gun = friends, magazine = short })
 check("a player on a server sees the new size too", friends.max == 20)
 
 local pistol = newGun("Base.Pistol", "Base.9mmClip")

@@ -157,8 +157,9 @@ for _, action in ipairs({ ISReloadWeaponAction, ISUnloadBulletsFromFirearm, ISRa
 end
 
 after(ISReloadWeaponAction, "loadAmmo", magazineWasMoved)
-after(ISInsertMagazine, "loadAmmo", magazineWasMoved)
-after(ISEjectMagazine, "unloadAmmo", magazineWasMoved)
+-- Not loadAmmo and unloadAmmo: other mods put their own in place of those once the game has started.
+after(ISInsertMagazine, "complete", magazineWasMoved)
+after(ISEjectMagazine, "complete", magazineWasMoved)
 
 local function useUp(inventory, item, need)
     if need.keep then return end

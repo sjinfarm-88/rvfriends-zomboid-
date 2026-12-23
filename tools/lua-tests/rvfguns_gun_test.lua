@@ -84,14 +84,14 @@ ISRackFirearm = { removeBullet = function(self) self.gun.toPocket = true end, ra
     self.gun.chambered = self.gun.ammo > 0
     if self.gun.chambered then self.gun.ammo = self.gun.ammo - 1 end
 end }
-ISInsertMagazine = { loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, 15 end }
+ISInsertMagazine = { loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, 15 end, complete = function() return true end }
 ISReloadWeaponAction = {
     serverStart = function(self) self.gun.spent = 0 end,
     loadAmmo = function(self) self.gun.ammo = self.gun.ammo + 1 end,
     complete = function() return true end,
 }
 ISUnloadBulletsFromFirearm = { serverStart = function() end, complete = function() return true end }
-ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = false, 0 end }
+ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = false, 0 end, complete = function() return true end }
 
 Perks, skill = { Maintenance = "Maintenance" }, 0
 function player:getPerkLevel() return skill end
@@ -118,6 +118,11 @@ dofile(LUA .. "client/RVFGuns_Client.lua")
 local fired = handlers.OnWeaponSwingHitPoint
 local Gun = require("RVFGuns/Gun")
 
+local function moveMagazine(action, move, self)
+    action[move](self)
+    action.complete(self)
+end
+
 local gun = newGun("Base.Pistol")
 RVFGuns.onCreate(gun)
 check("a new gun gets its picture by what it is, not by chance", gun.index == 2 and not gun:hasModData())
@@ -135,7 +140,7 @@ local function shoot()
     fired(player, gun)
 end
 
-ISInsertMagazine.loadAmmo({ character = player, gun = gun })
+moveMagazine(ISInsertMagazine, "loadAmmo", { character = player, gun = gun })
 check("a magazine shows", gun.index == 0)
 ISRackFirearm.rackBullet({ character = player, gun = gun })
 sent = {}
@@ -144,9 +149,9 @@ check("firing sends no picture while the look stays the same", #sent == 0 and gu
 shoot()
 check("the last round leaves the slide open, and everyone is told once",
     gun.index == 1 and #sent == 1 and sent[1].args.index == 1 and sent[1].args.player == 3 and sent[1].args.item == 42)
-ISEjectMagazine.unloadAmmo({ character = player, gun = gun })
+moveMagazine(ISEjectMagazine, "unloadAmmo", { character = player, gun = gun })
 check("without the magazine the slide stays open", gun.index == 3)
-ISInsertMagazine.loadAmmo({ character = player, gun = gun })
+moveMagazine(ISInsertMagazine, "loadAmmo", { character = player, gun = gun })
 check("with a new magazine it is still open", gun.index == 1)
 ISRackFirearm.rackBullet({ character = player, gun = gun })
 check("racking closes it", gun.index == 0 and gun.chambered)
