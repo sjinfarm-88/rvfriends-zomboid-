@@ -1,0 +1,598 @@
+module RVFGuns
+{
+    imports { Base }
+
+    item Round_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0095,
+        Icon = RVF_Round_380,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_380,
+    }
+
+    item Box_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.51,
+        Icon = RVF_Box_380,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_380,
+        WorldStaticModel = RVF_Box_380,
+    }
+
+    item Carton_380
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 6.3,
+        Icon = RVF_Carton_380,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_380,
+    }
+
+    item Round_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.016,
+        Icon = RVF_Round_40,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_40,
+    }
+
+    item Box_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.83,
+        Icon = RVF_Box_40,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_40,
+        WorldStaticModel = RVF_Box_40,
+    }
+
+    item Carton_40
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 10.2,
+        Icon = RVF_Carton_40,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_40,
+    }
+
+    item Round_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0034,
+        Icon = RVF_Round_22,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_22,
+    }
+
+    item Box_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.2,
+        Icon = RVF_Box_22,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_22,
+        WorldStaticModel = RVF_Box_22,
+    }
+
+    item Carton_22
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 2.6,
+        Icon = RVF_Carton_22,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_22,
+    }
+
+    item Round_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.022,
+        Icon = RVF_Round_45LC,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_45LC,
+    }
+
+    item Box_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.13,
+        Icon = RVF_Box_45LC,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_45LC,
+        WorldStaticModel = RVF_Box_45LC,
+    }
+
+    item Carton_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 13.8,
+        Icon = RVF_Carton_45LC,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_45LC,
+    }
+
+    item Round_4570
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.04,
+        Icon = RVF_Round_4570,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_4570,
+    }
+
+    item Box_4570
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.83,
+        Icon = RVF_Box_4570,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox20,
+        StaticModel = RVF_Box_4570,
+        WorldStaticModel = RVF_Box_4570,
+    }
+
+    item Carton_4570
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 10.2,
+        Icon = RVF_Carton_4570,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_4570,
+    }
+
+    item Round_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0165,
+        Icon = RVF_Round_762x39,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_762x39,
+    }
+
+    item Box_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.36,
+        Icon = RVF_Box_762x39,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox20,
+        StaticModel = RVF_Box_762x39,
+        WorldStaticModel = RVF_Box_762x39,
+    }
+
+    item Carton_762x39
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 4.5,
+        Icon = RVF_Carton_762x39,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_762x39,
+    }
+
+    item Round_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0125,
+        Icon = RVF_Round_30C,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_30C,
+    }
+
+    item Box_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.66,
+        Icon = RVF_Box_30C,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_30C,
+        WorldStaticModel = RVF_Box_30C,
+    }
+
+    item Carton_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 8.1,
+        Icon = RVF_Carton_30C,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_30C,
+    }
+
+    item Round_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.045,
+        Icon = RVF_Round_20ga,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_20ga,
+    }
+
+    item Box_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.16,
+        Icon = RVF_Box_20ga,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox25,
+        StaticModel = RVF_Box_20ga,
+        WorldStaticModel = RVF_Box_20ga,
+    }
+
+    item Carton_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 14.1,
+        Icon = RVF_Carton_20ga,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_20ga,
+    }
+
+    item Round_10mm
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.016,
+        Icon = RVF_Round_10mm,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_10mm,
+    }
+
+    item Box_10mm
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.83,
+        Icon = RVF_Box_10mm,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_10mm,
+        WorldStaticModel = RVF_Box_10mm,
+    }
+
+    item Carton_10mm
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 10.2,
+        Icon = RVF_Carton_10mm,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_10mm,
+    }
+
+    item Round_3006
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.026,
+        Icon = RVF_Round_3006,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_3006,
+    }
+
+    item Box_3006
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.55,
+        Icon = RVF_Box_3006,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox20,
+        StaticModel = RVF_Box_3006,
+        WorldStaticModel = RVF_Box_3006,
+    }
+
+    item Carton_3006
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 6.8,
+        Icon = RVF_Carton_3006,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_3006,
+    }
+
+    item Round_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.23,
+        Icon = RVF_Round_40mm_HE,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_40mm_HE,
+    }
+
+    item Box_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.41,
+        Icon = RVF_Box_40mm_HE,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox6,
+        StaticModel = RVF_Box_40mm_HE,
+        WorldStaticModel = RVF_Box_40mm_HE,
+    }
+
+    item Carton_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 17.1,
+        Icon = RVF_Carton_40mm_HE,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_40mm_HE,
+    }
+
+    item Shell_40mm_HE
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 0.18,
+        Icon = RVF_Round_40mm_HE,
+        ConditionMax = 1,
+        ExplosionPower = 70,
+        ExplosionRange = 4,
+        ExplosionSound = PipeBombExplode,
+        FireStartingChance = 0,
+        FireStartingEnergy = 0,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MinDamage = 0.0,
+        SwingAnim = Throw,
+        WeaponSprite = RVF_Shell_40mm_HE,
+        Hidden = true,
+        WorldStaticModel = RVF_Shell_40mm_HE,
+    }
+
+    item Round_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0052,
+        Icon = RVF_Round_25,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_25,
+    }
+
+    item Box_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.29,
+        Icon = RVF_Box_25,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_25,
+        WorldStaticModel = RVF_Box_25,
+    }
+
+    item Carton_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 3.7,
+        Icon = RVF_Carton_25,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_25,
+    }
+
+    item Round_270
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.027,
+        Icon = RVF_Round_270,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_270,
+    }
+
+    item Box_270
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.57,
+        Icon = RVF_Box_270,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox20,
+        StaticModel = RVF_Box_270,
+        WorldStaticModel = RVF_Box_270,
+    }
+
+    item Carton_270
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 7,
+        Icon = RVF_Carton_270,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_270,
+    }
+
+    item Round_50BMG
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.115,
+        Icon = RVF_Round_50BMG,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_50BMG,
+    }
+
+    item Box_50BMG
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.18,
+        Icon = RVF_Box_50BMG,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox10,
+        StaticModel = RVF_Box_50BMG,
+        WorldStaticModel = RVF_Box_50BMG,
+    }
+
+    item Carton_50BMG
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 14.4,
+        Icon = RVF_Carton_50BMG,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_50BMG,
+    }
+}

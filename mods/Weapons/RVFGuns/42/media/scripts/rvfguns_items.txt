@@ -1,0 +1,344 @@
+module Base
+{
+    item Pistol
+    {
+        Weight = 0.95,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M9_A0;RVF_M9_A1;RVF_M9_A2;RVF_M9_A3;RVF_M9_B0;RVF_M9_B1;RVF_M9_B2;RVF_M9_B3;RVF_M9_C0;RVF_M9_C1;RVF_M9_C2;RVF_M9_C3,
+        Icon = RVF_M9_A0,
+        IconsForTexture = RVF_M9_A0;RVF_M9_A1;RVF_M9_A2;RVF_M9_A3;RVF_M9_B0;RVF_M9_B1;RVF_M9_B2;RVF_M9_B3;RVF_M9_C0;RVF_M9_C1;RVF_M9_C2;RVF_M9_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
+    }
+
+    item Pistol2
+    {
+        Weight = 1.1,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M1911A1_A0;RVF_M1911A1_A1;RVF_M1911A1_A2;RVF_M1911A1_A3;RVF_M1911A1_B0;RVF_M1911A1_B1;RVF_M1911A1_B2;RVF_M1911A1_B3;RVF_M1911A1_C0;RVF_M1911A1_C1;RVF_M1911A1_C2;RVF_M1911A1_C3,
+        Icon = RVF_M1911A1_A0,
+        IconsForTexture = RVF_M1911A1_A0;RVF_M1911A1_A1;RVF_M1911A1_A2;RVF_M1911A1_A3;RVF_M1911A1_B0;RVF_M1911A1_B1;RVF_M1911A1_B2;RVF_M1911A1_B3;RVF_M1911A1_C0;RVF_M1911A1_C1;RVF_M1911A1_C2;RVF_M1911A1_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
+    }
+
+    item Pistol3
+    {
+        Weight = 1.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_DE44_A0;RVF_DE44_A1;RVF_DE44_A2;RVF_DE44_A3;RVF_DE44_B0;RVF_DE44_B1;RVF_DE44_B2;RVF_DE44_B3;RVF_DE44_C0;RVF_DE44_C1;RVF_DE44_C2;RVF_DE44_C3,
+        Icon = RVF_DE44_A0,
+        IconsForTexture = RVF_DE44_A0;RVF_DE44_A1;RVF_DE44_A2;RVF_DE44_A3;RVF_DE44_B0;RVF_DE44_B1;RVF_DE44_B2;RVF_DE44_B3;RVF_DE44_C0;RVF_DE44_C1;RVF_DE44_C2;RVF_DE44_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93 none rvflaser,
+        ModelWeaponPart = Base.GunLight Base.RVF_Light310 none rvflight,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item Revolver
+    {
+        Weight = 1.1,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M19_A0;RVF_M19_A1;RVF_M19_A2;RVF_M19_A3;RVF_M19_B0;RVF_M19_B1;RVF_M19_B2;RVF_M19_B3;RVF_M19_C0;RVF_M19_C1;RVF_M19_C2;RVF_M19_C3,
+        Icon = RVF_M19_A0,
+        IconsForTexture = RVF_M19_A0;RVF_M19_A1;RVF_M19_A2;RVF_M19_A3;RVF_M19_B0;RVF_M19_B1;RVF_M19_B2;RVF_M19_B3;RVF_M19_C0;RVF_M19_C1;RVF_M19_C2;RVF_M19_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item Revolver_Long
+    {
+        Weight = 1.28,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M29_A0;RVF_M29_A1;RVF_M29_A2;RVF_M29_A3;RVF_M29_B0;RVF_M29_B1;RVF_M29_B2;RVF_M29_B3;RVF_M29_C0;RVF_M29_C1;RVF_M29_C2;RVF_M29_C3,
+        Icon = RVF_M29_A0,
+        IconsForTexture = RVF_M29_A0;RVF_M29_A1;RVF_M29_A2;RVF_M29_A3;RVF_M29_B0;RVF_M29_B1;RVF_M29_B2;RVF_M29_B3;RVF_M29_C0;RVF_M29_C1;RVF_M29_C2;RVF_M29_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item Revolver_Short
+    {
+        Weight = 0.55,
+        ConditionLowerChanceOneIn = 100000000,
+        WeaponSpritesByIndex = RVF_M36_A0;RVF_M36_A1;RVF_M36_A2;RVF_M36_A3;RVF_M36_B0;RVF_M36_B1;RVF_M36_B2;RVF_M36_B3;RVF_M36_C0;RVF_M36_C1;RVF_M36_C2;RVF_M36_C3,
+        Icon = RVF_M36_A0,
+        IconsForTexture = RVF_M36_A0;RVF_M36_A1;RVF_M36_A2;RVF_M36_A3;RVF_M36_B0;RVF_M36_B1;RVF_M36_B2;RVF_M36_B3;RVF_M36_C0;RVF_M36_C1;RVF_M36_C2;RVF_M36_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item AssaultRifle
+    {
+        Weight = 3.4,
+        SwingSound = RVF_M16A2_Shot,
+        CyclicRateMultiplier = 4.0,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M16A2_A0;RVF_M16A2_A1;RVF_M16A2_A2;RVF_M16A2_A3;RVF_M16A2_B0;RVF_M16A2_B1;RVF_M16A2_B2;RVF_M16A2_B3;RVF_M16A2_C0;RVF_M16A2_C1;RVF_M16A2_C2;RVF_M16A2_C3,
+        Icon = RVF_M16A2_A0,
+        IconsForTexture = RVF_M16A2_A0;RVF_M16A2_A1;RVF_M16A2_A2;RVF_M16A2_A3;RVF_M16A2_B0;RVF_M16A2_B1;RVF_M16A2_B2;RVF_M16A2_B3;RVF_M16A2_C0;RVF_M16A2_C1;RVF_M16A2_C2;RVF_M16A2_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
+    }
+
+    item AssaultRifle2
+    {
+        Weight = 4.1,
+        FireModePossibilities = Auto/Single,
+        CyclicRateMultiplier = 4.0,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
+        Icon = RVF_M14_A0,
+        IconsForTexture = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
+    }
+
+    /* No magazine to show, so both halves of a look are the same two pictures: pump forward, pump back. */
+    item Shotgun
+    {
+        Weight = 3.2,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M870_A0;RVF_M870_A1;RVF_M870_A0;RVF_M870_A1;RVF_M870_B0;RVF_M870_B1;RVF_M870_B0;RVF_M870_B1;RVF_M870_C0;RVF_M870_C1;RVF_M870_C0;RVF_M870_C1,
+        Icon = RVF_M870_A0,
+        IconsForTexture = RVF_M870_A0;RVF_M870_A1;RVF_M870_A0;RVF_M870_A1;RVF_M870_B0;RVF_M870_B1;RVF_M870_B0;RVF_M870_B1;RVF_M870_C0;RVF_M870_C1;RVF_M870_C0;RVF_M870_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item ShotgunSawnoff
+    {
+        Weight = 2.5,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M870_A2;RVF_M870_A3;RVF_M870_A2;RVF_M870_A3;RVF_M870_B2;RVF_M870_B3;RVF_M870_B2;RVF_M870_B3;RVF_M870_C2;RVF_M870_C3;RVF_M870_C2;RVF_M870_C3,
+        Icon = RVF_M870_A2,
+        IconsForTexture = RVF_M870_A2;RVF_M870_A3;RVF_M870_A2;RVF_M870_A3;RVF_M870_B2;RVF_M870_B3;RVF_M870_B2;RVF_M870_B3;RVF_M870_C2;RVF_M870_C3;RVF_M870_C2;RVF_M870_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item JS14_Rifle
+    {
+        Weight = 2.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_MINI14_A0;RVF_MINI14_A1;RVF_MINI14_A2;RVF_MINI14_A3;RVF_MINI14_B0;RVF_MINI14_B1;RVF_MINI14_B2;RVF_MINI14_B3;RVF_MINI14_C0;RVF_MINI14_C1;RVF_MINI14_C2;RVF_MINI14_C3,
+        Icon = RVF_MINI14_A0,
+        IconsForTexture = RVF_MINI14_A0;RVF_MINI14_A1;RVF_MINI14_A2;RVF_MINI14_A3;RVF_MINI14_B0;RVF_MINI14_B1;RVF_MINI14_B2;RVF_MINI14_B3;RVF_MINI14_C0;RVF_MINI14_C1;RVF_MINI14_C2;RVF_MINI14_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
+    }
+
+    item VarmintRifle
+    {
+        Weight = 4.1,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_C0;RVF_M700V_C1;RVF_M700V_C0;RVF_M700V_C1,
+        Icon = RVF_M700V_A0,
+        IconsForTexture = RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_C0;RVF_M700V_C1;RVF_M700V_C0;RVF_M700V_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item MSR7T_Rifle
+    {
+        Weight = 5.5,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M24_A0;RVF_M24_A1;RVF_M24_A0;RVF_M24_A1;RVF_M24_B0;RVF_M24_B1;RVF_M24_B0;RVF_M24_B1;RVF_M24_C0;RVF_M24_C1;RVF_M24_C0;RVF_M24_C1,
+        Icon = RVF_M24_A0,
+        IconsForTexture = RVF_M24_A0;RVF_M24_A1;RVF_M24_A0;RVF_M24_A1;RVF_M24_B0;RVF_M24_B1;RVF_M24_B0;RVF_M24_B1;RVF_M24_C0;RVF_M24_C1;RVF_M24_C0;RVF_M24_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item JS3T_Shotgun
+    {
+        Weight = 3.4,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_C0;RVF_M870P_C1;RVF_M870P_C0;RVF_M870P_C1,
+        Icon = RVF_M870P_A0,
+        IconsForTexture = RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_C0;RVF_M870P_C1;RVF_M870P_C0;RVF_M870P_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+
+    item L94_Rifle
+    {
+        Weight = 2.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M94_A0;RVF_M94_A1;RVF_M94_A0;RVF_M94_A1;RVF_M94_B0;RVF_M94_B1;RVF_M94_B0;RVF_M94_B1;RVF_M94_C0;RVF_M94_C1;RVF_M94_C0;RVF_M94_C1,
+        Icon = RVF_M94_A0,
+        IconsForTexture = RVF_M94_A0;RVF_M94_A1;RVF_M94_A0;RVF_M94_A1;RVF_M94_B0;RVF_M94_B1;RVF_M94_B0;RVF_M94_B1;RVF_M94_C0;RVF_M94_C1;RVF_M94_C0;RVF_M94_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+    }
+
+    item L92_Carbine
+    {
+        Weight = 2.7,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M92_A0;RVF_M92_A1;RVF_M92_A0;RVF_M92_A1;RVF_M92_B0;RVF_M92_B1;RVF_M92_B0;RVF_M92_B1;RVF_M92_C0;RVF_M92_C1;RVF_M92_C0;RVF_M92_C1,
+        Icon = RVF_M92_A0,
+        IconsForTexture = RVF_M92_A0;RVF_M92_A1;RVF_M92_A0;RVF_M92_A1;RVF_M92_B0;RVF_M92_B1;RVF_M92_B0;RVF_M92_B1;RVF_M92_C0;RVF_M92_C1;RVF_M92_C0;RVF_M92_C1,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item DoubleBarrelShotgun
+    {
+        Weight = 3.4,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_S311_A0;RVF_S311_A1;RVF_S311_A0;RVF_S311_A1;RVF_S311_B0;RVF_S311_B1;RVF_S311_B0;RVF_S311_B1;RVF_S311_C0;RVF_S311_C1;RVF_S311_C0;RVF_S311_C1,
+        Icon = RVF_S311_A0,
+        IconsForTexture = RVF_S311_A0;RVF_S311_A1;RVF_S311_A0;RVF_S311_A1;RVF_S311_B0;RVF_S311_B1;RVF_S311_B0;RVF_S311_B1;RVF_S311_C0;RVF_S311_C1;RVF_S311_C0;RVF_S311_C1,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+    }
+
+    item DoubleBarrelShotgunSawnoff
+    {
+        Weight = 2.05,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_S311_A2;RVF_S311_A3;RVF_S311_A2;RVF_S311_A3;RVF_S311_B2;RVF_S311_B3;RVF_S311_B2;RVF_S311_B3;RVF_S311_C2;RVF_S311_C3;RVF_S311_C2;RVF_S311_C3,
+        Icon = RVF_S311_A2,
+        IconsForTexture = RVF_S311_A2;RVF_S311_A3;RVF_S311_A2;RVF_S311_A3;RVF_S311_B2;RVF_S311_B3;RVF_S311_B2;RVF_S311_B3;RVF_S311_C2;RVF_S311_C3;RVF_S311_C2;RVF_S311_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
+    item 9mmClip
+    {
+        Icon = RVF_M9Mag,
+        StaticModel = RVF_M9Mag,
+        WorldStaticModel = RVF_M9Mag_World,
+        StaticModelsByIndex = RVF_M9Mag;RVF_M9Mag_B;RVF_M9Mag_C;RVF_M9Mag_Empty;RVF_M9Mag_Empty_B;RVF_M9Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M9Mag_World;RVF_M9Mag_World_B;RVF_M9Mag_World_C;RVF_M9Mag_World_Empty;RVF_M9Mag_World_Empty_B;RVF_M9Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+
+    item 44Clip
+    {
+        Icon = RVF_DE44Mag,
+        StaticModel = RVF_DE44Mag,
+        WorldStaticModel = RVF_DE44Mag_World,
+        StaticModelsByIndex = RVF_DE44Mag;RVF_DE44Mag_B;RVF_DE44Mag_C;RVF_DE44Mag_Empty;RVF_DE44Mag_Empty_B;RVF_DE44Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_DE44Mag_World;RVF_DE44Mag_World_B;RVF_DE44Mag_World_C;RVF_DE44Mag_World_Empty;RVF_DE44Mag_World_Empty_B;RVF_DE44Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+
+    item 45Clip
+    {
+        Icon = RVF_M1911A1Mag,
+        StaticModel = RVF_M1911A1Mag,
+        WorldStaticModel = RVF_M1911A1Mag_World,
+        StaticModelsByIndex = RVF_M1911A1Mag;RVF_M1911A1Mag_B;RVF_M1911A1Mag_C;RVF_M1911A1Mag_Empty;RVF_M1911A1Mag_Empty_B;RVF_M1911A1Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M1911A1Mag_World;RVF_M1911A1Mag_World_B;RVF_M1911A1Mag_World_C;RVF_M1911A1Mag_World_Empty;RVF_M1911A1Mag_World_Empty_B;RVF_M1911A1Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+
+    item 556Clip
+    {
+        Icon = RVF_M16A2Mag,
+        GunType = Base.AssaultRifle;RVFGuns.AR15;RVFGuns.M16A1;RVFGuns.M16A3;RVFGuns.XM177;RVFGuns.CAR15;RVFGuns.M4,
+        StaticModel = RVF_M16A2Mag,
+        WorldStaticModel = RVF_M16A2Mag_World,
+        StaticModelsByIndex = RVF_M16A2Mag;RVF_M16A2Mag_B;RVF_M16A2Mag_C;RVF_M16A2Mag_Empty;RVF_M16A2Mag_Empty_B;RVF_M16A2Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M16A2Mag_World;RVF_M16A2Mag_World_B;RVF_M16A2Mag_World_C;RVF_M16A2Mag_World_Empty;RVF_M16A2Mag_World_Empty_B;RVF_M16A2Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+
+    item M14Clip
+    {
+        Icon = RVF_M14Mag,
+        StaticModel = RVF_M14Mag,
+        WorldStaticModel = RVF_M14Mag_World,
+        StaticModelsByIndex = RVF_M14Mag;RVF_M14Mag_B;RVF_M14Mag_C;RVF_M14Mag_Empty;RVF_M14Mag_Empty_B;RVF_M14Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M14Mag_World;RVF_M14Mag_World_B;RVF_M14Mag_World_C;RVF_M14Mag_World_Empty;RVF_M14Mag_World_Empty_B;RVF_M14Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+
+    item JS14_Clip
+    {
+        Icon = RVF_MINI14Mag,
+        StaticModel = RVF_MINI14Mag,
+        WorldStaticModel = RVF_MINI14Mag_World,
+        StaticModelsByIndex = RVF_MINI14Mag;RVF_MINI14Mag_B;RVF_MINI14Mag_C;RVF_MINI14Mag_Empty;RVF_MINI14Mag_Empty_B;RVF_MINI14Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_MINI14Mag_World;RVF_MINI14Mag_World_B;RVF_MINI14Mag_World_C;RVF_MINI14Mag_World_Empty;RVF_MINI14Mag_World_Empty_B;RVF_MINI14Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
+    }
+    item HuntingRifle
+    {
+        Weight = 3.4,
+        MagazineType = RVFGuns.Mag_M788_3,
+        MaxAmmo = 3,
+        WeaponReloadType = boltaction,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M788_A0;RVF_M788_A1;RVF_M788_A2;RVF_M788_A3;RVF_M788_B0;RVF_M788_B1;RVF_M788_B2;RVF_M788_B3;RVF_M788_C0;RVF_M788_C1;RVF_M788_C2;RVF_M788_C3,
+        Icon = RVF_M788_A0,
+        IconsForTexture = RVF_M788_A0;RVF_M788_A1;RVF_M788_A2;RVF_M788_A3;RVF_M788_B0;RVF_M788_B1;RVF_M788_B2;RVF_M788_B3;RVF_M788_C0;RVF_M788_C1;RVF_M788_C2;RVF_M788_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.RecoilPad Base.RVF_RecoilPad none rvfpad,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+    item TrapperCarbine
+    {
+        Weight = 3.0,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_CAMP45_A0;RVF_CAMP45_A1;RVF_CAMP45_A2;RVF_CAMP45_A3;RVF_CAMP45_B0;RVF_CAMP45_B1;RVF_CAMP45_B2;RVF_CAMP45_B3;RVF_CAMP45_C0;RVF_CAMP45_C1;RVF_CAMP45_C2;RVF_CAMP45_C3,
+        Icon = RVF_CAMP45_A0,
+        IconsForTexture = RVF_CAMP45_A0;RVF_CAMP45_A1;RVF_CAMP45_A2;RVF_CAMP45_A3;RVF_CAMP45_B0;RVF_CAMP45_B1;RVF_CAMP45_B2;RVF_CAMP45_B3;RVF_CAMP45_C0;RVF_CAMP45_C1;RVF_CAMP45_C2;RVF_CAMP45_C3,
+        OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.Laser Base.RVF_Laser93_Barrel none rvflaser,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
+    }
+}

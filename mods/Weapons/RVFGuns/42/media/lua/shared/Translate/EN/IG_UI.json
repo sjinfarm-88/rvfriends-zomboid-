@@ -1,0 +1,23 @@
+{
+    "IGUI_RVFGuns_Jam_feed": "Jammed: round didn't feed. Rack it.",
+    "IGUI_RVFGuns_Jam_eject": "Jammed: empty case stuck. Rack it twice.",
+    "IGUI_RVFGuns_Jam_double": "Jammed: double feed. Take the magazine out, then rack it.",
+    "IGUI_RVFGuns_Care": "Gun care",
+    "IGUI_RVFGuns_Condition": "Dirt %1, oil %2, rust %3, parts %4",
+    "IGUI_RVFGuns_NeedSkill": "Needs Maintenance %1",
+    "IGUI_RVFGuns_Need": "Needs: %1",
+    "IGUI_RVFGuns_Job_wipe": "Wipe and oil",
+    "IGUI_RVFGuns_Job_clean": "Full clean",
+    "IGUI_RVFGuns_Job_makeshift": "Makeshift clean",
+    "IGUI_RVFGuns_Job_rust": "Take off rust",
+    "IGUI_RVFGuns_Job_springs": "New springs and extractor",
+    "IGUI_RVFGuns_Rounds": "%1 rounds since the last full clean, next one in %2",
+    "IGUI_RVFGuns_RoundsDue": "%1 rounds since the last full clean, a clean is due",
+    "IGUI_RVFGuns_NeedEither": "Needs: %1 or %2",
+    "IGUI_RVFGuns_NeedTable": "Needs a table or workbench beside you",
+    "IGUI_RVFGuns_Spare": "a second, unloaded %1 to take apart",
+    "IGUI_RVFGuns_BetterSpare": "a second, unloaded %1 with better parts",
+    "IGUI_RVFGuns_Job_barrel": "Swap in barrel and slide or bolt",
+    "IGUI_RVFGuns_Job_refinish": "Refinish",
+    "IGUI_RVFGuns_Jam_bind": "Jammed: the cylinder binds. Rack it."
+}

@@ -1,0 +1,2024 @@
+module Base
+{
+    model RVF_BluingKit
+    {
+        mesh = weapons/rvfguns/RVF_BluingKit,
+        texture = weapons/rvfguns/RVF_BluingKit,
+    }
+
+    model RVF_Box_10mm
+    {
+        mesh = weapons/rvfguns/RVF_Box_10mm,
+        texture = weapons/rvfguns/RVF_Pack_bxP3_C,
+    }
+
+    model RVF_Box_10mm_FULL
+    {
+        mesh = weapons/rvfguns/RVF_Box_10mm_FULL,
+        texture = weapons/rvfguns/RVF_Pack_bxP4_A,
+    }
+
+    model RVF_Box_12ga
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga,
+        texture = weapons/rvfguns/RVF_Pack_bxS1_A,
+    }
+
+    model RVF_Box_12ga_BEAN
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga_BEAN,
+        texture = weapons/rvfguns/RVF_Pack_bxS3_A,
+    }
+
+    model RVF_Box_12ga_BIRD
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga_BIRD,
+        texture = weapons/rvfguns/RVF_Pack_bxS2_A,
+    }
+
+    model RVF_Box_12ga_FIRE
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga_FIRE,
+        texture = weapons/rvfguns/RVF_Pack_bxS2_C,
+    }
+
+    model RVF_Box_12ga_FLE
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga_FLE,
+        texture = weapons/rvfguns/RVF_Pack_bxS2_B,
+    }
+
+    model RVF_Box_12ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Box_12ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_bxS1_B,
+    }
+
+    model RVF_Box_20ga
+    {
+        mesh = weapons/rvfguns/RVF_Box_20ga,
+        texture = weapons/rvfguns/RVF_Pack_bxS3_B,
+    }
+
+    model RVF_Box_20ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Box_20ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_bxS3_C,
+    }
+
+    model RVF_Box_22
+    {
+        mesh = weapons/rvfguns/RVF_Box_22,
+        texture = weapons/rvfguns/RVF_Pack_bx221_A,
+    }
+
+    model RVF_Box_22_HP
+    {
+        mesh = weapons/rvfguns/RVF_Box_22_HP,
+        texture = weapons/rvfguns/RVF_Pack_bx221_B,
+    }
+
+    model RVF_Box_22_HV
+    {
+        mesh = weapons/rvfguns/RVF_Box_22_HV,
+        texture = weapons/rvfguns/RVF_Pack_bx222_A,
+    }
+
+    model RVF_Box_22_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Box_22_SUB,
+        texture = weapons/rvfguns/RVF_Pack_bx222_B,
+    }
+
+    model RVF_Box_25
+    {
+        mesh = weapons/rvfguns/RVF_Box_25,
+        texture = weapons/rvfguns/RVF_Pack_bxP4_C,
+    }
+
+    model RVF_Box_270
+    {
+        mesh = weapons/rvfguns/RVF_Box_270,
+        texture = weapons/rvfguns/RVF_Pack_bxR2_A,
+    }
+
+    model RVF_Box_2bore
+    {
+        mesh = weapons/rvfguns/RVF_Box_2bore,
+        texture = weapons/rvfguns/RVF_Pack_bxMK1_A,
+    }
+
+    model RVF_Box_3006
+    {
+        mesh = weapons/rvfguns/RVF_Box_3006,
+        texture = weapons/rvfguns/RVF_Pack_bx72_B,
+    }
+
+    model RVF_Box_3006_SP
+    {
+        mesh = weapons/rvfguns/RVF_Box_3006_SP,
+        texture = weapons/rvfguns/RVF_Pack_bxR2_C,
+    }
+
+    model RVF_Box_3030
+    {
+        mesh = weapons/rvfguns/RVF_Box_3030,
+        texture = weapons/rvfguns/RVF_Pack_bxR1_B,
+    }
+
+    model RVF_Box_30C
+    {
+        mesh = weapons/rvfguns/RVF_Box_30C,
+        texture = weapons/rvfguns/RVF_Pack_bxP1_B,
+    }
+
+    model RVF_Box_357
+    {
+        mesh = weapons/rvfguns/RVF_Box_357,
+        texture = weapons/rvfguns/RVF_Pack_bxL3_B,
+    }
+
+    model RVF_Box_357_HP
+    {
+        mesh = weapons/rvfguns/RVF_Box_357_HP,
+        texture = weapons/rvfguns/RVF_Pack_bxL3_C,
+    }
+
+    model RVF_Box_38
+    {
+        mesh = weapons/rvfguns/RVF_Box_38,
+        texture = weapons/rvfguns/RVF_Pack_bxL2_C,
+    }
+
+    model RVF_Box_380
+    {
+        mesh = weapons/rvfguns/RVF_Box_380,
+        texture = weapons/rvfguns/RVF_Pack_bxP4_B,
+    }
+
+    model RVF_Box_38_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Box_38_PHP,
+        texture = weapons/rvfguns/RVF_Pack_bxL3_A,
+    }
+
+    model RVF_Box_40
+    {
+        mesh = weapons/rvfguns/RVF_Box_40,
+        texture = weapons/rvfguns/RVF_Pack_bxP3_B,
+    }
+
+    model RVF_Box_40mm_BUCK
+    {
+        mesh = weapons/rvfguns/RVF_Box_40mm_BUCK,
+        texture = weapons/rvfguns/RVF_Pack_bx402_A,
+    }
+
+    model RVF_Box_40mm_HE
+    {
+        mesh = weapons/rvfguns/RVF_Box_40mm_HE,
+        texture = weapons/rvfguns/RVF_Pack_bx401_A,
+    }
+
+    model RVF_Box_40mm_PRAC
+    {
+        mesh = weapons/rvfguns/RVF_Box_40mm_PRAC,
+        texture = weapons/rvfguns/RVF_Pack_bx402_B,
+    }
+
+    model RVF_Box_40mm_SMOKE
+    {
+        mesh = weapons/rvfguns/RVF_Box_40mm_SMOKE,
+        texture = weapons/rvfguns/RVF_Pack_bx401_B,
+    }
+
+    model RVF_Box_44
+    {
+        mesh = weapons/rvfguns/RVF_Box_44,
+        texture = weapons/rvfguns/RVF_Pack_bxM1_A,
+    }
+
+    model RVF_Box_44_SPL
+    {
+        mesh = weapons/rvfguns/RVF_Box_44_SPL,
+        texture = weapons/rvfguns/RVF_Pack_bxM1_B,
+    }
+
+    model RVF_Box_44ball
+    {
+        mesh = weapons/rvfguns/RVF_Box_44ball,
+        texture = weapons/rvfguns/RVF_Pack_bxLK1_B,
+    }
+
+    model RVF_Box_45
+    {
+        mesh = weapons/rvfguns/RVF_Box_45,
+        texture = weapons/rvfguns/RVF_Pack_bxL1_A,
+    }
+
+    model RVF_Box_4570
+    {
+        mesh = weapons/rvfguns/RVF_Box_4570,
+        texture = weapons/rvfguns/RVF_Pack_bxR3_A,
+    }
+
+    model RVF_Box_45LC
+    {
+        mesh = weapons/rvfguns/RVF_Box_45LC,
+        texture = weapons/rvfguns/RVF_Pack_bxL2_B,
+    }
+
+    model RVF_Box_45SW
+    {
+        mesh = weapons/rvfguns/RVF_Box_45SW,
+        texture = weapons/rvfguns/RVF_Pack_bxLK1_A,
+    }
+
+    model RVF_Box_45_HP
+    {
+        mesh = weapons/rvfguns/RVF_Box_45_HP,
+        texture = weapons/rvfguns/RVF_Pack_bxL1_B,
+    }
+
+    model RVF_Box_45_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Box_45_PHP,
+        texture = weapons/rvfguns/RVF_Pack_bxL2_A,
+    }
+
+    model RVF_Box_46x30
+    {
+        mesh = weapons/rvfguns/RVF_Box_46x30,
+        texture = weapons/rvfguns/RVF_Pack_bxP2_A,
+    }
+
+    model RVF_Box_50AE
+    {
+        mesh = weapons/rvfguns/RVF_Box_50AE,
+        texture = weapons/rvfguns/RVF_Pack_bxM1_C,
+    }
+
+    model RVF_Box_50BMG
+    {
+        mesh = weapons/rvfguns/RVF_Box_50BMG,
+        texture = weapons/rvfguns/RVF_Pack_bx501_A,
+    }
+
+    model RVF_Box_545x39
+    {
+        mesh = weapons/rvfguns/RVF_Box_545x39,
+        texture = weapons/rvfguns/RVF_Pack_pcR2_A,
+    }
+
+    model RVF_Box_545x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Box_545x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_pcR2_B,
+    }
+
+    model RVF_Box_556
+    {
+        mesh = weapons/rvfguns/RVF_Box_556,
+        texture = weapons/rvfguns/RVF_Pack_bx51_A,
+    }
+
+    model RVF_Box_556_M855
+    {
+        mesh = weapons/rvfguns/RVF_Box_556_M855,
+        texture = weapons/rvfguns/RVF_Pack_bx51_B,
+    }
+
+    model RVF_Box_556_M995
+    {
+        mesh = weapons/rvfguns/RVF_Box_556_M995,
+        texture = weapons/rvfguns/RVF_Pack_bx52_B,
+    }
+
+    model RVF_Box_556_SP
+    {
+        mesh = weapons/rvfguns/RVF_Box_556_SP,
+        texture = weapons/rvfguns/RVF_Pack_bxR1_A,
+    }
+
+    model RVF_Box_556_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Box_556_SUB,
+        texture = weapons/rvfguns/RVF_Pack_bxRH1_A,
+    }
+
+    model RVF_Box_556_TR
+    {
+        mesh = weapons/rvfguns/RVF_Box_556_TR,
+        texture = weapons/rvfguns/RVF_Pack_bx52_A,
+    }
+
+    model RVF_Box_57x28
+    {
+        mesh = weapons/rvfguns/RVF_Box_57x28,
+        texture = weapons/rvfguns/RVF_Pack_bxP1_C,
+    }
+
+    model RVF_Box_58ball
+    {
+        mesh = weapons/rvfguns/RVF_Box_58ball,
+        texture = weapons/rvfguns/RVF_Pack_pcBK1_A,
+    }
+
+    model RVF_Box_69ball
+    {
+        mesh = weapons/rvfguns/RVF_Box_69ball,
+        texture = weapons/rvfguns/RVF_Pack_pcBK1_B,
+    }
+
+    model RVF_Box_762N
+    {
+        mesh = weapons/rvfguns/RVF_Box_762N,
+        texture = weapons/rvfguns/RVF_Pack_bx71_A,
+    }
+
+    model RVF_Box_762N_AP
+    {
+        mesh = weapons/rvfguns/RVF_Box_762N_AP,
+        texture = weapons/rvfguns/RVF_Pack_bx72_A,
+    }
+
+    model RVF_Box_762N_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Box_762N_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_bx71_B,
+    }
+
+    model RVF_Box_762N_SP
+    {
+        mesh = weapons/rvfguns/RVF_Box_762N_SP,
+        texture = weapons/rvfguns/RVF_Pack_bxR2_B,
+    }
+
+    model RVF_Box_762x25
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x25,
+        texture = weapons/rvfguns/RVF_Pack_pcP1_A,
+    }
+
+    model RVF_Box_762x25_SC
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x25_SC,
+        texture = weapons/rvfguns/RVF_Pack_pcP1_B,
+    }
+
+    model RVF_Box_762x39
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x39,
+        texture = weapons/rvfguns/RVF_Pack_pcR1_A,
+    }
+
+    model RVF_Box_762x39_SC
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x39_SC,
+        texture = weapons/rvfguns/RVF_Pack_pcR1_B,
+    }
+
+    model RVF_Box_762x39_SP
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x39_SP,
+        texture = weapons/rvfguns/RVF_Pack_bxR3_B,
+    }
+
+    model RVF_Box_762x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_bxRH1_B,
+    }
+
+    model RVF_Box_762x54R
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x54R,
+        texture = weapons/rvfguns/RVF_Pack_pcR3_A,
+    }
+
+    model RVF_Box_762x54R_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Box_762x54R_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_bxR3_C,
+    }
+
+    model RVF_Box_9mm
+    {
+        mesh = weapons/rvfguns/RVF_Box_9mm,
+        texture = weapons/rvfguns/RVF_Pack_bxP1_A,
+    }
+
+    model RVF_Box_9mm_HP
+    {
+        mesh = weapons/rvfguns/RVF_Box_9mm_HP,
+        texture = weapons/rvfguns/RVF_Pack_bxP2_B,
+    }
+
+    model RVF_Box_9mm_PPHP
+    {
+        mesh = weapons/rvfguns/RVF_Box_9mm_PPHP,
+        texture = weapons/rvfguns/RVF_Pack_bxP2_C,
+    }
+
+    model RVF_Box_9mm_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Box_9mm_SUB,
+        texture = weapons/rvfguns/RVF_Pack_bxP3_A,
+    }
+
+    model RVF_Box_9x18
+    {
+        mesh = weapons/rvfguns/RVF_Box_9x18,
+        texture = weapons/rvfguns/RVF_Pack_pcP1_C,
+    }
+
+    model RVF_Box_9x39
+    {
+        mesh = weapons/rvfguns/RVF_Box_9x39,
+        texture = weapons/rvfguns/RVF_Pack_pcR3_B,
+    }
+
+    model RVF_Box_9x39_AP
+    {
+        mesh = weapons/rvfguns/RVF_Box_9x39_AP,
+        texture = weapons/rvfguns/RVF_Pack_pcR3_C,
+    }
+
+    model RVF_Carton_10mm
+    {
+        mesh = weapons/rvfguns/RVF_Carton_10mm,
+        texture = weapons/rvfguns/RVF_Pack_csP5,
+    }
+
+    model RVF_Carton_10mm_FULL
+    {
+        mesh = weapons/rvfguns/RVF_Carton_10mm_FULL,
+        texture = weapons/rvfguns/RVF_Pack_csP5,
+    }
+
+    model RVF_Carton_12ga
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga,
+        texture = weapons/rvfguns/RVF_Pack_csS1,
+    }
+
+    model RVF_Carton_12ga_BEAN
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga_BEAN,
+        texture = weapons/rvfguns/RVF_Pack_csS2,
+    }
+
+    model RVF_Carton_12ga_BIRD
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga_BIRD,
+        texture = weapons/rvfguns/RVF_Pack_csS1,
+    }
+
+    model RVF_Carton_12ga_FIRE
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga_FIRE,
+        texture = weapons/rvfguns/RVF_Pack_csS2,
+    }
+
+    model RVF_Carton_12ga_FLE
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga_FLE,
+        texture = weapons/rvfguns/RVF_Pack_csS1,
+    }
+
+    model RVF_Carton_12ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Carton_12ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_csS1,
+    }
+
+    model RVF_Carton_20ga
+    {
+        mesh = weapons/rvfguns/RVF_Carton_20ga,
+        texture = weapons/rvfguns/RVF_Pack_csS2,
+    }
+
+    model RVF_Carton_20ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Carton_20ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_csS2,
+    }
+
+    model RVF_Carton_22
+    {
+        mesh = weapons/rvfguns/RVF_Carton_22,
+        texture = weapons/rvfguns/RVF_Pack_brk1,
+    }
+
+    model RVF_Carton_22_HP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_22_HP,
+        texture = weapons/rvfguns/RVF_Pack_brk1,
+    }
+
+    model RVF_Carton_22_HV
+    {
+        mesh = weapons/rvfguns/RVF_Carton_22_HV,
+        texture = weapons/rvfguns/RVF_Pack_brk1,
+    }
+
+    model RVF_Carton_22_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Carton_22_SUB,
+        texture = weapons/rvfguns/RVF_Pack_brk1,
+    }
+
+    model RVF_Carton_25
+    {
+        mesh = weapons/rvfguns/RVF_Carton_25,
+        texture = weapons/rvfguns/RVF_Pack_csP5,
+    }
+
+    model RVF_Carton_270
+    {
+        mesh = weapons/rvfguns/RVF_Carton_270,
+        texture = weapons/rvfguns/RVF_Pack_csR1,
+    }
+
+    model RVF_Carton_2bore
+    {
+        mesh = weapons/rvfguns/RVF_Carton_2bore,
+        texture = weapons/rvfguns/RVF_Pack_pbx2,
+    }
+
+    model RVF_Carton_3006
+    {
+        mesh = weapons/rvfguns/RVF_Carton_3006,
+        texture = weapons/rvfguns/RVF_Pack_can3,
+    }
+
+    model RVF_Carton_3006_SP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_3006_SP,
+        texture = weapons/rvfguns/RVF_Pack_csR2,
+    }
+
+    model RVF_Carton_3030
+    {
+        mesh = weapons/rvfguns/RVF_Carton_3030,
+        texture = weapons/rvfguns/RVF_Pack_csR1,
+    }
+
+    model RVF_Carton_30C
+    {
+        mesh = weapons/rvfguns/RVF_Carton_30C,
+        texture = weapons/rvfguns/RVF_Pack_can2,
+    }
+
+    model RVF_Carton_357
+    {
+        mesh = weapons/rvfguns/RVF_Carton_357,
+        texture = weapons/rvfguns/RVF_Pack_csP3,
+    }
+
+    model RVF_Carton_357_HP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_357_HP,
+        texture = weapons/rvfguns/RVF_Pack_csP3,
+    }
+
+    model RVF_Carton_38
+    {
+        mesh = weapons/rvfguns/RVF_Carton_38,
+        texture = weapons/rvfguns/RVF_Pack_csP3,
+    }
+
+    model RVF_Carton_380
+    {
+        mesh = weapons/rvfguns/RVF_Carton_380,
+        texture = weapons/rvfguns/RVF_Pack_csP5,
+    }
+
+    model RVF_Carton_38_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_38_PHP,
+        texture = weapons/rvfguns/RVF_Pack_csP3,
+    }
+
+    model RVF_Carton_40
+    {
+        mesh = weapons/rvfguns/RVF_Carton_40,
+        texture = weapons/rvfguns/RVF_Pack_csP4,
+    }
+
+    model RVF_Carton_40mm_BUCK
+    {
+        mesh = weapons/rvfguns/RVF_Carton_40mm_BUCK,
+        texture = weapons/rvfguns/RVF_Pack_fat2,
+    }
+
+    model RVF_Carton_40mm_HE
+    {
+        mesh = weapons/rvfguns/RVF_Carton_40mm_HE,
+        texture = weapons/rvfguns/RVF_Pack_fat1,
+    }
+
+    model RVF_Carton_40mm_PRAC
+    {
+        mesh = weapons/rvfguns/RVF_Carton_40mm_PRAC,
+        texture = weapons/rvfguns/RVF_Pack_fat2,
+    }
+
+    model RVF_Carton_40mm_SMOKE
+    {
+        mesh = weapons/rvfguns/RVF_Carton_40mm_SMOKE,
+        texture = weapons/rvfguns/RVF_Pack_fat2,
+    }
+
+    model RVF_Carton_44
+    {
+        mesh = weapons/rvfguns/RVF_Carton_44,
+        texture = weapons/rvfguns/RVF_Pack_csP4,
+    }
+
+    model RVF_Carton_44_SPL
+    {
+        mesh = weapons/rvfguns/RVF_Carton_44_SPL,
+        texture = weapons/rvfguns/RVF_Pack_csP4,
+    }
+
+    model RVF_Carton_44ball
+    {
+        mesh = weapons/rvfguns/RVF_Carton_44ball,
+        texture = weapons/rvfguns/RVF_Pack_pbx1,
+    }
+
+    model RVF_Carton_45
+    {
+        mesh = weapons/rvfguns/RVF_Carton_45,
+        texture = weapons/rvfguns/RVF_Pack_can2,
+    }
+
+    model RVF_Carton_4570
+    {
+        mesh = weapons/rvfguns/RVF_Carton_4570,
+        texture = weapons/rvfguns/RVF_Pack_csR2,
+    }
+
+    model RVF_Carton_45LC
+    {
+        mesh = weapons/rvfguns/RVF_Carton_45LC,
+        texture = weapons/rvfguns/RVF_Pack_csP2,
+    }
+
+    model RVF_Carton_45SW
+    {
+        mesh = weapons/rvfguns/RVF_Carton_45SW,
+        texture = weapons/rvfguns/RVF_Pack_pbx1,
+    }
+
+    model RVF_Carton_45_HP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_45_HP,
+        texture = weapons/rvfguns/RVF_Pack_csP2,
+    }
+
+    model RVF_Carton_45_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_45_PHP,
+        texture = weapons/rvfguns/RVF_Pack_csP2,
+    }
+
+    model RVF_Carton_46x30
+    {
+        mesh = weapons/rvfguns/RVF_Carton_46x30,
+        texture = weapons/rvfguns/RVF_Pack_csP1,
+    }
+
+    model RVF_Carton_50AE
+    {
+        mesh = weapons/rvfguns/RVF_Carton_50AE,
+        texture = weapons/rvfguns/RVF_Pack_csP4,
+    }
+
+    model RVF_Carton_50BMG
+    {
+        mesh = weapons/rvfguns/RVF_Carton_50BMG,
+        texture = weapons/rvfguns/RVF_Pack_fat1,
+    }
+
+    model RVF_Carton_545x39
+    {
+        mesh = weapons/rvfguns/RVF_Carton_545x39,
+        texture = weapons/rvfguns/RVF_Pack_tin2,
+    }
+
+    model RVF_Carton_545x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Carton_545x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_tin3,
+    }
+
+    model RVF_Carton_556
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556,
+        texture = weapons/rvfguns/RVF_Pack_can1,
+    }
+
+    model RVF_Carton_556_M855
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556_M855,
+        texture = weapons/rvfguns/RVF_Pack_can1,
+    }
+
+    model RVF_Carton_556_M995
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556_M995,
+        texture = weapons/rvfguns/RVF_Pack_can2,
+    }
+
+    model RVF_Carton_556_SP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556_SP,
+        texture = weapons/rvfguns/RVF_Pack_csR1,
+    }
+
+    model RVF_Carton_556_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556_SUB,
+        texture = weapons/rvfguns/RVF_Pack_csRH1,
+    }
+
+    model RVF_Carton_556_TR
+    {
+        mesh = weapons/rvfguns/RVF_Carton_556_TR,
+        texture = weapons/rvfguns/RVF_Pack_can2,
+    }
+
+    model RVF_Carton_57x28
+    {
+        mesh = weapons/rvfguns/RVF_Carton_57x28,
+        texture = weapons/rvfguns/RVF_Pack_csP1,
+    }
+
+    model RVF_Carton_58ball
+    {
+        mesh = weapons/rvfguns/RVF_Carton_58ball,
+        texture = weapons/rvfguns/RVF_Pack_pbx2,
+    }
+
+    model RVF_Carton_69ball
+    {
+        mesh = weapons/rvfguns/RVF_Carton_69ball,
+        texture = weapons/rvfguns/RVF_Pack_pbx2,
+    }
+
+    model RVF_Carton_762N
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762N,
+        texture = weapons/rvfguns/RVF_Pack_can3,
+    }
+
+    model RVF_Carton_762N_AP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762N_AP,
+        texture = weapons/rvfguns/RVF_Pack_can3,
+    }
+
+    model RVF_Carton_762N_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762N_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_can3,
+    }
+
+    model RVF_Carton_762N_SP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762N_SP,
+        texture = weapons/rvfguns/RVF_Pack_csR1,
+    }
+
+    model RVF_Carton_762x25
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x25,
+        texture = weapons/rvfguns/RVF_Pack_tin1,
+    }
+
+    model RVF_Carton_762x25_SC
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x25_SC,
+        texture = weapons/rvfguns/RVF_Pack_tin1,
+    }
+
+    model RVF_Carton_762x39
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x39,
+        texture = weapons/rvfguns/RVF_Pack_tin1,
+    }
+
+    model RVF_Carton_762x39_SC
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x39_SC,
+        texture = weapons/rvfguns/RVF_Pack_tin2,
+    }
+
+    model RVF_Carton_762x39_SP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x39_SP,
+        texture = weapons/rvfguns/RVF_Pack_csR2,
+    }
+
+    model RVF_Carton_762x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_csRH1,
+    }
+
+    model RVF_Carton_762x54R
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x54R,
+        texture = weapons/rvfguns/RVF_Pack_tin3,
+    }
+
+    model RVF_Carton_762x54R_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Carton_762x54R_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_csR2,
+    }
+
+    model RVF_Carton_9mm
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9mm,
+        texture = weapons/rvfguns/RVF_Pack_can1,
+    }
+
+    model RVF_Carton_9mm_HP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9mm_HP,
+        texture = weapons/rvfguns/RVF_Pack_csP1,
+    }
+
+    model RVF_Carton_9mm_PPHP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9mm_PPHP,
+        texture = weapons/rvfguns/RVF_Pack_csP1,
+    }
+
+    model RVF_Carton_9mm_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9mm_SUB,
+        texture = weapons/rvfguns/RVF_Pack_csP2,
+    }
+
+    model RVF_Carton_9x18
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9x18,
+        texture = weapons/rvfguns/RVF_Pack_tin2,
+    }
+
+    model RVF_Carton_9x39
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9x39,
+        texture = weapons/rvfguns/RVF_Pack_tin3,
+    }
+
+    model RVF_Carton_9x39_AP
+    {
+        mesh = weapons/rvfguns/RVF_Carton_9x39_AP,
+        texture = weapons/rvfguns/RVF_Pack_tin3,
+    }
+
+    model RVF_Case_10mm
+    {
+        mesh = weapons/rvfguns/RVF_Case_10mm,
+        texture = weapons/rvfguns/RVF_Rnd_10mm_A,
+    }
+
+    model RVF_Case_12ga
+    {
+        mesh = weapons/rvfguns/RVF_Case_12ga,
+        texture = weapons/rvfguns/RVF_Rnd_12ga_A,
+    }
+
+    model RVF_Case_20ga
+    {
+        mesh = weapons/rvfguns/RVF_Case_20ga,
+        texture = weapons/rvfguns/RVF_Rnd_20ga_A,
+    }
+
+    model RVF_Case_22
+    {
+        mesh = weapons/rvfguns/RVF_Case_22,
+        texture = weapons/rvfguns/RVF_Rnd_22_A,
+    }
+
+    model RVF_Case_25
+    {
+        mesh = weapons/rvfguns/RVF_Case_25,
+        texture = weapons/rvfguns/RVF_Rnd_25_A,
+    }
+
+    model RVF_Case_270
+    {
+        mesh = weapons/rvfguns/RVF_Case_270,
+        texture = weapons/rvfguns/RVF_Rnd_270_A,
+    }
+
+    model RVF_Case_2bore
+    {
+        mesh = weapons/rvfguns/RVF_Case_2bore,
+        texture = weapons/rvfguns/RVF_Rnd_2bore_A,
+    }
+
+    model RVF_Case_3006
+    {
+        mesh = weapons/rvfguns/RVF_Case_3006,
+        texture = weapons/rvfguns/RVF_Rnd_3006_A,
+    }
+
+    model RVF_Case_3030
+    {
+        mesh = weapons/rvfguns/RVF_Case_3030,
+        texture = weapons/rvfguns/RVF_Rnd_3030_A,
+    }
+
+    model RVF_Case_30C
+    {
+        mesh = weapons/rvfguns/RVF_Case_30C,
+        texture = weapons/rvfguns/RVF_Rnd_30C_A,
+    }
+
+    model RVF_Case_357
+    {
+        mesh = weapons/rvfguns/RVF_Case_357,
+        texture = weapons/rvfguns/RVF_Rnd_357_A,
+    }
+
+    model RVF_Case_38
+    {
+        mesh = weapons/rvfguns/RVF_Case_38,
+        texture = weapons/rvfguns/RVF_Rnd_38_A,
+    }
+
+    model RVF_Case_380
+    {
+        mesh = weapons/rvfguns/RVF_Case_380,
+        texture = weapons/rvfguns/RVF_Rnd_380_A,
+    }
+
+    model RVF_Case_40
+    {
+        mesh = weapons/rvfguns/RVF_Case_40,
+        texture = weapons/rvfguns/RVF_Rnd_40_A,
+    }
+
+    model RVF_Case_40mm
+    {
+        mesh = weapons/rvfguns/RVF_Case_40mm,
+        texture = weapons/rvfguns/RVF_Rnd_40BUCK_A,
+    }
+
+    model RVF_Case_44
+    {
+        mesh = weapons/rvfguns/RVF_Case_44,
+        texture = weapons/rvfguns/RVF_Rnd_44_A,
+    }
+
+    model RVF_Case_44ball
+    {
+        mesh = weapons/rvfguns/RVF_Case_44ball,
+        texture = weapons/rvfguns/RVF_Rnd_44ball_A,
+    }
+
+    model RVF_Case_45
+    {
+        mesh = weapons/rvfguns/RVF_Case_45,
+        texture = weapons/rvfguns/RVF_Rnd_45_A,
+    }
+
+    model RVF_Case_4570
+    {
+        mesh = weapons/rvfguns/RVF_Case_4570,
+        texture = weapons/rvfguns/RVF_Rnd_4570_A,
+    }
+
+    model RVF_Case_45LC
+    {
+        mesh = weapons/rvfguns/RVF_Case_45LC,
+        texture = weapons/rvfguns/RVF_Rnd_45LC_A,
+    }
+
+    model RVF_Case_45SW
+    {
+        mesh = weapons/rvfguns/RVF_Case_45SW,
+        texture = weapons/rvfguns/RVF_Rnd_45SW_A,
+    }
+
+    model RVF_Case_46x30
+    {
+        mesh = weapons/rvfguns/RVF_Case_46x30,
+        texture = weapons/rvfguns/RVF_Rnd_46x30_A,
+    }
+
+    model RVF_Case_50AE
+    {
+        mesh = weapons/rvfguns/RVF_Case_50AE,
+        texture = weapons/rvfguns/RVF_Rnd_50AE_A,
+    }
+
+    model RVF_Case_50BMG
+    {
+        mesh = weapons/rvfguns/RVF_Case_50BMG,
+        texture = weapons/rvfguns/RVF_Rnd_50BMG_A,
+    }
+
+    model RVF_Case_545x39
+    {
+        mesh = weapons/rvfguns/RVF_Case_545x39,
+        texture = weapons/rvfguns/RVF_Rnd_545x39_A,
+    }
+
+    model RVF_Case_556
+    {
+        mesh = weapons/rvfguns/RVF_Case_556,
+        texture = weapons/rvfguns/RVF_Rnd_556_A,
+    }
+
+    model RVF_Case_57x28
+    {
+        mesh = weapons/rvfguns/RVF_Case_57x28,
+        texture = weapons/rvfguns/RVF_Rnd_57x28_A,
+    }
+
+    model RVF_Case_58ball
+    {
+        mesh = weapons/rvfguns/RVF_Case_58ball,
+        texture = weapons/rvfguns/RVF_Rnd_58ball_A,
+    }
+
+    model RVF_Case_69ball
+    {
+        mesh = weapons/rvfguns/RVF_Case_69ball,
+        texture = weapons/rvfguns/RVF_Rnd_69ball_A,
+    }
+
+    model RVF_Case_762N
+    {
+        mesh = weapons/rvfguns/RVF_Case_762N,
+        texture = weapons/rvfguns/RVF_Rnd_762N_A,
+    }
+
+    model RVF_Case_762x25
+    {
+        mesh = weapons/rvfguns/RVF_Case_762x25,
+        texture = weapons/rvfguns/RVF_Rnd_762x25_A,
+    }
+
+    model RVF_Case_762x39
+    {
+        mesh = weapons/rvfguns/RVF_Case_762x39,
+        texture = weapons/rvfguns/RVF_Rnd_762x39_A,
+    }
+
+    model RVF_Case_762x54R
+    {
+        mesh = weapons/rvfguns/RVF_Case_762x54R,
+        texture = weapons/rvfguns/RVF_Rnd_762x54R_A,
+    }
+
+    model RVF_Case_9mm
+    {
+        mesh = weapons/rvfguns/RVF_Case_9mm,
+        texture = weapons/rvfguns/RVF_Rnd_9mm_A,
+    }
+
+    model RVF_Case_9x18
+    {
+        mesh = weapons/rvfguns/RVF_Case_9x18,
+        texture = weapons/rvfguns/RVF_Rnd_9x18_A,
+    }
+
+    model RVF_Case_9x39
+    {
+        mesh = weapons/rvfguns/RVF_Case_9x39,
+        texture = weapons/rvfguns/RVF_Rnd_9x39_A,
+    }
+
+    model RVF_CleaningKit
+    {
+        mesh = weapons/rvfguns/RVF_CleaningKit,
+        texture = weapons/rvfguns/RVF_CleaningKit,
+    }
+
+    model RVF_Crate_10mm
+    {
+        mesh = weapons/rvfguns/RVF_Crate_10mm,
+        texture = weapons/rvfguns/RVF_Pack_msP5,
+    }
+
+    model RVF_Crate_10mm_FULL
+    {
+        mesh = weapons/rvfguns/RVF_Crate_10mm_FULL,
+        texture = weapons/rvfguns/RVF_Pack_msP5,
+    }
+
+    model RVF_Crate_12ga
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga,
+        texture = weapons/rvfguns/RVF_Pack_mst1,
+    }
+
+    model RVF_Crate_12ga_BEAN
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga_BEAN,
+        texture = weapons/rvfguns/RVF_Pack_mst2,
+    }
+
+    model RVF_Crate_12ga_BIRD
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga_BIRD,
+        texture = weapons/rvfguns/RVF_Pack_mst1,
+    }
+
+    model RVF_Crate_12ga_FIRE
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga_FIRE,
+        texture = weapons/rvfguns/RVF_Pack_mst2,
+    }
+
+    model RVF_Crate_12ga_FLE
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga_FLE,
+        texture = weapons/rvfguns/RVF_Pack_mst1,
+    }
+
+    model RVF_Crate_12ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Crate_12ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_mst1,
+    }
+
+    model RVF_Crate_20ga
+    {
+        mesh = weapons/rvfguns/RVF_Crate_20ga,
+        texture = weapons/rvfguns/RVF_Pack_mst2,
+    }
+
+    model RVF_Crate_20ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Crate_20ga_SLUG,
+        texture = weapons/rvfguns/RVF_Pack_mst2,
+    }
+
+    model RVF_Crate_22
+    {
+        mesh = weapons/rvfguns/RVF_Crate_22,
+        texture = weapons/rvfguns/RVF_Pack_cs221,
+    }
+
+    model RVF_Crate_22_HP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_22_HP,
+        texture = weapons/rvfguns/RVF_Pack_cs221,
+    }
+
+    model RVF_Crate_22_HV
+    {
+        mesh = weapons/rvfguns/RVF_Crate_22_HV,
+        texture = weapons/rvfguns/RVF_Pack_cs221,
+    }
+
+    model RVF_Crate_22_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Crate_22_SUB,
+        texture = weapons/rvfguns/RVF_Pack_cs221,
+    }
+
+    model RVF_Crate_25
+    {
+        mesh = weapons/rvfguns/RVF_Crate_25,
+        texture = weapons/rvfguns/RVF_Pack_msP5,
+    }
+
+    model RVF_Crate_270
+    {
+        mesh = weapons/rvfguns/RVF_Crate_270,
+        texture = weapons/rvfguns/RVF_Pack_msR1,
+    }
+
+    model RVF_Crate_2bore
+    {
+        mesh = weapons/rvfguns/RVF_Crate_2bore,
+        texture = weapons/rvfguns/RVF_Pack_clB1,
+    }
+
+    model RVF_Crate_3006
+    {
+        mesh = weapons/rvfguns/RVF_Crate_3006,
+        texture = weapons/rvfguns/RVF_Pack_wir3,
+    }
+
+    model RVF_Crate_3006_SP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_3006_SP,
+        texture = weapons/rvfguns/RVF_Pack_msR2,
+    }
+
+    model RVF_Crate_3030
+    {
+        mesh = weapons/rvfguns/RVF_Crate_3030,
+        texture = weapons/rvfguns/RVF_Pack_msR1,
+    }
+
+    model RVF_Crate_30C
+    {
+        mesh = weapons/rvfguns/RVF_Crate_30C,
+        texture = weapons/rvfguns/RVF_Pack_wir2,
+    }
+
+    model RVF_Crate_357
+    {
+        mesh = weapons/rvfguns/RVF_Crate_357,
+        texture = weapons/rvfguns/RVF_Pack_msP3,
+    }
+
+    model RVF_Crate_357_HP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_357_HP,
+        texture = weapons/rvfguns/RVF_Pack_msP3,
+    }
+
+    model RVF_Crate_38
+    {
+        mesh = weapons/rvfguns/RVF_Crate_38,
+        texture = weapons/rvfguns/RVF_Pack_msP3,
+    }
+
+    model RVF_Crate_380
+    {
+        mesh = weapons/rvfguns/RVF_Crate_380,
+        texture = weapons/rvfguns/RVF_Pack_msP5,
+    }
+
+    model RVF_Crate_38_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_38_PHP,
+        texture = weapons/rvfguns/RVF_Pack_msP3,
+    }
+
+    model RVF_Crate_40
+    {
+        mesh = weapons/rvfguns/RVF_Crate_40,
+        texture = weapons/rvfguns/RVF_Pack_msP4,
+    }
+
+    model RVF_Crate_40mm_BUCK
+    {
+        mesh = weapons/rvfguns/RVF_Crate_40mm_BUCK,
+        texture = weapons/rvfguns/RVF_Pack_wib2,
+    }
+
+    model RVF_Crate_40mm_HE
+    {
+        mesh = weapons/rvfguns/RVF_Crate_40mm_HE,
+        texture = weapons/rvfguns/RVF_Pack_wib1,
+    }
+
+    model RVF_Crate_40mm_PRAC
+    {
+        mesh = weapons/rvfguns/RVF_Crate_40mm_PRAC,
+        texture = weapons/rvfguns/RVF_Pack_wib2,
+    }
+
+    model RVF_Crate_40mm_SMOKE
+    {
+        mesh = weapons/rvfguns/RVF_Crate_40mm_SMOKE,
+        texture = weapons/rvfguns/RVF_Pack_wib2,
+    }
+
+    model RVF_Crate_44
+    {
+        mesh = weapons/rvfguns/RVF_Crate_44,
+        texture = weapons/rvfguns/RVF_Pack_msP4,
+    }
+
+    model RVF_Crate_44_SPL
+    {
+        mesh = weapons/rvfguns/RVF_Crate_44_SPL,
+        texture = weapons/rvfguns/RVF_Pack_msP4,
+    }
+
+    model RVF_Crate_44ball
+    {
+        mesh = weapons/rvfguns/RVF_Crate_44ball,
+        texture = weapons/rvfguns/RVF_Pack_clA1,
+    }
+
+    model RVF_Crate_45
+    {
+        mesh = weapons/rvfguns/RVF_Crate_45,
+        texture = weapons/rvfguns/RVF_Pack_wir2,
+    }
+
+    model RVF_Crate_4570
+    {
+        mesh = weapons/rvfguns/RVF_Crate_4570,
+        texture = weapons/rvfguns/RVF_Pack_msR2,
+    }
+
+    model RVF_Crate_45LC
+    {
+        mesh = weapons/rvfguns/RVF_Crate_45LC,
+        texture = weapons/rvfguns/RVF_Pack_msP2,
+    }
+
+    model RVF_Crate_45SW
+    {
+        mesh = weapons/rvfguns/RVF_Crate_45SW,
+        texture = weapons/rvfguns/RVF_Pack_clA1,
+    }
+
+    model RVF_Crate_45_HP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_45_HP,
+        texture = weapons/rvfguns/RVF_Pack_msP2,
+    }
+
+    model RVF_Crate_45_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_45_PHP,
+        texture = weapons/rvfguns/RVF_Pack_msP2,
+    }
+
+    model RVF_Crate_46x30
+    {
+        mesh = weapons/rvfguns/RVF_Crate_46x30,
+        texture = weapons/rvfguns/RVF_Pack_msP1,
+    }
+
+    model RVF_Crate_50AE
+    {
+        mesh = weapons/rvfguns/RVF_Crate_50AE,
+        texture = weapons/rvfguns/RVF_Pack_msP4,
+    }
+
+    model RVF_Crate_50BMG
+    {
+        mesh = weapons/rvfguns/RVF_Crate_50BMG,
+        texture = weapons/rvfguns/RVF_Pack_wib1,
+    }
+
+    model RVF_Crate_545x39
+    {
+        mesh = weapons/rvfguns/RVF_Crate_545x39,
+        texture = weapons/rvfguns/RVF_Pack_est2,
+    }
+
+    model RVF_Crate_545x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Crate_545x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_est3,
+    }
+
+    model RVF_Crate_556
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556,
+        texture = weapons/rvfguns/RVF_Pack_wir1,
+    }
+
+    model RVF_Crate_556_M855
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556_M855,
+        texture = weapons/rvfguns/RVF_Pack_wir1,
+    }
+
+    model RVF_Crate_556_M995
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556_M995,
+        texture = weapons/rvfguns/RVF_Pack_wir2,
+    }
+
+    model RVF_Crate_556_SP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556_SP,
+        texture = weapons/rvfguns/RVF_Pack_msR1,
+    }
+
+    model RVF_Crate_556_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556_SUB,
+        texture = weapons/rvfguns/RVF_Pack_msRH1,
+    }
+
+    model RVF_Crate_556_TR
+    {
+        mesh = weapons/rvfguns/RVF_Crate_556_TR,
+        texture = weapons/rvfguns/RVF_Pack_wir2,
+    }
+
+    model RVF_Crate_57x28
+    {
+        mesh = weapons/rvfguns/RVF_Crate_57x28,
+        texture = weapons/rvfguns/RVF_Pack_msP1,
+    }
+
+    model RVF_Crate_58ball
+    {
+        mesh = weapons/rvfguns/RVF_Crate_58ball,
+        texture = weapons/rvfguns/RVF_Pack_clB1,
+    }
+
+    model RVF_Crate_69ball
+    {
+        mesh = weapons/rvfguns/RVF_Crate_69ball,
+        texture = weapons/rvfguns/RVF_Pack_clB1,
+    }
+
+    model RVF_Crate_762N
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762N,
+        texture = weapons/rvfguns/RVF_Pack_wir3,
+    }
+
+    model RVF_Crate_762N_AP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762N_AP,
+        texture = weapons/rvfguns/RVF_Pack_wir3,
+    }
+
+    model RVF_Crate_762N_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762N_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_wir3,
+    }
+
+    model RVF_Crate_762N_SP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762N_SP,
+        texture = weapons/rvfguns/RVF_Pack_msR1,
+    }
+
+    model RVF_Crate_762x25
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x25,
+        texture = weapons/rvfguns/RVF_Pack_est1,
+    }
+
+    model RVF_Crate_762x25_SC
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x25_SC,
+        texture = weapons/rvfguns/RVF_Pack_est1,
+    }
+
+    model RVF_Crate_762x39
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x39,
+        texture = weapons/rvfguns/RVF_Pack_est1,
+    }
+
+    model RVF_Crate_762x39_SC
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x39_SC,
+        texture = weapons/rvfguns/RVF_Pack_est2,
+    }
+
+    model RVF_Crate_762x39_SP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x39_SP,
+        texture = weapons/rvfguns/RVF_Pack_msR2,
+    }
+
+    model RVF_Crate_762x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x39_SUB,
+        texture = weapons/rvfguns/RVF_Pack_msRH1,
+    }
+
+    model RVF_Crate_762x54R
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x54R,
+        texture = weapons/rvfguns/RVF_Pack_est3,
+    }
+
+    model RVF_Crate_762x54R_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Crate_762x54R_MATCH,
+        texture = weapons/rvfguns/RVF_Pack_msR2,
+    }
+
+    model RVF_Crate_9mm
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9mm,
+        texture = weapons/rvfguns/RVF_Pack_wir1,
+    }
+
+    model RVF_Crate_9mm_HP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9mm_HP,
+        texture = weapons/rvfguns/RVF_Pack_msP1,
+    }
+
+    model RVF_Crate_9mm_PPHP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9mm_PPHP,
+        texture = weapons/rvfguns/RVF_Pack_msP1,
+    }
+
+    model RVF_Crate_9mm_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9mm_SUB,
+        texture = weapons/rvfguns/RVF_Pack_msP2,
+    }
+
+    model RVF_Crate_9x18
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9x18,
+        texture = weapons/rvfguns/RVF_Pack_est2,
+    }
+
+    model RVF_Crate_9x39
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9x39,
+        texture = weapons/rvfguns/RVF_Pack_est3,
+    }
+
+    model RVF_Crate_9x39_AP
+    {
+        mesh = weapons/rvfguns/RVF_Crate_9x39_AP,
+        texture = weapons/rvfguns/RVF_Pack_est3,
+    }
+
+    model RVF_GunOil
+    {
+        mesh = weapons/rvfguns/RVF_GunOil,
+        texture = weapons/rvfguns/RVF_GunOil,
+    }
+
+    model RVF_Manual_M16A2
+    {
+        mesh = weapons/rvfguns/RVF_Manual_M16A2,
+        texture = weapons/rvfguns/RVF_Manual_M16A2,
+    }
+
+    model RVF_Manual_M9
+    {
+        mesh = weapons/rvfguns/RVF_Manual_M9,
+        texture = weapons/rvfguns/RVF_Manual_M9,
+    }
+
+    model RVF_Round_10mm
+    {
+        mesh = weapons/rvfguns/RVF_Round_10mm,
+        texture = weapons/rvfguns/RVF_Rnd_10mm_A,
+    }
+
+    model RVF_Round_10mm_FULL
+    {
+        mesh = weapons/rvfguns/RVF_Round_10mm_FULL,
+        texture = weapons/rvfguns/RVF_Rnd_10mm_B,
+    }
+
+    model RVF_Round_12ga
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga,
+        texture = weapons/rvfguns/RVF_Rnd_12ga_A,
+    }
+
+    model RVF_Round_12ga_BEAN
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga_BEAN,
+        texture = weapons/rvfguns/RVF_Rnd_12gaL_B,
+    }
+
+    model RVF_Round_12ga_BIRD
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga_BIRD,
+        texture = weapons/rvfguns/RVF_Rnd_12gaL_A,
+    }
+
+    model RVF_Round_12ga_FIRE
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga_FIRE,
+        texture = weapons/rvfguns/RVF_Rnd_12ga_C,
+    }
+
+    model RVF_Round_12ga_FLE
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga_FLE,
+        texture = weapons/rvfguns/RVF_Rnd_12ga_B,
+    }
+
+    model RVF_Round_12ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Round_12ga_SLUG,
+        texture = weapons/rvfguns/RVF_Rnd_12gaS_A,
+    }
+
+    model RVF_Round_20ga
+    {
+        mesh = weapons/rvfguns/RVF_Round_20ga,
+        texture = weapons/rvfguns/RVF_Rnd_20ga_A,
+    }
+
+    model RVF_Round_20ga_SLUG
+    {
+        mesh = weapons/rvfguns/RVF_Round_20ga_SLUG,
+        texture = weapons/rvfguns/RVF_Rnd_20gaS_A,
+    }
+
+    model RVF_Round_22
+    {
+        mesh = weapons/rvfguns/RVF_Round_22,
+        texture = weapons/rvfguns/RVF_Rnd_22_A,
+    }
+
+    model RVF_Round_22_HP
+    {
+        mesh = weapons/rvfguns/RVF_Round_22_HP,
+        texture = weapons/rvfguns/RVF_Rnd_22_A,
+    }
+
+    model RVF_Round_22_HV
+    {
+        mesh = weapons/rvfguns/RVF_Round_22_HV,
+        texture = weapons/rvfguns/RVF_Rnd_22HV_A,
+    }
+
+    model RVF_Round_22_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Round_22_SUB,
+        texture = weapons/rvfguns/RVF_Rnd_22_A,
+    }
+
+    model RVF_Round_25
+    {
+        mesh = weapons/rvfguns/RVF_Round_25,
+        texture = weapons/rvfguns/RVF_Rnd_25_A,
+    }
+
+    model RVF_Round_270
+    {
+        mesh = weapons/rvfguns/RVF_Round_270,
+        texture = weapons/rvfguns/RVF_Rnd_270_A,
+    }
+
+    model RVF_Round_2bore
+    {
+        mesh = weapons/rvfguns/RVF_Round_2bore,
+        texture = weapons/rvfguns/RVF_Rnd_2bore_A,
+    }
+
+    model RVF_Round_3006
+    {
+        mesh = weapons/rvfguns/RVF_Round_3006,
+        texture = weapons/rvfguns/RVF_Rnd_3006_A,
+    }
+
+    model RVF_Round_3006_SP
+    {
+        mesh = weapons/rvfguns/RVF_Round_3006_SP,
+        texture = weapons/rvfguns/RVF_Rnd_3006_B,
+    }
+
+    model RVF_Round_3030
+    {
+        mesh = weapons/rvfguns/RVF_Round_3030,
+        texture = weapons/rvfguns/RVF_Rnd_3030_A,
+    }
+
+    model RVF_Round_30C
+    {
+        mesh = weapons/rvfguns/RVF_Round_30C,
+        texture = weapons/rvfguns/RVF_Rnd_30C_A,
+    }
+
+    model RVF_Round_357
+    {
+        mesh = weapons/rvfguns/RVF_Round_357,
+        texture = weapons/rvfguns/RVF_Rnd_357_A,
+    }
+
+    model RVF_Round_357_HP
+    {
+        mesh = weapons/rvfguns/RVF_Round_357_HP,
+        texture = weapons/rvfguns/RVF_Rnd_357_B,
+    }
+
+    model RVF_Round_38
+    {
+        mesh = weapons/rvfguns/RVF_Round_38,
+        texture = weapons/rvfguns/RVF_Rnd_38_A,
+    }
+
+    model RVF_Round_380
+    {
+        mesh = weapons/rvfguns/RVF_Round_380,
+        texture = weapons/rvfguns/RVF_Rnd_380_A,
+    }
+
+    model RVF_Round_38_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Round_38_PHP,
+        texture = weapons/rvfguns/RVF_Rnd_38_B,
+    }
+
+    model RVF_Round_40
+    {
+        mesh = weapons/rvfguns/RVF_Round_40,
+        texture = weapons/rvfguns/RVF_Rnd_40_A,
+    }
+
+    model RVF_Round_40mm_BUCK
+    {
+        mesh = weapons/rvfguns/RVF_Round_40mm_BUCK,
+        texture = weapons/rvfguns/RVF_Rnd_40BUCK_A,
+    }
+
+    model RVF_Round_40mm_HE
+    {
+        mesh = weapons/rvfguns/RVF_Round_40mm_HE,
+        texture = weapons/rvfguns/RVF_Rnd_40HE_A,
+    }
+
+    model RVF_Round_40mm_PRAC
+    {
+        mesh = weapons/rvfguns/RVF_Round_40mm_PRAC,
+        texture = weapons/rvfguns/RVF_Rnd_40PRAC_A,
+    }
+
+    model RVF_Round_40mm_SMOKE
+    {
+        mesh = weapons/rvfguns/RVF_Round_40mm_SMOKE,
+        texture = weapons/rvfguns/RVF_Rnd_40SMOKE_A,
+    }
+
+    model RVF_Round_44
+    {
+        mesh = weapons/rvfguns/RVF_Round_44,
+        texture = weapons/rvfguns/RVF_Rnd_44_A,
+    }
+
+    model RVF_Round_44_SPL
+    {
+        mesh = weapons/rvfguns/RVF_Round_44_SPL,
+        texture = weapons/rvfguns/RVF_Rnd_44SPL_A,
+    }
+
+    model RVF_Round_44ball
+    {
+        mesh = weapons/rvfguns/RVF_Round_44ball,
+        texture = weapons/rvfguns/RVF_Rnd_44ball_A,
+    }
+
+    model RVF_Round_45
+    {
+        mesh = weapons/rvfguns/RVF_Round_45,
+        texture = weapons/rvfguns/RVF_Rnd_45_A,
+    }
+
+    model RVF_Round_4570
+    {
+        mesh = weapons/rvfguns/RVF_Round_4570,
+        texture = weapons/rvfguns/RVF_Rnd_4570_A,
+    }
+
+    model RVF_Round_45LC
+    {
+        mesh = weapons/rvfguns/RVF_Round_45LC,
+        texture = weapons/rvfguns/RVF_Rnd_45LC_A,
+    }
+
+    model RVF_Round_45SW
+    {
+        mesh = weapons/rvfguns/RVF_Round_45SW,
+        texture = weapons/rvfguns/RVF_Rnd_45SW_A,
+    }
+
+    model RVF_Round_45_HP
+    {
+        mesh = weapons/rvfguns/RVF_Round_45_HP,
+        texture = weapons/rvfguns/RVF_Rnd_45_A,
+    }
+
+    model RVF_Round_45_PHP
+    {
+        mesh = weapons/rvfguns/RVF_Round_45_PHP,
+        texture = weapons/rvfguns/RVF_Rnd_45_B,
+    }
+
+    model RVF_Round_46x30
+    {
+        mesh = weapons/rvfguns/RVF_Round_46x30,
+        texture = weapons/rvfguns/RVF_Rnd_46x30_A,
+    }
+
+    model RVF_Round_50AE
+    {
+        mesh = weapons/rvfguns/RVF_Round_50AE,
+        texture = weapons/rvfguns/RVF_Rnd_50AE_A,
+    }
+
+    model RVF_Round_50BMG
+    {
+        mesh = weapons/rvfguns/RVF_Round_50BMG,
+        texture = weapons/rvfguns/RVF_Rnd_50BMG_A,
+    }
+
+    model RVF_Round_545x39
+    {
+        mesh = weapons/rvfguns/RVF_Round_545x39,
+        texture = weapons/rvfguns/RVF_Rnd_545x39_A,
+    }
+
+    model RVF_Round_545x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Round_545x39_SUB,
+        texture = weapons/rvfguns/RVF_Rnd_545x39_A,
+    }
+
+    model RVF_Round_556
+    {
+        mesh = weapons/rvfguns/RVF_Round_556,
+        texture = weapons/rvfguns/RVF_Rnd_556_A,
+    }
+
+    model RVF_Round_556_M855
+    {
+        mesh = weapons/rvfguns/RVF_Round_556_M855,
+        texture = weapons/rvfguns/RVF_Rnd_556_A,
+    }
+
+    model RVF_Round_556_M995
+    {
+        mesh = weapons/rvfguns/RVF_Round_556_M995,
+        texture = weapons/rvfguns/RVF_Rnd_556_A,
+    }
+
+    model RVF_Round_556_SP
+    {
+        mesh = weapons/rvfguns/RVF_Round_556_SP,
+        texture = weapons/rvfguns/RVF_Rnd_556_B,
+    }
+
+    model RVF_Round_556_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Round_556_SUB,
+        texture = weapons/rvfguns/RVF_Rnd_556_B,
+    }
+
+    model RVF_Round_556_TR
+    {
+        mesh = weapons/rvfguns/RVF_Round_556_TR,
+        texture = weapons/rvfguns/RVF_Rnd_556_A,
+    }
+
+    model RVF_Round_57x28
+    {
+        mesh = weapons/rvfguns/RVF_Round_57x28,
+        texture = weapons/rvfguns/RVF_Rnd_57x28_A,
+    }
+
+    model RVF_Round_58ball
+    {
+        mesh = weapons/rvfguns/RVF_Round_58ball,
+        texture = weapons/rvfguns/RVF_Rnd_58ball_A,
+    }
+
+    model RVF_Round_69ball
+    {
+        mesh = weapons/rvfguns/RVF_Round_69ball,
+        texture = weapons/rvfguns/RVF_Rnd_69ball_A,
+    }
+
+    model RVF_Round_762N
+    {
+        mesh = weapons/rvfguns/RVF_Round_762N,
+        texture = weapons/rvfguns/RVF_Rnd_762N_A,
+    }
+
+    model RVF_Round_762N_AP
+    {
+        mesh = weapons/rvfguns/RVF_Round_762N_AP,
+        texture = weapons/rvfguns/RVF_Rnd_762N_A,
+    }
+
+    model RVF_Round_762N_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Round_762N_MATCH,
+        texture = weapons/rvfguns/RVF_Rnd_762N_A,
+    }
+
+    model RVF_Round_762N_SP
+    {
+        mesh = weapons/rvfguns/RVF_Round_762N_SP,
+        texture = weapons/rvfguns/RVF_Rnd_762N_B,
+    }
+
+    model RVF_Round_762x25
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x25,
+        texture = weapons/rvfguns/RVF_Rnd_762x25_A,
+    }
+
+    model RVF_Round_762x25_SC
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x25_SC,
+        texture = weapons/rvfguns/RVF_Rnd_762x25_B,
+    }
+
+    model RVF_Round_762x39
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x39,
+        texture = weapons/rvfguns/RVF_Rnd_762x39_A,
+    }
+
+    model RVF_Round_762x39_SC
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x39_SC,
+        texture = weapons/rvfguns/RVF_Rnd_762x39_B,
+    }
+
+    model RVF_Round_762x39_SP
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x39_SP,
+        texture = weapons/rvfguns/RVF_Rnd_762x39_C,
+    }
+
+    model RVF_Round_762x39_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x39_SUB,
+        texture = weapons/rvfguns/RVF_Rnd_762x39_A,
+    }
+
+    model RVF_Round_762x54R
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x54R,
+        texture = weapons/rvfguns/RVF_Rnd_762x54R_A,
+    }
+
+    model RVF_Round_762x54R_MATCH
+    {
+        mesh = weapons/rvfguns/RVF_Round_762x54R_MATCH,
+        texture = weapons/rvfguns/RVF_Rnd_762x54R_B,
+    }
+
+    model RVF_Round_9mm
+    {
+        mesh = weapons/rvfguns/RVF_Round_9mm,
+        texture = weapons/rvfguns/RVF_Rnd_9mm_A,
+    }
+
+    model RVF_Round_9mm_HP
+    {
+        mesh = weapons/rvfguns/RVF_Round_9mm_HP,
+        texture = weapons/rvfguns/RVF_Rnd_9mm_A,
+    }
+
+    model RVF_Round_9mm_PPHP
+    {
+        mesh = weapons/rvfguns/RVF_Round_9mm_PPHP,
+        texture = weapons/rvfguns/RVF_Rnd_9mm_B,
+    }
+
+    model RVF_Round_9mm_SUB
+    {
+        mesh = weapons/rvfguns/RVF_Round_9mm_SUB,
+        texture = weapons/rvfguns/RVF_Rnd_9mm_B,
+    }
+
+    model RVF_Round_9x18
+    {
+        mesh = weapons/rvfguns/RVF_Round_9x18,
+        texture = weapons/rvfguns/RVF_Rnd_9x18_A,
+    }
+
+    model RVF_Round_9x39
+    {
+        mesh = weapons/rvfguns/RVF_Round_9x39,
+        texture = weapons/rvfguns/RVF_Rnd_9x39_A,
+    }
+
+    model RVF_Round_9x39_AP
+    {
+        mesh = weapons/rvfguns/RVF_Round_9x39_AP,
+        texture = weapons/rvfguns/RVF_Rnd_9x39_A,
+    }
+
+    model RVF_Shell_40mm_HE
+    {
+        mesh = weapons/rvfguns/RVF_Shell_40mm_HE,
+        texture = weapons/rvfguns/RVF_Rnd_40HE_A,
+    }
+
+    model RVF_Shell_40mm_PRAC
+    {
+        mesh = weapons/rvfguns/RVF_Shell_40mm_PRAC,
+        texture = weapons/rvfguns/RVF_Rnd_40PRAC_A,
+    }
+
+    model RVF_Shell_40mm_SMOKE
+    {
+        mesh = weapons/rvfguns/RVF_Shell_40mm_SMOKE,
+        texture = weapons/rvfguns/RVF_Rnd_40SMOKE_A,
+    }
+
+    model RVF_SpringKit
+    {
+        mesh = weapons/rvfguns/RVF_SpringKit,
+        texture = weapons/rvfguns/RVF_SpringKit,
+    }
+}
