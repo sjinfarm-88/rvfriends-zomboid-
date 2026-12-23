@@ -39,6 +39,9 @@ LootTables.guns = {
     M1895 = { item = "RVFGuns.M1895", kind = "rifle", calibre = "4570" },
     R1022 = { item = "RVFGuns.R1022", kind = "rifle", calibre = "22", magazine = "RVFGuns.Mag_R1022_10" },
     SKS = { item = "RVFGuns.SKS", kind = "rifle", calibre = "762x39" },
+    M1CARB = { item = "RVFGuns.M1CARB", kind = "rifle", calibre = "30C", magazine = "RVFGuns.Mag_M1CARB_15" },
+    PUMP20 = { item = "RVFGuns.PUMP20", kind = "shotgun", calibre = "20ga" },
+    M16A1 = { item = "RVFGuns.M16A1", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_STANAG_20" },
 }
 
 LootTables.shares = {

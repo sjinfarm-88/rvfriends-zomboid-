@@ -68,5 +68,15 @@
     "RVFGuns.Round_762x39": "7.62x39 Round",
     "RVFGuns.Box_762x39": "Box of 7.62x39 Rounds",
     "RVFGuns.Carton_762x39": "Carton of 7.62x39 Rounds",
-    "RVFGuns.SKS": "Norinco SKS"
+    "RVFGuns.SKS": "Norinco SKS",
+    "RVFGuns.Round_30C": ".30 Carbine Round",
+    "RVFGuns.Box_30C": "Box of .30 Carbine Rounds",
+    "RVFGuns.Carton_30C": "Carton of .30 Carbine Rounds",
+    "RVFGuns.Round_20ga": "20 Gauge Round",
+    "RVFGuns.Box_20ga": "Box of 20 Gauge Rounds",
+    "RVFGuns.Carton_20ga": "Carton of 20 Gauge Rounds",
+    "RVFGuns.M1CARB": "M1 Carbine",
+    "RVFGuns.Mag_M1CARB_15": "M1 Carbine Magazine",
+    "RVFGuns.PUMP20": "Remington 870 Youth",
+    "RVFGuns.M16A1": "M16A1 Rifle"
 }

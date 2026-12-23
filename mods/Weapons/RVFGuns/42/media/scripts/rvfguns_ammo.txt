@@ -247,4 +247,86 @@ module RVFGuns
         Tags = base:hasmetal;base:ignorezombiedensity,
         DoubleClickRecipe = RVFGuns_OpenCarton12,
     }
+
+    item Round_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0125,
+        Icon = PistolAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = 9mmRounds,
+        Tags = base:ammo,
+    }
+
+    item Box_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.66,
+        Icon = HandgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = HandGunAmmoBox,
+        WorldStaticModel = HandGunAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+    }
+
+    item Carton_30C
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 8.1,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
+
+    item Round_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.045,
+        Icon = ShotgunAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = ShotGunShells,
+        Tags = base:ammo,
+    }
+
+    item Box_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.16,
+        Icon = ShotgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        StaticModel = BoxOfShotGunShells,
+        WorldStaticModel = BoxOfShotGunShells,
+        DoubleClickRecipe = RVFGuns_OpenBox25,
+    }
+
+    item Carton_20ga
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 14.1,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
 }

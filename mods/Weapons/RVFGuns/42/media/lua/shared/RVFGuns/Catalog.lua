@@ -49,6 +49,9 @@ Catalog.guns = {
     ["RVFGuns.M1895"] = { name = "Marlin 1895", kind = "manualrifle", action = "lever" },
     ["RVFGuns.R1022"] = { name = "Ruger 10/22", kind = "rifle", holdsOpen = false },
     ["RVFGuns.SKS"] = { name = "Norinco SKS", kind = "rifle", holdsOpen = true, loadsOpen = true },
+    ["RVFGuns.M1CARB"] = { name = "M1 Carbine", kind = "rifle", holdsOpen = false },
+    ["RVFGuns.PUMP20"] = { name = "Remington 870 Youth", kind = "shotgun", action = "pump" },
+    ["RVFGuns.M16A1"] = { name = "M16A1", kind = "rifle", jamBase = 1 / 1000 },
 }
 
 local function withKindDefaults(gun)
