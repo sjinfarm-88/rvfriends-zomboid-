@@ -31,6 +31,7 @@ LootTables.guns = {
     M500 = { item = "RVFGuns.M500", kind = "shotgun", ammo = "Base.ShotgunShells" },
     SAA = { item = "RVFGuns.SAA", kind = "handgun", calibre = "45LC" },
     SINGLE6 = { item = "RVFGuns.SINGLE6", kind = "handgun", calibre = "22" },
+    AR15 = { item = "RVFGuns.AR15", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_STANAG_20" },
 }
 
 LootTables.shares = {

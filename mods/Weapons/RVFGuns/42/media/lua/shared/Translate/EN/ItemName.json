@@ -52,5 +52,7 @@
     "RVFGuns.Box_45LC": "Box of .45 Colt Rounds",
     "RVFGuns.Carton_45LC": "Carton of .45 Colt Rounds",
     "RVFGuns.SAA": "Colt Single Action Army",
-    "RVFGuns.SINGLE6": "Ruger Single-Six"
+    "RVFGuns.SINGLE6": "Ruger Single-Six",
+    "RVFGuns.AR15": "Colt AR-15 SP1",
+    "RVFGuns.Mag_STANAG_20": "20-Round STANAG Magazine"
 }
