@@ -13,6 +13,7 @@ import zombie.core.skinnedmodel.animation.AnimationPlayer;
 import zombie.core.skinnedmodel.model.SkinningData;
 import zombie.iso.IsoGridSquare;
 import zombie.iso.weather.ClimateManager;
+import zombie.vehicles.BaseVehicle;
 
 /** Moves the swinging bones of everybody's cloaks and hair, once a frame, when the game asks for a mesh's bones. */
 public final class Swinging {
@@ -109,9 +110,10 @@ public final class Swinging {
         final SwingPiece piece;
         final Swing swing;
         final float[] posed, swung;
-        final double[] root = new double[4], wind = new double[3];
+        final double[] root = new double[4], wind = new double[3], aboard = new double[3];
         long at;
-        boolean drawn;
+        boolean drawn, walked;
+        WeakReference<BaseVehicle> coach = new WeakReference<>(null);
 
         Cloth(SwingPiece piece) {
             this.piece = piece;
@@ -131,7 +133,7 @@ public final class Swinging {
                 swing.still(posed, root);
             } else {
                 lively.set(swing.feel, piece.kind.cut);
-                swing.step(posed, root, wind(chr, now, lively) ? wind : null, frame(chr, passed));
+                swing.step(posed, root, coach.get() == null && wind(chr, now, lively) ? wind : null, frame(chr, passed));
             }
             swing.read(root, swung);
             for (float f : swung) {
@@ -144,13 +146,24 @@ public final class Swinging {
             drawn = true;
         }
 
-        /** Where the whole body stands and which way it faces; false for somebody who only moves within a seat or a picture. */
+        /** Where the whole body stands and which way it faces, aboard our coach seen from inside it; false for somebody who only moves within a seat or a picture. */
         private boolean place(IsoGameCharacter chr, AnimationPlayer skeleton, double height) {
             boolean walks = chr != null && !chr.isSeatedInVehicle();
-            root[0] = walks ? chr.getX() / TILE / height : 0;
+            BaseVehicle carries = walks ? Carried.by(chr, aboard) : null;
+            double x = 0, y = 0, turned = 0;
+            if (walks) {
+                x = carries == null ? chr.getX() : aboard[0];
+                y = carries == null ? chr.getY() : aboard[1];
+                turned = skeleton.getRenderedAngle() + Math.PI - (carries == null ? 0 : aboard[2]);
+            }
+            root[0] = x / TILE / height;
             root[1] = walks ? chr.getZ() * STOREY / TILE / height : 0;
-            root[2] = walks ? -chr.getY() / TILE / height : 0;
-            root[3] = walks ? skeleton.getRenderedAngle() + Math.PI : 0;
+            root[2] = -y / TILE / height;
+            root[3] = turned;
+            if (walks != walked) swing.elsewhere();
+            else if (carries != coach.get()) swing.seenFrom(root);
+            if (carries != coach.get()) coach = new WeakReference<>(carries);
+            walked = walks;
             return walks;
         }
 

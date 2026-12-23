@@ -7,7 +7,7 @@ import java.util.List;
 /** What swinging cloth may not pass through: rounded cones measured on the skin of one of our bodies. All our bodies share the game's joints. */
 final class SwingLimbs {
     private static final float MM = 1 / 1840f;
-    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, OVER_A_SLEEVE = 52 * MM;
+    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 150 * MM, OVER_A_SLEEVE = 52 * MM;
 
     private final Garments.Body body;
     private final List<Swing.Limb> limbs = new ArrayList<>();
@@ -21,7 +21,8 @@ final class SwingLimbs {
     /** Armour makes the trunk thicker, but hardly the arms and shins. */
     static Swing.Limb[] of(Garments.Body body, SwingKind kind) {
         SwingLimbs s = new SwingLimbs(body, kind.room);
-        double skirt = kind.cut == SwingKind.Cut.CLOAK ? UNDER_A_SKIRT : kind.room, sleeve = Math.min(kind.room, OVER_A_SLEEVE);
+        boolean cloak = kind.cut == SwingKind.Cut.CLOAK;
+        double skirt = cloak ? UNDER_A_SKIRT : kind.room, sleeve = Math.min(kind.room, OVER_A_SLEEVE);
         s.trunk("Bip01_Pelvis", 930, 75).room = Math.max(skirt, kind.room);
         s.trunk("Bip01_Spine", 1110, 60);
         s.trunk("Bip01_Spine1", 1270, 65);
@@ -31,7 +32,7 @@ final class SwingLimbs {
         for (String side : new String[] {"L", "R"}) {
             String b = "Bip01_" + side + "_";
             s.limb(b + "Thigh", b + "Calf").room = skirt;
-            s.limb(b + "Calf", b + "Foot").room = sleeve;
+            s.limb(b + "Calf", b + "Foot").room = cloak ? BEHIND_A_HEM : sleeve;
             s.limb(b + "UpperArm", b + "Forearm").room = sleeve;
             s.limb(b + "Forearm", b + "Hand").room = sleeve;
             double[] ankle = s.joint(b + "Foot");

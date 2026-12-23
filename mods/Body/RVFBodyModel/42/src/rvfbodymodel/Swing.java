@@ -106,6 +106,29 @@ final class Swing {
         out[i + 2] += w * (m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11]);
     }
 
+    /** The wearer went from the ground to a floor that travels, or back: the same cloth around the same body, told from the new place. */
+    void seenFrom(double[] root) {
+        for (double[] p : new double[][] {now, before, goalLast, limbLast}) {
+            for (int i = 0; i < p.length; i += 3) {
+                toBody(p, i, rootLast, p, i);
+                toWorld(p, i, root);
+            }
+        }
+        System.arraycopy(root, 0, rootLast, 0, 4);
+    }
+
+    /** The wearer is somewhere else altogether: the cloth hangs anew at the next step. */
+    void elsewhere() {
+        rootLast[0] = Double.POSITIVE_INFINITY;
+    }
+
+    private static void toBody(double[] p, int i, double[] root, double[] out, int o) {
+        double s = Math.sin(-root[3]), c = Math.cos(-root[3]), x = p[i] - root[0], z = p[i + 2] - root[2];
+        out[o] = c * x + s * z;
+        out[o + 1] = p[i + 1] - root[1];
+        out[o + 2] = -s * x + c * z;
+    }
+
     private static void toWorld(double[] p, int i, double[] root) {
         double s = Math.sin(root[3]), c = Math.cos(root[3]), x = p[i], z = p[i + 2];
         p[i] = c * x + s * z + root[0];
@@ -125,7 +148,7 @@ final class Swing {
             carry(root, 1 - (1 - feel.carried) * part / dt);
             for (int s = 1; s <= steps; s++) solve((double) s / steps, wind, false, part / steps, rootLast[1] + (root[1] - rootLast[1]) * s / steps);
         }
-        if (dt > 0 || !started) keep(root);
+        if (dt > 0 || jumped || !started) keep(root);
     }
 
     /** Hangs the cloth where its bones hold it, without any swing. */
@@ -354,13 +377,7 @@ final class Swing {
 
     /** Rest place to swung place in the body's own space, 12 numbers per bone. */
     void read(double[] root, float[] out) {
-        double s = Math.sin(-root[3]), c = Math.cos(-root[3]);
-        for (int i = 0; i < home.length; i += 3) {
-            double x = now[i] - root[0], z = now[i + 2] - root[2];
-            home[i] = c * x + s * z;
-            home[i + 1] = now[i + 1] - root[1];
-            home[i + 2] = -s * x + c * z;
-        }
+        for (int i = 0; i < home.length; i += 3) toBody(now, i, root, home, i);
         for (int r = 0, o = 0; r < boneRows(); r++) {
             for (int k = 0; k < boneColumns(); k++, o += 12) {
                 frame(rig.rest, k * rig.every, r * rig.every, restFrame);
