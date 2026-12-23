@@ -90,7 +90,7 @@ public final class Aim {
             HandWeapon weapon = shooter.getUseHandWeapon();
             if (weapon == null) return false;
             AmmoType ammo = weapon.getAmmoType();
-            Cartridge cartridge = Cartridge.named(ammo == null ? null : ammo.getItemKey());
+            Cartridge cartridge = Cartridge.namedOrNull(ammo == null ? null : ammo.getItemKey());
             if (cartridge == null) {
                 cartridge = Cartridge.guess(weapon.getProjectileCount(), weapon.isTwoHandWeapon(), weapon.getMaxDamage());
             }

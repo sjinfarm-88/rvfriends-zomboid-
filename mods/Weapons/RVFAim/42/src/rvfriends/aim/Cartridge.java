@@ -40,8 +40,7 @@ enum Cartridge {
         return impulse * impulse / (2 * Math.max(0.5, gunKilograms));
     }
 
-    /** Null when the name fits none of these. */
-    static Cartridge named(String ammo) {
+    static Cartridge namedOrNull(String ammo) {
         if (ammo == null) return null;
         String name = ammo.toLowerCase(java.util.Locale.ROOT);
         for (Cartridge cartridge : values()) {
