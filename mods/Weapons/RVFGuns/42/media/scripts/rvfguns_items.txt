@@ -22,6 +22,17 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item Pistol3
+    {
+        Weight = 1.9,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_DE44_A0;RVF_DE44_A1;RVF_DE44_A2;RVF_DE44_A3;RVF_DE44_B0;RVF_DE44_B1;RVF_DE44_B2;RVF_DE44_B3;RVF_DE44_C0;RVF_DE44_C1;RVF_DE44_C2;RVF_DE44_C3,
+        Icon = RVF_DE44_A0,
+        IconsForTexture = RVF_DE44_A0;RVF_DE44_A1;RVF_DE44_A2;RVF_DE44_A3;RVF_DE44_B0;RVF_DE44_B1;RVF_DE44_B2;RVF_DE44_B3;RVF_DE44_C0;RVF_DE44_C1;RVF_DE44_C2;RVF_DE44_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item Revolver
     {
         Weight = 1.1,
@@ -69,6 +80,13 @@ module Base
         Icon = RVF_M9Mag,
         StaticModel = RVF_M9Mag,
         WorldStaticModel = RVF_M9Mag_World,
+    }
+
+    item 44Clip
+    {
+        Icon = RVF_DE44Mag,
+        StaticModel = RVF_DE44Mag,
+        WorldStaticModel = RVF_DE44Mag_World,
     }
 
     item 45Clip
