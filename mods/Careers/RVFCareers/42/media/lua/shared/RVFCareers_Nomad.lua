@@ -66,7 +66,6 @@ R.registerKit(KEY, function(player)
     for _, t in ipairs({ "Base.HandTorch", "Base.WalkieTalkie3" }) do add(inv, t) end
 end)
 
--- What comes with every nomad's vehicle, by where a home on wheels keeps it
 R.NOMAD_KIT = {
     { "bedding", "NomadBedding.DownQuiltOliveGray", "NomadBedding.SleepingPad" },
     { "kitchen", "Base.Pot", "Base.Kettle" },
@@ -92,12 +91,10 @@ R.fills[KEY] = function(vehicle, trailer, player, spec)
     log("kit: " .. n .. " of " .. all .. " items in the " .. spec.script)
 end
 
--- '86 Fleetwood Bounder of RVs Heavy Duty & Trailers (Workshop 3773998539)
 R.registerVehicle(KEY, {
     script = "Base.86bounder", length = 9, width = 4,
     storage = { "TruckBed" },
 })
--- The two motorhomes you can walk around in of Nomad RV and Dale RV (Workshop 3820158673)
 R.registerVehicle(KEY, {
     script = "Base.GridRV", length = 11, width = 5,
     extras = { "^RVArmor", "^RVRack" },
@@ -110,8 +107,6 @@ R.registerVehicle(KEY, {
                 "DaleLockerRightFront" },
 })
 
--- The sandbox setting's choices after its first, "a different one each time". The coaches come from Trevor's RV's and
--- friends, which adds them to the list itself
 local CHOICES = { "Base.86bounder", "Base.GridRV", "Base.DaleChieftainRV", "Base.TRV_TourCoach", "Base.TRV_TourCoachLodge" }
 
 R.wanted[KEY] = function()

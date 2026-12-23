@@ -23,10 +23,7 @@ function R.registerKit(key, fn)
     R.kits[key] = fn
 end
 
--- spec: script, trailer (optional), hitch = { attachment on the vehicle, attachment on the trailer },
--- length and width of the clear strip in squares for the whole rig, message (optional), fill(vehicle, trailer, player, spec)
--- in place of the career's own R.fills[key]. A career with several gives each character one of them. Another mod can add its
--- own to the list R.vehicles[key], whichever of the two mods loads first
+-- A career with several of them gives each character one. docs/MAINTAINING.md names what a spec holds
 function R.registerVehicle(key, spec)
     R.vehicles[key] = R.vehicles[key] or {}
     table.insert(R.vehicles[key], spec)
@@ -306,9 +303,8 @@ local function attachOffsetZ(scriptName, attachment)
     return nil
 end
 
--- As new, but an extra of this vehicle (its spec's extras: patterns of part ids) the game made without stays without.
--- Maskarad's Summer Car looks after the engines it knows and wants the game's own engine repair left out for them. Its
--- repair fits everything a vehicle can carry, so the extras are taken off again after it
+-- A repair fits everything a vehicle can carry, so the extras the game made it without come off again.
+-- The engines Maskarad's Summer Car looks after must not get the game's own repair
 function R.repair(v, spec)
     local without = {}
     for i = 0, v:getPartCount() - 1 do
