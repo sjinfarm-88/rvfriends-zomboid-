@@ -38,5 +38,11 @@
     "RVFGuns.G22": "Glock 22",
     "RVFGuns.Mag_G22_15": "Glock 22 Magazine",
     "RVFGuns.G21": "Glock 21",
-    "RVFGuns.Mag_G21_13": "Glock 21 Magazine"
+    "RVFGuns.Mag_G21_13": "Glock 21 Magazine",
+    "RVFGuns.PPK": "Walther PPK",
+    "RVFGuns.Mag_PPK_6": "Walther PPK Magazine",
+    "RVFGuns.MK2": "Ruger Mark II",
+    "RVFGuns.Mag_MK2_10": "Ruger Mark II Magazine",
+    "RVFGuns.P226": "SIG P226",
+    "RVFGuns.Mag_P226_15": "SIG P226 Magazine"
 }

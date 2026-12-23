@@ -34,6 +34,9 @@ Catalog.guns = {
     ["RVFGuns.G17"] = { name = "Glock 17", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
     ["RVFGuns.G22"] = { name = "Glock 22", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
     ["RVFGuns.G21"] = { name = "Glock 21", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
+    ["RVFGuns.PPK"] = { name = "Walther PPK", kind = "pistol" },
+    ["RVFGuns.MK2"] = { name = "Ruger Mark II", kind = "pistol", life = 30000 },
+    ["RVFGuns.P226"] = { name = "SIG P226", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
 }
 
 local function withKindDefaults(gun)
