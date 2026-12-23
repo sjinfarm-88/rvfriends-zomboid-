@@ -48,13 +48,18 @@ final class Heads {
     }
 
     static boolean worn(HumanVisual visual) {
-        if (visual == null) return false;
+        return wornOn(visual) != null;
+    }
+
+    /** The name of the head without its prefix, such as F_HighElf or F_HighElf_Tucked, or null. */
+    static String wornOn(HumanVisual visual) {
+        if (visual == null) return null;
         List<ItemVisual> shown = visual.getBodyVisuals();
         for (int i = 0; i < shown.size(); i++) {
             String type = shown.get(i).getItemType();
-            if (type != null && type.startsWith(ITEM_PREFIX)) return true;
+            if (type != null && type.startsWith(ITEM_PREFIX)) return type.substring(ITEM_PREFIX.length());
         }
-        return false;
+        return null;
     }
 
     static boolean isHead(String meshName) {

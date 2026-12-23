@@ -257,7 +257,7 @@ public final class GarmentLoad {
         throws ReflectiveOperationException, IOException {
         Skinned m = Skinned.of(scene);
         if (m.skipped != null) return Garments.Result.skip(m.skipped);
-        OwnFit own = OwnFit.read(file, tag.body);
+        OwnFit own = OwnFit.read(file, tag.body, tag.head);
         String missing = own == null ? null : own.apply(m.raw);
         if (missing != null) return Garments.Result.skip(missing);
         Garments.Result r = Garments.fitSkinned(body, own == null ? tag.hidden : tag.hidden | Garments.AS_MADE, m.raw, m.weights, m.bones, m.offsets, m.names, m.parents,

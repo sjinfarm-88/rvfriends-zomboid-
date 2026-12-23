@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 public final class Garments {
     public static final String TAG = "#rvf.";
+    private static final String ON_HEAD = "^";
     public static String dataDir;
     public static volatile boolean fileHookLive;
     public static volatile Boolean forced;
@@ -58,6 +59,12 @@ public final class Garments {
     public static String tag(String meshName, String body, int hidden) {
         if (!usable(meshName, body)) return meshName;
         return insert(meshName, text(body, hidden, null));
+    }
+
+    /** For a piece that has a shape of its own for the head that is worn. */
+    static String tagOnHead(String meshName, String body, int hidden, String head) {
+        if (!usable(meshName, body)) return meshName;
+        return insert(meshName, text(body, hidden, null) + ON_HEAD + head.toLowerCase(Locale.ROOT));
     }
 
     public static String tagStatic(String meshName, String body, String bone, int hidden) {
@@ -151,6 +158,8 @@ public final class Garments {
         final String bone;
         final Change change;
         final String cuts;
+        /** Our separate head, only for a piece with a shape of its own for heads. */
+        String head;
 
         Tag(String body, int hidden, String bone, Change change, String cuts) {
             this.body = body;
@@ -171,11 +180,16 @@ public final class Garments {
         if (at < 0) return null;
         int end = path.indexOf('|', at);
         String s = path.substring(at + TAG.length(), end < 0 ? path.length() : end);
-        String bone = null, cuts = Cuts.NONE;
+        String bone = null, cuts = Cuts.NONE, head = null;
         int hidden = 0, c = s.indexOf(Cuts.TAG);
         if (c >= 0) {
             cuts = s.substring(c);
             s = s.substring(0, c);
+        }
+        int w = s.indexOf(ON_HEAD);
+        if (w >= 0) {
+            head = s.substring(w + 1);
+            s = s.substring(0, w);
         }
         int b = s.indexOf('@');
         if (b >= 0) {
@@ -190,7 +204,10 @@ public final class Garments {
         Change change = null;
         for (Change known : Change.values()) if (s.endsWith(known.text)) change = known;
         if (change != null) s = s.substring(0, s.length() - change.text.length());
-        return s.isEmpty() ? null : new Tag(s, hidden, bone, change, cuts);
+        if (s.isEmpty()) return null;
+        Tag tag = new Tag(s, hidden, bone, change, cuts);
+        tag.head = head;
+        return tag;
     }
 
     /** True for clothes that are fitted to one of our bodies while they load. */

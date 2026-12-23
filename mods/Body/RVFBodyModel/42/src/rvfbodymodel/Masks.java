@@ -6,22 +6,26 @@ import java.util.Locale;
 import zombie.characters.IsoGameCharacter;
 import zombie.core.skinnedmodel.advancedanimation.AnimatedModel;
 import zombie.core.skinnedmodel.population.ClothingItem;
+import zombie.core.skinnedmodel.visual.IHumanVisual;
 
 public final class Masks {
     private static final Object NONE = new Object();
     private static final Object HELD = new Object();
     private static final Object COVERED = new Object();
     private static final ThreadLocal<ArrayDeque<Object>> items = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<IHumanVisual> wearers = new ThreadLocal<>();
 
     private Masks() {
     }
 
     public static void enter(ClothingItem item, IsoGameCharacter wearer) {
         push(item, Heads.isHead(item) && Heads.covered(wearer));
+        wearers.set(wearer instanceof IHumanVisual looks ? looks : null);
     }
 
     public static void enter(ClothingItem item, AnimatedModel preview) {
         push(item, Heads.isHead(item) && Heads.covered(preview));
+        wearers.set(preview);
     }
 
     private static void push(ClothingItem item, boolean covered) {
@@ -43,6 +47,13 @@ public final class Masks {
     public static void exit() {
         ArrayDeque<Object> stack = items.get();
         if (!stack.isEmpty()) stack.pop();
+        wearers.remove();
+    }
+
+    /** Our separate head on whoever is being dressed, or null. */
+    static String headWorn() {
+        IHumanVisual wearer = wearers.get();
+        return wearer == null ? null : Heads.wornOn(wearer.getHumanVisual());
     }
 
     static ClothingItem itemFor(String meshName) {

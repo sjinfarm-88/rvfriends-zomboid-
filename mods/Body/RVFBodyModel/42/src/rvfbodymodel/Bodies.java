@@ -239,6 +239,8 @@ public final class Bodies {
         }
         if (Masks.held()) return meshName;
         ClothingItem item = Masks.itemFor(meshName);
+        String head = item == null ? null : Masks.headWorn();
+        if (head != null && OwnFit.fitsHeads(meshName)) return Garments.tagOnHead(meshName, body, Masks.hidden(item), head);
         return Garments.tag(meshName, body, item != null ? Masks.hidden(item) : Hair.isOwn(meshName) ? Hair.HAIR | Garments.AS_MADE : Hair.isHair(meshName) ? Hair.HAIR : 0);
     }
 
