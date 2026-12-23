@@ -402,6 +402,7 @@ local function busy(player)
     local queue = ISTimedActionQueue.getTimedActionQueue(player)
     return queue ~= nil and queue.queue[1] ~= nil
 end
+Health.busy = busy
 
 function Health.nextStep(card)
     for _, need in ipairs(card and card.needs or {}) do

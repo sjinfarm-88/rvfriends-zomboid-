@@ -1,6 +1,7 @@
 require "RVFUI/Core"
 require "RVFUI/Theme"
 require "RVFUI/Mannequin"
+require "RVFUI/Sheet"
 
 local UI = RVFUI
 local Theme, Mannequin = UI.Theme, UI.Mannequin
@@ -9,86 +10,19 @@ if UI.HealthBoard then return end
 local Board = { WHAT = "health layout" }
 UI.HealthBoard = Board
 
-local ART = "media/ui/RVFUI/rvf_"
-local DESIGN_FONT = 14.25
+local Sheet = UI.Sheet
+local TEXT, DIM, OFF, PANEL, BUTTON = Sheet.TEXT, Sheet.DIM, Sheet.OFF, Sheet.PANEL, Sheet.BUTTON
+local RED, AMBER, GREEN, BLUE = Sheet.RED, Sheet.AMBER, Sheet.GREEN, Sheet.BLUE
+local px, unit, high, wide, body, head = Sheet.px, Sheet.unit, Sheet.high, Sheet.wide, Sheet.body, Sheet.head
+local put, putRight, fit, putName, nameHigh = Sheet.put, Sheet.putRight, Sheet.fit, Sheet.putName, Sheet.nameHigh
+local art, box, over, button, badge = Sheet.art, Sheet.box, Sheet.over, Sheet.button, Sheet.badge
+
 local MIN_W, MIN_H = 1100, 640
 local BACK = 0.8
-local TEXT, DIM, OFF = { r = 0.93, g = 0.92, b = 0.88 }, { r = 0.64, g = 0.64, b = 0.61 }, { r = 0.46, g = 0.46, b = 0.44 }
-local RED, AMBER, GREEN, BLUE = { r = 0.92, g = 0.36, b = 0.30 }, { r = 0.94, g = 0.69, b = 0.30 }, { r = 0.52, g = 0.76, b = 0.46 }, { r = 0.42, g = 0.65, b = 0.92 }
-local PANEL, CHOSEN = { r = 0.085, g = 0.09, b = 0.098 }, { r = 0.115, g = 0.12, b = 0.13 }
-local BUTTON, INK, LAMP = { r = 0.24, g = 0.17, b = 0.08 }, { r = 0.06, g = 0.05, b = 0.05 }, { r = 0.95, g = 0.82, b = 0.62 }
+local CHOSEN = { r = 0.115, g = 0.12, b = 0.13 }
 local MEDICAL = { r = 0.93, g = 0.57, b = 0.71 }
 local COLOUR = { red = RED, yellow = AMBER, green = GREEN }
-Board.colours = { red = RED, amber = AMBER, good = GREEN, text = TEXT, dim = DIM }
 local HOLD = { red = 0.9, yellow = 0.8, green = 0.7 }
-
-local function unit() return math.max(getCore():getScreenHeight() / 1080, Theme.fontHeight(UIFont.Small) / DESIGN_FONT) end
-local function px(n) return math.floor(n * unit() + 0.5) end
-Board.px = px
-local function high(font) return Theme.fontHeight(font) end
-
--- The text sizes the page was drawn with, at 1080p. The game's own text can be a good deal smaller on a big screen.
-local SIZES, LADDER = { body = 14.25, head = 21.75, name = 24.75 }, { "Small", "Medium", "Large" }
-local NEAR = 0.88
-local function sized(role)
-    for _, name in ipairs(LADDER) do if high(UIFont[name]) >= SIZES[role] * unit() * NEAR then return UIFont[name] end end
-    return UIFont.Large
-end
-local function body() return sized("body") end
-local function head() return sized("head") end
-
--- Wound names are larger than any text the game has at that size, so they are drawn enlarged
-local function nameZoom() return math.max(1, SIZES.name * unit() / high(UIFont.Large)) end
-local function nameHigh() return math.floor(high(UIFont.Large) * nameZoom() + 0.5) end
-local function putName(ui, value, x, y, c, w)
-    local zoom = nameZoom()
-    ui:drawTextZoomed(Theme.fit(value, w / zoom, UIFont.Large), x, y, zoom, c.r, c.g, c.b, 1, UIFont.Large)
-end
-local function wide(font, value) return Theme.textWidth(value, font) end
-local function put(ui, value, x, y, c, font, a) Theme.text(ui, value, x, y, c, a, font or body()) end
-local function putRight(ui, value, x, y, c, font) Theme.textRight(ui, value, x, y, c, 1, font or body()) end
-local function fit(value, w, font) return Theme.fit(value, w, font or body()) end
-
-local function art(ui, name, x, y, w, h, a, c)
-    local tex = Theme.texture(ART .. name .. ".png")
-    if tex then ui:drawTextureScaled(tex, x, y, w, h, a, c.r, c.g, c.b) end
-end
-
-local function box(ui, x, y, w, h, c)
-    Theme.panel(ui, Theme.tex.inner, x, y, w, h, 0.92, c or PANEL)
-    ui:drawRect(x + px(6), y, w - px(12), 1, 0.16, 1, 1, 1)
-end
-
-function Board.bar(ui, x, y, w, h, share, c)
-    ui:drawRect(x, y, w, h, 0.14, 1, 1, 1)
-    local filled = math.floor(w * math.max(0, math.min(1, share)))
-    if filled > 0 then ui:drawRect(x, y, filled, h, 1, c.r, c.g, c.b) end
-end
-
-local function over(ui, x, y, w, h)
-    local mx, my = ui:getMouseX(), ui:getMouseY()
-    return mx >= x and mx < x + w and my >= y and my < y + h
-end
-
-local function button(ui, label, x, y, w, kind, data)
-    local font = head()
-    local h = high(font) + px(6)
-    w = w or wide(font, label) + px(20)
-    local hot = over(ui, x, y, w, h)
-    ui:drawRect(x, y, w, h, hot and 1 or 0.9, BUTTON.r, BUTTON.g, BUTTON.b)
-    ui:drawRectBorder(x, y, w, h, hot and 1 or 0.7, AMBER.r, AMBER.g, AMBER.b)
-    put(ui, label, x + (w - wide(font, label)) / 2, y + px(3), hot and TEXT or AMBER, font)
-    ui:hit(kind, x, y, w, h, data)
-    return w, h
-end
-
-local function badge(ui, x, y, number, c)
-    local r = px(12)
-    art(ui, "disc", x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4, 1, INK)
-    art(ui, "disc", x - r, y - r, r * 2, r * 2, 1, c)
-    local font = head()
-    put(ui, number, x - wide(font, tostring(number)) / 2, y - high(font) / 2, INK, font)
-end
 
 function Board.fits(ui) return ui.width >= MIN_W * unit() and ui.height >= MIN_H * unit() end
 
@@ -147,22 +81,13 @@ function Board.vitals(data)
 end
 
 local function drawVitals(ui, y)
-    local small, medium = high(body()), head()
-    local list = Board.vitals(ui.data)
-    local step = ui.width / #list
-    for i, v in ipairs(list) do
-        local x, w = math.floor((i - 1) * step), math.floor(step - px(18))
-        put(ui, v[1], x, y, DIM)
-        put(ui, v[2], x, y + small, v[6] and v[5] or TEXT, medium)
-        put(ui, v[3], x + wide(medium, v[2]) + px(8), y + small + high(medium) - small - px(2), v[5])
-        Board.bar(ui, x, y + small + high(medium) + px(3), w, px(3), v[4], v[5])
-    end
+    local page = ui.pageId ~= "wounds" and ui.pagePanels[ui.pageId]
+    local strip = page and page.page and page.page.strip
+    Sheet.vitals(ui, strip and page.data and strip(page.data) or Board.vitals(ui.data), y)
 end
 
 local function drawBody(ui, x, y, w, h)
-    local glow = math.floor(h * 1.1)
-    art(ui, "glow", x + (w - glow) / 2, y + (h - glow) / 2, glow, glow, 0.28, LAMP)
-    local f = Mannequin.place(ui.female, x, y, w, h)
+    local f = Sheet.stand(ui, x, y, w, h)
     ui.mannequin = f
     local looks = {}
     for _, card in ipairs(ui.data.cards) do
@@ -251,13 +176,7 @@ end
 
 local function joinToBody(ui, card, x, y)
     local bx, by = Mannequin.centre(ui.mannequin, card.index)
-    local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
-    local bend, c = left + x - px(36), COLOUR[card.triage]
-    -- drawLine2 takes places on the screen, unlike the other draw calls
-    for d = 0, 1 do
-        ui:drawLine2(left + bx, top + by + d, bend, top + y + d, 0.8, c.r, c.g, c.b)
-        ui:drawLine2(bend, top + y + d, left + x, top + y + d, 0.8, c.r, c.g, c.b)
-    end
+    Sheet.join(ui, bx, by, x, y, COLOUR[card.triage])
 end
 
 local CARD_GAP = 9

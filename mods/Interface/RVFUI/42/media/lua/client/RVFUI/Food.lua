@@ -22,6 +22,7 @@ local WEIGHTS = {
 }
 local WEIGHT_MIN, WEIGHT_MAX = 40, 115
 local STILL = 0.005
+Food.WEIGHTS, Food.STILL = WEIGHTS, STILL
 
 function Food.weightClass(weight)
     for _, class in ipairs(WEIGHTS) do
@@ -95,11 +96,16 @@ end
 
 local function richColour(v) return v > VERY_RICH and C.warn or v > RICH and C.amber or C.good end
 
+function Food.strengthRate(protein)
+    return protein > 50 and protein < 300 and 1.5 or protein < -300 and 0.7 or 1
+end
+
 local function proteinText(v)
     if v > 50 and v < 300 then return "Strength XP is 1.5 times as fast now", C.good end
     if v < -300 then return "Too little: Strength XP is down to 0.7 times", C.warn end
     return "Between 50 and 300 Strength XP is 1.5 times as fast", C.dim
 end
+Food.proteinText = proteinText
 
 function Food.stores(d)
     local rich = Food.richness(d)
@@ -120,7 +126,20 @@ function Food.badge(player)
     return (weight <= 65 or weight >= 100) and "bad" or nil
 end
 
-UI.PartPage.register({ id = "food", title = "Food", badge = Food.badge, read = Food.read, lines = Food.lines, stores = Food.stores,
+local function readPage(player)
+    local d = Food.read(player)
+    local stats, moodles = player:getStats(), player:getMoodles()
+    d.hunger, d.thirst = stats:get(CharacterStat.HUNGER), stats:get(CharacterStat.THIRST)
+    d.hungry, d.thirsty = moodles:getMoodleLevel(MoodleType.HUNGRY), moodles:getMoodleLevel(MoodleType.THIRST)
+    d.eaten = moodles:getMoodleLevel(MoodleType.FOOD_EATEN)
+    d.larder = UI.guard("what you can eat", UI.Larder.read, player) or { foods = {}, drinks = {} }
+    return d
+end
+
+UI.PartPage.register({ id = "food", title = "Food", badge = Food.badge, read = readPage, lines = Food.lines, stores = Food.stores,
+    strip = function(d) return UI.FoodBoard.strip(d) end,
+    board = function(ui, d) UI.FoodBoard.draw(ui, d) end,
+    act = function(ui, data) UI.FoodBoard.act(ui, data) end,
     hint = "The white mark is where you are now" }, 22)
 
 return Food

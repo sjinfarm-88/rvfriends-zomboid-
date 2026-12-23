@@ -9,7 +9,7 @@ require "RVFUI/Health"
 require "RVFUI/ScreenLayout"
 
 local UI = RVFUI
-local Theme, Float, HUD, Health, Board, Mannequin = UI.Theme, UI.Float, UI.HUD, UI.Health, UI.HealthBoard, UI.Mannequin
+local Theme, Float, HUD, Health, Sheet, Mannequin = UI.Theme, UI.Float, UI.HUD, UI.Health, UI.Sheet, UI.Mannequin
 if UI.Vitals then return end
 
 local Vitals = { replaced = {} }
@@ -34,7 +34,7 @@ local RINGS = "media/ui/RVFUI/rvf_ring_%02d.png"
 local ICONS = { BLEEDING = "media/ui/RVFUI/rvf_blood.png" }
 local DARK = { r = 0.03, g = 0.035, b = 0.04 }
 local SKIN = { r = 0.82, g = 0.84, b = 0.88 }
-local C = Board.colours
+local C = { red = Sheet.RED, amber = Sheet.AMBER, good = Sheet.GREEN, text = Sheet.TEXT, dim = Sheet.DIM }
 
 local STAT_OF = { THIRST = "THIRST", HUNGRY = "HUNGER", TIRED = "FATIGUE", ENDURANCE = "ENDURANCE", PAIN = "PAIN", PANIC = "PANIC", STRESS = "STRESS",
     UNHAPPY = "UNHAPPINESS", BORED = "BOREDOM", DRUNK = "INTOXICATION", WET = "WETNESS", UNCOMFORTABLE = "DISCOMFORT", ANGRY = "ANGER" }
@@ -60,7 +60,7 @@ local function save() Float.writeLines(FILE, Vitals.encode(Vitals.settings)) end
 
 function Vitals.active() return Vitals.panel ~= nil and Vitals.settings.on and not UI.stopped[WHAT] end
 
-local function px(n) return math.floor(Board.px(n) * Float.sizeScale(Vitals.settings) + 0.5) end
+local function px(n) return math.floor(Sheet.px(n) * Float.sizeScale(Vitals.settings) + 0.5) end
 
 function Vitals.share(player, card)
     local id = STAT_OF[card.name]
@@ -143,8 +143,8 @@ function Panel:place()
     self:setWidth(w)
     self:setHeight(h)
     local s = Vitals.settings
-    local foot = s.y >= 0 and s.y or getCore():getScreenHeight() - Board.px(MARGIN)
-    local x, y = Float.clampToScreen(self, s.x >= 0 and s.x or Board.px(MARGIN), foot - h)
+    local foot = s.y >= 0 and s.y or getCore():getScreenHeight() - Sheet.px(MARGIN)
+    local x, y = Float.clampToScreen(self, s.x >= 0 and s.x or Sheet.px(MARGIN), foot - h)
     self:setX(x)
     self:setY(y)
 end

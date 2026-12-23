@@ -1,3 +1,10 @@
+2026.12.23.35  RVF UI 1.14.0: Food and Protection in the new look, with buttons to eat, drink and wear
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Food: what is good to eat now from your bags and from what is near, what spoils soonest first, with buttons to eat or drink all or half. Cans say whether you can open them. Your energy, what you ate and your weight are on the same page
+  - Health, Protection: where you are weakest, and for each gap the best thing you have for it or that lies near, with a button to wear it. The body shows it in colour. Point at a part to see what covers it
+  - "Plain layout" at the top right brings the old pages back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.34  RVF UI 1.13.0: a new Wounds page, and your body and needs in one place on the screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Health, Wounds: a real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do them one after another. Things can be dragged onto the body, and a broken bone shows the bone. "Plain layout" at the top right brings the old page back
