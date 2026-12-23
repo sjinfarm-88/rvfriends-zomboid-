@@ -1,4 +1,4 @@
-2026.12.23.43  RVF Creator 3.0.0: the full creator on one screen
+2026.12.23.46  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -11,7 +11,15 @@
   - Every outfit tile shows your own character in that outfit, head to toe, and a click gives you exactly the version on the tile
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
   - Our own hairstyles come first in the hair list on our own bodies, in the creator and at the mirror. Needs RVF Body Model 0.9.0 or later
-  - Painted faces have the same skin colour as the neck and ears of our own bodies, and take the elven skin tones once the bodies have them
+  - Painted faces have the same skin colour as the neck and ears of our own bodies, and come in each of the eleven elven skin tones
+
+2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
+  - The body stands naturally, arms at its sides, and the lines from a wound to its card are solid and go around other wounds
+  - In a small window the texts on Wounds and Protection are no longer cut off, and no empty gray box is left where the XP feed goes
+  - The small block on the screen shows a plain figure without a face, with a line between the parts and stronger colors
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.42  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
