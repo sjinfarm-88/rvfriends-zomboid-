@@ -1,0 +1,259 @@
+using System.Windows;
+using System.Windows.Forms;
+using RVFriends.Work;
+
+namespace RVFriends;
+
+// What happens between opening the app and standing in the game. Each step ends by showing one screen.
+sealed class Flow
+{
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180;
+
+    readonly Shell shell;
+    readonly Screens screens;
+    NotifyIcon notice;
+
+    public SetupRun Run { get; private set; } = new();
+    public bool IsWorking { get; private set; }
+    public DateTime CheckedAt { get; private set; }
+    public bool IsHost => Demo.On ? Demo.IsHost : Places.IsHostPc;
+
+    public Flow(Shell shell)
+    {
+        this.shell = shell;
+        screens = new Screens(this, shell);
+    }
+
+    public async void Do(Func<Task> work)
+    {
+        if (Demo.On || IsWorking) return;
+        IsWorking = true;
+        try { await work(); }
+        catch (Exception e)
+        {
+            Files.Log("ERROR " + e);
+            Run.Say("App error: " + e.Message);
+            screens.Problem("Something went wrong in the app", e.Message, Check);
+        }
+        finally
+        {
+            IsWorking = false;
+            if (!shell.IsVisible && shell.IsLoaded) TellItIsDone();
+        }
+    }
+
+    public void Check() => Do(CheckNow);
+    public void Repair() => Do(() => SetUp(false));
+    public void Undo() => Do(() => SetUp(true));
+    public void Install(bool approveMods) => Do(async () =>
+    {
+        Files.TryWrite(Places.InBase("approve-java.txt"), approveMods ? "yes" : "no");
+        await FetchAndSetUp(false);
+    });
+    public void FetchAgain() => Do(() => FetchAndSetUp(false));
+    public void Play(bool join) => Do(() => PlayNow(join));
+
+    async Task CheckNow()
+    {
+        await WaitForEarlierRun();
+        screens.Checking();
+        if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
+
+        var newest = await NewestVersion(VersionSeconds);
+        var (here, setUp) = (Versions.Local, Versions.SetUp);
+        if (newest == null) { screens.Offline(setUp != ""); return; }
+        CheckedAt = DateTime.Now;
+        Files.Log($"check: GitHub has version {newest}; on this PC: downloaded {Or(here)}, set up {Or(setUp)}");
+        if (setUp == "") screens.Welcome();
+        else if (!File.Exists(Places.Installer) || Versions.IsNewer(newest, here)) await Update(newest);
+        else await SetUp(false);
+    }
+
+    static string Or(string version) => version == "" ? "none" : version;
+
+    static async Task<string> NewestVersion(int seconds)
+    {
+        try
+        {
+            var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
+            if (Versions.IsValid(version)) return version;
+            Files.Log("check: GitHub gave something that is no version");
+        }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no version came from GitHub: " + (e.InnerException ?? e).Message); }
+        return null;
+    }
+
+    async Task Update(string newest)
+    {
+        var news = new List<Change>();
+        try { news = Versions.ReadChanges(await Web.Text(Places.RawUrl + "/CHANGES.txt", VersionSeconds), Versions.Local); }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no change notes came: " + e.Message); }
+        await FetchAndSetUp(false, () => screens.Updating(newest, news));
+    }
+
+    async Task WaitForEarlierRun()
+    {
+        if (!SetupRun.EarlierRunStillWorks()) return;
+        screens.FinishingUp();
+        while (SetupRun.EarlierRunStillWorks()) await Task.Delay(1000);
+    }
+
+    void NewRun()
+    {
+        Run = new SetupRun();
+        Run.Changed += () => shell.Refresh(Run.Percent);
+    }
+
+    async Task FetchAndSetUp(bool undo, Action show = null)
+    {
+        NewRun();
+        (show ?? screens.Working)();
+        Run.Enter("get");
+        try { await SetupDownload.Fetch(); }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Run.Say("Download problem: " + e);
+            Files.Log("update: the download failed: " + e.Message);
+            screens.Problem("Couldn't get the update", "Check your internet connection and try again. " + e.Message, FetchAgain);
+            return;
+        }
+        Run.Say("Downloaded version " + Versions.Local);
+        shell.ShowVersion();
+        await RunSetup(undo, null);
+    }
+
+    async Task SetUp(bool undo)
+    {
+        await WaitForEarlierRun();
+        if (!File.Exists(Places.Installer)) { await FetchAndSetUp(undo); return; }
+        NewRun();
+        Run.Steps.RemoveAt(0);
+        await RunSetup(undo, undo ? screens.Undoing : screens.Working);
+    }
+
+    async Task RunSetup(bool undo, Action show)
+    {
+        show?.Invoke();
+        var end = await Run.Run(undo);
+        if (undo) { ShowEndOfUndo(end); return; }
+        switch (end)
+        {
+            case SetupEnd.Done:
+                Files.TryWrite(Places.InBase("installed.txt"), Versions.Local);
+                CheckedAt = DateTime.Now;
+                screens.Ready();
+                break;
+            case SetupEnd.NotFinished when Run.Need == "steam": screens.SteamNotReady(); break;
+            case SetupEnd.NotFinished: screens.StillDownloading(); break;
+            case SetupEnd.NoGameFolder: screens.NoGame(); break;
+            case SetupEnd.GameIsOpen:
+                screens.GameIsOpen();
+                CarryOnWhenGameCloses(false);
+                break;
+            default: screens.Problem("Something went wrong", Run.Failure, Run.Need == "redownload" ? FetchAgain : Repair); break;
+        }
+    }
+
+    void ShowEndOfUndo(SetupEnd end)
+    {
+        if (end == SetupEnd.Done)
+        {
+            Files.TryDelete(Places.InBase("installed.txt"));
+            if (!AutoTest.On) Shortcuts.RemoveStartup();
+            screens.UndoDone();
+        }
+        else if (end == SetupEnd.GameIsOpen) { screens.GameIsOpen(); CarryOnWhenGameCloses(true); }
+        else screens.Problem("Undo didn't finish", Run.Failure, Undo);
+    }
+
+    async void CarryOnWhenGameCloses(bool undo)
+    {
+        var waitingFor = Run;
+        while (Steam.IsGameRunning) await Task.Delay(2000);
+        if (Run == waitingFor && !IsWorking) Do(() => SetUp(undo));
+    }
+
+    async Task PlayNow(bool join)
+    {
+        if (IsHost) { OldApp.Open(shell); return; }
+        if (Steam.IsGameRunning) { screens.GameRunsAlready(); return; }
+        screens.Starting(join, StartStage.Checking, 0);
+        var newest = await NewestVersion(VersionSecondsBeforePlay);
+        if (newest != null && Versions.IsNewer(newest, Versions.Local))
+        {
+            await Update(newest);
+            if (!screens.IsReady) return;
+        }
+        var address = join && Settings.JoinsByItself ? Invite.Address(Settings.InviteCode) : null;
+        var log = new GameLog();
+        Files.Log("play: Steam is asked to start the game" + (address == null ? "" : " and to join the server"));
+        try { Steam.StartGame(address); }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            Files.Log("play: Windows couldn't hand that to Steam: " + e.Message);
+            screens.Problem("Couldn't ask Steam to start the game", "Start Project Zomboid from Steam instead.", () => Play(join));
+            return;
+        }
+        Settings.PlayedVersion = Versions.Local;
+        Follow(log, join);
+    }
+
+    async void Follow(GameLog log, bool join)
+    {
+        var began = Stopwatch.StartNew();
+        screens.Starting(join, StartStage.Opening, 0);
+        while (!Steam.IsGameRunning)
+        {
+            if (began.Elapsed.TotalSeconds > GameOpensWithinSeconds) { screens.GameDidNotOpen(join); return; }
+            await Task.Delay(1000);
+        }
+        while (Steam.IsGameRunning)
+        {
+            await Task.Run(log.Read);
+            var stage = log.InTheWorld ? StartStage.InTheWorld : log.ModsLoaded >= screens.ModCount ? StartStage.Joining : StartStage.LoadingMods;
+            screens.FollowStart(stage, log.ModsLoaded);
+            await Task.Delay(1500);
+        }
+        if (!IsWorking && screens.IsStarting) screens.Ready();
+    }
+
+    public void WorkOnUnseen()
+    {
+        ShowNotice("Still working", "The setup carries on. We'll tell you when it's done.");
+        Files.Log("window closed while the setup works: it carries on unseen");
+    }
+
+    async void TellItIsDone()
+    {
+        ShowNotice(screens.IsReady ? "Ready to play" : "The setup needs you", screens.IsReady ? "Trevor's server is set up on this PC. Click to open RV Friends." : "Click to see what it is waiting for.");
+        await Task.Delay(TimeSpan.FromMinutes(15));
+        if (!shell.IsVisible && !IsWorking) shell.CloseForGood();
+    }
+
+    void ShowNotice(string title, string text)
+    {
+        if (notice == null)
+        {
+            notice = Notices.New();
+            void Open() { shell.ShowInFront(); notice.Visible = false; }
+            notice.BalloonTipClicked += (_, _) => Open();
+            notice.Click += (_, _) => Open();
+            shell.Closed += (_, _) => notice.Dispose();
+        }
+        notice.Visible = true;
+        notice.Text = "RV Friends: " + title;
+        notice.ShowBalloonTip(15000, title, text, ToolTipIcon.None);
+    }
+
+    public void AskToUndo() => screens.AskToUndo();
+    public void ShowDemo(string name) => screens.ShowDemo(name);
+
+    public async Task RunForTest(string what)
+    {
+        Settings.GameFolder = what == "bare" || what == "download" ? "" : AutoTest.GameFolder;
+        IsWorking = true;
+        if (what == "download") await FetchAndSetUp(false);
+        else await SetUp(what == "undo");
+        IsWorking = false;
+    }
+}
