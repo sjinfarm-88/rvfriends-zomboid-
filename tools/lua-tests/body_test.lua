@@ -937,7 +937,10 @@ check(table.concat(masks, ",") == "12,13,14,3,5" and not mailXml:find("m_MasksFo
     "mail hides chest, waist, belt and arms beneath it, keeps the body's mask layout, and has its skirtless mesh for under jackets")
 for _, name in ipairs({ "RVFBody_ElvenCloak", "RVFBody_ElvenCloakHoodDark", "RVFBody_ElvenRobe", "RVFBody_ElvenRobeWood", "RVFBody_ElvenCuirassDark" }) do
     local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a")
-    check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true) and not x:find("<m_Masks>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
+    local own = {}
+    for m in x:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(own, m) end
+    check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
+    check(table.concat(own, ",") == (name:find("ElvenRobe") and "11" or ""), name .. " takes only what it covers off the clothes beneath: the robe the skirt sheets, the others nothing")
 end
 
 local order = { "SHIRT", "PANTS", "SWEATER", "PANTS_EXTRA", "JACKET", "CUIRASS", "ZED_DMG" }
@@ -960,8 +963,8 @@ BodyLocations = { getGroup = function() return fakeGroup end }
 function require(name) if name ~= "NPCs/BodyLocations" then return savedRequire(name) end end
 dofile(ROOT .. "/media/lua/shared/NPCs/RVFBody_BodyLocations.lua")
 ItemBodyLocation, require = savedLocations, savedRequire
-check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood rvfbody:robe",
-    "mail is layered over shirts, trousers and sweaters and under jackets; cloak, raised hood and robe go on top (" .. table.concat(order, " ") .. ")")
+check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:robe rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood",
+    "robe and mail are layered over shirts, trousers and sweaters and under jackets; cloak and raised hood go on top (" .. table.concat(order, " ") .. ")")
 check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
     "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
