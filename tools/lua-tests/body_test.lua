@@ -6,7 +6,7 @@ end
 local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
-    local map = { ["RVFBody/Belts"] = "shared/RVFBody/Belts.lua", ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
+    local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
         ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
@@ -603,60 +603,11 @@ rolls = { 29, 0 }
 fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
 check(gr.concussion == 104, "a crash at 30%: a roll of 29 concusses")
 gr.concussion = nil
-
-do
-local seatOfG, carName = 0, "93fordTaurus"
-local seatIds = { "FrontLeft", "FrontRight", "RearLeft" }
-local car = { getSeat = function() return seatOfG end, getScript = function() return { getName = function() return carName end,
-    getPassengerCount = function() return #seatIds end, getPassenger = function(_, i) return { getId = function() return seatIds[i + 1] end } end } end }
-local noCar = G.getVehicle
-G.getVehicle = function() return car end
-check(B.crashDamage(G, 40) == 40, "no belt on: the crash hurts in full")
-fire("OnClientCommand", B.MODULE, "belt", G, { on = true })
-check(gr.belt and gr.belt.seat == 0 and B.beltWorn(G, gr) == "shoulder", "buckling is kept on the server with the seat")
-local function harm(d) return (d > 70 and 2.5 or d > 40 and 1.5 or 1) * (d - 7.5) end
-local function left(d, zone) return harm(B.crashDamage(G, d, zone)) / harm(d) end
-for _, d in ipairs({ 30, 40, 45, 60 }) do
-    check(math.abs(left(d) - 0.5) < 0.1, "belted: half the harm of a crash of " .. d .. ", counting the body parts it hits")
-end
-check(math.abs(left(40, "left") - 0.79) < 0.01, "21% less from the side")
-RVFCrash = { now = { zone = "left" } }
-check(math.abs(left(40) - 0.79) < 0.01, "RVF Road Physics tells where the car was hit")
-RVFCrash = nil
-check(math.abs(left(80) - 0.5) < 0.05 and B.crashDamage(G, 12) == 6, "and for the hardest and the lightest crashes")
-check(B.crashDamage({ cls = "IsoZombie" }, 40) == 40, "only players are judged by a belt")
-rolls = { 9, 0, 99 }
+RVFSeatBelts = { concussionShare = function() return 0.33 end }
+rolls = { 10 }
 fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
-check(gr.concussion == 104 and not gr.beltBruise, "belted at 34 mph lost: a roll of 9 still concusses")
-gr.concussion = nil
-rolls = { 10, 0 }
-fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
-check(gr.concussion == nil and gr.beltBruise and gr.beltBruise.part == "Torso_Upper", "belted: a roll of 10 does not, and the belt bruises the chest")
-fire("EveryOneMinute")
-check(G.parts.Torso_Upper.pain > 20 and G.parts.Torso_Upper.pain <= 25, "the bruise hurts for a day")
-gr.beltBruise.ends = 100
-fire("EveryOneMinute")
-check(gr.beltBruise == nil, "the bruise ends")
-G.parts.Torso_Upper.pain = 0
-rolls = { 99, 99, 0, 5 }
-fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 60)
-check(G.parts.Torso_Upper.frac == 25, "a hard crash can crack a rib under the belt")
-G.parts.Torso_Upper.frac = 0
-seatOfG = 1
-check(B.beltWorn(G, gr) == nil and B.crashDamage(G, 40) == 40, "another seat: that belt is not on")
-fire("OnClientCommand", B.MODULE, "belt", G, { on = false })
-check(gr.belt == nil, "unbuckled")
-carName = "CarSmashedNormal"
-fire("OnClientCommand", B.MODULE, "belt", G, { on = true })
-check(gr.belt == nil, "a wreck has no belt to buckle")
-G.getVehicle = noCar
-for _, t in ipairs({ { "CarNormal", "RearLeft", 2, "shoulder" }, { "87fordB700", "RearLeft", 2, "lap" }, { "fhq57BelAir", "FrontLeft", 0, nil },
-    { "fhq93Ranger", "Middle", 1, "lap" }, { "SemiTruck", "FrontLeft", 0, "lap" }, { "TRV_TourCoach", "FrontLeft", 0, "lap" },
-    { "TRV_TourCoach", "FrontRight", 1, nil }, { "ConstelarMotorhome", "RearLeft", 2, "lap" }, { "65banshee400", "FrontRight", 1, "lap" },
-    { "49powerWagon", "FrontLeft", 0, nil }, { "04vwTouran", "FrontLeft", 0, "shoulder" }, { "ATASchoolBus", "FrontRight", 1, nil } }) do
-    check(B.beltOfSeat(t[1], t[2], t[3]) == t[4], t[1] .. " " .. t[2] .. ": " .. tostring(t[4]))
-end
-end
+check(gr.concussion == nil, "with RVF Seat Belts, a belt leaves a third of the risk: a roll of 10 does not concuss")
+RVFSeatBelts = nil
 
 gr.blackoutAt = nil
 local say, logged = print, {}

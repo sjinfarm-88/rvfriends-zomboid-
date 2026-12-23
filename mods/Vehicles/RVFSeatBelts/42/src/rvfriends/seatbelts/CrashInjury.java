@@ -1,16 +1,16 @@
-package rvfriends.body;
+package rvfriends.seatbelts;
 
 import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
 import zombie.characters.IsoGameCharacter;
 
 public class CrashInjury {
-    /** What is left of a crash for this person, by RVFBody.crashDamage in RVFBody_Server.lua; the full amount if that fails. */
+    /** What is left of a crash for this person, by RVFSeatBelts.crashDamage in RVFSeatBelts_Server.lua; the full amount if that fails. */
     public static float afterBelt(IsoGameCharacter person, float damage) {
-        if (!(LuaManager.env.rawget("RVFBody") instanceof KahluaTable body)) {
+        if (!(LuaManager.env.rawget("RVFSeatBelts") instanceof KahluaTable belts)) {
             return damage;
         }
-        Object rule = body.rawget("crashDamage");
+        Object rule = belts.rawget("crashDamage");
         if (rule == null) {
             return damage;
         }

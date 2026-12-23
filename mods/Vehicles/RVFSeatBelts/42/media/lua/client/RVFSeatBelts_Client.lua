@@ -1,16 +1,14 @@
-require "RVFBody/Belts"
-require "RVFBody_Client"
+require "RVFSeatBelts/Belts"
 require "TimedActions/ISBaseTimedAction"
 
-local B = RVFBody
-local C = B.Client
+local B = RVFSeatBelts
 local T = { options = { key = Keyboard.KEY_B } }
-C.Belt = T
+B.Client = T
 
 local BUCKLE_MS = 1100
 local PROMPT_MS = 6000
 local HOLD_MS = 400
-local RESEND_MS = 2000
+local RESEND_MS, JOIN_MS = 2000, 10000
 local UNBUCKLE_TICKS, PANIC_TICKS = 25, 12
 
 local function seated()
@@ -22,10 +20,11 @@ local function seated()
 end
 
 function T.worn(p)
-    return B.beltWorn(p, C.get(p)) ~= nil
+    return B.worn(p) ~= nil
 end
 
 local function send(p, on)
+    T.sentAt = getTimestampMs()
     sendClientCommand(p, B.MODULE, "belt", { on = on })
 end
 
@@ -36,7 +35,7 @@ end
 
 function T.unbuckle(p)
     if not T.worn(p) then return end
-    getSoundManager():playUISound("RVFBodyBeltOpen")
+    getSoundManager():playUISound("RVFSeatBeltsOpen")
     send(p, false)
 end
 
@@ -44,7 +43,7 @@ function T.toggle(p)
     local _, v, seat, kind = seated()
     if not v then return end
     if not kind then
-        HaloTextHelper.addBadText(p, getText("UI_rvfbody_beltNone"))
+        HaloTextHelper.addBadText(p, getText("UI_RVFSeatBelts_none"))
     elseif T.worn(p) then
         T.unbuckle(p)
     elseif not T.buckling then
@@ -52,36 +51,35 @@ function T.toggle(p)
     end
 end
 
+-- A belt noted for another seat, or for someone on foot, is taken off; after joining, the vehicle may load late.
+local function clearStale(p, seat, now)
+    local rec = p and B.records[B.user(p)]
+    if not rec or not rec.seat or rec.seat == seat or now - (T.sentAt or 0) <= RESEND_MS then return end
+    if seat or now - (T.joinedAt or 0) > JOIN_MS then send(p, false) end
+end
+
 local function watch()
     local p, v, seat, kind = seated()
+    local now = getTimestampMs()
+    clearStale(p, seat, now)
     if not v then
-        if T.vehicle then
-            stopChime()
-            T.vehicle, T.buckling, T.promptUntil, T.engine = nil, nil, nil, nil
-            local rec = p and C.get(p)
-            if rec and rec.belt then send(p, false) end
-        end
+        if T.vehicle then stopChime() end
+        T.vehicle, T.buckling, T.promptUntil, T.engine = nil, nil, nil, nil
         return
     end
-    local now = getTimestampMs()
     if v ~= T.vehicle or seat ~= T.seat then
         T.vehicle, T.seat, T.buckling, T.engine = v, seat, nil, nil
         T.promptUntil = now + PROMPT_MS
     end
-    local rec = C.get(p)
-    if rec and rec.belt and rec.belt.seat ~= seat and now - (T.sentAt or 0) > RESEND_MS then
-        T.sentAt = now
-        send(p, false)
-    end
     local worn = T.worn(p)
     if T.buckling and now - T.buckling.at >= BUCKLE_MS then
         T.buckling = nil
-        getSoundManager():playUISound("RVFBodyBeltClick")
+        getSoundManager():playUISound("RVFSeatBeltsClick")
         send(p, true)
     end
     local running = v:isEngineRunning()
     if seat == 0 and kind and running and not T.engine and not worn then
-        T.chime = getSoundManager():playUISound("RVFBodyBeltChime")
+        T.chime = getSoundManager():playUISound("RVFSeatBeltsChime")
     elseif T.chime and (worn or not running) then
         stopChime()
     end
@@ -89,14 +87,14 @@ local function watch()
     if kind and not worn and (T.buckling or now < T.promptUntil) then T.showPrompt() end
 end
 
-RVFBodyBeltPrompt = ISUIElement:derive("RVFBodyBeltPrompt")
+RVFSeatBeltsPrompt = ISUIElement:derive("RVFSeatBeltsPrompt")
 
 function T.promptWanted()
     local p, v, _, kind = seated()
     return v and kind and not T.worn(p) and (T.buckling or getTimestampMs() < (T.promptUntil or 0))
 end
 
-function RVFBodyBeltPrompt:render()
+function RVFSeatBeltsPrompt:render()
     if not T.promptWanted() then
         self:removeFromUIManager()
         T.prompt = nil
@@ -104,7 +102,7 @@ function RVFBodyBeltPrompt:render()
     end
     local tm, font = getTextManager(), UIFont.Medium
     local key = getKeyName(T.options.key)
-    local text = getText(T.buckling and "UI_rvfbody_beltBuckling" or "UI_rvfbody_beltPrompt")
+    local text = getText(T.buckling and "UI_RVFSeatBelts_buckling" or "UI_RVFSeatBelts_prompt")
     local keyW, h = tm:MeasureStringX(font, key) + 14, tm:getFontHeight(font) + 14
     local w = keyW + tm:MeasureStringX(font, text) + 34
     self:setX((getCore():getScreenWidth() - w) / 2)
@@ -122,19 +120,19 @@ end
 
 function T.showPrompt()
     if T.prompt then return end
-    T.prompt = RVFBodyBeltPrompt:new(0, 0, 10, 10)
+    T.prompt = RVFSeatBeltsPrompt:new(0, 0, 10, 10)
     T.prompt:initialise()
     T.prompt:addToUIManager()
     if T.prompt.javaObject then T.prompt.javaObject:setConsumeMouseEvents(false) end
 end
 
-RVFBodyUnbuckle = ISBaseTimedAction:derive("RVFBodyUnbuckle")
-function RVFBodyUnbuckle:isValid() return self.character:getVehicle() ~= nil end
-function RVFBodyUnbuckle:perform()
+RVFSeatBeltsUnbuckle = ISBaseTimedAction:derive("RVFSeatBeltsUnbuckle")
+function RVFSeatBeltsUnbuckle:isValid() return self.character:getVehicle() ~= nil end
+function RVFSeatBeltsUnbuckle:perform()
     T.unbuckle(self.character)
     ISBaseTimedAction.perform(self)
 end
-function RVFBodyUnbuckle:new(character)
+function RVFSeatBeltsUnbuckle:new(character)
     local o = ISBaseTimedAction.new(self, character)
     o.stopOnWalk, o.stopOnRun, o.stopOnAim = false, false, false
     o.maxTime = UNBUCKLE_TICKS + PANIC_TICKS * character:getMoodles():getMoodleLevel(MoodleType.PANIC)
@@ -145,7 +143,7 @@ local function unbuckleFirst(p, needsStop)
     local v = p and p:getVehicle()
     if not v or p:isBlockMovement() or not T.worn(p) then return end
     if needsStop and not v:isDriver(p) and not v:isStopped() then return end
-    ISTimedActionQueue.add(RVFBodyUnbuckle:new(p))
+    ISTimedActionQueue.add(RVFSeatBeltsUnbuckle:new(p))
 end
 
 -- The belt shares its key with crafting: in a seat with a belt a tap is the belt, a hold is crafting.
@@ -198,7 +196,7 @@ local function hook()
         local v = p and p:getVehicle()
         local menu = v and getPlayerRadialMenu(p:getPlayerNum())
         if menu and not menu:isEmpty() and B.beltFor(v, v:getSeat(p)) then
-            menu:addSlice(getText(T.worn(p) and "UI_rvfbody_beltOff" or "UI_rvfbody_beltOn"), getTexture("media/ui/RVFBody/belt.png"), T.toggle, p)
+            menu:addSlice(getText(T.worn(p) and "UI_RVFSeatBelts_off" or "UI_RVFSeatBelts_on"), getTexture("media/ui/RVFSeatBelts/belt.png"), T.toggle, p)
         end
         return result
     end
@@ -224,24 +222,40 @@ end
 
 function T.drawLamp(dash)
     if not T.lampOn() then return end
-    T.lamp = T.lamp or getTexture("media/ui/RVFBody/beltlamp.png")
+    T.lamp = T.lamp or getTexture("media/ui/RVFSeatBelts/beltlamp.png")
     local gauge = dash.engineGauge or dash
     local size = math.floor(gauge:getWidth() * 0.32)
     dash:drawTextureScaled(T.lamp, gauge:getX() + gauge:getWidth() * 0.9, gauge:getY() - gauge:getWidth() * 0.15, size, size, 1, 1, 1, 1)
 end
 
 local function readOptions()
-    local opts = PZAPI and PZAPI.ModOptions and PZAPI.ModOptions:getOptions("RVFBody")
+    local opts = PZAPI and PZAPI.ModOptions and PZAPI.ModOptions:getOptions("RVFSeatBelts")
     local key = opts and opts:getOption("belt")
     T.options.key = key and key:getValue() or T.options.key
 end
 
 if PZAPI and PZAPI.ModOptions then
-    local opts = PZAPI.ModOptions:create("RVFBody", "RVF Body")
-    opts:addKeyBind("belt", getText("UI_rvfbody_beltKey"), Keyboard.KEY_B)
+    local opts = PZAPI.ModOptions:create("RVFSeatBelts", "RVF Seat Belts")
+    opts:addKeyBind("belt", getText("UI_RVFSeatBelts_key"), Keyboard.KEY_B)
     opts.apply = readOptions
 end
 
+local function hello()
+    T.joinedAt = getTimestampMs()
+    if isClient() then sendClientCommand(getPlayer(), B.MODULE, "hello", {}) end
+end
+
+local function onServerCommand(module, command, args)
+    if module ~= B.MODULE then return end
+    if command == "belt" then
+        B.records[B.user(getPlayer())] = { seat = args.seat }
+    elseif command == "msg" then
+        HaloTextHelper.addBadText(getPlayer(), getText(args.key))
+    end
+end
+
+Events.OnServerCommand.Add(onServerCommand)
+Events.OnGameStart.Add(hello)
 Events.OnGameStart.Add(readOptions)
 Events.OnGameStart.Add(hook)
 Events.OnTick.Add(watch)

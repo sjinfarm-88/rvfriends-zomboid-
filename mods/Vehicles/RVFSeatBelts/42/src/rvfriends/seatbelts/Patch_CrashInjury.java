@@ -1,4 +1,4 @@
-package rvfriends.body;
+package rvfriends.seatbelts;
 
 import me.zed_0xff.zombie_buddy.Patch;
 import zombie.characters.IsoGameCharacter;

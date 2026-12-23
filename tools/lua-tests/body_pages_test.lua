@@ -5,7 +5,7 @@ if not table.isempty then
 end
 
 local LUA = "mods/Body/RVFBody/42/media/lua/"
-local WHERE = { ["RVFBody/Belts"] = "shared/", ["RVFBody/Core"] = "shared/", ["RVFBody/Content"] = "shared/", RVFBody_Client = "client/", RVFBody_Moodles = "client/" }
+local WHERE = { ["RVFBody/Core"] = "shared/", ["RVFBody/Content"] = "shared/", RVFBody_Client = "client/", RVFBody_Moodles = "client/" }
 local loaded = {}
 function require(name)
     if name:find("^TOC/") then error("no module " .. name) end

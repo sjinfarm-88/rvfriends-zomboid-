@@ -1,8 +1,10 @@
-require "RVFBody/Core"
+RVFSeatBelts = RVFSeatBelts or {}
+local B = RVFSeatBelts
 
-local B = RVFBody
+B.MODULE = "RVFSeatBelts"
+B.records = {}
 
-B.BELT_YEARS = { front = 1968, frontLap = 1964, rear = 1990 }
+B.YEARS = { front = 1968, frontLap = 1964, rear = 1990 }
 
 local NO_BELTS = { "burnt", "smashed", "motorc", "motorb", "dirtb", "bicycle", "trailer", "ford8n", "ferret", "commando" }
 local DRIVER_LAP_ONLY = { "tourcoach", "bus$", "bus_", "fhqb10m" }
@@ -10,12 +12,12 @@ local LAP_CABS = { "semitruck", "w900", "ws4900", "petyarbuilt", "isuzubox", "os
 local HOMES = { "motorhome", "dashroamer", "whennyago", "rollingrefuge", "gridrv", "chieftain" }
 
 -- Share of the injury a belt prevents, by where the crash came from. Front seats: NHTSA 809199; lap belts: NHTSA 808945.
-B.BELT_CUT = {
+B.CUT = {
     shoulder = { any = 0.5, front = 0.5, side = 0.21, roof = 0.74, rear = 0.56 },
     lap = { any = 0.32, front = 0.05, side = 0.2, roof = 0.6, rear = 0.35 },
 }
 -- Share of the concussion risk that is left.
-B.BELT_CONCUSSION = {
+B.CONCUSSION = {
     shoulder = { any = 0.33, front = 0.33, side = 0.75, roof = 0.25, rear = 0.4 },
     lap = { any = 0.7, front = 0.95, side = 0.8, roof = 0.4, rear = 0.6 },
 }
@@ -46,9 +48,9 @@ function B.beltOfSeat(scriptName, seatId, seat)
     if not year or year < 30 then return "shoulder" end
     year = 1900 + year
     if front then
-        return year >= B.BELT_YEARS.front and "shoulder" or year >= B.BELT_YEARS.frontLap and "lap" or nil
+        return year >= B.YEARS.front and "shoulder" or year >= B.YEARS.frontLap and "lap" or nil
     end
-    return year >= B.BELT_YEARS.rear and "shoulder" or year >= B.BELT_YEARS.front and "lap" or nil
+    return year >= B.YEARS.rear and "shoulder" or year >= B.YEARS.front and "lap" or nil
 end
 
 function B.beltFor(vehicle, seat)
@@ -57,17 +59,27 @@ function B.beltFor(vehicle, seat)
     return B.beltOfSeat(script:getName(), tostring(script:getPassenger(seat):getId()), seat)
 end
 
-function B.beltWorn(player, rec)
-    local vehicle = rec and rec.belt and player:getVehicle()
-    if not vehicle then return nil end
-    local seat = vehicle:getSeat(player)
-    return seat == rec.belt.seat and B.beltFor(vehicle, seat) or nil
+function B.user(player)
+    return tostring(player:getUsername() or "")
 end
 
-function B.beltZone(zone)
+function B.worn(player)
+    local rec = B.records[B.user(player)]
+    local vehicle = rec and rec.seat and player:getVehicle()
+    if not vehicle then return nil end
+    local seat = vehicle:getSeat(player)
+    return seat == rec.seat and B.beltFor(vehicle, seat) or nil
+end
+
+function B.zone(zone)
     local crash = RVFCrash and RVFCrash.now
     zone = zone or crash and crash.zone
     if not zone or zone == "underbody" then return "any" end
     if zone:find("^front") then return "front" elseif zone:find("^rear") then return "rear" elseif zone == "roof" then return "roof" end
     return "side"
+end
+
+function B.concussionShare(player)
+    local belt = B.worn(player)
+    return belt and B.CONCUSSION[belt][B.zone()] or 1
 end
