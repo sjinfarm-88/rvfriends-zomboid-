@@ -630,7 +630,7 @@ UI.registerTab({
     id = "skills",
     title = "Skills",
     order = 40,
-    icon = "media/ui/SkillPanel/SkillUnit_fill.png",
+    icon = "Item_Book",
     create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player) end,
     layout = function(panel) panel:layout() end,
     onShow = function(panel) panel:onShow() end,
