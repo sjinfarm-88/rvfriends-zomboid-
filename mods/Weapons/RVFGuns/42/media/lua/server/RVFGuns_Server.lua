@@ -3,6 +3,7 @@ if isClient() then return end
 local Care = require("RVFGuns/Care")
 local Gun = require("RVFGuns/Gun")
 local Jobs = require("RVFGuns/Jobs")
+local MagazineLook = require("RVFGuns/MagazineLook")
 local Places = require("RVFGuns/Places")
 require("TimedActions/ISReloadWeaponAction")
 require("TimedActions/ISRackFirearm")
@@ -63,6 +64,8 @@ end
 local function throwClip(player, gun)
     gun:setContainsClip(false)
     local clip, square = instanceItem(gun:getMagazineType()), player:getCurrentSquare()
+    if MagazineLook.isOurs(clip) then MagazineLook.show(clip, MagazineLook.inGun(gun)) end
+    MagazineLook.forget(gun)
     if square and not player:getVehicle() then
         local x, y, z = ISTransferAction.GetDropItemOffset(player, square, clip)
         square:AddWorldInventoryItem(clip, x, y, z)
@@ -203,6 +206,7 @@ function Server.finishJob(player, gun, jobId)
         end
         useUp(items[i]:getContainer() or inventory, items[i], need)
     end
+    if job.id == "clean" then MagazineLook.clean(gun) end
     job.finish(care, donorParts)
     Gun.updateCondition(gun)
     Gun.updateHitChance(gun)
@@ -217,9 +221,10 @@ local function containerWasFilled(roomName, containerType, container)
     local items, wear = container:getItems(), nil
     for i = 0, items:size() - 1 do
         local item = items:get(i)
-        if Gun.info(item) then
+        local isGun = Gun.info(item)
+        if isGun or MagazineLook.isOurs(item) then
             wear = wear or Places.wear[Places.of(roomName, containerType, SuburbsDistributions)]
-            Gun.startFound(item, wear)
+            if isGun then Gun.startFound(item, wear) else MagazineLook.startFound(item, wear) end
         end
     end
 end

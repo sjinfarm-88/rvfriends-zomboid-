@@ -189,6 +189,9 @@ module RVFGuns
         MaxAmmo = 17,
         StaticModel = RVF_G17Mag,
         WorldStaticModel = RVF_G17Mag_World,
+        StaticModelsByIndex = RVF_G17Mag;RVF_G17Mag_B;RVF_G17Mag_C;RVF_G17Mag_Empty;RVF_G17Mag_Empty_B;RVF_G17Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_G17Mag_World;RVF_G17Mag_World_B;RVF_G17Mag_World_C;RVF_G17Mag_World_Empty;RVF_G17Mag_World_Empty_B;RVF_G17Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -293,6 +296,9 @@ module RVFGuns
         MaxAmmo = 15,
         StaticModel = RVF_G22Mag,
         WorldStaticModel = RVF_G22Mag_World,
+        StaticModelsByIndex = RVF_G22Mag;RVF_G22Mag_B;RVF_G22Mag_C;RVF_G22Mag_Empty;RVF_G22Mag_Empty_B;RVF_G22Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_G22Mag_World;RVF_G22Mag_World_B;RVF_G22Mag_World_C;RVF_G22Mag_World_Empty;RVF_G22Mag_World_Empty_B;RVF_G22Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -397,6 +403,9 @@ module RVFGuns
         MaxAmmo = 13,
         StaticModel = RVF_G21Mag,
         WorldStaticModel = RVF_G21Mag_World,
+        StaticModelsByIndex = RVF_G21Mag;RVF_G21Mag_B;RVF_G21Mag_C;RVF_G21Mag_Empty;RVF_G21Mag_Empty_B;RVF_G21Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_G21Mag_World;RVF_G21Mag_World_B;RVF_G21Mag_World_C;RVF_G21Mag_World_Empty;RVF_G21Mag_World_Empty_B;RVF_G21Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -499,6 +508,9 @@ module RVFGuns
         MaxAmmo = 6,
         StaticModel = RVF_PPKMag,
         WorldStaticModel = RVF_PPKMag_World,
+        StaticModelsByIndex = RVF_PPKMag;RVF_PPKMag_B;RVF_PPKMag_C;RVF_PPKMag_Empty;RVF_PPKMag_Empty_B;RVF_PPKMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_PPKMag_World;RVF_PPKMag_World_B;RVF_PPKMag_World_C;RVF_PPKMag_World_Empty;RVF_PPKMag_World_Empty_B;RVF_PPKMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -603,6 +615,9 @@ module RVFGuns
         MaxAmmo = 10,
         StaticModel = RVF_MK2Mag,
         WorldStaticModel = RVF_MK2Mag_World,
+        StaticModelsByIndex = RVF_MK2Mag;RVF_MK2Mag_B;RVF_MK2Mag_C;RVF_MK2Mag_Empty;RVF_MK2Mag_Empty_B;RVF_MK2Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_MK2Mag_World;RVF_MK2Mag_World_B;RVF_MK2Mag_World_C;RVF_MK2Mag_World_Empty;RVF_MK2Mag_World_Empty_B;RVF_MK2Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -707,6 +722,9 @@ module RVFGuns
         MaxAmmo = 15,
         StaticModel = RVF_P226Mag,
         WorldStaticModel = RVF_P226Mag_World,
+        StaticModelsByIndex = RVF_P226Mag;RVF_P226Mag_B;RVF_P226Mag_C;RVF_P226Mag_Empty;RVF_P226Mag_Empty_B;RVF_P226Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_P226Mag_World;RVF_P226Mag_World_B;RVF_P226Mag_World_C;RVF_P226Mag_World_Empty;RVF_P226Mag_World_Empty_B;RVF_P226Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -811,6 +829,9 @@ module RVFGuns
         MaxAmmo = 15,
         StaticModel = RVF_P89Mag,
         WorldStaticModel = RVF_P89Mag_World,
+        StaticModelsByIndex = RVF_P89Mag;RVF_P89Mag_B;RVF_P89Mag_C;RVF_P89Mag_Empty;RVF_P89Mag_Empty_B;RVF_P89Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_P89Mag_World;RVF_P89Mag_World_B;RVF_P89Mag_World_C;RVF_P89Mag_World_Empty;RVF_P89Mag_World_Empty_B;RVF_P89Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -1187,6 +1208,9 @@ module RVFGuns
         MaxAmmo = 20,
         StaticModel = RVF_AR15Mag,
         WorldStaticModel = RVF_AR15Mag_World,
+        StaticModelsByIndex = RVF_AR15Mag;RVF_AR15Mag_B;RVF_AR15Mag_C;RVF_AR15Mag_Empty;RVF_AR15Mag_Empty_B;RVF_AR15Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_AR15Mag_World;RVF_AR15Mag_World_B;RVF_AR15Mag_World_C;RVF_AR15Mag_World_Empty;RVF_AR15Mag_World_Empty_B;RVF_AR15Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -1760,6 +1784,9 @@ module RVFGuns
         MaxAmmo = 10,
         StaticModel = RVF_R1022Mag,
         WorldStaticModel = RVF_R1022Mag_World,
+        StaticModelsByIndex = RVF_R1022Mag;RVF_R1022Mag_B;RVF_R1022Mag_C;RVF_R1022Mag_Empty;RVF_R1022Mag_Empty_B;RVF_R1022Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_R1022Mag_World;RVF_R1022Mag_World_B;RVF_R1022Mag_World_C;RVF_R1022Mag_World_Empty;RVF_R1022Mag_World_Empty_B;RVF_R1022Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -1967,6 +1994,9 @@ module RVFGuns
         MaxAmmo = 15,
         StaticModel = RVF_M1CARBMag,
         WorldStaticModel = RVF_M1CARBMag_World,
+        StaticModelsByIndex = RVF_M1CARBMag;RVF_M1CARBMag_B;RVF_M1CARBMag_C;RVF_M1CARBMag_Empty;RVF_M1CARBMag_Empty_B;RVF_M1CARBMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M1CARBMag_World;RVF_M1CARBMag_World_B;RVF_M1CARBMag_World_C;RVF_M1CARBMag_World_Empty;RVF_M1CARBMag_World_Empty_B;RVF_M1CARBMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -2440,6 +2470,9 @@ module RVFGuns
         MaxAmmo = 15,
         StaticModel = RVF_SW5906Mag,
         WorldStaticModel = RVF_SW5906Mag_World,
+        StaticModelsByIndex = RVF_SW5906Mag;RVF_SW5906Mag_B;RVF_SW5906Mag_C;RVF_SW5906Mag_Empty;RVF_SW5906Mag_Empty_B;RVF_SW5906Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_SW5906Mag_World;RVF_SW5906Mag_World_B;RVF_SW5906Mag_World_C;RVF_SW5906Mag_World_Empty;RVF_SW5906Mag_World_Empty_B;RVF_SW5906Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -2544,6 +2577,9 @@ module RVFGuns
         MaxAmmo = 9,
         StaticModel = RVF_SW1076Mag,
         WorldStaticModel = RVF_SW1076Mag_World,
+        StaticModelsByIndex = RVF_SW1076Mag;RVF_SW1076Mag_B;RVF_SW1076Mag_C;RVF_SW1076Mag_Empty;RVF_SW1076Mag_Empty_B;RVF_SW1076Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_SW1076Mag_World;RVF_SW1076Mag_World_B;RVF_SW1076Mag_World_C;RVF_SW1076Mag_World_Empty;RVF_SW1076Mag_World_Empty_B;RVF_SW1076Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -3041,6 +3077,9 @@ module RVFGuns
         MaxAmmo = 13,
         StaticModel = RVF_M11Mag,
         WorldStaticModel = RVF_M11Mag_World,
+        StaticModelsByIndex = RVF_M11Mag;RVF_M11Mag_B;RVF_M11Mag_C;RVF_M11Mag_Empty;RVF_M11Mag_Empty_B;RVF_M11Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M11Mag_World;RVF_M11Mag_World_B;RVF_M11Mag_World_C;RVF_M11Mag_World_Empty;RVF_M11Mag_World_Empty_B;RVF_M11Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -3149,6 +3188,9 @@ module RVFGuns
         MaxAmmo = 8,
         StaticModel = RVF_M1GARMag,
         WorldStaticModel = RVF_M1GARMag_World,
+        StaticModelsByIndex = RVF_M1GARMag;RVF_M1GARMag_B;RVF_M1GARMag_C;RVF_M1GARMag_Empty;RVF_M1GARMag_Empty_B;RVF_M1GARMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M1GARMag_World;RVF_M1GARMag_World_B;RVF_M1GARMag_World_C;RVF_M1GARMag_World_Empty;RVF_M1GARMag_World_Empty_B;RVF_M1GARMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3354,6 +3396,9 @@ module RVFGuns
         MaxAmmo = 20,
         StaticModel = RVF_BARMag,
         WorldStaticModel = RVF_BARMag_World,
+        StaticModelsByIndex = RVF_BARMag;RVF_BARMag_B;RVF_BARMag_C;RVF_BARMag_Empty;RVF_BARMag_Empty_B;RVF_BARMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_BARMag_World;RVF_BARMag_World_B;RVF_BARMag_World_C;RVF_BARMag_World_Empty;RVF_BARMag_World_Empty_B;RVF_BARMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3464,6 +3509,9 @@ module RVFGuns
         MaxAmmo = 30,
         StaticModel = RVF_M1A1TMag,
         WorldStaticModel = RVF_M1A1TMag_World,
+        StaticModelsByIndex = RVF_M1A1TMag;RVF_M1A1TMag_B;RVF_M1A1TMag_C;RVF_M1A1TMag_Empty;RVF_M1A1TMag_Empty_B;RVF_M1A1TMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M1A1TMag_World;RVF_M1A1TMag_World_B;RVF_M1A1TMag_World_C;RVF_M1A1TMag_World_Empty;RVF_M1A1TMag_World_Empty_B;RVF_M1A1TMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3573,6 +3621,9 @@ module RVFGuns
         MaxAmmo = 200,
         StaticModel = RVF_M249Mag,
         WorldStaticModel = RVF_M249Mag_World,
+        StaticModelsByIndex = RVF_M249Mag;RVF_M249Mag_B;RVF_M249Mag_C;RVF_M249Mag_Empty;RVF_M249Mag_Empty_B;RVF_M249Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M249Mag_World;RVF_M249Mag_World_B;RVF_M249Mag_World_C;RVF_M249Mag_World_Empty;RVF_M249Mag_World_Empty_B;RVF_M249Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3682,6 +3733,9 @@ module RVFGuns
         MaxAmmo = 100,
         StaticModel = RVF_M60Mag,
         WorldStaticModel = RVF_M60Mag_World,
+        StaticModelsByIndex = RVF_M60Mag;RVF_M60Mag_B;RVF_M60Mag_C;RVF_M60Mag_Empty;RVF_M60Mag_Empty_B;RVF_M60Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M60Mag_World;RVF_M60Mag_World_B;RVF_M60Mag_World_C;RVF_M60Mag_World_Empty;RVF_M60Mag_World_Empty_B;RVF_M60Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3791,6 +3845,9 @@ module RVFGuns
         MaxAmmo = 30,
         StaticModel = RVF_M3A1Mag,
         WorldStaticModel = RVF_M3A1Mag_World,
+        StaticModelsByIndex = RVF_M3A1Mag;RVF_M3A1Mag_B;RVF_M3A1Mag_C;RVF_M3A1Mag_Empty;RVF_M3A1Mag_Empty_B;RVF_M3A1Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M3A1Mag_World;RVF_M3A1Mag_World_B;RVF_M3A1Mag_World_C;RVF_M3A1Mag_World_Empty;RVF_M3A1Mag_World_Empty_B;RVF_M3A1Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -3896,6 +3953,9 @@ module RVFGuns
         MaxAmmo = 30,
         StaticModel = RVF_M10SMGMag,
         WorldStaticModel = RVF_M10SMGMag_World,
+        StaticModelsByIndex = RVF_M10SMGMag;RVF_M10SMGMag_B;RVF_M10SMGMag_C;RVF_M10SMGMag_Empty;RVF_M10SMGMag_Empty_B;RVF_M10SMGMag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M10SMGMag_World;RVF_M10SMGMag_World_B;RVF_M10SMGMag_World_C;RVF_M10SMGMag_World_Empty;RVF_M10SMGMag_World_Empty_B;RVF_M10SMGMag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:pistolmagazine,
     }
 
@@ -4005,6 +4065,9 @@ module RVFGuns
         MaxAmmo = 30,
         StaticModel = RVF_MP5Mag,
         WorldStaticModel = RVF_MP5Mag_World,
+        StaticModelsByIndex = RVF_MP5Mag;RVF_MP5Mag_B;RVF_MP5Mag_C;RVF_MP5Mag_Empty;RVF_MP5Mag_Empty_B;RVF_MP5Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_MP5Mag_World;RVF_MP5Mag_World_B;RVF_MP5Mag_World_C;RVF_MP5Mag_World_Empty;RVF_MP5Mag_World_Empty_B;RVF_MP5Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 
@@ -4293,6 +4356,9 @@ module RVFGuns
         MaxAmmo = 3,
         StaticModel = RVF_M788Mag,
         WorldStaticModel = RVF_M788Mag_World,
+        StaticModelsByIndex = RVF_M788Mag;RVF_M788Mag_B;RVF_M788Mag_C;RVF_M788Mag_Empty;RVF_M788Mag_Empty_B;RVF_M788Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M788Mag_World;RVF_M788Mag_World_B;RVF_M788Mag_World_C;RVF_M788Mag_World_Empty;RVF_M788Mag_World_Empty_B;RVF_M788Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
         Tags = base:hasmetal;base:riflemagazine,
     }
 

@@ -37004,4 +37004,1908 @@ module Base
         texture = weapons/rvfguns/RVF_Choke,
     }
 
+    model RVF_M9Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_0,
+        texture = weapons/rvfguns/RVF_M9Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_0,
+        texture = weapons/rvfguns/RVF_M9Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_1,
+        texture = weapons/rvfguns/RVF_M9Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_1,
+        texture = weapons/rvfguns/RVF_M9Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M9Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_0,
+        texture = weapons/rvfguns/RVF_M9Mag_B,
+    }
+
+    model RVF_M9Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_0,
+        texture = weapons/rvfguns/RVF_M9Mag_C,
+    }
+
+    model RVF_M9Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_1,
+        texture = weapons/rvfguns/RVF_M9Mag_B,
+    }
+
+    model RVF_M9Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M9Mag_World_1,
+        texture = weapons/rvfguns/RVF_M9Mag_C,
+    }
+
+    model RVF_M16A2Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_0,
+        texture = weapons/rvfguns/RVF_M16A2Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M16A2Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_0,
+        texture = weapons/rvfguns/RVF_M16A2Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M16A2Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_1,
+        texture = weapons/rvfguns/RVF_M16A2Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M16A2Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_1,
+        texture = weapons/rvfguns/RVF_M16A2Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M16A2Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_World_0,
+        texture = weapons/rvfguns/RVF_M16A2Mag_B,
+    }
+
+    model RVF_M16A2Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_World_0,
+        texture = weapons/rvfguns/RVF_M16A2Mag_C,
+    }
+
+    model RVF_M16A2Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_World_1,
+        texture = weapons/rvfguns/RVF_M16A2Mag_B,
+    }
+
+    model RVF_M16A2Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M16A2Mag_World_1,
+        texture = weapons/rvfguns/RVF_M16A2Mag_C,
+    }
+
+    model RVF_M1911A1Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1911A1Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_B,
+    }
+
+    model RVF_M1911A1Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_0,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_C,
+    }
+
+    model RVF_M1911A1Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_B,
+    }
+
+    model RVF_M1911A1Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1911A1Mag_World_1,
+        texture = weapons/rvfguns/RVF_M1911A1Mag_C,
+    }
+
+    model RVF_DE44Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_0,
+        texture = weapons/rvfguns/RVF_DE44Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_DE44Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_0,
+        texture = weapons/rvfguns/RVF_DE44Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_DE44Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_1,
+        texture = weapons/rvfguns/RVF_DE44Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_DE44Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_1,
+        texture = weapons/rvfguns/RVF_DE44Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_DE44Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_World_0,
+        texture = weapons/rvfguns/RVF_DE44Mag_B,
+    }
+
+    model RVF_DE44Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_World_0,
+        texture = weapons/rvfguns/RVF_DE44Mag_C,
+    }
+
+    model RVF_DE44Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_World_1,
+        texture = weapons/rvfguns/RVF_DE44Mag_B,
+    }
+
+    model RVF_DE44Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_DE44Mag_World_1,
+        texture = weapons/rvfguns/RVF_DE44Mag_C,
+    }
+
+    model RVF_M14Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_0,
+        texture = weapons/rvfguns/RVF_M14Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M14Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_0,
+        texture = weapons/rvfguns/RVF_M14Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M14Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_1,
+        texture = weapons/rvfguns/RVF_M14Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M14Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_1,
+        texture = weapons/rvfguns/RVF_M14Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M14Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_World_0,
+        texture = weapons/rvfguns/RVF_M14Mag_B,
+    }
+
+    model RVF_M14Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_World_0,
+        texture = weapons/rvfguns/RVF_M14Mag_C,
+    }
+
+    model RVF_M14Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_World_1,
+        texture = weapons/rvfguns/RVF_M14Mag_B,
+    }
+
+    model RVF_M14Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M14Mag_World_1,
+        texture = weapons/rvfguns/RVF_M14Mag_C,
+    }
+
+    model RVF_MINI14Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MINI14Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag_B,
+    }
+
+    model RVF_MINI14Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_0,
+        texture = weapons/rvfguns/RVF_MINI14Mag_C,
+    }
+
+    model RVF_MINI14Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag_B,
+    }
+
+    model RVF_MINI14Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MINI14Mag_World_1,
+        texture = weapons/rvfguns/RVF_MINI14Mag_C,
+    }
+
+    model RVF_G17Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_0,
+        texture = weapons/rvfguns/RVF_G17Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G17Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_0,
+        texture = weapons/rvfguns/RVF_G17Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G17Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_1,
+        texture = weapons/rvfguns/RVF_G17Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G17Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_1,
+        texture = weapons/rvfguns/RVF_G17Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G17Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_World_0,
+        texture = weapons/rvfguns/RVF_G17Mag_B,
+    }
+
+    model RVF_G17Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_World_0,
+        texture = weapons/rvfguns/RVF_G17Mag_C,
+    }
+
+    model RVF_G17Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_World_1,
+        texture = weapons/rvfguns/RVF_G17Mag_B,
+    }
+
+    model RVF_G17Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G17Mag_World_1,
+        texture = weapons/rvfguns/RVF_G17Mag_C,
+    }
+
+    model RVF_G22Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_0,
+        texture = weapons/rvfguns/RVF_G22Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G22Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_0,
+        texture = weapons/rvfguns/RVF_G22Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G22Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_1,
+        texture = weapons/rvfguns/RVF_G22Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G22Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_1,
+        texture = weapons/rvfguns/RVF_G22Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G22Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_World_0,
+        texture = weapons/rvfguns/RVF_G22Mag_B,
+    }
+
+    model RVF_G22Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_World_0,
+        texture = weapons/rvfguns/RVF_G22Mag_C,
+    }
+
+    model RVF_G22Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_World_1,
+        texture = weapons/rvfguns/RVF_G22Mag_B,
+    }
+
+    model RVF_G22Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G22Mag_World_1,
+        texture = weapons/rvfguns/RVF_G22Mag_C,
+    }
+
+    model RVF_G21Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_0,
+        texture = weapons/rvfguns/RVF_G21Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G21Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_0,
+        texture = weapons/rvfguns/RVF_G21Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G21Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_1,
+        texture = weapons/rvfguns/RVF_G21Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G21Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_1,
+        texture = weapons/rvfguns/RVF_G21Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_G21Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_World_0,
+        texture = weapons/rvfguns/RVF_G21Mag_B,
+    }
+
+    model RVF_G21Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_World_0,
+        texture = weapons/rvfguns/RVF_G21Mag_C,
+    }
+
+    model RVF_G21Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_World_1,
+        texture = weapons/rvfguns/RVF_G21Mag_B,
+    }
+
+    model RVF_G21Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_G21Mag_World_1,
+        texture = weapons/rvfguns/RVF_G21Mag_C,
+    }
+
+    model RVF_PPKMag_B
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_0,
+        texture = weapons/rvfguns/RVF_PPKMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_PPKMag_C
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_0,
+        texture = weapons/rvfguns/RVF_PPKMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_PPKMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_1,
+        texture = weapons/rvfguns/RVF_PPKMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_PPKMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_1,
+        texture = weapons/rvfguns/RVF_PPKMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_PPKMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_World_0,
+        texture = weapons/rvfguns/RVF_PPKMag_B,
+    }
+
+    model RVF_PPKMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_World_0,
+        texture = weapons/rvfguns/RVF_PPKMag_C,
+    }
+
+    model RVF_PPKMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_World_1,
+        texture = weapons/rvfguns/RVF_PPKMag_B,
+    }
+
+    model RVF_PPKMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_PPKMag_World_1,
+        texture = weapons/rvfguns/RVF_PPKMag_C,
+    }
+
+    model RVF_MK2Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_0,
+        texture = weapons/rvfguns/RVF_MK2Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MK2Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_0,
+        texture = weapons/rvfguns/RVF_MK2Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MK2Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_1,
+        texture = weapons/rvfguns/RVF_MK2Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MK2Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_1,
+        texture = weapons/rvfguns/RVF_MK2Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MK2Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_World_0,
+        texture = weapons/rvfguns/RVF_MK2Mag_B,
+    }
+
+    model RVF_MK2Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_World_0,
+        texture = weapons/rvfguns/RVF_MK2Mag_C,
+    }
+
+    model RVF_MK2Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_World_1,
+        texture = weapons/rvfguns/RVF_MK2Mag_B,
+    }
+
+    model RVF_MK2Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MK2Mag_World_1,
+        texture = weapons/rvfguns/RVF_MK2Mag_C,
+    }
+
+    model RVF_P226Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_0,
+        texture = weapons/rvfguns/RVF_P226Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P226Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_0,
+        texture = weapons/rvfguns/RVF_P226Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P226Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_1,
+        texture = weapons/rvfguns/RVF_P226Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P226Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_1,
+        texture = weapons/rvfguns/RVF_P226Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P226Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_World_0,
+        texture = weapons/rvfguns/RVF_P226Mag_B,
+    }
+
+    model RVF_P226Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_World_0,
+        texture = weapons/rvfguns/RVF_P226Mag_C,
+    }
+
+    model RVF_P226Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_World_1,
+        texture = weapons/rvfguns/RVF_P226Mag_B,
+    }
+
+    model RVF_P226Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_P226Mag_World_1,
+        texture = weapons/rvfguns/RVF_P226Mag_C,
+    }
+
+    model RVF_P89Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_0,
+        texture = weapons/rvfguns/RVF_P89Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P89Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_0,
+        texture = weapons/rvfguns/RVF_P89Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P89Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_1,
+        texture = weapons/rvfguns/RVF_P89Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P89Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_1,
+        texture = weapons/rvfguns/RVF_P89Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_P89Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_World_0,
+        texture = weapons/rvfguns/RVF_P89Mag_B,
+    }
+
+    model RVF_P89Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_World_0,
+        texture = weapons/rvfguns/RVF_P89Mag_C,
+    }
+
+    model RVF_P89Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_World_1,
+        texture = weapons/rvfguns/RVF_P89Mag_B,
+    }
+
+    model RVF_P89Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_P89Mag_World_1,
+        texture = weapons/rvfguns/RVF_P89Mag_C,
+    }
+
+    model RVF_AR15Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_0,
+        texture = weapons/rvfguns/RVF_AR15Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_AR15Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_0,
+        texture = weapons/rvfguns/RVF_AR15Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_AR15Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_1,
+        texture = weapons/rvfguns/RVF_AR15Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_AR15Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_1,
+        texture = weapons/rvfguns/RVF_AR15Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_AR15Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_World_0,
+        texture = weapons/rvfguns/RVF_AR15Mag_B,
+    }
+
+    model RVF_AR15Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_World_0,
+        texture = weapons/rvfguns/RVF_AR15Mag_C,
+    }
+
+    model RVF_AR15Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_World_1,
+        texture = weapons/rvfguns/RVF_AR15Mag_B,
+    }
+
+    model RVF_AR15Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_AR15Mag_World_1,
+        texture = weapons/rvfguns/RVF_AR15Mag_C,
+    }
+
+    model RVF_R1022Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_0,
+        texture = weapons/rvfguns/RVF_R1022Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_R1022Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_0,
+        texture = weapons/rvfguns/RVF_R1022Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_R1022Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_1,
+        texture = weapons/rvfguns/RVF_R1022Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_R1022Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_1,
+        texture = weapons/rvfguns/RVF_R1022Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_R1022Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_World_0,
+        texture = weapons/rvfguns/RVF_R1022Mag_B,
+    }
+
+    model RVF_R1022Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_World_0,
+        texture = weapons/rvfguns/RVF_R1022Mag_C,
+    }
+
+    model RVF_R1022Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_World_1,
+        texture = weapons/rvfguns/RVF_R1022Mag_B,
+    }
+
+    model RVF_R1022Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_R1022Mag_World_1,
+        texture = weapons/rvfguns/RVF_R1022Mag_C,
+    }
+
+    model RVF_M1CARBMag_B
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_0,
+        texture = weapons/rvfguns/RVF_M1CARBMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1CARBMag_C
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_0,
+        texture = weapons/rvfguns/RVF_M1CARBMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1CARBMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_1,
+        texture = weapons/rvfguns/RVF_M1CARBMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1CARBMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_1,
+        texture = weapons/rvfguns/RVF_M1CARBMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1CARBMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_World_0,
+        texture = weapons/rvfguns/RVF_M1CARBMag_B,
+    }
+
+    model RVF_M1CARBMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_World_0,
+        texture = weapons/rvfguns/RVF_M1CARBMag_C,
+    }
+
+    model RVF_M1CARBMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_World_1,
+        texture = weapons/rvfguns/RVF_M1CARBMag_B,
+    }
+
+    model RVF_M1CARBMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1CARBMag_World_1,
+        texture = weapons/rvfguns/RVF_M1CARBMag_C,
+    }
+
+    model RVF_SW5906Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag_B,
+    }
+
+    model RVF_SW5906Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag_C,
+    }
+
+    model RVF_SW5906Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag_B,
+    }
+
+    model RVF_SW5906Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag_C,
+    }
+
+    model RVF_SW1076Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag_B,
+    }
+
+    model RVF_SW1076Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag_C,
+    }
+
+    model RVF_SW1076Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag_B,
+    }
+
+    model RVF_SW1076Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag_C,
+    }
+
+    model RVF_M11Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_0,
+        texture = weapons/rvfguns/RVF_M11Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M11Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_0,
+        texture = weapons/rvfguns/RVF_M11Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M11Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_1,
+        texture = weapons/rvfguns/RVF_M11Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M11Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_1,
+        texture = weapons/rvfguns/RVF_M11Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M11Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_World_0,
+        texture = weapons/rvfguns/RVF_M11Mag_B,
+    }
+
+    model RVF_M11Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_World_0,
+        texture = weapons/rvfguns/RVF_M11Mag_C,
+    }
+
+    model RVF_M11Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_World_1,
+        texture = weapons/rvfguns/RVF_M11Mag_B,
+    }
+
+    model RVF_M11Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M11Mag_World_1,
+        texture = weapons/rvfguns/RVF_M11Mag_C,
+    }
+
+    model RVF_M1GARMag_B
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_0,
+        texture = weapons/rvfguns/RVF_M1GARMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1GARMag_C
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_0,
+        texture = weapons/rvfguns/RVF_M1GARMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1GARMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_1,
+        texture = weapons/rvfguns/RVF_M1GARMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1GARMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_1,
+        texture = weapons/rvfguns/RVF_M1GARMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1GARMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_World_0,
+        texture = weapons/rvfguns/RVF_M1GARMag_B,
+    }
+
+    model RVF_M1GARMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_World_0,
+        texture = weapons/rvfguns/RVF_M1GARMag_C,
+    }
+
+    model RVF_M1GARMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_World_1,
+        texture = weapons/rvfguns/RVF_M1GARMag_B,
+    }
+
+    model RVF_M1GARMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1GARMag_World_1,
+        texture = weapons/rvfguns/RVF_M1GARMag_C,
+    }
+
+    model RVF_BARMag_B
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_0,
+        texture = weapons/rvfguns/RVF_BARMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_BARMag_C
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_0,
+        texture = weapons/rvfguns/RVF_BARMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_BARMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_1,
+        texture = weapons/rvfguns/RVF_BARMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_BARMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_1,
+        texture = weapons/rvfguns/RVF_BARMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_BARMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_World_0,
+        texture = weapons/rvfguns/RVF_BARMag_B,
+    }
+
+    model RVF_BARMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_World_0,
+        texture = weapons/rvfguns/RVF_BARMag_C,
+    }
+
+    model RVF_BARMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_World_1,
+        texture = weapons/rvfguns/RVF_BARMag_B,
+    }
+
+    model RVF_BARMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_BARMag_World_1,
+        texture = weapons/rvfguns/RVF_BARMag_C,
+    }
+
+    model RVF_M1A1TMag_B
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_0,
+        texture = weapons/rvfguns/RVF_M1A1TMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1A1TMag_C
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_0,
+        texture = weapons/rvfguns/RVF_M1A1TMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1A1TMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_1,
+        texture = weapons/rvfguns/RVF_M1A1TMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1A1TMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_1,
+        texture = weapons/rvfguns/RVF_M1A1TMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M1A1TMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_World_0,
+        texture = weapons/rvfguns/RVF_M1A1TMag_B,
+    }
+
+    model RVF_M1A1TMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_World_0,
+        texture = weapons/rvfguns/RVF_M1A1TMag_C,
+    }
+
+    model RVF_M1A1TMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_World_1,
+        texture = weapons/rvfguns/RVF_M1A1TMag_B,
+    }
+
+    model RVF_M1A1TMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M1A1TMag_World_1,
+        texture = weapons/rvfguns/RVF_M1A1TMag_C,
+    }
+
+    model RVF_M249Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_0,
+        texture = weapons/rvfguns/RVF_M249Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M249Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_0,
+        texture = weapons/rvfguns/RVF_M249Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M249Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_1,
+        texture = weapons/rvfguns/RVF_M249Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M249Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_1,
+        texture = weapons/rvfguns/RVF_M249Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M249Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_World_0,
+        texture = weapons/rvfguns/RVF_M249Mag_B,
+    }
+
+    model RVF_M249Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_World_0,
+        texture = weapons/rvfguns/RVF_M249Mag_C,
+    }
+
+    model RVF_M249Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_World_1,
+        texture = weapons/rvfguns/RVF_M249Mag_B,
+    }
+
+    model RVF_M249Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M249Mag_World_1,
+        texture = weapons/rvfguns/RVF_M249Mag_C,
+    }
+
+    model RVF_M60Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_0,
+        texture = weapons/rvfguns/RVF_M60Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M60Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_0,
+        texture = weapons/rvfguns/RVF_M60Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M60Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_1,
+        texture = weapons/rvfguns/RVF_M60Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M60Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_1,
+        texture = weapons/rvfguns/RVF_M60Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M60Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_World_0,
+        texture = weapons/rvfguns/RVF_M60Mag_B,
+    }
+
+    model RVF_M60Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_World_0,
+        texture = weapons/rvfguns/RVF_M60Mag_C,
+    }
+
+    model RVF_M60Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_World_1,
+        texture = weapons/rvfguns/RVF_M60Mag_B,
+    }
+
+    model RVF_M60Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M60Mag_World_1,
+        texture = weapons/rvfguns/RVF_M60Mag_C,
+    }
+
+    model RVF_M3A1Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_0,
+        texture = weapons/rvfguns/RVF_M3A1Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M3A1Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_0,
+        texture = weapons/rvfguns/RVF_M3A1Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M3A1Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_1,
+        texture = weapons/rvfguns/RVF_M3A1Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M3A1Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_1,
+        texture = weapons/rvfguns/RVF_M3A1Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M3A1Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_World_0,
+        texture = weapons/rvfguns/RVF_M3A1Mag_B,
+    }
+
+    model RVF_M3A1Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_World_0,
+        texture = weapons/rvfguns/RVF_M3A1Mag_C,
+    }
+
+    model RVF_M3A1Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_World_1,
+        texture = weapons/rvfguns/RVF_M3A1Mag_B,
+    }
+
+    model RVF_M3A1Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M3A1Mag_World_1,
+        texture = weapons/rvfguns/RVF_M3A1Mag_C,
+    }
+
+    model RVF_M10SMGMag_B
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_0,
+        texture = weapons/rvfguns/RVF_M10SMGMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M10SMGMag_C
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_0,
+        texture = weapons/rvfguns/RVF_M10SMGMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M10SMGMag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_1,
+        texture = weapons/rvfguns/RVF_M10SMGMag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M10SMGMag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_1,
+        texture = weapons/rvfguns/RVF_M10SMGMag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M10SMGMag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_World_0,
+        texture = weapons/rvfguns/RVF_M10SMGMag_B,
+    }
+
+    model RVF_M10SMGMag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_World_0,
+        texture = weapons/rvfguns/RVF_M10SMGMag_C,
+    }
+
+    model RVF_M10SMGMag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_World_1,
+        texture = weapons/rvfguns/RVF_M10SMGMag_B,
+    }
+
+    model RVF_M10SMGMag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M10SMGMag_World_1,
+        texture = weapons/rvfguns/RVF_M10SMGMag_C,
+    }
+
+    model RVF_MP5Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_0,
+        texture = weapons/rvfguns/RVF_MP5Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MP5Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_0,
+        texture = weapons/rvfguns/RVF_MP5Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MP5Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_1,
+        texture = weapons/rvfguns/RVF_MP5Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MP5Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_1,
+        texture = weapons/rvfguns/RVF_MP5Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_MP5Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_World_0,
+        texture = weapons/rvfguns/RVF_MP5Mag_B,
+    }
+
+    model RVF_MP5Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_World_0,
+        texture = weapons/rvfguns/RVF_MP5Mag_C,
+    }
+
+    model RVF_MP5Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_World_1,
+        texture = weapons/rvfguns/RVF_MP5Mag_B,
+    }
+
+    model RVF_MP5Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_MP5Mag_World_1,
+        texture = weapons/rvfguns/RVF_MP5Mag_C,
+    }
+
+    model RVF_M788Mag_B
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_0,
+        texture = weapons/rvfguns/RVF_M788Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M788Mag_C
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_0,
+        texture = weapons/rvfguns/RVF_M788Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M788Mag_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_1,
+        texture = weapons/rvfguns/RVF_M788Mag_B,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M788Mag_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_1,
+        texture = weapons/rvfguns/RVF_M788Mag_C,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_M788Mag_World_B
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_World_0,
+        texture = weapons/rvfguns/RVF_M788Mag_B,
+    }
+
+    model RVF_M788Mag_World_C
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_World_0,
+        texture = weapons/rvfguns/RVF_M788Mag_C,
+    }
+
+    model RVF_M788Mag_World_Empty_B
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_World_1,
+        texture = weapons/rvfguns/RVF_M788Mag_B,
+    }
+
+    model RVF_M788Mag_World_Empty_C
+    {
+        mesh = weapons/rvfguns/RVF_M788Mag_World_1,
+        texture = weapons/rvfguns/RVF_M788Mag_C,
+    }
+
 }

@@ -254,6 +254,9 @@ module Base
         Icon = RVF_M9Mag,
         StaticModel = RVF_M9Mag,
         WorldStaticModel = RVF_M9Mag_World,
+        StaticModelsByIndex = RVF_M9Mag;RVF_M9Mag_B;RVF_M9Mag_C;RVF_M9Mag_Empty;RVF_M9Mag_Empty_B;RVF_M9Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M9Mag_World;RVF_M9Mag_World_B;RVF_M9Mag_World_C;RVF_M9Mag_World_Empty;RVF_M9Mag_World_Empty_B;RVF_M9Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
 
     item 44Clip
@@ -261,6 +264,9 @@ module Base
         Icon = RVF_DE44Mag,
         StaticModel = RVF_DE44Mag,
         WorldStaticModel = RVF_DE44Mag_World,
+        StaticModelsByIndex = RVF_DE44Mag;RVF_DE44Mag_B;RVF_DE44Mag_C;RVF_DE44Mag_Empty;RVF_DE44Mag_Empty_B;RVF_DE44Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_DE44Mag_World;RVF_DE44Mag_World_B;RVF_DE44Mag_World_C;RVF_DE44Mag_World_Empty;RVF_DE44Mag_World_Empty_B;RVF_DE44Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
 
     item 45Clip
@@ -268,6 +274,9 @@ module Base
         Icon = RVF_M1911A1Mag,
         StaticModel = RVF_M1911A1Mag,
         WorldStaticModel = RVF_M1911A1Mag_World,
+        StaticModelsByIndex = RVF_M1911A1Mag;RVF_M1911A1Mag_B;RVF_M1911A1Mag_C;RVF_M1911A1Mag_Empty;RVF_M1911A1Mag_Empty_B;RVF_M1911A1Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M1911A1Mag_World;RVF_M1911A1Mag_World_B;RVF_M1911A1Mag_World_C;RVF_M1911A1Mag_World_Empty;RVF_M1911A1Mag_World_Empty_B;RVF_M1911A1Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
 
     item 556Clip
@@ -276,6 +285,9 @@ module Base
         GunType = Base.AssaultRifle;RVFGuns.AR15;RVFGuns.M16A1;RVFGuns.M16A3;RVFGuns.XM177;RVFGuns.CAR15;RVFGuns.M4,
         StaticModel = RVF_M16A2Mag,
         WorldStaticModel = RVF_M16A2Mag_World,
+        StaticModelsByIndex = RVF_M16A2Mag;RVF_M16A2Mag_B;RVF_M16A2Mag_C;RVF_M16A2Mag_Empty;RVF_M16A2Mag_Empty_B;RVF_M16A2Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M16A2Mag_World;RVF_M16A2Mag_World_B;RVF_M16A2Mag_World_C;RVF_M16A2Mag_World_Empty;RVF_M16A2Mag_World_Empty_B;RVF_M16A2Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
 
     item M14Clip
@@ -283,6 +295,9 @@ module Base
         Icon = RVF_M14Mag,
         StaticModel = RVF_M14Mag,
         WorldStaticModel = RVF_M14Mag_World,
+        StaticModelsByIndex = RVF_M14Mag;RVF_M14Mag_B;RVF_M14Mag_C;RVF_M14Mag_Empty;RVF_M14Mag_Empty_B;RVF_M14Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_M14Mag_World;RVF_M14Mag_World_B;RVF_M14Mag_World_C;RVF_M14Mag_World_Empty;RVF_M14Mag_World_Empty_B;RVF_M14Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
 
     item JS14_Clip
@@ -290,6 +305,9 @@ module Base
         Icon = RVF_MINI14Mag,
         StaticModel = RVF_MINI14Mag,
         WorldStaticModel = RVF_MINI14Mag_World,
+        StaticModelsByIndex = RVF_MINI14Mag;RVF_MINI14Mag_B;RVF_MINI14Mag_C;RVF_MINI14Mag_Empty;RVF_MINI14Mag_Empty_B;RVF_MINI14Mag_Empty_C,
+        WorldStaticModelsByIndex = RVF_MINI14Mag_World;RVF_MINI14Mag_World_B;RVF_MINI14Mag_World_C;RVF_MINI14Mag_World_Empty;RVF_MINI14Mag_World_Empty_B;RVF_MINI14Mag_World_Empty_C,
+        OnCreate = RVFGuns.onCreateMagazine,
     }
     item HuntingRifle
     {

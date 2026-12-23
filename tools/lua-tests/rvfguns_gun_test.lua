@@ -271,6 +271,14 @@ check("and closed at the end", bolt.index % 2 == 0)
 local garand, thrown = newGun("RVFGuns.M1GAR"), nil
 function garand:getMagazineType() return "RVFGuns.Mag_ENBLOC_8" end
 function garand:setContainsClip(value) self.clip = value end
+local clip = { index = 0 }
+function clip:getMaxAmmo() return 8 end
+function clip:getStaticModelsByIndex() return javaList({ 1, 2, 3, 4, 5, 6 }) end
+function clip:getCurrentAmmoCount() return 0 end
+function clip:getModelIndex() return self.index end
+function clip:setModelIndex(index) self.index = index end
+local instanceItemBefore = instanceItem
+function instanceItem(key) clip.key = key return clip end
 local squareBefore = player.square
 player.square = { AddWorldInventoryItem = function(_, item) thrown = item end }
 garand.clip, garand.ammo, garand.chambered = true, 1, true
@@ -278,8 +286,8 @@ fired(player, garand)
 check("the Garand keeps its clip while rounds are left", garand.clip and not thrown)
 garand.ammo, garand.chambered = 0, false
 fired(player, garand)
-check("and throws it out with the last case, bolt open", not garand.clip and thrown == "RVFGuns.Mag_ENBLOC_8" and garand.index % 2 == 1)
-player.square = squareBefore
+check("and throws it out with the last case, bolt open", not garand.clip and thrown.key == "RVFGuns.Mag_ENBLOC_8" and thrown.index >= 3 and garand.index % 2 == 1)
+player.square, instanceItem = squareBefore, instanceItemBefore
 
 local thompson = newGun("RVFGuns.M1A1T")
 thompson.clip, thompson.ammo, thompson.chambered = true, 2, true
