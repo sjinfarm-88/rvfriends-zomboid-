@@ -343,6 +343,7 @@ end
 
 function Panel:prerender()
     self.gearShown = self:isMouseOver() == true
+    if not self:currentInfo() then return end
     Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.92)
 end
 
