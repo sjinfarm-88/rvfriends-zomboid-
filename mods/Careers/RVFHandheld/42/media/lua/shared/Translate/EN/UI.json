@@ -476,6 +476,7 @@
   "UI_RVFHandheld_road_deal": "Dealer",
   "UI_RVFHandheld_habit_deal": "Trust grows 2%% faster (with the market)",
   "UI_RVFHandheld_LegendOwned": "Yours",
+  "UI_RVFHandheld_LegendStarted": "Yours, with ranks left to take",
   "UI_RVFHandheld_LegendOpen": "You can take it now",
   "UI_RVFHandheld_LegendLocked": "Needs points on its road first",
   "UI_RVFHandheld_LegendLater": "Comes in a later version",

@@ -11,7 +11,9 @@ H.Draw = Draw
 
 Draw.color = {
     shell = { r = 0.21, g = 0.22, b = 0.215 }, edge = { r = 0.34, g = 0.36, b = 0.35 }, glass = { r = 0.025, g = 0.070, b = 0.055 },
-    panel = { r = 0.045, g = 0.125, b = 0.095 }, lit = { r = 0.09, g = 0.25, b = 0.19 }, line = { r = 0.13, g = 0.33, b = 0.25 }, text = { r = 0.72, g = 1.00, b = 0.87 },
+    panel = { r = 0.045, g = 0.125, b = 0.095 }, lit = { r = 0.09, g = 0.25, b = 0.19 },
+    half = { r = 0.19, g = 0.55, b = 0.40 }, soft = { r = 0.40, g = 0.63, b = 0.53 }, shade = { r = 0.22, g = 0.38, b = 0.31 },
+    line = { r = 0.13, g = 0.33, b = 0.25 }, text = { r = 0.72, g = 1.00, b = 0.87 },
     dim = { r = 0.49, g = 0.76, b = 0.65 }, faint = { r = 0.33, g = 0.54, b = 0.45 }, bright = { r = 0.40, g = 1.00, b = 0.72 },
     key = { r = 0.93, g = 0.47, b = 0.08 }, ink = { r = 0.03, g = 0.06, b = 0.05 }, warn = { r = 1.00, g = 0.55, b = 0.40 },
 }
@@ -58,10 +60,10 @@ end
 
 Draw.looks = {
     owned = { ring = C.bright, fill = C.bright, ink = C.ink, name = C.bright, text = C.text },
-    started = { ring = C.bright, fill = C.lit, ink = C.bright, name = C.bright, text = C.text },
+    started = { ring = C.bright, fill = C.half, ink = C.ink, name = C.bright, text = C.text },
     open = { ring = C.text, fill = C.lit, ink = C.text, name = C.text, text = C.text },
-    locked = { ring = C.line, fill = C.panel, ink = C.dim, name = C.dim, text = C.dim, badge = "state-lock" },
-    later = { ring = C.panel, fill = C.glass, ink = C.faint, name = C.faint, text = C.faint, badge = "state-later" },
+    locked = { ring = C.shade, fill = C.panel, ink = C.dim, name = C.dim, text = C.dim, badge = "state-lock" },
+    later = { ring = C.glass, fill = C.glass, ink = C.shade, name = C.soft, text = C.soft, badge = "state-later" },
     found = { ring = C.key, fill = C.lit, ink = C.key },
 }
 
@@ -142,8 +144,11 @@ function Draw.Hits.at(panel, x, y)
     return nil
 end
 
+-- A mouse that has not moved since the page changed points at nothing
 function Draw.isOver(panel, x, y, w, h)
     local mx, my = panel:getMouseX(), panel:getMouseY()
+    if panel.restedAt == mx .. "," .. my then return false end
+    panel.restedAt = nil
     return panel:isMouseOver() and mx >= x and mx < x + w and my >= y and my < y + h
 end
 

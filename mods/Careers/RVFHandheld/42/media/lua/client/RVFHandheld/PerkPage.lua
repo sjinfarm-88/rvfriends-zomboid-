@@ -10,7 +10,7 @@ local Page = { search = "", scroll = 0 }
 H.PerkPage = Page
 local PAD = 12
 local SURE_MS = 4000
-local LEGEND = { { look = "owned", text = "LegendOwned" }, { look = "open", text = "LegendOpen" }, { look = "locked", text = "LegendLocked" },
+local LEGEND = { { look = "owned", text = "LegendOwned" }, { look = "started", text = "LegendStarted" }, { look = "open", text = "LegendOpen" }, { look = "locked", text = "LegendLocked" },
     { look = "later", text = "LegendLater" } }
 local LEGEND_PERK = { id = "medic-a2" }
 

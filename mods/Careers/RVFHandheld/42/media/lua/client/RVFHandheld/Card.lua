@@ -13,6 +13,7 @@ local FILE = "RVFHandheld_card.txt"
 local W, PAD = 250, 10
 local GAIN_MS, LEVEL_MS = 4000, 6000
 local LEFT, TOP, GAP = 80, 12, 8
+local COMPASS_FROM = 0.3
 
 local Card = ISUIElement:derive("RVFHandheldCard")
 H.Card = Card
@@ -78,12 +79,27 @@ local function otherCard()
     return card and card:getIsVisible() and card or nil
 end
 
--- Top left, right of the status rings, and under the Survivor PDA's card when that one stands there
+local function minimap()
+    local map = getPlayerMiniMap(0)
+    return map and map:isReallyVisible() and map or nil
+end
+
+local function covers(other, x, y, w, h)
+    return other:getX() < x + w and other:getX() + other:getWidth() > x and other:getY() < y + h and other:getY() + other:getHeight() > y
+end
+
+-- Top left, right of the status rings: under the Survivor PDA's card and beside the game's minimap when they stand there
 function Card:defaultPlace()
-    local card = H.guard("find the other PDA's card", otherCard)
-    if not card or card:getX() >= LEFT + self.width or card:getX() + card:getWidth() <= LEFT then return LEFT, TOP end
-    if card:getY() >= TOP + self.height or card:getY() + card:getHeight() <= TOP then return LEFT, TOP end
-    return LEFT, card:getY() + card:getHeight() + GAP
+    local card, map = H.guard("find the other PDA's card", otherCard), H.guard("find the minimap", minimap)
+    local x, y, w, h = LEFT, TOP, self.width, self.height
+    for _ = 1, 2 do
+        if card and covers(card, x, y, w, h) then y = card:getY() + card:getHeight() + GAP end
+        if map and covers(map, x, y, w, h) then
+            local beside = map:getX() + map:getWidth() + GAP
+            if beside + w <= Look.screen() * COMPASS_FROM then x = beside else y = map:getY() + map:getHeight() + GAP end
+        end
+    end
+    return x, y
 end
 
 function Card:place()

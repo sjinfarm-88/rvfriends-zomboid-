@@ -84,6 +84,8 @@ end
 function getCore()
     return { getScreenWidth = function() return S.width end, getScreenHeight = function() return S.height end, getKey = function() return 0 end }
 end
+function getPlayerMiniMap() return S.minimap end
+function Base:isReallyVisible() return self.visible end
 Keyboard = { KEY_NONE = 0, KEY_ESCAPE = 1, KEY_TAB = 15 }
 KeybindId = {}
 function getTexture(path) return { path = path } end

@@ -32,14 +32,20 @@ function Device:logPage()
     self.loggedPage = self.page
 end
 
+function Device:restMouse()
+    self.restedAt = self:getMouseX() .. "," .. self:getMouseY()
+end
+
 function Device:showPage(id)
     self.page = id
+    self:restMouse()
     self:logPage()
     self:placeSearch()
 end
 
 function Device:showRoad(road)
     H.PerkPage.road, H.PerkPage.scroll = road, 0
+    self:restMouse()
 end
 
 function Device:pick(perk)
@@ -162,6 +168,7 @@ end
 function Device:onShow(args)
     self:addSearch()
     if args and args.page then self.page = args.page end
+    self:restMouse()
     self:logPage()
     self:placeSearch()
 end
