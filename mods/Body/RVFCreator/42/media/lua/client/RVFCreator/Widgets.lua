@@ -140,6 +140,17 @@ function W.options(list, per)
 end
 
 -- columns: lists of { tiles, colour } side by side, each with `per` strips across
+local function drawName(ui, label, x, y, w, h, c)
+    local font = D.FONT_SMALL
+    local lines = { label }
+    if D.width(font, label) > w then
+        lines = D.wrap(label, font, w)
+        if #lines > 2 then lines = { lines[1], lines[2] .. " " .. lines[3] } end
+    end
+    local lh = #lines > 1 and D.height(font) - sz(1) or D.height(font)
+    for i, l in ipairs(lines) do D.text(ui, D.fit(l, font, w), x, y + (h - #lines * lh) / 2 + (i - 1) * lh, c) end
+end
+
 function W.strips(columns, per)
     local h, gap, between = sz(44), sz(5), sz(18)
     local cw, tw
@@ -166,7 +177,7 @@ function W.strips(columns, per)
                         D.texture(ui, t.tex, tx + sz(9), ty + (h - sz(32)) / 2, sz(32), sz(32), t.dim and 0.4 or 1)
                         local bw = t.badge and not column.plain and D.width(D.FONT_SMALL, t.badge) + sz(12) or 0
                         local c2 = t.dim and col.faint or ((t.picked or hover == t) and col.text or col.dim)
-                        D.text(ui, D.fit(t.label, D.FONT_SMALL, tw - bw - sz(54)), tx + sz(48), ty + mid, c2)
+                        drawName(ui, t.label, tx + sz(48), ty, tw - bw - sz(54), h, c2)
                         if bw > 0 then D.textRight(ui, t.badge, tx + tw - sz(8), ty + mid, t.badgeColour or col.dim) end
                         if on then D.border(ui, tx, ty, tw, h, col.accent) end
                     end

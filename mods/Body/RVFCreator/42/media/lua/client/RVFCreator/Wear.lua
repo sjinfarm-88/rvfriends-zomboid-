@@ -62,6 +62,8 @@ Wear.WORDS = {
     { "shirt", "shirt", "sweater", "jersey", "tank", "top", "torso", "chest" },
 }
 
+Wear.FIRST = { "torso", "shirt", "body", "legs", "feet", "head" }
+
 local byId = {}
 for _, list in ipairs({ Wear.LEFT, Wear.RIGHT, { Wear.OTHER } }) do
     for _, g in ipairs(list) do byId[g.id] = g end
@@ -103,7 +105,11 @@ function Wear.read(screen)
         if s.current then table.insert(g.worn, s) end
     end
     screen.wear = groups
-    if not byId[screen.wearGroup] then screen.wearGroup = "torso" end
+    if screen.wearGroup and groups[screen.wearGroup] then return end
+    for _, id in ipairs(Wear.FIRST) do
+        if #groups[id].slots > 0 then screen.wearGroup = id return end
+    end
+    screen.wearGroup = "torso"
 end
 
 local function slotOf(screen)
@@ -204,6 +210,7 @@ function Wear.grid(pane)
             click = function() pane.sort = o[1]; pane.scroll = 0; screen:rebuild() end })
     end
     table.insert(rows, W.chips(sorts))
+    if not M.allClothes() then table.insert(rows, W.note(T("UI_RVFCreator_jobClothes", "This world only offers everyday clothes and those of your job. The sandbox option All Clothes Unlocked shows everything."))) end
     local tiles = {}
     for _, c in ipairs(sorted(pane, M.clothingChoices(slot.loc))) do table.insert(tiles, itemTile(pane, slot, c)) end
     return S.append(rows, S.starRows(pane, tiles, "cloth", 70, 70, slot.label))
@@ -300,7 +307,7 @@ local function cardHead(pane)
             local pic = sz(128)
             local tx = x + pic + sz(20)
             if not name then
-                D.text(ui, slot and slot.label or "", x, y + sz(6), col.text, D.FONT_LARGE)
+                D.text(ui, slot and slot.label or Wear.label(byId[screen.wearGroup]), x, y + sz(6), col.text, D.FONT_LARGE)
                 D.text(ui, T("UI_RVFCreator_nothingOn", "Nothing on. Point at a piece to try it."), x, y + sz(44), col.dim)
                 return
             end

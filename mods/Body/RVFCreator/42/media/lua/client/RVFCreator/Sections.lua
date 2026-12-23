@@ -1010,7 +1010,7 @@ function S.pockets(screen)
     end
     local limit = K.option("PocketWeight", 0.5)
     table.insert(rows, W.bars({ { name = T("UI_RVFCreator_weight", "Weight"), level = St.pocketWeight(), colour = col.accent } }, limit))
-    table.insert(rows, W.note(T("UI_RVFCreator_pocketsNote", "Small things you start with: %1 of %2 weight used. Each item can weigh up to %3. Search to add more.",
+    table.insert(rows, W.note(T("UI_RVFCreator_pocketsNote", "Small things you start with: %1 of %2 weight used. Each item can weigh up to %3. Search above for anything else.",
         string.format("%.2f", St.pocketWeight()), string.format("%.2f", limit), string.format("%.2f", K.option("PocketItemWeight", 0.3)))))
     local chosen = St.pocketList()
     if #chosen > 0 then
@@ -1019,11 +1019,11 @@ function S.pockets(screen)
         table.insert(rows, W.header(T("UI_RVFCreator_inPockets", "In your pockets")))
         table.insert(rows, W.grid(tiles, 92, 88))
     end
-    local found = St.searchItems(screen.search, 40)
+    local found = #screen.search < 2 and St.handyItems() or St.searchItems(screen.search, 40)
     if #found > 0 then
         local tiles = {}
         for _, e in ipairs(found) do table.insert(tiles, pocketTile(screen, e, St.choice.pockets[e.type] or 0)) end
-        table.insert(rows, W.header(T("UI_RVFCreator_found", "Found")))
+        table.insert(rows, W.header(#screen.search < 2 and T("UI_RVFCreator_handy", "Handy things") or T("UI_RVFCreator_found", "Found")))
         table.insert(rows, W.grid(tiles, 92, 88))
     end
     return rows

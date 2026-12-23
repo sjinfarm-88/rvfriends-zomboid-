@@ -59,6 +59,7 @@ function ISTextEntryBox.new(cls, text, x, y, w, h) local o = Base.new(cls, x, y,
 function ISTextEntryBox:setClearButton() end
 function ISTextEntryBox:setPlaceholderText(t) self.hint = t end
 function ISTextEntryBox:setText(t) self.text = t end
+function ISTextEntryBox:isFocused() return false end
 function ISTextEntryBox:getText() return self.text end
 function ISTextEntryBox:getInternalText() return self.text end
 ISUI3DModel = Base:derive("ISUI3DModel")
@@ -917,6 +918,33 @@ C.Body.setAuto()
 G.check(hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and they are back with one of our bodies")
 Bd.set("Average")
 G.same(Bd.id(), "M_Average", "picking a build overrides the elf default")
+Bd.setAuto()
+local worn
+RVFBodyModel = { heads = function(sex, _, body) return body == "M_ElfSlender" and { { id = sex .. "_HighElf", name = "High elf", default = true }, { id = sex .. "_Vic", name = "Vic" } } or {} end,
+    previewHead = function(_, look) worn = look.body == "M_ElfSlender" and look.head ~= "none" and (look.head or "M_HighElf") or nil; return worn ~= nil end }
+S:setView("look")
+S:changed()
+G.same(worn, "M_HighElf", "an elf wears the usual head of its people")
+G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and no separate ears")
+findTarget("head:M_Vic").click()
+G.same(worn, "M_Vic", "another head can be picked")
+G.same(Bd.look().head, "M_Vic", "and goes with the character")
+G.check(findTarget("kitface:1") == nil, "painted faces are not offered on a sculpted head")
+local withHead = C.Presets.decode(C.Presets.encode(C.Presets.capture("h")))
+findTarget("head:none").click()
+G.same(worn, nil, "the painted face takes the head off")
+G.check(findTarget("kitface:1") ~= nil and hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and brings the faces and ears back")
+C.Presets.apply(withHead, { face = true })
+G.same(worn, "M_Vic", "a saved character keeps its head")
+S:openLook("beard")
+desc.female = true
+S:changed()
+G.same(S.lookPage, nil, "the beard page closes on a woman")
+desc.female = false
+RVFBodyModel = nil
+Bd.head = nil
+Bd.set("Average")
+G.same(C.Job.ownText("Keeps books.\nAccountant\nOrganized\n", "Accountant, Organized"), "Keeps books.", "a job's text drops the trait names the card already lists")
 M.setHeritage(M.heritages()[1])
 S:changed()
 G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "a human has no elf ears")

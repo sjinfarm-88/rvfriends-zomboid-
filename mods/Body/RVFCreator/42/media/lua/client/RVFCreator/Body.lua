@@ -44,6 +44,7 @@ end
 function Bd.reset()
     Bd.choice = Bd.available() and "Average" or Bd.GAME
     Bd.auto = Bd.available()
+    Bd.head = nil
     Bd.pending = nil
 end
 
@@ -65,6 +66,39 @@ local function showsOurBody()
     return Bd.available() and Bd.id() ~= nil and Bd.exists(Bd.current())
 end
 
+Bd.OWN_HEAD = "none"
+
+function Bd.heads()
+    local model = RVFBodyModel
+    if not model or not model.heads or not Bd.id() then return {} end
+    local ok, list = pcall(model.heads, sex(), heritageId(), Bd.id())
+    if ok and list then return list end
+    C.log("heads failed: " .. tostring(list))
+    return {}
+end
+
+-- The head this character shows: the picked one, else the usual one of its people, nil when the body keeps its own
+function Bd.shownHead()
+    if Bd.head == Bd.OWN_HEAD then return nil end
+    local usual
+    for _, head in ipairs(Bd.heads()) do
+        if head.id == Bd.head then return head end
+        if head.default then usual = usual or head end
+    end
+    return usual
+end
+
+function Bd.setHead(id)
+    Bd.head = id
+    return Bd.apply()
+end
+
+local function wearHead(head)
+    local model = RVFBodyModel
+    if not model or not model.previewHead then return false end
+    return model.previewHead(desc():getHumanVisual(), { body = Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale()) == true
+end
+
 function Bd.earType()
     local ears = Bd.EARS[heritageId()]
     if not ears or not showsOurBody() then return nil end
@@ -75,7 +109,7 @@ end
 
 function Bd.applyEars()
     local hv = desc():getHumanVisual()
-    local want = Bd.earType()
+    local want = not wearHead(Bd.head) and Bd.earType() or nil
     if Bd.shownEars then
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil
@@ -133,6 +167,7 @@ function Bd.clear()
     if not d then return end
     local hv = d:getHumanVisual()
     hv:setForceModel(nil)
+    pcall(wearHead, Bd.OWN_HEAD)
     if Bd.shownEars then
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil
@@ -142,7 +177,7 @@ end
 function Bd.look()
     local id = Bd.id()
     if not id or not Bd.available() then return nil end
-    return { body = id }
+    return { body = id, head = Bd.head }
 end
 
 Bd.reset()

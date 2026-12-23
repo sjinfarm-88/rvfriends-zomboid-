@@ -7,7 +7,13 @@ C.Live = Live
 
 local LIVE_MAX = 30
 local LIVE_PER_FRAME = 3
-local LIVE_CAMERA = { zoom = 17, y = -0.88 }
+-- Zoom 25 is a point; y is minus the height, on a 1.0 tall person, that sits in the middle
+local LIVE_CAMERA = {
+    hair = { zoom = 18.9, y = -0.895 },
+    beard = { zoom = 20.6, y = -0.875 },
+    people = { zoom = 19.6, y = -0.89 },
+    try = { zoom = 20.4, y = -0.893 },
+}
 
 function Live.addTo(window)
     for name, method in pairs(Live) do
@@ -31,8 +37,6 @@ function Live:newLiveModel()
     m:setIsometric(false)
     m:setDoRandomExtAnimations(false)
     m:setSurvivorDesc(self:liveSurvivor())
-    m:setZoom(LIVE_CAMERA.zoom)
-    m:setYOffset(LIVE_CAMERA.y)
     m.onMouseDown = function() return screen:onMouseDown(screen:getMouseX(), screen:getMouseY()) end
     m.onRightMouseDown = function() return screen.onRightMouseDown and screen:onRightMouseDown(screen:getMouseX(), screen:getMouseY()) end
     m.onMouseWheel = function(_, del) return screen:onMouseWheel(del) end
@@ -41,6 +45,9 @@ function Live:newLiveModel()
 end
 
 function Live:dressLive(m, live)
+    local camera = LIVE_CAMERA[live.kind] or LIVE_CAMERA.try
+    m:setZoom(camera.zoom)
+    m:setYOffset(camera.y)
     if live.apply then
         local undo
         local ok, err = pcall(function()

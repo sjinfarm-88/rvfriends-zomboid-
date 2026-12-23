@@ -34,10 +34,10 @@ local MESSAGE_MS = 5000
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
-    torso = { zoom = 5, y = -0.45 },
-    face = { zoom = 11, y = -0.85 },
-    legs = { zoom = 5, y = 0.1 },
-    feet = { zoom = 9, y = 0.45 },
+    torso = { zoom = 10, y = -0.66 },
+    face = { zoom = 17.5, y = -0.88 },
+    legs = { zoom = 9, y = -0.28 },
+    feet = { zoom = 17, y = -0.11 },
 }
 Screen.CAMERAS = { { "full", "UI_RVFCreator_camFull", "Full body" }, { "face", "UI_RVFCreator_camFace", "Face" }, { "torso", "UI_RVFCreator_camTorso", "Torso" },
     { "legs", "UI_RVFCreator_camLegs", "Legs" }, { "feet", "UI_RVFCreator_camFeet", "Feet" } }
@@ -96,7 +96,6 @@ function Screen:new(x, y, w, h)
     o.camera = "full"
     o.tab = "look"
     o.zones = {}
-    o.wearGroup = "torso"
     o.panes = {}
     for _, id in ipairs({ "people", "left", "wear", "grid", "card", "pockets", "jobs", "jobcard", "traits", "given", "skills", "traitcard" }) do
         o.panes[id] = C.Pane.new(o, id)
@@ -109,6 +108,8 @@ end
 local function entry(screen, font, onChange)
     local box = ISTextEntryBox:new("", 0, 0, 10, sz(26))
     box.font = font
+    box.backgroundColor = { r = 0, g = 0, b = 0, a = 0 }
+    box.borderColor = { r = 0, g = 0, b = 0, a = 0 }
     box:initialise()
     box:instantiate()
     box.onTextChange = onChange
@@ -204,11 +205,25 @@ function Screen:frame()
 end
 
 local function placeBox(box, x, y, w, h, shown)
-    box:setX(x)
-    box:setY(y)
-    box:setWidth(w)
-    box:setHeight(h)
-    box:setVisible(shown)
+    local line = D.height(box.font) + 6
+    box.frame = shown and { x = x, y = y, w = w, h = h } or nil
+    box:setX(x + sz(8))
+    box:setY(y + math.floor((h - line) / 2))
+    box:setWidth(w - sz(12))
+    box:setHeight(line)
+    box:setVisible(shown == true)
+end
+
+function Screen:drawBoxes()
+    local all = { self.firstBox, self.lastBox }
+    for _, box in pairs(self.boxes) do table.insert(all, box) end
+    for _, box in ipairs(all) do
+        local f = box.frame
+        if f then
+            D.rect(self, f.x, f.y, f.w, f.h, { r = 0, g = 0, b = 0 }, 0.45)
+            D.border(self, f.x, f.y, f.w, f.h, box:isFocused() and col.accent or col.line)
+        end
+    end
 end
 
 function Screen:layout()
@@ -315,10 +330,13 @@ function Screen:setCamera(name)
 end
 
 function Screen:zoomBy(step)
-    self.zoom = math.max(0, math.min(14, self.zoom + step))
+    local cam = Screen.CAMERA[self.camera]
+    if cam then self.zoomFrom = cam.zoom > 0 and cam or Screen.CAMERA.face end
+    self.zoom = math.max(0, math.min(20, self.zoom + step))
     self.camera = nil
+    local near = self.zoomFrom or Screen.CAMERA.face
     self.avatar:setZoom(self.zoom)
-    self.avatar:setYOffset(-0.85 * self.zoom / 11)
+    self.avatar:setYOffset(-0.5 + (near.y + 0.5) * math.min(1, self.zoom / near.zoom))
 end
 
 function Screen:setPose(id)
@@ -467,7 +485,7 @@ function Screen:changed()
     C.Face.apply()
     C.Height.preview(self.avatar)
     self:refresh()
-    self:rebuild()
+    if self.lookPage and self.lookPage.when and not self.lookPage.when() then self:openLook(nil) else self:rebuild() end
 end
 
 function Screen:flash(text, good)
@@ -642,11 +660,11 @@ function Screen:drawLookHead(f)
     local x, w = f.left.x + f.pad, f.left.w - 2 * f.pad
     local small = D.height(D.FONT_SMALL)
     D.text(self, T("UI_RVFCreator_firstName", "First name"), x, rows.names, col.dim)
-    local lx = self.lastBox:getX()
+    local lx = self.lastBox.frame.x
     D.text(self, T("UI_RVFCreator_lastName", "Last name"), lx, rows.names, col.dim)
     local dice = T("UI_RVFCreator_randomShort", "Random")
     local dw = D.width(D.FONT_SMALL, dice)
-    local dx = lx + self.lastBox:getWidth() - dw
+    local dx = lx + self.lastBox.frame.w - dw
     if dx > lx + D.width(D.FONT_SMALL, "Last name") + sz(8) then
         local hot = self:tap(dx - 4, rows.names - 2, dw + 8, small + 4, "name:random", "randomName")
         D.text(self, dice, dx, rows.names, hot and col.text or col.accent)
@@ -794,7 +812,7 @@ function Screen:drawBottom(f)
     if left >= 0 then
         self:push(px, y, pw, h, T("UI_RVFCreator_play", "Play"), "play", "play", nil, { main = true })
     else
-        self:push(px, y, pw, h, T("UI_RVFCreator_overBudget", "Too many points"), "play", nil, nil, { off = true })
+        self:push(px, y, pw, h, T("UI_RVFCreator_overBy", "%1 points over", -left), "play", nil, nil, { off = true })
     end
     local tw = D.width(D.FONT_SMALL, T("UI_RVFCreator_points", "Points left")) + sz(14)
     local nw = D.width(D.FONT_LARGE, tostring(left))
@@ -805,6 +823,7 @@ end
 
 function Screen:drawHint(x, y, w, h)
     local text, c = T("UI_RVFCreator_hint", "Point at anything to try it on. Click to keep it."), col.dim
+    if self.pointsLeft < 0 then text, c = T("UI_RVFCreator_overBudgetTip", "You've spent more points than you have. Drop a good trait or take a bad one."), col.bad end
     if self.trying then text, c = T("UI_RVFCreator_hintTrying", "Trying it on. Click to keep it."), col.accent end
     local m = self.message
     if m and getTimestampMs() < m.until_ then text, c = m.text, m.good and col.good or col.bad end
@@ -879,6 +898,7 @@ function Screen:prerender()
         self:drawLookHead(f)
     end
     if self.view == "look" then self:drawWearHead(f) else self:drawJobHeads(f) end
+    self:drawBoxes()
     self:drawStageButtons(f)
     self:drawBottom(f)
 end

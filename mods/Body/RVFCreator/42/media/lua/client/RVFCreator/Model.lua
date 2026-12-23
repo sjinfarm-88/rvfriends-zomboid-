@@ -484,6 +484,11 @@ function M.clothingSlots()
     return out
 end
 
+function M.allClothes()
+    local main = screens()
+    return not main.shouldShowAllOutfits or main:shouldShowAllOutfits() == true
+end
+
 function M.clothingChoices(loc)
     local main = screens()
     local combo = main.clothingCombo and main.clothingCombo[loc]

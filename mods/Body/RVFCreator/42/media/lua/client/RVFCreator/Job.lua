@@ -25,12 +25,26 @@ function Job.list(pane)
     return S.append(rows, S.job(pane))
 end
 
+-- The game ends a job's text with the names of its free traits, which the card lists on its own line
+function Job.ownText(text, gives)
+    local given = {}
+    for name in string.gmatch(gives or "", "[^,]+") do given[(name:gsub("^%s+", ""):gsub("%s+$", ""))] = true end
+    local lines = {}
+    for line in string.gmatch(text .. "\n", "(.-)\n") do table.insert(lines, line) end
+    while #lines > 0 do
+        local last = lines[#lines]:gsub("^%s+", ""):gsub("%s+$", "")
+        if last ~= "" and not given[last] then break end
+        table.remove(lines)
+    end
+    return table.concat(lines, "\n")
+end
+
 local function facts(def)
     local out = { def = def, boosts = {} }
     for _, b in ipairs(M.boosts(def)) do table.insert(out.boosts, b) end
     table.sort(out.boosts, function(a, b) return a.level > b.level end)
     out.gives = S.grantedNames(def)
-    out.text = D.plain(def:getDescription())
+    out.text = Job.ownText(D.plain(def:getDescription()), out.gives)
     return out
 end
 
