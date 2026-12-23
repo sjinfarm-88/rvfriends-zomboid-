@@ -503,6 +503,37 @@
         "SandboxVars\\.MGRS\\.style"
       ],
       "why": "Grid references show only when SandboxVars.MGRS exists, and Notes.gridRef writes cells in the style its sandbox option MGRS.style picks."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/RealisticTemperature.lua",
+      "target": "RC_RealisticColdMod",
+      "needs": [
+        "_G\\.RC_TempSim\\s*=\\s*RC_TempSim",
+        "function RC_TempSim\\.getTemperaturePanelData\\(player\\)",
+        "airC\\s*=\\s*sample and sample\\.airC",
+        "local function clothingCoolingMultiplier\\(player, airC",
+        "RC_TempSim\\.clothingCoolingMultiplier\\s*=\\s*clothingCoolingMultiplier",
+        "RC_TempSim\\.INSULATION_COLD_SPREAD_BIAS\\s*=",
+        "RC_TempSim\\.BODY_WETNESS_COLD_COOLING_MULT\\s*=",
+        "RC_TempSim\\.HYPOTHERMIA_DAMAGE_STAGE_THRESHOLD\\s*=",
+        "assign\\(\"HYPOTHERMIA_DAMAGE_PER_TICK\"",
+        "assign\\(\"HYPOTHERMIA_DAMAGE_INTERVAL_MIN\"",
+        "Thermoregulator\\.setSimulationMultiplier\\(0\\.0\\)"
+      ],
+      "why": "Realistic Temperature stops the game's own body heat (setSimulationMultiplier 0) and runs its own, so the Warmth page reads RC_TempSim.getTemperaturePanelData for the air at the player, clothingCoolingMultiplier for the heat-loss rate, and its spread bias, wet-skin and hypothermia-damage numbers for the tips and costs."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/Strip.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "derive\\('PRPGE_PlayerCard'\\)",
+        "C\\.card\\s*=\\s*card",
+        "card:addToUIManager\\(\\)",
+        "return C\\s*$"
+      ],
+      "why": "The Survivor PDA's card on the screen covered the right end of the compass strip, markers and gear included; Strip.pdaCard reads PRPGE_PlayerCard.card so the strip stops beside it."
     }
   ],
   "companions": [
