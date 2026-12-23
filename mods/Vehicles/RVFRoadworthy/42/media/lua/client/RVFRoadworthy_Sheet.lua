@@ -24,20 +24,20 @@ local BIG_TEXT_FROM = 0.9
 local INK, QUIET = { 0.93, 0.91, 0.88 }, { 0.64, 0.64, 0.61 }
 local PANEL, BUTTON_TEXT = { 0.086, 0.094, 0.102 }, { 0.1, 0.08, 0.03 }
 local RED, AMBER, GREEN = { 0.94, 0.33, 0.25 }, { 0.94, 0.69, 0.3 }, { 0.58, 0.78, 0.52 }
-local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET }
+local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET, unknown = QUIET }
 
 -- Where each drawing couples to the next one, and where the work on it is done
 local ART = {
     semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
-        chassis = { 192, 526 }, dryer = { 468, 554 } },
+        chassis = { 192, 526 }, dryer = { 468, 554 }, compressor = { 218, 428 } },
     semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 },
         legs = { 310, 540 } },
     truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 },
-        chassis = { 196, 526 }, dryer = { 440, 554 } },
+        chassis = { 196, 526 }, dryer = { 440, 554 }, compressor = { 214, 448 } },
     bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 },
-        chassis = { 214, 526 }, dryer = { 560, 496 } },
+        chassis = { 214, 526 }, dryer = { 560, 496 }, compressor = { 232, 434 } },
     coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 },
-        chassis = { 250, 526 }, dryer = { 570, 484 }, roof = { 735, 132 }, slides = { 558, 154 }, waste = { 666, 494 }, freshTank = { 818, 494 },
+        chassis = { 250, 526 }, dryer = { 570, 484 }, compressor = { 1172, 444 }, roof = { 735, 132 }, slides = { 558, 154 }, waste = { 666, 494 }, freshTank = { 818, 494 },
         units = { 895, 125 }, batteries = { 400, 494 } },
     armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
@@ -61,6 +61,7 @@ local PICTURES = {
     legs = { "legs", { "Fitting2", 442, 126, AMBER }, { "Crank", 430, 158, INK } },
     chassis = { "grease", { "Grease", 442, 34, RED }, { "Fitting2", 442, 196, AMBER } },
     dryer = { "dryer", { "Base", 442, 58, INK }, { "Cartridge", 442, 200, AMBER } },
+    compressor = { "compressor", { "Valves", 442, 44, AMBER }, { "Rings", 442, 118, AMBER }, { "Crankcase", 442, 200, INK } },
     roof = { "roof", { "Vent", 442, 24, INK }, { "Bead", 442, 200, AMBER } },
     slideSeals = { "slides", { "Wall", 442, 20, INK }, { "Seal", 442, 114, AMBER } },
     waste = { "waste", { "Tank", 442, 48, INK }, { "Handle", 442, 130, AMBER } },
@@ -71,7 +72,7 @@ local PICTURES = {
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
 
-local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
+local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", compressor = "_compressor", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
     freshTank = "_freshTank", units = "_units", batteries = "_batteries" }
 
 local function text(key, ...)
@@ -128,8 +129,8 @@ end
 
 function Sheet:bar(x, y, w, h, entry)
     self:rounded(x, y, w, h, h / 2, INK, 0.12)
-    if entry.state == "offered" then return end
-    self:rounded(x, y, math.max(h, w * math.min(1, entry.rank)), h, h / 2, COLOURS[entry.state], 1)
+    if entry.state == "offered" or entry.state == "unknown" then return end
+    self:rounded(x, y, math.max(h, w * math.min(1, entry.seen or entry.rank)), h, h / 2, COLOURS[entry.state], 1)
 end
 
 function Sheet:write(string, x, y, font, colour, align)

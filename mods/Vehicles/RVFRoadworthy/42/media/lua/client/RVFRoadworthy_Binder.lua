@@ -26,7 +26,7 @@ local INK = { 0.93, 0.91, 0.88 }
 
 local MANUALS = { "airBrakes", "trailers", "house" }
 local PAGES = {
-    airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis" },
+    airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis", "compressor" },
     trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs" },
     house = { "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries" },
 }

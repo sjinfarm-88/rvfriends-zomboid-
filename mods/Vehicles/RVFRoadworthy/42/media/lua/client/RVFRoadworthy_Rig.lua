@@ -57,13 +57,25 @@ local function leak(snap)
     return (snap.leakFront or 0) + (snap.leakRear or 0)
 end
 
-local function note(snap, id)
+local WEAR = { { 0.35, "WearLittle", 0.2 }, { 0.7, "WearHalf", 0.5 }, { 0.9, "WearThin", 0.8 }, { 100, "WearGone", 1 } }
+
+-- How worn a part looks to this player, and how far to fill its bar. Everybody notices one that is worn out
+local function judge(used, player)
+    local level = player:getPerkLevel(Perks.Mechanics)
+    if level >= R.JUDGES_WEAR.exactly then return text("Worn", tostring(math.floor(used * 100 + 0.5))), used end
+    if level < R.JUDGES_WEAR.roughly and used < 1 then return text("WearUnknown", tostring(R.JUDGES_WEAR.roughly)), nil, "unknown" end
+    for _, step in ipairs(WEAR) do
+        if used < step[1] then return text(step[2]), step[3] end
+    end
+end
+
+local function note(snap, id, player)
     local service = R.SERVICES[id]
     if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
     if service.offered or service.faulty then return text("Note_" .. id) end
     if service.share then return text("Note_" .. id, tostring(math.floor((snap.waste or 0) / R.WASTE_TANK * 100 + 0.5))) end
     local plan = service.on[snap.kind]
-    if plan.life then return text("Worn", tostring(math.floor(snap.used[id] * 100 + 0.5))) end
+    if plan.life then return judge(snap.used[id], player) end
     local since = snap.since[id] or { miles = 0, days = 0 }
     local byMiles = plan.miles and since.miles / plan.miles or -1
     if plan.days and since.days / plan.days > byMiles then return text("LastDone", sinceDays(since.days), every(plan.days)) end
@@ -97,9 +109,10 @@ function Rig.work(vehicles, player)
         local snap = R.Client.of(vehicle)
         for _, job in ipairs(Menu.jobs(vehicle, player)) do
             local state, rank = condition(snap, job.id)
+            local said, seen, hidden = note(snap, job.id, player)
             list[#list + 1] = {
                 key = vehicle:getId() .. job.id, index = i, order = #list, vehicle = vehicle, snap = snap, id = job.id,
-                job = job, name = Menu.jobName(job.id), owner = Rig.name(vehicle), note = note(snap, job.id), state = state,
+                job = job, name = Menu.jobName(job.id), owner = Rig.name(vehicle), note = said, seen = seen, state = hidden or state,
                 rank = rank, place = place(snap, job.id), words = words(snap.kind, job.id),
             }
         end

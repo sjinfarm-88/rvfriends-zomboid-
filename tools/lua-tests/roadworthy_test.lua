@@ -386,6 +386,23 @@ State.of(coach)
 G.same(rooms.done.slideSeals.at, clock.hours, "work added by an update counts from that day")
 G.same(R.house(box), nil, "a trailer has no rooms")
 
+local function fillTime(late)
+    local rigged = vehicle("SemiTruckBox", 92 + late)
+    local air = State.of(rigged)
+    for id in pairs(air.done) do air.done[id] = { miles = air.miles, engineHours = air.engineHours, at = clock.hours } end
+    air.done.compressor.at = clock.hours - 24 * 730 * (1 + late)
+    air.front, air.rear, air.leakFront, air.leakRear, air.water = 0, 0, nil, nil, 0
+    rigged.engine, rigged.rpm, air.at = true, 1800, clock.hours
+    local spent = 0
+    while math.min(air.front, air.rear) < 90 and spent < 60 do
+        clock.hours, spent = clock.hours + 1 / 240, spent + 0.25
+        R.Server.step(rigged)
+    end
+    return spent
+end
+local sound, worn = fillTime(0), fillTime(1)
+G.check(worn > 2.5 * sound and worn < 3.5 * sound, "a compressor two years overdue fills the tanks in " .. worn .. " minutes instead of " .. sound)
+
 local motorhome = vehicle("86bounder", 91)
 local rv = State.of(motorhome)
 rv.done.chassis, rv.done.roof = { miles = rv.miles - 7600, at = clock.hours }, { miles = 0, at = clock.hours - 24 * 366 }

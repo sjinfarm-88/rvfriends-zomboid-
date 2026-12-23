@@ -66,6 +66,17 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_BearingSet,
     }
 
+    item CompressorKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 2.4,
+        Icon = RVFRoadworthy_CompressorKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CompressorKit,
+        Tooltip = Tooltip_RVFRoadworthy_CompressorKit,
+    }
+
     item RoofSealant
     {
         DisplayCategory = VehicleMaintenance,
@@ -162,6 +173,13 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/BearingSet,
         texture = RVFRoadworthy/BearingSet,
+        scale = 1.0,
+    }
+
+    model CompressorKit
+    {
+        mesh = RVFRoadworthy/CompressorKit,
+        texture = RVFRoadworthy/CompressorKit,
         scale = 1.0,
     }
 

@@ -167,12 +167,22 @@ show(semi)
 local order = {}
 for i, entry in ipairs(sheet.work) do order[i] = entry.index .. entry.id end
 G.same(table.concat(order, " "),
-    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 2brakeAdjust 2linings 1chassis 1dryer 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
+    "1airLines 2airDrain 1brakeAdjust 1airDrain 1linings 2brakeAdjust 2linings 1chassis 1dryer 1compressor 2hubOil 2bearings 2legs 1cage 2cage", "the split hose first, then by how late, wound back brakes last")
 G.check(said["Semi truck + Semi trailer"], "both vehicles are named")
 G.check(said["412,306 miles   Air at 118 psi   Loses 6 psi a minute"], "the headline gives the mileage and the air")
 G.check(said["Semi truck: 16,870 of 15,000 miles"], "a job by distance says how far")
 G.check(said["Semi trailer: Last done 3 days ago, a daily job"], "a daily job says how long ago")
-G.check(said["Semi truck: 72% worn"], "linings say how worn they are")
+G.check(said["Semi truck: Getting thin"], "with Mechanics 3 linings say roughly how worn they are")
+level = 5
+sheet.readAt = nil
+draw()
+G.check(said["Semi truck: 72% worn"], "with Mechanics 5 to the percent")
+level = 2
+sheet.readAt = nil
+draw()
+G.check(said["Semi truck: Hard to judge below Mechanics 3"] and said["Not sure"], "below that nobody can tell")
+level = 3
+draw()
 G.check(said["You need: Base.Wrench, Base.RubberHose, Base.NutsBolts"], "the button says what is missing")
 G.check(drawnArt.semi and drawnArt.semitrailer and drawnArt.semi_tanks and drawnArt.how_hose, "truck, trailer, tanks and the picture of the work are drawn")
 G.same(snaps[semi[2]].lowAir, false, "a trailer with a full tank isn't low on air")
@@ -334,7 +344,7 @@ for _, tab in ipairs({ 1, 2, 3 }) do
 end
 local count = 0
 for _ in pairs(seen) do count = count + 1 end
-G.same(count, 21, "every page of the three manuals can be turned to")
+G.same(count, 22, "every page of the three manuals can be turned to")
 read = {}
 draw()
 G.check(said["RV and Coach House manual"] and binder.forward == nil, "an unread manual stays shut and says where to look")

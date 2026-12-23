@@ -3,18 +3,18 @@ require "Vehicles/VehicleDistributions"
 
 local LOOT = {
     MechanicShelfTools = { GreaseGun = 8, CaulkingGun = 1 },
-    MechanicShelfMisc = { GreaseTube = 10, GearOil = 8, DryerCartridge = 2, BearingSet = 3 },
+    MechanicShelfMisc = { GreaseTube = 10, GearOil = 8, DryerCartridge = 2, BearingSet = 3, CompressorKit = 1 },
     MechanicShelfBrakes = { DryerCartridge = 4, BearingSet = 8, GreaseTube = 4 },
     MechanicShelfSuspension = { GreaseTube = 8, BearingSet = 4 },
-    MechanicSpecial = { GreaseGun = 4, DryerCartridge = 3, BearingSet = 4 },
+    MechanicSpecial = { GreaseGun = 4, DryerCartridge = 3, BearingSet = 4, CompressorKit = 2 },
     ToolCabinetMechanics = { GreaseGun = 6, GreaseTube = 6 },
-    CrateMechanics = { GreaseGun = 2, GreaseTube = 8, GearOil = 8, DryerCartridge = 3, BearingSet = 5 },
+    CrateMechanics = { GreaseGun = 2, GreaseTube = 8, GearOil = 8, DryerCartridge = 3, BearingSet = 5, CompressorKit = 2 },
     StoreShelfMechanics = { GreaseGun = 3, GreaseTube = 8, GearOil = 8, BearingSet = 2 },
     CarSupplyTools = { GreaseGun = 6, GreaseTube = 10, GearOil = 8 },
     GasStorageMechanics = { GreaseTube = 6, GearOil = 6, GreaseGun = 2 },
     GarageMechanics = { GreaseGun = 3, GreaseTube = 5, GearOil = 4 },
-    ArmyHangarMechanics = { GreaseGun = 6, GreaseTube = 10, GearOil = 10, DryerCartridge = 4, BearingSet = 6 },
-    FireStorageMechanics = { GreaseGun = 4, GreaseTube = 6, DryerCartridge = 5 },
+    ArmyHangarMechanics = { GreaseGun = 6, GreaseTube = 10, GearOil = 10, DryerCartridge = 4, BearingSet = 6, CompressorKit = 3 },
+    FireStorageMechanics = { GreaseGun = 4, GreaseTube = 6, DryerCartridge = 5, CompressorKit = 3 },
     ToolStoreMisc = { RoofSealant = 6, CaulkingGun = 5 },
     ToolStorePaint = { RoofSealant = 8, CaulkingGun = 6 },
     CampingStoreGear = { RoofSealant = 3 },
@@ -31,7 +31,7 @@ local BOOKS = {
 local TRUCKS = {
     MechanicGloveBox = { ManualAirBrakes = 6, ManualTrailers = 4 },
     TrunkHeavy = { ManualAirBrakes = 1, ManualTrailers = 1 },
-    MechanicTruckBed = { GreaseGun = 6, GreaseTube = 8, GearOil = 6, BearingSet = 3, DryerCartridge = 2 },
+    MechanicTruckBed = { GreaseGun = 6, GreaseTube = 8, GearOil = 6, BearingSet = 3, DryerCartridge = 2, CompressorKit = 1 },
 }
 
 local function add(list, name, items)

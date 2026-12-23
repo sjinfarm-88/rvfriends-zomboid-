@@ -130,7 +130,9 @@ local function stepAir(vehicle, state, running, minutes)
     local trailer = airTrailer(vehicle)
     local revs = (vehicle:getEngineSpeed() - 700) / 1100
     if math.abs(vehicle:getCurrentSpeedKmHour()) > 10 then revs = math.max(revs, 0.7) end
-    local env = { running = running, revs = revs, compressor = 1, dryer = 1 - State.late(state, "dryer", State.now()) }
+    local now = State.now()
+    local env = { running = running, revs = revs, compressor = 1 - R.WORN_COMPRESSOR_LOSES * State.late(state, "compressor", now),
+        dryer = 1 - State.late(state, "dryer", now) }
     local steps = running and math.min(30, math.ceil(minutes)) or 1
     for _ = 1, steps do Air.step(state, minutes / steps, env, trailer) end
     if R.KINDS[state.kind].brakes ~= "spring" then return end

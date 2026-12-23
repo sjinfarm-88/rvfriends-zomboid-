@@ -8,6 +8,7 @@ R.TILES_PER_MILE = 1609
 
 local A = "https://dds.georgia.gov/section-62"
 local PREVOST = "https://techpub.prevostcar.com"
+local TU_FLO = "Bendix Tu-Flo 550 compressor, https://manualmachine.com/bendix/tuflo550/1963467-user-manual"
 local GREAT_DANE = "trailer owner's manual, on the plan page"
 local SEMI = "1990s tractor service books, on the plan page"
 local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
@@ -148,6 +149,19 @@ R.SERVICES = {
         skill = "Mechanics", xp = 8,
         level = 1,
     },
+    compressor = {
+        name = "Rebuild the air compressor", icon = "Item_RVFRoadworthy_CompressorKit",
+        manual = "airBrakes", big = true,
+        on = { semi = { miles = 200000, engineHours = 7200, days = 730 }, truck = { miles = 200000, engineHours = 7200, days = 730 },
+            bus = { miles = 200000, engineHours = 7200, days = 730 }, coach = { miles = 200000, engineHours = 7200, days = 730 } },
+        source = TU_FLO .. " (24 months, 7,200 hours or 200,000 miles)",
+        place = "compressor",
+        hours = { 3, 6 },
+        tools = { "Wrench", "Screwdriver" },
+        items = { { "RVFRoadworthy.CompressorKit", 1 } },
+        skill = "Mechanics", xp = 25,
+        level = 4,
+    },
     roof = {
         name = "Reseal the roof", icon = "Item_RVFRoadworthy_RoofSealant",
         manual = "house",
@@ -239,7 +253,7 @@ R.SERVICES = {
 }
 
 R.SERVICE_ORDER = { "airLines", "hub", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
-    "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "cage", "uncage" }
+    "compressor", "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "cage", "uncage" }
 
 -- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
 R.SOON = 0.9
@@ -250,6 +264,9 @@ R.OVERDUE_WEAR = 2
 R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair" }
 R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse" }
 R.FROM_MEMORY = 8
+
+-- From these Mechanics levels a look tells roughly, or exactly, how worn a part is
+R.JUDGES_WEAR = { roughly = 3, exactly = 5 }
 
 -- What practice is worth: from this Maintenance level work lasts longer, from the second nothing is spilt
 R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8 }
@@ -262,6 +279,7 @@ R.MILES_BETWEEN_HOT_HUBS = { cared = 600000, dry = 12000, unserviced = 8000 }
 R.HOT_HUB_DRAG = 0.15
 R.DRY_CHASSIS_MILES_A_POINT = 500
 R.ROOF_SOAKS_HOURS = 12
+R.WORN_COMPRESSOR_LOSES = 2 / 3
 
 -- A coach's rooms. The filters' share is the Department of Energy's 5 to 15 %; what dirty terminals cost is our estimate
 R.WASTE_TANK = 400
