@@ -1,4 +1,8 @@
 local ROOT = "mods/Body/RVFBody/42"
+next = nil
+if not table.isempty then
+    function table.isempty(t) for _ in pairs(t) do return false end return true end
+end
 local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
@@ -163,7 +167,7 @@ for _, t in ipairs({ "RVFBody.SyntheticHeart", "RVFBody.ElvenEarGraft", "RVFBody
 end
 table.insert(P.inv, item("Base.Scalpel")); table.insert(P.inv, item("Base.SutureNeedle"))
 local elfHeart = item("RVFBody.SyntheticHeart"); table.insert(P.inv, elfHeart)
-check(B.Server.operate(P, P, elfHeart, nil, "install") == false and next(ModData.get("RVFBody_trevor").slots) == nil, "server refuses an implant for an elf")
+check(B.Server.operate(P, P, elfHeart, nil, "install") == false and table.isempty(ModData.get("RVFBody_trevor").slots), "server refuses an implant for an elf")
 
 P.stats.HUNGER = 0.2; P.stats.PANIC = 0
 fire("EveryOneMinute")
@@ -639,7 +643,7 @@ check(E2.recipes.RVF_SewElvenCloak and not E2.recipes.RVF_ForgeElvenMail, "a lev
 check(not E2.recipes.RVF_SewElvenRobe, "a half-elf sews no battle robe before level 4")
 local E3, e3 = elf("hum", "human", 10)
 B.Server.grantLore(E3, e3)
-check(next(E3.recipes) == nil, "humans learn no elven lore")
+check(table.isempty(E3.recipes), "humans learn no elven lore")
 local W, w = elf("wyn", "woodelf", 4)
 local stave = item("Fletcher.LongbowStave"); stave.id = 7; table.insert(W.inv, stave)
 local stick = item("Base.LongStick"); stick.id = 8; table.insert(W.inv, stick)

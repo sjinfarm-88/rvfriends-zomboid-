@@ -392,6 +392,7 @@ local function threatLens()
 end
 
 function C.open(player)
+    if RVFUI and RVFUI.openTab and RVFUI.byId.body then return RVFUI.openTab("body") end
     if B.UI and B.UI.open then B.UI.open(player) end
 end
 

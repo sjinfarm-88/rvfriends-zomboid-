@@ -1,3 +1,10 @@
+2026.12.23.8  RVF Body 1.10.1: warning dots on the Body and Implants pages, and a Lua command the game lacks is gone
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now
+  - Right-click > Open body and implants opens the Body page in Health; without RVF UI it opens its own window as before
+  - The two pages no longer repeat their title under Health's page strip
+  - Fixed: the minute-by-minute body work (implants, blood, organs) and the overload moodle asked for a Lua command the game does not have, which would stop them
+
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed

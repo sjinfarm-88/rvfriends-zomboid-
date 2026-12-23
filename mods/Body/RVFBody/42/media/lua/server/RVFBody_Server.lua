@@ -627,7 +627,7 @@ local function everyMinute()
         local ended = reverieTick(p, rec, st, bits)
         syncStats(p, bits)
         local changed, fx = S.refresh(p, rec)
-        if next(rec.slots) and bodyTick(p, rec, fx) then changed = true end
+        if not table.isempty(rec.slots) and bodyTick(p, rec, fx) then changed = true end
         if S.healthMinute(p, rec, fx) then changed = true end
         if changed or ended or rec.reverie then S.save(user(p), rec) end
     end
