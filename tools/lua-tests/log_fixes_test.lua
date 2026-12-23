@@ -35,11 +35,16 @@ assert(tiles.table.flags.mark and tiles.taken.flags.mark, "a tile of the game or
 ISRadialMenu = { addSlice = function() end, setX = function() end, title = "text" }
 local seen
 ISVehicleMenu = { showRadialMenuOutside = function(_, extra) seen = extra end }
+function ISVehicleMenu.showRadialMenu(player)
+    getPlayerRadialMenu(player:getPlayerNum()).sounds.undisplay = "UIVehicleMenuClose"
+end
 local menu = setmetatable({}, { __index = function() return function() end end })
 function getPlayerRadialMenu() return menu end
 dofile(FIXES .. "client/RVFLogFixes/VehicleMenu.lua")
 handlers.OnGameStart()
 ISVehicleMenu.showRadialMenuOutside({ getPlayerNum = function() return 0 end }, "passed on")
+ISVehicleMenu.showRadialMenu({ getPlayerNum = function() return 0 end })
+assert(menu.sounds.undisplay == "UIVehicleMenuClose", "the menu has no place for its closing sound")
 assert(seen == "passed on", "the game's own menu was not called")
 assert(menu.mxmsTank == nil and menu.title == nil, "unknown names still answer")
 assert(menu.setX and not menu:setX(1), "a real menu function no longer answers")
@@ -52,9 +57,15 @@ end
 local theme = { px = function(n) return n end, fontHeight = function() return 20 end, font = function() end }
 ViewpointUI = { Screens = { Vehicle = Vehicle }, UI = { Theme = theme } }
 function getActivatedMods() return { contains = function() return true end } end
-function require() end
+local updated = {}
+local VLS = { Generator = { update = function(vehicle) updated[#updated + 1] = vehicle.name end } }
+function require(name) return name == "VLS_Config" and VLS or nil end
 dofile(FIXES .. "client/RVFLogFixes/VehicleTab.lua")
 local tab = setmetatable({ buttons = { storage = button(), tuningArmor = button() } }, { __index = Vehicle })
 tab:layout(100, 50, 1200, 800)
 assert(tab.buttons.storage.x == 1160 and tab.buttons.tuningArmor.x == 1010, "the two buttons are not side by side")
-print("log fixes: map tiles, vehicle menu and Vehicle tab passed")
+dofile(FIXES .. "shared/RVFLogFixes/LivingGenerator.lua")
+VLS.Generator.update({ name = "loading", getController = function() end })
+VLS.Generator.update({ name = "parked", getController = function() return {} end })
+assert(#updated == 1 and updated[1] == "parked", "the generator check ran on a vehicle without physics")
+print("log fixes: map tiles, vehicle menu, Vehicle tab and generators passed")

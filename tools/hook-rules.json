@@ -422,6 +422,17 @@
       "why": "The Vehicle tab fix is only for the layout that places these four buttons."
     },
     {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/shared/RVFLogFixes/LivingGenerator.lua",
+      "target": "VehicleLivingSlots",
+      "needs": [
+        "VLS\\.Generator = G",
+        "function G\\.update\\(vehicle\\)",
+        "return not vehicle:isStopped\\(\\)"
+      ],
+      "why": "The generator fix wraps VLS.Generator.update, which asks isStopped of vehicles without physics."
+    },
+    {
       "fix": "RVFWiperMenu",
       "file": "media/lua/client/RVFWiperMenu.lua",
       "target": "ViewpointWindshield",

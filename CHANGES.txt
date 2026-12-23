@@ -1,8 +1,10 @@
 2026.12.23.7  RVF Log Fixes 1.3.0: tank actions on trailers, the Vehicle tab and car lifts
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: looking at a trailer or truck with MXMS tanks in Viewpoint now lists its tank actions; they were left out, with an error each time
+  - Fixed: RVF Radial opened from a vehicle's seat shows the slices other mods add there; an error used to stop the list after the game's own
   - Fixed: Viewpoint's Vehicle tab lays out again when Interface: Plus and Vehicle Tuning Compatibility are both on, and "Tuning / Armor" sits beside Storage
   - Fixed: the car lifts on the map no longer log an error each time one loads
+  - Fixed: Mobile Living's roof generators no longer error on a vehicle that is still loading or unloading
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed
