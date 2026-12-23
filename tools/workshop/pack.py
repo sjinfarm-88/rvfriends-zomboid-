@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that each Workshop pack in packs.json works alone, and builds its upload folder.
-
-    pack.py check [pack ...] [--from FOLDER ...]
-    pack.py build [pack ...] [--from FOLDER ...] --out FOLDER
-
---from names a folder that holds mods of ours (default: this repository's mods).
-Nothing is uploaded, and no mod in the --from folders is changed.
-"""
+"""Checks that each Workshop pack in packs.json works alone, and builds its upload folder."""
 import argparse
 import json
 import re
@@ -167,7 +160,7 @@ def build_pack(pack, mods, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['check', 'build'])
     parser.add_argument('packs', nargs='*')
     parser.add_argument('--from', dest='folders', action='append')
