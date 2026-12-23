@@ -33,8 +33,14 @@
         {
           "id": "RVFPDA",
           "name": "RVF PDA",
-          "version": "1.0.2",
+          "version": "1.0.3",
           "what": "Road missions, career dispatches and trader stock for the Survivor PDA"
+        },
+        {
+          "id": "RVFHandheld",
+          "name": "RVF Handheld",
+          "version": "0.1.0",
+          "what": "Our own PDA: levels, XP and a perk tree of twelve roads"
         }
       ]
     },

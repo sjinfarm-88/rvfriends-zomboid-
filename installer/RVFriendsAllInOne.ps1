@@ -45,6 +45,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
+    @{ id = 'RVFHandheld';    what = 'our own PDA: levels, XP and a perk tree of twelve roads, as a tab of RVF UI' },
     @{ id = 'RVFMarz';              what = 'the guns Guns of Marz didn''t make take Marz ammo and magazines, fire like their Marz twins, spawn through Marz''s gun spawners and get Marz tooltips' },
     @{ id = 'RVFUI';                what = 'the RVF inventory on Tab: category tabs, Starred, search, nearby and your containers side by side; other RVF tabs plug into it' },
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },

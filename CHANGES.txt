@@ -1,3 +1,12 @@
+2026.12.23.5  RVF Handheld 0.1.0: the first version of our own PDA, with a perk tree of twelve roads
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New tab in the RVF inventory screen: PDA. Home shows your level, XP, points and what your perks do; Perks shows the tree
+  - You earn XP from zombies, from practicing skills and from new areas, and get one point a level. No level costs more than 2,400 XP
+  - 47 perks work now, such as more damage, faster reloads, less fuel, faster healing, better loot and teaching people near you. The others are shown with what they wait for
+  - Every 3 points on a road add its small bonus for free, a click buys a whole route, and you can undo a purchase for an hour
+  - While the Survivor PDA is on too, the new PDA keeps your levels and perks but gives no bonuses, so nothing counts twice
+  - RVF PDA 1.0.3: the Convoy and Crew pages no longer fill the log with warnings
+
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed

@@ -1,0 +1,13 @@
+module RVFHandheld
+{
+    item Handheld
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = RVFHandheld,
+        WorldStaticModel = Pager,
+        Tags = base:hasmetal;base:miscelectronic,
+        Tooltip = Tooltip_RVFHandheld,
+    }
+}
