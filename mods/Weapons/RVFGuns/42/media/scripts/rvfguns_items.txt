@@ -9,6 +9,8 @@ module Base
         Icon = RVF_M9_A0,
         IconsForTexture = RVF_M9_A0;RVF_M9_A1;RVF_M9_A2;RVF_M9_A3;RVF_M9_B0;RVF_M9_B1;RVF_M9_B2;RVF_M9_B3;RVF_M9_C0;RVF_M9_C1;RVF_M9_C2;RVF_M9_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
     }
 
     item Pistol2
@@ -20,6 +22,8 @@ module Base
         Icon = RVF_M1911A1_A0,
         IconsForTexture = RVF_M1911A1_A0;RVF_M1911A1_A1;RVF_M1911A1_A2;RVF_M1911A1_A3;RVF_M1911A1_B0;RVF_M1911A1_B1;RVF_M1911A1_B2;RVF_M1911A1_B3;RVF_M1911A1_C0;RVF_M1911A1_C1;RVF_M1911A1_C2;RVF_M1911A1_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Frame none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Frame none rvfdot,
     }
 
     item Pistol3
@@ -31,6 +35,8 @@ module Base
         Icon = RVF_DE44_A0,
         IconsForTexture = RVF_DE44_A0;RVF_DE44_A1;RVF_DE44_A2;RVF_DE44_A3;RVF_DE44_B0;RVF_DE44_B1;RVF_DE44_B2;RVF_DE44_B3;RVF_DE44_C0;RVF_DE44_C1;RVF_DE44_C2;RVF_DE44_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item Revolver
@@ -41,6 +47,8 @@ module Base
         Icon = RVF_M19_A0,
         IconsForTexture = RVF_M19_A0;RVF_M19_A1;RVF_M19_A2;RVF_M19_A3;RVF_M19_B0;RVF_M19_B1;RVF_M19_B2;RVF_M19_B3;RVF_M19_C0;RVF_M19_C1;RVF_M19_C2;RVF_M19_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item Revolver_Long
@@ -51,6 +59,8 @@ module Base
         Icon = RVF_M29_A0,
         IconsForTexture = RVF_M29_A0;RVF_M29_A1;RVF_M29_A2;RVF_M29_A3;RVF_M29_B0;RVF_M29_B1;RVF_M29_B2;RVF_M29_B3;RVF_M29_C0;RVF_M29_C1;RVF_M29_C2;RVF_M29_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item Revolver_Short
@@ -74,6 +84,9 @@ module Base
         Icon = RVF_M16A2_A0,
         IconsForTexture = RVF_M16A2_A0;RVF_M16A2_A1;RVF_M16A2_A2;RVF_M16A2_A3;RVF_M16A2_B0;RVF_M16A2_B1;RVF_M16A2_B2;RVF_M16A2_B3;RVF_M16A2_C0;RVF_M16A2_C1;RVF_M16A2_C2;RVF_M16A2_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item AssaultRifle2
@@ -87,6 +100,10 @@ module Base
         Icon = RVF_M14_A0,
         IconsForTexture = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
     }
 
     /* No magazine to show, so both halves of a look are the same two pictures: pump forward, pump back. */
@@ -99,6 +116,8 @@ module Base
         Icon = RVF_M870_A0,
         IconsForTexture = RVF_M870_A0;RVF_M870_A1;RVF_M870_A0;RVF_M870_A1;RVF_M870_B0;RVF_M870_B1;RVF_M870_B0;RVF_M870_B1;RVF_M870_C0;RVF_M870_C1;RVF_M870_C0;RVF_M870_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item ShotgunSawnoff
@@ -121,6 +140,10 @@ module Base
         Icon = RVF_MINI14_A0,
         IconsForTexture = RVF_MINI14_A0;RVF_MINI14_A1;RVF_MINI14_A2;RVF_MINI14_A3;RVF_MINI14_B0;RVF_MINI14_B1;RVF_MINI14_B2;RVF_MINI14_B3;RVF_MINI14_C0;RVF_MINI14_C1;RVF_MINI14_C2;RVF_MINI14_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
     }
 
     item VarmintRifle
@@ -132,6 +155,10 @@ module Base
         Icon = RVF_M700V_A0,
         IconsForTexture = RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_A0;RVF_M700V_A1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_B0;RVF_M700V_B1;RVF_M700V_C0;RVF_M700V_C1;RVF_M700V_C0;RVF_M700V_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item MSR7T_Rifle
@@ -143,6 +170,10 @@ module Base
         Icon = RVF_M24_A0,
         IconsForTexture = RVF_M24_A0;RVF_M24_A1;RVF_M24_A0;RVF_M24_A1;RVF_M24_B0;RVF_M24_B1;RVF_M24_B0;RVF_M24_B1;RVF_M24_C0;RVF_M24_C1;RVF_M24_C0;RVF_M24_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item JS3T_Shotgun
@@ -154,6 +185,8 @@ module Base
         Icon = RVF_M870P_A0,
         IconsForTexture = RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_A0;RVF_M870P_A1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_B0;RVF_M870P_B1;RVF_M870P_C0;RVF_M870P_C1;RVF_M870P_C0;RVF_M870P_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item L94_Rifle
@@ -254,6 +287,10 @@ module Base
         Icon = RVF_M788_A0,
         IconsForTexture = RVF_M788_A0;RVF_M788_A1;RVF_M788_A2;RVF_M788_A3;RVF_M788_B0;RVF_M788_B1;RVF_M788_B2;RVF_M788_B3;RVF_M788_C0;RVF_M788_C1;RVF_M788_C2;RVF_M788_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
     item TrapperCarbine
     {
@@ -264,5 +301,8 @@ module Base
         Icon = RVF_CAMP45_A0,
         IconsForTexture = RVF_CAMP45_A0;RVF_CAMP45_A1;RVF_CAMP45_A2;RVF_CAMP45_A3;RVF_CAMP45_B0;RVF_CAMP45_B1;RVF_CAMP45_B2;RVF_CAMP45_B3;RVF_CAMP45_C0;RVF_CAMP45_C1;RVF_CAMP45_C2;RVF_CAMP45_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 }

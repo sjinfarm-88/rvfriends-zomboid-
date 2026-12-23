@@ -1,0 +1,62 @@
+module Base
+{
+    item x2Scope
+    {
+        Icon = RVF_Scope2x,
+        WorldStaticModel = RVF_Scope2x_World,
+    }
+
+    item x4Scope
+    {
+        Icon = RVF_Scope4x,
+        WorldStaticModel = RVF_Scope4x_World,
+    }
+
+    item x8Scope
+    {
+        Icon = RVF_Scope8x,
+        WorldStaticModel = RVF_Scope8x_World,
+    }
+
+    item RedDot
+    {
+        Icon = RVF_RedDot5000,
+        StaticModel = RVF_RedDot5000_World,
+        WorldStaticModel = RVF_RedDot5000_World,
+    }
+
+    item RVFGunsRearGlass
+    {
+        DisplayCategory = WeaponPart,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = RVF_Scope4x,
+        ConditionMax = 1,
+        Hidden = true,
+        MaxDamage = 0.0,
+        MinDamage = 0.0,
+        MaxHitcount = 0,
+        WeaponSprite = RVF_Scope4x_World,
+        ModelWeaponPart = x4Scope RVF_Scope4x_Lens none rvfscope,
+        ModelWeaponPart = x8Scope RVF_Scope8x_Lens none rvfscope,
+        ModelWeaponPart = x2Scope RVF_Scope2x_Lens none rvfscope2,
+        ModelWeaponPart = RedDot RVF_RedDot5000_Lens none rvfdot,
+    }
+
+    item RVFGunsRearGlassColt
+    {
+        DisplayCategory = WeaponPart,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = RVF_ScopeColt4x,
+        ConditionMax = 1,
+        Hidden = true,
+        MaxDamage = 0.0,
+        MinDamage = 0.0,
+        MaxHitcount = 0,
+        WeaponSprite = RVF_ScopeColt4x_World,
+        ModelWeaponPart = x4Scope RVF_ScopeColt4x_Lens none rvfscope,
+        ModelWeaponPart = x2Scope RVF_Scope2x_Lens none rvfscope2,
+        ModelWeaponPart = RedDot RVF_RedDot5000_Lens none rvfdot,
+    }
+}

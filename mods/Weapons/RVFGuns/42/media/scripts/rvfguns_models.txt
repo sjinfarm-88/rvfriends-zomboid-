@@ -52,6 +52,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_A1
@@ -105,6 +117,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -160,6 +184,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_A3
@@ -213,6 +249,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -268,6 +316,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_B1
@@ -321,6 +381,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -376,6 +448,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_B3
@@ -429,6 +513,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -484,6 +580,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_C1
@@ -537,6 +645,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -592,6 +712,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M9_C3
@@ -646,6 +778,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08227 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07321 -0.03961,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M16A2_A0
@@ -698,6 +842,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -752,6 +911,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_A2
@@ -804,6 +978,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -858,6 +1047,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_B0
@@ -910,6 +1114,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -964,6 +1183,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_B2
@@ -1016,6 +1250,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -1070,6 +1319,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_C0
@@ -1122,6 +1386,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -1176,6 +1455,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_C2
@@ -1229,6 +1523,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2_C3
@@ -1281,6 +1590,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -1336,6 +1660,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_A1
@@ -1389,6 +1725,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -1444,6 +1792,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_A3
@@ -1497,6 +1857,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -1552,6 +1924,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_B1
@@ -1605,6 +1989,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -1660,6 +2056,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_B3
@@ -1713,6 +2121,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -1768,6 +2188,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_C1
@@ -1821,6 +2253,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -1876,6 +2320,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M1911A1_C3
@@ -1930,6 +2386,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08436 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.07529 -0.03837,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_A0
@@ -1970,6 +2438,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2012,6 +2492,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_A2
@@ -2052,6 +2544,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2094,6 +2598,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_B0
@@ -2134,6 +2650,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2176,6 +2704,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_B2
@@ -2216,6 +2756,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2258,6 +2810,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_C0
@@ -2298,6 +2862,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2340,6 +2916,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_C2
@@ -2381,6 +2969,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M29_C3
@@ -2421,6 +3021,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10709 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11197 -0.05161,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2465,6 +3077,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_A1
@@ -2507,6 +3131,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2551,6 +3187,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_A3
@@ -2593,6 +3241,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2637,6 +3297,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_B1
@@ -2679,6 +3351,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2723,6 +3407,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_B3
@@ -2765,6 +3461,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2809,6 +3517,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_C1
@@ -2851,6 +3571,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -2895,6 +3627,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M19_C3
@@ -2937,6 +3681,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09067 -0.0452,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3435,6 +4191,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_A1
@@ -3487,6 +4255,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3541,6 +4321,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_A3
@@ -3593,6 +4385,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3647,6 +4451,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_B1
@@ -3699,6 +4515,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3753,6 +4581,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_B3
@@ -3805,6 +4645,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3859,6 +4711,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_C1
@@ -3911,6 +4775,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -3965,6 +4841,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_DE44_C3
@@ -4017,6 +4905,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09332 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08983 -0.04451,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -4071,6 +4971,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_A1
@@ -4123,6 +5038,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4177,6 +5107,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_A3
@@ -4229,6 +5174,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4283,6 +5243,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_B1
@@ -4335,6 +5310,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4389,6 +5379,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_B3
@@ -4441,6 +5446,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4495,6 +5515,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_C1
@@ -4547,6 +5582,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4601,6 +5651,21 @@ module Base
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M14_C3
@@ -4653,6 +5718,21 @@ module Base
         {
             offset = 0.0143 0.155 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.11851 0.05139,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -4876,6 +5956,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_A1
@@ -4928,6 +6023,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_A2
@@ -4964,6 +6074,21 @@ module Base
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_A3
@@ -4999,6 +6124,21 @@ module Base
         {
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5052,6 +6192,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_B1
@@ -5104,6 +6259,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_B2
@@ -5140,6 +6310,21 @@ module Base
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_B3
@@ -5175,6 +6360,21 @@ module Base
         {
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5228,6 +6428,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_C1
@@ -5280,6 +6495,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_C2
@@ -5316,6 +6546,21 @@ module Base
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870_C3
@@ -5351,6 +6596,21 @@ module Base
         {
             offset = 0.0152 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5399,6 +6659,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_A1
@@ -5445,6 +6720,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5493,6 +6783,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_A3
@@ -5539,6 +6844,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5587,6 +6907,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_B1
@@ -5633,6 +6968,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5681,6 +7031,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_B3
@@ -5727,6 +7092,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5775,6 +7155,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_C1
@@ -5821,6 +7216,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5869,6 +7279,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_MINI14_C3
@@ -5915,6 +7340,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10125 0.04804,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -5999,6 +7439,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M700V_A1
@@ -6047,6 +7502,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6097,6 +7567,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M700V_B1
@@ -6145,6 +7630,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6195,6 +7695,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M700V_C1
@@ -6243,6 +7758,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09749 0.04549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09749 0.05017,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6293,6 +7823,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M24_A1
@@ -6341,6 +7886,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6391,6 +7951,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M24_B1
@@ -6439,6 +8014,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6489,6 +8079,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M24_C1
@@ -6538,6 +8143,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10178 0.04451,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10178 0.04919,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870P_A0
@@ -6585,6 +8205,21 @@ module Base
             offset = 0.0 0.067 0.0377,
             rotate = 180 0.0 180,
             scale = 0.74,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6634,6 +8269,21 @@ module Base
             rotate = 180 0.0 180,
             scale = 0.74,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870P_B0
@@ -6681,6 +8331,21 @@ module Base
             offset = 0.0 0.067 0.0377,
             rotate = 180 0.0 180,
             scale = 0.74,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -6730,6 +8395,21 @@ module Base
             rotate = 180 0.0 180,
             scale = 0.74,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870P_C0
@@ -6778,6 +8458,21 @@ module Base
             rotate = 180 0.0 180,
             scale = 0.74,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870P_C1
@@ -6825,6 +8520,21 @@ module Base
             offset = 0.0 0.067 0.0377,
             rotate = 180 0.0 180,
             scale = 0.74,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0826 0.04061,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -7733,6 +9443,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_A1
@@ -7775,6 +9497,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -7819,6 +9553,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_A3
@@ -7861,6 +9607,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -7905,6 +9663,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_B1
@@ -7947,6 +9717,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -7991,6 +9773,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_B3
@@ -8033,6 +9827,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -8077,6 +9883,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_C1
@@ -8119,6 +9937,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -8163,6 +9993,18 @@ module Base
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_M10_C3
@@ -8205,6 +10047,18 @@ module Base
         {
             offset = -0.0542 0.0363 0.0009,
             rotate = 90.0038 0.2177 -90.9911,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0851 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08649 -0.04352,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10299,6 +12153,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_A1
@@ -10335,6 +12201,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10373,6 +12251,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_A3
@@ -10409,6 +12299,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10447,6 +12349,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_B1
@@ -10483,6 +12397,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10521,6 +12447,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_B3
@@ -10557,6 +12495,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10595,6 +12545,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_C1
@@ -10631,6 +12593,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -10669,6 +12643,18 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
     }
 
     model RVF_MK2_C3
@@ -10705,6 +12691,18 @@ module Base
         {
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.04266 -0.03182,
+            rotate = 180 0.0 180,
+            scale = 1.2824,
         }
     }
 
@@ -11892,6 +13890,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M500_A1
@@ -11943,6 +13956,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -11996,6 +14024,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M500_B1
@@ -12047,6 +14090,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -12100,6 +14158,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M500_C1
@@ -12151,6 +14224,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08199 0.03612,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -12949,6 +15037,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_A1
@@ -13001,6 +15104,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13055,6 +15173,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_A3
@@ -13107,6 +15240,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13161,6 +15309,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_B1
@@ -13213,6 +15376,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13267,6 +15445,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_B3
@@ -13319,6 +15512,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13373,6 +15581,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_C1
@@ -13425,6 +15648,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -13479,6 +15717,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_AR15_C3
@@ -13531,6 +15784,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14244,6 +16512,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M60R_A1
@@ -14285,6 +16568,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14328,6 +16626,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M60R_B1
@@ -14369,6 +16682,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14412,6 +16740,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M60R_C1
@@ -14453,6 +16796,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08288 0.0427,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14496,6 +16854,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M336_A1
@@ -14537,6 +16910,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14580,6 +16968,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M336_B1
@@ -14621,6 +17024,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14664,6 +17082,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M336_C1
@@ -14705,6 +17138,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.0872 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14748,6 +17196,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1895_A1
@@ -14789,6 +17252,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14832,6 +17310,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1895_B1
@@ -14873,6 +17366,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -14916,6 +17424,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1895_C1
@@ -14957,6 +17480,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08718 0.04272,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15000,6 +17538,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_A1
@@ -15041,6 +17594,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15084,6 +17652,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_A3
@@ -15125,6 +17708,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15168,6 +17766,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_B1
@@ -15209,6 +17822,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15252,6 +17880,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_B3
@@ -15293,6 +17936,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15336,6 +17994,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_C1
@@ -15377,6 +18050,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15420,6 +18108,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_R1022_C3
@@ -15461,6 +18164,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.08138 0.03574,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15538,6 +18256,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SKS_A1
@@ -15579,6 +18312,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15622,6 +18370,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SKS_B1
@@ -15663,6 +18426,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15706,6 +18484,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_SKS_C1
@@ -15747,6 +18540,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06616 0.04578,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15790,6 +18598,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_A1
@@ -15831,6 +18654,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15874,6 +18712,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_A3
@@ -15915,6 +18768,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -15958,6 +18826,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_B1
@@ -15999,6 +18882,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16042,6 +18940,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_B3
@@ -16083,6 +18996,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16126,6 +19054,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_C1
@@ -16167,6 +19110,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16210,6 +19168,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1CARB_C3
@@ -16251,6 +19224,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09021 0.04509,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16328,6 +19316,21 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870Y_A1
@@ -16369,6 +19372,21 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16412,6 +19430,21 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870Y_B1
@@ -16453,6 +19486,21 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16496,6 +19544,21 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M870Y_C1
@@ -16537,6 +19600,21 @@ module Base
         {
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09333 0.03887,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16591,6 +19669,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_A1
@@ -16643,6 +19736,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16697,6 +19805,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_A3
@@ -16749,6 +19872,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16803,6 +19941,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_B1
@@ -16855,6 +20008,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -16909,6 +20077,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_B3
@@ -16961,6 +20144,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -17015,6 +20213,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_C1
@@ -17067,6 +20280,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -17121,6 +20349,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A1_C3
@@ -17173,6 +20416,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -18705,6 +21963,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_A1
@@ -18757,6 +22030,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -18811,6 +22099,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_A3
@@ -18863,6 +22166,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -18917,6 +22235,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_B1
@@ -18969,6 +22302,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19023,6 +22371,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_B3
@@ -19075,6 +22438,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19129,6 +22507,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_C1
@@ -19181,6 +22574,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19235,6 +22643,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM177_C3
@@ -19287,6 +22710,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06634 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06634 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19341,6 +22779,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_A1
@@ -19393,6 +22846,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19447,6 +22915,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_A3
@@ -19499,6 +22982,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19553,6 +23051,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_B1
@@ -19605,6 +23118,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19659,6 +23187,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_B3
@@ -19711,6 +23254,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19765,6 +23323,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_C1
@@ -19817,6 +23390,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19871,6 +23459,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M653_C3
@@ -19923,6 +23526,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05549,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.0681,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -19977,6 +23595,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_A1
@@ -20029,6 +23662,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20083,6 +23731,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_A3
@@ -20135,6 +23798,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20189,6 +23867,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_B1
@@ -20241,6 +23934,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20295,6 +24003,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_B3
@@ -20347,6 +24070,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20401,6 +24139,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_C1
@@ -20453,6 +24206,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -20507,6 +24275,21 @@ module Base
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_XM4_C3
@@ -20559,6 +24342,21 @@ module Base
         {
             offset = 0.02 0.1 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06645 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06645 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21163,6 +24961,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_A1
@@ -21215,6 +25028,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21269,6 +25097,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_A3
@@ -21321,6 +25164,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21375,6 +25233,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_B1
@@ -21427,6 +25300,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21481,6 +25369,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_B3
@@ -21533,6 +25436,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21587,6 +25505,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_C1
@@ -21639,6 +25572,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -21693,6 +25641,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A3_C3
@@ -21745,6 +25708,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -22074,6 +26052,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1903_A1
@@ -22115,6 +26108,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -22158,6 +26166,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1903_B1
@@ -22199,6 +26222,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -22242,6 +26280,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1903_C1
@@ -22283,6 +26336,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10616 0.04817,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -25590,22 +29658,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25621,22 +29689,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25652,22 +29720,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25683,22 +29751,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25714,22 +29782,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25745,22 +29813,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25776,22 +29844,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25807,22 +29875,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25838,22 +29906,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25869,22 +29937,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25900,22 +29968,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -25931,22 +29999,22 @@ module Base
         texture = weapons/rvfguns/RVF_MP5K_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.02574 -0.0892,
+            offset = 0.0 0.01947 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.20696 -0.0892,
+            offset = 0.0 0.20069 -0.0892,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.2163 -0.0533,
+            offset = 0.0 0.21003 -0.0533,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05573 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -26006,6 +30074,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1897_A1
@@ -26057,6 +30140,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -26110,6 +30208,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1897_B1
@@ -26161,6 +30274,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -26214,6 +30342,21 @@ module Base
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M1897_C1
@@ -26265,6 +30408,21 @@ module Base
         {
             offset = 0.0 0.0 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.09029 0.0421,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -26727,6 +30885,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_A1
@@ -26779,6 +30952,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -26833,6 +31021,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_A3
@@ -26885,6 +31088,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -26939,6 +31157,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_B1
@@ -26991,6 +31224,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27045,6 +31293,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_B3
@@ -27097,6 +31360,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27151,6 +31429,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_C1
@@ -27203,6 +31496,21 @@ module Base
         {
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27257,6 +31565,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M16A2G_C3
@@ -27310,6 +31633,21 @@ module Base
             offset = 0.02 0.13 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06629 0.05577,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06629 0.06838,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_A0
@@ -27358,6 +31696,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27408,6 +31761,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_A2
@@ -27456,6 +31824,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27506,6 +31889,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_B0
@@ -27554,6 +31952,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27604,6 +32017,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_B2
@@ -27652,6 +32080,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27702,6 +32145,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_C0
@@ -27750,6 +32208,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27800,6 +32273,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_C2
@@ -27849,6 +32337,21 @@ module Base
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_M788_C3
@@ -27897,6 +32400,21 @@ module Base
         {
             offset = 0.02 0.15 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.10719 0.04149,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.10719 0.04617,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -27981,6 +32499,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_A1
@@ -28029,6 +32562,21 @@ module Base
         {
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -28079,6 +32627,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_A3
@@ -28127,6 +32690,21 @@ module Base
         {
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -28177,6 +32755,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_B1
@@ -28225,6 +32818,21 @@ module Base
         {
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -28275,6 +32883,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_B3
@@ -28323,6 +32946,21 @@ module Base
         {
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -28373,6 +33011,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_C1
@@ -28421,6 +33074,21 @@ module Base
         {
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
+        }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
         }
     }
 
@@ -28471,6 +33139,21 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
     }
 
     model RVF_CAMP45_C3
@@ -28520,6 +33203,431 @@ module Base
             offset = 0.02 0.12 0.0,
             rotate = 180 0.0 180,
         }
+        attachment rvfscope
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfscope2
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvfdot
+        {
+            offset = 0.0 0.06575 0.03739,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_ScopeColt4x
+    {
+        mesh = weapons/rvfguns/RVF_ScopeColt4x_0,
+        texture = weapons/rvfguns/RVF_ScopeColt4x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.03935 0.01658,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.03609 0.01658,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.03935 0.0225,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.06924 0.01658,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_ScopeColt4x_World
+    {
+        mesh = weapons/rvfguns/RVF_ScopeColt4x_World_4,
+        texture = weapons/rvfguns/RVF_ScopeColt4x,
+    }
+
+    model RVF_Scope4x_Rail
+    {
+        mesh = weapons/rvfguns/RVF_Scope4x_0,
+        texture = weapons/rvfguns/RVF_Scope4x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07805 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.07033 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07805 0.02038,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10794 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope4x
+    {
+        mesh = weapons/rvfguns/RVF_Scope4x_1,
+        texture = weapons/rvfguns/RVF_Scope4x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07805 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.07033 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07805 0.02038,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10794 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope4x_Side
+    {
+        mesh = weapons/rvfguns/RVF_Scope4x_4,
+        texture = weapons/rvfguns/RVF_Scope4x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07805 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.07033 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07805 0.02038,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10794 0.01065,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope4x_World
+    {
+        mesh = weapons/rvfguns/RVF_Scope4x_World_5,
+        texture = weapons/rvfguns/RVF_Scope4x,
+    }
+
+    model RVF_Scope8x_Rail
+    {
+        mesh = weapons/rvfguns/RVF_Scope8x_0,
+        texture = weapons/rvfguns/RVF_Scope8x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07772 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.06935 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07772 0.0206,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10761 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope8x
+    {
+        mesh = weapons/rvfguns/RVF_Scope8x_1,
+        texture = weapons/rvfguns/RVF_Scope8x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07772 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.06935 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07772 0.0206,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10761 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope8x_Side
+    {
+        mesh = weapons/rvfguns/RVF_Scope8x_4,
+        texture = weapons/rvfguns/RVF_Scope8x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.07772 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.06935 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.07772 0.0206,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_eye
+        {
+            offset = 0.0 -0.10761 0.01109,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope8x_World
+    {
+        mesh = weapons/rvfguns/RVF_Scope8x_World_5,
+        texture = weapons/rvfguns/RVF_Scope8x,
+    }
+
+    model RVF_Scope2x_Rail
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_0,
+        texture = weapons/rvfguns/RVF_Scope2x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.05239 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.05076 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.05239 0.01821,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope2x_Side
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_4,
+        texture = weapons/rvfguns/RVF_Scope2x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.05239 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.05076 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.05239 0.01821,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope2x_Frame
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_5,
+        texture = weapons/rvfguns/RVF_Scope2x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.05239 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.05076 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.05239 0.01821,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope2x_Handle
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_6,
+        texture = weapons/rvfguns/RVF_Scope2x,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.05239 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.05076 0.01011,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.05239 0.01821,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_Scope2x_World
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_World_7,
+        texture = weapons/rvfguns/RVF_Scope2x,
+    }
+
+    model RVF_RedDot5000_Rail
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_0,
+        texture = weapons/rvfguns/RVF_RedDot5000,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.03315 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_RedDot5000_Side
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_4,
+        texture = weapons/rvfguns/RVF_RedDot5000,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.03315 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_RedDot5000_Frame
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_5,
+        texture = weapons/rvfguns/RVF_RedDot5000,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.03315 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_RedDot5000_Handle
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_6,
+        texture = weapons/rvfguns/RVF_RedDot5000,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 -0.03315 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.04424 0.01152,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_rim
+        {
+            offset = 0.0 -0.03315 0.01881,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVF_RedDot5000_World
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_World_7,
+        texture = weapons/rvfguns/RVF_RedDot5000,
+    }
+
+    model RVF_ScopeColt4x_Lens
+    {
+        mesh = weapons/rvfguns/RVF_ScopeColt4x_Lens,
+        texture = weapons/rvfguns/RVF_ScopeColt4x_Lens,
+    }
+
+    model RVF_Scope4x_Lens
+    {
+        mesh = weapons/rvfguns/RVF_Scope4x_Lens,
+        texture = weapons/rvfguns/RVF_Scope4x_Lens,
+    }
+
+    model RVF_Scope8x_Lens
+    {
+        mesh = weapons/rvfguns/RVF_Scope8x_Lens,
+        texture = weapons/rvfguns/RVF_Scope8x_Lens,
+    }
+
+    model RVF_Scope2x_Lens
+    {
+        mesh = weapons/rvfguns/RVF_Scope2x_Lens,
+        texture = weapons/rvfguns/RVF_Scope2x_Lens,
+    }
+
+    model RVF_RedDot5000_Lens
+    {
+        mesh = weapons/rvfguns/RVF_RedDot5000_Lens,
+        texture = weapons/rvfguns/RVF_RedDot5000_Lens,
     }
 
 }

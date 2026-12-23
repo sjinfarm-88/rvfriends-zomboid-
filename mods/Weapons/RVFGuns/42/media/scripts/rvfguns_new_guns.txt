@@ -584,10 +584,11 @@ module RVFGuns
         ShellFallSound = M9CartridgeFall,
         AttachSound = M9Attach,
         DetachSound = M9Detach,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         WeaponSpritesByIndex = RVF_MK2_A0;RVF_MK2_A1;RVF_MK2_A2;RVF_MK2_A3;RVF_MK2_B0;RVF_MK2_B1;RVF_MK2_B2;RVF_MK2_B3;RVF_MK2_C0;RVF_MK2_C1;RVF_MK2_C2;RVF_MK2_C3,
         IconsForTexture = RVF_MK2_A0;RVF_MK2_A1;RVF_MK2_A2;RVF_MK2_A3;RVF_MK2_B0;RVF_MK2_B1;RVF_MK2_B2;RVF_MK2_B3;RVF_MK2_C0;RVF_MK2_C1;RVF_MK2_C2;RVF_MK2_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item Mag_MK2_10
@@ -902,6 +903,8 @@ module RVFGuns
         WeaponSpritesByIndex = RVF_M500_A0;RVF_M500_A1;RVF_M500_A0;RVF_M500_A1;RVF_M500_B0;RVF_M500_B1;RVF_M500_B0;RVF_M500_B1;RVF_M500_C0;RVF_M500_C1;RVF_M500_C0;RVF_M500_C1,
         IconsForTexture = RVF_M500_A0;RVF_M500_A1;RVF_M500_A0;RVF_M500_A1;RVF_M500_B0;RVF_M500_B1;RVF_M500_B0;RVF_M500_B1;RVF_M500_C0;RVF_M500_C1;RVF_M500_C0;RVF_M500_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item SAA
@@ -1165,13 +1168,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_AR15_A0;RVF_AR15_A1;RVF_AR15_A2;RVF_AR15_A3;RVF_AR15_B0;RVF_AR15_B1;RVF_AR15_B2;RVF_AR15_B3;RVF_AR15_C0;RVF_AR15_C1;RVF_AR15_C2;RVF_AR15_C3,
         IconsForTexture = RVF_AR15_A0;RVF_AR15_A1;RVF_AR15_A2;RVF_AR15_A3;RVF_AR15_B0;RVF_AR15_B1;RVF_AR15_B2;RVF_AR15_B3;RVF_AR15_C0;RVF_AR15_C1;RVF_AR15_C2;RVF_AR15_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item Mag_STANAG_20
@@ -1450,11 +1453,13 @@ module RVFGuns
         ShellFallSound = JS14CartridgeFall,
         AttachSound = JS14Attach,
         DetachSound = JS14Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         WeaponSpritesByIndex = RVF_M60R_A0;RVF_M60R_A1;RVF_M60R_A0;RVF_M60R_A1;RVF_M60R_B0;RVF_M60R_B1;RVF_M60R_B0;RVF_M60R_B1;RVF_M60R_C0;RVF_M60R_C1;RVF_M60R_C0;RVF_M60R_C1,
         IconsForTexture = RVF_M60R_A0;RVF_M60R_A1;RVF_M60R_A0;RVF_M60R_A1;RVF_M60R_B0;RVF_M60R_B1;RVF_M60R_B0;RVF_M60R_B1;RVF_M60R_C0;RVF_M60R_C1;RVF_M60R_C0;RVF_M60R_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item M336
@@ -1543,12 +1548,14 @@ module RVFGuns
         ShellFallSound = L94CartridgeFall,
         AttachSound = L94Attach,
         DetachSound = L94Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         ModelWeaponPart = Base.RecoilPad Base.RecoilPad recoilpad recoilpad,
         WeaponSpritesByIndex = RVF_M336_A0;RVF_M336_A1;RVF_M336_A0;RVF_M336_A1;RVF_M336_B0;RVF_M336_B1;RVF_M336_B0;RVF_M336_B1;RVF_M336_C0;RVF_M336_C1;RVF_M336_C0;RVF_M336_C1,
         IconsForTexture = RVF_M336_A0;RVF_M336_A1;RVF_M336_A0;RVF_M336_A1;RVF_M336_B0;RVF_M336_B1;RVF_M336_B0;RVF_M336_B1;RVF_M336_C0;RVF_M336_C1;RVF_M336_C0;RVF_M336_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item M1895
@@ -1637,12 +1644,14 @@ module RVFGuns
         ShellFallSound = L94CartridgeFall,
         AttachSound = L94Attach,
         DetachSound = L94Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         ModelWeaponPart = Base.RecoilPad Base.RecoilPad recoilpad recoilpad,
         WeaponSpritesByIndex = RVF_M1895_A0;RVF_M1895_A1;RVF_M1895_A0;RVF_M1895_A1;RVF_M1895_B0;RVF_M1895_B1;RVF_M1895_B0;RVF_M1895_B1;RVF_M1895_C0;RVF_M1895_C1;RVF_M1895_C0;RVF_M1895_C1,
         IconsForTexture = RVF_M1895_A0;RVF_M1895_A1;RVF_M1895_A0;RVF_M1895_A1;RVF_M1895_B0;RVF_M1895_B1;RVF_M1895_B0;RVF_M1895_B1;RVF_M1895_C0;RVF_M1895_C1;RVF_M1895_C0;RVF_M1895_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item R1022
@@ -1732,11 +1741,13 @@ module RVFGuns
         ShellFallSound = JS14CartridgeFall,
         AttachSound = JS14Attach,
         DetachSound = JS14Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         WeaponSpritesByIndex = RVF_R1022_A0;RVF_R1022_A1;RVF_R1022_A2;RVF_R1022_A3;RVF_R1022_B0;RVF_R1022_B1;RVF_R1022_B2;RVF_R1022_B3;RVF_R1022_C0;RVF_R1022_C1;RVF_R1022_C2;RVF_R1022_C3,
         IconsForTexture = RVF_R1022_A0;RVF_R1022_A1;RVF_R1022_A2;RVF_R1022_A3;RVF_R1022_B0;RVF_R1022_B1;RVF_R1022_B2;RVF_R1022_B3;RVF_R1022_C0;RVF_R1022_C1;RVF_R1022_C2;RVF_R1022_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item Mag_R1022_10
@@ -1840,12 +1851,14 @@ module RVFGuns
         ShellFallSound = JS14CartridgeFall,
         AttachSound = JS14Attach,
         DetachSound = JS14Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         ModelWeaponPart = Base.RecoilPad Base.RecoilPad recoilpad recoilpad,
         WeaponSpritesByIndex = RVF_SKS_A0;RVF_SKS_A1;RVF_SKS_A0;RVF_SKS_A1;RVF_SKS_B0;RVF_SKS_B1;RVF_SKS_B0;RVF_SKS_B1;RVF_SKS_C0;RVF_SKS_C1;RVF_SKS_C0;RVF_SKS_C1,
         IconsForTexture = RVF_SKS_A0;RVF_SKS_A1;RVF_SKS_A0;RVF_SKS_A1;RVF_SKS_B0;RVF_SKS_B1;RVF_SKS_B0;RVF_SKS_B1;RVF_SKS_C0;RVF_SKS_C1;RVF_SKS_C0;RVF_SKS_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
     }
 
     item M1CARB
@@ -1938,6 +1951,9 @@ module RVFGuns
         WeaponSpritesByIndex = RVF_M1CARB_A0;RVF_M1CARB_A1;RVF_M1CARB_A2;RVF_M1CARB_A3;RVF_M1CARB_B0;RVF_M1CARB_B1;RVF_M1CARB_B2;RVF_M1CARB_B3;RVF_M1CARB_C0;RVF_M1CARB_C1;RVF_M1CARB_C2;RVF_M1CARB_C3,
         IconsForTexture = RVF_M1CARB_A0;RVF_M1CARB_A1;RVF_M1CARB_A2;RVF_M1CARB_A3;RVF_M1CARB_B0;RVF_M1CARB_B1;RVF_M1CARB_B2;RVF_M1CARB_B3;RVF_M1CARB_C0;RVF_M1CARB_C1;RVF_M1CARB_C2;RVF_M1CARB_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Side none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Side none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Side none rvfdot,
     }
 
     item Mag_M1CARB_15
@@ -2042,6 +2058,8 @@ module RVFGuns
         WeaponSpritesByIndex = RVF_M870Y_A0;RVF_M870Y_A1;RVF_M870Y_A0;RVF_M870Y_A1;RVF_M870Y_B0;RVF_M870Y_B1;RVF_M870Y_B0;RVF_M870Y_B1;RVF_M870Y_C0;RVF_M870Y_C1;RVF_M870Y_C0;RVF_M870Y_C1,
         IconsForTexture = RVF_M870Y_A0;RVF_M870Y_A1;RVF_M870Y_A0;RVF_M870Y_A1;RVF_M870Y_B0;RVF_M870Y_B1;RVF_M870Y_B0;RVF_M870Y_B1;RVF_M870Y_C0;RVF_M870Y_C1;RVF_M870Y_C0;RVF_M870Y_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item M16A1
@@ -2133,13 +2151,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_M16A1_A0;RVF_M16A1_A1;RVF_M16A1_A2;RVF_M16A1_A3;RVF_M16A1_B0;RVF_M16A1_B1;RVF_M16A1_B2;RVF_M16A1_B3;RVF_M16A1_C0;RVF_M16A1_C1;RVF_M16A1_C2;RVF_M16A1_C3,
         IconsForTexture = RVF_M16A1_A0;RVF_M16A1_A1;RVF_M16A1_A2;RVF_M16A1_A3;RVF_M16A1_B0;RVF_M16A1_B1;RVF_M16A1_B2;RVF_M16A1_B3;RVF_M16A1_C0;RVF_M16A1_C1;RVF_M16A1_C2;RVF_M16A1_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item W1873
@@ -2620,13 +2638,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_XM177_A0;RVF_XM177_A1;RVF_XM177_A2;RVF_XM177_A3;RVF_XM177_B0;RVF_XM177_B1;RVF_XM177_B2;RVF_XM177_B3;RVF_XM177_C0;RVF_XM177_C1;RVF_XM177_C2;RVF_XM177_C3,
         IconsForTexture = RVF_XM177_A0;RVF_XM177_A1;RVF_XM177_A2;RVF_XM177_A3;RVF_XM177_B0;RVF_XM177_B1;RVF_XM177_B2;RVF_XM177_B3;RVF_XM177_C0;RVF_XM177_C1;RVF_XM177_C2;RVF_XM177_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item CAR15
@@ -2718,13 +2736,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_M653_A0;RVF_M653_A1;RVF_M653_A2;RVF_M653_A3;RVF_M653_B0;RVF_M653_B1;RVF_M653_B2;RVF_M653_B3;RVF_M653_C0;RVF_M653_C1;RVF_M653_C2;RVF_M653_C3,
         IconsForTexture = RVF_M653_A0;RVF_M653_A1;RVF_M653_A2;RVF_M653_A3;RVF_M653_B0;RVF_M653_B1;RVF_M653_B2;RVF_M653_B3;RVF_M653_C0;RVF_M653_C1;RVF_M653_C2;RVF_M653_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item M4
@@ -2816,13 +2834,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_XM4_A0;RVF_XM4_A1;RVF_XM4_A2;RVF_XM4_A3;RVF_XM4_B0;RVF_XM4_B1;RVF_XM4_B2;RVF_XM4_B3;RVF_XM4_C0;RVF_XM4_C1;RVF_XM4_C2;RVF_XM4_C3,
         IconsForTexture = RVF_XM4_A0;RVF_XM4_A1;RVF_XM4_A2;RVF_XM4_A3;RVF_XM4_B0;RVF_XM4_B1;RVF_XM4_B2;RVF_XM4_B3;RVF_XM4_C0;RVF_XM4_C1;RVF_XM4_C2;RVF_XM4_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item M16A3
@@ -2914,13 +2932,13 @@ module RVFGuns
         ShellFallSound = M16CartridgeFall,
         AttachSound = M16Attach,
         DetachSound = M16Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope2 scope2,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
-        ModelWeaponPart = Base.RedDot Base.RedDot reddot reddot,
         ModelWeaponPart = Base.Laser Base.Laser laser laser,
         WeaponSpritesByIndex = RVF_M16A3_A0;RVF_M16A3_A1;RVF_M16A3_A2;RVF_M16A3_A3;RVF_M16A3_B0;RVF_M16A3_B1;RVF_M16A3_B2;RVF_M16A3_B3;RVF_M16A3_C0;RVF_M16A3_C1;RVF_M16A3_C2;RVF_M16A3_C3,
         IconsForTexture = RVF_M16A3_A0;RVF_M16A3_A1;RVF_M16A3_A2;RVF_M16A3_A3;RVF_M16A3_B0;RVF_M16A3_B1;RVF_M16A3_B2;RVF_M16A3_B3;RVF_M16A3_C0;RVF_M16A3_C1;RVF_M16A3_C2;RVF_M16A3_C3,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_ScopeColt4x none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Handle none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Handle none rvfdot,
     }
 
     item M11
@@ -3221,12 +3239,14 @@ module RVFGuns
         ShellFallSound = MSR700CartridgeFall,
         AttachSound = MSR700Attach,
         DetachSound = MSR700Detach,
-        ModelWeaponPart = Base.x2Scope Base.x2Scope scope scope,
-        ModelWeaponPart = Base.x4Scope Base.x4Scope scope scope,
         ModelWeaponPart = Base.RecoilPad Base.RecoilPad recoilpad recoilpad,
         WeaponSpritesByIndex = RVF_M1903_A0;RVF_M1903_A1;RVF_M1903_A0;RVF_M1903_A1;RVF_M1903_B0;RVF_M1903_B1;RVF_M1903_B0;RVF_M1903_B1;RVF_M1903_C0;RVF_M1903_C1;RVF_M1903_C0;RVF_M1903_C1,
         IconsForTexture = RVF_M1903_A0;RVF_M1903_A1;RVF_M1903_A0;RVF_M1903_A1;RVF_M1903_B0;RVF_M1903_B1;RVF_M1903_B0;RVF_M1903_B1;RVF_M1903_C0;RVF_M1903_C1;RVF_M1903_C0;RVF_M1903_C1,
         OnCreate = RVFGuns.onCreate,
+        ModelWeaponPart = Base.x4Scope Base.RVF_Scope4x_Rail none rvfscope,
+        ModelWeaponPart = Base.x8Scope Base.RVF_Scope8x_Rail none rvfscope,
+        ModelWeaponPart = Base.x2Scope Base.RVF_Scope2x_Rail none rvfscope2,
+        ModelWeaponPart = Base.RedDot Base.RVF_RedDot5000_Rail none rvfdot,
     }
 
     item BAR
