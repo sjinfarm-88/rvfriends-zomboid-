@@ -12,10 +12,7 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 
-/**
- * Draws a picture's smaller copies on the graphics card. The driver's own way would mix the empty space between a picture's
- * parts into them, which shows as dotted seams on clothes from a distance.
- */
+/** Draws a picture's smaller copies. The driver's own way mixes in the empty space between a picture's parts, which shows as dotted seams. */
 final class Shrinker {
     static final int DXT5 = 0x83F3;
     /** How the picture was once handed over: as the game does it, or ready packed. The copies must be handed over in the same way. */
