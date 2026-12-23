@@ -14,7 +14,98 @@ template ColorRGB {
  FLOAT blue;
 }
 
-template 
+template Material {
+ <3d82ab4d-62da-11cf-ab39-0020af71e433>
+ ColorRGBA faceColor;
+ FLOAT power;
+ ColorRGB specularColor;
+ ColorRGB emissiveColor;
+ [...]
+}
+
+template TextureFilename {
+ <a42790e1-7810-11cf-8f52-0040333594a3>
+ STRING filename;
+}
+
+template Frame {
+ <3d82ab46-62da-11cf-ab39-0020af71e433>
+ [...]
+}
+
+template Matrix4x4 {
+ <f6f23f45-7686-11cf-8f52-0040333594a3>
+ array FLOAT matrix[16];
+}
+
+template FrameTransformMatrix {
+ <f6f23f41-7686-11cf-8f52-0040333594a3>
+ Matrix4x4 frameMatrix;
+}
+
+template Vector {
+ <3d82ab5e-62da-11cf-ab39-0020af71e433>
+ FLOAT x;
+ FLOAT y;
+ FLOAT z;
+}
+
+template MeshFace {
+ <3d82ab5f-62da-11cf-ab39-0020af71e433>
+ DWORD nFaceVertexIndices;
+ array DWORD faceVertexIndices[nFaceVertexIndices];
+}
+
+template Mesh {
+ <3d82ab44-62da-11cf-ab39-0020af71e433>
+ DWORD nVertices;
+ array Vector vertices[nVertices];
+ DWORD nFaces;
+ array MeshFace faces[nFaces];
+ [...]
+}
+
+template MeshNormals {
+ <f6f23f43-7686-11cf-8f52-0040333594a3>
+ DWORD nNormals;
+ array Vector normals[nNormals];
+ DWORD nFaceNormals;
+ array MeshFace faceNormals[nFaceNormals];
+}
+
+template MeshMaterialList {
+ <f6f23f42-7686-11cf-8f52-0040333594a3>
+ DWORD nMaterials;
+ DWORD nFaceIndexes;
+ array DWORD faceIndexes[nFaceIndexes];
+ [Material <3d82ab4d-62da-11cf-ab39-0020af71e433>]
+}
+
+template Coords2d {
+ <f6f23f44-7686-11cf-8f52-0040333594a3>
+ FLOAT u;
+ FLOAT v;
+}
+
+template MeshTextureCoords {
+ <f6f23f40-7686-11cf-8f52-0040333594a3>
+ DWORD nTextureCoords;
+ array Coords2d textureCoords[nTextureCoords];
+}
+
+
+Material _21_-_Default {
+ 1.000000;1.000000;1.000000;1.000000;;
+ 9.999999;
+ 0.000000;0.000000;0.000000;;
+ 0.000000;0.000000;0.000000;;
+
+ TextureFilename {
+  "RVFElvenBoots.png";
+ }
+}
+
+
 Frame Dummy01 {
  FrameTransformMatrix {
   1.000000,0.000000,0.000000,0.000000,0.000000,0.000000,-1.000000,0.000000,0.000000,1.000000,0.000000,0.000000,0.000000,0.000000,0.000000,1.000000;;
@@ -182,6 +273,49 @@ Frame Dummy01 {
    FrameTransformMatrix {
     -0.008987,-0.999960,-0.000000,0.000000,0.999960,-0.008987,0.000000,0.000000,-0.000000,0.000000,1.000000,0.000000,-0.076097,0.081628,0.136204,1.000000;;
    }
+  }
+ }
+}
+Frame Body {
+ FrameTransformMatrix {
+  1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0;;
+ }
+ Mesh Body {
+  3;
+  0.0;0.6;0.0;,
+  0.001;0.6;0.0;,
+  0.0;0.601;0.0;;
+  1;
+  3;0,1,2;;
+  MeshNormals {
+   3;
+   0.0;0.0;1.0;,
+   0.0;0.0;1.0;,
+   0.0;0.0;1.0;;
+   1;
+   3;0,1,2;;
+  }
+  MeshTextureCoords {
+   3;
+   0.0;0.0;,
+   1.0;0.0;,
+   0.0;1.0;;
+  }
+  XSkinMeshHeader {
+   1;
+   3;
+   1;
+  }
+  SkinWeights {
+   "Bip01_Pelvis";
+   3;
+   0,
+   1,
+   2;
+   1.0,
+   1.0,
+   1.0;
+   -0.000001,1.000000,0.000003,0.000000,0.000000,-0.000003,1.000000,0.000000,1.000000,0.000001,-0.000000,0.000000,-0.000000,0.000002,-0.622546,1.000000;;
   }
  }
 }
