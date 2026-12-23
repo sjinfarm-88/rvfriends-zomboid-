@@ -16,16 +16,21 @@ final class Skins {
     private Skins() {
     }
 
-    /** Our picture for this body in the tone of the game's skin, or the game's skin when we have none. */
-    static String forBody(String body, String gameSkin) {
-        if (body == null || gameSkin == null) return gameSkin;
-        return pictures.computeIfAbsent(body + '/' + gameSkin, key -> find(body, gameSkin));
+    /** Our picture for this body in its elven tone or that of the game's skin, or the game's skin when we have none. */
+    static String forBody(String body, String gameSkin, String elvenTone) {
+        if (gameSkin == null) return null;
+        return pictures.computeIfAbsent(body + '/' + gameSkin + '/' + elvenTone, key -> find(body, gameSkin, elvenTone));
     }
 
-    private static String find(String body, String gameSkin) {
+    private static String find(String body, String gameSkin, String elvenTone) {
         Matcher tone = GAME_SKIN.matcher(gameSkin);
         if (!tone.matches()) return gameSkin;
-        String ours = "RVF_" + body + '_' + tone.group(1);
-        return new File(ZomboidFileSystem.instance.getString(FOLDER + ours + ".png")).isFile() ? ours : gameSkin;
+        String ours = "RVF_" + body + '_';
+        if (elvenTone != null && there(ours + elvenTone)) return ours + elvenTone;
+        return there(ours + tone.group(1)) ? ours + tone.group(1) : gameSkin;
+    }
+
+    private static boolean there(String picture) {
+        return new File(ZomboidFileSystem.instance.getString(FOLDER + picture + ".png")).isFile();
     }
 }

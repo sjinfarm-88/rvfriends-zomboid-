@@ -195,6 +195,14 @@ G.same(M.previewHead(visual, { body = "F_ElfSlender" }, "highelf", true, true), 
 G.same(M.previewHead(visual, { body = "F_ElfSlender", head = "F_WoodElf" }, "highelf", true), true, "heads: the creator's figure shows the picked head")
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_WoodElf:3", "heads: and only that one")
 G.same(M.previewHead(visual, { body = "game" }, "highelf", true), false, "heads: on the game's body the figure needs the creator's own ears")
+records.she.look.skin = "DarkElfAsh"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:13", "tones: an elven tone reaches the head")
+G.same(mark(shown), "F_ElfSlender/106/DarkElfAsh", "tones: and the body, also after death")
+M.previewHead(visual, { body = "F_ElfSlender", skin = "HighElfMoon" }, "highelf", true)
+G.same(ids(shown) .. " " .. mark(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:5 F_ElfSlender/106/HighElfMoon", "tones: the creator's figure shows them too")
+G.same(M.markFor({ look = { body = "F_ElfSlender", skin = "DarkElfAsh" }, heritage = "human" }, true), "F_ElfSlender/100", "tones: a human has none of them")
+G.same(M.markFor({ look = { body = "F_ElfSlender", skin = "Skin02" }, heritage = "highelf" }, true), "F_ElfSlender/106", "tones: the game's own skins need no note")
 records.she.look.body = "F_Heavy"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: on a build without a separate head the ear pieces come back")
@@ -210,6 +218,11 @@ RVFBodyModel_isKnown = known
 
 local core = io.open("mods/Body/RVFBody/42/media/lua/shared/RVFBody/Core.lua"):read("*a")
 local theirs = loadstring("return " .. core:match("B%.HEIGHTS = (%b{})"))()
+local elven = {}
+for _, tone in ipairs(loadstring("return " .. core:match("B%.SKIN_TONES = (%b{})"))()) do
+    if not tone.game then elven[#elven + 1] = tone.id end
+end
+G.same(table.concat(M.ELVEN_TONES, " "), table.concat(elven, " "), "tones: the same elven ones as in RVF Body")
 for id, range in pairs(theirs) do
     local ours = M.HEIGHTS[id]
     G.same(ours and (ours.min .. "/" .. ours.max .. "/" .. ours.default), range.min .. "/" .. range.max .. "/" .. range.default,

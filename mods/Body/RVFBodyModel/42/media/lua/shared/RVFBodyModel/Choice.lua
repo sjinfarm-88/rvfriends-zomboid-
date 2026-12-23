@@ -54,10 +54,12 @@ M.BODY_ITEM = "RVFBodyModel.Body"
 
 function M.markFor(rec, female)
     local body = M.bodyNameFor(rec and rec.look, rec and rec.heritage, female)
-    return body and string.format("%s/%d", body, math.floor(M.heightIn(rec) + 0.5)) or nil
+    if not body then return nil end
+    local tone = M.elvenTone(rec and rec.look, rec and rec.heritage)
+    return string.format("%s/%d", body, math.floor(M.heightIn(rec) + 0.5)) .. (tone and "/" .. tone or "")
 end
 
--- The game saves neither body nor height with a dead player, so an unseen piece names both; nil takes it off. True when something changed.
+-- An unseen piece names body, height and elven tone, which the game doesn't save with a dead player; nil takes it off. True when something changed.
 function M.markBody(human, mark)
     local visuals = human:getBodyVisuals()
     for i = 0, visuals:size() - 1 do

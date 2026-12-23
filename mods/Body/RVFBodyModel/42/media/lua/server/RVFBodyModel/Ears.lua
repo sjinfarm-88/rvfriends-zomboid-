@@ -119,8 +119,9 @@ end
 function M.applyPieces(player)
     if not player or player:isDead() then return end
     local human = player:getHumanVisual()
-    local pieceChanged = M.wearPiece(human, pieceFor(player))
-    local markChanged = M.markBody(human, M.markFor(record(player), player:isFemale()))
+    local rec = record(player)
+    local pieceChanged = M.wearPiece(human, pieceFor(player), rec and rec.look, rec and rec.heritage)
+    local markChanged = M.markBody(human, M.markFor(rec, player:isFemale()))
     if not pieceChanged and not markChanged then return end
     if isServer() then
         sendHumanVisual(player)

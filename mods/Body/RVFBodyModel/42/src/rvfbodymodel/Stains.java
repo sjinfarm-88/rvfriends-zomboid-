@@ -29,7 +29,7 @@ public final class Stains {
     private static final String BLOOD = PICTURES + "BloodTextures/";
     /** Our heads have their own eyes and brows, so the creator's drawn ones stay off them. */
     private static final Pattern OTHER_FACE = Pattern.compile("RVFFaces[/\\\\][FM][/\\\\]");
-    private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_[1-5]\\.png");
+    private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_" + Tones.TONE + "\\.png");
     private static final Map<String, File> meshes = new HashMap<>();
     private static final Map<String, Reach> reaching = new HashMap<>();
     private static final Map<String, Boolean> skirts = new HashMap<>();

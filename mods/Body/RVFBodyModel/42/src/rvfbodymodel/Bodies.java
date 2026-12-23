@@ -86,7 +86,8 @@ public final class Bodies {
 
     /** Our own skin picture while this visual shows one of our bodies. */
     public static String skinFor(HumanVisual visual, String gameSkin) {
-        return bodyByModel.isEmpty() ? gameSkin : Skins.forBody(bodyOf(visual.getModel()), gameSkin);
+        String body = bodyByModel.isEmpty() ? null : bodyOf(visual.getModel());
+        return body == null ? gameSkin : Skins.forBody(body, gameSkin, Fallen.toneOf(visual));
     }
 
     private static boolean wantsShod(WornItems worn, boolean female) {

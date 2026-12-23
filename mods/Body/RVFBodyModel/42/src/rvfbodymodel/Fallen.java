@@ -15,10 +15,10 @@ import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.core.skinnedmodel.visual.ItemVisual;
 import zombie.iso.objects.IsoDeadBody;
 
-/** A dead player keeps the body and height from life. The game saves neither, so the looks carry a marker that names both. */
+/** A dead player keeps the body and height from life. The game saves neither, so the looks carry a marker that names both, and an elven skin tone. */
 public final class Fallen {
     private static final String MARKER = "RVFBodyModel.Body";
-    private static final Pattern BODY_AND_PERCENT = Pattern.compile("(\\w{1,40})/(\\d{2,3})");
+    private static final Pattern BODY_PERCENT_TONE = Pattern.compile("(\\w{1,40})/(\\d{2,3})(?:/(\\w{1,40}))?");
     private static final long OBJECTS = 2L;
     private static final Map<HumanVisual, Float> heights = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Set<IsoDeadBody> drawnTooEarly = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -45,10 +45,15 @@ public final class Fallen {
         for (int i = 0; i < shown.size(); i++) {
             if (!MARKER.equals(shown.get(i).getItemType())) continue;
             String text = shown.get(i).getAlternateModelName();
-            Matcher mark = text == null ? null : BODY_AND_PERCENT.matcher(text);
+            Matcher mark = text == null ? null : BODY_PERCENT_TONE.matcher(text);
             return mark != null && mark.matches() ? mark : null;
         }
         return null;
+    }
+
+    static String toneOf(HumanVisual visual) {
+        Matcher mark = markOn(visual);
+        return mark == null ? null : mark.group(3);
     }
 
     public static void redraw() {

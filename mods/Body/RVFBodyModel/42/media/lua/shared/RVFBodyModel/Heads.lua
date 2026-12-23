@@ -5,6 +5,8 @@ M.HEAD_ITEM = "RVFBodyModel.Head_"
 M.EAR_ITEM = "RVFBodyModel.Ears_"
 M.BODIES_FOR_HEADS = { F_ElfSlender = true }
 M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = true }
+M.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
+    "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
 
 -- "default" lists the peoples who get this head when nothing was picked; without a match the first head with their kind of ears.
 M.HEADS = {
@@ -19,6 +21,15 @@ M.WOMENS_HAIR_OVER_EARS = { Braids = true, Grungey = true, Grungey02 = true, Ove
 
 function M.hairOverEars(human, female)
     return female and M.WOMENS_HAIR_OVER_EARS[human:getHairModel() or ""] == true
+end
+
+-- The elven tone from the creator and its place among an elven head's pictures, which start with the game's five skins.
+function M.elvenTone(look, heritage)
+    if not look or not M.POINTED_EARS[heritage] then return nil end
+    for i, id in ipairs(M.ELVEN_TONES) do
+        if id == look.skin then return id, 4 + i end
+    end
+    return nil
 end
 
 local function choices(sex, heritage)
@@ -67,8 +78,12 @@ local function isPiece(itemType)
 end
 
 -- Puts one head or pair of ears on in the player's skin tone and takes any other off; nil takes all off. True when something changed.
-function M.wearPiece(human, target)
+function M.wearPiece(human, target, look, heritage)
     local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
+    if target and target:sub(1, #M.HEAD_ITEM) == M.HEAD_ITEM then
+        local _, elven = M.elvenTone(look, heritage)
+        tone = elven or tone
+    end
     local changed, worn = false, false
     local visuals = human:getBodyVisuals()
     for i = visuals:size() - 1, 0, -1 do
@@ -97,6 +112,7 @@ end
 
 function M.previewHead(human, look, heritage, female, painted)
     local item = M.headItemFor(look, heritage, female, M.hairOverEars(human, female), painted)
-    M.wearPiece(human, item)
+    M.wearPiece(human, item, look, heritage)
+    M.markBody(human, M.markFor({ look = look, heritage = heritage }, female))
     return item ~= nil
 end
