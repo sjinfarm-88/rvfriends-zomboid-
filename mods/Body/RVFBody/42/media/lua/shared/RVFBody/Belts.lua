@@ -65,7 +65,9 @@ function B.beltWorn(player, rec)
 end
 
 function B.beltZone(zone)
-    if not zone then return "any" end
+    local crash = RVFCrash and RVFCrash.now
+    zone = zone or crash and crash.zone
+    if not zone or zone == "underbody" then return "any" end
     if zone:find("^front") then return "front" elseif zone:find("^rear") then return "rear" elseif zone == "roof" then return "roof" end
     return "side"
 end

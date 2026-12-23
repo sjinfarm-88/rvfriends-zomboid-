@@ -620,6 +620,9 @@ for _, d in ipairs({ 30, 40, 45, 60 }) do
     check(math.abs(left(d) - 0.5) < 0.1, "belted: half the harm of a crash of " .. d .. ", counting the body parts it hits")
 end
 check(math.abs(left(40, "left") - 0.79) < 0.01, "21% less from the side")
+RVFCrash = { now = { zone = "left" } }
+check(math.abs(left(40) - 0.79) < 0.01, "RVF Road Physics tells where the car was hit")
+RVFCrash = nil
 check(math.abs(left(80) - 0.5) < 0.05 and B.crashDamage(G, 12) == 6, "and for the hardest and the lightest crashes")
 check(B.crashDamage({ cls = "IsoZombie" }, 40) == 40, "only players are judged by a belt")
 rolls = { 9, 0, 99 }

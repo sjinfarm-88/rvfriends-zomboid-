@@ -750,7 +750,7 @@ local function onPlayerGetDamage(character, damageType, damage)
         local rec = S.record(character)
         local belt = damageType == "CARCRASHDAMAGE" and B.beltWorn(character, rec) or nil
         local cause, chance = hitText(damageType, damage, belt), S.concussionChance(damageType, damage)
-        if belt then chance = chance * B.BELT_CONCUSSION[belt].any end
+        if belt then chance = chance * B.BELT_CONCUSSION[belt][B.beltZone()] end
         S.log(character, cause .. ", concussion chance " .. math.floor(chance) .. "%")
         if ZombRand(100) < chance then
             S.concuss(character, rec, cause)
