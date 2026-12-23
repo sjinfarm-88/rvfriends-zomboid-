@@ -1,5 +1,7 @@
 local G = dofile("tools/lua-tests/game.lua")
 local MOD = "mods/Weapons/RVFMarz/42/media/lua/shared/"
+next = nil
+function table.isempty(t) for _ in pairs(t) do return false end return true end
 
 local function javaList(t)
     return { size = function() return #t end, get = function(_, i) return t[i + 1] end }

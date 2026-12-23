@@ -1,6 +1,6 @@
 # Checks run before a change goes out to players; GitHub runs all of them (.github\workflows\check.yml).
 # What each switch proves, and where it may run: docs\MAINTAINING.md, "Tests (tools/check.ps1)".
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$HostDesk, [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$HostDesk, [switch]$EchoScreens, [string]$Exe = '', [switch]$ExeStart, [switch]$ExeParts)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -137,6 +137,7 @@ else { Bad ("docs\MAINTAINING.md does not name the app's preview screens as they
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
+if ($Exe) { $Exe = (Resolve-Path -LiteralPath $Exe).Path }
 function Write-Pictures($folder) {
     Add-Type -AssemblyName System.Drawing
     $jpg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
@@ -161,8 +162,9 @@ if ($Screens) {
     try {
         $env:RVF_BASE = $shotBase
         foreach ($t in 'light', 'dark', 'contrast') {
-            & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
-            if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+            if ($Exe) { $drawn = (Start-Process -FilePath $Exe -ArgumentList ('-Shot "' + $Screens + '" -Theme ' + $t) -Wait -PassThru).ExitCode }
+            else { & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t; $drawn = $LASTEXITCODE }
+            if ($drawn -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
         }
     } finally {
         [Environment]::SetEnvironmentVariable('RVF_BASE', $shotKeep)
@@ -173,7 +175,7 @@ if ($Screens) {
 }
 
 # ---- windows on screen (used by -Starts, -FirstStart, -Access and -HostStart)
-if ($Starts -or $FirstStart -or $Access -or $HostStart) {
+if ($Starts -or $FirstStart -or $Access -or $HostStart -or $ExeStart) {
     if (-not ('RVFTest.Win32' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -231,6 +233,7 @@ namespace RVFTest {
         return (@($list | ForEach-Object { $CONSOLE_KINDS[$_.Class] + $(if ($_.Min) { ' in the taskbar' } else { ' on screen' }) + " titled '" + $_.Title + "'" }) -join '; ')
     }
     function Get-MarkedApps($mark) {
+        if ($Exe) { return @(Get-CimInstance Win32_Process -Filter "Name = 'RVFriends.exe'" | Where-Object { "$($_.ExecutablePath) $($_.CommandLine)" -like "*$mark*" }) }
         return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
     }
     function Stop-MarkedApps($mark) {
@@ -363,6 +366,8 @@ if ($Starts) {
     New-Item -ItemType Directory -Path (Join-Path $startDir 'copy') -Force | Out-Null
     Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $startDir 'copy')
     $startArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $startDir 'copy\RVFriendsApp.ps1') + '" -Demo ready'
+    $startProgram = $ps
+    if ($Exe) { $startProgram = Join-Path $startDir 'copy\RVFriends.exe'; Copy-Item -LiteralPath $Exe -Destination $startProgram; $startArgs = '-Demo ready' }
     $startLog = Join-Path $startDir 'base\app-log.txt'
     $startKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     try {
@@ -370,11 +375,11 @@ if ($Starts) {
         foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
             if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
             $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
-            if ($way.how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
+            if ($way.how -eq 'hidden') { Start-Process -FilePath $startProgram -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
             else {
                 $lnk = Join-Path $startDir 'RV Friends test.lnk'
                 $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-                $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
+                $sc.TargetPath = $startProgram; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
                 Start-Process -FilePath $lnk
             }
             $seen = Wait-AppWindow $startMark 'RV Friends*' 60
@@ -1765,12 +1770,18 @@ if ($Access) {
     $accKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     $demoLine = [regex]::Match(("" + (Read-All $appFile)), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value
     $demoNames = @([regex]::Matches($demoLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+    if ($Exe) {
+        Copy-Item -LiteralPath $Exe -Destination (Join-Path $accDir 'copy')
+        Start-Process -FilePath $Exe -ArgumentList ('-ListDemos "' + (Join-Path $accDir 'demos.txt') + '"') -Wait
+        $demoNames = @(Get-Content -LiteralPath (Join-Path $accDir 'demos.txt'))
+    }
     if ($demoNames.Count -lt 10) { Bad "couldn't read the list of preview screens from the app file (found $($demoNames.Count))" }
     try {
         $env:RVF_BASE = (Join-Path $accDir 'base')
         foreach ($demo in $demoNames) {
             $accArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $accDir 'copy\RVFriendsApp.ps1') + '" -Demo ' + $demo
-            Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir
+            if ($Exe) { Start-Process -FilePath (Join-Path $accDir 'copy\RVFriends.exe') -ArgumentList "-Demo $demo" -WorkingDirectory $accDir }
+            else { Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir }
             $shown = Wait-AppWindow $accMark 'RV Friends*' 60
             if ($shown.Seen) { Show-Uia "screen '$demo'" (Test-Uia $shown.Handle) } else { Bad "screen '$demo': $(Tell-Window $shown)" }
             Stop-MarkedApps $accMark
@@ -1824,7 +1835,8 @@ if ($Helper) {
             $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $appFile + '"'), '-AutoTest', ('"' + $out + '"'))
             $shotDir = Join-Path $tmp "shots-$name"
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
-            $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden
+            if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
+            else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
             if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes" }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
             $lines | ForEach-Object { Write-Host "        [$name] $_" }
@@ -2736,6 +2748,8 @@ if ($HostDesk) {
         Remove-Item -LiteralPath $hdDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
+
+if ($ExeParts -or $ExeStart) { . (Join-Path $PSScriptRoot 'check-exe.ps1') }
 
 if ($fail) { Write-Host "$fail check(s) failed." -ForegroundColor Red; exit 1 }
 Write-Host 'All checks passed.' -ForegroundColor Green
