@@ -1103,7 +1103,10 @@ RVFUI = nil
 G.screenH = 1080
 Dr.setSize()
 getTextManager = realText
-G.same(G.logged("[RVFCreator]"), 0, "nothing failed inside the screen")
+G.same(G.logged("failed"), 0, "nothing failed inside the screen")
+G.same(G.logged("[RVFCreator] " .. RVFCreator.version .. " loaded, fullCreator="), 1, "the log names the version and the menu setting once")
+G.check(G.logged("[RVFCreator] full creator opened") > 0, "the log says when the full creator opens")
+G.same(G.logged("[RVFCreator] full creator opened"), G.logged("[RVFCreator] full creator closed"), "and when it closes")
 local tries = 0
 local broken = { key = "broken", tryOn = function() tries = tries + 1 error("boom") end }
 S:startTry(broken)

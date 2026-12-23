@@ -144,6 +144,7 @@ function MirrorWindow.open(player)
     o:setWantKeyEvents(true)
     o:setAlwaysOnTop(true)
     MirrorWindow.instance = o
+    C.logWindow("mirror window", true)
     return o
 end
 
@@ -640,7 +641,10 @@ end
 function MirrorWindow:close()
     self:setVisible(false)
     self:removeFromUIManager()
-    if MirrorWindow.instance == self then MirrorWindow.instance = nil end
+    if MirrorWindow.instance == self then
+        MirrorWindow.instance = nil
+        C.logWindow("mirror window", false)
+    end
 end
 
 local function onWorldMenu(playerNum, context, worldobjects, test)

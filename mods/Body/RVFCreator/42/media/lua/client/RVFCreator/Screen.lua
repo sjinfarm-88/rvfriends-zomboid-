@@ -98,6 +98,7 @@ function Screen.open()
     Screen.instance = o
     Screen.takeKeys(host)
     o:selectStep(S.steps[1])
+    C.logWindow("full creator", true)
 end
 
 function Screen:new(x, y, w, h)
@@ -1113,7 +1114,10 @@ end
 function Screen:close()
     self:setVisible(false)
     if self.parent then self.parent:removeChild(self) end
-    if Screen.instance == self then Screen.instance = nil end
+    if Screen.instance == self then
+        Screen.instance = nil
+        C.logWindow("full creator", false)
+    end
 end
 
 function Screen:back()

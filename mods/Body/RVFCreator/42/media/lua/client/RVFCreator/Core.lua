@@ -26,6 +26,22 @@ function C.log(text)
     print("[RVFCreator] " .. tostring(text))
 end
 
+function C.logWindow(name, open)
+    C.log(name .. (open and " opened" or " closed"))
+end
+
+local SANDBOX = { "StartingInjuries", "StartingMood", "StartingPockets", "PocketWeight", "PocketItemWeight", "MirrorEdit", "MirrorNeedsTools" }
+
+function C.logMenuSettings()
+    C.log(C.version .. " loaded, fullCreator=" .. tostring(C.enabled()))
+end
+
+function C.logGameSettings()
+    local vars, out = SandboxVars and SandboxVars.RVFCreator or {}, {}
+    for _, name in ipairs(SANDBOX) do out[#out + 1] = name .. "=" .. tostring(vars[name]) end
+    C.log(C.version .. " in game, " .. table.concat(out, " "))
+end
+
 function C.text(key, fallback, ...)
     local t = getTextOrNull and getTextOrNull(key, ...)
     if t then return t end
@@ -76,4 +92,6 @@ function C.install()
 end
 
 Events.OnGameBoot.Add(C.install)
+Events.OnGameBoot.Add(C.logMenuSettings)
+Events.OnGameStart.Add(C.logGameSettings)
 Events.OnMainMenuEnter.Add(C.install)
