@@ -16,6 +16,7 @@ local WALK_AWAY = 2
 local LONGEST_FRAME_MS = 50
 local SETTLE_MS = 60
 local TOAST_MS = 2200
+local WHITE = { r = 1, g = 1, b = 1 }
 
 local FALLBACK = {
     accent = { r = 0.95, g = 0.55, b = 0.15 },
@@ -152,7 +153,7 @@ function Menu:ring()
     for i = page.offset + 1, math.min(#items, page.offset + per) do
         shown[#shown + 1] = items[i]
     end
-    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - #shown), more = true, enabled = true }
+    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - #shown), more = true, enabled = true, icon = R.Icons.more }
     return shown
 end
 
@@ -251,9 +252,9 @@ local function lines(text, width, font, most)
     return out
 end
 
-function Menu:label(entry, angle, r, hot, c, number)
+function Menu:label(name, angle, r, entry, hot, c)
     local font = self.font
-    local text = fit(number .. "  " .. tostring(entry.name), self.labelWidth, font)
+    local text = fit(name, self.labelWidth, font)
     local tw = getTextManager():MeasureStringX(font, text)
     local th = getTextManager():getFontHeight(font)
     local x, y = point(self.cx, self.cy, r, angle)
@@ -287,6 +288,13 @@ function Menu:arrow(angle, r, c, alpha)
 end
 
 function Menu:icon(entry, angle, r)
+    local size = math.min(36 * self.scale, (self.outer - self.inner) * 0.42)
+    local x, y = point(self.cx, self.cy, r, angle)
+    local alpha = entry.enabled and 1 or 0.4
+    if not entry.icon and entry.item and entry.item:getTex() then
+        ISInventoryItem.renderItemIcon(self, entry.item, x - size / 2, y - size / 2, alpha, size, size)
+        return true
+    end
     if entry.icon == nil and not entry.iconTried then
         entry.iconTried = true
         entry.icon = R.Gather.iconFor(entry)
@@ -294,10 +302,15 @@ function Menu:icon(entry, angle, r)
     local tex = entry.icon
     if type(tex) == "string" then tex = getTexture(tex) end
     if not tex then return false end
-    local size = math.min(36 * self.scale, (self.outer - self.inner) * 0.42)
-    local x, y = point(self.cx, self.cy, r, angle)
-    self:drawTextureScaledAspect(tex, x - size / 2, y - size / 2, size, size, entry.enabled and 1 or 0.4, 1, 1, 1)
+    local tint = entry.tint or WHITE
+    self:drawTextureScaledAspect(tex, x - size / 2, y - size / 2, size, size, alpha, tint.r, tint.g, tint.b)
     return true
+end
+
+-- A slice without a picture shows its number key in the picture's place.
+function Menu:number(number, angle, r, c, alpha)
+    local x, y = point(self.cx, self.cy, r, angle)
+    self:drawTextCentre(tostring(number), x, y - getTextManager():getFontHeight(self.bigFont) / 2, c.r, c.g, c.b, alpha, self.bigFont)
 end
 
 function Menu:showTip(entry)
@@ -343,20 +356,12 @@ function Menu:render()
         self:wedge(a0, a1, inner, outer, fill, (isHot and 0.88 or 0.80) * fade)
         self:wedge(a0, a1, outer - 3, outer, isHot and c.text or c.accent, (isHot and 0.9 or (entry.children and 0.55 or 0.18)) * fade)
         if entry.children or entry.more then self:arrow(mid, outer, isHot and c.accent or c.dim, 0.9 * fade) end
+        local name = i .. "  " .. tostring(entry.name)
         if not self:icon(entry, mid, (inner + outer) / 2) then
-            local r = (inner + outer) / 2
-            local room = math.min(outer - inner, 2 * r * math.sin(step / 2)) * 0.9
-            local rows = lines(entry.name, room, self.font, 3)
-            local fh = getTextManager():getFontHeight(self.font)
-            local x, y = point(self.cx, self.cy, r, mid)
-            y = y - #rows * fh / 2
-            local tc = isHot and c.panel or (entry.enabled and c.dim or c.faint)
-            for _, row in ipairs(rows) do
-                self:drawTextCentre(row, x, y, tc.r, tc.g, tc.b, fade, self.font)
-                y = y + fh
-            end
+            self:number(i, mid, (inner + outer) / 2, isHot and c.panel or (entry.enabled and c.dim or c.faint), fade)
+            name = tostring(entry.name)
         end
-        self:label(entry, mid, outer + self.labelGap, isHot, c, i)
+        self:label(name, mid, outer + self.labelGap, entry, isHot, c)
     end
 
     self:disk(inner - 5, c.panel, 0.94 * fade)

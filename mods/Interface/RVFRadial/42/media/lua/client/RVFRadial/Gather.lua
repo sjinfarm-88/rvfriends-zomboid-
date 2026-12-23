@@ -32,7 +32,7 @@ local function snapshot(menu, depth, debugIcon)
     for i = 1, (menu.numOptions or 1) - 1 do
         local o = menu.options[i]
         if o and not o.isDefaultOption and o.name and o.name ~= "" and not (debugIcon and o.iconTexture == debugIcon) then
-            local entry = { name = o.name, icon = o.iconTexture, tip = o.toolTip,
+            local entry = { name = o.name, icon = o.iconTexture, tint = o.color, item = o.itemForTexture, tip = o.toolTip,
                             enabled = not o.notAvailable and not o.isDisabled }
             if o.subOption then
                 entry.children = snapshot(menu:getSubMenu(o.subOption), depth + 1, debugIcon)
@@ -113,6 +113,25 @@ function Gather.wholeMenu(player, worldobjects, square, vehicle)
     if not ok then return nil, tostring(context) end
     if type(context) ~= "table" then return nil, "the game built no menu" end
     return snapshot(context, 0, debugIcon())
+end
+
+-- Viewpoint names a thing after the first submenu, which another mod's option can be;
+-- the submenu that holds one of the game's own actions names it right.
+local function gameGroup(actions)
+    for _, a in ipairs(actions) do
+        if a.group and (a.first or a.rank) then return a.group end
+    end
+    return nil
+end
+
+local function titleFromGame(got)
+    local title = gameGroup(got.actions)
+    if not title or title == got.title then return got.title end
+    local prefix = title .. ": "
+    for _, a in ipairs(got.actions) do
+        if a.group == title and a.name:sub(1, #prefix) == prefix then a.name = a.name:sub(#prefix + 1) end
+    end
+    return title
 end
 
 local function viewpointHarvest(call)
@@ -249,7 +268,7 @@ local function everything(page, whole)
         page.raw = true
         return
     end
-    page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true }
+    page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true, icon = R.Icons.list }
 end
 
 local function joined(first, second)
@@ -324,18 +343,23 @@ end
 
 function Gather.groundActions(player, square)
     local out = {}
-    local function add(key, run)
-        out[#out + 1] = { name = getText(key), enabled = true, run = run }
+    local function add(key, icon, run)
+        out[#out + 1] = { name = getText(key), enabled = true, icon = icon, run = run }
     end
     if luautils and luautils.walk and square ~= player:getCurrentSquare() then
-        add("ContextMenu_Walk_to", function(p) luautils.walk(p, square) end)
+        add("ContextMenu_Walk_to", R.Icons.walk, function(p) luautils.walk(p, square) end)
     end
     if ISSitOnGround and ISTimedActionQueue and not player:isSitOnGround() then
-        add("ContextMenu_SitGround", function(p) ISTimedActionQueue.add(ISSitOnGround:new(p)) end)
+        add("ContextMenu_SitGround", R.Icons.sit, function(p) ISTimedActionQueue.add(ISSitOnGround:new(p)) end)
     end
     local search = ISSearchManager and ISSearchManager.getManager and ISSearchManager.getManager(player)
     if search and search.toggleSearchMode then
-        add(search.isSearchMode and "IGUI_RVFRadial_SearchOff" or "IGUI_RVFRadial_SearchOn", function() search:toggleSearchMode() end)
+        local function toggle() search:toggleSearchMode() end
+        if search.isSearchMode then
+            add("IGUI_RVFRadial_SearchOff", R.Icons.searchOff, toggle)
+        else
+            add("IGUI_RVFRadial_SearchOn", R.Icons.searchOn, toggle)
+        end
     end
     return out
 end
@@ -376,7 +400,7 @@ function Gather.page(player, target)
     elseif target.viewpoint and ViewpointInteract and ViewpointInteract.harvest and object then
         local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
         if got then
-            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, got.title, got.whole
+            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, titleFromGame(got), got.whole
             everything(page, got.whole)
         else
             page.why = why

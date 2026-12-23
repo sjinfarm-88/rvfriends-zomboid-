@@ -46,13 +46,13 @@
         {
           "id": "RVFUI",
           "name": "RVF UI",
-          "version": "1.11.0",
+          "version": "1.11.1",
           "what": "Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces"
         },
         {
           "id": "RVFRadial",
           "name": "RVF Radial",
-          "version": "1.2.4",
+          "version": "1.2.6",
           "what": "A radial menu on Caps Lock with every right-click action"
         },
         {
@@ -121,7 +121,7 @@
         {
           "id": "RVFLogFixes",
           "name": "RVF Log Fixes",
-          "version": "1.3.1",
+          "version": "1.3.2",
           "what": "Fixes for errors the game logs with our mod list"
         },
         {

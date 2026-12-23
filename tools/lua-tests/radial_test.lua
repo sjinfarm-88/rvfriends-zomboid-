@@ -212,9 +212,14 @@ function ISUIElement:getMouseY() return mouse.y - self.y end
 function ISUIElement:getAbsoluteX() return self.x end
 function ISUIElement:getAbsoluteY() return self.y end
 function ISUIElement:drawRect() end
-function ISUIElement:drawText() G.count("text") end
-function ISUIElement:drawTextCentre() end
-function ISUIElement:drawTextureScaledAspect() G.count("icon") end
+local written, painted = {}, {}
+function ISUIElement:drawText(text) G.count("text"); written[#written + 1] = text end
+function ISUIElement:drawTextCentre(text) written[#written + 1] = text end
+function ISUIElement:drawTextureScaledAspect(tex, x, y, w, h, a, r, g, b)
+    G.count("icon")
+    painted[#painted + 1] = { tex = tex, r = r, g = g, b = b }
+end
+ISInventoryItem = { renderItemIcon = function(_, item) painted[#painted + 1] = { item = item } end }
 ISPanelJoypad = class("ISPanelJoypad", ISUIElement)
 function ISPanelJoypad.new(self, x, y, w, h)
     local o = setmetatable({ x = x, y = y, width = w, height = h }, self)
@@ -389,6 +394,21 @@ G.same(#R.Learn.search(bodyPage, "step aboard"), 1, "search lists that one once 
 local drawerPage = aimedAt("Drawers", {})
 G.same(namesOf(drawerPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "a thing with nothing to do keeps the vehicle's page")
 ViewpointInteract.harvestVehicle = harvestVehicle
+
+local harvest = ViewpointInteract.harvest
+local function housePage(title, actions)
+    function ViewpointInteract.harvest()
+        for _, a in ipairs(actions) do a.fn, a.args, a.n, a.enabled = function() end, {}, 0, true end
+        ViewpointInteract.actions = actions
+        return { title = title }
+    end
+    return R.Gather.page(player, { viewpoint = true, object = stove, square = square })
+end
+local houseDoor = housePage("Check Status", { { name = "Door: Open Door", group = "Door", first = true }, { name = "Check Door", group = "Check Status" } })
+G.same(houseDoor.title, "Door", "a door is titled by the game's own submenu, not by another mod's that comes first")
+G.same(houseDoor.items[1].name .. " | " .. houseDoor.items[2].name, "Open Door | Check Door", "and its name is not repeated in front of its actions")
+G.same(housePage("Fence", { { name = "Check", group = "Fence" } }).title, "Fence", "without an action of the game's, Viewpoint's title stays")
+ViewpointInteract.harvest = harvest
 
 function TRVEngine_rideVehicle() return coach end
 local floorPage = R.Gather.page(player, { viewpoint = true, square = square, ground = true })
@@ -771,6 +791,7 @@ for _, e in ipairs(ground.items) do groundNames[#groundNames + 1] = e.name end
 G.same(ground.title, "IGUI_RVFRadial_Ground", "bare ground is titled Ground, not Gardening")
 G.same(table.concat(groundNames, " | "), "ContextMenu_Walk_to | ContextMenu_SitGround | IGUI_RVFRadial_SearchOn | IGUI_RVFRadial_Everything",
     "it holds a few real actions and the rest under Everything here")
+for _, e in ipairs(ground.items) do G.check(e.icon, e.name .. " has a picture") end
 R.Gather.run(ground.items[1], ground, player)
 G.same(walked, far, "Walk to walks there")
 R.Gather.run(ground.items[2], ground, player)
@@ -866,6 +887,36 @@ do
     G.check(pcall(R.readOptions), "without the Java part the options still load")
     PZAPI = nil
     for id, v in pairs(options) do R.options[id] = v end
+end
+
+do
+    local context = newContext()
+    local saw, paint = {}, {}
+    local nails = { getTex = function() return "nails" end }
+    context:addOption("Plain", nil, W.onBuildWall)
+    context:addOption("Pictured", nil, W.onBuildWall).iconTexture = saw
+    context:addOption("Nails", nil, W.onBuildWall).itemForTexture = nails
+    local dyed = context:addOption("Red paint", nil, W.onBuildWall)
+    dyed.iconTexture, dyed.color = paint, { r = 1, g = 0, b = 0 }
+    local page = { title = "Pictures", items = R.Gather.snapshot(context, 0), target = {} }
+    page.items[1].iconTried = true
+    if R.isOpen() then R.close() end
+    R.show(player, page, 960, 540, nil)
+    mouse.x, mouse.y = 960, 540
+    written, painted = {}, {}
+    R.current:render()
+    local shown = {}
+    for _, text in ipairs(written) do shown[text] = (shown[text] or 0) + 1 end
+    G.same(shown["Plain"], 1, "a slice without a picture shows its name once")
+    G.same(shown["1"], 1, "and its number in the picture's place")
+    G.same(shown["2  Pictured"], 1, "a slice with a picture shows its number by its name")
+    G.same(shown["2"], nil, "and nothing but the picture inside")
+    G.same(#painted, 3, "every option with a picture in the game's menu has one here")
+    G.same(painted[1].tex, saw, "the option's own picture")
+    G.same(painted[1].r, 1, "in its own colours")
+    G.same(painted[2].item, nails, "its item's picture, drawn as the game draws it")
+    G.check(painted[3].tex == paint and painted[3].g == 0, "and a tinted picture in its tint")
+    R.close()
 end
 
 G.finish()
