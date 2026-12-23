@@ -147,10 +147,7 @@ final class StainShaders {
         }
         """;
 
-    /**
-     * A garment's picture drawn larger. Its outline follows the middle line through the picture's steps, so it is smooth instead of saw-toothed.
-     * Straps of one or two texels keep their width, sheer cloth stays sheer, and a thin shadow falls on the skin beside the cloth.
-     */
+    /** A garment's picture drawn larger, its outline along the middle line through the picture's steps. Straps of one texel keep their width, sheer cloth stays sheer. */
     static final String CLOTH = """
         #version 330
         const float WIDE = 1.25;

@@ -210,9 +210,8 @@ final class Clearance {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
-    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. On a neck or
-     *  shoulder piece neither does a long face that cuts through a round shoulder between corners that are clear of it: they would end
-     *  up over the next layer. The long faces of trousers and sleeves have to rise, or the skin shows through them. */
+    /** A spot too deep to come out at all does not drag the rest of the plate with it, nor on a shoulder piece does a long face through a
+     *  round shoulder. The long faces of trousers and sleeves have to rise, or the skin shows through them. */
     private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
         if (amount <= 0) return;
         amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));

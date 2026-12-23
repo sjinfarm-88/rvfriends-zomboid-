@@ -11,10 +11,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
-/**
- * The two sheets between the legs that painted skirts lie on. Coats, robes and hip plates follow the thighs while the sheets span the hollow between them,
- * so a skirt under a coat would stand out of it. What a coat covers is not painted on the sheets.
- */
+/** The two sheets between the legs that painted skirts lie on. They span the hollow between the thighs and would stand out of a coat, so what a coat covers stays empty. */
 final class SkirtPanels {
     static final int SIZE = 256;
     private static final int MAGIC = 0x50465652;
@@ -22,10 +19,9 @@ final class SkirtPanels {
     private static final float MM = 1f / 1840;
     private static final float BEHIND = 50 * MM;
     private static final float IN_FRONT = 150 * MM;
-    /** A coat covers a point when it also covers these places beside it. Its hem swings more than its sides. */
+    /** A coat covers a point only with these places beside it. Its hem swings more than its sides. */
     private static final float[][] AROUND = {{0, 0}, {8 * MM, 0}, {-8 * MM, 0}, {0, 8 * MM}, {0, -20 * MM}};
     private static final float CELL = 20 * MM;
-    /** Trousers and shorts reach a little over the edge of the sheets, a skirt lies on much of them. */
     private static final double SKIRT = 0.05;
     private static final int WIDE = 32;
     private static final int HIGH = 64;
@@ -80,7 +76,6 @@ final class SkirtPanels {
         return covered.containsKey(mesh);
     }
 
-    /** True for the picture of a skirt or a dress. */
     boolean carry(StainPainter.Pixels garment) {
         int on = 0;
         for (int t = 0; t < triangles.length; t += 3) {

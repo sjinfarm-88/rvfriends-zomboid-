@@ -12,9 +12,7 @@ import zombie.core.textures.Texture;
 public final class PaintedCloth {
     private static final int SIZE = 1024;
     private static final int LARGEST_COARSE = 512;
-    /** Garments on one character that keep their picture for the next repaint, 4 MB each. */
     private static final int KEPT = 6;
-    /** The game's flag for a picture that is drawn to. */
     private static final int DRAWN_TO = 16;
     private static final Pattern NOT_CLOTH = Pattern.compile("textures[/\\\\]Body|Jewellery|Tattoo|Face", Pattern.CASE_INSENSITIVE);
     private static final List<Texture> larger = new ArrayList<>();
@@ -24,7 +22,7 @@ public final class PaintedCloth {
     private PaintedCloth() {
     }
 
-    /** The picture to paint in place of the garment's own. The game reads it when the whole character is done, so each garment needs one to itself. */
+    /** The picture to paint instead. The game reads it when the whole character is done, so each garment needs one to itself. */
     public static Texture cleaned(ModelInstanceTextureCreator creator, Object item, Texture picture) {
         if (broken || picture == null || !picture.isReady() || picture.getWidth() > LARGEST_COARSE || picture.getWidth() != picture.getHeight()
             || picture.getWidth() != picture.getWidthHW()) return picture;
