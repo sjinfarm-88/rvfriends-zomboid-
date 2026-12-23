@@ -1,3 +1,7 @@
+2026.12.23.31  RVF Compat 1.4.1: no more glowing dots in the sky above neon-lit buildings
+  - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a haze at night. Their light in the air is now faint at night and gone by day, and the walls they shine on stay as bright
+  - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list
