@@ -972,6 +972,8 @@ check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] a
     "the raised hood hides hats and helmets under it without taking them off, and leaves shoulder plates in sight")
 check(altModel["SHOULDERPAD_LEFT>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
     "over shoulder plates both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
+check(altModel["JACKET>rvfbody:cloak"] and altModel["JACKET_BULKY>rvfbody:cloakhood"] and not altModel["SWEATER_HAT>rvfbody:cloak"],
+    "jackets draw the roomier cloak too, so they no longer come through it")
 check(altModel["CUIRASS>rvfbody:cloakhood"] and altModel["CUIRASS>rvfbody:cloak"],
     "a breastplate alone is enough for the armour mesh, so its back plate stays under the cloth")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],

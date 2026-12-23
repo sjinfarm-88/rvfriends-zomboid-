@@ -41,7 +41,8 @@ for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP }) do
 end
 group:setAltModel(HOOD, L.MASK)
 
-for _, plate in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
-    group:setAltModel(plate, CLOAK)
-    group:setAltModel(plate, HOOD)
+for _, under in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT, L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY,
+    L.JACKET_HAT, L.JACKET_HAT_BULKY, L.JACKET_SUIT }) do
+    group:setAltModel(under, CLOAK)
+    group:setAltModel(under, HOOD)
 end
