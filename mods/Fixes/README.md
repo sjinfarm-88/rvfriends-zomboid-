@@ -14,6 +14,10 @@ Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep 
 
 Our own ZombieBuddy add-on for game 42.23: points True Ballistics' and Recoil & ADS's calls at the game methods 42.23 changed, and keeps PatchBundle's animation file paths that 42.23 drops. Also lets Viewpoint Visual Fixes, whose mod.info stops at 42.22, load on 42.23, and puts the glow of neon tubes on buildings at the tube in Viewpoint, where it hung in the sky as a row of dots. Changes no file of any other mod.
 
+## [RVF Roof Eaves](RVFRoofEaves)
+
+Our own ZombieBuddy add-on for Viewpoint: the map leaves the edge board off the west and north side of roofs, because the game's own view never shows them, so in 3D there is a gap with the sky and the ceiling lamps in it. It draws the game's own white edge board there, where the edge has no wall, board or roof beside it. Changes only the picture. Needs Viewpoint Roofs to do anything.
+
 ## [RVF Script Files](RVFScriptFiles)
 
 Our own ZombieBuddy add-on: Legendary Naginata and NWMF Weaponry ship script files with the same names, and the game reads only one of each. It reads the other mod's copies too, so both keep their items, models and recipes. Changes no file of any other mod.
