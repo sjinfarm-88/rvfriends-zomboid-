@@ -27,6 +27,17 @@ function B.tierOf(def, tierId)
     return "medical"
 end
 
+-- Position in the item scripts' WorldStaticModelsByIndex and IconsForTexture; 0 is the bare device, as it comes out of a body
+B.PACKS = { crude = 1, replacement = 2, medical = 3, military = 4, prototype = 5 }
+
+function B.dress(item, bare)
+    local def = B.implants[item:getFullType()]
+    local pack = def and B.PACKS[B.itemTier(item)]
+    if not pack then return end
+    if bare then pack = 0 end
+    if item:getModelIndex() ~= pack then item:setModelIndex(pack) end
+end
+
 function B.strain(def, tierId)
     return math.floor((def.load or 0) * B.TIERS[B.tierOf(def, tierId)].strain + 0.5)
 end

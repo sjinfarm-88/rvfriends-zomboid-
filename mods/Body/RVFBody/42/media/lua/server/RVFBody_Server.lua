@@ -937,6 +937,7 @@ function B.markTier(item, tier)
     item:getModData()[B.TIER_ITEM_KEY] = tier
     item:setName(getItemNameFromFullType(item:getFullType()) .. " (" .. getText("UI_rvfbody_tier_" .. tier) .. ")")
     item:setCustomName(true)
+    B.dress(item)
 end
 
 local function giveItem(character, fullType, cond, tier, fault)
@@ -945,6 +946,7 @@ local function giveItem(character, fullType, cond, tier, fault)
     if item then
         item:setCondition(math.floor(clamp(cond or 100, 0, 100)))
         if tier then B.markTier(item, tier) end
+        B.dress(item, true)
         if fault then item:getModData()[B.FAULT_ITEM_KEY] = fault end
         if isServer() then sendAddItemToContainer(inv, item) end
     end

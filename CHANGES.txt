@@ -9,6 +9,11 @@
   - The patient now lies under a surgical cloth with the sleep mask on, the ring swings around the patient to scan, and the bellows move while you sleep
   - You can take all of them home. A machine goes beside the head half of its own table, on the patient's left. The sleep machine or picture cart goes behind the head end, right beside the machine and facing the same way
   - Only camps, laboratories and hospitals nobody has visited yet can have them. Four new sandbox options set how often they appear and how well they operate
+  - Implants now come in five grades you can tell apart: Makeshift 80%, Replacement 100%, Medical 110%, Military 125% and Prototype 140% of what a healthy organ does. Before, even a crude one made you stronger
+  - The better the grade, the less it strains your body. The special gift of a part starts at Medical. Prototypes have a second one
+  - You can build makeshift and replacement eyes, ears, hearts, lungs, livers, kidneys and spines, by skill or with a handbook called Spare Parts. Two worn parts of the same kind and a repair kit make one good medical part
+  - Every implant, living graft, blood bag, the repair kit and the handbook is a real 3D object now when it lies on the floor, with a new icon. The pack shows the grade: a steel dish with a paper tag, a hospital tray with a grey or teal label, an army case or a sealed clear cover. Taken out of a body, it is bare
+  - Implants that raise what you can carry now work together with RVF Carry
 
 2026.12.23.33  RVF Body 1.17.0: the elven cloak sits back on the shoulders
   - You need this update to join: our mods changed, so server and players must have the same versions

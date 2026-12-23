@@ -10,12 +10,12 @@ module RVFBody
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         Weight = 1.0,
-        Icon = Book,
+        Icon = RVFBody_ImplantManual,
+        WorldStaticModel = RVFBody.RVFBody_ImplantManual_Ground,
         Tooltip = Tooltip_RVFBody_ImplantManual,
         BoredomChange = -10,
         LearnedRecipes = RVF_MakeshiftEye;RVF_MakeshiftEar;RVF_MakeshiftHeart;RVF_MakeshiftLungs;RVF_MakeshiftLiver;RVF_MakeshiftKidneys;RVF_MakeshiftSpine;RVF_ReplacementEye;RVF_ReplacementEar;RVF_ReplacementHeart;RVF_ReplacementLungs;RVF_ReplacementLiver;RVF_ReplacementKidneys;RVF_ReplacementSpine,
         StaticModel = Book,
-        WorldStaticModel = BookClosedGround,
         Tags = base:hardcover,
     }
 

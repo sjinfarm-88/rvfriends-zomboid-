@@ -120,5 +120,42 @@ B.onImplantRebuilt(craft("RVF_RebuildImplant", built, { a, b, newItem("Base.Scre
 check(built.tier == "medical" and built.cond == 85, "two worn parts make one good medical one")
 check(B.canRebuild(a) and B.canRebuild(newItem("Base.Screwdriver", 50)) and not B.canRebuild(newItem("RVFBody.SyntheticHeart", 50, "military")), "a military part is never taken for a rebuild")
 
+local function read(name) return io.open("mods/Body/RVFBody/42/media/scripts/" .. name):read("*a") end
+local items, models = read("rvfbody_items.txt"), read("rvfbody_implant_models.txt")
+local function split(text) local t = {} for v in (text or ""):gmatch("[^;]+") do table.insert(t, v) end return t end
+local function exists(path) local f = io.open("mods/Body/RVFBody/42/media/" .. path) if f then f:close() end return f ~= nil end
+local missing, packed = {}, 0
+for ft in pairs(B.implants) do
+    local name = ft:match("%.(.+)$")
+    local block = items:match("item " .. name .. "%s*(%b{})") or ""
+    local shapes, icons = split(block:match("WorldStaticModelsByIndex = ([^,]+),")), split(block:match("IconsForTexture = ([^,]+),"))
+    if #shapes > 0 then
+        packed = packed + 1
+        if #shapes ~= 6 or #icons ~= 6 then table.insert(missing, name .. " has " .. #shapes .. " models and " .. #icons .. " icons") end
+    else
+        shapes, icons = split(block:match("WorldStaticModel = ([^,]+),")), split(block:match("Icon = ([^,]+),"))
+        if #shapes ~= 1 then table.insert(missing, name .. " has no model") end
+    end
+    for _, shape in ipairs(shapes) do
+        local id = shape:gsub("^RVFBody%.", "")
+        local mesh = (models:match("model " .. id .. "%s*(%b{})") or ""):match("mesh = ([^,]+),")
+        if not mesh or not exists("models_X/" .. mesh .. ".x") then table.insert(missing, id) end
+    end
+    for _, icon in ipairs(icons) do
+        if not exists("textures/Item_" .. icon .. ".png") then table.insert(missing, icon) end
+    end
+end
+check(#missing == 0 and packed == 22, "every implant has a model and an icon for each grade it comes in " .. table.concat(missing, ", "))
+
+local boxed = { ft = "RVFBody.SyntheticHeart", tier = "military", pack = -1, getFullType = function(s) return s.ft end,
+    getModData = function(s) return { [B.TIER_ITEM_KEY] = s.tier } end, getModelIndex = function(s) return s.pack end, setModelIndex = function(s, i) s.pack = i end }
+B.dress(boxed)
+check(boxed.pack == 4, "a military heart lies in its army case")
+B.dress(boxed, true)
+check(boxed.pack == 0, "one cut out of a body is bare")
+boxed.ft, boxed.pack = "RVFBody.BioStomach", -1
+B.dress(boxed)
+check(boxed.pack == -1, "a living graft stays in its jar")
+
 print(failed == 0 and "all passed" or (failed .. " FAILED"))
 os.exit(failed == 0 and 0 or 1)

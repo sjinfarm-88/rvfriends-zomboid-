@@ -90,6 +90,8 @@ local function item(fullType, cond)
     function it:isCustomName() return self.custom == true end
     function it:getFullType() return self.ft end
     function it:getType() return self.ft:gsub("^.-%.", "") end
+    function it:getModelIndex() return self.pack or -1 end
+    function it:setModelIndex(i) self.pack = i end
     function it:getCondition() return self.cond end
     function it:setCondition(c) self.cond = c end
     function it:UseAndSync() self.used = self.used + 1; self.uses = self.uses - 0.25 end
