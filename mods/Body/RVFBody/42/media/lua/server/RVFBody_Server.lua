@@ -185,8 +185,16 @@ local function applyCarry(p, fx)
     local last = lastCarry[u]
     local had = (last and last.player == p) and last.amount or 0
     if want == had then return end
-    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
+    if RVFCarry then
+        RVFCarry.refresh(p)
+    else
+        p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
+    end
     lastCarry[u] = { player = p, amount = want }
+end
+
+if RVFCarry then
+    RVFCarry.addSource("RVFBody", function(p) return B.collect(S.record(p)).carry end)
 end
 
 function S.wornImplantItem(p, fullType)

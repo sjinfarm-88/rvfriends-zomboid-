@@ -544,6 +544,17 @@ check(K.maxW == 11, "load spine: carry 3 more (2.7 rounded)")
 kr.slots.spine = nil
 fire("EveryOneMinute")
 check(K.maxW == 8, "carry weight back after removal")
+do
+local refreshed = 0
+RVFCarry = { refresh = function() refreshed = refreshed + 1 end }
+slot("spine", "RVFBody.LoadSpine")
+fire("EveryOneMinute")
+fire("EveryOneMinute")
+check(K.maxW == 8 and refreshed == 1, "with RVF Carry on the list it hears of the change once and does the adding")
+kr.slots.spine = nil
+fire("EveryOneMinute")
+RVFCarry = nil
+end
 
 slot("skin", "RVFBody.SubdermalArmour")
 fire("EveryOneMinute")

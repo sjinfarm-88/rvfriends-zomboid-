@@ -350,7 +350,7 @@ local carried = { player = nil, amount = 0 }
 local function clientCarry()
     local p = getPlayer()
     local rec = p and C.get(p)
-    if B.isSingle() or not rec then return end
+    if RVFCarry or B.isSingle() or not rec then return end
     if carried.player ~= p then carried = { player = p, amount = 0 } end
     local fx = B.collect(rec)
     local want = math.floor((fx.carry or 0) + 0.5)
