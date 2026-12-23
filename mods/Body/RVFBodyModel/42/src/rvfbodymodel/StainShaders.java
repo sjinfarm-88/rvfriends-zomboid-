@@ -147,6 +147,59 @@ final class StainShaders {
         }
         """;
 
+    /**
+     * A garment's picture drawn larger. Its outline follows the middle line through the picture's steps, so it is smooth instead of saw-toothed.
+     * Straps of one or two texels keep their width, sheer cloth stays sheer, and a thin shadow falls on the skin beside the cloth.
+     */
+    static final String CLOTH = """
+        #version 330
+        const float WIDE = 1.25;
+        const float NARROW = 0.6;
+        const float SHADOW = 0.25;
+        const float SHADOW_REACH = 0.5;
+        uniform sampler2D uPicture;
+        uniform sampler2D uSkin;
+        uniform int uSize;
+        out vec4 fColor;
+
+        vec4 closer(float t) {
+            return vec4(((2.0 - t) * t - 1.0) * t, (3.0 * t - 5.0) * t * t + 2.0, ((4.0 - 3.0 * t) * t + 1.0) * t, (t - 1.0) * t * t) * 0.5;
+        }
+
+        void main() {
+            ivec2 size = textureSize(uPicture, 0);
+            vec2 texel = gl_FragCoord.xy * vec2(size) / float(uSize) - 0.5;
+            ivec2 first = ivec2(floor(texel));
+            vec2 part = fract(texel);
+            vec4 wx = closer(part.x), wy = closer(part.y);
+            vec2 wide = vec2(0.0), narrow = vec2(0.0);
+            float sheer = 0.0;
+            vec4 near = vec4(0.0), crisp = vec4(0.0);
+            for (int y = -2; y < 4; y++) for (int x = -2; x < 4; x++) {
+                vec4 c = texelFetch(uPicture, clamp(first + ivec2(x, y), ivec2(0), size - 1), 0);
+                vec2 away = vec2(x, y) - part;
+                float w = exp(-dot(away, away) / (2.0 * WIDE * WIDE)), n = exp(-dot(away, away) / (2.0 * NARROW * NARROW));
+                wide += w * vec2(c.a, 1.0);
+                narrow += n * vec2(c.a, 1.0);
+                sheer += w * 4.0 * c.a * (1.0 - c.a);
+                vec4 solid = vec4(c.rgb * c.a, c.a);
+                near += (n + 1e-4 * w) * solid;
+                if (x > -2 && y > -2 && x < 3 && y < 3) crisp += wx[x + 1] * wy[y + 1] * solid;
+            }
+            float broad = wide.x / wide.y, fine = narrow.x / narrow.y;
+            float inside = mix(broad, fine, smoothstep(0.18, 0.27, abs(fine - broad)));
+            float edge = (inside - 0.5) / max(length(vec2(dFdx(inside), dFdy(inside))), 0.004);
+            float soft = smoothstep(0.10, 0.25, sheer / wide.y);
+            float cloth = mix(clamp(edge + 0.5, 0.0, 1.0), clamp(crisp.a, 0.0, 1.0), soft);
+            float beside = max(-edge, 0.0) * float(size.x) / float(uSize);
+            float skin = textureLod(uSkin, gl_FragCoord.xy / float(uSize), 0.0).a;
+            float shadow = SHADOW * exp(-beside / SHADOW_REACH) * (1.0 - soft) * step(0.02, inside) * skin;
+            float all = cloth + shadow * (1.0 - cloth);
+            vec3 color = mix(near.rgb / max(near.a, 1e-7), crisp.rgb / max(crisp.a, 0.1), smoothstep(0.35, 0.8, crisp.a));
+            fColor = vec4(clamp(color, 0.0, 1.0) * cloth / max(all, 1e-5), all);
+        }
+        """;
+
     private StainShaders() {
     }
 }

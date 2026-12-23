@@ -20,7 +20,7 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
-/** Paints blood, dirt, stubble and make-up onto a finished skin picture, with outlines as sharp as that picture. Render thread only. */
+/** Paints blood, dirt, stubble and make-up onto a finished skin picture, with outlines as sharp as that picture, and cleans up the edges of painted clothes. Render thread only. */
 final class StainPainter {
     private static final int MAGIC = 0x54535652;
     private static final int CORNER_BYTES = 14;
@@ -51,6 +51,7 @@ final class StainPainter {
     private static final Map<File, Mesh> meshes = new HashMap<>();
     private static boolean failed;
     private static int coverProgram;
+    private static int clothProgram;
     private static int stainProgram;
     private static int emptyVao;
     private static int cover;
@@ -70,7 +71,7 @@ final class StainPainter {
             prepare();
         } catch (IllegalStateException e) {
             failed = true;
-            System.out.println("[RVFBodyModel] blood stays as the game paints it: " + e.getMessage());
+            System.out.println("[RVFBodyModel] blood and painted clothes stay as the game paints them: " + e.getMessage());
         }
         GL20.glUseProgram(program);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
@@ -130,6 +131,42 @@ final class StainPainter {
     }
 
     static void paint(Job job) throws IOException {
+        leavingNoTrace(() -> {
+            Mesh mesh = meshes.get(job.mesh);
+            if (mesh == null) meshes.put(job.mesh, mesh = load(job.mesh));
+            GL11.glEnable(GL11.GL_BLEND);
+            boolean dirty = cover(job.dirtPicture, job.dirt, 1), bloody = cover(job.bloodPicture, job.blood, 0);
+            onto(job);
+            if (dirty) stain(mesh, job, 1, job.dirtPicture, null);
+            if (bloody) stain(mesh, job, 0, job.bloodPicture, null);
+            for (Paint paint : job.paints) stain(mesh, job, 2, paint.picture, paint);
+        });
+    }
+
+    /** Draws a garment's picture larger, with clean edges. Texture ids; size: of the target. */
+    static void cloth(int from, int skin, int target, int size) throws IOException {
+        leavingNoTrace(() -> {
+            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, frame);
+            GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, GL30.GL_RENDERBUFFER, 0);
+            GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, target, 0);
+            GL11.glDrawBuffer(GL30.GL_COLOR_ATTACHMENT0);
+            GL11.glViewport(0, 0, size, size);
+            GL11.glColorMask(true, true, true, true);
+            GL11.glDisable(GL11.GL_BLEND);
+            GL20.glUseProgram(clothProgram);
+            GL30.glBindVertexArray(emptyVao);
+            bind(0, from);
+            bind(1, skin);
+            set(clothProgram, "uSize", size);
+            GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
+        });
+    }
+
+    private interface Work {
+        void run() throws IOException;
+    }
+
+    private static void leavingNoTrace(Work work) throws IOException {
         int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), vao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
         int buffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
         int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING), read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
@@ -137,16 +174,9 @@ final class StainPainter {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
             prepare();
-            Mesh mesh = meshes.get(job.mesh);
-            if (mesh == null) meshes.put(job.mesh, mesh = load(job.mesh));
             for (int off : new int[] {GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE, GL11.GL_ALPHA_TEST, GL11.GL_STENCIL_TEST}) GL11.glDisable(off);
             GL11.glPolygonMode(GL11.GL_FRONT_AND_BACK, GL11.GL_FILL);
-            GL11.glEnable(GL11.GL_BLEND);
-            boolean dirty = cover(job.dirtPicture, job.dirt, 1), bloody = cover(job.bloodPicture, job.blood, 0);
-            onto(job);
-            if (dirty) stain(mesh, job, 1, job.dirtPicture, null);
-            if (bloody) stain(mesh, job, 0, job.bloodPicture, null);
-            for (Paint paint : job.paints) stain(mesh, job, 2, paint.picture, paint);
+            work.run();
             GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, 0, 0);
         } finally {
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, draw);
@@ -260,6 +290,7 @@ final class StainPainter {
     private static void prepare() {
         if (stainProgram != 0) return;
         coverProgram = program(StainShaders.WHOLE, StainShaders.COVER, "uPicture", "uMask");
+        clothProgram = program(StainShaders.WHOLE, StainShaders.CLOTH, "uPicture", "uSkin");
         frame = GL30.glGenFramebuffers();
         stencil = GL30.glGenRenderbuffers();
         cover = GL11.glGenTextures();

@@ -30,6 +30,7 @@ public final class Garments {
     static final double MAX_CONDITION = 1e4;
     static final String HEAD = "Bip01_Head";
     static final float WHOLE = 0.99f;
+    private static final Set<String> SHOULDERS = Set.of(HEAD, "Bip01_Neck", "Bip01_Spine1", "Bip01_L_Clavicle", "Bip01_R_Clavicle", "Bip01_L_UpperArm", "Bip01_R_UpperArm");
     private static final Pattern LEG = Pattern.compile("Bip01_R_(Thigh|Calf|Foot|Toe).*");
     private static final String TOO_SLOW = "over the time limit";
     private static final String BROKEN = "a point in the file has no valid position";
@@ -257,7 +258,8 @@ public final class Garments {
             neighbours.keepShape(p, g);
         }
         if (!hair) StandOff.restore(body, p, g, ok, profile, share, neighbours);
-        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
+        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile),
+            onShoulders(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {
             r.weights = weights;
             r.bones = bones;
@@ -265,6 +267,18 @@ public final class Garments {
         }
         r.positions = solve(raw, blend, ok, g);
         return r.positions == null ? Result.skip(BROKEN) : r;
+    }
+
+    /** Neck pieces, shoulder plates and scarves: hardly any of them lies below the chest. */
+    private static boolean onShoulders(Body body, boolean[] ok, float[] profile) {
+        int nb = body.bones.length, points = 0;
+        double there = 0;
+        for (int v = 0; v < ok.length; v++) {
+            if (!ok[v]) continue;
+            points++;
+            for (int b = 0; b < nb; b++) if (SHOULDERS.contains(body.bones[b])) there += profile[v * nb + b];
+        }
+        return there > 0.95 * points;
     }
 
     private static boolean[] onFingers(Body body, boolean[] ok, float[] profile) {

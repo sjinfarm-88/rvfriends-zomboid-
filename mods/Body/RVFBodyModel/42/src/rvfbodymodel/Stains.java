@@ -25,8 +25,8 @@ import zombie.core.textures.Texture;
 public final class Stains {
     private static final String PICTURES = "media/textures/";
     private static final String BLOOD = PICTURES + "BloodTextures/";
-    /** Our heads have their own shaved scalp, eyes and brows, so the game's scalp and the creator's drawn eyes and brows stay off them. */
-    private static final Pattern OTHER_FACE = Pattern.compile("_Hair_Stubble|RVFFaces[/\\\\][FM][/\\\\]");
+    /** Our heads have their own eyes and brows, so the creator's drawn ones stay off them. */
+    private static final Pattern OTHER_FACE = Pattern.compile("RVFFaces[/\\\\][FM][/\\\\]");
     private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_[1-5]\\.png");
     private static final Map<String, File> meshes = new HashMap<>();
     private static final Map<String, Reach> reaching = new HashMap<>();
@@ -106,8 +106,20 @@ public final class Stains {
         }
     }
 
+    /** A garment that is painted on the skin. skin: texture id of the clean skin. */
+    record Garment(String path, int skin) {
+    }
+
+    /** What the game is about to paint on our own skin, null for an item with its own mesh or on a skin that isn't ours. */
+    static Garment onOurSkin(ModelInstanceTextureCreator creator, Object item) throws ReflectiveOperationException {
+        Fields f = fields(creator);
+        String skin = (String) f.skin.get(f.character.get(creator));
+        return f.instance.get(item) != null || meshFor(skin) == null ? null : new Garment((String) f.picture.get(item), id(skin));
+    }
+
     /** The game has finished body and clothes. A head has its own layout, so what lies on the face goes over now. */
     public static void afterAll(ModelInstanceTextureCreator creator) {
+        PaintedCloth.painted();
         if (broken || !creator.isRendered()) return;
         try {
             Fields f = fields(creator);

@@ -11,7 +11,7 @@ import zombie.core.skinnedmodel.model.VertexBufferObject.VertexArray;
 import zombie.core.skinnedmodel.model.VertexBufferObject.VertexType;
 
 public final class GarmentLoad {
-    public static final long BUDGET_NANOS = 4_000_000_000L;
+    public static final long BUDGET_NANOS = 6_000_000_000L;
     static final AtomicInteger fitted = new AtomicInteger();
     static final AtomicInteger skipped = new AtomicInteger();
     static final AtomicInteger failed = new AtomicInteger();

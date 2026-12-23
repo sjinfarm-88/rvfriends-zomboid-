@@ -42,11 +42,13 @@ final class Clearance {
     private final float[] facingStanding;
     private final float[] high;
     private final float[] highStanding;
+    private final boolean onShoulders;
     private Spread spread;
     private Neighbours neighbours;
 
-    private Clearance(Garments.Body body, int hidden, float[] p, float[] g, int[] first, double[] stand) {
+    private Clearance(Garments.Body body, int hidden, float[] p, float[] g, int[] first, double[] stand, boolean onShoulders) {
         this.body = body;
+        this.onShoulders = onShoulders;
         this.visible = ~hidden & 0xffff;
         this.p = p;
         this.g = g;
@@ -73,15 +75,15 @@ final class Clearance {
     }
 
     /** g: bind positions, moved in place. p: where the garment sits on the game's body. share: how much of a point's weight our
-     *  body carries. stand: each point's blend into the standing pose. */
+     *  body carries. stand: each point's blend into the standing pose. onShoulders: a neck or shoulder piece. */
     static boolean run(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, boolean[] ok, float[] share, double[] stand,
-                       int[] elements, boolean[] alone, Neighbours neighbours, long deadline) {
+                       int[] elements, boolean[] alone, boolean onShoulders, Neighbours neighbours, long deadline) {
         int n = ok.length;
         int[] faces = openFaces(body, p, g, facesOf(elements, ok, n), deadline);
         if (faces == null) return false;
         if (faces.length == 0) return true;
         float[] start = g.clone();
-        Clearance clearance = new Clearance(body, hidden, p, g, copiesOf(raw, ok), stand);
+        Clearance clearance = new Clearance(body, hidden, p, g, copiesOf(raw, ok), stand, onShoulders);
         clearance.neighbours = neighbours;
         clearance.spread = new Spread(p, ok, clearance.first, alone);
         if (!clearance.push(start, faces, deadline)) return false;
@@ -208,13 +210,14 @@ final class Clearance {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
-    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. Neither does a long face
-     *  that cuts through a round shoulder between corners that are clear of it: they would end up over the next layer. */
+    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. On a neck or
+     *  shoulder piece neither does a long face that cuts through a round shoulder between corners that are clear of it: they would end
+     *  up over the next layer. The long faces of trousers and sleeves have to rise, or the skin shows through them. */
     private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
         if (amount <= 0) return;
         amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));
         float[] over = standing ? highStanding : high;
-        if (a != b) amount *= Math.max(0, Math.min(1, 2 - Math.min(over[a], Math.min(over[b], over[c])) / CLEAR));
+        if (onShoulders && a != b) amount *= Math.max(0, Math.min(1, 2 - Math.min(over[a], Math.min(over[b], over[c])) / CLEAR));
         claim(first[a], (float) amount, way, standing);
         if (b != a) claim(first[b], (float) amount, way, standing);
         if (c != b) claim(first[c], (float) amount, way, standing);
