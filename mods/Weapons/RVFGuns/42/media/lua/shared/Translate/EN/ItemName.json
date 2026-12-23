@@ -47,5 +47,10 @@
     "RVFGuns.Mag_P226_15": "SIG P226 Magazine",
     "RVFGuns.P89": "Ruger P89",
     "RVFGuns.Mag_P89_15": "Ruger P89 Magazine",
-    "RVFGuns.M500": "Mossberg 500"
+    "RVFGuns.M500": "Mossberg 500",
+    "RVFGuns.Round_45LC": ".45 Colt Round",
+    "RVFGuns.Box_45LC": "Box of .45 Colt Rounds",
+    "RVFGuns.Carton_45LC": "Carton of .45 Colt Rounds",
+    "RVFGuns.SAA": "Colt Single Action Army",
+    "RVFGuns.SINGLE6": "Ruger Single-Six"
 }

@@ -124,4 +124,45 @@ module RVFGuns
         Tags = base:hasmetal;base:ignorezombiedensity,
         DoubleClickRecipe = RVFGuns_OpenCarton12,
     }
+
+    item Round_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.022,
+        Icon = PistolAmmo,
+        count = 5,
+        MetalValue = 1.0,
+        WorldStaticModel = 9mmRounds,
+        Tags = base:ammo,
+    }
+
+    item Box_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.13,
+        Icon = HandgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        StaticModel = HandGunAmmoBox,
+        WorldStaticModel = HandGunAmmoBox,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+    }
+
+    item Carton_45LC
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 13.8,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
 }

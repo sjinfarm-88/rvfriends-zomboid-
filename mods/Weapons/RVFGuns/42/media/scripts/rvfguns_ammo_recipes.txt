@@ -9,7 +9,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Box_380;RVFGuns.Box_40;RVFGuns.Box_22] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Box_380;RVFGuns.Box_40;RVFGuns.Box_22;RVFGuns.Box_45LC] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -20,6 +20,7 @@ module Base
             RVFGuns.Round_380 = RVFGuns.Box_380,
             RVFGuns.Round_40 = RVFGuns.Box_40,
             RVFGuns.Round_22 = RVFGuns.Box_22,
+            RVFGuns.Round_45LC = RVFGuns.Box_45LC,
         }
     }
 
@@ -32,7 +33,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -43,6 +44,7 @@ module Base
             RVFGuns.Box_380 = RVFGuns.Carton_380,
             RVFGuns.Box_40 = RVFGuns.Carton_40,
             RVFGuns.Box_22 = RVFGuns.Carton_22,
+            RVFGuns.Box_45LC = RVFGuns.Carton_45LC,
         }
     }
 
@@ -54,7 +56,7 @@ module Base
         Tags = InHandCraft,
         inputs
         {
-            item 50 [RVFGuns.Round_380;RVFGuns.Round_40;RVFGuns.Round_22] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+            item 50 [RVFGuns.Round_380;RVFGuns.Round_40;RVFGuns.Round_22;RVFGuns.Round_45LC] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
         }
         outputs
         {
@@ -65,6 +67,7 @@ module Base
             RVFGuns.Box_380 = RVFGuns.Round_380,
             RVFGuns.Box_40 = RVFGuns.Round_40,
             RVFGuns.Box_22 = RVFGuns.Round_22,
+            RVFGuns.Box_45LC = RVFGuns.Round_45LC,
         }
     }
 }

@@ -29,6 +29,8 @@ LootTables.guns = {
     P226 = { item = "RVFGuns.P226", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_P226_15" },
     P89 = { item = "RVFGuns.P89", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_P89_15" },
     M500 = { item = "RVFGuns.M500", kind = "shotgun", ammo = "Base.ShotgunShells" },
+    SAA = { item = "RVFGuns.SAA", kind = "handgun", calibre = "45LC" },
+    SINGLE6 = { item = "RVFGuns.SINGLE6", kind = "handgun", calibre = "22" },
 }
 
 LootTables.shares = {
