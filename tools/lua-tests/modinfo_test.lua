@@ -30,7 +30,8 @@ for path in scripts:lines() do
 end
 scripts:close()
 
-G.check(named.hydecojobfair ~= nil, "the career scripts name a trait of HydeCo Job Fair")
+G.same(#required, 0, "RVF Careers works in a game without any other mod")
+G.same(next(named), nil, "its scripts name no profession or trait of another mod")
 for space, id in pairs(named) do
     G.check(requires(space), "the scripts name " .. id .. ": mod.info requires the mod " .. space)
 end

@@ -8,7 +8,7 @@ module RVFriendsCareers
         UIDescription = UI_profdesc_rvf_semidriver,
         IconPathName = profession_mechanic,
         XPBoosts = Mechanics=3;Electricity=3;MetalWelding=1,
-        GrantedTraits = rvfriendscareers:rvf_trucker2;base:nightowl,
+        GrantedTraits = rvfriendscareers:rvf_trucker2;rvfriendscareers:rvf_longhauler2;base:nightowl,
         GrantedRecipes = Basic Mechanics;Intermediate Mechanics;Generator,
     }
 

@@ -2,36 +2,72 @@ require "RVFCareers_Spawn"
 local R = RVFCareers
 local KEY = "rvf_professor"
 
-R.PROF_SITES = R.PROF_SITES or {}
+-- Sites: open floor in the classrooms of the map's schools (rooms named classroom in its .lotheader files), up to three a school
+R.PROF_SITES = {
+    { 1999, 6199, 0, "Brandenburg" },
+    { 2017, 6199, 0, "Brandenburg" },
+    { 2029, 6199, 0, "Brandenburg" },
+    { 752, 9825, 0, "Ekron" },
+    { 759, 9825, 0, "Ekron" },
+    { 766, 9817, 0, "Ekron" },
+    { 2222, 14330, 0, "Irvington" },
+    { 2229, 14311, 0, "Irvington" },
+    { 2250, 14310, 0, "Irvington" },
+    { 6510, 5421, 0, "Riverside" },
+    { 6494, 5414, 0, "Riverside" },
+    { 6489, 5452, 1, "Riverside" },
+    { 7187, 8165, 0, "Fallas Lake" },
+    { 4727, 8025, 0, "Schoolhouse west of Fallas Lake" },
+    { 4902, 7934, 0, "Schoolhouse west of Fallas Lake" },
+    { 8346, 11598, 0, "Rosewood" },
+    { 8356, 11621, 0, "Rosewood" },
+    { 8334, 11624, 0, "Rosewood" },
+    { 10006, 12727, 0, "March Ridge" },
+    { 10038, 12744, 0, "March Ridge" },
+    { 10037, 12722, 1, "March Ridge" },
+    { 9995, 12645, 0, "March Ridge elementary" },
+    { 9996, 12652, 0, "March Ridge elementary" },
+    { 10004, 12649, 1, "March Ridge elementary" },
+    { 10620, 9962, 0, "Muldraugh elementary" },
+    { 10609, 9977, 0, "Muldraugh elementary" },
+    { 10609, 9962, 1, "Muldraugh elementary" },
+    { 10651, 9907, 0, "Muldraugh" },
+    { 10641, 9904, 1, "Muldraugh" },
+    { 10652, 9905, 1, "Muldraugh" },
+    { 11306, 6773, 0, "West Point elementary" },
+    { 11312, 6784, 0, "West Point elementary" },
+    { 11312, 6794, 0, "West Point elementary" },
+    { 12848, 4843, 0, "Valley Station elementary" },
+    { 12858, 4854, 0, "Valley Station elementary" },
+    { 12869, 4856, 0, "Valley Station elementary" },
+    { 13807, 6686, 0, "Schoolhouse south of Valley Station" },
+    { 12367, 3246, 0, "Louisville elementary" },
+    { 12375, 3246, 0, "Louisville elementary" },
+    { 12373, 3257, 0, "Louisville elementary" },
+    { 12954, 3169, 0, "Louisville elementary, east" },
+    { 12972, 3174, 0, "Louisville elementary, east" },
+    { 12977, 3174, 0, "Louisville elementary, east" },
+    { 13565, 2752, 0, "Louisville school, east" },
+    { 13565, 2757, 0, "Louisville school, east" },
+    { 13564, 2745, 1, "Louisville school, east" },
+    { 12409, 1875, 0, "Louisville high school" },
+    { 12421, 1875, 0, "Louisville high school" },
+    { 12437, 1871, 0, "Louisville high school" },
+    { 13009, 1708, 0, "Louisville high school, north-east" },
+    { 13024, 1706, 0, "Louisville high school, north-east" },
+    { 13009, 1727, 0, "Louisville high school, north-east" },
+    { 12433, 2208, 0, "Louisville university" },
+    { 12432, 2263, 0, "Louisville university" },
+    { 12432, 2274, 0, "Louisville university" },
+    { 12361, 2207, 0, "Louisville university, sciences" },
+    { 12393, 2207, 0, "Louisville university, sciences" },
+    { 12383, 2274, 0, "Louisville university, sciences" },
+    { 12421, 2143, 0, "Louisville university, offices" },
+    { 12413, 2147, 0, "Louisville university, offices" },
+    { 12448, 2151, 0, "Louisville university, offices" },
+}
 
--- Classroom squares come from HydeCo Job Fair's SPAWNS[town].teacher (flat x, y, z triples), read while
--- the game runs: no Job Fair data is copied here. With an empty list the professor starts at home
-local function loadSchools()
-    if #R.PROF_SITES > 0 then return #R.PROF_SITES end
-    pcall(function() require "HydeCoJobFair_SpawnData" end)
-    local jf = rawget(_G, "HydeCoJobFair")
-    local spawns = type(jf) == "table" and jf.SPAWNS or nil
-    if type(spawns) ~= "table" then return 0 end
-    for town, lists in pairs(spawns) do
-        local flat = type(lists) == "table" and lists.teacher or nil
-        if type(flat) == "table" then
-            for i = 1, #flat - 2, 3 do
-                R.PROF_SITES[#R.PROF_SITES + 1] = { flat[i], flat[i + 1], flat[i + 2], town }
-            end
-        end
-    end
-    return #R.PROF_SITES
-end
-
--- registerStart keeps this same table, so filling it later (OnGameBoot) still reaches the start list
 R.registerStart(KEY, R.PROF_SITES)
-loadSchools()
-if Events and Events.OnGameBoot then
-    Events.OnGameBoot.Add(function()
-        local n = loadSchools()
-        R.log(KEY .. ": " .. tostring(n) .. " school classroom squares" .. (n == 0 and " (Job Fair not loaded: starts at home)" or ""))
-    end)
-end
 
 local BOOKS = {
     "Base.BookCarpentry1", "Base.BookCarving1", "Base.BookCooking1", "Base.BookElectrician1", "Base.BookFarming1",

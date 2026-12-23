@@ -1,13 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
 
-HydeCoJobFair = { SPAWNS = {} }
-for town = 1, 11 do
-    local flat = {}
-    for i = 1, town <= 8 and 5 or 4 do
-        flat[#flat + 1], flat[#flat + 2], flat[#flat + 3] = 6000 + town * 500 + i, 5000 + town * 700 + i, 0
-    end
-    HydeCoJobFair.SPAWNS["town" .. town] = { teacher = flat }
-end
 require "RVFCareers_Semi"
 require "RVFCareers_Nomad"
 require "RVFCareers_Professor"
@@ -58,12 +50,12 @@ for _, region in ipairs(regions) do
     added, most = added + inRegion, math.max(most, inRegion)
 end
 
-G.same(#R.starts.rvf_semidriver.sites + #R.starts.rvf_nomad.sites + #R.starts.rvf_professor.sites, 98, "98 start sites in all")
+G.same(#R.starts.rvf_semidriver.sites + #R.starts.rvf_nomad.sites + #R.starts.rvf_professor.sites, 107, "107 start sites in all")
 G.same(wrong, 0, "every list holds exactly the sites nearest to the region's home points")
 G.same(twice, 0, "and each of them once")
 G.check(lastIsFirst, "the last entry repeats the first, because the server never picks the last one")
-G.check(most <= 98 + 3, "at most 101 points are added to one region (" .. most .. " in the biggest)")
-G.check(added <= 28 * 101, added .. " points are added to the 28 regions")
+G.check(most <= 107 + 3, "at most 110 points are added to one region (" .. most .. " in the biggest)")
+G.check(added <= 28 * 110, added .. " points are added to the 28 regions")
 G.same(G.logged("career start lists set: 84"), 1, "all 84 lists are set")
 
 G.finish()

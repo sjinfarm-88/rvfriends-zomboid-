@@ -1,6 +1,6 @@
 name=RVF Careers
 id=RVFCareers
-description=Our own careers for the RV Friends servers: Semi Truck Driver (and Nomad, Professor). Local mod, not on the Workshop.
-require=\HydeCoJobFair
-modversion=1.0.0
+description=Three careers that start with a life of their own. The Nomad has a home on wheels stocked with camping gear, the Semi Truck Driver a rig with a trailer on the hitch, the Professor a classroom and a little of every skill. Works on its own. With camper, tour coach or semi truck mods installed, the careers use those vehicles.
+loadModAfter=HydeCoJobFair
+modversion=1.2.0
 versionMin=42.23

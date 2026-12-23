@@ -53,21 +53,20 @@ R.registerVehicle(KEY, {
     message = "Your rig is parked nearby. Keys are in your pocket.",
 })
 
+R.registerVehicle(KEY, {
+    script = "Base.StepVan",
+    trailer = "Base.TrailerCover",
+    hitch = { "trailer", "trailer" },
+    length = 9, width = 3,
+    fallback = true,
+    fill = function(van, trailer, _, spec)
+        R.repair(van, spec)
+        if trailer then R.repair(trailer, spec) end
+    end,
+    message = "Your step van and its trailer are parked nearby. Keys are in your pocket.",
+})
+
 local add = R.add
-
--- Long Hauler is HydeCo Job Fair's trait; a character saved with it needs Job Fair on that world's list for good
-R.LONG_HAULER = "hydecojobfair:longhauler"
-
-function R.giveLongHauler(player)
-    if not (CharacterTrait and CharacterTrait.get and ResourceLocation and ResourceLocation.of) then return false end
-    local okT, t = pcall(function() return CharacterTrait.get(ResourceLocation.of(R.LONG_HAULER)) end)
-    if not (okT and t) then R.log("Long Hauler not found (HydeCo Job Fair not loaded)"); return false end
-    local ok = pcall(function()
-        if not player:hasTrait(t) then player:getCharacterTraits():add(t) end
-    end)
-    R.log("Long Hauler " .. (ok and "given" or "failed"))
-    return ok
-end
 
 R.REPAIR_DONE = "RVFriendsCareers_repairDone"
 
@@ -79,7 +78,6 @@ end
 R.registerKit(KEY, function(player)
     local done = repairDone()
     if done then done[R.playerKey(player)] = true end
-    R.giveLongHauler(player)
     local inv = player:getInventory()
     local box = add(inv, "Base.Toolbox_Mechanic")[1]
     local into = inv

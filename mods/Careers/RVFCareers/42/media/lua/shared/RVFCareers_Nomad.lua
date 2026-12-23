@@ -22,26 +22,6 @@ R.registerStart(KEY, R.NOMAD_SITES)
 
 local function log(s) print("[RVFCareers] nomad: " .. tostring(s)) end
 
-local function trait(id)
-    local ok, t = pcall(function() return CharacterTrait.get(ResourceLocation.of(id)) end)
-    if ok then return t end
-    return nil
-end
-
--- The profession shows our free placeholder rvf_longhauler2; Job Fair's code checks its own trait
-local function swapLongHauler(player)
-    local tp, tr = trait("rvfriendscareers:rvf_longhauler2"), trait("hydecojobfair:longhauler")
-    if not (tp and tr) then log("Long Hauler swap skipped (Job Fair trait not loaded)") return end
-    local ok, err = pcall(function()
-        if player:hasTrait(tp) then
-            local traits = player:getCharacterTraits()
-            traits:remove(tp)
-            if not player:hasTrait(tr) then traits:add(tr) end
-        end
-    end)
-    log("Long Hauler " .. (ok and "given" or ("swap failed: " .. tostring(err))))
-end
-
 local add = R.add
 
 local function fillFluid(item, fluidName)
@@ -52,7 +32,6 @@ local function fillFluid(item, fluidName)
 end
 
 R.registerKit(KEY, function(player)
-    swapLongHauler(player)
     local inv = player:getInventory()
     local bag = add(inv, "Base.Bag_BigHikingBag")[1]
     local into = inv
@@ -66,47 +45,61 @@ R.registerKit(KEY, function(player)
     for _, t in ipairs({ "Base.HandTorch", "Base.WalkieTalkie3" }) do add(inv, t) end
 end)
 
-local RV_KIT = {
-    "NomadBedding.DownQuiltOliveGray", "NomadBedding.SleepingPad",
-    "CampingChairsPrototype.HighQualityChairFolded",
-    "CampingStovePrototype.CampingStove", "Base.PropaneTank",
-    "NomadicCoolerPrototype.NomadicCooler", "NomadicCoolerPrototype.IcePack", "NomadicCoolerPrototype.IcePack",
-    "Base.NomadCampingLantern",
-    "Base.Pot", "Base.Kettle",
-    "Base.FishingRod", "Base.FishingLine", "Base.HandAxe", "Base.Tarp", "Base.Rope",
-    "Base.Wrench", "Base.LugWrench", "Base.TirePump", "Base.JerryCan",
+-- { of another mod, the game's own }: the first one the game has. Without either the Nomad goes without it
+R.NOMAD_KIT = {
+    { "bedding", { "NomadBedding.DownQuiltOliveGray", "Base.SleepingBag_HighQuality_Brown_Packed" },
+      { "NomadBedding.SleepingPad", "Base.Pillow" } },
+    { "kitchen", "Base.Pot", "Base.Kettle" },
+    { "camping", { "CampingChairsPrototype.HighQualityChairFolded", "Base.Mov_FoldingChair" },
+      { "CampingStovePrototype.CampingStove", "Base.FirewoodBundle" }, "Base.PropaneTank",
+      { "NomadicCoolerPrototype.NomadicCooler", "Base.Cooler" }, "NomadicCoolerPrototype.IcePack", "NomadicCoolerPrototype.IcePack",
+      { "Base.NomadCampingLantern", "Base.Lantern_Propane" }, "Base.FishingRod", "Base.FishingLine" },
+    { "tools", "Base.HandAxe", "Base.Tarp", "Base.Rope", "Base.Wrench", "Base.LugWrench", "Base.TirePump", "Base.JerryCan" },
 }
 
-local function storage(vehicle)
-    local part = nil
-    pcall(function() part = vehicle:getPartById("TruckBed") end)
-    return part
+-- spec.storage: the part ids the kit goes into, one list for all of it or one for each group (bedding = {...}, ...)
+R.fills[KEY] = function(vehicle, trailer, player, spec)
+    local okR, errR = pcall(R.repair, vehicle, spec)
+    if not okR then log("repair failed: " .. tostring(errR)) end
+    local n, all = 0, 0
+    for _, group in ipairs(R.NOMAD_KIT) do
+        local parts = spec.storage[group[1]] or spec.storage
+        for i = 2, #group do
+            local fullType = R.itemHere(group[i])
+            if fullType then
+                all = all + 1
+                local ok, item = pcall(R.stow, vehicle, parts, fullType)
+                if ok and item then n = n + 1 elseif not ok then log(fullType .. " not stowed: " .. tostring(item)) end
+            end
+        end
+    end
+    log("kit: " .. n .. " of " .. all .. " items in the " .. spec.script)
 end
 
--- Base.86bounder: the '86 Fleetwood Bounder of RVs Heavy Duty & Trailers (Workshop 3773998539)
 R.registerVehicle(KEY, {
-    script = "Base.86bounder",
-    length = 9, width = 4,
-    message = "Your RV is parked nearby. Keys are in your pocket.",
-    fill = function(vehicle, trailer, player)
-        local bed = storage(vehicle)
-        local okR, errR = pcall(function() vehicle:repair() end)
-        if not okR then log("repair failed: " .. tostring(errR)) end
-        local c = nil
-        pcall(function() c = bed and bed:getItemContainer() end)
-        if not c then log("no RV storage found; RV kit not given") return end
-        local n = 0
-        local function put(fullType)
-            local item = add(c, fullType)[1]
-            if item then
-                n = n + 1
-                if isServer and isServer() and sendAddItemToContainer then
-                    pcall(function() sendAddItemToContainer(c, item) end)
-                end
-            end
-            return item
-        end
-        for _, t in ipairs(RV_KIT) do put(t) end
-        log("RV kit " .. n .. " of " .. #RV_KIT .. " items in the RV")
-    end,
+    script = "Base.86bounder", length = 9, width = 4,
+    storage = { "TruckBed" },
 })
+R.registerVehicle(KEY, {
+    script = "Base.GridRV", length = 11, width = 5,
+    extras = { "^RVArmor", "^RVRack" },
+    storage = { "RVBayLeftRear", "RVBayLeftFront", "RVBayRightRear", "RVBayRightFront" },
+})
+R.registerVehicle(KEY, {
+    script = "Base.DaleChieftainRV", length = 11, width = 5,
+    extras = { "^RVArmor", "^RVRack", "^GRDaleAwning" },
+    storage = { "DaleRearLocker", "DaleLockerLeftMidRear", "DaleLockerLeftMidFront", "DaleLockerLeftFront", "DaleLockerRightMid",
+                "DaleLockerRightFront" },
+})
+
+for _, van in ipairs({ "Base.VanSeats_Space", "Base.VanSeats_Trippy", "Base.VanSeats_Valkyrie", "Base.VanSeats_Creature" }) do
+    R.registerVehicle(KEY, { script = van, length = 6, width = 3, storage = { "TruckBed" }, fallback = true })
+end
+
+local CHOICES = { "Base.86bounder", "Base.GridRV", "Base.DaleChieftainRV", "Base.TRV_TourCoach", "Base.TRV_TourCoachLodge",
+                  "Base.TRV_TourCoachStreamliner", "Base.TRV_TourCoachTourer" }
+
+R.wanted[KEY] = function()
+    local settings = SandboxVars and SandboxVars.RVFCareers
+    return settings and CHOICES[(tonumber(settings.NomadRig) or 1) - 1]
+end
