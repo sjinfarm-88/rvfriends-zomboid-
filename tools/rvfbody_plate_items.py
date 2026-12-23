@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rvfbody_tables import sorted_table
 
-MEDIA = Path(__file__).resolve().parent.parent / "installer/RVFBody/42/media"
+MEDIA = Path(__file__).resolve().parent.parent / "mods/Body/RVFBody/42/media"
 LOOKS = {"": "", "Wood": "_Wood", "Dark": "_Dark"}
 SIDES = {"Left": ("L", "Right"), "Right": ("R", "Left")}
 COMMON = """        DisplayCategory = ProtectiveGear,
@@ -21,7 +21,7 @@ COMMON = """        DisplayCategory = ProtectiveGear,
 PIECES = [
     dict(name="Cuirass", mesh="Skinned", location="base:cuirass", blood="ShirtNoSleeves", stats=dict(
         BiteDefense=85, ScratchDefense=95, BulletDefense=20, CombatSpeedModifier=0.97, RunSpeedModifier=0.95,
-        WindResistance=0.6, DiscomfortModifier=0.12, Weight=2.2), skill=6, ingots=3, straps=2, buckles=2),
+        WindResistance=0.6, DiscomfortModifier=0.12, Weight=2.2), skill=6, ingots=3, straps=2, buckles=2, sheet="cuirass"),
     dict(name="Helm", mesh="Static", bone="Bip01_Head", location="base:fullhat", blood="FullHelmet;Neck", stats=dict(
         BiteDefense=100, ScratchDefense=100, BulletDefense=20, CombatSpeedModifier=0.98, ChanceToFall=0, Insulation=0.4,
         WaterResistance=0.8, WindResistance=0.3, VisionModifier=0.85, HearingModifier=0.85, DiscomfortModifier=0.1, Weight=1.0),

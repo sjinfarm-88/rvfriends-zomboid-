@@ -60,13 +60,13 @@ foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey
 
 # Other authors' jars never go in. ZombieBuddy approves a jar by its SHA-256, so each of ours is pinned here.
 $OUR_JARS = @{
-    'installer\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
-    'installer\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
-    'installer\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
-    'installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
-    'installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'installer\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
-    'installer\RVFUI\42\media\java\client\RVFUI.jar' = '4a72e1ec6ee2a22b871acfb2353e29188f58fa71fceff69d303d226422b591a5'
+    'mods\Weapons\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
+    'mods\Interface\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
+    'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
+    'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
+    'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '4a72e1ec6ee2a22b871acfb2353e29188f58fa71fceff69d303d226422b591a5'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -81,16 +81,17 @@ if ([IO.File]::ReadAllText((Join-Path $root 'gui\RVFriendsApp.ps1')) -match "(?m
 } else { Bad 'gui\RVFriendsApp.ps1 no longer names the fingerprint of the host add-on ($HOST_AGENT_SHA256)' }
 $listedMods = @(([IO.File]::ReadAllText((Join-Path $root 'installer\playset-mods.txt'))).Trim() -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $setupText = [IO.File]::ReadAllText((Join-Path $root 'installer\RVFriendsAllInOne.ps1'))
-foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+$ourModDirs = @(Get-ChildItem -LiteralPath (Join-Path $root 'mods') -Directory | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory })
+foreach ($d in $ourModDirs) {
     $mi = Join-Path $d.FullName '42\mod.info'
     if (-not (Test-Path -LiteralPath $mi)) { continue }
     $modId = ("" + (Get-Content -LiteralPath $mi | Where-Object { $_ -like 'id=*' } | Select-Object -First 1) -replace '^id=', '').Trim()
-    if ($modId -ne $d.Name) { Bad "installer\$($d.Name): its mod.info says id=$modId, which must be the folder's name" }
+    if ($modId -ne $d.Name) { Bad "mods\$($d.Parent.Name)\$($d.Name): its mod.info says id=$modId, which must be the folder's name" }
     elseif ($listedMods -notcontains $modId) { Bad "our mod $modId is bundled but isn't on the mod list (installer\playset-mods.txt)" }
     elseif ($setupText -notmatch ("id\s*=\s*'" + [regex]::Escape($modId) + "'")) { Bad "our mod $modId is bundled but the setup doesn't install it (`$LOCAL_MODS in installer\RVFriendsAllInOne.ps1)" }
     else { Good "our mod $modId is bundled, on the mod list and installed by the setup" }
 }
-foreach ($d in (Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory)) {
+foreach ($d in $ourModDirs) {
     $mi = Join-Path $d.FullName '42\mod.info'
     if (("" + (Read-All $mi)) -notmatch '(?m)^javaJarFile=') { continue }
     $inInfo = Find-Text $mi '(?m)^modversion=(\S+)'
@@ -103,7 +104,7 @@ $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\Hos
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
 if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }
 else { Bad "the host add-on is version '$agentInJava' in its source (VERSION in HostAgent.java) but '$agentInJar' in hostagent\MANIFEST.MF: the two must be the same" }
-$liftsInJar = @([regex]::Matches((Find-Text (Join-Path $root 'installer\RVFCompat\42\src\rvfriends\compat\VersionCaps.java') 'MOD_IDS = Set\.of\(([^)]*)\)'), '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$liftsInJar = @([regex]::Matches((Find-Text (Join-Path $root 'mods\Fixes\RVFCompat\42\src\rvfriends\compat\VersionCaps.java') 'MOD_IDS = Set\.of\(([^)]*)\)'), '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
 $liftsInDesk = @([regex]::Matches((Find-Text (Join-Path $root 'gui\RVFriendsHost.ps1') '(?m)^\$DESK_COMPAT_LIFTS\s*=\s*([^#\r\n]*)'), "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
 if ($liftsInJar.Count -gt 0 -and ($liftsInJar -join ', ') -ceq ($liftsInDesk -join ', ')) { Good "the host desk expects RVFCompat to load the same $($liftsInJar.Count) mods its jar lets load ($($liftsInJar -join ', '))" }
 else { Bad "the host desk (`$DESK_COMPAT_LIFTS in gui\RVFriendsHost.ps1) must name the mods that RVFCompat lets load (MOD_IDS in VersionCaps.java): the desk names '$($liftsInDesk -join ', ')', the jar '$($liftsInJar -join ', ')'" }
@@ -113,9 +114,9 @@ foreach ($first in 'SWMG', 'Fletcher', 'LetMeDrive') {
     if ($at -ge 0 -and $at -lt $fixesAt) { Good "on the mod list $first comes before RVFFixes, which wraps a function of it (the game loads the mods' Lua in the list's order)" }
     else { Bad "on the mod list (installer\playset-mods.txt) $first must come before RVFFixes, which wraps a function of it: the game loads the mods' Lua in the list's order" }
 }
-$scriptsDir = Join-Path $root 'installer\RVFFixes\42\media\scripts'
+$scriptsDir = Join-Path $root 'mods\Fixes\RVFFixes\42\media\scripts'
 $vanScripts = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Filter '*.txt' | Where-Object { (Read-All $_.FullName) -match '(?m)^\s*model\s+MZL_' })
-if ($vanScripts.Count -eq 0) { Bad 'RVFFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in installer\RVFFixes\42\media\scripts): the cargo van''s size fix is gone' }
+if ($vanScripts.Count -eq 0) { Bad 'RVFFixes has no script any more that changes a model of Motorious Zone Interiors (model MZL_... in mods\Fixes\RVFFixes\42\media\scripts): the cargo van''s size fix is gone' }
 foreach ($f in $vanScripts) {
     $asGame = $f.FullName.Substring($scriptsDir.Length + 1).Replace('\', '/').ToLowerInvariant()
     if ([string]::CompareOrdinal($asGame, 'mzinteriorslids_models.txt') -gt 0 -and -not $f.Name.ToLowerInvariant().StartsWith('template_')) { Good "the script $($f.Name) is read after MZInteriorsLids_models.txt, whose models it changes (the game reads all mods' scripts in the order of their names in small letters)" }
@@ -1787,7 +1788,7 @@ if ($Helper) {
         Bad '-Helper runs the real setup helper, so it is only for a PC without Steam (GitHub''s test PC). It was skipped on this PC.'
     } else {
         $ADDON = 'RVFTBFreezeFix'
-        $addonHash = $OUR_JARS["installer\$ADDON\42\media\java\$ADDON.jar"]
+        $addonHash = $OUR_JARS["mods\Weapons\$ADDON\42\media\java\$ADDON.jar"]
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ('rvf test ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         $fakeHome = Join-Path $tmp 'John Smith'
         $fakeLib  = Join-Path $tmp 'Program Files (x86)\Steam [masks]'
@@ -1952,10 +1953,9 @@ if ($Helper) {
                 if (-not (Test-Path -LiteralPath $dir)) { return 'not there' }
                 return (@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($dir.Length) + ' ' + (Hash256 $_.FullName) } | Sort-Object) -join '; ')
             }
-            $bundled = Join-Path $tmp 'app\installer'
-            $ourMods = @(Get-ChildItem -LiteralPath $bundled -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') } | ForEach-Object { $_.Name })
-            $inRepo = @(Get-ChildItem -LiteralPath (Join-Path $root 'installer') -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '42\mod.info') })
-            $notWhole = @($ourMods | Where-Object { (Files-Of (Join-Path $zmods $_)) -ne (Files-Of (Join-Path $bundled $_)) -or -not (Test-Path -LiteralPath (Join-Path $zmods "$_\common")) -or -not (Test-Path -LiteralPath (Join-Path $zmods ($_ + '.rvfriends-created'))) })
+            $ourMods = @(Get-ChildItem -LiteralPath (Join-Path $tmp 'app\mods') -Directory | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory })
+            $inRepo = $ourModDirs
+            $notWhole = @($ourMods | Where-Object { (Files-Of (Join-Path $zmods $_.Name)) -ne (Files-Of $_.FullName) -or -not (Test-Path -LiteralPath (Join-Path $zmods "$($_.Name)\common")) -or -not (Test-Path -LiteralPath (Join-Path $zmods ($_.Name + '.rvfriends-created'))) })
             Check ($ourMods.Count -ge 2 -and $ourMods.Count -eq $inRepo.Count -and $notWhole.Count -eq 0) "each of our $($ourMods.Count) mods ($($ourMods -join ', ')) is in Zomboid\mods, file for file and byte for byte, with its (empty) common folder and the marker that undo goes by$(if ($notWhole) { ' (not so: ' + ($notWhole -join ', ') + ')' })"
             Check (-not (Test-Path -LiteralPath $retired) -and -not (Test-Path -LiteralPath ($retired + '.rvfriends-created')) -and $res.Details -like '*Removed the RVFriendsReloadTrace mod*') 'a mod of ours that came off the server''s list, in a folder an earlier setup had made, was removed'
 
@@ -1980,26 +1980,26 @@ if ($Helper) {
             Check ($appr -and $appr.notKnownToTheSetup -eq 'kept') 'a part of the approvals file that the setup doesn''t know is kept'
             Check (@($am | Where-Object { $_.id -eq 'SomeEarlierMod' -and $_.decision -eq $true -and "$($_.workshop_id)" -eq '1234567890' }).Count -eq 1) 'an approval the player already had is kept'
             $held = @($am | Where-Object { $_.id -eq 'RVFHeldItemsFix' })
-            $heldHash = $OUR_JARS['installer\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar']
+            $heldHash = $OUR_JARS['mods\Interface\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar']
             Check ($held.Count -eq 1 -and $held[0].jar_hash -eq $heldHash -and $held[0].decision -eq $true -and @($held[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the Held Items Fix approved, by its exact fingerprint, with no Workshop number'
             $recoilJar = Join-Path $zmods 'RVFRecoil\42\media\java\client\RVFRecoil.jar'
-            $recoilHash = $OUR_JARS['installer\RVFRecoil\42\media\java\client\RVFRecoil.jar']
+            $recoilHash = $OUR_JARS['mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar']
             Check ((Test-Path -LiteralPath $recoilJar) -and (Hash256 $recoilJar) -eq $recoilHash -and [Array]::IndexOf($ticked, 'RVFRecoil') -gt [Array]::IndexOf($ticked, 'ProjectViewpointADS') -and [Array]::IndexOf($ticked, 'ProjectViewpointADS') -ge 0) 'Steady Recoil is in Zomboid\mods, byte for byte, and ticked after Recoil & ADS'
             $recoil = @($am | Where-Object { $_.id -eq 'RVFRecoil' })
             Check ($recoil.Count -eq 1 -and $recoil[0].jar_hash -eq $recoilHash -and $recoil[0].decision -eq $true -and @($recoil[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Steady Recoil approved, by its exact fingerprint, with no Workshop number'
             $drivingJar = Join-Path $zmods 'RVFDrivingView\42\media\java\client\RVFDrivingView.jar'
-            $drivingHash = $OUR_JARS['installer\RVFDrivingView\42\media\java\client\RVFDrivingView.jar']
+            $drivingHash = $OUR_JARS['mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar']
             Check ((Test-Path -LiteralPath $drivingJar) -and (Hash256 $drivingJar) -eq $drivingHash -and [Array]::IndexOf($ticked, 'RVFDrivingView') -gt [Array]::IndexOf($ticked, 'Viewpoint') -and [Array]::IndexOf($ticked, 'Viewpoint') -ge 0) 'Driving View is in Zomboid\mods, byte for byte, and ticked after Viewpoint'
             $driving = @($am | Where-Object { $_.id -eq 'RVFDrivingView' })
             Check ($driving.Count -eq 1 -and $driving[0].jar_hash -eq $drivingHash -and $driving[0].decision -eq $true -and @($driving[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Driving View approved, by its exact fingerprint, with no Workshop number'
             Check (@($am | Where-Object { $_.jar_hash -eq $zbHash -and $_.id -eq 'ZombieBuddy' }).Count -eq 1) 'ZombieBuddy''s own file, which its two mod.info files both name as ../libs/ZombieBuddy.jar, is approved once'
-            $scriptFilesHash = $OUR_JARS['installer\RVFScriptFiles\42\media\java\RVFScriptFiles.jar']
+            $scriptFilesHash = $OUR_JARS['mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar']
             $scriptFiles = @($am | Where-Object { $_.id -eq 'RVFScriptFiles' })
             Check ($scriptFiles.Count -eq 1 -and $scriptFiles[0].jar_hash -eq $scriptFilesHash -and $scriptFiles[0].decision -eq $true -and @($scriptFiles[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has Script Files approved, by its exact fingerprint, with no Workshop number'
-            $compatHash = $OUR_JARS['installer\RVFCompat\42\media\java\RVFCompat.jar']
+            $compatHash = $OUR_JARS['mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar']
             $compat = @($am | Where-Object { $_.id -eq 'RVFCompat' })
             Check ($compat.Count -eq 1 -and $compat[0].jar_hash -eq $compatHash -and $compat[0].decision -eq $true -and @($compat[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has the 42.23 Compat add-on approved, by its exact fingerprint, with no Workshop number'
-            $rvfuiHash = $OUR_JARS['installer\RVFUI\42\media\java\client\RVFUI.jar']
+            $rvfuiHash = $OUR_JARS['mods\Interface\RVFUI\42\media\java\client\RVFUI.jar']
             $rvfui = @($am | Where-Object { $_.id -eq 'RVFUI' })
             Check ($rvfui.Count -eq 1 -and $rvfui[0].jar_hash -eq $rvfuiHash -and $rvfui[0].decision -eq $true -and @($rvfui[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF UI''s map part approved, by its exact fingerprint, with no Workshop number'
             Check ($am.Count -eq 11) "the second run added nothing twice ($($am.Count) approvals, 11 expected)"
@@ -2115,7 +2115,7 @@ if ($Helper) {
             foreach ($gone in $ownMod, ($ownMod + '.rvfriends-created'), $newMod, ($newMod + '.rvfriends-created'), ($propsFile + '.rvfriends-created'), $retired) {
                 if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force }
             }
-            Copy-Item -LiteralPath (Join-Path $tmp 'app\installer\RVFFixes') -Destination $ownMod -Recurse
+            Copy-Item -LiteralPath (Join-Path $tmp 'app\mods\Fixes\RVFFixes') -Destination $ownMod -Recurse
             $ownFile = Join-Path $ownMod '42\mod.info'
             $ownText = (Read-All $ownFile) + "changedOnTheHostPc=yes`r`n"
             Put-File $ownFile $ownText
@@ -2585,11 +2585,11 @@ if ($HostDesk) {
 
         $ownMod = [IO.Path]::Combine($hdHome, 'mods', 'RVFFixes', '42', 'mod.info')
         $ownKept = [IO.File]::ReadAllText($ownMod)
-        Put-DeskFile @('app', 'installer', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
+        Put-DeskFile @('app', 'mods', 'Fixes', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.9.1'
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info.pre-rvf-backup') 'kept'
         $withDownload = Get-DeskRequest 'RVFriendsFine'
-        $withDownload.InstallerDir = [IO.Path]::Combine($hdDir, 'app', 'installer')
+        $withDownload.ModsDir = [IO.Path]::Combine($hdDir, 'app', 'mods')
         $olderCopy = Get-DeskChecks $withDownload
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'

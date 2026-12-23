@@ -78,13 +78,13 @@ local sample = 'a = "50%" .. [[ 10 % 3 ]] -- 7 % 2\nb = c % d\n--[[ e % f\n g % 
 G.same(table.concat(rawRemainders("sample", sample), " "), "sample:2 sample:5", "the check looks at code only, not at text in quotes or comments")
 
 Keyboard = { KEY_TAB = 15 }
-dofile("installer/RVFUI/42/media/lua/client/RVFUI/Core.lua")
+dofile("mods/Interface/RVFUI/42/media/lua/client/RVFUI/Core.lua")
 local floorMod = RVFUI.floorMod
 G.same(floorMod(-20, 360) .. " " .. floorMod(725, 360) .. " " .. floorMod(-1, 8) .. " " .. floorMod(360, 360), "340 5 7 0",
     "UI.floorMod gives the remainder Lua promises, whatever the sign")
 G.same(math.abs(floorMod(-6 + math.pi, 2 * math.pi) - math.pi - (2 * math.pi - 6)) < 1e-9, true, "so an angle past the west seam wraps the short way round")
 
-local files = output("find installer/RVFUI -name '*.lua' | sort")
+local files = output("find mods/Interface/RVFUI -name '*.lua' | sort")
 local raw = {}
 for _, path in ipairs(files) do
     for _, where in ipairs(rawRemainders(path, read(path))) do raw[#raw + 1] = where end

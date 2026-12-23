@@ -7,9 +7,9 @@ export LC_ALL=C
 cd "$(dirname "$0")/../.."
 RECORD=tools/java/built-from.txt
 failed=0
-for src in installer/*/42/src; do
-    mod="$(echo "$src" | cut -d/ -f2)"
-    jar="$(find "installer/$mod/42/media/java" -name '*.jar')"
+for src in mods/*/*/42/src; do
+    mod="$(echo "$src" | cut -d/ -f3)"
+    jar="$(find "${src%/src}/media/java" -name '*.jar')"
     line="$(grep "^$mod " "$RECORD" || true)"
     if [ -z "$line" ]; then echo "FAIL  $mod has Java sources but no line in $RECORD"; failed=1; continue; fi
     want_src="$(echo "$line" | cut -d' ' -f2)"; want_jar="$(echo "$line" | cut -d' ' -f3)"
@@ -20,10 +20,10 @@ for src in installer/*/42/src; do
 done
 BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
-RECOIL=installer/RVFRecoil/42/media/java/client/RVFRecoil.jar
+RECOIL=mods/Weapons/RVFRecoil/42/media/java/client/RVFRecoil.jar
 "${BIN}javac" -nowarn -d "$WORK" -cp "$RECOIL" tools/java/tests/RVFRecoil/ModelTest.java
 "${BIN}java" -cp "$WORK:$RECOIL" rvfriends.recoil.ModelTest > "$WORK/model.log" 2>&1 || failed=1
 grep -E "FAIL|===" "$WORK/model.log"
 grep -q "=== model: [0-9]* passed, 0 failed ===" "$WORK/model.log" || failed=1
-python3 tools/java/zb_access_check.py installer || failed=1
+python3 tools/java/zb_access_check.py mods || failed=1
 exit $failed

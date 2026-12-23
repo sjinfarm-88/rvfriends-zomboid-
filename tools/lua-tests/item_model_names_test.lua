@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FIX = "installer/RVFFixes/42/media/lua/shared/RVFFixes_ItemModelNames.lua"
+local FIX = "mods/Fixes/RVFFixes/42/media/lua/shared/RVFFixes_ItemModelNames.lua"
 
 local function javaList(values)
     return { size = function() return #values end, get = function(_, index) return values[index + 1] end }

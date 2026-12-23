@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFPDA/42/media/lua/"
+local MOD = "mods/Careers/RVFPDA/42/media/lua/"
 
 -- Stand-ins for the Survivor PDA modules our mod builds on (their tables as its code uses them)
 local stories = { STORIES = { attic = { start = "s1", steps = {} } } }

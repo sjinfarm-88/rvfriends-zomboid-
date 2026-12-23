@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFMarz/42/media/lua/shared/"
+local MOD = "mods/Weapons/RVFMarz/42/media/lua/shared/"
 
 local ReloadAnim = { byFullType = {}, registered = {} }
 function ReloadAnim.RegisterWeapon(fullType, profile)

@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFFixes/42/"
+local MOD = "mods/Fixes/RVFFixes/42/"
 local FILE = MOD .. "media/lua/client/RVFFixes_MetalFurniture.lua"
 
 local id, path = io.open(FILE):read("*a"):match("ModelPacks%s*[.:]%s*register%s*%(([^,()]*),([^()]*)%)")

@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFFixes/42/"
+local MOD = "mods/Fixes/RVFFixes/42/"
 local FILE = MOD .. "media/lua/client/RVFFixes_Barricades.lua"
 
 -- Viewpoint 0.1.7 finds a pack before the game runs with this pattern over a mod's Lua, each argument a

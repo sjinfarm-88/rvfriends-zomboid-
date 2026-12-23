@@ -609,6 +609,12 @@ Emit 'FACT' "mods|$($serverMods.Count)"
 $allDownloaded = $false
 if ($NoDownload) { Warn "Skipping downloads (-NoDownload)." } else { $allDownloaded = Sync-Workshop $pz $ids }
 
+function Find-OurMod($id) {
+    foreach ($section in @(Get-ChildItem -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'mods') -Directory -ErrorAction SilentlyContinue)) {
+        $folder = Join-Path $section.FullName $id
+        if (Test-Path -LiteralPath (Join-Path $folder '42\mod.info')) { return $folder }
+    }
+}
 function Get-TreeHashes($root) {
     $h = @{}
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File)) {
@@ -618,9 +624,9 @@ function Get-TreeHashes($root) {
 }
 foreach ($lmod in $LOCAL_MODS) {
     $lm = $lmod.id
-    $src = Join-Path $PSScriptRoot $lm
+    $src = Find-OurMod $lm
     $dst = Join-Path $zomboidDir "mods\$lm"
-    if (-not (Test-Path -LiteralPath (Join-Path $src '42\mod.info'))) { Fail-Missing "the $lm folder" }
+    if (-not $src) { Fail-Missing "the $lm folder" }
     if ($isHost -and (Test-Path -LiteralPath $dst)) { Ok "$lm is already in your mods folder (host PC: left as it is)"; continue }
     $same = $false
     if (Test-Path -LiteralPath $dst) {
@@ -866,11 +872,11 @@ foreach ($id in $ids) {
 # get an entry too, but only when the jar in Zomboid\mods is byte for byte the bundled one.
 foreach ($lmod in $LOCAL_MODS) {
     if (-not $want.ContainsKey($lmod.id)) { continue }
-    $mi = Join-Path $PSScriptRoot "$($lmod.id)\42\mod.info"
-    if (-not (Test-Path -LiteralPath $mi)) { continue }
+    $bundled = Find-OurMod $lmod.id; if (-not $bundled) { continue }
+    $mi = Join-Path $bundled '42\mod.info'
     $jf = (Read-ModInfo $mi)['javajarfile']; if (-not $jf) { continue }
     $jf = $jf.Replace('/', '\').TrimStart('\')
-    $ours = Join-Path $PSScriptRoot "$($lmod.id)\42\$jf"
+    $ours = Join-Path $bundled "42\$jf"
     $theirs = Join-Path $zomboidDir "mods\$($lmod.id)\42\$jf"
     if (-not (Test-Path -LiteralPath $ours -PathType Leaf) -or -not (Test-Path -LiteralPath $theirs -PathType Leaf)) { continue }
     $jh = (Get-FileHash -LiteralPath $theirs -Algorithm SHA256).Hash.ToLower()
