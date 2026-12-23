@@ -22,7 +22,7 @@ import zombie.iso.sprite.IsoSprite;
 /** Neon lamps in the real Viewpoint, patched by the real ZombieBuddy: NeonTest zomboid-folder */
 public class NeonTest {
     private static final int LAMP = 20, STRENGTH = 7, RISE = 10;
-    private static final float WALL_RISE = 2.0f, STREET_RISE = 3.6f, LOW_TUBE = 0.10f, HIGH_TUBE = 2.39f;
+    private static final float WALL_RISE = 2.0f, STREET_RISE = 3.6f, LOW_TUBE = 0.10f, HIGH_TUBE = 2.01f;
     private static boolean failed;
 
     public static void main(String[] args) throws Exception {

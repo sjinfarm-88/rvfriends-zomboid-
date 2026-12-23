@@ -1,8 +1,58 @@
+2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Inventory: Viewpoint - Interface's own inventory with a new layout. You stand at the left with your gear around you, your things and what is nearby lie side by side, and a card compares the item you point at with what you wear or hold. Two buttons at its top right go back to Interface's own layout and switch between tiles and a compact list
+  - Screen layout: the first page of the HUD settings (the gear on the minimap, moodles or XP) has "Corners". It puts the body and its warnings bottom left, the map bottom right and the PDA card top left, and a status ring only shows when it passes its warning level (bleeding always shows). "Put every old place back" undoes all of it. It is off until you choose it
+  - Health has a Food page: weight, calories, carbohydrates, fat and protein, and whether you are gaining or losing weight
+  - Dropping rounds on a magazine in the inventory loads it now, in Interface's own layout too
+  - Other mods' rings and cards no longer shine through the open Interface screens
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.28  RVF Radial 2.0: two rings, sorted by what you want to do, with pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The inner ring always shows the same eight categories in the same places: Rest, Water, Cooking, Light and power, Build and repair, Ground, Doors and moving, More. Point at one and its actions fan out around it
+  - What you look at opens its own category at once: a bed Rest, a sink Water, a door Doors. Its main action lies straight out, so holding Caps Lock, pointing that way and letting go is enough
+  - Every known action has a picture (101 new ones), and other mods' options keep theirs. Sit on ground, Search for items and Walk to are always there
+  - Other mods' submenus are folders under More, and so is the right-click menu as the game builds it. Long rows such as washing each piece of clothing are one folder
+  - Number keys 1 to 9 pick from the outer ring and 0 turns its page. The search box looks through everything. The dead zone setting is gone
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Before, any bump that took 7.5 mph off your speed gave everyone in the car a concussion, every time. Now a crash that takes off less than about 19 mph never does by itself, and above that the chance grows with the speed you lose: about 13% at 25 mph, 31% at 34 mph, 52% at 45 mph
+  - Falls work the same way: a short drop never gives one, a fall from one floor rarely, unless you carry a lot
+  - A hard blow to the head can still give a concussion
+  - With "damage to players hit by a car" off in the sandbox, being hit no longer gives a concussion either
+
+2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: with the Show Wall Health mod on, the radial at a door said "Check Status" in the middle and "Door: Open Door" on the slice. It now says "Door" and "Open Door"
+  - Walk to, Sit on ground, Search for items, Everything here, Hidden and More have pictures
+  - RVF Radial's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.24  RVF Log Fixes 1.3.2: the minimaps know the town names again
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: Yet Another PZ Lib dropped what other mods read from the map's label file, so RVF UI's minimap, and the PZ3D Minimap with its place names on, could not name the town you are in. The big world map was not affected
+
+2026.12.23.23  RVF UI 1.11.1: your temperature unit everywhere in Health, readable hints, and room for our own PDA
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health's top line shows body temperature in the unit you picked in the game's options, like the Warmth page
+  - The hint lines at the bottom of Health, Skills and Map notes sit on a dark backing, so pieces of the HUD behind them no longer run into the words
+  - The compass strip also stops short of our own PDA's card, for when that mod is on
+  - Correction to 1.11.0: town names under the minimap still did not show. The cause is the mod Yet Another PZ Lib, which breaks the game function that reads them; RVF Log Fixes 1.3.2 repairs that. RVF UI now writes in the log how many town names it read
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - A slice without a picture showed its name twice, inside the ring and beside it. It now shows its number inside and its name beside it
+  - Actions about an item (food, books, fabric and so on) now show that item's picture, as the right-click menu does
+  - RVF Radial's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.21  RVF Creator 2.6.2: a tidier mirror window
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Mirror: hair and beard tiles show the real style on your character instead of a letter
   - Fixed: the mirror's last tab stuck out past the edge of the window; tabs that don't fit now go on a second row, also in the full creator
   - The log now names the creator's version and settings, and says when its windows open and close
+
 2026.12.23.20  RVF Body 1.11.0: the whole elven armour set in the leaf fan design
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The shoulders, neck guard, arm guards, gauntlets, thigh plates, shin guards and boots now match the breastplate: fanned blades with rolled gold edges, laurel stems and tooled leather

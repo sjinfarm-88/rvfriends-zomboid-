@@ -7,11 +7,11 @@ import zombie.core.properties.IsoPropertyType;
 import zombie.core.properties.PropertyContainer;
 import zombie.iso.IsoLightSource;
 
-/** Viewpoint hangs neon tubes two squares up like wall lamps and lights the air round each piece like a street lamp. */
+/** Viewpoint hangs the neon tubes of roof edges in the sky and lights the air round each piece of neon like a street lamp. */
 public final class NeonLamps {
     static final String TILE_NAME = "Neon Light";
-    /** Squares above the floor: pieces that hang under the edge of the floor above are the ones with a FasciaEdge. */
-    static final float LOW_TUBE = 0.10f, HIGH_TUBE = 2.39f;
+    /** Squares above the floor. Tubes under a roof edge (FasciaEdge, drawn at 2.39) stay at a wall lamp's 2.0, or the wall below goes dark; the 0.01 tells them apart. */
+    static final float LOW_TUBE = 0.10f, HIGH_TUBE = 2.01f;
     static final float AIR_GLOW_BY_DAY = 0f, AIR_GLOW_AT_NIGHT = 0.12f;
 
     private static final int STRENGTH = 7, RISE = 10, FLOATS_PER_LAMP = 20;

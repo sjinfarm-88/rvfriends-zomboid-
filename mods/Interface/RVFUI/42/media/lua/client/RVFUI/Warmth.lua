@@ -47,9 +47,7 @@ Warmth.history = {}
 
 Warmth.remote, Warmth.remoteAt, Warmth.nextAsk = nil, 0, 0
 
-function Warmth.temp(celsius)
-    return Temperature.getTemperatureString(celsius)
-end
+Warmth.temp = Theme.temperature
 
 function Warmth.skinFactor(skin)
     if skin >= COMFORT then return 0 end

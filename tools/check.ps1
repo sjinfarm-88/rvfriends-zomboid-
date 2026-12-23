@@ -65,9 +65,9 @@ $OUR_JARS = @{
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '0a35c3610c0053d12030413141697d93391343ed293a1c472eef9b663ba07c65'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'f38db0470410e5cac4706d974cac037857ea9386eb94ea7f2d1dd73a865ccf1c'
-    'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = 'dea4debf59e812fe62ef7e0a1dabc00acda401882db747a900b75b03d74a2735'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '74cdba46a43a5144bff3b712bf46a9a90e3b78568a19fc07c37535d50feff68d'
+    'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {

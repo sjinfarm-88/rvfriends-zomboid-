@@ -1,4 +1,5 @@
 require "RVFRadial/Core"
+require "RVFRadial/Sort"
 require "RVFRadial/Learn"
 
 local R = RVFRadial
@@ -32,7 +33,7 @@ local function snapshot(menu, depth, debugIcon)
     for i = 1, (menu.numOptions or 1) - 1 do
         local o = menu.options[i]
         if o and not o.isDefaultOption and o.name and o.name ~= "" and not (debugIcon and o.iconTexture == debugIcon) then
-            local entry = { name = o.name, icon = o.iconTexture, tip = o.toolTip,
+            local entry = { name = o.name, icon = o.iconTexture, tint = o.color, item = o.itemForTexture, tip = o.toolTip,
                             enabled = not o.notAvailable and not o.isDisabled }
             if o.subOption then
                 entry.children = snapshot(menu:getSubMenu(o.subOption), depth + 1, debugIcon)
@@ -113,6 +114,25 @@ function Gather.wholeMenu(player, worldobjects, square, vehicle)
     if not ok then return nil, tostring(context) end
     if type(context) ~= "table" then return nil, "the game built no menu" end
     return snapshot(context, 0, debugIcon())
+end
+
+-- Viewpoint names a thing after the first submenu, which another mod's option can be;
+-- the submenu that holds one of the game's own actions names it right.
+local function gameGroup(actions)
+    for _, a in ipairs(actions) do
+        if a.group and (a.first or a.rank) then return a.group end
+    end
+    return nil
+end
+
+local function titleFromGame(got)
+    local title = gameGroup(got.actions)
+    if not title or title == got.title then return got.title end
+    local prefix = title .. ": "
+    for _, a in ipairs(got.actions) do
+        if a.group == title and a.name:sub(1, #prefix) == prefix then a.name = a.name:sub(#prefix + 1) end
+    end
+    return title
 end
 
 local function viewpointHarvest(call)
@@ -242,16 +262,6 @@ local function providerItems(target, player)
     return out
 end
 
-local function everything(page, whole)
-    if not whole or #whole == 0 then return end
-    if #page.items == 0 then
-        page.items = whole
-        page.raw = true
-        return
-    end
-    page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true }
-end
-
 local function joined(first, second)
     local out = {}
     for _, e in ipairs(first) do out[#out + 1] = e end
@@ -259,159 +269,115 @@ local function joined(first, second)
     return out
 end
 
-local function sameWords(a, b)
-    if a == b then return true end
-    if #a > #b then a, b = b, a end
-    local after = b:sub(#a + 1, #a + 2)
-    return b:sub(1, #a) == a and (after == " (" or after == " [")
-end
-
-local function offered(entries, name)
-    for _, e in ipairs(entries) do
-        if not e.children and sameWords(tostring(e.name), tostring(name)) then return true end
-    end
-    return false
-end
-
-local function without(page, entries, shown)
-    local out = {}
-    for _, e in ipairs(entries) do
-        if not e.children and offered(shown, e.name) then page.dropped[e] = true else out[#out + 1] = e end
-    end
-    return out
-end
-
-local function vehicleItems(page, own, group, aimedAtThing)
-    if aimedAtThing then return joined(own, without(page, group, own)) end
-    local lead, rest = {}, {}
-    for _, e in ipairs(own) do
-        local list = e.first and lead or rest
-        list[#list + 1] = e
-    end
-    group = without(page, group, lead)
-    return joined(joined(lead, group), without(page, rest, group))
-end
-
-local function groupNamed(whole, name)
-    for _, e in ipairs(whole or {}) do
-        if e.children and e.name == name then return e.children end
-    end
-    return {}
-end
-
 local function vehicleStoodIn(player)
     return TRVEngine_rideVehicle and TRVEngine_rideVehicle(player) or nil
 end
 
-local function addAboardActions(page, player)
-    local vehicle = not page.target.seated and vehicleStoodIn(player)
-    if not vehicle or page.target.object == vehicle then return end
-    local own = groupNamed(page.whole, nameOf(vehicle))
-    if #own == 0 then return end
-    if page.raw then
-        page.items, page.raw = {}, nil
-    elseif page.items[#page.items] and page.items[#page.items].listing then
-        table.remove(page.items)
-    end
-    if page.target.object then
-        page.items = joined(page.items, without(page, own, page.items))
-    else
-        page.items = joined(own, without(page, page.items, own))
-        page.title = nameOf(vehicle)
-    end
-    everything(page, page.whole)
-end
-
 function Gather.groundActions(player, square)
     local out = {}
-    local function add(key, run)
-        out[#out + 1] = { name = getText(key), enabled = true, run = run }
-    end
-    if luautils and luautils.walk and square ~= player:getCurrentSquare() then
-        add("ContextMenu_Walk_to", function(p) luautils.walk(p, square) end)
+    local function add(key, picture, run)
+        out[#out + 1] = { name = getText(key), enabled = true, picture = picture, run = run }
     end
     if ISSitOnGround and ISTimedActionQueue and not player:isSitOnGround() then
-        add("ContextMenu_SitGround", function(p) ISTimedActionQueue.add(ISSitOnGround:new(p)) end)
+        add("ContextMenu_SitGround", "ground", function(p) ISTimedActionQueue.add(ISSitOnGround:new(p)) end)
     end
     local search = ISSearchManager and ISSearchManager.getManager and ISSearchManager.getManager(player)
     if search and search.toggleSearchMode then
-        add(search.isSearchMode and "IGUI_RVFRadial_SearchOff" or "IGUI_RVFRadial_SearchOn", function() search:toggleSearchMode() end)
+        local function toggle() search:toggleSearchMode() end
+        if search.isSearchMode then
+            add("IGUI_RVFRadial_SearchOff", "searchoff", toggle)
+        else
+            add("IGUI_RVFRadial_SearchOn", "search", toggle)
+        end
+    end
+    if square and luautils and luautils.walk and square ~= player:getCurrentSquare() then
+        add("ContextMenu_Walk_to", "walk", function(p) luautils.walk(p, square) end)
     end
     return out
 end
 
-local function groundPage(page, player, square, got)
-    local own = got and got.actions or {}
-    page.items = {}
-    for _, e in ipairs(Gather.groundActions(player, square)) do page.items[#page.items + 1] = e end
-    for _, e in ipairs(own) do page.items[#page.items + 1] = e end
-    if #own == 0 then page.title = getText("IGUI_RVFRadial_Ground") end
-    page.groundBuilt = true
-    everything(page, page.whole)
+local function addSeated(page, player)
+    page.title = nameOf(player:getVehicle())
+    page.aimed = Gather.vehicleRadial(player, nil, true)
+    page.context = "power"
+end
+
+local function addVehicle(page, player, vehicle, square)
+    page.title = nameOf(vehicle)
+    page.vehicleName, page.usual = page.title, "doors"
+    if page.target.viewpoint and ViewpointInteract and ViewpointInteract.harvestVehicle then
+        local got = viewpointHarvest(function() return ViewpointInteract.harvestVehicle(player, vehicle) end)
+        if got then page.aimed, page.viewpointTarget, page.title = got.actions, got.target, got.title or page.title end
+    end
+    square = square or vehicle:getSquare()
+    page.whole, page.why = Gather.wholeMenu(player, Gather.objectsOn(square), square, vehicle)
+    if #page.aimed > 0 then return end
+    local radial = Gather.vehicleRadial(player, vehicle, false)
+    if vehicleStoodIn(player) == vehicle then
+        page.near, page.always = R.Sort.groupNamed(page.whole, page.vehicleName), radial
+    else
+        page.aimed = radial
+    end
+end
+
+local function addThing(page, player, object)
+    local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
+    page.why = why
+    if got then
+        page.aimed, page.viewpointTarget, page.title, page.whole = got.actions, got.target, titleFromGame(got), got.whole
+    end
+end
+
+local function addGround(page, player, square)
+    local got, why = viewpointHarvest(function() return ViewpointGround.harvest(player, square) end)
+    page.why = why
+    if got then
+        page.aimed, page.viewpointTarget, page.whole = got.actions, got.target, got.whole
+        if #page.aimed > 0 then page.title = got.title end
+    end
+    page.title = page.title or getText("IGUI_RVFRadial_Ground")
+    page.context = "ground"
+end
+
+-- Aboard the coach its own actions come along with everything looked at; with nothing looked at, the nearest of them lead.
+local function addAboard(page, player)
+    local vehicle = vehicleStoodIn(player)
+    if not vehicle or page.vehicleName then return end
+    page.vehicleName = nameOf(vehicle)
+    if page.target.object then return end
+    page.near = R.Sort.groupNamed(page.whole, page.vehicleName)
+    if #page.near > 0 then page.context, page.title = nil, page.vehicleName end
 end
 
 function Gather.page(player, target)
-    local page = { title = nil, items = {}, target = target, dropped = {} }
-    local square = target.square
-    local object = target.object
+    local page = { aimed = {}, always = {}, target = target }
+    local square, object = target.square, target.object
 
     if target.seated then
-        page.title = nameOf(player:getVehicle())
-        page.items = Gather.vehicleRadial(player, nil, true)
-        page.whole = page.items
+        addSeated(page, player)
     elseif object and instanceof(object, "BaseVehicle") then
-        page.title = nameOf(object)
-        if target.viewpoint and ViewpointInteract and ViewpointInteract.harvestVehicle then
-            local got = viewpointHarvest(function() return ViewpointInteract.harvestVehicle(player, object) end)
-            if got then page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title or page.title end
-        end
-        local aimedAtThing = #page.items > 0 and page.title ~= nameOf(object)
-        if #page.items == 0 then page.items = Gather.vehicleRadial(player, object, false) end
-        page.extra = page.items
-        square = square or object:getSquare()
-        local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square), square, object)
-        page.whole, page.why = whole or {}, why
-        page.items = vehicleItems(page, page.items, groupNamed(whole, nameOf(object)), aimedAtThing)
-        everything(page, whole)
-    elseif target.viewpoint and ViewpointInteract and ViewpointInteract.harvest and object then
-        local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
-        if got then
-            page.items, page.viewpointTarget, page.title, page.whole = got.actions, got.target, got.title, got.whole
-            everything(page, got.whole)
-        else
-            page.why = why
-        end
-    elseif target.viewpoint and ViewpointGround and ViewpointGround.harvest and square and target.ground then
-        local got, why = viewpointHarvest(function() return ViewpointGround.harvest(player, square) end)
-        if got then
-            page.viewpointTarget, page.title, page.whole = got.target, got.title, got.whole
-        else
-            page.why = why
-        end
-        if not page.whole then page.whole = Gather.wholeMenu(player, Gather.objectsOn(square, object), square) end
-        groundPage(page, player, square, got)
+        addVehicle(page, player, object, square)
+    elseif target.viewpoint and object and ViewpointInteract and ViewpointInteract.harvest then
+        addThing(page, player, object)
+    elseif target.viewpoint and target.ground and square and ViewpointGround and ViewpointGround.harvest then
+        addGround(page, player, square)
     end
 
-    if #page.items == 0 and not target.seated and square and not (object and instanceof(object, "BaseVehicle")) then
-        local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square, object), square)
-        if whole then
-            page.items, page.whole, page.raw = whole, whole, true
-        else
+    if not target.seated then
+        if not page.whole and square then
+            local why
+            page.whole, why = Gather.wholeMenu(player, Gather.objectsOn(square, object), square)
             page.why = page.why or why
         end
+        addAboard(page, player)
+        page.always = joined(page.always, Gather.groundActions(player, square))
     end
-
-    addAboardActions(page, player)
-
-    local provided = providerItems(target, player)
-    page.extra = joined(provided, page.extra or {})
-    page.items = joined(provided, page.items)
     page.title = page.title or nameOf(object) or (square and getText("IGUI_RVFRadial_Here")) or ""
+    page.near = page.near or R.Sort.groupNamed(page.whole, page.title)
     page.kind = target.seated and ("seat " .. page.title) or page.title
     page.picture = Gather.picture(target)
-    page.own = page.items
-    local seen = page.dropped
-    page.flat = R.Learn.flatten(page.whole or page.items, nil, R.Learn.flatten(page.extra, nil, nil, seen), seen)
+    page.aimed = joined(page.aimed, providerItems(target, player))
+    R.Sort.page(page)
     return R.Learn.arrange(page)
 end
 

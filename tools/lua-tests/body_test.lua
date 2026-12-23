@@ -583,7 +583,25 @@ fire("EveryOneMinute")
 gr.concussion = nil
 rolls = { 0 }
 fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
-check(gr.concussion == 104, "a car crash concusses")
+check(gr.concussion == 104, "being run down at 45 mph concusses")
+gr.concussion = nil
+SandboxVars.DamageToPlayerFromHitByACar = 1
+fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
+check(gr.concussion == nil, "no concussion from a car when the sandbox says cars don't hurt players")
+SandboxVars.DamageToPlayerFromHitByACar = nil
+
+local chance = B.Server.concussionChance
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 24)
+check(gr.concussion == nil and chance("CARCRASHDAMAGE", 24) == 0, "a crash that takes off 18 mph never concusses")
+check(chance("CARCRASHDAMAGE", 33.5) == 12.75 and chance("CARCRASHDAMAGE", 45) == 30 and chance("CARCRASHDAMAGE", 200) == 90,
+    "crash chances: 13% at 25 mph lost, 30% at 34, never above 90%")
+check(chance("FALLDOWN", 14) == 0 and chance("FALLDOWN", 21) == 9 and chance("BLEEDING", 50) == 0, "falls: a hop never, one floor 9%, bleeding never")
+rolls = { 30 }
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
+check(gr.concussion == nil, "a crash at 30%: a roll of 30 gets away with it")
+rolls = { 29, 0 }
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
+check(gr.concussion == 104, "a crash at 30%: a roll of 29 concusses")
 gr.concussion = nil
 
 gr.blackoutAt = nil

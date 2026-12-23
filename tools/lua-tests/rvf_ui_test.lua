@@ -206,6 +206,7 @@ ViewpointUI = {
 hubById.inventory = interfaceInventory
 table.insert(hubTabs, interfaceInventory)
 
+Temperature = { getTemperatureString = function(celsius) return string.format("%.1f F", celsius * 1.8 + 32) end }
 dofile(ROOT .. "RVFUI/Core.lua")
 dofile(ROOT .. "RVFUI/Theme.lua")
 dofile(ROOT .. "RVFUI/Window.lua")
@@ -1041,6 +1042,7 @@ do
     caution:onShow()
     G.drawn = ""
     caution:render()
+    G.same(G.drawn:find("|Temp %-?[%d%.]+ F") ~= nil, true, "the vitals line gives the temperature in the player's own unit")
     G.same(G.drawn:find("! Bandage it with a dirty one: Rag (Dirty) (more likely to infect", 1, true) ~= nil, true, "the Health tab marks that line apart from the green ones")
     local cautionHit
     for _, h in ipairs(caution.hits) do if h.kind == "need" and h.data.need.caution then cautionHit = h end end
@@ -1630,6 +1632,12 @@ do
     for i = 0, 5 do houses[#houses + 1] = building(10754 + i * 4, 10926, i > 0) end
     for i = 1, 600 do houses[#houses + 1] = building(3000 + i * 200, 3000) end
     getWorld = function() return { getMetaGrid = function() return { getBuildings = function() return javaList(houses) end } end } end
+    local plainReload, keptLog, logged = reloadLuaFile, RVFUI.log, nil
+    reloadLuaFile, RVFUI.log = function() end, function(text) logged = text end
+    Place.towns, Place.kept, Place.built = nil, nil, nil
+    Place.town(10754, 9926, 0)
+    G.same(logged, "town names: 0 read from the map", "a map that gives no town names says so in the log")
+    reloadLuaFile, RVFUI.log = plainReload, keptLog
     Place.towns, Place.kept, Place.built = towns, nil, nil
     G.same(tostring(Place.countBuildings()) .. " " .. tostring(Place.countBuildings()), "false true", "the map's buildings are counted a few hundred at a time")
     G.same(Place.isBuiltUp(11650, 9920), true, "six buildings around you are a town")
@@ -1711,6 +1719,60 @@ do
     local line = RVFUI.settingsLine()
     G.same(tostring(line:find("settings: ", 1, true)) .. " " .. tostring(line:find("hudMinimap=", 1, true) ~= nil), "1 true", "one line names every setting in use")
     RVFUI.log = realLog
+end
+
+do
+    require "RVFUI/Inventory"
+    local Inv = RVFUI.Inventory
+    Inv.install()
+    G.same(tostring(Inv.installed) .. " " .. tostring(Inv.active()), "nil false", "without Interface the inventory leaves everything alone")
+    local kept = Inv.decode(Inv.encode({ layout = "plain", view = "rows", proximity = true }))
+    G.same(kept.layout .. " " .. kept.view .. " " .. tostring(kept.proximity), "plain rows true", "the inventory settings survive saving")
+    local odd = Inv.decode({ "layout=other", "view=9" })
+    G.same(odd.layout .. " " .. odd.view .. " " .. tostring(odd.proximity), "new tiles false", "and a broken file gives the standard ones")
+
+    local rows = { { kind = "header" } }
+    for i = 1, 7 do rows[#rows + 1] = { kind = "item" } end
+    rows[#rows + 1] = { kind = "header" }
+    rows[#rows + 1] = { kind = "item" }
+    local function placed(view)
+        Inv.settings.view = view
+        local list = { w = 700, rows = rows }
+        Inv.rects(list)
+        local clash
+        for i, a in ipairs(list.rects) do
+            if a.x < 0 or a.x + a.w > list.w or a.y + a.h > list.content then clash = "outside " .. i end
+            for j = i + 1, #list.rects do
+                local b = list.rects[j]
+                if a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h then clash = i .. " over " .. j end
+            end
+        end
+        return tostring(clash) .. " " .. #list.rects .. " " .. tostring(list.rects[2].y == list.rects[3].y)
+    end
+    G.same(placed("tiles"), "nil 10 true", "tiles stand side by side, none over another or outside the list")
+    G.same(placed("rows"), "nil 10 false", "the compact list has one item per line")
+    Inv.settings.view = "tiles"
+
+    local cells = {}
+    for _, id in ipairs({ "head", "face", "outer", "back", "belt", "feet", "tail", "wings" }) do cells[#cells + 1] = { kind = "wear", slot = id } end
+    cells[#cells + 1] = { kind = "hand", hand = "primary" }
+    cells[#cells + 1] = { kind = "hand", hand = "secondary" }
+    for i = 1, 9 do cells[#cells + 1] = { kind = "attach" } end
+    local panel = { x = 20, y = 60, w = 560, h = 900, cells = cells }
+    Inv.placeSlots(panel)
+    local bad
+    for i, a in ipairs(cells) do
+        if not a.x or a.x < panel.x or a.x + a.w > panel.x + panel.w or a.y + a.h > panel.y + panel.h then bad = "cell " .. i .. " outside" end
+        for j = i + 1, #cells do
+            local b = cells[j]
+            if a.x and b.x and a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h then bad = i .. " over " .. j end
+        end
+    end
+    G.same(tostring(bad), "nil", "every slot has its own place inside the panel, also slots other mods add")
+
+    local lines = { x = 1300, y = 1240 }
+    G.same(Inv.belowLines(2100, 1150, 200, lines, 1440) .. " " .. Inv.belowLines(1160, 1196, 170, lines, 1440), "1150 1246", "a wide item text goes below the card's numbers, a narrow one stays beside them")
+    G.same(Inv.belowLines(1160, 1100, 260, lines, 1440), 1180, "and it never runs off the screen")
 end
 
 G.finish()

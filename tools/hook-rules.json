@@ -434,6 +434,16 @@
       "why": "The generator fix wraps VLS.Generator.update and hasMoved, which ask isStopped of vehicles without physics."
     },
     {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/server/RVFLogFixes/HandOnResult.lua",
+      "target": "YAPZLib",
+      "needs": [
+        "local orig_reloadLuaFile = reloadLuaFile",
+        "reloadLuaFile = function\\(fileName\\)\\s+orig_reloadLuaFile\\(fileName\\)"
+      ],
+      "why": "The map label fix hands on what a reloaded Lua file returns, which this wrapper drops."
+    },
+    {
       "fix": "RVFWiperMenu",
       "file": "media/lua/client/RVFWiperMenu.lua",
       "target": "ViewpointWindshield",
@@ -535,6 +545,69 @@
         "return C\\s*$"
       ],
       "why": "The Survivor PDA's card on the screen covered the right end of the compass strip, markers and gear included; Strip.pdaCard reads PRPGE_PlayerCard.card so the strip stops beside it."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/Inventory.lua",
+      "target": "ViewpointUI",
+      "needs": [
+        "function Tab:layout\\(",
+        "function Tab:placeModel\\(",
+        "function Tab:placeYouList\\(",
+        "function Tab:rebuild\\(",
+        "function Tab:updateTooltip\\(",
+        "function Panel:refresh\\(",
+        "function Panel:drawCell\\(",
+        "function Model\\.lootContainers\\(",
+        "function VPScreen:prerender\\(",
+        "function Tab:drop\\(mx, my, payload\\)",
+        "self\\.drag = nil\\s+call\\(inst, \"drop\", x, y, payload\\)"
+      ],
+      "why": "The RVF inventory layout wraps these functions of Interface's inventory tab, gear panel, model and screen while its switch is on."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ScreenLayout.lua",
+      "target": "ModernStatus",
+      "needs": [
+        "function MSConfig\\.updateIndicatorConfig\\(playerNum, indicatorType, key, value\\)",
+        "function MSConfig\\.updateMatrixConfigBatch\\(playerNum, values, matrixId\\)",
+        "function MSConfig\\.endBulkUpdate\\(playerNum, saveChanges\\)",
+        "function MS_MatrixManager\\.setIndicatorMatrix\\(playerIndex, indicator, matrixId, skipLayout\\)",
+        "function MS_StatusIndicator:loadConfig\\(\\)"
+      ],
+      "why": "The Corners layout moves and hides the status rings through ModernStatus' own settings."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ScreenLayout.lua",
+      "target": "ProjectRPGExpanded",
+      "needs": [
+        "function C\\.Prefs\\(\\)",
+        "function C\\.Save\\(\\)",
+        "C\\.card\\s*=\\s*card"
+      ],
+      "why": "The Corners layout moves the Survivor PDA's card and saves its place with the card's own settings."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ScreenLayout.lua",
+      "target": "MiniHealthPanel",
+      "needs": [
+        "mhpHandle = ISMiniHealth:new\\(",
+        "function ISMiniHealth:writeConfig\\("
+      ],
+      "why": "The Corners layout moves the body figure and has Mini Health save its place."
+    },
+    {
+      "fix": "RVFUI",
+      "file": "media/lua/client/RVFUI/ScreenLayout.lua",
+      "target": "EnteBaseAutosorter",
+      "needs": [
+        "bar\\.anchorY = y",
+        "EBA\\.setOpt\\(\\\"barY\\\""
+      ],
+      "why": "The Corners layout moves the sorting bar, which goes back to anchorY by itself."
     }
   ],
   "companions": [

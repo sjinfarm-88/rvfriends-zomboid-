@@ -108,7 +108,7 @@ function HUD.readMoodles(player, pn)
     for _, m in ipairs(moodleTypes) do
         local t = m.type
         local level = moodles:getMoodleLevel(t)
-        if level and level > 0 then
+        if level and level > 0 and not (HUD.coveredBy and HUD.coveredBy(m.name)) then
             table.insert(cards, card(level, moodles:getGoodBadNeutral(t) == 1, moodles:getMoodleDisplayString(t),
                 moodles:getMoodleDescriptionString(t), m.icon, ALWAYS_FULL[m.name]))
         end
@@ -218,6 +218,7 @@ function Panel:place()
     local s = HUD.settings
     local x = s.x >= 0 and s.x or getCore():getScreenWidth() - w - MARGIN
     local y = s.y >= 0 and s.y or sz(TOP)
+    if HUD.foot then x, y = HUD.foot.x, HUD.foot.y - h end
     x, y = Float.clampToScreen(self, x, y)
     self:setX(x)
     self:setY(y)
@@ -227,6 +228,8 @@ function Panel:canMove() return #self.cards > 0 end
 
 Float.movable(Panel, function(_, x, y)
     HUD.settings.x, HUD.settings.y = x, y
+    if HUD.foot and HUD.leftFoot then HUD.leftFoot() end
+    HUD.foot = nil
     HUD.save()
 end, function() return HUD.settings end)
 
