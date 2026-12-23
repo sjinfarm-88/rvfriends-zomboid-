@@ -91,7 +91,23 @@ function UI.player()
     return getSpecificPlayer(0)
 end
 
+UI.openScreens = {}
+
+function UI.noteScreen(name, open)
+    if (UI.openScreens[name] == true) == open then return end
+    UI.openScreens[name] = open or nil
+    UI.log(name .. (open and " opened" or " closed"))
+end
+
+function UI.settingsLine()
+    local parts = {}
+    for key, value in pairs(UI.options) do parts[#parts + 1] = key .. "=" .. tostring(value) end
+    table.sort(parts)
+    return "settings: " .. table.concat(parts, " ")
+end
+
 function UI.call(def, name, ...)
+    if def and (name == "onShow" or name == "onHide") then UI.noteScreen(tostring(def.id), name == "onShow") end
     local fn = def and def[name]
     if type(fn) ~= "function" then return nil end
     local ok, result = pcall(fn, ...)
@@ -182,6 +198,7 @@ Events.OnMainMenuEnter.Add(readOptions)
 Events.OnGameStart.Add(function()
     readOptions()
     applyOptions()
+    UI.log(UI.settingsLine())
 end)
 
 local info = getModInfoByID("RVFUI")

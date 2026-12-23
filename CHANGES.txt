@@ -4,6 +4,16 @@
   - The firearm radial menu then stores magazines, loose rounds and boxes, reloads every magazine, and fetches fresh ammunition
   - It works with every gun of the pack that uses Guns of Marz ammunition, revolvers and shotguns too
 
+2026.12.23.9  RVF UI 1.11.0: Protection and Warmth pages inside Health, town names on the minimap, and fixes from the first pictures taken in the game
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - New page Protection in the Health tab: what your clothes stop on each part of the body against bites, scratches and bullets, how open you are to zombies from the front, from behind and to crawlers, which pieces have holes, and what your gear costs you in sight, hearing, swing speed and comfort
+  - New page Warmth: how warm or cold each part of you is, what wind and wet clothes do to it, and what to put on, take off or dry. It gets a dot when you are too cold or too hot
+  - Fixed: the minimap never showed a town's name. The map marks hardly any town centre as a town, so RVF UI now goes by the buildings around you
+  - Fixed: the compass strip ran under the Survivor PDA's card, which hid its right end and its settings gear. It now stops beside the card
+  - Fixed: the Skills icon on the screen's left rail was a blank white square
+  - Moodles: level 1 no longer fades to almost nothing, and bleeding, infection and anything at level 3 or 4 never fade
+  - The log names each RVF UI screen as it opens and closes, and the settings in use at the start, so problems are easier to trace
+  - Its small Java part only changed its version number, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
