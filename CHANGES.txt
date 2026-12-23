@@ -1,4 +1,4 @@
-2026.12.23.42  RVF Creator 3.0.0: the full creator on one screen
+2026.12.23.43  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -12,6 +12,12 @@
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
   - Our own hairstyles come first in the hair list on our own bodies, in the creator and at the mirror. Needs RVF Body Model 0.9.0 or later
   - Painted faces have the same skin colour as the neck and ears of our own bodies, and take the elven skin tones once the bodies have them
+
+2026.12.23.42  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: "Set a goal" shows the levels as buttons on the page, in its own text size, with the XP each one still takes
+  - Archery, Genetics and the three amputation skills show a picture instead of a letter
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.40  Hosting tools ready for the new RV Friends app
   - You can still join without this update, and nothing changes for players

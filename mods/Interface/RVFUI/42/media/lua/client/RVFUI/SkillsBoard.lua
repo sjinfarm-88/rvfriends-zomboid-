@@ -420,15 +420,42 @@ local function drawPopup(ui, row, level, x, y, h, w)
     putLines(ui, lines, x + px(16), top + px(14) + high(head()), w - px(32), TEXT)
 end
 
+local function drawPicker(ui, row, right, y)
+    local font, cell, gap, title = head(), px(38), px(6), "Which level is your goal?"
+    local goal, count = UI.Skills.settings.goals[row.id], row.max - row.level
+    local w = math.max(count * (cell + gap) - gap, wide(font, title)) + px(28)
+    local h = high(font) + cell + high(body()) + px(38)
+    local x = right - w
+    ui:drawRect(x, y, w, h, 1, 0.06, 0.063, 0.07)
+    ui:drawRectBorder(x, y, w, h, 0.7, AMBER.r, AMBER.g, AMBER.b)
+    ui:hit("picker", x, y, w, h)
+    put(ui, title, x + px(14), y + px(8), TEXT, font)
+    local cy = y + high(font) + px(16)
+    local note = goal and "Click level " .. goal .. " again to clear it" or "None yet"
+    for i = 1, count do
+        local level, cx = row.level + i, x + px(14) + (i - 1) * (cell + gap)
+        local chosen, hot = goal == level, over(ui, cx, cy, cell, cell)
+        local c, edge = chosen and AMBER or Sheet.BUTTON, hot and TEXT or AMBER
+        ui:drawRect(cx, cy, cell, cell, 1, c.r, c.g, c.b)
+        ui:drawRectBorder(cx, cy, cell, cell, hot and 1 or 0.7, edge.r, edge.g, edge.b)
+        put(ui, level, cx + (cell - wide(font, tostring(level))) / 2, cy + (cell - high(font)) / 2, chosen and INK or edge, font)
+        local ahead = hot and not chosen and ui.view.levels and ui.view.levels[level]
+        if ahead then note = "Level " .. level .. ": " .. XP.groupDigits(ahead.xp) .. " XP to go" end
+        ui:hit("level", cx, cy, cell, cell, { row = row, level = level })
+    end
+    put(ui, note, x + px(14), cy + cell + px(6), DIM)
+end
+
 local function drawRoad(ui, x, y, w, h)
     local row = ui.view.row
     box(ui, x, y, w, h)
     if not row then return end
-    local c, bottom = XP.colour(row.categoryId), y + h - px(12)
+    local c, top, bottom = XP.colour(row.categoryId), y, y + h - px(12)
     y = drawChosen(ui, row, x, y, w, c)
     local levels = ui.view.levels
     if not levels then return end
     local ix, iw = x + px(18), w - px(36)
+    local picking = ui.picking == row.id and row.level < row.max
     put(ui, "What each level brings", ix, y, TEXT, head())
     putRight(ui, "point at a level to see it all", x + w - px(18), y + high(head()) - high(body()) - px(2), DIM)
     y = y + high(head()) + px(10)
@@ -439,12 +466,13 @@ local function drawRoad(ui, x, y, w, h)
     for i, level in ipairs(levels) do
         local rowH = sizes[i] - px(4)
         if i > row.level then ui:hit("level", ix, y, iw, rowH, { row = row, level = i }) end
-        if over(ui, ix, y, iw, rowH) then pointed, pointedY = level, y end
+        if not picking and over(ui, ix, y, iw, rowH) then pointed, pointedY = level, y end
         if pointed == level then ui:drawRect(ix + px(36), y, iw - px(36), rowH, 0.05, 1, 1, 1) end
         drawLevel(ui, row, level, lines[i], ix, y, iw, rowH, c)
         y = y + sizes[i] + spare
     end
     if pointed and cut[pointed.level] then drawPopup(ui, row, pointed, ix + px(36), pointedY, sizes[pointed.level] - px(4), iw - px(36)) end
+    if picking then drawPicker(ui, row, x + w - px(18), top + px(14) + high(head()) + px(12)) end
 end
 
 function Board.draw(ui)
