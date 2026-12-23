@@ -81,6 +81,7 @@ local function addToContext(player, context, vehicle)
     option.iconTexture = getTexture(SERVICE_ICON)
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(option, sub)
+    sub:addOption(getText("IGUI_RVFRoadworthy_OpenSheet"), player, Menu.showSheet, vehicle).iconTexture = getTexture(SERVICE_ICON)
     for _, entry in ipairs(jobs) do
         local line = sub:addOption(entry.label, nil, entry.run)
         line.iconTexture = getTexture(entry.icon)
@@ -108,6 +109,11 @@ function Menu.showRing(player, vehicle)
         menu:addSlice(entry.label .. "\n" .. told(entry), getTexture(entry.icon), entry.enabled and entry.run or nil)
     end
     open(menu, player:getPlayerNum())
+end
+
+function Menu.showSheet(player, vehicle)
+    if JoypadState.players[player:getPlayerNum() + 1] then return Menu.showRing(player, vehicle) end
+    R.Sheet.show(player, vehicle)
 end
 
 function Menu.togglePark(player, vehicle)
@@ -144,5 +150,5 @@ wrap("showRadialMenu", function(player) return player:getVehicle() end, addParkS
 wrap("showRadialMenuOutside", function(player) return not player:getVehicle() and ISVehicleMenu.getVehicleToInteractWith(player) end,
     function(menu, player, vehicle)
         if #Menu.jobs(vehicle, player) == 0 then return end
-        menu:addSlice(getText("IGUI_RVFRoadworthy_Service"), getTexture(SERVICE_ICON), Menu.showRing, player, vehicle)
+        menu:addSlice(getText("IGUI_RVFRoadworthy_Service"), getTexture(SERVICE_ICON), Menu.showSheet, player, vehicle)
     end)

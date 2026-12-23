@@ -189,20 +189,26 @@ function State.snapshot(state, now, running, brakes, trailer)
     local snap = {
         kind = state.kind, miles = round(state.miles, 0.1), engineHours = round(state.engineHours, 0.1),
         pedal = round(brakes.pedal, 0.01), springs = round(brakes.springs, 0.01), towed = round(brakes.towed, 0.01),
-        codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, work = state.work,
+        codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
         caged = state.caged, coolant = state.heat and round(state.heat, 1),
     }
     for _, id in ipairs(R.SERVICE_ORDER) do
         local used = State.used(state, id, now)
         snap.used[id] = used and round(used, 0.01)
+        local done = state.done[id]
+        if used and done then
+            snap.since[id] = { miles = round(state.miles - done.miles, 1), days = round((now - done.at) / HOURS_A_DAY, 0.1) }
+        end
     end
     if state.front then
-        snap.front, snap.rear = round(state.front, 1), round(state.rear, 1)
+        local front = R.KINDS[state.kind].trailer and state.rear or state.front
+        snap.front, snap.rear = round(front, 1), round(state.rear, 1)
         snap.trailer = trailer and round(trailer.rear, 1) or nil
         snap.parked = state.parked == true
-        snap.lowAir = math.min(state.front, state.rear) < Air.LOW
+        snap.lowAir = math.min(front, state.rear) < Air.LOW
         snap.purges = state.purges or 0
-        snap.leaking = (state.leakFront or 0) + (state.leakRear or 0) > 0
+        snap.leakFront = state.leakFront and round(state.leakFront, 0.1)
+        snap.leakRear = state.leakRear and round(state.leakRear, 0.1)
     end
     return snap
 end

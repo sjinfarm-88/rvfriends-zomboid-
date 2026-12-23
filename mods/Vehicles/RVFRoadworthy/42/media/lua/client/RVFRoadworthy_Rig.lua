@@ -1,0 +1,179 @@
+require "RVFRoadworthy_Menu"
+
+-- What the service sheet has to say: the coupled vehicles and all their work, in words
+local R = RVFRoadworthy
+local Jobs, State, Menu = R.Jobs, R.State, R.Menu
+local Rig = {}
+R.Rig = Rig
+
+local MAX_LENGTH = 8
+
+local function text(key, ...)
+    return getText("IGUI_RVFRoadworthy_" .. key, ...)
+end
+
+local function grouped(number)
+    local digits = tostring(math.floor(number + 0.5))
+    local from = #digits % 3
+    local parts = {}
+    if from > 0 then parts[1] = string.sub(digits, 1, from) end
+    for i = from + 1, #digits, 3 do parts[#parts + 1] = string.sub(digits, i, i + 2) end
+    return table.concat(parts, ",")
+end
+
+-- Everything coupled together that we look after, from the front to the back
+function Rig.vehicles(vehicle)
+    for _ = 1, MAX_LENGTH do
+        local tower = vehicle:getVehicleTowedBy()
+        if not tower then break end
+        vehicle = tower
+    end
+    local list = {}
+    for _ = 1, MAX_LENGTH do
+        if R.kindOf(vehicle) then list[#list + 1] = vehicle end
+        vehicle = vehicle:getVehicleTowing()
+        if not vehicle then break end
+    end
+    return list
+end
+
+function Rig.name(vehicle)
+    local script = vehicle:getScript()
+    return getTextOrNull("IGUI_VehicleName" .. (script:getCarModelName() or script:getName())) or text("Kind_" .. R.kindOf(vehicle))
+end
+
+local function every(days)
+    return days <= 1 and text("EveryDay") or text("EveryDays", grouped(days))
+end
+
+local function sinceDays(days)
+    if days < 1 then return text("Today") end
+    return days < 2 and text("Yesterday") or text("DaysAgo", grouped(math.floor(days)))
+end
+
+local function leak(snap)
+    return (snap.leakFront or 0) + (snap.leakRear or 0)
+end
+
+local function note(snap, id)
+    local service = R.SERVICES[id]
+    if service.faulty then return text("Loses", grouped(math.max(1, leak(snap)))) end
+    if service.offered then return text("Note_" .. id) end
+    local plan = service.on[snap.kind]
+    if plan.life then return text("Worn", tostring(math.floor(snap.used[id] * 100 + 0.5))) end
+    local since = snap.since[id] or { miles = 0, days = 0 }
+    local byMiles = plan.miles and since.miles / plan.miles or -1
+    if plan.days and since.days / plan.days > byMiles then return text("LastDone", sinceDays(since.days), every(plan.days)) end
+    return text("MilesOf", grouped(since.miles), grouped(plan.miles))
+end
+
+local function condition(snap, id)
+    local service = R.SERVICES[id]
+    if service.faulty then return "leaking", 100 end
+    if id == "uncage" then return "woundback", 1.1 end
+    if service.offered then return "offered", -1 end
+    return State.word(snap.used[id]) or "good", snap.used[id]
+end
+
+local function place(snap, id)
+    if id ~= "airLines" then return R.SERVICES[id].place == "tanks" and "tanks" or "wheel" end
+    return snap.leakFront and "leakFront" or "leakRear"
+end
+
+local BRAKES_HAVE_OWN_WORDS = { electric = { brakeAdjust = true }, assisted = { airLines = true } }
+
+local function words(kind, id)
+    local own = BRAKES_HAVE_OWN_WORDS[R.KINDS[kind].brakes]
+    return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or id
+end
+
+-- All work on the coupled vehicles, most urgent first
+function Rig.work(vehicles, player)
+    local list = {}
+    for i, vehicle in ipairs(vehicles) do
+        local snap = R.Client.of(vehicle)
+        for _, job in ipairs(Menu.jobs(vehicle, player)) do
+            local state, rank = condition(snap, job.id)
+            list[#list + 1] = {
+                key = vehicle:getId() .. job.id, index = i, order = #list, vehicle = vehicle, snap = snap, id = job.id,
+                job = job, name = Menu.jobName(job.id), owner = Rig.name(vehicle), note = note(snap, job.id), state = state,
+                rank = rank, place = place(snap, job.id), words = words(snap.kind, job.id),
+            }
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.rank ~= b.rank then return a.rank > b.rank end
+        return a.order < b.order
+    end)
+    return list
+end
+
+function Rig.headline(vehicles)
+    local names, lines = {}, {}
+    for i, vehicle in ipairs(vehicles) do
+        names[i] = Rig.name(vehicle)
+        local snap = R.Client.of(vehicle)
+        if snap and i == 1 then
+            lines[1] = text("Miles", grouped(snap.miles))
+            if snap.front then lines[2] = text("AirAt", tostring(math.min(snap.front, snap.rear))) end
+            if snap.front and leak(snap) > 0 then lines[3] = text("Loses", grouped(math.max(1, leak(snap)))) end
+        end
+    end
+    return table.concat(names, " + "), table.concat(lines, "   ")
+end
+
+function Rig.effect(entry)
+    return text("Effect_" .. entry.words, grouped(math.max(1, leak(entry.snap))))
+end
+
+function Rig.steps(entry)
+    local list = {}
+    for i = 1, 4 do list[i] = getTextOrNull("IGUI_RVFRoadworthy_How_" .. entry.words .. "_" .. i) end
+    return list
+end
+
+local function clock(minutes)
+    local hours = math.floor(minutes / 60)
+    local rest = math.floor(minutes - hours * 60)
+    if hours == 0 then return rest > 1 and text("Minutes", tostring(rest)) or text("Minute") end
+    if rest == 0 and hours == 1 then return text("Hour") end
+    if rest == 0 then return text("Hours", tostring(hours)) end
+    return text("HoursMinutes", tostring(hours), tostring(rest))
+end
+
+function Rig.time(entry)
+    local real = entry.job.minutes * getGameTime():getMinutesPerDay() / 1440
+    return clock(entry.job.minutes), text("ForYou", clock(math.max(1, math.floor(real + 0.5))))
+end
+
+function Rig.banked(entry)
+    local part = entry.snap.work and entry.snap.work[entry.id] or 0
+    return part >= 0.01 and text("PartDone", tostring(math.floor(part * 100))) or nil
+end
+
+function Rig.needs(entry, player)
+    local service, list = R.SERVICES[entry.id], {}
+    for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = "Base." .. tool, count = 1 } end
+    for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
+    local missing = {}
+    for _, type in ipairs(Jobs.missing(player, entry.id)) do missing[type] = true end
+    for _, need in ipairs(list) do
+        local script = getScriptManager():FindItem(need.type)
+        need.name = getItemNameFromFullType(need.type) .. (need.count > 1 and " x" .. need.count or "")
+        need.icon = script and script:getNormalTexture()
+        need.have = not missing[need.type]
+    end
+    if service.level then
+        list[#list + 1] = { name = text("SkillLevel", service.skill, tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
+    end
+    return list
+end
+
+function Rig.near(vehicles, player, reach)
+    for _, vehicle in ipairs(vehicles) do
+        if vehicle:getSquare() and math.abs(vehicle:getX() - player:getX()) < reach and math.abs(vehicle:getY() - player:getY()) < reach then
+            return true
+        end
+    end
+    return false
+end

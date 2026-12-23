@@ -1,0 +1,533 @@
+require "ISUI/ISUIElement"
+require "RVFRoadworthy_Rig"
+
+local R = RVFRoadworthy
+local Rig = R.Rig
+
+-- The service sheet. Every size below is in the pixels of a 2560x1440 screen
+RVFRoadworthySheet = ISUIElement:derive("RVFRoadworthySheet")
+local Sheet = RVFRoadworthySheet
+R.Sheet = Sheet
+
+local WIDTH, HEIGHT = 2560, 1440
+local ART_HEIGHT = 640
+local GROUND = 610
+local DRAWING = { x = 70, y = 250, w = 1660, h = 640, biggest = 1.15 }
+local CALLOUT = { y = 186, w = 300, h = 66, gap = 14, most = 5 }
+local LIST = { x = 80, y = 930, w = 1640, h = 430, top = 56, row = 90, rowW = 780, column = 805, rows = 4 }
+local DETAIL = { x = 1770, y = 70, w = 710, h = 1290, pad = 34, button = 70, picture = 250 }
+local TOO_FAR = 12
+local REFRESH_MS = 250
+local BIG_TEXT_FROM = 0.9
+
+local INK, QUIET = { 0.93, 0.91, 0.88 }, { 0.64, 0.64, 0.61 }
+local PANEL, BUTTON_TEXT = { 0.086, 0.094, 0.102 }, { 0.1, 0.08, 0.03 }
+local RED, AMBER, GREEN = { 0.94, 0.33, 0.25 }, { 0.94, 0.69, 0.3 }, { 0.58, 0.78, 0.52 }
+local COLOURS = { leaking = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET }
+
+-- Where each drawing couples to the next one, and where the work on it is done
+local ART = {
+    semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 } },
+    semitrailer = { w = 1000, pin = 20, fifthWheel = 110, back = 985, tanks = { 648, 505 }, leakRear = { 60, 440 }, wheel = { 856, 556 } },
+    truck = { w = 1010, back = 975, tanks = { 598, 515 }, leakFront = { 330, 484 }, leakRear = { 712, 518 }, wheel = { 770, 556 } },
+    bus = { w = 1150, back = 1120, tanks = { 622, 495 }, leakFront = { 360, 492 }, leakRear = { 744, 492 }, wheel = { 846, 556 } },
+    coach = { w = 1290, back = 1250, tanks = { 753, 483 }, leakFront = { 372, 484 }, leakRear = { 860, 484 }, wheel = { 962, 556 } },
+    armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
+    camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 } },
+    bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
+}
+
+local PICTURES = {
+    airDrain = { "drain", { "Valve", 442, 180, AMBER }, { "Water", 442, 128, INK } },
+    airLines = { "hose", { "Fitting", 136, 212, AMBER, true }, { "Leak", 304, 32, RED, true } },
+    airLines_assisted = { "hose", { "Fitting", 136, 212, AMBER, true }, { "Leak", 304, 32, RED, true } },
+    brakeAdjust = { "adjust", { "Nut", 442, 146, AMBER }, { "Travel", 235, 52, INK, true }, { "Chamber", 97, 214, QUIET, true } },
+    brakeAdjust_electric = { "star", { "Star", 382, 196, AMBER }, { "Lining", 382, 78, INK } },
+    linings = { "linings", { "Lining", 382, 70, AMBER }, { "Drum", 382, 36, INK } },
+    cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
+    uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
+}
+
+local function text(key, ...)
+    return getText("IGUI_RVFRoadworthy_" .. key, ...)
+end
+
+local function art(name)
+    return getTexture("media/ui/RVFRoadworthy/" .. name .. ".png")
+end
+
+local function inside(box, x, y)
+    return box and x >= box.x and y >= box.y and x < box.x + box.w and y < box.y + box.h
+end
+
+function Sheet:fill(x, y, w, h, colour, alpha)
+    self:drawRect(x, y, w, h, alpha, colour[1], colour[2], colour[3])
+end
+
+function Sheet:quarter(name, x, y, r, right, bottom, colour, alpha)
+    local x1, x2 = right and x + r or x, right and x or x + r
+    local y1, y2 = bottom and y + r or y, bottom and y or y + r
+    self.javaObject:DrawTexture(art(name), x1, y1, x2, y1, x2, y2, x1, y2, colour[1], colour[2], colour[3], alpha)
+end
+
+function Sheet:corners(name, x, y, w, h, r, colour, alpha)
+    self:quarter(name, x, y, r, false, false, colour, alpha)
+    self:quarter(name, x + w - r, y, r, true, false, colour, alpha)
+    self:quarter(name, x, y + h - r, r, false, true, colour, alpha)
+    self:quarter(name, x + w - r, y + h - r, r, true, true, colour, alpha)
+end
+
+function Sheet:rounded(x, y, w, h, r, colour, alpha)
+    x, y, w, h = math.floor(x), math.floor(y), math.floor(w), math.floor(h)
+    r = math.floor(math.min(r, w / 2, h / 2))
+    self:corners("corner", x, y, w, h, r, colour, alpha)
+    self:fill(x + r, y, w - 2 * r, h, colour, alpha)
+    self:fill(x, y + r, r, h - 2 * r, colour, alpha)
+    self:fill(x + w - r, y + r, r, h - 2 * r, colour, alpha)
+end
+
+function Sheet:outline(x, y, w, h, r, colour)
+    x, y, w, h, r = math.floor(x), math.floor(y), math.floor(w), math.floor(h), math.floor(r)
+    self:corners("edge", x, y, w, h, r, colour, 1)
+    self:fill(x + r, y, w - 2 * r, 2, colour, 1)
+    self:fill(x + r, y + h - 2, w - 2 * r, 2, colour, 1)
+    self:fill(x, y + r, 2, h - 2 * r, colour, 1)
+    self:fill(x + w - 2, y + r, 2, h - 2 * r, colour, 1)
+end
+
+function Sheet:panel(box, alpha)
+    self:rounded(box.x, box.y, box.w, box.h, 10 * self.scale, PANEL, alpha)
+    self:fill(box.x + 10 * self.scale, box.y, box.w - 20 * self.scale, 1, INK, 0.25)
+end
+
+function Sheet:bar(x, y, w, h, entry)
+    self:rounded(x, y, w, h, h / 2, INK, 0.12)
+    if entry.state == "offered" then return end
+    self:rounded(x, y, math.max(h, w * math.min(1, entry.rank)), h, h / 2, COLOURS[entry.state], 1)
+end
+
+function Sheet:write(string, x, y, font, colour, align)
+    local draw = align == "right" and self.drawTextRight or align == "centre" and self.drawTextCentre or self.drawText
+    draw(self, string, math.floor(x), math.floor(y), colour[1], colour[2], colour[3], 1, font)
+end
+
+local function wide(string, font)
+    return getTextManager():MeasureStringX(font, string)
+end
+
+local function tall(font)
+    return getTextManager():getFontHeight(font)
+end
+
+function Sheet:short(string, font, room)
+    if wide(string, font) <= room then return string end
+    local key = room .. "|" .. string
+    if not self.shortened[key] then
+        local cut = #string
+        while cut > 1 and wide(string.sub(string, 1, cut) .. "...", font) > room do cut = cut - 1 end
+        self.shortened[key] = string.sub(string, 1, cut) .. "..."
+    end
+    return self.shortened[key]
+end
+
+function Sheet:lines(string, font, room)
+    local key = math.floor(room) .. "|" .. string
+    if self.wrapped[key] then return self.wrapped[key] end
+    local list, line = {}, ""
+    for word in string.gmatch(string, "%S+") do
+        local longer = line == "" and word or line .. " " .. word
+        if line ~= "" and wide(longer, font) > room then
+            list[#list + 1] = line
+            longer = word
+        end
+        line = longer
+    end
+    list[#list + 1] = line
+    self.wrapped[key] = list
+    return list
+end
+
+function Sheet:box(area)
+    local s = self.scale
+    return { x = self.left + area.x * s, y = self.top + area.y * s, w = area.w * s, h = area.h * s }
+end
+
+function Sheet:layout()
+    local w, h = getCore():getScreenWidth(), getCore():getScreenHeight()
+    if w == self.width and h == self.height and self.scale then return end
+    self:setWidth(w)
+    self:setHeight(h)
+    self.scale = math.min(w / WIDTH, h / HEIGHT)
+    self.left, self.top = (w - WIDTH * self.scale) / 2, (h - HEIGHT * self.scale) / 2
+    self.wrapped, self.shortened = {}, {}
+    local big = self.scale >= BIG_TEXT_FROM
+    self.title, self.body, self.small = big and UIFont.Large or UIFont.Medium, big and UIFont.Medium or UIFont.Small, UIFont.Small
+end
+
+function Sheet:chosenEntry()
+    for _, entry in ipairs(self.work) do
+        if entry.key == self.chosen then return entry end
+    end
+    return self.work[1]
+end
+
+function Sheet:refresh()
+    local ms = getTimestampMs()
+    if self.readAt and ms - self.readAt < REFRESH_MS then return end
+    self.readAt = ms
+    self.vehicles = Rig.vehicles(self.vehicle)
+    self.work = Rig.work(self.vehicles, self.player)
+    self.name, self.facts = Rig.headline(self.vehicles)
+    local entry = self:chosenEntry()
+    if not entry then return end
+    self.chosen = entry.key
+    self.detail = {
+        effect = Rig.effect(entry), steps = Rig.steps(entry), needs = Rig.needs(entry, self.player), banked = Rig.banked(entry),
+    }
+    self.detail.time, self.detail.real = Rig.time(entry)
+end
+
+-- Where each vehicle's drawing goes, coupled nose to tail
+function Sheet:arrange()
+    local at, from, to, x, behind = {}, 0, 0, 0, nil
+    for i, vehicle in ipairs(self.vehicles) do
+        local drawing = ART[R.kindOf(vehicle)]
+        if drawing then
+            local overlap = x > 0 and (behind == "semi" and drawing.fifthWheel or drawing.pin) or 0
+            at[i] = { x = x - overlap, art = drawing, kind = R.kindOf(vehicle), snap = R.Client.of(vehicle) }
+            behind = at[i].kind
+            from, to = math.min(from, at[i].x), math.max(to, at[i].x + drawing.w)
+            x = at[i].x + drawing.back
+        end
+    end
+    local area = self:box(DRAWING)
+    local size = math.min(area.w / math.max(1, to - from), DRAWING.biggest * self.scale)
+    self.places, self.size = at, size
+    self.drawX = area.x + (area.w - (to - from) * size) / 2 - from * size
+    self.drawY = area.y + (area.h - ART_HEIGHT * size) / 2 + (area.h / size - ART_HEIGHT) * size / 2
+end
+
+function Sheet:layer(name, place, colour)
+    local w = place.art.w * self.size
+    self:drawTextureScaled(art(name), self.drawX + place.x * self.size, self.drawY, w, ART_HEIGHT * self.size, 1,
+        colour[1], colour[2], colour[3])
+end
+
+local WHITE = { 1, 1, 1 }
+
+local function lineColour(leak, snap)
+    return leak and RED or snap.lowAir and AMBER or GREEN
+end
+
+local function worst(work, index, id)
+    for _, entry in ipairs(work) do
+        if entry.index == index and entry.id == id then return COLOURS[entry.state] end
+    end
+    return GREEN
+end
+
+function Sheet:drawVehicle(index)
+    local place = self.places[index]
+    local kind, snap = place.kind, place.snap
+    self:layer(kind, place, WHITE)
+    if not snap then return end
+    if place.art.leakFront then self:layer(kind .. "_front", place, lineColour(snap.leakFront, snap)) end
+    self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap))
+    if place.art.tanks then self:layer(kind .. "_tanks", place, worst(self.work, index, "airDrain")) end
+    local chosen = self:chosenEntry()
+    for _, entry in ipairs(self.work) do
+        if entry.index == index and entry.place == "wheel" and (entry.rank >= 1 or entry == chosen) then
+            return self:layer(kind .. "_brakes", place, COLOURS[entry.state])
+        end
+    end
+end
+
+function Sheet:spot(entry)
+    local place = self.places[entry.index]
+    local at = place and place.art[entry.place]
+    if not at then return nil end
+    return self.drawX + (place.x + at[1]) * self.size, self.drawY + at[2] * self.size
+end
+
+function Sheet:chooseCallouts()
+    local chosen, list = self:chosenEntry(), {}
+    for _, entry in ipairs(self.work) do
+        if #list < CALLOUT.most and (entry == chosen or entry.rank >= 1 and #list < CALLOUT.most - 1) then
+            local x, y = self:spot(entry)
+            if x then list[#list + 1] = { entry = entry, spotX = x, spotY = y } end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.spotX ~= b.spotX then return a.spotX < b.spotX end
+        return a.entry.order < b.entry.order
+    end)
+    return list
+end
+
+function Sheet:drawCallouts()
+    local s, area = self.scale, self:box(DRAWING)
+    local list = self:chooseCallouts()
+    local w, step = CALLOUT.w * s, (CALLOUT.w + CALLOUT.gap) * s
+    local free = area.x
+    for i, box in ipairs(list) do
+        local last = area.x + area.w - w - (#list - i) * step
+        box.x = math.max(free, math.min(last, box.spotX - w / 2))
+        box.y, box.w, box.h = self.top + CALLOUT.y * s, w, CALLOUT.h * s
+        free = box.x + step
+    end
+    for _, box in ipairs(list) do
+        local colour = COLOURS[box.entry.state]
+        self:drawLine(art("dot"), math.max(box.x + 20 * s, math.min(box.x + w - 20 * s, box.spotX)), box.y + box.h, box.spotX, box.spotY,
+            2, 0.9, colour[1], colour[2], colour[3])
+        self:drawTextureScaled(art("spot"), box.spotX - 11 * s, box.spotY - 11 * s, 22 * s, 22 * s, 1, colour[1], colour[2], colour[3])
+    end
+    for _, box in ipairs(list) do self:drawCallout(box) end
+    self.callouts = list
+end
+
+function Sheet:drawCallout(box)
+    local s, entry = self.scale, box.entry
+    local colour = COLOURS[entry.state]
+    self:rounded(box.x, box.y, box.w, box.h, 8 * s, PANEL, 0.95)
+    self:fill(box.x, box.y + 10 * s, math.max(2, 4 * s), box.h - 20 * s, colour, 1)
+    local gap = (box.h - 2 * tall(self.small)) / 3
+    local room = box.w - 32 * s
+    self:write(self:short(entry.name, self.small, room), box.x + 18 * s, box.y + gap, self.small, INK)
+    self:write(self:short(entry.note, self.small, room), box.x + 18 * s, box.y + 2 * gap + tall(self.small), self.small, colour)
+    if entry == self:chosenEntry() then self:outline(box.x, box.y, box.w, box.h, 8 * s, colour) end
+end
+
+function Sheet:drawWork()
+    local s, area = self.scale, self:box(LIST)
+    self:panel(area, 0.86)
+    self:write(text("Sorted"), area.x + 34 * s, area.y + 18 * s, self.small, AMBER)
+    local shown = LIST.rows * 2
+    self.scroll = math.max(0, math.min(self.scroll, math.ceil((#self.work - shown) / 2)))
+    if #self.work > shown then
+        self:write(text("More", tostring(#self.work - shown)), area.x + area.w - 34 * s, area.y + 18 * s, self.small, QUIET, "right")
+    end
+    self.rows = {}
+    for i = 1, shown do
+        local entry = self.work[i + self.scroll * 2]
+        if not entry then break end
+        local column, row = (i - 1) % 2, math.floor((i - 1) / 2)
+        local box = {
+            x = area.x + (22 + column * LIST.column) * s, y = area.y + (LIST.top + row * LIST.row) * s,
+            w = LIST.rowW * s, h = (LIST.row - 6) * s, entry = entry,
+        }
+        self.rows[i] = box
+        self:drawRow(box)
+    end
+end
+
+function Sheet:drawRow(box)
+    local s, entry = self.scale, box.entry
+    local colour = COLOURS[entry.state]
+    if entry == self:chosenEntry() then
+        self:rounded(box.x, box.y, box.w, box.h, 8 * s, AMBER, 0.16)
+        self:outline(box.x, box.y, box.w, box.h, 8 * s, AMBER)
+    elseif inside(box, self:getMouseX(), self:getMouseY()) then
+        self:rounded(box.x, box.y, box.w, box.h, 8 * s, INK, 0.07)
+    end
+    local icon = 60 * s
+    self:drawTextureScaledAspect(getTexture(entry.job.icon), box.x + 12 * s, box.y + (box.h - icon) / 2, icon, icon, 1, 1, 1, 1)
+    local x, right, thick = box.x + 90 * s, box.x + box.w - 18 * s, math.max(4, 8 * s)
+    local gap = math.max(0, (box.h - tall(self.body) - tall(self.small) - thick) / 4)
+    local word = text("State_" .. entry.state)
+    local y = box.y + gap
+    self:write(self:short(entry.name, self.body, right - x - wide(word, self.small) - 16 * s), x, y, self.body, INK)
+    self:write(word, right, y + (tall(self.body) - tall(self.small)) / 2, self.small, colour, "right")
+    y = y + tall(self.body) + gap
+    self:bar(x, y, right - x, thick, entry)
+    local said = #self.vehicles > 1 and entry.owner .. ": " .. entry.note or entry.note
+    self:write(self:short(said, self.small, right - x), x, y + thick + gap, self.small, QUIET)
+end
+
+function Sheet:heading(key, x, y)
+    self:write(text(key), x, y, self.small, AMBER)
+    return y + tall(self.small) + 6 * self.scale
+end
+
+function Sheet:paragraph(string, x, y, room, font, colour)
+    for _, line in ipairs(self:lines(string, font, room)) do
+        self:write(line, x, y, font, colour)
+        y = y + tall(font)
+    end
+    return y
+end
+
+function Sheet:drawNeed(need, x, y, w)
+    local s = self.scale
+    local h = math.max(46 * s, tall(self.body) + 8)
+    self:rounded(x, y, w, h, 6 * s, INK, 0.06)
+    self:fill(x, y, math.max(2, 4 * s), h, need.have and GREEN or RED, 1)
+    if need.icon then self:drawTextureScaledAspect(need.icon, x + 14 * s, y + 3 * s, h - 6 * s, h - 6 * s, need.have and 1 or 0.45, 1, 1, 1) end
+    local word = text(need.have and (need.usedUp and "UsedUp" or need.type and "YouHave" or "YouKnow") or need.type and "Missing" or "TooLow")
+    local from = x + (need.icon and 26 * s + h or 18 * s)
+    self:write(self:short(need.name, self.body, x + w - from - wide(word, self.small) - 30 * s), from, y + (h - tall(self.body)) / 2, self.body, INK)
+    self:write(word, x + w - 16 * s, y + (h - tall(self.small)) / 2, self.small, need.have and QUIET or RED, "right")
+    return y + h + 6 * s
+end
+
+function Sheet:drawPicture(entry, x, y, w)
+    local picture = PICTURES[entry.words]
+    local size = w / 642
+    self:drawTextureScaled(art("how_" .. picture[1]), x, y, w, DETAIL.picture * size, 1, 1, 1, 1)
+    for i = 2, #picture do
+        local word = picture[i]
+        self:write(text("Word_" .. word[1]), x + word[2] * size, y + word[3] * size - tall(self.small) / 2, self.small, word[4], word[5] and "centre")
+    end
+end
+
+function Sheet:drawButton(entry, x, y, w)
+    local s, h = self.scale, DETAIL.button * self.scale
+    self.button = { x = x, y = y, w = w, h = h }
+    local ready = entry.job.enabled
+    local hot = ready and inside(self.button, self:getMouseX(), self:getMouseY())
+    self:rounded(x, y, w, h, 8 * s, ready and AMBER or INK, ready and (hot and 1 or 0.9) or 0.1)
+    local word = self:short(ready and text("DoIt") or entry.job.why, self.body, w - 24 * s)
+    self:write(word, x + w / 2, y + (h - tall(self.body)) / 2, self.body, ready and BUTTON_TEXT or QUIET, "centre")
+end
+
+function Sheet:drawDetail()
+    local s, area, entry = self.scale, self:box(DETAIL), self:chosenEntry()
+    self:panel(area, 0.92)
+    local x, w, y = area.x + DETAIL.pad * s, area.w - 2 * DETAIL.pad * s, area.y + 28 * s
+    local colour, detail = COLOURS[entry.state], self.detail
+    local word = text("State_" .. entry.state)
+    local pill = wide(word, self.small) + 36 * s
+    local pillH = tall(self.small) + 14 * s
+    self:rounded(x + w - pill, y, pill, pillH, pillH / 2, colour, 1)
+    self:write(word, x + w - pill / 2, y + 7 * s, self.small, BUTTON_TEXT, "centre")
+    self:write(self:short(entry.name, self.title, w - pill - 16 * s), x, y, self.title, INK)
+    y = y + tall(self.title) + 4 * s
+    self:write(self:short(entry.owner, self.body, w), x, y, self.body, QUIET)
+    y = y + tall(self.body) + 16 * s
+    self:bar(x, y, w, 12 * s, entry)
+    y = y + 20 * s
+    self:write(self:short(entry.note, self.small, w), x, y, self.small, INK)
+    y = self:heading("Effect", x, y + tall(self.small) + 22 * s)
+    y = self:paragraph(detail.effect, x, y, w, self.body, INK)
+    y = self:heading("YouNeed", x, y + 22 * s)
+    if #detail.needs == 0 then y = self:paragraph(text("ByHand"), x, y, w, self.body, INK) end
+    for _, need in ipairs(detail.needs) do y = self:drawNeed(need, x, y, w) end
+    y = self:heading("HowLong", x, y + 18 * s)
+    y = self:paragraph(detail.time, x, y, w, self.body, INK)
+    y = self:paragraph(detail.banked and detail.real .. " " .. detail.banked or detail.real, x, y, w, self.small, QUIET)
+    y = self:heading("HowTo", x, y + 22 * s)
+    for i, step in ipairs(detail.steps) do y = self:drawStep(i, step, x, y, w) end
+    local bottom = area.y + area.h - (DETAIL.button + 34) * s
+    local high = DETAIL.picture * w / 642
+    if y + high + 12 * s <= bottom then self:drawPicture(entry, x, bottom - high - 20 * s, w) end
+    self:drawButton(entry, x, bottom, w)
+end
+
+function Sheet:drawStep(number, step, x, y, w)
+    local s, size = self.scale, math.max(24 * self.scale, tall(self.small) + 4)
+    self:rounded(x, y, size, size, size / 2, INK, 0.12)
+    self:write(tostring(number), x + size / 2, y + (size - tall(self.small)) / 2, self.small, INK, "centre")
+    local ends = self:paragraph(step, x + size + 14 * s, y + (size - tall(self.body)) / 2, w - size - 14 * s, self.body, INK)
+    return math.max(y + size, ends) + 8 * s
+end
+
+function Sheet:drawClose()
+    local s = self.scale
+    local size = 44 * s
+    self.cross = { x = self.left + (WIDTH - 62) * s, y = self.top + 14 * s, w = size, h = size }
+    local hot = inside(self.cross, self:getMouseX(), self:getMouseY())
+    self:drawTextureScaled(art("close"), self.cross.x, self.cross.y, size, size, hot and 1 or 0.65, 1, 1, 1)
+end
+
+function Sheet:prerender()
+    self:layout()
+    self:refresh()
+    self:fill(0, 0, self.width, self.height, { 0.02, 0.025, 0.03 }, 0.84)
+end
+
+function Sheet:render()
+    if not self.work then return end
+    local s = self.scale
+    local x = self.left + 110 * s
+    self:write(self:short(self.name, self.title, 1560 * s), x, self.top + 62 * s, self.title, INK)
+    self:write(self.facts, x, self.top + 62 * s + tall(self.title) + 4 * s, self.body, QUIET)
+    self:arrange()
+    for i = #self.vehicles, 1, -1 do
+        if self.places[i] then self:drawVehicle(i) end
+    end
+    self:drawClose()
+    if #self.work == 0 then return end
+    self:drawCallouts()
+    self:drawWork()
+    self:drawDetail()
+end
+
+function Sheet:update()
+    ISUIElement.update(self)
+    if self.player:isDead() or self.player:getVehicle() or not Rig.near({ self.vehicle }, self.player, TOO_FAR) then self:close() end
+end
+
+function Sheet:onMouseDown(x, y)
+    if inside(self.cross, x, y) then
+        self:close()
+        return true
+    end
+    for _, list in ipairs({ self.callouts or {}, self.rows or {} }) do
+        for _, box in ipairs(list) do
+            if inside(box, x, y) then
+                self.chosen, self.readAt = box.entry.key, nil
+                return true
+            end
+        end
+    end
+    local entry = self.work and self:chosenEntry()
+    if entry and entry.job.enabled and inside(self.button, x, y) then
+        self:close()
+        R.Menu.start(self.player, entry.vehicle, entry.id)
+    end
+    return true
+end
+
+function Sheet:onMouseUp() return true end
+function Sheet:onRightMouseDown() return true end
+function Sheet:onRightMouseUp()
+    self:close()
+    return true
+end
+
+function Sheet:onMouseWheel(turn)
+    self.scroll = self.scroll + (turn > 0 and 1 or -1)
+    return true
+end
+
+function Sheet:isKeyConsumed(key)
+    return key == Keyboard.KEY_ESCAPE
+end
+
+function Sheet:onKeyRelease(key)
+    if key == Keyboard.KEY_ESCAPE then self:close() end
+end
+
+function Sheet:close()
+    self:setVisible(false)
+    self:removeFromUIManager()
+    if Sheet.open == self then Sheet.open = nil end
+end
+
+function Sheet:new(player, vehicle)
+    local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
+    o.player, o.vehicle, o.scroll = player, vehicle, 0
+    o.forceCursorVisible = true
+    return o
+end
+
+function Sheet.show(player, vehicle)
+    if Sheet.open then Sheet.open:close() end
+    local sheet = Sheet:new(player, vehicle)
+    sheet:initialise()
+    sheet:instantiate()
+    sheet:setWantKeyEvents(true)
+    sheet:addToUIManager()
+    sheet:setAlwaysOnTop(true)
+    Sheet.open = sheet
+    return sheet
+end
