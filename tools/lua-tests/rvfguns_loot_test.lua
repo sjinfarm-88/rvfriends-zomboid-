@@ -110,6 +110,12 @@ LootSwap.swapAll()
 check("a gun of a new calibre brings boxes of its own rounds", weightOf(desk, "RVFGuns.TEST") == 5 and weightOf(desk, "RVFGuns.Box_410") == 2)
 LootTables.guns.TEST = nil
 
+local army = { "AssaultRifle", 10, "Pistol", 5 }
+ProceduralDistributions.list = { ArmyStorageGuns = { items = army } }
+LootSwap.swapAll()
+LootSwap.swapAll()
+check("army stores hold launchers on top of their rifles", near(weightOf(army, "RVFGuns.M79"), 0.4) and near(kindWeight(army, "rifle"), 10))
+
 missing["RVFGuns.M10"] = true
 local items = { "Pistol", 1 }
 ProceduralDistributions.list = { BedroomSidetable = { items = items } }

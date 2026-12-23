@@ -8,6 +8,7 @@ Catalog.kinds = {
     smg = { life = 15000, jamBase = 1 / 1500, cleanMinutes = 25 },
     machinegun = { life = 25000, jamBase = 1 / 3000, cleanMinutes = 40 },
     shotgun = { life = 30000, jamBase = 0, cleanMinutes = 20 },
+    launcher = { life = 10000, jamBase = 0, cleanMinutes = 20 },
     blackpowder = { life = 5000, jamBase = 0, cleanMinutes = 40 },
 }
 
@@ -75,6 +76,7 @@ Catalog.guns = {
     ["RVFGuns.MP5SD"] = { name = "H&K MP5SD", kind = "smg", holdsOpen = false },
     ["RVFGuns.MP5K"] = { name = "H&K MP5K", kind = "smg", holdsOpen = false },
     ["RVFGuns.M1897"] = { name = "Winchester 1897", kind = "shotgun", action = "pump" },
+    ["RVFGuns.M79"] = { name = "M79", kind = "launcher", action = "break", throws = "RVFGuns.Shell_40mm_HE" },
 }
 
 local function withKindDefaults(gun)

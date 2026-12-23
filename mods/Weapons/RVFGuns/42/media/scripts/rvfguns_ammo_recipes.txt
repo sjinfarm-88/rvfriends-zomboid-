@@ -35,7 +35,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm;RVFGuns.Carton_3006] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm;RVFGuns.Carton_3006;RVFGuns.Carton_40mm_HE] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -53,6 +53,7 @@ module Base
             RVFGuns.Box_20ga = RVFGuns.Carton_20ga,
             RVFGuns.Box_10mm = RVFGuns.Carton_10mm,
             RVFGuns.Box_3006 = RVFGuns.Carton_3006,
+            RVFGuns.Box_40mm_HE = RVFGuns.Carton_40mm_HE,
         }
     }
 
@@ -167,4 +168,47 @@ module Base
             RVFGuns.Box_20ga = RVFGuns.Round_20ga,
         }
     }
+
+    craftRecipe RVFGuns_OpenBox6
+    {
+        timedAction = OpenAmmoBox,
+        time = 15,
+        category = Packing,
+        recipeGroup = OpenBox,
+        Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
+        inputs
+        {
+            item 1 [RVFGuns.Box_40mm_HE] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 6 mapper:ammoTypes,
+        }
+        itemMapper ammoTypes
+        {
+            RVFGuns.Round_40mm_HE = RVFGuns.Box_40mm_HE,
+        }
+    }
+
+
+    craftRecipe RVFGuns_PackBox6
+    {
+        timedAction = PlaceAmmoInBox,
+        time = 15,
+        category = Packing,
+        Tags = InHandCraft,
+        inputs
+        {
+            item 6 [RVFGuns.Round_40mm_HE] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+        }
+        outputs
+        {
+            item 1 mapper:ammoTypes,
+        }
+        itemMapper ammoTypes
+        {
+            RVFGuns.Box_40mm_HE = RVFGuns.Round_40mm_HE,
+        }
+    }
+
 }

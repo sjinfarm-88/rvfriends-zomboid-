@@ -411,4 +411,65 @@ module RVFGuns
         Tags = base:hasmetal;base:ignorezombiedensity,
         DoubleClickRecipe = RVFGuns_OpenCarton12,
     }
+
+    item Round_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.23,
+        Icon = ShotgunAmmo,
+        MetalValue = 1.0,
+        WorldStaticModel = ShotGunShells,
+        Tags = base:ammo,
+    }
+
+    item Box_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 1.41,
+        Icon = ShotgunAmmoBox,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        StaticModel = BoxOfShotGunShells,
+        WorldStaticModel = BoxOfShotGunShells,
+        DoubleClickRecipe = RVFGuns_OpenBox6,
+    }
+
+    item Carton_40mm_HE
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 17.1,
+        Icon = Parcel_Medium_Ammo,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfShellsPlaceAll,
+        PlaceOneSound = BoxOfShellsPlaceOne,
+        WorldStaticModel = Parcel_Ammo_Medium,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+    }
+
+    item Shell_40mm_HE
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 0.18,
+        Icon = ShotgunAmmoBox,
+        ConditionMax = 1,
+        ExplosionPower = 70,
+        ExplosionRange = 4,
+        ExplosionSound = PipeBombExplode,
+        FireStartingChance = 0,
+        FireStartingEnergy = 0,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MinDamage = 0.0,
+        SwingAnim = Throw,
+        WeaponSprite = ShotGunShells,
+        WorldStaticModel = ShotGunShells,
+        Hidden = true,
+    }
 }

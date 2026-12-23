@@ -119,5 +119,10 @@
     "RVFGuns.M1897": "Winchester 1897 Trench Gun",
     "Base.HuntingRifle": "Remington 788",
     "Base.TrapperCarbine": "Marlin Camp Carbine",
-    "RVFGuns.Mag_M788_3": "Remington 788 Magazine"
+    "RVFGuns.Mag_M788_3": "Remington 788 Magazine",
+    "RVFGuns.Round_40mm_HE": "40 mm HE Round",
+    "RVFGuns.Box_40mm_HE": "Box of 40 mm HE Rounds",
+    "RVFGuns.Carton_40mm_HE": "Carton of 40 mm HE Rounds",
+    "RVFGuns.M79": "M79 Grenade Launcher",
+    "RVFGuns.Shell_40mm_HE": "40 mm HE Grenade"
 }

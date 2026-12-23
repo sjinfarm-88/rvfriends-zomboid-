@@ -146,6 +146,18 @@ function LootSwap.swapZombieWeapons(definition, place, guns)
     definition.rvfGunsSwapped = true
 end
 
+function LootSwap.addExtras(items, extras, guns)
+    local _, totals = takeOut(items, groups(guns))
+    local present = {}
+    for i = 1, #items, 2 do present[items[i]] = true end
+    for item, part in pairs(extras) do
+        if not present[item] then
+            table.insert(items, item)
+            table.insert(items, (totals.rifle or 0) * part)
+        end
+    end
+end
+
 local function swapContainer(container, place, guns)
     if not container then return end
     if container.items then LootSwap.swapList(container.items, place, guns) end
@@ -155,6 +167,10 @@ end
 function LootSwap.swapAll()
     local guns = installedGuns()
     for name, place in pairs(Places.ofList) do swapContainer(ProceduralDistributions.list[name], place, guns) end
+    for name, extras in pairs(LootTables.extras) do
+        local list = ProceduralDistributions.list[name]
+        if list then LootSwap.addExtras(list.items, extras, guns) end
+    end
     for name, place in pairs(LootTables.vehiclePlaces) do swapContainer(VehicleDistributions[name], place, guns) end
     for name, place in pairs(LootTables.zombiePlaces) do
         local definition = AttachedWeaponDefinitions[name]

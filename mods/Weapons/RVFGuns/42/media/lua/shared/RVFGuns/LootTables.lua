@@ -65,6 +65,11 @@ LootTables.guns = {
     M1897 = { item = "RVFGuns.M1897", kind = "shotgun", ammo = "Base.ShotgunShells" },
 }
 
+-- Added on top, as a part of what the list's rifles weigh.
+LootTables.extras = {
+    ArmyStorageGuns = { ["RVFGuns.M79"] = 0.04, ["RVFGuns.Box_40mm_HE"] = 0.04 },
+}
+
 LootTables.shares = {
     home = {
         handgun = {
