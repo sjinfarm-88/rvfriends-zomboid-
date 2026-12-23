@@ -1,0 +1,182 @@
+-- Visible limbs: which pieces a record asks for, what clothes hide, and what the server puts on and takes off.
+local GAME = dofile("tools/lua-tests/game.lua")
+local same, check = GAME.same, GAME.check
+local MOD = "mods/Body/RVFLimbs/42/media/"
+
+local function read(path)
+    local file = assert(io.open(path))
+    local text = file:read("*a")
+    file:close()
+    return text
+end
+
+local script = read(MOD .. "scripts/rvflimbs_items.txt")
+local itemsMade = {}
+for name, body in script:gmatch("item ([%w_]+)%s*(%b{})") do
+    itemsMade["RVFLimbs." .. name] = { location = body:match("BodyLocation = rvflimbs:([%w_]+)"), clothing = body:match("ClothingItem = ([%w_]+)") }
+end
+function getScriptManager() return { FindItem = function(_, name) return itemsMade[name] end } end
+function instanceof(o, class) return o.class == class or class == "Clothing" and o.covers ~= nil end
+
+ItemBodyLocation = { LONG_SKIRT = "longskirt" }
+local partIndex = {}
+for i, name in ipairs({ "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }) do
+    partIndex[name] = { index = function() return i end }
+end
+BloodBodyPartType = partIndex
+
+local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end, getItemByIndex = function(_, i) return t[i + 1] end } end
+
+local function garment(name, model, covers, location)
+    local parts = {}
+    for i, part in ipairs(covers) do parts[i] = partIndex[part] end
+    return { covers = covers, getFullType = function() return name end, getBodyLocation = function() return location or "x" end,
+        getClothingItem = function() return { getModel = function() return model end } end, getCoveredParts = function() return list(parts) end }
+end
+
+local ARMS = { "UpperArm_L", "ForeArm_L", "UpperArm_R", "ForeArm_R", "Torso_Upper" }
+local LEGS = { "UpperLeg_L", "LowerLeg_L", "UpperLeg_R", "LowerLeg_R" }
+local tee = garment("Base.Tshirt", "", { "UpperArm_L", "UpperArm_R", "Torso_Upper" })
+local longSleeves = garment("Base.Shirt", "", ARMS)
+local jacket = garment("Base.Jacket_Padded", "skinned/jacket", ARMS)
+local gloves = garment("Base.Gloves_Leather", "skinned/gloves", { "Hand_L", "Hand_R" })
+local jeans = garment("Base.Trousers_Denim", "", LEGS)
+local army = garment("Base.Trousers_Army", "skinned/trousers", LEGS)
+local shorts = garment("Base.Shorts", "skinned/shorts", { "UpperLeg_L", "UpperLeg_R" })
+local skirt = garment("Base.Skirt_Long", "skinned/skirt", LEGS, "longskirt")
+local boots = garment("Base.Shoes_ArmyBoots", "skinned/boots", { "Foot_L", "Foot_R" })
+
+local slotHandlers, registered, implants = {}, {}, {}
+local records = {}
+RVFBody = {
+    registerSlot = function(id, def) registered[id] = def end,
+    registerImplant = function(item, def) implants[item] = def end,
+    onSlotChange = function(f) table.insert(slotHandlers, f) end,
+    Server = { record = function(player) return records[player] end },
+}
+local real = require
+function require(name)
+    if name:find("^RVFLimbs/") then return dofile(MOD .. "lua/shared/" .. name .. ".lua") end
+end
+
+GAME.server = true
+local sent = {}
+function sendAddItemToContainer(_, item) table.insert(sent, "+" .. item.type) end
+function sendRemoveItemFromContainer(_, item) table.insert(sent, "-" .. item.type) end
+function sendClothing() end
+local bag = {}
+local inventory = {}
+function inventory:AddItem(item) item.container = self; table.insert(bag, item) end
+function inventory:Remove(item)
+    for i, held in ipairs(bag) do
+        if held == item then table.remove(bag, i) return end
+    end
+end
+function inventory:getAllEvalRecurse(f)
+    local out = {}
+    for _, item in ipairs(bag) do if f(item) then out[#out + 1] = item end end
+    return list(out)
+end
+function instanceItem(type)
+    if not itemsMade[type] then return nil end
+    return { type = type, getFullType = function() return type end, getBodyLocation = function() return itemsMade[type].location end,
+        getContainer = function(self) return self.container end }
+end
+local clothes, worn, dead = {}, {}, false
+local me = { getInventory = function() return inventory end, isDead = function() return dead end }
+function me:getWornItems()
+    local all = {}
+    for _, item in ipairs(clothes) do all[#all + 1] = item end
+    for _, item in pairs(worn) do all[#all + 1] = item end
+    return list(all)
+end
+function me:setWornItem(location, item) worn[location] = item end
+function me:removeWornItem(item) worn[item:getBodyLocation()] = nil end
+function me:isEquippedClothing(item) return worn[item:getBodyLocation()] == item end
+GAME.players[1] = me
+
+dofile(MOD .. "lua/server/RVFLimbs_Server.lua")
+require = real
+local L = RVFLimbs
+
+local function wanted(record, ...)
+    local out = {}
+    for location, item in pairs(L.wanted(record, L.coveredPieces(list({ ... })))) do out[#out + 1] = location .. "=" .. item:gsub("^RVFLimbs%.Worn_", "") end
+    table.sort(out)
+    return table.concat(out, " ")
+end
+local function fitted(slot, item) return { slots = { [slot] = { item = "RVFLimbs." .. item } }, gone = { [slot] = true } } end
+
+local arm, leg = fitted("arm_l", "ShellArm_L"), fitted("leg_r", "ShellLeg_R")
+local BOTH, FEET = "arm_l=ShellArm_L hand_l=ShellHand_L", "foot_r=ShellFoot_R leg_r=ShellLeg_R"
+same(wanted({}), "", "a whole body wears nothing of ours")
+same(wanted(arm), BOTH, "a fitted arm is two pieces")
+same(wanted(arm, tee), BOTH, "T-shirt: all of the arm shows")
+same(wanted(arm, longSleeves), BOTH, "painted sleeves hide nothing")
+same(wanted(arm, jacket), "hand_l=ShellHand_L", "a jacket hides the arm, not the hand")
+same(wanted(arm, gloves), "arm_l=ShellArm_L", "leather gloves hide the hand")
+same(wanted(arm, jacket, gloves), "", "jacket and gloves hide it all")
+same(wanted(leg, jeans), FEET, "painted jeans hide nothing")
+same(wanted(leg, army), "foot_r=ShellFoot_R", "military trousers hide the leg")
+same(wanted(leg, shorts), FEET, "shorts leave the leg on show")
+same(wanted(leg, skirt), FEET, "a long skirt leaves the leg on show")
+same(wanted(leg, army, boots), "", "trousers and boots hide the whole leg")
+same(wanted({ gone = { arm_l = true } }, jacket), "arm_l=StumpArm_L half=Half_LA", "a stump stays under a jacket, or the own hand would show")
+same(wanted(fitted("arm_r", "HookArm_R")), "arm_r=HookArm_R half=Half_RA hand_r=HookHand_R", "a limb from below the elbow brings its skin masks")
+same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l = true, arm_l = true, arm_r = true, leg_r = true } }),
+    "arm_l=StumpArm_L arm_r=StumpArm_R foot_l=PegFoot_L half=Half_LA_RA_LL_RL leg_l=PegLeg_L leg_r=StumpLeg_R", "four half limbs share one mask folder")
+same(wanted(fitted("arm_l", "ShellArm_R")), "arm_l=StumpArm_L half=Half_LA", "a right arm in the left slot isn't drawn")
+
+local function onMe()
+    local out = {}
+    for _, item in pairs(worn) do out[#out + 1] = (item.type:gsub("^RVFLimbs%.Worn_", "")) end
+    table.sort(out)
+    return table.concat(out, " ")
+end
+local function slotChanged() for _, f in ipairs(slotHandlers) do f("me", "arm_l", records[me]) end; GAME.fire("OnTick") end
+
+GAME.fire("EveryOneMinute"); GAME.fire("OnTick")
+same(onMe(), "", "no record yet: nothing happens")
+records[me] = arm
+slotChanged()
+same(onMe(), "ShellArm_L ShellHand_L", "the server puts both pieces on")
+same(#bag, 2, "and keeps them in the inventory")
+sent = {}
+GAME.fire("EveryOneMinute"); GAME.fire("OnTick")
+same(#sent, 0, "nothing is sent while nothing changes")
+clothes = { jacket }
+GAME.fire("OnClientCommand", "RVFLimbs", "clothes", me, {}); GAME.fire("OnTick")
+same(onMe(), "ShellHand_L", "jacket on: the arm piece comes off")
+same(#bag, 1, "and leaves the inventory")
+clothes = {}
+worn.hand_l = nil
+slotChanged()
+same(onMe(), "ShellArm_L ShellHand_L", "a piece knocked off by a crossing change is put back")
+same(#bag, 2, "without leaving a loose copy")
+inventory:AddItem(instanceItem("RVFLimbs.Worn_ShellFoot_R"))
+slotChanged()
+same(#bag, 2, "a stranger's piece from a corpse is swept away")
+records[me] = { slots = {}, gone = { arm_l = true } }
+slotChanged()
+same(onMe(), itemsMade["RVFLimbs.Worn_StumpArm_L"] and "Half_LA StumpArm_L" or "Half_LA", "taken out again: a stump")
+dead = true
+records[me] = {}
+slotChanged()
+check(onMe() ~= "", "a dead player keeps what it wore")
+dead = false
+slotChanged()
+same(onMe(), "", "a new life starts whole")
+
+for _, slot in ipairs(L.SLOTS) do check(registered[slot.id] and registered[slot.id].limb.side == slot.side, slot.id .. " is a slot of RVF Body") end
+same(implants["RVFLimbs.ShellArm_L"].tier, "medical", "the shell arm is medical")
+for name, item in pairs(itemsMade) do
+    if item.location then
+        check(read(MOD .. "clothing/clothingItems/" .. item.clothing .. ".xml"):find("<m_GUID>") and read(MOD .. "fileGuidTable.xml"):find(item.clothing .. ".xml", 1, true), name .. " has its clothing file and a GUID entry")
+    else
+        check(implants[name], name .. " can be fitted")
+    end
+end
+local places = {}
+for id in read(MOD .. "registries.lua"):gmatch('"rvflimbs:([%w_]+)"') do places[#places + 1] = id end
+same(table.concat(places, " "), table.concat(L.LOCATIONS, " "), "every body location is registered, half first")
+GAME.finish()

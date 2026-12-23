@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>0db65b06-0464-55b1-86e4-fc366d8817b6</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>4</m_Masks>
+	<m_Masks>8</m_Masks>
+	<m_Masks>10</m_Masks>
+	<m_MasksFolder>none</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/RVFLimbs/Masks/Half_LA_LL_RL</m_UnderlayMasksFolder>
+	<m_BaseTextures>clothes\rvflimbs\empty</m_BaseTextures>
+</clothingItem>

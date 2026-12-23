@@ -38,7 +38,7 @@
     },
     {
       "id": "bionics", "title": "RVF Bionics", "tags": ["Build 42", "Realistic", "Items", "Multiplayer"],
-      "mods": ["RVFBody", "RVFCarry"], "outside": {},
+      "mods": ["RVFBody", "RVFLimbs", "RVFCarry"], "outside": {},
       "lead": "Surgery, implants and grafts, down to a blood bag and the rejection pills.",
       "features": ["29 implants and grafts in 13 places, each with its own power, wear and side effects", "A higher ceiling on what you can lift, with a price in speed and back strain"],
       "todo": ["wait until the elves are out of RVFBody"]

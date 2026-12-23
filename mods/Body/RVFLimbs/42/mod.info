@@ -1,0 +1,8 @@
+name=RVF Limbs
+id=RVFLimbs
+description=Bionic arms and legs you can see. Lose a limb, have a replacement fitted by RVF Body's surgery, and it shows on your character, on other players' screens too. Made for multiplayer.
+author=RVF (built by Claude)
+modversion=0.1.0
+versionMin=42.23
+require=\RVFBody
+loadModAfter=RVFBody,RVFBodyModel,RVFCreator
