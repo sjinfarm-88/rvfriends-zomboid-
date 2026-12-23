@@ -5,15 +5,17 @@ local C = RVFCreator
 local Live = {}
 C.Live = Live
 
-local LIVE_MAX = 30
+local LIVE_MAX = 40
+local LIVE_MIN_HEIGHT = 8
 local LIVE_PER_FRAME = 3
 -- Zoom 25 is a point; y is minus the height, on a 1.0 tall person, that sits in the middle
+local ZOOM_POINT, UNITS_PER_BODY = 25, 45.25
 local LIVE_CAMERA = {
     hair = { zoom = 18.9, y = -0.895 },
     beard = { zoom = 20.6, y = -0.875 },
     people = { zoom = 19.6, y = -0.89 },
     try = { zoom = 21.4, y = -0.887 },
-    outfit = { zoom = 0.5, y = -0.03 },
+    outfit = { zoom = 0.5, y = -0.5 },
 }
 
 function Live.addTo(window)
@@ -24,9 +26,18 @@ end
 
 function Live:liveTile(live, x, y, w, h)
     local lx, ly, lw, lh = self:listArea()
-    if y < ly or y + h > ly + lh or x < lx or x + w > lx + lw then return false end
-    table.insert(self.liveSeen, { live = live, x = x, y = y, w = w, h = h })
+    if x < lx or x + w > lx + lw then return false end
+    local top, bottom = math.max(y, ly), math.min(y + h, ly + lh)
+    if bottom - top < LIVE_MIN_HEIGHT then return false end
+    table.insert(self.liveSeen, { live = live, x = x, y = y, w = w, h = h, top = top, bottom = bottom })
     return true
+end
+
+-- The game doesn't clip a 3D view to the list, so a half scrolled tile gets a lower view of just the part that shows
+function Live.liveFrame(camera, e)
+    local shown, reach = e.bottom - e.top, ZOOM_POINT - camera.zoom
+    local below = (e.top + e.bottom) / 2 - (e.y + e.h / 2)
+    return ZOOM_POINT - reach * shown / e.h, camera.y + below * 2 * reach / e.h / UNITS_PER_BODY
 end
 
 function Live:newLiveModel()
@@ -46,9 +57,6 @@ function Live:newLiveModel()
 end
 
 function Live:dressLive(m, live)
-    local camera = LIVE_CAMERA[live.kind] or LIVE_CAMERA.try
-    m:setZoom(camera.zoom)
-    m:setYOffset(camera.y)
     local ok, putBack = pcall(function() return live.kind ~= "outfit" and self.bareHead and self:bareHead() or nil end)
     self:dressLiveAs(m, live)
     if ok and putBack then putBack() end
@@ -129,10 +137,13 @@ function Live:placeLive()
             budget = budget - 1
         end
         if m and m.liveKey == e.key then
+            local zoom, yOffset = Live.liveFrame(LIVE_CAMERA[e.live.kind] or LIVE_CAMERA.try, e)
+            m:setZoom(zoom)
+            m:setYOffset(yOffset)
             m:setX(e.x)
-            m:setY(e.y)
+            m:setY(e.top)
             m:setWidth(e.w)
-            m:setHeight(e.h)
+            m:setHeight(e.bottom - e.top)
             m:setVisible(true)
         end
     end

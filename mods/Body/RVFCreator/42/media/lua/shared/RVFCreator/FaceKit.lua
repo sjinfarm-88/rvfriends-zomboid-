@@ -124,11 +124,32 @@ function FK.toneOf(humanVisual)
     return math.max(0, math.min(FK.TONES - 1, i))
 end
 
-function FK.pieces(look, female, tone)
+-- Our own bodies have their own skin colours, so every face comes in both. In the game an unseen piece names the body.
+function FK.hasOwnSkin(body)
+    if not body then return false end
+    return getScriptManager():getModelScript("RVFBodyModel_" .. body) ~= nil
+end
+
+function FK.wearsOwnSkin(humanVisual)
+    local visuals = humanVisual:getBodyVisuals()
+    for i = 0, visuals:size() - 1 do
+        local visual = visuals:get(i)
+        if visual:getItemType() == "RVFBodyModel.Body" then
+            return FK.hasOwnSkin(tostring(visual:getAlternateModelName()):match("^([%w_]+)"))
+        end
+    end
+    return false
+end
+
+function FK.baseTexture(face, tone, ownSkin)
+    return (face - 1) * FK.TONES + tone + (ownSkin and #FK.FACES.M * FK.TONES or 0)
+end
+
+function FK.pieces(look, female, tone, ownSkin)
     local out = {}
     if not look then return out end
     if look.face > 0 then
-        table.insert(out, { type = FK.fullType("base", female), texture = (look.face - 1) * FK.TONES + tone })
+        table.insert(out, { type = FK.fullType("base", female), texture = FK.baseTexture(look.face, tone, ownSkin) })
         if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
         if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
         if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
@@ -163,10 +184,10 @@ function FK.wornKitItems(wornItems)
     return out
 end
 
-function FK.dressDesc(desc, look)
+function FK.dressDesc(desc, look, ownSkin)
     local worn = desc:getWornItems()
     for _, item in ipairs(FK.wornKitItems(worn)) do worn:remove(item) end
-    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.toneOf(desc:getHumanVisual()))) do
+    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.toneOf(desc:getHumanVisual()), ownSkin)) do
         local item = FK.makeItem(piece)
         if item then desc:setWornItem(item:getBodyLocation(), item) end
     end

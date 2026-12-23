@@ -233,7 +233,7 @@ function MirrorWindow:dress()
         local item = w:getItem()
         if item and not skip[item:getFullType()] and not FK.isKitItem(item:getFullType()) then desc:setWornItem(w:getLocation(), item) end
     end
-    for _, piece in ipairs(FK.pieces(Fc.decode(look.kit), self.player:isFemale(), FK.toneOf(self.player:getHumanVisual()))) do
+    for _, piece in ipairs(FK.pieces(Fc.decode(look.kit), self.player:isFemale(), FK.toneOf(hv), FK.wearsOwnSkin(self.player:getHumanVisual()))) do
         local item = FK.makeItem(piece)
         if item then desc:setWornItem(item:getBodyLocation(), item) end
     end

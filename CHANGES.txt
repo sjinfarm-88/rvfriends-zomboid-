@@ -10,6 +10,7 @@
   - The pockets page starts with small useful things instead of an empty list
   - Every outfit tile shows your own character in that outfit, head to toe, and a click gives you exactly the version on the tile
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
+  - Painted faces have the same skin colour as the neck and ears of our own bodies
 
 2026.12.23.30  RVF UI 1.12.0: a new layout for the inventory, a tidy screen in one click, and a Food page
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

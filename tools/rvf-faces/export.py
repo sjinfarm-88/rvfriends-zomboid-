@@ -10,8 +10,9 @@ for sex in ('M', 'F'):
     d = os.path.join(out, sex); os.makedirs(d, exist_ok=True)
     for f, (name, p) in enumerate(faces.FACES[sex], 1):
         for tone in range(1, 6):
-            base, _ = gen.build(p, sex, tone)
-            clean(base).save(os.path.join(d, 'Face%d_%d.png' % (f, tone)))
+            for own in (False, True):
+                base, _ = gen.build(p, sex, tone, own)
+                clean(base).save(os.path.join(d, 'Face%d_%d%s.png' % (f, tone, 'own' if own else '')))
         for side, tag in ((-1, 'L'), (1, 'R')):
             clean(gen.iris_layer(p, side)).save(os.path.join(d, 'Eye%d_%s.png' % (f, tag)))
     ref = faces.BASE_M if sex == 'M' else faces.BASE_F

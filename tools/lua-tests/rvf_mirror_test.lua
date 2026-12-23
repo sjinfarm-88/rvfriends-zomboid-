@@ -97,6 +97,7 @@ local function newDesc()
     function hv:getHairColor() return self.colour end
     function hv:setForceModel(m) self.force = m end
     function hv:getSkinTextureIndex() return 2 end
+    function hv:getBodyVisuals() return { size = function() return 0 end } end
     function d:getHumanVisual() return hv end
     function d:getWornItems()
         return { clear = function() d.worn = {} end, size = function() return #d.worn end, get = function(_, i) return d.worn[i + 1] end,

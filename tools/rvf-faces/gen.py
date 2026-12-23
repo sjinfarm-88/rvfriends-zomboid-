@@ -8,6 +8,9 @@ S = 2
 SS = 4
 CX = 127.5       # face centre line in game texels
 
+# The skin of our own bodies (RVFBodyModel) round the face, tones 1 to 5; it is less yellow than the game's
+OWN_SKIN = [(247, 197, 167), (241, 182, 145), (203, 144, 107), (149, 99, 73), (107, 71, 55)]
+
 def game_skin(sex, tone):
     return np.asarray(Image.open(REF + '%sBody0%d.png' % ('Male' if sex == 'M' else 'Female', tone)).convert('RGB')).astype(float) / 255
 
@@ -19,6 +22,11 @@ def clean_skin(sex, tone):
         out[:, :, c] = gaussian_filter(ch, 1.6)
     up = np.asarray(Image.fromarray((out * 255).astype(np.uint8)).resize((256 * S, 256 * S), Image.BICUBIC)).astype(float) / 255
     return up
+
+def own_skin(sex, tone):
+    skin = clean_skin(sex, tone)
+    face = mask_of(ellipse(CX, 39.5, 17.5, 13.5)) > 0.5
+    return skin * (np.array(OWN_SKIN[tone - 1]) / 255 / np.median(skin[face], axis=0))
 
 def canvas():
     return Image.new('L', (256 * S * SS, 256 * S * SS), 0)
@@ -64,8 +72,8 @@ def eye_shape(p, side):
         pts.append((x, bot - tilt * x / w))
     return [(cx + (x * side * -1 if side < 0 else x), cy + y) for x, y in pts], (cx, cy)
 
-def build(p, sex, tone):
-    skin = clean_skin(sex, tone)
+def build(p, sex, tone, own=False):
+    skin = own_skin(sex, tone) if own else clean_skin(sex, tone)
     H = 256 * S
     col = skin.copy()
     def shade(mask, rgb, amount):

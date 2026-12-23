@@ -47,4 +47,44 @@
 	<m_BaseTextures>RVFFaces/M/Face8_3</m_BaseTextures>
 	<m_BaseTextures>RVFFaces/M/Face8_4</m_BaseTextures>
 	<m_BaseTextures>RVFFaces/M/Face8_5</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_1own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_2own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_3own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_4own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_5own</m_BaseTextures>
 </clothingItem>

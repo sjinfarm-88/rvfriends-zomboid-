@@ -463,8 +463,11 @@ end
 
 -- Mods name their slots for themselves; these are the pieces that need turning into words
 local SLOT_WORDS = {
-    { "openroll", "open, sleeves rolled" }, { "cloakhood", "cloak hood" }, { "legharness", "leg harness" }, { "harnessover", "harness over" },
-    { " prost ", " prosthesis " }, { " l$", " left" }, { " r$", " right" },
+    { "openroll", "open, sleeves rolled" }, { "^jacket roll$", "jacket, sleeves rolled" }, { "cloakhood", "cloak hood" },
+    { "legharness", "leg harness" }, { "harnessover", "harness over" }, { "harnessunder", "harness under" }, { "duffellow", "duffel low" },
+    { "^sling(%l+)$", "sling %1" }, { "^xl(%l+)$", "XL %1" }, { "^nvg$", "night vision" }, { "^backquiverlook$", "back quiver look" }, { "^backquiver$", "back quiver" },
+    { "^armorshell(%l*)$", "armor shell %1" }, { " l([al][re][mg])$", " left %1" }, { " r([al][re][mg])$", " right %1" }, { " helm$", " helmet" },
+    { "chefapron", "chef apron" }, { " prost ", " prosthesis " }, { " l$", " left" }, { " r$", " right" }, { "%s+$", "" },
 }
 
 function M.slotLabel(loc)
@@ -472,8 +475,12 @@ function M.slotLabel(loc)
     if text ~= "" and text ~= "UI_ClothingType_" .. tostring(loc) then return text end
     local space, name = tostring(loc):match("^([%w_]+):(.*)$")
     name = name or tostring(loc)
-    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " "):lower()
-    if space and space:lower() ~= "base" then name = name:gsub("^tw(%l%l%l)", "%1") end
+    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%u%u)(%u%l)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " "):lower()
+    if space and space:lower() ~= "base" then
+        local first, rest = name:match("^(%l%l+) (.+)$")
+        if first and space:lower():sub(1, #first) == first then name = rest end
+        name = name:gsub("^tw(%l%l%l)", "%1")
+    end
     for _, w in ipairs(SLOT_WORDS) do name = name:gsub(w[1], w[2]) end
     if space and space:lower() == "rvfbody" then name = "elven " .. name end
     return (name:gsub("^%l", string.upper))

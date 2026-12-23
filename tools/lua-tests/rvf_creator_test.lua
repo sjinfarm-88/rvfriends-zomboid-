@@ -556,6 +556,18 @@ G.same(M.slotLabel("tw:twlegharnessover"), "Leg harness over", "joined slot name
 G.same(M.slotLabel("x:leg_accessory_l"), "Leg accessory left", "l and r are sides")
 G.same(M.slotLabel("x:leg_prost_r"), "Leg prosthesis right", "short words are written out")
 G.same(M.slotLabel("rvfbody:cloakhood"), "Elven cloak hood", "our elven slots say so")
+for id, label in pairs({ ["twa:twharnessunder"] = "Harness under", ["twa:twduffellow"] = "Duffel low", ["ODZ:odz_elbow_left"] = "Elbow left",
+    ["alicesweaponsling:slingback"] = "Sling back", ["SpnOpenCloth:JACKET_ROLL"] = "Jacket, sleeves rolled", ["twa:twxlcoffin"] = "XL coffin",
+    ["ltwbodylocation:LTWKnifeSheathRightThigh"] = "Knife sheath right thigh", ["deltapa:armorshelllarm"] = "Armor shell left arm" }) do
+    G.same(M.slotLabel(id), label, id .. " gets a readable name")
+end
+do
+    local half, whole = C.Live.liveFrame, { y = 0, h = 100, top = 0, bottom = 100 }
+    local zoom, y = half({ zoom = 5, y = -0.5 }, whole)
+    G.check(zoom == 5 and y == -0.5, "a tile in full view keeps its camera")
+    zoom, y = half({ zoom = 5, y = -0.5 }, { y = 0, h = 100, top = 0, bottom = 50 })
+    G.check(zoom == 15 and math.abs(y - (-0.5 - 10 / 45.25)) < 1e-9, "the upper half shows at the same size, from higher up")
+end
 
 local P = C.Presets
 G.check(P.save("Ash Rowe"), "a preset saves")
@@ -1168,6 +1180,16 @@ local pieces = FK.pieces({ face = 2, brows = 3, eyeL = { r = 0.1, g = 0.2, b = 0
 G.same(#pieces, 4, "our face has a base, two eyes and brows")
 G.same(pieces[1].type .. ":" .. pieces[1].texture, "RVFCreator.RVFFace_Base_F:9", "the base texture follows face and skin tone")
 G.same(pieces[3].tint.r, 0.3, "each eye keeps its own colour")
+G.same(FK.pieces({ face = 2, brows = 0 }, true, 4, true)[1].texture, 49, "our own bodies get the face in their skin colour")
+do
+    local function human(mark)
+        local visual = { getItemType = function() return mark and "RVFBodyModel.Body" or "Base.Hat" end, getAlternateModelName = function() return mark end }
+        return { getBodyVisuals = function() return { size = function() return 1 end, get = function() return visual end } end }
+    end
+    TEST_BODIES["F_ElfSlender"] = true
+    G.check(FK.wearsOwnSkin(human("F_ElfSlender/106")), "a player in one of our bodies is recognised")
+    G.check(not FK.wearsOwnSkin(human("F_NoSuchBody/100")) and not FK.wearsOwnSkin(human(nil)), "the game's body and bodies we don't ship are not")
+end
 local Fc = C.Face
 local code = Fc.encode({ face = 5, brows = 0, eyeL = { r = 1, g = 0, b = 0 }, eyeR = { r = 0, g = 0, b = 1 } })
 G.same(code, "5.0.ff0000.0000ff.-", "our face packs into a short code")
