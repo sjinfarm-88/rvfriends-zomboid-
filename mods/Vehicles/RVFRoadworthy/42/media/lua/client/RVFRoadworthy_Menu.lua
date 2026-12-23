@@ -70,7 +70,7 @@ function Menu.jobs(vehicle, player, place)
         if snap.used[id] and (not place or service.place == place) then
             local reason = why(player, id, snap.kind)
             list[#list + 1] = {
-                id = id, label = label(snap, id), icon = service.icon, enabled = reason == nil, why = reason,
+                id = id, label = label(snap, id), icon = R.own(service, snap.kind, "icon"), enabled = reason == nil, why = reason,
                 minutes = minutesLeft(player, snap, id), run = function() Menu.start(player, vehicle, id) end,
             }
         end
@@ -79,7 +79,8 @@ function Menu.jobs(vehicle, player, place)
 end
 
 local PLACES = { steerbay = "tanks", roof = "roof", waste = "waste", waterinlet = "freshTank", roofunit = "units", batteries = "batteries",
-    slides = "slides", compressor = "compressor", engine = "engine", fuel = "fuel", cooling = "cooling", intake = "intake" }
+    slides = "slides", compressor = "compressor", engine = "engine", fuel = "fuel", cooling = "cooling", intake = "intake",
+    gearbox = "gearbox" }
 
 -- For the coach: the work that belongs to one of its doors, wheels or bays
 function R.placeActions(vehicle, place, player)

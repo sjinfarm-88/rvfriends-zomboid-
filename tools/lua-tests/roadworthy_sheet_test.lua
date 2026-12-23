@@ -24,7 +24,7 @@ function getText(key, ...)
 end
 function getTexture(name)
     if name:find("^media/ui/RVFRoadworthy/") then
-        drawnArt[name:match("([%w_]+)%.png$")] = true
+        drawnArt[name:match("rvfr_([%w_]+)%.png$")] = true
         local file = io.open((MOD:gsub("media/$", "")) .. name)
         if file then file:close() else unknownArt[#unknownArt + 1] = name end
     end
@@ -108,7 +108,7 @@ function player:getInventory()
     }
 end
 
-for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "Engine", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
+for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "Engine", "Petrol", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRoadworthy
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
@@ -122,7 +122,10 @@ local function rig(...)
         cars[i] = car
         function car:getId() return i end
         function car:getScript() return { getName = function() return name end, getCarModelName = function() end } end
-        function car:getPartById(part) return part == "airBrake" and name == "Truck" or nil end
+        function car:getPartById(part) 
+            if part == "airBrake" then return name == "Truck" or nil end
+            return not name:find("Trailer") or nil
+        end
         function car:getModData() return self.data end
         function car:getSquare() return true end
         function car:getX() return 0 end
@@ -232,7 +235,7 @@ G.same(R.Sheet.open, nil, "a right click closes it")
 
 local every = {
     { "Truck" }, { "87fordB700", "TrailerKI5cargoLarge" }, { "TRV_TourCoach", "TrailerKI5utilityLarge" }, { "78amgeneralM35A2", "TrailerM1082" },
-    { "CarNormal", "Trailer54FlyingCloud" }, { "SemiTruck" }, { "SemiTrailerBox" }, { "Trailer87Scamp" }, { "86bounder", "TrailerKI5cargoLarge" },
+    { "CarNormal", "Trailer54FlyingCloud" }, { "SemiTruck" }, { "SemiTrailerBox" }, { "Trailer87Scamp" }, { "CarNormal" }, { "PickUpTruck", "TrailerHome" }, { "Van" }, { "86bounder", "TrailerKI5cargoLarge" },
 }
 level = 1
 local bad = {}
@@ -278,7 +281,7 @@ motorhome[1].state.done.chassis.at = 5000 - 24 * 500
 show(motorhome)
 sheet.chosen = "1chassis"
 draw()
-G.check(#sheet.work == 2 and drawnArt.motorhome and drawnArt.motorhome_chassis and not drawnArt.motorhome_rear, "a motorhome shows its two jobs and no air lines")
+G.check(drawnArt.motorhome and drawnArt.motorhome_chassis and not drawnArt.motorhome_rear, "a motorhome lights up its chassis and has no air lines")
 sheet:close()
 
 local box = rig("SemiTrailerBox")[1]
@@ -386,6 +389,15 @@ G.check(good, "nothing waiting: it gets the roadworthy stamp")
 snaps[semi[1]].used.brakeAdjust = 1.1
 due, good = R.Rig.due(semi[1], snaps[semi[1]])
 G.check(due[1] == "brakes: now" and not good, "and none when a job is due")
+local fresh = rig("CarNormal")
+fresh[1].state.miles, fresh[1].state.splitCoolant = 84000, nil
+for _, done in pairs(fresh[1].state.done) do done.miles, done.at, done.lasts = 83900, 4990, nil end
+fresh[1].state.done.coolant.lasts = 1.25
+show(fresh)
+local nextUp = table.concat(R.Rig.due(fresh[1], snaps[fresh[1]]), ", ")
+G.check(nextUp:find("engine oil: 88,900 mi", 1, true) and nextUp:find("coolant: 121,400 mi", 1, true) and nextUp:find("air filter: 113,900 mi", 1, true),
+    "right after a service the next one is a whole interval away: " .. nextUp)
+sheet:close()
 G.same(table.concat(unknownTexts, " ") .. table.concat(unknownArt, " "), "", "no text or picture is missing from the binder")
 
 G.finish()

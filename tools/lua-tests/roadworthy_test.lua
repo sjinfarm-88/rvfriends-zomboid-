@@ -85,7 +85,7 @@ end
 G.same(table.concat(wrong, " "), "", "each kind of vehicle is recognised by its name")
 G.same(R.kindOfName("90pierceArrow", true), "truck", "a truck with an air brake part has air brakes")
 G.same(R.kindOfName("83amgeneralM923Burnt", true), nil, "a burnt wreck needs no service")
-G.same(R.kindOfName("CarNormal", false), nil, "a car is left alone for now")
+G.same(R.kindOfName("CarNormal", false), nil, "a car has no air brakes")
 
 for id, service in pairs(R.SERVICES) do
     if not service.source or not service.hours or not service.place then G.check(false, id .. " says where its figures come from") end
@@ -549,8 +549,92 @@ G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.r
 RVFRoadworthyJob.new(RVFRoadworthyJob, driver, motorhome, "chassis"):complete()
 G.same(rv.log[#rv.log].id .. " " .. #State.due(rv, clock.hours), "chassis 1", "greasing it is written into its log")
 
+local Petrol = R.Petrol
+local kinds = {}
+for _, name in ipairs({ "CarNormal", "PickUpVan", "91fordRanger", "SUV", "VanSpiffo", "86fordE150", "66pontiacLeMans", "CarNormalBurnt", "49ford8N", "92amgeneralM998", "TrailerCover" }) do
+    kinds[#kinds + 1] = tostring(R.petrolKind(name))
+end
+G.same(table.concat(kinds, " "), "car pickup pickup pickup van van car nil nil nil nil", "cars, pickups and vans are told apart by name; wrecks, tractors and army trucks are left alone")
+
+local function car(script, id)
+    local v = vehicle(script, id)
+    v.block = { condition = 100, getCondition = function(self) return self.condition end, setCondition = function(self, c) self.condition = c end }
+    v.tank = { litres = 40, getContainerContentAmount = function(self) return self.litres end, setContainerContentAmount = function(self, l) self.litres = l end }
+    function v:getPartById(part) return part == "Engine" and self.block or part == "GasTank" and self.tank or nil end
+    v.engine, v.rpm = true, 1800
+    return v, State.of(v)
+end
+local function petrolRun(v, minutes)
+    for _ = 1, minutes do
+        clock.hours = clock.hours + 1 / 60
+        if not v.engine then return end
+        v.tank.litres = v.tank.litres - 0.1
+        R.Server.step(v)
+    end
+end
+local function asNew(state)
+    serviced(state)
+    state.gearWorn, state.timingGone = 0, nil
+end
+local sedan, own = car("CarNormal", 83)
+asNew(own)
+petrolRun(sedan, 40)
+local healthy = Petrol.lamps(own, clock.hours)
+G.check(own.kind == "car" and sedan.power == 1000 and math.abs(own.heat - 190) < 8 and not (healthy.oil or healthy.temp or healthy.check), "a serviced car runs warm, at full power, with dark lamps")
+G.check(math.abs(sedan.tank.litres - 36) < 0.01, "and burns no more than the game says")
+local list = {}
+for _, id in ipairs(R.SERVICE_ORDER) do if State.used(own, id, clock.hours) then list[#list + 1] = id end end
+G.same(table.concat(list, " "), "engineOil fuelFilter engineAir ignition coolant belts gearboxFluid gearbox", "its list has petrol work only, and no timing belt where a chain does the job")
+
+own.done.ignition.miles = own.miles - 60000
+luck = 0.999
+petrolRun(sedan, 10)
+G.check(math.abs(sedan.power - 650) <= 2 and math.abs(sedan.tank.litres - 34.7) < 0.05, "old plugs cost a third of the power and burn a third more: " .. sedan.power .. ", " .. sedan.tank.litres)
+G.check(Petrol.lamps(own, clock.hours).check and own.codes["44"], "the computer takes the misfire for a lean mixture, code 44")
+luck = 0.5
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, sedan, "ignition"):complete()
+petrolRun(sedan, 1)
+G.same(sedan.power, 1000, "a tune-up brings it all back")
+
+State.drive(own, 1000, clock.hours)
+local slow = own.gearWorn
+own.done.gearboxFluid.miles = own.miles - 60000
+State.drive(own, 1000, clock.hours)
+G.check(math.abs((own.gearWorn - slow) / slow - 5) < 0.2, "burnt fluid wears the gearbox five times as fast")
+own.gearWorn = 1
+G.check(math.abs(Petrol.power(own, clock.hours) - 0.4) < 0.01, "a worn out one slips and passes on two fifths")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, sedan, "gearbox"):complete()
+G.same(own.gearWorn, 0, "rebuilt, it holds again")
+
+local swede, belt = car("89volvo200", 84)
+asNew(belt)
+G.check(belt.timing == "bends" and State.used(belt, "timingBelt", clock.hours) == 0, "a Volvo has a timing belt")
+belt.done.timingBelt.miles = belt.miles - 130000
+State.drive(belt, 5000, clock.hours)
+petrolRun(swede, 1)
+G.check(belt.timingGone and not swede.engine and swede.block.condition < 41, "long overdue it snaps: the engine stops and its valves are bent: " .. swede.block.condition)
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, swede, "timingBelt"):complete()
+swede.engine = true
+petrolRun(swede, 3)
+G.check(swede.engine and not belt.timingGone, "with a new belt it runs")
+
+local function empty(map)
+    for _ in pairs(map) do return false end
+    return true
+end
+local old, past = car("66pontiacLeMans", 85)
+asNew(past)
+past.done.ignition.miles = past.miles - 60000
+luck = 0.999
+petrolRun(old, 1)
+luck = 0.5
+G.check(past.noComputer and not Petrol.lamps(past, clock.hours).check and empty(past.codes), "a 1966 car has no computer, so no lamp and no code")
+G.same(R.Jobs.needs("engineOil", "car")[3].type .. " " .. R.Jobs.needs("engineOil", "semi")[3].type, "RVFRoadworthy.CarOilFilter RVFRoadworthy.OilFilter", "cars and trucks take their own filters")
+G.same(R.Jobs.manual("engineOil", "van") .. " " .. R.Jobs.manual("engineOil", "bus"), "petrol diesel", "and have their own manuals")
+
 local before = R.enginesOurs
 function R.enginesOurs() return false end
+G.same(R.kindOf(car("CarNormal2", 86)), nil, "a car is none of our business while another mod has the engines")
 local quiet = vehicle("SemiTruckBox", 82)
 local left = State.of(quiet)
 G.check(not left.done.engineOil and left.fuelWater == nil and State.used(left, "engineOil", clock.hours) == nil, "while another mod has the engines, ours has no engine work")

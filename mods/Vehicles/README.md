@@ -8,7 +8,7 @@ Our own ZombieBuddy add-on for Viewpoint: easier to see while driving. A trailer
 
 ## [RVF Roadworthy](RVFRoadworthy)
 
-Our own mod, written from scratch: trucks, buses, coaches and trailers need the care they need in real life. Air brakes run on real air pressure, a split hose or an empty tank locks the spring brakes, and air and electric trailers brake with the vehicle that pulls them. Services fall due at real distances and dates and take real shop hours on the game's clock. Every such figure, with its source, is in `42/media/lua/shared/RVFRoadworthy/Schedule.lua`. The jar (three hooks in the game's `CarController`) and its source.
+Our own mod, written from scratch: trucks, buses, coaches and trailers need the care they need in real life. Air brakes run on real air pressure, a split hose or an empty tank locks the spring brakes, and air and electric trailers brake with the vehicle that pulls them. Diesel and gasoline engines need their oil, filters, coolant and belts, unless another engine mod already looks after them. Services fall due at real distances and dates and take real shop hours on the game's clock. Every such figure, with its source, is in `42/media/lua/shared/RVFRoadworthy/Schedule.lua`. The jar (three hooks in the game's `CarController`) and its source.
 
 ## [RVF Wiper Menu](RVFWiperMenu)
 

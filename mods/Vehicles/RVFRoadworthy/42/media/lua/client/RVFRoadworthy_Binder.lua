@@ -12,7 +12,7 @@ local LOG = { x = 211, y = 80, w = 1044, h = 1280 }
 local PAGE = { x = 1304, y = 80, w = 956, h = 1280 }
 local RINGS = { x = 1224, y = 200, w = 112, h = 1040 }
 local STAMP = { x = 480, y = 850, w = 616, h = 200 }
-local TAB = { x = 2254, y = 140, w = 84, h = 280, step = 300 }
+local TAB = { x = 2254, y = 140, w = 84, h = 236, step = 248 }
 local NAME = { x = 58, y = 149, w = 600, h = 70 }
 local MILES = { x = 692, y = 149 }
 local COVER_OF_UNREAD = { x = 1586, y = 280, w = 390, h = 512 }
@@ -24,13 +24,15 @@ local FOOT = { y = 1212, size = 60 }
 local PEN, OLD_PEN, PRINT, FADED = { 0.13, 0.2, 0.44 }, { 0.2, 0.18, 0.17 }, { 0.09, 0.1, 0.11 }, { 0.42, 0.44, 0.47 }
 local INK = { 0.93, 0.91, 0.88 }
 
-local MANUALS = { "airBrakes", "trailers", "house", "diesel" }
+local MANUALS = { "airBrakes", "trailers", "house", "diesel", "petrol" }
 local PAGES = {
     airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis", "compressor" },
     trailers = { "hubOil", "bearings", "greaseBearings", "hub", "magnets", "electricAdjust", "electricLinings", "legs" },
     house = { "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries" },
     diesel = { "engineOil", "fuelWater", "fuelFilter", "bleed", "engineAir", "coolantTest", "coolant", "coolantHose", "belts", "turbo" },
+    petrol = { "petrolOil", "ignition", "petrolFuel", "petrolAir", "petrolCoolant", "petrolBelts", "timingBelt", "gearboxFluid", "gearbox" },
 }
+local PETROL = { engineOil = "petrolOil", fuelFilter = "petrolFuel", engineAir = "petrolAir", coolant = "petrolCoolant", coolantHose = "petrolCoolant", belts = "petrolBelts" }
 local ELECTRIC = { brakeAdjust = "electricAdjust", linings = "electricLinings", bearings = "greaseBearings" }
 
 local function text(key, ...)
@@ -38,7 +40,7 @@ local function text(key, ...)
 end
 
 local function art(name)
-    return getTexture("media/ui/RVFRoadworthy/binder/" .. name .. ".png")
+    return getTexture("media/ui/RVFRoadworthy/binder/rvfr_" .. name .. ".png")
 end
 
 local function inside(box, x, y)
@@ -47,6 +49,7 @@ end
 
 local function pageOf(id, kind)
     if id == "uncage" then return "cage" end
+    if R.KINDS[kind].petrol and PETROL[id] then return PETROL[id] end
     return R.KINDS[kind].brakes == "electric" and ELECTRIC[id] or id
 end
 

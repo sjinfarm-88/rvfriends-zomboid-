@@ -196,6 +196,122 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_TurboKit,
     }
 
+    item CarOil
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 4.3,
+        Icon = RVFRoadworthy_CarOil,
+        MechanicsItem = true,
+        UseDelta = 0.2,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.CarOil,
+        Tooltip = Tooltip_RVFRoadworthy_CarOil,
+    }
+
+    item CarOilFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_CarOilFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CarOilFilter,
+        Tooltip = Tooltip_RVFRoadworthy_CarOilFilter,
+    }
+
+    item CarFuelFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = RVFRoadworthy_CarFuelFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CarFuelFilter,
+        Tooltip = Tooltip_RVFRoadworthy_CarFuelFilter,
+    }
+
+    item CarAirFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFRoadworthy_CarAirFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.CarAirFilter,
+        Tooltip = Tooltip_RVFRoadworthy_CarAirFilter,
+    }
+
+    item SparkPlugs
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RVFRoadworthy_SparkPlugs,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.SparkPlugs,
+        Tooltip = Tooltip_RVFRoadworthy_SparkPlugs,
+    }
+
+    item IgnitionKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = RVFRoadworthy_IgnitionKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.IgnitionKit,
+        Tooltip = Tooltip_RVFRoadworthy_IgnitionKit,
+    }
+
+    item TimingBelt
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.8,
+        Icon = RVFRoadworthy_TimingBelt,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.TimingBelt,
+        Tooltip = Tooltip_RVFRoadworthy_TimingBelt,
+    }
+
+    item GearboxFluid
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:drainable,
+        Weight = 3.6,
+        Icon = RVFRoadworthy_GearboxFluid,
+        MechanicsItem = true,
+        UseDelta = 0.25,
+        UseWhileEquipped = false,
+        ConsolidateOption = ContextMenu_Merge,
+        WorldStaticModel = RVFRoadworthy.GearboxFluid,
+        Tooltip = Tooltip_RVFRoadworthy_GearboxFluid,
+    }
+
+    item GearboxFilter
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = RVFRoadworthy_GearboxFilter,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.GearboxFilter,
+        Tooltip = Tooltip_RVFRoadworthy_GearboxFilter,
+    }
+
+    item GearboxKit
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 4,
+        Icon = RVFRoadworthy_GearboxKit,
+        MechanicsItem = true,
+        WorldStaticModel = RVFRoadworthy.GearboxKit,
+        Tooltip = Tooltip_RVFRoadworthy_GearboxKit,
+    }
+
     item ManualAirBrakes
     {
         DisplayCategory = RecipeResource,
@@ -249,6 +365,20 @@ module RVFRoadworthy
         StaticModel = Book,
         WorldStaticModel = RVFRoadworthy.ManualDiesel,
         Tooltip = Tooltip_RVFRoadworthy_ManualDiesel,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item ManualPetrol
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualPetrol,
+        BoredomChange = -10,
+        LearnedRecipes = Gasoline Engine Repair,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualPetrol,
+        Tooltip = Tooltip_RVFRoadworthy_ManualPetrol,
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }
 
@@ -364,6 +494,76 @@ module RVFRoadworthy
         scale = 1.0,
     }
 
+    model CarOil
+    {
+        mesh = RVFRoadworthy/CarOil,
+        texture = RVFRoadworthy/CarOil,
+        scale = 1.0,
+    }
+
+    model CarOilFilter
+    {
+        mesh = RVFRoadworthy/CarOilFilter,
+        texture = RVFRoadworthy/CarOilFilter,
+        scale = 1.0,
+    }
+
+    model CarFuelFilter
+    {
+        mesh = RVFRoadworthy/CarFuelFilter,
+        texture = RVFRoadworthy/CarFuelFilter,
+        scale = 1.0,
+    }
+
+    model CarAirFilter
+    {
+        mesh = RVFRoadworthy/CarAirFilter,
+        texture = RVFRoadworthy/CarAirFilter,
+        scale = 1.0,
+    }
+
+    model SparkPlugs
+    {
+        mesh = RVFRoadworthy/SparkPlugs,
+        texture = RVFRoadworthy/SparkPlugs,
+        scale = 1.0,
+    }
+
+    model IgnitionKit
+    {
+        mesh = RVFRoadworthy/IgnitionKit,
+        texture = RVFRoadworthy/IgnitionKit,
+        scale = 1.0,
+    }
+
+    model TimingBelt
+    {
+        mesh = RVFRoadworthy/TimingBelt,
+        texture = RVFRoadworthy/TimingBelt,
+        scale = 1.0,
+    }
+
+    model GearboxFluid
+    {
+        mesh = RVFRoadworthy/GearboxFluid,
+        texture = RVFRoadworthy/GearboxFluid,
+        scale = 1.0,
+    }
+
+    model GearboxFilter
+    {
+        mesh = RVFRoadworthy/GearboxFilter,
+        texture = RVFRoadworthy/GearboxFilter,
+        scale = 1.0,
+    }
+
+    model GearboxKit
+    {
+        mesh = RVFRoadworthy/GearboxKit,
+        texture = RVFRoadworthy/GearboxKit,
+        scale = 1.0,
+    }
+
     model ManualAirBrakes
     {
         mesh = RVFRoadworthy/ManualAirBrakes,
@@ -389,6 +589,13 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/ManualDiesel,
         texture = RVFRoadworthy/ManualDiesel,
+        scale = 1.0,
+    }
+
+    model ManualPetrol
+    {
+        mesh = RVFRoadworthy/ManualPetrol,
+        texture = RVFRoadworthy/ManualPetrol,
         scale = 1.0,
     }
 }

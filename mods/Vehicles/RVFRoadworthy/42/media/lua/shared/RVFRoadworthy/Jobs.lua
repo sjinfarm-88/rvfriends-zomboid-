@@ -34,11 +34,17 @@ function R.fillOf(service, kind)
     return service.fill and (service.fill[kind] or service.fill[R.KINDS[kind].brakes])
 end
 
+-- What a petrol engine has of its own for a job that diesels need too
+function R.own(service, kind, field)
+    local own = R.KINDS[kind].petrol and service.petrol
+    return own and own[field] or service[field]
+end
+
 -- Everything the work takes: tools stay, items are used up whole, a fill takes some of a tube or bottle
 function Jobs.needs(id, kind)
     local service, list = R.SERVICES[id], {}
     for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = fullType(tool), count = 1 } end
-    for _, item in ipairs(service.items or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
+    for _, item in ipairs(R.own(service, kind, "items") or {}) do list[#list + 1] = { type = item[1], count = item[2], usedUp = true } end
     local fill = R.fillOf(service, kind)
     if fill then list[#list + 1] = { type = fill[1], count = fill[2], usedUp = true, partly = true } end
     local fluid = service.fluid
@@ -93,9 +99,9 @@ function Jobs.unskilled(character, id)
     return service.level ~= nil and Jobs.level(character, id) < service.level
 end
 
--- Electric trailer brakes are in the trailer manual, all others in the air brake manual
 function Jobs.manual(id, kind)
     local manual = R.SERVICES[id].manual
+    if manual == "diesel" and R.KINDS[kind].petrol then return "petrol" end
     return manual == "airBrakes" and R.KINDS[kind].brakes == "electric" and "trailers" or manual
 end
 

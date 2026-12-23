@@ -3,9 +3,10 @@ require "RVFRoadworthy/Air"
 require "RVFRoadworthy/Schedule"
 require "RVFRoadworthy/Log"
 require "RVFRoadworthy/Engine"
+require "RVFRoadworthy/Petrol"
 
 local R = RVFRoadworthy
-local Air, Engine = R.Air, R.Engine
+local Air = R.Air
 local State = {}
 R.State = State
 
@@ -39,7 +40,7 @@ local function planOf(service, kind)
 end
 
 -- A vehicle's past, made up once when somebody first uses it: real mileage, and services that are partly late
-local function found(kind, now)
+local function found(kind, name, now)
     local state = { v = version(), kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
     state.engineHours = R.KINDS[kind].engine and state.miles / 35 or 0
     for id, service in pairs(R.SERVICES) do
@@ -62,7 +63,7 @@ local function found(kind, now)
         state.water = ZombRandFloat(0, 0.6)
         if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
-    if R.ourDiesel(kind) then Engine.found(state) end
+    if R.engineOf(kind) then R.engineOf(kind).found(state, name) end
     if R.SERVICES.waste.on[kind] then state.waste = R.WASTE_TANK * ZombRandFloat(0, 0.8) end
     state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
     R.Log.found(state, now)
@@ -88,7 +89,7 @@ function State.of(vehicle)
     local kind = R.kindOf(vehicle)
     if not kind then return nil end
     local data = vehicle:getModData()
-    if not data.RVFRoadworthy then data.RVFRoadworthy = found(kind, State.now()) end
+    if not data.RVFRoadworthy then data.RVFRoadworthy = found(kind, vehicle:getScript():getName(), State.now()) end
     if data.RVFRoadworthy.v ~= version() then catchUp(data.RVFRoadworthy, State.now()) end
     return data.RVFRoadworthy
 end
@@ -96,8 +97,9 @@ end
 -- How much of the service's interval is used up: 1 = due now, nil = this vehicle never needs it
 function State.used(state, id, now)
     local service = R.SERVICES[id]
-    if service.engine and not R.ourDiesel(state.kind) then return nil end
+    if service.engine and not R.engineOf(state.kind) then return nil end
     if service.faulty then return service.faulty(state) and R.OVERDUE or nil end
+    if service.fitted and not service.fitted(state) then return nil end
     if service.offered then return service.offered(state) and 0 or nil end
     local plan = service.on[state.kind]
     if not plan then return nil end
@@ -159,7 +161,7 @@ function State.drive(state, miles, now)
         State.splitHose(state)
     end
     if hubFails(state, miles, now) then state.hotHub = true end
-    if R.ourDiesel(state.kind) then Engine.drive(state, miles, now) end
+    if R.engineOf(state.kind) then R.engineOf(state.kind).drive(state, miles, now) end
     state.dryMiles = (state.dryMiles or 0) + miles * State.late(state, "chassis", now)
 end
 
@@ -198,15 +200,14 @@ local CODES = {
 }
 
 local function codesOf(state)
-    if not R.KINDS[state.kind].computer or not R.enginesOurs() then return CODES end
-    local list = {}
-    for _, code in ipairs(CODES) do list[#list + 1] = code end
-    for _, code in ipairs(Engine.CODES) do list[#list + 1] = code end
+    local engine, list = R.engineOf(state.kind), {}
+    for _, code in ipairs(state.front and CODES or {}) do list[#list + 1] = code end
+    for _, code in ipairs(engine and engine.hasComputer(state) and engine.CODES or {}) do list[#list + 1] = code end
     return list
 end
 
 function State.readCodes(state, running, now)
-    if not running or not state.front then return end
+    if not running then return end
     for _, code in ipairs(codesOf(state)) do
         if code.bad(state, now) then state.codes[tostring(code.pid)] = now end
     end
@@ -264,7 +265,8 @@ local DONE = {
 }
 
 function State.finish(state, id, now, lasts)
-    local done = DONE[id] or Engine.DONE[id]
+    local engine = R.engineOf(state.kind)
+    local done = DONE[id] or engine and engine.DONE[id]
     if done then done(state, now) end
     if state.work then state.work[id] = nil end
     state.done[id] = { miles = state.miles, engineHours = state.engineHours, at = now, lasts = lasts }
@@ -288,10 +290,11 @@ function State.snapshot(state, now, running, brakes, trailer)
         codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,
         caged = state.caged, hotHub = state.hotHub, roofLeaks = State.roofLeaks(state, now) or nil, coolant = state.heat and round(state.heat, 1),
     }
-    if R.ourDiesel(state.kind) then
-        snap.power, snap.boost = round(Engine.power(state, now), 0.02), round(Engine.boost(state, now), 0.02)
-        snap.oil, snap.lamps = state.oilPsi and round(state.oilPsi, 1), Engine.lamps(state, now)
-        snap.fuelWater, snap.coolantLevel = round(math.min(state.fuelWater or 0, 2), 0.02), round(Engine.coolant(state), 0.05)
+    local engine = R.engineOf(state.kind)
+    if engine then
+        snap.power, snap.boost = round(engine.power(state, now), 0.02), round(engine.boost(state, now), 0.02)
+        snap.oil, snap.lamps = state.oilPsi and round(state.oilPsi, 1), engine.lamps(state, now)
+        snap.fuelWater, snap.coolantLevel = round(math.min(state.fuelWater or 0, 2), 0.02), round(engine.coolant(state), 0.05)
         snap.airInFuel = state.airInFuel
     end
     snap.house, snap.waste = State.house(state, now), state.waste and round(state.waste, 5)
@@ -300,7 +303,8 @@ function State.snapshot(state, now, running, brakes, trailer)
         snap.used[id] = used and round(used, 0.01)
         local done = state.done[id]
         if used and done then
-            snap.since[id] = { miles = round(state.miles - done.miles, 1), days = round((now - done.at) / HOURS_A_DAY, 0.1) }
+            snap.since[id] = { miles = round(state.miles - done.miles, 1), days = round((now - done.at) / HOURS_A_DAY, 0.1),
+                lasts = done.lasts }
         end
     end
     if state.front then
@@ -317,7 +321,8 @@ function State.snapshot(state, now, running, brakes, trailer)
 end
 
 function State.lampKey(lamps)
-    return (lamps.water and "w" or "") .. (lamps.check and "c" or "") .. (lamps.stop and "s" or "")
+    return (lamps.water and "w" or "") .. (lamps.oil and "o" or "") .. (lamps.temp and "t" or "") .. (lamps.check and "c" or "")
+        .. (lamps.stop and "s" or "")
 end
 
 -- Two snapshots with the same key look the same on a dash

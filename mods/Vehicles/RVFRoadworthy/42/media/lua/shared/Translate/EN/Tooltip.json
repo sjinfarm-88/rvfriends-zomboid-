@@ -18,5 +18,16 @@
   "Tooltip_RVFRoadworthy_Coolant": "Mix half and half with water. Poisonous.",
   "Tooltip_RVFRoadworthy_BeltSet": "Drives the fan, water pump, alternator and compressor of a truck, bus or coach.",
   "Tooltip_RVFRoadworthy_TurboKit": "A balanced cartridge with new seals and rings.",
-  "Tooltip_RVFRoadworthy_ManualDiesel": "Oil, fuel, coolant, belts and the turbocharger of truck, bus and coach engines, step by step."
+  "Tooltip_RVFRoadworthy_ManualDiesel": "Oil, fuel, coolant, belts and the turbocharger of truck, bus and coach engines, step by step.",
+  "Tooltip_RVFRoadworthy_CarOil": "Five quarts for gasoline engines.",
+  "Tooltip_RVFRoadworthy_CarOilFilter": "Goes on new with every oil change of a car, pickup, van or motorhome.",
+  "Tooltip_RVFRoadworthy_CarFuelFilter": "Sits in the fuel line of a gasoline engine. The arrow points to the engine.",
+  "Tooltip_RVFRoadworthy_CarAirFilter": "For gasoline engines. Do not wash it.",
+  "Tooltip_RVFRoadworthy_SparkPlugs": "Eight plugs, enough for any car. Set the gap before they go in.",
+  "Tooltip_RVFRoadworthy_IgnitionKit": "A distributor cap, a rotor and a set of plug wires.",
+  "Tooltip_RVFRoadworthy_TimingBelt": "A toothed belt and its tensioner. Only some engines have one.",
+  "Tooltip_RVFRoadworthy_GearboxFluid": "A gallon of red fluid for automatic transmissions.",
+  "Tooltip_RVFRoadworthy_GearboxFilter": "A filter and a new gasket for the pan of an automatic transmission.",
+  "Tooltip_RVFRoadworthy_GearboxKit": "Clutch plates, bands, seals and gaskets for an automatic transmission.",
+  "Tooltip_RVFRoadworthy_ManualPetrol": "Oil, spark plugs, filters, coolant, belts and the transmission of gasoline engines, step by step."
 }

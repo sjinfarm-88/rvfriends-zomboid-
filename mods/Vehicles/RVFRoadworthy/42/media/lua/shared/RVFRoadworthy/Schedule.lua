@@ -18,6 +18,8 @@ local TIFFIN = "https://knowledge.tiffinmotorhomes.com"
 local BUSES = "North Carolina school bus maintenance manual, https://itre.ncsu.edu/ncbussurplus/wp-content/uploads/sites/6/2020/09/PMMANUAL.pdf"
 local ARMY = "Army lubrication order LO 9-2320-272-12, https://trucks5ton.tpub.com"
 local OVERDRIVE = "https://www.overdriveonline.com/business/article/"
+local HAYNES = "https://haynes.com/en-us/tips-tutorials/1988-1996-ford-f-150-f-250-f-350-pickup-truck-routine-maintenance-faq"
+local AA1 = "https://www.aa1car.com/library/timing_belts_interference_engines.htm"
 local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 
 R.SERVICES = {
@@ -236,15 +238,19 @@ R.SERVICES = {
         name = "Change the engine oil and filter", icon = "Item_RVFRoadworthy_DieselOil",
         manual = "diesel", engine = true, exact = true,
         on = { semi = { miles = 15000 }, truck = { miles = 6000, days = 365 }, bus = { miles = 6000, days = 365 },
-            armytruck = { miles = 6000, days = 180 }, coach = { miles = 40000, days = 365 } },
+            armytruck = { miles = 6000, days = 180 }, coach = { miles = 40000, days = 365 },
+            car = { miles = 5000, days = 180 }, pickup = { miles = 5000, days = 180 }, van = { miles = 5000, days = 180 }, motorhome = { miles = 5000, days = 180 } },
         source = SEMI .. "; " .. BUSES .. "; " .. ARMY .. "; " .. PREVOST .. "; 40 quarts: Detroit Series 60 manual, page 149",
         place = "engine",
         hours = { 0.75, 1.5 },
         tools = { "Wrench", "Base.Bucket" },
         items = { { "RVFRoadworthy.OilFilter", 1 } },
         fill = { semi = { "RVFRoadworthy.DieselOil", 10 }, coach = { "RVFRoadworthy.DieselOil", 10 }, truck = { "RVFRoadworthy.DieselOil", 7 },
-            bus = { "RVFRoadworthy.DieselOil", 7 }, armytruck = { "RVFRoadworthy.DieselOil", 5 } },
+            bus = { "RVFRoadworthy.DieselOil", 7 }, armytruck = { "RVFRoadworthy.DieselOil", 5 },
+            car = { "RVFRoadworthy.CarOil", 5 }, pickup = { "RVFRoadworthy.CarOil", 6 },
+            van = { "RVFRoadworthy.CarOil", 5 }, motorhome = { "RVFRoadworthy.CarOil", 7 } },
         skill = "Mechanics", xp = 6,
+        petrol = { icon = "Item_RVFRoadworthy_CarOil", items = { { "RVFRoadworthy.CarOilFilter", 1 } } },
     },
     fuelWater = {
         name = "Drain the water separator", icon = "Item_MetalBucket",
@@ -260,13 +266,15 @@ R.SERVICES = {
         name = "Replace the fuel filter", icon = "Item_RVFRoadworthy_FuelFilter",
         manual = "diesel", engine = true,
         on = { semi = { miles = 15000 }, truck = { miles = 12000 }, bus = { miles = 12000 }, armytruck = { miles = 3000, days = 90 },
-            coach = { miles = 40000, days = 365 } },
+            coach = { miles = 40000, days = 365 },
+            car = { miles = 15000 }, pickup = { miles = 15000 }, van = { miles = 15000 }, motorhome = { miles = 30000 } },
         source = SEMI .. "; " .. BUSES .. "; " .. ARMY .. "; the coach gets it with its oil",
         place = "fuel",
         hours = { 0.25, 0.75 },
         tools = { "Wrench" },
         items = { { "RVFRoadworthy.FuelFilter", 1 } },
         skill = "Mechanics", xp = 5,
+        petrol = { icon = "Item_RVFRoadworthy_CarFuelFilter", items = { { "RVFRoadworthy.CarFuelFilter", 1 } } },
     },
     bleed = {
         name = "Bleed the air out of the fuel system", icon = "Item_Wrench",
@@ -282,12 +290,14 @@ R.SERVICES = {
     engineAir = {
         name = "Replace the engine air filter", icon = "Item_RVFRoadworthy_AirFilter",
         manual = "diesel", engine = true,
-        on = { semi = { miles = 150000 }, coach = { miles = 150000 }, truck = { miles = 30000 }, bus = { miles = 30000 }, armytruck = { miles = 30000 } },
+        on = { semi = { miles = 150000 }, coach = { miles = 150000 }, truck = { miles = 30000 }, bus = { miles = 30000 }, armytruck = { miles = 30000 },
+            car = { miles = 30000 }, pickup = { miles = 30000 }, van = { miles = 30000 }, motorhome = { miles = 30000 } },
         source = OVERDRIVE .. "14878038/clean-air (standard filters at 150,000 miles); the smaller diesels: Ford 6.9 and 7.3 schedule, dieselhub.com",
         place = "intake",
         hours = { 0.2, 0.4 },
         items = { { "RVFRoadworthy.AirFilter", 1 } },
         skill = "Mechanics", xp = 3,
+        petrol = { icon = "Item_RVFRoadworthy_CarAirFilter", items = { { "RVFRoadworthy.CarAirFilter", 1 } } },
     },
     coolantTest = {
         name = "Test the coolant and add conditioner", icon = "Item_RVFRoadworthy_CoolantConditioner",
@@ -302,14 +312,18 @@ R.SERVICES = {
     coolant = {
         name = "Change the coolant", icon = "Item_RVFRoadworthy_Coolant",
         manual = "diesel", engine = true, exact = true,
-        on = { semi = { miles = 150000 }, truck = { miles = 48000 }, bus = { miles = 48000 }, armytruck = { days = 1095 }, coach = { miles = 150000 } },
+        on = { semi = { miles = 150000 }, truck = { miles = 48000 }, bus = { miles = 48000 }, armytruck = { days = 1095 }, coach = { miles = 150000 },
+            car = { miles = 30000, days = 900 }, pickup = { miles = 30000, days = 900 }, van = { miles = 30000, days = 900 }, motorhome = { miles = 30000, days = 900 } },
         source = OVERDRIVE .. "14878759/be-really-cool (150,000 to 240,000 miles); " .. BUSES,
         place = "cooling",
         hours = { 1, 2 },
         tools = { "Screwdriver", "Base.Bucket" },
         fill = { semi = { "RVFRoadworthy.Coolant", 20 }, coach = { "RVFRoadworthy.Coolant", 24 }, truck = { "RVFRoadworthy.Coolant", 12 },
-            bus = { "RVFRoadworthy.Coolant", 12 }, armytruck = { "RVFRoadworthy.Coolant", 12 } },
+            bus = { "RVFRoadworthy.Coolant", 12 }, armytruck = { "RVFRoadworthy.Coolant", 12 },
+            car = { "RVFRoadworthy.Coolant", 7 }, pickup = { "RVFRoadworthy.Coolant", 8 },
+            van = { "RVFRoadworthy.Coolant", 8 }, motorhome = { "RVFRoadworthy.Coolant", 12 } },
         skill = "Mechanics", xp = 6,
+        petrol = {},
     },
     coolantHose = {
         name = "Replace a split coolant hose", icon = "Item_RubberHose",
@@ -321,13 +335,16 @@ R.SERVICES = {
         hours = { 0.5, 1.5 },
         tools = { "Screwdriver" },
         items = { { "Base.RubberHose", 1 } },
-        fill = { spring = { "RVFRoadworthy.Coolant", 8 }, assisted = { "RVFRoadworthy.Coolant", 8 } },
+        fill = { spring = { "RVFRoadworthy.Coolant", 8 }, assisted = { "RVFRoadworthy.Coolant", 8 },
+            hydraulic = { "RVFRoadworthy.Coolant", 4 } },
         skill = "Mechanics", xp = 8,
+        petrol = {},
     },
     belts = {
         name = "Replace the engine belts", icon = "Item_RVFRoadworthy_BeltSet",
         manual = "diesel", engine = true,
-        on = { semi = { miles = 200000 }, coach = { miles = 100000 }, truck = { miles = 100000 }, bus = { miles = 100000 }, armytruck = { miles = 100000 } },
+        on = { semi = { miles = 200000 }, coach = { miles = 100000 }, truck = { miles = 100000 }, bus = { miles = 100000 }, armytruck = { miles = 100000 },
+            car = { miles = 60000 }, pickup = { miles = 60000 }, van = { miles = 60000 }, motorhome = { miles = 60000 } },
         broken = function(state) return state.beltGone == true end,
         source = "https://www.ccjdigital.com/business/article/14939866 (100,000 miles in hard service, up to 300,000 on the highway)",
         place = "cooling",
@@ -336,6 +353,7 @@ R.SERVICES = {
         items = { { "RVFRoadworthy.BeltSet", 1 } },
         skill = "Mechanics", xp = 8,
         level = 1,
+        petrol = {},
     },
     turbo = {
         name = "Rebuild the turbocharger", icon = "Item_RVFRoadworthy_TurboKit",
@@ -349,6 +367,60 @@ R.SERVICES = {
         items = { { "RVFRoadworthy.TurboKit", 1 } },
         skill = "Mechanics", xp = 30,
         level = 5,
+    },
+    ignition = {
+        name = "Tune up the ignition", icon = "Item_RVFRoadworthy_SparkPlugs",
+        manual = "petrol", engine = true,
+        on = { car = { miles = 30000, days = 900 }, pickup = { miles = 30000, days = 900 }, van = { miles = 30000, days = 900 }, motorhome = { miles = 30000, days = 900 } },
+        source = HAYNES .. " (plugs, wires, cap and rotor at 30,000 miles or 30 months)",
+        place = "engine",
+        hours = { 0.75, 2 },
+        tools = { "Wrench", "Ratchet" },
+        items = { { "RVFRoadworthy.SparkPlugs", 1 }, { "RVFRoadworthy.IgnitionKit", 1 } },
+        skill = "Mechanics", xp = 8,
+        level = 1,
+    },
+    timingBelt = {
+        name = "Replace the timing belt", icon = "Item_RVFRoadworthy_TimingBelt",
+        manual = "petrol", engine = true, big = true,
+        on = { car = { miles = 60000 }, pickup = { miles = 60000 }, van = { miles = 60000 } },
+        fitted = function(state) return state.timing ~= nil end,
+        broken = function(state) return state.timingGone == true end,
+        source = AA1 .. " (about 60,000 miles for older engines)",
+        place = "engine",
+        hours = { 3, 6 },
+        tools = { "Wrench", "Ratchet", "Screwdriver" },
+        items = { { "RVFRoadworthy.TimingBelt", 1 } },
+        skill = "Mechanics", xp = 20,
+        level = 4,
+    },
+    gearboxFluid = {
+        name = "Change the gearbox fluid and filter", icon = "Item_RVFRoadworthy_GearboxFluid",
+        manual = "petrol", engine = true, exact = true,
+        on = { car = { miles = 30000 }, pickup = { miles = 30000 }, van = { miles = 30000 }, motorhome = { miles = 50000 } },
+        source = HAYNES .. " (30,000 miles in hard use); motorhomes " .. GM_VAN,
+        place = "gearbox",
+        hours = { 1, 2 },
+        tools = { "Wrench", "Base.Bucket" },
+        items = { { "RVFRoadworthy.GearboxFilter", 1 } },
+        fill = { car = { "RVFRoadworthy.GearboxFluid", 4 }, pickup = { "RVFRoadworthy.GearboxFluid", 5 },
+            van = { "RVFRoadworthy.GearboxFluid", 5 }, motorhome = { "RVFRoadworthy.GearboxFluid", 6 } },
+        skill = "Mechanics", xp = 8,
+        level = 1,
+    },
+    gearbox = {
+        name = "Rebuild the gearbox", icon = "Item_RVFRoadworthy_GearboxKit",
+        manual = "petrol", engine = true, big = true, exact = true,
+        on = { car = { life = 160000 }, pickup = { life = 160000 }, van = { life = 160000 }, motorhome = { life = 160000 } },
+        wears = "gearWorn",
+        source = "120,000 to 200,000 miles, 8 to 15 hours: tables on the plan page",
+        place = "gearbox",
+        hours = { 8, 15 },
+        tools = { "Wrench", "Ratchet", "Screwdriver", "Hammer", "Jack" },
+        items = { { "RVFRoadworthy.GearboxKit", 1 }, { "RVFRoadworthy.GearboxFilter", 1 } },
+        fill = { hydraulic = { "RVFRoadworthy.GearboxFluid", 11 } },
+        skill = "Mechanics", xp = 60,
+        level = 6,
     },
     cage = {
         name = "Wind back the spring brakes by hand", icon = "Item_Wrench",
@@ -374,8 +446,8 @@ R.SERVICES = {
     },
 }
 
-R.SERVICE_ORDER = { "bleed", "coolantHose", "airLines", "hub", "fuelWater", "engineOil", "fuelFilter", "engineAir", "coolantTest", "coolant", "belts",
-    "turbo", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
+R.SERVICE_ORDER = { "bleed", "coolantHose", "airLines", "hub", "fuelWater", "engineOil", "fuelFilter", "engineAir", "ignition", "coolantTest", "coolant", "belts",
+    "timingBelt", "gearboxFluid", "turbo", "gearbox", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
     "compressor", "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "cage", "uncage" }
 
 -- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
@@ -385,8 +457,9 @@ R.OVERDUE_WEAR = 2
 
 -- What a manual teaches is known for good, like a recipe. From this level nobody needs the manual for a big job
 R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair",
-    diesel = "Diesel Engine Repair" }
-R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse", diesel = "ManualDiesel" }
+    diesel = "Diesel Engine Repair", petrol = "Gasoline Engine Repair" }
+R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse", diesel = "ManualDiesel",
+    petrol = "ManualPetrol" }
 R.FROM_MEMORY = 8
 
 -- From these Mechanics levels a look tells roughly, or exactly, how worn a part is
@@ -415,9 +488,11 @@ R.FOUND_MILES = {
     semi = { 200000, 800000 }, truck = { 20000, 120000 }, bus = { 60000, 180000 }, coach = { 100000, 500000 },
     armytruck = { 10000, 60000 }, semitrailer = { 80000, 400000 }, camper = { 5000, 40000 },
     bigtrailer = { 2000, 30000 }, motorhome = { 20000, 90000 },
+    car = { 20000, 180000 }, pickup = { 20000, 180000 }, van = { 30000, 200000 },
 }
 R.FOUND_MILES_A_DAY = {
     semi = 300, truck = 60, bus = 50, coach = 60, armytruck = 10, semitrailer = 200, camper = 10, bigtrailer = 10, motorhome = 20,
+    car = 35, pickup = 40, van = 60,
 }
 R.FOUND_WITH_A_LOG = 0.6
 R.LOG_LINES = 60

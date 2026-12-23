@@ -4,7 +4,7 @@ require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 
 local R = RVFRoadworthy
-local State, Air, Engine = R.State, R.Air, R.Engine
+local State, Air = R.State, R.Air
 local Server = {}
 R.Server = Server
 
@@ -122,7 +122,7 @@ local WARM, WARM_UP, COOL_DOWN = 190, 12, 90
 local function heat(state, running, minutes)
     if not R.KINDS[state.kind].engine then return end
     local outside = getClimateManager():getTemperature() * 9 / 5 + 32
-    if R.ourDiesel(state.kind) then return Engine.step(state, running, minutes, outside, State.now()) end
+    if R.engineOf(state.kind) then return R.engineOf(state.kind).step(state, running, minutes, outside, State.now()) end
     local goal, pace = running and WARM or outside, running and WARM_UP or COOL_DOWN
     state.heat = goal + ((state.heat or outside) - goal) * math.exp(-minutes / pace)
 end
@@ -142,19 +142,31 @@ local function stepAir(vehicle, state, running, minutes)
 end
 
 local function wearEngine(vehicle, state)
-    local points, engine = Engine.wear(state), vehicle:getPartById("Engine")
+    local points, engine = R.Engine.wear(state), vehicle:getPartById("Engine")
     if points <= 0 or not engine then return end
     engine:setCondition(math.max(0, engine:getCondition() - points))
     vehicle:transmitPartCondition(engine)
 end
 
-local function stepDiesel(vehicle, state, running, minutes, now)
+-- A misfiring engine burns more: that share is taken on top of what the game took since the last look
+local function burnMore(vehicle, tank, share)
+    local run, litres = runtime(vehicle), tank:getContainerContentAmount()
+    local used = (run.litres or litres) - litres
+    if used > 0 and used < 1 and share > 0 then
+        litres = math.max(0, litres - used * share)
+        tank:setContainerContentAmount(litres)
+    end
+    run.litres = litres
+end
+
+local function stepEngine(vehicle, state, rules, running, minutes, now)
     local tank, engine = vehicle:getPartById("GasTank"), vehicle:getPartById("Engine")
-    if tank and tank:getContainerContentAmount() <= 0 then state.airInFuel = true end
-    state.oilPsi = running and Engine.oilPsi(state, (vehicle:getEngineSpeed() - 700) / 1100, engine and engine:getCondition() or 100, now) or nil
+    if tank and tank:getContainerContentAmount() <= 0 then rules.ranDry(state) end
+    if tank and running then burnMore(vehicle, tank, rules.thirst(state, now)) end
+    state.oilPsi = running and rules.oilPsi(state, (vehicle:getEngineSpeed() - 700) / 1100, engine and engine:getCondition() or 100, now) or nil
     wearEngine(vehicle, state)
-    if not isServer() then R.setPower(vehicle, state, Engine.power(state, now)) end
-    if running and Engine.stalls(state, minutes, now) then vehicle:engineDoStalling() end
+    if not isServer() then R.setPower(vehicle, state, rules.power(state, now)) end
+    if running and rules.stalls(state, minutes, now) then vehicle:engineDoStalling() end
 end
 
 local COACH_SHELL = "TRV_Shell"
@@ -174,15 +186,16 @@ function Server.step(vehicle)
     local running = vehicle:isEngineRunning()
     if running then state.engineHours = state.engineHours + minutes / 60 end
     heat(state, running, minutes)
-    if R.ourDiesel(state.kind) then stepDiesel(vehicle, state, running, minutes, now) end
+    local rules = R.engineOf(state.kind)
+    if rules then stepEngine(vehicle, state, rules, running, minutes, now) end
     if state.front then
         if R.KINDS[state.kind].trailer then
             Air.leakTrailer(state, minutes)
         else
             stepAir(vehicle, state, running, minutes)
         end
-        State.readCodes(state, running, now)
     end
+    State.readCodes(state, running, now)
     local litres = state.waste and freshWater(vehicle)
     if litres then State.water(state, litres) end
     driven(vehicle, state, now)

@@ -15,7 +15,10 @@ R.KINDS = {
     semitrailer = { brakes = "spring", trailer = true },
     camper = { brakes = "electric", trailer = true, house = true },
     bigtrailer = { brakes = "electric", trailer = true },
-    motorhome = { brakes = "hydraulic", engine = true, house = true },
+    motorhome = { brakes = "hydraulic", engine = true, petrol = true, house = true },
+    car = { brakes = "hydraulic", engine = true, petrol = true },
+    pickup = { brakes = "hydraulic", engine = true, petrol = true },
+    van = { brakes = "hydraulic", engine = true, petrol = true },
 }
 
 local NAMES = {
@@ -43,13 +46,35 @@ function R.kindOfName(name, hasAirBrakePart)
     return hasAirBrakePart and "truck" or nil
 end
 
+local NOT_A_CAR = { "Burnt", "Trailer", "amgeneral", "CUCV", "oshkosh", "manKat", "commando", "bushmaster", "lockMart", "gage", "Ferret",
+    "ford8N", "[Tt]ractor", "[Bb]icycle", "[Ff]orklift", "pierceArrow", "CME550" }
+local PICKUPS = { "Pick[Uu]p", "OffRoad", "SUV", "[Jj]eep", "Ranger", "F350", "[Bb]ronco", "Suburban", "Kseries", "S10", "Hilux", "Tacoma", "4Runner",
+    "Cruiser", "powerWagon", "[Tt]rooper", "[Dd]efender", "range$" }
+local VANS = { "Van", "van", "E150", "[Aa]mbulance" }
+
+local function oneOf(patterns, name)
+    for _, pattern in ipairs(patterns) do
+        if string.find(name, pattern) then return true end
+    end
+    return false
+end
+
+function R.petrolKind(name)
+    if oneOf(NOT_A_CAR, name) then return nil end
+    return oneOf(PICKUPS, name) and "pickup" or oneOf(VANS, name) and "van" or "car"
+end
+
 local known = {}
+
+local function find(vehicle, name)
+    local kind = R.kindOfName(name, vehicle:getPartById("airBrake") ~= nil)
+    if kind or not R.enginesOurs() or not vehicle:getPartById("Engine") or not vehicle:getPartById("GasTank") then return kind end
+    return R.petrolKind(name)
+end
 
 function R.kindOf(vehicle)
     local name = vehicle:getScript():getName()
-    if known[name] == nil then
-        known[name] = R.kindOfName(name, vehicle:getPartById("airBrake") ~= nil) or false
-    end
+    if known[name] == nil then known[name] = find(vehicle, name) or false end
     return known[name] or nil
 end
 
@@ -72,6 +97,8 @@ function R.enginesOurs()
     return ours
 end
 
-function R.ourDiesel(kind)
-    return R.KINDS[kind].diesel == true and R.enginesOurs()
+-- The rules for this vehicle's engine; nil while they are another mod's business
+function R.engineOf(kind)
+    if not R.enginesOurs() then return nil end
+    return R.KINDS[kind].diesel and R.Engine or R.KINDS[kind].petrol and R.Petrol or nil
 end

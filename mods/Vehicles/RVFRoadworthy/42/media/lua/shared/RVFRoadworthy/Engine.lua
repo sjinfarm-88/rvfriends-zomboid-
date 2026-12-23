@@ -35,21 +35,30 @@ local function late(state, id, now)
     return R.State.late(state, id, now)
 end
 
+function Engine.hasComputer(state)
+    return R.KINDS[state.kind].computer == true
+end
+
 function Engine.found(state)
     state.fuelWater = ZombRandFloat(0, 1.1)
     state.coolantLevel = 1
 end
 
--- What so many miles do. Belts and hoses go without warning, the later their service the sooner
-function Engine.drive(state, miles, now)
-    local between, point = Engine.MILES_BETWEEN, Engine.MILES_A_POINT
-    local oil = late(state, "engineOil", now)
-    state.fuelWater = (state.fuelWater or 0) + miles / Engine.WATER_MILES
-    state.turboWorn = math.min(1, (state.turboWorn or 0) + miles / R.SERVICES.turbo.on[state.kind].life * (1 + Engine.DIRTY_OIL_WEARS_TURBO * oil))
+-- Belts and hoses go without warning, the later their service the sooner
+function Engine.wearBelts(state, miles, now)
+    local between = Engine.MILES_BETWEEN
     if not state.beltGone and chance(miles * late(state, "belts", now) / between.neglectedBelts) then state.beltGone = true end
     if not state.splitCoolant and chance(miles * (1 / between.splitHoses + late(state, "coolant", now) / between.neglectedHoses)) then
         state.splitCoolant = true
     end
+end
+
+function Engine.drive(state, miles, now)
+    local point = Engine.MILES_A_POINT
+    local oil = late(state, "engineOil", now)
+    state.fuelWater = (state.fuelWater or 0) + miles / Engine.WATER_MILES
+    state.turboWorn = math.min(1, (state.turboWorn or 0) + miles / R.SERVICES.turbo.on[state.kind].life * (1 + Engine.DIRTY_OIL_WEARS_TURBO * oil))
+    Engine.wearBelts(state, miles, now)
     state.engineWear = (state.engineWear or 0) + miles * (oil / point.oldOil + late(state, "coolantTest", now) / point.unprotected
         + Engine.waterPasses(state) / point.waterInFuel)
 end
@@ -101,6 +110,14 @@ function Engine.stalls(state, minutes, now)
     return starved > 0 and chance(1 - math.exp(-minutes * starved / Engine.STALLS_EVERY))
 end
 
+function Engine.ranDry(state)
+    state.airInFuel = true
+end
+
+function Engine.thirst()
+    return 0
+end
+
 function Engine.oilPsi(state, revs, condition, now)
     return (20 + 35 * clamp(revs, 0, 1)) * (0.5 + 0.5 * condition / 100) * (1 - 0.45 * late(state, "engineOil", now))
 end
@@ -119,7 +136,7 @@ function Engine.lamps(state, now)
     local lamps = { water = (state.fuelWater or 0) >= Engine.LAMP_AT, check = false, stop = false }
     for _, code in ipairs(Engine.CODES) do
         if code.pid ~= 97 and code.bad(state, now) then
-            if code.stop then lamps.stop = true elseif R.KINDS[state.kind].computer then lamps.check = true end
+            if code.stop then lamps.stop = true elseif Engine.hasComputer(state) then lamps.check = true end
         end
     end
     lamps.check = lamps.check or state.beltGone == true

@@ -18,5 +18,16 @@
   "RVFRoadworthy.Coolant": "Antifreeze",
   "RVFRoadworthy.BeltSet": "Engine Belt Set",
   "RVFRoadworthy.TurboKit": "Turbocharger Rebuild Kit",
-  "RVFRoadworthy.ManualDiesel": "Long Haul Manual: Diesel Engines"
+  "RVFRoadworthy.ManualDiesel": "Long Haul Manual: Diesel Engines",
+  "RVFRoadworthy.CarOil": "Engine Oil 10W-30",
+  "RVFRoadworthy.CarOilFilter": "Oil Filter",
+  "RVFRoadworthy.CarFuelFilter": "Fuel Filter",
+  "RVFRoadworthy.CarAirFilter": "Air Filter",
+  "RVFRoadworthy.SparkPlugs": "Spark Plug Set",
+  "RVFRoadworthy.IgnitionKit": "Ignition Tune-Up Kit",
+  "RVFRoadworthy.TimingBelt": "Timing Belt Kit",
+  "RVFRoadworthy.GearboxFluid": "Automatic Transmission Fluid",
+  "RVFRoadworthy.GearboxFilter": "Transmission Filter Kit",
+  "RVFRoadworthy.GearboxKit": "Transmission Rebuild Kit",
+  "RVFRoadworthy.ManualPetrol": "Long Haul Manual: Cars and Pickups"
 }

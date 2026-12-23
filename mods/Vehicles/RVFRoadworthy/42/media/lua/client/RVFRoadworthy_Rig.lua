@@ -99,6 +99,7 @@ end
 local BRAKES_HAVE_OWN_WORDS = { electric = { brakeAdjust = true, bearings = true }, assisted = { airLines = true } }
 
 local function words(kind, id)
+    if R.KINDS[kind].petrol and R.SERVICES[id].petrol then return id .. "_petrol" end
     local own = BRAKES_HAVE_OWN_WORDS[R.KINDS[kind].brakes]
     return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or id
 end
@@ -205,6 +206,9 @@ function Rig.needs(entry, player)
 end
 
 -- What the log's "next due" box says, most urgent first, and whether nothing at all is waiting
+-- From this share of an interval on, the pace so far says when the service is due
+local WORN_IN = 0.1
+
 function Rig.due(vehicle, snap)
     local list, good = {}, true
     for id, used in pairs(snap.used) do
@@ -218,12 +222,15 @@ function Rig.due(vehicle, snap)
         elseif plan then
             local since = snap.since[id] or { miles = 0, days = 0 }
             local byMiles, byDays = plan.miles and since.miles / plan.miles or -1, plan.days and since.days / plan.days or -1
-            local left = 1 / math.max(used, 0.001) - 1
+            local function left(field)
+                if used >= WORN_IN then return since[field] * (1 / used - 1) end
+                return plan[field] * (since.lasts or 1) - since[field]
+            end
             if byDays > byMiles or not plan.miles then
-                local days = since.days > 0 and since.days * left or plan.days
+                local days = left("days")
                 when = days < 1.5 and text("Tomorrow") or R.Log.short(R.Log.today() + math.floor(days))
             else
-                when = text("AtMiles", grouped(snap.miles + (since.miles > 0 and since.miles * left or plan.miles)))
+                when = text("AtMiles", grouped(snap.miles + left("miles")))
             end
         end
         if when then list[#list + 1] = { rank = used, id = id, words = text("Due_" .. id) .. ": " .. when } end

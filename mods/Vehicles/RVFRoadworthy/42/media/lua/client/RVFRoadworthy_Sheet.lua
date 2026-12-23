@@ -47,7 +47,11 @@ local ART = {
         engine = { 240, 412 }, fuel = { 528, 552 }, cooling = { 108, 416 }, intake = { 258, 358 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
-    motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 } },
+    motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 },
+        engine = { 199, 478 }, fuel = { 540, 526 }, cooling = { 94, 478 }, intake = { 224, 412 }, gearbox = { 336, 486 } },
+    car = { w = 850, back = 812, towing = 0.76, engine = { 196, 512 }, fuel = { 614, 526 }, cooling = { 102, 510 }, intake = { 202, 464 }, gearbox = { 316, 514 } },
+    pickup = { w = 940, back = 912, towing = 0.8, engine = { 206, 478 }, fuel = { 586, 522 }, cooling = { 104, 478 }, intake = { 220, 418 }, gearbox = { 336, 488 } },
+    van = { w = 930, back = 900, towing = 0.8, engine = { 204, 486 }, fuel = { 574, 522 }, cooling = { 98, 490 }, intake = { 230, 424 }, gearbox = { 338, 496 } },
     bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
 }
 
@@ -82,20 +86,30 @@ local PICTURES = {
     coolant = { "radiator", { "Cap", 442, 20, AMBER }, { "DrainCock", 442, 232, AMBER } },
     coolantHose = { "coolhose", { "Clamp", 442, 52, AMBER }, { "Split", 442, 214, RED } },
     belts = { "belts", { "Belt", 442, 110, AMBER }, { "Pulley", 442, 214, INK } },
+    engineOil_petrol = { "caroil", { "OilFilter", 442, 60, AMBER }, { "DrainPlug", 442, 210, AMBER } },
+    fuelFilter_petrol = { "carfuel", { "Fitting", 442, 54, AMBER }, { "Arrow", 442, 204, INK } },
+    engineAir_petrol = { "carair", { "Clips", 442, 44, INK }, { "AirFilter", 442, 114, AMBER } },
+    coolant_petrol = { "radiator", { "Cap", 442, 20, AMBER }, { "DrainCock", 442, 232, AMBER } },
+    coolantHose_petrol = { "coolhose", { "Clamp", 442, 52, AMBER }, { "Split", 442, 214, RED } },
+    belts_petrol = { "belts", { "Belt", 442, 110, AMBER }, { "Pulley", 442, 214, INK } },
+    ignition = { "plug", { "PlugWire", 442, 34, RED }, { "Distributor", 442, 100, INK }, { "SparkPlug", 442, 204, AMBER } },
+    timingBelt = { "timing", { "Marks", 442, 34, RED }, { "Belt", 442, 100, AMBER }, { "Tensioner", 442, 190, INK } },
+    gearboxFluid = { "gearoil", { "FluidFilter", 442, 56, AMBER }, { "Gasket", 442, 105, AMBER }, { "Pan", 442, 166, RED } },
+    gearbox = { "gearbox", { "Clutches", 442, 14, AMBER }, { "Seal", 442, 180, RED }, { "Gears", 442, 236, INK } },
     turbo = { "turbo", { "Bearings", 442, 34, AMBER }, { "TurboWheel", 442, 222, INK } },
     cage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
 
 local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", compressor = "_compressor", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
-    freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake" }
+    freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake", gearbox = "_gearbox" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)
 end
 
 local function art(name)
-    return getTexture("media/ui/RVFRoadworthy/" .. name .. ".png")
+    return getTexture("media/ui/RVFRoadworthy/rvfr_" .. name .. ".png")
 end
 
 local function inside(box, x, y)
@@ -238,10 +252,11 @@ function Sheet:arrange()
         local drawing = ART[R.kindOf(vehicle)]
         if drawing then
             local overlap = x > 0 and (behind == "semi" and drawing.fifthWheel or drawing.pin) or 0
-            at[i] = { x = x - overlap, art = drawing, kind = R.kindOf(vehicle), snap = R.Client.of(vehicle) }
+            local size = #self.vehicles > 1 and drawing.towing or 1
+            at[i] = { x = x - overlap, art = drawing, size = size, kind = R.kindOf(vehicle), snap = R.Client.of(vehicle) }
             behind = at[i].kind
-            from, to = math.min(from, at[i].x), math.max(to, at[i].x + drawing.w)
-            x = at[i].x + drawing.back
+            from, to = math.min(from, at[i].x), math.max(to, at[i].x + drawing.w * size)
+            x = at[i].x + drawing.back * size
         end
     end
     local area = self:box(DRAWING)
@@ -252,9 +267,9 @@ function Sheet:arrange()
 end
 
 function Sheet:layer(name, place, colour)
-    local w = place.art.w * self.size
-    self:drawTextureScaled(art(name), self.drawX + place.x * self.size, self.drawY, w, ART_HEIGHT * self.size, 1,
-        colour[1], colour[2], colour[3])
+    local size = place.size * self.size
+    self:drawTextureScaled(art(name), self.drawX + place.x * self.size, self.drawY + GROUND * (1 - place.size) * self.size,
+        place.art.w * size, ART_HEIGHT * size, 1, colour[1], colour[2], colour[3])
 end
 
 local WHITE = { 1, 1, 1 }
@@ -292,7 +307,7 @@ function Sheet:spot(entry)
     local place = self.places[entry.index]
     local at = place and place.art[entry.place]
     if not at then return nil end
-    return self.drawX + (place.x + at[1]) * self.size, self.drawY + at[2] * self.size
+    return self.drawX + (place.x + at[1] * place.size) * self.size, self.drawY + (GROUND - (GROUND - at[2]) * place.size) * self.size
 end
 
 function Sheet:chooseCallouts()

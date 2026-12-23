@@ -21,7 +21,7 @@ function ISUIElement:setX(v) self.x = v end
 function ISUIElement:setY(v) self.y = v end
 function ISUIElement:setWidth(v) self.width = v end
 function ISUIElement:setHeight(v) self.height = v end
-function ISUIElement:drawTextureScaled(name) drawn[name:match("([%w_]+)%.png$")] = true end
+function ISUIElement:drawTextureScaled(name) drawn[name:match("rvfr_([%w_]+)%.png$")] = true end
 function ISUIElement:drawTextCentre(text) words[text:match("_(%w+)$")] = true end
 
 local driver, car = {}, {}
@@ -39,7 +39,7 @@ function getPlayerVehicleDashboard() return dashboard end
 
 local snap = { kind = "semi", front = 120, rear = 110, trailer = 100, parked = false, lowAir = false }
 RVFRoadworthy = {
-    KINDS = { semi = { brakes = "spring" }, armytruck = { brakes = "assisted" } },
+    KINDS = { semi = { brakes = "spring" }, armytruck = { brakes = "assisted" }, motorhome = { brakes = "hydraulic" } },
     Client = { of = function() return snap end },
     Menu = { togglePark = function() toggled = toggled + 1 end },
 }
@@ -99,4 +99,19 @@ G.check(drawn.lamps_small and drawn.lamp_stop_small and not drawn.lamps, "the sm
 snap.lamps = nil
 draw(0.1)
 G.same(drawn.lamps_small, nil, "no lamps where another mod has the engine")
+
+snap = { kind = "motorhome", lamps = { oil = true, temp = false, check = false } }
+draw(0.1)
+G.check(pod.up and drawn.lamps_petrol_small and drawn.lamp_oil_small and not drawn.lamp_temp_small and not drawn.lamp_check_small,
+    "a petrol engine has its own lamps: oil, temperature, check engine")
+G.check(not drawn.dial and not drawn.housing_small and quads == 0 and pod.height == 75 and pod.y + pod.height == 1440, "and no air gauge, just the strip")
+G.check(not pod:onMouseDown(100, 30), "a click on the strip does nothing")
+car.runs = false
+draw(0.1)
+snap.lamps, car.runs = { oil = false, temp = false }, true
+draw(0.1)
+G.check(drawn.lamp_oil_small and drawn.lamp_temp_small and not drawn.lamp_check_small, "a car without a computer has no check engine light to prove")
+snap = { kind = "semi", front = 120, rear = 110, parked = false, lowAir = false }
+draw(0.1)
+G.check(drawn.dial and pod.height == 270, "back in a semi the gauge is back")
 G.finish()
