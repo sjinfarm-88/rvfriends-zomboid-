@@ -30,10 +30,17 @@ function Menu.skillName(id)
     return Perks[R.SERVICES[id].skill]:getName()
 end
 
+function Menu.manualName(manual)
+    return getText("IGUI_RVFRoadworthy_Manual_" .. manual)
+end
+
 local function why(player, id, kind)
     if player:getVehicle() then return getText("IGUI_RVFRoadworthy_GetOut") end
     if Jobs.unskilled(player, id) then
         return getText("IGUI_RVFRoadworthy_Skill", Menu.skillName(id), tostring(R.SERVICES[id].level))
+    end
+    if Jobs.untaught(player, id, kind) then
+        return getText("IGUI_RVFRoadworthy_ReadFirst", Menu.manualName(Jobs.manual(id, kind)), Menu.skillName(id), tostring(R.FROM_MEMORY))
     end
     if Jobs.tooWet(id) then return getText("IGUI_RVFRoadworthy_TooWet") end
     local names = {}

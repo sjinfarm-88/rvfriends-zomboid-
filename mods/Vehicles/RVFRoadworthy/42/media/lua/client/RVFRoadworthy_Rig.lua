@@ -126,8 +126,14 @@ function Rig.effect(entry)
     return text("Effect_" .. entry.words, grouped(math.max(1, leak(entry.snap))))
 end
 
-function Rig.steps(entry)
+local function manual(entry)
+    return Menu.manualName(Jobs.manual(entry.id, entry.snap.kind))
+end
+
+-- The steps of a big job stay in the manual until the player has read it
+function Rig.steps(entry, player)
     local list = {}
+    if Jobs.untaught(player, entry.id, entry.snap.kind) then return list, text("InTheManual", manual(entry)) end
     for i = 1, 4 do list[i] = getTextOrNull("IGUI_RVFRoadworthy_How_" .. entry.words .. "_" .. i) end
     return list
 end
@@ -172,6 +178,9 @@ function Rig.needs(entry, player)
     end
     if service.level then
         list[#list + 1] = { name = text("SkillLevel", Menu.skillName(entry.id), tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
+    end
+    if service.big and Jobs.level(player, entry.id) < R.FROM_MEMORY then
+        list[#list + 1] = { name = manual(entry), read = true, have = not Jobs.untaught(player, entry.id, entry.snap.kind) }
     end
     return list
 end

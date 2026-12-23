@@ -17,6 +17,7 @@ local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 R.SERVICES = {
     airDrain = {
         name = "Drain the air tanks", icon = "Item_MetalBucket",
+        manual = "airBrakes",
         on = { semi = { days = 1 }, truck = { days = 1 }, bus = { days = 1 }, armytruck = { days = 1 },
             semitrailer = { days = 1 }, coach = { days = 180 } },
         source = A .. " and " .. PREVOST,
@@ -25,6 +26,7 @@ R.SERVICES = {
     },
     brakeAdjust = {
         name = "Adjust the brakes", icon = "Item_Wrench",
+        manual = "airBrakes",
         on = { semi = { miles = 15000 }, truck = { miles = 15000 }, bus = { miles = 15000 }, coach = { miles = 15000 },
             semitrailer = { miles = 15000, days = 180 }, camper = { miles = 3000, days = 90 },
             bigtrailer = { miles = 3000, days = 90 } },
@@ -36,6 +38,7 @@ R.SERVICES = {
     },
     airLines = {
         name = "Replace a leaking air hose", icon = "Item_RubberHose",
+        manual = "airBrakes",
         on = {},
         faulty = function(state) return (state.leakFront or 0) + (state.leakRear or 0) > 0 end,
         source = "by condition: a leak test loses more than 2 psi a minute",
@@ -47,6 +50,7 @@ R.SERVICES = {
     },
     linings = {
         name = "Replace the brake linings", icon = "Item_CarBrakes",
+        manual = "airBrakes", big = true,
         on = { semi = { life = 300000 }, truck = { life = 110000 }, bus = { life = 110000 }, coach = { life = 200000 },
             semitrailer = { life = 300000 }, camper = { life = 50000 }, bigtrailer = { life = 50000 } },
         source = SHOES .. "; the coach and the small trailers are our estimate",
@@ -59,6 +63,7 @@ R.SERVICES = {
     },
     hub = {
         name = "Replace a failed wheel bearing", icon = "Item_RVFRoadworthy_BearingSet",
+        manual = "trailers", big = true,
         on = {},
         faulty = function(state) return state.hotHub == true end,
         source = "by condition: the hub runs hot and drags",
@@ -72,6 +77,7 @@ R.SERVICES = {
     },
     bearings = {
         name = "Service the wheel bearings", icon = "Item_RVFRoadworthy_BearingSet",
+        manual = "trailers", big = true,
         on = { semitrailer = { miles = 100000, days = 365 }, camper = { miles = 12000, days = 365 },
             bigtrailer = { miles = 12000, days = 365 } },
         source = GREAT_DANE .. ", " .. DEXTER,
@@ -84,6 +90,7 @@ R.SERVICES = {
     },
     hubOil = {
         name = "Check the hub oil", icon = "Item_RVFRoadworthy_GearOil",
+        manual = "trailers",
         on = { semitrailer = { miles = 1000 } },
         source = GREAT_DANE,
         place = "wheel",
@@ -93,6 +100,7 @@ R.SERVICES = {
     },
     magnets = {
         name = "Check the brake magnets and wiring", icon = "Item_ElectricWire",
+        manual = "trailers",
         on = { camper = { miles = 6000, days = 180 }, bigtrailer = { miles = 6000, days = 180 } },
         source = DEXTER,
         place = "wheel",
@@ -104,6 +112,7 @@ R.SERVICES = {
     },
     legs = {
         name = "Grease the landing legs", icon = "Item_RVFRoadworthy_GreaseGun",
+        manual = "trailers",
         on = { semitrailer = { days = 180 } },
         source = GREAT_DANE,
         place = "legs",
@@ -114,6 +123,7 @@ R.SERVICES = {
     },
     chassis = {
         name = "Grease the steering and suspension", icon = "Item_RVFRoadworthy_GreaseGun",
+        manual = "airBrakes",
         on = { semi = { miles = 15000 }, truck = { miles = 15000 }, bus = { miles = 15000 }, coach = { days = 180 } },
         source = PREVOST .. "; the trucks and buses get it with the brake adjustment, our estimate",
         place = "chassis",
@@ -124,6 +134,7 @@ R.SERVICES = {
     },
     dryer = {
         name = "Replace the air dryer cartridge", icon = "Item_RVFRoadworthy_DryerCartridge",
+        manual = "airBrakes",
         on = { semi = { miles = 300000, days = 1095 }, truck = { miles = 200000, days = 730 }, bus = { miles = 100000, days = 365 },
             coach = { days = 730 } },
         source = BENDIX .. " (1 to 3 years by use), " .. PREVOST,
@@ -136,6 +147,7 @@ R.SERVICES = {
     },
     roof = {
         name = "Reseal the roof", icon = "Item_RVFRoadworthy_RoofSealant",
+        manual = "house",
         on = { coach = { days = 365 }, camper = { days = 365 } },
         source = "motorhome and trailer owner's manuals, on the plan page",
         place = "roof",
@@ -147,6 +159,7 @@ R.SERVICES = {
     },
     cage = {
         name = "Wind back the spring brakes by hand", icon = "Item_Wrench",
+        manual = "airBrakes",
         on = {},
         offered = function(state) return R.KINDS[state.kind].brakes == "spring" and not state.caged end,
         source = "https://www.gov.nl.ca/airbrakemanual/how-the-basic-system-works/mechanical-release/",
@@ -157,6 +170,7 @@ R.SERVICES = {
     },
     uncage = {
         name = "Let the spring brakes work again", icon = "Item_Wrench",
+        manual = "airBrakes",
         on = {},
         offered = function(state) return state.caged == true end,
         source = "https://www.gov.nl.ca/airbrakemanual/how-the-basic-system-works/mechanical-release/",
@@ -175,6 +189,10 @@ R.SOON = 0.9
 R.OVERDUE = 1.25
 R.OVERDUE_WEAR = 2
 
+-- What a manual teaches is known for good, like a recipe. From this level nobody needs the manual for a big job
+R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair" }
+R.FROM_MEMORY = 8
+
 -- What practice is worth: from this Maintenance level work lasts longer, from the second nothing is spilt
 R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8 }
 
@@ -192,6 +210,11 @@ R.FOUND_MILES = {
     armytruck = { 10000, 60000 }, semitrailer = { 80000, 400000 }, camper = { 5000, 40000 },
     bigtrailer = { 2000, 30000 }, motorhome = { 20000, 90000 },
 }
+R.FOUND_MILES_A_DAY = {
+    semi = 300, truck = 60, bus = 50, coach = 60, armytruck = 10, semitrailer = 200, camper = 10, bigtrailer = 10, motorhome = 20,
+}
+R.FOUND_WITH_A_LOG = 0.6
+R.LOG_LINES = 60
 R.FOUND_WITH_A_LEAK = 0.15
 R.FOUND_WITH_A_HOT_HUB = 0.1
 R.FOUND_LATE_UP_TO = 1.4

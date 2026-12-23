@@ -1,6 +1,7 @@
 require "RVFRoadworthy/Kinds"
 require "RVFRoadworthy/Air"
 require "RVFRoadworthy/Schedule"
+require "RVFRoadworthy/Log"
 
 local R = RVFRoadworthy
 local Air = R.Air
@@ -50,6 +51,7 @@ local function found(kind, now)
         if chance(R.FOUND_WITH_A_LEAK) then State.splitHose(state) end
     end
     state.hotHub = R.SERVICES.bearings.on[kind] and State.late(state, "bearings", now) > 0 and chance(R.FOUND_WITH_A_HOT_HUB) or nil
+    R.Log.found(state, now)
     return state
 end
 
@@ -222,6 +224,7 @@ end
 -- What a client gets to see of a vehicle. trailer = the state of the air trailer behind it, if any
 function State.snapshot(state, now, running, brakes, trailer)
     local snap = {
+        logged = state.logged,
         kind = state.kind, miles = round(state.miles, 0.1), engineHours = round(state.engineHours, 0.1),
         pedal = round(brakes.pedal, 0.01), springs = round(brakes.springs, 0.01), towed = round(brakes.towed, 0.01),
         codes = State.codeList(state, running, now), due = State.due(state, now), used = {}, since = {}, work = state.work,

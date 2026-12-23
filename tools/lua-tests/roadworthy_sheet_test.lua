@@ -37,7 +37,8 @@ function getItemNameFromFullType(type) return type end
 function getScriptManager()
     return { FindItem = function() return { getNormalTexture = function() return "item" end } end }
 end
-function getGameTime() return { getWorldAgeHours = function() return 5000 end, getMinutesPerDay = function() return 90 end } end
+function getGameTime() return { getWorldAgeHours = function() return 5000 end, getMinutesPerDay = function() return 90 end,
+        getYear = function() return 1993 end, getMonth = function() return 6 end, getDayPlusOne = function() return 9 end } end
 function ZombRandFloat(low, high) return low + (high - low) * 0.4 end
 UIFont = { Small = 1, Medium = 2, Large = 3 }
 local TALL = { 19, 23, 29 }
@@ -91,6 +92,8 @@ function player:isDead() return false end
 function player:getX() return self.x end
 function player:getY() return 0 end
 function player:getPerkLevel() return level end
+local read = {}
+function player:isRecipeActuallyKnown(name) return read[name] == true end
 function player:getInventory()
     return {
         getItemCountRecurse = function(_, type) return carries[type] or 0 end,
@@ -98,7 +101,7 @@ function player:getInventory()
     }
 end
 
-for _, name in ipairs({ "Kinds", "Air", "Schedule", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
+for _, name in ipairs({ "Kinds", "Air", "Schedule", "Log", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRoadworthy
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end }
@@ -227,7 +230,7 @@ for _, size in ipairs({ { 2560, 1440 }, { 1920, 1080 }, { 1366, 768 }, { 3440, 1
         for i = 1, #sheet.work do
             sheet.chosen = sheet.work[i].key
             draw()
-            if outside > 0 or #sheet.detail.steps ~= 4 or not sheet:spot(sheet.work[i]) then
+            if outside > 0 or #sheet.detail.steps ~= (sheet.detail.unread and 0 or 4) or not sheet:spot(sheet.work[i]) then
                 bad[#bad + 1] = names[1] .. " " .. sheet.work[i].key .. " " .. size[1]
             end
         end
@@ -265,4 +268,17 @@ snaps = {}
 sheet = R.Sheet.show(player, semi[1])
 draw()
 G.same(#sheet.work, 0, "it opens empty while the server has not answered yet")
+level, read = 5, {}
+show(semi)
+sheet.chosen = "1linings"
+sheet.readAt = nil
+draw()
+G.check(sheet.detail.unread and #sheet.detail.steps == 0 and not sheet:chosenEntry().job.enabled, "without the manual a big job keeps its steps to itself")
+G.check(said["Read the Air Brakes manual first, or reach Mechanics 8"], "and the button says what to read")
+read[R.MANUALS.airBrakes] = true
+sheet.readAt = nil
+draw()
+G.same(#sheet.detail.steps, 4, "once read, the steps are there")
+G.check(said["you have read it"], "and the list says so")
+
 G.finish()

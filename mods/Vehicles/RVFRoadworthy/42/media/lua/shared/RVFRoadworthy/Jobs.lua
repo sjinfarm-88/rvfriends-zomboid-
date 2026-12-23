@@ -71,9 +71,26 @@ function Jobs.unskilled(character, id)
     return service.level ~= nil and Jobs.level(character, id) < service.level
 end
 
+-- Electric trailer brakes are in the trailer manual, all others in the air brake manual
+function Jobs.manual(id, kind)
+    local manual = R.SERVICES[id].manual
+    return manual == "airBrakes" and R.KINDS[kind].brakes == "electric" and "trailers" or manual
+end
+
+function Jobs.hasRead(character, manual)
+    return character:isRecipeActuallyKnown(R.MANUALS[manual])
+end
+
+function Jobs.untaught(character, id, kind)
+    if not R.SERVICES[id].big or Jobs.level(character, id) >= R.FROM_MEMORY then return false end
+    return not Jobs.hasRead(character, Jobs.manual(id, kind))
+end
+
 function Jobs.useItems(character, id, kind)
     local bag, thrifty = character:getInventory(), care(character) >= R.CAREFUL.thrifty
+    local used = {}
     for _, need in ipairs(Jobs.needs(id, kind)) do
+        if need.usedUp then used[#used + 1] = { need.type, need.partly and 0 or need.count } end
         local count = need.partly and thrifty and math.ceil(need.count / 2) or need.count
         for _ = 1, need.usedUp and count or 0 do
             local item = bag:getFirstTypeRecurse(need.type)
@@ -86,6 +103,11 @@ function Jobs.useItems(character, id, kind)
             end
         end
     end
+    return #used > 0 and used or nil
+end
+
+local function firstName(character)
+    return character:getDescriptor():getForename()
 end
 
 function Job:isValid()
@@ -177,12 +199,14 @@ function Job:complete()
     local service = R.SERVICES[self.job]
     if not self.helped then
         if not state or State.used(state, self.job, State.now()) == nil then return false end
-        Jobs.useItems(self.character, self.job, state.kind)
+        local parts, by = Jobs.useItems(self.character, self.job, state.kind), firstName(self.character)
         State.finish(state, self.job, State.now(), Jobs.lasts(self.character))
         for _, job in ipairs(others) do
             job.helped = true
+            by = by .. " + " .. firstName(job.character)
             if job.netAction then job.netAction:forceComplete() end
         end
+        R.Log.write(state, self.job, by, parts)
         print("[RVFRoadworthy] " .. service.name .. " on " .. self.vehicle:getScript():getName())
         R.Server.changed(self.vehicle)
     end

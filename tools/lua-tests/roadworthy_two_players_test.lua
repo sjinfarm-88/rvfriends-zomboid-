@@ -29,7 +29,8 @@ local function newPeer(role, me)
     env.isServer = function() return role == "server" end
     env.ZombRandFloat = function(low, high) return low + (high - low) * 0.5 end
     env.getGameTime = function()
-        return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end }
+        return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end,
+        getYear = function() return 1993 end, getMonth = function() return 6 end, getDayPlusOne = function() return 9 end }
     end
     env.getTimestampMs = function() return clock.ms end
     env.getClimateManager = function() return { getTemperature = function() return 10 end, isRaining = function() return false end } end
@@ -114,6 +115,8 @@ local function join(name)
     function player:getY() return self.y end
     function player:isLocalPlayer() return true end
     function player:getPerkLevel() return self.level or 0 end
+    function player:isRecipeActuallyKnown() return true end
+    function player:getDescriptor() return { getForename = function() return name end } end
     function player:getVehicle() return self.sits and (peers.now or peer).car(self.sits) end
     function player:getInventory()
         return { getUsesTypeRecurse = function() return 5 end, getItemCountRecurse = function() return 5 end,

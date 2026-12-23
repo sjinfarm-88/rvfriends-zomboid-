@@ -199,9 +199,10 @@ function Sheet:refresh()
     if not entry then return end
     self.chosen = entry.key
     self.detail = {
-        effect = Rig.effect(entry), steps = Rig.steps(entry), needs = Rig.needs(entry, self.player), banked = Rig.banked(entry),
+        effect = Rig.effect(entry), needs = Rig.needs(entry, self.player), banked = Rig.banked(entry),
         practice = Rig.practice(entry, self.player),
     }
+    self.detail.steps, self.detail.unread = Rig.steps(entry, self.player)
     self.detail.time, self.detail.real = Rig.time(entry)
 end
 
@@ -382,7 +383,8 @@ function Sheet:drawNeed(need, x, y, w)
     self:rounded(x, y, w, h, 6 * s, INK, 0.06)
     self:fill(x, y, math.max(2, 4 * s), h, need.have and GREEN or RED, 1)
     if need.icon then self:drawTextureScaledAspect(need.icon, x + 14 * s, y + 3 * s, h - 6 * s, h - 6 * s, need.have and 1 or 0.45, 1, 1, 1) end
-    local word = text(need.have and (need.partly and "UsesSome" or need.usedUp and "UsedUp" or need.type and "YouHave" or "YouKnow") or need.type and "Missing" or "TooLow")
+    local had = need.partly and "UsesSome" or need.usedUp and "UsedUp" or need.type and "YouHave" or need.read and "YouRead" or "YouKnow"
+    local word = text(need.have and had or need.type and "Missing" or need.read and "NotRead" or "TooLow")
     local from = x + (need.icon and 26 * s + h or 18 * s)
     self:write(self:short(need.name, self.body, x + w - from - wide(word, self.small) - 30 * s), from, y + (h - tall(self.body)) / 2, self.body, INK)
     self:write(word, x + w - 16 * s, y + (h - tall(self.small)) / 2, self.small, need.have and QUIET or RED, "right")
@@ -436,6 +438,7 @@ function Sheet:drawDetail()
     y = self:paragraph(detail.banked and detail.real .. " " .. detail.banked or detail.real, x, y, w, self.small, QUIET)
     if detail.practice then y = self:paragraph(detail.practice, x, y + 6 * s, w, self.small, GREEN) end
     y = self:heading("HowTo", x, y + 22 * s)
+    if detail.unread then y = self:paragraph(detail.unread, x, y, w, self.body, INK) end
     for i, step in ipairs(detail.steps) do y = self:drawStep(i, step, x, y, w) end
     local bottom = area.y + area.h - (DETAIL.button + 34) * s
     local high = DETAIL.picture * w / 642

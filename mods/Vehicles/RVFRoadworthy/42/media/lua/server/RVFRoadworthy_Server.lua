@@ -257,6 +257,13 @@ function COMMANDS.look(player, vehicle)
     end
 end
 
+function COMMANDS.log(player, vehicle)
+    local state = State.of(vehicle)
+    if not state then return end
+    local args = { id = vehicle:getId(), kind = state.kind, lines = state.log or {}, logged = state.logged }
+    if isServer() then sendServerCommand(player, R.MODULE, "log", args) else R.Client.receiveLog(args) end
+end
+
 function COMMANDS.release(player, vehicle)
     local state = State.of(vehicle)
     if not state or not state.parked or player:getVehicle() ~= vehicle or not vehicle:isDriver(player) then return end

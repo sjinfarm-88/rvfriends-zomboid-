@@ -198,5 +198,12 @@
   "IGUI_RVFRoadworthy_Word_Grease": "Grease",
   "IGUI_RVFRoadworthy_UsesSome": "you have it, takes some",
   "IGUI_RVFRoadworthy_Lasts": "Your Maintenance skill makes it last %1%% longer.",
-  "IGUI_RVFRoadworthy_Thrifty": "You spill nothing, so it takes half as much."
+  "IGUI_RVFRoadworthy_Thrifty": "You spill nothing, so it takes half as much.",
+  "IGUI_RVFRoadworthy_Manual_airBrakes": "Air Brakes manual",
+  "IGUI_RVFRoadworthy_Manual_trailers": "Trailers manual",
+  "IGUI_RVFRoadworthy_Manual_house": "RV and Coach House manual",
+  "IGUI_RVFRoadworthy_ReadFirst": "Read the %1 first, or reach %2 %3",
+  "IGUI_RVFRoadworthy_InTheManual": "The steps are in the %1. Read it once and you know them for good.",
+  "IGUI_RVFRoadworthy_YouRead": "you have read it",
+  "IGUI_RVFRoadworthy_NotRead": "not read yet"
 }

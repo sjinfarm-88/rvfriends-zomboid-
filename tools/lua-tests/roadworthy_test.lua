@@ -16,7 +16,8 @@ local clock = { hours = 1000, ms = 1000000 }
 local luck = 0.5
 function ZombRandFloat(low, high) return low + (high - low) * luck end
 function getGameTime()
-    return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end }
+    return { getWorldAgeHours = function() return clock.hours end, getMinutesPerDay = function() return 90 end,
+        getYear = function() return 1993 end, getMonth = function() return 6 end, getDayPlusOne = function() return clock.day or 9 end }
 end
 function getTimestampMs() return clock.ms end
 function getClimateManager() return { getTemperature = function() return 10 end, isRaining = function() return clock.rain == true end,
@@ -119,6 +120,9 @@ driver.vehicle = nil
 function driver:getVehicle() return self.vehicle end
 function driver:isLocalPlayer() return true end
 function driver:getPerkLevel() return self.level or 0 end
+function driver:getDescriptor() return { getForename = function() return "Dee" end } end
+local read = {}
+function driver:isRecipeActuallyKnown(name) return read[name] == true end
 G.players[1] = driver
 
 local function tick(seconds)
@@ -283,6 +287,46 @@ G.same(tube.uses, 3, "a careful hand spills nothing and needs half")
 s.done.legs = { miles = 0, engineHours = 0, at = clock.hours - 24 * 400 }
 RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "legs"):complete()
 G.check(math.abs(State.used(s, "legs", clock.hours + 24 * 180) - 0.8) < 0.001, "and its work lasts a quarter longer")
+
+local Log = R.Log
+local wrongDates = 0
+for number = Log.dayNumber(1992, 2, 1), Log.dayNumber(1997, 1, 1) do
+    local year, month, day = Log.date(number)
+    if Log.dayNumber(year, month, day) ~= number or month < 1 or month > 12 or day < 1 or day > 31 then wrongDates = wrongDates + 1 end
+end
+G.same(wrongDates, 0, "every date survives being stored as a number")
+G.same(Log.short(Log.dayNumber(1996, 2, 28) + 2), "3/01/96", "leap years count")
+G.same(Log.dayNumber(1994, 1, 1) - Log.dayNumber(1993, 7, 9), 176, "July 9 is 176 days before the new year")
+
+local last = s.log[#s.log]
+G.same(last.id .. " " .. last.by .. " " .. Log.short(last.day), "legs Dee 7/09/93", "finished work writes itself into the log")
+G.same(last.parts[1][1] .. " " .. last.parts[1][2], "RVFRoadworthy.GreaseTube 0", "with what it took, 0 for part of a tube")
+G.same(R.Client.log(driver, box)[#s.log].id, "legs", "and the player can read it")
+clock.ms = clock.ms + 10000
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "hubOil"):complete()
+G.same(R.Client.log(driver, box)[#s.log].id, "hubOil", "a new line is fetched")
+for _ = 1, 100 do Log.write(s, "hubOil", "Dee") end
+G.same(#s.log, R.LOG_LINES, "old lines go when the log is full")
+
+local old = State.of(vehicle("SemiTrailerVan", 77))
+G.check(old.log and #old.log >= 4 and old.log[1].by:match("^%u%.%u%.$"), "a found trailer has its last owner's log")
+local late = 0
+for i, line in ipairs(old.log) do
+    if line.day > Log.today() - math.floor(clock.hours / 24) or i > 1 and line.day < old.log[i - 1].day or line.miles > old.miles then late = late + 1 end
+end
+G.same(late, 0, "in order, and nothing written after the world ended")
+luck = 0.7
+G.same(State.of(vehicle("SemiTrailerVan", 78)).log, nil, "not every owner kept one")
+luck = 0.5
+
+driver.level = 3
+G.check(R.Jobs.untaught(driver, "linings", "semi"), "brake linings need the manual")
+G.check(not R.Jobs.untaught(driver, "brakeAdjust", "semi"), "everyday work doesn't")
+read[R.MANUALS.airBrakes] = true
+G.check(not R.Jobs.untaught(driver, "linings", "semitrailer"), "reading it is enough")
+G.check(R.Jobs.untaught(driver, "linings", "camper"), "electric trailer brakes are in the trailer manual")
+driver.level, read = 8, {}
+G.check(not R.Jobs.untaught(driver, "linings", "semi"), "and level 8 knows it by heart")
 
 G.server = true
 G.sent = {}

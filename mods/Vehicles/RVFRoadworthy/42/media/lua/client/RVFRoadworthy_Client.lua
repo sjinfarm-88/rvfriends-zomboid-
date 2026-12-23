@@ -10,7 +10,7 @@ local ASK_MS = 3000
 local RELEASE_MS = 500
 local REFUSED_MS = 4000
 
-local seen, asked = {}, {}
+local seen, asked, logs = {}, {}, {}
 local triedRelease, toldRefused, buzzer = 0, 0, nil
 
 function Client.send(player, command, vehicle)
@@ -36,6 +36,24 @@ function Client.ask(player, vehicle)
     Client.send(player, "look", vehicle)
 end
 
+function Client.receiveLog(args)
+    logs[args.id] = args
+end
+
+-- The vehicle's service log. Asks for it again whenever a line has been added; nil until the first answer
+function Client.log(player, vehicle)
+    local id, ms = vehicle:getId(), getTimestampMs()
+    local log, snap = logs[id], Client.of(vehicle)
+    if log and log.kind ~= R.kindOf(vehicle) then log = nil end
+    local stale = not log or snap and snap.logged ~= log.logged
+    if stale and ms - (asked["log" .. id] or -ASK_MS) >= ASK_MS then
+        asked["log" .. id] = ms
+        Client.send(player, "log", vehicle)
+        log = logs[id]
+    end
+    return log and log.lines
+end
+
 local function apply(vehicle, snap)
     if RVFRoadworthy_setBrakes then RVFRoadworthy_setBrakes(vehicle, snap.pedal, snap.springs, snap.towed) end
 end
@@ -57,7 +75,8 @@ function Client.receive(args)
 end
 
 function Client.command(module, command, args)
-    if module == R.MODULE and command == "snapshot" then Client.receive(args) end
+    if module ~= R.MODULE then return end
+    if command == "snapshot" then Client.receive(args) elseif command == "log" then Client.receiveLog(args) end
 end
 
 local function say(player, key, ...)
