@@ -53,11 +53,6 @@ function PartSheet.offer(ui, row, x, y, w)
     put(ui, o.gain, ix + wide(body(), text) + px(10), ty, GREEN)
 end
 
-function PartSheet.place(shown, more, i)
-    if i == 1 then return #shown == 1 and more == 0 and "the only layer" or "outside" end
-    return i == #shown and more == 0 and "next to the skin" or "in between"
-end
-
 -- What lies over a part. list: item, name, right, c, note, noteColour. Returns where the next line goes
 function PartSheet.layers(ui, list, more, x, y, right)
     local small, medium = high(body()), high(head())

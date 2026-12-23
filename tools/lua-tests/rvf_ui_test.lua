@@ -998,7 +998,7 @@ do
     partsList[2].f.infection = 0.3
     G.same(outline(1), "infected, scratch", "once it is bad enough for your First Aid level, both show it")
     partsList[2].f.bandaged = true
-    G.same(outline(1), "scratch", "and under a bandage it cannot be seen, as in the game's own panel")
+    G.same(outline(1), "scratch, bandaged", "and under a bandage it cannot be seen, as in the game's own panel")
     partsList[2].f.bandaged, partsList[2].f.infection = nil, 0.1
     G.same(hand.needs[1].label, "Bandage it", "a wound already disinfected does not ask for it again")
     local thigh
@@ -1150,10 +1150,31 @@ do
     end
     G.same(told(3), "stitched true, -Disinfect, +Bandage it", "stitches end the deep wound in the game, and the page still asks for the bandage over them")
     sewn.f.bandaged = true
-    G.same(told(3), "stitched false", "under a bandage they are looked after")
+    G.same(told(3), "stitched false, bandaged false", "under a bandage they are looked after")
+    sewn.f.stitched = nil
+    G.same(told(3), "stitched false, bandaged false", "though the game clears their mark until the bandage comes off")
+    sewn.f.sewn = 45
+    G.same(told(8), "stitches can come out false, bandaged false, +Take the bandage off", "closed stitches ask for the bandage to come off first")
+    sewn.f.sewn, sewn.f.stitched = nil, true
     sewn.f.sewn, sewn.f.bandaged = 45, nil
     G.same(told(3), "stitched false", "a closed wound asks for nothing more")
     G.same(told(8), "stitches can come out false, +Take out the stitches", "and First Aid 7 sees that the stitches can come out")
+
+    sewn = part(5, { bandaged = true })
+    function sewn:getScratchTime() return self.f.left or 0 end
+    sewn.f.left = 6
+    G.same(told(3), "scratch false, bandaged false", "a bandaged scratch stays on the page while it heals")
+    sewn.f.left = 0
+    G.same(told(3), "healed under its bandage false, +Take the bandage off", "and once it has healed the bandage can come off")
+
+    local filled = {}
+    big.drawRect = function(_, _, _, w, h) if w >= big.width and h >= big.height then filled[#filled + 1] = big.phase end end
+    big.phase = "before the pages"
+    big:prerender()
+    big.phase = "over the pages"
+    big:render()
+    big.drawRect = nil
+    G.same(table.concat(filled, ","), "before the pages", "the dark behind a page is drawn before the page, never over it")
 
     partsList[6] = part(5, { deepWounded = true, injury = true, alcohol = 2 })
     sewn = partsList[6]
