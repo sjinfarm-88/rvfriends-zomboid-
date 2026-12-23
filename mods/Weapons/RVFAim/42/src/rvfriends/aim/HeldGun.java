@@ -12,6 +12,7 @@ import viewpoint.render.WorldRenderer;
 /** Brings the drawn gun, and the arms that hold it, from where Viewpoint holds it to where its sights are at the eye. */
 final class HeldGun {
     static final float RIFLE_FROM_EYE = 0.09f, PISTOL_FROM_EYE = 0.32f, NEAREST_TO_EYE = 0.065f;
+    private static final double FRONT_SEEN_FROM = 0.8;
     private static final float RIFLE_PIVOT_BEHIND = 0.03f, RIFLE_PIVOT_BELOW = 0.03f;
     private static final float PISTOL_PIVOT_BEHIND = 0.03f, PISTOL_PIVOT_BELOW = 0.075f;
 
@@ -25,7 +26,7 @@ final class HeldGun {
     private static final int[] moved = new int[64];
     private static int movedCount;
 
-    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight once the gun is up, along the barrel on the way. */
+    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight once the gun is up, along the barrel before. */
     static double pointsRight, pointsUp;
     static final Vector3f overFront = new Vector3f();
 
@@ -77,9 +78,10 @@ final class HeldGun {
         if (!move.isFinite()) return false;
 
         turn.transform(way);
+        double atEye = Carry.eased(Math.max(0, (carry.raised() - FRONT_SEEN_FROM) / (1 - FRONT_SEEN_FROM)));
         move.transformPosition(overFront).sub(eye).normalize();
-        pointsRight = mix(carry.wanderRight(), mix(tangent(way, right), tangent(overFront, right), share), share);
-        pointsUp = mix(carry.wanderUp(), mix(tangent(way, up), tangent(overFront, up), share), share);
+        pointsRight = mix(carry.wanderRight(), mix(tangent(way, right), tangent(overFront, right), atEye), share);
+        pointsUp = mix(carry.wanderUp(), mix(tangent(way, up), tangent(overFront, up), atEye), share);
         apply(source, drawn, values);
         return true;
     }
