@@ -129,7 +129,7 @@ end
 local function placeImplant(op)
     local there
     if op.mode == "install" then
-        there = op.item and op.patient:getInventory():containsRecursive(op.item) and B.canInstall(S.record(op.patient), op.implant)
+        there = op.item and op.patient:getInventory():containsRecursive(op.item) and B.canInstall(S.record(op.patient), op.implant, op.patient)
     else
         local entry = S.record(op.patient).slots[op.slot]
         there = entry and entry.item == op.implant

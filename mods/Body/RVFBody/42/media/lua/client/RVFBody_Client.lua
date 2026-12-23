@@ -153,7 +153,7 @@ local function surgeryOption(menu, player, patient, item, slotId, mode, label)
         return
     end
     if mode == "install" then
-        local can, why = B.canInstall(rec, implantType)
+        local can, why = B.canInstall(rec, implantType, patient)
         if not can then
             opt.notAvailable = true
             toolTip(opt, getText(why))

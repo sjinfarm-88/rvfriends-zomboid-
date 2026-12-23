@@ -60,4 +60,10 @@ ok, why = B.canInstall(rec, "RVFLimbs.ShellArm_L")
 check(not ok and why == "UI_rvfbody_noImplants", "a full elf is refused")
 
 if failed > 0 then print(failed .. " failed") os.exit(1) end
+local stump = { heritage = "human", slots = {}, gone = { arm_l = true } }
+B.slots.arm_l.notYet = function(_, patient) return patient == "fresh" and "UI_test_stumpHeals" or nil end
+local can, wait = B.canInstall(stump, "RVFLimbs.ShellArm_L", "fresh")
+check(not can and wait == "UI_test_stumpHeals", "a slot can say that it is too early, and why")
+check(B.canInstall(stump, "RVFLimbs.ShellArm_L", "healed"), "once healed, the arm fits")
+
 print("all passed")

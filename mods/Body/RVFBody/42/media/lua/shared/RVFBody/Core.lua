@@ -249,7 +249,7 @@ function B.chance(surgeon, patient, slotId, implantType, tools)
     return math.max(5, math.min(95, c))
 end
 
-function B.canInstall(rec, implantType)
+function B.canInstall(rec, implantType, patient)
     local def = B.implants[implantType]
     if not def then return false, "UI_rvfbody_unknown" end
     if rec.slots[def.slot] then return false, "UI_rvfbody_slotTaken" end
@@ -257,6 +257,8 @@ function B.canInstall(rec, implantType)
     if h and h.noImplants then return false, "UI_rvfbody_noImplants" end
     local slot = B.slots[def.slot]
     if slot and slot.limb and not (rec.gone and rec.gone[def.slot]) then return false, "UI_rvfbody_limbThere" end
+    local notYet = slot and slot.notYet and slot.notYet(rec, patient)
+    if notYet then return false, notYet end
     return true
 end
 

@@ -198,7 +198,7 @@ function A.refuses(player, rec, set, implantType, mode)
     if not def then return "UI_rvfbody_unknown" end
     if def.kind == "bio" then return "UI_rvfbody_autodoc_noGrafts" end
     if mode == "install" then
-        local can, why = B.canInstall(rec, implantType)
+        local can, why = B.canInstall(rec, implantType, player)
         if not can then return why end
     end
     if not A.powered(set.robotSquare) and not A.battery(player, set.machine) then

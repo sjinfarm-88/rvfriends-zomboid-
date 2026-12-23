@@ -1037,7 +1037,7 @@ function S.operate(surgeon, patient, item, slotId, mode)
     local implantType = mode == "install" and item and item:getFullType() or (rec.slots[slotId] and rec.slots[slotId].item)
     if not implantType then return false end
     if mode == "install" then
-        if not B.canInstall(rec, implantType) then return false end
+        if not B.canInstall(rec, implantType, patient) then return false end
         slotId = B.implants[implantType].slot
     end
     local chance = B.chance(surgeon, patient, slotId, implantType, tools)
