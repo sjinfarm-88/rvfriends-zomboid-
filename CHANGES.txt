@@ -1,3 +1,12 @@
+2026.12.23.23  RVF Body 1.12.0: elven blades that light up when zombies come near
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - The elven longsword, short sword, dagger and glaive have a new shape: a curved leaf blade with raised wings, a line of stars in the blade and a laurel guard, in three looks (high, wood and dark elf)
+  - A blade of Fine grade or better warns you: its stars light one by one from the guard to the tip as the nearest zombie comes closer, from 16 tiles to 4, and its last lit star blinks while a zombie is after you
+  - At night the blade also lights the ground around you: blue for high elves, green for wood elves, violet for dark elves
+  - Three new sandbox options: the light on or off, how far it senses zombies, and its hum
+  - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
+  - RVF Body now has a small Java part for the colour of that light. The setup approves it; if ZombieBuddy asks about RVF Body, answer Yes
+
 2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
   - You need this update to join: our mods changed, so server and players must have the same versions
   - A slice without a picture showed its name twice, inside the ring and beside it. It now shows its number inside and its name beside it

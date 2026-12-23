@@ -690,7 +690,7 @@ local function weapon(ft, id)
 end
 local sw = weapon("RVFBody.ElvenLongsword", 31)
 B.setGrade(sw, "masterwork", "Ari Moon")
-check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Grade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
+check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Blade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
 sw.crit, sw.clc = 25, 35
 check(B.applyGrade(sw) and sw.crit == 30 and sw.clc == 53 and not B.applyGrade(sw), "a piece whose stats came back from its script gets its grade again, and only when they differ")
 B.applyGrade(sw, true)

@@ -39,6 +39,7 @@ function getText(id) return id end
 function instanceof() return false end
 local hours = 100
 function getGameTime() return { getWorldAgeHours = function() return hours end } end
+function getTimestampMs() return hours * 1000 end
 Perks = { Fitness = "Fitness", Strength = "Strength" }
 SandboxVars = { RVFBody = {} }
 ModData.get = function(key) return G.modData[key] end
@@ -83,6 +84,22 @@ for id, title in pairs({ body = "UI_rvfbody_tabBody", implants = "UI_rvfbody_tab
 end
 G.same(drawn("body", nil, 40)[1].y, 12, "the body title stays put while the list scrolls")
 G.same(drawn("implants", nil, 40)[1].y, -28, "the implants title scrolls with its list")
+
+RVFUI.Theme = { font = function() return UIFont.Small end, titleFont = function() return UIFont.Medium end, fontShift = function() return UIFont.Medium end }
+local function sized(id, w, h, heritage)
+    rec.heritage, rec.genes = heritage, heritage and { level = 2, xp = 7 } or nil
+    local panel = RVFUI.byId[id].create(player, 0, 0, w, h)
+    panel.texts, panel.rvf = {}, { host = "page" }
+    panel:render()
+    return panel
+end
+local roomy, tight = sized("implants", 1600, 900, "highelf"), sized("implants", 1600, 200, "highelf")
+G.check(roomy.larger and not tight.larger, "the text grows one step where the whole page still fits")
+G.check(not sized("implants", 1600, 900).larger, "a long page keeps the normal size")
+local seen = {}
+for _, line in ipairs(roomy.texts) do seen[line.text] = (seen[line.text] or 0) + 1 end
+G.check(seen["10"] == 1 and seen.UI_rvfbody_pathStep == 1 and not seen.UI_rvfbody_installedHead, "elves see their ten levels once and no list of implants")
+rec.heritage, rec.genes, RVFUI.Theme = nil, nil, nil
 
 local function badge(id) return RVFUI.byId[id].badge(player) end
 G.check(not badge("body") and not badge("implants"), "a healthy body shows no dot")

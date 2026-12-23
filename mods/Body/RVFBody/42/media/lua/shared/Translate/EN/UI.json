@@ -125,6 +125,7 @@
   "UI_rvfbody_drawback_sunsore": "Sun-sore. Bright daylight outdoors adds stress and sorrow unless you wear glasses",
   "UI_rvfbody_implantsOk": "Half-elves can take implants and grafts.",
   "UI_rvfbody_pathPick": "Choose your path (once, for good):",
+  "UI_rvfbody_pathStep": "Your path",
   "UI_rvfbody_pathAt5": "At level 5 you choose a path:",
   "UI_rvfbody_pathChosen": "Path: %1",
   "UI_rvfbody_branchChosen": "You walk the path of the %1",
