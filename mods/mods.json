@@ -16,6 +16,12 @@
           "name": "RVF Creator",
           "version": "2.6.2",
           "what": "Heritage and starting implants on the character creation screen"
+        },
+        {
+          "id": "RVFCarry",
+          "name": "RVF Carry",
+          "version": "1.0.0",
+          "what": "Strength and carry perks raise the most you can pick up, from 50 up to 100"
         }
       ]
     },
