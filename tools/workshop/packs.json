@@ -17,6 +17,7 @@
     {
       "id": "rolling-home", "title": "RVF Rolling Home", "tags": ["Build 42", "Vehicles", "Models", "Multiplayer"],
       "mods": ["Trevors_RV_Engine", "Trevors_RVs_and_friends"],
+      "leaveOut": {"Trevors_RVs_and_friends": ["media/lua/client/TRV_TestMenu.lua"]},
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the coach in 3D so that you can walk through it"},
       "lead": "A 41-foot tour coach you live in. Walk aboard, cook, wash, sleep, then drive the whole house to the next town.",
       "features": ["Three luxury looks: Trail lodge, Streamliner and Grand tourer", "Slide-outs, awning, armor plates and roof gear", "25 rooms to swap, built from materials you find", "A dash with a map that guides you", "Six coaches in a whole world"]
@@ -46,8 +47,7 @@
       "id": "day-jobs", "title": "RVF Day Jobs", "tags": ["Build 42", "Multiplayer", "Misc"],
       "mods": ["RVFCareers"], "outside": {},
       "lead": "Start your story with a job, a vehicle and a reason to be there.",
-      "features": ["Semi Truck Driver, Nomad and Professor", "Each starts in a fitting place with its own gear and skills"],
-      "todo": ["hand out a base game vehicle when the truck and motorhome mods are not there"]
+      "features": ["Semi Truck Driver, Nomad and Professor", "Each starts in a fitting place with its own gear and skills", "Works without any other mod, and uses the big trucks and motorhomes of a few others when you have them"]
     },
     {
       "id": "armory", "title": "RVF Armory", "tags": ["Build 42", "Weapons", "Realistic", "Multiplayer"],

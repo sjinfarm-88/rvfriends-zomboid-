@@ -78,6 +78,23 @@ class PackTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             pack.build_pack(a_pack('One'), pack.find_mods([self.root]), out)
 
+    def test_build_adds_source_from_elsewhere_and_leaves_files_out(self):
+        write_mod(self.root, 'One', 'require=\\ZombieBuddy\n', {'media/java/One.jar': 'x', 'media/lua/client/Menu.lua': ''})
+        source = self.root.parent / 'engine'
+        source.mkdir()
+        for name in ('Main.java', 'game.jar'):
+            (source / name).write_text('class Main {}', encoding='utf-8')
+        mods = pack.find_mods([self.root])
+        mods['One'].source = source
+        the_pack = a_pack('One', outside={'ZombieBuddy': 'why'}, leaveOut={'One': ['media/lua/client/Menu.lua']})
+        self.assertEqual(pack.check_pack(the_pack, mods), ([], []))
+        mod = pack.build_pack(the_pack, mods, self.root.parent / 'out') / 'Contents/mods/One/42'
+        self.assertTrue((mod / 'src/Main.java').is_file())
+        self.assertFalse((mod / 'src/game.jar').exists())
+        self.assertFalse((mod / 'media/lua/client/Menu.lua').exists())
+        the_pack['leaveOut'] = {'One': ['media/gone.lua']}
+        self.assertIn('no longer has', pack.check_pack(the_pack, mods)[0][0])
+
 
 if __name__ == '__main__':
     unittest.main()

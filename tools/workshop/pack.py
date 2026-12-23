@@ -20,6 +20,7 @@ class Mod:
         self.version = info.parent
         self.info = info.read_text(encoding='utf-8-sig')
         self.id = self.value('id')
+        self.source = None
 
     def value(self, key):
         found = re.search(rf'(?m)^{key}=(.*?)\s*$', self.info)
@@ -83,6 +84,8 @@ def check_mod(mod, pack, mods, viewpoint_optional):
             notes.append(f'{mod.id} looks for {other.id}: make sure it runs without it')
 
     java = mod.text('.java')
+    if mod.source:
+        java += '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in mod.source.rglob('*.java'))
     jars = mod.files('.jar')
     if jars and not java:
         errors.append(f'{mod.id} has a jar without its source')
@@ -115,6 +118,9 @@ def check_pack(pack, mods, viewpoint_optional=()):
         mod_errors, mod_notes = check_mod(mods[mod_id], pack, mods, viewpoint_optional)
         errors += mod_errors
         notes += mod_notes
+        for name in pack.get('leaveOut', {}).get(mod_id, []):
+            if not (mods[mod_id].version / name).is_file():
+                errors.append(f'{mod_id} no longer has {name}, which the pack leaves out')
     errors += [f'still to do: {job}' for job in pack.get('todo', [])]
     if png_size(HERE / 'covers' / f"{pack['id']}.png") != (256, 256):
         errors.append('the cover must be a 256 x 256 PNG')
@@ -147,6 +153,11 @@ def build_pack(pack, mods, out):
     for mod_id in pack['mods']:
         copy = target / 'Contents' / 'mods' / mod_id
         shutil.copytree(mods[mod_id].folder, copy)
+        for name in pack.get('leaveOut', {}).get(mod_id, []):
+            (copy / '42' / name).unlink()
+        if mods[mod_id].source:
+            shutil.copytree(mods[mod_id].source, copy / '42' / 'src',
+                            ignore=shutil.ignore_patterns('*.jar', '*.class', '.*'))
         (copy / 'common').mkdir(exist_ok=True)
         (copy / 'common' / 'about.txt').write_text('The game wants this folder beside 42.\n', encoding='utf-8')
         info = copy / '42' / 'mod.info'
@@ -167,6 +178,7 @@ def main(argv=None):
     parser.add_argument('action', choices=['check', 'build'])
     parser.add_argument('packs', nargs='*')
     parser.add_argument('--from', dest='folders', action='append')
+    parser.add_argument('--source', action='append', default=[], metavar='MOD=FOLDER')
     parser.add_argument('--out')
     args = parser.parse_args(argv)
     if args.action == 'build' and not args.out:
@@ -177,6 +189,11 @@ def main(argv=None):
     if unknown:
         parser.error(f"no such pack: {', '.join(sorted(unknown))}")
     mods = find_mods(args.folders or [HERE.parent.parent / 'mods'])
+    for pair in args.source:
+        mod_id, _, folder = pair.partition('=')
+        if mod_id not in mods or not Path(folder).is_dir():
+            parser.error(f'--source {pair}: no such mod or folder')
+        mods[mod_id].source = Path(folder)
 
     failed = False
     for pack in data['packs']:
