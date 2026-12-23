@@ -19,7 +19,8 @@ public final class DrivingView {
     static void loaded(String version) {
         try {
             say(version + " loaded: see through what you tow is " + (Settings.SEE_THROUGH.get() ? "on" : "off")
-                + ", width " + Settings.SEE_THROUGH_WIDTH.get() + "; the look-back key is set up when a game starts.");
+                + ", width " + Settings.SEE_THROUGH_WIDTH.get() + ", hidden while the camera is inside it: "
+                + (Settings.HIDE_AROUND_CAMERA.get() ? "yes" : "no") + "; the look-back key is set up when a game starts.");
         } catch (Throwable problem) {
             stop("loading", problem);
         }
@@ -99,6 +100,16 @@ public final class DrivingView {
             Towed.model(placed, meshLow, meshHigh);
         } catch (Throwable problem) {
             stop("measuring what is towed", problem);
+        }
+    }
+
+    public static int drawAdded(int flags) {
+        if (stopped) return flags;
+        try {
+            return LeftOut.flags(flags);
+        } catch (Throwable problem) {
+            stop("leaving what is towed out of the picture", problem);
+            return flags;
         }
     }
 

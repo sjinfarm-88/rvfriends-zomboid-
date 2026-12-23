@@ -25,8 +25,9 @@ final class SeeThrough {
         chestX = x;
         chestY = y;
         chestZ = z;
-        Box[] towed = on && models && Settings.SEE_THROUGH.get() ? Towed.drawn() : null;
-        float wanted = towed == null || towed.length == 0 ? 0f
+        Box[] towed = Settings.SEE_THROUGH.get() ? Towed.drawn() : Towed.NOTHING;
+        LeftOut.decide(towed, eye[0], eye[1], eye[2]);
+        float wanted = !on || !models || towed.length == 0 ? 0f
             : smooth(shareHidden(towed, eye[0], eye[1], eye[2], x, y, z) / SHARE_HIDDEN_THAT_OPENS);
         float seconds = timed ? Math.min(0.25f, (now - frameNanos) * 1e-9f) : Float.POSITIVE_INFINITY;
         frameNanos = now;
@@ -51,7 +52,7 @@ final class SeeThrough {
         return CameraClear.CHEST_RADIUS + (widest - CameraClear.CHEST_RADIUS) * open;
     }
 
-    /** Of five lines of sight to the player's vehicle (its middle and four points round it), the share a tow blocks. */
+    /** Of five lines of sight to the player's vehicle (its middle and four points round it), the share a drawn tow blocks. */
     static float shareHidden(Box[] towed, float eyeX, float eyeY, float eyeZ, float x, float y, float z) {
         float alongX = x - eyeX, alongZ = z - eyeZ;
         float flat = (float) Math.sqrt(alongX * alongX + alongZ * alongZ);
@@ -66,7 +67,9 @@ final class SeeThrough {
 
     private static float hidden(Box[] towed, float eyeX, float eyeY, float eyeZ, float x, float y, float z) {
         float longest = 0f;
-        for (Box box : towed) longest = Math.max(longest, box.lengthInside(eyeX, eyeY, eyeZ, x, y, z));
+        for (Box box : towed) {
+            if (!LeftOut.isLeftOut(box)) longest = Math.max(longest, box.lengthInside(eyeX, eyeY, eyeZ, x, y, z));
+        }
         return Math.min(1f, longest / LENGTH_THAT_HIDES);
     }
 
