@@ -181,3 +181,205 @@ if ($ExeStart) {
         if ($StartShots -and $EchoScreens -and (Test-Path -LiteralPath $StartShots)) { Write-Pictures $StartShots }
     }
 }
+
+# Runs inside -HostStart of tools\check.ps1, with its stand-in game, Steam, tests folder and helper functions.
+if ($ExeHost) {
+    $exeAtHome = Join-Path $hsBase 'RVFriends.exe'
+    New-Item -ItemType Directory -Path (Split-Path $hsJarNew -Parent) -Force | Out-Null
+    Copy-Item -LiteralPath $Exe -Destination $exeAtHome
+    Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1') -Destination (Split-Path $hsJarNew -Parent)
+    $env:RVF_APP_FEED = ([Uri](Join-Path $hsDir 'no feed')).AbsoluteUri
+    $starting = 'RV Friends - Starting the game*'
+    $hsAppLog = Join-Path $hsBase 'app-log.txt'
+    $hsConsole = Join-Path $hsHome 'Zomboid\console.txt'
+
+    function Get-Runners { return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$hsMark*-TestRunner*" }) }
+    function Start-HostExe {
+        Start-Process -FilePath $exeAtHome -WorkingDirectory $hsBase
+        $found = Wait-AppWindow $hsMark $offline 90
+        if (-not $found.Seen) { Bad ('the app should open on "Couldn''t check for updates": ' + (Tell-Window $found)) }
+        return $found
+    }
+    # The whole page, also the part that has to be scrolled to.
+    function Get-PageParts($handle) {
+        $top = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+        return @($top.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition))
+    }
+    function Wait-Said($handle, $like, $seconds) {
+        $until = (Get-Date).AddSeconds($seconds)
+        do {
+            try { if (@(Get-PageParts $handle | Where-Object { $_.Current.Name -like $like }).Count -gt 0) { return $true } } catch {}
+            Start-Sleep -Milliseconds 500
+        } while ((Get-Date) -lt $until)
+        return $false
+    }
+    function Get-SwitchState($handle, $name) {
+        $box = @(Get-PageParts $handle | Where-Object { $_.Current.Name -eq $name -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.CheckBox' })
+        if ($box.Count -ne 1) { return $null }
+        return $box[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    }
+    function Close-Case { Reset-HostCase; [void](Wait-NoRunner 60) }
+
+    Put-File $hsIni "PVP=false`r`n"
+    Remove-Item -LiteralPath (Join-Path $hsTests 'quiet.json') -Force
+    Start-StandInSteam 'login-now'
+    if (-not (Wait-File $steamLogin 30)) { Bad 'the stand-in Steam did not get as far as "someone is logged in"' }
+
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Show-Uia 'the app on the host PC' (Test-Uia $win.Handle); Save-Screen 'exe-host-1-home'
+        Check (Press-Button $win.Handle 'Play or host') 'on the host PC, Play or host is pressed'
+        $after = Wait-AppWindow $hsMark $starting 60
+        Check $after.Seen ('Steam shows someone logged in, so the app starts the game and stays open: ' + (Tell-Window $after))
+        Check-GameStart 'Play or host' $WANT_READER ''
+        Check ((Test-Path -LiteralPath $hsJarHome) -and (Hash256 $hsJarHome) -eq $OUR_JARS['gui\RVFriendsHostAgent.jar']) 'the host add-on in the game is ours, from the app''s own folder'
+        Check ((Take-LinkNote 3) -eq '' -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 1) 'the start was not handed to Steam''s link, and Steam was not started a second time'
+        if ($after.Seen) { Show-Uia 'the app while the game starts for hosting' (Test-Uia $after.Handle); Save-Screen 'exe-host-2-starting'; Check-ReaderNote $after.Handle 'with the reader in the game' $true }
+        Check (@(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$hsMark*" -and $_.CommandLine -notlike '*-TestRunner*' }).Count -eq 0) 'the old app''s window never opened, and no PowerShell is left behind'
+    }
+    Stop-MarkedApps $hsMark
+    Check (@(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' }).Count -ge 1) 'the app is closed and the game goes on'
+
+    $noteWas = Read-All $gameNote
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with the game open, Play or host is pressed'
+        $open = Wait-AppWindow $hsMark 'RV Friends - Project Zomboid is already open*' 30
+        Check ($open.Seen -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' }).Count -eq 1 -and (Read-All $gameNote) -ceq $noteWas) ('the app says that the game is open and starts no second one: ' + (Tell-Window $open))
+    }
+    Close-Case
+
+    $deskDir = Join-Path $hsDir 'Host Desk'; $logsDir = Join-Path $hsHome 'Zomboid\Logs'
+    New-Item -ItemType Directory -Path $deskDir, $logsDir -Force | Out-Null
+    Put-File (Join-Path $hsBase 'host-desk-folder.txt') ($deskDir + "`r`n")
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Checks and last game') 'Checks and last game is pressed'
+        $page = Wait-AppWindow $hsMark 'RV Friends - Host a game*' 30
+        Check ($page.Seen -and (Wait-Said $page.Handle 'Nothing checked yet' 60)) ('the Hosting page opens and its checks come back: ' + (Tell-Window $page))
+        Check (Wait-Said $page.Handle 'Not checked this time' 5) 'what the checks could not look at (the stand-in game has no version yet) is not called fine'
+        Check ((Wait-Said $page.Handle 'Your last game' 10) -and (Wait-Said $page.Handle 'The next game you start here gets a report*' 10)) 'there is no report of a last game yet, and the page says how to get one'
+        Show-Uia 'the Hosting page' (Test-Uia $page.Handle); Save-Screen 'exe-host-3-page'
+        Check (Press-Button $page.Handle 'Host now') 'Host now is pressed'
+        $after = Wait-AppWindow $hsMark $starting 60
+        Check ($after.Seen -and (Wait-Said $after.Handle 'This game gets a report' 60)) ('the game starts, and the app says that it gets a report: ' + (Tell-Window $after))
+        [void](Wait-File $gameNote 30)
+        $session = Get-LastSessionId
+        $stamp = (Get-Date).ToString('yyyy-MM-dd_HH-mm')
+        Put-File (Join-Path $logsDir "${stamp}_DebugLog.txt") "[17-12-26 21:10:01.000] LOG  : Mod          f:0> loading RVFFixes.`r`n[17-12-26 21:10:02.000] LOG  : General      f:0> [RVFFixes] 1.5.0 loaded.`r`n[17-12-26 21:31:00.000] LOG  : General      f:1500> GameThread exited.`r`n"
+        Put-File (Join-Path $logsDir "${stamp}_DebugLog-server.txt") "[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server`r`n[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish`r`n"
+        [IO.File]::WriteAllText($hsConsole, "LOG  : General      f:0> a game with the host desk`r`nLOG  : General      f:1> the world runs`r`n")
+        Check (Wait-Said $after.Handle 'You''re in. Have fun!' 30) 'the app follows the game into the world'
+        Stop-StandIn 'ProjectZomboid64' $hsGame
+        Check (Wait-NoRunner 90) 'the game is quit; the helper writes the report and ends'
+        $report = Read-Json (Join-Path $deskDir "games\$session\report.json")
+        Check ($report -and $report.ending -ceq 'clean' -and $report.button -ceq 'Host now' -and $report.hosted -eq $true -and $report.server_saved -eq $true) "the report says Host now, a clean ending and a saved server (ending: $($report.ending), button: $($report.button))"
+        $back = Wait-AppWindow $hsMark $offline.Replace("Couldn't check for updates", 'Ready to play') 30
+        Check $back.Seen ('the app is back on Home by itself: ' + (Tell-Window $back))
+        Check ((Press-Button $back.Handle 'Checks and last game') -and (Wait-Said $back.Handle 'It ended cleanly' 30) -and (Wait-Said $back.Handle 'Your server saved before it stopped' 5)) 'and the Hosting page tells how that game went'
+        Save-Screen 'exe-host-4-last-game'
+        $later = Join-Path $deskDir ('games\' + (Get-Date).AddMinutes(1).ToString('yyyyMMdd-HHmmss'))
+        Put-File (Join-Path $later 'report.json') ((Read-All (Join-Path $deskDir "games\$session\report.json")) -replace '"server_saved":\s*true', '"server_saved": false')
+        Check (Wait-Said $back.Handle 'Your server stopped without saving' 30) 'a report that arrives while the page is open shows by itself'
+    }
+    Close-Case
+    Remove-Item -LiteralPath (Join-Path $hsBase 'host-desk-folder.txt') -Force
+
+    Put-Test 'quiet' 'Quiet log' @{ game_java_options = @('-Xlog:safepoint:file=gclogs/quiet-%p.log'); folders = @('{game}\gclogs') }
+    Put-Test 'changes' 'Changes the game' @{ game_java_options = @('-Drvf.test=one two'); server_java_options = @('-Drvf.server=yes') }
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with two new tests, Play or host is pressed'
+        $ask = Wait-AppWindow $hsMark 'RV Friends - Start the 2 new tests with the game*' 40
+        Check ($ask.Seen -and -not (Test-Path -LiteralPath $gameNote)) ('the app asks about them before it starts anything: ' + (Tell-Window $ask))
+        if ($ask.Seen) {
+            Show-Uia 'the question about new tests' (Test-Uia $ask.Handle); Save-Screen 'exe-host-5-new-tests'
+            Check (@(Get-PageParts $ask.Handle | Where-Object { $_.Current.Name -like 'It also changes how the game runs*' }).Count -eq 1) 'one of the two is said to change how the game runs'
+            Check (Press-Button $ask.Handle 'Yes, start them too') 'Yes, start them too is pressed'
+            $after = Wait-AppWindow $hsMark $starting 90
+            Check-TestsStart 'Play or host with tests' @('-Drvf.test=one two', '-Xlog:safepoint:file=gclogs/quiet-%p.log') '"-Drvf.server=yes"'
+            Check ($after.Seen -and (Wait-Said $after.Handle 'Recording: Quiet log' 60) -and (Wait-Said $after.Handle 'Recording: Changes the game' 5)) 'the app names both'
+            Stop-StandIn 'ProjectZomboid64' $hsGame
+            Check ((Wait-NoRunner 90) -and (Read-TestNote 'quiet').state -ceq 'stopped') 'the game closes right after its start, so the tests are switched off'
+        }
+    }
+    Close-Case
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check ((Press-Button $win.Handle 'Checks and last game') -and (Wait-Said $win.Handle 'Switched off: the game closed right after*' 40)) 'the Hosting page says that they were switched off'
+        $quiet = Get-SwitchState $win.Handle 'Quiet log'
+        if (-not $quiet) { Bad 'the Hosting page should have a switch for Quiet log' }
+        else {
+            Check ("$($quiet.Current.ToggleState)" -eq 'Off') 'its switch is off'
+            $answers = Join-Path $hsBase 'tests-answers.json'
+            (Get-SwitchState $win.Handle 'Ask me before a new test runs').Toggle()
+            $until = (Get-Date).AddSeconds(30)
+            while ((Get-Date) -lt $until -and (Read-Json $answers).ask -ne $false) { Start-Sleep -Milliseconds 500 }
+            Check ((Read-Json $answers).ask -eq $false) 'Ask me before a new test runs is switched off with the keyboard''s way, and that is kept'
+        }
+        Save-Screen 'exe-host-6-tests'
+    }
+    Close-Case
+    Get-ChildItem -LiteralPath $hsTests -Filter '*.json' -File | Remove-Item -Force
+
+    Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll') -NewName 'instrument.dll.off' }
+    Stop-StandIn 'steam' $hsSteam
+    Start-StandInSteam 'never-login'
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with Steam open but nobody logged in, Play or host is pressed'
+        $wait = Wait-AppWindow $hsMark 'RV Friends - Waiting for Steam*' 30
+        Check $wait.Seen ('the app waits for Steam: ' + (Tell-Window $wait))
+        $ask = Wait-AppWindow $hsMark 'RV Friends - Is Steam ready*' 60
+        Check ($ask.Seen -and -not (Test-Path -LiteralPath $gameNote)) ('then it asks, and has not started the game: ' + (Tell-Window $ask))
+        if ($ask.Seen) {
+            Save-Screen 'exe-host-7-is-steam-ready'
+            Check (Press-Button $ask.Handle 'Start the game') 'Start the game is pressed there'
+            $after = Wait-AppWindow $hsMark $starting 60
+            Check-GameStart 'on the word of the person at the PC, with a Java that can''t load add-ons' '' ''
+            Check ($after.Seen -and (Wait-Said $after.Handle $READER_OFF_TEXT 60)) 'the app says what to do if the server stops at "Downloaded X of Y"'
+        }
+    }
+    Close-Case
+    Invoke-Soon { Rename-Item -LiteralPath (Join-Path $hsJre 'bin\instrument.dll.off') -NewName 'instrument.dll' }
+
+    $oldSteam = @(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' } | ForEach-Object { $_.Id })
+    Stop-StandIn 'steam' $hsSteam
+    Remove-Item -LiteralPath $steamNote, $steamLogin, (Join-Path $hsSteam 'login-now.txt'), (Join-Path $hsSteam 'never-login.txt') -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $activeKey)) { New-Item -Path $activeKey -Force | Out-Null }
+    Set-ItemProperty -Path $activeKey -Name 'pid' -Value $(if ($oldSteam.Count -gt 0) { [int]$oldSteam[0] } else { 4 }) -Type DWord
+    Set-ItemProperty -Path $activeKey -Name 'ActiveUser' -Value 9999 -Type DWord
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with Steam closed (by force, its old notes still there), Play or host is pressed'
+        $wait = Wait-AppWindow $hsMark 'RV Friends - Opening Steam first*' 30
+        Check $wait.Seen ('the app opens Steam first: ' + (Tell-Window $wait))
+        Start-Sleep -Seconds 4
+        Check (-not (Test-Path -LiteralPath $gameNote) -or (Test-Path -LiteralPath $steamLogin)) 'what the closed Steam left behind does not count as a login'
+        $after = Wait-AppWindow $hsMark $starting 90
+        Check-GameStart 'Steam closed at first' $WANT_READER ''
+        Check ((Test-Path -LiteralPath $gameNote) -and (Test-Path -LiteralPath $steamLogin) -and (Get-Item -LiteralPath $gameNote).LastWriteTimeUtc -gt (Get-Item -LiteralPath $steamLogin).LastWriteTimeUtc) 'the game was started by itself, after Steam showed the login and not before'
+    }
+    Close-Case
+
+    Stop-StandIn 'steam' $hsSteam
+    Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value (Join-Path $hsDir 'No Steam Here')
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with Steam closed and its program not to be found, Play or host is pressed'
+        $trouble = Wait-AppWindow $hsMark 'RV Friends - Open Steam first*' 30
+        Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote)) ('the app asks to open Steam, and starts nothing: ' + (Tell-Window $trouble))
+    }
+    Close-Case
+    Set-ItemProperty -Path $steamKey -Name 'SteamPath' -Value $hsSteam
+
+    Remove-Item -LiteralPath (Join-Path $hsGame 'zbNative.dll') -Force
+    $win = Start-HostExe
+    if ($win.Seen) {
+        Check (Press-Button $win.Handle 'Play or host') 'with a ZombieBuddy file missing, Play or host is pressed'
+        $trouble = Wait-AppWindow $hsMark "RV Friends - The mod loader isn't in the game folder*" 30
+        Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) ('the app explains it and starts neither the game nor Steam: ' + (Tell-Window $trouble))
+    }
+    Close-Case
+    Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
+}
