@@ -4,7 +4,6 @@ local C = RVFCarry
 C.LOWEST_STOP, C.HIGHEST_STOP = 50, 100
 C.sources = C.sources or {}
 
--- For other mods, from a file in media/lua/server: amountFor(player) is added to the game's base of 8, before Strength
 function C.addSource(id, amountFor)
     C.sources[id] = amountFor
 end
