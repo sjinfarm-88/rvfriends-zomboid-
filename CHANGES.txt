@@ -1,3 +1,11 @@
+2026.12.23.24  RVF UI 1.11.1: your temperature unit everywhere in Health, readable hints, and room for our own PDA
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health's top line shows body temperature in the unit you picked in the game's options, like the Warmth page
+  - The hint lines at the bottom of Health, Skills and Map notes sit on a dark backing, so pieces of the HUD behind them no longer run into the words
+  - The compass strip also stops short of our own PDA's card, for when that mod is on
+  - Correction to 1.11.0: town names under the minimap still did not show. The cause is the mod Yet Another PZ Lib, which breaks the game function that reads them; RVF Log Fixes 1.3.2 repairs that. RVF UI now writes in the log how many town names it read
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.19  RVF Log Fixes 1.3.1: roof generators while a world loads
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: a Mobile Living roof generator that was running when you saved could hit an error each tick while its vehicle was still loading
