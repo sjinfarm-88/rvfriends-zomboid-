@@ -9,6 +9,8 @@ require("TimedActions/ISInsertMagazine")
 require("TimedActions/ISEjectMagazine")
 require("TimedActions/ISTransferAction")
 
+local OIL_LASTS_FROM_SKILL, OIL_LASTS = 4, 1.5
+
 local Server = {}
 
 -- The game's own weapon sync leaves out the look and goes to the owner only, so everyone gets the picture's number.
@@ -41,7 +43,7 @@ local function roundWasFired(player, gun)
     local info = Gun.info(gun)
     if not info then return end
     local care = startCare(player, gun)
-    Care.fire(care, info, {})
+    Care.fire(care, info, { oilLasts = player:getPerkLevel(Perks.Maintenance) >= OIL_LASTS_FROM_SKILL and OIL_LASTS or 1 })
     care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 
     local jammed = gun:isRoundChambered() and ZombRandFloat(0, 1) < Care.jamChance(care, info, Gun.jamHarshness())
@@ -141,12 +143,6 @@ function Server.finishJob(player, gun, jobId)
     Server.showLook(player, gun)
 end
 
-local function gunWasTakenInHand(character, item)
-    if not instanceof(character, "IsoPlayer") or not Gun.info(item) then return end
-    startCare(character, item)
-    Server.showLook(character, item)
-end
-
 local function containerWasFilled(_, _, container)
     local items = container:getItems()
     for i = 0, items:size() - 1 do
@@ -156,7 +152,6 @@ local function containerWasFilled(_, _, container)
 end
 
 Events.OnWeaponSwingHitPoint.Add(roundWasFired)
-Events.OnEquipPrimary.Add(gunWasTakenInHand)
 Events.OnFillContainer.Add(containerWasFilled)
 
 RVFGuns.Server = Server

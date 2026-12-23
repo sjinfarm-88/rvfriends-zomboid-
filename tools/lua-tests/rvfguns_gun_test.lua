@@ -7,7 +7,7 @@ end
 
 local loaded = {}
 function require(name)
-    if name:find("^TimedActions/") then return true end
+    if name:find("^TimedActions/") or name == "RVFGuns_Server" then return true end
     loaded[name] = loaded[name] or dofile(LUA .. "shared/" .. name .. ".lua")
     return loaded[name]
 end
@@ -41,6 +41,8 @@ local function newGun(fullType)
     local gun = { modData = {}, condition = 10, index = 7, hitChance = 50, ammo = 0, clip = false, chambered = false, jammed = false }
     function gun:getFullType() return fullType end
     function gun:getID() return 42 end
+    function gun:getContainer() return nil end
+    function gun:getWorldItem() return nil end
     function gun:hasModData() for _ in pairs(self.modData) do return true end return false end
     function gun:getModData() return self.modData end
     function gun:getCondition() return self.condition end
@@ -83,7 +85,21 @@ end }
 ISInsertMagazine = { loadAmmo = function(self) self.gun.clip, self.gun.ammo = true, 15 end }
 ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = false, 0 end }
 
+Perks, skill = { Maintenance = "Maintenance" }, 0
+function player:getPerkLevel() return skill end
+function player:isDead() return false end
+function player:isOutside() return self.outside end
+clock, rains, world = 100, false, {}
+ModData = { getOrCreate = function() return world end }
+function getGameTime() return { getWorldAgeHours = function() return clock end } end
+function getClimateManager() return { isRaining = function() return rains end } end
+local function javaList(items)
+    return { size = function() return #items end, get = function(_, i) return items[i + 1] end }
+end
+function getOnlinePlayers() return javaList({ player }) end
+
 dofile(LUA .. "server/RVFGuns_Server.lua")
+dofile(LUA .. "server/RVFGuns_Time.lua")
 dofile(LUA .. "client/RVFGuns_Client.lua")
 local fired = handlers.OnWeaponSwingHitPoint
 local Gun = require("RVFGuns/Gun")
@@ -196,6 +212,73 @@ count(player, rifle)
 gun.fireMode = nil
 count(player, gun)
 check("single shots and the M9 are not counted", handlers.OnTick == nil)
+
+onServer = true
+local pocket, bag, shelf, trunk = {}, {}, {}, {}
+for _, box in ipairs({ pocket, bag, shelf, trunk }) do
+    box.items = {}
+    function box:getOutermostContainer() return self == bag and pocket or self end
+    function box:getParent() return self == pocket and player or {} end
+    function box:getVehiclePart() return self == trunk and {} or nil end
+    function box:getWorldItem() return nil end
+    function box:getSquare() return { isOutside = function() return true end } end
+end
+function pocket:getAllEvalRecurse(wanted)
+    local found = {}
+    for _, item in ipairs(self.items) do if wanted(item) then found[#found + 1] = item end end
+    return javaList(found)
+end
+function player:getInventory() return pocket end
+local function gunIn(box)
+    local new = newGun("Base.Pistol")
+    new.box = box
+    function new:getContainer() return self.box end
+    function new:getWorldItem() return self.lying end
+    if box == pocket or box == bag then pocket.items = { new } end
+    return new
+end
+local function hours(count)
+    for _ = 1, count * 6 do
+        clock = clock + 1 / 6
+        handlers.EveryTenMinutes()
+    end
+end
+local function near(value, wanted) return math.abs(value - wanted) < 0.6 end
+
+local wet = gunIn(pocket)
+handlers.EveryTenMinutes()
+local wetCare = Gun.careOf(wet)
+wetCare.oil, player.outside, rains = 100, true, true
+hours(24)
+check("a day of rain in the open takes a third of the oil", near(wetCare.oil, 65) and wetCare.rust == 0)
+wetCare.oil = 0
+hours(24)
+check("dry, a day of rain is a quarter of the way to rusted through", near(wetCare.rust, 25))
+wetCare.rust, wet.box = 0, bag
+handlers.EveryTenMinutes()
+wetCare.rust = 0
+hours(24)
+check("a bag keeps most of the rain off", near(wetCare.rust, 6.25))
+wetCare.rust, player.outside = 0, false
+hours(24)
+check("under a roof the rain does nothing", wetCare.rust < 0.6)
+
+local function putAway(box, lying)
+    wet.box, wet.lying, pocket.items = box, lying, {}
+    handlers.EveryTenMinutes()
+    wetCare.rust, wetCare.oil = 0, 0
+    hours(240)
+    wet.box, wet.lying, pocket.items = pocket, nil, { wet }
+    handlers.OnEquipPrimary(player, wet)
+    return wetCare.rust
+end
+rains = false
+check("ten dry days on a shelf", near(putAway(shelf), 25 / 9))
+check("in a car it rusts twice as fast", near(putAway(trunk), 50 / 9))
+local lawn = { getSquare = function() return { isOutside = function() return true end } end }
+check("on open ground eight times", near(putAway(nil, lawn), 200 / 9))
+rains = true
+check("and rain falls on it while it lies there", putAway(nil, lawn) > 99 and wet.index >= 8)
 
 print(failed == 0 and "RVF Guns gun: all passed" or ("RVF Guns gun: " .. failed .. " failed"))
 os.exit(failed == 0 and 0 or 1)
