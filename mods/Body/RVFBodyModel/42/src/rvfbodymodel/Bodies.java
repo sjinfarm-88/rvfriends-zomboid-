@@ -188,7 +188,8 @@ public final class Bodies {
         String body = player == null ? null : bodyOf(player.getModel());
         if (Heads.isHead(meshName)) return head(meshName, body);
         if (body == null || Masks.held()) return meshName;
-        return Garments.tag(meshName, body, Masks.hidden(Masks.itemFor(meshName)));
+        ClothingItem item = Masks.itemFor(meshName);
+        return Garments.tag(meshName, body, item == null && Hair.isHair(meshName) ? Hair.HAIR : Masks.hidden(item));
     }
 
     /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */

@@ -45,7 +45,7 @@ final class HardItem {
 
     /** p: where the item sits on the game's body. g: where our skin carries each point, changed in place to the final fit. */
     static boolean fit(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, int[] elements, long deadline) {
-        stiffen(body, p, g);
+        stiffen(body, p, g, null);
         boolean[] all = new boolean[p.length / 3];
         Arrays.fill(all, true);
         int[] faces = Clearance.openFaces(body, p, g, Clearance.facesOf(elements, all, all.length), deadline);
@@ -53,14 +53,15 @@ final class HardItem {
         return faces.length == 0 || new HardItem(body, hidden, p, g, Clearance.copiesOf(raw, all), faces).clear(deadline);
     }
 
-    /** The item turns, scales and shifts as one piece; the parts near the skin also follow its shape. */
-    private static void stiffen(Garments.Body body, float[] p, float[] g) {
+    /** The item turns, scales and shifts as one piece; the parts near the skin also follow its shape, except for loose points. */
+    static void stiffen(Garments.Body body, float[] p, float[] g, boolean[] loose) {
         int n = p.length / 3;
         double[] near = new double[n];
         int[] idx = new int[Clearance.K];
         float[] dist = new float[Clearance.K];
         Clearance.Side side = new Clearance.Side();
         for (int v = 0; v < n; v++) {
+            if (loose != null && loose[v]) continue;
             int found = body.sampleGrid.nearest(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], Clearance.K, Clearance.FAR_QUERY, idx, dist);
             if (found == 0) continue;
             side.of(body.gameSkin, 6, idx, found, p[v * 3], p[v * 3 + 1], p[v * 3 + 2]);

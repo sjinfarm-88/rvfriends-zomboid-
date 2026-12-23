@@ -230,8 +230,10 @@ public final class Garments {
         if (onlyOnTheHead(body, ok, profile)) return fitHard(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
         float[] p = onBody(body, raw, blend, ok, r);
         if (p == null) return r;
-        float[] g = follow(body, p, ok, profile, true, deadline);
+        boolean hair = (hidden & Hair.HAIR) != 0;
+        float[] g = follow(body, p, ok, profile, !hair, deadline);
         if (g == null) return Result.skip(TOO_SLOW);
+        if (hair) Hair.hang(body, p, g, profile);
         for (int v = 0; v < n; v++) {
             if (!ok[v] || share[v] >= 1f) continue;
             for (int k = v * 3; k < v * 3 + 3; k++) g[k] = p[k] + share[v] * (g[k] - p[k]);
@@ -247,14 +249,14 @@ public final class Garments {
         float[] weights = blendWeights.clone();
         int[] bones = blendBones.clone();
         float[][] newOffsets = new float[ns][];
-        int changed = SkinWeights.apply(body, g, direct, profile, weights, bones, rig, neighbours, kept, used, blend, newOffsets, deadline);
+        int changed = hair ? 0 : SkinWeights.apply(body, g, direct, profile, weights, bones, rig, neighbours, kept, used, blend, newOffsets, deadline);
         if (changed < 0) return Result.skip(TOO_SLOW);
         double[] stand = rig.hang(body, ok, profile, blend);
         if ((hidden & Shoulders.UPPER_BODY) != 0) {
             Shoulders.rest(body, g, ok, share, stand);
             neighbours.keepShape(p, g);
         }
-        StandOff.restore(body, p, g, ok, profile, share, neighbours);
+        if (!hair) StandOff.restore(body, p, g, ok, profile, share, neighbours);
         if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {
             r.weights = weights;

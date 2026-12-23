@@ -72,7 +72,7 @@ public final class Masks {
         return out;
     }
 
-    private static String normal(String name) {
+    static String normal(String name) {
         String s = name.replace('\\', '/').toLowerCase(Locale.ROOT);
         int bar = s.indexOf('|');
         return bar < 0 ? s : s.substring(0, bar);
