@@ -29,6 +29,7 @@ final class Trigger {
         }
         HandWeapon weapon = player.getUseHandWeapon();
         if (weapon != held) {
+            if (raise && Settings.LOG.get()) Aim.say("lowering: another weapon in hand");
             wanted = false;
             held = weapon;
         }
@@ -42,7 +43,12 @@ final class Trigger {
         moving = player.isPlayerMoving();
         twoHanded = weapon.isTwoHandWeapon();
         raiseSeconds = Settings.handling().raiseSeconds(twoHanded, player.getPerkLevel(Perks.Aiming));
-        raise = wanted && free && player.isAiming();
+        boolean raiseNow = wanted && free && player.isAiming();
+        if (raise && !raiseNow && Settings.LOG.get()) {
+            Aim.say("lowering: clicked down or gun unusable " + !wanted + ", running " + (player.isRunning() || player.isSprinting())
+                + ", busy " + !free + ", game aiming " + player.isAiming());
+        }
+        raise = raiseNow;
         if (wanted && free || Aim.raised() > 0) {
             input.setForceAim(true);
             forced = true;
@@ -65,6 +71,7 @@ final class Trigger {
     }
 
     static void lower(CharacterInputComponent input) {
+        if (raise && Settings.LOG.get()) Aim.say("lowering: the sights can't be used now, input " + input.getInputMode());
         wanted = raise = down = false;
         if (forced) input.setForceAim(false);
         forced = false;
