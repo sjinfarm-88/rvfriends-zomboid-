@@ -67,6 +67,12 @@ class PackTest(unittest.TestCase):
         source.write_text('import viewpoint.Look;\n', encoding='utf-8')
         self.assertEqual(self.check(the_pack)[0], ['One uses Viewpoint without requiring it'])
 
+    def test_only_a_jar_that_viewpoint_loads_needs_no_zombiebuddy(self):
+        write_mod(self.root, 'One', '', {'media/java/One.jar': 'x'})
+        write_mod(self.root, 'Two', '', {'media/viewpoint/addons/two/Two.jar': 'x'})
+        self.assertIn('One has a jar but does not require ZombieBuddy', self.check(a_pack('One'))[1])
+        self.assertNotIn('Two has a jar but does not require ZombieBuddy', self.check(a_pack('Two'))[1])
+
     def test_words_for_friends_fail(self):
         write_mod(self.root, 'One', 'description=For the RV Friends servers.\n')
         self.assertIn('written for friends', self.check(a_pack('One'))[0][0])

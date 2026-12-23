@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+18 mods of our own, all named RVF, in 7 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -29,6 +29,14 @@ Who your character is: heritage, implants, armour and the character creator.
 |---|---|---|
 | [RVF Body](mods/Body/RVFBody) | 1.11.2 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.2 | Heritage and starting implants on the character creation screen |
+
+### [Building](mods/Building)
+
+The bases you build, seen in Viewpoint.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Walls](mods/Building/RVFWalls) | 1.1.0 | Real 3D walls, frames and doors for player-built bases, with paint, wallpaper and damage |
 
 ### [Careers and missions](mods/Careers)
 

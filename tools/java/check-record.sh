@@ -9,7 +9,7 @@ RECORD=tools/java/built-from.txt
 failed=0
 for src in mods/*/*/42/src; do
     mod="$(echo "$src" | cut -d/ -f3)"
-    jar="$(find "${src%/src}/media/java" -name '*.jar')"
+    jar="$(find "${src%/src}/media" -name '*.jar')"
     line="$(grep "^$mod " "$RECORD" || true)"
     if [ -z "$line" ]; then echo "FAIL  $mod has Java sources but no line in $RECORD"; failed=1; continue; fi
     want_src="$(echo "$line" | cut -d' ' -f2)"; want_jar="$(echo "$line" | cut -d' ' -f3)"

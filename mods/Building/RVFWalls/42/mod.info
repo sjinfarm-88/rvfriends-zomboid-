@@ -1,0 +1,10 @@
+name=RVF Walls
+id=RVFWalls
+description=Real 3D walls and doors for the bases you build, seen in Viewpoint. Every wall, window frame, door frame and single door of the build menu gets its own model, sculpted in fine detail and seen right from both sides: lying logs with notched corners, lapped weatherboards over a stud frame, planks and battens, scrap wood, field stone with squared corner stones, two kinds of brick, corrugated iron and patched sheet metal. The five doors, from nailed boards to pressed steel, hang on forged or welded hinges and stand open or shut. What zombies knock out of them shows: split boards, holed plaster, knocked out bricks and buckled iron, in two stages by the health that is left. Corners, crossings and free ends close by themselves, plaster shows on the side of the room, and all fifteen paints and seven wallpapers keep their colours and patterns. With RVF Normal Maps the relief follows the light. Its switches are in Viewpoint's settings window. All models, pictures and code are our own. Client side only, no game rules change.
+author=RVFriends (built by Claude)
+modversion=1.1.0
+versionMin=42.23
+require=\Viewpoint
+loadModAfter=Viewpoint
+poster=poster.png
+icon=icon.png

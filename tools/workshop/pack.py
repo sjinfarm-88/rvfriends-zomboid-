@@ -99,7 +99,8 @@ def check_mod(mod, pack, mods, viewpoint_optional):
     jars = mod.files('.jar')
     if jars and not java:
         errors.append(f'{mod.id} has a jar without its source')
-    if jars and 'ZombieBuddy' not in mod.requires:
+    by_viewpoint = [j for j in jars if 'viewpoint/addons/' in j.as_posix()]
+    if len(jars) > len(by_viewpoint) and 'ZombieBuddy' not in mod.requires:
         notes.append(f'{mod.id} has a jar but does not require ZombieBuddy')
     if re.search(r'(?m)^import (static )?viewpoint\.', java) and 'Viewpoint' not in mod.requires:
         line = f'{mod.id} uses Viewpoint without requiring it'

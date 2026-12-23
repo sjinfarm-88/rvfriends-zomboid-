@@ -69,6 +69,7 @@ $OUR_JARS = @{
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
+    'mods\Building\RVFWalls\42\media\viewpoint\addons\rvf-walls\RVFWalls.jar' = '8d20cb2cec042cf81c6b27efa56e835045de6239a5a16573efd640a75a7b83ac'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -101,6 +102,13 @@ foreach ($d in $ourModDirs) {
     $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
     if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
     else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+foreach ($a in @(Get-ChildItem -LiteralPath (Join-Path $root 'mods') -Recurse -File -Filter 'addon.properties')) {
+    $home42 = ($a.FullName -split '\\media\\viewpoint\\')[0]
+    $inInfo = Find-Text (Join-Path $home42 'mod.info') '(?m)^modversion=(\S+)'
+    $inAddon = Find-Text $a.FullName '(?m)^version=(\S+)'
+    if ($inInfo -and $inInfo -ceq $inAddon) { Good "Viewpoint's add-on $($a.Directory.Name) is version $inInfo, as its mod.info says" }
+    else { Bad "Viewpoint's add-on $($a.Directory.Name) is version '$inAddon' in addon.properties but '$inInfo' in its mod.info: the two must be the same" }
 }
 $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'

@@ -1,3 +1,13 @@
+2026.12.23.45  New mod RVF Walls 1.1.0: real 3D walls and doors for the bases you build
+  - You need this update to join: the server's mod list changed
+  - In Viewpoint, every wall, window frame and door frame from the build menu is now a real 3D model, inside and outside: log cabin walls with notched corners, weatherboards, planks, scrap wood, field stone, two kinds of brick, corrugated iron and patched sheet metal
+  - So are the five doors you can build, open and shut, with hinges, braces and handles on both sides
+  - Walls and doors show what zombies did to them, in two stages: battered, then close to giving way
+  - Corners, crossings and free ends close by themselves. Plaster shows on the side of the room only, and all fifteen paints and seven wallpapers keep their colours and patterns
+  - Viewpoint asks you once to switch RVF Walls on. Until you do, walls look as before. Each kind of wall, the doors and the damage have their own switch in Viewpoint's settings
+  - Walls you already built change too. Houses of the map stay as they are
+  - The download is about 100 MB bigger from now on
+
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
