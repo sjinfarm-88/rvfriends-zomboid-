@@ -249,10 +249,32 @@ function Panel:drawColumns(y, bodyH)
     self:drawLines(lines, 0, y, w, bodyH)
 end
 
+function Panel:boardName() return "page layout " .. self.page.id end
+
+-- The new look, drawn by the page itself, when the Health window has it on and there is room
+function Panel:boarded()
+    return self.page.board ~= nil and self.data ~= nil and self.parent ~= nil and self.parent.board ~= nil
+        and not UI.stopped[self:boardName()] and self.parent:board()
+end
+
+-- The part whose row was under the mouse in the last picture
+function Panel:rowUnder(x, y)
+    for _, h in ipairs(self.lastHits or {}) do
+        if h.kind == "row" and x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h then return h.data end
+    end
+    return nil
+end
+
 function Panel:render()
+    self.lastHits = self.hits
     self.hits = {}
     self.fontH = Theme.fontHeight()
     local page = self.page
+    if self:boarded() then
+        UI.guard(self:boardName(), page.board, self, self.data)
+        self:clearStencilRect()
+        return
+    end
     local y = page.buttons and self:drawButtons(0) or 0
     local footerH = self.fontH + 6
     local drawing = "page draw " .. page.id
@@ -269,13 +291,16 @@ function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     if not h then return true end
     local state = self.state
-    if h.kind == "button" then
+    if h.kind == "act" then
+        UI.guard("page action", self.page.act, self, h.data)
+        self:rebuild()
+    elseif h.kind == "button" then
         self.page.press(state, h.data)
         self:rebuild()
     elseif h.kind == "row" then
         state.part = state.part ~= h.data and h.data or nil
     elseif h.kind == "figure" then
-        local part = Figure.partAt(self.figure, x, y)
+        local part = self:boarded() and UI.Mannequin.partAt(self.mannequin, x, y) or not self:boarded() and Figure.partAt(self.figure, x, y) or nil
         state.part = state.part ~= part and part or nil
     end
     return true
