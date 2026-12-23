@@ -77,7 +77,13 @@ function Bd.heads()
     return {}
 end
 
--- The head this character shows: the picked one, else the usual one of its people, nil when the body keeps its own
+function Bd.paintedFace()
+    if C.Face and C.Face.usingFace() then return true end
+    local photo = C.Looks and C.Looks.face()
+    return photo ~= nil and not photo:find("Default", 1, true)
+end
+
+-- As in the game: the picked head, else the body's own when a painted face is on, else the usual one of these people
 function Bd.shownHead()
     if Bd.head == Bd.OWN_HEAD then return nil end
     local usual
@@ -85,6 +91,7 @@ function Bd.shownHead()
         if head.id == Bd.head then return head end
         if head.default then usual = usual or head end
     end
+    if Bd.paintedFace() then return nil end
     return usual
 end
 
@@ -96,7 +103,7 @@ end
 local function wearHead(head)
     local model = RVFBodyModel
     if not model or not model.previewHead then return false end
-    return model.previewHead(desc():getHumanVisual(), { body = Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale()) == true
+    return model.previewHead(desc():getHumanVisual(), { body = Bd.id() or Bd.GAME, head = head }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
 end
 
 function Bd.earType()

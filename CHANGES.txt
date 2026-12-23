@@ -6,7 +6,7 @@
   - Your skills on day one are always in view beside the traits
   - The game's own creation screen with the Elf and implants button stays the default
   - Elf ears show in the preview only with one of our own bodies, as in the game
-  - Our sculpted heads have their own row above the face pages, with your own character on every tile. Needs RVF Body Model 0.9.0 or later
+  - Our sculpted heads have their own row above the face pages, with your own character on every tile. Needs RVF Body Model 0.9.0 or later. A painted or photo face keeps the body's own head until you pick a sculpted one, and Randomise picks among the sculpted heads where the body takes them
   - The pockets page starts with small useful things instead of an empty list
 
 2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion

@@ -979,7 +979,10 @@ function Screen:randomise()
             end
             if #ready > 0 then C.Body.set(ready[ZombRand(#ready) + 1]) end
         end
-        if not keep.face and C.Looks.available() then
+        local heads = C.Body.heads()
+        if not keep.face and #heads > 0 then
+            C.Body.setHead(heads[ZombRand(#heads) + 1].id)
+        elseif not keep.face and C.Looks.available() then
             local faces = {}
             for _, o in ipairs(C.Looks.faces()) do
                 if not o.photo or self.panes.left.facePhoto then table.insert(faces, o) end

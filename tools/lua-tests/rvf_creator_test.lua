@@ -921,8 +921,11 @@ G.same(Bd.id(), "M_Average", "picking a build overrides the elf default")
 Bd.setAuto()
 local worn
 RVFBodyModel = { heads = function(sex, _, body) return body == "M_ElfSlender" and { { id = sex .. "_HighElf", name = "High elf", default = true }, { id = sex .. "_Vic", name = "Vic" } } or {} end,
-    previewHead = function(_, look) worn = look.body == "M_ElfSlender" and look.head ~= "none" and (look.head or "M_HighElf") or nil; return worn ~= nil end }
+    previewHead = function(_, look, _, _, painted) worn = look.body == "M_ElfSlender" and look.head ~= "none" and (look.head or not painted and "M_HighElf") or nil; return worn ~= nil end }
 S:setView("look")
+S:changed()
+G.same(worn, nil, "a photo face stays on the body's own head")
+C.Looks.setFace("Default")
 S:changed()
 G.same(worn, "M_HighElf", "an elf wears the usual head of its people")
 G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and no separate ears")
@@ -936,6 +939,17 @@ G.same(worn, nil, "the painted face takes the head off")
 G.check(findTarget("kitface:1") ~= nil and hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and brings the faces and ears back")
 C.Presets.apply(withHead, { face = true })
 G.same(worn, "M_Vic", "a saved character keeps its head")
+local kitLook = C.Face.look
+Bd.head, C.Face.look = nil, C.Face.defaultLook()
+S:changed()
+G.check(worn == nil and Bd.shownHead() == nil and findTarget("kitface:1") ~= nil, "a painted face keeps the body's own head until a head is picked, as in the game")
+findTarget("head:M_Vic").click()
+G.same(worn, "M_Vic", "a picked head wins over a painted face")
+C.Face.look = kitLook
+S:randomise()
+Bd.setAuto()
+S:changed()
+G.check(worn == Bd.shownHead().id, "the page and the figure agree on the head after Randomise")
 S:openLook("beard")
 desc.female = true
 S:changed()
