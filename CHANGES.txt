@@ -1,3 +1,9 @@
+2026.12.23.22  RVF Marz 1.6.3: sights fixed on the Fallout and black powder pistols, the RPG-7, the Sharps rifle and the minigun
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: aiming a Fallout or black powder pistol or revolver held the gun and your arms upside down
+  - The RPG-7 aims through its own sights, left of the tube, instead of over the middle of the tube
+  - The Sharps rifles are held a little further away, so the cocked hammer no longer covers the right side of the view
+  - The XM556 minigun has no sights, so it stays at the hip when you click to aim down them
 2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now

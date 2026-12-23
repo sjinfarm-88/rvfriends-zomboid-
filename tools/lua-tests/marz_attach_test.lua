@@ -89,17 +89,23 @@ G.same(Universal.Registry["Base.GFF_CAR"]["MarzGuns.Picatinny_Rail"][1], "MarzGu
     "a loose Marz rail becomes the top rail on it")
 G.check(G.logged("guns that now take Guns of Marz rails and optics: 2") == 1, "the log counts the two installed guns once")
 
-PVADS = { Weapons = { ["Base.GFF_9mmPistol"] = { rear = { 0, 0, 0 } } } }
+PVADS = { Weapons = { ["Base.GFF_AK112"] = { rear = { 0, 0, 0 } } } }
 function PVADS.RegisterWeaponProfile(fullType, def) PVADS.Weapons[fullType] = def end
-items["Base.GFF_9mmPistol"] = items["Base.GFF_127Pistol"]
+for _, gun in ipairs({ "Base.GFF_AK112", "Gunsmithing.SharpsRifle", "BobrMinigun.Minigun", "HeavyOrdnance.RPG7" }) do
+    items[gun] = items["Base.GFF_127Pistol"]
+end
 dofile(MOD .. "client/RVFMarz_Sights.lua")
-local p = PVADS.Weapons["Base.GFF_127Pistol"]
-G.check(p and p.family == "pistol" and p.rear[2] < p.front[2], "the 12.7mm pistol gets its measured rear and front sight")
-G.same(PVADS.Weapons["Base.GFF_9mmPistol"].rear[2], 0, "sights someone else already set are left alone")
+G.same(PVADS.Weapons["Base.GFF_127Pistol"], nil, "a handgun is left to Recoil & ADS, which turns its model over")
+G.same(PVADS.Weapons["Base.GFF_AK112"].rear[2], 0, "sights someone else already set are left alone")
 G.same(PVADS.Weapons["Base.GFF_CAR"].family, "assault", "the CAR aims as an assault rifle")
-G.same(PVADS.Weapons["Gunsmithing.LeMat"], nil, "a gun that isn't installed gets nothing")
+G.same(PVADS.Weapons["Gunsmithing.Musket1855"], nil, "a gun that isn't installed gets nothing")
+G.same(PVADS.Weapons["Gunsmithing.SharpsRifle"].relief, 0.20, "the Sharps rifle is held far enough away to see past its hammer")
+G.same(PVADS.Weapons["BobrMinigun.Minigun"].noIrons, true, "the minigun has no sights to raise")
+G.check(PVADS.Weapons["HeavyOrdnance.RPG7"].rear[1] < -0.01, "the RPG-7 aims through the sights left of its tube")
 local sights = require("RVFMarz/Sights")
 for gun, s in pairs(sights) do
-    G.check(s.front[2] > s.rear[2] and math.abs(s.front[3] - s.rear[3]) < 0.012, gun .. ": front sight ahead of the rear, about level")
+    G.check(s.noIrons or (s.rear[3] > 0 and s.front[3] > 0), gun .. ": its model is the right way up")
+    G.check(s.noIrons or (s.front[2] > s.rear[2] and math.abs(s.front[3] - s.rear[3]) < 0.012),
+        gun .. ": front sight ahead of the rear, about level")
 end
 G.finish()
