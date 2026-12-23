@@ -192,6 +192,7 @@ local function clothing(spec)
     function item:getWindresistance() return spec.wind or 0 end
     function item:getCondition() return spec.condition or 10 end
     function item:getWetness() return spec.wet or 0 end
+    function item:getCurrentCondition() return spec.kept or 100 end
     return item
 end
 
@@ -791,6 +792,41 @@ page, written = boarded("food", eats)
 G.check(UI.stopped["page layout food"] == nil and written:find("Good to eat now", 1, true) ~= nil and written:find("Open and eat", 1, true) ~= nil, "the Food page draws in the new look")
 press(page, function(data) return data.entry and data.entry.item == apple and data.half end)
 G.check(done[1] == apple and done[2] == 0.5, "its Half button eats half")
+
+require "RVFUI/WarmthBoard"
+Temperature.getTrueInsulationValue = function(v) return 2 * v + 0.5 * v * v * v end
+Temperature.getTemperaturePostfix = Temperature.getTemperaturePostfix or function() return "C" end
+local coat = at(clothing({ name = "Winter Coat", parts = { 2, 3, 4, 5, 6, 7 }, warmth = 0.9, wind = 0.8 }), "coat")
+local mittens = at(clothing({ name = "Wet Mittens", parts = { 0, 1 }, warmth = 0.4, wet = 100, kept = 50 }), "hands")
+shirt = at(clothing({ name = "Holed Shirt", parts = { 6, 7 }, warmth = 0.2, holes = { [6] = true } }), "tshirt")
+jacket = at(clothing({ name = "Jacket", parts = { 2, 3, 4, 5, 6, 7 }, warmth = 0.6 }), "jacket")
+wornNow[1], wornNow[2] = shirt, jacket
+bags = { bag("none", true, { coat, mittens }) }
+local sums = W.sums(dresser)
+G.check(near(sums[6], 0.05 + 0.05 + 1.308, 1e-6) and near(sums[7] - sums[6], 0.404, 1e-6), "warmth adds up as in the game: a little for each layer, and nothing more from a layer with a hole there")
+local found = W.search(dresser)
+G.check(near(found.worn[6], sums[6] * 0.25, 1e-6), "and is a share of what the game reckons with for that part")
+G.check(near(found.better[0].warmth, 0.05 + (0.8 + 0.032) * 0.25 * 0.75, 1e-6), "wet and worn mittens keep less")
+G.check(found.better[6].item == coat and near(found.better[6].warmth, (0.05 + 0.05 + 1.8 + 0.3645) * 0.25, 1e-6), "a coat counts without the jacket the game takes off for it")
+G.same(found.pieces[1].name .. ", " .. found.pieces[2].name, "Jacket, Holed Shirt", "what you wear is listed by the warmth it adds")
+local off
+ISInventoryPaneContextMenu.unequipItem = function(item) off = item end
+local shivers = makePlayer(wornNow, { thermos = cold, moodles = { hypo = 1 }, core = 36.2 })
+shivers.getWornItems, shivers.isEquippedClothing = dresser.getWornItems, dresser.isEquippedClothing
+G.client, W.remote = false, nil
+MoodleType.HYPOTHERMIA, MoodleType.HYPERTHERMIA, CharacterStat.TEMPERATURE = "hypo", "hyper", "temp"
+page, written = boarded("warmth", shivers)
+G.check(UI.stopped["page layout warmth"] == nil and UI.stopped["warmer clothes"] == nil and written:find("Where your clothes are thinnest", 1, true) ~= nil and written:find("Winter Coat", 1, true) ~= nil, "the Warmth page draws in the new look")
+press(page, function(data) return data.wear == coat end)
+G.check(worn2 == coat, "Wear puts the coat on")
+G.same(#UI.WarmthBoard.strip(W.read(shivers, G.now)), 6, "with six readings on top")
+local sweats = makePlayer(wornNow, { thermos = cold, moodles = { hyper = 2 }, core = 39.2 })
+sweats.getWornItems, sweats.isEquippedClothing = dresser.getWornItems, dresser.isEquippedClothing
+page, written = boarded("warmth", sweats)
+G.check(written:find("What keeps you warm", 1, true) ~= nil, "when too hot it lists what to take off")
+press(page, function(data) return data.off == jacket end)
+G.check(off == jacket, "and Take off does that")
+page = boarded("food", eats)
 page.parent = nil
 G.check(drawn(page):find("The white mark is where you are now", 1, true) ~= nil, "and the plain page is still there")
 

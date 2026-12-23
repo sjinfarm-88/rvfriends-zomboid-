@@ -1,3 +1,10 @@
+2026.12.23.36  RVF UI 1.15.0: Warmth in the new look, with buttons to put on something warmer or take a layer off
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Warmth: a body coloured by how warm your clothes keep each part, your core temperature on a scale with how fast it changes, and what the cold or heat costs you. Too cold, it lists where your clothes are thinnest and the warmest thing you have for it, with what it would do before you put it on. Too hot, it lists what keeps you warm, with a button to take it off
+  - In multiplayer the page shows the warmth of your clothes at once, without waiting for the server
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.35  RVF UI 1.14.0: Food and Protection in the new look, with buttons to eat, drink and wear
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Health, Food: what is good to eat now from your bags and from what is near, what spoils soonest first, with buttons to eat or drink all or half. Cans say whether you can open them. Your energy, what you ate and your weight are on the same page
