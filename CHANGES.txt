@@ -1,4 +1,4 @@
-2026.12.23.27  RVF Creator 3.0.0: the full creator on one screen
+2026.12.23.29  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -6,6 +6,15 @@
   - Your skills on day one are always in view beside the traits
   - The game's own creation screen with the Elf and implants button stays the default
   - Elf ears show in the preview only with one of our own bodies, as in the game
+  - Our sculpted heads have their own row above the face pages, with your own character on every tile. Needs RVF Body Model 0.9.0 or later
+  - The pockets page starts with small useful things instead of an empty list
+
+2026.12.23.27  RVF Body 1.11.1: small crashes no longer give you a concussion
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Before, any bump that took 7.5 mph off your speed gave everyone in the car a concussion, every time. Now a crash that takes off less than about 19 mph never does by itself, and above that the chance grows with the speed you lose: about 13% at 25 mph, 31% at 34 mph, 52% at 45 mph
+  - Falls work the same way: a short drop never gives one, a fall from one floor rarely, unless you carry a lot
+  - A hard blow to the head can still give a concussion
+  - With "damage to players hit by a car" off in the sandbox, being hit no longer gives a concussion either
 
 2026.12.23.25  RVF Radial 1.2.6: a door is called a door, and more pictures
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
