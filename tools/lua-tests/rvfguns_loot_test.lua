@@ -49,6 +49,15 @@ for place, kinds in pairs(LootTables.shares) do
         if math.abs(sum - 1) > 0.002 then check(place .. " " .. kind .. " adds up to one", false) end
     end
 end
+check("every gun of ours can be found", (function()
+    local found = {}
+    for _, gun in pairs(LootTables.guns) do found[gun.item] = true end
+    for _, extras in pairs(LootTables.extras) do for item in pairs(extras) do found[item] = true end end
+    for item in pairs(require("RVFGuns/Catalog").guns) do
+        if item:find("^RVFGuns") and not found[item] then return false end
+    end
+    return true
+end)())
 check("every zombie weapon list has a known place", (function()
     for _, place in pairs(LootTables.zombiePlaces) do if not LootTables.shares[place] then return false end end
     for _, place in pairs(LootTables.vehiclePlaces) do if not LootTables.shares[place] then return false end end
@@ -115,6 +124,20 @@ ProceduralDistributions.list = { ArmyStorageGuns = { items = army } }
 LootSwap.swapAll()
 LootSwap.swapAll()
 check("army stores hold launchers on top of their rifles", near(weightOf(army, "RVFGuns.M79"), 0.4) and near(kindWeight(army, "rifle"), 10))
+
+local shelf = { "CarKey", 2, "Bullets9mmBox", 30, "556Box", 20, "ShotgunShellsBox", 10, "Bullets9mmCarton", 1, "556Carton", 4,
+    "9mmClip", 7, "M14Clip", 3 }
+ProceduralDistributions.list = { GunStoreAmmunition = { items = shelf } }
+LootSwap.swapAll()
+local boxes, cartons, crates = matching(shelf, "Box$", "%.Box_"), matching(shelf, "Carton$", "%.Carton_"), matching(shelf, "%.Crate_", "%.Crate_")
+check("a shelf of rounds holds as many boxes as before", near(boxes, 60) and weightOf(shelf, "CarKey") == 2)
+check("with rounds for every gun of its place", weightOf(shelf, "RVFGuns.Box_22") > 0 and weightOf(shelf, "RVFGuns.Box_762x39") > 0)
+check("by kind as before", near(weightOf(shelf, "Base.ShotgunShellsBox") + weightOf(shelf, "RVFGuns.Box_20ga"), 10))
+check("magazines too", near(matching(shelf, "Clip$", "%.Mag_"), 10) and weightOf(shelf, "RVFGuns.Mag_G17_17") > 0)
+check("a crate stands for two cartons", near(cartons + 2 * crates, 5) and near(crates, 0.5) and weightOf(shelf, "RVFGuns.Crate_556") > 0)
+local before = weightOf(shelf, "Base.Bullets357Box")
+LootSwap.swapAll()
+check("a second start leaves the shelf alone", weightOf(shelf, "Base.Bullets357Box") == before and near(matching(shelf, "%.Crate_", "%.Crate_"), 0.5))
 
 missing["RVFGuns.M10"] = true
 local items = { "Pistol", 1 }

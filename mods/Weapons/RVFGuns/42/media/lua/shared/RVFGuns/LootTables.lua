@@ -63,15 +63,27 @@ LootTables.guns = {
     MP5SD = { item = "RVFGuns.MP5SD", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_MP5_30" },
     MP5K = { item = "RVFGuns.MP5K", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_MP5_30" },
     M1897 = { item = "RVFGuns.M1897", kind = "shotgun", ammo = "Base.ShotgunShells" },
+    HP35 = { item = "RVFGuns.HP35", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_HP35_13" },
+    PYTHON = { item = "RVFGuns.PYTHON", kind = "handgun", ammo = "Base.Bullets357" },
+    P25 = { item = "RVFGuns.P25", kind = "handgun", calibre = "25", magazine = "RVFGuns.Mag_P25_6" },
+    P380 = { item = "RVFGuns.P380", kind = "handgun", calibre = "380", magazine = "RVFGuns.Mag_P380_5" },
 }
 
 -- Added on top, as a part of what the list's rifles weigh.
 LootTables.extras = {
     ArmyStorageGuns = { ["RVFGuns.M79"] = 0.04, ["RVFGuns.Box_40mm_HE"] = 0.04 },
-    HP35 = { item = "RVFGuns.HP35", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_HP35_13" },
-    PYTHON = { item = "RVFGuns.PYTHON", kind = "handgun", ammo = "Base.Bullets357" },
-    P25 = { item = "RVFGuns.P25", kind = "handgun", calibre = "25", magazine = "RVFGuns.Mag_P25_6" },
-    P380 = { item = "RVFGuns.P380", kind = "handgun", calibre = "380", magazine = "RVFGuns.Mag_P380_5" },
+}
+
+LootTables.crateNames = {
+    ["Base.Bullets9mm"] = "9mm",
+    ["Base.556"] = "556",
+    ["Base.Bullets45"] = "45",
+    ["Base.Bullets38"] = "38",
+    ["Base.Bullets357"] = "357",
+    ["Base.Bullets44"] = "44",
+    ["Base.3030"] = "3030",
+    ["Base.308"] = "762N",
+    ["Base.ShotgunShells"] = "12ga",
 }
 
 LootTables.shares = {
@@ -296,6 +308,7 @@ LootTables.vehiclePlaces = {
     PrisonGuardGloveBox = "prison",
     PrisonGuardTruckBed = "prison",
     PrisonGuardSeatFront = "prison",
+    BanditGloveBox = "crime",
     BanditTruckBed = "crime",
     BanditSeatFront = "crime",
     BanditSeatRear = "crime",

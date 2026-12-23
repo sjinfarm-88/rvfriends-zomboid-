@@ -213,4 +213,45 @@ module Base
             RVFGuns.Box_40mm_HE = RVFGuns.Round_40mm_HE,
         }
     }
+
+    craftRecipe RVFGuns_OpenCrate2
+    {
+        timedAction = OpenAmmoBox,
+        time = 30,
+        category = Packing,
+        recipeGroup = OpenBox,
+        Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
+        inputs
+        {
+            item 1 [RVFGuns.Crate_380;RVFGuns.Crate_40;RVFGuns.Crate_22;RVFGuns.Crate_45LC;RVFGuns.Crate_4570;RVFGuns.Crate_762x39;RVFGuns.Crate_30C;RVFGuns.Crate_20ga;RVFGuns.Crate_10mm;RVFGuns.Crate_3006;RVFGuns.Crate_40mm_HE;RVFGuns.Crate_25;RVFGuns.Crate_9mm;RVFGuns.Crate_556;RVFGuns.Crate_45;RVFGuns.Crate_38;RVFGuns.Crate_357;RVFGuns.Crate_44;RVFGuns.Crate_3030;RVFGuns.Crate_762N;RVFGuns.Crate_12ga] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 2 mapper:ammoTypes,
+        }
+        itemMapper ammoTypes
+        {
+            RVFGuns.Carton_380 = RVFGuns.Crate_380,
+            RVFGuns.Carton_40 = RVFGuns.Crate_40,
+            RVFGuns.Carton_22 = RVFGuns.Crate_22,
+            RVFGuns.Carton_45LC = RVFGuns.Crate_45LC,
+            RVFGuns.Carton_4570 = RVFGuns.Crate_4570,
+            RVFGuns.Carton_762x39 = RVFGuns.Crate_762x39,
+            RVFGuns.Carton_30C = RVFGuns.Crate_30C,
+            RVFGuns.Carton_20ga = RVFGuns.Crate_20ga,
+            RVFGuns.Carton_10mm = RVFGuns.Crate_10mm,
+            RVFGuns.Carton_3006 = RVFGuns.Crate_3006,
+            RVFGuns.Carton_40mm_HE = RVFGuns.Crate_40mm_HE,
+            RVFGuns.Carton_25 = RVFGuns.Crate_25,
+            Base.Bullets9mmCarton = RVFGuns.Crate_9mm,
+            Base.556Carton = RVFGuns.Crate_556,
+            Base.Bullets45Carton = RVFGuns.Crate_45,
+            Base.Bullets38Carton = RVFGuns.Crate_38,
+            Base.Bullets357Carton = RVFGuns.Crate_357,
+            Base.Bullets44Carton = RVFGuns.Crate_44,
+            Base.3030Carton = RVFGuns.Crate_3030,
+            Base.308Carton = RVFGuns.Crate_762N,
+            Base.ShotgunShellsCarton = RVFGuns.Crate_12ga,
+        }
+    }
 }

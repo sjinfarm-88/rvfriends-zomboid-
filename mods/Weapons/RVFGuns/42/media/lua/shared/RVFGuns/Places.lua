@@ -20,7 +20,7 @@ Places.wear = {
 
 local lists = {
     army = {
-        "ArmyStorageGuns",
+        "ArmyStorageAmmunition", "ArmyStorageGuns",
     },
     crime = {
         "BarCounterWeapon", "BurglarTools", "DrugLabGuns", "DrugShackWeapons", "PoliceEvidence",
@@ -39,7 +39,8 @@ local lists = {
         "GarageFirearms",
     },
     store = {
-        "GunStoreGuns", "GunStorePistols", "GunStoreRifles", "GunStoreShotguns", "PawnShopGuns",
+        "GunStoreAmmunition", "GunStoreGuns", "GunStoreMagsAmmo", "GunStorePistols", "GunStoreRifles",
+        "GunStoreShotguns", "PawnShopGuns",
     },
     hunter = {
         "Hunter", "HuntingLockers", "Trapper",
@@ -51,7 +52,7 @@ local lists = {
         "PoliceCaptainDesk", "PoliceStateOutfit", "PoliceStateTools",
     },
     police = {
-        "PoliceDesk", "PoliceOutfit", "PoliceStorageGuns", "PoliceTools",
+        "PoliceDesk", "PoliceOutfit", "PoliceStorageAmmunition", "PoliceStorageGuns", "PoliceTools",
     },
     prison = {
         "PrisonStorageGuns",
@@ -63,7 +64,7 @@ local lists = {
         "SecurityDesk", "SecurityLockers",
     },
     swat = {
-        "SWATStorageGuns",
+        "SWATStorageAmmunition", "SWATStorageGuns",
     },
 }
 
