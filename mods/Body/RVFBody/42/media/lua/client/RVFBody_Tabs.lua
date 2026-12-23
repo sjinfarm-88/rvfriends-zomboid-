@@ -486,7 +486,10 @@ function RVFBodyPanel:installedCard(slotId, e, def, x, y, w)
     local c = def.kind == "bio" and COL.bio or COL.cyber
     local top = y
     local tx = x + px(60)
-    local effect = wrap(getText("UI_rvfbody_fx_" .. e.item:gsub("^RVFBody%.", "")), w - px(70))
+    local effect = {}
+    for _, key in ipairs(B.giftTexts(e.item, e.tier)) do
+        for _, line in ipairs(wrap(getText(key), w - px(70))) do table.insert(effect, line) end
+    end
     local h = lh * (4 + #effect) + 20 + (e.fault and lh or 0) + (def.kind == "cyber" and lh + 8 or 0)
     self:card(x, y, w, h, c)
     self:icon(e.item, x + px(10), y + 8, px(40))
@@ -525,7 +528,7 @@ function RVFBodyPanel:installedCard(slotId, e, def, x, y, w)
         local bx = tx
         bx = bx + self:button(getText(e.off and "UI_rvfbody_turnOn" or "UI_rvfbody_turnOff"), bx, y, onToggle, slotId) + 6
         local kit = self.player:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
-        if kit and kit:getCurrentUsesFloat() > 0 and ((e.cond or 0) < 100 or e.fault) then
+        if not def.legend and kit and kit:getCurrentUsesFloat() > 0 and ((e.cond or 0) < 100 or e.fault) then
             self:button(getText("UI_rvfbody_repair"), bx, y, onRepair, slotId)
         end
         y = y + lh + 4

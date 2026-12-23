@@ -35,7 +35,7 @@ local function addLoot()
         local list = ProceduralDistributions.list[listName]
         if list and list.items then
             for fullType, def in pairs(RVFBody.implants) do
-                local weight = (def.kind == "bio" and w.bio or w.cyber) * amount
+                local weight = def.legend and 0 or (def.kind == "bio" and w.bio or w.cyber) * amount
                 if weight > 0 then
                     table.insert(list.items, fullType)
                     table.insert(list.items, weight)
@@ -58,7 +58,7 @@ local function rollTier(roomName)
     elseif room:find("lab") then
         return r < 35 and "prototype" or "medical"
     end
-    return r < 15 and "crude" or "medical"
+    return r < 15 and "crude" or r < 60 and "replacement" or "medical"
 end
 
 local function onFill(roomName, containerType, container)
@@ -67,7 +67,7 @@ local function onFill(roomName, containerType, container)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
         local def = RVFBody.implants[item:getFullType()]
-        if def and def.kind == "cyber" and not item:getModData()[RVFBody.TIER_ITEM_KEY] then
+        if def and def.kind == "cyber" and not def.legend and not item:getModData()[RVFBody.TIER_ITEM_KEY] then
             RVFBody.markTier(item, rollTier(roomName))
         end
     end

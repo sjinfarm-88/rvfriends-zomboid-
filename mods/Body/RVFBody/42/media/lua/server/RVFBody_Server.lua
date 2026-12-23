@@ -880,7 +880,8 @@ local function everyHour()
                     local before = entry.power or 0
                     local leak = entry.fault == "leak" and 2 or 1
                     entry.power = clamp(before - (def.drain or 1) * drainMul * leak, 0, 100)
-                    entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * B.TIERS[B.tierOf(def, entry.tier)].wear, 0, 100)
+                    local grade = B.TIERS[B.tierOf(def, entry.tier)]
+                    entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * grade.wear + (grade.mendsPerHour or 0), 0, 100)
                     if B.needsPower(def) and before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
                     faultHour(p, slotId, entry)
                     shortHour(p, slotId, entry)
@@ -914,7 +915,8 @@ end
 
 function B.markTier(item, tier)
     local def = B.implants[item:getFullType()]
-    if not def or def.kind == "bio" then return end
+    if not def or def.kind == "bio" or def.legend then return end
+    tier = B.tierOf(def, tier)
     item:getModData()[B.TIER_ITEM_KEY] = tier
     item:setName(getItemNameFromFullType(item:getFullType()) .. " (" .. getText("UI_rvfbody_tier_" .. tier) .. ")")
     item:setCustomName(true)
@@ -960,7 +962,13 @@ end
 S.wound = wound
 
 local CRUDE_FAULT_CHANCE = 25
+local ROUGH_HANDLING = 40
+local LEGEND_MIN_COND = 10
 local FIX_FAULT_SKILL = 4
+
+local function condAfterDamage(def, cond, damage)
+    return def.legend and math.max(LEGEND_MIN_COND, cond - damage) or cond - damage
+end
 
 function S.changeImplant(holder, patient, item, implantType, slotId, mode, chance, ok)
     local rec, def = S.record(patient), B.implants[implantType]
@@ -970,7 +978,7 @@ function S.changeImplant(holder, patient, item, implantType, slotId, mode, chanc
         local tier = B.itemTier(item)
         local fault = item:getModData()[B.FAULT_ITEM_KEY]
         takeItem(holder, item)
-        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40)
+        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40) * B.TIERS[tier].faults
         if ok or seatFaulty then
             if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
                 fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
@@ -979,13 +987,14 @@ function S.changeImplant(holder, patient, item, implantType, slotId, mode, chanc
                 settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
             news, good = fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault
         else
-            if cond > 40 then giveItem(holder, implantType, cond - 40, tier, fault) end
+            local left = condAfterDamage(def, cond, ROUGH_HANDLING)
+            if left > 0 then giveItem(holder, implantType, left, tier, fault) end
             news, good = "UI_rvfbody_failed", false
         end
     else
         local entry = rec.slots[slotId]
         rec.slots[slotId] = nil
-        local cond = (entry.cond or 100) - (ok and 0 or 40)
+        local cond = ok and (entry.cond or 100) or condAfterDamage(def, entry.cond or 100, ROUGH_HANDLING)
         if cond > 0 then giveItem(holder, implantType, cond, entry.tier, entry.fault) end
         news, good = ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok
     end
@@ -1055,7 +1064,7 @@ function S.repair(p, slotId)
     local entry = rec.slots[slotId]
     local def = entry and B.implants[entry.item]
     local kit = p:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
-    if not def or def.kind ~= "cyber" or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
+    if not def or def.kind ~= "cyber" or def.legend or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
     local gain = 15 + 5 * p:getPerkLevel(Perks.Electricity) + 2 * p:getPerkLevel(Perks.Doctor)
     entry.cond = clamp((entry.cond or 0) + gain, 0, 100)
     local fixed = entry.fault and p:getPerkLevel(Perks.Electricity) >= FIX_FAULT_SKILL
@@ -1177,7 +1186,7 @@ function S.grantStartingImplants(p, types)
     for _, t in ipairs(type(types) == "table" and types or {}) do
         local def = B.implants[tostring(t)]
         if def and B.canStartWith(rec.heritage, def.item) and B.canInstall(rec, def.item)
-            and B.load(rec, limbs) + (def.load or 0) <= cap then
+            and B.load(rec, limbs) + B.strain(def) <= cap then
             rec.slots[def.slot] = { item = def.item, cond = 100, tier = B.tierOf(def), q = 1,
                 power = def.kind == "cyber" and 100 or nil, settle = def.kind == "bio" and 100 or nil,
                 at = getGameTime():getWorldAgeHours() }

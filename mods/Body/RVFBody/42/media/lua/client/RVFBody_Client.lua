@@ -170,8 +170,8 @@ function C.installNote(patient, rec, item)
     local tier = B.itemTier(item)
     local used, cap = B.load(rec, B.tocLimbs(patient)), B.capacity(patient)
     local text = getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), tostring(math.floor(B.TIERS[tier].eff * 100 + 0.5)) .. "%")
-        .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(def.load or 0), tostring(used), tostring(cap))
-    if used + (def.load or 0) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
+        .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(B.strain(def, tier)), tostring(used), tostring(cap))
+    if used + B.strain(def, tier) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
     local fault = item:getModData()[B.FAULT_ITEM_KEY]
     if fault then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_fault_" .. fault) end
     return text

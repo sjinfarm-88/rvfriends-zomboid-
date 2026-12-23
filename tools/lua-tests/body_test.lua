@@ -7,6 +7,7 @@ local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
+        ["RVFBody/Grades"] = "shared/RVFBody/Grades.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
         ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
@@ -387,9 +388,9 @@ B.Server.operate(H, H, mil, nil, "install")
 rec = ModData.get("RVFBody_sam")
 check(rec.slots.heart and rec.slots.heart.tier == "military", "installed heart keeps its Military tier")
 local fx = B.collect(rec)
-check(math.abs(fx.endurance - 0.003 * 1.15) < 1e-9, "Military heart works at 115%")
+check(math.abs(fx.endurance - 0.003 * 1.25) < 1e-9, "Military heart works at 125%")
 local caps = B.capacities(H, rec, nil)
-check(math.abs(caps.pumping - (100 + 15 * 1.15)) < 1e-9 and caps.sight == 100, "blood pumping 117%, sight 100%")
+check(math.abs(caps.pumping - 125) < 1e-9 and caps.sight == 100, "blood pumping 125%, sight 100%")
 H.parts.Torso_Upper.health = 50
 check(math.abs(B.capacities(H, rec, nil).breathing - 50) < 1e-9, "a hurt upper torso halves breathing")
 H.parts.Torso_Upper.health = 100
@@ -410,11 +411,11 @@ check(kit.used == 1, "repair uses one charge of the kit")
 
 H.perks.Fitness = 1; H.perks.Strength = 1
 rec = ModData.get("RVFBody_sam")
-check(B.capacity(H) == 4 and B.Server.overCapacity(H, rec) == 8 - 4, "capacity 4, load 8 (heart 6 + graft 2)")
+check(B.capacity(H) == 4 and B.Server.overCapacity(H, rec) == 7 - 4, "capacity 4, load 7 (military heart 5 + graft 2)")
 H.stats.STRESS = 0
 rolls = { 0, 0 }
 fire("EveryHours")
-check(math.abs(H.stats.STRESS - 0.08) < 1e-9, "over capacity by 4: stress +0.08 an hour")
+check(math.abs(H.stats.STRESS - 0.06) < 1e-9, "over capacity by 3: stress +0.06 an hour")
 H.perks.Fitness = nil; H.perks.Strength = nil
 
 RVFBody_OnAntiRejection(item("RVFBody.AntiRejectionPills"), H)
@@ -461,22 +462,22 @@ slot("power", "RVFBody.KineticCore", { power = nil })
 fire("EveryOneMinute")
 K.x = K.x + 10
 fire("EveryOneMinute")
-check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core: walking 10 tiles charges 0.4 at medical tier")
+check(math.abs(kh.power - (10 + 0.4 * 1.1)) < 1e-9, "kinetic core: walking 10 tiles charges 0.44 at medical tier")
 K.x = K.x + 100
 fire("EveryOneMinute")
-check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core ignores a jump of 100 tiles")
+check(math.abs(kh.power - (10 + 0.4 * 1.1)) < 1e-9, "kinetic core ignores a jump of 100 tiles")
 
 slot("power", "RVFBody.ChargePort", { power = nil })
 K.vehicle = { isEngineRunning = function() return true end }
 local before = kh.power
 fire("EveryOneMinute")
-check(math.abs(kh.power - (before + 1.5 * 0.9)) < 1e-9, "charge port: a running engine charges 1.35 a minute")
+check(math.abs(kh.power - (before + 1.5 * 1.1)) < 1e-9, "charge port: a running engine charges 1.65 a minute")
 K.vehicle = nil
 
 slot("power", "RVFBody.MetabolicCell", { power = nil })
 kh.power = 50; K.stats.HUNGER = 0.2
 fire("EveryHours")
-check(math.abs(kh.power - (50 - 2 + 6 * 0.9)) < 1e-9 and math.abs(K.stats.HUNGER - 0.23) < 1e-9, "metabolic cell: +5.4 power for 0.03 hunger an hour")
+check(math.abs(kh.power - (50 - 2 + 6 * 1.1)) < 1e-9 and math.abs(K.stats.HUNGER - 0.23) < 1e-9, "metabolic cell: +6.6 power for 0.03 hunger an hour")
 kr.slots.power = nil
 
 K.stats.WETNESS = 50; kh.power = 50
@@ -529,13 +530,13 @@ tp.frac, tp.bleed = 10, 5
 fire("EveryOneMinute")
 tp.frac, tp.bleed = 9.5, 4.8
 fire("EveryOneMinute")
-check(math.abs(tp.frac - (9.5 - 0.5 * 0.9)) < 1e-9 and math.abs(tp.bleed - (4.8 - 0.2 * 0.9)) < 1e-9, "bone lacing and clotting nanites nearly double healing at medical tier")
+check(math.abs(tp.frac - (9.5 - 0.5 * 1.1)) < 1e-9 and math.abs(tp.bleed - (4.8 - 0.2 * 1.1)) < 1e-9, "bone lacing and clotting nanites a little more than double healing at medical tier")
 tp.frac, tp.bleed = 0, 0
 
 slot("brain", "RVFBody.PainEditor")
 K.parts.Head.pain = 80
 fire("EveryOneMinute")
-check(math.abs(K.parts.Head.pain - 50 * (1 - 0.4 * 0.9)) < 1e-9, "pain editor caps wound pain at 32")
+check(math.abs(K.parts.Head.pain - 50 * (1 - 0.4 * 1.1)) < 1e-9, "pain editor caps wound pain at 28")
 
 slot("spine", "RVFBody.LoadSpine")
 fire("EveryOneMinute")
@@ -1101,7 +1102,7 @@ local ZD = makePlayer("zed", {})
 ZD.doctor = 2
 cur = ZD
 local patientZ = zombie("HospitalPatient")
-rolls = { 39, 0, 50, 40, 99 }
+rolls = { 39, 0, 80, 40, 99 }
 fire("OnZombieDead", patientZ)
 local found = patientZ.md and patientZ.md[B.CORPSE_IMPLANT_KEY]
 check(found and found.item == "RVFBody.SyntheticHeart" and found.tier == "medical" and found.cond == 70 and found.fault == nil,

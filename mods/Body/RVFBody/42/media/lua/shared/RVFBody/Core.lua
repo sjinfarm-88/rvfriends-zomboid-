@@ -1,4 +1,5 @@
 RVFBody = RVFBody or {}
+require "RVFBody/Grades"
 local B = RVFBody
 
 B.MODULE = "RVFBody"
@@ -126,23 +127,11 @@ function B.levelNeed(level)
     return 20 * level
 end
 
-B.TIERS = {
-    crude = { eff = 0.6, wear = 2, order = 1 },
-    medical = { eff = 0.9, wear = 1, order = 2 },
-    military = { eff = 1.15, wear = 0.8, order = 3 },
-    prototype = { eff = 1.4, wear = 0.6, order = 4 },
-    grown = { eff = 1, wear = 1, order = 5 },
-}
 B.TIER_ITEM_KEY = "RVFBodyTier"
 B.FAULT_ITEM_KEY = "RVFBodyFault"
 
-function B.tierOf(def, tierId)
-    if def and def.kind == "bio" then return "grown" end
-    return B.TIERS[tierId or ""] and tierId or "medical"
-end
-
 function B.needsPower(def)
-    return def ~= nil and def.kind == "cyber" and not def.source and not def.wornItem
+    return def ~= nil and def.kind == "cyber" and not def.source and not def.wornItem and not def.legend
 end
 
 function B.itemTier(item)
@@ -175,7 +164,7 @@ function B.load(rec, limbs)
     local n = 0
     for _, entry in pairs(rec.slots) do
         local def = B.implants[entry.item]
-        if def then n = n + (def.load or 0) end
+        if def then n = n + B.strain(def, entry.tier) end
     end
     return n + B.limbLoad(limbs)
 end
@@ -184,7 +173,7 @@ function B.isWorking(entry)
     local def = entry and B.implants[entry.item]
     if not def or entry.off or (entry.cond or 0) <= 0 then return false end
     if def.kind == "bio" then return (entry.settle or 0) >= 100 end
-    if def.source or def.wornItem then return true end
+    if not B.needsPower(def) then return true end
     return (entry.power or 0) > 0
 end
 
@@ -213,9 +202,11 @@ function B.collect(rec)
     end
     for _, entry in pairs(rec.slots) do
         if B.isWorking(entry) then
-            local def = B.implants[entry.item]
-            merge(fx, def.effects, B.TIERS[B.tierOf(def, entry.tier)].eff)
-            for _, t in ipairs(def.traits or {}) do traits[t] = true end
+            local gifts, eff = B.giftsOf(B.implants[entry.item], entry.tier)
+            for _, gift in ipairs(gifts) do
+                merge(fx, gift.effects, eff)
+                for _, t in ipairs(gift.traits or {}) do traits[t] = true end
+            end
         end
     end
     return fx, traits
@@ -337,7 +328,7 @@ function B.canStartWith(heritageId, implantType)
     local def = B.implants[implantType]
     local h = B.heritages[heritageId or "human"]
     local sv = SandboxVars and SandboxVars.RVFBody
-    if not def or (sv and sv.StartingImplants == false) then return false end
+    if not def or def.legend or (sv and sv.StartingImplants == false) then return false end
     return not (h and h.noImplants)
 end
 
@@ -403,13 +394,8 @@ function B.capacities(player, rec, limbs)
     out.consciousness = out.consciousness * math.min(1, B.bloodPct(rec) / 0.6) * (rec.concussion and 0.7 or 1)
     local h = B.heritages[rec.heritage]
     for cap, v in pairs(h and h.capacity or {}) do out[cap] = out[cap] + v end
-    for _, entry in pairs(rec.slots) do
-        local def = B.implants[entry.item]
-        if def and def.capacity and B.isWorking(entry) then
-            local eff = B.TIERS[B.tierOf(def, entry.tier)].eff
-            for cap, v in pairs(def.capacity) do out[cap] = out[cap] + v * eff end
-        end
-    end
+    local share, extra = B.partCapacities(rec)
+    for cap in pairs(out) do out[cap] = out[cap] * (share[cap] or 1) + (extra[cap] or 0) end
     return out
 end
 
