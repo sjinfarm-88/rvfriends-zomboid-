@@ -44,5 +44,7 @@
     "RVFGuns.MK2": "Ruger Mark II",
     "RVFGuns.Mag_MK2_10": "Ruger Mark II Magazine",
     "RVFGuns.P226": "SIG P226",
-    "RVFGuns.Mag_P226_15": "SIG P226 Magazine"
+    "RVFGuns.Mag_P226_15": "SIG P226 Magazine",
+    "RVFGuns.P89": "Ruger P89",
+    "RVFGuns.Mag_P89_15": "Ruger P89 Magazine"
 }

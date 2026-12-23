@@ -27,6 +27,7 @@ LootTables.guns = {
     PPK = { item = "RVFGuns.PPK", kind = "handgun", calibre = "380", magazine = "RVFGuns.Mag_PPK_6" },
     MK2 = { item = "RVFGuns.MK2", kind = "handgun", calibre = "22", magazine = "RVFGuns.Mag_MK2_10" },
     P226 = { item = "RVFGuns.P226", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_P226_15" },
+    P89 = { item = "RVFGuns.P89", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_P89_15" },
 }
 
 LootTables.shares = {
