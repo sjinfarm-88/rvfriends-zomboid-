@@ -123,6 +123,12 @@ end
 
 local SQUARES, ACROSS = 100, 25
 
+-- The order in which the game lets a hit wear and tear them, which is not always how they sit on the body
+local function place(count, i)
+    if count == 1 then return "the only layer" end
+    return i == 1 and "hit first" or i == count and "hit last" or "hit in between"
+end
+
 local function drawPart(ui, d, index, x, y, w, h)
     local p, zombie = d.parts[index], d.threat.zombie
     local top = Sheet.titled(ui, x, y, w, h, Figure.partName(index), d.share[index])
@@ -135,7 +141,7 @@ local function drawPart(ui, d, index, x, y, w, h)
     end
     local list = {}
     for i, it in ipairs(shown) do
-        local marks, layer = marksOf(it), PartSheet.place(shown, more, i)
+        local marks, layer = marksOf(it), place(#shown + more, i)
         list[i] = { item = it.item, name = it.name, right = math.floor(it.value + 0.5) .. "%", c = it.hole and RED or AMBER, note = marks ~= "" and layer .. ", " .. marks or layer, noteColour = it.hole and RED or DIM }
     end
     local ty = PartSheet.layers(ui, list, more, tx, top, right)
