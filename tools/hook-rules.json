@@ -391,6 +391,37 @@
       "why": "The wheel chain fix renames the Freightliner's short ATAProtectionWheelsChain to Tuning 2's full name."
     },
     {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/client/RVFLogFixes/VehicleMenu.lua",
+      "target": "Viewpoint",
+      "needs": [
+        "pcall\\(ISVehicleMenu\\.showRadialMenuOutside, player\\)",
+        "setmetatable\\(menu, \\{ __index = function\\(\\) return function\\(\\) end end \\}\\)"
+      ],
+      "why": "The vehicle menu fix swaps the stand-in menu's catch-all answer for the game's real menu functions."
+    },
+    {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/client/RVFLogFixes/VehicleTab.lua",
+      "target": "ViewpointUI_InventoryPlus",
+      "needs": [
+        "self\\.buttons\\.mechanics = nil",
+        "self\\.buttons\\.sit = nil",
+        "self\\.buttons\\.storage:layout\\("
+      ],
+      "why": "The Vehicle tab fix stands in for the two buttons Interface: Plus removes and keeps its place for Storage."
+    },
+    {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/client/RVFLogFixes/VehicleTab.lua",
+      "target": "ViewpointVehicleTuningCompat",
+      "needs": [
+        "Vehicle\\.tuningCompatInstalled = true",
+        "\\{\"sit\",\"storage\",\"mechanics\",\"tuningArmor\"\\}"
+      ],
+      "why": "The Vehicle tab fix is only for the layout that places these four buttons."
+    },
+    {
       "fix": "RVFWiperMenu",
       "file": "media/lua/client/RVFWiperMenu.lua",
       "target": "ViewpointWindshield",
