@@ -24,6 +24,7 @@ public class ModelTest {
         pullingBackIsNotFought();
         badNumbersDoNoHarm();
         carryIsTheSameAtEveryRate();
+        zoomIsTheSameForEveryView();
         System.out.printf("=== model: %d passed, %d failed ===%n", passed, failed);
         if (failed > 0) System.exit(1);
     }
@@ -31,6 +32,15 @@ public class ModelTest {
     static void check(boolean ok, String what, Object... values) {
         if (ok) passed++; else failed++;
         System.out.println((ok ? "ok    " : "FAIL  ") + String.format(Locale.ROOT, what, values));
+    }
+
+    static void zoomIsTheSameForEveryView() {
+        for (double degrees : new double[] {60, 80, 103}) {
+            float seen = (float) Math.toRadians(degrees), zoomed = Zoom.narrowed(seen, 1.25);
+            double larger = Math.tan(seen / 2) / Math.tan(zoomed / 2);
+            check(Math.abs(larger - 1.25) < CLOSE, "at %.0f degrees the middle is %.4f times as large", degrees, larger);
+        }
+        check(Math.abs(Zoom.narrowed(1.2f, 1) - 1.2f) < CLOSE, "a zoom of 1 changes nothing");
     }
 
     static double[] tenShots(double apart) {

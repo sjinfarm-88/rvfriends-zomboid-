@@ -50,7 +50,7 @@ final class HeldGun {
         aimUp.set(up).fma(-up.dot(aim), aim).normalize();
         aim.cross(aimUp, aimRight);
         float behind = rifle ? RIFLE_PIVOT_BEHIND : PISTOL_PIVOT_BEHIND, below = rifle ? RIFLE_PIVOT_BELOW : PISTOL_PIVOT_BELOW;
-        float fromEye = rifle ? RIFLE_FROM_EYE : PISTOL_FROM_EYE;
+        float fromEye = rifle ? RIFLE_FROM_EYE : Settings.PISTOL_FROM_EYE.get();
         place.set(eye).fma(fromEye - behind, aim).fma((float) carry.shakeAcross(), aimRight)
             .fma((float) carry.shakeUp() - below, aimUp);
         float cos = (float) Math.cos(recoil.flip()), sin = (float) Math.sin(recoil.flip());

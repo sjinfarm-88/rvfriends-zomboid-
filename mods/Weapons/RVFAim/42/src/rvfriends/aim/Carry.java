@@ -33,6 +33,10 @@ final class Carry {
     }
 
     double eased() {
+        return eased(raised);
+    }
+
+    static double eased(double raised) {
         return raised * raised * (3 - 2 * raised);
     }
 

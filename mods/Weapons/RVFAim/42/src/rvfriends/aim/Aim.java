@@ -132,6 +132,13 @@ public final class Aim {
         return viewpoints || busy();
     }
 
+    /** Viewpoint asks once an update, in radians from the bottom of the view to its top, and blends the answers for each drawn frame. */
+    public static float fieldOfView(float viewpoints) {
+        double up = raised;
+        if (stopped || up <= 0 || View.thirdPerson || !Settings.ON.get()) return viewpoints;
+        return Zoom.narrowed(viewpoints, 1 + (Settings.ZOOM.get() - 1) * Carry.eased(up));
+    }
+
     // On the thread that draws.
 
     private static final Recoil recoil = new Recoil();
