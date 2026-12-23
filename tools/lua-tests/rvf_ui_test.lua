@@ -74,7 +74,9 @@ UIFont = { Small = "S", Medium = "M" }
 Keyboard = { KEY_TAB = 15, KEY_A = 30, KEY_ESCAPE = 1, KEY_R = 19, KEY_T = 20, KEY_Q = 16, KEY_PERIOD = 52, KEY_W = 17, KEY_RETURN = 28 }
 function getKeyName(k) return k == 15 and "Tab" or "?" end
 KeybindId = { TOGGLE_INVENTORY = "inv" }
-function getTexture(p) return { path = p } end
+function getTexture(p)
+    return { path = p, getOffsetX = function() return 0 end, getOffsetY = function() return 0 end, getWidth = function() return 0 end, getHeight = function() return 0 end }
+end
 function getTextManager() return { getFontHeight = function() return 14 end, MeasureStringX = function(_, _, t) return #t * 7 end } end
 function getCore() return { getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getKey = function() return 23 end } end
 function getTimestampMs() G.now = (G.now or 0) + 1000; return G.now end
@@ -693,6 +695,18 @@ local Faded = { drawRect = function(self, x, y, w, h, a) seenAlpha = a end }
 Float.fadeable(Faded)
 Faded.drawRect({ fadeAlpha = 0.5 }, 0, 0, 1, 1, 0.8)
 G.same(seenAlpha, 0.4, "drawing on a faded piece multiplies its alpha")
+do
+    local wasMild = HUD.settings.mild
+    HUD.settings.mild = "dim"
+    local row = { baseAlpha = 0.8, fadeAlpha = 0.8, rowAlpha = HUD.Panel.rowAlpha }
+    local function shown(card) return math.floor(row:rowAlpha(card) * row.fadeAlpha * 100 + 0.5) end
+    local mild, middle, bad, good = { level = 1 }, { level = 2 }, { level = 3 }, { level = 4, good = true }
+    G.same(shown(mild) .. " " .. shown(middle) .. " " .. shown(bad), "40 80 80", "while moodles are new, only level 1 is dimmed")
+    row.fadeAlpha = 0.28
+    G.same(shown(mild) .. " " .. shown(middle) .. " " .. shown(good), "28 28 28", "faded moodles are all faded the same, level 1 is not dimmed twice")
+    G.same(shown(bad) .. " " .. shown({ level = 1, urgent = true }), "80 80", "level 3 and 4, bleeding and infection never fade")
+    HUD.settings.mild = wasMild
+end
 local hpW = hp0:rowWidth()
 HUD.settings.size = "large"
 G.same(hp0:rowWidth() > hpW, true, "a larger size makes the moodle rows wider")
@@ -767,7 +781,7 @@ for i = 0, 16 do partsList[i + 1] = makePart(i) end
 partsList[4] = makePart(3, { bleeding = true, deepWounded = true })
 partsList[9] = makePart(8, { scratched = true, bandaged = true })
 partsList[12] = makePart(11, { fracture = 30, splint = 2 })
-BodyPartType = { getDisplayName = function(t) return ({ [3] = "Right forearm", [8] = "Head", [11] = "Left thigh" })[t] or "?" end }
+BodyPartType = { FromIndex = function(i) return i end, getDisplayName = function(t) return ({ [3] = "Right forearm", [8] = "Head", [11] = "Left thigh" })[t] or "?" end }
 function player:getBodyDamage() return {
     getHealth = function() return 86.4 end,
     getApparentInfectionLevel = function() return 0 end,
@@ -1606,27 +1620,30 @@ do
     RVFUI.stopped["town names from Muldraugh, KY"] = nil
     reloadLuaFile = oldReload
 
-    local inTown = true
     local oldWorld = getWorld
-    getWorld = function()
-        return { getMetaGrid = function() return { getZonesAt = function()
-            return javaList(inTown and { { getType = function() return "Forest" end }, { getType = function() return "TownZone" end } } or {})
-        end } end }
+    local function building(x, y, basement)
+        return { getX = function() return x - 6 end, getX2 = function() return x + 6 end, getY = function() return y - 5 end, getY2 = function() return y + 5 end,
+            isBasement = function() return basement == true end }
     end
-    Place.towns, Place.kept = towns, nil
-    G.same(Place.inTownZone(11000, 9900), true, "a town zone is found among the zones where you stand")
-    G.same(Place.town(10754 + 900, 9926, 0), "Muldraugh", "inside a town zone the nearest town label in reach names the town")
-    inTown = false
-    G.same(Place.town(10754 + 960, 9926, 5000), "Muldraugh", "just outside it the name stays a moment")
-    G.same(Place.town(10754 + 960, 9926, 30000), nil, "but not for long out in the country")
-    G.same(Place.town(10754 + 100, 9926 + 50, 30000), "Muldraugh", "right by a town's label its name shows even outside a town zone")
+    local houses = {}
+    for i = 0, 5 do houses[#houses + 1] = building(11640 + i * 4, 9926) end
+    for i = 0, 5 do houses[#houses + 1] = building(10754 + i * 4, 10926, i > 0) end
+    for i = 1, 600 do houses[#houses + 1] = building(3000 + i * 200, 3000) end
+    getWorld = function() return { getMetaGrid = function() return { getBuildings = function() return javaList(houses) end } end } end
+    Place.towns, Place.kept, Place.built = towns, nil, nil
+    G.same(tostring(Place.countBuildings()) .. " " .. tostring(Place.countBuildings()), "false true", "the map's buildings are counted a few hundred at a time")
+    G.same(Place.isBuiltUp(11650, 9920), true, "six buildings around you are a town")
+    G.same(Place.isBuiltUp(10760, 10926), false, "one house and its basements are not")
+    G.same(Place.town(10754 + 900, 9926, 0), "Muldraugh", "among a town's buildings the nearest town label in reach names the town")
+    G.same(Place.town(10754 + 990, 9926, 5000), "Muldraugh", "just outside them the name stays a moment")
+    G.same(Place.town(10754 + 1100, 9926, 30000), nil, "but not for long out in the country")
+    G.same(Place.town(10754 + 100, 9926 + 50, 30000), "Muldraugh", "right by a town's label its name shows even with few buildings round it")
 
     local Roads = RVFUI.Roads
     local oldState, oldStreetAt = Roads.state, Roads.streetAt
     local asked
     Roads.state = "ready"
     Roads.streetAt = function(_, _, reach, noRail) asked = reach .. " " .. tostring(noRail); return "Main St" end
-    inTown = true
     G.same(Place.line(10800, 9926, false, 40000), "Main St, Muldraugh", "the line under the map: the street you are on, then the town")
     G.same(asked, "10 false", "on foot it looks 10 tiles round you, railroads included")
     Place.line(10800, 9926, true, 40000)
@@ -1634,11 +1651,10 @@ do
     Roads.streetAt = function() return "" end
     G.same(Place.line(10800, 9926, false, 40000), "Muldraugh", "without a named street it is just the town")
     Roads.state = "building"
-    inTown = false
     G.same(Place.line(20000, 20000, false, 99000), nil, "and nothing out in the wild before the roads are read")
     Roads.state, Roads.streetAt = oldState, oldStreetAt
     getWorld = oldWorld
-    Place.towns, Place.kept = nil, nil
+    Place.towns, Place.kept, Place.built = nil, nil, nil
 end
 
 RVFUI.openWindow()

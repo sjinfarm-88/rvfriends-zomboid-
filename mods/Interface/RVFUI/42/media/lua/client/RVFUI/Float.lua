@@ -214,6 +214,7 @@ function Float.updateFade(panel, s, now)
     if panel.isMouseOver and panel:isMouseOver() then panel.lastChange = now end
     local base = (s.opacity or 100) / 100 * ((UI.options and UI.options.hudOpacity or 100) / 100)
     local target = base
+    panel.baseAlpha = base
     if s.fade and panel.moving == nil and now - (panel.lastChange or now) > IDLE_MS then target = base * IDLE_ALPHA end
     local current = panel.fadeAlpha or target
     panel.fadeAlpha = current + (target - current) * 0.15
