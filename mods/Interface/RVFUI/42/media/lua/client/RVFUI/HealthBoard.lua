@@ -54,17 +54,19 @@ local function trend(key, deadband)
     return arrow == " up" and "rising" or arrow == " down" and "falling" or ""
 end
 
-local function infectedPart(cards)
+local function infectedParts(cards)
+    local first, count = nil, 0
     for _, card in ipairs(cards) do
-        if string.find(card.text, "infected", 1, true) then return card.name end
+        if string.find(card.text, "infected", 1, true) then first, count = first or card.name, count + 1 end
     end
+    return count > 1 and count .. " places" or first
 end
 
 function Board.vitals(data)
     local v, Health = data.vitals, UI.Health
     local health = v.health or 100
     local left = (v.bleeding or 0) > 0 and Health.timeLeft(health, Health.perMinute("health"))
-    local temperature, infected = v.temperature or 37, infectedPart(data.cards)
+    local temperature, infected = v.temperature or 37, infectedParts(data.cards)
     local fever = temperature >= 38 or temperature <= 35.5
     local bleeding = (v.bleeding or 0) > 0
     return {
@@ -85,9 +87,13 @@ local function drawVitals(ui, y)
     Sheet.vitals(ui, strip and page.data and strip(page.data) or Board.vitals(ui.data), y)
 end
 
-local function drawBody(ui, x, y, w, h)
+local function drawBody(ui, x, y, w, h, card, cardX, cardY)
     local f = Sheet.stand(ui, x, y, w, h)
     ui.mannequin = f
+    if cardY then
+        local bx, by = Mannequin.centre(f, card.index)
+        Sheet.joinSquare(ui, bx, by, cardX, cardY, COLOUR[card.triage])
+    end
     local looks = {}
     for _, card in ipairs(ui.data.cards) do
         looks[card.index] = { c = COLOUR[card.triage], a = HOLD[card.triage], broken = card.broken }
@@ -173,11 +179,6 @@ local function drawCard(ui, card, number, x, y, w, open)
     return h
 end
 
-local function joinToBody(ui, card, x, y)
-    local bx, by = Mannequin.centre(ui.mannequin, card.index)
-    Sheet.join(ui, bx, by, x, y, COLOUR[card.triage])
-end
-
 local CARD_GAP = 9
 
 local function cardsHeight(ui, all)
@@ -186,19 +187,21 @@ local function cardsHeight(ui, all)
     return total
 end
 
+local function chosenHeight(ui, y, h)
+    local all = cardsHeight(ui, true) <= h
+    ui.scroll = math.max(0, math.min(ui.scroll, cardsHeight(ui, all) - h))
+    local cy = y - ui.scroll + px(9) + nameHigh() / 2
+    for _, card in ipairs(ui.data.cards) do
+        if card.index == ui.selected then return cy > y and cy < y + h and cy or nil end
+        cy = cy + cardHeight(card, all) + px(CARD_GAP)
+    end
+end
+
 local function drawCards(ui, x, y, w, h)
     local cards, gap = ui.data.cards, px(CARD_GAP)
     local all = cardsHeight(ui, true) <= h
     local total = cardsHeight(ui, all)
-    ui.scroll = math.max(0, math.min(ui.scroll, total - h))
-    local reach = px(16)
-    local cy, joined = y - ui.scroll, nil
-    for _, card in ipairs(cards) do
-        local tall = cardHeight(card, all or card.index == ui.selected)
-        if card.index == ui.selected then joined = { card, cy + px(9) + nameHigh() / 2 } end
-        cy = cy + tall + gap
-    end
-    if joined and joined[2] > y and joined[2] < y + h then joinToBody(ui, joined[1], x, joined[2]) end
+    local reach, cy = px(16), nil
     ui:setStencilRect(x - reach, y, w + reach, h)
     cy = y - ui.scroll
     for i, card in ipairs(cards) do
@@ -333,7 +336,6 @@ local function drawWounds(ui, top)
     local h = ui.height - top - hint
     local figure = math.min(math.floor(ui.width * 0.3), math.floor(h * 0.56))
     local card = chosenCard(ui)
-    local under = drawBody(ui, 0, top, figure, h)
     local x = figure + px(30)
     local w = ui.width - x
     local wanted = math.ceil(#(ui.data.kits.things or {}) / THING_COLUMNS)
@@ -342,6 +344,7 @@ local function drawWounds(ui, top)
     local needed = card and math.max(cardsHeight(ui, true), stepsHeight(card)) or px(80)
     while rows < wanted and h - thingsHeight(rows + 1) - gap >= needed do rows = rows + 1 end
     tall = math.min(tall, math.max(needed, card and px(320) or 0))
+    local under = drawBody(ui, 0, top, figure, h, card, x, card and chosenHeight(ui, top, tall))
     if card then
         local cards = math.floor((w - gap) * 0.48)
         drawCards(ui, x, top, cards, tall)
