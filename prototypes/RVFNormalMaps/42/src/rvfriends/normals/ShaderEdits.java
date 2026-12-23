@@ -1,7 +1,9 @@
 package rvfriends.normals;
 
 final class ShaderEdits {
-    static final int TEXTURE_UNIT = 63;
+    static final int SMALL_UNIT = 62, LARGE_UNIT = 63;
+    /** Set in the number of a map that is in the array of the larger size. */
+    static final int LARGE = 128;
     /** Viewpoint uses the flag bits up to 15 (the last are lib/wall_clip.glsl); the map number travels above them. */
     static final int FLAG_SHIFT = 16;
 
@@ -17,7 +19,8 @@ final class ShaderEdits {
     private static final String RELIEF = """
             flat in int vRvfMap;
             in vec2 vRvfUv;
-            layout(binding = %d) uniform sampler2DArray uRvfNormalMaps;
+            layout(binding = %d) uniform sampler2DArray uRvfSmallMaps;
+            layout(binding = %d) uniform sampler2DArray uRvfLargeMaps;
             vec3 rvfRelief(vec3 n) {
               vec2 uvDx = dFdx(vRvfUv), uvDy = dFdy(vRvfUv);
               vec3 posDx = dFdx(vPos), posDy = dFdy(vPos);
@@ -26,13 +29,18 @@ final class ShaderEdits {
               float side = dot(posDx, awayY) < 0.0 ? -1.0 : 1.0;
               vec3 alongU = (awayY * uvDx.x + awayX * uvDy.x) * side;
               vec3 alongV = (awayY * uvDx.y + awayX * uvDy.y) * side;
-              float longest = max(dot(alongU, alongU), dot(alongV, alongV));
+              float hand = dot(cross(alongU, alongV), n) < 0.0 ? -1.0 : 1.0;
+              vec3 tangent = cross(alongV, n) * hand;
+              float longest = dot(tangent, tangent);
               if (longest <= 0.0) return n;
-              vec2 bend = textureGrad(uRvfNormalMaps, vec3(vRvfUv, float(vRvfMap - 1)), uvDx, uvDy).rg * 2.0 - 1.0;
+              tangent *= inversesqrt(longest);
+              vec3 bitangent = cross(n, tangent) * hand;
+              vec3 at = vec3(vRvfUv, float((vRvfMap & %d) - 1));
+              vec2 bend = ((vRvfMap & %d) != 0 ? textureGrad(uRvfLargeMaps, at, uvDx, uvDy) : textureGrad(uRvfSmallMaps, at, uvDx, uvDy)).rg * 2.0 - 1.0;
               float rise = sqrt(max(1.0 - dot(bend, bend), 0.0025));
-              return normalize((alongU * bend.x - alongV * bend.y) * inversesqrt(longest) + n * rise);
+              return normalize(tangent * bend.x - bitangent * bend.y + n * rise);
             }
-            """.formatted(TEXTURE_UNIT);
+            """.formatted(SMALL_UNIT, LARGE_UNIT, LARGE - 1, LARGE);
 
     private static volatile boolean vertexReady, modelReady, vehicleReady;
 

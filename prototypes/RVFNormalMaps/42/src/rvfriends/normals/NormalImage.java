@@ -2,37 +2,45 @@ package rvfriends.normals;
 
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.File;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
-/** A normal map's red and green, at the store's size, with its smaller copies. */
+/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. */
 final class NormalImage {
-    static final int SIZE = 2048, LEVELS = 12;
+    static final int SMALL = 1024, LARGE = 2048;
 
-    final ByteBuffer[] levels = new ByteBuffer[LEVELS];
+    final int size;
+    final ByteBuffer[] levels;
 
-    private NormalImage() {
+    private NormalImage(int size) {
+        this.size = size;
+        levels = new ByteBuffer[levels(size)];
     }
 
-    static NormalImage read(File file) throws IOException {
-        BufferedImage picture = ImageIO.read(file);
+    static int levels(int size) {
+        return Integer.numberOfTrailingZeros(size) + 1;
+    }
+
+    static NormalImage read(byte[] file) throws IOException {
+        BufferedImage picture = ImageIO.read(new ByteArrayInputStream(file));
         if (picture == null) {
             throw new IOException("not a picture");
         }
-        int[] pixels = sized(picture).getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
+        int size = Math.max(picture.getWidth(), picture.getHeight()) > SMALL ? LARGE : SMALL;
+        int[] pixels = sized(picture, size).getRGB(0, 0, size, size, null, 0, size);
         if (!looksLikeNormals(pixels)) {
             throw new IOException("not a tangent-space normal map");
         }
-        byte[] level = new byte[SIZE * SIZE * 2];
+        byte[] level = new byte[size * size * 2];
         for (int i = 0; i < pixels.length; i++) {
             level[i * 2] = (byte) (pixels[i] >> 16);
             level[i * 2 + 1] = (byte) (pixels[i] >> 8);
         }
-        NormalImage image = new NormalImage();
-        for (int i = 0, size = SIZE; i < LEVELS; i++, size /= 2) {
+        NormalImage image = new NormalImage(size);
+        for (int i = 0; i < image.levels.length; i++, size /= 2) {
             image.levels[i] = MemoryUtil.memAlloc(level.length).put(level).flip();
             level = size > 1 ? halved(level, size) : level;
         }
@@ -45,11 +53,11 @@ final class NormalImage {
         }
     }
 
-    private static BufferedImage sized(BufferedImage picture) {
-        BufferedImage sized = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
+    private static BufferedImage sized(BufferedImage picture, int size) {
+        BufferedImage sized = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
         var graphics = sized.createGraphics();
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        graphics.drawImage(picture, 0, 0, SIZE, SIZE, null);
+        graphics.drawImage(picture, 0, 0, size, size, null);
         graphics.dispose();
         return sized;
     }
