@@ -42,6 +42,7 @@ Catalog.guns = {
     ["RVFGuns.SAA"] = { name = "Colt Single Action Army", kind = "revolver" },
     ["RVFGuns.SINGLE6"] = { name = "Ruger Single-Six", kind = "revolver" },
     ["RVFGuns.AR15"] = { name = "Colt AR-15", kind = "rifle" },
+    ["RVFGuns.W1887"] = { name = "Winchester 1887", kind = "shotgun", action = "lever" },
 }
 
 local function withKindDefaults(gun)

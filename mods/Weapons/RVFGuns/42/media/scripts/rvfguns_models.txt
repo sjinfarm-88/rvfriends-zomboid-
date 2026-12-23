@@ -12776,4 +12776,196 @@ module Base
         texture = weapons/rvfguns/RVF_AR15Mag,
     }
 
+    model RVF_W1887_A0
+    {
+        mesh = weapons/rvfguns/RVF_W1887_0,
+        texture = weapons/rvfguns/RVF_W1887_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_W1887_A1
+    {
+        mesh = weapons/rvfguns/RVF_W1887_1,
+        texture = weapons/rvfguns/RVF_W1887_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_W1887_B0
+    {
+        mesh = weapons/rvfguns/RVF_W1887_0,
+        texture = weapons/rvfguns/RVF_W1887_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_W1887_B1
+    {
+        mesh = weapons/rvfguns/RVF_W1887_1,
+        texture = weapons/rvfguns/RVF_W1887_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_W1887_C0
+    {
+        mesh = weapons/rvfguns/RVF_W1887_0,
+        texture = weapons/rvfguns/RVF_W1887_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_W1887_C1
+    {
+        mesh = weapons/rvfguns/RVF_W1887_1,
+        texture = weapons/rvfguns/RVF_W1887_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.11062 0.04648,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.37422 0.04583,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3802 0.038,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1385 -0.0294,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }
