@@ -49,12 +49,16 @@ local function maybeJam(player, gun, info, care)
     return true
 end
 
+local function isHeldOpen(gun, info)
+    return (gun:isContainsClip() or info.holdsOpen == true) and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+end
+
 local function roundWasFired(player, gun)
     local info = Gun.info(gun)
     if not info then return end
     local care = startCare(player, gun)
     Care.fire(care, info, { oilLasts = player:getPerkLevel(Perks.Maintenance) >= OIL_LASTS_FROM_SKILL and OIL_LASTS or 1 })
-    care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+    care.open = isHeldOpen(gun, info)
 
     local nextRoundIsIn = gun:isRoundChambered()
         or not gun:haveChamber() and info.action ~= "break" and gun:getCurrentAmmoCount() > 0
@@ -73,7 +77,7 @@ local function slideWasMoved(player, gun)
         care.open = true
         if gun:isRoundChambered() then maybeJam(player, gun, info, care) end
     elseif gun:haveChamber() then
-        care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
+        care.open = isHeldOpen(gun, info)
     end
     syncHandWeaponFields(player, gun)
     Server.showLook(player, gun)

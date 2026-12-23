@@ -257,6 +257,15 @@ check("it breaks open to be loaded", sxs.index % 2 == 1)
 loadSxs:complete()
 check("and closes at the end", sxs.index % 2 == 0)
 
+local tube = newGun("RVFGuns.M60R")
+Gun.startCare(tube).dirt = 0
+roll, tube.chambered = 1, false
+fired(player, tube)
+check("a tube-fed .22 stays open after its last round", tube.index % 2 == 1)
+tube.chambered = true
+fired(player, tube)
+check("and not before", tube.index % 2 == 0)
+
 animEvents = 0
 ISRackFirearm.animEvent({ gun = pump }, "changeWeaponSprite", "original")
 check("the game's models are not swapped in for ours", animEvents == 0)
