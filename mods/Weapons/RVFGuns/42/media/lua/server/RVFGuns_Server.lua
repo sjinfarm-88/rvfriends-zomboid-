@@ -192,6 +192,17 @@ for _, action in ipairs({ ISUpgradeWeapon, ISRemoveWeaponUpgrade }) do
     end
 end
 
+-- A LAW is folded up while it is carried and pulled out when it comes into the hands.
+local lastTube = {}
+local function foldOrPullOut(player, item)
+    if not instanceof(player, "IsoPlayer") then return end
+    local key, info = isServer() and player:getOnlineID() or player:getPlayerNum(), Gun.info(item)
+    local before = lastTube[key]
+    lastTube[key] = info and info.singleUse and item or nil
+    if before and before ~= item then Server.showLook(player, before) end
+    if lastTube[key] then Server.showLook(player, item) end
+end
+
 local function useUp(inventory, item, need)
     if need.keep then return end
     if need.uses then
@@ -204,7 +215,7 @@ end
 
 function Server.finishJob(player, gun, jobId)
     local job, inventory = Jobs.byId[jobId], player:getInventory()
-    if not job or not Gun.info(gun) or Jobs.skill(player, Gun.info(gun)) < job.skill then return end
+    if not job or not Gun.info(gun) or Gun.info(gun).singleUse or Jobs.skill(player, Gun.info(gun)) < job.skill then return end
     if job.onTable and not Jobs.isAtTable(player) then return end
     local items = Jobs.gather(job, inventory, gun)
     if not items then return end
@@ -253,6 +264,7 @@ end
 
 Events.OnWeaponSwingHitPoint.Add(roundWasFired)
 Events.OnFillContainer.Add(containerWasFilled)
+Events.OnEquipPrimary.Add(foldOrPullOut)
 
 RVFGuns.Server = Server
 print("[RVFGuns] rules ready")

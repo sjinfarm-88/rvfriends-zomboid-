@@ -40,18 +40,29 @@ function Gun.passCareOn(from, to)
     Gun.updateLook(to)
 end
 
+function Gun.loadSingleUse(item)
+    if Gun.info(item).singleUse then item:setCurrentAmmoCount(item:getMaxAmmo()) end
+end
+
 function Gun.startFound(item, wear)
     if careOf(item) then return end
     local care = Care.found(wear, ZombRandFloat)
     item:getModData()[KEY] = care
+    Gun.loadSingleUse(item)
     Gun.updateCondition(item)
     Gun.updateHitChance(item)
     Gun.updateLook(item)
 end
 
--- A revolver shows its rounds in the cylinder, fired cases included, and the Topper its cocked hammer, where other guns show their magazine.
+local function isInHand(item)
+    local holder = item:getUser()
+    return holder ~= nil and holder:getPrimaryHandItem() == item
+end
+
+-- A revolver shows its rounds in the cylinder, fired cases included, the Topper its cocked hammer and the LAW whether it is pulled out, where other guns show their magazine.
 local function looksLoaded(item)
     local info = Gun.info(item)
+    if info.singleUse then return isInHand(item) end
     if info.kind == "revolver" then
         return item:getCurrentAmmoCount() > 0 or item:getSpentRoundCount() > 0
     end
@@ -61,7 +72,9 @@ end
 
 -- An open bolt gun is ready with its bolt back and closes on the last round.
 local function looksOpen(item, care)
-    if Gun.info(item).openBolt then return item:isRoundChambered() end
+    local info = Gun.info(item)
+    if info.openBolt then return item:isRoundChambered() end
+    if info.singleUse then return item:getCurrentAmmoCount() == 0 end
     return care ~= nil and care.open == true
 end
 
@@ -109,7 +122,9 @@ end
 
 RVFGuns = RVFGuns or {}
 function RVFGuns.onCreate(item)
-    if Gun.info(item) then Gun.updateLook(item) end
+    if not Gun.info(item) then return end
+    Gun.loadSingleUse(item)
+    Gun.updateLook(item)
 end
 
 return Gun

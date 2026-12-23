@@ -59,6 +59,9 @@ local function newGun(fullType)
     function gun:getWeaponPart(place) return place == "Scope" and self.scope end
     function gun:isRoundChambered() return self.chambered end
     function gun:getCurrentAmmoCount() return self.ammo end
+    function gun:setCurrentAmmoCount(rounds) self.ammo = rounds end
+    function gun:getMaxAmmo() return 1 end
+    function gun:getUser() return player and player.gun == self and player or nil end
     function gun:isJammed() return self.jammed end
     function gun:haveChamber() return not fullType:find("Revolver") end
     function gun:getSpentRoundCount() return self.spent or 0 end
@@ -528,6 +531,24 @@ check("folding sights go down under a scope, and the look stays", fitted and top
 ISRemoveWeaponUpgrade.complete({ character = player, weapon = topper })
 check("and up again without it", topper.index == 2)
 topperInfo.foldsSights = nil
+
+local law = newGun("RVFGuns.M72")
+RVFGuns.onCreate(law)
+check("a LAW is made loaded and folded up", law.ammo == 1 and law.index == 2)
+player.gun = law
+handlers.OnEquipPrimary(player, law)
+check("it is pulled out in the hands", law.index == 0)
+law.ammo = 0
+handlers.OnWeaponSwingHitPoint(player, law)
+check("after its shot it is an empty tube", law.index % 4 == 1)
+player.gun = nil
+handlers.OnEquipPrimary(player, nil)
+check("which doesn't fold up again", law.index % 4 == 3)
+law.ammo, player.gun = 1, law
+handlers.OnEquipPrimary(player, law)
+player.gun = nil
+handlers.OnEquipPrimary(player, nil)
+check("a loaded one does when it is put away", law.index % 4 == 2)
 
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
 function require() return {} end

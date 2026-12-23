@@ -6,7 +6,8 @@ require("TimedActions/RVFGunsCareAction")
 local function gunAmong(items)
     for _, entry in ipairs(items) do
         local item = instanceof(entry, "InventoryItem") and entry or entry.items[1]
-        if Gun.info(item) then return item end
+        local info = Gun.info(item)
+        if info and not info.singleUse then return item end
     end
 end
 

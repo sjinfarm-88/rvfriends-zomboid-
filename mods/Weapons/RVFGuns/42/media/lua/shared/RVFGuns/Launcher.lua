@@ -4,15 +4,15 @@ local Gun = require("RVFGuns/Gun")
 local Launcher = {}
 
 Launcher.RANGE = 40
-Launcher.ARMED_FROM = 15
 
 local MUZZLE_HEIGHT = 0.3
 -- The game slows a thrown thing down so that it comes this many times its starting speed.
 local WAY_PER_SPEED = 2.7
 
-local isShell = {}
+local ARMS_AFTER = 15
+local armsAfter = {}
 for _, gun in pairs(Catalog.guns) do
-    if gun.throws then isShell[gun.throws] = true end
+    if gun.throws then armsAfter[gun.throws] = gun.armsAfter or ARMS_AFTER end
 end
 
 function Launcher.way(player)
@@ -36,11 +36,11 @@ function Launcher.shoot(player, gun, x, y)
         x / WAY_PER_SPEED, y / WAY_PER_SPEED, shell, player)
 end
 
--- A 40 mm grenade arms itself on the way and only thuds when it lands too near.
+-- A grenade or rocket arms itself on the way and only thuds when it lands too near.
 local function disarmWhenNear(trap, square)
     local shell, player = trap:getHandWeapon(), trap:getAttacker()
-    if not shell or not player or not isShell[shell:getFullType()] then return end
-    if player:DistToSquared(square:getX() + 0.5, square:getY() + 0.5) >= Launcher.ARMED_FROM ^ 2 then return end
+    local distance = shell and player and armsAfter[shell:getFullType()]
+    if not distance or player:DistToSquared(square:getX() + 0.5, square:getY() + 0.5) >= distance ^ 2 then return end
     trap:setExplosionRange(0)
     trap:setExplosionPower(0)
     trap:setExplosionSound(nil)

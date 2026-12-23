@@ -93,6 +93,7 @@ local function land(fullType, distance)
 end
 check("too near, it doesn't go off", land("RVFGuns.Shell_40mm_HE", 14).range == 0 and land("RVFGuns.Shell_40mm_HE", 14).silent)
 check("from 15 tiles it does", land("RVFGuns.Shell_40mm_HE", 15).range == 4)
+check("a LAW's rocket is armed after 10 tiles", land("RVFGuns.Rocket_66mm", 9).range == 0 and land("RVFGuns.Rocket_66mm", 10).range == 4)
 check("a pipe bomb goes off anywhere", land("Base.PipeBomb", 2).range == 4)
 
 print(failed == 0 and "RVF Guns launcher: all passed" or ("RVF Guns launcher: " .. failed .. " failed"))

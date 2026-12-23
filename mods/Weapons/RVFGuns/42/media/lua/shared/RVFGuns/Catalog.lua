@@ -86,6 +86,8 @@ Catalog.guns = {
     ["RVFGuns.M70"] = { name = "Winchester Model 70", kind = "manualrifle", action = "bolt" },
     ["RVFGuns.M635"] = { name = "Colt Model 635", kind = "smg" },
     ["RVFGuns.M2HB"] = { name = "M2HB", kind = "machinegun" },
+    ["RVFGuns.SR25"] = { name = "Knight's SR-25", kind = "rifle", foldsSights = true },
+    ["RVFGuns.M72"] = { name = "M72 LAW", kind = "launcher", throws = "RVFGuns.Rocket_66mm", armsAfter = 10, singleUse = true },
 }
 
 local function withKindDefaults(gun)

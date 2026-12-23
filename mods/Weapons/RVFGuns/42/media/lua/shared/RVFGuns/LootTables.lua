@@ -71,6 +71,7 @@ LootTables.guns = {
     SINGLE = { item = "RVFGuns.SINGLE", kind = "shotgun", ammo = "Base.ShotgunShells" },
     M70 = { item = "RVFGuns.M70", kind = "rifle", calibre = "270" },
     M635 = { item = "RVFGuns.M635", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_C9_32" },
+    SR25 = { item = "RVFGuns.SR25", kind = "rifle", ammo = "Base.308", magazine = "RVFGuns.Mag_SR25_20" },
 }
 
 -- Added on top, as a part of what the list's rifles weigh.
@@ -78,6 +79,8 @@ LootTables.extras = {
     ArmyStorageGuns = {
         ["RVFGuns.M79"] = 0.04, ["RVFGuns.Box_40mm_HE"] = 0.04,
         ["RVFGuns.M2HB"] = 0.008, ["RVFGuns.Mag_BELT50_100"] = 0.008, ["RVFGuns.Box_50BMG"] = 0.008,
+        ["RVFGuns.M67"] = 0.012, ["RVFGuns.M72"] = 0.008, ["RVFGuns.M14I"] = 0.004,
+        ["RVFGuns.M18_Red"] = 0.002, ["RVFGuns.M18_Green"] = 0.002, ["RVFGuns.M18_Yellow"] = 0.002, ["RVFGuns.M18_Violet"] = 0.002,
     },
 }
 

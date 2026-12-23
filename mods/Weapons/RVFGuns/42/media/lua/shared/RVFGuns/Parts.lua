@@ -2,7 +2,7 @@ local Parts = {}
 
 local AR15_FAMILY = { "AR15", "M16A1", "M16A3", "XM177", "CAR15", "M4", "Base.AssaultRifle" }
 local COLT_SMGS = { "M635" }
-local HUNTING_RIFLES = { "M60R", "R1022", "M336", "M1895", "SKS", "M1903", "M70", "Base.VarmintRifle", "Base.HuntingRifle",
+local HUNTING_RIFLES = { "M60R", "R1022", "M336", "M1895", "SKS", "M1903", "M70", "SR25", "Base.VarmintRifle", "Base.HuntingRifle",
     "Base.MSR7T_Rifle", "Base.AssaultRifle2", "Base.JS14_Rifle" }
 local CARBINES = { "M1CARB", "Base.TrapperCarbine" }
 local SLUG_SHOTGUNS = { "M500", "PUMP20", "Base.Shotgun", "Base.JS3T_Shotgun" }
@@ -15,7 +15,7 @@ Parts.fits = {
     ["Base.x4Scope"] = { AR15_FAMILY, COLT_SMGS, HUNTING_RIFLES, CARBINES },
     ["Base.x8Scope"] = { HUNTING_RIFLES },
     ["Base.RedDot"] = { AR15_FAMILY, COLT_SMGS, HUNTING_RIFLES, CARBINES, SLUG_SHOTGUNS, SCOPED_HANDGUNS },
-    ["Base.Laser"] = { AR15_FAMILY, SERVICE_PISTOLS, { "M70", "Base.JS14_Rifle" } },
+    ["Base.Laser"] = { AR15_FAMILY, SERVICE_PISTOLS, { "M70", "SR25", "Base.JS14_Rifle" } },
     ["Base.GunLight"] = { SERVICE_PISTOLS },
     ["Base.TritiumSights"] = { SERVICE_PISTOLS },
     ["Base.RecoilPad"] = { { "AR15", "M16A1", "M16A3", "Base.AssaultRifle", "SKS", "M1903", "M70", "M1GAR", "M1CARB", "M60R", "R1022", "M1A1T",

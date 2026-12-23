@@ -171,5 +171,15 @@
     "RVFGuns.M635": "Colt Model 635",
     "RVFGuns.Mag_C9_32": "32-Round Colt 9mm Magazine",
     "RVFGuns.M2HB": "M2HB",
-    "RVFGuns.Mag_BELT50_100": "100-Round .50 BMG Belt Box"
+    "RVFGuns.Mag_BELT50_100": "100-Round .50 BMG Belt Box",
+    "RVFGuns.SR25": "Knight's SR-25",
+    "RVFGuns.Mag_SR25_20": "20-Round SR-25 Magazine",
+    "RVFGuns.M67": "M67 Hand Grenade",
+    "RVFGuns.M18_Red": "M18 Smoke Grenade (Red)",
+    "RVFGuns.M18_Green": "M18 Smoke Grenade (Green)",
+    "RVFGuns.M18_Yellow": "M18 Smoke Grenade (Yellow)",
+    "RVFGuns.M18_Violet": "M18 Smoke Grenade (Violet)",
+    "RVFGuns.M14I": "AN-M14 Incendiary Grenade",
+    "RVFGuns.M72": "M72 LAW",
+    "RVFGuns.Rocket_66mm": "66 mm Rocket"
 }
