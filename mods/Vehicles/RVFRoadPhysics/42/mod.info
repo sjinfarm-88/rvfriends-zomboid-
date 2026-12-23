@@ -1,0 +1,10 @@
+name=RVF Road Physics
+id=RVFRoadPhysics
+description=Real driving and real crashes. Tires grip like real ones: by road, gravel, dirt, grass and sand, in rain, snow and ice, by tread and air, and by how the weight shifts. The base game's cars have the weight, engine, gears and brakes of the real cars they look like, checked against magazine and police road tests, and our own vehicles bring their own figures. A steady driver behind the keys keeps it easy on a keyboard; how much is in the mod options. A crash damages the parts where the car was hit, by how much speed it lost, softened so that a tree at 30 mph dents the truck instead of ending the trip. Burnt wrecks can be shoved and towed. The winch of our Ford Ranger pulls wrecks, cars and the truck itself. A rolled car can be pushed, jacked or pulled back on its wheels. Other vehicle mods work too: their cars keep their own engine and weight on the new tires. The driver's machine does the driving, the server decides the damage. Needs ZombieBuddy; without it cars drive as before.
+author=RVFriends (built by Claude)
+modversion=0.3.0
+versionMin=42.23
+require=\ZombieBuddy
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/RVFRoadPhysics.jar
+javaPkgName=rvfriends.roadphysics

@@ -1,0 +1,56 @@
+# How RVF Road Physics works
+
+## The library underneath
+
+- The game's vehicles are ray-cast vehicles of its closed physics library, moved in steps of 0.01 s.
+- The library ignores the grip the game sends for each wheel (rain, worn tires, off road). It reads the friction of the car's script at the moment the wheels are sent, and only then. `Slick` makes that friction 0 for that one call, so the library's tires slide freely and ours do the work.
+- One spring never pushes with more than 6000 N, so a vehicle above 2400 kg sinks onto its belly. `Drive.carry` adds what is missing.
+- The game stops every vehicle at 34 m/s (76 mph), so that the map can load ahead.
+- A burnt wreck has no wheels. The game holds every such wreck still each frame, and the library rubs its box over the road with almost four times its weight. `Wreck` undoes the first near a driven car, and `Skid` carries the box a few centimeters above the road and rubs it as sheet steel does.
+- The library pushes with both driven wheels, so the game's engine force counts twice.
+
+## Files
+
+| File | Does |
+|---|---|
+| `Patch_*`, `Road` | where we hook into the game, and what runs each frame and step; on any error everything goes back to the game |
+| `Rig` | one driven car: keys, engine, tires, load, the state of its parts |
+| `Hands` | the steady driver behind the keys |
+| `Drive`, `Tire`, `Ground`, `Weather` | grip, load on each wheel, leaning, water, snow, ice |
+| `Power` | engine curve, gears, clutch or torque converter |
+| `Watch`, `Impact`, `Blow`, `Crash`, `Obstacle` | noticing a hit from the car's own motion, where it landed and what was hit |
+| `Raising`, `Heave`, `Lying` | rolling a car back on its wheels, and where people stand for it |
+| `Wreck`, `Skid` | burnt wrecks that slide when they are shoved or towed |
+| `Winch`, `Cable`, `End` | who pulls whom, and how hard at which speed |
+| `Rope`, `Strand` | the rope and its hook as they are seen |
+| `Winch.lua`, `Winches.lua`, `RVFWinchHook.lua`, `Ropes.lua`, `WinchMenu.lua` | what a winch can be tied to, the server's list of ropes, the work with the hook, what each machine shows, the menus |
+| `Upright.lua`, `RVFRightVehicle.lua`, `UprightMenu.lua` | what the three ways need and cost, the work itself, the menus |
+| `Cars.lua`, `Figures.lua` | the real figures and how a vehicle gets them |
+| `Damage.lua`, `Crashes.lua` | what a hit breaks, decided on the server |
+
+`Drive`, `Tire`, `Hands`, `Power`, `Impact`, `Skid` and `Cable` use no class of the game, so they can be tried outside it.
+
+## On a server
+
+The driver's machine moves the car, as in the game. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.
+
+The server keeps the list of winch ropes and takes the power out of the battery. The machine of the player who reels moves both vehicles, the same way as with a rolled car; everybody else sees the rope. Ropes aren't saved: after a restart the hook is back on the bumper.
+
+Joining a server starts the game's Lua anew, and our Java functions can be missing there afterwards. `Lua.keepKnown` looks once for each start and gives them back.
+
+## Where the numbers come from
+
+- Grip on dry and wet road: brake tests of the Ford Ranger EV and Chevrolet S-10. Loose gravel holds a locked wheel better than a rolling one: NHTSA, nine vehicles.
+- Water costs grip with the square of the speed, and a worn tire far more: Tire Rack stopped 45 ft later at 4/32 in of tread and 71 ft later at 2/32 in than on new tires.
+- Snow and ice: VTI and the US Army's cold regions laboratory. Half-worn tires lose about 15% on snow: Consumer Reports.
+- Trucks and buses above 4.5 t stop from 60 mph in 240 to 330 ft with drum brakes: NHTSA.
+- The base game's cars: makers' weights, engine ratings, gears and axles of the real models, and one magazine or police test per kind to check against. Weight balance, height of the weight, drag and the torque between the makers' ratings are our estimates.
+- Our own vehicles: NHTSA's inertia measurements and Transport Canada's specifications, as their own files say.
+- Crash depth: nothing below about 5 mph, about half a metre at 30 mph into a wall.
+- Winch: speed, current and pull of the Warn M8000 (Warn's data sheet), five times as fast so that a pull takes half a minute. The battery holds 60 amp-hours, our assumption, and gives the current the real time would take.
+- Righting a car: by our reckoning, lifting the roof edge of a sedan on its side takes about a third of its weight. Rocking it helps, so the game asks for a fifth. Fire crews roll cars over with winches (Fire Engineering).
+
+## Checks
+
+- `tools/lua-tests/roadphysics_test.lua`: figures, damage, messages, options, righting a car, the winch from the menu to the flat battery.
+- The physics was tried on the game's own library outside the game: 18 vehicles against road tests, steering by key on dry road, rain and snow, and crashes into walls, a tree and parked cars. The winch pulled two wrecks, a parked car, a 3 t van and the truck itself to a tree, in 17 to 48 seconds. Four cars were rolled back from their roofs in 2 to 3 seconds, 2 to 3 m away from the people.
