@@ -7,7 +7,7 @@ H.BONUSES = {
     ["haul-a1"] = { fuel = { 0.10, 0.20, 0.30 } },
     ["haul-b1"] = { driveRest = { 0.35, 0.70 } },
     ["nomad-a0"] = { vehicleSleep = { 0.10, 0.20, 0.30 } },
-    ["nomad-a2"] = { carry = { 2, 4, 6 } },
+    ["nomad-a2"] = { carry = { 1, 2, 3 } },
     ["nomad-b3"] = { explore = { 40, 100 } },
     ["nomad-k0"] = { rollingStone = { 1 } },
     ["prof-a0"] = { read = { 0.20, 0.40, 0.60 } },
@@ -47,7 +47,7 @@ H.BONUSES = {
     ["home-k1"] = { ironBelly = { 1 } },
     ["scav-a0"] = { loot = { 0.05, 0.10, 0.15 } },
     ["scav-b1"] = { pockets = { 0.10, 0.20 } },
-    ["scav-k0"] = { carry = { 8 }, swing = { -0.15 } },
+    ["scav-k0"] = { carry = { 4 }, swing = { -0.15 } },
     ["j1"] = { vehicleHeal = { 0.25 } },
     ["j10"] = { closeQuarters = { 0.25 } },
     ["j11"] = { larder = { 0.25 } },
@@ -63,7 +63,7 @@ H.HABITS = {
 -- Switches are on or off, so the host's strength setting leaves them alone
 local SWITCHES = { rollingStone = true, weakest = true, specialist = true, openMind = true, lecture = true, berserker = true, duelist = true,
     shareSwing = true, combatMedic = true, offTheLand = true, ironBelly = true }
-local HIGHEST = { fuel = 0.6, driveRest = 0.9, vehicleSleep = 0.6, carry = 20, gun = 0.4, melee = 0.4, swing = 0.6, killRush = 0.08, calm = 1,
+local HIGHEST = { fuel = 0.6, driveRest = 0.9, vehicleSleep = 0.6, carry = 10, gun = 0.4, melee = 0.4, swing = 0.6, killRush = 0.08, calm = 1,
     ammoFind = 0.6, loot = 0.4, pockets = 0.4, forage = 0.6, larder = 0.5, needsSleep = 0.5, spirits = 0.4, nerve = 0.4, appetite = 0.4 }
 
 local function add(sum, key, value)

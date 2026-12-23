@@ -5,4 +5,4 @@ author=RVF (built by Claude)
 modversion=0.1.0
 versionMin=42.23
 require=\RVFUI
-loadModAfter=RVFUI,RVFCareers
+loadModAfter=RVFUI,RVFCareers,RVFCarry

@@ -29,7 +29,7 @@ function Tree.keystonesHeld(ranks)
 end
 
 function Tree.works(perk)
-    return perk.stage == 1 and not (perk.single and isMultiplayer())
+    return perk.stage == 1 and not (perk.single and isMultiplayer()) and (not perk.needsMod or H.modIsOn(perk.needsMod))
 end
 
 local function milesOpen(ranks, perk)
@@ -42,10 +42,10 @@ local function milesOpen(ranks, perk)
     return Tree.pointsOn(ranks, perk.road) - Tree.rank(ranks, perk) >= perk.mile
 end
 
--- Returns nil when a rank can be bought, or the reason: "later", "single", "full", "junction", "miles" (+ points missing), "keystones"
+-- Returns nil when a rank can be bought, or the reason: "later", "single", "mod", "full", "junction", "miles" (+ points missing), "keystones"
 function Tree.lock(ranks, perk)
     if perk.stage ~= 1 then return "later" end
-    if not Tree.works(perk) then return "single" end
+    if not Tree.works(perk) then return perk.needsMod and "mod" or "single" end
     if Tree.rank(ranks, perk) >= perk.max then return "full" end
     if not milesOpen(ranks, perk) then
         if perk.pair then return "junction" end

@@ -302,7 +302,7 @@ function require(name)
     if name == "PRPGE_PlayerCard" then return { card = otherCard } end
     return plainRequire(name)
 end
-H.otherRuns = true
+H.modsOn[H.OTHER_PDA] = true
 H.Card.shown:place()
 G.same(H.Card.shown.y, 136, "it moves under the Survivor PDA's card when that one stands top left")
 otherCard:setX(1480)
@@ -312,7 +312,7 @@ otherCard:setX(28)
 otherCard:setVisible(false)
 H.Card.shown:place()
 G.same(H.Card.shown.y, 12, "or is hidden")
-H.otherRuns, require = nil, plainRequire
+H.modsOn[H.OTHER_PDA], require = nil, plainRequire
 
 local item = { classes = { InventoryItem = true }, getFullType = function() return H.ITEM end }
 local options = {}

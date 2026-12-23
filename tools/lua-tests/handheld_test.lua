@@ -18,7 +18,9 @@ local hours, now = 9, 0
 function getGameTime() return { getWorldAgeHours = function() return hours end } end
 function getTimestampMs() return now end
 function isMultiplayer() return G.client or G.server end
-local activeMods = {}
+local activeMods = { RVFCarry = true }
+local carrySources, carryRefreshed = {}, 0
+RVFCarry = { addSource = function(id, source) carrySources[id] = source end, refresh = function() carryRefreshed = carryRefreshed + 1 end }
 function getActivatedMods() return { contains = function(_, id) return activeMods[id] == true end } end
 function instanceof(thing, class) return type(thing) == "table" and thing.classes ~= nil and thing.classes[class] == true end
 local told = {}
@@ -55,7 +57,7 @@ forageSystem = { addOrDropItems = function(_, _, items) return items end }
 local radio = { checkPlayer = function(player) G.fire("AddXP", player, "Cooking", 10) end }
 ISRadioInteractions = { getInstance = function() return radio end }
 
-for _, file in ipairs({ "shared/RVFHandheld/Actions", "shared/RVFHandheld/Carry", "server/RVFHandheld/Experience", "server/RVFHandheld/Needs",
+for _, file in ipairs({ "shared/RVFHandheld/Actions", "server/RVFHandheld/Carry", "server/RVFHandheld/Experience", "server/RVFHandheld/Needs",
     "server/RVFHandheld/Rewards" }) do require(file:gsub("^%w+/", "")) end
 local H = RVFHandheld
 local Tree, Server = H.Tree, H.Server
@@ -73,7 +75,7 @@ end
 local function newPlayer(name, profession)
     local p = G.player({ username = name, profession = profession })
     p.classes, p.variables, p.modData, p.xpGiven = { IsoPlayer = true }, {}, {}, {}
-    p.z, p.hoursLived, p.health, p.weight, p.carry = 0, 1, 100, 0, 8
+    p.z, p.hoursLived, p.health, p.weight = 0, 1, 100, 0
     p.values = { ENDURANCE = 0.5, FATIGUE = 0.5, PANIC = 50, HUNGER = 0.5, UNHAPPINESS = 50, BOREDOM = 50, FOOD_SICKNESS = 0, POISON = 0 }
     p.levels = { Strength = 5, Cooking = 1, Woodwork = 4, Aiming = 2, Doctor = 0 }
     function p:getStats()
@@ -94,8 +96,6 @@ local function newPlayer(name, profession)
     function p:getPerkLevel(id) return self.levels[id] end
     function p:getXp() return { getXP = function(_, id) return p.levels[id] * 100 + 5 end } end
     function p:DistTo(other) return math.abs(self.x - other.x) + math.abs(self.y - other.y) end
-    function p:getMaxWeightBase() return self.carry end
-    function p:setMaxWeightBase(value) self.carry = value end
     function p:setVariable(key, value) self.variables[key] = value end
     function p:getVariableFloat(key, default) return self.variables[key] or default end
     function p:getCurrentSquare() return nil end
@@ -193,6 +193,7 @@ command("buy", { ids = { "gun-a1", "gun-a1" } })
 G.same(Tree.pointsSpent(Server.record(ann).ranks), 0, "two ranks for one point are refused")
 command("buy", { ids = "gun-a1" })
 command("buy", { ids = { "gun-a1" } })
+G.check(carryRefreshed > 0, "RVF Carry is asked to add up again after a purchase")
 G.same(Server.record(ann).ranks["gun-a1"], 1, "one rank for one point is not")
 near(H.bonus(ann, "gun"), 0.06, "and it works at once")
 command("undo")
@@ -381,12 +382,16 @@ ann.part.CutTime = 16
 G.fire("EveryOneMinute")
 near(ann.part.CutTime, 16 - 2.3 * 0.25, "the Rolling Clinic heals faster in a vehicle")
 ann.vehicle = nil
+local carried = carrySources.RVFHandheld
 set(ann, { ["nomad-a2"] = 3 })
-G.fire("EveryOneMinute")
-G.same(ann.carry, 14, "Pack Light carries 6 kg more")
+G.same(carried(ann), 3, "RVF Carry hears 3 from Pack Light")
+set(ann, { ["nomad-a2"] = 3, ["scav-k0"] = 1 })
+G.same(carried(ann), 7, "and 4 more from Pack Rat")
 set(ann, {})
-G.fire("EveryOneMinute")
-G.same(ann.carry, 8, "and gives them back")
+G.same(carried(ann), 0, "and nothing once the points are back")
+H.modsOn.RVFCarry = false
+G.same(Tree.lock({}, perk["nomad-a2"]), "mod", "without RVF Carry the carry perks can't be bought")
+H.modsOn.RVFCarry = nil
 
 -- Food
 local function food(spec)
@@ -468,7 +473,7 @@ Server.record(cy).xp = 1000
 G.fire("OnCharacterDeath", cy)
 G.same(xpOf(cy), 500, "the host can let a share live on")
 set(cy, { ["gun-a1"] = 3 })
-activeMods.ProjectRPGExpanded, H.otherRuns = true, nil
+activeMods.ProjectRPGExpanded, H.modsOn = true, {}
 G.same(H.bonus(cy, "gun"), 0, "our bonuses rest while the Survivor PDA runs")
 SandboxVars.RVFHandheld.RunBesideOtherPDA = true
 near(H.bonus(cy, "gun"), 0.19, "unless the host wants both")

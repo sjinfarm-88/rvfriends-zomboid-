@@ -125,7 +125,6 @@ local function everyMinute()
         local bonuses = H.bonusesOf(player)
         adjustNeeds(player)
         healWounds(player)
-        H.applyCarry(player)
         if bonuses.berserker and player:getBodyDamage():getOverallBodyHealth() < BERSERKER_HEALTH then
             player:getBodyDamage():setPainReduction(0)
         end

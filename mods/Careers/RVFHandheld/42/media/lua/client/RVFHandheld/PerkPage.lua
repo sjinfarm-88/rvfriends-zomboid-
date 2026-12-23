@@ -25,13 +25,16 @@ function Page.setSearch(text)
 end
 
 local function stageText(perk)
-    if perk.stage == 1 then return perk.single and H.text("SingleOnly") or nil end
+    if perk.stage == 1 then
+        if perk.needsMod and not Tree.works(perk) then return H.text("NeedsCarry") end
+        return perk.single and H.text("SingleOnly") or nil
+    end
     return H.text("Stage" .. perk.stage)
 end
 
 local function lockText(perk)
     local reason, missing = Tree.lock(State.ranks, perk)
-    if not reason or reason == "later" or reason == "single" then return nil end
+    if not reason or reason == "later" or reason == "single" or reason == "mod" then return nil end
     if reason == "miles" then return H.text("LockMiles", tostring(missing), H.text("road_" .. perk.road)) end
     if reason == "junction" then
         return H.text("LockJunction", tostring(H.JUNCTION_POINTS), H.text("road_" .. perk.pair[1]), H.text("road_" .. perk.pair[2]))

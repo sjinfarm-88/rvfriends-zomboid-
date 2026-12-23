@@ -35,9 +35,15 @@ function H.nameOf(player)
     return tostring(player:getUsername() or "")
 end
 
+H.modsOn = {}
+
+function H.modIsOn(id)
+    if H.modsOn[id] == nil then H.modsOn[id] = getActivatedMods():contains(id) end
+    return H.modsOn[id]
+end
+
 function H.otherPDAIsOn()
-    if H.otherRuns == nil then H.otherRuns = getActivatedMods():contains(H.OTHER_PDA) end
-    return H.otherRuns
+    return H.modIsOn(H.OTHER_PDA)
 end
 
 -- Two PDAs that both hand out bonuses would stack, so ours rests while the Survivor PDA runs, unless the host allows both

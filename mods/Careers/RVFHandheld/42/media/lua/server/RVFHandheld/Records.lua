@@ -129,6 +129,7 @@ function Server.shareRanks(player)
     local record = Server.record(player)
     local name = H.nameOf(player)
     H.setPerson(name, record.ranks, record.picks)
+    if RVFCarry then RVFCarry.refresh(player) end
     broadcast("ranks", { user = name, ranks = record.ranks, picks = record.picks })
 end
 

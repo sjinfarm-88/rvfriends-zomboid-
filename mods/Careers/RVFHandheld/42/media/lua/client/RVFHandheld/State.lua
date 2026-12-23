@@ -3,7 +3,6 @@ require "RVFHandheld/Bonuses"
 require "RVFHandheld/Skills"
 require "RVFHandheld/Actions"
 require "RVFHandheld/Combat"
-require "RVFHandheld/Carry"
 
 local H = RVFHandheld
 local UI = RVFUI
@@ -107,8 +106,6 @@ local function onServerCommand(module, command, args)
     if module ~= H.MODULE then return end
     if command == "ranks" then
         H.setPerson(args.user, args.ranks, args.picks)
-        local player = UI.player()
-        if player and args.user == H.nameOf(player) then H.applyCarry(player) end
         return
     end
     local player = UI.player()
