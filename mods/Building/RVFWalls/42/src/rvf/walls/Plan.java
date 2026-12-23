@@ -3,14 +3,8 @@ package rvf.walls;
 import rvf.walls.Material.Family;
 import rvf.walls.Material.Shape;
 
-/**
- * Decides which piece stands in a place. Works on plain numbers, so it can be tried without the game.
- *
- * <p>A wall stands on the north or the west side of its square. End a is where its pattern starts, end b where it
- * stops; low and high are its west or north end and the other one.
- */
+/** Decides which piece stands in a place, on plain numbers so it can be tried without the game. End a is where its pattern starts. */
 final class Plan {
-    /** How a wall is finished: which side is outside, and whether plaster hides the frame. */
     enum Lining {
         BARE(""), ONE_SIDE("_p"), BOTH_SIDES("_pp");
 
@@ -21,7 +15,7 @@ final class Plan {
         }
     }
 
-    /** What the plan needs to know about a wall. finish 0 = no plaster; flipped = outside is the wall's own square. */
+    /** finish 0 = no plaster; flipped = outside is the wall's own square. */
     record Wall(Material material, Lining lining, int finish, boolean flipped) {
         boolean carriesOn(Wall next) {
             return next != null
@@ -31,14 +25,12 @@ final class Plan {
         }
     }
 
-    /** The map around a wall. Answers {@link #OTHER} for a wall that is not one of ours, null for no wall. */
     interface Map {
         Wall at(int x, int y, boolean north);
     }
 
     static final Wall OTHER = new Wall(new Material(null, Shape.WALL), Lining.BARE, 0, false);
 
-    /** A model and where it goes: turned by quarter turns about the middle of the wall. */
     record Piece(String model, int turns) {
     }
 
@@ -65,10 +57,7 @@ final class Plan {
         return new Piece(family.file() + '/' + set + wall.material.shape().file() + index + '_' + a + b + wall.lining.suffix, turns);
     }
 
-    /**
-     * How a wall ends at a corner point: 0 = runs on or dies into another wall, 1 = post, pier or crossing logs,
-     * 2 = logs sawn off flush.
-     */
+    /** 0 = runs on or dies into another wall, 1 = post, pier or crossing logs, 2 = logs sawn off flush. */
     private static char end(Map map, Wall wall, int x, int y, boolean north, boolean high) {
         int px = north && high ? x + 1 : x;
         int py = !north && high ? y + 1 : y;

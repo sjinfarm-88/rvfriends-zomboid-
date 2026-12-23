@@ -23,7 +23,6 @@ record Material(Family family, Shape shape) {
         BRICK1("brick", 4, "Brick", "Lvl1"), BRICK2("brick", 4, "Brick", "Lvl2"),
         METAL1("metal", 4, "Metal", "Lvl1"), METAL2("metal", 4, "Metal", "Lvl2");
 
-        /** The switch in the settings that this family listens to. */
         final String setting;
 
         /** How many squares pass before the pictures repeat. */

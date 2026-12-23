@@ -6,7 +6,6 @@ import rvf.walls.Plan.Piece;
 import viewpoint.api.AddonModels;
 import viewpoint.api.models.ModelRef;
 
-/** Hands out one reference for each model, quarter turn, side of the square and finish. */
 final class Models {
     private record Key(String model, int turns, boolean north, int finish) {
     }

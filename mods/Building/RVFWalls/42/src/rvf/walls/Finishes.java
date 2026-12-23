@@ -7,7 +7,7 @@ import java.util.Set;
 
 /** Which plaster, paint or wallpaper a sprite stands for: 1 to 22, or 0 for a wall without plaster. */
 final class Finishes {
-    /** One step to the side per finish: far too little to see, enough for the shader to tell them apart. */
+    /** One step to the side per finish, 11 each way: far too little to see, enough for the shader. 0 keeps its place. */
     private static final float STEP = 0.0004F;
     private static final int COUNT = 22;
     private static final Map<String, Integer> BY_SPRITE = new HashMap<>();
@@ -30,7 +30,6 @@ final class Finishes {
         return BY_SPRITE.keySet();
     }
 
-    /** Finishes 1..22 stand at -11..-1 and 1..11 steps. 0 keeps its place, so the shader leaves it alone. */
     static float shift(int finish) {
         int half = COUNT / 2;
         return finish == 0 ? 0 : STEP * (finish <= half ? finish - half - 1 : finish - half);

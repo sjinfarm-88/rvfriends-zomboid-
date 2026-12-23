@@ -13,7 +13,6 @@ import zombie.iso.areas.isoregion.regions.IsoWorldRegion;
 import zombie.iso.objects.IsoThumpable;
 import zombie.scripting.entity.GameEntityScript;
 
-/** One storey of the game's map, as {@link Plan} wants to see it. */
 final class Site implements Plan.Map {
     private final int storey;
 

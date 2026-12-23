@@ -7,7 +7,6 @@
 *.jar binary
 *.info -text
 *.java -text
-# The models of RVF Walls are written by a tool: kept byte for byte, their changes not shown line by line.
 *.obj -text -diff
 *.mtl -text
 *.properties -text
