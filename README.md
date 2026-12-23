@@ -38,7 +38,7 @@ Ways to start and things to do.
 |---|---|---|
 | [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
 | [RVF PDA](mods/Careers/RVFPDA) | 1.0.3 | Road missions, career dispatches and trader stock for the Survivor PDA |
-| [RVF Handheld](mods/Careers/RVFHandheld) | 0.1.0 | Our own PDA: levels, XP and a perk tree of twelve roads |
+| [RVF Handheld](mods/Careers/RVFHandheld) | 0.2.0 | Our own PDA: levels, XP and a perk tree of twelve roads |
 
 ### [Interface](mods/Interface)
 
