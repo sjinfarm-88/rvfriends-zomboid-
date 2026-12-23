@@ -31,7 +31,7 @@ sealed class Hosting
     string Title => GameIsOpen ? "Project Zomboid is open"
         : !HasDesk ? "Host a game"
         : Checks == null ? "Walking around the coach..."
-        : Problems.Count == 0 ? Unchecked == 0 ? "Good to go" : "No problems found"
+        : Problems.Count == 0 ? Unchecked == 0 ? "Good to go" : Unchecked == Stations.Length ? "Nothing checked yet" : "No problems found"
         : $"Good to go, with {(Problems.Count == 1 ? "one thing" : Problems.Count + " things")} to look at";
 
     public Scene Scene()
@@ -39,7 +39,7 @@ sealed class Hosting
         if (!HasDesk) return null;
         var (top, low) = GameIsOpen ? ("On the road", "the game is open")
             : Checks == null ? ("One moment", "checking")
-            : Problems.Count == 0 ? Unchecked == 0 ? ("Good to go", $"{Checks.Rows.Count} checks are fine") : ("No problems", $"{Stations.Length - Unchecked} of {Stations.Length} stops checked")
+            : Problems.Count == 0 ? Unchecked == 0 ? ("Good to go", $"{Checks.Rows.Count} checks are fine") : (Unchecked == Stations.Length ? "Not checked" : "No problems", $"{Stations.Length - Unchecked} of {Stations.Length} stops checked")
             : ($"{Problems.Count} to look at", $"{Checks.Rows.Count - Problems.Count} of {Checks.Rows.Count} are fine");
         var scene = new Scene(Mood.Inspected, top, low);
         for (var i = 0; i < Stations.Length; i++) scene.WithPin(i + 1, Stations[i].PinX, Stations[i].PinY, SignOf(Stations[i].Place));

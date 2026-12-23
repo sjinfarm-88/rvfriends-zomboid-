@@ -1,3 +1,7 @@
+2026.12.23.40  Hosting tools ready for the new RV Friends app
+  - You can still join without this update, and nothing changes for players
+  - On the PC that hosts, the new app being tested can now show the checks before hosting and the report after a game itself
+
 2026.12.23.39  RVF UI 1.18.0: no longer needs NeatUI Framework
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Skills: searching for a thing picks the skill that makes it by itself before one that needs another skill too, recipes that other mods left with a code name read like words, and more skills have a picture

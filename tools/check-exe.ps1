@@ -256,7 +256,7 @@ if ($ExeHost) {
     if ($win.Seen) {
         Check (Press-Button $win.Handle 'Checks and last game') 'Checks and last game is pressed'
         $page = Wait-AppWindow $hsMark 'RV Friends - Host a game*' 30
-        Check ($page.Seen -and (Wait-Said $page.Handle 'No problems found' 60)) ('the Hosting page opens and its checks come back: ' + (Tell-Window $page))
+        Check ($page.Seen -and (Wait-Said $page.Handle 'Nothing checked yet' 60)) ('the Hosting page opens and its checks come back: ' + (Tell-Window $page))
         Check (Wait-Said $page.Handle 'Not checked this time' 5) 'what the checks could not look at (the stand-in game has no version yet) is not called fine'
         Check ((Wait-Said $page.Handle 'Your last game' 10) -and (Wait-Said $page.Handle 'The next game you start here gets a report*' 10)) 'there is no report of a last game yet, and the page says how to get one'
         Show-Uia 'the Hosting page' (Test-Uia $page.Handle); Save-Screen 'exe-host-3-page'
