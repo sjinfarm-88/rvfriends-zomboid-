@@ -7,9 +7,11 @@ module RVFGuns
         DisplayCategory = Tool,
         ItemType = base:drainable,
         Weight = 0.8,
-        Icon = Toothbrush,
+        Icon = RVF_CleaningKit,
         UseDelta = 0.05,
         UseWhileEquipped = false,
+        StaticModel = RVF_CleaningKit,
+        WorldStaticModel = RVF_CleaningKit,
     }
 
     item GunOil
@@ -17,9 +19,11 @@ module RVFGuns
         DisplayCategory = Tool,
         ItemType = base:drainable,
         Weight = 0.2,
-        Icon = CleaningLiquid,
+        Icon = RVF_GunOil,
         UseDelta = 0.025,
         UseWhileEquipped = false,
+        StaticModel = RVF_GunOil,
+        WorldStaticModel = RVF_GunOil,
     }
 
     item SpringKit
@@ -27,7 +31,9 @@ module RVFGuns
         DisplayCategory = Tool,
         ItemType = base:normal,
         Weight = 0.1,
-        Icon = ScrapMetal,
+        Icon = RVF_SpringKit,
+        StaticModel = RVF_SpringKit,
+        WorldStaticModel = RVF_SpringKit,
     }
 
     item BluingKit
@@ -35,7 +41,9 @@ module RVFGuns
         DisplayCategory = Tool,
         ItemType = base:normal,
         Weight = 0.5,
-        Icon = CleaningLiquid,
+        Icon = RVF_BluingKit,
+        StaticModel = RVF_BluingKit,
+        WorldStaticModel = RVF_BluingKit,
     }
 
     item Manual_M9
@@ -43,10 +51,10 @@ module RVFGuns
         DisplayCategory = SkillBook,
         ItemType = base:literature,
         Weight = 0.3,
-        Icon = Book,
+        Icon = RVF_Manual_M9,
         LearnedRecipes = RVFGuns_Manual_M9,
         StaticModel = Magazine,
-        WorldStaticModel = MagazineGround,
+        WorldStaticModel = RVF_Manual_M9,
     }
 
     item Manual_M16A2
@@ -54,9 +62,9 @@ module RVFGuns
         DisplayCategory = SkillBook,
         ItemType = base:literature,
         Weight = 0.3,
-        Icon = Book,
+        Icon = RVF_Manual_M16A2,
         LearnedRecipes = RVFGuns_Manual_M16A2,
         StaticModel = Magazine,
-        WorldStaticModel = MagazineGround,
+        WorldStaticModel = RVF_Manual_M16A2,
     }
 }
