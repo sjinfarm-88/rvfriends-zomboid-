@@ -153,7 +153,7 @@ function Menu:ring()
     for i = page.offset + 1, math.min(#items, page.offset + per) do
         shown[#shown + 1] = items[i]
     end
-    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - #shown), more = true, enabled = true }
+    shown[#shown + 1] = { name = getText("IGUI_RVFRadial_More", #items - #shown), more = true, enabled = true, icon = R.Icons.more }
     return shown
 end
 
