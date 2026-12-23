@@ -16,8 +16,9 @@
   - The hood is thin cloth now: it lies in a soft fold when down and follows the head when up
   - Jackets no longer show through the cloak
   - The front of the elven robe falls straight again, without the bump at the knees
+  - Worn without a breastplate, the elven robe fits the waist with a gold-trimmed girdle, and its slits close above the hips
   - New leaf clasps, chains and a pendant with much finer detail, also on the folded cloak on the floor. New cloak icons
-  - Elven breastplates, mail and robes fit closer to the body
+  - Elven breastplates, mail, robes, gloves and arm guards fit closer to the body
   - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
 
 2026.12.23.32  RVF Body 1.16.0: the hospital robot operates on you

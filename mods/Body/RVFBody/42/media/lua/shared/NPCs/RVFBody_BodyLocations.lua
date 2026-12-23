@@ -12,9 +12,9 @@ group:getOrCreateLocation(CLOAK)
 group:getOrCreateLocation(HOOD)
 group:getOrCreateLocation(ROBE)
 
--- The game draws and masks worn items in list order. Robe and mail go over shirts, skirts and trousers and under jackets: the robe's mask 11 would cut long coats too
+-- The game draws and masks worn items in list order. Mail and robe go over shirts, skirts and trousers and under jackets: the robe's masks 11 and 15 take away the mail's skirt, and would cut long coats too
 group:moveLocationToIndex(MAIL, group:indexOf(L.JACKET))
-group:moveLocationToIndex(ROBE, group:indexOf(MAIL))
+group:moveLocationToIndex(ROBE, group:indexOf(L.JACKET))
 
 local function exclusive(location, others)
     for _, other in ipairs(others) do group:setExclusive(location, other) end
@@ -45,4 +45,9 @@ for _, under in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT, L.J
     L.JACKET_HAT, L.JACKET_HAT_BULKY, L.JACKET_SUIT }) do
     group:setAltModel(under, CLOAK)
     group:setAltModel(under, HOOD)
+end
+
+local PLATES_NEEDING_THE_LOOSER_ROBE = { L.CUIRASS, L.THIGH_LEFT, L.THIGH_RIGHT }
+for _, plate in ipairs(PLATES_NEEDING_THE_LOOSER_ROBE) do
+    group:setAltModel(plate, ROBE)
 end
