@@ -11,7 +11,6 @@ import zombie.core.skinnedmodel.visual.ItemVisual;
 
 /** A body worn with elf ears folds its own ears away, under the skin of the elf ear piece. */
 final class ElfEars {
-    static final String FOLDED = "~ears";
     static final String ITEM_PREFIX = "RVFBodyModel.Ears_";
     private static final int MAGIC = 0x31455652;
     private static final int STRIDE = 6;
@@ -31,7 +30,6 @@ final class ElfEars {
         return false;
     }
 
-    /** Per point: where it is and where it goes. */
     static float[] read(File file) throws IOException {
         ByteBuffer in = ByteBuffer.wrap(Files.readAllBytes(file.toPath())).order(ByteOrder.LITTLE_ENDIAN);
         if (in.getInt() != MAGIC) throw new IOException("not an ear file: " + file);

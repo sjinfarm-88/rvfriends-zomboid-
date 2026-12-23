@@ -18,6 +18,11 @@ public final class Lua {
         return Bodies.isKnown(body);
     }
 
+    @LuaMethod(name = "RVFBodyModel_takesHeads", global = true)
+    public static boolean takesHeads(String body) {
+        return Bodies.takesHeads(body);
+    }
+
     @LuaMethod(name = "RVFBodyModel_model", global = true)
     public static Model model(String body) {
         return Bodies.readyModel(body);

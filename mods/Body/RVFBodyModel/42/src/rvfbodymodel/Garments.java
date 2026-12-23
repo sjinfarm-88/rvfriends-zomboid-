@@ -30,6 +30,7 @@ public final class Garments {
     static final float WHOLE = 0.99f;
     private static final Pattern LEG = Pattern.compile("Bip01_R_(Thigh|Calf|Foot|Toe).*");
     private static final String TOO_SLOW = "over the time limit";
+    private static final String BROKEN = "a point in the file has no valid position";
 
     private static final Map<String, String> canonical = new ConcurrentHashMap<>();
     private static final Map<String, Body> bodies = new ConcurrentHashMap<>();
@@ -61,17 +62,22 @@ public final class Garments {
         return insert(meshName, text(body, hidden, bone));
     }
 
-    /** The body's own mesh with its ears folded away, or null when that cannot be made here. */
-    static String tagFolded(String meshName, String body) {
-        File file = earFile(body);
+    /** The same mesh with a change made while it loads, or null when this body has no data for that change. */
+    static String tagChanged(String meshName, String body, Change change) {
+        File file = changeFile(body, change);
         if (meshName == null || !fileHookLive || file == null || !file.isFile()) return null;
         canonical.putIfAbsent(body.toLowerCase(Locale.ROOT), body);
-        return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + ElfEars.FOLDED);
+        return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + change.text);
     }
 
-    static File earFile(String body) {
+    /** The mesh with nothing to see in it. */
+    static String tagGone(String meshName) {
+        return fileHookLive ? insert(meshName, TAG + "any" + Change.GONE.text) : meshName;
+    }
+
+    static File changeFile(String body, Change change) {
         File conform = fileFor(canonical.getOrDefault(body.toLowerCase(Locale.ROOT), body));
-        return conform == null ? null : new File(new File(conform.getParentFile().getParentFile(), "ears"), conform.getName());
+        return conform == null ? null : new File(new File(conform.getParentFile().getParentFile(), change.folder), conform.getName());
     }
 
     private static boolean usable(String meshName, String body) {
@@ -106,17 +112,33 @@ public final class Garments {
         return bar < 0 ? path.substring(0, at) : path.substring(0, at) + path.substring(bar);
     }
 
+    /** What is done to a mesh of our own while it loads. */
+    enum Change {
+        EARS_FOLDED("~ears", "ears"),
+        HEAD_LEFT_OUT("~nohead", "heads"),
+        ON_THE_NECK("~neck", "heads"),
+        GONE("~gone", null);
+
+        final String text;
+        final String folder;
+
+        Change(String text, String folder) {
+            this.text = text;
+            this.folder = folder;
+        }
+    }
+
     static final class Tag {
         final String body;
         final int hidden;
         final String bone;
-        final boolean folded;
+        final Change change;
 
-        Tag(String body, int hidden, String bone, boolean folded) {
+        Tag(String body, int hidden, String bone, Change change) {
             this.body = body;
             this.hidden = hidden;
             this.bone = bone;
-            this.folded = folded;
+            this.change = change;
         }
     }
 
@@ -137,9 +159,10 @@ public final class Garments {
             hidden = Integer.parseUnsignedInt(s.substring(h + 1), 16);
             s = s.substring(0, h);
         }
-        boolean folded = s.endsWith(ElfEars.FOLDED);
-        if (folded) s = s.substring(0, s.length() - ElfEars.FOLDED.length());
-        return s.isEmpty() ? null : new Tag(s, hidden, bone, folded);
+        Change change = null;
+        for (Change c : Change.values()) if (s.endsWith(c.text)) change = c;
+        if (change != null) s = s.substring(0, s.length() - change.text.length());
+        return s.isEmpty() ? null : new Tag(s, hidden, bone, change);
     }
 
     static final class Result {
@@ -229,7 +252,7 @@ public final class Garments {
             r.offsets = newOffsets;
         }
         r.positions = solve(raw, blend, ok, g);
-        return r;
+        return r.positions == null ? Result.skip(BROKEN) : r;
     }
 
     /** Points that touch in the file share the mean of their moves, so a hood stays on its cloak. */
@@ -294,7 +317,7 @@ public final class Garments {
         float[] g = follow(body, p, ok, profile, false, deadline);
         if (g == null || !HardItem.fit(body, hidden, raw, p, g, elements, deadline)) return Result.skip(TOO_SLOW);
         r.positions = solve(raw, blend, ok, g);
-        return r;
+        return r.positions == null ? Result.skip(BROKEN) : r;
     }
 
     /** Where the garment sits on the game's body in the bind pose, or null with the reason to leave it alone in r. */
@@ -304,6 +327,10 @@ public final class Garments {
         for (int v = 0; v < ok.length; v++) {
             if (!ok[v]) continue;
             Affine.apply(blend, v * 12, raw[v * 3], raw[v * 3 + 1], raw[v * 3 + 2], p, v * 3);
+            if (!finite(p, v)) {
+                r.skipped = BROKEN;
+                return null;
+            }
             r.fitted++;
             if (body.inBox(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], BOX_MARGIN)) inBox++;
         }
@@ -312,6 +339,11 @@ public final class Garments {
         return r.skipped == null ? p : null;
     }
 
+    private static boolean finite(float[] p, int v) {
+        return Float.isFinite(p[v * 3]) && Float.isFinite(p[v * 3 + 1]) && Float.isFinite(p[v * 3 + 2]);
+    }
+
+    /** Back to the file's own space, or null when a point has no valid position. */
     private static float[] solve(float[] raw, double[] blend, boolean[] ok, float[] g) {
         float[] out = raw.clone();
         double[] inv = new double[12];
@@ -319,6 +351,7 @@ public final class Garments {
             if (!ok[v]) continue;
             Affine.invert(blend, v * 12, inv);
             Affine.apply(inv, 0, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], out, v * 3);
+            if (!finite(out, v)) return null;
         }
         return out;
     }

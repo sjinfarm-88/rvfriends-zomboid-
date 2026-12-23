@@ -3,17 +3,11 @@ local M = RVFBodyModel
 
 M.CHECK_EVERY_MS = 1000
 local lastCheck = 0
+local lastModel = {}
 
 local function lookOf(player)
     local client = RVFBody and RVFBody.Client
     return client and client.lookOf and client.lookOf(player) or nil
-end
-
-local function isElf(player)
-    local client = RVFBody and RVFBody.Client
-    local rec = client and client.get and client.get(player)
-    local h = rec and RVFBody.heritages and RVFBody.heritages[rec.heritage]
-    return h and h.elven == true and rec.heritage ~= "halfelf"
 end
 
 M.HEIGHTS = {
@@ -42,10 +36,9 @@ function M.heightFor(player)
 end
 
 function M.bodyFor(player)
-    local look = lookOf(player)
-    if not M.wearsOurBody(look) then return nil end
-    if look and look.body and RVFBodyModel_isKnown(look.body) then return look.body end
-    return (player:isFemale() and "F_" or "M_") .. (isElf(player) and "ElfSlender" or "Average")
+    local client = RVFBody and RVFBody.Client
+    local rec = client and client.get and client.get(player)
+    return M.bodyNameFor(lookOf(player), rec and rec.heritage, player:isFemale())
 end
 
 function M.apply(player)
@@ -54,10 +47,12 @@ function M.apply(player)
     local changed = RVFBodyModel_choose(player:getUsername(), body)
     local model = body and RVFBodyModel_modelFor(player, body) or nil
     local visual = player:getHumanVisual()
-    if (changed and not model) or (model and visual:getModel() ~= model) then
+    local name = player:getUsername() or ""
+    if (changed and not model) or (model and (visual:getModel() ~= model or lastModel[name] ~= model)) then
         visual:setForceModel(model)
         changed = true
     end
+    lastModel[name] = model
     if changed then player:resetModelNextFrame() end
     if RVFBodyModel_setHeight then RVFBodyModel_setHeight(player:getUsername(), M.heightFor(player) / 100) end
 end

@@ -84,28 +84,44 @@ local function earType(player, set, pose)
     return "RVFBodyModel.Ears_" .. (player:isFemale() and "F_" or "M_") .. set .. "_" .. pose
 end
 
-local function isEarType(itemType)
-    return type(itemType) == "string" and itemType:sub(1, 18) == "RVFBodyModel.Ears_"
+local function isOurs(itemType)
+    return type(itemType) == "string" and (itemType:sub(1, 18) == "RVFBodyModel.Ears_" or itemType:sub(1, 18) == M.HEAD_ITEM)
 end
 
-function M.applyEars(player)
+-- A head brings its own ears, so a player wears either a head or a pair of ear pieces.
+local function pieceFor(player)
+    local rec = record(player)
+    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale())
+    if head then return head end
+    local set = M.earSetFor(player)
+    return set and earType(player, set, M.earPoseFor(player)) or nil
+end
+
+function M.applyPieces(player)
     if not player or player:isDead() then return end
     local human = player:getHumanVisual()
-    local set = M.earSetFor(player)
-    local target = set and earType(player, set, M.earPoseFor(player)) or nil
-    local changed = false
-    if target and not human:hasBodyVisualFromItemType(target) then
-        local ears = human:addBodyVisualFromItemType(target)
-        if ears then
-            ears:setTextureChoice(math.max(0, math.min(4, human:getSkinTextureIndex())))
+    local target = pieceFor(player)
+    local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
+    local changed, worn = false, false
+    local visuals = human:getBodyVisuals()
+    for i = visuals:size() - 1, 0, -1 do
+        local visual = visuals:get(i)
+        local itemType = visual:getItemType()
+        if itemType == target then
+            worn = true
+            if visual:getTextureChoice() ~= tone then
+                visual:setTextureChoice(tone)
+                changed = true
+            end
+        elseif isOurs(itemType) then
+            human:removeBodyVisualFromItemType(itemType)
             changed = true
         end
     end
-    local visuals = human:getBodyVisuals()
-    for i = visuals:size() - 1, 0, -1 do
-        local itemType = visuals:get(i):getItemType()
-        if isEarType(itemType) and itemType ~= target then
-            human:removeBodyVisualFromItemType(itemType)
+    if target and not worn then
+        local visual = human:addBodyVisualFromItemType(target)
+        if visual then
+            visual:setTextureChoice(tone)
             changed = true
         end
     end
@@ -129,4 +145,4 @@ local function eachPlayer(fn)
     end
 end
 
-Events.EveryOneMinute.Add(function() eachPlayer(M.applyEars) end)
+Events.EveryOneMinute.Add(function() eachPlayer(M.applyPieces) end)

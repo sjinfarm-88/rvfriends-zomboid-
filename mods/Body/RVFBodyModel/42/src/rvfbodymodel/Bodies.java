@@ -28,6 +28,7 @@ public final class Bodies {
     private static final Map<Model, Map<String, Float>> girthByModel = new ConcurrentHashMap<>();
     private static final Map<Model, String> bodyByModel = new ConcurrentHashMap<>();
     private static final Map<Model, Model> foldedByModel = new ConcurrentHashMap<>();
+    private static final Map<Model, Model> headlessByModel = new ConcurrentHashMap<>();
     private static final Map<Model, Model> plainByModel = new ConcurrentHashMap<>();
 
     private Bodies() {
@@ -45,15 +46,27 @@ public final class Bodies {
         if (bare == null || !bare.isReady()) return null;
         Model shod = loadedShod.get(body);
         Model model = shod != null && shod.isReady() && chr != null && wantsShod(chr) ? shod : bare;
-        return chr instanceof IsoPlayer player ? withEars(model, player.getHumanVisual()) : model;
+        return chr instanceof IsoPlayer player ? asWorn(model, player.getHumanVisual()) : model;
     }
 
-    /** The same body with its own ears folded away while elf ears are worn. */
-    public static Model withEars(Model model, HumanVisual visual) {
+    /** The same body without its own head while one of our heads is worn, or with its ears folded away under elf ears. */
+    public static Model asWorn(Model model, HumanVisual visual) {
         if (model == null || !bodyByModel.containsKey(model)) return model;
         Model plain = plainByModel.getOrDefault(model, model);
+        Model headless = headlessByModel.get(plain);
+        if (headless != null && headless.isReady() && Heads.worn(visual)) return headless;
         Model folded = foldedByModel.get(plain);
         return folded != null && folded.isReady() && ElfEars.worn(visual) ? folded : plain;
+    }
+
+    /** True when one of our separate heads can sit on this body. */
+    public static boolean takesHeads(String body) {
+        return body != null && load(body) != null && Heads.has(body);
+    }
+
+    /** Our own skin picture while this visual shows one of our bodies. */
+    public static String skinFor(HumanVisual visual, String gameSkin) {
+        return bodyByModel.isEmpty() ? gameSkin : Skins.forBody(bodyOf(visual.getModel()), gameSkin);
     }
 
     static boolean wantsShod(IsoGameCharacter chr) {
@@ -121,17 +134,21 @@ public final class Bodies {
         Model model = ModelManager.instance.getLoadedModel(script);
         if (model == null) return null;
         remember(model, body);
-        String name = Garments.tagFolded(found.getMeshName(), body);
-        AnimationsMesh animations = found.animationsMesh == null ? null : ScriptManager.instance.getAnimationsMesh(found.animationsMesh);
-        ModelMesh skeleton = animations == null ? null : animations.modelMesh;
-        Model folded = name == null || skeleton == null ? null
-            : ModelManager.instance.loadModel(name, found.getTextureName(), skeleton, found.getShaderName());
-        if (folded != null) {
-            remember(folded, body);
-            foldedByModel.put(model, folded);
-            plainByModel.put(folded, model);
-        }
+        registerChanged(found, model, body, Garments.Change.EARS_FOLDED, foldedByModel);
+        registerChanged(found, model, body, Garments.Change.HEAD_LEFT_OUT, headlessByModel);
         return model;
+    }
+
+    private static void registerChanged(ModelScript script, Model plain, String body, Garments.Change change, Map<Model, Model> into) {
+        String name = Garments.tagChanged(script.getMeshName(), body, change);
+        AnimationsMesh animations = script.animationsMesh == null ? null : ScriptManager.instance.getAnimationsMesh(script.animationsMesh);
+        ModelMesh skeleton = animations == null ? null : animations.modelMesh;
+        Model changed = name == null || skeleton == null ? null
+            : ModelManager.instance.loadModel(name, script.getTextureName(), skeleton, script.getShaderName());
+        if (changed == null) return;
+        remember(changed, body);
+        into.put(plain, changed);
+        plainByModel.put(changed, plain);
     }
 
     private static void remember(Model model, String body) {
@@ -150,8 +167,15 @@ public final class Bodies {
 
     public static String garment(String meshName, AnimationPlayer player) {
         String body = player == null ? null : bodyOf(player.getModel());
+        if (Heads.isHead(meshName)) return head(meshName, body);
         if (body == null || Masks.held()) return meshName;
         return Garments.tag(meshName, body, Masks.hidden(Masks.itemFor(meshName)));
+    }
+
+    /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */
+    private static String head(String meshName, String body) {
+        String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Garments.Change.ON_THE_NECK);
+        return fitted == null ? Garments.tagGone(meshName) : fitted;
     }
 
     public static String staticItem(String meshName, AnimationPlayer player, String bone) {

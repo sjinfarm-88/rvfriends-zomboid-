@@ -3,18 +3,29 @@ package rvfbodymodel;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Locale;
+import zombie.characters.IsoGameCharacter;
+import zombie.core.skinnedmodel.advancedanimation.AnimatedModel;
 import zombie.core.skinnedmodel.population.ClothingItem;
 
 public final class Masks {
     private static final Object NONE = new Object();
     private static final Object HELD = new Object();
+    private static final Object COVERED = new Object();
     private static final ThreadLocal<ArrayDeque<Object>> items = ThreadLocal.withInitial(ArrayDeque::new);
 
     private Masks() {
     }
 
-    public static void enter(ClothingItem item) {
-        items.get().push(item == null ? NONE : item);
+    public static void enter(ClothingItem item, IsoGameCharacter wearer) {
+        push(item, Heads.isHead(item) && Heads.covered(wearer));
+    }
+
+    public static void enter(ClothingItem item, AnimatedModel preview) {
+        push(item, Heads.isHead(item) && Heads.covered(preview));
+    }
+
+    private static void push(ClothingItem item, boolean covered) {
+        items.get().push(covered ? COVERED : item == null ? NONE : item);
     }
 
     public static void enterHeld() {
@@ -23,6 +34,10 @@ public final class Masks {
 
     static boolean held() {
         return items.get().contains(HELD);
+    }
+
+    static boolean covered() {
+        return items.get().peek() == COVERED;
     }
 
     public static void exit() {

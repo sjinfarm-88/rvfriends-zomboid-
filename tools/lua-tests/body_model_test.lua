@@ -17,6 +17,7 @@ local function player(name, worn)
 end
 
 dofile(ROOT .. "shared/RVFBodyModel/Choice.lua")
+dofile(ROOT .. "shared/RVFBodyModel/Heads.lua")
 dofile(ROOT .. "server/RVFBodyModel/Ears.lua")
 local M = RVFBodyModel
 local worn = {}
@@ -61,6 +62,72 @@ SandboxVars.RVFBodyModel.EveryoneAverage = true
 G.same(M.bodyFor(noPick), "M_ElfSlender", "body: the sandbox option gives elves the elf build")
 G.same(M.earSetFor(noPick), "HighElf", "ears: and their ears")
 G.same(M.bodyFor(onGame), nil, "body: the game's body stays picked with the sandbox option on")
+
+local known = RVFBodyModel_isKnown
+function RVFBodyModel_isKnown(id) return id == "F_Heavy" or id == "F_ElfSlender" end
+G.same(M.headFor({ body = "F_ElfSlender" }, "highelf", true), "F_HighElf", "heads: a high elf woman gets hers without picking")
+G.same(M.headFor({ body = "F_ElfSlender" }, "woodelf", true), nil, "heads: a people without a head of its own keeps the body's")
+G.same(M.headFor({ body = "F_ElfSlender", head = "F_HighElf" }, "human", true), "F_HighElf", "heads: any woman can pick it")
+G.same(M.headFor({ body = "F_ElfSlender", head = "F_Gone" }, "highelf", true), "F_HighElf", "heads: a head we no longer have falls back")
+G.same(M.headFor({ body = "F_ElfSlender", head = "none" }, "highelf", true), nil, "heads: the body's own head can be picked")
+G.same(M.headFor({ body = "F_Heavy", head = "F_HighElf" }, "highelf", true), nil, "heads: none on a build they don't fit yet")
+G.same(M.headFor({ body = "game", head = "F_HighElf" }, "highelf", true), nil, "heads: none on the game's body")
+G.same(M.headFor({ body = "F_ElfSlender", head = "F_HighElf" }, "highelf", false), nil, "heads: a man can't wear a woman's")
+function getText(key) return key end
+G.same(#M.heads("F", "highelf"), 1, "heads: the creator sees her head")
+G.same(M.heads("F", "highelf")[1].default, true, "heads: marked as the usual one")
+G.same(#M.heads("F", "human"), 0, "heads: the Average build takes none yet")
+G.same(#M.heads("F", "human", "F_ElfSlender"), 1, "heads: a build picked but not saved counts")
+G.same(#M.heads("M", "highelf"), 0, "heads: none for men yet")
+
+local function dressed(name, look, heritage)
+    records[name] = { heritage = heritage or "highelf", look = look }
+    local shown, tone = {}, 1
+    local function indexOf(id)
+        for i, v in ipairs(shown) do if v.id == id then return i end end
+    end
+    local human = {
+        getSkinTextureIndex = function() return tone end,
+        getBodyVisuals = function() return { size = function() return #shown end, get = function(_, i) return shown[i + 1] end } end,
+        addBodyVisualFromItemType = function(_, id)
+            local v = { id = id, getItemType = function(v) return v.id end, getTextureChoice = function(v) return v.choice end,
+                setTextureChoice = function(v, n) v.choice = n end }
+            shown[#shown + 1] = v
+            return v
+        end,
+        removeBodyVisualFromItemType = function(_, id) table.remove(shown, indexOf(id)) end,
+    }
+    local p = player(name, {})
+    p.redrawn = 0
+    p.isDead = function() return false end
+    p.isFemale = function() return true end
+    p.getHumanVisual = function() return human end
+    p.resetModelNextFrame = function(self) self.redrawn = self.redrawn + 1 end
+    return p, shown, human, function(n) tone = n end
+end
+local function ids(shown)
+    local out = {}
+    for _, v in ipairs(shown) do out[#out + 1] = v.id .. ":" .. tostring(v.choice) end
+    return table.concat(out, " ")
+end
+function isServer() return false end
+local she, shown, visual, setTone = dressed("she", { body = "F_ElfSlender" })
+visual:addBodyVisualFromItemType("Base.F_Hair_Stubble")
+visual:addBodyVisualFromItemType("RVFBodyModel.Ears_F_HighElf_Neutral"):setTextureChoice(1)
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:1", "heads: the head replaces the ear pieces and leaves other things alone")
+M.applyPieces(she)
+G.same(she.redrawn, 1, "heads: nothing changed, nothing is redrawn")
+setTone(3)
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3", "heads: a new skin tone reaches the head")
+records.she.look.head = "none"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: with the body's own head the ear pieces come back")
+records.she.look.body = "game"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil", "heads: the game's body wears neither")
+RVFBodyModel_isKnown = known
 
 local core = io.open("mods/Body/RVFBody/42/media/lua/shared/RVFBody/Core.lua"):read("*a")
 local theirs = loadstring("return " .. core:match("B%.HEIGHTS = (%b{})"))()

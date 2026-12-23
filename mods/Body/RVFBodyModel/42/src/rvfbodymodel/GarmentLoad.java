@@ -48,10 +48,15 @@ public final class GarmentLoad {
         if (tag == null) return;
         long start = System.nanoTime();
         try {
+            if (tag.change == Garments.Change.GONE) {
+                sceneFields(scene);
+                Arrays.fill((int[]) elementsField.get(skinnedMeshField.get(scene)), 0);
+                return;
+            }
             Garments.Body body = Garments.load(tag.body);
             if (body == null) return;
-            if (tag.folded) {
-                System.out.println("[RVFBodyModel] folded the ears of " + Garments.untag(path) + " (" + folded(scene, body, tag.body) + " vertices)");
+            if (tag.change != null) {
+                System.out.println("[RVFBodyModel] " + changed(scene, body, tag) + ": " + Garments.untag(path) + " for " + tag.body);
                 return;
             }
             long deadline = start + BUDGET_NANOS;
@@ -108,25 +113,64 @@ public final class GarmentLoad {
         return f;
     }
 
-    private static int folded(Object scene, Garments.Body body, String name) throws ReflectiveOperationException {
+    /** Makes the change the tag asks for and says what was done. */
+    private static String changed(Object scene, Garments.Body body, Garments.Tag tag) throws ReflectiveOperationException {
         sceneFields(scene);
         Map<?, ?> boneIndices = (Map<?, ?>) boneIndicesField.get(skeletonField.get(scene));
         List<?> offsetList = (List<?>) offsetsField.get(skeletonField.get(scene));
         VertexArray va = (VertexArray) verticesField.get(skinnedMeshField.get(scene));
-        int pos = va.format.indexOf(VertexType.VertexArray);
+        int[] elements = (int[]) elementsField.get(skinnedMeshField.get(scene));
+        int pos = va.format.indexOf(VertexType.VertexArray), normal = va.format.indexOf(VertexType.NormalArray);
         float[] bind = body.bindOf(Garments.HEAD);
-        if (pos < 0 || bind == null || !(boneIndices.get(Garments.HEAD) instanceof Integer head)) throw new IllegalStateException("no head in the file");
-        float[] moves;
+        if (pos < 0 || normal < 0 || bind == null || !(boneIndices.get(Garments.HEAD) instanceof Integer head)) {
+            throw new IllegalStateException("no head in the file");
+        }
+        float[] offset = rows((Matrix4f) offsetList.get(head));
+        java.io.File data = Garments.changeFile(tag.body, tag.change);
         try {
-            moves = ElfEars.read(Garments.earFile(name));
+            float[] raw = read(va, pos);
+            if (tag.change == Garments.Change.EARS_FOLDED) {
+                int moved = ElfEars.fold(ElfEars.read(data), bind, offset, raw);
+                write(va, pos, raw);
+                return "folded the ears away, " + moved + " vertices";
+            }
+            double[] toBind = new double[12], toRaw = new double[12];
+            Affine.multiply(bind, offset, toBind);
+            Affine.invert(toBind, 0, toRaw);
+            Heads.Neck neck = Heads.read(data);
+            float[] p = new float[raw.length];
+            for (int i = 0; i < p.length; i += 3) Affine.apply(toBind, 0, raw[i], raw[i + 1], raw[i + 2], p, i);
+            if (tag.change == Garments.Change.HEAD_LEFT_OUT) return "left the body's own head out, " + Heads.leaveOut(neck, p, elements) + " triangles";
+            float[] n = turned(toBind, read(va, normal)), was = p.clone();
+            int moved = Heads.toNeck(neck, p, n, elements);
+            for (int i = 0; i < p.length; i += 3) {
+                if (p[i] != was[i] || p[i + 1] != was[i + 1] || p[i + 2] != was[i + 2]) Affine.apply(toRaw, 0, p[i], p[i + 1], p[i + 2], raw, i);
+            }
+            write(va, pos, raw);
+            write(va, normal, turned(toRaw, n));
+            return "brought the head to the neck, " + moved + " vertices";
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
-        float[] raw = new float[va.numVertices * 3];
-        for (int v = 0; v < va.numVertices; v++) for (int k = 0; k < 3; k++) raw[v * 3 + k] = va.getElementFloat(v, pos, k);
-        int moved = ElfEars.fold(moves, bind, rows((Matrix4f) offsetList.get(head)), raw);
-        write(va, pos, raw);
-        return moved;
+    }
+
+    private static float[] read(VertexArray va, int element) {
+        float[] out = new float[va.numVertices * 3];
+        for (int v = 0; v < va.numVertices; v++) for (int k = 0; k < 3; k++) out[v * 3 + k] = va.getElementFloat(v, element, k);
+        return out;
+    }
+
+    /** Directions through the turning part of m, each brought back to length 1. */
+    private static float[] turned(double[] m, float[] n) {
+        double[] turn = m.clone();
+        turn[3] = turn[7] = turn[11] = 0;
+        float[] out = new float[n.length];
+        for (int i = 0; i < n.length; i += 3) {
+            Affine.apply(turn, 0, n[i], n[i + 1], n[i + 2], out, i);
+            float length = (float) Math.sqrt(out[i] * out[i] + out[i + 1] * out[i + 1] + out[i + 2] * out[i + 2]) + 1e-12f;
+            for (int k = i; k < i + 3; k++) out[k] /= length;
+        }
+        return out;
     }
 
     private static Garments.Result skinned(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {

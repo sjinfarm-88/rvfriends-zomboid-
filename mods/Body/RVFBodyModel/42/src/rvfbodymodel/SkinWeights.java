@@ -3,27 +3,23 @@ package rvfbodymodel;
 import java.util.Arrays;
 import java.util.Locale;
 
-/**
- * Garment points near our skin take the skin's own bone weights, so both bend the same way.
- * What rides on the head alone stays there: first person hides the head by that bone.
- */
+/** Garment points near our skin bend with it. What rides on the head alone stays there: first person hides the head by that bone. */
 final class SkinWeights {
     static final float NEAR = 0.015f;
     static final float FAR = 0.04f;
+    /** Skin that hangs on other bones than the garment point is another limb: below ALIEN it is not followed, from KIN on fully. */
+    private static final double ALIEN = 0.4;
+    private static final double KIN = 0.8;
 
     private SkinWeights() {
     }
 
-    /** Dress, prop, root and backpack weights are the garment's own business. */
     private static boolean stays(String bone) {
         String b = bone.toLowerCase(Locale.ROOT);
         return b.contains("dress") || b.contains("prop") || b.equals("bip01") || b.equals("backpack");
     }
 
-    /**
-     * Rewrites weights, bones, blend and profile of the points that change and returns how many did, or -1 when out of time.
-     * A bone the garment never used gets the offset of the garment's main bone, written to newOffsets.
-     */
+    /** Returns how many points changed, or -1 when out of time. A bone the garment never used gets its main bone's offset. */
     static int apply(Garments.Body body, float[] g, boolean[] direct, float[] profile, float[] weights, int[] bones, GarmentRig rig,
                      boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
         int n = direct.length, nb = body.bones.length;
@@ -52,7 +48,8 @@ final class SkinWeights {
                 if (free[b]) covered += fromSkin[b];
                 if (!stays(body.bones[b])) own += profile[v * nb + b];
             }
-            double t = clamp((FAR - dist[0]) / (FAR - NEAR)) * clamp((covered - 0.5) / 0.3);
+            double t = clamp((FAR - dist[0]) / (FAR - NEAR)) * clamp((covered - 0.5) / 0.3)
+                * clamp((alike(profile, v * nb, fromSkin) - ALIEN) / (KIN - ALIEN));
             if (t <= 0 || own <= 1e-9) continue;
             for (int b = 0; b < nb; b++) {
                 double w = profile[v * nb + b];
@@ -75,6 +72,17 @@ final class SkinWeights {
             changed++;
         }
         return changed;
+    }
+
+    private static double alike(float[] profile, int at, double[] fromSkin) {
+        double dot = 0, a = 0, b = 0;
+        for (int i = 0; i < fromSkin.length; i++) {
+            double w = profile[at + i], s = fromSkin[i];
+            dot += w * s;
+            a += w * w;
+            b += s * s;
+        }
+        return a <= 1e-12 || b <= 1e-12 ? 0 : dot / Math.sqrt(a * b);
     }
 
     private static double clamp(double t) {

@@ -3,6 +3,8 @@ package rvfbodymodel;
 import java.util.Arrays;
 
 final class PointGrid {
+    private static final float ROUNDING = 1e-5f;
+
     private final float[] data;
     private final int stride;
     private final float cell;
@@ -63,14 +65,18 @@ final class PointGrid {
         return (z * ny + y) * nx + x;
     }
 
+    /** How far a point sits, along one axis, inside the block of cells that the rings before this one covered. */
+    private float inside(float at, int i, int ring) {
+        return Math.min(at - (i - ring + 1) * cell, (i + ring) * cell - at) - ROUNDING;
+    }
+
     int nearest(float x, float y, float z, int k, float reach, int[] idx, float[] dist) {
         int found = 0;
         int ix = (int) Math.floor((x - minX) / cell), iy = (int) Math.floor((y - minY) / cell), iz = (int) Math.floor((z - minZ) / cell);
         int maxRing = Math.max(Math.max(nx, ny), nz) + Math.max(Math.max(Math.abs(ix), Math.abs(iy)), Math.abs(iz));
         for (int ring = 0; ring <= maxRing; ring++) {
-            float ringReach = (ring - 1) * cell;
-            if (found == k && ringReach > dist[k - 1]) break;
-            if (ringReach > reach) break;
+            float searched = Math.min(Math.min(inside(x - minX, ix, ring), inside(y - minY, iy, ring)), inside(z - minZ, iz, ring));
+            if (searched > reach || found == k && searched > dist[k - 1]) break;
             for (int dz = -ring; dz <= ring; dz++) {
                 int gz = iz + dz;
                 if (gz < 0 || gz >= nz) continue;

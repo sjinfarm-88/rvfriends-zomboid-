@@ -4,9 +4,7 @@ import java.util.Arrays;
 
 /** Where the garment's own rig places each of our bones, for garments that were bound in another pose than our body. */
 final class GarmentRig {
-    /** Garment bone for each of our bones, or -1. */
     final int[] garmentBone;
-    /** From the garment's raw space to our bind pose, per bone of ours; null where the garment's skeleton lacks the bone. */
     final double[][] toBind;
     /** The bone that carries most of the garment, or -1. A bone the garment never used is placed like this one. */
     final int main;
@@ -33,7 +31,6 @@ final class GarmentRig {
         }
     }
 
-    /** Each point's move from the bind pose to the standing pose. */
     double[] hang(Garments.Body body, boolean[] ok, float[] profile, double[] blend) {
         int nb = body.bones.length;
         double[][] standing = new double[nb][];

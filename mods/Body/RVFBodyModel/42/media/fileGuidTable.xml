@@ -128,4 +128,8 @@
         <path>media/clothing/clothingItems/RVFBodyModel_Ears_M_HalfElf_Perk.xml</path>
         <guid>b0a0f1b2-b1b9-5b7f-9438-812e4272c8a1</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_HighElf.xml</path>
+        <guid>0f725f77-098a-5002-884c-750f78d6a0ba</guid>
+    </files>
 </fileGuidTable>
