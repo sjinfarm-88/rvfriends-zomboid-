@@ -16,6 +16,7 @@ Add `--source MOD=FOLDER` when a mod's Java source lies outside the mod, as the 
 `build` copies the mods of every pack that is ready. It adds the `common` folder the game wants (this repository can't hold an empty folder, and the friends app makes it for players), the poster, the preview picture and `workshop.txt` with the description. The upload starts as private.
 
 - `packs.json`: which mods go in which pack, what they need from other authors, texts, tags and credits, and which files stay out (`leaveOut`, for test menus).
+- `PERMISSIONS.txt`: what others may do with our mods (play and read freely, ask before reusing). It goes into every mod of a pack.
 - `covers/`: one 256 x 256 cover per pack.
 
 Mod ids never change here, because saves, mod lists and the friends app know them. Only the titles on the Workshop are new.

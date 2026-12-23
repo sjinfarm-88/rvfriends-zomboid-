@@ -141,6 +141,9 @@ def description(pack, mods):
                   'The full source code is in the download, in each mod\'s src folder.']
     if pack.get('credits'):
         parts += ['[h2]Credits[/h2]', listed(pack['credits'])]
+    parts += ['[h2]Using our work[/h2]', 'Play it, read the code, put it on a server. Before you upload any part of it again '
+              'or use it in something you share, ask in the comments and wait for a yes. '
+              'PERMISSIONS.txt in the download has the details.']
     parts += ['[h2]Mod IDs[/h2]', listed(pack['mods'])]
     return '\n\n'.join(parts)
 
@@ -160,6 +163,7 @@ def build_pack(pack, mods, out):
                             ignore=shutil.ignore_patterns('*.jar', '*.class', '.*'))
         (copy / 'common').mkdir(exist_ok=True)
         (copy / 'common' / 'about.txt').write_text('The game wants this folder beside 42.\n', encoding='utf-8')
+        shutil.copyfile(HERE / 'PERMISSIONS.txt', copy / 'PERMISSIONS.txt')
         info = copy / '42' / 'mod.info'
         text = info.read_text(encoding='utf-8-sig')
         if not mods[mod_id].value('poster'):
