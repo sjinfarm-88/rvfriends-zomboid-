@@ -32,7 +32,7 @@ local function snapshot(menu, depth, debugIcon)
     for i = 1, (menu.numOptions or 1) - 1 do
         local o = menu.options[i]
         if o and not o.isDefaultOption and o.name and o.name ~= "" and not (debugIcon and o.iconTexture == debugIcon) then
-            local entry = { name = o.name, icon = o.iconTexture, tip = o.toolTip,
+            local entry = { name = o.name, icon = o.iconTexture, tint = o.color, item = o.itemForTexture, tip = o.toolTip,
                             enabled = not o.notAvailable and not o.isDisabled }
             if o.subOption then
                 entry.children = snapshot(menu:getSubMenu(o.subOption), depth + 1, debugIcon)
