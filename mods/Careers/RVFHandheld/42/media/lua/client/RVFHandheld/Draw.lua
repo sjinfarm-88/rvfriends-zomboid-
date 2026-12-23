@@ -46,6 +46,11 @@ function Draw.diamond(ui, x, y, radius, color, alpha)
     ui:drawPolygon(nil, x, y - radius, x + radius, y, x, y + radius, x - radius, y, color.r, color.g, color.b, alpha or 1)
 end
 
+-- The game moves each corner of a line by its thickness, so a line comes out twice as wide as asked
+function Draw.line(ui, x1, y1, x2, y2, width, color, alpha)
+    ui:drawLine(nil, x1, y1, x2, y2, width / 2, alpha or 1, color.r, color.g, color.b)
+end
+
 function Draw.text(ui, text, x, y, color, font)
     Theme.text(ui, text, x, y, color or C.text, 1, font)
 end

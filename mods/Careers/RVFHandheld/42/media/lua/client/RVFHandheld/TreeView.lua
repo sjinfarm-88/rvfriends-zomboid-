@@ -108,8 +108,7 @@ local function drawRoad(panel, shape, cx, cy, scale)
         local from, to = shape.points[i], shape.points[i + 1]
         local lit = i <= used
         local color = lit and C.bright or C.line
-        panel:drawLine(nil, cx + from[1] * scale, cy + from[2] * scale, cx + to[1] * scale, cy + to[2] * scale, (lit and 5 or 4) * scale, 1,
-            color.r, color.g, color.b)
+        Draw.line(panel, cx + from[1] * scale, cy + from[2] * scale, cx + to[1] * scale, cy + to[2] * scale, (lit and 5 or 4) * scale, color)
     end
 end
 
@@ -130,8 +129,7 @@ end
 
 local function drawJunctionLine(panel, stop, cx, cy, scale)
     for _, shape in ipairs({ stop.one, stop.two }) do
-        panel:drawLine(nil, cx + shape.ex * scale, cy + shape.ey * scale, cx + stop.x * scale, cy + stop.y * scale, 2 * scale, 0.8, C.key.r, C.key.g,
-            C.key.b)
+        Draw.line(panel, cx + shape.ex * scale, cy + shape.ey * scale, cx + stop.x * scale, cy + stop.y * scale, 2 * scale, C.key, 0.8)
     end
 end
 

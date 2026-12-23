@@ -11,7 +11,6 @@ H.FREE_RESET_LEVEL = 20
 H.RESET_DAYS = 7
 H.UNDO_HOURS = 1
 
-
 function H.isSingle()
     return not (isClient() or isServer())
 end
