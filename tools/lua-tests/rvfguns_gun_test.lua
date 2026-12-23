@@ -106,6 +106,8 @@ local function javaList(items)
 end
 function getOnlinePlayers() return javaList({ player }) end
 
+RecipeCodeOnCreate = { shotgunSawnoff = function(recipe) recipe.done = true end }
+
 dofile(LUA .. "server/RVFGuns_Server.lua")
 dofile(LUA .. "server/RVFGuns_Time.lua")
 dofile(LUA .. "client/RVFGuns_Client.lua")
@@ -211,6 +213,34 @@ load.gun.ammo, load.gun.toPocket = 1, false
 onGround = nil
 ISRackFirearm.removeBullet(load)
 check("rounds taken out of a revolver go in the pocket", snub.toPocket and onGround == nil)
+
+local pump = newGun("Base.Shotgun")
+RVFGuns.onCreate(pump)
+pump.ammo = 4
+handlers.OnEquipPrimary(player, pump)
+fired(player, pump)
+check("an empty chamber can't jam: the next shell comes with the pump", not pump.jammed and pump.index % 2 == 0)
+local pumping = setmetatable({ character = player, gun = pump }, { __index = ISRackFirearm })
+SandboxVars.RVFGuns.Jams = 1
+pumping:rackBullet()
+check("the pump goes back and brings a shell", pump.chambered and not pump.jammed and pump.index % 2 == 1)
+ISRackFirearm.complete(pumping)
+check("and forward again at the end", pump.index % 2 == 0)
+SandboxVars.RVFGuns.Jams, roll, pump.chambered = 2, 0, false
+pumping:rackBullet()
+check("a dirty one can jam on the way", pump.jammed and Gun.careOf(pump).jam ~= "double")
+ISRackFirearm.complete(pumping)
+
+local sawn = newGun("Base.ShotgunSawnoff")
+Gun.careOf(pump).dirt, Gun.careOf(pump).parts = 60, 40
+local recipe = { getFirstCreatedItem = function() return sawn end, getAllConsumedItems = function() return javaList({ hammer, pump }) end }
+RecipeCodeOnCreate.shotgunSawnoff(recipe, player)
+check("a sawn-off keeps the old gun's dirt and wear", recipe.done and Gun.careOf(sawn).dirt == 60 and sawn.condition == 4 and sawn.index == 6)
+check("but not its jam, and the two are separate guns", Gun.careOf(sawn).jam == nil and Gun.careOf(sawn) ~= Gun.careOf(pump))
+local double = newGun("Base.DoubleBarrelShotgunSawnoff")
+recipe.getFirstCreatedItem = function() return double end
+RecipeCodeOnCreate.shotgunSawnoff(recipe, player)
+check("other sawn-offs are left alone", not double:hasModData())
 
 SandboxVars.RVFGuns.Jams = 1
 care.parts, gun.condition = 0.001, 1

@@ -23,6 +23,17 @@ function Gun.startCare(item)
     return care, true
 end
 
+-- For a gun made out of another one, such as a sawn-off: same dirt, oil, rust and wear.
+function Gun.passCareOn(from, to)
+    local care = {}
+    for key, value in pairs(Gun.startCare(from)) do care[key] = value end
+    care.open, care.jam, care.hitChanceLost = false, nil, nil
+    to:getModData()[KEY] = care
+    Gun.updateCondition(to)
+    Gun.updateHitChance(to)
+    Gun.updateLook(to)
+end
+
 function Gun.startFound(item, wear)
     if careOf(item) then return end
     local care = Care.found(wear, ZombRandFloat)

@@ -41,6 +41,14 @@ local function startCare(player, gun)
     return care
 end
 
+local function maybeJam(player, gun, info, care)
+    if ZombRandFloat(0, 1) >= Care.jamChance(care, info, Gun.jamHarshness()) then return false end
+    gun:setJammed(true)
+    care.jam = Care.jamKind(care, info, ZombRandFloat(0, 1))
+    tellJam(player, care)
+    return true
+end
+
 local function roundWasFired(player, gun)
     local info = Gun.info(gun)
     if not info then return end
@@ -49,12 +57,7 @@ local function roundWasFired(player, gun)
     care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 
     local nextRoundIsIn = gun:isRoundChambered() or not gun:haveChamber() and gun:getCurrentAmmoCount() > 0
-    local jammed = nextRoundIsIn and ZombRandFloat(0, 1) < Care.jamChance(care, info, Gun.jamHarshness())
-    if jammed then
-        gun:setJammed(true)
-        care.jam = Care.jamKind(care, info, ZombRandFloat(0, 1))
-        tellJam(player, care)
-    end
+    local jammed = nextRoundIsIn and maybeJam(player, gun, info, care)
     if Gun.updateCondition(gun) then syncItemFields(player, gun) end
     Gun.updateHitChance(gun)
     if jammed or care.open then syncHandWeaponFields(player, gun) end
@@ -62,9 +65,13 @@ local function roundWasFired(player, gun)
 end
 
 local function slideWasMoved(player, gun)
-    if not Gun.info(gun) then return end
+    local info = Gun.info(gun)
+    if not info then return end
     local care = startCare(player, gun)
-    if gun:haveChamber() then
+    if info.pump then
+        care.open = true
+        if gun:isRoundChambered() then maybeJam(player, gun, info, care) end
+    elseif gun:haveChamber() then
         care.open = gun:isContainsClip() and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
     end
     syncHandWeaponFields(player, gun)
@@ -121,19 +128,25 @@ local function after(action, method, react)
     end
 end
 
-local function swingCylinder(open)
-    return function(player, gun)
-        local info = Gun.info(gun)
-        if not info or info.kind ~= "revolver" then return end
-        startCare(player, gun).open = open
-        Server.showLook(player, gun)
-    end
+local function setOpen(player, gun, open)
+    startCare(player, gun).open = open
+    Server.showLook(player, gun)
+end
+
+local function openCylinder(player, gun)
+    local info = Gun.info(gun)
+    if info and info.kind == "revolver" then setOpen(player, gun, true) end
+end
+
+local function closeCylinderOrPump(player, gun)
+    local info = Gun.info(gun)
+    if info and (info.pump or info.kind == "revolver") then setOpen(player, gun, false) end
 end
 
 for _, action in ipairs({ ISReloadWeaponAction, ISUnloadBulletsFromFirearm, ISRackFirearm }) do
-    after(action, isServer() and "serverStart" or "start", swingCylinder(true))
-    after(action, isServer() and "serverStop" or "stop", swingCylinder(false))
-    after(action, "complete", swingCylinder(false))
+    after(action, isServer() and "serverStart" or "start", openCylinder)
+    after(action, isServer() and "serverStop" or "stop", closeCylinderOrPump)
+    after(action, "complete", closeCylinderOrPump)
 end
 
 after(ISReloadWeaponAction, "loadAmmo", magazineWasMoved)
@@ -183,6 +196,17 @@ local function containerWasFilled(roomName, containerType, container)
             wear = wear or Places.wear[Places.of(roomName, containerType, SuburbsDistributions)]
             Gun.startFound(item, wear)
         end
+    end
+end
+
+-- The game's own function drops the old gun's data, and with it the wear.
+local shotgunSawnoff = RecipeCodeOnCreate.shotgunSawnoff
+function RecipeCodeOnCreate.shotgunSawnoff(recipe, character)
+    shotgunSawnoff(recipe, character)
+    local sawnOff, used = recipe:getFirstCreatedItem(), recipe:getAllConsumedItems()
+    if not Gun.info(sawnOff) then return end
+    for i = 0, used:size() - 1 do
+        if Gun.info(used:get(i)) then Gun.passCareOn(used:get(i), sawnOff) end
     end
 end
 
