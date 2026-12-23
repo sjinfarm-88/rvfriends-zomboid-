@@ -1,0 +1,6 @@
+name=RVF Carry
+id=RVFCarry
+description=Lets strength and carry perks raise what your character can pick up. The game refuses anything past 50, however strong you are. This mod puts that stop at twice the weight you carry comfortably, from 50 up to 100. Past the comfortable weight you slow down and strain your back as before. It also adds up the carry bonuses of the other RVF mods in one place, so nothing wipes them. Needed on the server and by every player.
+author=RVFriends (built by Claude)
+modversion=1.0.0
+versionMin=42.23

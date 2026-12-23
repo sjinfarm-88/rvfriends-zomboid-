@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -29,6 +29,7 @@ Who your character is: heritage, implants, armour and the character creator.
 |---|---|---|
 | [RVF Body](mods/Body/RVFBody) | 1.11.1 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.2 | Heritage and starting implants on the character creation screen |
+| [RVF Carry](mods/Body/RVFCarry) | 1.0.0 | Strength and carry perks raise the most you can pick up, from 50 up to 100 |
 
 ### [Careers and missions](mods/Careers)
 
