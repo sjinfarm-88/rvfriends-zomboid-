@@ -1,0 +1,14 @@
+# Prototypes
+
+Add-ons we are still trying out. The setup copies nothing from here, so friends don't get them, and their jars are not stored.
+
+## RVFNormalMaps
+
+Normal maps for 3D models and vehicles in Project Viewpoint 0.1.7.2 (game 42.23), as a ZombieBuddy add-on. No Viewpoint file is changed or stored here.
+
+- **A map**: `Foo_n.png` next to the colour texture `Foo.png`, tangent space, green up (Blender's bake defaults), 8-bit RGB, same UVs, up to 2048. Models without one look exactly as before.
+- **How it works**: `Patch_ShaderRead` adds the map lookup to `model.vert`, `model_gbuffer.frag` and `vehicle_gbuffer.frag` as Viewpoint reads them. `Patch_DrawTextures` runs once a frame, looks up each draw's map and puts its number in bits 16 and up of the draw's flags (Viewpoint uses the bits below). The maps sit in one texture array on unit 63, about 11 MB of video memory each. A shader whose known lines are not there, or any error, leaves Viewpoint as it was.
+- **Settings**: Viewpoint's window, World, Normal maps: the switch, and "Measure their frame cost", which blinks the relief for 20 seconds and writes the cost to `console.txt`.
+- **Build**: a Java 25 kit, `javac --release 21 -proc:none` against the game's, ZombieBuddy's and Viewpoint's jars, packed as `42/media/java/client/RVFNormalMaps.jar`.
+- **Checked offline on 2026-12-23** with Viewpoint's own shader files on software OpenGL: relief directions within 0.6 degrees of the exact answer (mirrored UVs and mirrored models too), models without a map identical to before, 24 of the 32 texture slots used, 0.04 to 0.09 ms of processor time for 3,000 models.
+- **Not checked**: anything in the running game, including the graphics card's cost, body skins and worn clothes. Glass and Minecraft shader packs don't get the relief.
