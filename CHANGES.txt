@@ -1,3 +1,9 @@
+2026.12.23.12  Tien's Ammo Bags added: keep magazines, rounds and ammo boxes in a bag you wear
+  - You need this update to join: Tien's Ammo Bags is a new Workshop mod on the server list, and the app subscribes you to it
+  - Assign a bag, pouch or holster you wear as your ammo bag from its right-click menu
+  - The firearm radial menu then stores magazines, loose rounds and boxes, reloads every magazine, and fetches fresh ammunition
+  - It works with every gun of the pack that uses Guns of Marz ammunition, revolvers and shotguns too
+
 2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
