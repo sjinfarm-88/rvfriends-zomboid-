@@ -70,7 +70,8 @@ function Board.vitals(data)
     local fever = temperature >= 38 or temperature <= 35.5
     local bleeding = (v.bleeding or 0) > 0
     return {
-        { "Health", math.floor(health + 0.5) .. " / 100", trend("health"), health / 100, health < 50 and RED or health < 80 and AMBER or GREEN },
+        { "Health", math.floor(health + 0.5) .. " / 100", trend("health"), health / 100, health < 50 and RED or health < 80 and AMBER or GREEN,
+            nil, health >= 50 and trend("health") == "falling" and AMBER or nil },
         { "Bleeding", bleeding and v.bleeding .. (v.bleeding == 1 and " place" or " places") or "none",
             left and Health.minutesText(left) .. " left" or "", bleeding and 1 or 0, bleeding and RED or GREEN, bleeding },
         { "Pain", math.floor((v.pain or 0) + 0.5) .. " / 100", trend("pain", 1), (v.pain or 0) / 100, (v.pain or 0) > 50 and RED or AMBER },
@@ -87,12 +88,22 @@ local function drawVitals(ui, y)
     Sheet.vitals(ui, strip and page.data and strip(page.data) or Board.vitals(ui.data), y)
 end
 
+-- How far a line has to go down first to pass below the mark of another wound at the same height
+local function dropOf(ui, f, card)
+    local bx, by = Mannequin.centre(f, card.index)
+    for _, other in ipairs(ui.data.cards) do
+        local ox, oy = Mannequin.centre(f, other.index)
+        if ox > bx and math.abs(oy - by) < px(16) then return px(24) end
+    end
+    return 0
+end
+
 local function drawBody(ui, x, y, w, h, card, cardX, cardY)
     local f = Sheet.stand(ui, x, y, w, h)
     ui.mannequin = f
     if cardY then
         local bx, by = Mannequin.centre(f, card.index)
-        Sheet.joinSquare(ui, bx, by, cardX, cardY, COLOUR[card.triage])
+        Sheet.joinSquare(ui, bx, by, cardX, cardY, COLOUR[card.triage], dropOf(ui, f, card))
     end
     local looks = {}
     for _, card in ipairs(ui.data.cards) do
@@ -132,12 +143,17 @@ local function picture(ui, need, x, y, size, dimmed)
 end
 
 local function chipHeight() return high(body()) * 2 + px(6) end
-local CHIP_COLUMNS = 2
 
-local function cardHeight(card, open)
+-- Two steps beside each other, or one under the other where the card is too narrow for their text
+local function chipColumns(w)
+    local room = (w - px(30) - px(6)) / 2 - chipHeight() - px(12)
+    return room >= wide(body(), "needs alcohol or disinfectant") and 2 or 1
+end
+
+local function cardHeight(ui, card, open)
     local h = px(9) + nameHigh() + high(body()) + px(12)
     if not open or #card.needs == 0 then return h end
-    return h + math.ceil(#card.needs / CHIP_COLUMNS) * (chipHeight() + px(6)) + px(4)
+    return h + math.ceil(#card.needs / ui.chipColumns) * (chipHeight() + px(6)) + px(4)
 end
 
 local function drawChip(ui, card, need, x, y, w)
@@ -156,7 +172,7 @@ local function drawChip(ui, card, need, x, y, w)
 end
 
 local function drawCard(ui, card, number, x, y, w, open)
-    local h, c, chosen = cardHeight(card, open), COLOUR[card.triage], ui.selected == card.index
+    local h, c, chosen = cardHeight(ui, card, open), COLOUR[card.triage], ui.selected == card.index
     box(ui, x, y, w, h, chosen and CHOSEN or PANEL)
     ui:drawRect(x, y, px(3), h, 1, c.r, c.g, c.b)
     if chosen then ui:drawRectBorder(x, y, w, h, 0.7, AMBER.r, AMBER.g, AMBER.b) end
@@ -169,9 +185,10 @@ local function drawCard(ui, card, number, x, y, w, open)
     put(ui, fit(string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2), right - tx), tx, y + px(9) + nameHigh(), DIM)
     if open then
         local top = y + px(9) + nameHigh() + high(body()) + px(12)
-        local cw = math.floor((right - tx - px(6)) / CHIP_COLUMNS)
+        local columns = ui.chipColumns
+        local cw = math.floor((right - tx - px(6) * (columns - 1)) / columns)
         for i, need in ipairs(card.needs) do
-            local row, col = math.floor((i - 1) / CHIP_COLUMNS), UI.floorMod(i - 1, CHIP_COLUMNS)
+            local row, col = math.floor((i - 1) / columns), UI.floorMod(i - 1, columns)
             drawChip(ui, card, need, tx + col * (cw + px(6)), top + row * (chipHeight() + px(6)), cw)
         end
     end
@@ -183,7 +200,7 @@ local CARD_GAP = 9
 
 local function cardsHeight(ui, all)
     local total = -px(CARD_GAP)
-    for _, card in ipairs(ui.data.cards) do total = total + cardHeight(card, all or card.index == ui.selected) + px(CARD_GAP) end
+    for _, card in ipairs(ui.data.cards) do total = total + cardHeight(ui, card, all or card.index == ui.selected) + px(CARD_GAP) end
     return total
 end
 
@@ -193,7 +210,7 @@ local function chosenHeight(ui, y, h)
     local cy = y - ui.scroll + px(9) + nameHigh() / 2
     for _, card in ipairs(ui.data.cards) do
         if card.index == ui.selected then return cy > y and cy < y + h and cy or nil end
-        cy = cy + cardHeight(card, all) + px(CARD_GAP)
+        cy = cy + cardHeight(ui, card, all) + px(CARD_GAP)
     end
 end
 
@@ -338,6 +355,8 @@ local function drawWounds(ui, top)
     local card = chosenCard(ui)
     local x = figure + px(30)
     local w = ui.width - x
+    local cards = math.floor((w - gap) * 0.48)
+    ui.chipColumns = chipColumns(cards)
     local wanted = math.ceil(#(ui.data.kits.things or {}) / THING_COLUMNS)
     local rows = math.min(LEAST_ROWS, math.max(1, wanted))
     local tall = h - thingsHeight(rows) - gap
@@ -346,7 +365,6 @@ local function drawWounds(ui, top)
     tall = math.min(tall, math.max(needed, card and px(320) or 0))
     local under = drawBody(ui, 0, top, figure, h, card, x, card and chosenHeight(ui, top, tall))
     if card then
-        local cards = math.floor((w - gap) * 0.48)
         drawCards(ui, x, top, cards, tall)
         drawSteps(ui, card, x + cards + gap, top, w - cards - gap, math.min(tall, stepsHeight(card)))
     else

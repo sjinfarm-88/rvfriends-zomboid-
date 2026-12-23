@@ -1,6 +1,8 @@
 2026.12.23.43  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
+  - The body stands naturally, arms at its sides, and the lines from a wound to its card are solid and go around other wounds
+  - In a small window the texts on Wounds and Protection are no longer cut off, and no empty gray box is left where the XP feed goes
   - The small block on the screen shows a plain figure without a face, with a line between the parts and stronger colors
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 

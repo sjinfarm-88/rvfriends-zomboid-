@@ -106,10 +106,12 @@ local function join(ui, bx, by, x, y, c)
     ui:drawRect(bend, math.floor(y - thick / 2), x - bend, thick, 0.9, c.r, c.g, c.b)
 end
 
--- The same line in right angles, for a place whose straight line would cross other marked places
-local function joinSquare(ui, bx, by, x, y, c)
+-- The same line in right angles, for a place whose straight line would cross other marked places; it first goes down by drop
+local function joinSquare(ui, bx, by, x, y, c, drop)
     local bend, thick = x - px(36), px(2)
     by, y = math.floor(by - thick / 2), math.floor(y - thick / 2)
+    ui:drawRect(bx, by, thick, drop, 0.9, c.r, c.g, c.b)
+    by = by + drop
     ui:drawRect(bx, by, bend - bx, thick, 0.9, c.r, c.g, c.b)
     ui:drawRect(bend, math.min(by, y), thick, math.abs(by - y) + thick, 0.9, c.r, c.g, c.b)
     ui:drawRect(bend + thick, y, x - bend - thick, thick, 0.9, c.r, c.g, c.b)
@@ -135,7 +137,7 @@ function Sheet.vitals(ui, list, y)
         put(ui, v[1], x, y, DIM)
         put(ui, v[2], x, y + small, v[6] and v[5] or TEXT, medium)
         local after = x + wide(medium, v[2]) + px(8)
-        put(ui, fit(v[3], x + w - after), after, y + small + high(medium) - small - px(2), v[5])
+        put(ui, fit(v[3], x + w - after), after, y + small + high(medium) - small - px(2), v[7] or v[5])
         Sheet.bar(ui, x, y + small + high(medium) + px(3), w, px(3), v[4], v[5])
     end
 end
