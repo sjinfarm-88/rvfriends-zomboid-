@@ -8,10 +8,10 @@ import java.nio.ByteBuffer;
 import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
-/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. Where its blue is dark, the model shines by itself. */
+/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. Where it is white, which no direction is, the model shines by itself. */
 final class NormalImage {
     static final int SMALL = 1024, LARGE = 2048;
-    private static final int SHINES_BELOW = 64, FLAT = 128;
+    private static final int SHINES_FROM = 224, FLAT = 128;
 
     final int size;
     final ByteBuffer[] levels;
@@ -95,7 +95,7 @@ final class NormalImage {
     }
 
     private static boolean shines(int pixel) {
-        return (pixel & 255) < SHINES_BELOW;
+        return (pixel & 255) >= SHINES_FROM && (pixel >> 8 & 255) >= SHINES_FROM && (pixel >> 16 & 255) >= SHINES_FROM;
     }
 
     private static byte[] halved(byte[] level, int size) {
