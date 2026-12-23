@@ -6,6 +6,7 @@ final class Hands {
     private static final float BRAKES_STRAIGHT = 0.89f;
     private static final float BRAKES_TURNING = 0.72f;
     private static final float ANTILOCK = 0.95f;
+    private static final float CALM = 0.55f;
 
     float help = 0.7f;
     float steer;
@@ -13,16 +14,34 @@ final class Hands {
     float brake;
     /** Seconds left in which the handbrake says that the slide is wanted. */
     private float play;
+    private float keep = Float.MAX_VALUE;
 
     /** turn: -1 to 1, + to the left. gasKey and brakeKey: 0 to 1. */
     void step(Drive drive, float turn, float gasKey, float brakeKey, float dt) {
         play = drive.handbrake > 0f ? 0.6f : Math.max(0f, play - dt);
         float loose = drive.vFront < WALKING ? steerSlowly(drive, turn, dt) : steer(drive, turn, dt);
-        gas = ease(gas, gasKey, dt, 0.25f, 0.15f);
+        gas = ease(gas, gasKey * liftOff(drive, turn), dt, 0.25f, 0.15f);
         brake = ease(brake, brakeKey, dt, drive.car.brakeDelay, 0.10f);
         drive.steer = steer;
         drive.steady = 0.10f * help;
         pedals(drive, turn, loose);
+    }
+
+    /** In a tight turn a driver keeps the speed instead of flooring it, so that a U-turn stays as small as the car can make it. */
+    private float liftOff(Drive drive, float turn) {
+        CarSpec car = drive.car;
+        float side = 0f;
+        float grip = 1f;
+        for (int i = 0; i < 2; i++) {
+            side += Math.abs(drive.tires[i].forceSide);
+            grip += drive.peak[i] * drive.load[i];
+        }
+        float circle = car.base() / (float) Math.tan(car.steerMost);
+        float calm = (float) Math.sqrt(CALM * (drive.peak[0] + drive.peak[1]) / 2f * CarSpec.GRAVITY * circle);
+        if (turn == 0f || play > 0f) keep = Float.MAX_VALUE;
+        else if (keep == Float.MAX_VALUE) keep = Math.max(calm, drive.vFront);
+        float tight = clamp01((side / grip - 0.45f) / 0.3f) * Math.min(1f, help * 1.5f);
+        return 1f - tight * clamp01(drive.vFront - keep + 0.5f);
     }
 
     private float steerSlowly(Drive drive, float turn, float dt) {

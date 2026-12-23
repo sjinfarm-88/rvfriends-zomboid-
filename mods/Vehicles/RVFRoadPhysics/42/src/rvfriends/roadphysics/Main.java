@@ -1,7 +1,7 @@
 package rvfriends.roadphysics;
 
 public class Main {
-    static final String VERSION = "0.2.2";
+    static final String VERSION = "0.2.3";
 
     public static void main(String[] args) {
         Road.say("physics loaded " + VERSION);

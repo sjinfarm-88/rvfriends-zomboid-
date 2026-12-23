@@ -2,10 +2,8 @@ require "RVFRoadPhysics/Figures"
 
 local R = RVFRoadPhysics
 
--- The first three presets of the driving help, as shown on the design page: Steady saves you from most mistakes.
 local HELP = { 0.7, 0.35, 0 }
 
---- Java calls this when a vehicle that this machine moves was hit
 function R.crashed(vehicle, report)
     report.vehicle = vehicle:getId()
     sendClientCommand(getPlayer(), "RVFRoadPhysics", "crash", report)

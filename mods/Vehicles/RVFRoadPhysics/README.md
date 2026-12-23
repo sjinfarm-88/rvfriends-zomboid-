@@ -12,7 +12,7 @@ The player's own car rides on tires of ours instead of the physics library's. Ea
 - wear from RVF Roadworthy counts: weaker brakes and engine, a slipping gearbox, a coach held to walking speed
 - `RVFRoadPhysics.register("Base.MyCar", figures)` gives a car figures, in the shape of an entry in `Cars.lua`
 
-Cars that nobody drives, and trailers, stay with the game. "Driving help" in the mod options says how much a steady driver behind the keys saves you from skids.
+Cars that nobody drives, and trailers, stay with the game. "Driving help" in the mod options says how much a steady driver behind the keys saves you from skids. In a tight turn that driver lifts off the gas, so a U-turn takes as much room as the real car needs.
 
 ## Crashes
 
