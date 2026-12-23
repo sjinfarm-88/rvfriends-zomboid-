@@ -361,6 +361,31 @@ carPage = R.Gather.page(player, { viewpoint = false, object = car, square = squa
 G.same(carPage.items[1].name, "Open Trunk", "another vehicle near the coach keeps its own actions first")
 
 ISInventoryBuildMenu = { onTakeThing = function() end }
+local harvestVehicle = ViewpointInteract.harvestVehicle
+local function aimedAt(title, names, first)
+    function ViewpointInteract.harvestVehicle()
+        local actions = {}
+        for i, name in ipairs(names) do
+            actions[i] = { name = name, fn = function() ran[#ran + 1] = "aimed:" .. name end, args = {}, n = 0, enabled = true, first = i == first }
+        end
+        ViewpointInteract.actions = actions
+        return { title = title }
+    end
+    return R.Gather.page(player, { viewpoint = true, object = coach, square = square })
+end
+local doorPage = aimedAt("Entry door", { "Open the door [EC_Locked]", "Knock", "Knock" }, 1)
+G.same(namesOf(doorPage.items), "Open the door [EC_Locked] | Knock | Knock | Step aboard | Remodel | IGUI_RVFRadial_Everything", "aiming at one thing of a vehicle, its own actions come first and none shows twice")
+G.same(doorPage.title, "Entry door", "the page is named after that thing")
+G.same(#R.Learn.search(doorPage, "open the door"), 1, "search lists an action both offer once")
+local everythingHere = named(doorPage.items, "IGUI_RVFRadial_Everything").children
+G.check(named(named(everythingHere, "Tour coach").children, "Open the door"), "Everything here stays the whole menu")
+local bodyPage = aimedAt("Tour coach", { "Get in", "Mechanics", "Step aboard" }, 1)
+G.same(namesOf(bodyPage.items), "Get in | Step aboard | Open the door | Remodel | Mechanics | IGUI_RVFRadial_Everything", "aiming at the vehicle itself, its usual action leads, then the mod's own, then the rest")
+G.same(#R.Learn.search(bodyPage, "step aboard"), 1, "search lists that one once too")
+local drawerPage = aimedAt("Drawers", {})
+G.same(namesOf(drawerPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "a thing with nothing to do keeps the vehicle's page")
+ViewpointInteract.harvestVehicle = harvestVehicle
+
 function TRVEngine_rideVehicle() return coach end
 local floorPage = R.Gather.page(player, { viewpoint = true, square = square, ground = true })
 G.same(floorPage.items[1].name, "Step aboard", "standing in the coach, looking at the floor offers the coach's actions first")

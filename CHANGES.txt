@@ -1,3 +1,8 @@
+2026.12.23.3  RVF Radial 1.2.3: no action shows twice when you look at a thing in the tour coach
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Looking at a door, light switch, sink, seat, bed or cupboard of the coach, what you can do with that thing comes first on the radial, then what else is near you
+  - An action that both lists hold shows once, also in the radial's search
+
 2026.12.23.2  RVF Body 1.10.0: a new elven breastplate, sculpted in high detail
   - You need this update to join: our mods changed, so server and players must have the same versions
   - The Moonsteel Cuirass has a new design in the high, wood and dark elf looks: blades fan out from a jewelled lily over a panel of scales, with rolled gold edges, laurel stems, wrapped cloth at the waist and a lily banner front and back

@@ -91,7 +91,7 @@ function Learn.flatten(entries, path, out, seen)
     for _, e in ipairs(entries or {}) do
         if e.children then
             Learn.flatten(e.children, path and (path .. " > " .. e.name) or e.name, out, seen)
-        elseif not e.more and not e.listing then
+        elseif not e.more and not e.listing and not seen[e] then
             local id = (path or "") .. "\0" .. tostring(e.name)
             if not seen[id] then
                 seen[id] = true
