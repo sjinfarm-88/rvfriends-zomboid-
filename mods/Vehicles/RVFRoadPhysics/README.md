@@ -17,6 +17,20 @@ Cars that nobody drives, and trailers, stay with the game. "Driving help" in the
 
 The driver's machine notices a hit from the car's own motion: where it landed, how much speed it took, and what was hit. The server decides what breaks (`shared/RVFRoadPhysics/Damage.lua`). Parts lose about half of what crash tests say, so a tree at 30 mph dents the truck instead of ending the trip. The game's sandbox option "Damage on impact" still scales it.
 
+## Putting a rolled car back on its wheels
+
+A car that lies on its side or roof offers three ways in the vehicle wheel and the right-click menu. What is missing is written there.
+
+| Way | Needs | Takes |
+|---|---|---|
+| Push it over | people at the car: each manages 45 kg plus 15 per level of Strength, and the car asks for a fifth of its weight. A hatchback takes two, a sedan three | 5 s |
+| Jack it up | a car jack and two planks, which you keep; at most 2,400 kg | about 20 minutes of a one-hour day, less with Strength and Mechanics |
+| Pull it over | a rope or heavy chain, which you keep, and another vehicle within 10 squares with its engine running and at least half the weight | 10 s |
+
+The car rolls away from the people. Pushing and jacking cost breath and a stiff back, and all three can be heard.
+
+## Switches
+
 Two sandbox switches, "Real driving" and "Real crashes", give either back to the game.
 
 ## For other mods

@@ -38,6 +38,7 @@ public final class Road {
             Slick.end();
             frame++;
             steps = 0;
+            Raising.frame();
             findDriven();
             if (driven.isEmpty()) return;
             Weather.look();
@@ -54,9 +55,10 @@ public final class Road {
 
     /** Before each of the library's steps. */
     public static void step() {
-        if (stopped || driven.isEmpty()) return;
+        if (stopped || driven.isEmpty() && !Raising.any()) return;
         try {
             steps++;
+            Raising.step(motion, STEP);
             for (Watch watch : WATCHED.values()) {
                 if (!watch.vehicle.isPhysicsActive() || !motion.read(watch.vehicle.vehicleId)) {
                     watch.impact.forget();
@@ -75,8 +77,9 @@ public final class Road {
 
     /** After the game has read back where its vehicles are. */
     public static void frameEnds() {
-        if (stopped || driven.isEmpty() || steps == 0) return;
+        if (stopped || steps == 0) return;
         try {
+            Raising.finish();
             for (Rig rig : driven) if (rig.ours) rig.show();
             for (Watch watch : WATCHED.values()) {
                 if (!watch.frame(WATCHED.values(), steps * STEP)) continue;
@@ -113,6 +116,16 @@ public final class Road {
         return !stopped && crashes && !GameServer.server && WATCHED.containsKey(vehicle) && Lua.listens();
     }
 
+    /** @return whether the car is on its way back to its wheels */
+    static boolean raise(BaseVehicle vehicle, IsoPlayer by) {
+        try {
+            return !stopped && Raising.begin(vehicle, by);
+        } catch (Throwable problem) {
+            stop("putting a car back on its wheels", problem);
+            return false;
+        }
+    }
+
     static Rig rig(BaseVehicle vehicle) {
         return RIGS.get(vehicle);
     }
@@ -147,7 +160,7 @@ public final class Road {
 
     private static void watch() {
         for (BaseVehicle vehicle : IsoWorld.instance.currentCell.getVehicles()) {
-            if (vehicle.getController() == null || vehicle.getScript() == null || !ours(vehicle) || !isNear(vehicle)) continue;
+            if (vehicle.getController() == null || vehicle.getScript() == null || !ours(vehicle) || !isNear(vehicle) || Raising.has(vehicle)) continue;
             Watch watch = WATCHED.get(vehicle);
             if (watch == null) {
                 WATCHED.put(vehicle, watch = new Watch(vehicle));
@@ -160,7 +173,7 @@ public final class Road {
     }
 
     /** Another player's machine reports what happens to the vehicle that player drives. */
-    private static boolean ours(BaseVehicle vehicle) {
+    static boolean ours(BaseVehicle vehicle) {
         return !GameClient.client || !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.Remote)
             && !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.RemoteCollide);
     }
@@ -186,6 +199,7 @@ public final class Road {
         RIGS.clear();
         WATCHED.clear();
         driven.clear();
+        Raising.forget();
     }
 
     static void say(String line) {

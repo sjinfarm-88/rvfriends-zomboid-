@@ -3,6 +3,8 @@ package rvfriends.roadphysics;
 import se.krka.kahlua.integration.annotations.LuaMethod;
 import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
+import zombie.characters.IsoPlayer;
+import zombie.iso.IsoWorld;
 import zombie.vehicles.BaseVehicle;
 
 /** Both directions between this code and the mod's Lua files, whose global table is RVFRoadPhysics. */
@@ -98,6 +100,27 @@ public final class Lua {
         }
         t.rawset("wheels", wheels);
         return t;
+    }
+
+    /** Starts to roll a car that lies on its side or roof back onto its wheels. */
+    @LuaMethod(name = "RVFRoadPhysics_raise", global = true)
+    public static boolean raise(BaseVehicle vehicle, IsoPlayer by) {
+        return vehicle != null && by != null && Road.raise(vehicle, by);
+    }
+
+    @LuaMethod(name = "RVFRoadPhysics_spots", global = true)
+    public static KahluaTable spots(BaseVehicle vehicle) {
+        return Lying.spots(vehicle);
+    }
+
+    @LuaMethod(name = "RVFRoadPhysics_near", global = true)
+    public static KahluaTable near(BaseVehicle vehicle, double squares) {
+        KahluaTable list = LuaManager.platform.newTable();
+        for (BaseVehicle other : IsoWorld.instance.currentCell.getVehicles()) {
+            if (other == vehicle || Math.hypot(other.getX() - vehicle.getX(), other.getY() - vehicle.getY()) > squares) continue;
+            list.rawset(list.len() + 1, other);
+        }
+        return list;
     }
 
     private Lua() {}

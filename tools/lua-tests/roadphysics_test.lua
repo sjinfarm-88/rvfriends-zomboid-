@@ -170,4 +170,140 @@ G.same(chosen, 0, "changing the driving help takes effect at once")
 R.crashed(newCar(7, "Base.PickUpTruck"), { id = 3 })
 G.check(commands[1][2] == "RVFRoadPhysics" and commands[1][3] == "crash" and commands[1][4].vehicle == 7, "a crash is sent to the server with the car's number")
 
+-- Putting a rolled car back on its wheels
+CharacterStat, Perks = { ENDURANCE = "endurance" }, { Strength = "strength", Mechanics = "mechanics" }
+local people = {}
+IsoPlayer = { getPlayers = function() return { size = function() return #people end, get = function(_, i) return people[i + 1] end } end }
+
+local function person(x, strength, bag)
+    local p = newPlayer(x)
+    p.breath, p.x, p.strain = 1, x, 0
+    function p:getX() return self.x end
+    function p:getZ() return 0 end
+    function p:isDead() return false end
+    function p:getPerkLevel(perk) return perk == "strength" and strength or 0 end
+    function p:getStats() return { get = function() return p.breath end, remove = function(_, _, cost) p.breath = p.breath - cost end } end
+    function p:getInventory() return {
+        containsTypeRecurse = function(_, name) return (bag or {})[name] ~= nil end,
+        getCountTypeRecurse = function(_, name) return (bag or {})[name] or 0 end,
+    } end
+    function p:addBackMuscleStrain(amount) self.strain = self.strain + amount end
+    function p:getPlayerNum() return 0 end
+    function p:isTimedActionInstant() return false end
+    return p
+end
+
+local function carThatIs(up, script, mass, running)
+    local car = newCar(9, script)
+    car.up = up
+    function car:getUpVectorDot() return self.up end
+    function car:getCurrentAbsoluteSpeedKmHour() return self.speed or 0 end
+    function car:getMass() return mass end
+    function car:getZ() return 0 end
+    function car:isEngineRunning() return running end
+    function car:isRemovedFromWorld() return false end
+    function car:getScript() return { getExtents = function() return { z = function() return 5 end } end } end
+    return car
+end
+
+ISBaseTimedAction = { derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end, perform = function() end,
+    new = function(self, character) return setmetatable({ character = character }, { __index = self }) end }
+dofile(MOD .. "shared/RVFRoadPhysics/Upright.lua")
+dofile(MOD .. "shared/TimedActions/RVFRightVehicle.lua")
+local Upright = R.Upright
+
+local lying = carThatIs(0, "Base.CarNormal", 900)
+G.check(Upright.isLying(lying), "a car on its side is lying")
+G.check(not Upright.isLying(carThatIs(1, "Base.CarNormal", 900)), "one on its wheels isn't")
+lying.speed = 20
+G.check(not Upright.isLying(lying), "and one that still slides has to stop first")
+lying.speed = 0
+local kg = Upright.weight(lying)
+G.same(kg, R.kinds.sedan.kg, "it weighs what the real car does, not the game's 900")
+
+local me = person(101, 5)
+people = { me }
+local ready, needs = Upright.check("push", me, lying, {})
+G.check(not ready and needs[1].text:find("you alone manage 120", 1, true), "one person can't push it over and is told why")
+people = { me, person(102, 5), person(99, 5) }
+G.check(Upright.check("push", me, lying, {}), "three people can")
+people[3].x = 120
+G.check(not Upright.check("push", me, lying, {}), "but only when they stand at the car")
+me.breath = 0.1
+people[3].x = 99
+G.same(Upright.missing(select(2, Upright.check("push", me, lying, {}))), "Enough breath left", "and have the breath for it")
+
+local mechanic = person(101, 0, { Jack = 1, Plank = 1 })
+G.same(Upright.missing(select(2, Upright.check("jack", mechanic, lying, {}))), "Planks to block it up: 1 of 2", "a jack alone would sink in")
+mechanic = person(101, 0, { Jack = 1, Plank = 5 })
+G.check(Upright.check("jack", mechanic, lying, {}), "a jack and two planks do it for one person")
+G.check(not Upright.check("jack", mechanic, carThatIs(-1, "Base.SomeTruck", 5000), {}), "but not under a heavy truck")
+G.check(Upright.duration("jack", mechanic) > Upright.duration("jack", person(101, 8)) and Upright.duration("jack", me) > 5 * Upright.duration("push", me),
+    "the jack takes far longer than pushing, and less for the strong")
+
+local roped = person(101, 0, { Rope = 1 })
+G.check(not Upright.check("rope", roped, lying, { carThatIs(1, "Base.SmallCar", 800, false) }), "a rope needs a car whose engine runs")
+G.check(not Upright.check("rope", roped, lying, { carThatIs(1, "Base.SomeMoped", 200, true) }), "and one that is heavy enough")
+G.check(Upright.check("rope", roped, lying, { carThatIs(1, "Base.PickUpTruck", 900, true) }), "a running pickup pulls it over")
+
+local raised, sounds, told = nil, 0, nil
+function RVFRoadPhysics_raise(vehicle, by) raised = { vehicle, by } return true end
+function RVFRoadPhysics_near() return {} end
+function RVFRoadPhysics_spots() return { 1, 2, 0 } end
+function addSound() sounds = sounds + 1 end
+HaloTextHelper = { addText = function(_, text) told = text end }
+people = { mechanic }
+local action = RVFRightVehicle:new(mechanic, lying, "jack")
+G.check(action:isValid() and action.maxTime == 2500, "the work can start")
+action:perform()
+action:complete()
+G.check(raised[1] == lying and raised[2] == mechanic and mechanic.breath == 0.75 and mechanic.strain == 2 and sounds == 1,
+    "at the end the car is rolled over, which costs breath and a stiff back and can be heard")
+raised = nil
+RVFRightVehicle:new(me, lying, "push"):perform()
+G.check(raised == nil and told:find("Needs: ", 1, true), "when the helpers have walked off nothing moves, and the player reads why")
+lying.up = 1
+G.check(not action:isValid(), "a car that is back on its wheels ends the work")
+lying.up = -1
+
+-- The menus
+local queue, menu, shown = {}, nil, false
+ISTimedActionQueue = { clear = function() queue = {} end, add = function(what) queue[#queue + 1] = what end }
+ISPathFindAction = { pathToNearest = function(_, _, spots) return spots end }
+function getTexture(name) return name end
+function getSpecificPlayer() return mechanic end
+function getPlayerRadialMenu() return menu end
+menu = { slices = {}, addSlice = function(self, text, picture, action, ...) self.slices[#self.slices + 1] = { text = text, picture = picture, action = action, args = { ... } } end }
+ISVehicleMenu = {
+    showRadialMenuOutside = function() if not shown then menu.slices = {} menu:addSlice("Mechanics") end end,
+    FillMenuOutsideVehicle = function() end,
+    getVehicleToInteractWith = function() return lying end,
+}
+ISToolTip = { new = function() return { initialise = function() end, setVisible = function() end, setName = function(self, name) self.name = name end } end }
+local function contextMenu() return { options = {}, addOption = function(self, name, target, action, ...)
+    self.options[#self.options + 1] = { name = name, action = action, args = { target, ... } }
+    return self.options[#self.options]
+end, addSubMenu = function(self, option, sub) option.sub = sub end } end
+ISContextMenu = { getNew = contextMenu }
+dofile(MOD .. "client/RVFRoadPhysics/UprightMenu.lua")
+
+ISVehicleMenu.showRadialMenuOutside(mechanic)
+G.same(#menu.slices, 4, "the vehicle wheel offers three ways besides what the game has")
+G.check(menu.slices[2].text:find("Push it over\nNeeds: ", 1, true) and menu.slices[2].action == nil, "what can't be done says what it needs")
+local jack = menu.slices[3]
+jack.action(jack.args[1], jack.args[2], jack.args[3])
+G.check(#queue == 2 and queue[1][1] == 1 and queue[2].way == "jack" and queue[2].vehicle == lying, "choosing the jack walks to the car's roof side and starts the work")
+shown = true
+ISVehicleMenu.showRadialMenuOutside(mechanic)
+G.same(#menu.slices, 4, "closing the wheel adds nothing")
+shown = false
+lying.up = 1
+ISVehicleMenu.showRadialMenuOutside(mechanic)
+G.same(#menu.slices, 1, "a car on its wheels gets no such entries")
+lying.up = -1
+local context = contextMenu()
+ISVehicleMenu.FillMenuOutsideVehicle(0, context, lying, false)
+local ways = context.options[1].sub.options
+G.check(#ways == 3 and ways[1].notAvailable and not ways[2].notAvailable and ways[2].toolTip.description:find("Car jack", 1, true), "the right-click menu has the same three with their needs")
+
 G.finish()

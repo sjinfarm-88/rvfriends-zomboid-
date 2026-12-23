@@ -21,6 +21,10 @@ final class Noise {
         driver.triggerMusicIntensityEvent("VehicleCrash");
     }
 
+    static void landing(BaseVehicle vehicle) {
+        if (vehicle.getSquare() != null) SoundManager.instance.PlayWorldSound(sound(0f), vehicle.getSquare(), 1f, 20f, 1f, true);
+    }
+
     private static String sound(float speedLost) {
         if (speedLost < LOUD) return "VehicleCrash1";
         return speedLost < LOUDEST ? "VehicleCrash2" : "VehicleCrash";

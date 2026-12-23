@@ -18,10 +18,16 @@
 | `Drive`, `Tire`, `Ground`, `Weather` | grip, load on each wheel, leaning, water, snow, ice |
 | `Power` | engine curve, gears, clutch or torque converter |
 | `Watch`, `Impact`, `Blow`, `Crash`, `Obstacle` | noticing a hit from the car's own motion, where it landed and what was hit |
+| `Raising`, `Heave`, `Lying` | rolling a car back on its wheels, and where people stand for it |
+| `Upright.lua`, `RVFRightVehicle.lua`, `UprightMenu.lua` | what the three ways need and cost, the work itself, the menus |
 | `Cars.lua`, `Figures.lua` | the real figures and how a vehicle gets them |
 | `Damage.lua`, `Crashes.lua` | what a hit breaks, decided on the server |
 
 `Drive`, `Tire`, `Hands`, `Power` and `Impact` use no class of the game, so they can be tried outside it.
+
+## On a server
+
+The driver's machine moves the car, as in the game. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.
 
 ## Where the numbers come from
 
@@ -32,8 +38,9 @@
 - The base game's cars: makers' weights, engine ratings, gears and axles of the real models, and one magazine or police test per kind to check against. Weight balance, height of the weight, drag and the torque between the makers' ratings are our estimates.
 - Our own vehicles: NHTSA's inertia measurements and Transport Canada's specifications, as their own files say.
 - Crash depth: nothing below about 5 mph, about half a metre at 30 mph into a wall.
+- Righting a car: by our reckoning, lifting the roof edge of a sedan on its side takes about a third of its weight. Rocking it helps, so the game asks for a fifth. Fire crews roll cars over with winches (Fire Engineering).
 
 ## Checks
 
-- `tools/lua-tests/roadphysics_test.lua`: figures, damage, messages, options.
-- The physics was tried on the game's own library outside the game: 18 vehicles against road tests, steering by key on dry road, rain and snow, and crashes into walls, a tree and parked cars.
+- `tools/lua-tests/roadphysics_test.lua`: figures, damage, messages, options, righting a car.
+- The physics was tried on the game's own library outside the game: 18 vehicles against road tests, steering by key on dry road, rain and snow, and crashes into walls, a tree and parked cars. Four cars were rolled back from their roofs in 2 to 3 seconds, 2 to 3 m away from the people.
