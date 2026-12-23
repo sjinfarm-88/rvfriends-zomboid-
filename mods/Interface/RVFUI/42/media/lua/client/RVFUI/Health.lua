@@ -254,16 +254,20 @@ function Health.needs(bp, kits, doctor)
     local function lacking(icon, label, missing)
         out[#out + 1] = { icon = icon, label = label, have = false, missing = missing }
     end
-    if Wounds.stitchesOut(bp, doctor or 0) then
+    local covered = yes(function() return bp:bandaged() end)
+    local closed = Wounds.stitchesOut(bp, doctor or 0)
+    if closed and not covered then
         ready("SutureNeedle", "Take out the stitches", {}, unstitches).what = "the wound has closed"
     end
     local onlyDirty = count(kits, "bandage") == 0 and count(kits, "dirty") > 0
-    if yes(function() return bp:bandaged() end) then
+    if covered then
         local inside = {}
         if yes(function() return bp:haveGlass() end) then inside[#inside + 1] = "glass" end
         if yes(function() return bp:haveBullet() end) then inside[#inside + 1] = "a bullet" end
         if #inside > 0 then
             ready("Bandage", "Take the bandage off first", {}, takesOff).what = table.concat(inside, " and ") .. " inside"
+        elseif closed or Wounds.healed(bp) then
+            ready("Bandage", "Take the bandage off", {}, takesOff).what = closed and "the stitches can come out" or "it has healed under it"
         elseif yes(function() return bp:isBandageDirty() end) or (num(function() return bp:getBandageLife() end) or 1) <= 0 then
             if count(kits, "bandage") > 0 then ready("BandageDirty", "Change the dirty bandage", { kits.bandage[1] }, takesOff)
             elseif onlyDirty then lacking("BandageDirty", "Change the dirty bandage", "only dirty ones carried, wash or sterilize one first")
@@ -722,6 +726,10 @@ function Panel:drawCard(card, x, y, w)
         ty = ty + self.fontH + 2
     end
     return h
+end
+
+function Panel:prerender()
+    if self:board() then UI.HealthBoard.back(self) end
 end
 
 function Panel:render()

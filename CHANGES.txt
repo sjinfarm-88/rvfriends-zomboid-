@@ -3,7 +3,7 @@
   - Health, Wounds: a real body with a number on each wound, a card for each, and the steps to treat the chosen one in order. Start one step, or let your character do them one after another. Things can be dragged onto the body, and a broken bone shows the bone. "Plain layout" at the top right brings the old page back
   - On the screen: your body with its wounds and your health at the bottom left, and a ring for each need that is a problem, with an arrow for better or worse. Point at one for its name. It takes the place of the outline body, the status rings and the moodles. Click it for the Wounds page, drag it where you like, right-click for its settings. "Show it" there switches it off and brings the others back
   - A wound that has been disinfected no longer asks for it again while the infection goes down, and a broken bone without an open wound only asks for a splint
-  - A stitched wound stays on the list until it is bandaged, which makes it heal more than twice as fast. With First Aid 7 you are told when the stitches can come out
+  - A stitched wound asks for a bandage, which makes it heal more than twice as fast. Bandaged wounds stay on the page while they heal, and it says when the bandage can come off. With First Aid 7 you are told when the stitches can come out
   - Stitching now shows as a later step while there is glass in a deep wound, and wounds say how long they still need to heal once that has been measured
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
