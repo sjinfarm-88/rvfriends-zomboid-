@@ -27,7 +27,7 @@ Who your character is: heritage, implants, armour and the character creator.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Body](mods/Body/RVFBody) | 1.10.0 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
+| [RVF Body](mods/Body/RVFBody) | 1.10.1 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.1 | Heritage and starting implants on the character creation screen |
 
 ### [Careers and missions](mods/Careers)
@@ -37,7 +37,7 @@ Ways to start and things to do.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
-| [RVF PDA](mods/Careers/RVFPDA) | 1.0.2 | Road missions, career dispatches and trader stock for the Survivor PDA |
+| [RVF PDA](mods/Careers/RVFPDA) | 1.0.3 | Road missions, career dispatches and trader stock for the Survivor PDA |
 
 ### [Interface](mods/Interface)
 

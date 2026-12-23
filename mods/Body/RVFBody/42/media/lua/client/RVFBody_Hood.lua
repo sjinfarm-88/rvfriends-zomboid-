@@ -20,7 +20,7 @@ local function lowerHoods(playerObj, locations)
         if isIn(w:getLocation(), locations) then
             local item = w:getItem()
             local options = item:getClothingItemExtraOption()
-            for i = 0, options:size() - 1 do
+            for i = 0, (options and options:size() or 0) - 1 do
                 if options:get(i) == "DownHoodie" then
                     switch(item, moduleDotType(item:getModule(), item:getClothingItemExtra():get(i)), playerObj)
                 end

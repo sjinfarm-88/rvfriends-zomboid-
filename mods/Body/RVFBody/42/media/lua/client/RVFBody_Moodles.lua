@@ -1,6 +1,5 @@
 require "RVFBody/Content"
 pcall(require, "MF_ISMoodle")
-if not (MF and MF.createMoodle and MF.getMoodle) then return end
 
 local B = RVFBody
 local M = {}
@@ -8,8 +7,6 @@ B.Moodles = M
 
 M.NAMES = { "RVFBloodLoss", "RVFConcussion", "RVFRejection", "RVFLowPower", "RVFOverload" }
 local LEVEL_VALUE = { [0] = 0.5, 0.4, 0.3, 0.2, 0.1 }
-
-for _, name in ipairs(M.NAMES) do MF.createMoodle(name) end
 
 local function bloodLevel(rec)
     local pct = B.bloodPct(rec)
@@ -45,7 +42,7 @@ local function powerLevel(rec)
 end
 
 local function overloadLevel(player, rec)
-    if not next(rec.slots) then return 0 end
+    if table.isempty(rec.slots) then return 0 end
     local over = B.load(rec, B.tocLimbs(player)) - B.capacity(player)
     if over <= 0 then return 0 elseif over <= 3 then return 1 elseif over <= 7 then return 2 end
     return 3
@@ -60,6 +57,10 @@ function M.levels(player, rec)
         RVFOverload = overloadLevel(player, rec),
     }
 end
+
+if not (MF and MF.createMoodle and MF.getMoodle) then return end
+
+for _, name in ipairs(M.NAMES) do MF.createMoodle(name) end
 
 local function update()
     local player = getPlayer()
