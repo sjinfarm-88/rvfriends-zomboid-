@@ -254,6 +254,7 @@ public final class Garments {
             Shoulders.rest(body, g, ok, share, stand);
             neighbours.keepShape(p, g);
         }
+        StandOff.restore(body, p, g, ok, profile, share, neighbours);
         if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {
             r.weights = weights;

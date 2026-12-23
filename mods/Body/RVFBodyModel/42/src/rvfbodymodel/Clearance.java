@@ -13,6 +13,7 @@ final class Clearance {
     static final float STEP = 0.006f;
     static final float MOST = 0.02f;
     static final float DEEP = 0.012f;
+    static final float CLEAR = 0.0015f;
     static final float SUNK_FROM = 0.0005f;
     static final float SUNK_TO = 0.0027f;
     static final int PASSES = 8;
@@ -37,6 +38,10 @@ final class Clearance {
     private final Side now = new Side();
     private final float[] shows;
     private final float[] showsStanding;
+    private final float[] facing;
+    private final float[] facingStanding;
+    private final float[] high;
+    private final float[] highStanding;
     private Spread spread;
     private Neighbours neighbours;
 
@@ -54,6 +59,10 @@ final class Clearance {
         onGame = new float[n * 3];
         shows = new float[n];
         showsStanding = new float[n];
+        facing = new float[n * 3];
+        facingStanding = new float[n * 3];
+        high = new float[n];
+        highStanding = new float[n];
         for (int v = 0; v < n; v++) Affine.apply(stand, v * 12, p[v * 3], p[v * 3 + 1], p[v * 3 + 2], onGame, v * 3);
         back = new double[n * 12];
         double[] inv = new double[12];
@@ -113,13 +122,18 @@ final class Clearance {
             if (!used[v]) continue;
             shows[v] = (float) shows(false, v, v, v, 1f, 0f, 0f);
             showsStanding[v] = (float) shows(true, v, v, v, 1f, 0f, 0f);
+            over(body.sampleGrid, body.gameSkin, p, v, facing);
+            over(body.gameStandingGrid(), body.gameStanding(), onGame, v, facingStanding);
         }
         for (int pass = 0; pass < PASSES; pass++) {
             Arrays.fill(best, 0f);
             for (int v = 0; v < n; v++) if (moved[v]) Affine.apply(stand, v * 12, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], hung, v * 3);
             for (int v = 0; v < n; v++) {
                 if ((v & 255) == 0 && WorkClock.now() > deadline) return false;
-                if (used[v] && moved[v]) spot(v, v, v, 1f, 0f, 0f);
+                if (!used[v] || !moved[v]) continue;
+                high[v] = over(body.cloudGrid, body.cloud, g, v, null);
+                highStanding[v] = over(body.standingGrid(), body.standing(), hung, v, null);
+                spot(v, v, v, 1f, 0f, 0f);
             }
             for (int e = 0; e < edges.length; e++) {
                 if ((e & 255) == 0 && WorkClock.now() > deadline) return false;
@@ -157,6 +171,16 @@ final class Clearance {
         return true;
     }
 
+    /** How high a point stands over the skin below it, and which way that skin faces. */
+    private float over(PointGrid grid, float[] skin, float[] of, int v, float[] faces) {
+        float x = of[v * 3], y = of[v * 3 + 1], z = of[v * 3 + 2];
+        int found = grid.nearest(x, y, z, K, FAR_QUERY, idx, dist);
+        if (found == 0) return FAR_QUERY;
+        now.of(skin, 6, idx, found, x, y, z);
+        if (faces != null) for (int k = 0; k < 3; k++) faces[v * 3 + k] = (float) now.n[k];
+        return (float) now.d;
+    }
+
     private void spot(int a, int b, int c, float wa, float wb, float wc) {
         int found = body.cloudGrid.nearest(at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2), K, REACH, QUERY, idx, dist);
         if (found == 0 || dist[0] >= REACH) return;
@@ -184,16 +208,23 @@ final class Clearance {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
-    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. */
+    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. Neither does a long face
+     *  that cuts through a round shoulder between corners that are clear of it: they would end up over the next layer. */
     private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
-        amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));
         if (amount <= 0) return;
+        amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));
+        float[] over = standing ? highStanding : high;
+        if (a != b) amount *= Math.max(0, Math.min(1, 2 - Math.min(over[a], Math.min(over[b], over[c])) / CLEAR));
         claim(first[a], (float) amount, way, standing);
         if (b != a) claim(first[b], (float) amount, way, standing);
         if (c != b) claim(first[c], (float) amount, way, standing);
     }
 
+    /** A rim inside the arm stays there, instead of coming out through the armpit when that is nearer than its own side. */
     private void claim(int v, float amount, double[] way, boolean standing) {
+        float[] side = standing ? facingStanding : facing;
+        double same = way[0] * side[v * 3] + way[1] * side[v * 3 + 1] + way[2] * side[v * 3 + 2];
+        amount *= (float) Math.max(0, Math.min(1, 1 + 2 * same));
         if (amount <= best[v]) return;
         best[v] = amount;
         for (int k = 0; k < 3; k++) {

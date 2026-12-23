@@ -4,11 +4,11 @@
   - She has a separate, finely modelled head; her neck joins the body without a visible seam, and the head stays away under closed helmets. There are five women's heads to choose from, two elven and three human, each in all five skin tones. Elven ears lie back under hats, hoods and balaclavas
   - A drawn or photo face you picked in the creator stays: you then keep the body's own head, unless you pick one of the new heads yourself
   - Blood, dirt, stubble and make-up on these bodies and heads have sharp edges instead of the game's coarse ones
-  - Skin stays calm from a distance instead of glittering
+  - Skin stays calm from a distance instead of glittering, in Viewpoint too
   - A dead player keeps this body, height and face, blood and make-up included, also when you come back later to fetch your things. Whoever turns into a zombie or is down to the bones gets the game's body
   - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
   - The bodies stand like real people: level shoulders, a real neck and an upright head, checked against a body survey of 6,068 adults and published posture studies
-  - Armour keeps the shape it was made in: plates, rims and straps move with the body around them and no longer crumple or tear at the arms, neck and back, standing or moving. Pieces worn over each other stay in order, and gloves that cover the whole hand keep their own fingers. Clothes and helmets load many times faster. Hair, hats, masks and glasses are fitted to the new heads
+  - Armour keeps the shape it was made in: plates, rims and straps move with the body around them and no longer crumple or tear at the arms, neck and back, standing or moving. Pieces worn over each other stay in order, and gloves that cover the whole hand keep their own fingers. Skin pokes through clothes less often. Clothes and helmets load many times faster. Hair, hats, masks and glasses are fitted to the new heads
   - A busy or slow PC no longer leaves a piece of clothing unfitted when a whole outfit loads at once
   - A player gets one by picking a body in RVF Body. The world setting "New body for everyone" gives everyone else the Average man or woman; it starts off. Picking "Game body" always keeps the game's
   - Clothes, armour, hair, beards, hats, glasses and jewellery are fitted to each body while the game loads them, without holding up the game and without opening their seams; a world setting turns this off

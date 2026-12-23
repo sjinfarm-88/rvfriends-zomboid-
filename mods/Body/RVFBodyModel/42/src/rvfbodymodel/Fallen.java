@@ -72,7 +72,7 @@ public final class Fallen {
     }
 
     public static void stretch(AnimatedModel model, BaseVisual looks) {
-        Heights.lay(model, looks instanceof HumanVisual visual ? heights.get(visual) : null);
+        Heights.lay(model, looks instanceof HumanVisual visual && Bodies.bodyOf(visual.getModel()) != null ? heights.get(visual) : null);
     }
 
     /** The game keeps one picture for all dead that look alike to it, and it knows nothing of our bodies and heads. */
