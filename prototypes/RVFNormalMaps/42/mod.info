@@ -1,8 +1,8 @@
 name=RVF Normal Maps
 id=RVFNormalMaps
-description=Lets 3D models in Project Viewpoint use normal maps, so baked rivets, engraving and folds react to light. A model's map is a file named like its colour texture with _n added (Foo.png and Foo_n.png). A ZombieBuddy add-on: no Viewpoint file is changed. Switch: Viewpoint's window, World, Normal maps.
+description=Lets 3D models in Project Viewpoint use normal maps, so baked rivets, engraving and folds react to light. A model's map is a file named like its colour texture with _n added (Foo.png and Foo_n.png). A ZombieBuddy add-on: no Viewpoint file is changed. It also gives the pictures of models smaller copies, so that fine detail doesn't glitter from a distance. Switches: Viewpoint's window, World, Normal maps.
 author=RVFriends (built by Claude)
-modversion=0.3.0
+modversion=0.4.0
 versionMin=42.23
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=\Viewpoint
