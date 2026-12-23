@@ -25,8 +25,15 @@ function Device:new(x, y, w, h, player)
     return o
 end
 
+function Device:logPage()
+    if self.loggedPage == self.page then return end
+    H.log("PDA " .. (self.loggedPage and "page: " or "opened: ") .. self.page)
+    self.loggedPage = self.page
+end
+
 function Device:showPage(id)
     self.page = id
+    self:logPage()
     self:placeSearch()
 end
 
@@ -141,7 +148,14 @@ end
 function Device:onShow(args)
     self:addSearch()
     if args and args.page then self.page = args.page end
+    self:logPage()
     self:placeSearch()
+end
+
+function Device:onHide()
+    if not self.loggedPage then return end
+    H.log("PDA closed: " .. self.loggedPage)
+    self.loggedPage = nil
 end
 
 UI.registerTab({
@@ -152,4 +166,5 @@ UI.registerTab({
     create = function(player, x, y, w, h) return Device:new(x, y, w, h, player) end,
     layout = function(panel) panel:placeSearch() end,
     onShow = function(panel, args) panel:onShow(args) end,
+    onHide = function(panel) panel:onHide() end,
 })

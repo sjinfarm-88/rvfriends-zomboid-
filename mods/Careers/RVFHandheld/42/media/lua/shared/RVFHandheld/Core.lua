@@ -94,5 +94,20 @@ function H.day()
     return math.floor(getGameTime():getWorldAgeHours() / 24)
 end
 
+function H.log(text)
+    print("[RVFHandheld] " .. text)
+end
+
+local SETTINGS = { "BonusStrength", "XPSpeed", "KeepOnDeath", "GiveDevice", "ImportOtherPDA", "RunBesideOtherPDA" }
+
+local function logSettings()
+    local parts = {}
+    for _, name in ipairs(SETTINGS) do parts[#parts + 1] = name .. "=" .. tostring(H.sandbox(name)) end
+    H.log("settings: " .. table.concat(parts, ", ") .. ", resting=" .. tostring(H.isResting()))
+end
+
+Events.OnGameStart.Add(logSettings)
+Events.OnServerStarted.Add(logSettings)
+
 local info = getModInfoByID("RVFHandheld")
-print("[RVFHandheld] " .. tostring(info and info:getModVersion()) .. " ready")
+H.log(tostring(info and info:getModVersion()) .. " ready")

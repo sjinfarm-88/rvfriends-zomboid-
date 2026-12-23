@@ -300,5 +300,19 @@ local item = { classes = { InventoryItem = true }, getFullType = function() retu
 local options = {}
 G.fire("OnFillInventoryObjectContextMenu", 0, { addOption = function(_, text) options[#options + 1] = text end }, { { items = { item } } })
 G.same(options[1], "Open RVF PDA", "a right click on the device opens it")
+
+local written, print_ = {}, print
+function print(text) written[#written + 1] = text end
+tab.onHide(device)
+tab.onHide(device)
+tab.onShow(device, { page = "home" })
+device:showPage("perks")
+device:showPage("perks")
+G.fire("OnGameStart")
+print = print_
+G.check(written[1]:find("PDA closed: ", 1, true) ~= nil, "the log says when the PDA closes")
+G.same(written[2], "[RVFHandheld] PDA opened: home", "and when it opens, with its page, after one line for one close")
+G.same(written[3], "[RVFHandheld] PDA page: perks", "and a change of page once")
+G.check(written[4]:find("settings: BonusStrength=", 1, true) ~= nil and #written == 4, "and the settings at the start")
 G.same(#missing, 0, "every text is there " .. table.concat(missing, " "))
 G.finish()
