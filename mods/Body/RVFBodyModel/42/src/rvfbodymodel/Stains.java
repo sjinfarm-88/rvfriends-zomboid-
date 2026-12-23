@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.lwjgl.opengl.GL11;
@@ -19,6 +20,7 @@ import zombie.core.ImmutableColor;
 import zombie.core.skinnedmodel.ModelManager;
 import zombie.core.skinnedmodel.model.ModelInstance;
 import zombie.core.skinnedmodel.model.ModelInstanceTextureCreator;
+import zombie.core.skinnedmodel.model.ModelMesh;
 import zombie.core.textures.Texture;
 
 /** Blood and dirt on our own skins, everything the game paints on a face on our separate heads, and smaller copies of both. Render thread only. */
@@ -30,6 +32,10 @@ public final class Stains {
     private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_[1-5]\\.png");
     private static final Map<String, File> meshes = new HashMap<>();
     private static final Map<String, Reach> reaching = new HashMap<>();
+    private static final Map<String, Boolean> skirts = new HashMap<>();
+    private static final Map<ModelInstanceTextureCreator, Long> waiting = new WeakHashMap<>();
+    private static final long PATIENCE = 3_000_000_000L;
+    private static final long FORGOTTEN = 10_000_000_000L;
     private static final float[] noBlood = new float[0];
     private static boolean broken;
     private static Fields fields;
@@ -106,20 +112,87 @@ public final class Stains {
         }
     }
 
-    /** A garment that is painted on the skin. skin: texture id of the clean skin. */
-    record Garment(String path, int skin) {
+    /** A garment that is painted on the skin. skin: texture id of the clean skin; underCoat: what the coats over a skirt hide of its panels, or null. */
+    record Garment(String path, int skin, byte[] underCoat) {
     }
 
     /** What the game is about to paint on our own skin, null for an item with its own mesh or on a skin that isn't ours. */
     static Garment onOurSkin(ModelInstanceTextureCreator creator, Object item) throws ReflectiveOperationException {
         Fields f = fields(creator);
         String skin = (String) f.skin.get(f.character.get(creator));
-        return f.instance.get(item) != null || meshFor(skin) == null ? null : new Garment((String) f.picture.get(item), id(skin));
+        if (f.instance.get(item) != null || meshFor(skin) == null) return null;
+        String picture = (String) f.picture.get(item);
+        return new Garment(picture, id(skin), isSkirt(picture, skin) ? underCoat(f, (List<?>) f.items.get(creator), item) : null);
+    }
+
+    private static boolean isSkirt(String picture, String skin) {
+        Boolean known = skirts.get(picture);
+        if (known != null) return known;
+        Matcher ours = OURS.matcher(skin);
+        SkirtPanels panels = ours.matches() ? SkirtPanels.of(ours.group(1)) : null;
+        int texture = id(picture);
+        if (panels == null || texture == 0) return false;
+        boolean skirt = panels.carry(StainPainter.Pixels.of(texture));
+        skirts.put(picture, skirt);
+        return skirt;
+    }
+
+    /** The game lists the outermost piece first. */
+    private static byte[] underCoat(Fields f, List<?> items, Object skirt) throws ReflectiveOperationException {
+        byte[] all = null;
+        for (int i = 0; i < items.size() && items.get(i) != skirt; i++) {
+            ModelMesh mesh = meshOf(f, items.get(i));
+            byte[] map = mesh == null ? null : SkirtPanels.coveredBy(mesh.getPath().getPath());
+            if (map == null) continue;
+            if (all == null) all = map.clone();
+            else for (int k = 0; k < map.length; k++) if ((map[k] & 0xFF) > (all[k] & 0xFF)) all[k] = map[k];
+        }
+        return all;
+    }
+
+    private static ModelMesh meshOf(Fields f, Object item) throws ReflectiveOperationException {
+        ModelInstance instance = (ModelInstance) f.instance.get(item);
+        ModelMesh mesh = instance == null || instance.model == null ? null : instance.model.mesh;
+        return mesh == null || mesh.getPath() == null ? null : mesh;
+    }
+
+    /** True while a coat over a skirt is still loading, since only then it is known what it hides. The game goes on showing the clothes from before. */
+    public static boolean waitsForCoat(ModelInstanceTextureCreator creator) {
+        if (broken || creator.isRendered()) return false;
+        try {
+            if (!coatLoading(fields(creator), creator)) return false;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            giveUp(e);
+            return false;
+        }
+        long now = System.nanoTime(), since = waiting.computeIfAbsent(creator, c -> now);
+        if (now - since > FORGOTTEN) waiting.put(creator, since = now);
+        return now - since < PATIENCE;
+    }
+
+    private static boolean isLoading(ModelMesh mesh) {
+        String path = mesh.getPath().getPath();
+        return Garments.fits(path) && !SkirtPanels.knows(path) && !mesh.isReady() && !mesh.isFailure();
+    }
+
+    private static boolean coatLoading(Fields f, ModelInstanceTextureCreator creator) throws ReflectiveOperationException {
+        String skin = (String) f.skin.get(f.character.get(creator));
+        if (meshFor(skin) == null) return false;
+        boolean loading = false;
+        List<?> items = (List<?>) f.allItems.get(creator);
+        for (int i = 0; i < items.size(); i++) {
+            Object item = items.get(i);
+            ModelMesh mesh = meshOf(f, item);
+            if (mesh != null) loading |= isLoading(mesh);
+            else if (loading && f.instance.get(item) == null && isSkirt((String) f.picture.get(item), skin)) return true;
+        }
+        return false;
     }
 
     /** The game has finished body and clothes. A head has its own layout, so what lies on the face goes over now. */
     public static void afterAll(ModelInstanceTextureCreator creator) {
         PaintedCloth.painted();
+        if (creator.isRendered()) waiting.remove(creator);
         if (broken || !creator.isRendered()) return;
         try {
             Fields f = fields(creator);

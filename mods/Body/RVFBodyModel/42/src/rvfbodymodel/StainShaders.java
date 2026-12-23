@@ -159,6 +159,7 @@ final class StainShaders {
         const float SHADOW_REACH = 0.5;
         uniform sampler2D uPicture;
         uniform sampler2D uSkin;
+        uniform sampler2D uUnderCoat;
         uniform int uSize;
         out vec4 fColor;
 
@@ -192,11 +193,13 @@ final class StainShaders {
             float soft = smoothstep(0.10, 0.25, sheer / wide.y);
             float cloth = mix(clamp(edge + 0.5, 0.0, 1.0), clamp(crisp.a, 0.0, 1.0), soft);
             float beside = max(-edge, 0.0) * float(size.x) / float(uSize);
-            float skin = textureLod(uSkin, gl_FragCoord.xy / float(uSize), 0.0).a;
+            vec2 place = gl_FragCoord.xy / float(uSize);
+            float skin = textureLod(uSkin, place, 0.0).a;
+            float seen = 1.0 - smoothstep(0.4, 0.6, textureLod(uUnderCoat, place, 0.0).r) * (1.0 - skin);
             float shadow = SHADOW * exp(-beside / SHADOW_REACH) * (1.0 - soft) * step(0.02, inside) * skin;
             float all = cloth + shadow * (1.0 - cloth);
             vec3 color = mix(near.rgb / max(near.a, 1e-7), crisp.rgb / max(crisp.a, 0.1), smoothstep(0.35, 0.8, crisp.a));
-            fColor = vec4(clamp(color, 0.0, 1.0) * cloth / max(all, 1e-5), all);
+            fColor = vec4(clamp(color, 0.0, 1.0) * cloth / max(all, 1e-5), all * seen);
         }
         """;
 

@@ -55,6 +55,7 @@ final class StainPainter {
     private static int stainProgram;
     private static int emptyVao;
     private static int cover;
+    private static int hidden;
     private static int coverSize;
     private static int frame;
     private static int stencil;
@@ -89,26 +90,35 @@ final class StainPainter {
     enum Reach { NOTHING, MARKS, WHOLE_FACE }
 
     static Reach reach(File file, int picture) throws IOException {
-        int bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, picture);
-        int width = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
-        int height = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-        ByteBuffer pixels = BufferUtils.createByteBuffer(width * height * 4);
-        GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
+        Pixels p = Pixels.of(picture);
         boolean whole = true;
-        for (float[] spot : FACE_SPOTS) {
-            int at = (int) (spot[1] * height) * width + (int) (spot[0] * width);
-            whole &= (pixels.get(at * 4 + 3) & 0xFF) > SOLID;
-        }
+        for (float[] spot : FACE_SPOTS) whole &= p.alpha((int) (spot[0] * p.width), (int) (spot[1] * p.height)) > SOLID;
         if (whole) return Reach.WHOLE_FACE;
         boolean[] used = used(columns(file));
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                if ((pixels.get((y * width + x) * 4 + 3) & 0xFF) > FAINT && used[y * CELLS / height * CELLS + x * CELLS / width]) return Reach.MARKS;
+        for (int y = 0; y < p.height; y++) {
+            for (int x = 0; x < p.width; x++) {
+                if (p.alpha(x, y) > FAINT && used[y * CELLS / p.height * CELLS + x * CELLS / p.width]) return Reach.MARKS;
             }
         }
         return Reach.NOTHING;
+    }
+
+    /** A picture read back from the graphics card. */
+    record Pixels(int width, int height, ByteBuffer rgba) {
+        static Pixels of(int picture) {
+            int bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, picture);
+            int width = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
+            int height = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
+            ByteBuffer rgba = BufferUtils.createByteBuffer(width * height * 4);
+            GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, rgba);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
+            return new Pixels(width, height, rgba);
+        }
+
+        int alpha(int x, int y) {
+            return rgba.get((y * width + x) * 4 + 3) & 0xFF;
+        }
     }
 
     private static boolean[] used(ByteBuffer columns) {
@@ -143,9 +153,10 @@ final class StainPainter {
         });
     }
 
-    /** Draws a garment's picture larger, with clean edges. Texture ids; size: of the target. */
-    static void cloth(int from, int skin, int target, int size) throws IOException {
+    /** Draws a garment's picture larger, with clean edges. Texture ids; size: of the target; underCoat: what a coat hides of the skirt panels, or null. */
+    static void cloth(int from, int skin, int target, int size, byte[] underCoat) throws IOException {
         leavingNoTrace(() -> {
+            if (underCoat != null) fill(underCoat);
             GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, frame);
             GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, GL30.GL_RENDERBUFFER, 0);
             GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, target, 0);
@@ -157,9 +168,19 @@ final class StainPainter {
             GL30.glBindVertexArray(emptyVao);
             bind(0, from);
             bind(1, skin);
+            bind(2, underCoat == null ? 0 : hidden);
             set(clothProgram, "uSize", size);
             GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
         });
+    }
+
+    private static void fill(byte[] underCoat) {
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        if (hidden == 0) hidden = GL11.glGenTextures();
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, hidden);
+        ByteBuffer pixels = BufferUtils.createByteBuffer(underCoat.length).put(underCoat).flip();
+        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_R8, SkirtPanels.SIZE, SkirtPanels.SIZE, 0, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, pixels);
+        for (int filter : new int[] {GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_TEXTURE_MAG_FILTER}) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, filter, GL11.GL_LINEAR);
     }
 
     private interface Work {
@@ -290,7 +311,7 @@ final class StainPainter {
     private static void prepare() {
         if (stainProgram != 0) return;
         coverProgram = program(StainShaders.WHOLE, StainShaders.COVER, "uPicture", "uMask");
-        clothProgram = program(StainShaders.WHOLE, StainShaders.CLOTH, "uPicture", "uSkin");
+        clothProgram = program(StainShaders.WHOLE, StainShaders.CLOTH, "uPicture", "uSkin", "uUnderCoat");
         frame = GL30.glGenFramebuffers();
         stencil = GL30.glGenRenderbuffers();
         cover = GL11.glGenTextures();

@@ -79,8 +79,13 @@ public final class Garments {
     }
 
     static File changeFile(String body, Change change) {
+        return beside(body, change.folder);
+    }
+
+    /** A body's file in one of the other folders of our data. */
+    static File beside(String body, String folder) {
         File conform = fileFor(canonical.getOrDefault(body.toLowerCase(Locale.ROOT), body));
-        return conform == null ? null : new File(new File(conform.getParentFile().getParentFile(), change.folder), conform.getName());
+        return conform == null ? null : new File(new File(conform.getParentFile().getParentFile(), folder), conform.getName());
     }
 
     private static boolean usable(String meshName, String body) {
@@ -168,8 +173,16 @@ public final class Garments {
         return s.isEmpty() ? null : new Tag(s, hidden, bone, change);
     }
 
+    /** True for clothes that are fitted to one of our bodies while they load. */
+    static boolean fits(String path) {
+        Tag tag = parse(path);
+        return tag != null && tag.change == null && tag.bone == null;
+    }
+
     static final class Result {
         float[] positions;
+        /** The same points on our body in the bind pose, only for a garment with bone weights of its own. */
+        float[] onOurBody;
         float[] weights;
         int[] bones;
         float[][] offsets;
@@ -265,6 +278,7 @@ public final class Garments {
             r.bones = bones;
             r.offsets = newOffsets;
         }
+        r.onOurBody = g;
         r.positions = solve(raw, blend, ok, g);
         return r.positions == null ? Result.skip(BROKEN) : r;
     }

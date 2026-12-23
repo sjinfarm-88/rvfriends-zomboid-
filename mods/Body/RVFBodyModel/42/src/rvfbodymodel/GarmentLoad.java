@@ -60,7 +60,7 @@ public final class GarmentLoad {
                 return;
             }
             long deadline = start + BUDGET_NANOS;
-            Garments.Result r = tag.bone == null ? skinned(scene, body, tag, deadline) : statik(scene, body, tag, deadline);
+            Garments.Result r = tag.bone == null ? skinned(scene, path, body, tag, deadline) : statik(scene, body, tag, deadline);
             long ms = (WorkClock.now() - start) / 1_000_000;
             if (r.positions != null) {
                 fitted.incrementAndGet();
@@ -174,7 +174,7 @@ public final class GarmentLoad {
         return out;
     }
 
-    private static Garments.Result skinned(Object scene, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
+    private static Garments.Result skinned(Object scene, String path, Garments.Body body, Garments.Tag tag, long deadline) throws ReflectiveOperationException {
         sceneFields(scene);
         Object skeleton = skeletonField.get(scene);
         Object mesh = skinnedMeshField.get(scene);
@@ -215,6 +215,7 @@ public final class GarmentLoad {
         }
         Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, parents, elements, deadline);
         if (r.positions == null) return r;
+        if (r.onOurBody != null) SkirtPanels.remember(path, tag.body, r.onOurBody, elements);
         write(va, pos, r.positions);
         if (r.weights == null) return r;
         for (int v = 0; v < n; v++) {

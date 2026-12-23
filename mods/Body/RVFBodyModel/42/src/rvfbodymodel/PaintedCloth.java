@@ -34,7 +34,7 @@ public final class PaintedCloth {
             if (used == larger.size()) larger.add(new Texture(SIZE, SIZE, DRAWN_TO));
             Texture clean = larger.get(used);
             StainPainter.lastError();
-            StainPainter.cloth(picture.getID(), garment.skin(), clean.getID(), SIZE);
+            StainPainter.cloth(picture.getID(), garment.skin(), clean.getID(), SIZE, garment.underCoat());
             int error = StainPainter.lastError();
             if (error != GL11.GL_NO_ERROR) throw new IllegalStateException("graphics error " + error);
             used++;
