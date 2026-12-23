@@ -149,7 +149,7 @@ final class HardItem {
     private boolean ask(int a, int b, int c, float wa, float wb, float wc, double[] care, int spot) {
         if (care[spot] == 0) return false;
         float x = Clearance.at(g, a, b, c, wa, wb, wc, 0), y = Clearance.at(g, a, b, c, wa, wb, wc, 1), z = Clearance.at(g, a, b, c, wa, wb, wc, 2);
-        int found = body.cloudGrid.nearest(x, y, z, Clearance.K, Clearance.QUERY, idx, dist);
+        int found = body.cloudGrid.nearest(x, y, z, Clearance.K, Clearance.REACH, Clearance.QUERY, idx, dist);
         if (found == 0 || dist[0] >= Clearance.REACH) return false;
         side.of(body.cloud, 6, idx, found, x, y, z);
         double need = Math.max(0, Clearance.GAP - side.d) * side.shown(body.cloudBits, visible, idx, found);

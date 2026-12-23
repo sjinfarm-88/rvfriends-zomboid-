@@ -242,18 +242,19 @@ public final class Garments {
         Neighbours neighbours = Neighbours.of(body, p, ok, profile, first, deadline);
         if (neighbours == null) return Result.skip(TOO_SLOW);
         neighbours.keepShape(p, g);
+        float[] kept = FingerParts.keepGloves(body, hidden, p, g, ok, profile);
         GarmentRig rig = new GarmentRig(body, direct, profile, offsets, toBody, used);
         float[] weights = blendWeights.clone();
         int[] bones = blendBones.clone();
         float[][] newOffsets = new float[ns][];
-        int changed = SkinWeights.apply(body, g, direct, profile, weights, bones, rig, neighbours, used, blend, newOffsets, deadline);
+        int changed = SkinWeights.apply(body, g, direct, profile, weights, bones, rig, neighbours, kept, used, blend, newOffsets, deadline);
         if (changed < 0) return Result.skip(TOO_SLOW);
         double[] stand = rig.hang(body, ok, profile, blend);
         if ((hidden & Shoulders.UPPER_BODY) != 0) {
             Shoulders.rest(body, g, ok, share, stand);
             neighbours.keepShape(p, g);
         }
-        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), deadline)) return Result.skip(TOO_SLOW);
+        if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {
             r.weights = weights;
             r.bones = bones;

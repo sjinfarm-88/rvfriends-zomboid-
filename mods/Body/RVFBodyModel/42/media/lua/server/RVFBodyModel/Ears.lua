@@ -41,6 +41,16 @@ local function modLocations(ids)
     return found[ids]
 end
 
+-- a balaclava sits in the mask slot; the game calls whatever covers the hair a hat
+local function coversHair(player)
+    local worn = player:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local clothing = worn:getItemByIndex(i):getClothingItem()
+        if clothing and clothing:isHat() then return true end
+    end
+    return false
+end
+
 local function wearsHeadgear(player)
     for _, key in ipairs(HEADGEAR) do
         local loc = ItemBodyLocation[key]
@@ -49,7 +59,7 @@ local function wearsHeadgear(player)
     for _, loc in ipairs(modLocations(MOD_HEADGEAR)) do
         if player:getWornItem(loc) then return true end
     end
-    return false
+    return coversHair(player)
 end
 
 function M.hasPaintedFace(player)

@@ -1,11 +1,13 @@
 package rvfbodymodel;
 
+import java.util.Arrays;
 import java.util.HashMap;
 
-/** A push takes the points around it along, less the further away they are, so it makes a gentle slope and no dent. */
+/** A push takes the points around it along: less the further away they are, and less the further out they already stand, so that
+ *  layers worn over each other draw closer and never change places. */
 final class Spread {
-    private static final float RADIUS = 0.0245f, SLOPE = 9f;
-    private static final int WIDEST = 3;
+    private static final float RADIUS = 0.0245f, SLOPE = 4f, SQUEEZE = 3f;
+    private static final int WIDEST = 2;
 
     private final float[] p;
     private final boolean[] alone;
@@ -28,36 +30,38 @@ final class Spread {
         }
     }
 
-    /** amount and way: the push each point needs, changed in place. */
-    void run(float[] amount, float[] way, float limit) {
-        for (int v = 0; v < most.length; v++) {
-            most[v] = 0;
-            for (int k = v * 3; k < v * 3 + 3; k++) sum[k] = 0;
-        }
+    /** wish: how far each point itself has to go. out: how far it goes, once it follows the points around it too. */
+    void run(float[] wish, float[] out) {
+        Arrays.fill(most, 0f);
+        Arrays.fill(sum, 0);
         for (int u = 0; u < most.length; u++) {
-            if (amount[u] < 1e-6f || alone[u]) continue;
-            float need = Math.min(amount[u], limit), radius = Math.max(RADIUS, Math.min(WIDEST * RADIUS, SLOPE * amount[u]));
+            float need = length(wish, u);
+            if (need < 1e-6f || alone[u]) continue;
+            float radius = Math.max(RADIUS, Math.min(WIDEST * RADIUS, SLOPE * need));
             int r = (int) Math.ceil(radius / RADIUS);
             for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++) for (int k = -r; k <= r; k++) {
                 int[] near = cells.get(cell(u, i, j, k));
-                if (near != null) for (int v : near) share(u, v, need, radius, way);
+                if (near != null) for (int v : near) share(u, v, need, radius, wish);
             }
         }
         for (int v = 0; v < most.length; v++) {
-            if (most[v] <= 1e-6f || alone[v]) continue;
             double l = Math.sqrt(sum[v * 3] * sum[v * 3] + sum[v * 3 + 1] * sum[v * 3 + 1] + sum[v * 3 + 2] * sum[v * 3 + 2]);
-            if (l < 1e-9) continue;
-            amount[v] = most[v];
-            for (int k = v * 3; k < v * 3 + 3; k++) way[k] = (float) (sum[k] / l);
+            for (int k = v * 3; k < v * 3 + 3; k++) out[k] = alone[v] ? wish[k] : l < 1e-9 ? 0f : (float) (sum[k] / l * most[v]);
         }
     }
 
-    private void share(int u, int v, float need, float radius, float[] way) {
+    static float length(float[] of, int v) {
+        return (float) Math.sqrt(of[v * 3] * of[v * 3] + of[v * 3 + 1] * of[v * 3 + 1] + of[v * 3 + 2] * of[v * 3 + 2]);
+    }
+
+    private void share(int u, int v, float need, float radius, float[] wish) {
         float x = p[v * 3] - p[u * 3], y = p[v * 3 + 1] - p[u * 3 + 1], z = p[v * 3 + 2] - p[u * 3 + 2], d = (x * x + y * y + z * z) / (radius * radius);
         if (d >= 1) return;
-        float part = need * (1 - d) * (1 - d);
+        float out = (x * wish[u * 3] + y * wish[u * 3 + 1] + z * wish[u * 3 + 2]) / need, room = 1 - Math.max(0f, out) / (SQUEEZE * need);
+        if (room <= 0f) return;
+        float part = need * (1 - d) * (1 - d) * room;
         most[v] = Math.max(most[v], part);
-        for (int k = 0; k < 3; k++) sum[v * 3 + k] += part * way[u * 3 + k];
+        for (int k = 0; k < 3; k++) sum[v * 3 + k] += part / need * wish[u * 3 + k];
     }
 
     private long cell(int v, int i, int j, int k) {

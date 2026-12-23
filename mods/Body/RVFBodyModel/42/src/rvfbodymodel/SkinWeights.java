@@ -22,7 +22,7 @@ final class SkinWeights {
 
     /** Returns how many points changed, or -1 when out of time. A bone the garment never used gets its main bone's offset. */
     static int apply(Garments.Body body, float[] g, boolean[] direct, float[] profile, float[] weights, int[] bones, GarmentRig rig,
-                     Neighbours neighbours, boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
+                     Neighbours neighbours, float[] kept, boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
         int n = direct.length, nb = body.bones.length;
         if (rig.main < 0) return 0;
         boolean[] free = new boolean[nb];
@@ -57,6 +57,7 @@ final class SkinWeights {
             }
         }
         neighbours.average(change, nb);
+        for (int v = 0; v < n; v++) for (int b = v * nb; b < (v + 1) * nb; b++) change[b] *= 1 - kept[v];
         int changed = 0;
         for (int v = 0; v < n; v++) {
             if (!direct[v] || head >= 0 && profile[v * nb + head] >= Garments.WHOLE) continue;

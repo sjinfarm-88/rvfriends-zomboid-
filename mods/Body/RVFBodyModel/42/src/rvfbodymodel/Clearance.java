@@ -13,8 +13,8 @@ final class Clearance {
     static final float STEP = 0.006f;
     static final float MOST = 0.02f;
     static final float DEEP = 0.012f;
-    static final float SUNK_FROM = 0.0025f;
-    static final float SUNK_TO = 0.005f;
+    static final float SUNK_FROM = 0.0005f;
+    static final float SUNK_TO = 0.0027f;
     static final int PASSES = 8;
     static final int K = 4;
     static final float[][] EDGE_SPOTS = {{0.5f, 0.5f}, {0.75f, 0.25f}, {0.25f, 0.75f}};
@@ -35,7 +35,10 @@ final class Clearance {
     private final float[] dist = new float[K];
     private final Side side = new Side();
     private final Side now = new Side();
+    private final float[] shows;
+    private final float[] showsStanding;
     private Spread spread;
+    private Neighbours neighbours;
 
     private Clearance(Garments.Body body, int hidden, float[] p, float[] g, int[] first, double[] stand) {
         this.body = body;
@@ -49,6 +52,8 @@ final class Clearance {
         push = new float[n * 3];
         hung = new float[n * 3];
         onGame = new float[n * 3];
+        shows = new float[n];
+        showsStanding = new float[n];
         for (int v = 0; v < n; v++) Affine.apply(stand, v * 12, p[v * 3], p[v * 3 + 1], p[v * 3 + 2], onGame, v * 3);
         back = new double[n * 12];
         double[] inv = new double[12];
@@ -61,13 +66,14 @@ final class Clearance {
     /** g: bind positions, moved in place. p: where the garment sits on the game's body. share: how much of a point's weight our
      *  body carries. stand: each point's blend into the standing pose. */
     static boolean run(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, boolean[] ok, float[] share, double[] stand,
-                       int[] elements, boolean[] alone, long deadline) {
+                       int[] elements, boolean[] alone, Neighbours neighbours, long deadline) {
         int n = ok.length;
         int[] faces = openFaces(body, p, g, facesOf(elements, ok, n), deadline);
         if (faces == null) return false;
         if (faces.length == 0) return true;
         float[] start = g.clone();
         Clearance clearance = new Clearance(body, hidden, p, g, copiesOf(raw, ok), stand);
+        clearance.neighbours = neighbours;
         clearance.spread = new Spread(p, ok, clearance.first, alone);
         if (!clearance.push(start, faces, deadline)) return false;
         for (int v = 0; v < n; v++) {
@@ -77,13 +83,22 @@ final class Clearance {
         return true;
     }
 
-    /** 1 for a spot that shows on the game's body, 0 for one that is sunk into it. Its maker hid that on purpose, so it may stay in ours. */
-    private double meant(PointGrid grid, float[] gameSkin, float[] q, int a, int b, int c, float wa, float wb, float wc) {
+    /** 1 for a spot that shows on the game's body, 0 for one that its maker sank into it. */
+    private double shows(boolean standing, int a, int b, int c, float wa, float wb, float wc) {
+        float[] q = standing ? onGame : p, skin = standing ? body.gameStanding() : body.gameSkin;
         float x = at(q, a, b, c, wa, wb, wc, 0), y = at(q, a, b, c, wa, wb, wc, 1), z = at(q, a, b, c, wa, wb, wc, 2);
-        int found = grid.nearest(x, y, z, K, FAR_QUERY, idx, dist);
+        int found = (standing ? body.gameStandingGrid() : body.sampleGrid).nearest(x, y, z, K, FAR_QUERY, idx, dist);
         if (found == 0) return 1;
-        now.of(gameSkin, 6, idx, found, x, y, z);
+        now.of(skin, 6, idx, found, x, y, z);
         return Math.max(0, Math.min(1, (now.d + SUNK_TO) / (SUNK_TO - SUNK_FROM)));
+    }
+
+    /** How deep a spot may stay in our skin: any depth if it is sunk on the game's body, less the more of it shows there. */
+    private double mayStay(boolean standing, int a, int b, int c, float wa, float wb, float wc) {
+        float[] corners = standing ? showsStanding : shows;
+        double out = wa * corners[a] + wb * corners[b] + wc * corners[c];
+        if (out > 0) out = Math.min(out, shows(standing, a, b, c, wa, wb, wc));
+        return out > 0 ? SUNK_TO * (1 - out) / out : Double.MAX_VALUE;
     }
 
     private boolean push(float[] start, int[] faces, long deadline) {
@@ -93,6 +108,12 @@ final class Clearance {
         for (int v : faces) used[v] = true;
         boolean[] moved = new boolean[n];
         Arrays.fill(moved, true);
+        float[] wish = new float[n * 3], go = new float[n * 3];
+        for (int v = 0; v < n; v++) {
+            if (!used[v]) continue;
+            shows[v] = (float) shows(false, v, v, v, 1f, 0f, 0f);
+            showsStanding[v] = (float) shows(true, v, v, v, 1f, 0f, 0f);
+        }
         for (int pass = 0; pass < PASSES; pass++) {
             Arrays.fill(best, 0f);
             for (int v = 0; v < n; v++) if (moved[v]) Affine.apply(stand, v * 12, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], hung, v * 3);
@@ -110,21 +131,26 @@ final class Clearance {
                 int a = faces[t], b = faces[t + 1], c = faces[t + 2];
                 if (moved[a] || moved[b] || moved[c]) for (float[] w : FACE_SPOTS) spot(a, b, c, w[0], w[1], w[2]);
             }
-            spread.run(best, push, STEP);
+            for (int v = 0; v < n; v++) {
+                if (best[v] < 1e-6f || first[v] != v) continue;
+                float step = Math.min(best[v], STEP), came = 0f;
+                for (int k = v * 3; k < v * 3 + 3; k++) came += (g[k] - start[k]) * push[k];
+                boolean further = came + step > Spread.length(wish, v);
+                for (int k = v * 3; k < v * 3 + 3; k++) wish[k] = further ? push[k] * (Math.max(0f, came) + step) : wish[k] + push[k] * step;
+            }
+            spread.run(wish, go);
+            neighbours.average(go, 3);
             boolean any = false;
             for (int v = 0; v < n; v++) {
-                int from = first[v];
-                moved[v] = best[from] >= 1e-6f;
-                if (!moved[v]) continue;
-                any = true;
-                float step = Math.min(best[from], STEP), far = 0f;
+                int from = first[v] * 3;
+                float far = Math.max(1f, Spread.length(go, first[v]) / MOST), change = 0f;
                 for (int k = 0; k < 3; k++) {
-                    g[v * 3 + k] += push[from * 3 + k] * step;
-                    float d = g[v * 3 + k] - start[v * 3 + k];
-                    far += d * d;
+                    float to = start[v * 3 + k] + go[from + k] / far;
+                    change = Math.max(change, Math.abs(to - g[v * 3 + k]));
+                    g[v * 3 + k] = to;
                 }
-                far = (float) Math.sqrt(far);
-                if (far > MOST) for (int k = v * 3; k < v * 3 + 3; k++) g[k] = start[k] + (g[k] - start[k]) * MOST / far;
+                moved[v] = change > 1e-6f;
+                any |= moved[v];
             }
             if (!any) break;
         }
@@ -132,7 +158,7 @@ final class Clearance {
     }
 
     private void spot(int a, int b, int c, float wa, float wb, float wc) {
-        int found = body.cloudGrid.nearest(at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2), K, QUERY, idx, dist);
+        int found = body.cloudGrid.nearest(at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2), K, REACH, QUERY, idx, dist);
         if (found == 0 || dist[0] >= REACH) return;
         side.of(body.cloud, 6, idx, found, at(g, a, b, c, wa, wb, wc, 0), at(g, a, b, c, wa, wb, wc, 1), at(g, a, b, c, wa, wb, wc, 2));
         double shown = side.shown(body.cloudBits, visible, idx, found);
@@ -140,10 +166,10 @@ final class Clearance {
         double bind = side.d;
         double[] way = side.n.clone();
         side.of(body.standing(), 6, idx, found, at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2));
-        if (bind < GAP) need((GAP - bind) * shown * meant(body.sampleGrid, body.gameSkin, p, a, b, c, wa, wb, wc), a, b, c, way, false);
+        if (bind < GAP) need((GAP - bind - mayStay(false, a, b, c, wa, wb, wc)) * shown, a, b, c, way, false);
         if (side.d >= GAP) return;
         double much = Math.min(GAP - side.d, nowNeeded(at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2)));
-        if (much > 0) need(much * shown * meant(body.gameStandingGrid(), body.gameStanding(), onGame, a, b, c, wa, wb, wc), a, b, c, side.n, true);
+        if (much > 0) need((much - mayStay(true, a, b, c, wa, wb, wc)) * shown, a, b, c, side.n, true);
     }
 
     /** An arm that hangs down has left the plate it was next to in the bind pose; only the skin that is nearest now can press on it. */
@@ -158,7 +184,9 @@ final class Clearance {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
+    /** A spot too deep to come out at all stays hidden, and does not drag the rest of the plate with it. */
     private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
+        amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));
         if (amount <= 0) return;
         claim(first[a], (float) amount, way, standing);
         if (b != a) claim(first[b], (float) amount, way, standing);

@@ -8,11 +8,18 @@ ItemBodyLocation = { HAT = { id = "base:hat" }, get = function(id) return regist
 CharacterStat = { PANIC = "panic", UNHAPPINESS = "unhappiness", ENDURANCE = "endurance" }
 function getGameTime() return { getWorldAgeHours = function() return 0 end } end
 
+local function wornItems(worn)
+    local list = {}
+    for _, item in pairs(worn) do table.insert(list, { getClothingItem = function() return item.clothing end }) end
+    return { size = function() return #list end, getItemByIndex = function(_, i) return list[i + 1] end }
+end
+
 local function player(name, worn)
     local stats = { panic = 0, unhappiness = 0, endurance = 1 }
     return {
         getUsername = function() return name end,
         getWornItem = function(_, loc) return worn[loc] end,
+        getWornItems = function() return wornItems(worn) end,
         getStats = function() return { get = function(_, stat) return stats[stat] end } end,
     }
 end
@@ -28,6 +35,10 @@ G.same(M.earPoseFor(player("hooded", worn)), "Tucked", "ears: RVF Body's raised 
 worn[HOOD] = nil
 worn[ItemBodyLocation.HAT] = { "hat" }
 G.same(M.earPoseFor(player("hatted", worn)), "Tucked", "ears: a hat still tucks them")
+local MASK = { id = "base:mask" }
+local function mask(coversHair) return { [MASK] = { clothing = { isHat = function() return coversHair end } } } end
+G.same(M.earPoseFor(player("balaclava", mask(true))), "Tucked", "ears: a balaclava in the mask slot tucks them")
+G.same(M.earPoseFor(player("dustMask", mask(false))), "Neutral", "ears: a dust mask leaves them out")
 
 local allSlots = registered
 registered = {}

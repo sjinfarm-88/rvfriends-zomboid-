@@ -5,17 +5,15 @@ import java.util.Arrays;
 final class PointGrid {
     private static final float ROUNDING = 1e-5f;
 
-    private final float[] data;
-    private final int stride;
     private final float cell;
     private final float minX, minY, minZ;
     private final int nx, ny, nz;
     private final int[] start;
     private final int[] items;
+    /** The points in the order of items, so that a search reads memory in one run. */
+    private final float[] sorted;
 
     PointGrid(float[] data, int stride, float cell) {
-        this.data = data;
-        this.stride = stride;
         this.cell = cell;
         int n = data.length / stride;
         float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
@@ -43,6 +41,8 @@ final class PointGrid {
         items = new int[n];
         int[] fill = Arrays.copyOf(count, count.length);
         for (int i = 0; i < n; i++) items[fill[cellOf[i]]++] = i;
+        sorted = new float[n * 3];
+        for (int p = 0; p < n; p++) System.arraycopy(data, items[p] * stride, sorted, p * 3, 3);
     }
 
     private int cx(float x) {
@@ -75,42 +75,55 @@ final class PointGrid {
     }
 
     int nearest(float x, float y, float z, int k, float reach, int[] idx, float[] dist) {
-        if (outside(x - minX, nx) > reach || outside(y - minY, ny) > reach || outside(z - minZ, nz) > reach) return 0;
+        return nearest(x, y, z, k, reach, reach, idx, dist);
+    }
+
+    /** As above, but finds nothing when no point lies within close. */
+    int nearest(float x, float y, float z, int k, float close, float reach, int[] idx, float[] dist) {
+        float ax = x - minX, ay = y - minY, az = z - minZ;
+        if (outside(ax, nx) > close || outside(ay, ny) > close || outside(az, nz) > close) return 0;
         int found = 0;
-        int ix = (int) Math.floor((x - minX) / cell), iy = (int) Math.floor((y - minY) / cell), iz = (int) Math.floor((z - minZ) / cell);
+        int ix = (int) Math.floor(ax / cell), iy = (int) Math.floor(ay / cell), iz = (int) Math.floor(az / cell);
         int maxRing = Math.max(Math.max(nx, ny), nz) + Math.max(Math.max(Math.abs(ix), Math.abs(iy)), Math.abs(iz));
         for (int ring = 0; ring <= maxRing; ring++) {
-            float searched = Math.min(Math.min(inside(x - minX, ix, ring), inside(y - minY, iy, ring)), inside(z - minZ, iz, ring));
-            if (searched > reach || found == k && searched > dist[k - 1]) break;
-            for (int dz = -ring; dz <= ring; dz++) {
-                int gz = iz + dz;
-                if (gz < 0 || gz >= nz) continue;
-                for (int dy = -ring; dy <= ring; dy++) {
-                    int gy = iy + dy;
-                    if (gy < 0 || gy >= ny) continue;
-                    boolean face = Math.abs(dz) == ring || Math.abs(dy) == ring;
-                    int step = face || ring == 0 ? 1 : 2 * ring;
-                    for (int dx = -ring; dx <= ring; dx += step) {
-                        int gx = ix + dx;
-                        if (gx < 0 || gx >= nx) continue;
-                        int c = index(gx, gy, gz);
-                        for (int p = start[c]; p < start[c + 1]; p++) {
-                            int i = items[p];
-                            float ex = data[i * stride] - x, ey = data[i * stride + 1] - y, ez = data[i * stride + 2] - z;
-                            float d = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
-                            if (d > reach || (found == k && d >= dist[k - 1])) continue;
-                            int at = found == k ? k - 1 : found++;
-                            while (at > 0 && dist[at - 1] > d) {
-                                dist[at] = dist[at - 1];
-                                idx[at] = idx[at - 1];
-                                at--;
-                            }
-                            dist[at] = d;
-                            idx[at] = i;
-                        }
+            float searched = Math.min(Math.min(inside(ax, ix, ring), inside(ay, iy, ring)), inside(az, iz, ring));
+            if (searched > reach || found == k && searched > dist[k - 1] || searched > close && (found == 0 || dist[0] > close)) break;
+            for (int gz = Math.max(0, iz - ring); gz <= Math.min(nz - 1, iz + ring); gz++) {
+                float rz = gap(az, gz);
+                for (int gy = Math.max(0, iy - ring); gy <= Math.min(ny - 1, iy + ring); gy++) {
+                    float ry = gap(ay, gy), most = found == k ? dist[k - 1] : reach;
+                    if (ry * ry + rz * rz > most * most) continue;
+                    if (Math.abs(gz - iz) == ring || Math.abs(gy - iy) == ring) {
+                        int from = Math.max(0, ix - ring), to = Math.min(nx - 1, ix + ring);
+                        if (from <= to) found = take(index(from, gy, gz), index(to, gy, gz), x, y, z, k, reach, found, idx, dist);
+                    } else {
+                        if (ix - ring >= 0 && ix - ring < nx) found = take(index(ix - ring, gy, gz), index(ix - ring, gy, gz), x, y, z, k, reach, found, idx, dist);
+                        if (ix + ring >= 0 && ix + ring < nx) found = take(index(ix + ring, gy, gz), index(ix + ring, gy, gz), x, y, z, k, reach, found, idx, dist);
                     }
                 }
             }
+        }
+        return found == 0 || dist[0] > close ? 0 : found;
+    }
+
+    /** The least distance along one axis from a point to cell i. */
+    private float gap(float at, int i) {
+        return Math.max(0, Math.max(i * cell - at, at - (i + 1) * cell) - ROUNDING);
+    }
+
+    private int take(int firstCell, int lastCell, float x, float y, float z, int k, float reach, int found, int[] idx, float[] dist) {
+        for (int p = start[firstCell], end = start[lastCell + 1]; p < end; p++) {
+            float ex = sorted[p * 3] - x, ey = sorted[p * 3 + 1] - y, ez = sorted[p * 3 + 2] - z;
+            float d = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
+            if (d > reach || found == k && d >= dist[k - 1]) continue;
+            int at = found == k ? k - 1 : found++;
+            while (at > 0 && dist[at - 1] > d) {
+                dist[at] = dist[at - 1];
+                idx[at] = idx[at - 1];
+                at--;
+            }
+            dist[at] = d;
+            idx[at] = items[p];
         }
         return found;
     }
