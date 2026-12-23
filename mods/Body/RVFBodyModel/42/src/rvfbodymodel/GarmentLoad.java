@@ -217,7 +217,7 @@ public final class GarmentLoad {
                 bones[v * 4 + k] = (int) va.getElementFloat(v, bi, k);
             }
         }
-        Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, parents, elements, deadline);
+        Garments.Result r = Garments.fitSkinned(body, tag.hidden, raw, weights, bones, offsets, names, parents, elements, Snug.of(path, tag.body), deadline);
         if (r.positions == null) return r;
         write(va, pos, r.positions);
         if (r.weights != null) {

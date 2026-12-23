@@ -198,6 +198,12 @@ public final class Garments {
 
     static Result fitSkinned(Body body, int hidden, float[] raw, float[] blendWeights, int[] blendBones, float[][] offsets,
                              String[] skeleton, int[] parents, int[] elements, long deadline) {
+        return fitSkinned(body, hidden, raw, blendWeights, blendBones, offsets, skeleton, parents, elements, null, deadline);
+    }
+
+    /** snug: how a piece of armour is drawn in towards our body, or null. */
+    static Result fitSkinned(Body body, int hidden, float[] raw, float[] blendWeights, int[] blendBones, float[][] offsets,
+                             String[] skeleton, int[] parents, int[] elements, Snug snug, long deadline) {
         int n = raw.length / 3, nb = body.bones.length, ns = skeleton.length;
         boolean[] used = new boolean[ns];
         for (int i = 0; i < n * 4; i++) {
@@ -271,6 +277,7 @@ public final class Garments {
             neighbours.keepShape(p, g);
         }
         if (!hair) StandOff.restore(body, p, g, ok, profile, share, neighbours);
+        if (snug != null && !snug.draw(body, p, g, ok, profile, share, neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (!Clearance.run(body, hidden, raw, p, g, ok, share, stand, elements, onFingers(body, ok, profile),
             onShoulders(body, ok, profile), neighbours, deadline)) return Result.skip(TOO_SLOW);
         if (changed > 0) {

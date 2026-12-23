@@ -48,7 +48,7 @@ final class SwingKind {
         return byMesh.isEmpty() ? null : byMesh.get(name(meshPath));
     }
 
-    private static String name(String path) {
+    static String name(String path) {
         String s = Garments.untag(path).toLowerCase(Locale.ROOT).replace('\\', '/');
         int bar = s.indexOf('|');
         if (bar >= 0) s = s.substring(0, bar);
