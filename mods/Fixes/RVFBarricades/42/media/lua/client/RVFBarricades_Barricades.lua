@@ -1,4 +1,4 @@
-local TAG = "[RVFFixes] "
+local TAG = "[RVFBarricades] "
 local done = false
 
 local function register()
@@ -10,7 +10,7 @@ local function register()
     -- Viewpoint's add-on list finds a pack by scanning mod Lua for ModelPacks.register and, inside its brackets,
     -- the manifest path as a quoted string with no other call; a call shaped otherwise is listed only once it has run
     local ok, res = pcall(function()
-        return Viewpoint.ModelPacks.register("RVFFixes", "media/rvf_barricades_3d/package.properties")
+        return Viewpoint.ModelPacks.register("RVFBarricades", "media/rvf_barricades_3d/package.properties")
     end)
     if ok and res then
         done = true

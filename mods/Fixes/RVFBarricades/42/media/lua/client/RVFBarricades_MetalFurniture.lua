@@ -1,4 +1,4 @@
-local TAG = "[RVFFixes] "
+local TAG = "[RVFBarricades] "
 local done = false
 
 local function register()
@@ -8,7 +8,7 @@ local function register()
         return
     end
     local ok, res = pcall(function()
-        return Viewpoint.ModelPacks.register("RVFFixes", "media/rvf_metal_furniture_3d/package.properties")
+        return Viewpoint.ModelPacks.register("RVFBarricades", "media/rvf_metal_furniture_3d/package.properties")
     end)
     if ok and res then
         done = true
