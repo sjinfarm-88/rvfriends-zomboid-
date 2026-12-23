@@ -132,4 +132,40 @@
         <path>media/clothing/clothingItems/RVFBodyModel_Head_F_HighElf.xml</path>
         <guid>0f725f77-098a-5002-884c-750f78d6a0ba</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_HighElf_Tucked.xml</path>
+        <guid>45e26ecc-5b15-5de2-9b84-508b4097e141</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_WoodElf.xml</path>
+        <guid>796ba694-fc06-511b-9078-363a3d278574</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_WoodElf_Tucked.xml</path>
+        <guid>1cfb9359-9889-58d4-b344-9032ad1b7984</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Ruth.xml</path>
+        <guid>6f46a266-c802-5718-befc-fe77f0b9d2e6</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Ruth_Tucked.xml</path>
+        <guid>2fcc41ca-f095-53fb-a023-f056aaa5668f</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Mara.xml</path>
+        <guid>82044fb5-94c2-5211-bc24-5378069bdb88</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Mara_Tucked.xml</path>
+        <guid>e6a7bc40-6700-5e09-a6ca-8efd0777670e</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Joon.xml</path>
+        <guid>282408bb-5907-5f79-aea3-0f2cf5380e76</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFBodyModel_Head_F_Joon_Tucked.xml</path>
+        <guid>cec9aad6-1d4f-5736-841b-2a85dd70c5ac</guid>
+    </files>
 </fileGuidTable>

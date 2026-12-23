@@ -81,17 +81,13 @@ function M.earPoseFor(player)
 end
 
 local function earType(player, set, pose)
-    return "RVFBodyModel.Ears_" .. (player:isFemale() and "F_" or "M_") .. set .. "_" .. pose
-end
-
-local function isOurs(itemType)
-    return type(itemType) == "string" and (itemType:sub(1, 18) == "RVFBodyModel.Ears_" or itemType:sub(1, 18) == M.HEAD_ITEM)
+    return M.EAR_ITEM .. (player:isFemale() and "F_" or "M_") .. set .. "_" .. pose
 end
 
 -- A head brings its own ears, so a player wears either a head or a pair of ear pieces.
 local function pieceFor(player)
     local rec = record(player)
-    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale())
+    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), wearsHeadgear(player))
     if head then return head end
     local set = M.earSetFor(player)
     return set and earType(player, set, M.earPoseFor(player)) or nil
@@ -99,33 +95,7 @@ end
 
 function M.applyPieces(player)
     if not player or player:isDead() then return end
-    local human = player:getHumanVisual()
-    local target = pieceFor(player)
-    local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
-    local changed, worn = false, false
-    local visuals = human:getBodyVisuals()
-    for i = visuals:size() - 1, 0, -1 do
-        local visual = visuals:get(i)
-        local itemType = visual:getItemType()
-        if itemType == target then
-            worn = true
-            if visual:getTextureChoice() ~= tone then
-                visual:setTextureChoice(tone)
-                changed = true
-            end
-        elseif isOurs(itemType) then
-            human:removeBodyVisualFromItemType(itemType)
-            changed = true
-        end
-    end
-    if target and not worn then
-        local visual = human:addBodyVisualFromItemType(target)
-        if visual then
-            visual:setTextureChoice(tone)
-            changed = true
-        end
-    end
-    if not changed then return end
+    if not M.wearPiece(player:getHumanVisual(), pieceFor(player)) then return end
     if isServer() then
         sendHumanVisual(player)
     else

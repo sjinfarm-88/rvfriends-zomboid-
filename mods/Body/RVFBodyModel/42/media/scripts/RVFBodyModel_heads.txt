@@ -10,4 +10,103 @@ module RVFBodyModel
         WorldRender = false,
         Hidden = true,
     }
+
+    item Head_F_HighElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_HighElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_WoodElf
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_WoodElf,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_WoodElf_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_WoodElf_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Ruth
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Ruth,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Ruth_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Ruth_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Mara
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Mara,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Mara_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Mara_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Joon
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Joon,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Head_F_Joon_Tucked
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBodyModel_Head_F_Joon_Tucked,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
 }

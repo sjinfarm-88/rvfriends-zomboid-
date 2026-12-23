@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\RVFBodyModel\Heads\F_WoodElf_Tucked</m_MaleModel>
+	<m_FemaleModel>Skinned\RVFBodyModel\Heads\F_WoodElf_Tucked</m_FemaleModel>
+	<m_GUID>1cfb9359-9889-58d4-b344-9032ad1b7984</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVFHead_F_WoodElf_1</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_2</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_3</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_4</textureChoices>
+	<textureChoices>Body\RVFHead_F_WoodElf_5</textureChoices>
+</clothingItem>

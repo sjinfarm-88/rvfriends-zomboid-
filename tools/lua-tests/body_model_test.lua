@@ -41,7 +41,7 @@ RVFBody = { heightRange = function() return nil end }
 G.same(M.heightRange("woodelf").max, 101, "heights: no answer from RVF Body falls back")
 
 local records = {}
-RVFBody = { key = function(name) return name end, heritages = { highelf = { elven = true } },
+RVFBody = { key = function(name) return name end, heritages = { highelf = { elven = true }, woodelf = { elven = true } },
     Client = { lookOf = function(p) return records[p:getUsername()].look end, get = function(p) return records[p:getUsername()] end } }
 ModData = { get = function(key) return records[key] end }
 function RVFBodyModel_isKnown(id) return id == "M_Heavy" end
@@ -66,23 +66,25 @@ G.same(M.bodyFor(onGame), nil, "body: the game's body stays picked with the sand
 local known = RVFBodyModel_isKnown
 function RVFBodyModel_isKnown(id) return id == "F_Heavy" or id == "F_ElfSlender" end
 G.same(M.headFor({ body = "F_ElfSlender" }, "highelf", true), "F_HighElf", "heads: a high elf woman gets hers without picking")
-G.same(M.headFor({ body = "F_ElfSlender" }, "woodelf", true), nil, "heads: a people without a head of its own keeps the body's")
-G.same(M.headFor({ body = "F_ElfSlender", head = "F_HighElf" }, "human", true), "F_HighElf", "heads: any woman can pick it")
+G.same(M.headFor({ body = "F_ElfSlender" }, "woodelf", true), "F_WoodElf", "heads: so does a wood elf")
+G.same(M.headFor({ body = "F_ElfSlender" }, "human", true), "F_Ruth", "heads: a human never gets pointed ears")
+G.same(M.headFor({ body = "F_ElfSlender", head = "F_Joon" }, "human", true), "F_Joon", "heads: a picked head stays")
+G.same(M.headFor({ body = "F_ElfSlender", head = "F_Joon" }, "highelf", true), "F_HighElf", "heads: an elf keeps pointed ears")
 G.same(M.headFor({ body = "F_ElfSlender", head = "F_Gone" }, "highelf", true), "F_HighElf", "heads: a head we no longer have falls back")
-G.same(M.headFor({ body = "F_ElfSlender", head = "none" }, "highelf", true), nil, "heads: the body's own head can be picked")
 G.same(M.headFor({ body = "F_Heavy", head = "F_HighElf" }, "highelf", true), nil, "heads: none on a build they don't fit yet")
 G.same(M.headFor({ body = "game", head = "F_HighElf" }, "highelf", true), nil, "heads: none on the game's body")
 G.same(M.headFor({ body = "F_ElfSlender", head = "F_HighElf" }, "highelf", false), nil, "heads: a man can't wear a woman's")
 function getText(key) return key end
-G.same(#M.heads("F", "highelf"), 1, "heads: the creator sees her head")
-G.same(M.heads("F", "highelf")[1].default, true, "heads: marked as the usual one")
+G.same(#M.heads("F", "highelf"), 2, "heads: the creator sees both elven women")
+G.same(M.heads("F", "highelf")[1].default, true, "heads: the usual one is marked")
+G.same(M.heads("F", "woodelf")[1].default, false, "heads: and only that one")
 G.same(#M.heads("F", "human"), 0, "heads: the Average build takes none yet")
-G.same(#M.heads("F", "human", "F_ElfSlender"), 1, "heads: a build picked but not saved counts")
+G.same(#M.heads("F", "human", "F_ElfSlender"), 3, "heads: a build picked but not saved counts")
 G.same(#M.heads("M", "highelf"), 0, "heads: none for men yet")
 
 local function dressed(name, look, heritage)
     records[name] = { heritage = heritage or "highelf", look = look }
-    local shown, tone = {}, 1
+    local shown, tone, hats = {}, 1, {}
     local function indexOf(id)
         for i, v in ipairs(shown) do if v.id == id then return i end end
     end
@@ -97,13 +99,13 @@ local function dressed(name, look, heritage)
         end,
         removeBodyVisualFromItemType = function(_, id) table.remove(shown, indexOf(id)) end,
     }
-    local p = player(name, {})
+    local p = player(name, hats)
     p.redrawn = 0
     p.isDead = function() return false end
     p.isFemale = function() return true end
     p.getHumanVisual = function() return human end
     p.resetModelNextFrame = function(self) self.redrawn = self.redrawn + 1 end
-    return p, shown, human, function(n) tone = n end
+    return p, shown, human, function(n) tone = n end, hats
 end
 local function ids(shown)
     local out = {}
@@ -111,7 +113,7 @@ local function ids(shown)
     return table.concat(out, " ")
 end
 function isServer() return false end
-local she, shown, visual, setTone = dressed("she", { body = "F_ElfSlender" })
+local she, shown, visual, setTone, hats = dressed("she", { body = "F_ElfSlender" })
 visual:addBodyVisualFromItemType("Base.F_Hair_Stubble")
 visual:addBodyVisualFromItemType("RVFBodyModel.Ears_F_HighElf_Neutral"):setTextureChoice(1)
 M.applyPieces(she)
@@ -121,9 +123,16 @@ G.same(she.redrawn, 1, "heads: nothing changed, nothing is redrawn")
 setTone(3)
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3", "heads: a new skin tone reaches the head")
-records.she.look.head = "none"
+hats[ItemBodyLocation.HAT] = { "hat" }
 M.applyPieces(she)
-G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: with the body's own head the ear pieces come back")
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: under a hat the ears lie back")
+hats[ItemBodyLocation.HAT] = nil
+G.same(M.previewHead(visual, { body = "F_ElfSlender", head = "F_WoodElf" }, "highelf", true), true, "heads: the creator's figure shows the picked head")
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_WoodElf:3", "heads: and only that one")
+G.same(M.previewHead(visual, { body = "game" }, "highelf", true), false, "heads: on the game's body the figure needs the creator's own ears")
+records.she.look.body = "F_Heavy"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: on a build without a separate head the ear pieces come back")
 records.she.look.body = "game"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil", "heads: the game's body wears neither")

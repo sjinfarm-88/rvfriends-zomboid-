@@ -1,37 +1,45 @@
 RVFBodyModel = RVFBodyModel or {}
 local M = RVFBodyModel
 
-M.OWN_HEAD = "none"
 M.HEAD_ITEM = "RVFBodyModel.Head_"
+M.EAR_ITEM = "RVFBodyModel.Ears_"
 M.BODIES_FOR_HEADS = { F_ElfSlender = true }
+M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = true }
 
--- "default" lists the peoples who get this head when nothing was picked.
+-- "default" lists the peoples who get this head when nothing was picked; without a match the first head with their kind of ears.
 M.HEADS = {
-    { id = "F_HighElf", sex = "F", default = { highelf = true } },
+    { id = "F_HighElf", sex = "F", pointed = true, default = { highelf = true, darkelf = true } },
+    { id = "F_WoodElf", sex = "F", pointed = true, default = { woodelf = true, halfelf = true } },
+    { id = "F_Ruth", sex = "F" },
+    { id = "F_Mara", sex = "F" },
+    { id = "F_Joon", sex = "F" },
 }
 
-local function sexOf(female)
-    return female and "F" or "M"
+local function choices(sex, heritage)
+    local pointed = M.POINTED_EARS[heritage] == true
+    local out, usual = {}, 1
+    for _, head in ipairs(M.HEADS) do
+        if head.sex == sex and (head.pointed == true) == pointed then
+            out[#out + 1] = head
+            if head.default and head.default[heritage] then usual = #out end
+        end
+    end
+    return out, usual
 end
 
 function M.headFor(look, heritage, female)
     local body = M.bodyNameFor(look, heritage, female)
     if not body or not M.BODIES_FOR_HEADS[body] then return nil end
-    local picked = look and look.head
-    if picked == M.OWN_HEAD then return nil end
-    local usual
-    for _, head in ipairs(M.HEADS) do
-        if head.sex == sexOf(female) then
-            if head.id == picked then return head.id end
-            if head.default and head.default[heritage] then usual = usual or head.id end
-        end
+    local fitting, usual = choices(female and "F" or "M", heritage)
+    for _, head in ipairs(fitting) do
+        if look and head.id == look.head then return head.id end
     end
-    return usual
+    return fitting[usual] and fitting[usual].id or nil
 end
 
-function M.headItemFor(look, heritage, female)
+function M.headItemFor(look, heritage, female, tucked)
     local id = M.headFor(look, heritage, female)
-    return id and M.HEAD_ITEM .. id or nil
+    return id and M.HEAD_ITEM .. id .. (tucked and "_Tucked" or "") or nil
 end
 
 -- For the creator: every head this player can pick. body is optional, for a build that is not saved yet.
@@ -39,11 +47,49 @@ function M.heads(sex, heritage, body)
     local out = {}
     local name = body or sex .. "_" .. (M.isElven(heritage) and "ElfSlender" or "Average")
     if not M.BODIES_FOR_HEADS[name] then return out end
-    for _, head in ipairs(M.HEADS) do
-        if head.sex == sex then
-            out[#out + 1] = { id = head.id, name = getText("UI_RVFBodyModel_Head_" .. head.id),
-                default = head.default ~= nil and head.default[heritage] == true }
-        end
+    local fitting, usual = choices(sex, heritage)
+    for i, head in ipairs(fitting) do
+        out[i] = { id = head.id, name = getText("UI_RVFBodyModel_Head_" .. head.id), default = i == usual }
     end
     return out
+end
+
+local function isPiece(itemType)
+    return type(itemType) == "string" and (itemType:sub(1, #M.EAR_ITEM) == M.EAR_ITEM or itemType:sub(1, #M.HEAD_ITEM) == M.HEAD_ITEM)
+end
+
+-- Puts one head or pair of ears on in the player's skin tone and takes any other off; nil takes all off. True when something changed.
+function M.wearPiece(human, target)
+    local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
+    local changed, worn = false, false
+    local visuals = human:getBodyVisuals()
+    for i = visuals:size() - 1, 0, -1 do
+        local visual = visuals:get(i)
+        local itemType = visual:getItemType()
+        if itemType == target then
+            worn = true
+            if visual:getTextureChoice() ~= tone then
+                visual:setTextureChoice(tone)
+                changed = true
+            end
+        elseif isPiece(itemType) then
+            human:removeBodyVisualFromItemType(itemType)
+            changed = true
+        end
+    end
+    if target and not worn then
+        local visual = human:addBodyVisualFromItemType(target)
+        if visual then
+            visual:setTextureChoice(tone)
+            changed = true
+        end
+    end
+    return changed
+end
+
+-- For a preview: the head this look gives. True when one is worn; it brings its own ears, so no ear pieces then.
+function M.previewHead(human, look, heritage, female)
+    local item = M.headItemFor(look, heritage, female)
+    M.wearPiece(human, item)
+    return item ~= nil
 end
