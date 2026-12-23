@@ -94,6 +94,12 @@
       "about": "Guns, recoil and aiming.",
       "mods": [
         {
+          "id": "RVFAim",
+          "name": "RVF Aim",
+          "version": "0.2.1",
+          "what": "Our own aiming down the sights and recoil (first version, in testing, on no list yet)"
+        },
+        {
           "id": "RVFMarz",
           "name": "RVF Marz",
           "version": "1.6.2",
