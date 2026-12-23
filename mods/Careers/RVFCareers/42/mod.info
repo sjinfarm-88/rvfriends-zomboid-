@@ -2,5 +2,5 @@ name=RVF Careers
 id=RVFCareers
 description=Our own careers for the RV Friends servers: Semi Truck Driver (and Nomad, Professor). Local mod, not on the Workshop.
 require=\HydeCoJobFair
-modversion=1.0.0
+modversion=1.1.0
 versionMin=42.23

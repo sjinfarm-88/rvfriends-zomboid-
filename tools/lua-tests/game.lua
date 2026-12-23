@@ -156,6 +156,13 @@ function G.container()
         return item
     end
     function c:getItems() return G.list(self.items) end
+    function c:Remove(item)
+        for i, one in ipairs(self.items) do
+            if one == item then table.remove(self.items, i) return end
+        end
+    end
+    function c:getContentsWeight() return #self.items end
+    function c:getCapacity() return self.capacity or 1000 end
     function c:types()
         local out = {}
         for i, item in ipairs(self.items) do out[i] = item.fullType end
@@ -223,6 +230,8 @@ function G.part(id, item)
     function part:setInventoryItem(newItem) self.item = newItem end
     function part:getItemContainer() return self.item and self.item.inside or nil end
     function part:isContainer() return false end
+    function part:repair() self.repaired = true end
+    function part:getLuaFunction(name) return name == "init" and "Test.Init" or nil end
     return part
 end
 
@@ -278,7 +287,10 @@ function G.vehicle(spec)
         return nil
     end
     function v:transmitPartItem() G.count("transmitPartItem") end
-    function v:repair() G.count("repair") end
+    function v:setRust(rust) self.rust = rust end
+    function v:transmitRust() end
+    function v:setBloodIntensity(side, blood) self.blood = self.blood or {}; self.blood[side] = blood end
+    function v:transmitBlood() end
     function v:transmitModData() G.count("transmitModData") end
     function v:updateSkin() end
     return v
@@ -287,8 +299,9 @@ end
 function instanceItem(fullType) return G.item(fullType) end
 
 G.placed = {}
+G.partsOf = {}
 function addVehicleDebug(script, dir, _, sq)
-    local v = G.vehicle({ script = script, dir = dir, x = sq.x, y = sq.y })
+    local v = G.vehicle({ script = script, dir = dir, x = sq.x, y = sq.y, parts = G.partsOf[script] })
     v.square = sq
     G.placed[#G.placed + 1] = v
     return v

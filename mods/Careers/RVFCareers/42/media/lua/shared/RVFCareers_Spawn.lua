@@ -3,9 +3,13 @@ local R = RVFCareers
 R.starts = R.starts or {}
 R.kits = R.kits or {}
 R.vehicles = R.vehicles or {}
+R.wanted = R.wanted or {}
+R.fills = R.fills or {}
 R.TRIES = 15
 R.RADIUS = 45
 R.PENDING = "RVFriendsCareers_pending"
+R.GIVEN = "RVFCareers_rigsGiven"
+R.PLAYER_ROOM = 2
 
 local function log(s) print("[RVFCareers] " .. tostring(s)) end
 R.log = log
@@ -20,9 +24,12 @@ function R.registerKit(key, fn)
 end
 
 -- spec: script, trailer (optional), hitch = { attachment on the vehicle, attachment on the trailer },
--- length and width of the clear strip in squares for the whole rig, fill(vehicle, trailer, player), message
+-- length and width of the clear strip in squares for the whole rig, message (optional), fill(vehicle, trailer, player, spec)
+-- in place of the career's own R.fills[key]. A career with several gives each character one of them. Another mod can add its
+-- own to the list R.vehicles[key], whichever of the two mods loads first
 function R.registerVehicle(key, spec)
-    R.vehicles[key] = spec
+    R.vehicles[key] = R.vehicles[key] or {}
+    table.insert(R.vehicles[key], spec)
 end
 
 function R.professionKey(player)
@@ -143,6 +150,39 @@ function R.onSpawnRegionsLoaded(regions)
     log("career start lists set: " .. tostring(total))
 end
 
+local function scriptExists(name)
+    local ok, script = pcall(function() return getScriptManager():getVehicle(name) end)
+    return ok and script ~= nil
+end
+
+-- The scripts of a career's vehicles this game has, in the order to try them: the one the world's settings ask for
+-- (R.wanted[key]), then those given least often in this world, at random among equals
+function R.rigOrder(key)
+    local wanted = R.wanted[key] and R.wanted[key]() or nil
+    local given = ModData.getOrCreate(R.GIVEN)
+    local left, order = {}, {}
+    for _, spec in ipairs(R.vehicles[key] or {}) do
+        if scriptExists(spec.script) then left[#left + 1] = spec.script end
+    end
+    while #left > 0 do
+        local least, best = nil, {}
+        for i, script in ipairs(left) do
+            local times = script == wanted and -1 or given[script] or 0
+            if not least or times < least then least, best = times, {} end
+            if times == least then best[#best + 1] = i end
+        end
+        order[#order + 1] = table.remove(left, best[ZombRand(#best) + 1])
+    end
+    return order
+end
+
+local function specOf(key, script)
+    for _, spec in ipairs(R.vehicles[key] or {}) do
+        if spec.script == script then return spec end
+    end
+    return nil
+end
+
 -- Fires in single player, on the server (before the character is saved and sent; square is nil) and on
 -- an MP client. Only the non-client acts; what it adds here goes out with the character
 function R.onNewGame(player, square)
@@ -187,6 +227,13 @@ local function findStrip(cx, cy, z, len, wide)
     local cell = getCell and getCell() or nil
     if not cell then return nil, true end
     local squares, open, northBlocked, westBlocked, unloaded = {}, {}, {}, {}, false
+    local standing = players()
+    local function onSomeone(x, y)
+        for _, p in ipairs(standing) do
+            if math.abs(p:getX() - x - 0.5) <= R.PLAYER_ROOM and math.abs(p:getY() - y - 0.5) <= R.PLAYER_ROOM then return true end
+        end
+        return false
+    end
     local function square(x, y)
         local k = x * 100000 + y
         if squares[k] == nil then
@@ -197,7 +244,7 @@ local function findStrip(cx, cy, z, len, wide)
     end
     local function isOpen(x, y)
         local k = x * 100000 + y
-        if open[k] == nil then open[k] = openGround(square(x, y)) end
+        if open[k] == nil then open[k] = openGround(square(x, y)) and not onSomeone(x, y) end
         return open[k]
     end
     local function blocked(asked, x, y, px, py)
@@ -259,6 +306,52 @@ local function attachOffsetZ(scriptName, attachment)
     return nil
 end
 
+-- As new, but an extra of this vehicle (its spec's extras: patterns of part ids) the game made without stays without.
+-- Maskarad's Summer Car looks after the engines it knows and wants the game's own engine repair left out for them. Its
+-- repair fits everything a vehicle can carry, so the extras are taken off again after it
+function R.repair(v, spec)
+    local without = {}
+    for i = 0, v:getPartCount() - 1 do
+        local part = v:getPartByIndex(i)
+        for _, pattern in ipairs(spec.extras or {}) do
+            if string.find(part:getId(), pattern) and not part:getInventoryItem() then without[part:getId()] = true end
+        end
+    end
+    local summerCar = MSC and MSC.EngineDebugRepair and MSC.EngineDebugRepair.repairVehicle
+    local engineDone = summerCar and summerCar(v)
+    for i = 0, v:getPartCount() - 1 do
+        local part = v:getPartByIndex(i)
+        if not without[part:getId()] then
+            if not (engineDone and part:getId() == "Engine") then part:repair() end
+        elseif part:getInventoryItem() then
+            part:setInventoryItem(nil)
+            v:transmitPartItem(part)
+            local init = part:getLuaFunction("init")
+            if init then VehicleUtils.callLua(init, v, part) end
+        end
+    end
+    v:setRust(0)
+    v:transmitRust()
+    for _, side in ipairs({ "Front", "Rear", "Left", "Right" }) do v:setBloodIntensity(side, 0) end
+    v:transmitBlood()
+end
+
+-- Puts an item into the first of these parts' containers that has room for it, the last one if none has
+function R.stow(v, partIds, fullType)
+    local container, item = nil, nil
+    for _, id in ipairs(partIds) do
+        local part = v:getPartById(id)
+        local c = part and part:getItemContainer()
+        if c then
+            if item then container:Remove(item) end
+            container, item = c, c:AddItem(fullType)
+            if not item or c:getContentsWeight() <= c:getCapacity() then break end
+        end
+    end
+    if item and isServer and isServer() and sendAddItemToContainer then sendAddItemToContainer(container, item) end
+    return item
+end
+
 local function fillTanks(v)
     if not v then return end
     pcall(function()
@@ -281,7 +374,7 @@ local function fillTanks(v)
 end
 R.fillTanks = fillTanks
 
-function R.parkRig(player, spec, cx, cy)
+function R.parkRig(player, spec, cx, cy, fill)
     local len = spec.length or 6
     local wide = spec.width or 3
     local strip, unloaded = findStrip(cx, cy, 0, len, wide)
@@ -303,11 +396,11 @@ function R.parkRig(player, spec, cx, cy)
                 local f = truck:getForwardVector(Vector3f.new())
                 fwd = { f:x(), f:z() }
             end)
-            if not fwd then return R.finishRig(player, spec, truck, nil) end
+            if not fwd then return R.finishRig(player, spec, truck, nil, fill) end
             local along = strip.alongY and fwd[2] or fwd[1]
             local facesOut = (atLow and along < 0) or ((not atLow) and along > 0)
             if facesOut or not atLow then
-                return R.finishRig(player, spec, truck, fwd)
+                return R.finishRig(player, spec, truck, fwd, fill)
             end
             pcall(function() truck:permanentlyRemove() end)
         end
@@ -315,7 +408,7 @@ function R.parkRig(player, spec, cx, cy)
     return false
 end
 
-function R.finishRig(player, spec, truck, fwd)
+function R.finishRig(player, spec, truck, fwd, fill)
     fillTanks(truck)
     local key = nil
     pcall(function() key = truck:createVehicleKey() end)
@@ -349,14 +442,16 @@ function R.finishRig(player, spec, truck, fwd)
             log("trailer " .. spec.trailer .. " left out: attachment " .. missing .. " could not be read")
         end
     end
-    if spec.fill then
-        local okF, errF = pcall(spec.fill, truck, trailer, player)
+    fill = spec.fill or fill
+    if fill then
+        local okF, errF = pcall(fill, truck, trailer, player, spec)
         if not okF then log(spec.script .. ": fill failed: " .. tostring(errF)) end
     end
     log(playerKey(player) .. ": " .. spec.script .. " parked at " .. math.floor(truck:getX()) .. "," .. math.floor(truck:getY()))
-    if spec.message then
-        pcall(function() HaloTextHelper.addGoodText(player, spec.message) end)
-    end
+    pcall(function()
+        local name = getText("IGUI_VehicleName" .. string.gsub(spec.script, "^.*%.", ""))
+        HaloTextHelper.addGoodText(player, spec.message or "Your " .. name .. " is parked nearby. Keys are in your pocket.")
+    end)
     return true
 end
 
@@ -368,18 +463,26 @@ function R.everyMinute()
         local pk = playerKey(player)
         local job = p[pk]
         if job then
-            local spec = R.vehicles[job.key]
+            job.rigs = job.rigs or R.rigOrder(job.key)
+            local spec = specOf(job.key, job.rigs[1])
             local here = getCell() and getCell():getGridSquare(job.x, job.y, 0)
-            if spec and here then
-                local ok, done, noSpace = pcall(R.parkRig, player, spec, job.x, job.y)
+            if not spec then
+                log(pk .. ": this game has no vehicle for " .. tostring(job.key))
+                p[pk] = nil
+            elseif here then
+                local ok, done, noSpace = pcall(R.parkRig, player, spec, job.x, job.y, R.fills[job.key])
                 if not ok then log("parking failed: " .. tostring(done)) end
                 job.tries = (job.tries or 0) - 1
-                if (ok and done) or noSpace or job.tries <= 0 then
-                    if not (ok and done) then log(pk .. ": no clear space for the " .. tostring(spec.script)) end
+                if ok and done then
+                    local given = ModData.getOrCreate(R.GIVEN)
+                    given[spec.script] = (given[spec.script] or 0) + 1
                     p[pk] = nil
+                elseif noSpace or job.tries <= 0 then
+                    log(pk .. ": no clear space for the " .. tostring(spec.script))
+                    table.remove(job.rigs, 1)
+                    job.tries = R.TRIES
+                    if #job.rigs == 0 then p[pk] = nil end
                 end
-            elseif not spec then
-                p[pk] = nil
             end
         end
     end

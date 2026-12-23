@@ -35,24 +35,57 @@ local canteen = find(bag, "Base.Canteen").fluid
 G.check(canteen.kind == "Water" and canteen.litres == canteen:getCapacity(), "Nomad: the canteen is filled with water")
 G.check(nomad:hasTrait(LONG_HAULER) and not nomad:hasTrait(PLACEHOLDER), "Nomad: the placeholder trait becomes Long Hauler")
 
-local function bounder(trunk)
-    local rv = G.vehicle({ script = "Base.86bounder", parts = { "TruckBed" } })
-    rv.parts[1].item = trunk and G.item(trunk) or nil
+local function outfit(script, bags, capacity)
+    local ids = {}
+    for id in pairs(bags) do ids[#ids + 1] = id end
+    table.sort(ids)
+    local rv = G.vehicle({ script = script, parts = ids })
+    for _, part in ipairs(rv.parts) do
+        part.item = bags[part.id] and G.item(bags[part.id]) or nil
+        if part.item and part.item.inside then part.item.inside.capacity = capacity end
+    end
     G.printed = {}
-    R.vehicles.rvf_nomad.fill(rv, nil, nomad)
-    return rv.parts[1].item and rv.parts[1].item.inside
+    local spec
+    for _, one in ipairs(R.vehicles.rvf_nomad) do spec = one.script == script and one or spec end
+    R.fills.rvf_nomad(rv, nil, nomad, spec)
+    return function(id) return rv:getPartById(id).item and rv:getPartById(id).item.inside end, rv
 end
 
-local storage = bounder("Base.BigTrunk2")
-G.same(#storage.items, 20, "Nomad: the RV's storage gets the 20 things of the RV kit")
-G.same(G.logged("nomad: RV kit 20 of 20 items in the RV"), 1, "Nomad: the log counts them")
+local bounder = outfit("Base.86bounder", { TruckBed = "Base.BigTrunk2" })
+local storage = bounder("TruckBed")
+G.same(#storage.items, 20, "Nomad: the Bounder's storage gets the 20 things of the kit")
+G.same(G.logged("nomad: kit: 20 of 20 items in the Base.86bounder"), 1, "Nomad: the log counts them")
 G.same(find(storage, "Base.JerryCan").fluid.litres, 20, "Nomad: the jerry can in the RV is full of petrol")
 G.same(#storage.sent, 0, "Nomad: single player sends no item")
 G.server = true
-G.same(#bounder("Base.BigTrunk2").sent, 20, "Nomad: a server sends each of the 20 to the players nearby")
+G.same(#outfit("Base.86bounder", { TruckBed = "Base.BigTrunk2" })("TruckBed").sent, 20,
+    "Nomad: a server sends each of the 20 to the players nearby")
 G.server = false
-bounder(nil)
-G.same(G.logged("nomad: no RV storage found; RV kit not given"), 1, "Nomad: an RV without its trunk gets no kit, and the log says so")
+outfit("Base.86bounder", { TruckBed = false })
+G.same(G.logged("nomad: kit: 0 of 20 items in the Base.86bounder"), 1, "Nomad: an RV without its trunk gets no kit, and the log says so")
+
+local trunk = "Base.BigTrunk2"
+local bay, grid = outfit("Base.GridRV", { RVBayLeftRear = trunk, RVBayLeftFront = trunk, RVBayRightRear = trunk, RVBayRightFront = trunk,
+    RVArmorDoor = false, RVRack = false, TireFrontLeft = false }, 6)
+G.same(#bay("RVBayLeftRear").items .. " " .. #bay("RVBayLeftFront").items .. " " .. #bay("RVBayRightRear").items .. " "
+    .. #bay("RVBayRightFront").items, "6 6 6 2", "Nomad: a full bay hands on to the next one, nothing is given twice")
+G.check(not grid:getPartById("RVArmorDoor").repaired and not grid:getPartById("RVRack").repaired
+    and grid:getPartById("TireFrontLeft").repaired, "Nomad: tires and the like are made new, armour and the rack are not thrown in")
+G.check(grid.rust == 0 and grid.blood.Front == 0 and grid.blood.Left == 0, "Nomad: no rust, no blood")
+
+local inits = {}
+VehicleUtils = { callLua = function(name, _, part) inits[#inits + 1] = name .. " " .. part.id end }
+MSC = { EngineDebugRepair = { repairVehicle = function(v)
+    for _, part in ipairs(v.parts) do part.item = part.item or G.item("Base.Fitted") end
+    return true
+end } }
+local _, summer = outfit("Base.GridRV", { Engine = false, RVArmorDoor = false, RVRack = "Base.GridRVBikeCarrier", TireFrontLeft = false })
+G.check(not summer:getPartById("Engine").repaired and summer:getPartById("TireFrontLeft").repaired,
+    "Nomad: with Maskarad's Summer Car on, that mod repairs the engine and the game the rest")
+G.check(summer:getPartById("RVArmorDoor").item == nil and table.concat(inits, ",") == "Test.Init RVArmorDoor",
+    "Nomad: the armour its repair fits comes off again")
+G.same(summer:getPartById("RVRack").item.fullType, "Base.GridRVBikeCarrier", "Nomad: a rack the RV came with stays")
+MSC = nil
 
 local professor = G.player({ profession = "rvf_professor" })
 R.kits.rvf_professor(professor)

@@ -65,6 +65,7 @@ local function pendingJob(ground)
     G.modData[R.PENDING] = { ["p:0"] = { key = "test", x = CX, y = CY, tries = R.TRIES } }
     G.printed, G.calls = {}, {}
 end
+G.script("Base.Test", 5, {})
 R.registerVehicle("test", { script = "Base.Test", length = 26, width = 4 })
 G.players = { G.player({ profession = "test" }) }
 

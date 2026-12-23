@@ -66,47 +66,55 @@ R.registerKit(KEY, function(player)
     for _, t in ipairs({ "Base.HandTorch", "Base.WalkieTalkie3" }) do add(inv, t) end
 end)
 
-local RV_KIT = {
-    "NomadBedding.DownQuiltOliveGray", "NomadBedding.SleepingPad",
-    "CampingChairsPrototype.HighQualityChairFolded",
-    "CampingStovePrototype.CampingStove", "Base.PropaneTank",
-    "NomadicCoolerPrototype.NomadicCooler", "NomadicCoolerPrototype.IcePack", "NomadicCoolerPrototype.IcePack",
-    "Base.NomadCampingLantern",
-    "Base.Pot", "Base.Kettle",
-    "Base.FishingRod", "Base.FishingLine", "Base.HandAxe", "Base.Tarp", "Base.Rope",
-    "Base.Wrench", "Base.LugWrench", "Base.TirePump", "Base.JerryCan",
+-- What comes with every nomad's vehicle, by where a home on wheels keeps it
+R.NOMAD_KIT = {
+    { "bedding", "NomadBedding.DownQuiltOliveGray", "NomadBedding.SleepingPad" },
+    { "kitchen", "Base.Pot", "Base.Kettle" },
+    { "camping", "CampingChairsPrototype.HighQualityChairFolded", "CampingStovePrototype.CampingStove", "Base.PropaneTank",
+      "NomadicCoolerPrototype.NomadicCooler", "NomadicCoolerPrototype.IcePack", "NomadicCoolerPrototype.IcePack",
+      "Base.NomadCampingLantern", "Base.FishingRod", "Base.FishingLine" },
+    { "tools", "Base.HandAxe", "Base.Tarp", "Base.Rope", "Base.Wrench", "Base.LugWrench", "Base.TirePump", "Base.JerryCan" },
 }
 
-local function storage(vehicle)
-    local part = nil
-    pcall(function() part = vehicle:getPartById("TruckBed") end)
-    return part
+-- spec.storage: the part ids the kit goes into, one list for all of it or one for each group (bedding = {...}, ...)
+R.fills[KEY] = function(vehicle, trailer, player, spec)
+    local okR, errR = pcall(R.repair, vehicle, spec)
+    if not okR then log("repair failed: " .. tostring(errR)) end
+    local n, all = 0, 0
+    for _, group in ipairs(R.NOMAD_KIT) do
+        local parts = spec.storage[group[1]] or spec.storage
+        for i = 2, #group do
+            all = all + 1
+            local ok, item = pcall(R.stow, vehicle, parts, group[i])
+            if ok and item then n = n + 1 elseif not ok then log(group[i] .. " not stowed: " .. tostring(item)) end
+        end
+    end
+    log("kit: " .. n .. " of " .. all .. " items in the " .. spec.script)
 end
 
--- Base.86bounder: the '86 Fleetwood Bounder of RVs Heavy Duty & Trailers (Workshop 3773998539)
+-- '86 Fleetwood Bounder of RVs Heavy Duty & Trailers (Workshop 3773998539)
 R.registerVehicle(KEY, {
-    script = "Base.86bounder",
-    length = 9, width = 4,
-    message = "Your RV is parked nearby. Keys are in your pocket.",
-    fill = function(vehicle, trailer, player)
-        local bed = storage(vehicle)
-        local okR, errR = pcall(function() vehicle:repair() end)
-        if not okR then log("repair failed: " .. tostring(errR)) end
-        local c = nil
-        pcall(function() c = bed and bed:getItemContainer() end)
-        if not c then log("no RV storage found; RV kit not given") return end
-        local n = 0
-        local function put(fullType)
-            local item = add(c, fullType)[1]
-            if item then
-                n = n + 1
-                if isServer and isServer() and sendAddItemToContainer then
-                    pcall(function() sendAddItemToContainer(c, item) end)
-                end
-            end
-            return item
-        end
-        for _, t in ipairs(RV_KIT) do put(t) end
-        log("RV kit " .. n .. " of " .. #RV_KIT .. " items in the RV")
-    end,
+    script = "Base.86bounder", length = 9, width = 4,
+    storage = { "TruckBed" },
 })
+-- The two motorhomes you can walk around in of Nomad RV and Dale RV (Workshop 3820158673)
+R.registerVehicle(KEY, {
+    script = "Base.GridRV", length = 11, width = 5,
+    extras = { "^RVArmor", "^RVRack" },
+    storage = { "RVBayLeftRear", "RVBayLeftFront", "RVBayRightRear", "RVBayRightFront" },
+})
+R.registerVehicle(KEY, {
+    script = "Base.DaleChieftainRV", length = 11, width = 5,
+    extras = { "^RVArmor", "^RVRack", "^GRDaleAwning" },
+    storage = { "DaleRearLocker", "DaleLockerLeftMidRear", "DaleLockerLeftMidFront", "DaleLockerLeftFront", "DaleLockerRightMid",
+                "DaleLockerRightFront" },
+})
+
+-- The sandbox setting's choices after its first, "a different one each time". The coaches come from Trevor's RV's and
+-- friends, which adds them to the list itself
+local CHOICES = { "Base.86bounder", "Base.GridRV", "Base.DaleChieftainRV", "Base.TRV_TourCoach", "Base.TRV_TourCoachLodge" }
+
+R.wanted[KEY] = function()
+    local settings = SandboxVars and SandboxVars.RVFCareers
+    return settings and CHOICES[(tonumber(settings.NomadRig) or 1) - 1]
+end
