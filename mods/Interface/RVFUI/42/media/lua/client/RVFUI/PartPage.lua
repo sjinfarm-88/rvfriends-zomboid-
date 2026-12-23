@@ -350,6 +350,19 @@ function PartPage.register(page, order)
     })
 end
 
+-- Keeps another mod's own panel as the plain layout and draws ours over it
+function PartPage.dress(page)
+    UI.onTabRegistered(function(def)
+        if def.id ~= page.id or def.dressed then return end
+        page.plain = { create = def.create, layout = def.layout }
+        def.dressed = true
+        def.create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player, page) end
+        def.layout = function(panel) panel:layout() end
+        def.onShow = function(panel) panel:onShow() end
+        def.refresh = function(panel) panel:refresh() end
+    end)
+end
+
 PartPage.register(UI.Protection.page(), 50)
 PartPage.register(UI.Warmth.page(), 55)
 
