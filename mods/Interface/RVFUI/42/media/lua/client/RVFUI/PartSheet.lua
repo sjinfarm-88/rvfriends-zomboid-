@@ -18,7 +18,7 @@ local COLUMNS = 3
 
 function PartSheet.offerHigh() return px(8) + high(head()) + px(6) + px(5) + px(6) + high(head()) + px(6) + px(8) end
 
--- A part with its bar, and under it the thing that would make it better with a button. row: part, name, note, right, share, c, lit, offer { item, text, gain, label, act }, none
+-- A part with its bar, and under it what would make it better with a button. row: part, name, note, right, share, c, lit, offer { item, text, gain, label, act }, none
 function PartSheet.offer(ui, row, x, y, w)
     local h, c, medium, small = PartSheet.offerHigh(), row.c, high(head()), high(body())
     ui:drawRect(x, y, w, h, row.lit and 0.09 or 0.05, 1, 1, 1)
@@ -40,8 +40,8 @@ function PartSheet.offer(ui, row, x, y, w)
         return
     end
     local size, bw = medium + px(8), wide(head(), o.label) + px(24)
-    ui:drawItemIcon(o.item, tx, by - px(1), 1, size, size)
-    if UI.Health.busy(ui.player) then
+    if o.item then ui:drawItemIcon(o.item, tx, by - px(1), 1, size, size) else size = -px(8) end
+    if not o.act.page and UI.Health.busy(ui.player) then
         ui:drawRectBorder(right - bw, by, bw, medium + px(6), 0.25, OFF.r, OFF.g, OFF.b)
         put(ui, o.label, right - bw + px(12), by + px(3), OFF, head())
     else

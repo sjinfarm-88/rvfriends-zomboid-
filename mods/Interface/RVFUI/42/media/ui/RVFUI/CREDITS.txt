@@ -1,4 +1,5 @@
-Body pictures (rvf_fig_*.png) and digestive organs (rvf_gut_*.png)
+Body pictures (rvf_fig_*.png), digestive organs (rvf_gut_*.png) and organs (rvf_org_*.png)
 Skeleton and organs: BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution 4.0 International
   https://creativecommons.org/licenses/by/4.0/ - reshaped to fit the bodies, rendered and cut into parts
+  The lungs and the liver of rvf_org_*.png are our own shapes, made to fill the ribcage of that skeleton
 Bodies: MakeHuman base mesh and targets, CC0, https://www.makehumancommunity.org

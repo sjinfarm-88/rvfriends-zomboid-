@@ -1,3 +1,10 @@
+2026.12.23.37  RVF UI 1.16.0: the Body page in the new look, with your organs on the figure
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health, Body: your blood on a scale with what each loss does to you, how fast it falls or comes back, and which blood you can take. The figure shows your brain, heart, lungs, liver, kidneys and stomach, coloured when one is bruised or replaced, and a card for each says how it is and when it heals
+  - "What your body needs" lists the most urgent first, with buttons to go to the wounds or the implants, or to use a bag of blood that suits you
+  - "Plain layout" at the top right brings the old page back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.36  RVF UI 1.15.0: Warmth in the new look, with buttons to put on something warmer or take a layer off
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Health, Warmth: a body coloured by how warm your clothes keep each part, your core temperature on a scale with how fast it changes, and what the cold or heat costs you. Too cold, it lists where your clothes are thinnest and the warmest thing you have for it, with what it would do before you put it on. Too hot, it lists what keeps you warm, with a button to take it off
