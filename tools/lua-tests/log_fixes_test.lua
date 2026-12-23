@@ -58,7 +58,8 @@ local theme = { px = function(n) return n end, fontHeight = function() return 20
 ViewpointUI = { Screens = { Vehicle = Vehicle }, UI = { Theme = theme } }
 function getActivatedMods() return { contains = function() return true end } end
 local updated = {}
-local VLS = { Generator = { update = function(vehicle) updated[#updated + 1] = vehicle.name end } }
+local VLS = { Generator = { update = function(vehicle) updated[#updated + 1] = vehicle.name end,
+    hasMoved = function(vehicle) return vehicle:getController().moving end } }
 function require(name) return name == "VLS_Config" and VLS or nil end
 dofile(FIXES .. "client/RVFLogFixes/VehicleTab.lua")
 local tab = setmetatable({ buttons = { storage = button(), tuningArmor = button() } }, { __index = Vehicle })
@@ -68,4 +69,12 @@ dofile(FIXES .. "shared/RVFLogFixes/LivingGenerator.lua")
 VLS.Generator.update({ name = "loading", getController = function() end })
 VLS.Generator.update({ name = "parked", getController = function() return {} end })
 assert(#updated == 1 and updated[1] == "parked", "the generator check ran on a vehicle without physics")
+local dock = { vx = 10, vy = 20, z = 0 }
+local function at(x, controller)
+    return { getController = function() return controller end, getX = function() return x end,
+             getY = function() return 20 end, getZ = function() return 0 end }
+end
+assert(not VLS.Generator.hasMoved(at(10), dock), "a loading vehicle in its place counts as moved")
+assert(VLS.Generator.hasMoved(at(12), dock), "a loading vehicle elsewhere counts as in its place")
+assert(VLS.Generator.hasMoved(at(10, { moving = true }), dock), "the mod's own check no longer runs")
 print("log fixes: map tiles, vehicle menu, Vehicle tab and generators passed")
