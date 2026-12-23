@@ -27,18 +27,20 @@ local function choices(sex, heritage)
     return out, usual
 end
 
-function M.headFor(look, heritage, female)
+-- painted: the player chose a drawn or photo face, which only shows on the body's own head. A head they picked themselves still wins.
+function M.headFor(look, heritage, female, painted)
     local body = M.bodyNameFor(look, heritage, female)
     if not body or not M.BODIES_FOR_HEADS[body] then return nil end
     local fitting, usual = choices(female and "F" or "M", heritage)
     for _, head in ipairs(fitting) do
         if look and head.id == look.head then return head.id end
     end
+    if painted then return nil end
     return fitting[usual] and fitting[usual].id or nil
 end
 
-function M.headItemFor(look, heritage, female, tucked)
-    local id = M.headFor(look, heritage, female)
+function M.headItemFor(look, heritage, female, tucked, painted)
+    local id = M.headFor(look, heritage, female, painted)
     return id and M.HEAD_ITEM .. id .. (tucked and "_Tucked" or "") or nil
 end
 
@@ -87,9 +89,8 @@ function M.wearPiece(human, target)
     return changed
 end
 
--- For a preview: the head this look gives. True when one is worn; it brings its own ears, so no ear pieces then.
-function M.previewHead(human, look, heritage, female)
-    local item = M.headItemFor(look, heritage, female)
+function M.previewHead(human, look, heritage, female, painted)
+    local item = M.headItemFor(look, heritage, female, false, painted)
     M.wearPiece(human, item)
     return item ~= nil
 end

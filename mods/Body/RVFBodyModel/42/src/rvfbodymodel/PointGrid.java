@@ -70,7 +70,12 @@ final class PointGrid {
         return Math.min(at - (i - ring + 1) * cell, (i + ring) * cell - at) - ROUNDING;
     }
 
+    private float outside(float at, int n) {
+        return Math.max(-at, at - n * cell) - ROUNDING;
+    }
+
     int nearest(float x, float y, float z, int k, float reach, int[] idx, float[] dist) {
+        if (outside(x - minX, nx) > reach || outside(y - minY, ny) > reach || outside(z - minZ, nz) > reach) return 0;
         int found = 0;
         int ix = (int) Math.floor((x - minX) / cell), iy = (int) Math.floor((y - minY) / cell), iz = (int) Math.floor((z - minZ) / cell);
         int maxRing = Math.max(Math.max(nx, ny), nz) + Math.max(Math.max(Math.abs(ix), Math.abs(iy)), Math.abs(iz));

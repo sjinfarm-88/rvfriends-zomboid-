@@ -27,17 +27,18 @@ function M.earSetFor(player)
 end
 
 local MOD_HEADGEAR = { "rvfbody:cloakhood" }
-local modHeadgear
+local MOD_FACES = { "rvfcreator:facebase", "SPNCC:Face" }
+local found = {}
 
-local function modLocations()
-    if not modHeadgear then
-        modHeadgear = {}
-        for _, id in ipairs(MOD_HEADGEAR) do
+local function modLocations(ids)
+    if not found[ids] then
+        found[ids] = {}
+        for _, id in ipairs(ids) do
             local loc = ItemBodyLocation.get and ItemBodyLocation.get(ResourceLocation.of(id))
-            if loc then modHeadgear[#modHeadgear + 1] = loc end
+            if loc then table.insert(found[ids], loc) end
         end
     end
-    return modHeadgear
+    return found[ids]
 end
 
 local function wearsHeadgear(player)
@@ -45,8 +46,16 @@ local function wearsHeadgear(player)
         local loc = ItemBodyLocation[key]
         if loc and player:getWornItem(loc) then return true end
     end
-    for _, loc in ipairs(modLocations()) do
+    for _, loc in ipairs(modLocations(MOD_HEADGEAR)) do
         if player:getWornItem(loc) then return true end
+    end
+    return false
+end
+
+function M.hasPaintedFace(player)
+    for _, loc in ipairs(modLocations(MOD_FACES)) do
+        local face = player:getWornItem(loc)
+        if face and not face:getFullType():find("Default", 1, true) then return true end
     end
     return false
 end
@@ -87,7 +96,7 @@ end
 -- A head brings its own ears, so a player wears either a head or a pair of ear pieces.
 local function pieceFor(player)
     local rec = record(player)
-    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), wearsHeadgear(player))
+    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), wearsHeadgear(player), M.hasPaintedFace(player))
     if head then return head end
     local set = M.earSetFor(player)
     return set and earType(player, set, M.earPoseFor(player)) or nil

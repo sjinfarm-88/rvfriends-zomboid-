@@ -2,7 +2,8 @@ local G = dofile("tools/lua-tests/game.lua")
 local ROOT = "mods/Body/RVFBodyModel/42/media/lua/"
 
 local HOOD = { id = "rvfbody:cloakhood" }
-local registered = { ["rvfbody:cloakhood"] = HOOD }
+local DRAWN, PHOTO = { id = "rvfcreator:facebase" }, { id = "SPNCC:Face" }
+local registered = { ["rvfbody:cloakhood"] = HOOD, ["rvfcreator:facebase"] = DRAWN, ["SPNCC:Face"] = PHOTO }
 ItemBodyLocation = { HAT = { id = "base:hat" }, get = function(id) return registered[id] end }
 CharacterStat = { PANIC = "panic", UNHAPPINESS = "unhappiness", ENDURANCE = "endurance" }
 function getGameTime() return { getWorldAgeHours = function() return 0 end } end
@@ -28,9 +29,13 @@ worn[HOOD] = nil
 worn[ItemBodyLocation.HAT] = { "hat" }
 G.same(M.earPoseFor(player("hatted", worn)), "Tucked", "ears: a hat still tucks them")
 
+local allSlots = registered
 registered = {}
 dofile(ROOT .. "server/RVFBodyModel/Ears.lua")
 G.same(M.earPoseFor(player("noBody", { [HOOD] = { "hood" } })), "Neutral", "ears: without RVF Body's hood slot nothing breaks")
+G.same(M.hasPaintedFace(player("noFaces", { [PHOTO] = { "face" } })), false, "heads: without the face mods' slots nothing breaks")
+registered = allSlots
+dofile(ROOT .. "server/RVFBodyModel/Ears.lua")
 
 dofile(ROOT .. "client/RVFBodyModel/Client.lua")
 RVFBody = nil
@@ -127,6 +132,23 @@ hats[ItemBodyLocation.HAT] = { "hat" }
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: under a hat the ears lie back")
 hats[ItemBodyLocation.HAT] = nil
+local function face(id) return { getFullType = function() return id end } end
+hats[DRAWN] = face("RVFCreator.RVFFace_Base_F")
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: a drawn face the player chose stays, on the body's own head")
+records.she.look.head = "F_WoodElf"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_WoodElf:3", "heads: a head picked by hand goes over a drawn face")
+records.she.look.head = nil
+hats[DRAWN] = nil
+hats[PHOTO] = face("SPNCC.SomeFace")
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Ears_F_HighElf_Neutral:3", "heads: another mod's face stays too")
+hats[PHOTO] = face("SPNCC.DefaultFace")
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3", "heads: that mod's default face is no choice")
+hats[PHOTO] = nil
+G.same(M.previewHead(visual, { body = "F_ElfSlender" }, "highelf", true, true), false, "heads: the creator's figure keeps a drawn face too")
 G.same(M.previewHead(visual, { body = "F_ElfSlender", head = "F_WoodElf" }, "highelf", true), true, "heads: the creator's figure shows the picked head")
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_WoodElf:3", "heads: and only that one")
 G.same(M.previewHead(visual, { body = "game" }, "highelf", true), false, "heads: on the game's body the figure needs the creator's own ears")

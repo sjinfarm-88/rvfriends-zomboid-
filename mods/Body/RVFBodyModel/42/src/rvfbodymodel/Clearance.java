@@ -77,16 +77,16 @@ final class Clearance {
             Arrays.fill(best, 0f);
             for (int v = 0; v < n; v++) if (moved[v]) Affine.apply(stand, v * 12, g[v * 3], g[v * 3 + 1], g[v * 3 + 2], hung, v * 3);
             for (int v = 0; v < n; v++) {
-                if ((v & 255) == 0 && System.nanoTime() > deadline) return false;
+                if ((v & 255) == 0 && WorkClock.now() > deadline) return false;
                 if (used[v] && moved[v]) spot(v, v, v, 1f, 0f, 0f);
             }
             for (int e = 0; e < edges.length; e++) {
-                if ((e & 255) == 0 && System.nanoTime() > deadline) return false;
+                if ((e & 255) == 0 && WorkClock.now() > deadline) return false;
                 int a = (int) (edges[e] >>> 32), b = (int) edges[e];
                 if (moved[a] || moved[b]) for (float[] w : EDGE_SPOTS) spot(a, b, b, w[0], w[1], 0f);
             }
             for (int t = 0; t < faces.length; t += 3) {
-                if (t % 768 == 0 && System.nanoTime() > deadline) return false;
+                if (t % 768 == 0 && WorkClock.now() > deadline) return false;
                 int a = faces[t], b = faces[t + 1], c = faces[t + 2];
                 if (moved[a] || moved[b] || moved[c]) for (float[] w : FACE_SPOTS) spot(a, b, c, w[0], w[1], w[2]);
             }
@@ -188,7 +188,7 @@ final class Clearance {
         boolean[] inside = new boolean[nf];
         double vote = 0, whole = 0;
         for (int t = 0; t < nf; t++) {
-            if ((t & 127) == 0 && System.nanoTime() > deadline) return null;
+            if ((t & 127) == 0 && WorkClock.now() > deadline) return null;
             int a = faces[t * 3] * 3, b = faces[t * 3 + 1] * 3, c = faces[t * 3 + 2] * 3;
             for (int v : new int[]{a / 3, b / 3, c / 3}) {
                 if (seen[v]) continue;

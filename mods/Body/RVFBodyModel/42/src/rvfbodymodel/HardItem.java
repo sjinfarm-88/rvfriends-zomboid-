@@ -85,7 +85,7 @@ final class HardItem {
         boolean[] quiet = new boolean[spots], moved = new boolean[n];
         Arrays.fill(moved, true);
         for (int pass = 0; pass < Clearance.PASSES; pass++) {
-            if (System.nanoTime() > deadline) return false;
+            if (WorkClock.now() > deadline) return false;
             Arrays.fill(sum, 0);
             Arrays.fill(weight, 0);
             int at = 0;

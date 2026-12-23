@@ -364,7 +364,7 @@ public final class Garments {
         int[] idx = new int[SAMPLE_K];
         float[] dist = new float[SAMPLE_K];
         for (int v = 0; v < n; v++) {
-            if ((v & 255) == 0 && System.nanoTime() > deadline) return null;
+            if ((v & 255) == 0 && WorkClock.now() > deadline) return null;
             if (!ok[v]) continue;
             int found = body.sampleGrid.nearest(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], SAMPLE_K, SAMPLE_REACH, idx, dist);
             if (found == 0) continue;
@@ -470,7 +470,7 @@ public final class Garments {
                 samplePooledLength[s] = (float) Math.sqrt(both);
             }
             this.sampleGrid = sampleGrid != null ? sampleGrid : new PointGrid(samples, 6, 0.03f);
-            this.cloudGrid = new PointGrid(cloud, 6, 0.02f);
+            this.cloudGrid = new PointGrid(cloud, 6, 0.012f);
             Arrays.fill(box, 0, 3, Float.MAX_VALUE);
             Arrays.fill(box, 3, 6, -Float.MAX_VALUE);
             for (int i = 0; i < cloud.length; i += 6) {

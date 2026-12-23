@@ -32,7 +32,7 @@ final class SkinWeights {
         double[] fromSkin = new double[nb], next = new double[nb], tw = new double[4], m = new double[12];
         int changed = 0;
         for (int v = 0; v < n; v++) {
-            if ((v & 255) == 0 && System.nanoTime() > deadline) return -1;
+            if ((v & 255) == 0 && WorkClock.now() > deadline) return -1;
             if (!direct[v] || head >= 0 && profile[v * nb + head] >= Garments.WHOLE) continue;
             int found = body.cloudGrid.nearest(g[v * 3], g[v * 3 + 1], g[v * 3 + 2], Clearance.K, Clearance.FAR_QUERY, idx, dist);
             if (found < Clearance.K || dist[0] >= FAR) continue;

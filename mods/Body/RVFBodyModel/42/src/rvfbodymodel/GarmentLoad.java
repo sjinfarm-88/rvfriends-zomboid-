@@ -46,7 +46,7 @@ public final class GarmentLoad {
         }
         Garments.Tag tag = path == null ? null : Garments.parse(path);
         if (tag == null) return;
-        long start = System.nanoTime();
+        long start = WorkClock.now();
         try {
             if (tag.change == Garments.Change.GONE) {
                 sceneFields(scene);
@@ -61,7 +61,7 @@ public final class GarmentLoad {
             }
             long deadline = start + BUDGET_NANOS;
             Garments.Result r = tag.bone == null ? skinned(scene, body, tag, deadline) : statik(scene, body, tag, deadline);
-            long ms = (System.nanoTime() - start) / 1_000_000;
+            long ms = (WorkClock.now() - start) / 1_000_000;
             if (r.positions != null) {
                 fitted.incrementAndGet();
                 System.out.println("[RVFBodyModel] fitted " + Garments.untag(path) + " to " + tag.body + " (" + r.fitted + " vertices, " + ms + " ms)");
