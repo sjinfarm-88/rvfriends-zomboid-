@@ -62,6 +62,7 @@ end
 
 player = { class = "IsoPlayer", resets = 0 }
 function player:getOnlineID() return 3 end
+function player:getInventory() return { getItemById = function() return nil end } end
 function player:getPrimaryHandItem() return self.gun end
 function player:resetEquippedHandsModels() self.resets = self.resets + 1 end
 function player:getCurrentSquare() return self.square end

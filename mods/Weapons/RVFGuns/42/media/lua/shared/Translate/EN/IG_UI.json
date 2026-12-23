@@ -1,5 +1,14 @@
 {
     "IGUI_RVFGuns_Jam_feed": "Jammed: round didn't feed. Rack it.",
     "IGUI_RVFGuns_Jam_eject": "Jammed: empty case stuck. Rack it twice.",
-    "IGUI_RVFGuns_Jam_double": "Jammed: double feed. Take the magazine out, then rack it."
+    "IGUI_RVFGuns_Jam_double": "Jammed: double feed. Take the magazine out, then rack it.",
+    "IGUI_RVFGuns_Care": "Gun care",
+    "IGUI_RVFGuns_Condition": "Dirt %1, oil %2, rust %3, parts %4",
+    "IGUI_RVFGuns_NeedSkill": "Needs Maintenance %1",
+    "IGUI_RVFGuns_Need": "Needs: %1",
+    "IGUI_RVFGuns_Job_wipe": "Wipe and oil",
+    "IGUI_RVFGuns_Job_clean": "Full clean",
+    "IGUI_RVFGuns_Job_makeshift": "Makeshift clean",
+    "IGUI_RVFGuns_Job_rust": "Take off rust",
+    "IGUI_RVFGuns_Job_springs": "New springs and extractor"
 }

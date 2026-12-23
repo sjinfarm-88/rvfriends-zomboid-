@@ -2,6 +2,7 @@ if isClient() then return end
 
 local Care = require("RVFGuns/Care")
 local Gun = require("RVFGuns/Gun")
+local Jobs = require("RVFGuns/Jobs")
 require("TimedActions/ISReloadWeaponAction")
 require("TimedActions/ISRackFirearm")
 require("TimedActions/ISInsertMagazine")
@@ -114,6 +115,31 @@ end
 
 after(ISInsertMagazine, "loadAmmo", magazineWasMoved)
 after(ISEjectMagazine, "unloadAmmo", magazineWasMoved)
+
+local function useUp(inventory, item, need)
+    if need.keep then return end
+    if need.uses then
+        for _ = 1, need.uses do item:UseAndSync() end
+        return
+    end
+    inventory:Remove(item)
+    sendRemoveItemFromContainer(inventory, item)
+end
+
+function Server.finishJob(player, gun, jobId)
+    local job, inventory = Jobs.byId[jobId], player:getInventory()
+    if not job or not Gun.info(gun) or player:getPerkLevel(Perks.Maintenance) < job.skill then return end
+    local items = Jobs.gather(job, inventory)
+    if not items then return end
+    local care = startCare(player, gun)
+    for i, need in ipairs(job.needs) do useUp(items[i]:getContainer() or inventory, items[i], need) end
+    job.finish(care)
+    Gun.updateCondition(gun)
+    Gun.updateHitChance(gun)
+    syncItemFields(player, gun)
+    syncHandWeaponFields(player, gun)
+    Server.showLook(player, gun)
+end
 
 local function gunWasTakenInHand(character, item)
     if not instanceof(character, "IsoPlayer") or not Gun.info(item) then return end

@@ -1,0 +1,32 @@
+module RVFGuns
+{
+    imports { Base }
+
+    item CleaningKit
+    {
+        DisplayCategory = Tool,
+        ItemType = base:drainable,
+        Weight = 0.8,
+        Icon = Toothbrush,
+        UseDelta = 0.05,
+        UseWhileEquipped = false,
+    }
+
+    item GunOil
+    {
+        DisplayCategory = Tool,
+        ItemType = base:drainable,
+        Weight = 0.2,
+        Icon = CleaningLiquid,
+        UseDelta = 0.025,
+        UseWhileEquipped = false,
+    }
+
+    item SpringKit
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = ScrapMetal,
+    }
+}
