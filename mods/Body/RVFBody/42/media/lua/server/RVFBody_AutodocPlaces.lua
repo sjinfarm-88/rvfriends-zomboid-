@@ -104,8 +104,8 @@ local function settle(spot)
     local key = def:getX() .. "," .. def:getY()
     if store[key] == nil then store[key] = rolls(def) and "wanted" or "none" end
     if store[key] ~= "wanted" or not install(head, spot.face) then return end
-    store[key] = "placed"
-    print("[RVFBody] a hospital robot stands at " .. spot.x .. "," .. spot.y .. "," .. spot.z)
+    store[key] = spot.x .. "," .. spot.y .. "," .. spot.z
+    print("[RVFBody] a hospital robot stands at " .. store[key])
 end
 
 local function onNewBed(obj)
