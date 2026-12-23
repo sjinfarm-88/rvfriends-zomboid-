@@ -11,7 +11,7 @@ import viewpoint.render.WorldRenderer;
 
 /** Brings the drawn gun, and the arms that hold it, from where Viewpoint holds it to where its sights are at the eye. */
 final class HeldGun {
-    static final float RIFLE_FROM_EYE = 0.09f, PISTOL_FROM_EYE = 0.32f, NEAREST_TO_EYE = 0.065f;
+    static final float RIFLE_FROM_EYE = 0.09f, PISTOL_FROM_EYE = 0.27f, NEAREST_TO_EYE = 0.065f;
     private static final double FRONT_SEEN_FROM = 0.8;
     private static final float RIFLE_PIVOT_BEHIND = 0.03f, RIFLE_PIVOT_BELOW = 0.03f;
     private static final float PISTOL_PIVOT_BEHIND = 0.03f, PISTOL_PIVOT_BELOW = 0.075f;
