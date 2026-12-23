@@ -10,6 +10,7 @@ require "RVFCreator/Body"
 require "RVFCreator/Tones"
 require "RVFCreator/Height"
 require "RVFCreator/History"
+require "RVFCreator/Live"
 
 local C = RVFCreator
 local M = C.Model
@@ -20,14 +21,12 @@ local T = C.text
 
 local Screen = ISPanel:derive("RVFCreatorScreen")
 C.Screen = Screen
+C.Live.addTo(Screen)
 
 local sz = D.px
 local BAR, RAIL, PAD, CARD, SB = 58, 214, 14, 140, 10
 local COUNT_MS = 250
 local TRY_DELAY = 120
-local LIVE_MAX = 18
-local LIVE_PER_FRAME = 3
-local LIVE_CAMERA = { zoom = 17, y = -0.88 }
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
@@ -98,6 +97,7 @@ function Screen.open()
     Screen.instance = o
     Screen.takeKeys(host)
     o:selectStep(S.steps[1])
+    C.logWindow("full creator", true)
 end
 
 function Screen:new(x, y, w, h)
@@ -166,98 +166,8 @@ function Screen:syncNames()
     self.lastBox:setText(last or "")
 end
 
-function Screen:liveTile(tile, x, y, w, h)
-    local lx, ly, lw, lh = self:listArea()
-    if y < ly or y + h > ly + lh or x < lx or x + w > lx + lw then return end
-    table.insert(self.liveSeen, { tile = tile, x = x, y = y, w = w, h = h })
-end
-
-function Screen:newLiveModel()
-    local screen = self
-    local m = ISUI3DModel:new(0, 0, 10, 10)
-    self:addChild(m)
-    m:setState("idle")
-    m:setDirection(IsoDirections.S)
-    m:setIsometric(false)
-    m:setDoRandomExtAnimations(false)
-    m:setSurvivorDesc(MainScreen.instance.desc)
-    m:setZoom(LIVE_CAMERA.zoom)
-    m:setYOffset(LIVE_CAMERA.y)
-    m.onMouseDown = function() return screen:onMouseDown(screen:getMouseX(), screen:getMouseY()) end
-    m.onRightMouseDown = function() return screen:onRightMouseDown(screen:getMouseX(), screen:getMouseY()) end
-    m.onMouseWheel = function(_, del) return screen:onMouseWheel(del) end
-    m:setVisible(false)
-    return m
-end
-
-function Screen:dressLive(m, live)
-    local hv = MainScreen.instance.desc:getHumanVisual()
-    local hair, beard = hv:getHairModel(), hv:getBeardModel()
-    local ok, err = pcall(function()
-        if live.kind == "beard" then hv:setBeardModel(live.id) else hv:setHairModel(live.id) end
-        m:setSurvivorDesc(MainScreen.instance.desc)
-    end)
-    hv:setHairModel(hair)
-    hv:setBeardModel(beard)
-    if not ok then C.log("style tile failed: " .. tostring(err)) end
-    m.stale = false
-end
-
-function Screen:hideLive()
-    for _, m in ipairs(self.livePool or {}) do
-        m.liveKey = nil
-        m:setVisible(false)
-    end
-end
-
-function Screen:placeLive()
-    self.livePool = self.livePool or {}
-    local wanted, byKey, seen = {}, {}, {}
-    for _, e in ipairs(self.liveSeen or {}) do
-        if #wanted >= LIVE_MAX then break end
-        local base = e.tile.live.kind .. ":" .. e.tile.live.id
-        seen[base] = (seen[base] or 0) + 1
-        local key = base .. "#" .. seen[base]
-        e.key = key
-        wanted[key] = e
-        table.insert(wanted, e)
-    end
-    for _, m in ipairs(self.livePool) do
-        if m.liveKey and wanted[m.liveKey] then
-            byKey[m.liveKey] = m
-        else
-            m.liveKey = nil
-            m:setVisible(false)
-        end
-    end
-    local budget = LIVE_PER_FRAME
-    for _, e in ipairs(wanted) do
-        local m = byKey[e.key]
-        if not m and budget > 0 then
-            for _, free in ipairs(self.livePool) do
-                if not free.liveKey then m = free break end
-            end
-            if not m and #self.livePool < LIVE_MAX then
-                m = self:newLiveModel()
-                table.insert(self.livePool, m)
-            end
-            if m then
-                self:dressLive(m, e.tile.live)
-                m.liveKey = e.key
-                budget = budget - 1
-            end
-        elseif m and m.stale and budget > 0 then
-            self:dressLive(m, e.tile.live)
-            budget = budget - 1
-        end
-        if m and m.liveKey == e.key then
-            m:setX(e.x)
-            m:setY(e.y)
-            m:setWidth(e.w)
-            m:setHeight(e.h)
-            m:setVisible(true)
-        end
-    end
+function Screen:liveSurvivor()
+    return MainScreen.instance.desc
 end
 
 function Screen:fullName()
@@ -291,7 +201,8 @@ function Screen:layout()
     self.avatar:setWidth(aw)
     self.avatar:setHeight(ah)
     local top = self:tabsY()
-    if not self.drawer and #(self.tabs or {}) > 1 then top = top + D.height(D.FONT_SMALL) + sz(18) end
+    local tabs = self:tabRects()
+    if #tabs > 0 then top = D.rowsBottom(tabs) + sz(8) end
     local inner = panel.w - 2 * PAD
     self.searchBox:setX(panel.x + PAD)
     self.searchBox:setY(top)
@@ -679,14 +590,11 @@ function Screen:tabRects()
     local out = {}
     if self.drawer or #(self.tabs or {}) < 2 then return out end
     local _, panel = self:geometry()
-    local x = panel.x + PAD
     local y = self:tabsY()
     for _, tab in ipairs(self.tabs) do
-        local w = D.width(D.FONT_SMALL, title(tab)) + sz(22)
-        table.insert(out, { x = x, y = y, w = w, h = D.height(D.FONT_SMALL) + sz(10), tab = tab })
-        x = x + w + sz(6)
+        table.insert(out, { y = y, w = D.width(D.FONT_SMALL, title(tab)) + sz(22), h = D.height(D.FONT_SMALL) + sz(10), tab = tab })
     end
-    return out
+    return D.wrapRow(out, panel.x + PAD, panel.x + panel.w - PAD, sz(6))
 end
 
 function Screen:cameraRects()
@@ -1113,7 +1021,10 @@ end
 function Screen:close()
     self:setVisible(false)
     if self.parent then self.parent:removeChild(self) end
-    if Screen.instance == self then Screen.instance = nil end
+    if Screen.instance == self then
+        Screen.instance = nil
+        C.logWindow("full creator", false)
+    end
 end
 
 function Screen:back()
