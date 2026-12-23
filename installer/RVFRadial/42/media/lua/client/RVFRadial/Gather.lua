@@ -87,12 +87,26 @@ function Gather.objectsOn(square, first)
     return list
 end
 
-function Gather.wholeMenu(player, worldobjects, square)
+local function withVehicle(playerNum, vehicle, build)
+    local fill, filled = ISVehicleMenu.FillMenuOutsideVehicle, false
+    ISVehicleMenu.FillMenuOutsideVehicle = function(num, context, _, test)
+        filled = true
+        return fill(num, context, vehicle, test)
+    end
+    local ok, context = pcall(build)
+    ISVehicleMenu.FillMenuOutsideVehicle = fill
+    if not ok then error(context, 0) end
+    if not filled and type(context) == "table" then fill(playerNum, context, vehicle) end
+    return context
+end
+
+function Gather.wholeMenu(player, worldobjects, square, vehicle)
     local playerNum = player:getPlayerNum()
     if not contextFree(playerNum) then return nil, "a menu or placing cursor is already open" end
     local x, y = screenAt(playerNum, square)
+    local function build() return ISWorldObjectContextMenu.createMenu(playerNum, worldobjects, x, y) end
     local ok, context = quietly(function()
-        return ISWorldObjectContextMenu.createMenu(playerNum, worldobjects, x, y)
+        return vehicle and withVehicle(playerNum, vehicle, build) or build()
     end)
     local open = getPlayerContextMenu(playerNum)
     if open then open:hideAndChildren() end
@@ -217,6 +231,43 @@ local function everything(page, whole)
     page.items[#page.items + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = whole, enabled = true, listing = true }
 end
 
+local function joined(first, second)
+    local out = {}
+    for _, e in ipairs(first) do out[#out + 1] = e end
+    for _, e in ipairs(second) do out[#out + 1] = e end
+    return out
+end
+
+local function groupNamed(whole, name)
+    for _, e in ipairs(whole or {}) do
+        if e.children and e.name == name then return e.children end
+    end
+    return {}
+end
+
+local function vehicleStoodIn(player)
+    return TRVEngine_rideVehicle and TRVEngine_rideVehicle(player) or nil
+end
+
+local function addAboardActions(page, player)
+    local vehicle = not page.target.seated and vehicleStoodIn(player)
+    if not vehicle or page.target.object == vehicle then return end
+    local own = groupNamed(page.whole, nameOf(vehicle))
+    if #own == 0 then return end
+    if page.raw then
+        page.items, page.raw = {}, nil
+    elseif page.items[#page.items] and page.items[#page.items].listing then
+        table.remove(page.items)
+    end
+    if page.target.object then
+        page.items = joined(page.items, own)
+    else
+        page.items = joined(own, page.items)
+        page.title = nameOf(vehicle)
+    end
+    everything(page, page.whole)
+end
+
 function Gather.groundActions(player, square)
     local out = {}
     local function add(key, run)
@@ -261,7 +312,12 @@ function Gather.page(player, target)
             if got then page.items, page.viewpointTarget, page.title = got.actions, got.target, got.title or page.title end
         end
         if #page.items == 0 then page.items = Gather.vehicleRadial(player, object, false) end
-        page.whole = page.items
+        page.extra = page.items
+        square = square or object:getSquare()
+        local whole, why = Gather.wholeMenu(player, Gather.objectsOn(square), square, object)
+        page.whole, page.why = whole or {}, why
+        page.items = joined(groupNamed(whole, page.title), page.items)
+        everything(page, whole)
     elseif target.viewpoint and ViewpointInteract and ViewpointInteract.harvest and object then
         local got, why = viewpointHarvest(function() return ViewpointInteract.harvest(player, object) end)
         if got then
@@ -290,12 +346,17 @@ function Gather.page(player, target)
         end
     end
 
-    for _, entry in ipairs(providerItems(target, player)) do table.insert(page.items, 1, entry) end
+    addAboardActions(page, player)
+
+    local provided = providerItems(target, player)
+    page.extra = joined(provided, page.extra or {})
+    page.items = joined(provided, page.items)
     page.title = page.title or nameOf(object) or (square and getText("IGUI_RVFRadial_Here")) or ""
     page.kind = target.seated and ("seat " .. page.title) or page.title
     page.picture = Gather.picture(target)
     page.own = page.items
-    page.flat = R.Learn.flatten(page.whole or page.items)
+    local seen = {}
+    page.flat = R.Learn.flatten(page.whole or page.items, nil, R.Learn.flatten(page.extra, nil, nil, seen), seen)
     return R.Learn.arrange(page)
 end
 
