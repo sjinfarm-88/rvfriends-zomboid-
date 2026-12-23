@@ -1,7 +1,4 @@
-"""Draws the action pictures of list.txt (our name, Material Design Icons name) as white 128 px PNGs with an alpha channel.
-
-python3 tools/action-icons/build.py <@mdi/svg folder> <chromium>
-"""
+"""White 128 px action pictures for RVFRadial. See docs/MAINTAINING.md."""
 import re
 import subprocess
 import sys
