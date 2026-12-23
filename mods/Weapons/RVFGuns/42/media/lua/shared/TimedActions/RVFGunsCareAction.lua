@@ -5,8 +5,9 @@ local Jobs = require("RVFGuns/Jobs")
 RVFGunsCareAction = ISBaseTimedAction:derive("RVFGunsCareAction")
 
 function RVFGunsCareAction:isValid()
-    return self.character:getInventory():containsID(self.gun:getID())
-        and Jobs.gather(Jobs.byId[self.jobId], self.character:getInventory()) ~= nil
+    local job, inventory = Jobs.byId[self.jobId], self.character:getInventory()
+    return inventory:containsID(self.gun:getID()) and Jobs.gather(job, inventory, self.gun) ~= nil
+        and (not job.onTable or Jobs.isAtTable(self.character))
 end
 
 function RVFGunsCareAction:start()
@@ -38,8 +39,8 @@ end
 function RVFGunsCareAction:getDuration()
     if self.character:isTimedActionInstant() then return 1 end
     local ticksPerGameMinute = getGameTime():getMinutesPerDay() * 2
-    local skill = self.character:getPerkLevel(Perks.Maintenance)
-    return Jobs.minutes(Jobs.byId[self.jobId], Gun.info(self.gun), skill) * ticksPerGameMinute
+    local info = Gun.info(self.gun)
+    return Jobs.minutes(Jobs.byId[self.jobId], info, Jobs.skill(self.character, info)) * ticksPerGameMinute
 end
 
 function RVFGunsCareAction:new(character, gun, jobId)

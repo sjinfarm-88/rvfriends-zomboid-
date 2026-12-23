@@ -74,8 +74,9 @@ function Care.passTime(care, exposure)
 end
 
 function Care.look(care)
-    if care.dirt >= 95 or care.rust >= 50 or care.parts < 35 then return Care.LOOK_C end
-    if care.dirt >= 50 or care.rust >= 25 or care.parts < 70 then return Care.LOOK_B end
+    local finish = care.parts + 100 - (care.finishedAt or 100)
+    if care.dirt >= 95 or care.rust >= 50 or finish < 35 then return Care.LOOK_C end
+    if care.dirt >= 50 or care.rust >= 25 or finish < 70 then return Care.LOOK_B end
     return Care.LOOK_A
 end
 

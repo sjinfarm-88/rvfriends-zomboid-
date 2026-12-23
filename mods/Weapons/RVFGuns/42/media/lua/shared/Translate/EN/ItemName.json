@@ -1,5 +1,8 @@
 {
     "RVFGuns.CleaningKit": "Gun Cleaning Kit",
     "RVFGuns.GunOil": "Gun Oil",
-    "RVFGuns.SpringKit": "Gun Spring Kit"
+    "RVFGuns.SpringKit": "Gun Spring Kit",
+    "RVFGuns.BluingKit": "Gun Refinishing Kit",
+    "RVFGuns.Manual_M9": "Operator's Manual: M9 Pistol",
+    "RVFGuns.Manual_M16A2": "Operator's Manual: M16A2 Rifle"
 }

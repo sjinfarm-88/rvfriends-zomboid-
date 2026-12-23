@@ -131,12 +131,20 @@ end
 
 function Server.finishJob(player, gun, jobId)
     local job, inventory = Jobs.byId[jobId], player:getInventory()
-    if not job or not Gun.info(gun) or player:getPerkLevel(Perks.Maintenance) < job.skill then return end
-    local items = Jobs.gather(job, inventory)
+    if not job or not Gun.info(gun) or Jobs.skill(player, Gun.info(gun)) < job.skill then return end
+    if job.onTable and not Jobs.isAtTable(player) then return end
+    local items = Jobs.gather(job, inventory, gun)
     if not items then return end
     local care = startCare(player, gun)
-    for i, need in ipairs(job.needs) do useUp(items[i]:getContainer() or inventory, items[i], need) end
-    job.finish(care)
+    local donorParts
+    for i, need in ipairs(job.needs) do
+        if Gun.info(items[i]) then
+            donorParts = Jobs.partsOf(items[i])
+            sendAddItemToContainer(inventory, inventory:AddItem("Base.ScrapMetal"))
+        end
+        useUp(items[i]:getContainer() or inventory, items[i], need)
+    end
+    job.finish(care, donorParts)
     Gun.updateCondition(gun)
     Gun.updateHitChance(gun)
     syncItemFields(player, gun)

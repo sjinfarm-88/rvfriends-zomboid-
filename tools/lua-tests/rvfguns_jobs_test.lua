@@ -5,9 +5,12 @@ local function check(what, ok)
     print((ok and "ok    " or "FAIL  ") .. what)
 end
 
-local Care = dofile(LUA .. "shared/RVFGuns/Care.lua")
-local Catalog = dofile(LUA .. "shared/RVFGuns/Catalog.lua")
-local Jobs = dofile(LUA .. "shared/RVFGuns/Jobs.lua")
+local loaded = {}
+function require(name)
+    loaded[name] = loaded[name] or dofile(LUA .. "shared/" .. name .. ".lua")
+    return loaded[name]
+end
+local Care, Catalog, Jobs = require("RVFGuns/Care"), require("RVFGuns/Catalog"), require("RVFGuns/Jobs")
 local M9 = Catalog.of("Base.Pistol")
 
 local function after(jobId, change)
@@ -44,7 +47,46 @@ local emptyOil, fullOil, rag = drainable(0), drainable(40), {}
 local items = Jobs.gather(Jobs.byId.wipe, inventoryWith({ ["Base.RippedSheets"] = { rag }, ["RVFGuns.GunOil"] = { emptyOil, fullOil } }))
 check("an empty bottle is passed over", items and items[1] == rag and items[2] == fullOil)
 local none, missing = Jobs.gather(Jobs.byId.wipe, inventoryWith({ ["Base.RippedSheets"] = { rag } }))
-check("it names what is missing", none == nil and missing == "RVFGuns.GunOil")
+check("it names what is missing", none == nil and missing[1] == "RVFGuns.GunOil")
+
+local function pistol(parts, change)
+    local item = { equipped = false, favorite = false, slot = -1, clip = false }
+    for key, value in pairs(change or {}) do item[key] = value end
+    function item:getFullType() return "Base.Pistol" end
+    function item:hasModData() return true end
+    function item:getModData() return { RVFGuns = { parts = parts } } end
+    function item:isEquipped() return self.equipped end
+    function item:isFavorite() return self.favorite end
+    function item:getAttachedSlot() return self.slot end
+    function item:isContainsClip() return self.clip end
+    function item:isRoundChambered() return false end
+    function item:getCurrentAmmoCount() return 0 end
+    return item
+end
+local worn, good, better = pistol(30), pistol(60), pistol(90)
+local function donorFor(jobId, ...)
+    local found = Jobs.gather(Jobs.byId[jobId], inventoryWith({ ["Base.Pistol"] = { ... } }), worn)
+    return found and found[1]
+end
+check("a barrel swap takes the best spare", donorFor("barrel", worn, good, better) == better)
+check("never the gun itself, nor one in hand, on the belt, favourite or loaded",
+    not donorFor("barrel", worn, pistol(90, { equipped = true }), pistol(90, { slot = 2 }), pistol(90, { favorite = true }), pistol(90, { clip = true })))
+check("a spare with worse parts is no use for a barrel but gives springs",
+    not donorFor("barrel", worn, pistol(20)) and donorFor("springs", worn, pistol(20)) ~= nil)
+local swapped = Care.new()
+swapped.parts = 30
+Jobs.byId.barrel.finish(swapped, 90)
+check("the gun gets the spare's parts", swapped.parts == 90)
+local blued = after("refinish", { parts = 30, rust = 60 })
+check("a refinish looks as issued without mending the parts", Care.look(blued) == Care.LOOK_A and blued.parts == 30)
+blued.parts = blued.parts - 31
+check("and wears off again", Care.look(blued) == Care.LOOK_B)
+local knows = false
+local reader = { getPerkLevel = function() return 6 end, isRecipeActuallyKnown = function(_, name) return knows and name == M9.manual end }
+Perks = {}
+local before = Jobs.skill(reader, M9)
+knows = true
+check("having read its manual counts as two levels", before == 6 and Jobs.skill(reader, M9) == 8)
 
 local texts = io.open(LUA .. "shared/Translate/EN/IG_UI.json"):read("*a")
 local untold = 0

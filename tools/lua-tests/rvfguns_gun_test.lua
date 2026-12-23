@@ -302,7 +302,7 @@ check("a loot table passed as a bag does no harm", true)
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
 function require() return true end
 dofile(LUA .. "server/RVFGuns_Loot.lua")
-check("cleaning items are added where the list exists", #ProceduralDistributions.list.GunStoreAccessories.items == 6)
+check("cleaning items are added where the list exists", #ProceduralDistributions.list.GunStoreAccessories.items == 8)
 
 print(failed == 0 and "RVF Guns gun: all passed" or ("RVF Guns gun: " .. failed .. " failed"))
 os.exit(failed == 0 and 0 or 1)

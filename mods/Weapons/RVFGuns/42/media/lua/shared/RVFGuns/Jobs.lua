@@ -1,6 +1,9 @@
+local Gun = require("RVFGuns/Gun")
+
 local Jobs = {}
 
 local FASTER_FROM_SKILL, FASTER_TIME = 4, 2 / 3
+local MANUAL_COUNTS_AS = 2
 local SPRINGS_ADD, SPRINGS_UP_TO = 30, 80
 
 local function fullClean(care, share)
@@ -10,6 +13,7 @@ local function fullClean(care, share)
 end
 
 -- needs: each entry is a list of items that will do, and how many uses of a drainable one the job takes. keep = not used up.
+-- donor: a second gun of the same model will do as well; the job takes it apart. onTable: needs a table or other flat surface.
 Jobs.list = {
     {
         id = "wipe", minutes = 5, skill = 0,
@@ -40,9 +44,24 @@ Jobs.list = {
     },
     {
         id = "springs", minutes = 10, skill = 6,
-        needs = { { "RVFGuns.SpringKit" } },
+        needs = { { "RVFGuns.SpringKit", donor = true } },
         worth = function(care) return care.parts < SPRINGS_UP_TO end,
         finish = function(care) care.parts = math.max(care.parts, math.min(SPRINGS_UP_TO, care.parts + SPRINGS_ADD)) end,
+    },
+    {
+        id = "barrel", minutes = 60, skill = 8, onTable = true,
+        needs = { { donor = true, better = true } },
+        worth = function(care) return care.parts < 90 end,
+        finish = function(care, donorParts) care.parts = math.max(care.parts, donorParts) end,
+    },
+    {
+        id = "refinish", minutes = 120, skill = 8, onTable = true,
+        needs = { { "RVFGuns.BluingKit" } },
+        worth = function(care) return care.rust > 0 or care.parts < (care.finishedAt or 100) - 5 end,
+        finish = function(care)
+            fullClean(care, 1)
+            care.rust, care.finishedAt = 0, care.parts
+        end,
     },
 }
 
@@ -54,7 +73,31 @@ function Jobs.minutes(job, gun, skill)
     return skill >= FASTER_FROM_SKILL and minutes * FASTER_TIME or minutes
 end
 
-local function findNeed(inventory, need)
+function Jobs.skill(player, gun)
+    local level = player:getPerkLevel(Perks.Maintenance)
+    return gun.manual and player:isRecipeActuallyKnown(gun.manual) and level + MANUAL_COUNTS_AS or level
+end
+
+function Jobs.partsOf(item)
+    local care = Gun.careOf(item)
+    return care and care.parts or 100 * item:getCondition() / item:getConditionMax()
+end
+
+local function isSpare(item, gun)
+    return item ~= gun and not item:isEquipped() and not item:isFavorite() and item:getAttachedSlot() == -1
+        and not item:isContainsClip() and not item:isRoundChambered() and item:getCurrentAmmoCount() == 0
+end
+
+local function findDonor(inventory, need, gun)
+    local found, best, most = inventory:getAllTypeRecurse(gun:getFullType()), nil, need.better and Jobs.partsOf(gun) or -1
+    for i = 0, found:size() - 1 do
+        local item = found:get(i)
+        if isSpare(item, gun) and Jobs.partsOf(item) > most then best, most = item, Jobs.partsOf(item) end
+    end
+    return best
+end
+
+local function findNeed(inventory, need, gun)
     for _, fullType in ipairs(need) do
         local found = inventory:getAllTypeRecurse(fullType)
         for i = 0, found:size() - 1 do
@@ -62,16 +105,32 @@ local function findNeed(inventory, need)
             if not need.uses or item:getCurrentUses() >= need.uses then return item end
         end
     end
+    return need.donor and findDonor(inventory, need, gun)
 end
 
--- Returns the items for the job, and the first need nobody can meet.
-function Jobs.gather(job, inventory)
+-- Returns the items for the job, or nil and the first need nobody can meet.
+function Jobs.gather(job, inventory, gun)
     local items = {}
     for i, need in ipairs(job.needs) do
-        items[i] = findNeed(inventory, need)
-        if not items[i] then return nil, need[1] end
+        items[i] = findNeed(inventory, need, gun)
+        if not items[i] then return nil, need end
     end
     return items
+end
+
+function Jobs.isAtTable(player)
+    local square = player:getCurrentSquare()
+    if not square then return false end
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local near = getCell():getGridSquare(square:getX() + dx, square:getY() + dy, square:getZ())
+            local objects = near and near:getObjects()
+            for i = 0, objects and objects:size() - 1 or -1 do
+                if player:canUseAsGenericCraftingSurface(objects:get(i)) then return true end
+            end
+        end
+    end
+    return false
 end
 
 return Jobs

@@ -29,4 +29,34 @@ module RVFGuns
         Weight = 0.1,
         Icon = ScrapMetal,
     }
+
+    item BluingKit
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = CleaningLiquid,
+    }
+
+    item Manual_M9
+    {
+        DisplayCategory = SkillBook,
+        ItemType = base:literature,
+        Weight = 0.3,
+        Icon = Book,
+        LearnedRecipes = RVFGuns_Manual_M9,
+        StaticModel = Magazine,
+        WorldStaticModel = MagazineGround,
+    }
+
+    item Manual_M16A2
+    {
+        DisplayCategory = SkillBook,
+        ItemType = base:literature,
+        Weight = 0.3,
+        Icon = Book,
+        LearnedRecipes = RVFGuns_Manual_M16A2,
+        StaticModel = Magazine,
+        WorldStaticModel = MagazineGround,
+    }
 }
