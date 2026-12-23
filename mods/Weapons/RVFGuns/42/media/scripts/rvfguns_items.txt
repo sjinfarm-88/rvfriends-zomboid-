@@ -222,6 +222,7 @@ module Base
     item 556Clip
     {
         Icon = RVF_M16A2Mag,
+        GunType = Base.AssaultRifle;RVFGuns.AR15;RVFGuns.M16A1,
         StaticModel = RVF_M16A2Mag,
         WorldStaticModel = RVF_M16A2Mag_World,
     }

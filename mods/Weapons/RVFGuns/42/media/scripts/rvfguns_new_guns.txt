@@ -1164,7 +1164,7 @@ module RVFGuns
         Icon = RVF_AR15Mag,
         AmmoType = base:bullets_556,
         CanStack = false,
-        GunType = RVFGuns.AR15;RVFGuns.M16A1,
+        GunType = Base.AssaultRifle;RVFGuns.AR15;RVFGuns.M16A1,
         MaxAmmo = 20,
         StaticModel = RVF_AR15Mag,
         WorldStaticModel = RVF_AR15Mag_World,
