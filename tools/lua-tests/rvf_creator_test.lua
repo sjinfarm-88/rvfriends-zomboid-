@@ -997,6 +997,44 @@ do
     G.check(seen[1] == "Long" and seen[#seen] == before and desc.hair == before, "a hair tile chooses the head for its own style, then for the style worn")
     RVFBodyModel.previewHead = plain
 end
+do
+    local clock, ms, dressed = getTimestampMs, 1000, 0
+    getTimestampMs = function() return ms end
+    local tile = S:newLiveModel()
+    tile.liveKey = "hair:Long#1"
+    local plain = tile.setSurvivorDesc
+    tile.setSurvivorDesc = function(...) dressed = dressed + 1; return plain(...) end
+    local pool, listed = S.livePool, S.liveSeen
+    S.livePool, S.liveSeen = { tile }, { { live = { kind = "hair", id = "Long" }, x = 0, y = 0, w = 50, h = 50, top = 0, bottom = 50 } }
+    local loading = bodyLoaded
+    bodyLoaded = false
+    S:dressLive(tile, S.liveSeen[1].live)
+    S:placeLive()
+    G.same(dressed, 1, "a small picture whose body is still loading isn't dressed on every frame")
+    ms = ms + 500
+    S:placeLive()
+    G.same(dressed, 2, "but it is tried again a little later")
+    bodyLoaded = true
+    ms = ms + 500
+    S:placeLive()
+    ms = ms + 700
+    S:placeLive()
+    G.same(dressed, 4, "and dressed twice once the body is there, because its versions load last")
+    ms = ms + 5000
+    S:placeLive()
+    G.same(dressed, 4, "then left alone")
+    bodyLoaded, S.livePool, S.liveSeen, getTimestampMs = loading, pool, listed, clock
+end
+do
+    local tone
+    RVFBodyModel.wearPiece = function(_, target, look, heritage) tone = target .. " " .. tostring(look.skin ~= nil) .. " " .. heritage end
+    local pick = RVFBodyModel.previewHead
+    RVFBodyModel.previewHead = function() return false end
+    Bd.apply()
+    G.check(tone and tone:find("^RVFBodyModel%.Ears_"), "the body mod puts the ears on, so that they take the skin's tone")
+    RVFBodyModel.wearPiece, RVFBodyModel.previewHead = nil, pick
+    Bd.apply()
+end
 S:setView("look")
 G.check(not Bd.paintedFace(), "a new character starts without the face mod's random face")
 C.Looks.setFace("Scar")
@@ -1194,7 +1232,7 @@ do
     local before, visual = RVFBodyModel, { getSkinTextureIndex = function() return 2 end }
     RVFBodyModel = { toneColour = function(id) if id == "DarkElfAsh" then return 158, 149, 162 end end }
     local base = FK.pieces({ face = 2, brows = 0, age = 1 }, true, FK.skin(visual, true, "DarkElfAsh"))
-    G.check(base[1].texture == 81 and math.abs(base[1].tint.r - 0.639) < 0.01, "an elven tone colours the face picture that is near white")
+    G.check(base[1].texture == 145 and base[1].tint.r == 1, "every elven tone has its own face pictures, which the game doesn't tint")
     G.check(base[2].tint.b > base[2].tint.r * 0.8, "and its age lines")
     G.same(FK.pieces({ face = 2, brows = 0 }, true, FK.skin(visual, true, "DarkElfSlate"))[1].texture, 47, "a tone that isn't painted yet keeps the nearest skin")
     G.same(FK.skin(visual, false, "DarkElfAsh").colour, nil, "the game's own body never takes an elven tone")

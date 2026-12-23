@@ -239,7 +239,8 @@ end
 
 local function drawTile(ui, t, x, y, w, h, hot)
     local picked = t.picked
-    local labelH = t.label and (D.height(D.FONT_SMALL) * (t.oneLine and 1 or 2) + sz(6)) or 0
+    local lines = t.label and tileLines(t.label, D.FONT_SMALL, w - sz(8))
+    local labelH = lines and (D.height(D.FONT_SMALL) * (t.oneLine and #lines or 2) + sz(6)) or 0
     local ix, iy, iw, ih = x + sz(6), y + sz(6), w - sz(12), h - sz(12) - labelH
     local live = ui.liveTile and (t.live or t.face and t.tryOn and { kind = "try", id = t.key, apply = t.tryOn }) or nil
     local back = picked and col.select or (hot and col.rowHover or col.row)
@@ -267,8 +268,6 @@ local function drawTile(ui, t, x, y, w, h, hot)
         D.textCentre(ui, t.big, x + w / 2, iy + (ih - D.height(D.FONT_LARGE)) / 2, t.dim and col.faint or col.text, D.FONT_LARGE)
     end
     if t.label then
-        local lines = tileLines(t.label, D.FONT_SMALL, w - sz(8))
-        if t.oneLine then lines = { lines[1] } end
         local ly = y + h - labelH + sz(2)
         if not (live or t.face or t.tex or t.big or t.colour) then ly = y + (h - #lines * D.height(D.FONT_SMALL)) / 2 end
         for i, l in ipairs(lines) do

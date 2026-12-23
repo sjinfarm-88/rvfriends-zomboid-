@@ -8,6 +8,7 @@ C.Live = Live
 local LIVE_MAX = 40
 local LIVE_MIN_HEIGHT = 8
 local LIVE_PER_FRAME = 3
+local LOADING_MS, LOADED_MS, LOADING_TRIES = 400, 600, 25
 -- Zoom 25 is a point; y is minus the height, on a 1.0 tall person, that sits in the middle
 local ZOOM_POINT, UNITS_PER_BODY = 25, 45.25
 local LIVE_CAMERA = {
@@ -56,7 +57,24 @@ function Live:newLiveModel()
     return m
 end
 
+function Live:staleLive()
+    for _, m in ipairs(self.livePool or {}) do m.stale = true end
+end
+
+-- A tile whose body is still loading is dressed again until it's there, and once more for the versions of it that load after it
+local function dressAgain(screen, m)
+    local now = getTimestampMs()
+    if screen.bodyLoading and screen:bodyLoading() then
+        m.tries = (m.tries or 0) + 1
+        m.again = m.tries <= LOADING_TRIES and now + LOADING_MS or nil
+    else
+        m.again = m.tries and now + LOADED_MS or nil
+        m.tries = nil
+    end
+end
+
 function Live:dressLive(m, live)
+    m.again = nil
     local ok, putBack = pcall(function() return live.kind ~= "outfit" and self.bareHead and self:bareHead() or nil end)
     self:dressLiveAs(m, live)
     if ok and putBack then putBack() end
@@ -69,6 +87,7 @@ function Live:dressLiveAs(m, live)
         local ok, err = pcall(function()
             undo = live.apply()
             m:setSurvivorDesc(self:liveSurvivor())
+            dressAgain(self, m)
         end)
         if undo then undo() end
         if not ok then C.log("preview tile failed: " .. tostring(err)) end
@@ -81,6 +100,7 @@ function Live:dressLiveAs(m, live)
         if live.kind == "beard" then hv:setBeardModel(live.id) else hv:setHairModel(live.id) end
         if self.fitHead then self:fitHead() end
         m:setSurvivorDesc(self:liveSurvivor())
+        dressAgain(self, m)
     end)
     hv:setHairModel(hair)
     hv:setBeardModel(beard)
@@ -116,7 +136,7 @@ function Live:placeLive()
             m:setVisible(false)
         end
     end
-    local budget = LIVE_PER_FRAME
+    local budget, now = LIVE_PER_FRAME, getTimestampMs()
     for _, e in ipairs(wanted) do
         local m = byKey[e.key]
         if not m and budget > 0 then
@@ -132,7 +152,7 @@ function Live:placeLive()
                 m.liveKey = e.key
                 budget = budget - 1
             end
-        elseif m and m.stale and budget > 0 then
+        elseif m and (m.stale or m.again and now >= m.again) and budget > 0 then
             self:dressLive(m, e.live)
             budget = budget - 1
         end

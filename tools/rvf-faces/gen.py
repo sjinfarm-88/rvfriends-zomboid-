@@ -11,6 +11,13 @@ CX = 127.5       # face centre line in game texels
 # The skin of our own bodies (RVFBodyModel) round the face, tones 1 to 5; it is less yellow than the game's
 OWN_SKIN = [(247, 197, 167), (241, 182, 145), (203, 144, 107), (149, 99, 73), (107, 71, 55)]
 
+# TONE_COLOURS of the body mod, in the order of ELVEN_TONES in FaceKit.lua. The game darkens soft edges of a tinted picture, so each tone has its own
+ELVEN_SKIN = {
+    'HighElfMoon': (248, 213, 198), 'HighElfRose': (244, 198, 182), 'HighElfGold': (238, 194, 146),
+    'WoodElfFawn': (222, 172, 132), 'WoodElfOlive': (190, 143, 103), 'WoodElfCopper': (172, 120, 90), 'WoodElfBark': (124, 84, 61),
+    'DarkElfMoonpale': (206, 196, 206), 'DarkElfAsh': (158, 149, 162), 'DarkElfSlate': (110, 106, 122), 'DarkElfObsidian': (68, 60, 74),
+}
+
 def game_skin(sex, tone):
     return np.asarray(Image.open(REF + '%sBody0%d.png' % ('Male' if sex == 'M' else 'Female', tone)).convert('RGB')).astype(float) / 255
 
@@ -23,10 +30,10 @@ def clean_skin(sex, tone):
     up = np.asarray(Image.fromarray((out * 255).astype(np.uint8)).resize((256 * S, 256 * S), Image.BICUBIC)).astype(float) / 255
     return up
 
-def own_skin(sex, tone):
+def own_skin(sex, tone, colour):
     skin = clean_skin(sex, tone)
     face = mask_of(ellipse(CX, 39.5, 17.5, 13.5)) > 0.5
-    return skin * (np.array(OWN_SKIN[tone - 1]) / 255 / np.median(skin[face], axis=0))
+    return skin * (np.array(colour) / 255 / np.median(skin[face], axis=0))
 
 def canvas():
     return Image.new('L', (256 * S * SS, 256 * S * SS), 0)
@@ -72,8 +79,11 @@ def eye_shape(p, side):
         pts.append((x, bot - tilt * x / w))
     return [(cx + (x * side * -1 if side < 0 else x), cy + y) for x, y in pts], (cx, cy)
 
-def build(p, sex, tone, own=False):
-    skin = own_skin(sex, tone) if own else clean_skin(sex, tone)
+def nearest_tone(colour):
+    return 1 + min(range(5), key=lambda i: abs(sum(OWN_SKIN[i]) - sum(colour)))
+
+def build(p, sex, tone, colour=None):
+    skin = own_skin(sex, tone, colour) if colour else clean_skin(sex, tone)
     H = 256 * S
     col = skin.copy()
     def shade(mask, rgb, amount):

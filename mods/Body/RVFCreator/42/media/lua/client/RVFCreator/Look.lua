@@ -31,11 +31,13 @@ local function lineage(h)
         M.previewing = h
         C.Tones.fit()
         C.Body.apply()
+        C.Face.apply()
         return function()
             M.previewing = nil
             C.Tones.id = tone
             if M.skinIndex() ~= skin then M.setSkin(skin) end
             C.Body.apply()
+            C.Face.apply()
         end
     end
 end

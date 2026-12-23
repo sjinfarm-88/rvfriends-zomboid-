@@ -44,7 +44,7 @@ local function matchSkin(player, item)
     local female, look = player:isFemale(), player:getModData()[FK.KEY]
     if not look or (look.face or 0) == 0 or item:getFullType() ~= FK.fullType("base", female) then return false end
     local visual = item:getVisual()
-    local texture, tint = FK.base(look.face, FK.wornSkin(player:getHumanVisual()))
+    local texture, tint = FK.base(look.face, FK.wornSkin(player:getHumanVisual())), FK.WHITE
     if not visual or (visual:getTextureChoice() == texture and sameTint(visual:getTint(), tint)) then return false end
     visual:setBaseTexture(texture)
     visual:setTextureChoice(texture)

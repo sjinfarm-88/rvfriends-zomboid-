@@ -48,6 +48,10 @@ FK.DETAILS = {
     { field = "mark", item = "RVFFace_Mark", max = #FK.MARKS, colour = "markColour", default = { r = 0.85, g = 0.78, b = 0.5 } },
 }
 
+-- Each has its own pictures of all faces, in this order after those for human skins
+FK.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
+    "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
+
 local function sex(female)
     return female and "F" or "M"
 end
@@ -150,7 +154,12 @@ function FK.skin(humanVisual, ownSkin, elvenTone)
     local toneColour = RVFBodyModel and RVFBodyModel.toneColour
     if skin.own and elvenTone and toneColour then
         local r, g, b = toneColour(elvenTone)
-        if r then skin.colour = { r = r / 255, g = g / 255, b = b / 255 } end
+        if r then
+            skin.colour = { r = r / 255, g = g / 255, b = b / 255 }
+            for i, id in ipairs(FK.ELVEN_TONES) do
+                if id == elvenTone then skin.elven = i end
+            end
+        end
     end
     return skin
 end
@@ -160,26 +169,20 @@ function FK.wornSkin(humanVisual)
     return FK.skin(humanVisual, FK.wearsOwnSkin(humanVisual), wornTone and wornTone(humanVisual))
 end
 
-local WHITE = { r = 1, g = 1, b = 1 }
-local TINT_LEVEL = 0.97
-
--- Texture and tint of a face: five for the game's skins, five for ours, and one near white that takes an elven colour
+-- Five pictures of a face for the game's skins, five for ours and one for every elven tone
 function FK.base(face, skin)
     local faces = #FK.FACES.M
-    if skin.colour then
-        local tint = {}
-        for k, v in pairs(skin.colour) do tint[k] = math.min(1, v / TINT_LEVEL) end
-        return 2 * faces * FK.TONES + face - 1, tint
-    end
-    return (face - 1) * FK.TONES + skin.tone + (skin.own and faces * FK.TONES or 0), WHITE
+    if skin.elven then return (2 * FK.TONES + skin.elven - 1) * faces + face - 1 end
+    return (face - 1) * FK.TONES + skin.tone + (skin.own and faces * FK.TONES or 0)
 end
+
+FK.WHITE = { r = 1, g = 1, b = 1 }
 
 function FK.pieces(look, female, skin)
     local out = {}
     if not look then return out end
     if look.face > 0 then
-        local texture, tint = FK.base(look.face, skin)
-        table.insert(out, { type = FK.fullType("base", female), texture = texture, tint = tint })
+        table.insert(out, { type = FK.fullType("base", female), texture = FK.base(look.face, skin), tint = FK.WHITE })
         if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
         if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
         if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end

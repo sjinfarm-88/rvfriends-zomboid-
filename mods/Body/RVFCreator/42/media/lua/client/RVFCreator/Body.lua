@@ -135,11 +135,14 @@ function Bd.applyEars()
         hv:removeBodyVisualFromItemType(Bd.shownEars)
         Bd.shownEars = nil
     end
-    if want then
+    if not want then return end
+    if RVFBodyModel and RVFBodyModel.wearPiece then
+        RVFBodyModel.wearPiece(hv, want, { skin = C.Tones and C.Tones.saved() }, heritageId())
+    else
         local visual = hv:addBodyVisualFromItemType(want)
         if visual then visual:setTextureChoice(hv:getSkinTextureIndex()) end
-        Bd.shownEars = want
     end
+    Bd.shownEars = want
 end
 
 function Bd.apply()

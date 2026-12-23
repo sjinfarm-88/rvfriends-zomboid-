@@ -30,7 +30,7 @@ C.Live.addTo(Screen)
 
 local sz = D.px
 local TRY_DELAY = 120
-local MESSAGE_MS = 5000
+local MESSAGE_MS, SETTLE_MS = 5000, 600
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
@@ -500,7 +500,7 @@ end
 
 function Screen:changed()
     self.trying = nil
-    for _, m in ipairs(self.livePool or {}) do m.stale = true end
+    self:staleLive()
     C.Tones.fit()
     if (C.Face.get("age") or 0) > S.ageMax() then C.Face.setDetail("age", S.ageMax()) end
     C.Body.apply()
@@ -570,9 +570,22 @@ function Screen:endTry()
     self:refresh()
 end
 
+function Screen:bodyLoading()
+    return C.Body.pending ~= nil
+end
+
+-- A body's versions without head or ears can load a moment after the body itself, so it is dressed once more
+function Screen:awaitBody(now)
+    local arrived = C.Body.retry()
+    if not arrived and not (self.settleAt and now >= self.settleAt) then return end
+    self.settleAt = arrived and now + SETTLE_MS or nil
+    self:staleLive()
+    self:refresh()
+end
+
 function Screen:update()
     if ISPanel.update then ISPanel.update(self) end
-    if C.Body.retry() then self:refresh() end
+    self:awaitBody(getTimestampMs())
     self:stepPose()
     self:fidget(getTimestampMs())
     local mx, my = self:getMouseX(), self:getMouseY()

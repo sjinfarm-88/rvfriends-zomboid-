@@ -258,7 +258,7 @@ function MirrorWindow:dress()
         hv:setForceModel(nil)
     end
     self.avatar:setSurvivorDesc(desc)
-    for _, m in ipairs(self.livePool or {}) do m.stale = true end
+    self:staleLive()
 end
 
 function MirrorWindow:changes()
