@@ -452,10 +452,21 @@ R.providers = {}
 IsoObjectPicker = { Instance = {} }
 VFA_VpView, VFA_VpMouse = true, false
 ViewpointUI = { Interaction = { Target = { get = function() return { kind = 2, object = door, square = square } end } } }
+local function frames(radial, ms, x, y, frame)
+    mouse.x, mouse.y = x, y
+    for _ = 1, math.floor(ms / (frame or 20)) do
+        clock = clock + (frame or 20)
+        G.fire("OnTick")
+        if R.current ~= radial then return end
+        radial:render()
+    end
+end
 keysDown[58] = true
 clock = 5000
 G.fire("OnKeyStartPressed", 58)
 local menu = R.current
+mouse.x, mouse.y = 960, 540
+frames(menu, 60, 960, 540)
 G.check(menu ~= nil and menu.inUI, "holding the key opens the radial")
 G.check(getmetatable(getmetatable(menu)).Type == "ISRadialMenu", "Viewpoint sees it as a radial menu, so it frees the cursor")
 G.same(menu.cx, 960, "in first person it opens at the middle of the screen")
@@ -468,21 +479,56 @@ G.same(menu.hot, 2, "flicking right picks the next slice clockwise")
 mouse.x, mouse.y = 965, 545
 menu:render()
 G.same(menu.hot, nil, "the middle picks nothing")
-mouse.x, mouse.y = 960, 540 - 200
-menu:render()
+frames(menu, 340, 960, 540 - 200)
 keysDown[58] = false
 clock = 5400
-menu:update()
+G.fire("OnTick")
 G.same(ran[#ran], "door:door", "letting go of the key runs the slice under the flick")
 G.check(R.current == nil, "and closes the radial")
 
+local function pressFor(ms, frame, x, y, thenX, thenY)
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = x, y
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, x, y, 20)
+    frames(radial, ms - 60, thenX or x, thenY or y, frame)
+    keysDown[58] = false
+    clock = clock + frame
+    G.fire("OnTick")
+    local open = R.current == radial
+    R.close()
+    return open
+end
+local ranOnes = #ran
+G.check(pressFor(400, 20, 960, 540), "a long press without pointing at anything leaves the radial open for a click")
+G.check(pressFor(400, 20, 960, 540, 975, 550), "so does a long press while the mouse trembles in the centre")
+G.check(pressFor(400, 20, 960, 540 - 200) and #ran == ranOnes, "a pointer that already rested on a slice when the ring opened runs nothing")
+G.check(pressFor(360, 150, 960, 540, 960, 540 - 200) and #ran == ranOnes, "two slow frames do not turn a quick tap into a hold")
+G.check(not pressFor(400, 20, 960, 540, 960, 540 - 200) and #ran == ranOnes + 1, "a hold with a flick still runs the slice")
+G.check(not pressFor(400, 20, 960, 540 - 200, 960 - 30, 540 - 190) and #ran == ranOnes + 2, "and so does pointing from where the pointer rested")
+do
+    clock = clock + 1000
+    keysDown[58] = true
+    mouse.x, mouse.y = 960, 540
+    G.fire("OnKeyStartPressed", 58)
+    local radial = R.current
+    frames(radial, 60, 960, 540)
+    frames(radial, 200, 960, 540 - 200)
+    frames(radial, 100, 960, 540)
+    keysDown[58] = false
+    G.fire("OnTick")
+    G.check(R.current == nil and #ran == ranOnes + 2, "flicking out and back to the centre cancels")
+end
+
 keysDown[58] = true
-clock = 6000
+clock = 16000
 G.fire("OnKeyStartPressed", 58)
 menu = R.current
 keysDown[58] = false
-clock = 6100
-menu:update()
+clock = 16100
+G.fire("OnTick")
 G.check(R.current == menu and menu.clickMode, "a quick tap keeps it open for clicking")
 mouse.x, mouse.y = 960 - 30, 540 - 200
 menu:render()
@@ -699,7 +745,7 @@ G.check(not qcMenu:isKeyConsumed(17), "walking keys still reach the game")
 qcMenu:onKeyPress(58)
 G.same(R.current, qcMenu, "the key press that opened it does not close it")
 keysDown[58] = false
-qcMenu:update()
+G.fire("OnTick")
 qcMenu:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.check(R.current == nil, "Esc closes it on release")
 G.fire("OnKeyStartPressed", 58)
@@ -738,11 +784,10 @@ local ranBefore = #ran
 clock = clock + 1000
 keysDown[58] = true
 local rawMenu = R.show(player, rawPage, 960, 540, 58)
-mouse.x, mouse.y = 960, 540 - 200
-rawMenu:render()
-clock = clock + 400
+frames(rawMenu, 60, 960, 540)
+frames(rawMenu, 400, 960, 540 - 200)
 keysDown[58] = false
-rawMenu:update()
+G.fire("OnTick")
 G.check(R.current == rawMenu and #ran == ranBefore, "letting go over a raw game menu picks nothing; it stays open for a click")
 R.close()
 
