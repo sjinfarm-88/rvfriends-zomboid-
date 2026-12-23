@@ -206,6 +206,7 @@ ViewpointUI = {
 hubById.inventory = interfaceInventory
 table.insert(hubTabs, interfaceInventory)
 
+Temperature = { getTemperatureString = function(celsius) return string.format("%.1f F", celsius * 1.8 + 32) end }
 dofile(ROOT .. "RVFUI/Core.lua")
 dofile(ROOT .. "RVFUI/Theme.lua")
 dofile(ROOT .. "RVFUI/Window.lua")
@@ -1041,6 +1042,7 @@ do
     caution:onShow()
     G.drawn = ""
     caution:render()
+    G.same(G.drawn:find("|Temp %-?[%d%.]+ F") ~= nil, true, "the vitals line gives the temperature in the player's own unit")
     G.same(G.drawn:find("! Bandage it with a dirty one: Rag (Dirty) (more likely to infect", 1, true) ~= nil, true, "the Health tab marks that line apart from the green ones")
     local cautionHit
     for _, h in ipairs(caution.hits) do if h.kind == "need" and h.data.need.caution then cautionHit = h end end
