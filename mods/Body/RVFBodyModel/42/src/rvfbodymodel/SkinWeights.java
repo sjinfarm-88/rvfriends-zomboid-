@@ -10,6 +10,7 @@ final class SkinWeights {
     /** Skin that hangs on other bones than the garment point is another limb: below ALIEN it is not followed, from KIN on fully. */
     private static final double ALIEN = 0.4;
     private static final double KIN = 0.8;
+    private static final double ON_NECK = 0.1;
     private static final double LEAST_CHANGE = 1e-4;
 
     private SkinWeights() {
@@ -30,6 +31,7 @@ final class SkinWeights {
         int[] idx = new int[Clearance.K], top = new int[4];
         float[] dist = new float[Clearance.K];
         int head = body.indexOf(Garments.HEAD);
+        int[] neck = {body.indexOf("Bip01_Neck"), head, body.indexOf("Bip01_Spine1")};
         double[] fromSkin = new double[nb], next = new double[nb], tw = new double[4], m = new double[12];
         float[] change = new float[n * nb];
         for (int v = 0; v < n; v++) {
@@ -50,7 +52,7 @@ final class SkinWeights {
                 if (!stays(body.bones[b])) own += profile[v * nb + b];
             }
             double t = clamp((FAR - dist[0]) / (FAR - NEAR)) * clamp((covered - 0.5) / 0.3)
-                * clamp((alike(profile, v * nb, fromSkin) - ALIEN) / (KIN - ALIEN));
+                * (roundTheNeck(neck, profile, v * nb, fromSkin) ? 1 : clamp((alike(profile, v * nb, fromSkin) - ALIEN) / (KIN - ALIEN)));
             if (t <= 0 || own <= 1e-9) continue;
             for (int b = 0; b < nb; b++) {
                 if (!stays(body.bones[b])) change[v * nb + b] = (float) (t * ((free[b] ? own * fromSkin[b] / covered : 0) - profile[v * nb + b]));
@@ -85,6 +87,17 @@ final class SkinWeights {
             changed++;
         }
         return changed;
+    }
+
+    /** Our neck is longer than the game's, so cloth that hangs on the head there can lie on skin that goes with the chest. neck: its own bone first. */
+    private static boolean roundTheNeck(int[] neck, float[] profile, int at, double[] fromSkin) {
+        double cloth = 0, skin = 0;
+        for (int b : neck) {
+            if (b < 0) return false;
+            cloth += profile[at + b];
+            skin += fromSkin[b];
+        }
+        return profile[at + neck[0]] >= ON_NECK && cloth > KIN && skin > KIN;
     }
 
     private static double alike(float[] profile, int at, double[] fromSkin) {
