@@ -1,192 +1,16 @@
-local G = dofile("tools/lua-tests/game.lua")
-local ROOTS = { "mods/Interface/RVFUI/42/media/lua/client/", "mods/Careers/RVFHandheld/42/media/lua/shared/", "mods/Careers/RVFHandheld/42/media/lua/client/" }
-local SCREEN_W, SCREEN_H = 2560, 1440
-
-local loaded = {}
-function require(name)
-    if loaded[name] then return end
-    loaded[name] = true
-    if name:find("^RVFHandheld/Actions") then return end
-    for _, root in ipairs(ROOTS) do
-        local file = io.open(root .. name .. ".lua")
-        if file then
-            file:close()
-            dofile(root .. name .. ".lua")
-        end
-    end
-end
-
--- Every draw call is kept, so a test can read the screen; HANDHELD_PICTURE names a file that gets them for a picture
-local calls = {}
-local function record(kind, ui, ...)
-    local ax, ay = ui:getAbsoluteX(), ui:getAbsoluteY()
-    calls[#calls + 1] = { kind = kind, ax = ax, ay = ay, ... }
-end
-
-local Base = { Type = "Base" }
-Base.__index = Base
-function Base:derive(name)
-    local class = setmetatable({}, self)
-    class.__index = class
-    class.Type = name
-    return class
-end
-function Base.new(class, x, y, w, h)
-    return setmetatable({ x = x or 0, y = y or 0, width = w or 0, height = h or 0, visible = true, children = {} }, class)
-end
-function Base:initialise() end
-function Base:instantiate() self.javaObject = {} end
-function Base:addChild(child) child.parent = self end
-for _, field in ipairs({ "X", "Y", "Width", "Height" }) do
-    Base["set" .. field] = function(self, value) self[field:lower()] = value end
-    Base["get" .. field] = function(self) return self[field:lower()] end
-end
-function Base:setVisible(value) self.visible = value end
-function Base:getIsVisible() return self.visible end
-function Base:getAbsoluteX() return self.x end
-function Base:getAbsoluteY() return self.y end
-function Base:getMouseX() return G.mouseX or -100 end
-function Base:getMouseY() return G.mouseY or -100 end
-function Base:isMouseOver() return true end
-function Base:addToUIManager() end
-function Base:removeFromUIManager() end
-function Base:setCapture() end
-for _, name in ipairs({ "drawRect", "drawRectBorder", "drawLine", "drawPolygon", "setStencilRect", "clearStencilRect", "drawTextureScaled", "drawText",
-    "drawTextRight" }) do
-    Base[name] = function(self, ...) record(name, self, ...) end
-end
-ISUIElement = Base
-ISPanel = Base:derive("ISPanel")
-ISToolTip = Base:derive("ISToolTip")
-ISCollapsableWindow = Base:derive("ISCollapsableWindow")
-ISTextEntryBox = Base:derive("ISTextEntryBox")
-function ISTextEntryBox.new(class, text, x, y, w, h)
-    local box = Base.new(class, x, y, w, h)
-    box.text = text
-    return box
-end
-function ISTextEntryBox:setClearButton() end
-function ISTextEntryBox:setPlaceholderText() end
-function ISTextEntryBox:getInternalText() return self.text end
-
-local FONT_HEIGHT = { S = 18, M = 24, L = 32, T = 42 }
-UIFont = { Small = "S", Medium = "M", Large = "L", Title = "T" }
-function getTextManager()
-    return { getFontHeight = function(_, font) return FONT_HEIGHT[font] end,
-        MeasureStringX = function(_, font, text) return math.floor(#text * FONT_HEIGHT[font] * 0.42) end }
-end
-function getCore()
-    return { getScreenWidth = function() return SCREEN_W end, getScreenHeight = function() return SCREEN_H end, getKey = function() return 0 end }
-end
-Keyboard = { KEY_NONE = 0, KEY_TAB = 15 }
-KeybindId = {}
-function getTexture(path) return { path = path } end
-local now = 1000
-function getTimestampMs() return now end
-local clock = {}
-function clock:getWorldAgeHours() return 9 end
-function clock:getHour() return 14 end
-function clock:getMinutes() return 5 end
-function getGameTime() return clock end
-function isMultiplayer() return false end
-function getActivatedMods() return { contains = function() return false end } end
-function instanceof(thing, class) return type(thing) == "table" and thing.classes ~= nil and thing.classes[class] == true end
-HaloTextHelper = { addGoodText = function(_, text) G.halo = text end }
-local modOptions = {}
-PZAPI = { ModOptions = { getOptions = function(_, id) return modOptions[id] end, create = function(_, id)
-    local options = { values = {} }
-    function options:addKeyBind(name, _, key) self.values[name] = key end
-    function options:addTickBox(name, _, on) self.values[name] = on end
-    function options:addSlider(name, _, _, _, _, value) self.values[name] = value end
-    function options:addComboBox(name) self.values[name] = 1 return { addItem = function() end } end
-    function options:getOption(name) return { getValue = function() return self.values[name] end } end
-    modOptions[id] = options
-    return options
-end } }
-
-local texts = {}
-for key, value in io.open("mods/Careers/RVFHandheld/42/media/lua/shared/Translate/EN/UI.json"):read("*a"):gmatch('"([%w_]+)": "(.-)",?\n') do texts[key] = value end
-local missing = {}
-function getText(key, ...)
-    local text, args = texts[key], { ... }
-    if not text then
-        missing[#missing + 1] = key
-        return key
-    end
-    local plain = text:gsub("%%%%", ""):gsub("%%(%d)", function(i)
-        if args[tonumber(i)] == nil then G.check(false, key .. " misses value " .. i) end
-        return ""
-    end)
-    if plain:find("%%") then G.check(false, key .. " has a lone percent sign, which the game logs as an error") end
-    return (text:gsub("%%%%", "\1"):gsub("%%(%d)", function(i) return tostring(args[tonumber(i)]) end):gsub("\1", "%%"))
-end
-local sent = {}
-function sendClientCommand(_, module, command, args) sent[#sent + 1] = { module = module, command = command, args = args } end
-
-Perks = { None = "None", getMaxIndex = function() return 4 end, fromIndex = function(i) return i end }
-local SKILLS = { [0] = "None", "Strength", "Cooking", "Woodwork" }
-PerkFactory = { getPerk = function(i)
-    local id = SKILLS[i]
-    return { getId = function() return id end, getName = function() return id end, getType = function() return id end,
-        getParent = function() return id == "None" and "None" or "Survival" end }
-end }
-
-for _, file in ipairs({ "Core", "Theme", "Float", "Settings", "HubBridge" }) do require("RVFUI/" .. file) end
-RVFHandheld = nil
-require("RVFHandheld/Bonuses")
-RVFHandheld.Combat = {}
-for _, file in ipairs({ "Combat" }) do loaded["RVFHandheld/" .. file] = true end
-for _, file in ipairs({ "Card", "Device" }) do require("RVFHandheld/" .. file) end
-
-local H, UI = RVFHandheld, RVFUI
-local player = G.player({ username = "Rex", profession = "rvf_semidriver" })
-player.classes = { IsoPlayer = true }
-player.carry = 8
-function player:isDead() return false end
-function player:getMaxWeightBase() return self.carry end
-function player:setMaxWeightBase(value) self.carry = value end
-G.players = { player }
-
-local function picture(name)
-    local folder = os.getenv("HANDHELD_PICTURES")
-    if not folder then return end
-    local out = io.open(folder .. "/" .. name .. ".txt", "w")
-    for _, call in ipairs(calls) do
-        local row = { call.kind, call.ax, call.ay }
-        for i = 1, table.maxn(call) do
-            local value = call[i]
-            row[#row + 1] = type(value) == "table" and (value.path or "?") or tostring(value)
-        end
-        out:write(table.concat(row, "\t") .. "\n")
-    end
-    out:close()
-end
-
-local function drawnText()
-    local out = {}
-    for _, call in ipairs(calls) do
-        if call.kind == "drawText" or call.kind == "drawTextRight" then out[#out + 1] = call[1] end
-    end
-    return "|" .. table.concat(out, "|") .. "|"
-end
-local function shows(text, what) G.check(drawnText():find(text, 1, true) ~= nil, what) end
+local S = dofile("tools/lua-tests/handheld_screen.lua")
+local G, sent, shows, drawnText = S.G, S.sent, S.shows, S.drawnText
+table.insert(S.roots, 1, "mods/Interface/RVFUI/42/media/lua/client/")
+S.mods.RVFUI = true
+local H, player = S.loadPDA(), S.player
+local UI = RVFUI
 
 local tab = UI.byId.handheld
 G.check(tab ~= nil, "the PDA is a tab of RVF UI")
 local device = tab.create(player, 90, 90, 2380, 1240)
 device.rvf = { addControl = function() end, placeControl = function(box, x, y, w, h) box:setX(x) box:setY(y) box:setWidth(w) box:setHeight(h) end }
-local function draw(name)
-    calls = {}
-    device:prerender()
-    device:render()
-    if name then picture(name) end
-end
-local function clickText(text)
-    for _, call in ipairs(calls) do
-        if (call.kind == "drawText") and call[1] == text then return device:onMouseDown(call[2] + 2, call[3] + 2) end
-    end
-    G.check(false, "nothing to click says " .. text)
-end
+local function draw(name) S.draw(device, name) end
+local function clickText(text) S.clickText(device, text) end
 
 tab.onShow(device)
 draw()
@@ -198,9 +22,9 @@ local ranks = { ["haul-a1"] = 3, ["haul-b1"] = 0, ["gun-a1"] = 3, ["gun-a0"] = 2
     ["scav-a0"] = 2 }
 ranks["haul-b1"] = 1
 local function state(changes)
-    local args = { user = "Rex", xp = 14210, kills = 1204, ranks = ranks, picks = {}, undo = 0, resetDays = 0, resting = false, lectured = false }
-    for key, value in pairs(changes or {}) do args[key] = value end
-    G.fire("OnServerCommand", H.MODULE, "state", args)
+    changes = changes or {}
+    changes.ranks = changes.ranks or ranks
+    S.sendState(changes)
 end
 state({ user = "Someone else", xp = 5 })
 G.same(H.State.ready, false, "another player's state is not ours")
@@ -288,15 +112,12 @@ state()
 G.fire("OnGameStart")
 G.check(H.Card.shown ~= nil, "the card is on from the start")
 G.fire("OnTick")
-calls = {}
-H.Card.shown:prerender()
-H.Card.shown:render()
-picture("card")
+S.draw(H.Card.shown, "card")
 shows("PDA level 20", "the card shows the level")
-local strip = { SCREEN_W * 0.3, SCREEN_W * 0.72 }
+local strip = { S.width * 0.3, S.width * 0.72 }
 local STATUS_RINGS_RIGHT = 64
 G.check(H.Card.shown.x > STATUS_RINGS_RIGHT and H.Card.shown.x + H.Card.shown.width < strip[1], "and stands between the status rings and the compass strip")
-local otherCard = Base:new(28, 28, 330, 100)
+local otherCard = ISUIElement:new(28, 28, 330, 100)
 local plainRequire = require
 function require(name)
     if name == "PRPGE_PlayerCard" then return { card = otherCard } end
@@ -313,6 +134,10 @@ otherCard:setVisible(false)
 H.Card.shown:place()
 G.same(H.Card.shown.y, 12, "or is hidden")
 H.modsOn[H.OTHER_PDA], require = nil, plainRequire
+
+G.check(UI.Settings.page("handheld").id == "handheld", "RVF UI's settings window has a page for the card")
+H.open("settings")
+G.check(not H.Window.isOpen(), "with RVF UI on, no window of our own opens")
 
 local item = { classes = { InventoryItem = true }, getFullType = function() return H.ITEM end }
 local options = {}
@@ -334,5 +159,5 @@ G.check(written[1]:find("PDA closed: ", 1, true) ~= nil, "the log says when the 
 G.same(written[2], "[RVFHandheld] PDA opened: home", "and when it opens, with its page, after one line for one close")
 G.same(written[3], "[RVFHandheld] PDA page: perks", "and a change of page once")
 G.check(written[4]:find("settings: BonusStrength=", 1, true) ~= nil and #written == 4, "and the settings at the start")
-G.same(#missing, 0, "every text is there " .. table.concat(missing, " "))
+G.same(#S.missing, 0, "every text is there " .. table.concat(S.missing, " "))
 G.finish()

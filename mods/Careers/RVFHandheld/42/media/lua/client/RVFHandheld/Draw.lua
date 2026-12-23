@@ -1,11 +1,8 @@
 require "ISUI/ISPanel"
-require "RVFUI/Theme"
-require "RVFUI/Settings"
 require "RVFHandheld/State"
 
 local H = RVFHandheld
-local UI = RVFUI
-local Theme = UI.Theme
+local Look = H.Look
 if H.Draw then return end
 
 local Draw = {}
@@ -33,10 +30,12 @@ function Draw.box(ui, x, y, w, h)
     Draw.frame(ui, x, y, w, h, C.line)
 end
 
+local disc
+
 function Draw.disc(ui, x, y, radius, color, alpha)
-    local texture = Theme.texture(Theme.tex.disc)
-    if texture then
-        ui:drawTextureScaled(texture, x - radius, y - radius, radius * 2, radius * 2, alpha or 1, color.r, color.g, color.b)
+    disc = disc or getTexture("media/ui/RVFHandheld/disc.png")
+    if disc then
+        ui:drawTextureScaled(disc, x - radius, y - radius, radius * 2, radius * 2, alpha or 1, color.r, color.g, color.b)
     else
         Draw.rect(ui, x - radius, y - radius, radius * 2, radius * 2, color, alpha)
     end
@@ -52,34 +51,22 @@ function Draw.line(ui, x1, y1, x2, y2, width, color, alpha)
 end
 
 function Draw.text(ui, text, x, y, color, font)
-    Theme.text(ui, text, x, y, color or C.text, 1, font)
+    color = color or C.text
+    ui:drawText(tostring(text), x, y, color.r, color.g, color.b, 1, font or ui.textFont or Look.font())
 end
 
 function Draw.right(ui, text, x, y, color, font)
-    Theme.textRight(ui, text, x, y, color or C.text, 1, font)
+    color = color or C.text
+    ui:drawTextRight(tostring(text), x, y, color.r, color.g, color.b, 1, font or ui.textFont or Look.font())
 end
 
 function Draw.centered(ui, text, x, y, color, font)
-    Theme.text(ui, text, x - Theme.textWidth(text, font) / 2, y, color or C.text, 1, font)
-end
-
-local wrapped, wrappedCount = {}, 0
-local MOST_WRAPPED = 600
-
-function Draw.wrap(text, width, font)
-    width = math.floor(width)
-    local key = tostring(font or Theme.font()) .. "|" .. width .. "|" .. text
-    if not wrapped[key] then
-        if wrappedCount >= MOST_WRAPPED then wrapped, wrappedCount = {}, 0 end
-        wrapped[key] = UI.Settings.wrap(text, width, font)
-        wrappedCount = wrappedCount + 1
-    end
-    return wrapped[key]
+    Draw.text(ui, text, x - Look.textWidth(text, font) / 2, y, color, font)
 end
 
 function Draw.paragraph(ui, text, x, y, width, color, font)
-    local step = Theme.fontHeight(font) + 1
-    for _, line in ipairs(Draw.wrap(text, width, font)) do
+    local step = Look.fontHeight(font) + 1
+    for _, line in ipairs(Look.wrap(text, width, font)) do
         Draw.text(ui, line, x, y, color, font)
         y = y + step
     end
@@ -125,7 +112,7 @@ function Draw.isOver(panel, x, y, w, h)
 end
 
 function Draw.buttonSize(text)
-    return Theme.textWidth(text) + 24, Theme.fontHeight() + 12
+    return Look.textWidth(text) + 24, Look.fontHeight() + 12
 end
 
 -- style: "key" is the orange main button, "on" a pressed page button; without an action the button is greyed out

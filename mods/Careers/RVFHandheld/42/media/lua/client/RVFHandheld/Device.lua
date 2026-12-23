@@ -2,16 +2,17 @@ require "ISUI/ISPanel"
 require "ISUI/ISTextEntryBox"
 require "RVFHandheld/Home"
 require "RVFHandheld/PerkPage"
+require "RVFHandheld/SettingsPage"
 
 local H = RVFHandheld
-local UI = RVFUI
-local Theme = UI.Theme
+local Look = H.Look
 local State, Draw = H.State, H.Draw
 local C = Draw.color
 if H.Device then return end
 
 local SHELL, SCREEN, KEYS = 16, 14, 46
-local PAGES = { { id = "home", view = H.Home }, { id = "perks", view = H.PerkPage } }
+local PAGES = { { id = "home", view = H.Home }, { id = "perks", view = H.PerkPage },
+    { id = "settings", view = H.SettingsPage } }
 
 local Device = ISPanel:derive("RVFHandheldDevice")
 H.Device = Device
@@ -52,21 +53,21 @@ function Device:showPerk(perk)
 end
 
 function Device:screen()
-    local top = SHELL + SCREEN + Theme.fontHeight() + 12 + 10
+    local top = SHELL + SCREEN + Look.fontHeight() + 12 + 10
     return SHELL + SCREEN, top, self.width - (SHELL + SCREEN) * 2, self.height - top - KEYS - SCREEN
 end
 
 function Device:addSearch()
-    if self.searchBox or not self.rvf then return end
-    local box = ISTextEntryBox:new("", 0, 0, 100, Theme.fontHeight() + 12)
-    box.font = Theme.font()
+    if self.searchBox or not self.controls then return end
+    local box = ISTextEntryBox:new("", 0, 0, 100, Look.fontHeight() + 12)
+    box.font = Look.font()
     box:initialise()
     box:instantiate()
     box:setPlaceholderText(H.text("Search"))
     box:setClearButton(true)
     box.onTextChange = function() H.PerkPage.setSearch(box:getInternalText() or "") end
     self.searchBox = box
-    self.rvf.addControl(box)
+    self.controls.addControl(box)
     self:placeSearch()
 end
 
@@ -74,7 +75,7 @@ function Device:placeSearch()
     if not self.searchBox then return end
     local x, y, w = self:screen()
     self.searchWidth = math.floor(w * 0.18)
-    self.rvf.placeControl(self.searchBox, x, y, self.searchWidth, Theme.fontHeight() + 12)
+    self.controls.placeControl(self.searchBox, x, y, self.searchWidth, Look.fontHeight() + 12)
     self.searchBox:setVisible(self.page == "perks")
 end
 
@@ -100,7 +101,10 @@ function Device:drawKeys()
     Draw.disc(self, middle, y, 17, C.ink)
     Draw.disc(self, middle, y, over and 16 or 14, C.key)
     Draw.Hits.add(self, middle - 30, y - 16, 60, 32, function() self:showPage(self.page == "home" and "perks" or "home") end)
-    Draw.text(self, "RVF", SHELL + 6, y - Theme.fontHeight() / 2, C.edge)
+    Draw.text(self, "RVF", SHELL + 6, y - Look.fontHeight() / 2, C.edge)
+    if not self.onClose then return end
+    local width, height = Draw.buttonSize(H.text("Close"))
+    Draw.button(self, H.text("Close"), self.width - SHELL - width, y - height / 2, self.onClose)
 end
 
 function Device:drawStatus()
@@ -112,7 +116,7 @@ function Device:drawStatus()
     local level = H.levelFor(State.xp)
     Draw.right(self, H.text("Status", tostring(level), tostring(State.points()), getGameTime():getHour() .. ":"
         .. string.format("%02d", getGameTime():getMinutes())), right, y + 6, C.dim)
-    Draw.rect(self, SHELL, y + Theme.fontHeight() + 18, self.width - SHELL * 2, 1, C.line)
+    Draw.rect(self, SHELL, y + Look.fontHeight() + 18, self.width - SHELL * 2, 1, C.line)
 end
 
 function Device:prerender()
@@ -132,9 +136,18 @@ function Device:render()
     end
 end
 
-function Device:onMouseDown(x, y)
+function Device:isOnGlass(x, y)
+    return x >= SHELL and x < self.width - SHELL and y >= SHELL and y < self.height - KEYS
+end
+
+function Device:press(x, y)
     local hit = Draw.Hits.at(self, x, y)
     if hit then hit.action() end
+    return hit ~= nil
+end
+
+function Device:onMouseDown(x, y)
+    self:press(x, y)
     return true
 end
 
@@ -157,14 +170,3 @@ function Device:onHide()
     H.log("PDA closed: " .. self.loggedPage)
     self.loggedPage = nil
 end
-
-UI.registerTab({
-    id = "handheld",
-    title = "PDA",
-    order = 35,
-    icon = "media/ui/RVFHandheld/tab.png",
-    create = function(player, x, y, w, h) return Device:new(x, y, w, h, player) end,
-    layout = function(panel) panel:placeSearch() end,
-    onShow = function(panel, args) panel:onShow(args) end,
-    onHide = function(panel) panel:onHide() end,
-})

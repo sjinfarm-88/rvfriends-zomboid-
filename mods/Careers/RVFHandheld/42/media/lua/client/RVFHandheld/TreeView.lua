@@ -2,7 +2,7 @@ require "RVFHandheld/Draw"
 
 local H = RVFHandheld
 local State, Draw, Tree = H.State, H.Draw, H.Tree
-local Theme = RVFUI.Theme
+local Look = H.Look
 local C = Draw.color
 if H.TreeView then return end
 
@@ -116,14 +116,14 @@ local function drawSign(panel, shape, cx, cy, scale)
     local road = shape.road
     local name = H.text("road_" .. road.id)
     local count = H.text("RoadPoints", tostring(Tree.pointsOn(State.ranks, road.id)), tostring(H.ROAD_RANKS))
-    local w = math.max(Theme.textWidth(name), Theme.textWidth(count)) + 20
-    local h = Theme.fontHeight() * 2 + 10
+    local w = math.max(Look.textWidth(name), Look.textWidth(count)) + 20
+    local h = Look.fontHeight() * 2 + 10
     local x = cx + shape.ex * scale + (shape.right and 18 * scale or -18 * scale - w)
     local y = cy + shape.ey * scale - h / 2
     Draw.box(panel, x, y, w, h)
     if Draw.isOver(panel, x, y, w, h) then Draw.frame(panel, x, y, w, h, C.key) end
     Draw.centered(panel, name, x + w / 2, y + 4, C.text)
-    Draw.centered(panel, count, x + w / 2, y + 5 + Theme.fontHeight(), C.dim)
+    Draw.centered(panel, count, x + w / 2, y + 5 + Look.fontHeight(), C.dim)
     Draw.Hits.add(panel, x, y, w, h, function() panel:showRoad(road) end)
 end
 
@@ -146,7 +146,7 @@ function View.render(panel, x, y, w, h, selected, matches)
     Draw.disc(panel, cx, cy, 40 * scale, C.line)
     Draw.disc(panel, cx, cy, 37 * scale, C.panel)
     local points, big = State.points(), UIFont.Large
-    Draw.centered(panel, tostring(points), cx, cy - Theme.fontHeight(big) + 2, points > 0 and C.key or C.text, big)
+    Draw.centered(panel, tostring(points), cx, cy - Look.fontHeight(big) + 2, points > 0 and C.key or C.text, big)
     Draw.centered(panel, H.text("ToSpend"), cx, cy + 2, C.dim)
     for _, shape in ipairs(shapes) do
         for _, stop in ipairs(shape.stops) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, selected, matches) end

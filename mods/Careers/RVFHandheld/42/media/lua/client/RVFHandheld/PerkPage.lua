@@ -2,7 +2,7 @@ require "RVFHandheld/TreeView"
 
 local H = RVFHandheld
 local State, Draw, Tree, View = H.State, H.Draw, H.Tree, H.TreeView
-local Theme = RVFUI.Theme
+local Look = H.Look
 local C = Draw.color
 if H.PerkPage then return end
 
@@ -87,8 +87,8 @@ local function drawBuy(panel, perk, x, y, w)
     if not steps then return end
     y = Draw.paragraph(panel, H.text("Route", tostring(#steps)), x, y, w, C.dim) + 2
     for _, line in ipairs(routeLines(steps)) do
-        Draw.text(panel, Theme.fit(line, w), x + 8, y, C.text)
-        y = y + Theme.fontHeight() + 1
+        Draw.text(panel, Look.fit(line, w), x + 8, y, C.text)
+        y = y + Look.fontHeight() + 1
     end
     local enough = points >= #steps
     Draw.button(panel, enough and H.text("TakeRoute") or H.text("YouHave", tostring(points)), x, y + 8,
@@ -103,11 +103,11 @@ local function drawDetail(panel, x, y, w, h)
         y = Draw.paragraph(panel, H.text("PickStop"), x, y, w, C.text) + 10
         y = Draw.paragraph(panel, H.text("TreeHelp", tostring(H.HABIT_POINTS)), x, y, w, C.dim) + 14
         for _, entry in ipairs(LEGEND) do
-            local middle = y + Theme.fontHeight() / 2
+            local middle = y + Look.fontHeight() / 2
             Draw.disc(panel, x + 8, middle, 8, entry.color)
             if not entry.full then Draw.disc(panel, x + 8, middle, 5, C.panel) end
             Draw.text(panel, H.text(entry.text), x + 26, y, C.text)
-            y = y + Theme.fontHeight() + 8
+            y = y + Look.fontHeight() + 8
         end
         return
     end
@@ -126,7 +126,7 @@ local function drawDetail(panel, x, y, w, h)
 end
 
 local function cardHeight(perk, w)
-    return PAD + Theme.fontHeight() + 8 + 10 + 6 + #Draw.wrap(H.perkText(perk), w - PAD) * (Theme.fontHeight() + 1) + PAD / 2
+    return PAD + Look.fontHeight() + 8 + 10 + 6 + #Look.wrap(H.perkText(perk), w - PAD) * (Look.fontHeight() + 1) + PAD / 2
 end
 
 local function drawCard(panel, perk, x, y, w)
@@ -139,8 +139,8 @@ local function drawCard(panel, perk, x, y, w)
         Draw.frame(panel, x, y, w, h, rank > 0 and C.bright or C.dim)
     end
     local ink = rank > 0 and C.bright or (perk.stage == 1 and C.text or C.faint)
-    Draw.text(panel, Theme.fit(H.perkName(perk), w - PAD), x + PAD / 2, y + PAD / 2, ink)
-    local at = y + PAD / 2 + Theme.fontHeight() + 4
+    Draw.text(panel, Look.fit(H.perkName(perk), w - PAD), x + PAD / 2, y + PAD / 2, ink)
+    local at = y + PAD / 2 + Look.fontHeight() + 4
     Draw.pips(panel, x + PAD / 2, at, 10, rank, perk.max)
     Draw.paragraph(panel, H.perkText(perk), x + PAD / 2, at + 16, w - PAD, perk.stage == 1 and C.dim or C.faint)
     Draw.Hits.add(panel, x, y, w, h, function() panel:pick(perk) end)
@@ -158,7 +158,7 @@ end
 local function drawRoad(panel, road, x, y, w, h)
     View.hover = nil
     local used = Tree.pointsOn(State.ranks, road.id)
-    local head = Theme.fontHeight(UIFont.Large) + 6
+    local head = Look.fontHeight(UIFont.Large) + 6
     Draw.text(panel, H.text("road_" .. road.id) .. "   " .. H.text("RoadPoints", tostring(used), tostring(H.ROAD_RANKS)), x, y, C.bright, UIFont.Large)
     local times = math.floor(used / H.HABIT_POINTS)
     y = Draw.paragraph(panel, H.text("Habit", tostring(H.HABIT_POINTS), H.text("habit_" .. road.id), tostring(times)), x, y + head, w, C.dim) + 8
@@ -172,8 +172,8 @@ local function drawRoad(panel, road, x, y, w, h)
         local cx, cy = x + (i - 1) * (columnW + gap), top - Page.scroll
         local open = used >= tier.mile
         Draw.rect(panel, cx, cy, columnW, 3, open and C.bright or C.line)
-        Draw.text(panel, Theme.fit(H.text("Tier_" .. tier.id, tostring(tier.mile)), columnW), cx, cy + 6, open and C.text or C.faint)
-        cy = cy + 6 + Theme.fontHeight() + 6
+        Draw.text(panel, Look.fit(H.text("Tier_" .. tier.id, tostring(tier.mile)), columnW), cx, cy + 6, open and C.text or C.faint)
+        cy = cy + 6 + Look.fontHeight() + 6
         for _, perk in ipairs(road.perks) do
             if perk.tier == tier.id then cy = cy + drawCard(panel, perk, cx, cy, columnW) + gap end
         end
@@ -181,7 +181,7 @@ local function drawRoad(panel, road, x, y, w, h)
     end
     local list = junctionsOf(road)
     Draw.text(panel, H.text("Junctions"), x, lowest + 4, C.dim)
-    local cy, tallest = lowest + 4 + Theme.fontHeight() + 6, 0
+    local cy, tallest = lowest + 4 + Look.fontHeight() + 6, 0
     for i, perk in ipairs(list) do tallest = math.max(tallest, drawCard(panel, perk, x + (i - 1) * (columnW + gap), cy, columnW)) end
     panel:clearStencilRect()
     Page.contentHeight = cy + tallest + Page.scroll - top
@@ -228,5 +228,5 @@ function Page.render(panel, x, y, w, h)
 end
 
 function Page.wheel(del)
-    Page.scroll = Page.scroll + del * Theme.fontHeight() * 3
+    Page.scroll = Page.scroll + del * Look.fontHeight() * 3
 end

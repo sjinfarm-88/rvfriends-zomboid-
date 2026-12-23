@@ -1,12 +1,10 @@
 require "ISUI/ISUIElement"
 require "ISUI/ISContextMenu"
-require "RVFUI/Float"
-require "RVFUI/Settings"
+require "RVFHandheld/Float"
 require "RVFHandheld/Draw"
 
 local H = RVFHandheld
-local UI = RVFUI
-local Theme, Float = UI.Theme, UI.Float
+local Look, Float = H.Look, H.Float
 local State, Draw = H.State, H.Draw
 local C = Draw.color
 if H.Card then return end
@@ -19,27 +17,56 @@ local LEFT, TOP, GAP = 80, 12, 8
 local Card = ISUIElement:derive("RVFHandheldCard")
 H.Card = Card
 
+local SIZES, OPACITIES = { "small", "normal", "large" }, { 100, 80, 60, 40 }
+
 local function defaults()
-    return Float.lookDefaults({ x = -1, y = -1, locked = false }, true)
+    return { x = -1, y = -1, size = "normal", opacity = 100, fade = true, locked = false }
 end
 
 Card.settings = defaults()
-local size = Float.sizer(function() return Card.settings end)
 
 function Card.save()
-    local s = Card.settings
-    Float.writeLines(FILE, Float.encodeLook(s, { "x=" .. math.floor(s.x), "y=" .. math.floor(s.y), "locked=" .. (s.locked and "1" or "0") }))
+    Float.writeValues(FILE, Card.settings)
 end
 
 function Card.load()
-    local values = Float.pairsOf(Float.readLines(FILE))
-    local s = defaults()
-    s.x, s.y, s.locked = tonumber(values.x) or s.x, tonumber(values.y) or s.y, values.locked == "1"
-    Card.settings = Float.decodeLook(values, s)
+    local values, s = Float.readValues(FILE), defaults()
+    for _, name in ipairs({ "x", "y", "opacity" }) do s[name] = tonumber(values[name]) or s[name] end
+    for _, name in ipairs({ "fade", "locked" }) do
+        if values[name] then s[name] = values[name] == "true" end
+    end
+    if Float.isSize(values.size) then s.size = values.size end
+    s.opacity = H.clamp(s.opacity, OPACITIES[#OPACITIES], OPACITIES[1])
+    Card.settings = s
+end
+
+function Card.reset()
+    Card.settings = defaults()
+    Card.save()
+end
+
+local function row(name, label, tip, choices)
+    return { kind = "choice", label = H.text(label), tip = tip and H.text(tip), choices = choices,
+        get = function() return Card.settings[name] end,
+        set = function(value)
+            Card.settings[name] = value
+            Float.saveSoon(Card.save)
+        end }
+end
+
+function Card.rows()
+    if Card.allRows then return Card.allRows end
+    local sizes, opacities = {}, {}
+    for _, id in ipairs(SIZES) do sizes[#sizes + 1] = { id, H.text("Size_" .. id) } end
+    for _, percent in ipairs(OPACITIES) do opacities[#opacities + 1] = { percent, percent .. "%" } end
+    local onOff = { { true, H.text("On") }, { false, H.text("Off") } }
+    Card.allRows = { row("size", "CardSize", nil, sizes), row("opacity", "CardOpacity", nil, opacities),
+        row("fade", "CardFades", "CardFade", onOff), row("locked", "CardLock", "CardLockTip", onOff) }
+    return Card.allRows
 end
 
 function Card:new()
-    local o = ISUIElement.new(self, 0, 0, size(W), 60)
+    local o = ISUIElement.new(self, 0, 0, Float.size(Card.settings, W), 60)
     o.lastChange = getTimestampMs()
     return o
 end
@@ -53,15 +80,15 @@ end
 
 -- Top left, right of the status rings, and under the Survivor PDA's card when that one stands there
 function Card:defaultPlace()
-    local card = UI.guard("find the other PDA's card", otherCard)
+    local card = H.guard("find the other PDA's card", otherCard)
     if not card or card:getX() >= LEFT + self.width or card:getX() + card:getWidth() <= LEFT then return LEFT, TOP end
     if card:getY() >= TOP + self.height or card:getY() + card:getHeight() <= TOP then return LEFT, TOP end
     return LEFT, card:getY() + card:getHeight() + GAP
 end
 
 function Card:place()
-    local font = Theme.fontHeight(self.rvfFont)
-    self:setWidth(size(W))
+    local font = Look.fontHeight(self.textFont)
+    self:setWidth(Float.size(Card.settings, W))
     self:setHeight(PAD * 2 + font * 2 + 16)
     local s = Card.settings
     local x, y = s.x, s.y
@@ -71,16 +98,12 @@ function Card:place()
     self:setY(y)
 end
 
-function Card:canMove()
-    return self:getIsVisible()
-end
-
 function Card:tick(now)
-    Float.updateFade(self, Card.settings, now)
-    Float.noteContent(self, State.xp .. ":" .. State.points(), now)
+    self.textFont = Float.font(Card.settings)
+    Float.fade(self, Card.settings, State.xp .. ":" .. State.points(), now)
     if not self.moving then self:place() end
-    local player = UI.player()
-    local shown = State.ready and player ~= nil and not player:isDead() and not UI.screenCovered()
+    local player = H.player()
+    local shown = State.ready and player ~= nil and not player:isDead() and not H.isScreenCovered()
     if shown ~= self:getIsVisible() then self:setVisible(shown) end
 end
 
@@ -93,7 +116,7 @@ end
 Float.fadeable(Card)
 
 function Card:render()
-    local now, font = getTimestampMs(), Theme.fontHeight(self.rvfFont)
+    local now, font = getTimestampMs(), Look.fontHeight(self.textFont)
     local level, into, need = H.levelFor(State.xp)
     local points, right = State.points(), self.width - PAD
     local justLeveled = State.levelUpAt and now - State.levelUpAt < LEVEL_MS
@@ -108,32 +131,40 @@ function Card:render()
     Draw.right(self, H.groupDigits(into) .. " / " .. H.groupDigits(need), right, barY + 11, C.dim)
 end
 
-Float.movable(Card, function(_, x, y)
-    Card.settings.x, Card.settings.y = x, y
-    Card.save()
-end, function() return Card.settings end)
+function Card:onMouseDown(x, y)
+    if not Card.settings.locked then Float.grab(self, x, y) end
+    return true
+end
+
+function Card:onMouseMove()
+    return Float.drag(self)
+end
+Card.onMouseMoveOutside = Card.onMouseMove
+
+function Card:onMouseUp()
+    if Float.drop(self) then
+        Card.settings.x, Card.settings.y = self:getX(), self:getY()
+        Card.save()
+    end
+    return true
+end
+Card.onMouseUpOutside = Card.onMouseUp
 
 function Card:onRightMouseUp()
     local menu = ISContextMenu.get(0, getMouseX(), getMouseY())
     if not menu then return true end
     menu:addOption(H.text("OpenHome"), nil, function() H.open("home") end)
     menu:addOption(H.text("OpenTree"), nil, function() H.open("perks") end)
-    menu:addOption(H.text("CardSettings"), nil, function() UI.Settings.open("handheld") end)
-    Float.lockOption(menu, Card.settings, Card.save)
+    menu:addOption(H.text("CardSettings"), nil, function() H.open("settings") end)
+    menu:addOption(H.text(Card.settings.locked and "CardUnlock" or "CardLock"), nil, function()
+        Card.settings.locked = not Card.settings.locked
+        Card.save()
+    end)
     return true
 end
 
-UI.Settings.addPage({ id = "handheld", title = "PDA card", order = 60, resetLabel = H.text("CardReset"), note = H.text("CardNote"),
-    why = H.text("CardOff"), enabled = function() return Card.shown ~= nil end,
-    reset = function()
-        Card.settings = defaults()
-        Card.save()
-    end,
-    sections = { { title = "Look", rows = Float.lookRows(function() return Card.settings end, function() Float.saveSoon(Card.save) end,
-        H.text("CardFade")) } } })
-
 function Card.ensure()
-    if H.options.showCard and not Card.shown and UI.player() then
+    if H.options.showCard and not Card.shown and H.player() then
         Card.load()
         Card.shown = Card:new()
         Card.shown:initialise()

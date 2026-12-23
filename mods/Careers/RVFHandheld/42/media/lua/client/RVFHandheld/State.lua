@@ -1,18 +1,16 @@
-require "RVFUI/Core"
+require "RVFHandheld/Look"
 require "RVFHandheld/Bonuses"
 require "RVFHandheld/Skills"
 require "RVFHandheld/Actions"
 require "RVFHandheld/Combat"
 
 local H = RVFHandheld
-local UI = RVFUI
 local Tree = H.Tree
 if H.State then return end
 
 local State = { xp = 0, kills = 0, ranks = {}, picks = {}, undo = 0, resetDays = 0, resting = false, lectured = false, ready = false,
     log = {}, gains = {}, version = 0 }
 H.State = State
-H.options = { openKey = 0, showCard = true }
 
 local LOG_LINES = 12
 local ASK_AGAIN_MS = 5000
@@ -48,12 +46,12 @@ function H.perkText(perk, rank)
 end
 
 local function send(command, args)
-    local player = UI.player()
+    local player = H.player()
     if player then sendClientCommand(player, H.MODULE, command, args or {}) end
 end
 
 function State.points()
-    local player = UI.player()
+    local player = H.player()
     if not player then return 0 end
     return H.pointsEarned(State.xp, H.careerOf(player)) - Tree.pointsSpent(State.ranks)
 end
@@ -70,7 +68,7 @@ function State.note(text)
 end
 
 local function haloGood(text)
-    local player = UI.player()
+    local player = H.player()
     if player then HaloTextHelper.addGoodText(player, text) end
 end
 
@@ -108,7 +106,7 @@ local function onServerCommand(module, command, args)
         H.setPerson(args.user, args.ranks, args.picks)
         return
     end
-    local player = UI.player()
+    local player = H.player()
     if receive[command] and player and args.user == H.nameOf(player) then receive[command](args) end
 end
 
@@ -116,7 +114,7 @@ local askAt = 0
 
 local function askServer()
     if State.ready then return end
-    local player, now = UI.player(), getTimestampMs()
+    local player, now = H.player(), getTimestampMs()
     if not player or player:isDead() or now < askAt then return end
     askAt = now + ASK_AGAIN_MS
     send("hello")
@@ -127,8 +125,14 @@ local function onNewCharacter()
     askAt = 0
 end
 
+-- A tab of RVF UI where that mod is on, a window of its own everywhere else
 function H.open(page)
-    UI.openTab("handheld", { page = page })
+    if H.Tab then H.Tab.open(page) else H.Window.open(page) end
+end
+
+function H.isScreenCovered()
+    if H.Tab then return RVFUI.screenCovered() end
+    return H.Window.isOpen()
 end
 
 local function isDevice(entry)
@@ -148,14 +152,16 @@ end
 
 local function onKey(key)
     if key <= 0 or key ~= H.options.openKey then return end
-    local player = UI.player()
-    if player and not player:isDead() then H.open() end
+    local player = H.player()
+    if not player or player:isDead() then return end
+    if H.Window.isOpen() then H.Window.close() else H.open() end
 end
 
 local function readOptions()
     local options = PZAPI.ModOptions:getOptions(H.MODULE)
     H.options.openKey = options:getOption("openKey"):getValue()
     H.options.showCard = options:getOption("showCard"):getValue() == true
+    H.options.textSize = options:getOption("textSize"):getValue()
     if H.Card then H.Card.ensure() end
 end
 
@@ -163,6 +169,8 @@ local function addOptions()
     local options = PZAPI.ModOptions:create(H.MODULE, "RVF PDA")
     options:addKeyBind("openKey", H.text("OptionKey"), Keyboard.KEY_NONE)
     options:addTickBox("showCard", H.text("OptionCard"), true)
+    local size = options:addComboBox("textSize", H.text("OptionText"))
+    for i, name in ipairs({ "Auto", "Small", "Medium", "Large" }) do size:addItem(H.text("Text" .. name), i == 1) end
     options.apply = readOptions
 end
 

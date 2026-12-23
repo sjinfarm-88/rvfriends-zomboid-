@@ -2,7 +2,7 @@ require "RVFHandheld/Draw"
 
 local H = RVFHandheld
 local State, Draw, Tree = H.State, H.Draw, H.Tree
-local Theme = RVFUI.Theme
+local Look = H.Look
 local C = Draw.color
 if H.Home then return end
 
@@ -18,12 +18,12 @@ end
 
 local function drawLevel(panel, x, y, w)
     local level, into, need = H.levelFor(State.xp)
-    local big, line = UIFont.Title or UIFont.Large, Theme.fontHeight()
-    local h = PAD * 2 + Theme.fontHeight(big) + 8 + 14 + 6 + line
+    local big, line = UIFont.Title or UIFont.Large, Look.fontHeight()
+    local h = PAD * 2 + Look.fontHeight(big) + 8 + 14 + 6 + line
     Draw.box(panel, x, y, w, h)
     Draw.text(panel, H.text("Level", tostring(level)), x + PAD, y + PAD, C.bright, big)
     Draw.right(panel, H.text("Kills", H.groupDigits(State.kills)), x + w - PAD, y + PAD, C.dim)
-    local barY = y + PAD + Theme.fontHeight(big) + 8
+    local barY = y + PAD + Look.fontHeight(big) + 8
     Draw.bar(panel, x + PAD, barY, w - PAD * 2, 14, into / need)
     Draw.text(panel, H.text("XpToNext", H.groupDigits(need - into), tostring(level + 1)), x + PAD, barY + 20, C.dim)
     Draw.right(panel, H.groupDigits(into) .. " / " .. H.groupDigits(need), x + w - PAD, barY + 20, C.text)
@@ -43,8 +43,8 @@ local function drawPoints(panel, x, y, w)
 end
 
 local function drawNotice(panel, x, y, w, text)
-    local lines = Draw.wrap(text, w - PAD * 2)
-    local h = PAD * 2 + #lines * (Theme.fontHeight() + 1)
+    local lines = Look.wrap(text, w - PAD * 2)
+    local h = PAD * 2 + #lines * (Look.fontHeight() + 1)
     Draw.box(panel, x, y, w, h)
     Draw.frame(panel, x, y, w, h, C.key)
     Draw.paragraph(panel, text, x + PAD, y + PAD, w - PAD * 2, C.text)
@@ -84,7 +84,7 @@ end
 
 local function drawRoads(panel, x, y, w)
     local columns, gap = 3, 10
-    local line = Theme.fontHeight()
+    local line = Look.fontHeight()
     local cellW, cellH = math.floor((w - gap * (columns - 1)) / columns), line + 30
     for i, road in ipairs(H.ROADS) do
         local row = math.floor((i - 1) / columns)
@@ -105,12 +105,12 @@ end
 
 local function drawLog(panel, x, y, w, bottom)
     Draw.text(panel, H.text("Recent"), x, y, C.dim)
-    y = y + Theme.fontHeight() + 6
+    y = y + Look.fontHeight() + 6
     if #State.log == 0 then Draw.paragraph(panel, H.text("NoRecent"), x, y, w, C.faint) end
     for i, text in ipairs(State.log) do
-        if y + Theme.fontHeight() > bottom then break end
-        Draw.text(panel, Theme.fit(text, w), x, y, i == 1 and C.text or C.faint)
-        y = y + Theme.fontHeight() + 2
+        if y + Look.fontHeight() > bottom then break end
+        Draw.text(panel, Look.fit(text, w), x, y, i == 1 and C.text or C.faint)
+        y = y + Look.fontHeight() + 2
     end
 end
 
@@ -130,7 +130,7 @@ end
 local function drawBonuses(panel, x, y, w, h)
     Draw.box(panel, x, y, w, h)
     Draw.text(panel, H.text("YourPerks"), x + PAD, y + PAD, C.dim)
-    local top = y + PAD + Theme.fontHeight() + 8
+    local top = y + PAD + Look.fontHeight() + 8
     local lines, inner = bonusLines(), w - PAD * 2
     if #lines == 0 then
         Draw.paragraph(panel, H.text("NoPerks"), x + PAD, top, inner, C.faint)
@@ -143,7 +143,7 @@ local function drawBonuses(panel, x, y, w, h)
     for _, line in ipairs(lines) do
         local start = at
         Draw.text(panel, line.name, x + PAD, at, C.bright)
-        at = Draw.paragraph(panel, line.text, x + PAD, at + Theme.fontHeight() + 1, inner, C.text) + 8
+        at = Draw.paragraph(panel, line.text, x + PAD, at + Look.fontHeight() + 1, inner, C.text) + 8
         if line.perk and start >= top and at <= top + visible then
             Draw.Hits.add(panel, x, start, w, at - start, function() panel:showPerk(line.perk) end)
         end
@@ -165,5 +165,5 @@ function Home.render(panel, x, y, w, h)
 end
 
 function Home.wheel(del)
-    Home.scroll = Home.scroll + del * Theme.fontHeight() * 3
+    Home.scroll = Home.scroll + del * Look.fontHeight() * 3
 end
