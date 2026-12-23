@@ -77,4 +77,20 @@ end
 assert(not VLS.Generator.hasMoved(at(10), dock), "a loading vehicle in its place counts as moved")
 assert(VLS.Generator.hasMoved(at(12), dock), "a loading vehicle elsewhere counts as in its place")
 assert(VLS.Generator.hasMoved(at(10, { moving = true }), dock), "the mod's own check no longer runs")
-print("log fixes: map tiles, vehicle menu, Vehicle tab and generators passed")
+local reloaded, kept = {}
+function reloadLuaFile(name) return name == "labels" and function() return "Muldraugh" end or nil end
+kept = dofile(FIXES .. "shared/RVFLogFixes/LuaFileResult.lua")
+function require(name)
+    if name == "RVFLogFixes/LuaFileResult" then return kept end
+    local original = reloadLuaFile
+    function reloadLuaFile(fileName)
+        original(fileName)
+        reloaded[#reloaded + 1] = fileName
+    end
+end
+dofile(FIXES .. "server/RVFLogFixes/HandOnResult.lua")
+local labels = reloadLuaFile("labels")
+assert(labels and labels() == "Muldraugh", "a reloaded file's result is lost")
+assert(reloadLuaFile("objects") == nil, "a file without a result got the one before it")
+assert(#reloaded == 2, "Yet Another PZ Lib no longer hears of reloaded files")
+print("log fixes: map tiles, vehicle menu, Vehicle tab, generators and reloaded files passed")

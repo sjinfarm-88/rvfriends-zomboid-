@@ -434,6 +434,16 @@
       "why": "The generator fix wraps VLS.Generator.update and hasMoved, which ask isStopped of vehicles without physics."
     },
     {
+      "fix": "RVFLogFixes",
+      "file": "media/lua/server/RVFLogFixes/HandOnResult.lua",
+      "target": "YAPZLib",
+      "needs": [
+        "local orig_reloadLuaFile = reloadLuaFile",
+        "reloadLuaFile = function\\(fileName\\)\\s+orig_reloadLuaFile\\(fileName\\)"
+      ],
+      "why": "The map label fix hands on what a reloaded Lua file returns, which this wrapper drops."
+    },
+    {
       "fix": "RVFWiperMenu",
       "file": "media/lua/client/RVFWiperMenu.lua",
       "target": "ViewpointWindshield",
