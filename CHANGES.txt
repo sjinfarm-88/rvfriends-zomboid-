@@ -1,10 +1,16 @@
-2026.12.23.41  New mod RVF Walls 1.0.0: real 3D walls for the bases you build
+2026.12.23.43  New mod RVF Walls 1.0.0: real 3D walls for the bases you build
   - You need this update to join: the server's mod list changed
   - In Viewpoint, every wall, window frame and door frame from the build menu is now a real 3D model, inside and outside: log cabin walls with notched corners, weatherboards, planks, scrap wood, field stone, two kinds of brick, corrugated iron and patched sheet metal
   - Corners, crossings and free ends close by themselves. Plaster shows on the side of the room only, and all fifteen paints and seven wallpapers keep their colours and patterns
   - Viewpoint asks you once to switch RVF Walls on. Until you do, walls look as before. Each kind of wall has its own switch in Viewpoint's settings
   - Walls you already built change too. Houses of the map stay as they are
   - The download is about 60 MB bigger from now on
+
+2026.12.23.42  RVF UI 1.18.1: pick a goal by level, and pictures for five more skills
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Skills: "Set a goal" shows the levels as buttons on the page, in its own text size, with the XP each one still takes
+  - Archery, Genetics and the three amputation skills show a picture instead of a letter
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.23.40  Hosting tools ready for the new RV Friends app
   - You can still join without this update, and nothing changes for players
