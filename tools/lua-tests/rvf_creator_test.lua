@@ -977,6 +977,14 @@ Bd.setAuto()
 local worn
 RVFBodyModel = { heads = function(sex, _, body) return body == "M_ElfSlender" and { { id = sex .. "_HighElf", name = "High elf", default = true }, { id = sex .. "_Vic", name = "Vic" } } or {} end,
     previewHead = function(_, look, _, _, painted) worn = look.body == "M_ElfSlender" and (look.head or not painted and "M_HighElf") or nil; return worn ~= nil end }
+do
+    local plain, seen = RVFBodyModel.previewHead, {}
+    RVFBodyModel.previewHead = function(...) seen[#seen + 1] = desc.hair; return plain(...) end
+    local before = desc.hair
+    S:dressLive(S:newLiveModel(), { kind = "hair", id = "Long" })
+    G.check(seen[1] == "Long" and seen[#seen] == before and desc.hair == before, "a hair tile chooses the head for its own style, then for the style worn")
+    RVFBodyModel.previewHead = plain
+end
 S:setView("look")
 G.check(not Bd.paintedFace(), "a new character starts without the face mod's random face")
 C.Looks.setFace("Scar")

@@ -71,10 +71,12 @@ function Live:dressLiveAs(m, live)
     local hair, beard = hv:getHairModel(), hv:getBeardModel()
     local ok, err = pcall(function()
         if live.kind == "beard" then hv:setBeardModel(live.id) else hv:setHairModel(live.id) end
+        if self.fitHead then self:fitHead() end
         m:setSurvivorDesc(self:liveSurvivor())
     end)
     hv:setHairModel(hair)
     hv:setBeardModel(beard)
+    if self.fitHead then self:fitHead() end
     if not ok then C.log("style tile failed: " .. tostring(err)) end
     m.stale = false
 end

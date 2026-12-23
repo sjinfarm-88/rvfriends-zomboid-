@@ -180,6 +180,11 @@ function Screen:bareHead()
     return M.without(Wear.coversHead)
 end
 
+-- Some hairstyles lay the ears back, so the head is chosen again for every one
+function Screen:fitHead()
+    C.Body.apply()
+end
+
 function Screen:listArea()
     local clip = self.clip
     if clip then return clip.x, clip.y, clip.w, clip.h end
@@ -489,6 +494,7 @@ function Screen:rebuild()
 end
 
 function Screen:refresh()
+    self:fitHead()
     self.avatar:setSurvivorDesc(MainScreen.instance.desc)
 end
 
