@@ -100,7 +100,7 @@ final class GunModel {
     private static ModelInstance[] seen = new ModelInstance[0];
     private static ModelInstance gunInstance;
     private static int root = -1;
-    private static Gun gun;
+    private static Gun gun, lastGun;
     private static volatile boolean refused;
 
     /** True while the gun in hand has no sights this can use. */
@@ -156,13 +156,13 @@ final class GunModel {
         for (int i = 0; i < made.length; i++) made[i] = meshes[parts.get(i)];
         for (Gun known : guns) {
             if (known.madeOf(made)) {
-                gun = known;
+                gun = lastGun = known;
                 return;
             }
         }
         if (guns.size() >= KEPT_GUNS) guns.clear();
-        Line before = gun != null && gun.meshes[0] == made[0] ? gun.line : null;
-        gun = new Gun(gunInstance.modelScript.getFullType(), made);
+        Line before = lastGun != null && lastGun.meshes[0] == made[0] ? lastGun.line : null;
+        gun = lastGun = new Gun(gunInstance.modelScript.getFullType(), made);
         gun.line = before;
         gun.keepsLine = before != null && (gunInstance == heldBefore || Aim.raised() > 0);
         guns.add(gun);

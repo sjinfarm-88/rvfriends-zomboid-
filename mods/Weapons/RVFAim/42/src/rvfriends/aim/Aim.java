@@ -17,6 +17,7 @@ import zombie.scripting.objects.AmmoType;
 public final class Aim {
     private static final String TAG = "[RVFAim] ";
     private static final long WANDER_KEPT_NANOS = 3_000_000_000L;
+    private static final long GUN_REMADE_NANOS = 300_000_000L;
     private static final Random chance = new Random();
 
     private static volatile boolean stopped;
@@ -158,6 +159,7 @@ public final class Aim {
     private static long frameNanos;
     private static float lastYaw, lastPitch, givenYaw, givenPitch;
     private static boolean idle = true, gunReady;
+    private static long gunSeenNanos;
 
     public static void beforeFrame() {
         if (stopped || idle && !Trigger.raise && recoil.resting()) return;
@@ -202,9 +204,11 @@ public final class Aim {
         if (stopped || idle && !Trigger.raise) return;
         long began = System.nanoTime();
         try {
-            boolean held = source.arms.first >= 0 && source.arms.bones.length > 0 && source.arms.heldCount > 0
-                && View.enabled && !View.thirdPerson;
+            boolean ownEyes = View.enabled && !View.thirdPerson;
+            boolean held = ownEyes && source.arms.first >= 0 && source.arms.bones.length > 0 && source.arms.heldCount > 0;
             GunModel.Line line = held ? GunModel.inHand(source) : null;
+            if (line != null) gunSeenNanos = began;
+            else if (ownEyes && carry.raised() > 0 && !GunModel.refused() && began - gunSeenNanos < GUN_REMADE_NANOS) return;
             gunReady = line != null;
             boolean drawnUpToEye = gunReady && carry.raised() > 0
                 && HeldGun.draw(source, drawn, line, carry, recoil, Trigger.twoHanded);
