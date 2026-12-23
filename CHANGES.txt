@@ -5,6 +5,12 @@
   - Fixed: Viewpoint's Vehicle tab lays out again when Interface: Plus and Vehicle Tuning Compatibility are both on, and "Tuning / Armor" sits beside Storage
   - Fixed: the car lifts on the map no longer log an error each time one loads
   - Fixed: Mobile Living's roof generators no longer error on a vehicle that is still loading or unloading
+
+2026.12.23.5  RVF Marz 1.6.2: guns with Vorpally Sauced perks no longer hit an error when you equip them
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - RVF Marz used a Lua command the game does not have, so equipping a gun with a Vorpally Sauced perk would have stopped with an error and lost a special round's bonus
+  - A new check on GitHub refuses any of our mods that calls a Lua command the game does not have
+
 2026.12.23.4  RVF Creator 2.6.1: fixes the main menu that 2.6.0 broke, please update
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Fixed: the new "Elf and implants" button stopped the game while it was building its main menu, so the menu came up without its options and the button never showed
