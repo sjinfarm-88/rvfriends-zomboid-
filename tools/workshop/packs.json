@@ -75,7 +75,7 @@
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D", "ViewpointRoofs": "only for RVF Roof Eaves"},
       "lead": "Bases that look solid from every side.",
       "features": ["Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
-      "todo": ["give the barricades the high-detail pass", "add our own 3D walls"]
+      "todo": ["add our own 3D walls"]
     },
     {
       "id": "relief", "title": "RVF Relief", "tags": ["Build 42", "Framework", "Textures", "Models"],
