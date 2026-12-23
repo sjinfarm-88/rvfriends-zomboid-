@@ -227,7 +227,7 @@ function T.drawLamp(dash)
     T.lamp = T.lamp or getTexture("media/ui/RVFBody/beltlamp.png")
     local gauge = dash.engineGauge or dash
     local size = math.floor(gauge:getWidth() * 0.32)
-    dash:drawTextureScaled(T.lamp, gauge:getX() + (gauge:getWidth() - size) / 2, gauge:getY() - size, size, size, 1, 1, 1, 1)
+    dash:drawTextureScaled(T.lamp, gauge:getX() + gauge:getWidth() * 0.9, gauge:getY() - gauge:getWidth() * 0.15, size, size, 1, 1, 1, 1)
 end
 
 local function readOptions()

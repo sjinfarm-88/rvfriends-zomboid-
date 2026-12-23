@@ -697,11 +697,26 @@ function S.belt(p, on)
     return buckled
 end
 
+local ONE_PART, TWO_PARTS, THREE_PARTS = 1, 1.5, 2.5
+
+local function partsHit(damage)
+    return damage > 70 and THREE_PARTS or damage > 40 and TWO_PARTS or ONE_PART
+end
+
+-- The game hits more body parts above 40 and 70, so a share of the harm is not the same share of the damage.
+local function damageForShare(damage, share)
+    if damage <= 20 then return damage * share end
+    local harm = partsHit(damage) * (damage - 7.5) * share
+    if harm / ONE_PART + 7.5 <= 40 then return harm / ONE_PART + 7.5 end
+    if harm / TWO_PARTS + 7.5 <= 70 then return math.max(40, harm / TWO_PARTS + 7.5) end
+    return math.max(70, harm / THREE_PARTS + 7.5)
+end
+
 -- Called by our Java add-on before the game hurts someone in a crash. The new crash physics can name a zone.
 function B.crashDamage(character, damage, zone)
     if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return damage end
     local belt = B.beltWorn(character, S.record(character))
-    return belt and damage * (1 - B.BELT_CUT[belt][B.beltZone(zone)]) or damage
+    return belt and damageForShare(damage, 1 - B.BELT_CUT[belt][B.beltZone(zone)]) or damage
 end
 
 local BELT_BRUISE_FROM, BELT_RIB_FROM = 20, 35
