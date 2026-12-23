@@ -1,3 +1,9 @@
+2026.12.23.22  RVF Marz 1.6.3: sights fixed on the Fallout and black powder pistols, the RPG-7, the Sharps rifle and the minigun
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Fixed: aiming a Fallout or black powder pistol or revolver held the gun and your arms upside down
+  - The RPG-7 aims through its own sights, left of the tube, instead of over the middle of the tube
+  - The Sharps rifles are held a little further away, so the cocked hammer no longer covers the right side of the view
+  - The XM556 minigun has no sights, so it stays at the hip when you click to aim down them
 2026.12.23.21  RVF Creator 2.6.2: a tidier mirror window
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Mirror: hair and beard tiles show the real style on your character instead of a letter
