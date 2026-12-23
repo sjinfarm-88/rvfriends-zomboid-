@@ -83,6 +83,9 @@ Catalog.guns = {
     ["RVFGuns.P380"] = { name = "Davis P-380", kind = "pistol", life = 1000, jamBase = 1 / 100, holdsOpen = false },
     ["RVFGuns.MAK90"] = { name = "Norinco MAK-90", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
     ["RVFGuns.SINGLE"] = { name = "H&R Topper 158", kind = "shotgun", action = "break", showsHammer = true },
+    ["RVFGuns.M70"] = { name = "Winchester Model 70", kind = "manualrifle", action = "bolt" },
+    ["RVFGuns.M635"] = { name = "Colt Model 635", kind = "smg" },
+    ["RVFGuns.M2HB"] = { name = "M2HB", kind = "machinegun" },
 }
 
 local function withKindDefaults(gun)

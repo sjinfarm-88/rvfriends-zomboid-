@@ -2,6 +2,7 @@ local Care = {}
 
 Care.LOOK_A, Care.LOOK_B, Care.LOOK_C = 0, 1, 2
 Care.STATES_PER_LOOK = 4
+Care.PICTURES = 12
 
 local ROUNDS_TO_FULL_DIRT = 1200
 local ROUNDS_TO_DRY_OIL = 600
@@ -85,7 +86,7 @@ function Care.modelIndex(look, isOpen, hasMagazine)
 end
 
 function Care.lookOfModelIndex(index)
-    return math.floor(index / Care.STATES_PER_LOOK)
+    return math.floor(index % Care.PICTURES / Care.STATES_PER_LOOK)
 end
 
 function Care.condition(care)

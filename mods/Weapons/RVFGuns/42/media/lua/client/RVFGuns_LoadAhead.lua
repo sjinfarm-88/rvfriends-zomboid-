@@ -13,9 +13,8 @@ end
 local function loadLook(gun, look)
     local names = gun:getWeaponSpritesByIndex()
     if not names then return end
-    for state = 0, Care.STATES_PER_LOOK - 1 do
-        local index = look * Care.STATES_PER_LOOK + state
-        if index < names:size() then loadPicture(names:get(index)) end
+    for first = look * Care.STATES_PER_LOOK, names:size() - 1, Care.PICTURES do
+        for index = first, math.min(first + Care.STATES_PER_LOOK, names:size()) - 1 do loadPicture(names:get(index)) end
     end
 end
 

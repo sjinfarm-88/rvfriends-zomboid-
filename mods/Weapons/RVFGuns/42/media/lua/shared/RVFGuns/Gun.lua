@@ -15,8 +15,7 @@ local function careOf(item)
 end
 Gun.careOf = careOf
 
--- A gun from before the mod with rounds in it gets the magazine that holds them.
-local function putMagazineIn(item)
+local function giveOldGunItsMagazine(item)
     if not Gun.info(item).usedToHaveNoMagazine or item:isContainsClip() or item:getCurrentAmmoCount() == 0 then return end
     item:setContainsClip(true)
     item:setCurrentAmmoCount(math.min(item:getCurrentAmmoCount(), item:getMaxAmmo()))
@@ -27,7 +26,7 @@ function Gun.startCare(item)
     if care then return care, false end
     care = Care.fromOldGun(item:getCondition(), item:getConditionMax())
     item:getModData()[KEY] = care
-    putMagazineIn(item)
+    giveOldGunItsMagazine(item)
     return care, true
 end
 
@@ -66,9 +65,15 @@ local function looksOpen(item, care)
     return care ~= nil and care.open == true
 end
 
+-- Guns with folding sights have a second dozen pictures with the sights down, for use under a scope.
+local function firstPicture(item)
+    return Gun.info(item).foldsSights and item:getWeaponPart("Scope") and Care.PICTURES or 0
+end
+
 function Gun.wantedIndex(item)
     local care = careOf(item)
-    return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, looksOpen(item, care), looksLoaded(item))
+    return firstPicture(item)
+        + Care.modelIndex(care and Care.look(care) or Care.LOOK_A, looksOpen(item, care), looksLoaded(item))
 end
 
 function Gun.updateLook(item)

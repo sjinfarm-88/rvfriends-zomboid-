@@ -158,5 +158,18 @@
     "RVFGuns.Crate_12ga": "Crate of 12 Gauge Rounds",
     "RVFGuns.MAK90": "Norinco MAK-90",
     "RVFGuns.Mag_AK762_30": "30-Round AK Magazine (7.62x39)",
-    "RVFGuns.SINGLE": "H&R Topper 158"
+    "RVFGuns.SINGLE": "H&R Topper 158",
+    "RVFGuns.Round_270": ".270 Winchester Round",
+    "RVFGuns.Box_270": "Box of .270 Winchester Rounds",
+    "RVFGuns.Carton_270": "Carton of .270 Winchester Rounds",
+    "RVFGuns.Crate_270": "Crate of .270 Winchester Rounds",
+    "RVFGuns.Round_50BMG": ".50 BMG Round",
+    "RVFGuns.Box_50BMG": "Box of .50 BMG Rounds",
+    "RVFGuns.Carton_50BMG": "Carton of .50 BMG Rounds",
+    "RVFGuns.Crate_50BMG": "Crate of .50 BMG Rounds",
+    "RVFGuns.M70": "Winchester Model 70",
+    "RVFGuns.M635": "Colt Model 635",
+    "RVFGuns.Mag_C9_32": "32-Round Colt 9mm Magazine",
+    "RVFGuns.M2HB": "M2HB",
+    "RVFGuns.Mag_BELT50_100": "100-Round .50 BMG Belt Box"
 }

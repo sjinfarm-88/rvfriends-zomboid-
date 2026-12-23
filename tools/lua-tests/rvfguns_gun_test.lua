@@ -56,6 +56,7 @@ local function newGun(fullType)
     function gun:getHitChance() return self.hitChance end
     function gun:setHitChance(value) self.hitChance = value end
     function gun:isContainsClip() return self.clip end
+    function gun:getWeaponPart(place) return place == "Scope" and self.scope end
     function gun:isRoundChambered() return self.chambered end
     function gun:getCurrentAmmoCount() return self.ammo end
     function gun:isJammed() return self.jammed end
@@ -99,6 +100,8 @@ ISReloadWeaponAction = {
     complete = function() return true end,
 }
 ISUnloadBulletsFromFirearm = { serverStart = function() end, complete = function() return true end }
+ISUpgradeWeapon = { complete = function(self) self.weapon.scope = true return true end }
+ISRemoveWeaponUpgrade = { complete = function(self) self.weapon.scope = nil return true end }
 ISEjectMagazine = { unloadAmmo = function(self) self.gun.clip, self.gun.ammo = false, 0 end, complete = function() return true end }
 
 Perks, skill = { Maintenance = "Maintenance" }, 0
@@ -516,6 +519,15 @@ local cocked = topper.index
 topper.ammo = 0
 Gun.updateLook(topper)
 check("the Topper's hammer is cocked over a shell and down without one", cocked == 0 and topper.index == 2)
+
+local Care = require("RVFGuns/Care")
+local topperInfo = require("RVFGuns/Catalog").guns["RVFGuns.SINGLE"]
+topperInfo.foldsSights = true
+local fitted = ISUpgradeWeapon.complete({ character = player, weapon = topper })
+check("folding sights go down under a scope, and the look stays", fitted and topper.index == 14 and Care.lookOfModelIndex(14) == 0)
+ISRemoveWeaponUpgrade.complete({ character = player, weapon = topper })
+check("and up again without it", topper.index == 2)
+topperInfo.foldsSights = nil
 
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
 function require() return {} end

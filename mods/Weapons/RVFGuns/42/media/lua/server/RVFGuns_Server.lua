@@ -11,6 +11,8 @@ require("TimedActions/ISInsertMagazine")
 require("TimedActions/ISEjectMagazine")
 require("TimedActions/ISUnloadBulletsFromFirearm")
 require("TimedActions/ISTransferAction")
+require("TimedActions/ISUpgradeWeapon")
+require("TimedActions/ISRemoveWeaponUpgrade")
 
 local OIL_LASTS_FROM_SKILL, OIL_LASTS = 4, 1.5
 
@@ -180,6 +182,15 @@ after(ISReloadWeaponAction, "loadAmmo", magazineWasMoved)
 -- Not loadAmmo and unloadAmmo: other mods put their own in place of those once the game has started.
 after(ISInsertMagazine, "complete", magazineWasMoved)
 after(ISEjectMagazine, "complete", magazineWasMoved)
+
+for _, action in ipairs({ ISUpgradeWeapon, ISRemoveWeaponUpgrade }) do
+    local complete = action.complete
+    function action.complete(self)
+        local done = complete(self)
+        if Gun.info(self.weapon) then Server.showLook(self.character, self.weapon) end
+        return done
+    end
+end
 
 local function useUp(inventory, item, need)
     if need.keep then return end
