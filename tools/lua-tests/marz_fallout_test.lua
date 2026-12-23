@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFMarz/42/media/lua/"
+local MOD = "mods/Weapons/RVFMarz/42/media/lua/"
 
 local items = {}
 local function scriptItem(fullType, ammoType) items[fullType] = { getAmmoType = function() return ammoType end } end

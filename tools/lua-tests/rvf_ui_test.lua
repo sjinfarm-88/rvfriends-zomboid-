@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local ROOT = "installer/RVFUI/42/media/lua/client/"
+local ROOT = "mods/Interface/RVFUI/42/media/lua/client/"
 
 local loaded = {}
 function require(name)

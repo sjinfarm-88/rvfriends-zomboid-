@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFMarz/42/media/lua/"
+local MOD = "mods/Weapons/RVFMarz/42/media/lua/"
 
 local scripts, byName = {}, {}
 local function item(fullType, spec)
@@ -141,7 +141,7 @@ G.same(table.concat(ALifeGunsOfMarz.pools["Base.JS5_SMG"], ","), "MarzGuns.MP5,M
 local at, n = {}, 0
 for id in io.open("installer/playset-mods.txt"):read("*a"):gmatch("[^;%s]+") do n = n + 1; at[id] = n end
 G.check(at.RVFMarz ~= nil, "RVFMarz is on the setup's mod list")
-for line in io.lines("installer/RVFMarz/42/mod.info") do
+for line in io.lines("mods/Weapons/RVFMarz/42/mod.info") do
     local after = line:match("^loadModAfter=(.*)")
     if after then
         for id in after:gmatch("[^,]+") do

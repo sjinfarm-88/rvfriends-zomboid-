@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFMarz/42/media/lua/"
+local MOD = "mods/Weapons/RVFMarz/42/media/lua/"
 
 local scripts, byName = {}, {}
 local function item(fullType, spec)
