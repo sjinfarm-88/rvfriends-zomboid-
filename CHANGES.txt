@@ -1,3 +1,11 @@
+2026.12.23.23  RVF UI 1.11.1: your temperature unit everywhere in Health, readable hints, and room for our own PDA
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Health's top line shows body temperature in the unit you picked in the game's options, like the Warmth page
+  - The hint lines at the bottom of Health, Skills and Map notes sit on a dark backing, so pieces of the HUD behind them no longer run into the words
+  - The compass strip also stops short of our own PDA's card, for when that mod is on
+  - Correction to 1.11.0: town names under the minimap still did not show. The cause is the mod Yet Another PZ Lib, which breaks the game function that reads them; RVF Log Fixes 1.3.2 repairs that. RVF UI now writes in the log how many town names it read
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
   - You need this update to join: our mods changed, so server and players must have the same versions
   - A slice without a picture showed its name twice, inside the ring and beside it. It now shows its number inside and its name beside it

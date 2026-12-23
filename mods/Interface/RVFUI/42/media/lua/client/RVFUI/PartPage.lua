@@ -249,7 +249,7 @@ function Panel:render()
         return
     end
     UI.guard(drawing, self.drawBody, self, y, self.height - y - footerH)
-    Theme.text(self, Theme.fit(page.hint or "", self.width), 0, self.height - footerH + 4, C.faint)
+    Theme.hint(self, page.hint or "", 0, self.height - footerH + 4, self.width)
 end
 
 function Panel:onMouseDown(x, y)

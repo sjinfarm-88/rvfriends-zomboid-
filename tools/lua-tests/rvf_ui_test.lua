@@ -206,6 +206,7 @@ ViewpointUI = {
 hubById.inventory = interfaceInventory
 table.insert(hubTabs, interfaceInventory)
 
+Temperature = { getTemperatureString = function(celsius) return string.format("%.1f F", celsius * 1.8 + 32) end }
 dofile(ROOT .. "RVFUI/Core.lua")
 dofile(ROOT .. "RVFUI/Theme.lua")
 dofile(ROOT .. "RVFUI/Window.lua")
@@ -1041,6 +1042,7 @@ do
     caution:onShow()
     G.drawn = ""
     caution:render()
+    G.same(G.drawn:find("|Temp %-?[%d%.]+ F") ~= nil, true, "the vitals line gives the temperature in the player's own unit")
     G.same(G.drawn:find("! Bandage it with a dirty one: Rag (Dirty) (more likely to infect", 1, true) ~= nil, true, "the Health tab marks that line apart from the green ones")
     local cautionHit
     for _, h in ipairs(caution.hits) do if h.kind == "need" and h.data.need.caution then cautionHit = h end end
@@ -1630,6 +1632,12 @@ do
     for i = 0, 5 do houses[#houses + 1] = building(10754 + i * 4, 10926, i > 0) end
     for i = 1, 600 do houses[#houses + 1] = building(3000 + i * 200, 3000) end
     getWorld = function() return { getMetaGrid = function() return { getBuildings = function() return javaList(houses) end } end } end
+    local plainReload, keptLog, logged = reloadLuaFile, RVFUI.log, nil
+    reloadLuaFile, RVFUI.log = function() end, function(text) logged = text end
+    Place.towns, Place.kept, Place.built = nil, nil, nil
+    Place.town(10754, 9926, 0)
+    G.same(logged, "town names: 0 read from the map", "a map that gives no town names says so in the log")
+    reloadLuaFile, RVFUI.log = plainReload, keptLog
     Place.towns, Place.kept, Place.built = towns, nil, nil
     G.same(tostring(Place.countBuildings()) .. " " .. tostring(Place.countBuildings()), "false true", "the map's buildings are counted a few hundred at a time")
     G.same(Place.isBuiltUp(11650, 9920), true, "six buildings around you are a town")
