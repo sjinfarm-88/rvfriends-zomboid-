@@ -107,7 +107,8 @@ R.registerVehicle(KEY, {
                 "DaleLockerRightFront" },
 })
 
-local CHOICES = { "Base.86bounder", "Base.GridRV", "Base.DaleChieftainRV", "Base.TRV_TourCoach", "Base.TRV_TourCoachLodge" }
+local CHOICES = { "Base.86bounder", "Base.GridRV", "Base.DaleChieftainRV", "Base.TRV_TourCoach", "Base.TRV_TourCoachLodge",
+                  "Base.TRV_TourCoachStreamliner" }
 
 R.wanted[KEY] = function()
     local settings = SandboxVars and SandboxVars.RVFCareers
