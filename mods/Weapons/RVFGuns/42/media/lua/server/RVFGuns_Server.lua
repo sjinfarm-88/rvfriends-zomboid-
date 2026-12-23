@@ -38,7 +38,10 @@ end
 local function startCare(player, gun)
     local care, isNew = Gun.startCare(gun)
     Care.takeOverCondition(care, gun:getCondition())
-    if isNew then syncItemFields(player, gun) end
+    if isNew then
+        syncItemFields(player, gun)
+        syncHandWeaponFields(player, gun)
+    end
     return care
 end
 

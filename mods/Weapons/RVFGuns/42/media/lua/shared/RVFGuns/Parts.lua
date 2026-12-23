@@ -9,11 +9,12 @@ local SHOTGUNS_WITH_CHOKES = { "M500", "PUMP20", "OU12" }
 Parts.fits = {
     ["Base.x2Scope"] = { AR15_FAMILY, SCOPED_RIFLES },
     ["Base.x4Scope"] = { AR15_FAMILY, SCOPED_RIFLES },
-    ["Base.RedDot"] = { AR15_FAMILY },
-    ["Base.Laser"] = { AR15_FAMILY },
+    ["Base.RedDot"] = { AR15_FAMILY, { "MK2" } },
+    ["Base.Laser"] = { AR15_FAMILY, SERVICE_PISTOLS },
+    ["Base.GunLight"] = { SERVICE_PISTOLS },
     ["Base.TritiumSights"] = { SERVICE_PISTOLS },
-    ["Base.RecoilPad"] = { { "M336", "M1895", "SKS", "M1903", "M1GAR", "M500", "PUMP20", "W1887" } },
-    ["Base.AmmoStraps"] = { { "M336", "M1895", "W1873", "M1903", "M500", "PUMP20", "OU12", "W1887" } },
+    ["Base.RecoilPad"] = { { "M336", "M1895", "SKS", "M1903", "M1GAR", "M500", "PUMP20", "OU12", "W1887", "M1897" } },
+    ["Base.AmmoStraps"] = { { "M336", "M1895", "W1873", "M1903", "M500", "PUMP20", "OU12", "W1887", "M1897" } },
     ["Base.ChokeTubeFull"] = { SHOTGUNS_WITH_CHOKES },
     ["Base.ChokeTubeImproved"] = { SHOTGUNS_WITH_CHOKES },
 }

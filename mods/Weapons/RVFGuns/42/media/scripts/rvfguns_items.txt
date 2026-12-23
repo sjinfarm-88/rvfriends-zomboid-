@@ -242,4 +242,27 @@ module Base
         StaticModel = RVF_MINI14Mag,
         WorldStaticModel = RVF_MINI14Mag_World,
     }
+    item HuntingRifle
+    {
+        Weight = 3.4,
+        MagazineType = RVFGuns.Mag_M788_3,
+        MaxAmmo = 3,
+        WeaponReloadType = boltaction,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M788_A0;RVF_M788_A1;RVF_M788_A2;RVF_M788_A3;RVF_M788_B0;RVF_M788_B1;RVF_M788_B2;RVF_M788_B3;RVF_M788_C0;RVF_M788_C1;RVF_M788_C2;RVF_M788_C3,
+        Icon = RVF_M788_A0,
+        IconsForTexture = RVF_M788_A0;RVF_M788_A1;RVF_M788_A2;RVF_M788_A3;RVF_M788_B0;RVF_M788_B1;RVF_M788_B2;RVF_M788_B3;RVF_M788_C0;RVF_M788_C1;RVF_M788_C2;RVF_M788_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+    item TrapperCarbine
+    {
+        Weight = 3.0,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_CAMP45_A0;RVF_CAMP45_A1;RVF_CAMP45_A2;RVF_CAMP45_A3;RVF_CAMP45_B0;RVF_CAMP45_B1;RVF_CAMP45_B2;RVF_CAMP45_B3;RVF_CAMP45_C0;RVF_CAMP45_C1;RVF_CAMP45_C2;RVF_CAMP45_C3,
+        Icon = RVF_CAMP45_A0,
+        IconsForTexture = RVF_CAMP45_A0;RVF_CAMP45_A1;RVF_CAMP45_A2;RVF_CAMP45_A3;RVF_CAMP45_B0;RVF_CAMP45_B1;RVF_CAMP45_B2;RVF_CAMP45_B3;RVF_CAMP45_C0;RVF_CAMP45_C1;RVF_CAMP45_C2;RVF_CAMP45_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
 }

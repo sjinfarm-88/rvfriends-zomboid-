@@ -24,6 +24,8 @@ Catalog.guns = {
     ["Base.ShotgunSawnoff"] = { name = "Model 870", kind = "shotgun", action = "pump" },
     ["Base.JS14_Rifle"] = { name = "Mini-14", kind = "rifle" },
     ["Base.VarmintRifle"] = { name = "Model 700 Varmint", kind = "manualrifle", action = "bolt" },
+    ["Base.HuntingRifle"] = { name = "Model 788", kind = "manualrifle", action = "bolt", usedToHaveNoMagazine = true },
+    ["Base.TrapperCarbine"] = { name = "Camp Carbine", kind = "rifle" },
     ["Base.MSR7T_Rifle"] = { name = "M24", kind = "manualrifle", action = "bolt" },
     ["Base.JS3T_Shotgun"] = { name = "Model 870 Police", kind = "shotgun", action = "pump" },
     ["Base.L94_Rifle"] = { name = "Model 94", kind = "manualrifle", action = "lever" },
@@ -69,6 +71,10 @@ Catalog.guns = {
     ["RVFGuns.M60"] = { name = "M60", kind = "machinegun", openBolt = true },
     ["RVFGuns.M3A1"] = { name = "M3A1", kind = "smg", openBolt = true },
     ["RVFGuns.M10SMG"] = { name = "MAC-10", kind = "smg", openBolt = true },
+    ["RVFGuns.MP5A3"] = { name = "H&K MP5A3", kind = "smg", holdsOpen = false },
+    ["RVFGuns.MP5SD"] = { name = "H&K MP5SD", kind = "smg", holdsOpen = false },
+    ["RVFGuns.MP5K"] = { name = "H&K MP5K", kind = "smg", holdsOpen = false },
+    ["RVFGuns.M1897"] = { name = "Winchester 1897", kind = "shotgun", action = "pump" },
 }
 
 local function withKindDefaults(gun)

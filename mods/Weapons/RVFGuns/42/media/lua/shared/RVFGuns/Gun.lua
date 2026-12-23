@@ -15,11 +15,19 @@ local function careOf(item)
 end
 Gun.careOf = careOf
 
+-- A gun from before the mod with rounds in it gets the magazine that holds them.
+local function putMagazineIn(item)
+    if not Gun.info(item).usedToHaveNoMagazine or item:isContainsClip() or item:getCurrentAmmoCount() == 0 then return end
+    item:setContainsClip(true)
+    item:setCurrentAmmoCount(math.min(item:getCurrentAmmoCount(), item:getMaxAmmo()))
+end
+
 function Gun.startCare(item)
     local care = careOf(item)
     if care then return care, false end
     care = Care.fromOldGun(item:getCondition(), item:getConditionMax())
     item:getModData()[KEY] = care
+    putMagazineIn(item)
     return care, true
 end
 

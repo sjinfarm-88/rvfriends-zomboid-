@@ -11,7 +11,7 @@ LootTables.guns = {
     SNUB38 = { item = "Base.Revolver_Short", kind = "handgun", ammo = "Base.Bullets38" },
     M14 = { item = "Base.AssaultRifle2", kind = "rifle", ammo = "Base.308", magazine = "Base.M14Clip" },
     MINI14 = { item = "Base.JS14_Rifle", kind = "rifle", ammo = "Base.556", magazine = "Base.JS14_Clip" },
-    M788 = { item = "Base.HuntingRifle", kind = "rifle", ammo = "Base.308" },
+    M788 = { item = "Base.HuntingRifle", kind = "rifle", ammo = "Base.308", magazine = "RVFGuns.Mag_M788_3" },
     M700V = { item = "Base.VarmintRifle", kind = "rifle", ammo = "Base.556" },
     M24 = { item = "Base.MSR7T_Rifle", kind = "rifle", ammo = "Base.308" },
     M92L = { item = "Base.L92_Carbine", kind = "rifle", ammo = "Base.Bullets357" },
@@ -59,6 +59,10 @@ LootTables.guns = {
     M60 = { item = "RVFGuns.M60", kind = "rifle", ammo = "Base.308", magazine = "RVFGuns.Mag_BELT762_100" },
     M3A1 = { item = "RVFGuns.M3A1", kind = "rifle", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_M3_30" },
     M10SMG = { item = "RVFGuns.M10SMG", kind = "rifle", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_M10_30" },
+    MP5A3 = { item = "RVFGuns.MP5A3", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_MP5_30" },
+    MP5SD = { item = "RVFGuns.MP5SD", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_MP5_30" },
+    MP5K = { item = "RVFGuns.MP5K", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_MP5_30" },
+    M1897 = { item = "RVFGuns.M1897", kind = "shotgun", ammo = "Base.ShotgunShells" },
 }
 
 LootTables.shares = {

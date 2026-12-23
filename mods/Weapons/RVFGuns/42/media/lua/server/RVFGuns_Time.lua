@@ -51,6 +51,7 @@ local function carriedBy(player, gun, inHand, rainedOn)
     local oil, rust = step(care.oil), step(care.rust)
     Time.settle(care, rainedOn)
     mark(care, "carried", gun:getContainer() ~= player:getInventory())
+    if isNew then syncHandWeaponFields(player, gun) end
     if isNew or step(care.oil) ~= oil or step(care.rust) ~= rust then syncItemFields(player, gun) end
     if inHand then
         Server.showLook(player, gun)

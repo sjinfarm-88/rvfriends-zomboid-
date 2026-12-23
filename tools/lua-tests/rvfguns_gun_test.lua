@@ -295,6 +295,22 @@ thompson.clip = false
 Gun.updateLook(thompson)
 check("and stays forward with the magazine out", thompson.index % 4 == 2)
 
+local old788 = newGun("Base.HuntingRifle")
+old788.ammo = 4
+function old788:getMaxAmmo() return 3 end
+function old788:setContainsClip(value) self.clip = value end
+function old788:setCurrentAmmoCount(value) self.ammo = value end
+Gun.startCare(old788)
+check("a loaded Remington from before the mod gets a magazine", old788.clip and old788.ammo == 3)
+local empty788 = newGun("Base.HuntingRifle")
+Gun.startCare(empty788)
+check("an empty one doesn't", not empty788.clip)
+
+local mp5 = newGun("RVFGuns.MP5A3")
+mp5.clip, mp5.ammo, mp5.chambered = true, 0, false
+fired(player, mp5)
+check("an MP5 doesn't stay open when empty", mp5.index % 4 == 0)
+
 local sxs = newGun("Base.DoubleBarrelShotgun")
 function sxs:haveChamber() return false end
 sxs.ammo, sxs.index = 1, 0

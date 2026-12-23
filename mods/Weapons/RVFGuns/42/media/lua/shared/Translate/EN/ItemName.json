@@ -111,5 +111,13 @@
     "RVFGuns.M3A1": "M3A1 Submachine Gun",
     "RVFGuns.Mag_M3_30": "M3A1 Magazine",
     "RVFGuns.M10SMG": "MAC-10",
-    "RVFGuns.Mag_M10_30": "MAC-10 Magazine"
+    "RVFGuns.Mag_M10_30": "MAC-10 Magazine",
+    "RVFGuns.MP5A3": "H&K MP5A3",
+    "RVFGuns.Mag_MP5_30": "MP5 Magazine",
+    "RVFGuns.MP5SD": "H&K MP5SD",
+    "RVFGuns.MP5K": "H&K MP5K",
+    "RVFGuns.M1897": "Winchester 1897 Trench Gun",
+    "Base.HuntingRifle": "Remington 788",
+    "Base.TrapperCarbine": "Marlin Camp Carbine",
+    "RVFGuns.Mag_M788_3": "Remington 788 Magazine"
 }
