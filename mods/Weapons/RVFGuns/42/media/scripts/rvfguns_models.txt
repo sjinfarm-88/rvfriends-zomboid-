@@ -11050,4 +11050,316 @@ module Base
         texture = weapons/rvfguns/RVF_P89Mag,
     }
 
+    model RVF_M500_A0
+    {
+        mesh = weapons/rvfguns/RVF_M500_0,
+        texture = weapons/rvfguns/RVF_M500_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M500_A1
+    {
+        mesh = weapons/rvfguns/RVF_M500_1,
+        texture = weapons/rvfguns/RVF_M500_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M500_B0
+    {
+        mesh = weapons/rvfguns/RVF_M500_0,
+        texture = weapons/rvfguns/RVF_M500_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M500_B1
+    {
+        mesh = weapons/rvfguns/RVF_M500_1,
+        texture = weapons/rvfguns/RVF_M500_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M500_C0
+    {
+        mesh = weapons/rvfguns/RVF_M500_0,
+        texture = weapons/rvfguns/RVF_M500_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M500_C1
+    {
+        mesh = weapons/rvfguns/RVF_M500_1,
+        texture = weapons/rvfguns/RVF_M500_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.06134 0.03231,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.36026 0.03134,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.3657 0.0234,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0575 0.0358,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0625 0.0455,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1607 -0.0325,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.2928 0.0234,
+            rotate = -180 0.0 -180,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }

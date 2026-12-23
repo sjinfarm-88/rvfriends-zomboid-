@@ -77,7 +77,8 @@ local bedroom = ProceduralDistributions.list.BedroomSidetable.items
 check("a list holds as many guns as before", near(kindWeight(bedroom, "handgun"), 1))
 check("by the shares of its place", near(weightOf(bedroom, "RVFGuns.M10") / weightOf(bedroom, "Base.Revolver_Short"), 0.1156 / 0.1651))
 check("the rest of the list stays", weightOf(bedroom, "CarKey") == 2 and ProceduralDistributions.list.BedroomSidetable.junk.items[2] == 1)
-check("as many boxes of rounds, now for the guns that lie there", near(matching(bedroom, "Box$", "%.Box_"), 3) and weightOf(bedroom, "Base.Bullets38Box") > 1.4)
+check("as many boxes of rounds, now for the guns that lie there", near(matching(bedroom, "Box$", "%.Box_"), 3) 
+    and near(weightOf(bedroom, "Base.Bullets38Box") / 3, weightOf(bedroom, "RVFGuns.M10") + weightOf(bedroom, "Base.Revolver_Short")))
 check("no magazine is added or lost", near(matching(bedroom, "Clip$", "%.Mag_"), 1))
 check("a kind without shares stays as it was", weightOf(ProceduralDistributions.list.SecurityDesk.items, "Base.Shotgun") == 5)
 local survivor = ProceduralDistributions.list.FirearmWeapons.items

@@ -38,6 +38,7 @@ Catalog.guns = {
     ["RVFGuns.MK2"] = { name = "Ruger Mark II", kind = "pistol", life = 30000 },
     ["RVFGuns.P226"] = { name = "SIG P226", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
     ["RVFGuns.P89"] = { name = "Ruger P89", kind = "pistol", life = 25000 },
+    ["RVFGuns.M500"] = { name = "Mossberg 500", kind = "shotgun", action = "pump" },
 }
 
 local function withKindDefaults(gun)
