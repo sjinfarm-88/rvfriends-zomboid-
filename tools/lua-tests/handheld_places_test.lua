@@ -17,7 +17,6 @@ local function give(player, id, rank)
     H.setPerson(player.name, record(player).ranks, {})
 end
 
--- The list of driven vehicles
 trevor.vehicle = truck
 G.fire("EveryOneMinute")
 G.same(#Garage.of(trevor), 0, "a passenger's ride is not noted")
@@ -106,7 +105,6 @@ end
 local days = { day("isHasStorm", 9, 16), day("isHasFog", 2, 8), day("", 4, 12), day("", 4, 12, 0.8), day("isWeatherStarts", 1, 3) }
 function getClimateManager() return { getClimateForecaster = function() return { getForecast = function(_, offset) return days[offset] end } end } end
 
--- Signs
 command("placeSign", trevor, { text = "Fuel here" })
 command("places", trevor)
 G.same(#lastTold("places").signs, 0, "no signs without Waypost")
@@ -141,7 +139,6 @@ W.hours = W.hours + 24 * 30
 Contacts.tip(trevor)
 G.same(#record(trevor).tips, 1, "old tips go")
 
--- The forecast
 give(trevor, "nomad-b1", 1)
 command("places", trevor)
 G.same(#lastTold("places").forecast, 2, "two days ahead at the first rank")

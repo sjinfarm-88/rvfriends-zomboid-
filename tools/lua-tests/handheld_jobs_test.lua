@@ -17,7 +17,6 @@ local function lastNews(what)
     end
 end
 
--- The places
 G.same(#H.SITES, 182, "182 places where jobs start and end")
 local kinds = {}
 for _, site in ipairs(H.SITES) do kinds[site.kind] = (kinds[site.kind] or 0) + 1 end
@@ -40,7 +39,6 @@ local louisville, irvington = H.siteById["muldraugh-fuel-1"], H.siteById["rosewo
 G.same(H.roadMiles(louisville, irvington), H.roadMiles(irvington, louisville), "the road is as long both ways")
 G.same(H.metersTo(louisville, louisville.x1, louisville.y1), 0, "a building's own corner is no distance away")
 
--- Pay
 local groceries, gasoline = Freight.goodsById.groceries, Freight.goodsById.gasoline
 G.check(Freight.haulPay(groceries, "L", 5) > Freight.haulPay(groceries, "M", 5), "a bigger load pays more")
 G.check(Freight.haulPay(gasoline, "M", 5) > Freight.haulPay(groceries, "M", 5), "gasoline pays more than groceries")
@@ -55,7 +53,6 @@ G.same(Freight.payNow(plain, { ownRig = 1 }, 50, 5), 280, "Own Rig adds 40 perce
 plain.condition = 50
 G.same(Freight.payNow(plain, {}, 50, 5), 100, "a load at half condition pays half")
 
--- The board
 local trevor, dana = newPlayer("trevor"), newPlayer("dana")
 goTo(trevor, "muldraugh-fuel-1")
 Board.everyTenMinutes()
@@ -122,7 +119,6 @@ G.same(record(dana).xp, 50, "a friend who helped gets half the XP")
 G.same(#van.parts.TruckBed.container.items, 0, "the cartons are gone from the van")
 G.same(Board.job(job.id), nil, "and the job from the board")
 
--- On the ground, and too heavy
 job = haul({ unit = "FreightPallet", goods = "machines", units = 1, perks = { "haul-c1" } })
 G.same(Freight.lock(job, {}, 0, 50), "perk", "machines need a perk")
 G.same(Board.take(trevor, job.id), false, "the server checks the perk too")
@@ -261,7 +257,6 @@ command("handOver", trevor, { id = job.id })
 G.same(H.Yard.ofJob(job.id), nil, "then truck and load are taken over")
 G.same(record(trevor).trust.dispatch, 41, "a truck brought back costs nothing")
 
--- Money
 record(trevor).cash = 150
 command("takeCash", trevor)
 command("takeCash", trevor)
