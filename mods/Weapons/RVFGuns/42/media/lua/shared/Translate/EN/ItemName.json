@@ -34,5 +34,9 @@
     "RVFGuns.Carton_40": "Carton of .40 S&W Rounds",
     "RVFGuns.Round_22": ".22 LR Round",
     "RVFGuns.Box_22": "Box of .22 LR Rounds",
-    "RVFGuns.Carton_22": "Carton of .22 LR Rounds"
+    "RVFGuns.Carton_22": "Carton of .22 LR Rounds",
+    "RVFGuns.G22": "Glock 22",
+    "RVFGuns.Mag_G22_15": "Glock 22 Magazine",
+    "RVFGuns.G21": "Glock 21",
+    "RVFGuns.Mag_G21_13": "Glock 21 Magazine"
 }

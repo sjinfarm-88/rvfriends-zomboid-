@@ -26,6 +26,13 @@ local function weightOf(items, name)
     end
     return sum
 end
+local function matching(items, one, other)
+    local sum = 0
+    for i = 1, #items, 2 do
+        if items[i]:find(one) or items[i]:find(other) then sum = sum + items[i + 1] end
+    end
+    return sum
+end
 local function kindWeight(items, kind)
     local sum = 0
     for _, gun in pairs(LootTables.guns) do
@@ -70,10 +77,8 @@ local bedroom = ProceduralDistributions.list.BedroomSidetable.items
 check("a list holds as many guns as before", near(kindWeight(bedroom, "handgun"), 1))
 check("by the shares of its place", near(weightOf(bedroom, "RVFGuns.M10") / weightOf(bedroom, "Base.Revolver_Short"), 0.1156 / 0.1651))
 check("the rest of the list stays", weightOf(bedroom, "CarKey") == 2 and ProceduralDistributions.list.BedroomSidetable.junk.items[2] == 1)
-local boxes = weightOf(bedroom, "Base.Bullets9mmBox") + weightOf(bedroom, "Base.Bullets38Box") + weightOf(bedroom, "Base.Bullets357Box")
-    + weightOf(bedroom, "Base.Bullets45Box") + weightOf(bedroom, "Base.Bullets44Box")
-check("as many boxes of rounds, now for the guns that lie there", near(boxes, 3) and weightOf(bedroom, "Base.Bullets38Box") > 1.5)
-check("no magazine is added or lost", near(weightOf(bedroom, "Base.9mmClip") + weightOf(bedroom, "RVFGuns.Mag_G17_17") + weightOf(bedroom, "Base.45Clip") + weightOf(bedroom, "Base.44Clip"), 1))
+check("as many boxes of rounds, now for the guns that lie there", near(matching(bedroom, "Box$", "%.Box_"), 3) and weightOf(bedroom, "Base.Bullets38Box") > 1.4)
+check("no magazine is added or lost", near(matching(bedroom, "Clip$", "%.Mag_"), 1))
 check("a kind without shares stays as it was", weightOf(ProceduralDistributions.list.SecurityDesk.items, "Base.Shotgun") == 5)
 local survivor = ProceduralDistributions.list.FirearmWeapons.items
 check("sawn-offs keep their own weight", weightOf(survivor, "ShotgunSawnoff") == 6 and near(kindWeight(survivor, "shotgun"), 4))

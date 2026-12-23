@@ -22,6 +22,8 @@ LootTables.guns = {
     SXS12 = { item = "Base.DoubleBarrelShotgun", kind = "shotgun", ammo = "Base.ShotgunShells" },
     M10 = { item = "RVFGuns.M10", kind = "handgun", ammo = "Base.Bullets38" },
     G17 = { item = "RVFGuns.G17", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_G17_17" },
+    G22 = { item = "RVFGuns.G22", kind = "handgun", calibre = "40", magazine = "RVFGuns.Mag_G22_15" },
+    G21 = { item = "RVFGuns.G21", kind = "handgun", ammo = "Base.Bullets45", magazine = "RVFGuns.Mag_G21_13" },
 }
 
 LootTables.shares = {
