@@ -58,5 +58,9 @@
     "RVFGuns.W1887": "Winchester 1887",
     "RVFGuns.SP101": "Ruger SP101",
     "RVFGuns.M60R": "Marlin Model 60",
-    "RVFGuns.M336": "Marlin 336"
+    "RVFGuns.M336": "Marlin 336",
+    "RVFGuns.Round_4570": ".45-70 Round",
+    "RVFGuns.Box_4570": "Box of .45-70 Rounds",
+    "RVFGuns.Carton_4570": "Carton of .45-70 Rounds",
+    "RVFGuns.M1895": "Marlin 1895"
 }

@@ -33,7 +33,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -45,6 +45,7 @@ module Base
             RVFGuns.Box_40 = RVFGuns.Carton_40,
             RVFGuns.Box_22 = RVFGuns.Carton_22,
             RVFGuns.Box_45LC = RVFGuns.Carton_45LC,
+            RVFGuns.Box_4570 = RVFGuns.Carton_4570,
         }
     }
 
@@ -68,6 +69,47 @@ module Base
             RVFGuns.Box_40 = RVFGuns.Round_40,
             RVFGuns.Box_22 = RVFGuns.Round_22,
             RVFGuns.Box_45LC = RVFGuns.Round_45LC,
+        }
+    }
+
+    craftRecipe RVFGuns_OpenBox20
+    {
+        timedAction = OpenAmmoBox,
+        time = 15,
+        category = Packing,
+        recipeGroup = OpenBox,
+        Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
+        inputs
+        {
+            item 1 [RVFGuns.Box_4570] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 20 mapper:ammoTypes,
+        }
+        itemMapper ammoTypes
+        {
+            RVFGuns.Round_4570 = RVFGuns.Box_4570,
+        }
+    }
+
+    craftRecipe RVFGuns_PackBox20
+    {
+        timedAction = PlaceAmmoInBox,
+        time = 15,
+        category = Packing,
+        Tags = InHandCraft,
+        inputs
+        {
+            item 20 [RVFGuns.Round_4570] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+        }
+        outputs
+        {
+            item 1 mapper:ammoTypes,
+        }
+        itemMapper ammoTypes
+        {
+            RVFGuns.Box_4570 = RVFGuns.Round_4570,
         }
     }
 }

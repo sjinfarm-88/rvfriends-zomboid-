@@ -13916,4 +13916,256 @@ module Base
         }
     }
 
+    model RVF_M1895_A0
+    {
+        mesh = weapons/rvfguns/RVF_M1895_0,
+        texture = weapons/rvfguns/RVF_M1895_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M1895_A1
+    {
+        mesh = weapons/rvfguns/RVF_M1895_1,
+        texture = weapons/rvfguns/RVF_M1895_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M1895_B0
+    {
+        mesh = weapons/rvfguns/RVF_M1895_0,
+        texture = weapons/rvfguns/RVF_M1895_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M1895_B1
+    {
+        mesh = weapons/rvfguns/RVF_M1895_1,
+        texture = weapons/rvfguns/RVF_M1895_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M1895_C0
+    {
+        mesh = weapons/rvfguns/RVF_M1895_0,
+        texture = weapons/rvfguns/RVF_M1895_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
+    model RVF_M1895_C1
+    {
+        mesh = weapons/rvfguns/RVF_M1895_1,
+        texture = weapons/rvfguns/RVF_M1895_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.16925 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.40513 0.04102,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.416 0.03,
+            rotate = -90 0.0 180,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.064 0.043,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.069 0.052,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1432 -0.0314,
+            rotate = 2 0.0 0.0,
+            scale = 0.9,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180 0.0 180,
+        }
+    }
+
 }
