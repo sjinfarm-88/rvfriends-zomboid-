@@ -41,7 +41,6 @@ final class Site implements Plan.Map {
         return other ? Plan.OTHER : null;
     }
 
-    /** The wall a player built here, or null when the object is anything else. */
     Wall built(IsoThumpable thing) {
         GameEntityScript recipe = thing.getEntityScript();
         String sprite = thing.getSpriteName();

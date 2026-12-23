@@ -42,10 +42,7 @@ enum Door {
         return BY_SPRITE.keySet();
     }
 
-    /**
-     * The game hangs every door at the north or west jamb and swings it into its own square, to the south or the east. The model's
-     * outside may be either side, so the piece names the jamb (a, b) and whether the door opens to the room (i) or outward (o).
-     */
+    /** The game hangs doors at the north or west jamb and swings them into their own square: jamb a or b, opening inward i or outward o. */
     Piece piece(boolean open, boolean north, boolean flipped) {
         String jamb = north == flipped ? "b" : "a";
         return new Piece("doors/" + name().toLowerCase(Locale.ROOT) + (open ? "_open_" : "_shut_") + jamb + (flipped ? "o" : "i"), Plan.turns(north, flipped));

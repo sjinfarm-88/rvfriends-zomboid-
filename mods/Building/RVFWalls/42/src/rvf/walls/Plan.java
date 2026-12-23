@@ -40,7 +40,6 @@ final class Plan {
     private Plan() {
     }
 
-    /** Quarter turns that bring a model's outside to the north, east, south or west. */
     static int turns(boolean north, boolean flipped) {
         return north ? (flipped ? 2 : 0) : (flipped ? 1 : 3);
     }
