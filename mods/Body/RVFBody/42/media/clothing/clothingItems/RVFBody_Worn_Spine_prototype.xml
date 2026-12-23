@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\Clothes\RVFWorn\M_Spine_prototype.x</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\Clothes\RVFWorn\F_Spine_prototype.x</m_FemaleModel>
+	<m_GUID>87413ea9-640d-53ce-91c8-9cda4c821dbc</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Clothes\RVFWorn\Spine_prototype</textureChoices>
+</clothingItem>

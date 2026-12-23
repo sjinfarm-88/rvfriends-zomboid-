@@ -1,0 +1,167 @@
+module RVFBody
+{
+    item Worn_Eyes_crude
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Eyes_crude,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Eyes_replacement
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Eyes_replacement,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Eyes_medical
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Eyes_medical,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Eyes_military
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Eyes_military,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Eyes_prototype
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Eyes_prototype,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Ears_crude
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Ears_crude,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Ears_replacement
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Ears_replacement,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Ears_medical
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Ears_medical,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Ears_military
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Ears_military,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Ears_prototype
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Ears_prototype,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Spine_crude
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Spine_crude,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Spine_replacement
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Spine_replacement,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Spine_medical
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Spine_medical,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Spine_military
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Spine_military,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+
+    item Worn_Spine_prototype
+    {
+        ItemType = base:clothing,
+        BodyLocation = base:zeddmg,
+        ClothingItem = RVFBody_Worn_Spine_prototype,
+        Cosmetic = true,
+        Weight = 0,
+        WorldRender = false,
+        Hidden = true,
+    }
+}

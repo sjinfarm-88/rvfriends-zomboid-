@@ -13,6 +13,7 @@
   - The better the grade, the less it strains your body. The special gift of a part starts at Medical. Prototypes have a second one
   - You can build makeshift and replacement eyes, ears, hearts, lungs, livers, kidneys and spines, by skill or with a handbook called Spare Parts. Two worn parts of the same kind and a repair kit make one good medical part
   - Every implant, living graft, blood bag, the repair kit and the handbook is a real 3D object now when it lies on the floor, with a new icon. The pack shows the grade: a steel dish with a paper tag, a hospital tray with a grey or teal label, an army case or a sealed clear cover. Taken out of a body, it is bare
+  - Machine eyes, ears and spines show on your character, with a different look for each grade: from a taped-on camera lens to a clear ear full of gold wiring. A shirt hides the spine, goggles and gas masks the eye, helmets and hoods the ear
   - Implants that raise what you can carry now work together with RVF Carry
 
 2026.12.23.33  RVF Body 1.17.0: the elven cloak sits back on the shoulders
