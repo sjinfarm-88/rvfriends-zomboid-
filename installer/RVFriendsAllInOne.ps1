@@ -50,7 +50,8 @@ $LOCAL_MODS = @(
     @{ id = 'RVFBody';              what = 'our body framework: four elf lineages with genetics levels, implants and grafts in tiers installed by surgery, body capacity, Body and Implants tabs' },
     @{ id = 'RVFCreator';           what = 'our own character creator: heritage, job, traits, name, voice and look on one screen with a live preview' },
     @{ id = 'RVFRadial';            what = 'a radial menu on Caps Lock with every right-click action for what you look at; the right-click menu often does not open with Viewpoint' },
-    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on three KI5 vehicles, wheel chains on the Freightliner COE, missing vehicle templates, two server errors, sandbox labels with per cent signs' }
+    @{ id = 'RVFLogFixes';          what = 'fixes for errors the game logs: spare tires and a gun rack back on three KI5 vehicles, wheel chains on the Freightliner COE, missing vehicle templates, two server errors, sandbox labels with per cent signs' },
+    @{ id = 'RVFRoadworthy';        what = 'vehicle maintenance: trucks, buses and trailers have air brakes that need air and service' }
 )
 # Renamed on 2026-12-20 (Trevor's RVF naming). Old folders go like retired ones; saves' mod lists get the new ids.
 $RENAMED_LOCAL_MODS = [ordered]@{

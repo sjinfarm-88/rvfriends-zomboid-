@@ -2,9 +2,8 @@ require "RVFRoadworthy/Kinds"
 
 local R = RVFRoadworthy
 
--- Every figure that decides when something is due, how long it lasts and how long the work takes.
--- miles = driven, engineHours = engine running, days = calendar. The first to run out makes the service due.
--- life = miles or days until the part is worn out. hours = shop time on the game's clock, best and slowest.
+-- on: miles driven, engineHours run or calendar days between services, whichever comes first. life: until worn out.
+-- hours: shop time on the game's clock, best and slowest mechanic.
 R.TILES_PER_MILE = 1609
 
 local A = "https://dds.georgia.gov/section-62"
