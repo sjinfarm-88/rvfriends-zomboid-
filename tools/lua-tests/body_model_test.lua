@@ -14,9 +14,11 @@ local function wornItems(worn)
     return { size = function() return #list end, getItemByIndex = function(_, i) return list[i + 1] end }
 end
 
-local function player(name, worn)
+local function player(name, worn, hair, male)
     local stats = { panic = 0, unhappiness = 0, endurance = 1 }
     return {
+        isFemale = function() return not male end,
+        getHumanVisual = function() return { getHairModel = function() return hair end } end,
         getUsername = function() return name end,
         getWornItem = function(_, loc) return worn[loc] end,
         getWornItems = function() return wornItems(worn) end,
@@ -39,6 +41,9 @@ local MASK = { id = "base:mask" }
 local function mask(coversHair) return { [MASK] = { clothing = { isHat = function() return coversHair end } } } end
 G.same(M.earPoseFor(player("balaclava", mask(true))), "Tucked", "ears: a balaclava in the mask slot tucks them")
 G.same(M.earPoseFor(player("dustMask", mask(false))), "Neutral", "ears: a dust mask leaves them out")
+G.same(M.earPoseFor(player("braids", mask(false), "Braids")), "Tucked", "ears: hair that hides them on the game's woman lays them flat")
+G.same(M.earPoseFor(player("ponytail", mask(false), "PonyTail")), "Neutral", "ears: a ponytail leaves them out")
+G.same(M.earPoseFor(player("hisBraids", mask(false), "Braids", true)), "Neutral", "ears: the men's styles of the same name are not in the list")
 
 local allSlots = registered
 registered = {}
@@ -106,6 +111,7 @@ local function dressed(name, look, heritage)
     end
     local human = {
         getSkinTextureIndex = function() return tone end,
+        getHairModel = function(self) return self.hair end,
         getBodyVisuals = function() return { size = function() return #shown end, get = function(_, i) return shown[i + 1] end } end,
         addBodyVisualFromItemType = function(_, id)
             local v = { id = id, getItemType = function(v) return v.id end, getTextureChoice = function(v) return v.choice end,
@@ -163,6 +169,12 @@ hats[ItemBodyLocation.HAT] = { "hat" }
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: under a hat the ears lie back")
 hats[ItemBodyLocation.HAT] = nil
+visual.hair = "Grungey"
+M.applyPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: hair over the ears lays them back too")
+M.previewHead(visual, { body = "F_ElfSlender" }, "highelf", true)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: also on the creator's figure")
+visual.hair = nil
 local function face(id) return { getFullType = function() return id end } end
 hats[DRAWN] = face("RVFCreator.RVFFace_Base_F")
 M.applyPieces(she)

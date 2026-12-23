@@ -6,6 +6,8 @@ import java.util.HashSet;
 /** Pushes a garment out of the visible skin, in the bind pose and as it hangs in the standing pose. */
 final class Clearance {
     static final float GAP = 0.0014f;
+    /** Hair has large flat faces, and our heads differ from each other by a millimetre at the crown. */
+    static final float HAIR_GAP = 0.0024f;
     static final float INSIDE = 0.0008f;
     static final float REACH = 0.04f;
     static final float QUERY = 0.06f;
@@ -43,13 +45,15 @@ final class Clearance {
     private final float[] high;
     private final float[] highStanding;
     private final boolean onShoulders;
+    private final boolean hair;
     private Spread spread;
     private Neighbours neighbours;
 
     private Clearance(Garments.Body body, int hidden, float[] p, float[] g, int[] first, double[] stand, boolean onShoulders) {
         this.body = body;
-        this.onShoulders = onShoulders;
+        this.onShoulders = onShoulders && (hidden & Hair.HAIR) == 0;
         this.visible = ~hidden & 0xffff;
+        this.hair = (hidden & Hair.HAIR) != 0;
         this.p = p;
         this.g = g;
         this.first = first;
@@ -192,18 +196,19 @@ final class Clearance {
         double bind = side.d;
         double[] way = side.n.clone();
         side.of(body.standing(), 6, idx, found, at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2));
-        if (bind < GAP) need((GAP - bind - mayStay(false, a, b, c, wa, wb, wc)) * shown, a, b, c, way, false);
-        if (side.d >= GAP) return;
-        double much = Math.min(GAP - side.d, nowNeeded(at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2)));
+        float gap = a != b && hair ? HAIR_GAP : GAP;
+        if (bind < gap) need((gap - bind - mayStay(false, a, b, c, wa, wb, wc)) * shown, a, b, c, way, false);
+        if (side.d >= gap) return;
+        double much = Math.min(gap - side.d, nowNeeded(gap, at(hung, a, b, c, wa, wb, wc, 0), at(hung, a, b, c, wa, wb, wc, 1), at(hung, a, b, c, wa, wb, wc, 2)));
         if (much > 0) need((much - mayStay(true, a, b, c, wa, wb, wc)) * shown, a, b, c, side.n, true);
     }
 
     /** An arm that hangs down has left the plate it was next to in the bind pose; only the skin that is nearest now can press on it. */
-    private double nowNeeded(float x, float y, float z) {
+    private double nowNeeded(float gap, float x, float y, float z) {
         int found = body.standingGrid().nearest(x, y, z, K, QUERY, idx, dist);
         if (found == 0) return 0;
         now.of(body.standing(), 6, idx, found, x, y, z);
-        return (GAP - now.d) * now.shown(body.cloudBits, visible, idx, found);
+        return (gap - now.d) * now.shown(body.cloudBits, visible, idx, found);
     }
 
     static float at(float[] q, int a, int b, int c, float wa, float wb, float wc, int k) {

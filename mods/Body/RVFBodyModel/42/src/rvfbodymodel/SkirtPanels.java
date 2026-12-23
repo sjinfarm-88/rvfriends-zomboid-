@@ -19,7 +19,8 @@ final class SkirtPanels {
     private static final float MM = 1f / 1840;
     private static final float BEHIND = 50 * MM;
     private static final float IN_FRONT = 150 * MM;
-    /** A coat covers a point only with these places beside it. Its hem swings more than its sides. */
+    private static final float CLEAR = 6 * MM;
+    /** A coat covers a point only with these places beside it, as its hem swings more than its sides. A point that touches the coat or stands out of it is left out at once. */
     private static final float[][] AROUND = {{0, 0}, {8 * MM, 0}, {-8 * MM, 0}, {0, 8 * MM}, {0, -20 * MM}};
     private static final float CELL = 20 * MM;
     private static final double SKIRT = 0.05;
@@ -98,7 +99,7 @@ final class SkirtPanels {
             next[s] = first[cell];
             first[cell] = s;
         }
-        boolean[] hit = new boolean[samples];
+        boolean[] hit = new boolean[samples], over = new boolean[samples];
         for (int t = 0; t + 2 < elements.length; t += 3) {
             int a = elements[t] * 3, b = elements[t + 1] * 3, c = elements[t + 2] * 3;
             float lowX = Math.min(p[a], Math.min(p[b], p[c])), highX = Math.max(p[a], Math.max(p[b], p[c]));
@@ -108,7 +109,7 @@ final class SkirtPanels {
             for (int row = row(lowY); row <= row(highY); row++) {
                 for (int column = column(lowX); column <= column(highX); column++) {
                     for (int s = first[row * WIDE + column]; s >= 0; s = next[s]) {
-                        if (hit[s]) continue;
+                        if (over[s]) continue;
                         double x = x(s), y = y(s);
                         double wb = ((x - p[a]) * (p[c + 1] - p[a + 1]) - (p[c] - p[a]) * (y - p[a + 1])) / area;
                         double wc = ((p[b] - p[a]) * (y - p[a + 1]) - (x - p[a]) * (p[b + 1] - p[a + 1])) / area;
@@ -116,15 +117,18 @@ final class SkirtPanels {
                         int point = s / AROUND.length;
                         double out = p[a + 2] + wb * (p[b + 2] - p[a + 2]) + wc * (p[c + 2] - p[a + 2]) - place[point * 3 + 2];
                         if (picture[point * 2] < 0.5f) out = -out;
-                        hit[s] = out > -BEHIND && out < IN_FRONT;
+                        hit[s] |= out > -BEHIND && out < IN_FRONT;
+                        over[s] = out > CLEAR && out < IN_FRONT;
                     }
                 }
             }
         }
         boolean[] under = new boolean[points];
         for (int i = 0; i < points; i++) {
+            int at = i * AROUND.length;
+            boolean touches = hit[at] && !over[at];
             under[i] = true;
-            for (int k = 0; k < AROUND.length; k++) under[i] &= hit[i * AROUND.length + k];
+            for (int k = 0; k < AROUND.length && !touches; k++) under[i] &= hit[at + k];
         }
         return under;
     }

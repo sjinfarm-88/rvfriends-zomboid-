@@ -53,8 +53,9 @@ final class HardItem {
         return faces.length == 0 || new HardItem(body, hidden, p, g, Clearance.copiesOf(raw, all), faces).clear(deadline);
     }
 
-    /** The item turns, scales and shifts as one piece; the parts near the skin also follow its shape, except for loose points. */
-    static void stiffen(Garments.Body body, float[] p, float[] g, boolean[] loose) {
+    /** The item turns, scales and shifts as one piece; the parts near the skin also follow its shape, except for loose points.
+     *  Returns the move of the whole piece. */
+    static double[] stiffen(Garments.Body body, float[] p, float[] g, boolean[] loose) {
         int n = p.length / 3;
         double[] near = new double[n];
         int[] idx = new int[Clearance.K];
@@ -74,6 +75,7 @@ final class HardItem {
                 g[v * 3 + k] = (float) (q + (g[v * 3 + k] - q) * near[v]);
             }
         }
+        return whole;
     }
 
     /** Pushes the item out of the visible skin. Every spot on a face asks its corners to move, and neighbours move together. */

@@ -15,6 +15,12 @@ M.HEADS = {
     { id = "F_Joon", sex = "F" },
 }
 
+M.WOMENS_HAIR_OVER_EARS = { Braids = true, Grungey = true, Grungey02 = true, OverEye = true, OverEyeCurly = true, OverLeftEye = true }
+
+function M.hairOverEars(human, female)
+    return female and M.WOMENS_HAIR_OVER_EARS[human:getHairModel() or ""] == true
+end
+
 local function choices(sex, heritage)
     local pointed = M.POINTED_EARS[heritage] == true
     local out, usual = {}, 1
@@ -90,7 +96,7 @@ function M.wearPiece(human, target)
 end
 
 function M.previewHead(human, look, heritage, female, painted)
-    local item = M.headItemFor(look, heritage, female, false, painted)
+    local item = M.headItemFor(look, heritage, female, M.hairOverEars(human, female), painted)
     M.wearPiece(human, item)
     return item ~= nil
 end

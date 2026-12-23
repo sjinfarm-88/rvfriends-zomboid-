@@ -62,6 +62,10 @@ local function wearsHeadgear(player)
     return coversHair(player)
 end
 
+local function earsLieFlat(player)
+    return wearsHeadgear(player) or M.hairOverEars(player:getHumanVisual(), player:isFemale())
+end
+
 function M.hasPaintedFace(player)
     for _, loc in ipairs(modLocations(MOD_FACES)) do
         local face = player:getWornItem(loc)
@@ -91,7 +95,7 @@ function M.earPoseFor(player)
     local key = player:getUsername() or ""
     local now = getGameTime():getWorldAgeHours() * 60
     local last = shownPose[key]
-    local want = wearsHeadgear(player) and "Tucked" or moodPose(player, last and last.pose)
+    local want = earsLieFlat(player) and "Tucked" or moodPose(player, last and last.pose)
     if last and want ~= last.pose and want ~= "Tucked" and last.pose ~= "Tucked" and now - last.at < M.POSE_HOLD_MINUTES then
         return last.pose
     end
@@ -106,7 +110,7 @@ end
 -- A head brings its own ears, so a player wears either a head or a pair of ear pieces.
 local function pieceFor(player)
     local rec = record(player)
-    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), wearsHeadgear(player), M.hasPaintedFace(player))
+    local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), earsLieFlat(player), M.hasPaintedFace(player))
     if head then return head end
     local set = M.earSetFor(player)
     return set and earType(player, set, M.earPoseFor(player)) or nil
