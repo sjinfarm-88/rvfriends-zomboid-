@@ -75,6 +75,18 @@ module Base
         OnCreate = RVFGuns.onCreate,
     }
 
+    item AssaultRifle2
+    {
+        Weight = 4.1,
+        FireModePossibilities = Auto/Single,
+        ConditionLowerChanceOneIn = 100000000,
+        JamGunChance = 0,
+        WeaponSpritesByIndex = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
+        Icon = RVF_M14_A0,
+        IconsForTexture = RVF_M14_A0;RVF_M14_A1;RVF_M14_A2;RVF_M14_A3;RVF_M14_B0;RVF_M14_B1;RVF_M14_B2;RVF_M14_B3;RVF_M14_C0;RVF_M14_C1;RVF_M14_C2;RVF_M14_C3,
+        OnCreate = RVFGuns.onCreate,
+    }
+
     item 9mmClip
     {
         Icon = RVF_M9Mag,
@@ -101,5 +113,12 @@ module Base
         Icon = RVF_M16A2Mag,
         StaticModel = RVF_M16A2Mag,
         WorldStaticModel = RVF_M16A2Mag_World,
+    }
+
+    item M14Clip
+    {
+        Icon = RVF_M14Mag,
+        StaticModel = RVF_M14Mag,
+        WorldStaticModel = RVF_M14Mag_World,
     }
 }

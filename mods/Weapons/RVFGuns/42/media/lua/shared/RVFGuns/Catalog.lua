@@ -18,6 +18,7 @@ Catalog.guns = {
     ["Base.Revolver_Long"] = { name = "Model 29", kind = "revolver" },
     ["Base.Revolver_Short"] = { name = "Model 36", kind = "revolver" },
     ["Base.AssaultRifle"] = { name = "M16A2", kind = "rifle", jamBase = 1 / 1000, burst = 3, manual = "RVFGuns_Manual_M16A2" },
+    ["Base.AssaultRifle2"] = { name = "M14", kind = "rifle" },
 }
 
 local function withKindDefaults(gun)
