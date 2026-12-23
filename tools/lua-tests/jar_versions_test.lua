@@ -20,19 +20,20 @@ local function versionInInfo(text)
     return ("\n" .. text):match("\nmodversion=(%S+)")
 end
 
-local function versionInJava(mod)
-    local mains = output("find installer/" .. mod .. "/42/src -name Main.java 2>/dev/null")
+local function versionInJava(folder)
+    local mains = output("find " .. folder .. "/42/src -name Main.java 2>/dev/null")
     if #mains ~= 1 then return nil end
     return read(mains[1]):match('String VERSION = "([^"]+)"')
 end
 
 local withJar = 0
-for _, info in ipairs(output("ls installer/*/42/mod.info")) do
+for _, info in ipairs(output("ls mods/*/*/42/mod.info")) do
     local text = read(info)
     if ("\n" .. text):find("\njavaJarFile=", 1, true) then
         withJar = withJar + 1
-        local mod = info:match("^installer/([^/]+)/")
-        local inInfo, inJava = versionInInfo(text), versionInJava(mod)
+        local folder = info:match("^(.+)/42/mod%.info$")
+        local mod = folder:match("[^/]+$")
+        local inInfo, inJava = versionInInfo(text), versionInJava(folder)
         G.check(inInfo ~= nil and inInfo == inJava,
             mod .. " is version " .. tostring(inInfo) .. " in its mod.info and " .. tostring(inJava)
                 .. " in what its jar prints (VERSION in its Main.java)")

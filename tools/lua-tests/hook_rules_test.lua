@@ -1,3 +1,4 @@
+local ourMods = dofile("tools/lua-tests/our_mods.lua")
 local text = assert(io.open("tools/hook-rules.json")):read("*a")
 local failed, rules = 0, 0
 
@@ -13,11 +14,12 @@ end
 
 for fix, file in text:gmatch('"fix"%s*:%s*"([^"]+)",%s*"file"%s*:%s*"([^"]+)"') do
     rules = rules + 1
-    check(fix .. " is a mod of ours in installer/", exists("installer/" .. fix .. "/42/mod.info"))
-    check(fix .. " has " .. file .. " (the name must match its case)", exists("installer/" .. fix .. "/42/" .. file))
+    local folder = ourMods.folder(fix)
+    check(fix .. " is a mod of ours in mods/", folder ~= nil)
+    check(fix .. " has " .. file .. " (the name must match its case)", exists((folder or "") .. "/42/" .. file))
 end
 for needs in text:gmatch('"needs"%s*:%s*"([^"]+)"') do
-    check("companion " .. needs .. " is a mod of ours", exists("installer/" .. needs .. "/42/mod.info"))
+    check("companion " .. needs .. " is a mod of ours", ourMods.folder(needs) ~= nil)
 end
 
 check("the rules were read (" .. rules .. ")", rules >= 40)

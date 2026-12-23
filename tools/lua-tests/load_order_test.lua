@@ -11,7 +11,7 @@ for _, id in ipairs({ "SWMG", "Fletcher", "LetMeDrive", "damnlib", "VanillaFoods
 end
 
 -- Script files of all mods load sorted by lower-case path; MZInteriors has the van in MZInteriorsLids_models.txt
-local SCRIPTS = "installer/RVFFixes/42/media/scripts/"
+local SCRIPTS = "mods/Fixes/RVFFixes/42/media/scripts/"
 local van
 local names = io.popen("ls " .. SCRIPTS)
 for name in names:lines() do

@@ -52,8 +52,10 @@ ModData = {
     end,
 }
 
+local ourMods = dofile("tools/lua-tests/our_mods.lua")
+
 function getModInfoByID(id)
-    local file = io.open("installer/" .. id .. "/42/mod.info")
+    local file = io.open((ourMods.folder(id) or "") .. "/42/mod.info")
     if not file then return nil end
     local version = file:read("*a"):match("modversion=([^\r\n]+)")
     file:close()
@@ -74,7 +76,7 @@ function G.cell:getGridSquare(x, y, z)
     return G.square and G.square(x, y, z) or nil
 end
 
-local CAREERS = "installer/RVFCareers/42/media/lua/shared/"
+local CAREERS = "mods/Careers/RVFCareers/42/media/lua/shared/"
 local required = {}
 function require(name)
     if name:find("^RVFCareers_") and not required[name] then

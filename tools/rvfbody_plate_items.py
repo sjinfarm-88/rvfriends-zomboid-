@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rvfbody_tables import sorted_table
 
-MEDIA = Path(__file__).resolve().parent.parent / "installer/RVFBody/42/media"
+MEDIA = Path(__file__).resolve().parent.parent / "mods/Body/RVFBody/42/media"
 LOOKS = {"": "", "Wood": "_Wood", "Dark": "_Dark"}
 SIDES = {"Left": ("L", "Right"), "Right": ("R", "Left")}
 COMMON = """        DisplayCategory = ProtectiveGear,

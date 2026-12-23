@@ -247,7 +247,7 @@ function require(name)
         return
     end
     if name:find("^RVFRadial/") then
-        local path = "installer/RVFRadial/42/media/lua/client/" .. name .. ".lua"
+        local path = "mods/Interface/RVFRadial/42/media/lua/client/" .. name .. ".lua"
         package.loaded[name] = package.loaded[name] or (dofile(path) or true)
         return
     end
@@ -385,7 +385,7 @@ local wiperCar = { name = "Truck", getModData = function() return {} end, getScr
                    getPartById = function() return glass end }
 VPWindshield = { WIPERS = { "VPW_WiperD" }, bodyOf = function() return { glass = {} } end }
 function getPlayerRadialMenu() return vanillaRadial end
-dofile("installer/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
+dofile("mods/Vehicles/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 player.getVehicle = function() return wiperCar end
 local seated = R.Gather.page(player, { seated = true })
 local seatedNames = {}
@@ -720,7 +720,7 @@ G.same(tenMenu:ring()[1].name, "T1", "and More after the last page goes back to 
 tenMenu:nextPage(-1)
 G.same(tenMenu:ring()[1].name, "T8", "wheeling back from the first page goes to the last")
 for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu" }) do
-    local f = io.open("installer/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
+    local f = io.open("mods/Interface/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
     local code = f:read("*a")
     f:close()
     G.check(not code:gsub('"[^"\n]*"', ""):find("[%w%)%]_]%s*%%%s*[%w%(_]"),

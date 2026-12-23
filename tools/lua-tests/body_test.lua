@@ -1,4 +1,4 @@
-local ROOT = "installer/RVFBody/42"
+local ROOT = "mods/Body/RVFBody/42"
 local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end

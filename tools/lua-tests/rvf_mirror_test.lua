@@ -1,7 +1,7 @@
 local G = dofile("tools/lua-tests/game.lua")
-local ROOT = "installer/RVFCreator/42/media/lua/client/"
-local SHARED = "installer/RVFCreator/42/media/lua/shared/"
-local SERVER = "installer/RVFCreator/42/media/lua/server/"
+local ROOT = "mods/Body/RVFCreator/42/media/lua/client/"
+local SHARED = "mods/Body/RVFCreator/42/media/lua/shared/"
+local SERVER = "mods/Body/RVFCreator/42/media/lua/server/"
 
 local SPNCC = {}
 local FM = {}

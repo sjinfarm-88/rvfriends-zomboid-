@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FILE = "installer/RVFFixes/42/media/lua/client/RVFFixes_ElevatorPanels.lua"
+local FILE = "mods/Fixes/RVFFixes/42/media/lua/client/RVFFixes_ElevatorPanels.lua"
 
 local active = {}
 function getActivatedMods() return { contains = function(_, id) return active[id] == true end } end

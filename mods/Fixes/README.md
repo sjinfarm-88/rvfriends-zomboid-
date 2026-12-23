@@ -1,0 +1,19 @@
+# Fixes
+
+Repairs for the game and for other authors' mods, without changing their files. Versions are on the [front page](../../README.md#our-mods).
+
+## [RVF Fixes](RVFFixes)
+
+Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multiplayer pump/revolver rack fix, Motorious cargo van size fix, other mods' map setup on a server with Let Me Drive, attachments for the Service Rifle, clearer iron sights on five Guns of Marz guns).
+
+## [RVF Log Fixes](RVFLogFixes)
+
+Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep J10 spare tires (84 Jeep XJ ships a same-named file that hides their template), the K30 dually roof spare, the Bronco Ranger spare tire and the 93 Mustang PD gun rack; empty KI5 vehicle hooks and leftover template names; Better Backpack Bottoms and MXMS Road Lib errors on a server; thirteen sandbox labels whose per cent signs the game could not format. Loads near the end of the list, after MXMS Road Lib
+
+## [RVF 42.23 Compat](RVFCompat)
+
+Our own ZombieBuddy add-on for game 42.23: points True Ballistics' and Recoil & ADS's calls at the game methods 42.23 changed, and keeps PatchBundle's animation file paths that 42.23 drops. Also lets Viewpoint Visual Fixes, whose mod.info stops at 42.22, load on 42.23. Changes no file of any other mod.
+
+## [RVF Script Files](RVFScriptFiles)
+
+Our own ZombieBuddy add-on: Legendary Naginata and NWMF Weaponry ship script files with the same names, and the game reads only one of each. It reads the other mod's copies too, so both keep their items, models and recipes. Changes no file of any other mod.

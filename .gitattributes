@@ -3,7 +3,7 @@
 *.ps1 -text
 *.txt -text
 *.json -text
-# Our own add-on (installer/RVFTBFreezeFix): its jar is approved by fingerprint, so every byte counts.
+# Our own add-on (mods/Weapons/RVFTBFreezeFix): its jar is approved by fingerprint, so every byte counts.
 *.jar binary
 *.info -text
 *.java -text
