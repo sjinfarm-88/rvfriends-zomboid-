@@ -205,22 +205,24 @@ function Server.pickSkills(player, ids)
     return true
 end
 
-local function onClientCommand(module, command, player, args)
-    if module ~= H.MODULE or not player then return end
-    if command == "hello" then
-        hello(player)
-    elseif command == "buy" and type(args) == "table" then
-        Server.buy(player, args.ids)
-    elseif command == "undo" then
-        Server.undo(player)
-    elseif command == "reset" then
-        Server.reset(player)
-    elseif command == "skills" and type(args) == "table" then
-        Server.pickSkills(player, args.ids)
-    elseif command == "lecture" then
-        Server.lecture(player)
-    end
+local handlers = {}
+
+function Server.listen(commands)
+    for name, handler in pairs(commands) do handlers[name] = handler end
 end
+
+local function onClientCommand(module, command, player, args)
+    if module == H.MODULE and player and handlers[command] then handlers[command](player, type(args) == "table" and args or {}) end
+end
+
+Server.listen({
+    hello = hello,
+    buy = function(player, args) Server.buy(player, args.ids) end,
+    undo = Server.undo,
+    reset = Server.reset,
+    skills = function(player, args) Server.pickSkills(player, args.ids) end,
+    lecture = function(player) Server.lecture(player) end,
+})
 
 local function onDeath(character)
     if not instanceof(character, "IsoPlayer") then return end

@@ -5,9 +5,14 @@ local Tree = H.Tree
 
 H.BONUSES = {
     ["haul-a1"] = { fuel = { 0.10, 0.20, 0.30 } },
+    ["haul-a2"] = { jobPay = { 0.08, 0.16, 0.25 } },
+    ["haul-a3"] = { garageReach = { 20, 200, 100000 } },
+    ["haul-k1"] = { ownRig = { 1 } },
     ["haul-b1"] = { driveRest = { 0.35, 0.70 } },
     ["nomad-a0"] = { vehicleSleep = { 0.10, 0.20, 0.30 } },
     ["nomad-a2"] = { carry = { 1, 2, 3 } },
+    ["nomad-b1"] = { forecast = { 2, 5 } },
+    ["nomad-c1"] = { signs = { 3 } },
     ["nomad-b3"] = { explore = { 40, 100 } },
     ["nomad-k0"] = { rollingStone = { 1 } },
     ["prof-a0"] = { read = { 0.20, 0.40, 0.60 } },
@@ -39,6 +44,7 @@ H.BONUSES = {
     ["medic-c1"] = { fieldHospital = { 0.30 } },
     ["mech-a2"] = { vehicleWork = { 0.15, 0.30, 0.45 } },
     ["mech-b2"] = { salvage = { 0.25, 0.50 } },
+    ["mech-c2"] = { fleetCare = { 2 } },
     ["build-a0"] = { build = { 0.15, 0.30, 0.45 } },
     ["build-a3"] = { barricade = { 0.20, 0.40, 0.60 } },
     ["home-a1"] = { cook = { 0.15, 0.30, 0.50 } },
@@ -47,6 +53,7 @@ H.BONUSES = {
     ["home-k1"] = { ironBelly = { 1 } },
     ["scav-a0"] = { loot = { 0.05, 0.10, 0.15 } },
     ["scav-b1"] = { pockets = { 0.10, 0.20 } },
+    ["scav-b2"] = { tips = { 1, 3 } },
     ["scav-k0"] = { carry = { 4 }, swing = { -0.15 } },
     ["j1"] = { vehicleHeal = { 0.25 } },
     ["j10"] = { closeQuarters = { 0.25 } },
@@ -62,8 +69,8 @@ H.HABITS = {
 
 -- Switches are on or off, so the host's strength setting leaves them alone
 local SWITCHES = { rollingStone = true, weakest = true, specialist = true, openMind = true, lecture = true, berserker = true, duelist = true,
-    shareSwing = true, combatMedic = true, offTheLand = true, ironBelly = true }
-local HIGHEST = { fuel = 0.6, driveRest = 0.9, vehicleSleep = 0.6, carry = 10, gun = 0.4, melee = 0.4, swing = 0.6, killRush = 0.08, calm = 1,
+    shareSwing = true, combatMedic = true, offTheLand = true, ironBelly = true, garageReach = true, ownRig = true, forecast = true, signs = true, tips = true }
+local HIGHEST = { jobPay = 0.5, fleetCare = 6, fuel = 0.6, driveRest = 0.9, vehicleSleep = 0.6, carry = 10, gun = 0.4, melee = 0.4, swing = 0.6, killRush = 0.08, calm = 1,
     ammoFind = 0.6, loot = 0.4, pockets = 0.4, forage = 0.6, larder = 0.5, needsSleep = 0.5, spirits = 0.4, nerve = 0.4, appetite = 0.4 }
 
 local function add(sum, key, value)

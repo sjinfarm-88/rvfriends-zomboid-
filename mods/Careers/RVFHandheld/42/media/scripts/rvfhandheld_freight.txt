@@ -1,0 +1,66 @@
+module RVFHandheld
+{
+    model FreightPallet
+    {
+        mesh = WorldItems/Parcel_Present_1,
+        texture = WorldItems/Parcel1,
+        scale = 0.6,
+    }
+
+    model FreightDrum
+    {
+        mesh = WorldItems/PropaneTank,
+        texture = WorldItems/PropaneTank,
+        scale = 0.4,
+    }
+
+    item Carton
+    {
+        DisplayCategory = Container,
+        ItemType = base:normal,
+        Weight = 15,
+        Icon = Parcel1,
+        WorldStaticModel = Parcel1,
+        Tooltip = Tooltip_RVFHandheld_Freight,
+    }
+
+    item FreightSack
+    {
+        DisplayCategory = Container,
+        ItemType = base:normal,
+        Weight = 15,
+        Icon = Sack_Mail,
+        WorldStaticModel = SandBag_Ground,
+        Tooltip = Tooltip_RVFHandheld_Freight,
+    }
+
+    item FreightDrum
+    {
+        DisplayCategory = Container,
+        ItemType = base:normal,
+        Weight = 20,
+        Icon = Drum_Orange,
+        WorldStaticModel = RVFHandheld.FreightDrum,
+        Tooltip = Tooltip_RVFHandheld_Freight,
+    }
+
+    item FreightCooler
+    {
+        DisplayCategory = Container,
+        ItemType = base:normal,
+        Weight = 10,
+        Icon = Cooler,
+        WorldStaticModel = Cooler_Ground,
+        Tooltip = Tooltip_RVFHandheld_Freight,
+    }
+
+    item FreightPallet
+    {
+        DisplayCategory = Container,
+        ItemType = base:normal,
+        Weight = 60,
+        Icon = Parcel1,
+        WorldStaticModel = RVFHandheld.FreightPallet,
+        Tooltip = Tooltip_RVFHandheld_Freight,
+    }
+}

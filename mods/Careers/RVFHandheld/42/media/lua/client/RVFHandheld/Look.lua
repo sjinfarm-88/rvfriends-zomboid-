@@ -16,17 +16,6 @@ function H.player()
     return getSpecificPlayer(0)
 end
 
-local stopped = {}
-
-function H.guard(what, fn)
-    if stopped[what] then return nil end
-    local ok, result = pcall(fn)
-    if ok then return result end
-    stopped[what] = true
-    H.log(what .. " stopped until the next start after an error: " .. tostring(result))
-    return nil
-end
-
 function Look.screen()
     return getCore():getScreenWidth(), getCore():getScreenHeight()
 end

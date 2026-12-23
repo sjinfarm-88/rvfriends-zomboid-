@@ -41,6 +41,7 @@ local function onZombieDead(zombie)
     local record = Server.record(killer)
     record.kills = record.kills + 1
     awardXp(killer, KILL_XP[kindOf(zombie)], "kill")
+    if Server.jobKill then Server.jobKill(zombie) end
     local name, rush = H.nameOf(killer), H.bonus(killer, "killRush")
     if rush > 0 and lastKill[name] and now - lastKill[name] <= KILL_CHAIN_MS then
         Server.addStat(killer, "ENDURANCE", rush)

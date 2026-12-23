@@ -58,7 +58,7 @@ local radio = { checkPlayer = function(player) G.fire("AddXP", player, "Cooking"
 ISRadioInteractions = { getInstance = function() return radio end }
 
 for _, file in ipairs({ "shared/RVFHandheld/Actions", "server/RVFHandheld/Carry", "server/RVFHandheld/Experience", "server/RVFHandheld/Needs",
-    "server/RVFHandheld/Rewards" }) do require(file:gsub("^%w+/", "")) end
+    "server/RVFHandheld/Rewards", "shared/RVFHandheld/Freight" }) do require(file:gsub("^%w+/", "")) end
 local H = RVFHandheld
 local Tree, Server = H.Tree, H.Server
 
@@ -119,6 +119,12 @@ local function near(got, want, what) G.check(math.abs(got - want) < 0.0001, what
 -- The rules of the tree
 G.same(#H.PERKS, 180, "twelve roads of 14 perks and 12 junctions")
 local ranks, perRoad, live = 0, {}, 0
+local opensJobs = {}
+for _, list in ipairs({ H.Freight.GOODS, H.Freight.WANTED, { H.Freight.TOW } }) do
+    for _, entry in ipairs(list) do
+        for _, id in ipairs(entry.perks or {}) do opensJobs[id] = true end
+    end
+end
 for _, perk in ipairs(H.PERKS) do
     if perk.road then
         ranks = ranks + perk.max
@@ -126,13 +132,13 @@ for _, perk in ipairs(H.PERKS) do
     end
     if perk.stage == 1 then
         live = live + 1
-        G.check(H.BONUSES[perk.id] ~= nil, perk.id .. " works now, so it has a bonus")
+        G.check(H.BONUSES[perk.id] ~= nil or opensJobs[perk.id], perk.id .. " works now, so it has a bonus")
         for key, steps in pairs(H.BONUSES[perk.id] or {}) do G.check(#steps == perk.max or #steps == 1, perk.id .. " has a number for every rank: " .. key) end
     end
 end
 for id in pairs(H.BONUSES) do G.check(H.perkById[id] and H.perkById[id].stage == 1, id .. " has a bonus, so it can be bought") end
 for road, count in pairs(perRoad) do G.same(count, H.ROAD_RANKS, "ranks on the road " .. road) end
-G.same(live, 47, "perks that work in this version")
+G.same(live, 58, "perks that work in this version")
 
 local texts = io.open(MOD .. "shared/Translate/EN/UI.json"):read("*a")
 for id, bonus in pairs(H.BONUSES) do
@@ -154,7 +160,7 @@ end
 
 local perk = H.perkById
 G.same(Tree.lock({}, perk["gun-a1"]), nil, "the first stops of every road are open")
-G.same(Tree.lock({}, perk["haul-a0"]), "later", "a perk of a later stage can't be bought yet")
+G.same(Tree.lock({}, perk["deal-a0"]), "later", "a perk of a later stage can't be bought yet")
 G.same(Tree.lock({}, perk["gun-c1"]), "miles", "a stop further on needs points on its road")
 G.same(Tree.lock({ ["gun-a1"] = 3 }, perk["gun-a1"]), "full", "a full perk takes no more")
 G.same(Tree.lock({ ["gun-a1"] = 3, ["gun-a0"] = 1 }, perk["j10"]), "junction", "a junction needs both roads")
