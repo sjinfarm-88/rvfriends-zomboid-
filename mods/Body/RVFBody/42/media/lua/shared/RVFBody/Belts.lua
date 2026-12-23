@@ -1,6 +1,5 @@
 require "RVFBody/Core"
 
--- Seat belts: which seat has one, and how much of a crash each kind takes away.
 local B = RVFBody
 
 B.BELT_YEARS = { front = 1968, frontLap = 1964, rear = 1990 }
