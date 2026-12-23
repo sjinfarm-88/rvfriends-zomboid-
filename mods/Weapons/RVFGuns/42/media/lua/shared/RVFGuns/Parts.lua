@@ -5,8 +5,8 @@ local HUNTING_RIFLES = { "M60R", "R1022", "M336", "M1895", "SKS", "M1903", "Base
     "Base.MSR7T_Rifle", "Base.AssaultRifle2", "Base.JS14_Rifle" }
 local CARBINES = { "M1CARB", "Base.TrapperCarbine" }
 local SLUG_SHOTGUNS = { "M500", "PUMP20", "Base.Shotgun", "Base.JS3T_Shotgun" }
-local SCOPED_HANDGUNS = { "MK2", "Base.Revolver", "Base.Revolver_Long", "Base.Pistol", "Base.Pistol2", "Base.Pistol3" }
-local SERVICE_PISTOLS = { "G17", "G22", "G21", "P226", "P89", "M11", "M5906", "M1076" }
+local SCOPED_HANDGUNS = { "MK2", "PYTHON", "Base.Revolver", "Base.Revolver_Long", "Base.Pistol", "Base.Pistol2", "Base.Pistol3" }
+local SERVICE_PISTOLS = { "G17", "G22", "G21", "P226", "P89", "M11", "M5906", "M1076", "HP35" }
 local SHOTGUNS_WITH_CHOKES = { "M500", "PUMP20", "OU12" }
 
 Parts.fits = {

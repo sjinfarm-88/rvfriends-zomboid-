@@ -472,4 +472,45 @@ module RVFGuns
         Hidden = true,
         WorldStaticModel = RVF_Shell_40mm_HE,
     }
+
+    item Round_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.0052,
+        Icon = RVF_Round_25,
+        count = 5,
+        MetalValue = 1.0,
+        Tags = base:ammo,
+        WorldStaticModel = RVF_Round_25,
+    }
+
+    item Box_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 0.29,
+        Icon = RVF_Box_25,
+        MetalValue = 30.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        DoubleClickRecipe = RVFGuns_OpenBox50,
+        StaticModel = RVF_Box_25,
+        WorldStaticModel = RVF_Box_25,
+    }
+
+    item Carton_25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 3.7,
+        Icon = RVF_Carton_25,
+        AlwaysWelcomeGift = true,
+        MetalValue = 300.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCarton12,
+        WorldStaticModel = RVF_Carton_25,
+    }
 }

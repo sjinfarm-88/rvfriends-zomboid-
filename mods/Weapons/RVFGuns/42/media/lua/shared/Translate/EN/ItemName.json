@@ -124,5 +124,15 @@
     "RVFGuns.Box_40mm_HE": "Box of 40 mm HE Rounds",
     "RVFGuns.Carton_40mm_HE": "Carton of 40 mm HE Rounds",
     "RVFGuns.M79": "M79 Grenade Launcher",
-    "RVFGuns.Shell_40mm_HE": "40 mm HE Grenade"
+    "RVFGuns.Shell_40mm_HE": "40 mm HE Grenade",
+    "RVFGuns.Round_25": ".25 ACP Round",
+    "RVFGuns.Box_25": "Box of .25 ACP Rounds",
+    "RVFGuns.Carton_25": "Carton of .25 ACP Rounds",
+    "RVFGuns.HP35": "Browning Hi-Power",
+    "RVFGuns.Mag_HP35_13": "Browning Hi-Power Magazine",
+    "RVFGuns.PYTHON": "Colt Python",
+    "RVFGuns.P25": "Raven MP-25",
+    "RVFGuns.Mag_P25_6": "Raven MP-25 Magazine",
+    "RVFGuns.P380": "Davis P-380",
+    "RVFGuns.Mag_P380_5": "Davis P-380 Magazine"
 }

@@ -68,6 +68,10 @@ LootTables.guns = {
 -- Added on top, as a part of what the list's rifles weigh.
 LootTables.extras = {
     ArmyStorageGuns = { ["RVFGuns.M79"] = 0.04, ["RVFGuns.Box_40mm_HE"] = 0.04 },
+    HP35 = { item = "RVFGuns.HP35", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_HP35_13" },
+    PYTHON = { item = "RVFGuns.PYTHON", kind = "handgun", ammo = "Base.Bullets357" },
+    P25 = { item = "RVFGuns.P25", kind = "handgun", calibre = "25", magazine = "RVFGuns.Mag_P25_6" },
+    P380 = { item = "RVFGuns.P380", kind = "handgun", calibre = "380", magazine = "RVFGuns.Mag_P380_5" },
 }
 
 LootTables.shares = {

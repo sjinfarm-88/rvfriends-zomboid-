@@ -38,7 +38,7 @@ Catalog.guns = {
     ["RVFGuns.G22"] = { name = "Glock 22", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
     ["RVFGuns.G21"] = { name = "Glock 21", kind = "pistol", life = 30000, jamBase = 1 / 5000 },
     ["RVFGuns.PPK"] = { name = "Walther PPK", kind = "pistol" },
-    ["RVFGuns.MK2"] = { name = "Ruger Mark II", kind = "pistol", life = 30000 },
+    ["RVFGuns.MK2"] = { name = "Ruger Mark II", kind = "pistol", life = 30000, jamBase = 1 / 300 },
     ["RVFGuns.P226"] = { name = "SIG P226", kind = "pistol", life = 25000, jamBase = 1 / 5000 },
     ["RVFGuns.P89"] = { name = "Ruger P89", kind = "pistol", life = 25000 },
     ["RVFGuns.M500"] = { name = "Mossberg 500", kind = "shotgun", action = "pump" },
@@ -47,10 +47,10 @@ Catalog.guns = {
     ["RVFGuns.AR15"] = { name = "Colt AR-15", kind = "rifle" },
     ["RVFGuns.W1887"] = { name = "Winchester 1887", kind = "shotgun", action = "lever" },
     ["RVFGuns.SP101"] = { name = "Ruger SP101", kind = "revolver" },
-    ["RVFGuns.M60R"] = { name = "Marlin Model 60", kind = "rifle", holdsOpen = true },
+    ["RVFGuns.M60R"] = { name = "Marlin Model 60", kind = "rifle", holdsOpen = true, jamBase = 1 / 300 },
     ["RVFGuns.M336"] = { name = "Marlin 336", kind = "manualrifle", action = "lever" },
     ["RVFGuns.M1895"] = { name = "Marlin 1895", kind = "manualrifle", action = "lever" },
-    ["RVFGuns.R1022"] = { name = "Ruger 10/22", kind = "rifle", holdsOpen = false },
+    ["RVFGuns.R1022"] = { name = "Ruger 10/22", kind = "rifle", holdsOpen = false, jamBase = 1 / 300 },
     ["RVFGuns.SKS"] = { name = "Norinco SKS", kind = "rifle", holdsOpen = true, loadsOpen = true },
     ["RVFGuns.M1CARB"] = { name = "M1 Carbine", kind = "rifle", holdsOpen = false },
     ["RVFGuns.PUMP20"] = { name = "Remington 870 Youth", kind = "shotgun", action = "pump" },
@@ -77,6 +77,10 @@ Catalog.guns = {
     ["RVFGuns.MP5K"] = { name = "H&K MP5K", kind = "smg", holdsOpen = false },
     ["RVFGuns.M1897"] = { name = "Winchester 1897", kind = "shotgun", action = "pump" },
     ["RVFGuns.M79"] = { name = "M79", kind = "launcher", action = "break", throws = "RVFGuns.Shell_40mm_HE" },
+    ["RVFGuns.HP35"] = { name = "Browning Hi-Power", kind = "pistol" },
+    ["RVFGuns.PYTHON"] = { name = "Colt Python", kind = "revolver" },
+    ["RVFGuns.P25"] = { name = "Raven MP-25", kind = "pistol", life = 1500, jamBase = 1 / 150, holdsOpen = false },
+    ["RVFGuns.P380"] = { name = "Davis P-380", kind = "pistol", life = 1000, jamBase = 1 / 100, holdsOpen = false },
 }
 
 local function withKindDefaults(gun)
