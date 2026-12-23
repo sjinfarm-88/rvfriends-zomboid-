@@ -2,7 +2,7 @@ RVFCreator = RVFCreator or {}
 local C = RVFCreator
 if C.install then return end
 
-C.version = "2.6.1"
+C.version = "2.6.2"
 C.options = { enabled = false }
 
 C.color = {

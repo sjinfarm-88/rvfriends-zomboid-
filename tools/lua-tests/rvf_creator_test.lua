@@ -570,6 +570,7 @@ St.choice.mood = "tired"
 for _, step in ipairs(C.Sections.steps) do
     for _, tab in ipairs(C.Sections.visibleTabs(step)) do
         S:selectStep(step, tab)
+        for _, r in ipairs(S:tabRects()) do if r.x + r.w > S.width then tabsOut = (tabsOut or 0) + 1 end end
         local okDraw, err = pcall(function() S:update(); S:prerender(); S:render() end)
         G.check(okDraw, "page " .. step.id .. "/" .. tab.id .. " draws" .. (okDraw and "" or (": " .. tostring(err))))
         G.check(#S.rows > 0, "page " .. step.id .. "/" .. tab.id .. " has something on it")
@@ -1104,6 +1105,7 @@ G.screenH = 1080
 Dr.setSize()
 getTextManager = realText
 G.same(G.logged("failed"), 0, "nothing failed inside the screen")
+G.same(tabsOut, nil, "every page's tabs stay inside the panel")
 G.same(G.logged("[RVFCreator] " .. RVFCreator.version .. " loaded, fullCreator="), 1, "the log names the version and the menu setting once")
 G.check(G.logged("[RVFCreator] full creator opened") > 0, "the log says when the full creator opens")
 G.same(G.logged("[RVFCreator] full creator opened"), G.logged("[RVFCreator] full creator closed"), "and when it closes")
