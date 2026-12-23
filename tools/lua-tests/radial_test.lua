@@ -176,6 +176,7 @@ ISVehicleMenu = {
         menu:setX(960 - menu:getWidth() / 2)
         menu:addSlice("Switch Seat", nil, function() ran[#ran + 1] = "seat" end)
         menu:addSlice("Start\nEngine", nil, function() ran[#ran + 1] = "start" end)
+        menu.sounds.undisplay = "UIVehicleMenuClose"
     end,
 }
 local vanillaRadial = { name = "vanilla radial" }
@@ -222,6 +223,8 @@ function ISPanelJoypad:update() end
 ISPanelJoypad.derive = ISUIElement.derive
 function ISUIElement:addChild(child) self.children = self.children or {}; table.insert(self.children, child) end
 function ISUIElement:getX() return self.x end
+function ISUIElement:setX(x) self.x = x end
+function ISUIElement:setY(y) self.y = y end
 function ISUIElement:getY() return self.y end
 function ISUIElement:getWidth() return self.width end
 function ISUIElement:getHeight() return self.height end
@@ -416,6 +419,22 @@ local seated = R.Gather.page(player, { seated = true })
 local seatedNames = {}
 for _, e in ipairs(seated.items) do seatedNames[#seatedNames + 1] = e.name end
 G.same(table.concat(seatedNames, " | "), "Switch Seat | Start Engine | Wipers: Auto | Wash windshield", "seated, the radial holds the in-car menu with the wiper slices our wiper mod adds")
+local showSeated = ISVehicleMenu.showRadialMenu
+ISVehicleMenu.showRadialMenu = function(p)
+    showSeated(p)
+    local menu = getPlayerRadialMenu(0)
+    G.same(menu.tankData, nil, "data a mod keeps on the menu is nil until the mod sets it")
+    menu:setSliceText(1, "Change Seat")
+    for _, slice in ipairs(menu.slices) do
+        if slice.text == "Start\nEngine" then slice.command[1] = function(who) ran[#ran + 1] = "start:" .. tostring(who) end end
+    end
+    menu:addSlice("Empty Tank", nil, function(who, amount, part) ran[#ran + 1] = who .. ":" .. tostring(amount) .. ":" .. part end, "me", nil, "tank")
+end
+seated = R.Gather.page(player, { seated = true })
+G.same(namesOf(seated.items), "Change Seat | Start Engine | Wipers: Auto | Wash windshield | Empty Tank", "seated, slices other mods add and rename after the game's menu are there")
+R.Gather.run(named(seated.items, "Empty Tank"), seated, player)
+G.same(ran[#ran], "me:nil:tank", "a mod's slice runs with all its arguments, empty ones too")
+ISVehicleMenu.showRadialMenu = showSeated
 player.getVehicle = function() return nil end
 
 R.addProvider({ id = "test", collect = function(target, p, add) add({ name = "Body", run = function() ran[#ran + 1] = "body" end }) end })

@@ -139,31 +139,52 @@ local function viewpointHarvest(call)
     return { actions = mine, target = at, title = result.title, whole = whole }
 end
 
-local function standIn()
-    local menu = { slices = {} }
+local function onlyMenuFunctions(_, name)
+    if type(ISRadialMenu[name]) == "function" then return function() end end
+end
+
+-- Mods read and change slices the way the game's radial keeps them, and keep data of their own on the menu.
+local function standIn(playerNum)
+    local menu = { slices = {}, sounds = {}, playerNum = playerNum }
     function menu:addSlice(text, texture, fn, ...)
-        local entry = { name = (tostring(text):gsub("\n", " ")), icon = texture, fn = fn, args = { ... },
-                        n = select("#", ...), enabled = fn ~= nil }
-        self.slices[#self.slices + 1] = entry
+        self.slices[#self.slices + 1] = { text = text, texture = texture, command = { fn, ... }, count = select("#", ...) }
     end
+    function menu:setSliceText(index, text)
+        if self.slices[index] then self.slices[index].text = text end
+    end
+    function menu:setSliceTexture(index, texture)
+        if self.slices[index] then self.slices[index].texture = texture end
+    end
+    function menu:getSliceCommand(index) return self.slices[index] and self.slices[index].command end
     function menu:clear() self.slices = {} end
     function menu:isEmpty() return #self.slices == 0 end
     function menu:isReallyVisible() return false end
     function menu:getWidth() return 0 end
     function menu:getHeight() return 0 end
-    return setmetatable(menu, { __index = function() return function() end end })
+    return setmetatable(menu, { __index = onlyMenuFunctions })
+end
+
+local GAME_SLICE_ARGS = 6
+
+local function entryOf(slice)
+    local command = slice.command or {}
+    local count = slice.count or GAME_SLICE_ARGS
+    return { name = (tostring(slice.text):gsub("\n", " ")), icon = slice.texture, fn = command[1],
+             args = { unpack(command, 2, count + 1) }, n = count, enabled = command[1] ~= nil }
 end
 
 function Gather.vehicleRadial(player, vehicle, inside)
     if not ISVehicleMenu then return {} end
     local radialOf, pick = getPlayerRadialMenu, ISVehicleMenu.getVehicleToInteractWith
-    local menu = standIn()
+    local menu = standIn(player:getPlayerNum())
     getPlayerRadialMenu = function() return menu end
     if vehicle then ISVehicleMenu.getVehicleToInteractWith = function() return vehicle end end
     local ok, err = pcall(inside and ISVehicleMenu.showRadialMenu or ISVehicleMenu.showRadialMenuOutside, player)
     getPlayerRadialMenu, ISVehicleMenu.getVehicleToInteractWith = radialOf, pick
     if not ok then R.once("vehicle:" .. tostring(err), "vehicle menu failed: " .. tostring(err)) end
-    return menu.slices
+    local entries = {}
+    for _, slice in ipairs(menu.slices) do entries[#entries + 1] = entryOf(slice) end
+    return entries
 end
 
 local function nameOf(object)
