@@ -17,8 +17,7 @@ public final class EdgeBoards {
     private static final Side[] SIDES = Side.values();
     /** Gaps in squares. Lower ones hide behind the wall; higher ones are other faults of the map, not a missing board. */
     private static final float LOWEST_GAP = 0.3f, HIGHEST_GAP = 0.7f;
-    /** Where the game's own boards sit on the front of a roof: this far outside the edge, and this far above the roof's low side. */
-    private static final float OUTSIDE = 0.56f, ABOVE = 0.08f;
+    private static final float BOARD_FROM_MIDDLE = 0.56f, BOARD_ABOVE_LOW_EDGE = 0.08f;
 
     private static MethodHandle draw;
     private static volatile boolean off;
@@ -64,15 +63,15 @@ public final class EdgeBoards {
         return false;
     }
 
-    /** One board is about half a square high, so a taller gap gets a second one behind the first. */
     private static void board(Side side, float gap, float x, float y, float height, int square) throws Throwable {
         IsoSprite board = IsoSpriteManager.instance.namedMap.get(side.board);
         if (board == null) return;
         Box box = Box.of(board);
-        float out = box == null ? 0f : OUTSIDE - side.reach(box);
-        float up = box == null ? 0f : gap + ABOVE - box.top();
+        float out = box == null ? 0f : BOARD_FROM_MIDDLE - side.reach(box);
+        float up = box == null ? 0f : gap + BOARD_ABOVE_LOW_EDGE - box.top();
         draw(board, x + side.direction.dx() * out, y + side.direction.dy() * out, height + up, square);
-        if (box != null && box.bottom() + up > 0.05f) draw(board, x + side.direction.dx() * (out - 0.01f), y + side.direction.dy() * (out - 0.01f), height, square);
+        boolean leavesGapBelow = box != null && box.bottom() + up > 0.05f;
+        if (leavesGapBelow) draw(board, x + side.direction.dx() * (out - 0.01f), y + side.direction.dy() * (out - 0.01f), height, square);
         if (!said) System.out.println(Main.TAG + "closing the gaps under west and north roof edges in Viewpoint");
         said = true;
     }

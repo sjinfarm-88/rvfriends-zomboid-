@@ -33,12 +33,11 @@ enum Side {
         return false;
     }
 
-    /** How far a model reaches towards this side: 0.5 is the square's edge. */
+    /** Distances from the middle of the square towards this side; its edge is at 0.5. */
     float reach(Box box) {
         return this == WEST ? -box.west() : -box.north();
     }
 
-    /** The point of a model that is farthest from this side. */
     float back(Box box) {
         return this == WEST ? -box.east() : -box.south();
     }
