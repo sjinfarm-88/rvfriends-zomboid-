@@ -1,0 +1,52 @@
+module Base
+{
+    sound RVFAirBrakeRelease
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFAirBrakeRelease.ogg,
+            distanceMax = 45,
+            volume = 0.7,
+        }
+    }
+
+    sound RVFAirBrakeSet
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFAirBrakeSet.ogg,
+            distanceMax = 60,
+            volume = 0.8,
+        }
+    }
+
+    sound RVFAirDryerPurge
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFAirDryerPurge.ogg,
+            distanceMax = 45,
+            volume = 0.6,
+        }
+    }
+
+    sound RVFLowAirBuzzer
+    {
+        category = Vehicle,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFLowAirBuzzer.ogg,
+            distanceMax = 8,
+            volume = 0.35,
+        }
+    }
+
+}

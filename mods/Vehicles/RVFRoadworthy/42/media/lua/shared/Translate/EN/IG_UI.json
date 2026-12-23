@@ -1,0 +1,19 @@
+{
+  "IGUI_RVFRoadworthy_Service": "Service",
+  "IGUI_RVFRoadworthy_Soon": "due soon",
+  "IGUI_RVFRoadworthy_Due": "due",
+  "IGUI_RVFRoadworthy_Overdue": "overdue",
+  "IGUI_RVFRoadworthy_Takes": "Takes about %1 minutes",
+  "IGUI_RVFRoadworthy_Need": "You need: %1",
+  "IGUI_RVFRoadworthy_Skill": "Needs %1 %2",
+  "IGUI_RVFRoadworthy_GetOut": "Get out first",
+  "IGUI_RVFRoadworthy_BuildAir": "Air is at %1 psi. The brakes let go at 60.",
+  "IGUI_RVFRoadworthy_Park": "Set the parking brake",
+  "IGUI_RVFRoadworthy_Release": "Release the parking brake",
+  "IGUI_RVFRoadworthy_Job_airDrain": "Drain the air tanks",
+  "IGUI_RVFRoadworthy_Job_airLines": "Replace a leaking air hose",
+  "IGUI_RVFRoadworthy_Job_brakeAdjust": "Adjust the brakes",
+  "IGUI_RVFRoadworthy_Job_linings": "Replace the brake linings",
+  "IGUI_RVFRoadworthy_Job_cage": "Wind back the spring brakes by hand",
+  "IGUI_RVFRoadworthy_Job_uncage": "Let the spring brakes work again"
+}

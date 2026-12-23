@@ -64,6 +64,7 @@ $OUR_JARS = @{
     'mods\Interface\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
+    'mods\Vehicles\RVFRoadworthy\42\media\java\client\RVFRoadworthy.jar' = 'ddc37f8dc12d0078bf9b744961de092803b13a3521dda6c840df512b6a53e757'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '2ce8530d30e9a2fb72bd28625f694a822007ae026e9f2d8bc2959fa8a0831b19'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '9f47448265e685489264bfeabab808640e64f35934ffcd1ae545848c65c4e10c'

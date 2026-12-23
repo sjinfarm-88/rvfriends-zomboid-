@@ -1,0 +1,148 @@
+require "Vehicles/ISUI/ISVehicleMenu"
+require "RVFRoadworthy_Client"
+
+local R = RVFRoadworthy
+local Jobs, State = R.Jobs, R.State
+local Menu = {}
+R.Menu = Menu
+
+local SERVICE_ICON = "media/ui/vehicles/vehicle_repair.png"
+local STATES = { soon = "IGUI_RVFRoadworthy_Soon", due = "IGUI_RVFRoadworthy_Due", overdue = "IGUI_RVFRoadworthy_Overdue" }
+
+function Menu.jobName(id)
+    return getText("IGUI_RVFRoadworthy_Job_" .. id)
+end
+
+local function label(snap, id)
+    local word = State.word(snap.used[id])
+    if not word or R.SERVICES[id].faulty then return Menu.jobName(id) end
+    return Menu.jobName(id) .. " (" .. getText(STATES[word]) .. ")"
+end
+
+local function minutesLeft(player, snap, id)
+    local hours = Jobs.hours(id, Jobs.level(player, id)) * (1 - (snap.work and snap.work[id] or 0))
+    return math.max(1, math.floor(hours * 60 + 0.5))
+end
+
+local function why(player, id)
+    if player:getVehicle() then return getText("IGUI_RVFRoadworthy_GetOut") end
+    if Jobs.unskilled(player, id) then
+        return getText("IGUI_RVFRoadworthy_Skill", R.SERVICES[id].skill, tostring(R.SERVICES[id].level))
+    end
+    local names = {}
+    for _, item in ipairs(Jobs.missing(player, id)) do names[#names + 1] = getItemNameFromFullType(item) end
+    if #names > 0 then return getText("IGUI_RVFRoadworthy_Need", table.concat(names, ", ")) end
+    return nil
+end
+
+function Menu.start(player, vehicle, id)
+    local snap = R.Client.of(vehicle)
+    if not snap or why(player, id) then return end
+    ISTimedActionQueue.clear(player)
+    ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
+    ISTimedActionQueue.add(RVFRoadworthyJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
+end
+
+-- The work this vehicle can have done. Empty until the server has answered
+function Menu.jobs(vehicle, player, place)
+    local snap = R.Client.of(vehicle)
+    R.Client.ask(player, vehicle)
+    local list = {}
+    if not snap then return list end
+    for _, id in ipairs(R.SERVICE_ORDER) do
+        local service = R.SERVICES[id]
+        if snap.used[id] and (not place or service.place == place) then
+            local reason = why(player, id)
+            list[#list + 1] = {
+                id = id, label = label(snap, id), icon = service.icon, enabled = reason == nil, why = reason,
+                minutes = minutesLeft(player, snap, id), run = function() Menu.start(player, vehicle, id) end,
+            }
+        end
+    end
+    return list
+end
+
+local PLACES = { steerbay = "tanks" }
+
+-- For the coach: the work that belongs to one of its doors, wheels or bays
+function R.placeActions(vehicle, place, player)
+    local ours = PLACES[place] or (string.find(place, "^wheel") and "wheel")
+    return ours and Menu.jobs(vehicle, player, ours) or {}
+end
+
+local function told(entry)
+    return entry.why or getText("IGUI_RVFRoadworthy_Takes", tostring(entry.minutes))
+end
+
+local function addToContext(player, context, vehicle)
+    local jobs = Menu.jobs(vehicle, player)
+    if #jobs == 0 then return end
+    local option = context:addOption(getText("IGUI_RVFRoadworthy_Service"), nil, nil)
+    option.iconTexture = getTexture(SERVICE_ICON)
+    local sub = ISContextMenu:getNew(context)
+    context:addSubMenu(option, sub)
+    for _, entry in ipairs(jobs) do
+        local line = sub:addOption(entry.label, nil, entry.run)
+        line.iconTexture = getTexture(entry.icon)
+        line.notAvailable = not entry.enabled
+        local tip = ISWorldObjectContextMenu.addToolTip()
+        tip.description = told(entry)
+        line.toolTip = tip
+    end
+end
+
+local function open(menu, index)
+    menu:setX(getPlayerScreenLeft(index) + getPlayerScreenWidth(index) / 2 - menu:getWidth() / 2)
+    menu:setY(getPlayerScreenTop(index) + getPlayerScreenHeight(index) / 2 - menu:getHeight() / 2)
+    menu:addToUIManager()
+    if JoypadState.players[index + 1] then
+        menu:setHideWhenButtonReleased(Joypad.DPadUp)
+        setJoypadFocus(index, menu)
+    end
+end
+
+function Menu.showRing(player, vehicle)
+    local menu = getPlayerRadialMenu(player:getPlayerNum())
+    menu:clear()
+    for _, entry in ipairs(Menu.jobs(vehicle, player)) do
+        menu:addSlice(entry.label .. "\n" .. told(entry), getTexture(entry.icon), entry.enabled and entry.run or nil)
+    end
+    open(menu, player:getPlayerNum())
+end
+
+function Menu.togglePark(player, vehicle)
+    local snap = R.Client.of(vehicle)
+    if snap then R.Client.send(player, snap.parked and "release" or "park", vehicle) end
+end
+
+local function addParkSlice(menu, player, vehicle)
+    local snap = R.Client.of(vehicle)
+    if not snap or snap.parked == nil or R.KINDS[snap.kind].brakes ~= "spring" or not vehicle:isDriver(player) then return end
+    local key = snap.parked and "IGUI_RVFRoadworthy_Release" or "IGUI_RVFRoadworthy_Park"
+    menu:addSlice(getText(key), getTexture("Item_CarBrakes"), Menu.togglePark, player, vehicle)
+end
+
+local function wrap(name, vehicleOf, add)
+    local before = ISVehicleMenu[name]
+    ISVehicleMenu[name] = function(player, ...)
+        local menu = getPlayerRadialMenu(player:getPlayerNum())
+        local wasOpen = menu:isReallyVisible()
+        before(player, ...)
+        local vehicle = not wasOpen and vehicleOf(player)
+        if vehicle and R.kindOf(vehicle) then add(menu, player, vehicle) end
+    end
+end
+
+local fillOutside = ISVehicleMenu.FillMenuOutsideVehicle
+function ISVehicleMenu.FillMenuOutsideVehicle(index, context, vehicle, test)
+    local result = fillOutside(index, context, vehicle, test)
+    if not test and R.kindOf(vehicle) then addToContext(getSpecificPlayer(index), context, vehicle) end
+    return result
+end
+
+wrap("showRadialMenu", function(player) return player:getVehicle() end, addParkSlice)
+wrap("showRadialMenuOutside", function(player) return not player:getVehicle() and ISVehicleMenu.getVehicleToInteractWith(player) end,
+    function(menu, player, vehicle)
+        if #Menu.jobs(vehicle, player) == 0 then return end
+        menu:addSlice(getText("IGUI_RVFRoadworthy_Service"), getTexture(SERVICE_ICON), Menu.showRing, player, vehicle)
+    end)

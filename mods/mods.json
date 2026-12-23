@@ -66,13 +66,19 @@
     {
       "id": "Vehicles",
       "title": "Vehicles",
-      "about": "Driving in Viewpoint.",
+      "about": "Driving in Viewpoint, and what vehicles need.",
       "mods": [
         {
           "id": "RVFDrivingView",
           "name": "RVF Driving View",
           "version": "1.0.3",
           "what": "See-through trailers, seat height and a look-back key"
+        },
+        {
+          "id": "RVFRoadworthy",
+          "name": "RVF Roadworthy",
+          "version": "0.1.0",
+          "what": "Real air brakes, trailers that brake, and service at real-life distances and dates"
         },
         {
           "id": "RVFWiperMenu",

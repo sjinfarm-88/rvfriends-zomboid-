@@ -1,0 +1,249 @@
+if isClient() then return end
+
+require "RVFRoadworthy/State"
+require "RVFRoadworthy/Jobs"
+
+local R = RVFRoadworthy
+local State, Air = R.State, R.Air
+local Server = {}
+R.Server = Server
+
+local LOOK_MS = 250
+local STEP_MS = 1000
+local RESEND_MS = 10000
+local NEAR = 60
+local JUMP_TILES = 100
+
+-- id = { x, y, lights, key, sentAt }: what is only true while the vehicle is in use, so it is never saved
+local active = {}
+local lastLook, lastStep = 0, 0
+
+local function players()
+    local list = {}
+    if isServer() then
+        local online = getOnlinePlayers()
+        for i = 0, online:size() - 1 do list[#list + 1] = online:get(i) end
+    else
+        for i = 0, getNumActivePlayers() - 1 do
+            local player = getSpecificPlayer(i)
+            if player then list[#list + 1] = player end
+        end
+    end
+    return list
+end
+
+local function near(player, vehicle)
+    return math.abs(player:getX() - vehicle:getX()) < NEAR and math.abs(player:getY() - vehicle:getY()) < NEAR
+end
+
+local function runtime(vehicle)
+    local id = vehicle:getId()
+    if not active[id] then active[id] = { x = vehicle:getX(), y = vehicle:getY() } end
+    return active[id]
+end
+
+local function towerState(vehicle)
+    local tower = vehicle:getVehicleTowedBy()
+    if not tower then return nil end
+    local state = State.of(tower)
+    return state and state.front and not R.KINDS[state.kind].trailer and state or false
+end
+
+local function airTrailer(vehicle)
+    local towed = vehicle:getVehicleTowing()
+    local state = towed and State.of(towed)
+    return state and state.front and state or nil
+end
+
+local function snapshot(vehicle, state)
+    local now = State.now()
+    return State.snapshot(state, now, vehicle:isEngineRunning(), State.brakes(state, now, towerState(vehicle)), airTrailer(vehicle))
+end
+
+local function send(player, vehicle, snap)
+    local args = { id = vehicle:getId(), snap = snap }
+    if isServer() then sendServerCommand(player, R.MODULE, "snapshot", args) else R.Client.receive(args) end
+end
+
+local function show(vehicle, state, force)
+    local run = runtime(vehicle)
+    local snap = snapshot(vehicle, state)
+    local key = State.key(snap)
+    local ms = getTimestampMs()
+    if not force and key == run.key and ms - (run.sentAt or 0) < RESEND_MS then return end
+    run.key, run.sentAt = key, ms
+    for _, player in ipairs(players()) do
+        if near(player, vehicle) then send(player, vehicle, snap) end
+    end
+end
+
+local function driven(vehicle, state, now)
+    local run = runtime(vehicle)
+    local x, y = vehicle:getX(), vehicle:getY()
+    local far = math.sqrt((x - run.x) ^ 2 + (y - run.y) ^ 2)
+    run.x, run.y = x, y
+    if far < JUMP_TILES then State.drive(state, far / R.TILES_PER_MILE, now) end
+end
+
+local WARM, WARM_UP, COOL_DOWN = 190, 12, 90
+
+local function heat(state, running, minutes)
+    if not R.KINDS[state.kind].engine then return end
+    local outside = getClimateManager():getTemperature() * 9 / 5 + 32
+    local goal, pace = running and WARM or outside, running and WARM_UP or COOL_DOWN
+    state.heat = goal + ((state.heat or outside) - goal) * math.exp(-minutes / pace)
+end
+
+local function stepAir(vehicle, state, running, minutes)
+    local trailer = airTrailer(vehicle)
+    local revs = (vehicle:getEngineSpeed() - 700) / 1100
+    if math.abs(vehicle:getCurrentSpeedKmHour()) > 10 then revs = math.max(revs, 0.7) end
+    local env = { running = running, revs = revs, compressor = 1, dryer = 1 }
+    local steps = running and math.min(30, math.ceil(minutes)) or 1
+    for _ = 1, steps do Air.step(state, minutes / steps, env, trailer) end
+    if R.KINDS[state.kind].brakes ~= "spring" then return end
+    if not vehicle:getDriver() then state.parked = true end
+    if Air.valve(state) then print("[RVFRoadworthy] low air set the parking brake of " .. vehicle:getScript():getName()) end
+end
+
+-- Brings one vehicle up to now, however long ago it was last touched
+function Server.step(vehicle)
+    local state = State.of(vehicle)
+    if not state then return nil end
+    local now = State.now()
+    local minutes = math.max(0, (now - state.at) * 60)
+    state.at = now
+    local running = vehicle:isEngineRunning()
+    if running then state.engineHours = state.engineHours + minutes / 60 end
+    heat(state, running, minutes)
+    if state.front then
+        if R.KINDS[state.kind].trailer then
+            Air.leakTrailer(state, minutes)
+        else
+            stepAir(vehicle, state, running, minutes)
+        end
+        State.readCodes(state, running, now)
+    end
+    driven(vehicle, state, now)
+    return state
+end
+
+local function pedalWatched(vehicle)
+    local state = State.of(vehicle)
+    if not state or not state.front or R.KINDS[state.kind].trailer then return end
+    local run, lights = runtime(vehicle), vehicle:getStoplightsOn()
+    if lights and not run.lights then
+        local _, slack = State.brakeHealth(state, State.now())
+        Air.press(state, airTrailer(vehicle), slack)
+    end
+    run.lights = lights
+end
+
+local function stepRig(vehicle, seen)
+    local rig = {}
+    while vehicle and not seen[vehicle:getId()] do
+        seen[vehicle:getId()] = true
+        rig[#rig + 1] = vehicle
+        vehicle = vehicle:getVehicleTowing()
+    end
+    local states = {}
+    for i, part in ipairs(rig) do states[i] = Server.step(part) end
+    for i, part in ipairs(rig) do
+        if states[i] then show(part, states[i]) end
+    end
+end
+
+local function front(vehicle)
+    for _ = 1, 8 do
+        local tower = vehicle:getVehicleTowedBy()
+        if not tower then return vehicle end
+        vehicle = tower
+    end
+    return vehicle
+end
+
+local function gather()
+    for _, player in ipairs(players()) do
+        local vehicle = player:getVehicle()
+        if vehicle then runtime(front(vehicle)) end
+    end
+end
+
+local function occupied(vehicle)
+    for _, player in ipairs(players()) do
+        if player:getVehicle() == vehicle then return true end
+    end
+    return false
+end
+
+local function stepAll()
+    local ids, seen = {}, {}
+    for id in pairs(active) do ids[#ids + 1] = id end
+    for _, id in ipairs(ids) do
+        local vehicle = getVehicleById(id)
+        if not vehicle then
+            active[id] = nil
+        elseif not seen[id] and front(vehicle) == vehicle then
+            stepRig(vehicle, seen)
+            if not vehicle:isEngineRunning() and not occupied(vehicle) then active[id] = nil end
+        elseif not active[front(vehicle):getId()] then
+            active[id] = nil
+        end
+    end
+end
+
+function Server.tick()
+    local ms = getTimestampMs()
+    if ms - lastLook < LOOK_MS then return end
+    lastLook = ms
+    gather()
+    for id in pairs(active) do
+        local vehicle = getVehicleById(id)
+        if vehicle then pedalWatched(vehicle) end
+    end
+    if ms - lastStep < STEP_MS then return end
+    lastStep = ms
+    stepAll()
+end
+
+function Server.changed(vehicle)
+    local state = Server.step(vehicle)
+    if state then show(vehicle, state, true) end
+end
+
+local COMMANDS = {}
+
+function COMMANDS.look(player, vehicle)
+    for _ = 1, 8 do
+        local state = Server.step(vehicle)
+        if state then send(player, vehicle, snapshot(vehicle, state)) end
+        vehicle = vehicle:getVehicleTowing()
+        if not vehicle then return end
+    end
+end
+
+function COMMANDS.release(player, vehicle)
+    local state = State.of(vehicle)
+    if not state or not state.parked or player:getVehicle() ~= vehicle or not vehicle:isDriver(player) then return end
+    if Air.canRelease(state) then
+        state.parked = false
+        Server.changed(vehicle)
+    end
+end
+
+function COMMANDS.park(player, vehicle)
+    local state = State.of(vehicle)
+    if not state or not state.front or state.parked or not vehicle:isDriver(player) then return end
+    state.parked = true
+    Server.changed(vehicle)
+end
+
+function Server.command(module, command, player, args)
+    if module ~= R.MODULE or not COMMANDS[command] then return end
+    local vehicle = args and args.id and getVehicleById(args.id)
+    if vehicle and near(player, vehicle) then COMMANDS[command](player, vehicle) end
+end
+
+Events.OnTick.Add(Server.tick)
+Events.OnClientCommand.Add(Server.command)
+print("[RVFRoadworthy] " .. R.VERSION .. " server side ready")
