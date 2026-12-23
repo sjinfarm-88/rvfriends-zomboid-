@@ -1,4 +1,4 @@
-2026.12.23.20  RVF Creator 2.6.2: a tidier mirror window
+2026.12.23.21  RVF Creator 2.6.2: a tidier mirror window
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Mirror: hair and beard tiles show the real style on your character instead of a letter
   - Fixed: the mirror's last tab stuck out past the edge of the window; tabs that don't fit now go on a second row, also in the full creator
