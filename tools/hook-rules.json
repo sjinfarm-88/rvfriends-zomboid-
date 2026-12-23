@@ -559,7 +559,9 @@
         "function Panel:refresh\\(",
         "function Panel:drawCell\\(",
         "function Model\\.lootContainers\\(",
-        "function VPScreen:prerender\\("
+        "function VPScreen:prerender\\(",
+        "function Tab:drop\\(mx, my, payload\\)",
+        "self\\.drag = nil\\s+call\\(inst, \"drop\", x, y, payload\\)"
       ],
       "why": "The RVF inventory layout wraps these functions of Interface's inventory tab, gear panel, model and screen while its switch is on."
     },

@@ -473,11 +473,18 @@ local function dockTooltip(tab)
     local x, y = card.x + card.w - w - px(10), math.max(0, card.y + card.h - px(8) - h)
     local mx, my = tab.screen:getMouseX(), tab.screen:getMouseY()
     if over({ x = x, y = y, w = w, h = h }, mx, my) then x = tab.rvf.loot.x - w - px(18) end
+    y = Inv.belowLines(x, y, h, Card.linesEnd, tab.screen.height)
     tip.followMouse = false
     tip:setX(x)
     tip:setY(y)
     tip.backgroundColor.a = 0.97
     tip.borderColor.a = 0.25
+end
+
+-- A text box too wide to stand beside the card's numbers hangs below them, as far as the screen allows
+function Inv.belowLines(x, y, h, lines, bottom)
+    if not lines or x >= lines.x or y >= lines.y + px(6) then return y end
+    return math.max(y, math.min(lines.y + px(6), bottom - h))
 end
 
 local function isProximity(entry)
@@ -567,6 +574,19 @@ local function wrapDrawing()
     end
 end
 
+-- Interface lets go of the drag before it asks whether the tile under it is a magazine for those rounds
+local function wrapDropping()
+    local drop = Tab.drop
+    function Tab:drop(x, y, payload)
+        local screen = self.screen
+        if not screen or screen.drag then return drop(self, x, y, payload) end
+        screen.drag = payload
+        local ok, err = pcall(drop, self, x, y, payload)
+        screen.drag = nil
+        if not ok then error(err) end
+    end
+end
+
 local function present(owner, names)
     for _, name in ipairs(names) do if type(owner[name]) ~= "function" then return false end end
     return true
@@ -575,7 +595,7 @@ end
 local function fits()
     local screens, ui, inventory = VPUI.Screens, VPUI.UI, VPUI.Inventory
     if not (screens and ui and inventory and VPUI.Hub and VPUI.Text and VPUI.Util and screens.Inventory and screens.GearPanel and ui.VPScreen and ui.Region) then return false end
-    return present(screens.Inventory, { "layout", "placeModel", "placeYouList", "rebuild", "render", "rowUnder", "updateTooltip", "open", "player" })
+    return present(screens.Inventory, { "layout", "placeModel", "placeYouList", "rebuild", "render", "rowUnder", "updateTooltip", "open", "player", "drop" })
         and present(screens.GearPanel, { "refresh", "draw", "drawCell", "shown", "accepts", "onModel", "layout" })
         and present(inventory.Model, { "lootContainers", "barOf" }) and present(inventory.Gear, { "placeholder", "slotForItem" })
         and present(inventory.Filter, { "category" }) and present(ui.VPScreen, { "prerender", "layoutAll", "active" }) and present(VPUI.Hub, { "screen", "isOpen" })
@@ -593,6 +613,7 @@ function Inv.install()
     wrapLists()
     wrapPlaces()
     wrapDrawing()
+    wrapDropping()
     Inv.installed = true
     Inv.relayout()
 end

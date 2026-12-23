@@ -10,7 +10,8 @@ UI.HubClear = Clear
 
 local LOOK_MS = 500
 local WHAT = "pieces behind the screen"
-local PARTS = { "Indicator", "PRPGE", "LuaDigitalWatchUI", "NEQ_ToggleButton", "EBAActionBar" }
+local PARTS = { "Indicator", "PRPGE", "LuaDigitalWatchUI", "NEQ_ToggleButton", "EBAActionBar", "UnderGround_MiningModeHUD",
+    "UnderGround_CanaryHUD", "UnderGround_DepthMeter" }
 
 function Clear.isPiece(el, t)
     if t ~= nil and (t == UI.ScreenLayout.body() or t == getPlayerHotbar(0)) or el == UIManager.getSpeedControls() then return true end

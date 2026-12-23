@@ -18,7 +18,7 @@ local function comparer(item, other)
     end
 end
 
-local function weight(i) return i:getActualWeight() end
+local function weight(i) return i:getUnequippedWeight() end
 
 local function weaponLines(item, other)
     local row = comparer(item, other)
@@ -66,10 +66,10 @@ local function foodLines(item, player)
     return out
 end
 
-local function bagLines(item)
+local function bagLines(item, player)
     local row = comparer(item)
     return {
-        row("Holds", function(i) return i:getItemContainer():getCapacity() end, "%.0f kg"),
+        row("Holds", function(i) return i:getEffectiveCapacity(player) end, "%.0f kg"),
         row("Lighter by", function(i) return i:getWeightReduction() end, "%.0f%%"),
         row("Weight", weight, "%.1f kg"),
     }
@@ -78,13 +78,13 @@ end
 local function plainLines(item)
     local out = {}
     if item:getMaxAmmo() > 0 then out[1] = { label = "Rounds", words = item:getCurrentAmmoCount() .. " / " .. item:getMaxAmmo() } end
-    out[#out + 1] = { label = "Weight", words = Draw.kilos(item:getActualWeight()) }
+    out[#out + 1] = { label = "Weight", words = Draw.kilos(weight(item)) }
     return out
 end
 
 function Card.lines(item, other, player)
     if instanceof(item, "HandWeapon") then return weaponLines(item, other) end
-    if instanceof(item, "InventoryContainer") then return bagLines(item) end
+    if instanceof(item, "InventoryContainer") then return bagLines(item, player) end
     if instanceof(item, "Clothing") then return clothingLines(item, other) end
     if instanceof(item, "Food") then return foodLines(item, player) end
     return plainLines(item)
@@ -114,7 +114,7 @@ local function safeLines(item, other, player)
         odd[kind] = true
         UI.log("item card: no details for " .. kind .. ": " .. tostring(result))
     end
-    return { { label = "Weight", words = Draw.kilos(item:getActualWeight()) } }
+    return { { label = "Weight", words = Draw.kilos(weight(item)) } }
 end
 
 local function drawLine(ui, line, x, y, w, C)
@@ -157,7 +157,9 @@ function Card.draw(ui, r, item, gear, player)
     end
     y = y + px(14)
     local w = math.min(px(COLUMN), math.floor((r.x + r.w - x - pad) / 5))
-    for i, line in ipairs(safeLines(item, other, player)) do drawLine(ui, line, x + (i - 1) * w, y, w, C) end
+    local lines = safeLines(item, other, player)
+    for i, line in ipairs(lines) do drawLine(ui, line, x + (i - 1) * w, y, w, C) end
+    Card.linesEnd = { x = x + #lines * w, y = y + Draw.high(small) * (other and 2 or 1) + Draw.high(medium) }
 end
 
 return Card

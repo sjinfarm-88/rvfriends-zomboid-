@@ -142,6 +142,7 @@ G.same(tostring(card.visible) .. tostring(live[1].visible) .. tostring(speed.vis
 live[2].visible = true
 G.fire("OnPreUIDraw")
 G.same(live[2].visible, false, "also one that its own mod shows again")
+G.same(RVFUI.HubClear.isPiece({}, { Type = "HydeCoUnderGround_MiningModeHUD" }), true, "the digging badge counts as a piece")
 open = false
 G.fire("OnPreUIDraw")
 G.same(tostring(card.visible) .. tostring(live[1].visible) .. tostring(live[2].visible) .. tostring(speed.visible) .. tostring(hotbar.visible), "truetruetruetruefalse",

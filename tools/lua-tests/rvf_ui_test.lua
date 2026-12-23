@@ -1769,6 +1769,10 @@ do
         end
     end
     G.same(tostring(bad), "nil", "every slot has its own place inside the panel, also slots other mods add")
+
+    local lines = { x = 1300, y = 1240 }
+    G.same(Inv.belowLines(2100, 1150, 200, lines, 1440) .. " " .. Inv.belowLines(1160, 1196, 170, lines, 1440), "1150 1246", "a wide item text goes below the card's numbers, a narrow one stays beside them")
+    G.same(Inv.belowLines(1160, 1100, 260, lines, 1440), 1180, "and it never runs off the screen")
 end
 
 G.finish()
