@@ -1,3 +1,13 @@
+2026.12.23.33  New mod RVF Seat Belts 1.0.0
+  - You need this update to join: the server's mod list changed
+  - Tap B in a vehicle seat to buckle up, or pick it on the V wheel. A shoulder belt takes half off a crash's injuries and two thirds off the chance of a concussion (RVF Body 1.11.2); a lap belt helps less
+  - Without a belt, a light stays on over the dash while the engine runs, and a chime sounds for 6 seconds when it starts. Zombies don't hear it
+  - Getting out is still one press: the belt comes off first, which takes half a second, or up to a second and a half when you panic
+  - In a hard crash the belt can bruise you for a day, and sometimes crack a rib
+  - Seats have the belts of their time: lap belts in the back of cars before 1990 and in semis, only the driver's in buses and the coach, none in wrecks
+  - B still opens crafting on foot; in a seat with a belt, hold it. The key can be changed in the mod options
+  - RVF Seat Belts has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.31  RVF Compat 1.4.1: no more glowing dots in the sky above neon-lit buildings
   - Fixed: in Viewpoint, the neon tubes on buildings such as Spiffo's showed as a row of glowing dots in the sky, by day too, and as a haze at night. Their light in the air is now faint at night and gone by day, and the walls they shine on stay as bright
   - RVF Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
