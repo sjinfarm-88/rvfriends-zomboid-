@@ -201,9 +201,19 @@ end
 
 local WHITE = { r = 1, g = 1, b = 1 }
 
-function Panel:drawRing(i, row)
+function Panel:pointedRing()
+    if not self:isMouseOver() or self.moving then return nil end
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for i in ipairs(self.rows) do
+        local x, y = self:ringAt(i)
+        if math.abs(mx - x) < px(PITCH) / 2 and math.abs(my - y) < px(RING) / 2 then return i end
+    end
+end
+
+function Panel:drawRing(i, row, faded)
     local x, y = self:ringAt(i)
     local a = Vitals.settings.mild == "dim" and HUD.isMild(row) and 0.55 or 1
+    if faded then a = a * 0.35 end
     local steps = math.max(1, math.min(STEPS, math.floor(row.share * STEPS + 0.5)))
     centred(self, Theme.tex.disc, x, y, px(RING), 0.8 * a, DARK)
     centred(self, string.format(RINGS, STEPS), x, y, px(RING), 0.22 * a, WHITE)
@@ -220,31 +230,31 @@ function Panel:drawRing(i, row)
     centred(self, ARROWS[row.trend], x, foot, px(ARROW), a, (row.trend == "down") ~= row.good and C.good or row.c)
 end
 
-local function boxed(ui, lines, x, y, c, above)
+local function boxed(ui, lines, x, y, c)
     local font, w = ui.rvfFont, 0
     for _, line in ipairs(lines) do w = math.max(w, Theme.textWidth(line, font)) end
     local high = Theme.fontHeight(font)
     local h = #lines * high + px(10)
-    if above then y = y - h end
+    local left, top, core = ui:getAbsoluteX(), ui:getAbsoluteY(), getCore()
+    x = math.max(-left, math.min(x, core:getScreenWidth() - left - w - px(18)))
+    y = math.max(-top, math.min(y - h, core:getScreenHeight() - top - h))
     Theme.panel(ui, Theme.tex.inner, x, y, w + px(18), h, 0.95)
     ui:drawRect(x, y, px(2), h, 1, c.r, c.g, c.b)
     for i, line in ipairs(lines) do Theme.text(ui, line, x + px(9), y + px(5) + (i - 1) * high, i == 1 and C.text or C.dim) end
 end
 
-function Panel:drawPointedAt(f)
-    local mx, my = self:getMouseX(), self:getMouseY()
-    for i, row in ipairs(self.rows) do
-        local x, y = self:ringAt(i)
-        if math.abs(mx - x) < px(PITCH) / 2 and math.abs(my - y) < px(RING) / 2 then
-            local lines = { row.note and row.title .. ", " .. row.note or row.title }
-            for n = 1, math.min(6, #row.lines) do lines[#lines + 1] = row.lines[n] end
-            return boxed(self, lines, x - px(RING) / 2, y - px(RING) / 2 - px(6), row.c, true)
-        end
+function Panel:drawPointedAt(f, ring)
+    if ring then
+        local row, x, _, highest = self.rows[ring], self:ringAt(ring), self:ringAt(#self.rows)
+        local lines = { row.note and row.title .. ", " .. row.note or row.title }
+        for n = 1, math.min(6, #row.lines) do lines[#lines + 1] = row.lines[n] end
+        return boxed(self, lines, x - px(RING) / 2, highest - px(RING) / 2 - px(6), row.c)
     end
+    local mx, my = self:getMouseX(), self:getMouseY()
     local part = mx < px(HEALTH_X) and Mannequin.partAt(f, mx, my)
     if not part then return end
     local look = self.looks[part]
-    boxed(self, { UI.Figure.partName(part), look and look.text or "no wound", "Click for the Health page" }, self.width + px(6), f.y, look and look.c or C.good)
+    boxed(self, { UI.Figure.partName(part), look and look.text or "no wound", "Click for the Health page" }, mx + px(16), my - px(6), look and look.c or C.good)
 end
 
 function Panel:gear() return { cx = px(GEAR_R), cy = self.height - px(BODY_H) + px(GEAR_R), r = px(GEAR_R) } end
@@ -254,9 +264,10 @@ function Panel:draw()
     Mannequin.shade(self, f, 0.7)
     Mannequin.draw(self, f, self.looks, nil, SKIN)
     self:drawHealth()
-    for i, row in ipairs(self.rows) do self:drawRing(i, row) end
+    local ring = self:pointedRing()
+    for i, row in ipairs(self.rows) do self:drawRing(i, row, ring and ring ~= i) end
     if not self:isMouseOver() or self.moving then return end
-    self:drawPointedAt(f)
+    self:drawPointedAt(f, ring)
     local g = self:gear()
     Float.drawGear(self, g, Float.inGear(g, self:getMouseX(), self:getMouseY()))
 end

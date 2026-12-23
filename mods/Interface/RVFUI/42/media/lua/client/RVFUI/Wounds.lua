@@ -25,6 +25,15 @@ function Wounds.infectedShown(bp, doctor)
     return doctor > 8 or num(function() return bp:getWoundInfectionLevel() end) * 10 >= 2.5 - doctor
 end
 
+-- setStitched ends the bleeding and the deep wound, and HasInjury leaves stitches out, so ask for them by name
+local STITCHES_HOLD = 40
+function Wounds.stitches(bp)
+    if not yes(function() return bp:stitched() end) then return nil end
+    return num(function() return bp:getStitchTime() end) > STITCHES_HOLD and "closed" or "fresh"
+end
+
+function Wounds.stitchesOut(bp, doctor) return doctor > 6 and Wounds.stitches(bp) == "closed" end
+
 function Wounds.partWounds(bp, doctor)
     local out = {}
     local bandaged = yes(function() return bp:bandaged() end)
@@ -36,6 +45,10 @@ function Wounds.partWounds(bp, doctor)
     if yes(function() return bp:haveGlass() end) then add("glass inside", 0.8, false) end
     if yes(function() return bp:deepWounded() end) then
         add("deep wound", 0.9, bandaged or yes(function() return bp:stitched() end))
+    end
+    local stitches = Wounds.stitches(bp)
+    if stitches then
+        add(Wounds.stitchesOut(bp, doctor or 0) and "stitches can come out" or "stitched", 0.5, bandaged or stitches == "closed")
     end
     local fracture = num(function() return bp:getFractureTime() end)
     if fracture > 0 then add("fracture", 0.8, num(function() return bp:getSplintFactor() end) > 0) end
