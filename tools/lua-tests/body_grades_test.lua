@@ -75,5 +75,50 @@ end
 check(missing == nil, "every gift at every grade has a text" .. (missing and (", not " .. missing) or ""))
 check(B.giftTexts("RVFBody.SyntheticHeart", "crude")[1] == "UI_rvfbody_fx_weak" and #B.giftTexts("RVFBody.SyntheticHeart", "prototype") == 2, "the card says weak, plain, one gift or two")
 
+local script = io.open("mods/Body/RVFBody/42/media/scripts/rvfbody_workshop.txt"):read("*a")
+local names = io.open(ROOT .. "shared/Translate/EN/Recipes.json"):read("*a")
+local learned = script:match("LearnedRecipes = ([^,]+),")
+local recipes, bad = 0, nil
+for name, text in script:gmatch("craftRecipe (RVF_%w+)(.-)\n    }\n") do
+    recipes = recipes + 1
+    if not names:find('"' .. name .. '"', 1, true) then bad = name .. " has no text" end
+    local makes = text:match("item 1 (RVFBody%.%w+),")
+    if text:find("onImplantBuilt") and not (B.implants[makes] and B.implants[makes].replaces and learned:find(name, 1, true)) then bad = name end
+end
+check(recipes == 15 and bad == nil, "seven organs in two grades and the rebuild, all taught by the handbook" .. (bad and (", not " .. bad) or ""))
+local machines, listed = 0, 0
+for fullType, def in pairs(B.implants) do
+    if def.kind == "cyber" and not def.legend then
+        machines = machines + 1
+        if script:find(fullType .. " = " .. fullType .. ",", 1, true) then listed = listed + 1 end
+    end
+end
+check(machines == listed, "every machine can be rebuilt from two (" .. listed .. ")")
+
+Perks = { Electricity = "Electricity", Doctor = "Doctor" }
+function isServer() return false end
+function ZombRand() return 5 end
+function B.markTier(item, tier) item.tier = B.tierOf(B.implants[item.ft], tier) end
+local function newItem(ft, cond, tier)
+    return { ft = ft, cond = cond, tier = tier, getFullType = function(s) return s.ft end, getCondition = function(s) return s.cond end,
+        setCondition = function(s, v) s.cond = v end, getModData = function(s) return { [B.TIER_ITEM_KEY] = s.tier } end }
+end
+local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local maker = { getPerkLevel = function() return 5 end }
+local function craft(recipe, out, used)
+    return { getRecipe = function() return { getName = function() return recipe end } end, getAllCreatedItems = function() return list({ out }) end,
+        getAllDestroyInputItems = function() return list(used or {}) end, getCharacter = function() return maker end }
+end
+require "RVFBody/Workshop"
+local built = newItem("RVFBody.SyntheticHeart", 100)
+B.onImplantBuilt(craft("RVF_MakeshiftHeart", built), maker)
+check(built.tier == "crude" and built.cond == 70, "a makeshift heart comes out worn, less so with skill")
+B.onImplantBuilt(craft("RVF_ReplacementHeart", built), maker)
+check(built.tier == "replacement" and built.cond == 95, "a replacement comes out nearly new")
+local a, b = newItem("RVFBody.MemoryChip", 20, "medical"), newItem("RVFBody.MemoryChip", 45, "medical")
+B.onImplantRebuilt(craft("RVF_RebuildImplant", built, { a, b, newItem("Base.Screws", 100) }), maker)
+check(built.tier == "medical" and built.cond == 85, "two worn parts make one good medical one")
+check(B.canRebuild(a) and B.canRebuild(newItem("Base.Screwdriver", 50)) and not B.canRebuild(newItem("RVFBody.SyntheticHeart", 50, "military")), "a military part is never taken for a rebuild")
+
 print(failed == 0 and "all passed" or (failed .. " FAILED"))
 os.exit(failed == 0 and 0 or 1)

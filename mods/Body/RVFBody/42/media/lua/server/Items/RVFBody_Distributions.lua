@@ -15,6 +15,7 @@ local EXTRA_LOOT = {
     AntiRejectionPills = { MedicalClinicDrugs = 1, MedicalStorageDrugs = 2, HospitalRoomShelves = 0.5, StoreShelfMedical = 0.3, TestingLab = 1 },
     BloodBagEmpty = { MedicalClinicTools = 2, MedicalStorageTools = 3, HospitalRoomShelves = 1, ArmyStorageMedical = 2, TestingLab = 1 },
     Halothane = { MedicalStorageDrugs = 2, MedicalClinicDrugs = 0.6, HospitalRoomShelves = 0.4, ArmyStorageMedical = 1, TestingLab = 0.5 },
+    ImplantManual = { MedicalOfficeBooks = 2, BookstoreMedical = 2, LibraryMedical = 2, UniversityLibraryMedical = 3, LaboratoryBooks = 4, HospitalRoomShelves = 0.1 },
     ImplantRepairKit = { ArmyStorageElectronics = 1, TestingLab = 0.5, MedicalStorageTools = 0.3, ElectronicStoreMisc = 0.3, CrateElectronics = 0.3 },
 }
 
