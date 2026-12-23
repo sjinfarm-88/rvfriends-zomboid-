@@ -302,7 +302,9 @@ G.fire("OnFillInventoryObjectContextMenu", 0, { addOption = function(_, text) op
 G.same(options[1], "Open RVF PDA", "a right click on the device opens it")
 
 local written, print_ = {}, print
-function print(text) written[#written + 1] = text end
+function print(text)
+    if text:find("[RVFHandheld]", 1, true) then written[#written + 1] = text end
+end
 tab.onHide(device)
 tab.onHide(device)
 tab.onShow(device, { page = "home" })
