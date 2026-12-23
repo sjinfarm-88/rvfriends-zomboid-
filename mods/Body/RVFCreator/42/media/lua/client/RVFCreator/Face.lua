@@ -115,7 +115,7 @@ end
 
 function Fc.apply()
     if not Fc.using() and not Fc.shown then return end
-    local ok, err = pcall(FK.dressDesc, desc(), Fc.using() and Fc.look or nil, C.Body ~= nil and C.Body.showsOurBody())
+    local ok, err = pcall(FK.dressDesc, desc(), Fc.using() and Fc.look or nil, C.Body ~= nil and C.Body.showsOurBody(), C.Tones and C.Tones.saved())
     if not ok then C.log("face kit preview failed: " .. tostring(err)) end
     Fc.shown = Fc.using()
 end

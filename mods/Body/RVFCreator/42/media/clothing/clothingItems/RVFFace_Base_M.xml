@@ -5,7 +5,7 @@
 	<m_GUID>3e9783ae-0fdd-54f5-aa5c-f9924cc27582</m_GUID>
 	<m_Static>false</m_Static>
 	<m_AllowRandomHue>false</m_AllowRandomHue>
-	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AllowRandomTint>true</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
 	<m_BaseTextures>RVFFaces/M/Face1_1</m_BaseTextures>
 	<m_BaseTextures>RVFFaces/M/Face1_2</m_BaseTextures>
@@ -87,4 +87,12 @@
 	<m_BaseTextures>RVFFaces/M/Face8_3own</m_BaseTextures>
 	<m_BaseTextures>RVFFaces/M/Face8_4own</m_BaseTextures>
 	<m_BaseTextures>RVFFaces/M/Face8_5own</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face1_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face2_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face3_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face4_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face5_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face6_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face7_tint</m_BaseTextures>
+	<m_BaseTextures>RVFFaces/M/Face8_tint</m_BaseTextures>
 </clothingItem>

@@ -1185,11 +1185,21 @@ G.check(wireParts[8].flags.setFractureTime and not wireParts[8].flags.setSplint,
 local FK = C.FaceKit
 G.same(FK.clean({ face = 9 }), nil, "a face number past the list is refused")
 G.same(FK.clean({ face = 2, eyeL = { r = 2, g = 0, b = 0 } }).eyeL, nil, "eye colours outside 0..1 are dropped")
-local pieces = FK.pieces({ face = 2, brows = 3, eyeL = { r = 0.1, g = 0.2, b = 0.3 }, eyeR = { r = 0.3, g = 0.2, b = 0.1 } }, true, 4)
+local pieces = FK.pieces({ face = 2, brows = 3, eyeL = { r = 0.1, g = 0.2, b = 0.3 }, eyeR = { r = 0.3, g = 0.2, b = 0.1 } }, true, { tone = 4 })
 G.same(#pieces, 4, "our face has a base, two eyes and brows")
 G.same(pieces[1].type .. ":" .. pieces[1].texture, "RVFCreator.RVFFace_Base_F:9", "the base texture follows face and skin tone")
 G.same(pieces[3].tint.r, 0.3, "each eye keeps its own colour")
-G.same(FK.pieces({ face = 2, brows = 0 }, true, 4, true)[1].texture, 49, "our own bodies get the face in their skin colour")
+G.same(FK.pieces({ face = 2, brows = 0 }, true, { tone = 4, own = true })[1].texture, 49, "our own bodies get the face in their skin colour")
+do
+    local before, visual = RVFBodyModel, { getSkinTextureIndex = function() return 2 end }
+    RVFBodyModel = { toneColour = function(id) if id == "DarkElfAsh" then return 0.62, 0.58, 0.64 end end }
+    local base = FK.pieces({ face = 2, brows = 0, age = 1 }, true, FK.skin(visual, true, "DarkElfAsh"))
+    G.check(base[1].texture == 81 and math.abs(base[1].tint.r - 0.639) < 0.01, "an elven tone colours the face picture that is near white")
+    G.check(base[2].tint.b > base[2].tint.r * 0.8, "and its age lines")
+    G.same(FK.pieces({ face = 2, brows = 0 }, true, FK.skin(visual, true, "DarkElfSlate"))[1].texture, 47, "a tone that isn't painted yet keeps the nearest skin")
+    G.same(FK.skin(visual, false, "DarkElfAsh").colour, nil, "the game's own body never takes an elven tone")
+    RVFBodyModel = before
+end
 do
     local function human(mark)
         local visual = { getItemType = function() return mark and "RVFBodyModel.Body" or "Base.Hat" end, getAlternateModelName = function() return mark end }
@@ -1206,7 +1216,7 @@ G.same(Fc.decode(code).eyeR.b, 1, "and unpacks again")
 G.check(C.Presets.capture("x").faceKit ~= nil, "saved characters carry our face")
 local detailLook = FK.clean({ face = 0, age = 3, freckles = 2, freckleSpread = 1, freckleColour = { r = 0.5, g = 0.3, b = 0.2 }, scarA = 6, lips = 2,
     lipsColour = { r = 0.6, g = 0.1, b = 0.2 }, mark = 9 })
-local dp = FK.pieces(detailLook, false, 2)
+local dp = FK.pieces(detailLook, false, { tone = 2 })
 G.same(#dp, 4, "details work without our face: age, freckles, scar and lips")
 G.same(dp[1].type, "RVFCreator.RVFFace_Age", "age comes first, under everything")
 G.same(dp[1].tint.r, FK.AGE_TINTS[3].r, "age lines are shaded for the skin tone")

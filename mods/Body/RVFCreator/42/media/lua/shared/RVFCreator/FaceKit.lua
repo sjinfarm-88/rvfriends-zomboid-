@@ -113,8 +113,11 @@ local function detailTexture(look, d, female)
     return v - 1
 end
 
-local function detailTint(look, d, tone)
-    if d.field == "age" then return FK.AGE_TINTS[tone + 1] or FK.AGE_TINTS[1] end
+local function detailTint(look, d, skin)
+    if d.field == "age" then
+        local c = skin.colour
+        return c and { r = c.r * 0.68, g = c.g * 0.6, b = c.b * 0.58 } or FK.AGE_TINTS[skin.tone + 1] or FK.AGE_TINTS[1]
+    end
     if d.field == "moles" then return FK.MOLE_TINT end
     return look[d.colour] or d.default
 end
@@ -141,22 +144,49 @@ function FK.wearsOwnSkin(humanVisual)
     return false
 end
 
-function FK.baseTexture(face, tone, ownSkin)
-    return (face - 1) * FK.TONES + tone + (ownSkin and #FK.FACES.M * FK.TONES or 0)
+-- The skin a face has to match: the game's tone, whether one of our bodies wears it, and the colour of an elven tone
+function FK.skin(humanVisual, ownSkin, elvenTone)
+    local skin = { tone = FK.toneOf(humanVisual), own = ownSkin == true }
+    local toneColour = RVFBodyModel and RVFBodyModel.toneColour
+    if skin.own and elvenTone and toneColour then
+        local r, g, b = toneColour(elvenTone)
+        if r then skin.colour = { r = r, g = g, b = b } end
+    end
+    return skin
 end
 
-function FK.pieces(look, female, tone, ownSkin)
+function FK.wornSkin(humanVisual)
+    local wornTone = RVFBodyModel and RVFBodyModel.wornTone
+    return FK.skin(humanVisual, FK.wearsOwnSkin(humanVisual), wornTone and wornTone(humanVisual))
+end
+
+local WHITE = { r = 1, g = 1, b = 1 }
+local TINT_LEVEL = 0.97
+
+-- Texture and tint of a face: five for the game's skins, five for ours, and one near white that takes an elven colour
+function FK.base(face, skin)
+    local faces = #FK.FACES.M
+    if skin.colour then
+        local tint = {}
+        for k, v in pairs(skin.colour) do tint[k] = math.min(1, v / TINT_LEVEL) end
+        return 2 * faces * FK.TONES + face - 1, tint
+    end
+    return (face - 1) * FK.TONES + skin.tone + (skin.own and faces * FK.TONES or 0), WHITE
+end
+
+function FK.pieces(look, female, skin)
     local out = {}
     if not look then return out end
     if look.face > 0 then
-        table.insert(out, { type = FK.fullType("base", female), texture = FK.baseTexture(look.face, tone, ownSkin) })
+        local texture, tint = FK.base(look.face, skin)
+        table.insert(out, { type = FK.fullType("base", female), texture = texture, tint = tint })
         if look.eyeL then table.insert(out, { type = FK.fullType("eyeL", female), texture = look.face - 1, tint = look.eyeL }) end
         if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
         if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
     end
     for _, d in ipairs(FK.DETAILS) do
         if (look[d.field] or 0) > 0 then
-            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d, female), tint = detailTint(look, d, tone) })
+            table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d, female), tint = detailTint(look, d, skin) })
         end
     end
     return out
@@ -184,10 +214,10 @@ function FK.wornKitItems(wornItems)
     return out
 end
 
-function FK.dressDesc(desc, look, ownSkin)
+function FK.dressDesc(desc, look, ownSkin, elvenTone)
     local worn = desc:getWornItems()
     for _, item in ipairs(FK.wornKitItems(worn)) do worn:remove(item) end
-    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.toneOf(desc:getHumanVisual()), ownSkin)) do
+    for _, piece in ipairs(FK.pieces(look, desc:isFemale(), FK.skin(desc:getHumanVisual(), ownSkin, elvenTone))) do
         local item = FK.makeItem(piece)
         if item then desc:setWornItem(item:getBodyLocation(), item) end
     end

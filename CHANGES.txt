@@ -11,7 +11,7 @@
   - Every outfit tile shows your own character in that outfit, head to toe, and a click gives you exactly the version on the tile
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
   - Our own hairstyles come first in the hair list on our own bodies, in the creator and at the mirror. Needs RVF Body Model 0.9.0 or later
-  - Painted faces have the same skin colour as the neck and ears of our own bodies
+  - Painted faces have the same skin colour as the neck and ears of our own bodies, and take the elven skin tones once the bodies have them
 
 2026.12.23.40  Hosting tools ready for the new RV Friends app
   - You can still join without this update, and nothing changes for players
