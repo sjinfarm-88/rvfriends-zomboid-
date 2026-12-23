@@ -15,7 +15,7 @@ R.KINDS = {
     semitrailer = { brakes = "spring", trailer = true },
     camper = { brakes = "electric", trailer = true, house = true },
     bigtrailer = { brakes = "electric", trailer = true },
-    motorhome = { engine = true, house = true },
+    motorhome = { brakes = "hydraulic", engine = true, house = true },
 }
 
 local NAMES = {

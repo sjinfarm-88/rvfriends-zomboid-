@@ -42,6 +42,7 @@ local ART = {
     armytruck = { w = 1040, back = 1010, tanks = { 491, 497 }, leakFront = { 300, 490 }, leakRear = { 640, 492 }, wheel = { 744, 556 } },
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
+    motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 } },
     bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
 }
 
@@ -259,7 +260,7 @@ function Sheet:drawVehicle(index)
     self:layer(kind, place, WHITE)
     if not snap then return end
     if place.art.leakFront then self:layer(kind .. "_front", place, lineColour(snap.leakFront, snap)) end
-    self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap))
+    if place.art.wheel then self:layer(kind .. "_rear", place, lineColour(snap.leakRear, snap)) end
     if place.art.tanks then self:layer(kind .. "_tanks", place, worst(self.work, index, "airDrain")) end
     local chosen, drawn = self:chosenEntry(), {}
     for _, entry in ipairs(self.work) do

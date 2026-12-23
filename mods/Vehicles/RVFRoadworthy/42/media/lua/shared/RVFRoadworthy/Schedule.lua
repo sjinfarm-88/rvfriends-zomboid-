@@ -12,6 +12,7 @@ local GREAT_DANE = "trailer owner's manual, on the plan page"
 local SEMI = "1990s tractor service books, on the plan page"
 local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
 local DEXTER = "Dexter trailer axle schedule, on the plan page"
+local GM_VAN = "https://www.manualowl.com/am/GMC/1996-Savana%20Van/Manual/580?page=302"
 local TIFFIN = "https://knowledge.tiffinmotorhomes.com"
 local SHOES = "https://www.jittruckparts.com/blog/how-long-do-brake-shoes-last"
 
@@ -125,12 +126,13 @@ R.SERVICES = {
     chassis = {
         name = "Grease the steering and suspension", icon = "Item_RVFRoadworthy_GreaseGun",
         manual = "airBrakes",
-        on = { semi = { miles = 15000 }, truck = { miles = 15000 }, bus = { miles = 15000 }, coach = { days = 180 } },
-        source = PREVOST .. "; the trucks and buses get it with the brake adjustment, our estimate",
+        on = { semi = { miles = 15000 }, truck = { miles = 15000 }, bus = { miles = 15000 }, coach = { days = 180 },
+            motorhome = { miles = 7500, days = 365 } },
+        source = PREVOST .. "; motorhomes " .. GM_VAN .. "; the trucks and buses get it with the brake adjustment, our estimate",
         place = "chassis",
         hours = { 0.5, 1 },
         tools = { "RVFRoadworthy.GreaseGun" },
-        fill = { spring = { "RVFRoadworthy.GreaseTube", 2 } },
+        fill = { spring = { "RVFRoadworthy.GreaseTube", 2 }, hydraulic = { "RVFRoadworthy.GreaseTube", 1 } },
         skill = "Mechanics", xp = 5,
     },
     dryer = {
@@ -149,7 +151,7 @@ R.SERVICES = {
     roof = {
         name = "Reseal the roof", icon = "Item_RVFRoadworthy_RoofSealant",
         manual = "house",
-        on = { coach = { days = 365 }, camper = { days = 365 } },
+        on = { coach = { days = 365 }, camper = { days = 365 }, motorhome = { days = 365 } },
         source = "motorhome and trailer owner's manuals, on the plan page",
         place = "roof",
         hours = { 3, 6 },

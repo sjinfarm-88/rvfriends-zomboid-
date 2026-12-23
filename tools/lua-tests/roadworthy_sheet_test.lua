@@ -221,7 +221,7 @@ G.same(R.Sheet.open, nil, "a right click closes it")
 
 local every = {
     { "Truck" }, { "87fordB700", "TrailerKI5cargoLarge" }, { "TRV_TourCoach", "TrailerKI5utilityLarge" }, { "78amgeneralM35A2", "TrailerM1082" },
-    { "CarNormal", "Trailer54FlyingCloud" }, { "SemiTruck" }, { "SemiTrailerBox" }, { "Trailer87Scamp" },
+    { "CarNormal", "Trailer54FlyingCloud" }, { "SemiTruck" }, { "SemiTrailerBox" }, { "Trailer87Scamp" }, { "86bounder", "TrailerKI5cargoLarge" },
 }
 level = 1
 local bad = {}
@@ -259,6 +259,15 @@ G.check(said["Do the work"] and drawnArt.coach_roof, "the roof can be sealed in 
 raining = true
 draw()
 G.check(said["Wait until the rain stops"], "not in the rain")
+sheet:close()
+
+raining = false
+local motorhome = rig("86bounder")
+motorhome[1].state.done.chassis.at = 5000 - 24 * 500
+show(motorhome)
+sheet.chosen = "1chassis"
+draw()
+G.check(#sheet.work == 2 and drawnArt.motorhome and drawnArt.motorhome_chassis and not drawnArt.motorhome_rear, "a motorhome shows its two jobs and no air lines")
 sheet:close()
 
 local box = rig("SemiTrailerBox")[1]

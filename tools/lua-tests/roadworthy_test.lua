@@ -386,6 +386,16 @@ State.of(coach)
 G.same(rooms.done.slideSeals.at, clock.hours, "work added by an update counts from that day")
 G.same(R.house(box), nil, "a trailer has no rooms")
 
+local motorhome = vehicle("86bounder", 91)
+local rv = State.of(motorhome)
+rv.done.chassis, rv.done.roof = { miles = rv.miles - 7600, at = clock.hours }, { miles = 0, at = clock.hours - 24 * 366 }
+local due = {}
+for i, entry in ipairs(State.due(rv, clock.hours)) do due[i] = entry.id end
+G.same(table.concat(due, " "), "chassis roof", "a motorhome is greased every 7,500 miles and its roof resealed every year")
+G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.roofLeaks(rv, clock.hours), "it brakes as the game has it, and its roof leaks when late")
+RVFRoadworthyJob.new(RVFRoadworthyJob, driver, motorhome, "chassis"):complete()
+G.same(rv.log[#rv.log].id .. " " .. #State.due(rv, clock.hours), "chassis 1", "greasing it is written into its log")
+
 G.server = true
 G.sent = {}
 function sendServerCommand(player, module, command, args) G.sent[#G.sent + 1] = { player, module, command, args } end
