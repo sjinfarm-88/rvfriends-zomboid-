@@ -1,3 +1,11 @@
+2026.12.23.45  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Every place that can take an implant stands beside your glass body with a line to where it is; the one you click shows its grade, power, condition, what it gives you, and buttons to install, charge, repair, turn off or take out
+  - All 29 implants have a real picture, made from their 3D models
+  - Elves get a page of their own: the road to level 10, what their blood gives them and when, and the path they choose
+  - "Plain layout" at the top right brings the old list back
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
