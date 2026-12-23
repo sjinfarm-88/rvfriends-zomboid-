@@ -14,7 +14,10 @@ end
 
 local handlers = {}
 Events = setmetatable({}, { __index = function(_, event)
-    return { Add = function(handler) handlers[event] = handler end, Remove = function() handlers[event] = nil end }
+    return { Add = function(handler)
+        local first = handlers[event]
+        handlers[event] = first and function(...) first(...) handler(...) end or handler
+    end, Remove = function() handlers[event] = nil end }
 end })
 
 local onServer, roll, sent, synced = true, 1, {}, 0
@@ -60,6 +63,11 @@ local function newGun(fullType)
     function gun:getSpentRoundCount() return self.spent or 0 end
     function gun:getFireMode() return self.fireMode end
     function gun:getAmmoType() return { getItemKey = function() return "Base.Bullets9mm" end } end
+    function gun:getWeaponSpritesByIndex()
+        local names = {}
+        for i = 0, 11 do names[i + 1] = fullType .. " " .. i end
+        return { size = function() return #names end, get = function(_, i) return names[i + 1] end }
+    end
     function gun:setJammed(value) self.jammed = value end
     return gun
 end
@@ -115,6 +123,14 @@ for _, action in ipairs({ ISReloadWeaponAction, ISRackFirearm, ISUnloadBulletsFr
     action.animEvent = function() animEvents = animEvents + 1 end
 end
 dofile(LUA .. "client/RVFGuns_Client.lua")
+local pictures = {}
+function getScriptManager()
+    return { getModelScript = function(_, name)
+        return { getMeshName = function() return "mesh " .. name end, getTextureName = function() return "texture " .. name end }
+    end }
+end
+function loadStaticZomboidModel(name) pictures[#pictures + 1] = name end
+dofile(LUA .. "client/RVFGuns_LoadAhead.lua")
 local fired = handlers.OnWeaponSwingHitPoint
 local Gun = require("RVFGuns/Gun")
 
@@ -163,6 +179,9 @@ check("the round that makes it dirty changes the look for everyone", gun.index =
 
 local seen = { index = 0 }
 function seen:getID() return 42 end
+function seen:getFullType() return "Base.Pistol" end
+function seen:getModelIndex() return self.index end
+function seen:getWeaponSpritesByIndex() return nil end
 function seen:setModelIndex(value) self.index = value end
 player.gun = seen
 handlers.OnServerCommand("RVFGuns", "look", sent[1].args)
@@ -428,6 +447,16 @@ handlers.OnFillContainer("bedroom", "wardrobe", crate)
 check("a gun that has a past keeps it", Gun.careOf(found) == before)
 handlers.OnFillContainer("Container", "Bag_Police", {})
 check("a loot table passed as a bag does no harm", true)
+
+local fresh = newGun("Base.Pistol2")
+fresh.index, pictures = 2, {}
+RVFGuns.loadAhead(fresh)
+check("a gun's look and the next one are loaded ahead", #pictures == 8 and pictures[1] == "Base.Pistol2 0" and pictures[8] == "Base.Pistol2 7")
+RVFGuns.loadAhead(fresh)
+check("and only once", #pictures == 8)
+fresh.index = 4
+RVFGuns.loadAhead(fresh)
+check("the last look follows when the second one shows", #pictures == 12 and pictures[12] == "Base.Pistol2 11")
 
 ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
 function require() return {} end

@@ -44,6 +44,8 @@ LootTables.guns = {
     M16A1 = { item = "RVFGuns.M16A1", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_STANAG_20" },
     W1873 = { item = "RVFGuns.W1873", kind = "rifle", ammo = "Base.Bullets357" },
     OU12 = { item = "RVFGuns.OU12", kind = "shotgun", ammo = "Base.ShotgunShells" },
+    M5906 = { item = "RVFGuns.M5906", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_M59_15" },
+    M1076 = { item = "RVFGuns.M1076", kind = "handgun", calibre = "10mm", magazine = "RVFGuns.Mag_SW10_9" },
 }
 
 LootTables.shares = {

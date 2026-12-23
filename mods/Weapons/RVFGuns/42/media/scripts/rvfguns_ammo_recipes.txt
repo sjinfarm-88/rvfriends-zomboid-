@@ -9,7 +9,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Box_380;RVFGuns.Box_40;RVFGuns.Box_22;RVFGuns.Box_45LC;RVFGuns.Box_30C] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Box_380;RVFGuns.Box_40;RVFGuns.Box_22;RVFGuns.Box_45LC;RVFGuns.Box_30C;RVFGuns.Box_10mm] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -22,6 +22,7 @@ module Base
             RVFGuns.Round_22 = RVFGuns.Box_22,
             RVFGuns.Round_45LC = RVFGuns.Box_45LC,
             RVFGuns.Round_30C = RVFGuns.Box_30C,
+            RVFGuns.Round_10mm = RVFGuns.Box_10mm,
         }
     }
 
@@ -34,7 +35,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -50,6 +51,7 @@ module Base
             RVFGuns.Box_762x39 = RVFGuns.Carton_762x39,
             RVFGuns.Box_30C = RVFGuns.Carton_30C,
             RVFGuns.Box_20ga = RVFGuns.Carton_20ga,
+            RVFGuns.Box_10mm = RVFGuns.Carton_10mm,
         }
     }
 
@@ -61,7 +63,7 @@ module Base
         Tags = InHandCraft,
         inputs
         {
-            item 50 [RVFGuns.Round_380;RVFGuns.Round_40;RVFGuns.Round_22;RVFGuns.Round_45LC;RVFGuns.Round_30C] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+            item 50 [RVFGuns.Round_380;RVFGuns.Round_40;RVFGuns.Round_22;RVFGuns.Round_45LC;RVFGuns.Round_30C;RVFGuns.Round_10mm] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
         }
         outputs
         {
@@ -74,6 +76,7 @@ module Base
             RVFGuns.Box_22 = RVFGuns.Round_22,
             RVFGuns.Box_45LC = RVFGuns.Round_45LC,
             RVFGuns.Box_30C = RVFGuns.Round_30C,
+            RVFGuns.Box_10mm = RVFGuns.Round_10mm,
         }
     }
 
@@ -161,5 +164,4 @@ module Base
             RVFGuns.Box_20ga = RVFGuns.Round_20ga,
         }
     }
-
 }

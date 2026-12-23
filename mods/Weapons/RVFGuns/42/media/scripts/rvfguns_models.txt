@@ -6,22 +6,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -33,7 +33,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -44,7 +44,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -60,22 +60,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -87,7 +87,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -98,7 +98,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -114,22 +114,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -141,7 +141,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -152,7 +152,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -168,22 +168,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -195,7 +195,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -206,7 +206,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -222,22 +222,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -249,7 +249,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -260,7 +260,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -276,22 +276,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -303,7 +303,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -314,7 +314,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -330,22 +330,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -357,7 +357,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -368,7 +368,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -384,22 +384,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -411,7 +411,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -422,7 +422,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -438,22 +438,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -465,7 +465,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -476,7 +476,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -492,22 +492,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -519,7 +519,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -530,7 +530,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -546,22 +546,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -573,7 +573,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -584,7 +584,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -600,22 +600,22 @@ module Base
         texture = weapons/rvfguns/RVF_M9_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01884 -0.03592,
+            offset = 0.0 0.01605 -0.03592,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13106 -0.03707,
+            offset = 0.0 0.12827 -0.03707,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.1443 -0.0279,
+            offset = 0.0 0.14151 -0.0279,
             rotate = -90 0.0 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.044 -0.04,
+            offset = 0.0 0.04121 -0.04,
             rotate = 1 1 1,
             scale = 0.85,
         }
@@ -627,7 +627,7 @@ module Base
         }
         attachment scope
         {
-            offset = 0.0 0.0503 -0.0458,
+            offset = 0.0 0.04751 -0.0458,
             rotate = 180 0.0 -180,
         }
         attachment laser
@@ -638,7 +638,7 @@ module Base
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -1938,32 +1938,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -1979,32 +1979,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2020,32 +2020,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2061,32 +2061,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2102,32 +2102,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2143,32 +2143,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2184,32 +2184,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2225,32 +2225,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2266,32 +2266,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2307,32 +2307,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2348,32 +2348,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2389,32 +2389,32 @@ module Base
         texture = weapons/rvfguns/RVF_M29_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04102 -0.05057,
+            offset = 0.0 0.03684 -0.05057,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.19372 -0.05162,
+            offset = 0.0 0.18954 -0.05162,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19861 -0.036,
+            offset = 0.0 0.19443 -0.036,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0575 -0.0538,
+            offset = 0.0 0.05332 -0.0538,
             rotate = 0.0 180 0.0,
         }
         attachment reddot
         {
-            offset = 0.0 0.0515 -0.0413,
+            offset = 0.0 0.04732 -0.0413,
             rotate = 0.0 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0128 0.081 0.0,
+            offset = -0.0128 0.07682 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2430,34 +2430,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2473,34 +2473,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2516,34 +2516,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2559,34 +2559,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2602,34 +2602,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2645,34 +2645,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2688,34 +2688,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2731,34 +2731,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2774,34 +2774,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2817,34 +2817,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2860,34 +2860,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2903,34 +2903,34 @@ module Base
         texture = weapons/rvfguns/RVF_M19_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.046 -0.04283,
+            offset = 0.0 0.03972 -0.04283,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14978 -0.04387,
+            offset = 0.0 0.14351 -0.04387,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2946,28 +2946,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -2983,28 +2983,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3020,28 +3020,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3057,28 +3057,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3094,28 +3094,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3131,28 +3131,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3168,28 +3168,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3205,28 +3205,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3242,28 +3242,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3279,28 +3279,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3316,28 +3316,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -3353,28 +3353,28 @@ module Base
         texture = weapons/rvfguns/RVF_M36_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04772 -0.03524,
+            offset = 0.0 0.04005 -0.03524,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10801 -0.03608,
+            offset = 0.0 0.10034 -0.03608,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.11491 -0.0282,
+            offset = 0.0 0.10724 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03873 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05033 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7698,34 +7698,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7741,34 +7741,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7784,34 +7784,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7827,34 +7827,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7870,34 +7870,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7913,34 +7913,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7956,34 +7956,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -7999,34 +7999,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8042,34 +8042,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8085,34 +8085,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8128,34 +8128,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8171,34 +8171,34 @@ module Base
         texture = weapons/rvfguns/RVF_M10_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04948 -0.03802,
+            offset = 0.0 0.04321 -0.03802,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.14755 -0.04143,
+            offset = 0.0 0.14128 -0.04143,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15431 -0.0307,
+            offset = 0.0 0.14804 -0.0307,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0573 -0.0502,
+            offset = 0.0 0.05103 -0.0502,
             rotate = -180 0.0 -180,
             scale = 0.845,
         }
         attachment reddot
         {
-            offset = 0.0006 0.067 -0.0386,
+            offset = 0.0006 0.06073 -0.0386,
             rotate = 1 1 1,
             scale = 0.5363,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06273 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8214,22 +8214,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8245,22 +8245,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8276,22 +8276,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8307,22 +8307,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8338,22 +8338,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8369,22 +8369,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8400,22 +8400,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8431,22 +8431,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8462,22 +8462,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8493,22 +8493,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8524,22 +8524,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8555,22 +8555,22 @@ module Base
         texture = weapons/rvfguns/RVF_G17_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8620,22 +8620,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8651,22 +8651,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8682,22 +8682,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8713,22 +8713,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8744,22 +8744,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8775,22 +8775,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8806,22 +8806,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8837,22 +8837,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8868,22 +8868,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8899,22 +8899,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8930,22 +8930,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -8961,22 +8961,22 @@ module Base
         texture = weapons/rvfguns/RVF_G22_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01632 -0.02946,
+            offset = 0.0 0.00935 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.12923 -0.02876,
+            offset = 0.0 0.12226 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13641 -0.019,
+            offset = 0.0 0.12944 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05503 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9026,22 +9026,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9057,22 +9057,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9088,22 +9088,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9119,22 +9119,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9150,22 +9150,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9181,22 +9181,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9212,22 +9212,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9243,22 +9243,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9274,22 +9274,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9305,22 +9305,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9336,22 +9336,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9367,22 +9367,22 @@ module Base
         texture = weapons/rvfguns/RVF_G21_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01264 -0.02946,
+            offset = 0.0 0.00706 -0.02667,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13043 -0.02876,
+            offset = 0.0 0.12485 -0.02597,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.13761 -0.019,
+            offset = 0.0 0.13203 -0.01621,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05642 0.00279,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9432,22 +9432,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9463,22 +9463,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9494,22 +9494,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9525,22 +9525,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9556,22 +9556,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9587,22 +9587,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9618,22 +9618,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9649,22 +9649,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9680,22 +9680,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9711,22 +9711,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9742,22 +9742,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9773,22 +9773,22 @@ module Base
         texture = weapons/rvfguns/RVF_PPK_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01918 -0.02563,
+            offset = 0.0 0.01709 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.10031 -0.02563,
+            offset = 0.0 0.09822 -0.02563,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.10861 -0.0165,
+            offset = 0.0 0.10652 -0.0165,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05991 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9838,22 +9838,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9869,22 +9869,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9900,22 +9900,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9931,22 +9931,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9962,22 +9962,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -9993,22 +9993,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10024,22 +10024,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10055,22 +10055,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10086,22 +10086,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10117,22 +10117,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10148,22 +10148,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -10179,22 +10179,22 @@ module Base
         texture = weapons/rvfguns/RVF_MK2_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.01199 -0.02904,
+            offset = 0.0 0.00921 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.13954 -0.02904,
+            offset = 0.0 0.13676 -0.02834,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.15021 -0.019,
+            offset = 0.0 0.14742 -0.0183,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.009 0.062 0.0,
+            offset = -0.009 0.05921 0.0007,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11368,22 +11368,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11399,22 +11399,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11430,22 +11430,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11461,22 +11461,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11492,22 +11492,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11523,22 +11523,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11554,22 +11554,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11585,22 +11585,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11616,22 +11616,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11647,22 +11647,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11678,22 +11678,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11709,22 +11709,22 @@ module Base
         texture = weapons/rvfguns/RVF_SAA_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.06136 -0.04277,
+            offset = 0.0 0.05299 -0.04626,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18194 -0.04549,
+            offset = 0.0 0.17357 -0.04897,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.19121 -0.0335,
+            offset = 0.0 0.18285 -0.03699,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06064 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11740,22 +11740,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11771,22 +11771,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11802,22 +11802,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11833,22 +11833,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11864,22 +11864,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11895,22 +11895,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11926,22 +11926,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11957,22 +11957,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -11988,22 +11988,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -12019,22 +12019,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -12050,22 +12050,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -12081,22 +12081,22 @@ module Base
         texture = weapons/rvfguns/RVF_SINGLE6_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.05806 -0.04377,
+            offset = 0.0 0.05039 -0.04725,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.18352 -0.04349,
+            offset = 0.0 0.17585 -0.04697,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.18791 -0.0315,
+            offset = 0.0 0.18024 -0.03498,
             rotate = -90 0.0 0.0,
         }
         attachment world
         {
-            offset = -0.0136 0.069 0.0,
+            offset = -0.0136 0.06133 -0.00348,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -12974,28 +12974,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13011,28 +13011,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13048,28 +13048,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13085,28 +13085,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_A,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13122,28 +13122,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13159,28 +13159,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13196,28 +13196,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13233,28 +13233,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_B,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13270,28 +13270,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13307,28 +13307,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13344,28 +13344,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -13381,28 +13381,28 @@ module Base
         texture = weapons/rvfguns/RVF_SP101_C,
         attachment rvf_sight_rear
         {
-            offset = 0.0 0.04936 -0.03587,
+            offset = 0.0 0.04239 -0.03587,
             rotate = 0.0 0.0 0.0,
         }
         attachment rvf_sight_front
         {
-            offset = 0.0 0.11425 -0.03803,
+            offset = 0.0 0.10728 -0.03803,
             rotate = 0.0 0.0 0.0,
         }
         attachment muzzle
         {
-            offset = 0.0 0.12171 -0.0282,
+            offset = 0.0 0.11474 -0.0282,
             rotate = -90 0.0 0.0,
         }
         attachment scope
         {
-            offset = 0.0 0.0464 -0.0452,
+            offset = 0.0 0.03943 -0.0452,
             rotate = 180 -0.2502 180,
             scale = 0.89,
         }
         attachment world
         {
-            offset = -0.0119 0.058 0.0,
+            offset = -0.0119 0.05103 0.0,
             rotate = 0.0 0.0 0.0,
         }
         attachment Bip01_Prop2
@@ -16724,6 +16724,818 @@ module Base
             offset = 0.0158 0.14 0.0,
             rotate = -180 1 -180,
         }
+    }
+
+    model RVF_SW5906_A0
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_0,
+        texture = weapons/rvfguns/RVF_SW5906_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_A1
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_1,
+        texture = weapons/rvfguns/RVF_SW5906_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_A2
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_2,
+        texture = weapons/rvfguns/RVF_SW5906_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_A3
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_3,
+        texture = weapons/rvfguns/RVF_SW5906_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_B0
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_0,
+        texture = weapons/rvfguns/RVF_SW5906_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_B1
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_1,
+        texture = weapons/rvfguns/RVF_SW5906_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_B2
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_2,
+        texture = weapons/rvfguns/RVF_SW5906_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_B3
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_3,
+        texture = weapons/rvfguns/RVF_SW5906_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_C0
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_0,
+        texture = weapons/rvfguns/RVF_SW5906_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_C1
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_1,
+        texture = weapons/rvfguns/RVF_SW5906_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_C2
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_2,
+        texture = weapons/rvfguns/RVF_SW5906_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906_C3
+    {
+        mesh = weapons/rvfguns/RVF_SW5906_3,
+        texture = weapons/rvfguns/RVF_SW5906_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01712 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11407 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.12641 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW5906Mag
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_Empty
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW5906Mag_World
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW5906Mag,
+    }
+
+    model RVF_SW5906Mag_World_Empty
+    {
+        mesh = weapons/rvfguns/RVF_SW5906Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW5906Mag,
+    }
+
+    model RVF_SW1076_A0
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_0,
+        texture = weapons/rvfguns/RVF_SW1076_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_A1
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_1,
+        texture = weapons/rvfguns/RVF_SW1076_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_A2
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_2,
+        texture = weapons/rvfguns/RVF_SW1076_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_A3
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_3,
+        texture = weapons/rvfguns/RVF_SW1076_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_B0
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_0,
+        texture = weapons/rvfguns/RVF_SW1076_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_B1
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_1,
+        texture = weapons/rvfguns/RVF_SW1076_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_B2
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_2,
+        texture = weapons/rvfguns/RVF_SW1076_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_B3
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_3,
+        texture = weapons/rvfguns/RVF_SW1076_B,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_C0
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_0,
+        texture = weapons/rvfguns/RVF_SW1076_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_C1
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_1,
+        texture = weapons/rvfguns/RVF_SW1076_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_C2
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_2,
+        texture = weapons/rvfguns/RVF_SW1076_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076_C3
+    {
+        mesh = weapons/rvfguns/RVF_SW1076_3,
+        texture = weapons/rvfguns/RVF_SW1076_C,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.01709 -0.03527,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.11847 -0.03513,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.13081 -0.023,
+            rotate = -90 0.0 0.0,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+
+    model RVF_SW1076Mag
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_Empty
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag,
+        attachment Bip01_Prop2
+        {
+            offset = -0.0001 0.0 -0.0054,
+            rotate = 0.0 -88.8495 -6.8957,
+        }
+    }
+
+    model RVF_SW1076Mag_World
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_0,
+        texture = weapons/rvfguns/RVF_SW1076Mag,
+    }
+
+    model RVF_SW1076Mag_World_Empty
+    {
+        mesh = weapons/rvfguns/RVF_SW1076Mag_World_1,
+        texture = weapons/rvfguns/RVF_SW1076Mag,
     }
 
 }

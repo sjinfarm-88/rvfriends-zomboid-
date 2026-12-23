@@ -13,6 +13,7 @@ end
 function RVFGunsCareAction:start()
     if isClient() then self.gun = self.character:getInventory():getItemById(self.gun:getID()) end
     self.gun:setJobType(getText("IGUI_RVFGuns_Job_" .. self.jobId))
+    RVFGuns.loadBetterLooks(self.gun)
     self:setActionAnim("Craft")
     self:setOverrideHandModels(nil, self.gun)
 end

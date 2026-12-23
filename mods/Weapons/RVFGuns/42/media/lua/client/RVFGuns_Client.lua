@@ -10,6 +10,7 @@ local function showLook(args)
     if not gun or gun:getID() ~= args.item then gun = player:getInventory():getItemById(args.item) end
     if not gun then return end
     gun:setModelIndex(args.index)
+    if player:isLocalPlayer() then RVFGuns.loadAhead(gun) end
     player:resetEquippedHandsModels()
 end
 

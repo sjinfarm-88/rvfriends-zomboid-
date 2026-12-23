@@ -22,6 +22,7 @@ function Server.showLook(player, gun)
     if isServer() then
         sendServerCommand("RVFGuns", "look", { player = player:getOnlineID(), item = gun:getID(), index = index })
     else
+        RVFGuns.loadAhead(gun)
         player:resetEquippedHandsModels()
     end
 end

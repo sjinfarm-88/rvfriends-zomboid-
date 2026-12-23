@@ -54,6 +54,8 @@ Catalog.guns = {
     ["RVFGuns.M16A1"] = { name = "M16A1", kind = "rifle", jamBase = 1 / 1000 },
     ["RVFGuns.W1873"] = { name = "Uberti 1873", kind = "manualrifle", action = "lever" },
     ["RVFGuns.OU12"] = { name = "Browning Citori", kind = "shotgun", action = "break" },
+    ["RVFGuns.M5906"] = { name = "S&W Model 5906", kind = "pistol", life = 25000 },
+    ["RVFGuns.M1076"] = { name = "S&W Model 1076", kind = "pistol", life = 25000 },
 }
 
 local function withKindDefaults(gun)
