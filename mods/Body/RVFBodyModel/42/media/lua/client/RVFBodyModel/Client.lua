@@ -37,11 +37,30 @@ function M.apply(player)
     if RVFBodyModel_setHeight then RVFBodyModel_setHeight(player:getUsername(), M.heightFor(player) / 100) end
 end
 
-local function each(fn)
+local lastPieces = {}
+
+function M.refreshPieces(player)
+    if player:isDead() then return end
+    local name = player:getUsername() or ""
+    local now = tostring(M.earsLieFlat(player)) .. (M.bodyFor(player) or "")
+    if lastPieces[name] == now then return end
+    lastPieces[name] = now
+    if isClient() then
+        sendClientCommand(player, "RVFBodyModel", "pieces", {})
+    else
+        M.applyPieces(player)
+    end
+end
+
+local function eachOwn(fn)
     for i = 0, getNumActivePlayers() - 1 do
         local p = getSpecificPlayer(i)
         if p then fn(p) end
     end
+end
+
+local function each(fn)
+    eachOwn(fn)
     if isClient() then
         local list = getOnlinePlayers()
         for i = 0, (list and list:size() or 0) - 1 do
@@ -56,6 +75,7 @@ local function check()
     if now - lastCheck < M.CHECK_EVERY_MS then return end
     lastCheck = now
     each(M.apply)
+    eachOwn(M.refreshPieces)
     if RVFBodyModel_redrawFallen then RVFBodyModel_redrawFallen() end
 end
 

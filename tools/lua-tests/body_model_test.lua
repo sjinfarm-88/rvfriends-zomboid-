@@ -172,6 +172,22 @@ hats[ItemBodyLocation.HAT] = nil
 visual.hair = "Grungey"
 M.applyPieces(she)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: hair over the ears lays them back too")
+visual.hair = nil
+local wasClient, sent = isClient, 0
+function isClient() return false end
+M.refreshPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf:3", "heads: a changed cut or hat shows within a second, alone")
+function isClient() return true end
+function sendClientCommand(player, module, command) sent = sent + 1; G.fire("OnClientCommand", module, command, player) end
+hats[ItemBodyLocation.HAT] = { "hat" }
+M.refreshPieces(she)
+M.refreshPieces(she)
+G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: and online, where the server lays the ears back")
+G.same(sent, 1, "heads: the server is asked once per change")
+hats[ItemBodyLocation.HAT] = nil
+isClient, sendClientCommand = wasClient, nil
+visual.hair = "Grungey"
+M.applyPieces(she)
 M.previewHead(visual, { body = "F_ElfSlender" }, "highelf", true)
 G.same(ids(shown), "Base.F_Hair_Stubble:nil RVFBodyModel.Head_F_HighElf_Tucked:3", "heads: also on the creator's figure")
 visual.hair = nil
