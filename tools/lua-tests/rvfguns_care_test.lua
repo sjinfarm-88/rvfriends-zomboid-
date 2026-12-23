@@ -91,5 +91,19 @@ check("the twelve pictures have twelve numbers in the agreed order",
 check("a worn barrel loses up to a third of its hit chance",
     Care.hitChanceFactor({ parts = 35 }) == 1 and near(Care.hitChanceFactor({ parts = 0 }), 2 / 3))
 
+local letterOf = { [Care.LOOK_A] = "A", [Care.LOOK_B] = "B", [Care.LOOK_C] = "C" }
+local counts, rolls = { A = 0, B = 0, C = 0 }, 5000
+local seed = 7
+local function random(low, high)
+    seed = (seed * 16807) % 2147483647
+    return low + (high - low) * seed / 2147483647
+end
+for _ = 1, rolls do
+    local letter = letterOf[Care.look(Care.found({ A = 50, B = 40, C = 10 }, random))]
+    counts[letter] = counts[letter] + 1
+end
+check("found guns look worn as often as their place says",
+    math.abs(counts.A / rolls - 0.5) < 0.03 and math.abs(counts.B / rolls - 0.4) < 0.03 and math.abs(counts.C / rolls - 0.1) < 0.03)
+
 print(failed == 0 and "RVF Guns care: all passed" or ("RVF Guns care: " .. failed .. " failed"))
 os.exit(failed == 0 and 0 or 1)

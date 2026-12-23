@@ -23,6 +23,15 @@ function Gun.startCare(item)
     return care, true
 end
 
+function Gun.startFound(item, wear)
+    if careOf(item) then return end
+    local care = Care.found(wear, ZombRandFloat)
+    item:getModData()[KEY] = care
+    Gun.updateCondition(item)
+    Gun.updateHitChance(item)
+    Gun.updateLook(item)
+end
+
 function Gun.wantedIndex(item)
     local care = careOf(item)
     return Care.modelIndex(care and Care.look(care) or Care.LOOK_A, care ~= nil and care.open == true, item:isContainsClip())

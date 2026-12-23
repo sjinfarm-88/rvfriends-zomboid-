@@ -280,5 +280,29 @@ check("on open ground eight times", near(putAway(nil, lawn), 200 / 9))
 rains = true
 check("and rain falls on it while it lies there", putAway(nil, lawn) > 99 and wet.index >= 8)
 
+SuburbsDistributions = { gunstore = { displaycase = { procList = { { name = "GunStorePistols" } } } } }
+local Places = require("RVFGuns/Places")
+check("a gun shop is told by its shelves", Places.of("gunstore", "displaycase", SuburbsDistributions) == "store")
+check("a police car, a soldier's body and an unknown room by name",
+    Places.of("PickUpVanLightsPolice", "GloveBox", SuburbsDistributions) == "police"
+    and Places.of("Zombie", "ArmyCamoGreen", SuburbsDistributions) == "army"
+    and Places.of("kitchen", "counter", SuburbsDistributions) == "home")
+
+local found = newGun("Base.Pistol")
+local crate = { class = "ItemContainer", getItems = function() return javaList({ found }) end }
+function ZombRandFloat(low, high) return low + (high - low) * 0.95 end
+handlers.OnFillContainer("bedroom", "wardrobe", crate)
+check("a found gun can be neglected, and shows it", found.index >= 8 and found.condition < 7 and Gun.careOf(found).rust >= 50)
+local before = Gun.careOf(found)
+handlers.OnFillContainer("bedroom", "wardrobe", crate)
+check("a gun that has a past keeps it", Gun.careOf(found) == before)
+handlers.OnFillContainer("Container", "Bag_Police", {})
+check("a loot table passed as a bag does no harm", true)
+
+ProceduralDistributions = { list = { GunStoreAccessories = { items = {} } } }
+function require() return true end
+dofile(LUA .. "server/RVFGuns_Loot.lua")
+check("cleaning items are added where the list exists", #ProceduralDistributions.list.GunStoreAccessories.items == 6)
+
 print(failed == 0 and "RVF Guns gun: all passed" or ("RVF Guns gun: " .. failed .. " failed"))
 os.exit(failed == 0 and 0 or 1)

@@ -35,6 +35,21 @@ function Care.fromOldGun(condition, conditionMax)
     return care
 end
 
+local FOUND = {
+    A = { dirt = { 0, 40 }, oil = { 40, 100 }, rust = { 0, 0 }, parts = { 75, 100 } },
+    B = { dirt = { 50, 90 }, oil = { 0, 50 }, rust = { 0, 24 }, parts = { 45, 85 } },
+    C = { dirt = { 60, 100 }, oil = { 0, 10 }, rust = { 50, 80 }, parts = { 20, 60 } },
+}
+
+-- wear: chances of A, B and C in percent. random(low, high) gives a number between the two.
+function Care.found(wear, random)
+    local roll = random(0, 100)
+    local letter = roll < wear.A and "A" or roll < wear.A + wear.B and "B" or "C"
+    local care = Care.new()
+    for value, range in pairs(FOUND[letter]) do care[value] = random(range[1], range[2]) end
+    return care
+end
+
 function Care.fire(care, gun, shot)
     local fouling = (shot.fouling or 1) * (shot.suppressed and 2 or 1)
     care.parts = clamp(care.parts - 100 / gun.life * (1 + care.dirt / 100 + care.rust / 33))

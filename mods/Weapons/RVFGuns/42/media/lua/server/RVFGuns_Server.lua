@@ -3,6 +3,7 @@ if isClient() then return end
 local Care = require("RVFGuns/Care")
 local Gun = require("RVFGuns/Gun")
 local Jobs = require("RVFGuns/Jobs")
+local Places = require("RVFGuns/Places")
 require("TimedActions/ISReloadWeaponAction")
 require("TimedActions/ISRackFirearm")
 require("TimedActions/ISInsertMagazine")
@@ -143,11 +144,16 @@ function Server.finishJob(player, gun, jobId)
     Server.showLook(player, gun)
 end
 
-local function containerWasFilled(_, _, container)
-    local items = container:getItems()
+-- For bags the game sometimes passes its loot table here and not the bag's contents.
+local function containerWasFilled(roomName, containerType, container)
+    if not instanceof(container, "ItemContainer") then return end
+    local items, wear = container:getItems(), nil
     for i = 0, items:size() - 1 do
         local item = items:get(i)
-        if Gun.info(item) then Gun.updateLook(item) end
+        if Gun.info(item) then
+            wear = wear or Places.wear[Places.of(roomName, containerType, SuburbsDistributions)]
+            Gun.startFound(item, wear)
+        end
     end
 end
 
