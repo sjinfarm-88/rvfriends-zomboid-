@@ -44,6 +44,13 @@ class Mod:
                 names.add('/'.join(parts[3:])[:-4].lower())
         return names
 
+    def lua_wanted(self):
+        """Each Lua file asked for with require, and the text above it."""
+        for path in self.files('.lua'):
+            text = path.read_text(encoding='utf-8', errors='replace')
+            for found in re.finditer(r'''require\s*\(?\s*["']([^"']+)["']''', text):
+                yield found.group(1).lower(), text[:found.start()]
+
     def item_modules(self):
         scripts = '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in self.files('.txt')
                             if 'scripts' in p.parts)
@@ -67,11 +74,14 @@ def check_mod(mod, pack, mods, viewpoint_optional):
             errors.append(f'{mod.id} needs {needed}, which is not in this pack')
 
     own_lua = mod.lua_names()
-    asked = {name.lower() for name in re.findall(r'''require\s*\(?\s*["']([^"']+)["']''', mod.text('.lua'))}
-    for name in sorted(asked - own_lua):
+    for name, above in sorted(mod.lua_wanted()):
         for other in mods.values():
-            if other.id != mod.id and other.id not in allowed and name in other.lua_names():
-                errors.append(f'{mod.id} loads the Lua file {name}, which only {other.id} has')
+            if name in own_lua or other.id in allowed or name not in other.lua_names():
+                continue
+            leaves_first = re.search(rf'''(?m)^if .*\bnot\b.*["']{other.id}["'].*\breturn\b''', above)
+            error = f'{mod.id} loads the Lua file {name}, which only {other.id} has'
+            if not leaves_first and error not in errors:
+                errors.append(error)
 
     code = mod.text(*CODE)
     for other in mods.values():

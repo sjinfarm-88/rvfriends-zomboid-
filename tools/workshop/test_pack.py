@@ -45,6 +45,14 @@ class PackTest(unittest.TestCase):
         self.assertIn('One loads the Lua file two/core, which only Two has', self.check(a_pack('One'))[0])
         self.assertEqual(self.check(a_pack('One', 'Two'))[0], [])
 
+    def test_a_lua_file_that_stops_without_the_other_mod_may_load_its_files(self):
+        write_mod(self.root, 'One', files={
+            'media/lua/client/One/Tab.lua': 'if One.Tab or not One.modIsOn("Two") then return end\nrequire "Two/Core"'})
+        write_mod(self.root, 'Two', files={'media/lua/shared/Two/Core.lua': 'return {}'})
+        errors, notes = self.check(a_pack('One'))
+        self.assertEqual(errors, [])
+        self.assertIn('One looks for Two: make sure it runs without it', notes)
+
     def test_items_of_another_mod_are_pointed_out(self):
         write_mod(self.root, 'One', files={'media/lua/client/A.lua': 'add("Two.Helm")'})
         write_mod(self.root, 'Two', files={'media/scripts/two.txt': 'module Two\n{\n}\n'})
