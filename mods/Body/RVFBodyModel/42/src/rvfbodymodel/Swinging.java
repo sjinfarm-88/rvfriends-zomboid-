@@ -35,14 +35,14 @@ public final class Swinging {
             this.weight = weight;
         }
 
-        /** A tail of hair is thin and heavy: hardly any air, and it settles sooner. */
+        /** A tail of hair is thin and heavy: hardly any air, and it settles sooner. A plait is rope: the air of a run barely lifts it. */
         void set(Swing.Feel feel, SwingKind.Cut cut) {
-            boolean tail = cut == SwingKind.Cut.TAIL, hair = cut == SwingKind.Cut.HAIR;
+            boolean tail = cut.isTail(), plait = cut == SwingKind.Cut.PLAIT, hair = cut == SwingKind.Cut.HAIR;
             feel.air = tail ? air * 0.11 : hair ? air * 0.3 : air;
             feel.carried = tail ? carried * 0.86 : carried;
             feel.turned = tail ? turned * 0.62 : turned;
-            feel.damping = tail ? damping * 2.5 : hair ? damping * 0.5 : damping;
-            feel.inner = hair ? damping * 10 : 0;
+            feel.damping = plait ? damping * 0.6 : tail ? damping * 2.5 : hair ? damping * 0.5 : damping;
+            feel.inner = hair ? damping * 10 : plait ? damping * 2 : 0;
             feel.weight = tail || hair ? 1 : weight;
             feel.fold = cut.fold;
             feel.bundle = cut.bundle;

@@ -7,6 +7,6 @@ import zombie.asset.FileTask_LoadImageData;
 public class Patch_SkinPainted {
     @Patch.OnExit
     public static void exit(@Patch.This FileTask_LoadImageData task, @Patch.Return(readOnly = false) Object picture) {
-        picture = Tones.painted(task.getErrorMessage(), picture);
+        picture = HairPicture.whole(task.getErrorMessage(), Tones.painted(task.getErrorMessage(), picture));
     }
 }

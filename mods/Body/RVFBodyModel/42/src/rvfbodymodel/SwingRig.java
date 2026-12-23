@@ -8,7 +8,7 @@ import java.util.List;
 /** Lays the swinging grid into a mesh that hangs down the back, and shares the mesh out to the grid's bones. */
 final class SwingRig {
     private static final int EVERY = 2, LEVELS = 24;
-    private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15, MOST = 0.9;
+    private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15, MOST = 0.9, PARTING = 0.012;
 
     final Swing.Rig rig = new Swing.Rig();
     /** Per vertex four bones and shares; bones from the first new one on are the swinging ones. */
@@ -21,29 +21,33 @@ final class SwingRig {
     private final float[] at;
     private final int columns, rows;
     private final int[] boneRows;
-    private final double pin;
+    private final double pin, behind;
     private final boolean[] back;
     private final double[] loose;
     private final double[] left = new double[LEVELS + 1], right = new double[LEVELS + 1], hem = new double[LEVELS + 1];
     private double lowest;
 
-    private SwingRig(float[] at, int[] bones, float[] shares, boolean[] back, double pin, SwingKind.Cut cut) {
+    private SwingRig(float[] at, int[] bones, float[] shares, boolean[] back, SwingKind kind) {
+        SwingKind.Cut cut = kind.cut;
         this.at = at;
         this.back = back;
-        this.pin = pin;
+        pin = kind.pin;
         columns = cut.columns;
         rows = cut.rows;
         boneRows = cut.boneRows;
         loose = loose(bones, shares, back);
+        for (int v = 0; v < loose.length; v++) loose[v] *= Math.max(0, Math.min(1, (at[v * 3 + 2] - kind.behind) / PARTING));
+        behind = kind.behind;
         swings = new boolean[at.length / 3];
     }
 
     /** A sheet hanging behind the body. Only what the back bones carry below pin is let go. */
-    static SwingRig sheet(float[] at, int[] bones, float[] shares, boolean[] back, double pin, SwingKind.Cut cut) {
-        SwingRig s = new SwingRig(at, bones, shares, back, pin, cut);
+    static SwingRig sheet(float[] at, int[] bones, float[] shares, boolean[] back, SwingKind kind) {
+        SwingRig s = new SwingRig(at, bones, shares, back, kind);
+        s.rig.bundled = kind.cut.isTail();
         s.outline();
         s.grid(bones, shares);
-        s.share(bones, shares, back.length, cut.fade);
+        s.share(bones, shares, back.length, kind.cut.fade);
         s.thickness();
         return s;
     }
@@ -61,7 +65,7 @@ final class SwingRig {
 
     private void outline() {
         double low = Double.MAX_VALUE;
-        for (int v = 1; v < at.length; v += 3) low = Math.min(low, at[v]);
+        for (int v = 1; v < at.length; v += 3) if (at[v + 1] > behind) low = Math.min(low, at[v]);
         double tall = (pin - low) / LEVELS;
         for (int l = 0; l <= LEVELS; l++) {
             double y = low + l * tall, reach = tall;
@@ -86,12 +90,13 @@ final class SwingRig {
         smooth(right);
         Arrays.fill(hem, Double.MAX_VALUE);
         for (int v = 0; v < at.length; v += 3) {
-            if (at[v + 1] > pin) continue;
+            if (at[v + 1] > pin || at[v + 2] <= behind) continue;
             int u = (int) Math.round(across(at[v], at[v + 1], low) * LEVELS);
             hem[u] = Math.min(hem[u], at[v + 1]);
         }
         for (int u = 0; u <= LEVELS; u++) if (hem[u] > pin) hem[u] = u > 0 ? hem[u - 1] : low;
-        smooth(hem);
+        if (rig.bundled) Arrays.fill(hem, low);
+        else smooth(hem);
         lowest = low;
     }
 
@@ -141,6 +146,7 @@ final class SwingRig {
         double sum = 0, all = 0, wide = 0.03;
         while (all < 1e-6 && wide < 1) {
             for (int v = 0; v < at.length; v += 3) {
+                if (at[v + 2] <= behind) continue;
                 double dx = (at[v] - x) / wide, dy = (at[v + 1] - y) / wide, w = Math.exp(-(dx * dx + dy * dy) / 2);
                 sum += w * at[v + 2];
                 all += w;
@@ -165,6 +171,8 @@ final class SwingRig {
     private void thickness() {
         rig.inward = new double[columns * rows];
         rig.outward = new double[columns * rows];
+        rig.innermost = new double[columns * rows];
+        rig.outermost = new double[columns * rows];
         List<List<Double>> near = new ArrayList<>();
         for (int i = 0; i < columns * rows; i++) near.add(new ArrayList<>());
         for (int v = 0; v < swings.length; v++) {
@@ -178,6 +186,8 @@ final class SwingRig {
             Collections.sort(z);
             rig.inward[i] = Math.max(0, -z.get((int) ((1 - MOST) * (z.size() - 1))));
             rig.outward[i] = Math.max(0, z.get((int) (MOST * (z.size() - 1))));
+            rig.innermost[i] = Math.max(0, -z.get(0));
+            rig.outermost[i] = Math.max(0, z.get(z.size() - 1));
         }
     }
 

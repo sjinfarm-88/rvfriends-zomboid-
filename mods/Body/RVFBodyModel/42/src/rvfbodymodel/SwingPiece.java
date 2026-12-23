@@ -82,9 +82,9 @@ final class SwingPiece {
         return out;
     }
 
-    /** For hair, what keeps it outside of the clothes; null for anything else. */
+    /** For hair, what keeps it outside of the clothes; null for a cloak. */
     HairBed bed() {
-        return kind.cut == SwingKind.Cut.HAIR ? new HairBed(trunk, skin, rig) : null;
+        return kind.cut == SwingKind.Cut.CLOAK ? null : new HairBed(trunk, kind.cut == SwingKind.Cut.HAIR ? skin : null, rig);
     }
 
     private static float[] whole(float[] m) {
@@ -114,7 +114,7 @@ final class SwingPiece {
             Affine.multiply(body.binds[b], offsets[s], toBind[s] = new double[12]);
             back[s] = kind.cut.hangsOn.contains(body.bones[b]);
         }
-        SwingRig laid = SwingRig.sheet(g, bones, weights, back, kind.pin, kind.cut);
+        SwingRig laid = SwingRig.sheet(g, bones, weights, back, kind);
         out.left = laid.moved == 0 ? "nothing of it hangs free" : count + laid.newBones() > MOST_BONES ? "it has " + count + " bones already" : null;
         if (out.left != null) return out;
         Swing.Rig rig = laid.rig;

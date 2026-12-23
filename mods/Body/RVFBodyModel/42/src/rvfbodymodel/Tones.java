@@ -29,9 +29,7 @@ public final class Tones {
         if (!picture.isFile()) return loaded;
         ImageData whole = null;
         try {
-            try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(picture))) {
-                whole = new ImageData(in, false);
-            }
+            whole = read(picture);
             Table table = Table.read(tableFor(picture, name.group(2)), name.group(3));
             if (table != null) table.paint(whole.getData().getBuffer(), whole.getWidth(), whole.getHeight(), whole.getWidthHW());
             ((ImageData) loaded).dispose();
@@ -39,6 +37,12 @@ public final class Tones {
         } catch (Exception e) {
             System.out.println("[RVFBodyModel] " + picture.getName() + " stays without the tone " + name.group(3) + ": " + e);
             return whole == null ? loaded : whole;
+        }
+    }
+
+    static ImageData read(File picture) throws Exception {
+        try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(picture))) {
+            return new ImageData(in, false);
         }
     }
 

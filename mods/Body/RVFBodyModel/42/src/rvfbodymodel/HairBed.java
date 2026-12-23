@@ -2,25 +2,28 @@ package rvfbodymodel;
 
 /** Keeps long hair outside of the clothes its wearer has on: every point looks up, in the bind pose of the trunk, how far cloth stands out below it. */
 final class HairBed {
-    private static final double LEAST = 3 / 1840.0, FOLLOW_A_SECOND = 60;
+    private static final double LEAST = 3 / 1840.0, FOLLOW_A_SECOND = 60, FOLLOWS_WITHIN = 150 / 1840.0;
 
     private final Trunk trunk;
     private final double[] reachesIn, lastHeight;
     private final double[] before = new double[Trunk.NUMBERS], next = new double[Trunk.NUMBERS], ways = new double[Trunk.NUMBERS], way = new double[12], place = new double[3], move = new double[3];
     private final double[] placeLast;
+    private final boolean spread;
     private double sin, cos, x, y, z;
     private BackSheet clothes;
     private Drape cloak;
     private boolean posed, cloaked;
 
+    /** skin: hair that is combed onto the back lies no higher on clothes than it does on this; null for a tail, which lies on them with its whole thickness and does not follow the cloak. */
     HairBed(Trunk trunk, BackSheet skin, Swing.Rig rig) {
         this.trunk = trunk;
+        spread = skin != null;
         reachesIn = rig.inward.clone();
         lastHeight = new double[reachesIn.length];
         placeLast = new double[reachesIn.length * 3];
         for (int i = 0; i < reachesIn.length; i++) {
             lastHeight[i] = rig.rest[i * 3 + 1];
-            reachesIn[i] = Math.max(LEAST, Math.min(reachesIn[i], skin.gap(rig.rest[i * 3], lastHeight[i], rig.rest[i * 3 + 2])));
+            reachesIn[i] = Math.max(LEAST, skin == null ? reachesIn[i] : Math.min(reachesIn[i], skin.gap(rig.rest[i * 3], lastHeight[i], rig.rest[i * 3 + 2])));
         }
     }
 
@@ -38,7 +41,6 @@ final class HairBed {
         return clothes == null || !posed;
     }
 
-    /** At a part of the frame, a step after the last time, with the whole body at x, y, z and turned by its last number. */
     void at(double part, double[] root, double step) {
         for (int e = 0; e < ways.length; e++) ways[e] = before[e] + (next[e] - before[e]) * part;
         if (cloak != null) cloak.at(part, cloaked ? 1 - Math.exp(-FOLLOW_A_SECOND * step) : 0);
@@ -56,7 +58,7 @@ final class HairBed {
         if (clothes.lift(place[0], place[1], place[2], reachesIn[i], move)) lifted = shift(p, i);
         if (cloak == null) return lifted;
         cloak.nearest(place);
-        if (cloak.takeAlong(place, placeLast, i * 3, reachesIn[i], move)) shift(p, i);
+        if (spread && cloak.takeAlong(place, placeLast, i * 3, reachesIn[i], FOLLOWS_WITHIN, move)) shift(p, i);
         if (cloak.lift(place, reachesIn[i], move)) lifted = shift(p, i);
         System.arraycopy(place, 0, placeLast, i * 3, 3);
         return lifted;

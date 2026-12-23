@@ -12,13 +12,14 @@ final class Swing {
     static final class Rig {
         int columns, rows, every;
         int[] boneRows;
+        boolean bundled;
         /** In the mesh, and the same points as the body carries them at rest, which differs on a build that widens its bones. */
         double[] rest, worn;
         int[] carriers;
         double[] shares;
         double[] reach;
         /** How far the mesh reaches in from each point towards the body, and out from it. */
-        double[] inward, outward;
+        double[] inward, outward, innermost, outermost;
 
         int boneRowAbove(double row) {
             int r = 0;
@@ -294,10 +295,24 @@ final class Swing {
         boolean clothed = onClothes(part, dt);
         for (int i = w * 3; i < now.length; i += 3) {
             outside(i);
-            if (clothed && bed.lift(now, i / 3)) rub(i);
-            if (now[i + 1] < floor + FLOOR) now[i + 1] = floor + FLOOR;
+            if (clothed && layOnClothes(i)) rub(i);
+            double ground = floor + FLOOR;
+            if (now[i + 1] < ground + Math.max(rig.innermost[i / 3], rig.outermost[i / 3])) now[i + 1] = Math.max(now[i + 1], ground + foldsBelow(i / 3));
             near(i, part);
         }
+    }
+
+    /** How far the folds hang below a point as the sheet lies now: nothing upright, their whole depth flat on the ground. */
+    private double foldsBelow(int i) {
+        normal(i, facing);
+        return facing[1] < 0 ? -facing[1] * rig.innermost[i] : facing[1] * rig.outermost[i];
+    }
+
+    private boolean layOnClothes(int i) {
+        System.arraycopy(now, i, miss, 0, 3);
+        boolean lifted = bed.lift(now, i / 3);
+        if (lifted && rig.bundled) for (int e = 0; e < 3; e++) before[i + e] += now[i + e] - miss[e];
+        return lifted;
     }
 
     private void near(int i, double part) {
@@ -397,15 +412,16 @@ final class Swing {
 
     /** How grid point (c, r) sits in the given points, as an axis frame: down, across and out, then the place. */
     private void frame(double[] p, int c, int r, double[] f) {
-        int o = at(c, r), above = at(c, Math.max(0, r - 1)), below = at(c, Math.min(rig.rows - 1, r + 1));
-        int left = at(Math.max(0, c - 1), r), right = at(Math.min(rig.columns - 1, c + 1), r);
+        int o = at(c, r), reach = rig.bundled ? rig.columns : 1, along = rig.bundled ? rig.columns / 2 : c;
+        int above = at(along, Math.max(0, r - 1)), below = at(along, Math.min(rig.rows - 1, r + 1));
+        int left = at(Math.max(0, c - reach), r), right = at(Math.min(rig.columns - 1, c + reach), r);
         for (int e = 0; e < 3; e++) {
             downward[e] = p[below + e] - p[above + e];
             across[e] = p[right + e] - p[left + e];
         }
         unit(downward);
-        double along = downward[0] * across[0] + downward[1] * across[1] + downward[2] * across[2];
-        for (int e = 0; e < 3; e++) across[e] -= along * downward[e];
+        double slant = downward[0] * across[0] + downward[1] * across[1] + downward[2] * across[2];
+        for (int e = 0; e < 3; e++) across[e] -= slant * downward[e];
         unit(across);
         for (int e = 0; e < 3; e++) {
             f[e * 4] = downward[e];
