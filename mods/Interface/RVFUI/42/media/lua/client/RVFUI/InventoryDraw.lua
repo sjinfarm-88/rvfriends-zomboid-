@@ -8,7 +8,7 @@ local Draw = { unit = 1 }
 UI.InventoryDraw = Draw
 
 local ROUND = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png"
-local ART = "media/ui/RVFUI/"
+local ART = "media/ui/RVFUI/rvf_"
 local TICK = "media/ui/Tick_Mark-10.png"
 local DESIGN_FONT = 14.25
 local WRAPS = 400

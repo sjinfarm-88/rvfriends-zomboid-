@@ -10,7 +10,7 @@ local Float, Draw, Card = UI.Float, UI.InventoryDraw, UI.ItemCard
 local px, text, textRight, high = Draw.px, Draw.text, Draw.textRight, Draw.high
 if UI.Inventory then return end
 
-local Inv = { epoch = 0 }
+local Inv = { epoch = 0, tipHeights = {} }
 UI.Inventory = Inv
 
 local FILE = "RVFUI_inventory.txt"
@@ -464,14 +464,18 @@ local function backdrop(screen, tab)
     if model then Draw.art(screen, "glow", mid.x + mid.w * 0.16, model.y + model.height - px(52), mid.w * 0.68, px(84), 0.85, BLACK) end
 end
 
+-- Placed by its top: tooltip mods add lines after the game measured it, and with a bottom anchor the frame and the text part
 local function dockTooltip(tab)
     local tip, card = tab.tooltip, tab.rvf.card
-    local w = math.max(tip.width, px(300))
-    local x, bottom = card.x + card.w - w - px(10), card.y + card.h - px(8)
+    local kind = tip.item:getFullType()
+    if tip.height > 0 then Inv.tipHeights[kind] = tip.height end
+    local w, h = math.max(tip.width, px(300)), Inv.tipHeights[kind] or card.h - px(16)
+    local x, y = card.x + card.w - w - px(10), math.max(0, card.y + card.h - px(8) - h)
     local mx, my = tab.screen:getMouseX(), tab.screen:getMouseY()
-    if over({ x = x, y = bottom - tip.height, w = w, h = tip.height }, mx, my) then x = tab.rvf.loot.x - w - px(18) end
+    if over({ x = x, y = y, w = w, h = h }, mx, my) then x = tab.rvf.loot.x - w - px(18) end
     tip.followMouse = false
-    tip.anchorBottomLeft = { x = x, y = bottom }
+    tip:setX(x)
+    tip:setY(y)
     tip.backgroundColor.a = 0.97
     tip.borderColor.a = 0.25
 end
