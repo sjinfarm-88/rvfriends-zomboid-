@@ -1,3 +1,11 @@
+2026.12.23.20  RVF Body 1.11.0: the whole elven armour set in the leaf fan design
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - The shoulders, neck guard, arm guards, gauntlets, thigh plates, shin guards and boots now match the breastplate: fanned blades with rolled gold edges, laurel stems and tooled leather
+  - One helm for each kind of elf: a swept crest for high elves, leaf wings for wood elves and a smooth crown for dark elves
+  - The battle robe, the mail and the elven cloak have new cloth: woven borders, embroidery, finer rings, and a lily in a laurel arch on the back of the cloak
+  - Every piece comes in all three colour sets (bronze and burgundy, green bronze and forest green, dark steel and violet) with new icons
+  - Boots, gauntlets and arm guards show through each other and through trousers much less while you move
+  - Protection, weight and recipes are unchanged, and armour you already have gets the new look
 2026.12.23.18  RVF Body 1.10.1: a better fitting elven cloak, warning dots on the Body and Implants pages, and fixes
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - In Health, a dot on the Body page marks blood loss, a concussion or a bruised organ, and one on Implants and genetics marks a fault, low power, rejection or too many implants. Amber: keep an eye on it, red: act now

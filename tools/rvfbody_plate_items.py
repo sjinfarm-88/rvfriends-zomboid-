@@ -21,11 +21,11 @@ COMMON = """        DisplayCategory = ProtectiveGear,
 PIECES = [
     dict(name="Cuirass", mesh="Skinned", location="base:cuirass", blood="ShirtNoSleeves", stats=dict(
         BiteDefense=85, ScratchDefense=95, BulletDefense=20, CombatSpeedModifier=0.97, RunSpeedModifier=0.95,
-        WindResistance=0.6, DiscomfortModifier=0.12, Weight=2.2), skill=6, ingots=3, straps=2, buckles=2, sheet="cuirass"),
+        WindResistance=0.6, DiscomfortModifier=0.12, Weight=2.2), skill=6, ingots=3, straps=2, buckles=2),
     dict(name="Helm", mesh="Static", bone="Bip01_Head", location="base:fullhat", blood="FullHelmet;Neck", stats=dict(
         BiteDefense=100, ScratchDefense=100, BulletDefense=20, CombatSpeedModifier=0.98, ChanceToFall=0, Insulation=0.4,
         WaterResistance=0.8, WindResistance=0.3, VisionModifier=0.85, HearingModifier=0.85, DiscomfortModifier=0.1, Weight=1.0),
-        skill=6, ingots=2, straps=1, buckles=1, hat=True),
+        skill=6, ingots=2, straps=1, buckles=1, hat=True, mesh_per_look=True),
     dict(name="Pauldron", sided="shoulderpad", mesh="Skinned", location="base:shoulderpad{side_l}", blood="UpperArm_{s}",
          option="{Side}Shoulder", stats=dict(BiteDefense=100, ScratchDefense=100, BulletDefense=20, CombatSpeedModifier=0.99,
                                              DiscomfortModifier=0.05, Weight=0.9), skill=5, ingots=1, straps=1, buckles=1),
@@ -42,13 +42,13 @@ PIECES = [
     dict(name="Boots", mesh="Skinned", location="base:shoes", blood="Shoes", stats=dict(
         BiteDefense=100, ScratchDefense=100, BulletDefense=15, RunSpeedModifier=0.98, StompPower=2.5, Insulation=0.6,
         WaterResistance=0.6, WindResistance=0.8, RemoveOnBroken="false", Weight=1.0), condition=30, wear=20,
-        skill=4, ingots=2, straps=4, buckles=2, sheet="limbs", one_mesh=True, masks=(8, 10)),
+        skill=4, ingots=2, straps=4, buckles=2, one_mesh=True, masks=(8, 10)),
     dict(name="Gauntlets", mesh="Skinned", location="base:hands", blood="Hands", stats=dict(
         BiteDefense=85, ScratchDefense=95, BulletDefense=15, CombatSpeedModifier=0.99, Insulation=0.25, WindResistance=0.3,
-        Weight=0.7), skill=6, ingots=2, straps=3, buckles=2, sheet="limbs", one_mesh=True, masks=(4, 6)),
+        Weight=0.7), skill=6, ingots=2, straps=3, buckles=2, one_mesh=True, masks=(4, 6)),
     dict(name="Gorget", mesh="Skinned", location="base:gorget", blood="Neck", stats=dict(
         BiteDefense=100, ScratchDefense=100, BulletDefense=15, Insulation=0.2, WindResistance=0.4, Weight=0.6),
-        skill=5, ingots=1, straps=1, buckles=1, sheet="limbs", one_mesh=True),
+        skill=5, ingots=1, straps=1, buckles=1, one_mesh=True),
 ]
 
 
@@ -73,7 +73,7 @@ def fill(text, side):
 
 def clothing_xml(p, side, look):
     s = SIDES[side][0] if side else None
-    mesh = "RVFElven" + p["name"] + ("_" + s if s else "")
+    mesh = "RVFElven" + p["name"] + (look if p.get("mesh_per_look") else "") + ("_" + s if s else "")
     folder = "Static" if p["mesh"] == "Static" else "Skinned"
     lines = ['<?xml version="1.0" encoding="utf-8"?>', "<clothingItem>"]
     for who, tag in (("Bob", "m_MaleModel"), ("Kate", "m_FemaleModel")):
@@ -89,7 +89,7 @@ def clothing_xml(p, side, look):
         lines.append("\t<m_HatCategory>default</m_HatCategory>")
     lines += ["\t<m_Masks>%d</m_Masks>" % part for part in p.get("masks", ())]
     lines += ["\t<m_MasksFolder>none</m_MasksFolder>",
-              "\t<textureChoices>clothes\\rvfelven\\rvfelven%s%s</textureChoices>" % (p.get("sheet", "plate"), LOOKS[look].lower()), "</clothingItem>", ""]
+              "\t<textureChoices>clothes\\rvfelven\\rvfelven%s%s</textureChoices>" % (p["name"].lower(), LOOKS[look].lower()), "</clothingItem>", ""]
     return "\n".join(lines)
 
 
