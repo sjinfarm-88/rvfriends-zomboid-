@@ -86,7 +86,6 @@ local function badge(ui, x, y, number, c)
     put(ui, number, x - wide(font, tostring(number)) / 2, y - high(font) / 2, INK, font)
 end
 
--- A line from a place on the body to the left edge of a card at x, y
 local function join(ui, bx, by, x, y, c)
     local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
     local bend = left + x - px(36)
