@@ -4,6 +4,8 @@
   - It works for all three looks and for armour you already have
   - Elven robe: shin guards no longer come through its back when walking and running
   - Elven robe: a knee-length or short skirt or dress worn under it no longer comes through when walking and running
+  - Elven cloak: the lowered hood and the cape are one piece of cloth, so its folds run out softly over the shoulders, and the cloth reaches the clasps
+  - Elven cloak, hood up: shoulder plates and the cape's edge no longer come through the hood
   - RVF Body's Java file has a new version number, so the setup approves the new one for ZombieBuddy
 
 2026.12.23.30  RVF Body 1.14.0: animals are calm near wood elves
