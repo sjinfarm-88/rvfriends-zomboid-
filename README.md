@@ -1,6 +1,8 @@
 # RV Friends: Project Zomboid server setup
 
-One-click setup and updater for the RV Friends Project Zomboid server (build 42.22.2, Project Viewpoint).
+One-click setup and updater for the RV Friends Project Zomboid server (build 42.23, Project Viewpoint).
+
+New here? Start with [For players](#for-players). Looking for a mod? See [Our mods](#our-mods).
 
 ## For players
 
@@ -12,6 +14,72 @@ One-click setup and updater for the RV Friends Project Zomboid server (build 42.
 The first install downloads every server mod through Steam (about 12 GB), installs ZombieBuddy, applies our fixes and sets the shared settings. The app leaves a **RV Friends Zomboid** shortcut on your desktop and in the Start menu: open it before you play. It tells you when there is an update, shows what changed, applies it and starts the game.
 
 The full guide (joining the server, what gets changed, undo) is in [docs/READ ME FIRST.txt](docs/READ%20ME%20FIRST.txt).
+
+## Our mods
+
+<!-- our mods: written by tools/front_page.py -->
+
+16 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+
+### [Body and characters](mods/Body)
+
+Who your character is: heritage, implants, armour and the character creator.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Body](mods/Body/RVFBody) | 1.10.0 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
+| [RVF Creator](mods/Body/RVFCreator) | 2.6.1 | Heritage and starting implants on the character creation screen |
+
+### [Careers and missions](mods/Careers)
+
+Ways to start and things to do.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
+| [RVF PDA](mods/Careers/RVFPDA) | 1.0.2 | Road missions, career dispatches and trader stock for the Survivor PDA |
+
+### [Interface](mods/Interface)
+
+What you see on the screen and how you reach it.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF UI](mods/Interface/RVFUI) | 1.10.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF Radial](mods/Interface/RVFRadial) | 1.2.3 | A radial menu on Caps Lock with every right-click action |
+| [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
+
+### [Vehicles](mods/Vehicles)
+
+Driving in Viewpoint.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Driving View](mods/Vehicles/RVFDrivingView) | 1.0.3 | See-through trailers, seat height and a look-back key |
+| [RVF Wiper Menu](mods/Vehicles/RVFWiperMenu) | 1.0.1 | Windshield wipers and washer on the vehicle menu (V) |
+
+### [Weapons](mods/Weapons)
+
+Guns, recoil and aiming.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Marz](mods/Weapons/RVFMarz) | 1.6.2 | Brings every other mod's guns up to the Guns of Marz standard |
+| [RVF Steady Recoil](mods/Weapons/RVFRecoil) | 1.2.2 | Recoil that stays steady when the game runs slowly |
+| [RVF True Ballistics Freeze Fix](mods/Weapons/RVFTBFreezeFix) | 1.0.1 | Stops the freeze True Ballistics can hit while aiming |
+
+### [Fixes](mods/Fixes)
+
+Repairs for the game and for other authors' mods, without changing their files.
+
+| Mod | Version | What it does |
+|---|---|---|
+| [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
+| [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.2.0 | Fixes for errors the game logs with our mod list |
+| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.0 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
+
+<!-- end of our mods -->
 
 ## The app
 
@@ -33,26 +101,11 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 | `gui/RVFriendsApp.ps1`, `gui/rvfriends.ico` | The app: checks `version.txt`, shows what's new, downloads this repo when it changed, runs the installer and shows its progress, starts the game. |
 | `installer/RVFriendsAllInOne.ps1` | The setup itself (Workshop downloads, ZombieBuddy, fixes, settings). Safe to run again; skips what's done. `-Gui` makes it report to the app. |
 | `installer/playset-items.txt`, `playset-mods.txt` | The server's Workshop items and mod IDs. |
-| `installer/RVFDrivingView/` | Our own ZombieBuddy add-on for Viewpoint: easier to see while driving. A trailer that hides your vehicle from the third-person camera turns see-through, first person gets a seat height for each kind of vehicle, and a look-back key shows the view back along the vehicle's side. It changes no file of any other mod. The jar and its source. |
-| `installer/RVFCompat/` | Our own ZombieBuddy add-on for game 42.23: points True Ballistics' and Recoil & ADS's calls at the game methods 42.23 changed, and keeps PatchBundle's animation file paths that 42.23 drops. Also lets Viewpoint Visual Fixes, whose mod.info stops at 42.22, load on 42.23. Changes no file of any other mod. |
-| `installer/RVFScriptFiles/` | Our own ZombieBuddy add-on: Legendary Naginata and NWMF Weaponry ship script files with the same names, and the game reads only one of each. It reads the other mod's copies too, so both keep their items, models and recipes. Changes no file of any other mod. |
-| `installer/RVFFixes/` | Our own local fix mod (3D barricades for Viewpoint, right-click menu fix, multiplayer pump/revolver rack fix, Motorious cargo van size fix, other mods' map setup on a server with Let Me Drive, attachments for the Service Rifle, clearer iron sights on five Guns of Marz guns). |
-| `installer/RVFCareers/` | Our own local mod with three careers: Semi Truck Driver (starts with a semi and a container trailer), Nomad (starts with an RV) and Professor (starts at a school). It needs the mod HydeCo Job Fair, which is on the list. |
 | `tools/lua-tests/` | Tests for the Lua of our mods that run without the game: `sh tools/lua-tests/run.sh` (needs `lua5.1`). |
 | `tools/java/` | `build-jars.sh` rebuilds our jars from their sources and compares them byte for byte; `built-from.txt` records which sources each jar came from, which `check-record.sh` checks on GitHub with the recoil model test. |
 | `tools/hook-rules.json` | What our fixes hook in other mods. The host desk and the mod review on the host PC check it after mods update. |
-| `installer/RVFUI/` | Our own Lua UI framework (RVF UI): Skills, Health (with RVF Body's Body and Implants and genetics as pages inside it) and Map notes tabs, HUD pieces (moodles, XP feed, minimap with a compass ring and the street and town under it, compass strip, warning arcs, one RVF HUD settings window with a page for each) and `RVFUI.registerTab` for other RVF mods to add tabs or pages inside a tab. In first and third person its tabs sit on Viewpoint - Interface's own screen through Interface's public `ViewpointUI.Hub.register`; in isometric view in its own NeatUI-styled window. The inventory is Interface's; Tab opens it as well as the inventory key. Client only. |
-| `installer/RVFBody/` | Our own Lua mod for bodies: anatomy slots kept on the server, four elf lineages as character-creation traits (genetics levels, a path at level 5, a drawback each, Reverie), 6 machine implants and 3 grown grafts in tiers, installed and removed by surgery and limited by body capacity, and a Body page plus an Implants and Genetics page (inside RVF UI's Health tab when it runs, else from the right-click menu). Limbs stay with The Only Cure+; it reads them and changes none of its files. |
-| `installer/RVFBodyModel/` | Our own player body (RVF Body Model, a ZombieBuddy jar mod; source in `42/src`): men and women in five builds (Slim, Average, Athletic, Heavy, ElfSlender) on the game's own skeleton and texture layout, for players only (zombies keep the game body). Clothes, hair and hats are reshaped to the build while the game loads them (a sandbox option turns that off), each body has a bare-foot and a shoe-foot version, elf ears are worn items, and each player has a height. Reads each player's look from `RVFBody`; players without a picked body keep the game's body unless the sandbox option `RVFBodyModel.EveryoneAverage` (off by default) gives them the Average body of their sex. Its jar is built by `tools/java/build-jars.sh` like the others. |
-| `installer/RVFRadial/` | Our own Lua mod (RVF Radial): a radial menu with the right-click actions, which often do not open with Viewpoint. Caps Lock (Mod Options) opens it on what Viewpoint outlines, on what is under the mouse otherwise, and on the vehicle menu in a car; it shows Viewpoint's own action list for that thing first and the whole game menu under "Everything here". Eight slices a ring with the likeliest straight up, down, left and right, number keys, an order that learns your picks, pin and hide, and a search box. Right click is unchanged unless turned on in Mod Options. Runs the game's own right-click actions. Client only. |
-| `installer/RVFLogFixes/` | Our own mod (RVF Log Fixes) for errors the game logs with our list: the 82 Jeep J10 spare tires (84 Jeep XJ ships a same-named file that hides their template), the K30 dually roof spare, the Bronco Ranger spare tire and the 93 Mustang PD gun rack; empty KI5 vehicle hooks and leftover template names; Better Backpack Bottoms and MXMS Road Lib errors on a server; thirteen sandbox labels whose per cent signs the game could not format. Loads near the end of the list, after MXMS Road Lib |
-| `installer/RVFPDA/` | Our own Lua mod for the Survivor PDA: 12 road missions whose reward (a supply cache or a parked vehicle) is marked on the map, mail dispatches for our three careers, trader stock and jobs for items of our other mods, and Convoy and Crew board pages (right-click the PDA). It adds entries to the PDA's own tables and changes none of its files. |
-| `installer/RVFWiperMenu/` | Our own Lua mod: Viewpoint - Wipers & Wet Glass's wiper mode and washer on the vehicle menu (V), next to its wiper key. It sends the same messages the wiper key sends and changes no file of that mod. |
-| `installer/RVFMarz/` | Our own Lua mod (RVF = RVFriends) that brings the guns Guns of Marz and Guns of Tien didn't make up to the Marz standard: the Service Rifle and two RPG Expanded guns also take the Marz magazines their clips are swapped for, guns with no Gunworks fire rate copy their Marz twin's, the Service Rifle, minigun and black powder guns spawn as kits through Marz's spawners, A-Life NPCs get Marz guns for A-Life's own, Recoil & ADS gets each Fallout and Gunsmithing gun's measured sights, 21 long guns take the Marz rail and its optics, one plain box in six in a Marz gun kit is a special load, Vorpally Sauced perk guns keep a special round's bonus, the Marz MAC-10 borrows the TEC-9's reload animation, Goldman's Fallout Firearms load Marz ammunition of their calibre, and every gun outside Marz and Tien gets Marz's "Information" tooltip section (formerly the RVFGunBalance and RVFGunTooltips mods). |
-| `installer/RVFHeldItemsFix/` | Our own ZombieBuddy add-on: held items on Viewpoint Interface's inventory 3D character are drawn with the size and hold point the game gives them in the world, with held-bag models and gun parts. Two things differ from the world: a plain item in the hand (a book, a tin) is always shown, where the world shows it only while an action uses it, and the hands show what the character holds, not what an action puts into them for as long as it lasts. Only that 3D character changes. The jar and its source. |
-| `installer/RVFRecoil/` | Our own ZombieBuddy add-on: recoil for the player's own shots in Viewpoint, from the hip and with Recoil & ADS's sights up, that stays steady however slowly the game runs. It keeps that mod's own "Recoil amount" at 0 and changes none of its files. The jar and its source. |
-| `installer/RVFTBFreezeFix/` | Our own ZombieBuddy add-on: stops the True Ballistics aim freeze without changing any file of True Ballistics. The jar and its source. |
 | `gui/RVFriendsHostAgent.jar`, `hostagent/` | Our own small Java add-on for the PC that hosts, and its source and test stand-ins. The game never reads the error output of the server it hosts, and a server that has written about 4 KB of it stops for good; the add-on reads it. On the host PC the app hands it to the game when it starts the game (Play or Host a game). |
+| `mods/` | Our own mods, one folder each, in sections: see [Our mods](#our-mods). `mods/mods.json` is the same list for programs to read; `tools/front_page.py` keeps both in step with each `mod.info`. |
 | `installer/patches/*.json` | A fix for another author's mod (Viewpoint - Interface), stored as a change list only (see below). |
 | `version.txt`, `CHANGES.txt` | Bump `version.txt` on every change, or players won't pick it up. `CHANGES.txt` is what players see under "What's new". |
 | `tools/check.ps1`, `.github/workflows/check.yml` | Tests run on GitHub's PCs for every change (two with Windows, one with Linux for the Lua tests): every screen is drawn, the window is started the way the shortcut starts it, the whole setup and undo run against a pretend Steam library, the host add-on is run against a stand-in game and server, and Play and Host a game are pressed against a stand-in game and a stand-in Steam, with and without tests that start with the game. `tools/make_icon.py` draws the icon. |
@@ -63,6 +116,6 @@ A normal window, drawn by Windows' own PowerShell and WPF. There is no exe to in
 No file from another author's mod is stored here, and `tools/check.ps1` fails if a jar that isn't ours turns up. All mods are downloaded by Steam from the Workshop.
 
 - **Viewpoint - Interface** doesn't grant permission to share modified copies, so its fix is a list of steps that changes one class inside the player's own Workshop copy. It is applied only when that copy is the exact version the fix was made for, checked by SHA-1 of the jar and SHA-256 of the class, and the original jar is kept next to it.
-- **True Ballistics (Unofficial Update)** is not changed at all. Its aim-freeze fix is our own add-on, `installer/RVFTBFreezeFix`, which ZombieBuddy applies in memory while the game runs. A True Ballistics jar that an earlier version of this setup changed is put back to the author's original from its backup.
+- **True Ballistics (Unofficial Update)** is not changed at all. Its aim-freeze fix is our own add-on, `mods/Weapons/RVFTBFreezeFix`, which ZombieBuddy applies in memory while the game runs. A True Ballistics jar that an earlier version of this setup changed is put back to the author's original from its backup.
 
-Recoil & ADS's files are never changed or shipped (its licence forbids it). On 42.23, RVF Compat points its two `GameClient.getPlayers` calls at the 42.23 method in memory while its author is asked for permission or a 42.23 build. Its recoil shakes out of control when the game runs slowly, so our own add-on `installer/RVFRecoil` supplies the recoil instead, from the hip and with its sights up. Of that mod it uses only the sight calls it offers other mods and its "Recoil amount" in Viewpoint's settings, which our add-on keeps at 0.
+Recoil & ADS's files are never changed or shipped (its licence forbids it). On 42.23, RVF Compat points its two `GameClient.getPlayers` calls at the 42.23 method in memory while its author is asked for permission or a 42.23 build. Its recoil shakes out of control when the game runs slowly, so our own add-on `mods/Weapons/RVFRecoil` supplies the recoil instead, from the hip and with its sights up. Of that mod it uses only the sight calls it offers other mods and its "Recoil amount" in Viewpoint's settings, which our add-on keeps at 0.

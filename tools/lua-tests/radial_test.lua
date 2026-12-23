@@ -247,7 +247,7 @@ function require(name)
         return
     end
     if name:find("^RVFRadial/") then
-        local path = "installer/RVFRadial/42/media/lua/client/" .. name .. ".lua"
+        local path = "mods/Interface/RVFRadial/42/media/lua/client/" .. name .. ".lua"
         package.loaded[name] = package.loaded[name] or (dofile(path) or true)
         return
     end
@@ -309,12 +309,108 @@ R.Gather.run(carPage.items[1], carPage, player)
 G.same(ran[#ran], "trunk:Van", "the vehicle slice acts on the car looked at")
 G.check(getPlayerRadialMenu() == vanillaRadial, "the game's radial menu is given back")
 
+local function namesOf(entries)
+    local names = {}
+    for _, e in ipairs(entries or {}) do names[#names + 1] = e.name end
+    return table.concat(names, " | ")
+end
+local function named(entries, name)
+    for _, e in ipairs(entries or {}) do if e.name == name then return e end end
+end
+
+local filledFor, mouseCar = {}, nil
+function ISVehicleMenu.FillMenuOutsideVehicle(num, context, vehicle)
+    filledFor[#filledFor + 1] = vehicle.name
+    context:addOption("Refuel " .. vehicle.name, player, function() end)
+end
+local vanillaFill, plainMenu = ISVehicleMenu.FillMenuOutsideVehicle, W.createMenu
+local coachNear = false
+function W.createMenu(...)
+    local c = plainMenu(...)
+    if mouseCar then ISVehicleMenu.FillMenuOutsideVehicle(0, c, mouseCar) end
+    if coachNear then
+        local own = c:addSub("Tour coach")
+        own:addOption("Step aboard", player, function() ran[#ran + 1] = "aboard" end)
+        own:addOption("Open the door", player, function(p, v) ran[#ran + 1] = "open:" .. v.name end, { name = "Tour coach" })
+        own:addSub("Remodel"):addOption("Galley: Oak", player, function() end)
+    end
+    return c
+end
+
+carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
+G.same(namesOf(carPage.items), "Open Trunk | IGUI_RVFRadial_Everything", "a vehicle also lists everything the right-click menu has")
+G.check(named(carPage.items[2].children, "Refuel Van"), "the game's own vehicle options are in it when the mouse is not over the vehicle")
+mouseCar = { name = "Other car" }
+carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
+G.same(filledFor[#filledFor], "Van", "the options are for the vehicle looked at, not the one under the mouse")
+G.same(#filledFor, 2, "the vehicle options are added once per menu")
+G.check(ISVehicleMenu.FillMenuOutsideVehicle == vanillaFill, "the game's vehicle menu function is given back")
+mouseCar = nil
+
+coachNear = true
+local coach = { name = "Tour coach", is = { BaseVehicle = true, IsoMovingObject = true } }
+function coach:getSquare() return square end
+local coachPage = R.Gather.page(player, { viewpoint = false, object = coach })
+G.same(namesOf(coachPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "what a mod lists under the vehicle's own name comes first on the radial")
+R.Gather.run(named(coachPage.items, "Open the door"), coachPage, player)
+G.same(ran[#ran], "open:Tour coach", "the coach's door opens from the radial")
+G.same(#R.Learn.search(coachPage, "open the door"), 1, "search finds the coach's door once")
+G.same(#R.Learn.search(coachPage, "open trunk"), 1, "search finds the vehicle radial's own slices")
+G.same(#R.Learn.search(coachPage, "galley"), 1, "search looks inside the coach's groups")
+carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
+G.same(carPage.items[1].name, "Open Trunk", "another vehicle near the coach keeps its own actions first")
+
+ISInventoryBuildMenu = { onTakeThing = function() end }
+local harvestVehicle = ViewpointInteract.harvestVehicle
+local function aimedAt(title, names, first)
+    function ViewpointInteract.harvestVehicle()
+        local actions = {}
+        for i, name in ipairs(names) do
+            actions[i] = { name = name, fn = function() ran[#ran + 1] = "aimed:" .. name end, args = {}, n = 0, enabled = true, first = i == first }
+        end
+        ViewpointInteract.actions = actions
+        return { title = title }
+    end
+    return R.Gather.page(player, { viewpoint = true, object = coach, square = square })
+end
+local doorPage = aimedAt("Entry door", { "Open the door [EC_Locked]", "Knock", "Knock" }, 1)
+G.same(namesOf(doorPage.items), "Open the door [EC_Locked] | Knock | Knock | Step aboard | Remodel | IGUI_RVFRadial_Everything", "aiming at one thing of a vehicle, its own actions come first and none shows twice")
+G.same(doorPage.title, "Entry door", "the page is named after that thing")
+G.same(#R.Learn.search(doorPage, "open the door"), 1, "search lists an action both offer once")
+local everythingHere = named(doorPage.items, "IGUI_RVFRadial_Everything").children
+G.check(named(named(everythingHere, "Tour coach").children, "Open the door"), "Everything here stays the whole menu")
+local bodyPage = aimedAt("Tour coach", { "Get in", "Mechanics", "Step aboard" }, 1)
+G.same(namesOf(bodyPage.items), "Get in | Step aboard | Open the door | Remodel | Mechanics | IGUI_RVFRadial_Everything", "aiming at the vehicle itself, its usual action leads, then the mod's own, then the rest")
+G.same(#R.Learn.search(bodyPage, "step aboard"), 1, "search lists that one once too")
+local drawerPage = aimedAt("Drawers", {})
+G.same(namesOf(drawerPage.items), "Step aboard | Open the door | Remodel | Open Trunk | IGUI_RVFRadial_Everything", "a thing with nothing to do keeps the vehicle's page")
+ViewpointInteract.harvestVehicle = harvestVehicle
+
+function TRVEngine_rideVehicle() return coach end
+local floorPage = R.Gather.page(player, { viewpoint = true, square = square, ground = true })
+G.same(floorPage.items[1].name, "Step aboard", "standing in the coach, looking at the floor offers the coach's actions first")
+G.same(floorPage.title, "Tour coach", "that page is named after the coach")
+G.same(floorPage.items[#floorPage.items].name, "IGUI_RVFRadial_Everything", "and still ends with everything else")
+G.check(not floorPage.raw, "the coach's actions can be flicked to")
+local ovenPage = R.Gather.page(player, { viewpoint = true, object = stove, square = square })
+G.same(ovenPage.items[1].name, "Turn On Stove", "in the coach, a thing looked at keeps its own actions first")
+G.check(named(ovenPage.items, "Open the door"), "with the coach's actions after them")
+local rawPage = R.Gather.page(player, { viewpoint = false, square = square })
+G.same(namesOf(rawPage.items), "Step aboard | Open the door | Remodel | IGUI_RVFRadial_Everything", "the plain right-click menu folds away behind the coach's actions")
+TRVEngine_rideVehicle = nil
+
+function W.createMenu() return nil end
+carPage = R.Gather.page(player, { viewpoint = false, object = car, square = square })
+G.same(namesOf(carPage.items), "Open Trunk", "with no menu from the game the vehicle radial still shows")
+G.same(#R.Learn.search(carPage, "trunk"), 1, "and can still be searched")
+W.createMenu, coachNear = plainMenu, false
+
 local glass = { isInventoryItemUninstalled = function() return false end, getWindow = function() return nil end }
 local wiperCar = { name = "Truck", getModData = function() return {} end, getScript = function() return "truck" end,
                    getPartById = function() return glass end }
 VPWindshield = { WIPERS = { "VPW_WiperD" }, bodyOf = function() return { glass = {} } end }
 function getPlayerRadialMenu() return vanillaRadial end
-dofile("installer/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
+dofile("mods/Vehicles/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 player.getVehicle = function() return wiperCar end
 local seated = R.Gather.page(player, { seated = true })
 local seatedNames = {}
@@ -325,6 +421,13 @@ player.getVehicle = function() return nil end
 R.addProvider({ id = "test", collect = function(target, p, add) add({ name = "Body", run = function() ran[#ran + 1] = "body" end }) end })
 local withProvider = R.Gather.page(player, { viewpoint = true, object = door, square = square })
 G.same(withProvider.items[1].name, "Body", "other RVF mods can add their own slices first")
+G.same(#R.Learn.search(withProvider, "body"), 1, "search finds the slices other RVF mods add")
+R.addProvider({ id = "test", collect = function(target, p, add)
+    add({ name = "First", run = function() end })
+    add({ name = "Second", run = function() end })
+end })
+local ordered = R.Gather.page(player, { viewpoint = true, object = door, square = square })
+G.same(ordered.items[1].name .. " | " .. ordered.items[2].name, "First | Second", "slices from other RVF mods keep the order they were added in")
 R.providers = {}
 
 IsoObjectPicker = { Instance = {} }
@@ -642,7 +745,7 @@ G.same(tenMenu:ring()[1].name, "T1", "and More after the last page goes back to 
 tenMenu:nextPage(-1)
 G.same(tenMenu:ring()[1].name, "T8", "wheeling back from the first page goes to the last")
 for _, file in ipairs({ "Core", "Gather", "Input", "Learn", "Menu" }) do
-    local f = io.open("installer/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
+    local f = io.open("mods/Interface/RVFRadial/42/media/lua/client/RVFRadial/" .. file .. ".lua")
     local code = f:read("*a")
     f:close()
     G.check(not code:gsub('"[^"\n]*"', ""):find("[%w%)%]_]%s*%%%s*[%w%(_]"),

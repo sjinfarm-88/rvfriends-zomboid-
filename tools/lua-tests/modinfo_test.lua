@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local MOD = "installer/RVFCareers/42/"
+local MOD = "mods/Careers/RVFCareers/42/"
 
 local function has(line, key) return line:find(key, 1, true) ~= nil end
 

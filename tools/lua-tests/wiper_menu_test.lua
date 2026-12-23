@@ -43,7 +43,7 @@ ISVehicleMenu = {
 local _require = require
 function require(name) if name ~= "Vehicles/ISUI/ISVehicleMenu" then return _require(name) end end
 
-dofile("installer/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
+dofile("mods/Vehicles/RVFWiperMenu/42/media/lua/client/RVFWiperMenu.lua")
 
 local function open()
     menu.open = false

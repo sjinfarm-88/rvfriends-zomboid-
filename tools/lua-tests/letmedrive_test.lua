@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local FIX = "installer/RVFFixes/42/media/lua/shared/RVFFixes_LetMeDriveServer.lua"
+local FIX = "mods/Fixes/RVFFixes/42/media/lua/shared/RVFFixes_LetMeDriveServer.lua"
 
 local seen
 local function letMeDrive()

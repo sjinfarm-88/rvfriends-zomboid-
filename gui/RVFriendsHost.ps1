@@ -668,10 +668,10 @@ function Get-DeskOwnVersion($modDir) {
     return $(if ($found.Success) { $found.Groups[1].Value } else { '?' })
 }
 function Add-DeskOwnModRows($checks, $state) {
-    $installer = "$($state.Request.InstallerDir)"
-    if (-not $installer -or -not [IO.Directory]::Exists($installer)) { return }
+    $modsDir = "$($state.Request.ModsDir)"
+    if (-not $modsDir -or -not [IO.Directory]::Exists($modsDir)) { return }
     $differ = @(); $compared = 0
-    foreach ($folder in @([IO.Directory]::GetDirectories($installer, 'RVF*') | Sort-Object)) {
+    foreach ($folder in @([IO.Directory]::GetDirectories($modsDir) | ForEach-Object { [IO.Directory]::GetDirectories($_, 'RVF*') } | Sort-Object)) {
         $id = [IO.Path]::GetFileName($folder)
         if ($state.Listed.Mods -cnotcontains $id) { continue }
         $copy = [IO.Path]::Combine("$($state.Request.ZomboidDir)", 'mods', $id)
@@ -733,7 +733,7 @@ function Add-DeskHookRows($checks, $state) {
     elseif ($changedTargets.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" "$(Get-DeskCount $changedTargets.Count 'mod they lean on' 'mods they lean on') changed since the review; all $checked hooks are still there.")) }
     else { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" 'None of the mods they lean on changed since the review.')) }
 }
-# $request: ZomboidDir, GameDir, ServerFile, ReviewDir, DeskDir, HookRules, InstallerDir.
+# $request: ZomboidDir, GameDir, ServerFile, ReviewDir, DeskDir, HookRules, ModsDir.
 function Get-DeskChecks($request) {
     $checks = @{ Rows = (New-Object System.Collections.ArrayList); Asks = (New-Object System.Collections.ArrayList); Skipped = @(); CheckedAt = (Get-Date).ToString('s') }
     $state = @{ Request = $request; ListName = [IO.Path]::GetFileNameWithoutExtension("$($request.ServerFile)"); Listed = (Get-DeskListMods $request.ServerFile) }
