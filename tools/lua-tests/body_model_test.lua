@@ -1,5 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
-local ROOT = "installer/RVFBodyModel/42/media/lua/"
+local ROOT = "mods/Body/RVFBodyModel/42/media/lua/"
 
 local HOOD = { id = "rvfbody:cloakhood" }
 local registered = { ["rvfbody:cloakhood"] = HOOD }
@@ -62,7 +62,7 @@ G.same(M.bodyFor(noPick), "M_ElfSlender", "body: the sandbox option gives elves 
 G.same(M.earSetFor(noPick), "HighElf", "ears: and their ears")
 G.same(M.bodyFor(onGame), nil, "body: the game's body stays picked with the sandbox option on")
 
-local core = io.open("installer/RVFBody/42/media/lua/shared/RVFBody/Core.lua"):read("*a")
+local core = io.open("mods/Body/RVFBody/42/media/lua/shared/RVFBody/Core.lua"):read("*a")
 local theirs = loadstring("return " .. core:match("B%.HEIGHTS = (%b{})"))()
 for id, range in pairs(theirs) do
     local ours = M.HEIGHTS[id]

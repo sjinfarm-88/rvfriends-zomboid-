@@ -2014,7 +2014,7 @@ if ($Helper) {
             $rvfuiHash = $OUR_JARS['mods\Interface\RVFUI\42\media\java\client\RVFUI.jar']
             $rvfui = @($am | Where-Object { $_.id -eq 'RVFUI' })
             Check ($rvfui.Count -eq 1 -and $rvfui[0].jar_hash -eq $rvfuiHash -and $rvfui[0].decision -eq $true -and @($rvfui[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF UI''s map part approved, by its exact fingerprint, with no Workshop number'
-            $bodyModelHash = $OUR_JARS['installer\RVFBodyModel\42\media\java\client\RVFBodyModel.jar']
+            $bodyModelHash = $OUR_JARS['mods\Body\RVFBodyModel\42\media\java\client\RVFBodyModel.jar']
             $bodyModel = @($am | Where-Object { $_.id -eq 'RVFBodyModel' })
             Check ($bodyModel.Count -eq 1 -and $bodyModel[0].jar_hash -eq $bodyModelHash -and $bodyModel[0].decision -eq $true -and @($bodyModel[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Body Model approved, by its exact fingerprint, with no Workshop number'
             Check ($am.Count -eq 12) "the second run added nothing twice ($($am.Count) approvals, 12 expected)"
