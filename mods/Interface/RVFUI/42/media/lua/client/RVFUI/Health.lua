@@ -5,11 +5,13 @@ require "RVFUI/Theme"
 require "RVFUI/Float"
 require "RVFUI/Wounds"
 require "RVFUI/Scroll"
+require "RVFUI/Figure"
 
 local UI = RVFUI
 local Theme = UI.Theme
 local C = Theme.color
 local Wounds = UI.Wounds
+local Figure = UI.Figure
 if UI.Health then return end
 
 local Health = {}
@@ -19,13 +21,6 @@ local READ_MS = 500
 local SAMPLE_MS = 2000
 local TREND_MS = 60000
 local MIN_TREND_MS = 10000
-local ART_W, ART_H = 123, 302
-local PART_FILES = {
-    [0] = "left-hand", "right-hand", "lower-left-arm", "lower-right-arm", "upper-left-arm", "upper-right-arm",
-    "chest", "abdomen", "head", "neck", "groin", "left-thigh", "right-thigh", "left-calf", "right-calf",
-    "left-foot", "right-foot",
-}
-local PART_Z = { [6] = 30, [7] = 50, [10] = 100 }
 local NO_SPLINT = { [6] = true, [7] = true, [8] = true }
 local SPLINT_WOOD = { Plank = true, TreeBranch2 = true, WoodenStick2 = true, TreeBranch = true, WoodenStick = true }
 Health.RED, Health.YELLOW, Health.GREEN = "red", "yellow", "green"
@@ -343,6 +338,7 @@ local TRIAGE_COLOUR = {
 }
 local TRIAGE_TEXT = { red = "Treat now", yellow = "Treat soon", green = "Treated" }
 Health.colours = TRIAGE_COLOUR
+local UNHURT = { r = 0.32, g = 0.30, b = 0.28 }
 
 local Panel = ISPanel:derive("RVFUIHealth")
 Health.Panel = Panel
@@ -479,33 +475,6 @@ function Panel:hitAt(x, y)
     return nil
 end
 
-function Panel:art()
-    if self.tex and self.texFemale == self.female then return self.tex end
-    local sex = self.female and "female" or "male"
-    local t = { base = Theme.texture("media/ui/BodyParts/" .. sex .. "_base_white"),
-        outline = Theme.texture("media/ui/BodyParts/bps_" .. sex .. "_outlines"), parts = {} }
-    for i = 0, #PART_FILES do t.parts[i] = Theme.texture("media/ui/BodyParts/bps_" .. sex .. "_" .. PART_FILES[i]) end
-    self.tex, self.texFemale = t, self.female
-    return t
-end
-
-function Panel:partAt(t, bx, by, scale, mx, my)
-    local best, bestZ
-    for i = 0, #PART_FILES do
-        local tex = t.parts[i]
-        if tex then
-            local ox, oy = num(function() return tex:getOffsetX() end) or 0, num(function() return tex:getOffsetY() end) or 0
-            local tw, th = num(function() return tex:getWidth() end) or 0, num(function() return tex:getHeight() end) or 0
-            local x, y = bx + ox * scale, by + oy * scale
-            local z = PART_Z[i] or 0
-            if mx >= x and mx <= x + tw * scale and my >= y and my <= y + th * scale and (not bestZ or z > bestZ) then
-                best, bestZ = i, z
-            end
-        end
-    end
-    return best
-end
-
 function Panel:vitalChip(text, x, y, c)
     local w = Theme.textWidth(text) + 16
     self:drawRect(x, y, w, self.fontH + 8, 0.9, C.row.r, C.row.g, C.row.b)
@@ -571,32 +540,17 @@ function Panel:drawPages(y)
 end
 
 function Panel:drawFigure(x, y, w, h)
-    local t = self:art()
-    local scale = math.min(w / ART_W, h / ART_H)
-    local fw, fh = ART_W * scale, ART_H * scale
-    local bx, by = x + (w - fw) / 2, y
-    if t.base then self:drawTextureScaledUniform(t.base, bx, by, scale, 0.25, 1, 1, 1) end
-    local mx, my = self:getMouseX(), self:getMouseY()
-    local over = self:partAt(t, bx, by, scale, mx, my)
-    self.figure = { t = t, x = bx, y = by, scale = scale, w = fw, h = fh }
+    local f = Figure.place(self.female, x, y, w, h)
+    self.figure = f
+    local over = Figure.partAt(f, self:getMouseX(), self:getMouseY())
     local pulse = 0.6 + 0.4 * math.abs(math.sin(getTimestampMs() / 250))
-    for i = 0, #PART_FILES do
-        local tex = t.parts[i]
-        if tex then
-            local tri = self.data.parts[i]
-            local c = tri and TRIAGE_COLOUR[tri] or { r = 0.32, g = 0.30, b = 0.28 }
-            local a = tri == "red" and pulse or (tri and 0.9 or 0.5)
-            if over == i or self.selected == i then a = 1 end
-            self:drawTextureScaledUniform(tex, bx, by, scale, a, c.r, c.g, c.b)
-        end
-    end
-    if t.outline then self:drawTextureScaledUniform(t.outline, bx, by, scale, 1, 1, 1, 1) end
-    if over then
-        local list = self.player:getBodyDamage():getBodyParts()
-        local okN, name = pcall(function() return BodyPartType.getDisplayName(list:get(over):getType()) end)
-        if okN and name then Theme.text(self, name, x, by + fh + 4, C.text) end
-    end
-    self:hit("figure", bx, by, fw, fh)
+    Figure.draw(self, f, function(i)
+        local tri = self.data.parts[i]
+        if not tri then return UNHURT, self.selected == i and 1 or 0.5 end
+        return TRIAGE_COLOUR[tri], (tri == "red" and self.selected ~= i) and pulse or (self.selected == i and 1 or 0.9)
+    end, over)
+    if over then Theme.text(self, Figure.partName(over), x, f.y + f.h + 4, C.text) end
+    self:hit("figure", f.x, f.y, f.w, f.h)
 end
 
 function Panel:cardHeight(card)
@@ -650,7 +604,7 @@ end
 function Panel:drawWounds(top)
     local footerH = self.fontH + 6
     local bodyH = self.height - top - footerH
-    local figW = math.min(math.floor(self.width * 0.28), math.floor(bodyH * ART_W / ART_H))
+    local figW = math.min(math.floor(self.width * 0.28), math.floor(bodyH * Figure.W / Figure.H))
     Theme.panel(self, Theme.tex.inner, 0, top, figW + 12, bodyH, 0.9)
     self:drawFigure(6, top + 6, figW, bodyH - self.fontH - 16)
     local lx = figW + 20
@@ -675,9 +629,7 @@ function Panel:drawWounds(top)
 end
 
 function Panel:partFromFigure(x, y)
-    local f = self.figure
-    if not f then return nil end
-    return self:partAt(f.t, f.x, f.y, f.scale, x, y)
+    return Figure.partAt(self.figure, x, y)
 end
 
 function Panel:bodyPart(index)
