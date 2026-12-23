@@ -99,7 +99,7 @@ UIWorldMap = { new = function(ui)
     function api:centerOn(x, y) self.x, self.y = x, y end
     function api:getCenterWorldX() return self.x end
     function api:getCenterWorldY() return self.y end
-    function api:scale() return 2 ^ (self.zoom - 16) end
+    function api:scale() return 2 ^ self.zoom * ui.height / 40075016.7 end
     function api:zoomAt(_, _, delta) self.zoom = self.zoom - delta / 2 end
     function api:worldToUIX(x) return ui.width / 2 + (x - self.x) * self:scale() end
     function api:worldToUIY(_, y) return ui.height / 2 + (y - self.y) * self:scale() end
@@ -232,6 +232,8 @@ function S.shows(text, what) G.check(S.drawnText():find(text, 1, true) ~= nil, w
 -- Draws a screen the way the game does; what it drew stays readable until the next draw
 function S.draw(panel, name)
     calls = {}
+    local api = panel.mapAPI
+    if api then calls[1] = { kind = "map", ax = panel:getAbsoluteX(), ay = panel:getAbsoluteY(), api.x, api.y, api:scale(), api.zoom, panel.width, panel.height } end
     panel:prerender()
     panel:render()
     if name then S.picture(name) end

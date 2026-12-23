@@ -138,7 +138,7 @@ for _, perk in ipairs(H.PERKS) do
 end
 for id in pairs(H.BONUSES) do G.check(H.perkById[id] and H.perkById[id].stage == 1, id .. " has a bonus, so it can be bought") end
 for road, count in pairs(perRoad) do G.same(count, H.ROAD_RANKS, "ranks on the road " .. road) end
-G.same(live, 58, "perks that work in this version")
+G.same(live, 59, "perks that work in this version")
 
 local texts = io.open(MOD .. "shared/Translate/EN/UI.json"):read("*a")
 for id, bonus in pairs(H.BONUSES) do
@@ -147,13 +147,14 @@ for id, bonus in pairs(H.BONUSES) do
     local shown = text and text:match("{(.-)}")
     if shown then
         local i = 0
-        for number in shown:gmatch("[^|]+") do
+        for step in shown:gmatch("[^|]+") do
             i = i + 1
+            local number = step:match("^[%d.]+")
             local found = false
             for _, steps in pairs(bonus) do
-                if steps[i] and (math.abs(steps[i] - tonumber(number)) < 0.001 or math.abs(steps[i] * 100 - tonumber(number)) < 0.001) then found = true end
+                if number and steps[i] and (math.abs(steps[i] - tonumber(number)) < 0.001 or math.abs(steps[i] * 100 - tonumber(number)) < 0.001) then found = true end
             end
-            G.check(found, id .. " rank " .. i .. " gives the " .. number .. " its text says")
+            G.check(found or not number, id .. " rank " .. i .. " gives the " .. step .. " its text says")
         end
     end
 end
@@ -239,13 +240,18 @@ end
 near(gainFrom(zombie(0)), 16, "a walker gives 16 XP")
 near(gainFrom(zombie(0, "sprint3")), 32, "a sprinter gives 32 XP")
 near(gainFrom(zombie(0, "2")), 22, "a fast one 22 XP")
+local forJobs
+Server.jobKill = function(z) forJobs = z end
+local cleared = zombie(0)
+gainFrom(cleared)
+G.same(forJobs, cleared, "a kill reaches the clearing jobs")
 local burned = zombie(0)
 gainFrom(burned)
 near(gainFrom(burned), 0, "the same body counts once")
 now = now + 5000
 G.fire("OnTick")
 G.same(told[#told].command, "xp", "gains are told together")
-G.same(told[#told].args.gain, 86, "with their sum")
+G.same(told[#told].args.gain, 102, "with their sum")
 
 -- Skill XP
 local function set(player, list)

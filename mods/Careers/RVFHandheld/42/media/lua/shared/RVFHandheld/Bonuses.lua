@@ -43,6 +43,7 @@ H.BONUSES = {
     ["medic-k1"] = { needsSleep = { 0.25 }, heal = { -0.15 } },
     ["medic-c1"] = { fieldHospital = { 0.30 } },
     ["mech-a2"] = { vehicleWork = { 0.15, 0.30, 0.45 } },
+    ["mech-b1"] = { tireCare = { 0.30, 0.60 } },
     ["mech-b2"] = { salvage = { 0.25, 0.50 } },
     ["mech-c2"] = { fleetCare = { 2 } },
     ["build-a0"] = { build = { 0.15, 0.30, 0.45 } },

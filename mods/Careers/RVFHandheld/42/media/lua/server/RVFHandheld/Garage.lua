@@ -60,9 +60,40 @@ function Garage.of(player)
     return record.garage
 end
 
+local MOST_WEAR = 2
+local tiresBefore = {}
+
+local function isSmallLoss(before, now)
+    return now < before and now >= before - MOST_WEAR
+end
+
+-- What a tire lost since the last minute comes back with the perk's chance; a crash takes more at once and stays
+local function careForTires(player, vehicle)
+    local care, before, now = H.bonus(player, "tireCare"), tiresBefore[H.nameOf(player)] or {}, {}
+    for _, id in ipairs(TIRES) do
+        local part = vehicle:getPartById(id)
+        local tire = part and part:getInventoryItem()
+        if tire and care > 0 then
+            local old = before[tire:getID()]
+            if old and isSmallLoss(old.condition, part:getCondition()) and ZombRandFloat(0, 1) < care then
+                part:setCondition(old.condition)
+                vehicle:transmitPartCondition(part)
+                vehicle:updatePartStats()
+            end
+            if old and isSmallLoss(old.air, part:getContainerContentAmount()) and ZombRandFloat(0, 1) < care then
+                part:setContainerContentAmount(old.air, false, true)
+            end
+            now[tire:getID()] = { condition = part:getCondition(), air = part:getContainerContentAmount() }
+        end
+    end
+    tiresBefore[H.nameOf(player)] = now
+end
+
 function Garage.noteDriven(player)
     local vehicle = player:getVehicle()
-    if not vehicle or vehicle:getDriver() ~= player or vehicle:getModData().RVFHandheldJob then return end
+    if not vehicle or vehicle:getDriver() ~= player then return end
+    careForTires(player, vehicle)
+    if vehicle:getModData().RVFHandheldJob then return end
     local garage = Garage.of(player)
     local at = indexOf(garage, vehicle:getSqlId())
     local entry = look(vehicle)

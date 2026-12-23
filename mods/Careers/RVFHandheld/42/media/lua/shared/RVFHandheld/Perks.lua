@@ -134,7 +134,7 @@ H.PERKS = {
     { id = "mech-a2", road = "mech", tier = "a", max = 3, stage = 1 },
     { id = "mech-a3", road = "mech", tier = "a", max = 3, stage = 6 },
     { id = "mech-b0", road = "mech", tier = "b", max = 2, stage = 6 },
-    { id = "mech-b1", road = "mech", tier = "b", max = 2, stage = 6 },
+    { id = "mech-b1", road = "mech", tier = "b", max = 2, stage = 1 },
     { id = "mech-b2", road = "mech", tier = "b", max = 2, stage = 1 },
     { id = "mech-b3", road = "mech", tier = "b", max = 2, stage = 6 },
     { id = "mech-k0", road = "mech", tier = "k", max = 1, stage = 6 },

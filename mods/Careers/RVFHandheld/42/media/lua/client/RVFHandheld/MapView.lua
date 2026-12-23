@@ -131,10 +131,22 @@ function View:label(text, x, y, color)
     Draw.centered(self, text, x, y, color)
 end
 
-function View:drawTowns()
+-- A town's name moves up until no pin covers it
+function View:drawTowns(pins)
+    if self.mapAPI:getZoomF() >= ROADS_UNTIL then return end
+    local height, spots = Look.fontHeight(), {}
+    for i, pin in ipairs(pins) do
+        local x, y = self:spot(pin.x, pin.y)
+        spots[i] = { x = x, y = y }
+    end
+    table.sort(spots, function(a, b) return a.y > b.y end)
     for _, town in ipairs(H.TOWNS) do
         local x, y = self:spot(town.x, town.y)
-        if self:isNear(x, y) and self.mapAPI:getZoomF() < ROADS_UNTIL then self:label(town.name, x, y - Look.fontHeight() / 2, C.text) end
+        local reach, top = Look.textWidth(town.name) / 2 + PIN * 1.3, y - height / 2
+        for _, spot in ipairs(spots) do
+            if math.abs(spot.x - x) < reach and spot.y + PIN * 1.3 > top and spot.y - PIN * 1.3 < top + height then top = spot.y - PIN * 1.3 - height - 2 end
+        end
+        if self:isNear(x, y) then self:label(town.name, x, top, C.text) end
     end
 end
 
@@ -168,8 +180,9 @@ function View:render()
     self:setStencilRect(0, 0, self.width, self.height)
     self:drawAtlas()
     self:drawWay()
-    self:drawTowns()
-    for _, pin in ipairs(self.pins()) do self:drawPin(pin) end
+    local pins = self.pins()
+    self:drawTowns(pins)
+    for _, pin in ipairs(pins) do self:drawPin(pin) end
     self:drawMe()
     self:clearStencilRect()
     Draw.frame(self, 0, 0, self.width, self.height, C.line)
