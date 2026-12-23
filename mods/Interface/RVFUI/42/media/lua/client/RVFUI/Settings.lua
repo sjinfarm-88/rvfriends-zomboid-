@@ -497,6 +497,7 @@ function Settings.open(id)
     if id and w.pageId ~= id then w.pageId, w.scroll = id, 0 end
     w:setVisible(true)
     w:bringToTop()
+    UI.noteScreen("HUD settings", true)
 end
 
 function Settings.close()
@@ -504,6 +505,7 @@ function Settings.close()
     if not w then return end
     w.moving, w.sliding, w.barGrab = nil, nil, nil
     w:setVisible(false)
+    UI.noteScreen("HUD settings", false)
     Float.saveDue()
 end
 
@@ -521,6 +523,7 @@ Events.OnPlayerDeath.Add(function()
     if Settings.window then
         Settings.window:removeFromUIManager()
         Settings.window = nil
+        UI.noteScreen("HUD settings", false)
     end
 end)
 

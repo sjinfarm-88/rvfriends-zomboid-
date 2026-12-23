@@ -27,8 +27,8 @@ Who your character is: heritage, implants, armour and the character creator.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Body](mods/Body/RVFBody) | 1.10.0 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
-| [RVF Creator](mods/Body/RVFCreator) | 2.6.1 | Heritage and starting implants on the character creation screen |
+| [RVF Body](mods/Body/RVFBody) | 1.11.1 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
+| [RVF Creator](mods/Body/RVFCreator) | 2.6.2 | Heritage and starting implants on the character creation screen |
 
 ### [Careers and missions](mods/Careers)
 
@@ -37,7 +37,7 @@ Ways to start and things to do.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
-| [RVF PDA](mods/Careers/RVFPDA) | 1.0.2 | Road missions, career dispatches and trader stock for the Survivor PDA |
+| [RVF PDA](mods/Careers/RVFPDA) | 1.0.3 | Road missions, career dispatches and trader stock for the Survivor PDA |
 
 ### [Interface](mods/Interface)
 
@@ -45,8 +45,8 @@ What you see on the screen and how you reach it.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF UI](mods/Interface/RVFUI) | 1.10.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
-| [RVF Radial](mods/Interface/RVFRadial) | 1.2.3 | A radial menu on Caps Lock with every right-click action |
+| [RVF UI](mods/Interface/RVFUI) | 1.11.1 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF Radial](mods/Interface/RVFRadial) | 2.0.0 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 
 ### [Vehicles](mods/Vehicles)
@@ -64,7 +64,7 @@ Guns, recoil and aiming.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Marz](mods/Weapons/RVFMarz) | 1.6.1 | Brings every other mod's guns up to the Guns of Marz standard |
+| [RVF Marz](mods/Weapons/RVFMarz) | 1.6.2 | Brings every other mod's guns up to the Guns of Marz standard |
 | [RVF Steady Recoil](mods/Weapons/RVFRecoil) | 1.2.2 | Recoil that stays steady when the game runs slowly |
 | [RVF True Ballistics Freeze Fix](mods/Weapons/RVFTBFreezeFix) | 1.0.1 | Stops the freeze True Ballistics can hit while aiming |
 
@@ -75,8 +75,8 @@ Repairs for the game and for other authors' mods, without changing their files.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
-| [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.2.0 | Fixes for errors the game logs with our mod list |
-| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.0 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.3.2 | Fixes for errors the game logs with our mod list |
+| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.1 | Keeps mods made for game 42.22 working on 42.23 |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
 
 <!-- end of our mods -->

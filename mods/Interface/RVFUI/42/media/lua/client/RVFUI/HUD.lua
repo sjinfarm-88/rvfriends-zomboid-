@@ -89,6 +89,10 @@ function HUD.isMild(c)
     return c.level == 1 and not c.urgent
 end
 
+function HUD.isSerious(c)
+    return c.urgent == true or (c.level >= 3 and not c.good)
+end
+
 function HUD.sampleCards()
     local cards = {}
     for _, m in ipairs(HUD.SAMPLES) do
@@ -261,7 +265,7 @@ HUD.PAGE = { id = "moodles", title = "Moodles", order = 20, resetLabel = "Reset 
             choices = { { "dim", "Dimmed" }, { "show", "Like the rest" }, { "hide", "Hidden" } },
             get = function() return HUD.settings.mild end, set = function(v) HUD.settings.mild = v; changeSoon() end },
     } },
-    { title = "Look", rows = Float.lookRows(settings, changeSoon, "Fades to a third after 8 seconds with no new moodle or level. Pointing at it brings it back.") },
+    { title = "Look", rows = Float.lookRows(settings, changeSoon, "Fades to a third after 8 seconds with no new moodle or level. Bleeding, infection and anything at level 3 or 4 stay in full.") },
 } }
 UI.Settings.addPage(HUD.PAGE)
 
@@ -347,10 +351,18 @@ function Panel:hovered()
     end
 end
 
+function Panel:rowAlpha(card)
+    local base, now = self.baseAlpha or 1, self.fadeAlpha or 1
+    if now <= 0 then return 1 end
+    if HUD.isSerious(card) then return base / now end
+    if HUD.settings.mild == "dim" and HUD.isMild(card) then return math.min(now, MILD_ALPHA * base) / now end
+    return 1
+end
+
 function Panel:drawRow(i, card)
     local x, y, w, h = self:rowRect(i)
     local c = card.good and C.good or C.warn
-    local a = (HUD.settings.mild == "dim" and HUD.isMild(card)) and MILD_ALPHA or 1
+    local a = self:rowAlpha(card)
     Theme.panel(self, Theme.tex.inner, x, y, w, h, 0.9 * a)
     local ix, iy = x + 3, y + (h - sz(ICON)) / 2
     self:drawRect(ix, iy, sz(ICON), sz(ICON), (0.25 + 0.15 * math.min(card.level, 4)) * a, c.r, c.g, c.b)

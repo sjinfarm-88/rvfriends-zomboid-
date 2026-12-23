@@ -1,6 +1,6 @@
 # Checks run before a change goes out to players; GitHub runs all of them (.github\workflows\check.yml).
 # What each switch proves, and where it may run: docs\MAINTAINING.md, "Tests (tools/check.ps1)".
-param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$HostDesk, [switch]$EchoScreens)
+param([string]$Screens = '', [switch]$Starts, [switch]$FirstStart, [string]$StartShots = '', [switch]$Access, [switch]$Helper, [string]$HelperShots = '', [switch]$HostStart, [switch]$HostAgent, [switch]$HostDesk, [switch]$EchoScreens, [string]$Exe = '', [switch]$ExeStart, [switch]$ExeParts)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -65,8 +65,9 @@ $OUR_JARS = @{
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '854fd8c6ebba82b9c6ba63809651a6017939b5d257fd10537f5f8c1507cc7028'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '4a72e1ec6ee2a22b871acfb2353e29188f58fa71fceff69d303d226422b591a5'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = '2ce8530d30e9a2fb72bd28625f694a822007ae026e9f2d8bc2959fa8a0831b19'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '9f47448265e685489264bfeabab808640e64f35934ffcd1ae545848c65c4e10c'
+    'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -136,6 +137,7 @@ else { Bad ("docs\MAINTAINING.md does not name the app's preview screens as they
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $appFile = Join-Path $root 'gui\RVFriendsApp.ps1'
+if ($Exe) { $Exe = (Resolve-Path -LiteralPath $Exe).Path }
 function Write-Pictures($folder) {
     Add-Type -AssemblyName System.Drawing
     $jpg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
@@ -160,8 +162,9 @@ if ($Screens) {
     try {
         $env:RVF_BASE = $shotBase
         foreach ($t in 'light', 'dark', 'contrast') {
-            & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t
-            if ($LASTEXITCODE -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
+            if ($Exe) { $drawn = (Start-Process -FilePath $Exe -ArgumentList ('-Shot "' + $Screens + '" -Theme ' + $t) -Wait -PassThru).ExitCode }
+            else { & $ps -NoProfile -ExecutionPolicy Bypass -File $appFile -Shot $Screens -Theme $t; $drawn = $LASTEXITCODE }
+            if ($drawn -eq 0) { Good "every screen draws ($t)" } else { Bad "drawing the screens failed ($t)" }
         }
     } finally {
         [Environment]::SetEnvironmentVariable('RVF_BASE', $shotKeep)
@@ -172,7 +175,7 @@ if ($Screens) {
 }
 
 # ---- windows on screen (used by -Starts, -FirstStart, -Access and -HostStart)
-if ($Starts -or $FirstStart -or $Access -or $HostStart) {
+if ($Starts -or $FirstStart -or $Access -or $HostStart -or $ExeStart) {
     if (-not ('RVFTest.Win32' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -230,6 +233,7 @@ namespace RVFTest {
         return (@($list | ForEach-Object { $CONSOLE_KINDS[$_.Class] + $(if ($_.Min) { ' in the taskbar' } else { ' on screen' }) + " titled '" + $_.Title + "'" }) -join '; ')
     }
     function Get-MarkedApps($mark) {
+        if ($Exe) { return @(Get-CimInstance Win32_Process -Filter "Name = 'RVFriends.exe'" | Where-Object { "$($_.ExecutablePath) $($_.CommandLine)" -like "*$mark*" }) }
         return @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$mark*RVFriendsApp.ps1*" })
     }
     function Stop-MarkedApps($mark) {
@@ -362,6 +366,8 @@ if ($Starts) {
     New-Item -ItemType Directory -Path (Join-Path $startDir 'copy') -Force | Out-Null
     Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $startDir 'copy')
     $startArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $startDir 'copy\RVFriendsApp.ps1') + '" -Demo ready'
+    $startProgram = $ps
+    if ($Exe) { $startProgram = Join-Path $startDir 'copy\RVFriends.exe'; Copy-Item -LiteralPath $Exe -Destination $startProgram; $startArgs = '-Demo ready' }
     $startLog = Join-Path $startDir 'base\app-log.txt'
     $startKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     try {
@@ -369,11 +375,11 @@ if ($Starts) {
         foreach ($way in @(@{ how = 'hidden'; what = 'started hidden, the way the updater starts it' }, @{ how = 'shortcut'; what = 'started from a minimised shortcut, like the desktop shortcut' })) {
             if (Test-Path -LiteralPath $startLog) { Remove-Item -LiteralPath $startLog -Force }
             $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
-            if ($way.how -eq 'hidden') { Start-Process -FilePath $ps -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
+            if ($way.how -eq 'hidden') { Start-Process -FilePath $startProgram -ArgumentList $startArgs -WindowStyle Hidden -WorkingDirectory $startDir }
             else {
                 $lnk = Join-Path $startDir 'RV Friends test.lnk'
                 $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-                $sc.TargetPath = $ps; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
+                $sc.TargetPath = $startProgram; $sc.Arguments = $startArgs; $sc.WorkingDirectory = $startDir; $sc.WindowStyle = 7; $sc.Save()
                 Start-Process -FilePath $lnk
             }
             $seen = Wait-AppWindow $startMark 'RV Friends*' 60
@@ -1764,12 +1770,18 @@ if ($Access) {
     $accKeep = [Environment]::GetEnvironmentVariable('RVF_BASE')
     $demoLine = [regex]::Match(("" + (Read-All $appFile)), '(?m)^\$DEMOS\s*=\s*(.+)$').Groups[1].Value
     $demoNames = @([regex]::Matches($demoLine, "'([a-z]+)'") | ForEach-Object { $_.Groups[1].Value })
+    if ($Exe) {
+        Copy-Item -LiteralPath $Exe -Destination (Join-Path $accDir 'copy')
+        Start-Process -FilePath $Exe -ArgumentList ('-ListDemos "' + (Join-Path $accDir 'demos.txt') + '"') -Wait
+        $demoNames = @(Get-Content -LiteralPath (Join-Path $accDir 'demos.txt'))
+    }
     if ($demoNames.Count -lt 10) { Bad "couldn't read the list of preview screens from the app file (found $($demoNames.Count))" }
     try {
         $env:RVF_BASE = (Join-Path $accDir 'base')
         foreach ($demo in $demoNames) {
             $accArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $accDir 'copy\RVFriendsApp.ps1') + '" -Demo ' + $demo
-            Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir
+            if ($Exe) { Start-Process -FilePath (Join-Path $accDir 'copy\RVFriends.exe') -ArgumentList "-Demo $demo" -WorkingDirectory $accDir }
+            else { Start-Process -FilePath $ps -ArgumentList $accArgs -WindowStyle Hidden -WorkingDirectory $accDir }
             $shown = Wait-AppWindow $accMark 'RV Friends*' 60
             if ($shown.Seen) { Show-Uia "screen '$demo'" (Test-Uia $shown.Handle) } else { Bad "screen '$demo': $(Tell-Window $shown)" }
             Stop-MarkedApps $accMark
@@ -1823,7 +1835,8 @@ if ($Helper) {
             $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $appFile + '"'), '-AutoTest', ('"' + $out + '"'))
             $shotDir = Join-Path $tmp "shots-$name"
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
-            $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden
+            if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
+            else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
             if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes" }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
             $lines | ForEach-Object { Write-Host "        [$name] $_" }
@@ -2002,7 +2015,10 @@ if ($Helper) {
             $rvfuiHash = $OUR_JARS['mods\Interface\RVFUI\42\media\java\client\RVFUI.jar']
             $rvfui = @($am | Where-Object { $_.id -eq 'RVFUI' })
             Check ($rvfui.Count -eq 1 -and $rvfui[0].jar_hash -eq $rvfuiHash -and $rvfui[0].decision -eq $true -and @($rvfui[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF UI''s map part approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 11) "the second run added nothing twice ($($am.Count) approvals, 11 expected)"
+            $radialHash = $OUR_JARS['mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar']
+            $radial = @($am | Where-Object { $_.id -eq 'RVFRadial' })
+            Check ($radial.Count -eq 1 -and $radial[0].jar_hash -eq $radialHash -and $radial[0].decision -eq $true -and @($radial[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Radial''s typing part approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 12) "the second run added nothing twice ($($am.Count) approvals, 12 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2085,19 +2101,19 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 8 of its 10 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 8 of the 10'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 9 of its 11 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 9 of the 11'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
             Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
             Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 10 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 10 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 11 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 11 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
             Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*') 'a vehicle texture size the player lowered in the game stays as they set it'
             Put-File $answerFile 'yes'
 
@@ -2732,6 +2748,8 @@ if ($HostDesk) {
         Remove-Item -LiteralPath $hdDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
+
+if ($ExeParts -or $ExeStart) { . (Join-Path $PSScriptRoot 'check-exe.ps1') }
 
 if ($fail) { Write-Host "$fail check(s) failed." -ForegroundColor Red; exit 1 }
 Write-Host 'All checks passed.' -ForegroundColor Green

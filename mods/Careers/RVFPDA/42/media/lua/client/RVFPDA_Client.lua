@@ -7,8 +7,8 @@ R.Client = C
 
 local function now() return getTimestampMs() / 1000 end
 
-function C.Text(key, fallback)
-    local s = getText('UI_RVFPDA_' .. key)
+function C.Text(key, fallback, ...)
+    local s = getText('UI_RVFPDA_' .. key, ...)
     if s == 'UI_RVFPDA_' .. key then return fallback end
     return s
 end

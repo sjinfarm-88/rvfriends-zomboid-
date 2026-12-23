@@ -31,6 +31,8 @@ local READ_MS = 250
 local NOTE_COUNT = 3
 local NOTE_RANGE = 600
 local LETTERS = { [0] = "N", [45] = "NE", [90] = "E", [135] = "SE", [180] = "S", [225] = "SW", [270] = "W", [315] = "NW" }
+local CARD_MOD = "ProjectRPGExpanded"
+local CARD_GAP = 6
 local DARK = { r = 0.04, g = 0.04, b = 0.04 }
 
 Strip.WHEN = { { "always", "Always" }, { "route", "Only while a route is on" } }
@@ -139,12 +141,34 @@ function Strip.turnBack(ui, cx, cy, size, c)
     Draw.line(ui, cx - half, cy + size * 0.3, cx - half + size * 0.18, cy + size * 0.08, w, c, 1)
 end
 
+function Strip.pdaCard()
+    local mods = getActivatedMods()
+    if not mods or not mods:contains(CARD_MOD) then return nil end
+    local hud = require "PRPGE_PlayerCard"
+    local card = type(hud) == "table" and hud.card or nil
+    return card and card:getIsVisible() and card or nil
+end
+
+function Strip.handheldCard()
+    local card = RVFHandheld and RVFHandheld.Card and RVFHandheld.Card.shown
+    return card and card:getIsVisible() and card or nil
+end
+
+function Strip.widthBeside(card, x, y, full, height)
+    if not card then return full end
+    local left, top = card:getX(), card:getY()
+    if top >= y + height or top + card:getHeight() <= y then return full end
+    if left <= x + full / 2 + CARD_GAP or left >= x + full then return full end
+    return left - CARD_GAP - x
+end
+
 local Panel = ISUIElement:derive("RVFUIStrip")
 Strip.Panel = Panel
 
 function Panel:new(pn)
     local o = ISUIElement.new(self, 0, 0, 400, 40)
     o.pn = pn
+    o.full = o.width
     o.marks = {}
     o.nextRead = 0
     o.fontH = Theme.fontHeight()
@@ -158,12 +182,16 @@ end
 function Panel:place()
     local core = getCore()
     local band, marks, card = self:sizes()
-    self:setWidth(math.max(sz(MIN_W), math.min(sz(MAX_W), math.floor(core:getScreenWidth() * WIDTH_SHARE))))
+    self.full = math.max(sz(MIN_W), math.min(sz(MAX_W), math.floor(core:getScreenWidth() * WIDTH_SHARE)))
+    self:setWidth(self.full)
     self:setHeight(band + marks + (self.line1 and card or 0))
     local s = Strip.settings
     local x = s.x >= 0 and s.x or math.floor((core:getScreenWidth() - self.width) / 2)
     local y = s.y >= 0 and s.y or sz(10)
     x, y = Float.clampToScreen(self, x, y)
+    local besideTheirs = Strip.widthBeside(UI.guard("strip beside the PDA card", Strip.pdaCard), x, y, self.full, self.height)
+    local besideOurs = Strip.widthBeside(UI.guard("strip beside our PDA's card", Strip.handheldCard), x, y, self.full, self.height)
+    self:setWidth(math.min(besideTheirs, besideOurs))
     self:setX(x)
     self:setY(y)
 end
@@ -216,8 +244,8 @@ function Panel:prerender()
 end
 
 function Panel:drawTicks(heading, band)
-    for _, tick in ipairs(Strip.ticks(heading, self.width)) do
-        if tick.text then
+    for _, tick in ipairs(Strip.ticks(heading, self.full)) do
+        if tick.text and tick.x < self.width then
             local north = tick.bearing == 0
             local main = UI.floorMod(tick.bearing, 90) == 0
             local tw = Theme.textWidth(tick.text, self.rvfFont)
@@ -225,18 +253,19 @@ function Panel:drawTicks(heading, band)
                 Theme.text(self, tick.text, tick.x - tw / 2, sz(3), north and C.warn or (main and C.text or C.dim))
             end
             self:drawRect(tick.x - 1, band - sz(5), 2, sz(5), 0.9, C.text.r, C.text.g, C.text.b)
-        else
+        elseif tick.x < self.width then
             self:drawRect(tick.x, band - sz(4), 1, sz(4), 0.7, C.dim.r, C.dim.g, C.dim.b)
         end
     end
-    local cx = self.width / 2
+    local cx = self.full / 2
     Draw.quad(self, cx - sz(5), 0, cx + sz(5), 0, cx, sz(6), cx, sz(6), C.accent, 1)
 end
 
 function Panel:layoutMarks(px, py, heading)
     local placed, labels = {}, {}
     local function add(mark)
-        local x, beyond, dist = Strip.place(mark, px, py, heading, self.width)
+        local x, beyond, dist = Strip.place(mark, px, py, heading, self.full)
+        if x > self.width then x, beyond = self.width, 1 end
         local p = { mark = mark, x = x, beyond = beyond }
         if mark.kind ~= "ahead" then
             local text = Notes.distanceText(dist)

@@ -13,6 +13,9 @@ local LABEL_PREFIX = "MapLabel_"
 local USUAL_SCALE = 4.5
 local TOWN_REACH = 1200
 local NEAR_LABEL = 150
+local BLOCK = 64
+local TOWN_BUILDINGS = 6
+local BUILDINGS_A_TURN = 500
 local KEEP_MS = 15000
 local KEEP_TILES = 100
 local STREET_REACH = { foot = 10, drive = 18 }
@@ -48,7 +51,7 @@ function Place.townName(key)
         text = key:sub(#LABEL_PREFIX + 1):gsub("(%l)(%u)", "%1 %2")
     end
     text = text:gsub("<[bB][rR]>", " "):lower()
-    return (text:gsub("(%a)([%w']*)", function(first, rest) return first:upper() .. rest end))
+    return (text:gsub("%a[%w']*", function(word) return word:sub(1, 1):upper() .. word:sub(2) end))
 end
 
 function Place.readTowns()
@@ -73,16 +76,42 @@ function Place.readTowns()
     return found
 end
 
-function Place.inTownZone(x, y)
-    local world = getWorld and getWorld()
-    local grid = world and world:getMetaGrid()
-    local zones = grid and grid:getZonesAt(math.floor(x), math.floor(y), 0)
-    if not zones then return false end
-    for i = 0, zones:size() - 1 do
-        local zone = zones:get(i)
-        if zone and zone:getType() == "TownZone" then return true end
+local function blockOf(x, y)
+    return math.floor(x / BLOCK), math.floor(y / BLOCK)
+end
+
+function Place.countBuildings()
+    local built = Place.built
+    if not built then
+        local world = getWorld and getWorld()
+        local grid = world and world:getMetaGrid()
+        built = { list = grid and grid:getBuildings(), at = 0, blocks = {} }
+        built.total = built.list and built.list:size() or 0
+        Place.built = built
     end
-    return false
+    if built.at >= built.total then return true end
+    local stop = math.min(built.at + BUILDINGS_A_TURN, built.total, built.list:size())
+    for i = built.at, stop - 1 do
+        local building = built.list:get(i)
+        if building and not building:isBasement() then
+            local bx, by = blockOf((building:getX() + building:getX2()) / 2, (building:getY() + building:getY2()) / 2)
+            built.blocks[bx] = built.blocks[bx] or {}
+            built.blocks[bx][by] = (built.blocks[bx][by] or 0) + 1
+        end
+    end
+    built.at = stop
+    if stop >= built.list:size() then built.at = built.total end
+    return built.at >= built.total
+end
+
+function Place.isBuiltUp(x, y)
+    local bx, by = blockOf(x, y)
+    local count = 0
+    for i = bx - 1, bx + 1 do
+        local column = Place.built.blocks[i]
+        for j = by - 1, by + 1 do count = count + (column and column[j] or 0) end
+    end
+    return count >= TOWN_BUILDINGS
 end
 
 function Place.nearestTown(x, y, inTown)
@@ -97,8 +126,12 @@ function Place.nearestTown(x, y, inTown)
 end
 
 function Place.town(x, y, now)
-    if not Place.towns then Place.towns = Place.readTowns() end
-    local town = Place.nearestTown(x, y, Place.inTownZone(x, y))
+    if not Place.towns then
+        Place.towns = Place.readTowns()
+        UI.log("town names: " .. #Place.towns .. " read from the map")
+    end
+    if not Place.countBuildings() then return nil end
+    local town = Place.nearestTown(x, y, Place.isBuiltUp(x, y))
     if town then
         Place.kept = { town = town, x = x, y = y, at = now }
         return town.name

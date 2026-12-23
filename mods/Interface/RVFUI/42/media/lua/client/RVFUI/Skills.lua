@@ -514,7 +514,9 @@ function Panel:render()
     local now = getTimestampMs()
     local x0 = math.floor(self.width * 0.32) + 10
     self:button("Trained only", x0, 0, "trained", nil, Skills.settings.trained)
-    Theme.textRight(self, "Right-click a skill to pin it or set a goal", self.width - 4, 4, C.faint)
+    local hint = "Right-click a skill to pin it or set a goal"
+    local hintW = Theme.textWidth(hint) + 16
+    Theme.hint(self, hint, self.width - hintW, 4, hintW)
     local top = self.fontH + 14
     local detailsH = self:detailsHeight()
     local listH = self.height - top - detailsH - 6
@@ -630,7 +632,7 @@ UI.registerTab({
     id = "skills",
     title = "Skills",
     order = 40,
-    icon = "media/ui/SkillPanel/SkillUnit_fill.png",
+    icon = "Item_Book",
     create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player) end,
     layout = function(panel) panel:layout() end,
     onShow = function(panel) panel:onShow() end,

@@ -3,6 +3,7 @@ local ROOT = "mods/Interface/RVFUI/42/media/lua/client/"
 
 local loaded = {}
 function require(name)
+    if name == "PRPGE_PlayerCard" then return G.pdaHud end
     if loaded[name] then return end
     loaded[name] = true
     if name:find("^RVFUI/") then dofile(ROOT .. name .. ".lua") end
@@ -799,6 +800,7 @@ G.same(G.logged("the route menu on the world map stopped until the next start af
 Draw.onWorldMap, Draw.mapMenu = realOnWorldMap, realMapMenu
 UI.stopped["the route line on the world map"], UI.stopped["the route menu on the world map"] = nil, nil
 
+function getActivatedMods() return { contains = function(_, id) return G.pdaMod == true and id == "ProjectRPGExpanded" end } end
 dofile(ROOT .. "RVFUI/Strip.lua")
 local Strip = UI.Strip
 G.same(Strip.bearing(0, -1) .. " " .. Strip.bearing(1, 0) .. " " .. Strip.bearing(0, 1) .. " " .. Strip.bearing(-1, 0), "0 90 180 270", "bearings: north is 0, east 90")
@@ -847,6 +849,38 @@ for _, m in ipairs(strip.marks) do kinds[#kinds + 1] = m.kind end
 G.same(table.concat(kinds, " "), "ahead goal pin note", "it marks the way ahead, the goal, your vehicle and the nearest notes within reach")
 strip:prerender()
 G.same(strip:getWidth() .. " " .. strip:getX() .. " " .. strip:getY(), "691 614 10", "it sits top centre, about a third of the screen wide")
+local pda = { x = 1100, y = 4, w = 330, h = 100, shown = true }
+function pda:getX() return self.x end
+function pda:getY() return self.y end
+function pda:getHeight() return self.h end
+function pda:getIsVisible() return self.shown end
+G.pdaHud = { card = pda }
+strip:prerender()
+G.same(strip:getWidth(), 691, "without the Survivor PDA mod nothing is looked for beside it")
+G.pdaMod = true
+strip:prerender()
+G.same(strip:getX() .. " " .. strip:getWidth() .. " " .. strip.full, "614 480 691", "with its card over the right end, the strip stops beside the card and keeps its centre")
+G.same(strip:gear().cx < 480, true, "so its gear can be reached")
+player.yaw = -math.pi / 4
+local byKind = {}
+for _, p in ipairs(strip:layoutMarks(0, 100, 0)) do byKind[p.mark.kind] = p end
+G.same(byKind.note.x .. " " .. byKind.note.beyond, "480 1", "a marker that lies behind the card is pinned to the end you can see")
+player.yaw = 0
+pda.x = 700
+strip:prerender()
+G.same(strip:getWidth(), 691, "a card over the middle is left alone")
+pda.x, pda.y = 1100, 700
+strip:prerender()
+G.same(strip:getWidth(), 691, "and so is one lower on the screen")
+pda.y, pda.shown = 4, false
+strip:prerender()
+G.same(strip:getWidth(), 691, "or a hidden one")
+G.pdaMod = false
+RVFHandheld = { Card = { shown = { getX = function() return 1200 end, getY = function() return 4 end, getHeight = function() return 90 end, getIsVisible = function() return true end } } }
+strip:prerender()
+G.same(strip:getWidth(), 580, "our own PDA's card gets the same room")
+RVFHandheld = nil
+strip:prerender()
 G.quads, G.drawn = {}, ""
 strip:render()
 G.same(G.drawn:find("|E", 1, true) ~= nil and G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|S", 1, true) ~= nil, true, "facing east it shows N, E and S")
@@ -896,6 +930,8 @@ UI.options.hudStrip = false
 Strip.ensure()
 G.same(Strip.panel, nil, "switching the strip off removes it")
 
-G.same(next(UI.stopped), nil, "and nothing behind a guard threw an error along the way")
+local stoppedPieces = 0
+for _ in pairs(UI.stopped) do stoppedPieces = stoppedPieces + 1 end
+G.same(stoppedPieces, 0, "and nothing behind a guard threw an error along the way")
 
 G.finish()

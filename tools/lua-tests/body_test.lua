@@ -1,9 +1,14 @@
 local ROOT = "mods/Body/RVFBody/42"
+next = nil
+if not table.isempty then
+    function table.isempty(t) for _ in pairs(t) do return false end return true end
+end
 local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
+        ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
         ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua" }
     if not map[name] then error("no module " .. name) end
@@ -163,7 +168,7 @@ for _, t in ipairs({ "RVFBody.SyntheticHeart", "RVFBody.ElvenEarGraft", "RVFBody
 end
 table.insert(P.inv, item("Base.Scalpel")); table.insert(P.inv, item("Base.SutureNeedle"))
 local elfHeart = item("RVFBody.SyntheticHeart"); table.insert(P.inv, elfHeart)
-check(B.Server.operate(P, P, elfHeart, nil, "install") == false and next(ModData.get("RVFBody_trevor").slots) == nil, "server refuses an implant for an elf")
+check(B.Server.operate(P, P, elfHeart, nil, "install") == false and table.isempty(ModData.get("RVFBody_trevor").slots), "server refuses an implant for an elf")
 
 P.stats.HUNGER = 0.2; P.stats.PANIC = 0
 fire("EveryOneMinute")
@@ -578,14 +583,44 @@ fire("EveryOneMinute")
 gr.concussion = nil
 rolls = { 0 }
 fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
-check(gr.concussion == 104, "a car crash concusses")
+check(gr.concussion == 104, "being run down at 45 mph concusses")
+gr.concussion = nil
+SandboxVars.DamageToPlayerFromHitByACar = 1
+fire("OnPlayerGetDamage", G, "CARHITDAMAGE", 12)
+check(gr.concussion == nil, "no concussion from a car when the sandbox says cars don't hurt players")
+SandboxVars.DamageToPlayerFromHitByACar = nil
+
+local chance = B.Server.concussionChance
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 24)
+check(gr.concussion == nil and chance("CARCRASHDAMAGE", 24) == 0, "a crash that takes off 18 mph never concusses")
+check(chance("CARCRASHDAMAGE", 33.5) == 12.75 and chance("CARCRASHDAMAGE", 45) == 30 and chance("CARCRASHDAMAGE", 200) == 90,
+    "crash chances: 13% at 25 mph lost, 30% at 34, never above 90%")
+check(chance("FALLDOWN", 14) == 0 and chance("FALLDOWN", 21) == 9 and chance("BLEEDING", 50) == 0, "falls: a hop never, one floor 9%, bleeding never")
+rolls = { 30 }
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
+check(gr.concussion == nil, "a crash at 30%: a roll of 30 gets away with it")
+rolls = { 29, 0 }
+fire("OnPlayerGetDamage", G, "CARCRASHDAMAGE", 45)
+check(gr.concussion == 104, "a crash at 30%: a roll of 29 concusses")
 gr.concussion = nil
 
 gr.blackoutAt = nil
-check(B.Server.blackout(G, gr) and not B.Server.blackout(G, gr), "blackout, then not again within half an hour")
+local say, logged = print, {}
+print = function(line) table.insert(logged, line) end
+local first, second = B.Server.blackout(G, gr, "a test"), B.Server.blackout(G, gr, "a test")
+B.Server.concuss(G, gr, "a test")
+SandboxVars.RVFBody.PowerDrain, SandboxVars.RVFBody.Blackouts = 2, true
+fire("OnGameStart")
+print = say
+SandboxVars.RVFBody.PowerDrain, SandboxVars.RVFBody.Blackouts = 1, nil
+check(first and not second, "blackout, then not again within half an hour")
+check(logged[1]:find("blackout of 60 s from a test, blood at 100%", 1, true) and logged[2]:find("concussion of 4 h from a test", 1, true) and #logged == 3,
+    "a blackout and a concussion each log one line with the cause: " .. logged[1])
+check(logged[3]:find("^%[RVFBody%] settings: Blackouts=true .*PowerDrain=2"), "the start logs the sandbox settings: " .. logged[3])
+gr.concussion = nil
 gr.blackoutAt = nil
 SandboxVars.RVFBody.Blackouts = false
-check(not B.Server.blackout(G, gr), "sandbox switch turns blackouts off")
+check(not B.Server.blackout(G, gr, "a test"), "sandbox switch turns blackouts off")
 SandboxVars.RVFBody.Blackouts = nil
 
 check(B.canGiveBlood("O-", "AB+") and B.canGiveBlood("B+", "AB+") and B.canGiveBlood("A-", "A+"), "blood types: O- to anyone, B+ to AB+, A- to A+")
@@ -639,7 +674,7 @@ check(E2.recipes.RVF_SewElvenCloak and not E2.recipes.RVF_ForgeElvenMail, "a lev
 check(not E2.recipes.RVF_SewElvenRobe, "a half-elf sews no battle robe before level 4")
 local E3, e3 = elf("hum", "human", 10)
 B.Server.grantLore(E3, e3)
-check(next(E3.recipes) == nil, "humans learn no elven lore")
+check(table.isempty(E3.recipes), "humans learn no elven lore")
 local W, w = elf("wyn", "woodelf", 4)
 local stave = item("Fletcher.LongbowStave"); stave.id = 7; table.insert(W.inv, stave)
 local stick = item("Base.LongStick"); stick.id = 8; table.insert(W.inv, stick)
@@ -883,8 +918,10 @@ check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
 check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
     "the raised hood hides hats, helmets and shoulder plates under it without taking them off")
-check(altModel["CUIRASS>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
-    "over plate both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
+check(altModel["SHOULDERPAD_LEFT>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
+    "over shoulder plates both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
+check(altModel["CUIRASS>rvfbody:cloakhood"] and not altModel["CUIRASS>rvfbody:cloak"],
+    "a breastplate alone keeps the cloak that lies on the shoulders")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
@@ -991,7 +1028,8 @@ local function zombie(outfit)
     return z
 end
 local function corpseOf(z, x)
-    local c = { x = x or 11.5, y = 10.5, sent = 0 }
+    local c = { x = x or 11.5, y = 10.5, sent = 0, outfit = z.outfit }
+    function c:getOutfitName() return self.outfit end
     if z.md then c.md = {}; for k, v in pairs(z.md) do c.md[k] = v end end
     function c:hasModData() return self.md ~= nil end
     function c:getModData() self.md = self.md or {}; return self.md end
@@ -1015,7 +1053,12 @@ check(found and found.item == "RVFBody.SyntheticHeart" and found.tier == "medica
 local missZ = zombie("HospitalPatient")
 rolls = { 40 }
 fire("OnZombieDead", missZ)
-check(missZ.md == nil, "a patient zombie that rolls no implant gets no data on its body")
+check(missZ.md[B.CORPSE_IMPLANT_KEY] == nil and missZ.md[B.CORPSE_ROLLED_KEY], "a patient zombie that rolls no implant is marked as rolled")
+rolls = { 0, 0, 50, 40, 99 }
+check(not B.Server.searchCorpse(ZD, corpseOf(missZ)) and #rolls == 5, "searching its body gives no second chance")
+local placed = corpseOf(zombie("HospitalPatient"))
+check(B.Server.searchCorpse(ZD, placed) and placed.md[B.CORPSE_IMPLANT_KEY].item == "RVFBody.SyntheticHeart",
+    "a body the game placed itself, with no death to roll at, rolls when it is searched")
 local officeZ = zombie("OfficeWorker")
 rolls = { 0 }
 fire("OnZombieDead", officeZ)
@@ -1030,7 +1073,7 @@ SandboxVars.RVFBody.ZombieImplants = 0
 local offZ = zombie("Agent")
 rolls = { 0 }
 fire("OnZombieDead", offZ)
-check(offZ.md == nil, "sandbox 0 turns implants in zombies off")
+check(offZ.md[B.CORPSE_IMPLANT_KEY] == nil, "sandbox 0 turns implants in zombies off")
 SandboxVars.RVFBody.ZombieImplants = nil
 local risen = zombie("Agent")
 risen.md = { [B.CORPSE_IMPLANT_KEY] = found }
@@ -1108,6 +1151,18 @@ loaded["TimedActions/ISBaseTimedAction"] = true
 ISBaseTimedAction = { derive = function(self, name) return setmetatable({ Type = name }, { __index = self }) end,
     new = function(cls, character) return setmetatable({ character = character }, { __index = cls }) end }
 require "TimedActions/RVFBodySurgery"
+require "TimedActions/RVFBodyDissect"
+do
+    local cutter = { character = SV, corpse = corpseOf(zombie("Agent")), mode = "cut" }
+    local isValid = RVFBodyDissect.isValid
+    table.insert(SV.inv, item("Base.Scalpel"))
+    check(not isValid(cutter), "cutting a body with no implant in it can't start")
+    cutter.corpse:getModData()[B.CORPSE_IMPLANT_KEY] = { item = "RVFBody.ThreatLens" }
+    check(isValid(cutter), "cutting runs while the implant is there")
+    cutter.corpse:getModData()[B.CORPSE_IMPLANT_KEY] = nil
+    check(not isValid(cutter), "and stops when another player has taken it")
+    table.remove(SV.inv)
+end
 local now, online, toClient = 0, {}, {}
 function getTimestampMs() return now end
 function getPlayerByOnlineID(id) return online[id] end

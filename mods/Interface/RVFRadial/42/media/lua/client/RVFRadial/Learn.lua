@@ -1,4 +1,5 @@
 require "RVFRadial/Core"
+require "RVFRadial/Topics"
 
 local R = RVFRadial
 local Learn = { counts = {}, marks = {}, loaded = false }
@@ -86,66 +87,66 @@ function Learn.toggle(kind, name, mark)
     return Learn.marks[k]
 end
 
-function Learn.flatten(entries, path, out, seen)
-    out, seen = out or {}, seen or {}
-    for _, e in ipairs(entries or {}) do
+function Learn.nameOf(entry)
+    return tostring(entry.label or entry.name)
+end
+
+local function flatten(entries, path, category, out)
+    for _, e in ipairs(entries) do
         if e.children then
-            Learn.flatten(e.children, path and (path .. " > " .. e.name) or e.name, out, seen)
-        elseif not e.more and not e.listing and not seen[e] then
-            local id = (path or "") .. "\0" .. tostring(e.name)
-            if not seen[id] then
-                seen[id] = true
-                out[#out + 1] = path and setmetatable({ path = path }, { __index = e }) or e
-            end
+            if not e.listing then flatten(e.children, path .. " > " .. Learn.nameOf(e), category, out) end
+        else
+            out[#out + 1] = setmetatable({ path = path, category = category }, { __index = e })
         end
     end
     return out
 end
 
-local function capacity(count)
-    return count < 8 and 8 - count or 0
+local function append(list, more)
+    for _, e in ipairs(more) do list[#list + 1] = e end
+    return list
+end
+
+-- Pinned actions lead their category. Ones picked often come out of their folder. Hidden ones wait in a folder under More.
+local function arrangeCategory(page, category, hidden)
+    local pinned, shown, often, direct = {}, {}, {}, {}
+    for _, e in ipairs(page.sorted[category]) do
+        local mark = not e.children and Learn.mark(page.kind, e.name)
+        if mark == "hide" then
+            hidden[#hidden + 1] = e
+        else
+            local list = mark == "pin" and pinned or shown
+            list[#list + 1] = e
+        end
+        if not e.children then direct[tostring(e.name)] = true end
+    end
+    for _, e in ipairs(page.flat) do
+        if e.category == category and not direct[tostring(e.name)] then
+            if Learn.mark(page.kind, e.name) == "pin" then
+                pinned[#pinned + 1] = e
+            elseif Learn.count(page.kind, e.name) >= PROMOTE_AT then
+                often[#often + 1] = e
+            end
+        end
+    end
+    return append(append(pinned, often), shown)
 end
 
 function Learn.arrange(page)
-    local kind = page.kind
-    local pinned, rest, listings, hidden, names = {}, {}, {}, {}, {}
-    for _, e in ipairs(page.own or {}) do
-        local mark = not e.listing and Learn.mark(kind, e.name)
-        if mark == "hide" then
-            hidden[#hidden + 1] = e
-        elseif e.listing then
-            listings[#listings + 1] = e
-        else
-            if mark == "pin" then pinned[#pinned + 1] = e else rest[#rest + 1] = e end
-        end
-        names[e.name] = true
+    page.flat = {}
+    for _, category in ipairs(R.Topics.categories) do
+        flatten(page.sorted[category.id], getText("IGUI_RVFRadial_Category_" .. category.id), category.id, page.flat)
     end
-    local often = {}
-    for _, e in ipairs(page.flat or {}) do
-        if not names[e.name] then
-            local mark = Learn.mark(kind, e.name)
-            if mark == "hide" then
-                hidden[#hidden + 1] = e
-            elseif mark == "pin" then
-                pinned[#pinned + 1] = e
-            elseif Learn.count(kind, e.name) >= PROMOTE_AT then
-                often[#often + 1] = e
-            end
-            names[e.name] = true
-        end
+    page.shown = {}
+    local hidden = {}
+    for _, category in ipairs(R.Topics.categories) do page.shown[category.id] = arrangeCategory(page, category.id, hidden) end
+    local more = page.shown.more
+    if page.whole and #page.whole > 0 then
+        more[#more + 1] = { name = getText("IGUI_RVFRadial_Everything"), children = page.whole, enabled = true, listing = true, picture = "list" }
     end
-    table.sort(often, function(a, b) return tostring(a.name) < tostring(b.name) end)
-    local shown = {}
-    for _, e in ipairs(pinned) do shown[#shown + 1] = e end
-    for _, e in ipairs(rest) do shown[#shown + 1] = e end
-    local room = capacity(#shown + #listings + (#hidden > 0 and 1 or 0))
-    for i = 1, math.min(room, #often) do shown[#shown + 1] = often[i] end
-    page.suggest = often[room + 1]
-    for _, e in ipairs(listings) do shown[#shown + 1] = e end
     if #hidden > 0 then
-        shown[#shown + 1] = { name = getText("IGUI_RVFRadial_Hidden", #hidden), children = hidden, enabled = true, listing = true }
+        more[#more + 1] = { name = getText("IGUI_RVFRadial_Hidden", #hidden), children = hidden, enabled = true, listing = true, picture = "searchoff" }
     end
-    page.items = shown
     return page
 end
 
@@ -154,13 +155,12 @@ function Learn.search(page, text)
     if want == "" then return nil end
     local starts, inside = {}, {}
     for _, e in ipairs(page.flat or {}) do
-        local name = tostring(e.name):lower()
+        local name = Learn.nameOf(e):lower()
         if name:find(want, 1, true) == 1 then
             starts[#starts + 1] = e
-        elseif name:find(want, 1, true) or tostring(e.path or ""):lower():find(want, 1, true) then
+        elseif name:find(want, 1, true) or e.path:lower():find(want, 1, true) then
             inside[#inside + 1] = e
         end
     end
-    for _, e in ipairs(inside) do starts[#starts + 1] = e end
-    return starts
+    return append(starts, inside)
 end
