@@ -12,6 +12,7 @@ final class Carry {
 
     void advance(double seconds, boolean raise, double raiseSeconds, boolean moving, Handling handling,
             double turnedAcross, double turnedUp, double rawRight, double rawUp) {
+        boolean fromHip = raised == 0;
         double step = seconds / Math.max(0.05, raiseSeconds);
         raised = Math.max(0, Math.min(1, raised + (raise ? step : -step)));
         double part = seconds / handling.trailSeconds;
@@ -22,7 +23,7 @@ final class Carry {
         walking += ((moving ? 1 : 0) - walking) * -Math.expm1(-seconds / STEPS_SETTLE_IN);
         if (walking < 1e-4) walking = 0;
         stride = (stride + seconds * STEPS_PER_SECOND / 2) % 1;
-        double follow = -Math.expm1(-seconds / WANDER_FOLLOWS_IN);
+        double follow = fromHip ? 1 : -Math.expm1(-seconds / WANDER_FOLLOWS_IN);
         wanderRight += (rawRight - wanderRight) * follow;
         wanderUp += (rawUp - wanderUp) * follow;
         if (!Double.isFinite(trailAcross + trailUp + walking + wanderRight + wanderUp + raised + stride)) rest();

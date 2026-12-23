@@ -158,7 +158,7 @@ public final class Aim {
     private static final Carry carry = new Carry();
     private static long frameNanos;
     private static float lastYaw, lastPitch, givenYaw, givenPitch;
-    private static boolean idle = true, gunReady;
+    private static boolean idle = true, gunReady, raising;
     private static long gunSeenNanos;
 
     public static void beforeFrame() {
@@ -190,6 +190,8 @@ public final class Aim {
 
         boolean gunplay = now - wanderNanos < WANDER_KEPT_NANOS;
         boolean raise = Trigger.raise && gunReady && gunplay;
+        if (raising && !raise && Trigger.raise && Settings.LOG.get()) say("lowering: gun drawn " + gunReady + ", Viewpoint aiming " + gunplay);
+        raising = raise;
         carry.advance(seconds, raise, Trigger.raiseSeconds, Trigger.moving, Settings.handling(), across, up, wanderRight, wanderUp);
         raised = carry.raised();
         Trace.frame(seconds, raised, recoil);
@@ -220,6 +222,7 @@ public final class Aim {
             drawnLine = drawnUpToEye && Settings.LOG.get()
                 ? new DrawnLine(HeldGun.overFront, HeldGun.barrel(), carry.raised(), began) : null;
             if (!gunReady && carry.raised() > 0) {
+                if (Settings.LOG.get()) say("sights dropped: gun drawn " + held + ", own eyes " + ownEyes + ", gun refused " + GunModel.refused());
                 carry.rest();
                 raised = 0;
             }

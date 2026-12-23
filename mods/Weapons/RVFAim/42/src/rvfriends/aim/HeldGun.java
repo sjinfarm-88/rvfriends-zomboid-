@@ -19,15 +19,15 @@ final class HeldGun {
     private static final Vector3f right = new Vector3f(), up = new Vector3f(), ahead = new Vector3f(), eye = new Vector3f();
     private static final Vector3f aim = new Vector3f(), aimUp = new Vector3f(), aimRight = new Vector3f();
     private static final Vector3f rear = new Vector3f(), way = new Vector3f(), top = new Vector3f(), side = new Vector3f();
-    private static final Vector3f place = new Vector3f(), flippedUp = new Vector3f();
+    private static final Vector3f place = new Vector3f(), flippedUp = new Vector3f(), astray = new Vector3f();
     private static final Matrix3f held = new Matrix3f(), wanted = new Matrix3f();
     private static final Quaternionf turn = new Quaternionf(), unturned = new Quaternionf();
     private static final Matrix4f model = new Matrix4f(), move = new Matrix4f(), local = new Matrix4f();
     private static final int[] moved = new int[64];
     private static int movedCount;
 
-    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight once the gun is up. Before, it leans
-     *  toward the barrel, by little: a gun carried low points at the ground when the raise begins. */
+    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight once the gun is up. Before, it goes
+     *  where a shot from the hip would and leans a little toward the barrel, which points at the ground when the raise begins. */
     static double pointsRight, pointsUp;
     static final Vector3f overFront = new Vector3f();
 
@@ -81,9 +81,12 @@ final class HeldGun {
         turn.transform(way);
         double atEye = Carry.eased(Math.max(0, (carry.raised() - FRONT_SEEN_FROM) / (1 - FRONT_SEEN_FROM)));
         move.transformPosition(overFront).sub(eye).normalize();
-        double lean = lean(way);
-        pointsRight = mix(carry.wanderRight(), mix(way.dot(right) * lean, tangent(overFront, right), atEye), share);
-        pointsUp = mix(carry.wanderUp(), mix(way.dot(up) * lean, tangent(overFront, up), atEye), share);
+        double wanderRight = carry.wanderRight(), wanderUp = carry.wanderUp();
+        float depth = way.dot(ahead);
+        astray.set(way).fma((float) -wanderRight * depth, right).fma((float) -wanderUp * depth, up);
+        double lean = lean(astray) * share;
+        pointsRight = mix(wanderRight + astray.dot(right) * lean, tangent(overFront, right), atEye);
+        pointsUp = mix(wanderUp + astray.dot(up) * lean, tangent(overFront, up), atEye);
         apply(source, drawn, values);
         return true;
     }
@@ -93,7 +96,7 @@ final class HeldGun {
         return depth > 0.2f ? direction.dot(along) / depth : 0;
     }
 
-    /** What turns the barrel's part across the look into a tangent of at most a few degrees. */
+    /** What turns how far the barrel points past the hip's line into a tangent of at most a few degrees. */
     private static double lean(Vector3f barrel) {
         double across = Math.hypot(barrel.dot(right), barrel.dot(up));
         return across < 1e-6 ? 1 : Math.tan(Math.min(BARREL_LEADS_ASTRAY, Math.atan2(across, barrel.dot(ahead)))) / across;
