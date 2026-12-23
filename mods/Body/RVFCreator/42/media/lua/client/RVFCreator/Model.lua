@@ -1,4 +1,5 @@
 require "RVFCreator/Core"
+require "RVFCreator/Hair"
 
 local C = RVFCreator
 local M = {}
@@ -312,16 +313,9 @@ local function styleLabel(id, prefix, none)
 end
 
 function M.hairStyles()
-    local _, _, desc = screens()
-    local female = desc:isFemale()
     local out = {}
-    local styles = getAllHairStyles(female)
-    for i = 0, styles:size() - 1 do
-        local id = styles:get(i)
-        local style = female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id)
-        if not (style and style:isNoChoose()) then
-            table.insert(out, { id = id, label = styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald") })
-        end
+    for _, id in ipairs(C.Hair.list(M.isFemale(), C.Body and C.Body.id())) do
+        table.insert(out, { id = id, label = styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald") })
     end
     return out
 end

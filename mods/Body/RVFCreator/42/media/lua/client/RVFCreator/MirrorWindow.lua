@@ -5,6 +5,7 @@ require "RVFCreator/Draw"
 require "RVFCreator/Widgets"
 require "RVFCreator/Looks"
 require "RVFCreator/Mirror"
+require "RVFCreator/Hair"
 require "RVFCreator/Face"
 require "RVFCreator/FaceKit"
 require "RVFCreator/Sections"
@@ -292,18 +293,23 @@ function MirrorWindow:pick(field, value)
     self:rebuild()
 end
 
-function MirrorWindow:styleRows(female, beard)
-    local list = beard and getAllBeardStyles() or getAllHairStyles(female)
-    local current = beard and self.look.beard or self.look.hair
+function MirrorWindow:styles(beard)
+    if not beard then
+        local model = RVFBodyModel
+        return C.Hair.list(self.player:isFemale(), model and model.bodyFor and model.bodyFor(self.player))
+    end
+    local out, list = {}, getAllBeardStyles()
+    for i = 0, list:size() - 1 do table.insert(out, list:get(i)) end
+    return out
+end
+
+function MirrorWindow:styleRows(beard)
+    local kind = beard and "beard" or "hair"
     local tiles = {}
-    for i = 0, list:size() - 1 do
-        local id = list:get(i)
-        local style = not beard and (female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id))
-        if beard or not (style and style:isNoChoose()) then
-            local label = beard and styleLabel(id, "IGUI_Beard_", "IGUI_Beard_None") or styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald")
-            table.insert(tiles, { key = (beard and "beard:" or "hair:") .. id, label = label, oneLine = true, live = { kind = beard and "beard" or "hair", id = id },
-                picked = id == current, click = function() self:pick(beard and "beard" or "hair", id) end })
-        end
+    for _, id in ipairs(self:styles(beard)) do
+        local label = beard and styleLabel(id, "IGUI_Beard_", "IGUI_Beard_None") or styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald")
+        table.insert(tiles, { key = kind .. ":" .. id, label = label, oneLine = true, live = { kind = kind, id = id },
+            picked = id == self.look[kind], click = function() self:pick(kind, id) end })
     end
     return { W.grid(tiles, 104, 126) }
 end
@@ -447,8 +453,8 @@ function MirrorWindow:rebuild()
     if not still then self.tab = self.tabs[1] and self.tabs[1].id or "hair" end
     local female = self.player:isFemale()
     local build = {
-        hair = function() return self:styleRows(female, false) end,
-        beard = function() return self:styleRows(female, true) end,
+        hair = function() return self:styleRows(false) end,
+        beard = function() return self:styleRows(true) end,
         colour = function() return self:colourRows() end,
         kit = function() return self:kitRows() end,
         face = function() return self:faceRows() end,
