@@ -1,0 +1,91 @@
+name: Check the exe
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app.yml']
+  pull_request:
+    paths: ['app/**', 'gui/rvfriends.ico', 'installer/**', 'mods/mods.json', 'tools/check.ps1', 'tools/check-exe.ps1', '.github/workflows/app.yml']
+permissions:
+  contents: read
+concurrency:
+  group: exe-${{ github.event_name == 'pull_request' && github.event.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Changes to a released app raise its version
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' app/RVFriends.csproj)
+          if git rev-parse -q --verify "refs/tags/app-v$version" && ! git diff --quiet "app-v$version" HEAD -- app gui/rvfriends.ico; then
+            echo "app/ changed since version $version went out: raise <Version> in app/RVFriends.csproj"; exit 1
+          fi
+      - name: Build it, and once more as version 99 for the self-update test
+        shell: bash
+        run: |
+          dotnet build app -c Release -o out
+          cp out/RVFriends.exe app.exe
+          dotnet build app -c Release -o out99 -p:Version=99.0.0 --no-incremental
+          mkdir -p built/newer && mv app.exe built/RVFriends.exe && cp out99/RVFriends.exe built/newer/
+          ls -l built built/newer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RVFriends
+          path: built
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Every screen, and the parts underneath
+            run: -Screens "$env:RUNNER_TEMP\screens" -ExeParts
+          - name: The window, the keyboard and a screen reader on every screen
+            run: -Starts -Access
+          - name: Download, whole setup (twice) and undo against a pretend Steam library
+            run: -Helper -HelperShots "$env:RUNNER_TEMP\screens"
+          - name: First start from a download, closing during the setup, the app updating itself
+            run: -ExeStart -StartShots "$env:RUNNER_TEMP\screens"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RVFriends
+          path: built
+      - shell: powershell
+        run: ./tools/check.ps1 -Exe built\RVFriends.exe -EchoScreens:("$env:GITHUB_HEAD_REF" -like 'claude/*') ${{ matrix.run }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exe-screens-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RVFriends
+          path: built
+      - name: Put a new version out as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' app/RVFriends.csproj)
+          if gh release view "app-v$version" >/dev/null 2>&1; then echo "app-v$version is out already"; exit 0; fi
+          sha256=$(sha256sum built/RVFriends.exe | cut -d' ' -f1)
+          printf '{"version":"%s","sha256":"%s"}\n' "$version" "$sha256" > built/app.json
+          gh release create "app-v$version" built/RVFriends.exe built/app.json --target "$GITHUB_SHA" --title "RV Friends app $version" --notes "SHA-256 of RVFriends.exe: $sha256"
