@@ -54,7 +54,6 @@ function Engine.drive(state, miles, now)
         + Engine.waterPasses(state) / point.waterInFuel)
 end
 
--- A full separator lets water through to the pump and injectors
 function Engine.waterPasses(state)
     return clamp((state.fuelWater or 0) - 1, 0, 1)
 end
@@ -80,7 +79,6 @@ function Engine.step(state, running, minutes, outside, now)
     end
 end
 
--- Condition points the engine has lost since the last call
 function Engine.wear(state)
     local points = math.floor(state.engineWear or 0)
     state.engineWear = (state.engineWear or 0) - points
@@ -92,13 +90,11 @@ function Engine.boost(state, now)
     return (1 - 0.6 * turbo) * (1 - 0.3 * late(state, "engineAir", now))
 end
 
--- The share of its power the engine still makes
 function Engine.power(state, now)
     local fuel = (1 - 0.4 * late(state, "fuelFilter", now)) * (1 - 0.5 * Engine.waterPasses(state))
     return clamp(fuel * (0.4 + 0.6 * Engine.boost(state, now)), 0.2, 1)
 end
 
--- Chance that a starved engine dies in so many minutes
 function Engine.stalls(state, minutes, now)
     if state.airInFuel then return true end
     local starved = math.max(late(state, "fuelFilter", now) - 0.5, Engine.waterPasses(state) - 0.3, 0)

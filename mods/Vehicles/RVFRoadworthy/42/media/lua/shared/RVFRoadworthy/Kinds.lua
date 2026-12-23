@@ -5,8 +5,7 @@ R.VERSION = "0.1.0"
 R.MODULE = "RVFRoadworthy"
 
 -- brakes: "spring" = air brakes with spring parking brakes, "assisted" = hydraulic brakes with an air booster,
--- "electric" = small trailer brakes worked by the tow vehicle. Anything else brakes as the game has it.
--- computer = the engine stores fault codes
+-- "electric" = worked by the tow vehicle. computer = the engine stores fault codes
 R.KINDS = {
     coach = { brakes = "spring", engine = true, diesel = true, computer = true, house = true },
     semi = { brakes = "spring", engine = true, diesel = true, computer = true },
