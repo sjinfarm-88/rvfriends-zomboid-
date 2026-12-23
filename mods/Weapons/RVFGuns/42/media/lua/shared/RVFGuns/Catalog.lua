@@ -52,6 +52,7 @@ Catalog.guns = {
     ["RVFGuns.M1CARB"] = { name = "M1 Carbine", kind = "rifle", holdsOpen = false },
     ["RVFGuns.PUMP20"] = { name = "Remington 870 Youth", kind = "shotgun", action = "pump" },
     ["RVFGuns.M16A1"] = { name = "M16A1", kind = "rifle", jamBase = 1 / 1000 },
+    ["RVFGuns.W1873"] = { name = "Uberti 1873", kind = "manualrifle", action = "lever" },
 }
 
 local function withKindDefaults(gun)

@@ -42,6 +42,7 @@ LootTables.guns = {
     M1CARB = { item = "RVFGuns.M1CARB", kind = "rifle", calibre = "30C", magazine = "RVFGuns.Mag_M1CARB_15" },
     PUMP20 = { item = "RVFGuns.PUMP20", kind = "shotgun", calibre = "20ga" },
     M16A1 = { item = "RVFGuns.M16A1", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_STANAG_20" },
+    W1873 = { item = "RVFGuns.W1873", kind = "rifle", ammo = "Base.Bullets357" },
 }
 
 LootTables.shares = {
