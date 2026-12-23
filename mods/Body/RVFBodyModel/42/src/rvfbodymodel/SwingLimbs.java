@@ -7,7 +7,7 @@ import java.util.List;
 /** What swinging cloth may not pass through: rounded cones measured on the skin of one of our bodies. All our bodies share the game's joints. */
 final class SwingLimbs {
     private static final float MM = 1 / 1840f;
-    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 150 * MM, OVER_A_SLEEVE = 52 * MM;
+    private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 150 * MM, OVER_A_SLEEVE = 52 * MM, SHALLOW_FOLD = 30 * MM, DEEPEST_FOLD = 65 * MM;
 
     private final Garments.Body body;
     private final List<Swing.Limb> limbs = new ArrayList<>();
@@ -18,12 +18,13 @@ final class SwingLimbs {
         this.room = room;
     }
 
-    /** Armour makes the trunk thicker, but hardly the arms and shins. */
-    static Swing.Limb[] of(Garments.Body body, SwingKind kind) {
-        SwingLimbs s = new SwingLimbs(body, kind.room);
+    /** Armour makes the trunk thicker, but hardly the arms and shins. Deep folds need more room behind the body, or what is worn below shows in them. */
+    static Swing.Limb[] of(Garments.Body body, SwingKind kind, double folds) {
         boolean cloak = kind.cut == SwingKind.Cut.CLOAK;
-        double skirt = cloak ? UNDER_A_SKIRT : kind.room, sleeve = Math.min(kind.room, OVER_A_SLEEVE);
-        s.trunk("Bip01_Pelvis", 930, 75).room = Math.max(skirt, kind.room);
+        double deep = cloak ? Math.max(0, Math.min(folds, DEEPEST_FOLD) - SHALLOW_FOLD) : 0;
+        SwingLimbs s = new SwingLimbs(body, kind.room + deep);
+        double skirt = cloak ? UNDER_A_SKIRT + deep : kind.room, sleeve = Math.min(kind.room, OVER_A_SLEEVE);
+        s.trunk("Bip01_Pelvis", 930, 75).room = Math.max(skirt, kind.room + deep);
         s.trunk("Bip01_Spine", 1110, 60);
         s.trunk("Bip01_Spine1", 1270, 65);
         s.trunk("Bip01_Spine1", 1390, 75);
@@ -32,7 +33,7 @@ final class SwingLimbs {
         for (String side : new String[] {"L", "R"}) {
             String b = "Bip01_" + side + "_";
             s.limb(b + "Thigh", b + "Calf").room = skirt;
-            s.limb(b + "Calf", b + "Foot").room = cloak ? BEHIND_A_HEM : sleeve;
+            s.limb(b + "Calf", b + "Foot").room = cloak ? BEHIND_A_HEM + deep : sleeve;
             s.limb(b + "UpperArm", b + "Forearm").room = sleeve;
             s.limb(b + "Forearm", b + "Hand").room = sleeve;
             double[] ankle = s.joint(b + "Foot");

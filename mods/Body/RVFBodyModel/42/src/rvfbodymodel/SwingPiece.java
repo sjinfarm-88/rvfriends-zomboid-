@@ -30,7 +30,7 @@ final class SwingPiece {
         this.kind = kind;
         this.toBind = toBind;
         rig = laid.rig;
-        limbs = SwingLimbs.of(body, kind);
+        limbs = SwingLimbs.of(body, kind, laid.folds());
         newBones = laid.newBones();
         boolean[] needed = new boolean[body.bones.length];
         for (Swing.Limb l : limbs) needed[l.boneA] = needed[l.boneB] = true;

@@ -5,7 +5,7 @@ import java.util.Arrays;
 /** Lays the swinging grid into a mesh that hangs down the back, and shares the mesh out to the grid's bones. */
 final class SwingRig {
     private static final int EVERY = 2, LEVELS = 24;
-    private static final double REACH_OF_LENGTH = 1.7;
+    private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15;
 
     final Swing.Rig rig = new Swing.Rig();
     /** Per vertex four bones and shares; bones from the first new one on are the swinging ones. */
@@ -141,6 +141,26 @@ final class SwingRig {
             wide *= 1.6;
         }
         return sum / all;
+    }
+
+    /** How far the folds reach in towards the body from the grid that stands for them. */
+    double folds() {
+        double[] in = new double[at.length / 3];
+        int n = 0;
+        for (int v = 0; v < in.length; v++) {
+            double x = at[v * 3], y = Math.min(at[v * 3 + 1], pin), u = across(x, y, lowest);
+            if (swings[v] && u > SELVEDGE && u < 1 - SELVEDGE) in[n++] = laid(u, (pin - y) / (pin - read(hem, u))) - at[v * 3 + 2];
+        }
+        Arrays.sort(in, 0, n);
+        return n == 0 ? 0 : in[(int) (0.95 * (n - 1))];
+    }
+
+    private double laid(double u, double d) {
+        double cu = u * (columns - 1), ru = Math.max(0, Math.min(1, d)) * (rows - 1);
+        int c = Math.min(columns - 2, (int) cu), r = Math.min(rows - 2, (int) ru), i = (r * columns + c) * 3 + 2, below = i + columns * 3;
+        double fc = cu - c, fr = ru - r;
+        double[] z = rig.rest;
+        return (z[i] * (1 - fc) + z[i + 3] * fc) * (1 - fr) + (z[below] * (1 - fc) + z[below + 3] * fc) * fr;
     }
 
     private void carriers(int[] bones, float[] shares, int i) {
