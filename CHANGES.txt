@@ -1,4 +1,4 @@
-2026.12.23.23  RVF Radial 1.2.5: every name once, and more pictures
+2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
   - You need this update to join: our mods changed, so server and players must have the same versions
   - A slice without a picture showed its name twice, inside the ring and beside it. It now shows its number inside and its name beside it
   - Actions about an item (food, books, fabric and so on) now show that item's picture, as the right-click menu does
