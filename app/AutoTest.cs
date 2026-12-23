@@ -3,8 +3,7 @@ using RVFriends.Work;
 
 namespace RVFriends;
 
-// tools\check.ps1 runs the plan in RVF_TEST_PLAN and reads one line for each part:
-// run<number>|<screen title>|<need>|<failure>|<notes shown>
+// tools\check.ps1 reads one line for each part of RVF_TEST_PLAN: run<number>|<title>|<need>|<failure>|<notes>
 static class AutoTest
 {
     public static bool On { get; private set; }

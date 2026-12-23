@@ -38,7 +38,7 @@ sealed class Flow
         finally
         {
             IsWorking = false;
-            if (!shell.IsVisible && shell.IsLoaded) TellItIsDone();
+            if (!shell.IsVisible && !shell.ClosesForGood) TellItIsDone();
         }
     }
 

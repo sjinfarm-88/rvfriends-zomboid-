@@ -56,11 +56,12 @@
     <Setter Property="Foreground" Value="{DynamicResource Green}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="FontSize" Value="15"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border Background="Transparent" Padding="0,3,0,0">
-            <TextBlock><Underline><InlineUIContainer BaselineAlignment="TextBottom"><ContentPresenter RecognizesAccessKey="True"/></InlineUIContainer></Underline></TextBlock>
+            <StackPanel><ContentPresenter RecognizesAccessKey="True"/><Rectangle Height="1.5" Margin="0,-3,0,0" Fill="{TemplateBinding Foreground}"/></StackPanel>
           </Border>
         </ControlTemplate>
       </Setter.Value>

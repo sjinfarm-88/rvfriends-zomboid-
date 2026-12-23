@@ -130,8 +130,8 @@ sealed class Scene : Grid
 
     UIElement Sign(out TextBlock top, out TextBlock low)
     {
-        var sign = new Canvas { RenderTransform = new TranslateTransform(-62, 30) };
-        sign.Children.Add(Shape("M690 100V232M870 100V232", null, "#8B9490", 8));
+        var sign = new Canvas { RenderTransform = new TranslateTransform(-62, mood == Mood.Driving ? 0 : 30) };
+        sign.Children.Add(Shape(mood == Mood.Driving ? "M690 100V262M870 100V262" : "M690 100V232M870 100V232", null, "#8B9490", 8));
         sign.Children.Add(Box(640, 34, 280, 110, 10, mood == Mood.Trouble ? "#C2411F" : "#0B5A3C"));
         var line = new Rectangle { Width = 268, Height = 98, RadiusX = 7, RadiusY = 7, Stroke = Brushes.White, StrokeThickness = 3 };
         Canvas.SetLeft(line, 646);

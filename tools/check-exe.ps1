@@ -4,8 +4,10 @@ function Get-Inner($type) { return $script:exeCode.GetType("RVFriends.Work.$type
 function Invoke-Inner($type, $name, $with) {
     $flags = [Reflection.BindingFlags]'Static, Public, NonPublic'
     $method = @((Get-Inner $type).GetMethods($flags) | Where-Object { $_.Name -eq $name })[0]
-    $all = [object[]](@($with) + @($method.GetParameters() | Select-Object -Skip @($with).Count | ForEach-Object { $_.DefaultValue }))
-    return $method.Invoke($null, $all)
+    $needs = $method.GetParameters(); $all = New-Object object[] $needs.Count
+    for ($i = 0; $i -lt $needs.Count; $i++) { $all[$i] = $(if ($i -lt @($with).Count) { , @($with)[$i] } else { $needs[$i].DefaultValue }) }
+    for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -is [string]) { $all[$i] = [string]$all[$i].ToString() } }
+    return , $method.Invoke($null, $all)
 }
 function Read-Field($thing, $name) { return $thing.GetType().GetField($name).GetValue($thing) }
 
@@ -96,6 +98,8 @@ if ($ExeStart) {
         Copy-Item -LiteralPath $file -Destination (Join-Path $exFeed 'RVFriends.exe') -Force
         Put-File (Join-Path $exFeed 'app.json') ('{"version":"' + $version + '","sha256":"' + $(if ($sha256) { $sha256 } else { Hash256 $file }) + '"}')
     }
+    # Windows asks about a marked file only when it is opened like a double-click; nobody is here to answer, so this start goes round that.
+    function Start-Marked($path) { $how = New-Object Diagnostics.ProcessStartInfo $path; $how.UseShellExecute = $false; [Diagnostics.Process]::Start($how).Dispose() }
     function Get-HomeVersion { return ([Diagnostics.FileVersionInfo]::GetVersionInfo($exHome).ProductVersion -split '\+')[0] }
     try {
         New-Item -ItemType Directory -Path $exFrom, $exFeed -Force | Out-Null
@@ -107,7 +111,7 @@ if ($ExeStart) {
         Copy-Item -LiteralPath $Exe -Destination $got
         Set-Content -LiteralPath $got -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3"
         Put-Feed $exVersion $Exe
-        Start-Process -FilePath $got
+        Start-Marked $got
         $first = Wait-AppWindow $exMark 'RV Friends - Welcome*' 90
         Save-Screen 'exe-1-first-start'
         Check ($first.Seen -and -not $first.Minimized) ('a file straight from the browser opens on Welcome: ' + (Tell-Window $first))
@@ -120,7 +124,7 @@ if ($ExeStart) {
         }
         if ($first.Seen) { Show-Uia 'the real Welcome screen' (Test-Uia $first.Handle) }
 
-        Start-Process -FilePath $got
+        Start-Marked $got
         Start-Sleep -Seconds 5
         Check (@(Get-MarkedApps $exMark).Count -eq 1) 'opening it again brings the open window up: still one copy runs'
 

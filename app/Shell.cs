@@ -65,6 +65,7 @@ sealed class Shell : Window
         ApplyZoom();
         PreviewKeyDown += OnKey;
         Closing += OnClosing;
+        ContentRendered += (_, _) => { ShowInFront(); FocusFirst((DependencyObject)view.Content, Page); };
         SystemEvents.UserPreferenceChanged += OnWindowsLookChanged;
         Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnWindowsLookChanged;
     }
@@ -79,7 +80,6 @@ sealed class Shell : Window
             var item = new RadioButton { Content = name, Tag = Geometry.Parse(icon), GroupName = "pages" };
             item.SetResourceReference(StyleProperty, "Rail");
             item.Checked += (_, _) => { if (!switchingByCode) Open(page); };
-            if (page == Page.Hosting && !Flow.IsHost) item.Visibility = Visibility.Collapsed;
             rail[page] = item;
             items.Children.Add(item);
         }
@@ -116,6 +116,7 @@ sealed class Shell : Window
         var body = page == Page.Home ? home?.Body() : Pages.Build(page);
         if (body == null) return;
         Page = page;
+        rail[Page.Hosting].Visibility = Flow.IsHost ? Visibility.Visible : Visibility.Collapsed;
         switchingByCode = true;
         rail[page].IsChecked = true;
         switchingByCode = false;
@@ -128,7 +129,7 @@ sealed class Shell : Window
         FocusFirst(words, page);
     }
 
-    void FocusFirst(FrameworkElement words, Page page)
+    void FocusFirst(DependencyObject words, Page page)
     {
         if (!IsLoaded || page != Page.Home) return;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
@@ -235,7 +236,7 @@ sealed class SceneAndWords : DockPanel
     {
         var words = Children[1];
         words.Measure(new Size(available.Width, double.PositiveInfinity));
-        scene.Height = Math.Min(scene.MaxHeight, Math.Max(scene.MinHeight, view.ViewportHeight - words.DesiredSize.Height));
+        scene.Height = Math.Min(scene.MaxHeight, Math.Max(scene.MinHeight, view.ActualHeight - words.DesiredSize.Height));
         return base.MeasureOverride(available);
     }
 }

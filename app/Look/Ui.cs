@@ -63,6 +63,12 @@ static class Ui
         return panel;
     }
 
+    public static UIElement Pair(FrameworkElement left, FrameworkElement right)
+    {
+        right.Margin = new Thickness(10, 0, 0, 0);
+        return new StackPanel { Orientation = Orientation.Horizontal, Children = { left, right } };
+    }
+
     public static Border Card(params UIElement[] children) =>
         new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Padding = new Thickness(15, 13, 15, 11), Child = Stack(6, children) }
             .Coloured(Border.BackgroundProperty, "Card").Coloured(Border.BorderBrushProperty, "Edge");

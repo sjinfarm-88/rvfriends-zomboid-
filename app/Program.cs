@@ -28,7 +28,6 @@ static class Program
         var result = After("-AutoTest");
         var demo = After("-Demo");
         Demo.On = demo != null || Has("-TryOut") || pictures != "" && result == null;
-        Demo.IsHost = true;
 
         var isRealStart = !Demo.On && result == null;
         if (isRealStart)
@@ -76,7 +75,6 @@ static class Program
             ListenForOtherStarts(shell);
             shell.ContentRendered += (_, _) =>
             {
-                shell.ShowInFront();
                 if (undo) shell.Flow.AskToUndo();
                 else shell.Flow.Check();
             };

@@ -147,7 +147,7 @@ sealed class Pages
             Setting("Invite code", new StackPanel { Children = { code, codeAnswer } }, Ui.Small("Sa_ve", () => { if (!Demo.On) Screens.SaveCode(code, codeAnswer); })),
             Setting("Join by itself (being tested)", Ui.Soft("Play and join sends the game straight to the server. Off until a friend has tried it for real.", 15), Ui.Switch("Join by itself, being tested", Settings.JoinsByItself, on => Settings.JoinsByItself = on)),
             Setting("Game folder", folder, Ui.Small("_Change", () => { if (Screens.PickGameFolder(shell)) folder.Text = Settings.GameFolder; })),
-            Setting("Text size", Ui.Soft("Ctrl and plus or minus work too", 15), Ui.Actions(Ui.Small("Smaller", () => shell.Zoom(-0.1)), Ui.Small("Bigger", () => shell.Zoom(0.1)))),
+            Setting("Text size", Ui.Soft("Ctrl and plus or minus work too", 15), Ui.Pair(Ui.Small("Smaller", () => shell.Zoom(-0.1)), Ui.Small("Bigger", () => shell.Zoom(0.1)))),
             Setting("Repair", Ui.Soft("Checks every file we added and puts back what is missing. Your saves are not touched.", 15), Ui.Small("Re_pair", () => GoHomeAnd(shell.Flow.Repair))),
             Setting("Undo the setup", Ui.Soft("Puts back every file we changed. Steam mods stay subscribed.", 15), Ui.Small("_Undo", () => { if (!shell.Flow.IsWorking) shell.Flow.AskToUndo(); })),
         };

@@ -236,26 +236,30 @@ sealed class Screens
         (stage, modsLoaded) = (now, loaded);
         var screen = new Screen { Title = "Starting the game" };
         screen.Scene = () => new Scene(Mood.Driving, "On the way", "to Trevor's server", StagePercent);
+        const string whileLoading = "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
         screen.Body = () =>
         {
             var heading = Ui.Heading(StageTitle).Announced();
             var steps = new Border();
+            var about = Ui.Soft("");
+            var stuck = Ui.Small("It's st_uck", () => shell.Open(RVFriends.Page.Help));
             screen.Refresh = () =>
             {
+                about.Text = stage == StartStage.InTheWorld ? "You can close this window. Open it again before the next time you play." : whileLoading;
+                stuck.Visibility = stage == StartStage.InTheWorld ? Visibility.Collapsed : Visibility.Visible;
                 if (heading.Text != StageTitle) { heading.Text = StageTitle; Ui.SayAloud(heading); }
                 steps.Child = Ui.Stack(6, StageRows().ToArray());
                 shell.Scene?.Update("On the way", "to Trevor's server", StagePercent);
             };
             screen.Refresh();
-            return Ui.Stack(16, heading,
-                Ui.Soft("Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time."),
+            return Ui.Stack(16, heading, about,
                 join ? Ui.Columns(2, steps, JoinSteps()) : steps,
-                Ui.Actions(Ui.Small("It's st_uck", () => shell.Open(RVFriends.Page.Help)), Ui.Small("_Back", Ready)));
+                Ui.Actions(stuck, Ui.Small("_Back", Ready)));
         };
         Show("start", screen);
     }
 
-    double StagePercent => stage switch { StartStage.Checking => 5, StartStage.Opening => 15, StartStage.LoadingMods => 20 + 40.0 * Math.Min(1, modsLoaded / (double)Math.Max(1, ModCount)), StartStage.Joining => 72, _ => 100 };
+    double StagePercent => stage switch { StartStage.Checking => 5, StartStage.Opening => 15, StartStage.LoadingMods => 20 + 40.0 * Math.Min(1, modsLoaded / (double)Math.Max(1, ModCount)), StartStage.Joining => 72, _ => 86 };
     string StageTitle => stage == StartStage.InTheWorld ? "You're in. Have fun!" : "Joining takes a while the first time";
 
     IEnumerable<UIElement> StageRows()
@@ -269,7 +273,7 @@ sealed class Screens
 
     static UIElement JoinSteps()
     {
-        var address = Demo.On ? "" : Invite.Address(Settings.InviteCode);
+        var address = Demo.On ? "203.0.113.7:16261" : Invite.Address(Settings.InviteCode);
         if (Settings.JoinsByItself && address != null) return Ui.Card("Joining", Ui.Text("The game heads for the server by itself. If it stops at the main menu, choose Join there.", 15));
         var copied = Ui.Soft("", 14).Announced();
         var copy = address == null ? null : Ui.Small("_Copy the address", () => copied.Text = TryCopy(address.Split(':')[0]) ? "Copied. Port: " + address.Split(':')[1] : "Windows didn't let us copy it. Try again.");
@@ -360,8 +364,10 @@ sealed class Screens
     {
         var run = flow.Run;
         run.Notes.Clear();
+        Demo.IsHost = name is "hosthome" or "hosting";
         switch (name)
         {
+            case "hosthome": Ready(); break;
             case "welcome": Welcome(); break;
             case "install":
                 run.Enter("mods");
