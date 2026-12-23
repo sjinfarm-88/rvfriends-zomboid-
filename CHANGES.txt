@@ -1,3 +1,9 @@
+2026.12.23.22  RVF Radial 1.2.5: every name once, and more pictures
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - A slice without a picture showed its name twice, inside the ring and beside it. It now shows its number inside and its name beside it
+  - Actions about an item (food, books, fabric and so on) now show that item's picture, as the right-click menu does
+  - RVF Radial's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.23.21  RVF Creator 2.6.2: a tidier mirror window
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Mirror: hair and beard tiles show the real style on your character instead of a letter
