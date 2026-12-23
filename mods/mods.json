@@ -52,7 +52,7 @@
         {
           "id": "RVFRadial",
           "name": "RVF Radial",
-          "version": "1.2.3",
+          "version": "1.2.4",
           "what": "A radial menu on Caps Lock with every right-click action"
         },
         {
@@ -121,13 +121,13 @@
         {
           "id": "RVFLogFixes",
           "name": "RVF Log Fixes",
-          "version": "1.2.0",
+          "version": "1.3.0",
           "what": "Fixes for errors the game logs with our mod list"
         },
         {
           "id": "RVFCompat",
           "name": "RVF 42.23 Compat",
-          "version": "1.3.0",
+          "version": "1.3.1",
           "what": "Keeps mods made for game 42.22 working on 42.23"
         },
         {

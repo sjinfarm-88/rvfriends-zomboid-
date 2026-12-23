@@ -46,7 +46,7 @@ What you see on the screen and how you reach it.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF UI](mods/Interface/RVFUI) | 1.11.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
-| [RVF Radial](mods/Interface/RVFRadial) | 1.2.3 | A radial menu on Caps Lock with every right-click action |
+| [RVF Radial](mods/Interface/RVFRadial) | 1.2.4 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 
 ### [Vehicles](mods/Vehicles)
@@ -75,8 +75,8 @@ Repairs for the game and for other authors' mods, without changing their files.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
-| [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.2.0 | Fixes for errors the game logs with our mod list |
-| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.0 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.3.0 | Fixes for errors the game logs with our mod list |
+| [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.3.1 | Keeps mods made for game 42.22 working on 42.23 |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
 
 <!-- end of our mods -->
