@@ -238,7 +238,7 @@ picked = 4
 page.apply()
 picked = nil
 page.apply()
-G.same(table.concat(swung, " "), "natural off lively natural", "swing: natural until the player picks another")
+G.same(table.concat(swung, " "), "calm off lively calm", "swing: calm until the player picks another")
 PZAPI, RVFBodyModel_swing, Events, getText = nil, nil, keptEvents, keptText
 
 G.finish()

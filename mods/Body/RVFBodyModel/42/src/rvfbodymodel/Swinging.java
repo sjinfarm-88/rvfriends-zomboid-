@@ -52,7 +52,7 @@ public final class Swinging {
 
     private static final Map<AnimationPlayer, Wearer> wearers = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<SkinningData, SwingPiece> pieces = Collections.synchronizedMap(new WeakHashMap<>());
-    private static volatile Liveliness liveliness = Liveliness.NATURAL;
+    private static volatile Liveliness liveliness = Liveliness.CALM;
     private static volatile boolean broken;
 
     private Swinging() {

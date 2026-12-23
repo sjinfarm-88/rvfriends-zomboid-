@@ -1,5 +1,5 @@
 local SWINGS = { "off", "calm", "natural", "lively" }
-local STANDARD = 3
+local STANDARD = 2
 
 local function applySwing()
     local api = PZAPI and PZAPI.ModOptions
