@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+18 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -51,11 +51,12 @@ What you see on the screen and how you reach it.
 
 ### [Vehicles](mods/Vehicles)
 
-Driving in Viewpoint.
+Driving in Viewpoint, and what vehicles need.
 
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Driving View](mods/Vehicles/RVFDrivingView) | 1.0.3 | See-through trailers, seat height and a look-back key |
+| [RVF Roadworthy](mods/Vehicles/RVFRoadworthy) | 0.2.3 | Real air brakes, trailers that brake, service at real-life distances and dates, engine swaps, and a real dash for each vehicle |
 | [RVF Wiper Menu](mods/Vehicles/RVFWiperMenu) | 1.0.1 | Windshield wipers and washer on the vehicle menu (V) |
 | [RVF Seat Belts](mods/Vehicles/RVFSeatBelts) | 1.0.0 | Seat belts for every vehicle: buckle up and a crash hurts half as much |
 

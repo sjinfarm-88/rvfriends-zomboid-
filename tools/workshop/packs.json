@@ -6,7 +6,7 @@
       "mods": ["RVFRoadworthy", "RVFSeatBelts", "RVFRoadPhysics", "RVFDrivingView"],
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "only for RVF Driving View"},
       "lead": "Trucks, cars and coaches wear out the way real ones do, and you keep them alive.",
-      "features": ["34 service jobs with real shop intervals, from an oil change to a transmission rebuild", "Air brakes that run on real air: lose the pressure and the spring brakes clamp on", "A binder with manuals, service records and a how-to picture for each job", "RVF Driving View: see past your trailer, and set the seat height"]
+      "features": ["More than 45 service jobs with real shop intervals, from an oil change to a transmission rebuild", "Air brakes that run on real air: lose the pressure and the spring brakes clamp on", "A binder with six manuals, service records and a how-to picture for each job", "RVF Driving View: see past your trailer, and set the seat height"]
     },
     {
       "id": "motor-pool", "title": "RVF Motor Pool", "tags": ["Build 42", "Vehicles", "Models", "Multiplayer"],
