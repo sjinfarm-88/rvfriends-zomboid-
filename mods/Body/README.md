@@ -12,4 +12,4 @@ Adds an Elf and implants button to the game's character creation: pick human, el
 
 ## [RVF Kingdoms](RVFKingdoms)
 
-Armour for people beside RVF Body's elven sets, each a full set from helm to boots: the Citadel Soldier (12 pieces) and the Citadel Guard (13, with surcoat and cape). Rare finds. Needs no other mod. Not in the setup yet.
+Armour for people beside RVF Body's elven sets, each a full set from helm to boots: the Citadel Soldier (12 pieces) and the Citadel Guard (13, with surcoat and cape). A blacksmith forges them, a tailor sews the cloth, and pieces turn up as rare finds (sandbox setting). Needs no other mod.
