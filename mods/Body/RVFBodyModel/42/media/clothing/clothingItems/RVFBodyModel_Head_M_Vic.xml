@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\RVFBodyModel\Heads\M_Vic</m_MaleModel>
+	<m_FemaleModel>Skinned\RVFBodyModel\Heads\M_Vic</m_FemaleModel>
+	<m_GUID>21247c02-ec8d-5460-9744-4c635ca2ddc8</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVFHead_M_Vic_1</textureChoices>
+	<textureChoices>Body\RVFHead_M_Vic_2</textureChoices>
+	<textureChoices>Body\RVFHead_M_Vic_3</textureChoices>
+	<textureChoices>Body\RVFHead_M_Vic_4</textureChoices>
+	<textureChoices>Body\RVFHead_M_Vic_5</textureChoices>
+</clothingItem>

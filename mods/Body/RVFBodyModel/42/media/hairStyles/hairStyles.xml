@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<hairStyles>
+	<female>
+		<name>RVFHair_Loose</name>
+		<model>Skinned\RVFHair\RVFHair_Loose</model>
+		<texture>RVFHair\Hair_Loose</texture>
+		<alternate category="default" style="RVFHair_LooseHat" />
+		<alternate category="Group01" style="RVFHair_LooseHat" />
+		<alternate category="Group02" style="RVFHair_LooseHat" />
+		<alternate category="Group04" style="RVFHair_Loose" />
+		<alternate category="Group05" style="RVFHair_Loose" />
+		<level>3</level>
+		<trimChoices>Long</trimChoices>
+		<trimChoices>Long2</trimChoices>
+		<trimChoices>Kate</trimChoices>
+		<trimChoices>LongBraids</trimChoices>
+		<trimChoices>LongBraids02</trimChoices>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Temple</name>
+		<model>Skinned\RVFHair\RVFHair_Temple</model>
+		<texture>RVFHair\Hair_Temple</texture>
+		<alternate category="default" style="RVFHair_TempleHat" />
+		<alternate category="Group01" style="RVFHair_TempleHat" />
+		<alternate category="Group02" style="RVFHair_TempleHat" />
+		<alternate category="Group04" style="RVFHair_Temple" />
+		<alternate category="Group05" style="RVFHair_Temple" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Archer</name>
+		<model>Skinned\RVFHair\RVFHair_Archer</model>
+		<texture>RVFHair\Hair_Archer</texture>
+		<alternate category="default" style="RVFHair_ArcherHat" />
+		<alternate category="Group01" style="RVFHair_ArcherHat" />
+		<alternate category="Group02" style="RVFHair_ArcherHat" />
+		<alternate category="Group04" style="RVFHair_Archer" />
+		<alternate category="Group05" style="RVFHair_Archer" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Tail</name>
+		<model>Skinned\RVFHair\RVFHair_Tail</model>
+		<texture>RVFHair\Hair_Tail</texture>
+		<alternate category="default" style="RVFHair_LowTailHat" />
+		<alternate category="Group01" style="RVFHair_LowTailHat" />
+		<alternate category="Group02" style="RVFHair_LowTailHat" />
+		<alternate category="Group04" style="RVFHair_Tail" />
+		<alternate category="Group05" style="RVFHair_Tail" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_LowTail</name>
+		<model>Skinned\RVFHair\RVFHair_LowTail</model>
+		<texture>RVFHair\Hair_LowTail</texture>
+		<alternate category="default" style="RVFHair_LowTailHat" />
+		<alternate category="Group01" style="RVFHair_LowTailHat" />
+		<alternate category="Group02" style="RVFHair_LowTailHat" />
+		<alternate category="Group04" style="RVFHair_LowTail" />
+		<alternate category="Group05" style="RVFHair_LowTail" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Plait</name>
+		<model>Skinned\RVFHair\RVFHair_Plait</model>
+		<texture>RVFHair\Hair_Plait</texture>
+		<alternate category="default" style="RVFHair_PlaitHat" />
+		<alternate category="Group01" style="RVFHair_PlaitHat" />
+		<alternate category="Group02" style="RVFHair_PlaitHat" />
+		<alternate category="Group04" style="RVFHair_Plait" />
+		<alternate category="Group05" style="RVFHair_Plait" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Crown</name>
+		<model>Skinned\RVFHair\RVFHair_Crown</model>
+		<texture>RVFHair\Hair_Crown</texture>
+		<alternate category="default" style="RVFHair_CrownHat" />
+		<alternate category="Group01" style="RVFHair_CrownHat" />
+		<alternate category="Group02" style="RVFHair_CrownHat" />
+		<alternate category="Group04" style="RVFHair_Crown" />
+		<alternate category="Group05" style="RVFHair_Crown" />
+		<level>3</level>
+		<attachedHair>true</attachedHair>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_Short</name>
+		<model>Skinned\RVFHair\RVFHair_Short</model>
+		<texture>RVFHair\Hair_Short</texture>
+		<alternate category="default" style="RVFHair_ShortHat" />
+		<alternate category="Group01" style="RVFHair_ShortHat" />
+		<alternate category="Group02" style="RVFHair_ShortHat" />
+		<alternate category="Group04" style="RVFHair_Short" />
+		<alternate category="Group05" style="RVFHair_Short" />
+		<level>1</level>
+		<trimChoices>Demi</trimChoices>
+		<trimChoices>Spike</trimChoices>
+		<trimChoices>CentreParting</trimChoices>
+		<trimChoices>LeftParting</trimChoices>
+		<trimChoices>RightParting</trimChoices>
+		<trimChoices>GreasedBack</trimChoices>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_LooseHat</name>
+		<model>Skinned\RVFHair\RVFHair_LooseHat</model>
+		<texture>RVFHair\Hair_Loose</texture>
+		<alternate category="default" style="RVFHair_LooseHat" />
+		<alternate category="Group01" style="RVFHair_LooseHat" />
+		<alternate category="Group02" style="RVFHair_LooseHat" />
+		<alternate category="Group04" style="RVFHair_LooseHat" />
+		<alternate category="Group05" style="RVFHair_LooseHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_TempleHat</name>
+		<model>Skinned\RVFHair\RVFHair_TempleHat</model>
+		<texture>RVFHair\Hair_Temple</texture>
+		<alternate category="default" style="RVFHair_TempleHat" />
+		<alternate category="Group01" style="RVFHair_TempleHat" />
+		<alternate category="Group02" style="RVFHair_TempleHat" />
+		<alternate category="Group04" style="RVFHair_TempleHat" />
+		<alternate category="Group05" style="RVFHair_TempleHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_ArcherHat</name>
+		<model>Skinned\RVFHair\RVFHair_ArcherHat</model>
+		<texture>RVFHair\Hair_Archer</texture>
+		<alternate category="default" style="RVFHair_ArcherHat" />
+		<alternate category="Group01" style="RVFHair_ArcherHat" />
+		<alternate category="Group02" style="RVFHair_ArcherHat" />
+		<alternate category="Group04" style="RVFHair_ArcherHat" />
+		<alternate category="Group05" style="RVFHair_ArcherHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_LowTailHat</name>
+		<model>Skinned\RVFHair\RVFHair_LowTailHat</model>
+		<texture>RVFHair\Hair_LowTail</texture>
+		<alternate category="default" style="RVFHair_LowTailHat" />
+		<alternate category="Group01" style="RVFHair_LowTailHat" />
+		<alternate category="Group02" style="RVFHair_LowTailHat" />
+		<alternate category="Group04" style="RVFHair_LowTailHat" />
+		<alternate category="Group05" style="RVFHair_LowTailHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_PlaitHat</name>
+		<model>Skinned\RVFHair\RVFHair_PlaitHat</model>
+		<texture>RVFHair\Hair_Plait</texture>
+		<alternate category="default" style="RVFHair_PlaitHat" />
+		<alternate category="Group01" style="RVFHair_PlaitHat" />
+		<alternate category="Group02" style="RVFHair_PlaitHat" />
+		<alternate category="Group04" style="RVFHair_PlaitHat" />
+		<alternate category="Group05" style="RVFHair_PlaitHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_CrownHat</name>
+		<model>Skinned\RVFHair\RVFHair_CrownHat</model>
+		<texture>RVFHair\Hair_Crown</texture>
+		<alternate category="default" style="RVFHair_CrownHat" />
+		<alternate category="Group01" style="RVFHair_CrownHat" />
+		<alternate category="Group02" style="RVFHair_CrownHat" />
+		<alternate category="Group04" style="RVFHair_CrownHat" />
+		<alternate category="Group05" style="RVFHair_CrownHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+	<female>
+		<name>RVFHair_ShortHat</name>
+		<model>Skinned\RVFHair\RVFHair_ShortHat</model>
+		<texture>RVFHair\Hair_Short</texture>
+		<alternate category="default" style="RVFHair_ShortHat" />
+		<alternate category="Group01" style="RVFHair_ShortHat" />
+		<alternate category="Group02" style="RVFHair_ShortHat" />
+		<alternate category="Group04" style="RVFHair_ShortHat" />
+		<alternate category="Group05" style="RVFHair_ShortHat" />
+		<level>0</level>
+		<noChoose>true</noChoose>
+	</female>
+</hairStyles>

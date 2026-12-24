@@ -1,0 +1,25 @@
+# mesh file, air that stays over the skin (mm), share left of the air beyond it, extra room (mm), extra room at the front and less at the back (mm)
+Kate_RVFElvenCuirass        16    0.35  4     -4
+Kate_RVFElvenCuirass_ALT    60    0.35  4     -4
+Kate_RVFElvenMail           16    0.35  -8    2
+Kate_RVFElvenMail_ALT       34    0.35  -2    2
+Kate_RVFElvenRobe           20    0.35  5     0
+Kate_RVFElvenGorget         16    0.35  -9    1
+Kate_RVFElvenPauldron_L     16    0.35  1     10
+Kate_RVFElvenPauldron_R     16    0.35  1     10
+Kate_RVFElvenPauldron_L_ALT 60    0.35  3     8
+Kate_RVFElvenPauldron_R_ALT 60    0.35  3     8
+Bob_RVFElvenCuirass         16    0.35  4     -4
+Bob_RVFElvenCuirass_ALT     60    0.35  4     -4
+Bob_RVFElvenMail            16    0.35  -8    2
+Bob_RVFElvenMail_ALT        34    0.35  -2    2
+Bob_RVFElvenRobe            20    0.35  5     0
+Bob_RVFElvenGorget          16    0.35  -9    1
+Bob_RVFElvenPauldron_L      16    0.35  1     10
+Bob_RVFElvenPauldron_R      16    0.35  1     10
+Bob_RVFElvenPauldron_L_ALT  60    0.35  3     8
+Bob_RVFElvenPauldron_R_ALT  60    0.35  3     8
+Kate_RVFElvenCloak_ALT      65    0.7   10    0
+Kate_RVFElvenCloakHood_ALT  65    0.7   10    0
+Bob_RVFElvenCloak_ALT       65    0.7   10    0
+Bob_RVFElvenCloakHood_ALT   65    0.7   10    0

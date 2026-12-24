@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\RVFBodyModel\Heads\F_Mara_Tucked</m_MaleModel>
+	<m_FemaleModel>Skinned\RVFBodyModel\Heads\F_Mara_Tucked</m_FemaleModel>
+	<m_GUID>e6a7bc40-6700-5e09-a6ca-8efd0777670e</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVFHead_F_Mara_1</textureChoices>
+	<textureChoices>Body\RVFHead_F_Mara_2</textureChoices>
+	<textureChoices>Body\RVFHead_F_Mara_3</textureChoices>
+	<textureChoices>Body\RVFHead_F_Mara_4</textureChoices>
+	<textureChoices>Body\RVFHead_F_Mara_5</textureChoices>
+</clothingItem>

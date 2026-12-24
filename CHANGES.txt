@@ -1,3 +1,29 @@
+2026.12.23.47  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - All ten bodies, five women and five men, are sculpted in high detail: muscles, collarbones, tendons and nails, their own skin, and hands whose fingers close around a grip. The plain underwear painted on the skin lies inside every bra, dress and pair of briefs in the game, so none of it shows beside them
+  - Ten new, finely modelled heads, two elven and three human for women and the same for men, fit every body of their sex. The neck joins without a visible seam, and the head stays away under closed helmets. Elven ears lie back under hats, hoods and balaclavas
+  - Sixteen skin tones: the game's five, and eleven for elves, from moon-pale and gold to bark, ash and obsidian. Pointed ears wear the same tone as the face
+  - People stand with their head up: the game lets the head hang forward by 8 (women) to 13 degrees (men), our bodies lift it. Looking down, sneaking and sitting stay as they were
+  - A face from another mod that was painted on the game's own skin no longer lays that skin over ours
+  - Seven hairstyles of our own for women: loose, temple braids, archer's braid, high tail, long plait, crown braid and a short cut. Hair hangs from the head, moves, and lies on clothes and cloaks. It can be tied, untied and cut in the game's hair menu, and has its own shape under hats
+  - A drawn or photo face you picked in the creator stays: you then keep the body's own head, unless you pick one of the new heads yourself
+  - Blood, dirt, stubble and make-up on these bodies and heads have sharp edges instead of the game's coarse ones. Vests, dresses, trousers and stockings that are painted on the skin have smooth edges too, not saw-toothed ones. A painted skirt stays under a long coat or robe instead of showing through it. A balaclava no longer opens at the back of the neck when she looks up. Painted skirts and dresses hang from the hips in soft folds instead of clinging. A shaved head shows the game's stubble
+  - Skin stays calm from a distance instead of glittering, in Viewpoint too
+  - A dead player keeps this body, height and face, blood and make-up included, also when you come back later to fetch your things. Whoever turns into a zombie or is down to the bones gets the game's body
+  - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
+  - The bodies stand like real people: level shoulders, a real neck and an upright head, checked against a body survey of 6,068 adults and published posture studies
+  - Armour keeps the shape it was made in: plates, rims and straps move with the body around them and no longer crumple or tear at the arms, neck and back, standing or moving. Pieces worn over each other stay in order, and gloves that cover the whole hand keep their own fingers. Skin pokes through clothes less often. Clothes and helmets load many times faster. Hair, hats, masks and glasses are fitted to the new heads, and long hair hangs at its own length instead of spreading over the arms. No scalp shows through a ponytail or under a balaclava, also with a drawn or photo face, and ears lie flat under hair that covers them
+  - Elven armour sits tighter on every body. Elven cloaks fall straight down from the shoulders and lie on the ground when you sit
+  - Elven cloaks and ponytails swing with every step, turn and gust of wind on our bodies, and lie on the clothes below instead of sinking into them. The mod options (RVF Body Model) let each player pick off, calm, natural or lively; it starts on calm
+  - A busy or slow PC no longer leaves a piece of clothing unfitted when a whole outfit loads at once
+  - A player gets one by picking a body in RVF Body. The world setting "New body for everyone" gives everyone else the Average man or woman; it starts off. Picking "Game body" always keeps the game's
+  - Clothes, armour, hair, beards, hats, glasses and jewellery are fitted to each body while the game loads them, without holding up the game and without opening their seams; a world setting turns this off
+  - Each finger of a glove or gauntlet follows its own finger, and long robes stay shut down the middle
+  - Sleeves and elbow pads bend with our arm at the elbow. Bags carried in the hand stay as the game draws them, and parts held in the hand stay in the grip
+  - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
+  - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
+  - Height ranges come from RVF Body, so both mods keep each lineage to the same range
+
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
