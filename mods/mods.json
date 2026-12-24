@@ -12,6 +12,12 @@
           "what": "Elf and half-elf heritage, implants and surgery, elven arms and armour"
         },
         {
+          "id": "RVFLimbs",
+          "name": "RVF Limbs",
+          "version": "0.3.0",
+          "what": "Bionic arms and legs that show on your character"
+        },
+        {
           "id": "RVFCreator",
           "name": "RVF Creator",
           "version": "2.6.2",
