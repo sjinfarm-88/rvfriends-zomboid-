@@ -296,6 +296,7 @@ G.same(ISDetachTrailerFromVehicle.new(ISDetachTrailerFromVehicle, player, box).m
 
 snaps = {}
 sheet = R.Sheet.show(player, semi[1])
+G.check(sheet.moveWithMouse, "the window gives the mouse back in the 3D view")
 draw()
 G.same(#sheet.work, 0, "it opens empty while the server has not answered yet")
 level, read = 5, {}

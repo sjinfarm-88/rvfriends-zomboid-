@@ -107,8 +107,8 @@ local function newPeer(role, me)
         function car:getEngineLoudness() return 40 end
         function car:setEngineFeature(_, _, power) self.power = power end
         function car:engineDoStalling() end
-        function car:playSound(name) peer.sounds[#peer.sounds + 1] = name return 1 end
-        function car:stopSound() end
+        function car:playSound(name) peer.sounds[#peer.sounds + 1] = name end
+        function car:getEmitter() return { playSound = function(_, name) car:playSound(name) return 1 end, stopSound = function() end } end
         return car
     end
     return peer

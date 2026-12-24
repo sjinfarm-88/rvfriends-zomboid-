@@ -150,8 +150,13 @@ function Engine.thirst()
     return 0
 end
 
+-- The share of its pressure that old oil still holds
+function Engine.oilHolds(state, now)
+    return 1 - 0.45 * late(state, "engineOil", now)
+end
+
 function Engine.oilPsi(state, revs, condition, now)
-    return (20 + 35 * clamp(revs, 0, 1)) * (0.5 + 0.5 * condition / 100) * (1 - 0.45 * late(state, "engineOil", now))
+    return (20 + 35 * clamp(revs, 0, 1)) * (0.5 + 0.5 * condition / 100) * Engine.oilHolds(state, now)
 end
 
 -- Flash numbers as on a 1990s Detroit diesel; the stop lamp is for what kills an engine in minutes

@@ -315,7 +315,7 @@ function State.snapshot(state, now, running, brakes, trailer)
     if engine then
         snap.power, snap.boost = round(engine.power(state, now), 0.02), round(engine.boost(state, now), 0.02)
         snap.slip = round(engine.slip(state), 0.01)
-        snap.oil, snap.lamps = state.oilPsi and round(state.oilPsi, 1), engine.lamps(state, now)
+        snap.oilHolds, snap.lamps = round(engine.oilHolds(state, now), 0.01), engine.lamps(state, now)
         snap.fuelWater, snap.coolantLevel = round(math.min(state.fuelWater or 0, 2), 0.02), round(engine.coolant(state), 0.05)
         snap.airInFuel, snap.charging, snap.clicks = state.airInFuel, round(R.Parts.charging(state), 0.1), state.clicks
         snap.wrongFuel = state.diesel and round(R.Fuel.wrong(state), 0.05)

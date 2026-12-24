@@ -28,7 +28,7 @@ local function fuelLeft(vehicle)
 end
 
 local LIVE = {
-    { "OIL PRESSURE", function(_, snap, on) return (on and snap.oil and whole(snap.oil) or "0") .. " PSI" end },
+    { "OIL PRESSURE", function(vehicle) return whole(R.Client.oilPsi(vehicle)) .. " PSI" end },
     { "COOLANT", function(_, snap) return snap.coolant and whole(snap.coolant) .. " F" end },
     { "TURBO BOOST", function(_, snap) return snap.boost and whole(snap.boost * 100) .. " % OF NEW" end },
     { "BATTERY", function(vehicle) return string.format("%.1f VOLTS", R.Client.volts(vehicle)) end },

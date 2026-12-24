@@ -109,7 +109,7 @@ function Read.needles(vehicle, snap, layout, metric)
     if not Read.powered(vehicle) then return at end
     at.tach = revs(vehicle, layout)
     at.volts = share(R.Client.volts(vehicle), 10, 16)
-    at.oil = share(vehicle:isEngineRunning() and snap and snap.oil or R.Client.oilPsi(vehicle), 0, 80)
+    at.oil = share(R.Client.oilPsi(vehicle), 0, 80)
     at.temp, at.fuel = heat(vehicle, snap), fuel(vehicle) or 0
     return at
 end

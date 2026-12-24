@@ -59,8 +59,13 @@ local function vehicle(script, id)
     function v:getStoplightsOn() return self.lights == true end
     function v:getVehicleTowedBy() return self.towedBy end
     function v:getBatteryCharge() return 1 end
-    function v:playSound(name) self.sounds[#self.sounds + 1] = name return #self.sounds end
-    function v:stopSound() self.stopped = true end
+    function v:playSound(name) self.sounds[#self.sounds + 1] = name end
+    function v:getEmitter()
+        return {
+            playSound = function(_, name) v:playSound(name) return #v.sounds end,
+            stopSound = function(_, sound) v.stopped = v.sounds[assert(sound, "a sound stops by its number")] end,
+        }
+    end
     function v:getSquare() return {} end
     function v:getEnginePower() return self.power end
     function v:getEngineLoudness() return self.loud end
@@ -150,7 +155,7 @@ G.check(brakes[semi].springs == 1 and tostring(G.told):find("BuildAir") ~= nil, 
 G.check(semi.sounds[1] == "RVFLowAirBuzzer", "the buzzer sounds")
 tick(25)
 G.same(brakes[semi].springs, 0, "the brakes let go when the driver presses the gas with air in the tanks")
-G.check(semi.stopped == true, "the buzzer stops")
+G.same(semi.stopped, "RVFLowAirBuzzer", "the buzzer stops")
 G.same(R.readings(semi).parked, false, "the parking lamp is off")
 G.check(#R.readings(semi).codes > 0 and R.readings(semi).codes[1].active == false, "the low air of the start is a stored code")
 
@@ -440,6 +445,9 @@ G.check(rig.turboWorn > 0.017 and rig.turboWorn < 0.02, "and wear the turbo five
 hauler.rpm = 700
 run(1)
 G.check(look().lamps.stop and codes():find("100"), "at idle the thin oil lights the stop lamp with code 100")
+local idle = R.readings(hauler).oil
+hauler.rpm = 1800
+G.check(idle < 12 and R.readings(hauler).oil > idle * 2, "the oil needle follows the engine at once, and old oil holds it down: " .. idle .. " " .. R.readings(hauler).oil)
 
 serviced(rig)
 rig.splitCoolant, hauler.rpm = true, 1800

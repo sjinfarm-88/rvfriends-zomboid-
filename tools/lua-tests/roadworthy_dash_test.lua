@@ -128,7 +128,7 @@ G.check(not panel.shown, "when the game wakes its panel, it goes back to sleep")
 local key = Layout.pickup.key
 click(key[1] + 15, key[2])
 G.check(car.keyIn and not calls.start, "a click on the lock puts the key in first")
-snap = { kind = "pickup", miles = 84217.34, codes = {}, due = {}, used = {}, coolant = 170, oil = 40, lamps = { oil = false, temp = false, check = false } }
+snap = { kind = "pickup", miles = 84217.34, codes = {}, due = {}, used = {}, coolant = 170, lamps = { oil = false, temp = false, check = false } }
 draw()
 G.check(driver.sounds[1] == "VehicleInsertIgnitionKey", "with the sound of the key")
 G.check(lit("belt") and lit("check") and lit("batt") and lit("door") and lit("wait"), "with the key, every light comes on")
@@ -194,7 +194,7 @@ draw(1)
 G.check(not lit("check") and not lit("oil") and not lit("belt") and not lit("door"), "no engine lights where another mod has the engine")
 
 kind = "semi"
-snap = { kind = "semi", miles = 5, codes = { { pid = 110, active = true } }, due = {}, used = {}, coolant = 220, oil = 50, front = 120, rear = 90, trailer = 100,
+snap = { kind = "semi", miles = 5, codes = { { pid = 110, active = true } }, due = {}, used = {}, coolant = 220, front = 120, rear = 90, trailer = 100,
     parked = false, lowAir = false, lamps = { water = true, check = false, stop = true }, cold = { wait = 3 } }
 driver.sits = false
 draw()

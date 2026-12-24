@@ -65,10 +65,11 @@ R.Jobs.hasRead = function() return false end
 R.Client.send = function(_, command) sent[#sent + 1] = command end
 local function snapshot()
     State.readCodes(state, running, 1000)
-    return { kind = "semi", codes = State.codeList(state, running, 1000), oil = 42, coolant = 188, boost = 0.93, power = 0.8, front = 40, rear = 120, engineHours = 5210.4 }
+    return { kind = "semi", codes = State.codeList(state, running, 1000), coolant = 188, boost = 0.93, power = 0.8, front = 40, rear = 120, engineHours = 5210.4 }
 end
 local snap = snapshot()
 R.Client.of = function() return snap end
+R.Client.oilPsi = function() return 42 end
 
 G.check(State.hasComputer(state) and not State.hasComputer({ kind = "bus" }), "a semi has a computer, a school bus has none")
 G.check(not Codes.hasReader(player, vehicle), "no reader, nothing to plug in")

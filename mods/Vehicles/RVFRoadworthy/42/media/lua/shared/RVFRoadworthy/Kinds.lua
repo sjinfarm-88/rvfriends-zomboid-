@@ -1,7 +1,7 @@
 RVFRW = RVFRW or {}
 local R = RVFRW
 
-R.VERSION = "0.2.2"
+R.VERSION = "0.2.3"
 R.MODULE = "RVFRoadworthy"
 
 -- brakes: "spring" = air brakes with spring parking brakes, "assisted" = hydraulic brakes with an air booster,

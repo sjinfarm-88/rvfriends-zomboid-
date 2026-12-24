@@ -119,9 +119,9 @@ end
 
 local function buzz(vehicle, on)
     if on and not buzzer then
-        buzzer = { vehicle = vehicle, sound = vehicle:playSound("RVFLowAirBuzzer") }
+        buzzer = { vehicle = vehicle, sound = vehicle:getEmitter():playSound("RVFLowAirBuzzer") }
     elseif buzzer and (not on or buzzer.vehicle ~= vehicle) then
-        buzzer.vehicle:stopSound(buzzer.sound)
+        buzzer.vehicle:getEmitter():stopSound(buzzer.sound)
         buzzer = nil
     end
 end
@@ -185,7 +185,8 @@ function Client.oilPsi(vehicle)
     local engine = vehicle:getPartById("Engine")
     local health = engine and engine:getCondition() / 100 or 1
     local revs = math.max(0, math.min(1, (vehicle:getEngineSpeed() - 700) / 1100))
-    return math.floor((20 + 35 * revs) * (0.5 + 0.5 * health) + 0.5)
+    local holds = (Client.of(vehicle) or {}).oilHolds or 1
+    return math.floor((20 + 35 * revs) * (0.5 + 0.5 * health) * holds + 0.5)
 end
 
 -- For dashboards. Read-only; nil when this mod has nothing to say about the vehicle yet
@@ -199,7 +200,7 @@ function R.readings(vehicle)
     return {
         kind = snap.kind, front = snap.front, rear = snap.rear, trailer = snap.trailer, lowAir = snap.lowAir,
         parked = snap.parked, springs = snap.springs, miles = snap.miles, engineHours = snap.engineHours,
-        boost = snap.boost or 1, oil = snap.oil or Client.oilPsi(vehicle), lamps = snap.lamps, power = snap.power, coolant = snap.coolant, volts = Client.volts(vehicle), def = snap.def,
+        boost = snap.boost or 1, oil = Client.oilPsi(vehicle), lamps = snap.lamps, power = snap.power, coolant = snap.coolant, volts = Client.volts(vehicle), def = snap.def,
         codes = snap.codes, due = snap.due,
     }
 end

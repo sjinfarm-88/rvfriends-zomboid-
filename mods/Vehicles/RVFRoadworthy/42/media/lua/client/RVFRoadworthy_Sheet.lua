@@ -647,7 +647,8 @@ end
 function Sheet:new(player, vehicle)
     local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
     o.player, o.vehicle, o.scroll = player, vehicle, 0
-    o.forceCursorVisible = true
+    -- Viewpoint Interface frees the cursor for windows that say this
+    o.moveWithMouse = true
     return o
 end
 
