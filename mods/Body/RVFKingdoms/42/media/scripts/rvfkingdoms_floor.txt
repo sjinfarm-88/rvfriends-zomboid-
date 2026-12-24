@@ -1,0 +1,147 @@
+module RVFKingdoms
+{
+    model RVFSoldierGorget_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierGorget_Ground,
+    }
+
+    model RVFSoldierCuirass_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierCuirass_Ground,
+    }
+
+    model RVFSoldierPauldron_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierPauldron_L_Ground,
+    }
+
+    model RVFSoldierPauldron_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierPauldron_R_Ground,
+    }
+
+    model RVFSoldierVambrace_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierVambrace_L_Ground,
+    }
+
+    model RVFSoldierVambrace_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierVambrace_R_Ground,
+    }
+
+    model RVFSoldierGauntlets_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierGauntlets_Ground,
+    }
+
+    model RVFSoldierCuisse_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierCuisse_L_Ground,
+    }
+
+    model RVFSoldierCuisse_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierCuisse_R_Ground,
+    }
+
+    model RVFSoldierGreave_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierGreave_L_Ground,
+    }
+
+    model RVFSoldierGreave_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierGreave_R_Ground,
+    }
+
+    model RVFSoldierBoots_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierBoots_Ground,
+    }
+
+    model RVFSoldierMail_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierMail_Ground,
+    }
+
+    model RVFSoldierKilt_Ground
+    {
+        mesh = WorldItems/Clothing/RVFSoldierKilt_Ground,
+    }
+
+    model RVFGuardGorget_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardGorget_Ground,
+    }
+
+    model RVFGuardCuirass_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardCuirass_Ground,
+    }
+
+    model RVFGuardPauldron_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardPauldron_L_Ground,
+    }
+
+    model RVFGuardPauldron_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardPauldron_R_Ground,
+    }
+
+    model RVFGuardVambrace_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardVambrace_L_Ground,
+    }
+
+    model RVFGuardVambrace_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardVambrace_R_Ground,
+    }
+
+    model RVFGuardGauntlets_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardGauntlets_Ground,
+    }
+
+    model RVFGuardCuisse_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardCuisse_L_Ground,
+    }
+
+    model RVFGuardCuisse_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardCuisse_R_Ground,
+    }
+
+    model RVFGuardGreave_L_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardGreave_L_Ground,
+    }
+
+    model RVFGuardGreave_R_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardGreave_R_Ground,
+    }
+
+    model RVFGuardBoots_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardBoots_Ground,
+    }
+
+    model RVFGuardMail_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardMail_Ground,
+    }
+
+    model RVFGuardRobe_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardRobe_Ground,
+    }
+
+    model RVFGuardCape_Ground
+    {
+        mesh = WorldItems/Clothing/RVFGuardCape_Ground,
+    }
+}

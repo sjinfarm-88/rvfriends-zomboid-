@@ -9,3 +9,7 @@ Our own Lua mod for bodies: anatomy slots kept on the server, four elf lineages 
 ## [RVF Creator](RVFCreator)
 
 Adds an Elf and implants button to the game's character creation: pick human, elf or half-elf heritage and the implants you start with, priced in the game's own trait points. Works beside the other creator mods. The full RVF creator is still there: switch it on in Options > Mods > RVF Creator.
+
+## [RVF Kingdoms](RVFKingdoms)
+
+Armour for people beside RVF Body's elven sets, each a full set from helm to boots: the Citadel Soldier (12 pieces) and the Citadel Guard (13, with surcoat and cape). A blacksmith forges them, a tailor sews the cloth, and pieces turn up as rare finds (sandbox setting). Needs no other mod.

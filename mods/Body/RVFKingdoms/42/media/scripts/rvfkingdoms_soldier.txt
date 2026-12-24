@@ -1,0 +1,749 @@
+module RVFKingdoms
+{
+    imports
+    {
+        Base
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierHelm
+    {
+        time = 1200,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:40;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 11 tags[base:charcoal],
+            item 4 [Base.SmallSheetMetal],
+            item 1 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierHelm,
+        }
+    }
+
+    item SoldierHelm
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierHelm,
+        Tooltip = Tooltip_RVFKingdoms_SoldierHelm,
+        BodyLocation = base:fullhat,
+        BloodLocation = FullHelmet;Neck,
+        ClothingItem = RVFKingdoms_SoldierHelm,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.97,
+        ChanceToFall = 0,
+        Insulation = 0.45,
+        WaterResistance = 0.8,
+        WindResistance = 0.3,
+        VisionModifier = 0.8,
+        HearingModifier = 0.8,
+        DiscomfortModifier = 0.15,
+        Weight = 1.6,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierHelm,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierGorget
+    {
+        time = 700,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:6;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:23;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:7,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 1 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierGorget,
+        }
+    }
+
+    item SoldierGorget
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierGorget,
+        Tooltip = Tooltip_RVFKingdoms_SoldierGorget,
+        BodyLocation = base:gorget,
+        BloodLocation = Neck,
+        ClothingItem = RVFKingdoms_SoldierGorget,
+        WorldStaticModel = RVFKingdoms.RVFSoldierGorget_Ground,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        Insulation = 0.3,
+        WindResistance = 0.5,
+        DiscomfortModifier = 0.1,
+        Weight = 0.8,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierGorget,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierCuirass
+    {
+        time = 2400,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:8;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:80;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:9,
+        inputs
+        {
+            item 21 tags[base:charcoal],
+            item 9 [Base.SmallSheetMetal],
+            item 6 [Base.LeatherStrips] mode:destroy,
+            item 4 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierCuirass,
+        }
+    }
+
+    item SoldierCuirass
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierCuirass,
+        Tooltip = Tooltip_RVFKingdoms_SoldierCuirass,
+        BodyLocation = base:cuirass,
+        BloodLocation = ShirtNoSleeves,
+        ClothingItem = RVFKingdoms_SoldierCuirass,
+        WorldStaticModel = RVFKingdoms.RVFSoldierCuirass_Ground,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.96,
+        RunSpeedModifier = 0.93,
+        WindResistance = 0.7,
+        DiscomfortModifier = 0.15,
+        Weight = 3.4,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierCuirass,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierPauldron
+    {
+        time = 700,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:23;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 2 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierPauldronLeft,
+        }
+    }
+
+    item SoldierPauldronLeft
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierPauldron,
+        Tooltip = Tooltip_RVFKingdoms_SoldierPauldron,
+        BodyLocation = base:shoulderpadleft,
+        BloodLocation = UpperArm_L,
+        ClothingItem = RVFKingdoms_SoldierPauldronLeft,
+        WorldStaticModel = RVFKingdoms.RVFSoldierPauldron_L_Ground,
+        ClothingExtraSubmenu = LeftShoulder,
+        ClothingItemExtra = RVFKingdoms.SoldierPauldronRight,
+        ClothingItemExtraOption = RightShoulder,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.98,
+        DiscomfortModifier = 0.08,
+        Weight = 1.3,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierPauldron,
+    }
+
+    item SoldierPauldronRight
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierPauldron,
+        Tooltip = Tooltip_RVFKingdoms_SoldierPauldron,
+        BodyLocation = base:shoulderpadright,
+        BloodLocation = UpperArm_R,
+        ClothingItem = RVFKingdoms_SoldierPauldronRight,
+        WorldStaticModel = RVFKingdoms.RVFSoldierPauldron_R_Ground,
+        ClothingExtraSubmenu = RightShoulder,
+        ClothingItemExtra = RVFKingdoms.SoldierPauldronLeft,
+        ClothingItemExtraOption = LeftShoulder,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.98,
+        DiscomfortModifier = 0.08,
+        Weight = 1.3,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierPauldron,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierVambrace
+    {
+        time = 700,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:23;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 2 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierVambraceLeft,
+        }
+    }
+
+    item SoldierVambraceLeft
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierVambrace,
+        Tooltip = Tooltip_RVFKingdoms_SoldierVambrace,
+        BodyLocation = base:forearm_left,
+        BloodLocation = ForeArm_L,
+        ClothingItem = RVFKingdoms_SoldierVambraceLeft,
+        WorldStaticModel = RVFKingdoms.RVFSoldierVambrace_L_Ground,
+        ClothingExtraSubmenu = LeftForearm,
+        ClothingItemExtra = RVFKingdoms.SoldierVambraceRight,
+        ClothingItemExtraOption = RightForearm,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.992,
+        Insulation = 0.25,
+        WindResistance = 0.3,
+        DiscomfortModifier = 0.04,
+        Weight = 0.7,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierVambrace,
+    }
+
+    item SoldierVambraceRight
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierVambrace,
+        Tooltip = Tooltip_RVFKingdoms_SoldierVambrace,
+        BodyLocation = base:forearm_right,
+        BloodLocation = ForeArm_R,
+        ClothingItem = RVFKingdoms_SoldierVambraceRight,
+        WorldStaticModel = RVFKingdoms.RVFSoldierVambrace_R_Ground,
+        ClothingExtraSubmenu = RightForearm,
+        ClothingItemExtra = RVFKingdoms.SoldierVambraceLeft,
+        ClothingItemExtraOption = LeftForearm,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 20,
+        CombatSpeedModifier = 0.992,
+        Insulation = 0.25,
+        WindResistance = 0.3,
+        DiscomfortModifier = 0.04,
+        Weight = 0.7,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierVambrace,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierGauntlets
+    {
+        time = 900,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:8;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:30;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:9,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 4 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierGauntlets,
+        }
+    }
+
+    item SoldierGauntlets
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierGauntlets,
+        Tooltip = Tooltip_RVFKingdoms_SoldierGauntlets,
+        BodyLocation = base:hands,
+        BloodLocation = Hands,
+        ClothingItem = RVFKingdoms_SoldierGauntlets,
+        WorldStaticModel = RVFKingdoms.RVFSoldierGauntlets_Ground,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.985,
+        Insulation = 0.35,
+        WindResistance = 0.4,
+        Weight = 0.9,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierGauntlets,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierCuisse
+    {
+        time = 700,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:23;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 2 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierCuisseLeft,
+        }
+    }
+
+    item SoldierCuisseLeft
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierCuisse,
+        Tooltip = Tooltip_RVFKingdoms_SoldierCuisse,
+        BodyLocation = base:thigh_left,
+        BloodLocation = UpperLeg_L,
+        ClothingItem = RVFKingdoms_SoldierCuisseLeft,
+        WorldStaticModel = RVFKingdoms.RVFSoldierCuisse_L_Ground,
+        ClothingExtraSubmenu = LeftThigh,
+        ClothingItemExtra = RVFKingdoms.SoldierCuisseRight,
+        ClothingItemExtraOption = RightThigh,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 20,
+        RunSpeedModifier = 0.975,
+        Insulation = 0.2,
+        DiscomfortModifier = 0.05,
+        Weight = 0.9,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierCuisse,
+    }
+
+    item SoldierCuisseRight
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierCuisse,
+        Tooltip = Tooltip_RVFKingdoms_SoldierCuisse,
+        BodyLocation = base:thigh_right,
+        BloodLocation = UpperLeg_R,
+        ClothingItem = RVFKingdoms_SoldierCuisseRight,
+        WorldStaticModel = RVFKingdoms.RVFSoldierCuisse_R_Ground,
+        ClothingExtraSubmenu = RightThigh,
+        ClothingItemExtra = RVFKingdoms.SoldierCuisseLeft,
+        ClothingItemExtraOption = LeftThigh,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 20,
+        RunSpeedModifier = 0.975,
+        Insulation = 0.2,
+        DiscomfortModifier = 0.05,
+        Weight = 0.9,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierCuisse,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierGreave
+    {
+        time = 800,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:26;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 9 tags[base:charcoal],
+            item 3 [Base.SmallSheetMetal],
+            item 2 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierGreaveLeft,
+        }
+    }
+
+    item SoldierGreaveLeft
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierGreave,
+        Tooltip = Tooltip_RVFKingdoms_SoldierGreave,
+        BodyLocation = base:calf_left,
+        BloodLocation = LowerLeg_L,
+        ClothingItem = RVFKingdoms_SoldierGreaveLeft,
+        WorldStaticModel = RVFKingdoms.RVFSoldierGreave_L_Ground,
+        ClothingExtraSubmenu = LeftShin,
+        ClothingItemExtra = RVFKingdoms.SoldierGreaveRight,
+        ClothingItemExtraOption = RightShin,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.965,
+        Insulation = 0.2,
+        DiscomfortModifier = 0.05,
+        Weight = 0.9,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierGreave,
+    }
+
+    item SoldierGreaveRight
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 8,
+        ConditionLowerChanceOneIn = 6,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierGreave,
+        Tooltip = Tooltip_RVFKingdoms_SoldierGreave,
+        BodyLocation = base:calf_right,
+        BloodLocation = LowerLeg_R,
+        ClothingItem = RVFKingdoms_SoldierGreaveRight,
+        WorldStaticModel = RVFKingdoms.RVFSoldierGreave_R_Ground,
+        ClothingExtraSubmenu = RightShin,
+        ClothingItemExtra = RVFKingdoms.SoldierGreaveLeft,
+        ClothingItemExtraOption = LeftShin,
+        BiteDefense = 85,
+        ScratchDefense = 95,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.965,
+        Insulation = 0.2,
+        DiscomfortModifier = 0.05,
+        Weight = 0.9,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierGreave,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierBoots
+    {
+        time = 1000,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:7;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:33;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:8,
+        inputs
+        {
+            item 7 tags[base:charcoal],
+            item 2 [Base.SmallSheetMetal],
+            item 6 [Base.LeatherStrips] mode:destroy,
+            item 2 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierBoots,
+        }
+    }
+
+    item SoldierBoots
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        ConditionMax = 30,
+        ConditionLowerChanceOneIn = 20,
+        BreakSound = ArmourBreakMetal,
+        BulletHitArmourSound = ArmourFirearmHitMetal,
+        WeaponHitArmourSound = ArmourMeleeHitMetal,
+        Tags = base:ignorezombiedensity;base:hasmetal,
+        Icon = RVFKingdoms_SoldierBoots,
+        Tooltip = Tooltip_RVFKingdoms_SoldierBoots,
+        BodyLocation = base:shoes,
+        BloodLocation = Shoes,
+        ClothingItem = RVFKingdoms_SoldierBoots,
+        WorldStaticModel = RVFKingdoms.RVFSoldierBoots_Ground,
+        BiteDefense = 100,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        RunSpeedModifier = 0.97,
+        StompPower = 2.8,
+        Insulation = 0.6,
+        WaterResistance = 0.6,
+        WindResistance = 0.8,
+        RemoveOnBroken = false,
+        Weight = 1.7,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierBoots,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierMail
+    {
+        time = 3600,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:6;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:120;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:7,
+        inputs
+        {
+            item 4 tags[base:charcoal],
+            item 5 [Base.Wire] mode:destroy flags[IsFull;ItemCount],
+            item 3 [Base.LeatherStrips] mode:destroy,
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierMail,
+        }
+    }
+
+    item SoldierMail
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        BreakSound = ArmourBreakChainmail,
+        BulletHitArmourSound = ArmourFirearmHitChainmail,
+        WeaponHitArmourSound = ArmourMeleeHitChainmail,
+        Tags = base:ignorezombiedensity,
+        Icon = RVFKingdoms_SoldierMail,
+        Tooltip = Tooltip_RVFKingdoms_SoldierMail,
+        BodyLocation = rvfkingdoms:mail,
+        BloodLocation = Jumper;Groin,
+        ClothingItem = RVFKingdoms_SoldierMail,
+        WorldStaticModel = RVFKingdoms.RVFSoldierMail_Ground,
+        BiteDefense = 75,
+        ScratchDefense = 100,
+        BulletDefense = 15,
+        CombatSpeedModifier = 0.97,
+        RunSpeedModifier = 0.97,
+        DiscomfortModifier = 0.12,
+        Insulation = 0.1,
+        Weight = 4.5,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierMail,
+    }
+
+    craftRecipe RVFKingdoms_ForgeSoldierKilt
+    {
+        time = 1800,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:5;Tailoring:3,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:60;Tailoring:10,
+        Tags = Forge,
+        category = Armor,
+        AutoLearnAll = Blacksmith:6,
+        inputs
+        {
+            item 4 tags[base:charcoal],
+            item 2 [Base.Wire] mode:destroy flags[IsFull;ItemCount],
+            item 2 [Base.Sheet],
+            item 2 [Base.LeatherStrips] mode:destroy,
+            item 1 [Base.Buckle],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 RVFKingdoms.SoldierKilt,
+        }
+    }
+
+    item SoldierKilt
+    {
+        DisplayCategory = ProtectiveGear,
+        ItemType = base:clothing,
+        CanHaveHoles = false,
+        BreakSound = ArmourBreakChainmail,
+        BulletHitArmourSound = ArmourFirearmHitChainmail,
+        WeaponHitArmourSound = ArmourMeleeHitChainmail,
+        Tags = base:ignorezombiedensity,
+        Icon = RVFKingdoms_SoldierKilt,
+        Tooltip = Tooltip_RVFKingdoms_SoldierKilt,
+        BodyLocation = rvfkingdoms:kilt,
+        BloodLocation = Groin;UpperLegs,
+        ClothingItem = RVFKingdoms_SoldierKilt,
+        WorldStaticModel = RVFKingdoms.RVFSoldierKilt_Ground,
+        BiteDefense = 40,
+        ScratchDefense = 70,
+        BulletDefense = 5,
+        RunSpeedModifier = 0.97,
+        Insulation = 0.25,
+        WindResistance = 0.25,
+        Weight = 1.6,
+        Researchablerecipes = RVFKingdoms_ForgeSoldierKilt,
+    }
+}

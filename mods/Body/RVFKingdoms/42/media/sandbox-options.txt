@@ -1,0 +1,10 @@
+VERSION = 1,
+
+option RVFKingdoms.LootAmount {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 20,
+    page = RVFKingdoms,
+    translation = RVFKingdoms_LootAmount,
+}
