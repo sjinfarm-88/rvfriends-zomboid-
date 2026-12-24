@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Schedule"
 
 -- The service log that stays with the vehicle. Days are counted from 1 March of year 0, so that a date is one number
-local R = RVFRoadworthy
+local R = RVFRW
 local Log = {}
 R.Log = Log
 

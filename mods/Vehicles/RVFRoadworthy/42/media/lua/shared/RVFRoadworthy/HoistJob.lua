@@ -3,11 +3,11 @@ require "RVFRoadworthy/Hoist"
 require "RVFRoadworthy/Jobs"
 
 -- Work on an engine that is out of its vehicle. The engine is known by its item id and where it stands
-local R = RVFRoadworthy
+local R = RVFRW
 local Hoist, Jobs = R.Hoist, R.Jobs
 
-RVFRoadworthyEngineJob = ISBaseTimedAction:derive("RVFRoadworthyEngineJob")
-local Job = RVFRoadworthyEngineJob
+RVFRWEngineJob = ISBaseTimedAction:derive("RVFRWEngineJob")
+local Job = RVFRWEngineJob
 
 function Hoist.hours(work, level)
     local range = Hoist.WORKS[work].hours

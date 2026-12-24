@@ -2,10 +2,10 @@ require "ISUI/ISPanel"
 require "RVFRoadworthy/Codes"
 require "RVFRoadworthy_ReaderScreen"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Screen = R.ReaderScreen
-RVFRoadworthyReader = ISPanel:derive("RVFRoadworthyReader")
-local Reader = RVFRoadworthyReader
+RVFRWReader = ISPanel:derive("RVFRWReader")
+local Reader = RVFRWReader
 R.Reader = Reader
 
 -- Sizes as in the picture of the reader, 760 x 900

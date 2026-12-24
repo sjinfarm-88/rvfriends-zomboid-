@@ -2,7 +2,7 @@ require "RVFRoadworthy_Client"
 require "Vehicles/ISUI/ISVehicleMenu"
 require "Vehicles/ISUI/ISVehiclePartMenu"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Clicks = {}
 R.DashClicks = Clicks
 

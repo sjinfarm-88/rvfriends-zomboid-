@@ -3,7 +3,7 @@ require "Vehicles/ISUI/ISVehiclePartMenu"
 require "ISUI/ISWorldObjectContextMenu"
 require "RVFRoadworthy/Fuel"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Fuel = R.Fuel
 
 local ADD, PUMP = "media/ui/vehicles/gas_refuel.png", "media/ui/vehicles/vehicle_refuel_from_pump.png"

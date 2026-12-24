@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Kinds"
 
 -- Diesels in the cold: starting, fuel that turns to wax, and what a driver can do about both. Sources are in the manual's sources
-local R = RVFRoadworthy
+local R = RVFRW
 local Cold = {}
 R.Cold = Cold
 

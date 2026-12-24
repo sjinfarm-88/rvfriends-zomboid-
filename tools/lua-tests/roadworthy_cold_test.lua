@@ -41,7 +41,7 @@ end
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy/ColdStart"
-local R = RVFRoadworthy
+local R = RVFRW
 local Cold, State, Engine = R.Cold, R.State, R.Engine
 
 local function new(name)
@@ -215,7 +215,7 @@ G.check(#queue == 0 and started == 0, "without a key nobody waits")
 coach.key = true
 ISVehicleMenu.onStartEngine(driver)
 G.check(#queue == 1 and queue[1].maxTime == 100 and started == 1, "with it the wait comes first, two seconds long")
-G.same(rawget(RVFRoadworthyWait, "complete"), nil, "the wait stays on this side, so a server never hears of it")
+G.same(rawget(RVFRWWait, "complete"), nil, "the wait stays on this side, so a server never hears of it")
 queue[1]:start()
 G.same(R.Client.warmsIntake, coach, "its light is on")
 queue[1]:perform()

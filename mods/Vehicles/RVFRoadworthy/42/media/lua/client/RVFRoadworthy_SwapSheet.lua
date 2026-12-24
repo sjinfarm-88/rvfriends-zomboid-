@@ -2,10 +2,10 @@ require "RVFRoadworthy_Sheet"
 require "RVFRoadworthy_Hoist"
 
 -- The swap screen: every engine that fits this truck, what each one takes and what the truck becomes with it
-local R = RVFRoadworthy
+local R = RVFRW
 local Swap, Hoist, Jobs, Rig, Sheet, Lifts = R.Swap, R.Hoist, R.Jobs, R.Rig, R.Sheet, R.Lifts
-RVFRoadworthySwapSheet = Sheet:derive("RVFRoadworthySwapSheet")
-local Screen = RVFRoadworthySwapSheet
+RVFRWSwapSheet = Sheet:derive("RVFRWSwapSheet")
+local Screen = RVFRWSwapSheet
 R.SwapSheet = Screen
 
 local ENGINES = { "i4_23", "v6_29", "v6_30", "v6_40", "v8_50", "d4_39", "d8_73" }

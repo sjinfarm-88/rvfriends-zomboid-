@@ -109,7 +109,7 @@ function player:getInventory()
 end
 
 for _, name in ipairs({ "Kinds", "Air", "Schedule", "Swap", "Hoist", "Log", "Fuel", "Cold", "Exhaust", "Parts", "Engine", "Petrol", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
-local R = RVFRoadworthy
+local R = RVFRW
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
 for _, name in ipairs({ "Menu", "Rig", "Sheet", "Binder" }) do dofile(MOD .. "lua/client/RVFRoadworthy_" .. name .. ".lua") end

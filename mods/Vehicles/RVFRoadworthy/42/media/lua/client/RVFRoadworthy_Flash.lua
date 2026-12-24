@@ -2,7 +2,7 @@ require "RVFRoadworthy/Codes"
 require "RVFRoadworthy_DashRead"
 
 -- Without a reader: the engine lamp counts its codes out, red for those still there and amber for old ones
-local R = RVFRoadworthy
+local R = RVFRW
 local Flash = {}
 R.Flash = Flash
 

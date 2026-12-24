@@ -1,10 +1,10 @@
 require "RVFRoadworthy_Sheet"
 
 -- The shop binder: the vehicle's service log on the left, the manuals the player has read on the right
-local R = RVFRoadworthy
+local R = RVFRW
 local Jobs, Log, Rig, Sheet = R.Jobs, R.Log, R.Rig, R.Sheet
-RVFRoadworthyBinder = Sheet:derive("RVFRoadworthyBinder")
-local Binder = RVFRoadworthyBinder
+RVFRWBinder = Sheet:derive("RVFRWBinder")
+local Binder = RVFRWBinder
 R.Binder = Binder
 
 local COVER = { x = 171, y = 40, w = 2200, h = 1360 }

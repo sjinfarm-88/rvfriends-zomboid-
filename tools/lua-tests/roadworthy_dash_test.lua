@@ -87,7 +87,7 @@ function getPlayerVehicleDashboard() return panel end
 
 local kind, snap = "pickup", nil
 local parked = 0
-RVFRoadworthy = {
+RVFRW = {
     Parts = { COVERS = 0.5 },
     kindOf = function() return kind end, petrolKind = function() return "car" end,
     Client = { of = function() return snap end, volts = function() return 14.1 end, oilPsi = function() return 40 end },
@@ -96,7 +96,7 @@ RVFRoadworthy = {
 }
 local dir = "mods/Vehicles/RVFRoadworthy/42/media/lua/client/RVFRoadworthy_"
 for _, file in ipairs({ "DashLayout", "DashRead", "DashClicks", "Dash" }) do dofile(dir .. file .. ".lua") end
-local Dash, Layout = RVFRoadworthyDash, RVFRoadworthy.DashLayout
+local Dash, Layout = RVFRWDash, RVFRW.DashLayout
 local dash
 local new = Dash.new
 function Dash:new() dash = new(self) return dash end
@@ -148,7 +148,7 @@ draw(0.1)
 G.check(dash.at.tach > 0 and dash.at.tach < 0.5, "a needle swings, it doesn't jump")
 draw(5)
 G.check(near(dash.at.speed, 50 / 85) and near(dash.at.tach, 0.5) and drawn.dash_gear_3 and drawn.dash_mph_pickup, "50 mph at 3000 turns in third gear")
-local function tach() return RVFRoadworthy.DashRead.needles(car, snap, Layout.semi, false).tach end
+local function tach() return RVFRW.DashRead.needles(car, snap, Layout.semi, false).tach end
 G.check(tach() < 0.45, "a semi's engine turns slower than the game says")
 function RVFRoadPhysics_read() return { rpm = 1500, gear = 3 } end
 G.check(near(tach(), 0.5), "unless our driving mod knows its real speed")
@@ -247,7 +247,7 @@ driver.sits, snap = true, nil
 draw()
 G.check(drawn.dash_base_car and dash.up, "a car nobody services still has a dash")
 local flash = "active"
-RVFRoadworthy.Flash.isOn, RVFRoadworthy.Flash.lamp = function() return true end, function() return flash end
+RVFRW.Flash.isOn, RVFRW.Flash.lamp = function() return true end, function() return flash end
 draw(1)
 G.check(lit("check"), "the engine lamp flashes a live code")
 flash = nil

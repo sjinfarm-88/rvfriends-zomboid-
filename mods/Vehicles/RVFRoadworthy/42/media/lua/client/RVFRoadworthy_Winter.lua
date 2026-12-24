@@ -3,7 +3,7 @@ require "Vehicles/ISUI/ISVehicleMenu"
 require "RVFRoadworthy_Menu"
 require "RVFRoadworthy_Fuel"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Winter = {}
 R.Winter = Winter
 
@@ -17,8 +17,8 @@ local function cold(vehicle)
 end
 
 -- The seconds before the starter turns, while the glow plugs or the intake heater do their work. This side of the game only
-RVFRoadworthyWait = ISBaseTimedAction:derive("RVFRoadworthyWait")
-local Wait = RVFRoadworthyWait
+RVFRWWait = ISBaseTimedAction:derive("RVFRWWait")
+local Wait = RVFRWWait
 
 function Wait:isValid()
     return self.character:getVehicle() == self.vehicle and not self.vehicle:isEngineRunning()

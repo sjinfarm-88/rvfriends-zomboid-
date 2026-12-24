@@ -1,6 +1,6 @@
 require "RVFRoadworthy/Kinds"
 
-local R = RVFRoadworthy
+local R = RVFRW
 
 -- on: miles driven, engineHours run or calendar days between services, whichever comes first. life: until worn out.
 -- hours: shop time on the game's clock, best and slowest mechanic.

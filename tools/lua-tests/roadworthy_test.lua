@@ -37,9 +37,9 @@ function ISBaseTimedAction.new(class, character) return setmetatable({ character
 function ISBaseTimedAction.stop() end
 
 local brakes = {}
-function RVFRoadworthy_setBrakes(vehicle, pedal, springs, towed) brakes[vehicle] = { pedal = pedal, springs = springs, towed = towed } end
-function RVFRoadworthy_onThrottle(vehicle) return vehicle.gas == true end
-function RVFRoadworthy_brakesVersion() return "test" end
+function RVFRW_setBrakes(vehicle, pedal, springs, towed) brakes[vehicle] = { pedal = pedal, springs = springs, towed = towed } end
+function RVFRW_onThrottle(vehicle) return vehicle.gas == true end
+function RVFRW_brakesVersion() return "test" end
 
 local byId = {}
 function getVehicleById(id) return byId[id] end
@@ -73,7 +73,7 @@ end
 
 require "RVFRoadworthy_Client"
 dofile(ROOT .. "server/RVFRoadworthy_Server.lua")
-local R = RVFRoadworthy
+local R = RVFRW
 local Air, State = R.Air, R.State
 
 local names = { SemiTruckBox = "semi", W900_Container = "semi", TRV_TourCoach = "coach", ATASchoolBus = "bus", ["87fordB700school"] = "bus",
@@ -202,10 +202,10 @@ local slack = State.brakeHealth(s, clock.hours)
 G.check(math.abs(best / slack - 1.75) < 0.06, "at twice the interval stopping takes about 75 percent more road")
 G.check(s.lining > 0.09 and s.lining < 0.16, "linings wear over 300,000 miles, faster when neglected: " .. s.lining)
 
-local job = RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "brakeAdjust")
+local job = RVFRWJob.new(RVFRWJob, driver, box, "brakeAdjust")
 G.same(job.maxTime, 1.5 * 225 * 50, "a beginner needs 1.5 shop hours for the adjustment, 5.6 minutes on a 90 minute day")
 driver.level = 10
-G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "brakeAdjust").maxTime, 0.5 * 225 * 50, "an expert half an hour")
+G.same(RVFRWJob.new(RVFRWJob, driver, box, "brakeAdjust").maxTime, 0.5 * 225 * 50, "an expert half an hour")
 job:serverStart()
 job.action = { getJobDelta = function() return 0.5 end }
 job:serverStop()
@@ -218,14 +218,14 @@ G.same(State.used(s, "brakeAdjust", clock.hours), 0, "the service counts from no
 G.same(s.work.brakeAdjust, nil, "and no half-done work is left")
 G.same(G.xp.Mechanics, 6, "it teaches mechanics")
 G.same(job:complete(), true, "a job that is never faulty can be done again")
-G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "airLines"):complete(), false, "a sound hose is not replaced")
+G.same(RVFRWJob.new(RVFRWJob, driver, box, "airLines"):complete(), false, "a sound hose is not replaced")
 
 s.hotHub = true
 box.towedBy = semi
 local semiState = State.of(semi)
 semiState.front, semiState.rear, semiState.parked, s.rear, s.caged = 120, 120, false, 120, nil
 G.same(State.brakes(s, clock.hours, semiState).springs, R.HOT_HUB_DRAG, "a failed bearing drags behind the truck")
-G.check(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "hub"):complete(), "it can be replaced")
+G.check(RVFRWJob.new(RVFRWJob, driver, box, "hub"):complete(), "it can be replaced")
 G.same(State.brakes(s, clock.hours, semiState).springs, 0, "and then rolls freely")
 box.towedBy = nil
 
@@ -268,7 +268,7 @@ G.same(wet.wetness, 0, "a sound roof keeps the clothes in a camper dry")
 bed.done.roof.at, bed.at = clock.hours - 24 * 500, clock.hours - 1
 R.Server.step(camper)
 G.check(wet.wetness > 8 and wet.wetness < 9 and wet.synced, "an old one lets the rain in, soaked after twelve hours")
-G.same(RVFRoadworthyJob.new(RVFRoadworthyJob, driver, camper, "roof"):isValid(), false, "nobody seals a wet roof")
+G.same(RVFRWJob.new(RVFRWJob, driver, camper, "roof"):isValid(), false, "nobody seals a wet roof")
 clock.rain = false
 
 semi.springs = { condition = 80, getCondition = function(self) return self.condition end, setCondition = function(self, v) self.condition = v end,
@@ -294,7 +294,7 @@ driver.level, tube.uses = 8, 4
 R.Jobs.useItems(driver, "chassis", "semi")
 G.same(tube.uses, 3, "a careful hand spills nothing and needs half")
 s.done.legs = { miles = 0, engineHours = 0, at = clock.hours - 24 * 400 }
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "legs"):complete()
+RVFRWJob.new(RVFRWJob, driver, box, "legs"):complete()
 G.check(math.abs(State.used(s, "legs", clock.hours + 24 * 180) - 0.8) < 0.001, "and its work lasts a quarter longer")
 
 local Log = R.Log
@@ -312,7 +312,7 @@ G.same(last.id .. " " .. last.by .. " " .. Log.short(last.day), "legs Dee 7/09/9
 G.same(last.parts[1][1] .. " " .. last.parts[1][2], "RVFRoadworthy.GreaseTube 0", "with what it took, 0 for part of a tube")
 G.same(R.Client.log(driver, box)[#s.log].id, "legs", "and the player can read it")
 clock.ms = clock.ms + 10000
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, box, "hubOil"):complete()
+RVFRWJob.new(RVFRWJob, driver, box, "hubOil"):complete()
 G.same(R.Client.log(driver, box)[#s.log].id, "hubOil", "a new line is fetched")
 for _ = 1, 100 do Log.write(s, "hubOil", "Dee") end
 G.same(#s.log, R.LOG_LINES, "old lines go when the log is full")
@@ -372,7 +372,7 @@ G.same(State.word(State.used(rooms, "waste", clock.hours)), "due", "from three q
 shell.modData.water = 100
 G.fire("EveryOneMinute")
 G.check(rooms.waste == R.WASTE_TANK and R.house(coach).wasteFull, "and it cannot take more than it holds")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, coach, "waste"):complete()
+RVFRWJob.new(RVFRWJob, driver, coach, "waste"):complete()
 G.check(rooms.waste == 0 and not R.house(coach).wasteFull, "emptied, the drains work again")
 for _, id in ipairs({ "airFilters", "houseBatteries", "freshTank" }) do rooms.done[id].at = clock.hours - 24 * 400 end
 house = R.house(coach)
@@ -382,7 +382,7 @@ local bottles = { bottle(0.3), bottle(0.3) }
 function driver.inventory:getAllTypeRecurse(type) return G.list(type == "Base.Bleach" and bottles or {}) end
 function driver.inventory:getItemCountRecurse() return 1 end
 G.same(#R.Jobs.missing(driver, "freshTank", "coach"), 0, "two bottles of bleach make up one amount")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, coach, "freshTank"):complete()
+RVFRWJob.new(RVFRWJob, driver, coach, "freshTank"):complete()
 G.check(bottles[1].amount == 0 and math.abs(bottles[2].amount - 0.2) < 0.001, "the first is emptied, then the second is used")
 G.same(R.Jobs.missing(driver, "freshTank", "coach")[1], "Base.Bleach", "what is left is not enough for a second time")
 G.same(R.house(coach).tainted, true, "nobody drinks the bleach")
@@ -450,13 +450,13 @@ run(20)
 look()
 G.check(rig.heat > Engine.DAMAGE and block.condition < whole - 5 and codes():find("110"), "driving on overheats and eats the engine: " .. block.condition)
 hauler.engine = false
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "coolantHose"):complete()
+RVFRWJob.new(RVFRWJob, driver, hauler, "coolantHose"):complete()
 G.check(rig.coolantLevel == 1 and State.used(rig, "coolantHose", clock.hours) == nil, "a new hose and fresh coolant end it")
 
 serviced(rig)
 rig.beltGone = true
 G.same(State.word(State.used(rig, "belts", clock.hours)), "overdue", "a snapped belt is work for now")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "belts"):complete()
+RVFRWJob.new(RVFRWJob, driver, hauler, "belts"):complete()
 G.same(State.used(rig, "belts", clock.hours), 0, "and new belts count from now")
 
 serviced(rig)
@@ -491,7 +491,7 @@ driver.vehicle, hauler.driver = seat, before
 fuel.litres, hauler.engine = 50, true
 run(1)
 G.check(not hauler.engine and hauler.stalls == 2, "filling up is not enough, there is air in the lines")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "bleed"):complete()
+RVFRWJob.new(RVFRWJob, driver, hauler, "bleed"):complete()
 hauler.engine = true
 run(5)
 G.check(hauler.engine and State.used(rig, "bleed", clock.hours) == nil, "after bleeding it runs")
@@ -499,7 +499,7 @@ G.check(hauler.engine and State.used(rig, "bleed", clock.hours) == nil, "after b
 State.drive(rig, 1400, clock.hours)
 run(1)
 G.check(look().lamps.water and State.word(State.used(rig, "fuelWater", clock.hours)) == "soon", "after 1,400 miles the water lamp asks for the separator")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, hauler, "fuelWater"):complete()
+RVFRWJob.new(RVFRWJob, driver, hauler, "fuelWater"):complete()
 G.check(not look().lamps.water, "drained, it goes out")
 
 local function goesAfter(field, late)
@@ -549,7 +549,7 @@ local due = {}
 for i, entry in ipairs(State.due(rv, clock.hours)) do due[i] = entry.id end
 G.same(table.concat(due, " "), "chassis roof", "a motorhome is greased every 7,500 miles and its roof resealed every year")
 G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.roofLeaks(rv, clock.hours), "it brakes as the game has it, and its roof leaks when late")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, motorhome, "chassis"):complete()
+RVFRWJob.new(RVFRWJob, driver, motorhome, "chassis"):complete()
 G.same(rv.log[#rv.log].id .. " " .. #State.due(rv, clock.hours), "chassis 1", "greasing it is written into its log")
 
 local Petrol = R.Petrol
@@ -595,7 +595,7 @@ petrolRun(sedan, 10)
 G.check(math.abs(sedan.power - 650) <= 2 and math.abs(sedan.tank.litres - 34.7) < 0.05, "old plugs cost a third of the power and burn a third more: " .. sedan.power .. ", " .. sedan.tank.litres)
 G.check(Petrol.lamps(own, clock.hours).check and own.codes["44"], "the computer takes the misfire for a lean mixture, code 44")
 luck = 0.5
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, sedan, "ignition"):complete()
+RVFRWJob.new(RVFRWJob, driver, sedan, "ignition"):complete()
 petrolRun(sedan, 1)
 G.same(sedan.power, 1000, "a tune-up brings it all back")
 
@@ -606,7 +606,7 @@ State.drive(own, 1000, clock.hours)
 G.check(math.abs((own.gearWorn - slow) / slow - 5) < 0.2, "burnt fluid wears the gearbox five times as fast")
 own.gearWorn = 1
 G.check(math.abs(Petrol.power(own, clock.hours) - 0.4) < 0.01, "a worn out one slips and passes on two fifths")
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, sedan, "gearbox"):complete()
+RVFRWJob.new(RVFRWJob, driver, sedan, "gearbox"):complete()
 G.same(own.gearWorn, 0, "rebuilt, it holds again")
 
 local swede, belt = car("89volvo200", 84)
@@ -616,7 +616,7 @@ belt.done.timingBelt.miles = belt.miles - 130000
 State.drive(belt, 5000, clock.hours)
 petrolRun(swede, 1)
 G.check(belt.timingGone and not swede.engine and swede.block.condition < 41, "long overdue it snaps: the engine stops and its valves are bent: " .. swede.block.condition)
-RVFRoadworthyJob.new(RVFRoadworthyJob, driver, swede, "timingBelt"):complete()
+RVFRWJob.new(RVFRWJob, driver, swede, "timingBelt"):complete()
 swede.engine = true
 petrolRun(swede, 3)
 G.check(swede.engine and not belt.timingGone, "with a new belt it runs")

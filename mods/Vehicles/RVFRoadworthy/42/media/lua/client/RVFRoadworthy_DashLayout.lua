@@ -1,7 +1,7 @@
 require "RVFRoadworthy_Client"
 
 -- Where everything sits on each dash, in the pixels of a 2560x1440 screen
-RVFRoadworthy.DashLayout = {
+RVFRW.DashLayout = {
     pickup = {
         w = 1080,
         h = 222,

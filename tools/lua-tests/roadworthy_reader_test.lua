@@ -41,7 +41,7 @@ ISBaseTimedAction = ISPanel
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy_Reader"
 require "RVFRoadworthy_Flash"
-local R = RVFRoadworthy
+local R = RVFRW
 local Screen, Codes, State = R.ReaderScreen, R.Codes, R.State
 
 local state = { kind = "semi", front = 40, rear = 120, miles = 1000, engineHours = 10, done = {}, codes = {} }

@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Schedule"
 
 -- What wears out around an engine without a service of its own: alternator, starter, water pump, radiator, fuel pump
-local R = RVFRoadworthy
+local R = RVFRW
 local Parts = {}
 R.Parts = Parts
 

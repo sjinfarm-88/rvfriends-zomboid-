@@ -38,13 +38,13 @@ function dashboard:getY() return 1440 - self:getHeight() end
 function getPlayerVehicleDashboard() return dashboard end
 
 local snap = { kind = "semi", front = 120, rear = 110, trailer = 100, parked = false, lowAir = false }
-RVFRoadworthy = {
+RVFRW = {
     KINDS = { semi = { brakes = "spring" }, armytruck = { brakes = "assisted" }, motorhome = { brakes = "hydraulic" } },
     Client = { of = function() return snap end },
     Menu = { togglePark = function() toggled = toggled + 1 end },
 }
 dofile("mods/Vehicles/RVFRoadworthy/42/media/lua/client/RVFRoadworthy_Gauges.lua")
-local Pod = RVFRoadworthyPod
+local Pod = RVFRWPod
 local pod
 local new = Pod.new
 function Pod:new() pod = new(self) return pod end

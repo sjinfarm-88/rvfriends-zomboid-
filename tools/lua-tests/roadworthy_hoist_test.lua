@@ -112,7 +112,7 @@ function sendAddItemToContainer() end
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy/HoistJob"
-local R = RVFRoadworthy
+local R = RVFRW
 local State, Swap, Hoist, Jobs = R.State, R.Swap, R.Hoist, R.Jobs
 
 RVFVehicles = {
@@ -182,7 +182,7 @@ G.check(State.used(state, "pullEngine", hours) == 0 and State.used(state, "refit
 
 local function finish(vehicle, id)
     wait()
-    local job = RVFRoadworthyJob:new(mechanic, vehicle, id)
+    local job = RVFRWJob:new(mechanic, vehicle, id)
     G.check(job:isValid(), id .. " can start")
     return job:complete()
 end
@@ -201,7 +201,7 @@ G.same(Hoist.missing(ambulance, R.SERVICES.pullEngine), "HoistBusy", "one engine
 local function handle(work, entry)
     wait()
     local at = entry.object or { getWorldPosX = function() return entry.vehicle:getX() end, getWorldPosY = function() return entry.vehicle:getY() end }
-    local job = RVFRoadworthyEngineJob:new(mechanic, work, entry.item:getID(), at:getWorldPosX(), at:getWorldPosY(), 0)
+    local job = RVFRWEngineJob:new(mechanic, work, entry.item:getID(), at:getWorldPosX(), at:getWorldPosY(), 0)
     return job:isValid() and job:complete()
 end
 G.same(handle("load", engine), false, "it can't be loaded with no truck there")
@@ -242,13 +242,13 @@ four.engine.condition, four.engine.miles = 40, 150000
 G.same(handle("rebuild", four), false, "a rebuild needs its kit")
 give("RVFRoadworthy.EngineKit")
 four = look(ranger).engines[1]
-local job = RVFRoadworthyEngineJob:new(mechanic, "rebuild", four.item:getID(), four.object.x, four.object.y, 0)
+local job = RVFRWEngineJob:new(mechanic, "rebuild", four.item:getID(), four.object.x, four.object.y, 0)
 job.netAction = { getProgress = function() return 0.5 end }
 wait()
 job:serverStop()
 four = look(ranger).engines[1]
 G.check(four.engine.work == 0.5 and #look(ranger).pallets == 1, "half a rebuild is kept on the engine")
-G.same(RVFRoadworthyEngineJob:new(mechanic, "rebuild", four.item:getID(), 0, 0, 0, 0.5).maxTime, Jobs.units(10), "and only the rest is left to do")
+G.same(RVFRWEngineJob:new(mechanic, "rebuild", four.item:getID(), 0, 0, 0, 0.5).maxTime, Jobs.units(10), "and only the rest is left to do")
 G.check(handle("rebuild", four), "the rest makes it whole")
 four = look(ranger).engines[1]
 G.check(four.engine.condition == 100 and four.engine.miles == 0 and four.engine.work == nil and G.xp == 200 + 20 + 7 * 4 + 9 * 4, "like new, and the mechanic has learned from it: " .. G.xp)

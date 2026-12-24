@@ -3,7 +3,7 @@ if isClient() then return end
 require "RVFRoadworthy/Fuel"
 
 -- Which pumps of a station sell diesel is settled once, when all of the station has loaded, and kept in the pumps themselves
-local R = RVFRoadworthy
+local R = RVFRW
 local Pumps = {}
 R.Pumps = Pumps
 

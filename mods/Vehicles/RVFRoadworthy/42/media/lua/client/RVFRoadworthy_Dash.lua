@@ -5,12 +5,12 @@ require "RVFRoadworthy_DashRead"
 require "RVFRoadworthy_DashClicks"
 require "RVFRoadworthy_Flash"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Read, Clicks = R.DashRead, R.DashClicks
 
 -- Our own dashboard, one look per kind of vehicle, in place of the game's. Sizes are pixels of a 2560x1440 screen
-RVFRoadworthyDash = ISUIElement:derive("RVFRoadworthyDash")
-local Dash = RVFRoadworthyDash
+RVFRWDash = ISUIElement:derive("RVFRWDash")
+local Dash = RVFRWDash
 R.Dash = Dash
 
 Dash.options = { on = true, size = 100, units = 1 }

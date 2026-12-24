@@ -4,7 +4,7 @@ require "RVFRoadworthy/Exhaust"
 require "RVFRoadworthy/Parts"
 
 -- Diesel engines: what neglect does to their fuel, heat, power and life. State has the services, this has the consequences
-local R = RVFRoadworthy
+local R = RVFRW
 local Engine = {}
 R.Engine = Engine
 

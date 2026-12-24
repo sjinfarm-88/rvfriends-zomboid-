@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Schedule"
 
 -- Running gear: tires, brakes, shocks and exhaust last as many miles as real ones, and the jobs that go with them
-local R = RVFRoadworthy
+local R = RVFRW
 local Gear = {}
 R.Gear = Gear
 

@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Kinds"
 
 -- Exhaust fluid (DEF) for engines from 2010 on. state.def = how full its tank is, 0 to 1. Figures from Prevost's D13 manual, pages 45 and 49
-local R = RVFRoadworthy
+local R = RVFRW
 local Exhaust = {}
 R.Exhaust = Exhaust
 

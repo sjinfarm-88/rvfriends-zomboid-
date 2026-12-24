@@ -73,7 +73,7 @@ ISTakeFuel = { updateUse = function(o) o.petrolCan:getFluidContainer():addFluid(
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy/Refuel"
-local R = RVFRoadworthy
+local R = RVFRW
 local State, Fuel, Engine, Petrol = R.State, R.Fuel, R.Engine, R.Petrol
 R.Server = { changed = function() G.count("changed") end }
 

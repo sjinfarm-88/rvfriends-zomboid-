@@ -52,11 +52,11 @@ local function newPeer(role, me)
     env.sendServerCommand = function(player, module, command, args)
         post(player, "OnServerCommand", module, command, overTheWire(args, command))
     end
-    env.RVFRoadworthy_setBrakes = function(vehicle, pedal, springs, towed)
+    env.RVFRW_setBrakes = function(vehicle, pedal, springs, towed)
         peer.brakes[vehicle:getId()] = { pedal = pedal, springs = springs, towed = towed }
     end
-    env.RVFRoadworthy_onThrottle = function() return peer.gas == true end
-    env.RVFRoadworthy_brakesVersion = function() return "test" end
+    env.RVFRW_onThrottle = function() return peer.gas == true end
+    env.RVFRW_brakesVersion = function() return "test" end
     env.Events = setmetatable({}, { __index = function(_, name)
         return { Add = function(f)
             peer.events[name] = peer.events[name] or {}
@@ -188,7 +188,7 @@ G.same(next(annPC.car(semi):getModData()), nil, "a client never makes up a histo
 semi.engine = true
 run(90)
 peers.now = boPC
-boPC.env.RVFRoadworthy.Client.send(bo, "release", boPC.car(semi))
+boPC.env.RVFRW.Client.send(bo, "release", boPC.car(semi))
 peers.now = nil
 run(1)
 G.same(truckOnServer.RVFRoadworthy.parked, true, "a passenger can't release the parking brake")
@@ -210,7 +210,7 @@ run(3)
 G.check(boPC.brakes[1].springs == 0 and boPC.brakes[2].springs == 0, "the passenger takes the wheel and drives off")
 run(1)
 peers.now = annPC
-annPC.env.RVFRoadworthy.Client.send(ann, "park", annPC.car(semi))
+annPC.env.RVFRW.Client.send(ann, "park", annPC.car(semi))
 peers.now = nil
 run(1)
 G.same(truckOnServer.RVFRoadworthy.parked, false, "somebody beside the truck can't park it")
@@ -225,7 +225,7 @@ run(2)
 
 local function begin(player, id)
     peers.now = peers.server
-    local class = peers.server.env.RVFRoadworthyJob
+    local class = peers.server.env.RVFRWJob
     local job = class.new(class, player, peers.server.car(box), id, 0.99)
     local length, started = job.maxTime / 50 * 1000, clock.ms
     job.netAction = {

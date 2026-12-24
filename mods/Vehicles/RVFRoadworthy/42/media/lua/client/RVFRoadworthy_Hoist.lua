@@ -6,7 +6,7 @@ require "RVFRoadworthy_Menu"
 require "RVFRoadworthy_Rig"
 
 -- What a player can do with engines that are out of their vehicles: by looking at one, or from the truck that carries it
-local R = RVFRoadworthy
+local R = RVFRW
 local Hoist, Jobs = R.Hoist, R.Jobs
 local Lifts = {}
 R.Lifts = Lifts
@@ -25,7 +25,7 @@ end
 function Lifts.start(player, work, entry)
     local x, y, z = entry.x, entry.y, entry.z
     if AdjacentFreeTileFinder.isTileOrAdjacent(player:getCurrentSquare(), entry.square) or luautils.walkAdj(player, entry.square) then
-        ISTimedActionQueue.add(RVFRoadworthyEngineJob:new(player, work, entry.item:getID(), x, y, z, work == "rebuild" and entry.engine.work or 0))
+        ISTimedActionQueue.add(RVFRWEngineJob:new(player, work, entry.item:getID(), x, y, z, work == "rebuild" and entry.engine.work or 0))
     end
 end
 

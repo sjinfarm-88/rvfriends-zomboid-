@@ -1,7 +1,7 @@
 require "RVFRoadworthy_DashRead"
 
 -- What the code reader's four lines of twenty letters say
-local R = RVFRoadworthy
+local R = RVFRW
 local Screen = {}
 R.ReaderScreen = Screen
 

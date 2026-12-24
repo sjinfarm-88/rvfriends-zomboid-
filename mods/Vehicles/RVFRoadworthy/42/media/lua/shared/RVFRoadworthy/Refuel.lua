@@ -5,7 +5,7 @@ require "Vehicles/TimedActions/ISTakeGasolineFromVehicle"
 require "RVFRoadworthy/State"
 
 -- The game moves the litres. This keeps count of which fuel they were
-local R = RVFRoadworthy
+local R = RVFRW
 local Fuel, State = R.Fuel, R.State
 
 local function after(action, names, work)

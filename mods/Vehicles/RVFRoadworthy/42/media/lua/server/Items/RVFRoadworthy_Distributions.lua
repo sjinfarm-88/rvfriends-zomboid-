@@ -82,7 +82,7 @@ local FOR_ENGINES = { CodeReader = true, ExhaustFluid = true, WinterAdditive = t
 local function add(list, name, items)
     if not (list and list.items) then return print("[RVFRoadworthy] loot list not found: " .. name) end
     for item, weight in pairs(items) do
-        if RVFRoadworthy.enginesOurs() or not FOR_ENGINES[item] then
+        if RVFRW.enginesOurs() or not FOR_ENGINES[item] then
             table.insert(list.items, "RVFRoadworthy." .. item)
             table.insert(list.items, weight)
         end

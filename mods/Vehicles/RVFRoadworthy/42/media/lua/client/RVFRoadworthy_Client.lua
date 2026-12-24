@@ -1,7 +1,7 @@
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Air = R.Air
 local Client = {}
 R.Client = Client
@@ -64,8 +64,8 @@ local function apply(vehicle, snap)
         powers[vehicle:getId()] = powers[vehicle:getId()] or {}
         R.setPower(vehicle, powers[vehicle:getId()], snap.power)
     end
-    if RVFRoadworthy_setBrakes then RVFRoadworthy_setBrakes(vehicle, snap.pedal, snap.springs, snap.towed) end
-    if RVFRoadworthy_setLimit then RVFRoadworthy_setLimit(vehicle, snap.def and snap.def.crawls and R.Exhaust.CRAWL_KMH or 0) end
+    if RVFRW_setBrakes then RVFRW_setBrakes(vehicle, snap.pedal, snap.springs, snap.towed) end
+    if RVFRW_setLimit then RVFRW_setLimit(vehicle, snap.def and snap.def.crawls and R.Exhaust.CRAWL_KMH or 0) end
 end
 
 local function heard(vehicle, before, snap)
@@ -169,7 +169,7 @@ function Client.tick()
     tellExhaustFluid(player, vehicle, snap)
     if not snap.front then return end
     buzz(vehicle, snap.lowAir and vehicle:isEngineRunning())
-    if snap.parked and RVFRoadworthy_onThrottle and RVFRoadworthy_onThrottle(vehicle) and vehicle:isEngineRunning() then
+    if snap.parked and RVFRW_onThrottle and RVFRW_onThrottle(vehicle) and vehicle:isEngineRunning() then
         release(player, vehicle, snap)
     end
 end
@@ -222,4 +222,4 @@ end
 Events.OnServerCommand.Add(Client.command)
 Events.OnTick.Add(Client.tick)
 Events.OnEnterVehicle.Add(entered)
-print("[RVFRoadworthy] " .. R.VERSION .. " ready, brakes " .. tostring(RVFRoadworthy_brakesVersion and RVFRoadworthy_brakesVersion() or "missing"))
+print("[RVFRoadworthy] " .. R.VERSION .. " ready, brakes " .. tostring(RVFRW_brakesVersion and RVFRW_brakesVersion() or "missing"))

@@ -9,7 +9,7 @@ local function read(path)
     return all
 end
 
-RVFRoadworthy = nil
+RVFRW = nil
 function require() end
 for _, name in ipairs({ "Kinds", "Air", "Schedule" }) do dofile(MOD .. "media/lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local scripts = read("media/scripts/RVFRoadworthy_items.txt")
@@ -34,18 +34,18 @@ G.same(table.concat(wrong, ", "), "", "every item has its name, tooltip, icon, m
 
 local taught = {}
 for recipe in scripts:gmatch("LearnedRecipes = ([^,]+),") do taught[recipe] = true end
-for manual, recipe in pairs(RVFRoadworthy.MANUALS) do
+for manual, recipe in pairs(RVFRW.MANUALS) do
     need(taught[recipe], "nothing teaches " .. recipe)
-    need(items[RVFRoadworthy.MANUAL_ITEMS[manual]], "no manual for " .. manual)
+    need(items[RVFRW.MANUAL_ITEMS[manual]], "no manual for " .. manual)
 end
 
 local function known(type) return not type:find("^RVFRoadworthy%.") or items[type:sub(15)] end
-for id, service in pairs(RVFRoadworthy.SERVICES) do
+for id, service in pairs(RVFRW.SERVICES) do
     for _, tool in ipairs(service.tools or {}) do need(known(tool), id .. " needs " .. tool) end
     for _, item in ipairs(service.items or {}) do need(known(item[1]), id .. " needs " .. item[1]) end
     for _, fill in pairs(service.fill or {}) do need(known(fill[1]), id .. " needs " .. fill[1]) end
     for kind in pairs(service.fill and service.on or {}) do
-        need(service.fill[kind] or service.fill[RVFRoadworthy.KINDS[kind].brakes], id .. " does not say what fills a " .. kind)
+        need(service.fill[kind] or service.fill[RVFRW.KINDS[kind].brakes], id .. " does not say what fills a " .. kind)
     end
 end
 G.same(table.concat(wrong, ", "), "", "every job asks for things that exist")

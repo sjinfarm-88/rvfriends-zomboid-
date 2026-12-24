@@ -27,7 +27,7 @@ local lowered, braked = 0, 0
 Vehicles = { Update = { Brakes = function() braked = braked + 1 end }, LowerCondition = function() lowered = lowered + 1 return 5 end }
 require "RVFRoadworthy/State"
 dofile(MOD .. "server/RVFRoadworthy_Wear.lua")
-local R = RVFRoadworthy
+local R = RVFRW
 local Gear, State = R.Gear, R.State
 
 local WHEELS = { "FrontLeft", "FrontRight", "RearLeft", "RearRight" }

@@ -2,11 +2,11 @@ require "ISUI/ISUIElement"
 require "ISUI/PlayerData/ISPlayerData"
 require "RVFRoadworthy_Client"
 
-local R = RVFRoadworthy
+local R = RVFRW
 
 -- For whoever keeps the game's own dashboard: the air gauge and the warning lamps beside it. Every size below is in the pixels of a 1090 wide dashboard, as at 2560x1440
-RVFRoadworthyPod = ISUIElement:derive("RVFRoadworthyPod")
-local Pod = RVFRoadworthyPod
+RVFRWPod = ISUIElement:derive("RVFRWPod")
+local Pod = RVFRWPod
 R.Pod = Pod
 
 local DASHBOARD_WIDTH = 1090

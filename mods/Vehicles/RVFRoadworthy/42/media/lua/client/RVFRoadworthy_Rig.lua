@@ -1,7 +1,7 @@
 require "RVFRoadworthy_Menu"
 
 -- What the service sheet has to say: the coupled vehicles and all their work, in words
-local R = RVFRoadworthy
+local R = RVFRW
 local Jobs, State, Menu = R.Jobs, R.State, R.Menu
 local Rig = {}
 R.Rig = Rig

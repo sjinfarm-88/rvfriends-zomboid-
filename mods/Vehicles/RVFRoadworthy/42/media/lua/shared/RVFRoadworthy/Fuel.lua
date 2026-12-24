@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Kinds"
 
 -- Diesel as a fuel of its own. state.diesel = the share of diesel in the tank, nil while it holds what its engine burns
-local R = RVFRoadworthy
+local R = RVFRW
 local Fuel = {}
 R.Fuel = Fuel
 

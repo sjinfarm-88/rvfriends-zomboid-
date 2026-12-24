@@ -13,7 +13,7 @@ function ZombRandFloat(low, high) return (low + high) / 2 end
 function getGameTime() return { getWorldAgeHours = function() return 1000 end } end
 require "RVFRoadworthy/State"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Exhaust, State = R.Exhaust, R.State
 local TANK = 400
 

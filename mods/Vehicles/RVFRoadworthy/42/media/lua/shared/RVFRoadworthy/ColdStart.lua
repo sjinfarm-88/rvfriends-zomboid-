@@ -2,7 +2,7 @@ require "Vehicles/TimedActions/ISStartVehicleEngine"
 require "RVFRoadworthy/State"
 
 -- The game turns the key. Here a worn starter only clicks, and in the cold a diesel may not catch
-local R = RVFRoadworthy
+local R = RVFRW
 local Cold, State = R.Cold, R.State
 
 local GAME_COLD = { quality = 65, celsius = 2 }

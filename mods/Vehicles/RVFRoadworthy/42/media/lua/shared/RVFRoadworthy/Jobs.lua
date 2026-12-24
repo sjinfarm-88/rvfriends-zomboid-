@@ -2,13 +2,13 @@ require "TimedActions/ISBaseTimedAction"
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Hoist"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local State = R.State
 local Jobs = {}
 R.Jobs = Jobs
 
-RVFRoadworthyJob = ISBaseTimedAction:derive("RVFRoadworthyJob")
-local Job = RVFRoadworthyJob
+RVFRWJob = ISBaseTimedAction:derive("RVFRWJob")
+local Job = RVFRWJob
 
 local UNITS_A_SECOND = 50
 

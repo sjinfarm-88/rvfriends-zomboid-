@@ -1,12 +1,12 @@
 require "ISUI/ISUIElement"
 require "RVFRoadworthy_Rig"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Rig = R.Rig
 
 -- The service sheet. Every size below is in the pixels of a 2560x1440 screen
-RVFRoadworthySheet = ISUIElement:derive("RVFRoadworthySheet")
-local Sheet = RVFRoadworthySheet
+RVFRWSheet = ISUIElement:derive("RVFRWSheet")
+local Sheet = RVFRWSheet
 R.Sheet = Sheet
 
 local WIDTH, HEIGHT = 2560, 1440

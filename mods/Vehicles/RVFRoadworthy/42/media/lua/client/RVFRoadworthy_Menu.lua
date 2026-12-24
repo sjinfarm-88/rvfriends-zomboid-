@@ -5,7 +5,7 @@ require "RVFRoadworthy_Client"
 require "RVFRoadworthy_Reader"
 require "RVFRoadworthy_Flash"
 
-local R = RVFRoadworthy
+local R = RVFRW
 local Jobs, State = R.Jobs, R.State
 local Menu = {}
 R.Menu = Menu
@@ -61,7 +61,7 @@ function Menu.start(player, vehicle, id)
     if not (TRVEngine_isInsideCabin and TRVEngine_isInsideCabin(player, vehicle)) then
         ISTimedActionQueue.add(ISPathFindAction:pathToVehicleAdjacent(player, vehicle))
     end
-    ISTimedActionQueue.add(RVFRoadworthyJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
+    ISTimedActionQueue.add(RVFRWJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
 end
 
 -- The work this vehicle can have done. Empty until the server has answered

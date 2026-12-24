@@ -1,7 +1,7 @@
 require "RVFRoadworthy/Engine"
 
 -- Petrol engines and their gearboxes. Heat, oil and wear work as in a diesel; spark, fuel and gears are their own
-local R = RVFRoadworthy
+local R = RVFRW
 local Engine = R.Engine
 local Petrol = setmetatable({}, { __index = Engine })
 R.Petrol = Petrol
