@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <fileGuidTable>
     <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameArm_L.xml</path>
+        <guid>a1bea88d-b609-5b70-935d-07684f7916f3</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameArm_R.xml</path>
+        <guid>e7fbd701-0302-5157-969d-3c56a96450e4</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameFoot_L.xml</path>
+        <guid>a0d4c099-e9d4-5464-ba3a-ac770055f76a</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameFoot_R.xml</path>
+        <guid>c2fad088-af04-5b6d-94b3-75e7bf97a2d1</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameHand_L.xml</path>
+        <guid>97eb400c-9a8c-560f-b5e7-47dd92a72d10</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameHand_R.xml</path>
+        <guid>47645aee-60c7-52e9-b099-15c295cce932</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameLeg_L.xml</path>
+        <guid>54bff197-cc2c-5e02-a583-51d7ad644952</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_FrameLeg_R.xml</path>
+        <guid>ec72b20f-9bea-5465-b023-98468ae787b5</guid>
+    </files>
+    <files>
         <path>media/clothing/clothingItems/RVFLimbs_Half_LA.xml</path>
         <guid>cf432327-5452-520f-b18c-4f02a603045e</guid>
     </files>
@@ -61,6 +93,62 @@
         <guid>10c8c38f-6bff-5afe-892e-7f6515e4b36f</guid>
     </files>
     <files>
+        <path>media/clothing/clothingItems/RVFLimbs_HookArm_L.xml</path>
+        <guid>7f0fe195-bdd4-5e74-95ff-61b1a16efb25</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_HookArm_R.xml</path>
+        <guid>ff34f92e-cc58-58d7-a1ab-c8925b3f9a15</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_HookHand_L.xml</path>
+        <guid>968c35a0-8f27-5611-b3db-8e8f84e1a322</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_HookHand_R.xml</path>
+        <guid>31461d16-e7a7-5e3f-be1c-715415fa65bc</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendArm_L.xml</path>
+        <guid>eccb647f-1f0a-5630-90bc-601015848646</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendArm_R.xml</path>
+        <guid>0d8a0013-00e3-5150-b33c-31a51003b8f3</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendFoot_L.xml</path>
+        <guid>6aea0577-0a83-567b-9a8c-d2d793154691</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendFoot_R.xml</path>
+        <guid>394bea6c-b6a7-5a14-8a3b-a3c73486c80f</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendHand_L.xml</path>
+        <guid>6793035f-ecd1-5d7b-b67a-e9a4863dafa1</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendHand_R.xml</path>
+        <guid>873afe49-1262-5248-9a11-7c21622f6ff5</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendLeg_L.xml</path>
+        <guid>f0088274-8f94-5fa2-ad19-f9464a85bb99</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_LegendLeg_R.xml</path>
+        <guid>d8d7918f-da3c-5479-b0d3-7dcad942430f</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_NoArm_L.xml</path>
+        <guid>d520ff53-400b-527b-aa96-ea2756f0c726</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_NoArm_R.xml</path>
+        <guid>62c8bf8c-40f2-53b0-a4c0-a77b9af5a8f8</guid>
+    </files>
+    <files>
         <path>media/clothing/clothingItems/RVFLimbs_NoFoot_L.xml</path>
         <guid>0caddc99-213b-5e3f-8e56-4ca45e58ca9c</guid>
     </files>
@@ -75,6 +163,14 @@
     <files>
         <path>media/clothing/clothingItems/RVFLimbs_NoHand_R.xml</path>
         <guid>03596f41-5419-56cb-8fd8-bb27949803c2</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_NoLeg_L.xml</path>
+        <guid>58fd6e22-7156-5a57-a829-90f2b9e13de0</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_NoLeg_R.xml</path>
+        <guid>712ff213-82dd-5452-887e-a83a5ade63f4</guid>
     </files>
     <files>
         <path>media/clothing/clothingItems/RVFLimbs_Over_LA.xml</path>
@@ -137,6 +233,86 @@
         <guid>4fe7af53-541b-5b69-9ef2-a844fba7effb</guid>
     </files>
     <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PegFoot_L.xml</path>
+        <guid>e634e947-d557-5ea7-b211-c6a9e954cd69</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PegFoot_R.xml</path>
+        <guid>296476a1-82e9-5de0-93de-e411dfa9e9c9</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PegLeg_L.xml</path>
+        <guid>d243bf76-e7da-56a8-81f8-ecbffcaf7316</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PegLeg_R.xml</path>
+        <guid>fbaacc97-b406-5fc4-b190-3bb8ae0e2bb6</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateArm_L.xml</path>
+        <guid>c9c51dfc-6f45-508b-bb79-3beb82e20b15</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateArm_R.xml</path>
+        <guid>76c37a6f-fd58-5a16-b1a8-66e14634a33d</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateFoot_L.xml</path>
+        <guid>42c5db89-5e50-51a4-8bde-6b2873a151e4</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateFoot_R.xml</path>
+        <guid>3290b21e-64ff-5f7e-a202-ce30c62c28cc</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateHand_L.xml</path>
+        <guid>249c92b4-42a7-5322-8afe-f187f9934251</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateHand_R.xml</path>
+        <guid>1a8043c8-3619-57fc-9f60-45de70b17ff1</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateLeg_L.xml</path>
+        <guid>b6f42838-1c47-55e4-9a73-e806164e2257</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PlateLeg_R.xml</path>
+        <guid>89264375-d950-572a-8a0d-16ca5f9aa8b9</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PylonFoot_L.xml</path>
+        <guid>a6f396ad-8520-5fbd-9676-52ff0ea43084</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PylonFoot_R.xml</path>
+        <guid>ec7cb658-3be1-5d47-b7d1-bab713fe8643</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PylonLeg_L.xml</path>
+        <guid>2b68cb3f-3482-52f8-bde0-0b52e7a34abb</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_PylonLeg_R.xml</path>
+        <guid>10239446-210e-5844-908e-ec757ca3f16c</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_RebarArm_L.xml</path>
+        <guid>2f651291-e17f-5006-9f50-db62d98d9e3f</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_RebarArm_R.xml</path>
+        <guid>3de65413-0e63-5cde-92bf-badef0014280</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_RebarHand_L.xml</path>
+        <guid>927b0908-76cd-5e01-a815-479573394eb6</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_RebarHand_R.xml</path>
+        <guid>7432349b-3699-5bd1-b8c5-9b5f2659ccde</guid>
+    </files>
+    <files>
         <path>media/clothing/clothingItems/RVFLimbs_ShellArm_L.xml</path>
         <guid>bdfdd24d-a695-515d-aab2-c383be76c213</guid>
     </files>
@@ -167,5 +343,37 @@
     <files>
         <path>media/clothing/clothingItems/RVFLimbs_ShellLeg_R.xml</path>
         <guid>1be6dc40-d4f1-5712-ac64-8570ee777104</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpArmHigh_L.xml</path>
+        <guid>05e19186-53c4-5fca-a714-1ccec7552bc2</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpArmHigh_R.xml</path>
+        <guid>79886e39-7275-5bf9-ad8c-fc0ead9a5ad8</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpArm_L.xml</path>
+        <guid>5973fde7-ba12-52cc-8a5c-0c59e762fa5a</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpArm_R.xml</path>
+        <guid>045f3c9a-b1c6-5da6-aa88-81d003537e50</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpLegHigh_L.xml</path>
+        <guid>2747e960-bab5-5a95-998b-8f80d9e4ea0a</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpLegHigh_R.xml</path>
+        <guid>8641d599-3926-5c15-81a4-05c6b15b8d2b</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpLeg_L.xml</path>
+        <guid>e4c60336-9992-5ceb-bd71-60de0dc62590</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFLimbs_StumpLeg_R.xml</path>
+        <guid>21b5009d-088a-566d-8d6e-aec91915475f</guid>
     </files>
 </fileGuidTable>

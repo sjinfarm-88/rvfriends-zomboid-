@@ -87,7 +87,7 @@ function instanceItem(type)
         getContainer = function(self) return self.container end }
 end
 local clothes, worn, dead = {}, {}, false
-local me = { getInventory = function() return inventory end, isDead = function() return dead end }
+local me = { getUsername = function() return "me" end, getInventory = function() return inventory end, isDead = function() return dead end }
 function me:getWornItems()
     local all = {}
     for _, item in ipairs(clothes) do all[#all + 1] = item end
@@ -146,6 +146,30 @@ same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l
     "arm_l=StumpArm_L arm_r=StumpArm_R foot_l=PegFoot_L half=Half_LA_RA_LL_RL leg_l=PegLeg_L leg_r=StumpLeg_R over=Over_LA_RA_RL", "four half limbs share one mask folder")
 same(wanted(fitted("arm_l", "ShellArm_R")), "arm_l=StumpArm_L half=Half_LA over=Over_LA", "a right arm in the left slot isn't drawn")
 
+same(wanted(fitted("leg_l", "LegendLeg_L")), "foot_l=LegendFoot_L leg_l=LegendLeg_L", "a legendary leg replaces all of it")
+local function stumps(record, ...)
+    local out = {}
+    for location, item in pairs(L.wanted(record, L.coveredPieces(list({ ... })), { arm_l = true })) do out[#out + 1] = location .. "=" .. item:gsub("^RVFLimbs%.Worn_", "") end
+    table.sort(out)
+    return table.concat(out, " ")
+end
+same(stumps(gone), "arm_l=StumpArmHigh_L no_hand_l=NoArm_L", "a high stump takes the whole sleeve and the glove")
+same(stumps(gone, jacket), "arm_l=StumpArmHigh_L no_hand_l=NoHand_L", "but leaves a jacket's sleeve")
+same(stumps({ gone = { arm_l = true, arm_r = true } }), "arm_l=StumpArmHigh_L arm_r=StumpArm_R half=Half_RA no_hand_l=NoArm_L over=Over_RA", "a high and a low stump together")
+for design, facts in pairs(L.DESIGNS) do
+    for _, slot in ipairs(L.SLOTS) do
+        local item = "RVFLimbs." .. design .. slot.kind .. "_" .. slot.side
+        if itemsMade[item] then
+            check(itemsMade[L.wornType(design, slot.kind, slot.side)] and itemsMade[L.wornType(design, slot.tipKind, slot.side)], item .. " has both pieces")
+        end
+    end
+end
+for _, slot in ipairs(L.SLOTS) do
+    for _, item in ipairs({ L.wornType("Stump", slot.kind, slot.side), L.wornType("Stump", slot.kind .. "High", slot.side), L.wornType("No", slot.kind, slot.side), L.wornType("No", slot.tipKind, slot.side) }) do
+        check(itemsMade[item], item .. " exists")
+    end
+end
+
 local function onMe()
     local out = {}
     for _, item in pairs(worn) do out[#out + 1] = (item.type:gsub("^RVFLimbs%.Worn_", "")) end
@@ -177,7 +201,7 @@ slotChanged()
 same(#bag, 2, "a stranger's piece from a corpse is swept away")
 records[me] = { slots = {}, gone = { arm_l = true } }
 slotChanged()
-same(onMe(), itemsMade["RVFLimbs.Worn_StumpArm_L"] and "Half_LA Over_LA StumpArm_L" or "Half_LA Over_LA", "taken out again: a stump")
+same(onMe(), "Half_LA Over_LA StumpArm_L", "taken out again: a stump")
 dead = true
 records[me] = {}
 slotChanged()
@@ -198,4 +222,7 @@ end
 local places = {}
 for id in read(MOD .. "registries.lua"):gmatch('"rvflimbs:([%w_]+)"') do places[#places + 1] = id end
 same(table.concat(places, " "), table.concat(L.LOCATIONS, " ") .. " " .. table.concat(L.OUTER_LOCATIONS, " "), "every body location is registered, half first")
+local fits = 0
+for _ in pairs(implants) do fits = fits + 1 end
+same(fits, 24, "twelve limbs, left and right")
 GAME.finish()

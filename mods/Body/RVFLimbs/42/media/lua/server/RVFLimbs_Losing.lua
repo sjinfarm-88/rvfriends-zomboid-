@@ -106,7 +106,7 @@ function S.unstrap(doctor, patient, slot)
 end
 
 function S.botch(patient, slot)
-    local part = L.parts(patient, slot).lower
+    local part = L.parts(patient, slot)[L.cutPlan(patient, patient, slot, false).high and "upper" or "lower"]
     if not part:deepWounded() then part:generateDeepWound() end
     part:setAdditionalPain(math.max(part:getAdditionalPain(), 50))
     local strap = L.strapped(patient, slot)
@@ -153,15 +153,17 @@ function S.cut(doctor, patient, slot, withAxe)
     local plan = L.cutPlan(doctor, patient, slot, withAxe)
     local parts = L.parts(patient, slot)
     local cured = plan.cure ~= nil and ZombRand(100) < plan.cure
+    change(patient, "high", slot.id, plan.high or nil)
     if plan.high then parts.upper:RestoreToFullHealth() end
     parts.tip:RestoreToFullHealth()
     parts.lower:RestoreToFullHealth()
     if cured then S.cure(patient) end
 
-    parts.lower:generateDeepWound()
-    parts.lower:setAdditionalPain(patient:getPainEffect() > 0 and 40 or 80)
+    local wound = L.stumpPart(patient, slot)
+    wound:generateDeepWound()
+    wound:setAdditionalPain(patient:getPainEffect() > 0 and 40 or 80)
     local clean = B.findTools(doctor).sterile
-    if ZombRand(100) < (clean and plan.dirt / 5 or plan.dirt) then parts.lower:setInfectedWound(true) end
+    if ZombRand(100) < (clean and plan.dirt / 5 or plan.dirt) then wound:setInfectedWound(true) end
     local strap = L.strapped(patient, slot)
     if strap then
         strap.held = {}
@@ -190,7 +192,8 @@ end
 local function clearLostParts(player, slot, record)
     local fitted = record.slots and record.slots[slot.id]
     local parts, cleared, bite = L.parts(player, slot), false, false
-    for _, part in ipairs(fitted and { parts.lower, parts.tip } or { parts.tip }) do
+    local shin = fitted or L.cutHigh(player, slot)
+    for _, part in ipairs(shin and { parts.lower, parts.tip } or { parts.tip }) do
         if hurt(part) then
             local stitches = part:getStitchTime()
             bite = bite or part:IsInfected()
@@ -222,7 +225,7 @@ end
 local function strapHurts(player, slot, strap)
     local hours = now() - strap.at
     if hours < 2 then return false end
-    local part = L.parts(player, slot).lower
+    local part = L.stumpPart(player, slot)
     if part:getAdditionalPain() >= 40 then return false end
     part:setAdditionalPain(math.min(40, part:getAdditionalPain() + 1))
     return true
@@ -230,7 +233,7 @@ end
 
 -- Ten days with a clean bandage; slower when it is dirty, open or festering.
 local function heal(player, slot, hours)
-    local part = L.parts(player, slot).lower
+    local part = L.stumpPart(player, slot)
     local pace = 1
     if part:isInfectedWound() then
         pace = 0.25
@@ -254,8 +257,13 @@ function S.tend(player)
             local cleared, bitten = clearLostParts(player, slot, record)
             changed, bite = cleared or changed, bitten or bite
             if not (record.slots and record.slots[slot.id]) then takeOffWhatHung(player, slot) end
-        elseif L.healing(player, slot) then
-            change(player, "stump", slot.id, nil)
+            local design = L.designIn(slot, record.slots and record.slots[slot.id])
+            if design and not L.DESIGNS[design].half and not L.cutHigh(player, slot) then
+                change(player, "high", slot.id, true)
+            end
+        else
+            if L.healing(player, slot) then change(player, "stump", slot.id, nil) end
+            if L.cutHigh(player, slot) then change(player, "high", slot.id, nil) end
         end
         changed = limp(player, slot, record) or changed
         local strap = L.strapped(player, slot)

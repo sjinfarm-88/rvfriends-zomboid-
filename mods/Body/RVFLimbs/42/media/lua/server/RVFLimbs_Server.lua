@@ -67,7 +67,7 @@ function S.dress(player)
     local record = player and not player:isDead() and B.Server.record(player)
     if not record or record.dead then return end
     local want, changed = {}, false
-    for _, fullType in pairs(L.wanted(record, L.coveredPieces(player:getWornItems()))) do
+    for _, fullType in pairs(L.wanted(record, L.coveredPieces(player:getWornItems()), L.state(player).high)) do
         if L.exists(fullType) then want[fullType] = true end
     end
     for _, item in ipairs(wornPieces(player)) do

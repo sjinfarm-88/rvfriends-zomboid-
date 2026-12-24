@@ -15,6 +15,8 @@
   "UI_RVFLimbs_SawMenu": "Cut off a limb",
   "UI_RVFLimbs_AskArm": "Cut off the %1 below the elbow?",
   "UI_RVFLimbs_AskLeg": "Cut off the %1 below the knee?",
+  "UI_RVFLimbs_AskArmHigh": "Cut off the %1 above the elbow? The bite is that high.",
+  "UI_RVFLimbs_AskLegHigh": "Cut off the %1 above the knee? The bite is that high.",
   "UI_RVFLimbs_Time": "About %1 minutes",
   "UI_RVFLimbs_Blood": "Blood lost: about %1 of 5 liters",
   "UI_RVFLimbs_Faint": "Passing out: %1 in 100",

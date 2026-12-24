@@ -28,7 +28,7 @@ Who your character is: heritage, implants, armour and the character creator.
 | Mod | Version | What it does |
 |---|---|---|
 | [RVF Body](mods/Body/RVFBody) | 1.11.2 | Elf and half-elf heritage, implants and surgery, elven arms and armour |
-| [RVF Limbs](mods/Body/RVFLimbs) | 0.2.0 | Bionic arms and legs that show on your character |
+| [RVF Limbs](mods/Body/RVFLimbs) | 0.3.0 | Bionic arms and legs that show on your character |
 | [RVF Creator](mods/Body/RVFCreator) | 2.6.2 | Heritage and starting implants on the character creation screen |
 
 ### [Careers and missions](mods/Careers)

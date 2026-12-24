@@ -1,5 +1,309 @@
 module RVFLimbs
 {
+    item Worn_RebarArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_RebarArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_RebarHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_RebarHand_L,
+        BodyLocation = rvflimbs:hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_RebarArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_RebarArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_RebarHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_RebarHand_R,
+        BodyLocation = rvflimbs:hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item RebarArm_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbRebarArm_L,
+        Weight = 1.8,
+        WorldStaticModel = RVFLimbs.RVFLimbRebarArm_L_Ground,
+    }
+
+    model RVFLimbRebarArm_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbRebarArm_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbRebarArm,
+        scale = 1.0,
+    }
+
+    item RebarArm_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbRebarArm_R,
+        Weight = 1.8,
+        WorldStaticModel = RVFLimbs.RVFLimbRebarArm_R_Ground,
+    }
+
+    model RVFLimbRebarArm_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbRebarArm_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbRebarArm,
+        scale = 1.0,
+    }
+
+    item Worn_PegLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PegLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PegFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PegFoot_L,
+        BodyLocation = rvflimbs:foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PegLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PegLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PegFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PegFoot_R,
+        BodyLocation = rvflimbs:foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item PegLeg_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPegLeg_L,
+        Weight = 1.6,
+        WorldStaticModel = RVFLimbs.RVFLimbPegLeg_L_Ground,
+    }
+
+    model RVFLimbPegLeg_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPegLeg_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPegLeg,
+        scale = 1.0,
+    }
+
+    item PegLeg_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPegLeg_R,
+        Weight = 1.6,
+        WorldStaticModel = RVFLimbs.RVFLimbPegLeg_R_Ground,
+    }
+
+    model RVFLimbPegLeg_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPegLeg_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPegLeg,
+        scale = 1.0,
+    }
+
+    item Worn_HookArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_HookArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_HookHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_HookHand_L,
+        BodyLocation = rvflimbs:hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_HookArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_HookArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_HookHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_HookHand_R,
+        BodyLocation = rvflimbs:hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item HookArm_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbHookArm_L,
+        Weight = 1.1,
+        WorldStaticModel = RVFLimbs.RVFLimbHookArm_L_Ground,
+    }
+
+    model RVFLimbHookArm_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbHookArm_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbHookArm,
+        scale = 1.0,
+    }
+
+    item HookArm_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbHookArm_R,
+        Weight = 1.1,
+        WorldStaticModel = RVFLimbs.RVFLimbHookArm_R_Ground,
+    }
+
+    model RVFLimbHookArm_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbHookArm_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbHookArm,
+        scale = 1.0,
+    }
+
+    item Worn_PylonLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PylonLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PylonFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PylonFoot_L,
+        BodyLocation = rvflimbs:foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PylonLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PylonLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PylonFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PylonFoot_R,
+        BodyLocation = rvflimbs:foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item PylonLeg_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPylonLeg_L,
+        Weight = 1.7,
+        WorldStaticModel = RVFLimbs.RVFLimbPylonLeg_L_Ground,
+    }
+
+    model RVFLimbPylonLeg_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPylonLeg_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPylonLeg,
+        scale = 1.0,
+    }
+
+    item PylonLeg_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPylonLeg_R,
+        Weight = 1.7,
+        WorldStaticModel = RVFLimbs.RVFLimbPylonLeg_R_Ground,
+    }
+
+    model RVFLimbPylonLeg_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPylonLeg_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPylonLeg,
+        scale = 1.0,
+    }
+
     item Worn_ShellArm_L
     {
         DisplayCategory = Hidden,
@@ -150,6 +454,550 @@ module RVFLimbs
         mesh = WorldItems/RVFLimbs/RVFLimbShellLeg_R_Ground,
         texture = Clothes/RVFLimbs/RVFLimbShellLeg_R,
         scale = 1.0,
+    }
+
+    item Worn_PlateArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateHand_L,
+        BodyLocation = rvflimbs:hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateHand_R,
+        BodyLocation = rvflimbs:hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item PlateArm_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPlateArm_L,
+        Weight = 4.4,
+        WorldStaticModel = RVFLimbs.RVFLimbPlateArm_L_Ground,
+    }
+
+    model RVFLimbPlateArm_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPlateArm_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPlateArm,
+        scale = 1.0,
+    }
+
+    item PlateArm_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPlateArm_R,
+        Weight = 4.4,
+        WorldStaticModel = RVFLimbs.RVFLimbPlateArm_R_Ground,
+    }
+
+    model RVFLimbPlateArm_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPlateArm_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPlateArm_R,
+        scale = 1.0,
+    }
+
+    item Worn_PlateLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateFoot_L,
+        BodyLocation = rvflimbs:foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_PlateFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_PlateFoot_R,
+        BodyLocation = rvflimbs:foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item PlateLeg_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPlateLeg_L,
+        Weight = 5.8,
+        WorldStaticModel = RVFLimbs.RVFLimbPlateLeg_L_Ground,
+    }
+
+    model RVFLimbPlateLeg_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPlateLeg_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPlateLeg,
+        scale = 1.0,
+    }
+
+    item PlateLeg_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbPlateLeg_R,
+        Weight = 5.8,
+        WorldStaticModel = RVFLimbs.RVFLimbPlateLeg_R_Ground,
+    }
+
+    model RVFLimbPlateLeg_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbPlateLeg_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbPlateLeg_R,
+        scale = 1.0,
+    }
+
+    item Worn_FrameArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameHand_L,
+        BodyLocation = rvflimbs:hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameHand_R,
+        BodyLocation = rvflimbs:hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item FrameArm_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbFrameArm_L,
+        Weight = 2.6,
+        WorldStaticModel = RVFLimbs.RVFLimbFrameArm_L_Ground,
+    }
+
+    model RVFLimbFrameArm_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbFrameArm_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbFrameArm,
+        scale = 1.0,
+    }
+
+    item FrameArm_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbFrameArm_R,
+        Weight = 2.6,
+        WorldStaticModel = RVFLimbs.RVFLimbFrameArm_R_Ground,
+    }
+
+    model RVFLimbFrameArm_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbFrameArm_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbFrameArm,
+        scale = 1.0,
+    }
+
+    item Worn_FrameLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameFoot_L,
+        BodyLocation = rvflimbs:foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_FrameFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_FrameFoot_R,
+        BodyLocation = rvflimbs:foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item FrameLeg_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbFrameLeg_L,
+        Weight = 3.4,
+        WorldStaticModel = RVFLimbs.RVFLimbFrameLeg_L_Ground,
+    }
+
+    model RVFLimbFrameLeg_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbFrameLeg_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbFrameLeg,
+        scale = 1.0,
+    }
+
+    item FrameLeg_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbFrameLeg_R,
+        Weight = 3.4,
+        WorldStaticModel = RVFLimbs.RVFLimbFrameLeg_R_Ground,
+    }
+
+    model RVFLimbFrameLeg_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbFrameLeg_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbFrameLeg,
+        scale = 1.0,
+    }
+
+    item Worn_LegendArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendHand_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendHand_L,
+        BodyLocation = rvflimbs:hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendHand_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendHand_R,
+        BodyLocation = rvflimbs:hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item LegendArm_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbLegendArm_L,
+        Weight = 3.0,
+        WorldStaticModel = RVFLimbs.RVFLimbLegendArm_L_Ground,
+    }
+
+    model RVFLimbLegendArm_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbLegendArm_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbLegendArm,
+        scale = 1.0,
+    }
+
+    item LegendArm_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbLegendArm_R,
+        Weight = 3.0,
+        WorldStaticModel = RVFLimbs.RVFLimbLegendArm_R_Ground,
+    }
+
+    model RVFLimbLegendArm_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbLegendArm_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbLegendArm_R,
+        scale = 1.0,
+    }
+
+    item Worn_LegendLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendFoot_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendFoot_L,
+        BodyLocation = rvflimbs:foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_LegendFoot_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_LegendFoot_R,
+        BodyLocation = rvflimbs:foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item LegendLeg_L
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbLegendLeg_L,
+        Weight = 3.9,
+        WorldStaticModel = RVFLimbs.RVFLimbLegendLeg_L_Ground,
+    }
+
+    model RVFLimbLegendLeg_L_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbLegendLeg_L_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbLegendLeg,
+        scale = 1.0,
+    }
+
+    item LegendLeg_R
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        Icon = RVFLimbLegendLeg_R,
+        Weight = 3.9,
+        WorldStaticModel = RVFLimbs.RVFLimbLegendLeg_R_Ground,
+    }
+
+    model RVFLimbLegendLeg_R_Ground
+    {
+        mesh = WorldItems/RVFLimbs/RVFLimbLegendLeg_R_Ground,
+        texture = Clothes/RVFLimbs/RVFLimbLegendLeg_R,
+        scale = 1.0,
+    }
+
+    item Worn_StumpArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpArm_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpArm_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpLeg_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpLeg_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpArmHigh_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpArmHigh_L,
+        BodyLocation = rvflimbs:arm_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpArmHigh_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpArmHigh_R,
+        BodyLocation = rvflimbs:arm_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpLegHigh_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpLegHigh_L,
+        BodyLocation = rvflimbs:leg_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_StumpLegHigh_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_StumpLegHigh_R,
+        BodyLocation = rvflimbs:leg_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
     }
 
     item Worn_Half_LA
@@ -493,11 +1341,33 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_NoArm_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoArm_L,
+        BodyLocation = rvflimbs:no_hand_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_NoHand_R
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_NoHand_R,
+        BodyLocation = rvflimbs:no_hand_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoArm_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoArm_R,
         BodyLocation = rvflimbs:no_hand_r,
         Weight = 0,
         CanHaveHoles = false,
@@ -515,11 +1385,33 @@ module RVFLimbs
         hidden = true,
     }
 
+    item Worn_NoLeg_L
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoLeg_L,
+        BodyLocation = rvflimbs:no_foot_l,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
     item Worn_NoFoot_R
     {
         DisplayCategory = Hidden,
         ItemType = base:clothing,
         ClothingItem = RVFLimbs_NoFoot_R,
+        BodyLocation = rvflimbs:no_foot_r,
+        Weight = 0,
+        CanHaveHoles = false,
+        hidden = true,
+    }
+
+    item Worn_NoLeg_R
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = RVFLimbs_NoLeg_R,
         BodyLocation = rvflimbs:no_foot_r,
         Weight = 0,
         CanHaveHoles = false,

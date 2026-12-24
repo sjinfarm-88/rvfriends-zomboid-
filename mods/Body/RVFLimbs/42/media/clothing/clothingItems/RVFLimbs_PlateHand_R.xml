@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\RVFLimbs\Bob_RVFLimbPlateHand_R.fbx</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\RVFLimbs\Kate_RVFLimbPlateHand_R.fbx</m_FemaleModel>
+	<m_GUID>1a8043c8-3619-57fc-9f60-45de70b17ff1</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>6</m_Masks>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\rvflimbs\rvflimbplatearm_r</textureChoices>
+</clothingItem>

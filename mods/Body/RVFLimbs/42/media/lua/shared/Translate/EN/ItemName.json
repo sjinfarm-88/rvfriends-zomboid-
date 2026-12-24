@@ -1,6 +1,26 @@
 {
+  "RVFLimbs.RebarArm_L": "Rebar Arm (Left)",
+  "RVFLimbs.RebarArm_R": "Rebar Arm (Right)",
+  "RVFLimbs.PegLeg_L": "Peg Leg (Left)",
+  "RVFLimbs.PegLeg_R": "Peg Leg (Right)",
+  "RVFLimbs.HookArm_L": "Hook Arm (Left)",
+  "RVFLimbs.HookArm_R": "Hook Arm (Right)",
+  "RVFLimbs.PylonLeg_L": "Pylon Leg (Left)",
+  "RVFLimbs.PylonLeg_R": "Pylon Leg (Right)",
   "RVFLimbs.ShellArm_L": "Shell Bionic Arm (Left)",
   "RVFLimbs.ShellArm_R": "Shell Bionic Arm (Right)",
   "RVFLimbs.ShellLeg_L": "Shell Bionic Leg (Left)",
-  "RVFLimbs.ShellLeg_R": "Shell Bionic Leg (Right)"
+  "RVFLimbs.ShellLeg_R": "Shell Bionic Leg (Right)",
+  "RVFLimbs.PlateArm_L": "Plated Bionic Arm (Left)",
+  "RVFLimbs.PlateArm_R": "Plated Bionic Arm (Right)",
+  "RVFLimbs.PlateLeg_L": "Plated Bionic Leg (Left)",
+  "RVFLimbs.PlateLeg_R": "Plated Bionic Leg (Right)",
+  "RVFLimbs.FrameArm_L": "Frame Bionic Arm (Left)",
+  "RVFLimbs.FrameArm_R": "Frame Bionic Arm (Right)",
+  "RVFLimbs.FrameLeg_L": "Frame Bionic Leg (Left)",
+  "RVFLimbs.FrameLeg_R": "Frame Bionic Leg (Right)",
+  "RVFLimbs.LegendArm_L": "Black Site Arm (Left)",
+  "RVFLimbs.LegendArm_R": "Black Site Arm (Right)",
+  "RVFLimbs.LegendLeg_L": "Black Site Leg (Left)",
+  "RVFLimbs.LegendLeg_R": "Black Site Leg (Right)"
 }

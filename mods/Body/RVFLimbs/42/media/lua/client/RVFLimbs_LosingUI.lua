@@ -52,7 +52,7 @@ end
 function L.cutText(doctor, patient, slot, withAxe)
     local plan = L.cutPlan(doctor, patient, slot, withAxe)
     local lines = {
-        getText(slot.kind == "Arm" and "UI_RVFLimbs_AskArm" or "UI_RVFLimbs_AskLeg", limbName(slot)),
+        getText("UI_RVFLimbs_Ask" .. slot.kind .. (plan.high and "High" or ""), limbName(slot)),
         "",
         getText("UI_RVFLimbs_Time", tostring(math.ceil(plan.minutes))),
         getText("UI_RVFLimbs_Blood", string.format("%.1f", plan.blood / 1000)),

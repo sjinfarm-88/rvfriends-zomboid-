@@ -73,7 +73,7 @@ local function hidden(slot, covered, gameBody)
 end
 
 -- What a player should wear for this record: body location to item type.
-function L.wanted(record, covered)
+function L.wanted(record, covered, high)
     local want, half, over = {}, {}, {}
     local gameBody = onGameBody(record)
     for _, slot in ipairs(L.SLOTS) do
@@ -84,10 +84,11 @@ function L.wanted(record, covered)
             if not tip then want[slot.tip] = L.wornType(design, slot.tipKind, slot.side) end
             if L.DESIGNS[design].half then half[#half + 1] = slot.mix end
         elseif record.gone and record.gone[slot.id] then
-            want[slot.id] = L.wornType("Stump", slot.kind, slot.side)
-            half[#half + 1] = slot.mix
-            if covered[slot.id] == "shape" then
-                want["no_" .. slot.tip] = L.wornType("No", slot.tipKind, slot.side)
+            local whole, sleeve = high and high[slot.id], covered[slot.id] == "shape"
+            want[slot.id] = L.wornType("Stump", slot.kind .. (whole and "High" or ""), slot.side)
+            if not whole then half[#half + 1] = slot.mix end
+            if whole or sleeve then
+                want["no_" .. slot.tip] = L.wornType("No", sleeve and slot.tipKind or slot.kind, slot.side)
             else
                 over[#over + 1] = slot.mix
             end

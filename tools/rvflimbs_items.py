@@ -26,7 +26,7 @@ LIMBS = {
     'LegendArm': dict(name='Black Site Arm', weight=3.0),
     'LegendLeg': dict(name='Black Site Leg', weight=3.9),
 }
-STUMPS = ('StumpArm', 'StumpLeg')
+STUMPS = {'StumpArm': 'Arm', 'StumpLeg': 'Leg', 'StumpArmHigh': 'Arm', 'StumpLegHigh': 'Leg'}
 
 
 def guid(name):
@@ -43,9 +43,19 @@ def picture(limb, side):
 
 
 def pieces_of(limb):
+    if limb in STUMPS:
+        return [('Stump', limb[len('Stump'):], side) for side in SIDES]
     design, kind = limb[:-3], limb[-3:]
-    pieces = (kind,) if limb in STUMPS else (kind, END_PIECE[kind])
-    return [(design, piece, side) for side in SIDES for piece in pieces]
+    return [(design, piece, side) for side in SIDES for piece in (kind, END_PIECE[kind])]
+
+
+def masks_of(limb, piece, side):
+    if limb.endswith('High'):
+        kind = STUMPS[limb]
+        return MASK_PARTS[f'{kind}_{side}'], MASK_PARTS[f'{END_PIECE[kind]}_{side}']
+    if limb in STUMPS or LIMBS[limb].get('half'):
+        return ()
+    return (MASK_PARTS[f'{piece}_{side}'],)
 
 
 def is_there(limb):
@@ -109,15 +119,14 @@ def limb_item(limb, side):
 
 
 def write_limb(limb):
-    half = limb in STUMPS or LIMBS[limb].get('half')
     items = []
     for design, piece, side in pieces_of(limb):
         name = f'RVFLimbs_{design}{piece}_{side}'
-        clothing_xml(name, masks=() if half else (MASK_PARTS[f'{piece}_{side}'],),
+        clothing_xml(name, masks=masks_of(limb, piece, side),
                      texture=f'clothes\\rvflimbs\\{picture(limb, side).lower()}',
                      **{sex: f'media\\models_X\\Skinned\\RVFLimbs\\{mesh(who, design, piece, side)}.fbx'
                         for sex, who in (('male', 'Bob'), ('female', 'Kate'))})
-        items.append(worn_item(name, f'{piece}_{side}'.lower()))
+        items.append(worn_item(name, f'{STUMPS.get(limb, piece)}_{side}'.lower()))
     if limb in LIMBS:
         items += [limb_item(limb, side) for side in SIDES]
     return items
@@ -138,6 +147,8 @@ def write_masks():
             add(f'RVFLimbs_Over_{limbs}', 'over', parts, folder)
     for part in HALF_PARTS.values():
         add(f'RVFLimbs_No{part}', f'no_{part}'.lower(), [part])
+        kind = {'Hand': 'Arm', 'Foot': 'Leg'}[part[:-2]] + part[-2:]
+        add(f'RVFLimbs_No{kind}', f'no_{part}'.lower(), [kind, part])
     return items
 
 

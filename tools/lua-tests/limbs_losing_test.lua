@@ -231,6 +231,7 @@ luck = 65
 same(L.cutPlan(me, me, arm, true).blood, 3087, "no strap, an axe and a bite above the elbow cost most of the blood")
 S.cut(me, me, arm, true)
 check(me.body.infected, "an unlucky cut leaves the infection")
+check(L.cutHigh(me, arm) and part(me, arm, "upper").deep and not part(me, arm, "lower").deep, "the stump ends above the elbow")
 same(L.cureChance(me, leg), 0, "a second cut is no second chance")
 minutes(me, 60)
 check(me.body.infected, "and it doesn't leave by itself")
@@ -253,6 +254,17 @@ bite(me, part(me, leg, "lower"), 0)
 bite(me, part(me, leg, "upper"), 0)
 minutes(me, 1)
 check(me.body.infected, "a bite in the own thigh above it stays a bite")
+check(L.cutHigh(me, leg), "a whole leg leaves a high stump when it comes out")
+record(me).slots.leg_r = nil
+part(me, leg, "lower").bleed = 5
+minutes(me, 1)
+same(part(me, leg, "lower").bleed, 0, "a shin that is gone can't bleed")
+record(me).gone.leg_r = nil
+minutes(me, 1)
+check(not L.cutHigh(me, leg), "a whole body has no stump")
+record(me).gone.leg_r, record(me).slots.leg_r = true, { item = "RVFLimbs.PegLeg_R" }
+minutes(me, 1)
+check(not L.cutHigh(me, leg), "a peg leg leaves the knee")
 
 me = fresh("me")
 record(me).gone.arm_r = true
@@ -297,6 +309,9 @@ action:serverStart()
 clock = clock + 0.01
 action:serverStop()
 check(part(me, arm, "lower").deep and not record(me).gone.arm_l, "stopping halfway leaves the arm and a deep wound")
+bite(me, part(me, arm, "upper"), 1)
+S.botch(me, arm)
+check(part(me, arm, "upper").deep, "above the elbow when the bite is there")
 
 S.strap(me, me, arm, belt, stick)
 GAME.fire("OnCharacterDeath", me)

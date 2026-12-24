@@ -35,6 +35,7 @@ end
 local function entry(state, kind, slot) return state[kind] and state[kind][slot.id] end
 function L.strapped(player, slot) return entry(L.state(player), "strap", slot) end
 function L.healing(player, slot) return entry(L.state(player), "stump", slot) end
+function L.cutHigh(player, slot) return entry(L.state(player), "high", slot) end
 
 function L.isOwn(record, slot)
     return not (record.gone and record.gone[slot.id] or record.slots and record.slots[slot.id])
@@ -57,6 +58,11 @@ function L.parts(player, slot)
     local body = player:getBodyDamage()
     local function part(name) return body:getBodyPart(BodyPartType[name]) end
     return { upper = part(slot.upperSkin[1]), lower = part(slot.upperSkin[2]), tip = part(slot.tipSkin[1]) }
+end
+
+function L.stumpPart(player, slot)
+    local parts = L.parts(player, slot)
+    return L.cutHigh(player, slot) and parts.upper or parts.lower
 end
 
 function L.slotOfPart(bodyPart)
