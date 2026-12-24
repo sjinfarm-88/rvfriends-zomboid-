@@ -16,6 +16,12 @@
           "name": "RVF Creator",
           "version": "2.6.2",
           "what": "Heritage and starting implants on the character creation screen"
+        },
+        {
+          "id": "RVFKingdoms",
+          "name": "RVF Kingdoms",
+          "version": "0.1.0",
+          "what": "Full armour sets for people: a citadel soldier and a citadel guard"
         }
       ]
     },
