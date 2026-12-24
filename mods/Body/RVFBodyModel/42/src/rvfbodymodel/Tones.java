@@ -82,14 +82,16 @@ public final class Tones {
             return null;
         }
 
+        /** Every box starts from the colours of the file, so the boxes are set aside before the first one is painted. */
         void paint(ByteBuffer pixels, int width, int height, int stride) {
-            for (int b = 0; b < boxes.length; b++) {
-                float[] box = boxes[b];
-                paint(pixels, stride, Math.round(box[0] * width), Math.round(box[1] * height), Math.round(box[2] * width), Math.round(box[3] * height), box, cubes[b]);
-            }
+            Area[] areas = new Area[boxes.length];
+            for (int b = 0; b < boxes.length; b++) areas[b] = new Area(boxes[b], width, height, stride);
+            byte[][] kept = new byte[boxes.length][];
+            for (int b = 1; b < boxes.length; b++) kept[b] = areas[b].read(pixels);
+            for (int b = 0; b < boxes.length; b++) paint(pixels, areas[b], kept[b], boxes[b], cubes[b]);
         }
 
-        private void paint(ByteBuffer pixels, int stride, int x0, int y0, int x1, int y1, float[] box, byte[] cube) {
+        private void paint(ByteBuffer pixels, Area area, byte[] kept, float[] box, byte[] cube) {
             int[][] cell = new int[3][256];
             float[][] part = new float[3][256];
             int[] step = {steps * steps * 3, steps * 3, 3};
@@ -101,10 +103,10 @@ public final class Tones {
                     part[c][v] = at - low;
                 }
             }
-            byte[] row = new byte[(x1 - x0) * 4];
-            for (int y = y0; y < y1; y++) {
-                int start = (y * stride + x0) * 4;
-                pixels.get(start, row);
+            byte[] row = new byte[area.rowLength];
+            for (int y = 0; y < area.rows; y++) {
+                if (kept == null) pixels.get(area.start(y), row);
+                else System.arraycopy(kept, y * row.length, row, 0, row.length);
                 int last = -1, painted = 0;
                 for (int i = 0; i < row.length; i += 4) {
                     int r = row[i] & 0xff, g = row[i + 1] & 0xff, b = row[i + 2] & 0xff, colour = r << 16 | g << 8 | b;
@@ -114,7 +116,7 @@ public final class Tones {
                     row[i + 1] = (byte) (painted >> 8);
                     row[i + 2] = (byte) painted;
                 }
-                pixels.put(start, row);
+                pixels.put(area.start(y), row);
             }
         }
 
@@ -131,6 +133,29 @@ public final class Tones {
             float near = (cube[at] & 0xff) * (1 - b) + (cube[at + step[2]] & 0xff) * b;
             at += step[1];
             return near * (1 - g) + ((cube[at] & 0xff) * (1 - b) + (cube[at + step[2]] & 0xff) * b) * g;
+        }
+    }
+
+    /** The part of a picture's memory that a box covers. */
+    private static final class Area {
+        private final int first, stride, rowLength, rows;
+
+        Area(float[] box, int width, int height, int stride) {
+            int x0 = Math.round(box[0] * width), y0 = Math.round(box[1] * height);
+            this.stride = stride * 4;
+            first = y0 * this.stride + x0 * 4;
+            rowLength = (Math.round(box[2] * width) - x0) * 4;
+            rows = Math.round(box[3] * height) - y0;
+        }
+
+        int start(int row) {
+            return first + row * stride;
+        }
+
+        byte[] read(ByteBuffer pixels) {
+            byte[] out = new byte[rows * rowLength];
+            for (int y = 0; y < rows; y++) pixels.get(start(y), out, y * rowLength, rowLength);
+            return out;
         }
     }
 }
