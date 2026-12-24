@@ -25,10 +25,10 @@ static class Web
         return await answer.Content.ReadAsStringAsync();
     }
 
-    public static async Task Download(string url, string toFile, int seconds, Action<long> onBytes = null)
+    public static async Task Download(string url, string toFile, int patienceSeconds, Action<long> onBytes = null)
     {
         if (url.StartsWith("file:")) { File.WriteAllBytes(toFile, File.ReadAllBytes(new Uri(url).LocalPath)); return; }
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(patienceSeconds));
         using var answer = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, limit.Token);
         answer.EnsureSuccessStatusCode();
         using var from = await answer.Content.ReadAsStreamAsync();
@@ -39,6 +39,7 @@ static class Web
         while ((count = await from.ReadAsync(buffer, 0, buffer.Length, limit.Token)) > 0)
         {
             await to.WriteAsync(buffer, 0, count);
+            limit.CancelAfter(TimeSpan.FromSeconds(patienceSeconds));
             onBytes?.Invoke(total += count);
         }
     }
