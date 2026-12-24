@@ -1,7 +1,7 @@
 require "Items/ProceduralDistributions"
 
-local SETS = { "Soldier" }
-local PIECES = { "Helm", "Gorget", "Cuirass", "PauldronLeft", "VambraceLeft", "Gauntlets", "CuisseLeft", "GreaveLeft", "Boots", "Mail", "Kilt" }
+local SETS = { "Soldier", "Guard" }
+local PIECES = { "Helm", "Gorget", "Cuirass", "PauldronLeft", "VambraceLeft", "Gauntlets", "CuisseLeft", "GreaveLeft", "Boots", "Mail", "Kilt", "Robe", "Cape" }
 local CHANCE = { MedievalWeapons = 0.8, StudioPropShelf = 0.15, CrateCostume = 0.08, Antiques = 0.04, PawnShopCases = 0.02 }
 
 local function addLoot()

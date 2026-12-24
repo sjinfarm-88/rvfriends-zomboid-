@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\Clothes\Bob_RVFGuardPauldron_R.x</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\Clothes\Kate_RVFGuardPauldron_R.x</m_FemaleModel>
+	<m_AltMaleModel>media\models_X\Skinned\Clothes\Bob_RVFGuardPauldron_R_ALT.x</m_AltMaleModel>
+	<m_AltFemaleModel>media\models_X\Skinned\Clothes\Kate_RVFGuardPauldron_R_ALT.x</m_AltFemaleModel>
+	<m_GUID>77329e17-6db7-5611-a3c0-12ec43c225e6</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\rvfkingdoms\rvfguardpauldron</textureChoices>
+</clothingItem>

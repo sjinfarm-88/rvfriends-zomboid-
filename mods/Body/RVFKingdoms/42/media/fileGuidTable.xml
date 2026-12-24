@@ -1,6 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <fileGuidTable>
     <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardBoots.xml</path>
+        <guid>c6fefb8d-d7a5-582f-ae8c-330220962163</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardCape.xml</path>
+        <guid>1b8781e6-6f0f-55ff-93ba-57a0355a80fd</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardCuirass.xml</path>
+        <guid>d4743133-cfa7-56a9-987b-86a2939113cf</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardCuisseLeft.xml</path>
+        <guid>ac9a6c2c-333d-50ef-806c-5f7a1c12b96e</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardCuisseRight.xml</path>
+        <guid>c26360db-784b-5d60-97d2-2c80cb30f0a5</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardGauntlets.xml</path>
+        <guid>d8b6e437-3f5a-52b0-b794-33bc4928e7c1</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardGorget.xml</path>
+        <guid>12abc531-8f51-538c-8b7d-8417567ba476</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardGreaveLeft.xml</path>
+        <guid>1c32aad3-1bc5-5f55-a3b2-108a5ae1e5ed</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardGreaveRight.xml</path>
+        <guid>8dfd880d-041d-5113-83f9-8c060da40ad7</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardHelm.xml</path>
+        <guid>b028bb39-48a6-542b-91f8-27e5f54dcf82</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardMail.xml</path>
+        <guid>78c1d849-8c79-5caa-9f51-eb4095e4153a</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardPauldronLeft.xml</path>
+        <guid>f769f6ba-343d-594d-99d0-e7f307d83781</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardPauldronRight.xml</path>
+        <guid>77329e17-6db7-5611-a3c0-12ec43c225e6</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardRobe.xml</path>
+        <guid>4337aece-19c9-5407-a28b-9d8d4cd70467</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardVambraceLeft.xml</path>
+        <guid>9cc925f6-e61d-5fa0-8625-63f3ad4fba97</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFKingdoms_GuardVambraceRight.xml</path>
+        <guid>f5dd2158-6490-5f86-a293-6691e088a602</guid>
+    </files>
+    <files>
         <path>media/clothing/clothingItems/RVFKingdoms_SoldierBoots.xml</path>
         <guid>975078c2-ce0b-5df8-b643-787bddfbc360</guid>
     </files>

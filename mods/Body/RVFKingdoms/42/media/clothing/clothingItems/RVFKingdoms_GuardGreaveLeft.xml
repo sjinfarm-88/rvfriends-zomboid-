@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Static\Clothes\Bob_RVFGuardGreave_L.x</m_MaleModel>
+	<m_FemaleModel>media\models_X\Static\Clothes\Kate_RVFGuardGreave_L.x</m_FemaleModel>
+	<m_AltMaleModel>media\models_X\Static\Clothes\Bob_RVFGuardGreave_L_ALT.x</m_AltMaleModel>
+	<m_AltFemaleModel>media\models_X\Static\Clothes\Kate_RVFGuardGreave_L_ALT.x</m_AltFemaleModel>
+	<m_GUID>1c32aad3-1bc5-5f55-a3b2-108a5ae1e5ed</m_GUID>
+	<m_Static>true</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone>Bip01_L_Calf</m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\rvfkingdoms\rvfguardgreave</textureChoices>
+</clothingItem>

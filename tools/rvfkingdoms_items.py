@@ -9,12 +9,16 @@ SIDES = {"Left": ("L", "Right"), "Right": ("R", "Left")}
 
 SETS = {
     "Soldier": dict(name="Citadel Soldier", skirt="Kilt", about="Fluted steel of a walled city's garrison, a winged tower on the breast."),
+    "Guard": dict(name="Citadel Guard", skirt="Robe", cape=True, about="Black and silver of the watch before a king's hall: tower, laurel and seven stars.",
+                  Helm=dict(text="Tall winged helm with a dark veil over nose and mouth. Covers the head and neck; the eyes stay free.")),
 }
 
 METAL = dict(BreakSound="ArmourBreakMetal", BulletHitArmourSound="ArmourFirearmHitMetal", WeaponHitArmourSound="ArmourMeleeHitMetal",
              Tags="base:ignorezombiedensity;base:hasmetal")
 MAILED = dict(BreakSound="ArmourBreakChainmail", BulletHitArmourSound="ArmourFirearmHitChainmail", WeaponHitArmourSound="ArmourMeleeHitChainmail",
               Tags="base:ignorezombiedensity")
+
+SEWN = dict(FabricType="Cotton", Tags="base:ignorezombiedensity")
 
 PIECES = dict(
     Helm=dict(name="Helm", bone="Bip01_Head", location="base:fullhat", blood="FullHelmet;Neck", hat=True, one_mesh=True, floor=False,
@@ -57,6 +61,14 @@ PIECES = dict(
               text="A mail skirt over heavy cloth, from the hips to the knee, under the hip lames of a cuirass.",
               stats=dict(BiteDefense=40, ScratchDefense=70, BulletDefense=5, RunSpeedModifier=0.97, Insulation=0.25, WindResistance=0.25, Weight=1.6),
               skill=5, wire=2, straps=2, buckles=1, cloth=2, time=1800),
+    Robe=dict(name="Surcoat", kind=SEWN, location="rvfkingdoms:kilt", blood="Trousers", one_mesh=True, masks=(11, 15), wear=None,
+              text="Heavy embroidered cloth from the waist to the shin, slit at the front and sides for walking. Goes under the cuirass.",
+              stats=dict(BiteDefense=10, ScratchDefense=25, RunSpeedModifier=0.97, Insulation=0.4, WindResistance=0.35, Weight=1.2),
+              sew=5, rolls=3, time=500),
+    Cape=dict(name="Cape", kind=SEWN, location="rvfkingdoms:cape", blood="Jumper", wear=None,
+              text="Long lined cape, pinned on the shoulders with two clasps. Hangs over the shoulder plates and the back.",
+              stats=dict(ScratchDefense=10, Insulation=0.4, WindResistance=0.6, WaterResistance=0.4, Weight=1.0),
+              sew=4, rolls=3, time=400),
 )
 
 
@@ -99,7 +111,7 @@ def clothing_xml(key, piece, p, side):
 
 
 def item(key, piece, p, side):
-    rows = [("DisplayCategory", "ProtectiveGear"), ("ItemType", "base:clothing"), ("CanHaveHoles", "false")]
+    rows = [("DisplayCategory", "Clothing" if "sew" in p else "ProtectiveGear"), ("ItemType", "base:clothing"), ("CanHaveHoles", "false")]
     if p.get("wear", 6):
         rows += [("ConditionMax", p.get("condition", 8)), ("ConditionLowerChanceOneIn", p.get("wear", 6))]
     rows += p.get("kind", METAL).items()
@@ -111,11 +123,20 @@ def item(key, piece, p, side):
         other = SIDES[side][1]
         rows += [("ClothingExtraSubmenu", side + p["sided"]), ("ClothingItemExtra", "RVFKingdoms." + key + piece + other), ("ClothingItemExtraOption", other + p["sided"])]
     rows += p["stats"].items()
-    rows.append(("Researchablerecipes", "RVFKingdoms_Forge" + key + piece))
+    rows.append(("Researchablerecipes", recipe_name(key, piece, p)))
     return script_block("item", key + piece + (side or ""), rows)
 
 
+def recipe_name(key, piece, p):
+    return "RVFKingdoms_%s%s%s" % ("Sew" if "sew" in p else "Forge", key, piece)
+
+
 def recipe(key, piece, p):
+    if "sew" in p:
+        rows = [("time", p["time"]), ("NeedToBeLearn", "true"), ("SkillRequired", "Tailoring:%d" % p["sew"]), ("timedAction", "SewingCloth"), ("xpAward", "Tailoring:%d" % (p["time"] // 12)),
+                ("AllowBatchCraft", "false"), ("Tags", "AnySurfaceCraft"), ("category", "Tailoring"), ("AutoLearnAll", "Tailoring:%d" % (p["sew"] + 2))]
+        return written(key, piece, p, rows, ["item 1 tags[base:scissors] mode:keep flags[SharpnessCheck;IsNotDull],", "item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],",
+                                             "item %d [Base.FabricRoll_Cotton]," % p["rolls"], "item 3 tags[base:thread],"])
     used = [("tags[base:charcoal]", 3 + 2 * p["sheets"] if "sheets" in p else 4)]
     used += [("[Base.%s]%s" % (t, end), p[k]) for k, t, end in (("sheets", "SmallSheetMetal", ""), ("wire", "Wire", " mode:destroy flags[IsFull;ItemCount]"), ("cloth", "Sheet", ""), ("straps", "LeatherStrips", " mode:destroy"),
                                                                ("buckles", "Buckle", "")) if p.get(k)]
@@ -124,7 +145,11 @@ def recipe(key, piece, p):
     lines = ["item %d %s," % (n, t) for t, n in used] + ["item 1 %s," % t for t in keep]
     rows = [("time", p["time"]), ("NeedToBeLearn", "true"), ("SkillRequired", "Blacksmith:%d;Tailoring:3" % p["skill"]), ("timedAction", "HammerMetalStanding"),
             ("xpAward", "Blacksmith:%d;Tailoring:10" % (p["time"] // 30)), ("Tags", "Forge"), ("category", "Armor"), ("AutoLearnAll", "Blacksmith:%d" % min(p["skill"] + 1, 10))]
-    head = script_block("craftRecipe", "RVFKingdoms_Forge" + key + piece, rows)[:-len("    }\n")]
+    return written(key, piece, p, rows, lines)
+
+
+def written(key, piece, p, rows, lines):
+    head = script_block("craftRecipe", recipe_name(key, piece, p), rows)[:-len("    }\n")]
     block = lambda name, rows: "        %s\n        {\n%s        }\n" % (name, "".join("            %s\n" % r for r in rows))
     return head + block("inputs", lines) + block("outputs", ["item 1 RVFKingdoms.%s," % (key + piece + (sides(p)[0] or ""))]) + "    }\n"
 
@@ -138,11 +163,11 @@ def main():
     floor = []
     for key, s in SETS.items():
         blocks = []
-        for piece in s.get("pieces", [q for q in PIECES if q not in ("Kilt",)] + [s["skirt"]]):
+        for piece in [q for q in PIECES if q not in ("Kilt", "Robe", "Cape")] + [s["skirt"]] + ["Cape"] * s.get("cape", False):
             p = {**PIECES[piece], **s.get(piece, {})}
             whole = s["name"] + " " + p["name"]
             blocks.append(recipe(key, piece, p))
-            recipes["RVFKingdoms_Forge" + key + piece] = "Forge " + whole
+            recipes[recipe_name(key, piece, p)] = ("Sew " if "sew" in p else "Forge ") + whole
             tips["Tooltip_RVFKingdoms_" + key + piece] = s["about"] + "<br>" + p["text"]
             for side in sides(p):
                 full = key + piece + (side or "")
