@@ -80,8 +80,8 @@ ScriptManager = { instance = { getItem = function() return nil end } }
 function getTexture() return nil end
 function instanceItem(id)
     local visual = { setBaseTexture = function(s, t) s.base = t end, setTextureChoice = function(s, t) s.choice = t end,
-        setTint = function(s, c) s.tint = c end }
-    return { id = id, getVisual = function() return visual end, getBodyLocation = function() return "spn:" .. id end, getFullType = function() return id end }
+        setTint = function(s, c) s.tint = c end, getTint = function(s) return s.tint end, getTextureChoice = function(s) return s.choice end }
+    return { id = id, getContainer = function() end, synchWithVisual = function() end, getVisual = function() return visual end, getBodyLocation = function() return "spn:" .. id end, getFullType = function() return id end }
 end
 
 local function newDesc()
@@ -162,6 +162,7 @@ function sendHumanVisual() G.count("sendHumanVisual") end
 function player:getHoursSurvived() return 0 end
 function player:resetModelNextFrame() end
 function player:isAlive() return true end
+IsoPlayer = { getPlayers = function() return G.list({ player }) end }
 BloodBodyPartType = { MAX = { index = function() return 0 end } }
 function triggerEvent(name, ...) G.fire(name, ...) end
 local sent = {}
@@ -329,6 +330,21 @@ change = w:changes()
 G.check(change and change.faceKit.liner == 3 and change.faceKit.freckles == 2 and change.faceKit.linerColour, "makeup adds to the same face kit, with its colour")
 w:onMouseDown(b.cancel.x + 2, b.cancel.y + 2)
 G.check(Mw.instance == nil, "Close closes it")
+do
+    local FK = C.FaceKit
+    C.ServerFaces.wear(player, FK.clean({ face = 0, age = 3 }))
+    local function worn(name)
+        for _, x in ipairs(player.worn) do if x.item:getFullType() == "RVFCreator.RVFFace_" .. name then return x.item:getVisual() end end
+    end
+    local before = { worn("Age"):getTint(), worn("Relief"):getTint() }
+    local plain = FK.wornSkin
+    FK.wornSkin = function() return { tone = 1, own = true, colour = { r = 0.4, g = 0.4, b = 0.5 } } end
+    G.fire("EveryOneMinute")
+    G.check(worn("Age"):getTint():getRedFloat() < before[1]:getRedFloat() and worn("Relief"):getTint():getRedFloat() < before[2]:getRedFloat(),
+        "wrinkles follow a skin tone that comes on after the start")
+    FK.wornSkin = plain
+    C.ServerFaces.wear(player, nil)
+end
 G.same(G.logged("failed"), 0, "nothing failed inside the window")
 G.same(G.logged("[RVFCreator] mirror window opened"), 1, "the log says when the mirror window opens")
 G.same(G.logged("[RVFCreator] mirror window closed"), 1, "and when it closes")

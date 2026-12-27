@@ -41,14 +41,15 @@ local function sameTint(worn, tint)
 end
 
 local function matchSkin(player, item)
-    local female, look = player:isFemale(), player:getModData()[FK.KEY]
-    if not look or (look.face or 0) == 0 or item:getFullType() ~= FK.fullType("base", female) then return false end
-    local visual = item:getVisual()
-    local texture, tint = FK.base(look.face, FK.wornSkin(player:getHumanVisual())), FK.WHITE
-    if not visual or (visual:getTextureChoice() == texture and sameTint(visual:getTint(), tint)) then return false end
-    visual:setBaseTexture(texture)
-    visual:setTextureChoice(texture)
-    visual:setTint(ImmutableColor.new(tint.r, tint.g, tint.b, 1))
+    local look, visual, wanted = player:getModData()[FK.KEY], item:getVisual(), nil
+    if not look or not visual then return false end
+    for _, piece in ipairs(FK.pieces(look, player:isFemale(), FK.wornSkin(player:getHumanVisual()))) do
+        if piece.type == item:getFullType() then wanted = piece end
+    end
+    if not wanted or (visual:getTextureChoice() == wanted.texture and sameTint(visual:getTint(), wanted.tint)) then return false end
+    visual:setBaseTexture(wanted.texture)
+    visual:setTextureChoice(wanted.texture)
+    visual:setTint(ImmutableColor.new(wanted.tint.r, wanted.tint.g, wanted.tint.b, 1))
     return true
 end
 

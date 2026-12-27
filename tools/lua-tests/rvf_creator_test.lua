@@ -1094,7 +1094,7 @@ do
     G.check(Fc.get("scarA") == 2 and Fc.headEyes(), "another sculpted head keeps them")
     Fc.setHeadEyes(nil)
     local aged = C.FaceKit.pieces({ face = 0, age = 3 }, false, { tone = 1, own = true })
-    G.check(#aged == 2 and aged[1].type == "RVFCreator.RVFFace_Relief" and aged[1].tint.g > aged[2].tint.g and aged[1].texture == 2, "wrinkles on a sculpted head get lit edges under their shadows")
+    G.check(#aged == 2 and aged[2].type == "RVFCreator.RVFFace_Relief" and aged[2].tint.g > aged[1].tint.g and aged[2].texture == 2, "wrinkles on a sculpted head get lit edges under their shadows")
     G.check(#C.FaceKit.pieces(Fc.look, false, { tone = 1 }) == 1 and Fc.get("scarA") == 2, "the head's own eyes come back alone")
     Fc.set("face", 3)
     G.check(Bd.paintedFace(), "a painted face is worn")
@@ -1396,7 +1396,7 @@ G.check(C.Presets.capture("x").faceKit ~= nil, "saved characters carry our face"
 local detailLook = FK.clean({ face = 0, age = 3, freckles = 2, freckleSpread = 1, freckleColour = { r = 0.5, g = 0.3, b = 0.2 }, scarA = 6, lips = 2,
     lipsColour = { r = 0.6, g = 0.1, b = 0.2 }, mark = 9 })
 local dp = FK.pieces(detailLook, false, { tone = 2 })
-G.same(#dp, 4, "details work without our face: age, freckles, scar and lips")
+G.same(#dp, 5, "details work without our face: age and its lit edges, freckles, scar and lips")
 G.same(dp[1].type, "RVFCreator.RVFFace_Age", "age comes first, under everything")
 G.same(dp[1].tint.r, FK.AGE_TINTS[3].r, "age lines are shaded for the skin tone")
 G.same(dp[2].texture, 3, "freckle pictures follow amount and spread")

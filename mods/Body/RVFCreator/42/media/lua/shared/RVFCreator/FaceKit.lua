@@ -192,13 +192,13 @@ function FK.pieces(look, female, skin)
         if look.eyeR then table.insert(out, { type = FK.fullType("eyeR", female), texture = look.face - 1, tint = look.eyeR }) end
         if look.brows > 0 then table.insert(out, { type = FK.fullType("brows", female), texture = look.brows - 1, tint = look.browColour or { r = 0.25, g = 0.18, b = 0.12 } }) end
     end
-    if skin.own and look.face == 0 and (look.age or 0) > 0 then
-        table.insert(out, { type = "RVFCreator.RVFFace_Relief", texture = look.age - 1, tint = raisedTint(skin) })
-    end
     for _, d in ipairs(FK.DETAILS) do
         if (look[d.field] or 0) > 0 then
             table.insert(out, { type = "RVFCreator." .. d.item, texture = detailTexture(look, d, female), tint = detailTint(look, d, skin) })
         end
+    end
+    if look.face == 0 and (look.age or 0) > 0 then
+        table.insert(out, { type = "RVFCreator.RVFFace_Relief", texture = look.age - 1, tint = raisedTint(skin) })
     end
     return out
 end
