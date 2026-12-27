@@ -21,14 +21,17 @@ function Put-File($path, $text) {
     [IO.File]::WriteAllText($path, $text)
 }
 function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
+function Read-Port($path) {
+    foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
+    throw "the program this test talks to had not started after a minute ($path)"
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
     $portFile = Join-Path ([IO.Path]::GetTempPath()) ('bad line ' + [Guid]::NewGuid().ToString('N') + '.txt')
     $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" ' + $where) -WindowStyle Hidden -PassThru
     try {
-        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-Port $portFile)"
         Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
         return & $run
     } finally {
@@ -453,6 +456,15 @@ if ($FirstStart) {
             return $ran
         }
         function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
+        function Wait-Served($commit, $file) {
+            $address = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$commit/$file"
+            foreach ($attempt in 1..24) {
+                try { [void](Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $address); return }
+                catch { Note "this PC's own try $attempt to read $address failed: $($_.Exception.Message)" }
+                Start-Sleep -Seconds 5
+            }
+            throw "GitHub does not serve $address"
+        }
         function Close-App($procId) {
             $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
             if (-not $running) { return $true }
@@ -462,14 +474,7 @@ if ($FirstStart) {
         try {
             # This change's files, by the exact commit under test (a branch name can lag a few minutes on GitHub).
             $env:RVF_BASE = $fsBase; $env:RVF_BRANCH = $env:GITHUB_SHA
-            $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
-            $reachable = $false
-            foreach ($attempt in 1..12) {
-                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } }
-                catch { Note "this PC's own try $attempt to read $probe failed: $($_.Exception.Message)" }
-                Start-Sleep -Seconds 5
-            }
-            if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
+            foreach ($file in 'version.txt', 'updater/Update.ps1', 'gui/RVFriendsApp.ps1', 'gui/rvfriends.ico') { Wait-Served $env:GITHUB_SHA $file }
 
             # ---- what a new player does: unpack the download, double-click RVFriends.bat
             [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $root 'download\RVFriends-Updater.zip'), $fsFrom)
@@ -571,6 +576,7 @@ if ($FirstStart) {
             $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
             if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
                 $env:RVF_BRANCH = $branchName
+                foreach ($file in 'version.txt', 'CHANGES.txt') { Wait-Served $branchName $file }
                 [IO.File]::AppendAllText($gotApp, "# (made to differ from the newest app file, for the test)`r`n")
                 $olderHash = Hash256 $gotApp
                 $fsLog = Join-Path $fsBase 'app-log.txt'
@@ -631,6 +637,20 @@ if ($FirstStart) {
                 Stop-MarkedApps $fsMark
 
                 Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
+                $badLog = Join-Path $env:RVF_BASE 'app-log.txt'
+                function Start-AppOnBadLine($refusals, $title) {
+                    Remove-Item -LiteralPath $badLog -Force -ErrorAction SilentlyContinue
+                    $seen = Use-BadLine $python.Source "raw.githubusercontent.com $refusals" {
+                        Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden
+                        Wait-AppWindow $fsMark $title 60
+                    }
+                    Stop-MarkedApps $fsMark
+                    return @{ Seen = $seen; Tries = [regex]::Matches("" + (Read-All $badLog), 'no version came from GitHub \(try \d\): .*503').Count }
+                }
+                $asked = Start-AppOnBadLine 2 'RV Friends - Welcome*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 2) "the app on a line that refuses twice still opens on Welcome, and its log says why both tries failed: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                $asked = Start-AppOnBadLine 99 'RV Friends - No internet connection*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 3) "on a line that always refuses it says so after three tries: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
                 $undoBat = Join-Path $root 'RVFriends-Undo.bat'
                 $ran = Invoke-OnBadLine $undoBat 2
                 Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath $badApp) -and (Test-Path -LiteralPath $badIco)) ('the updater on a line that refuses twice still gets the app file and the icon' + (Tell-Bat $ran))
@@ -1980,8 +2000,7 @@ if ($Helper) {
                     Remove-Item -LiteralPath $portFile, $sentFile -Force -ErrorAction SilentlyContinue
                     $with = '"' + (Join-Path $root 'tools\test_changed_files.py') + '" --serve "' + $filesDir + '" "' + $portFile + '" ' + $bytesBeforeItBreaks
                     $started = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList $with -WindowStyle Hidden -PassThru
-                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                    $env:RVF_FILES = "http://127.0.0.1:$(Read-All $portFile)"
+                    $env:RVF_FILES = "http://127.0.0.1:$(Read-Port $portFile)"
                     return $started
                 }
                 function Stop-Site($running) { Start-Sleep -Milliseconds 500; Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue; return [long]("0" + (Read-All $sentFile)) }

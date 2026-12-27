@@ -2540,6 +2540,11 @@ function Start-Check {
     if (Test-OldHelper) { Show-HelperWait 'Start-Check'; return }
     if (-not ($S.View -and $S.View.Checking)) { Show-Checking }
     if (-not $window.IsVisible) { $S.CheckAtShow = $true; return }
+    $S.VersionTries = 0; $S.AskedSince = Get-Date
+    Ask-Version
+}
+function Ask-Version {
+    $S.VersionTries++
     Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-Version' 25
 }
 function On-Version($text, $err) {
@@ -2548,8 +2553,12 @@ function On-Version($text, $err) {
     $S.Local = Get-LocalVersion; Set-VersionText
     if (-not (Test-Version $remote)) {
         $S.Remote = ''
-        Add-Detail "Couldn't reach GitHub: $err"
-        Write-AppLog ('check: no version came from GitHub: ' + (Get-PlainText $err 200))
+        Add-Detail "Couldn't reach GitHub (try $($S.VersionTries)): $err"
+        Write-AppLog ("check: no version came from GitHub (try $($S.VersionTries)): " + (Get-PlainText $err 200))
+        if ($S.VersionTries -lt 3 -and ((Get-Date) - $S.AskedSince).TotalSeconds -lt 30) {
+            [void]$S.Jobs.Add(@{ At = (Get-Date).AddSeconds(3); Then = 'Ask-Version' })
+            return
+        }
         Show-Offline
         return
     }
