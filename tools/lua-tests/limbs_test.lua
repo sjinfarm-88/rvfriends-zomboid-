@@ -145,6 +145,14 @@ same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l
     "arm_l=StumpArm_L arm_r=StumpArm_R foot_l=PegFoot_L half=Half_LA_RA_LL_RL leg_l=PegLeg_L leg_r=StumpLeg_R over=Over_LA_RA_RL", "four half limbs share one mask folder")
 same(wanted(fitted("arm_l", "ShellArm_R")), "arm_l=StumpArm_L half=Half_LA over=Over_LA", "a right arm in the left slot isn't drawn")
 
+ourBody = true
+same(wanted(gone), "arm_l=StumpArm_L", "our body ends at the cut by itself, so a stump brings no skin masks")
+same(wanted(gone, jacket), "arm_l=StumpArm_L no_hand_l=NoHand_L", "nor under a jacket")
+same(wanted(fitted("arm_r", "HookArm_R")), "arm_r=HookArm_R hand_r=HookHand_R", "nor does a limb from below the elbow")
+same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l = true, arm_r = true } }),
+    "arm_r=StumpArm_R foot_l=PegFoot_L leg_l=PegLeg_L", "nor two of them together")
+ourBody = false
+
 same(wanted(fitted("leg_l", "LegendLeg_L")), "foot_l=LegendFoot_L leg_l=LegendLeg_L", "a legendary leg replaces all of it")
 local function stumps(record, ...)
     local out = {}

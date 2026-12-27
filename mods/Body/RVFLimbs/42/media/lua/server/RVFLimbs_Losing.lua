@@ -18,6 +18,10 @@ local WORN_ON = {
     leg_l = { "CALF_LEFT", "GAITER_LEFT", "ANKLE_HOLSTER" },
     leg_r = { "CALF_RIGHT", "GAITER_RIGHT", "ANKLE_HOLSTER" },
 }
+local WORN_ON_BOTH = {
+    arm_l = { place = "HANDS", other = "arm_r" }, arm_r = { place = "HANDS", other = "arm_l" },
+    leg_l = { place = "SHOES", other = "leg_r" }, leg_r = { place = "SHOES", other = "leg_l" },
+}
 local WORN_ON_JOINT = { arm_l = "ELBOW_LEFT", arm_r = "ELBOW_RIGHT", leg_l = "KNEE_LEFT", leg_r = "KNEE_RIGHT" }
 
 local asked, handsDue, tended, questions = {}, {}, {}, 0
@@ -145,6 +149,11 @@ function S.cure(player)
     player:getStats():set(CharacterStat.ZOMBIE_FEVER, 0)
 end
 
+local function isBare(player, slotId)
+    local record = B.Server.record(player)
+    return record.gone and record.gone[slotId] and not (record.slots and record.slots[slotId])
+end
+
 local function takeOffWhatHung(player, slot)
     local gone = {}
     for _, name in ipairs(WORN_ON[slot.id]) do
@@ -152,6 +161,8 @@ local function takeOffWhatHung(player, slot)
     end
     local joint = ItemBodyLocation[WORN_ON_JOINT[slot.id]]
     if joint and L.cutHigh(player, slot) then gone[joint] = true end
+    local pair = WORN_ON_BOTH[slot.id]
+    if isBare(player, pair.other) then gone[ItemBodyLocation[pair.place]] = true end
     local worn, off = player:getWornItems(), {}
     for i = 0, worn:size() - 1 do
         local item = worn:getItemByIndex(i)
