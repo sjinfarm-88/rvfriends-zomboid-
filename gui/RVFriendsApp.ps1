@@ -2652,8 +2652,8 @@ function Show-DownloadProblem($why) {
 function On-Download($ok, $err) {
     $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
     if (-not $ok) { Stop-WholeDownload "The download didn't work ($err)."; return }
-    Write-AppLog "update: the whole download is here, $((Get-Item -LiteralPath $zipFile).Length) bytes"
     try {
+        Write-AppLog "update: the whole download is here, $((Get-Item -LiteralPath $zipFile -ErrorAction Stop).Length) bytes"
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
         [IO.Compression.ZipFile]::ExtractToDirectory($zipFile, $tmp)
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
