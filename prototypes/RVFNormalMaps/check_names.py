@@ -18,7 +18,7 @@ def misses(files):
     variant = shared_name()
     maps = {MAP.sub("", file) for file in files if MAP.search(file)}
     names = {file.removesuffix(".png") for file in files if not MAP.search(file)}
-    used = {name: name if name in maps else variant.sub("", "/" + name).removeprefix("/") for name in names}
+    used = {name: name if name in maps else variant.sub(r"\1", "/" + name).removeprefix("/") for name in names}
     lost = [f"no picture finds the map of {base}" for base in sorted(maps - set(used.values()))]
     bare = [
         f"{name} goes without the map of {base}"
