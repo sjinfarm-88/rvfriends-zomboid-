@@ -12,7 +12,7 @@ Planks, welded sheets and metal bars on the side of the window or door where the
 
 ## [RVF Menu Fix](RVFMenuFix)
 
-The game's right-click menu no longer fails on an object without a picture name while you carry a tool that clears ashes. Split off RVF Fixes 1.11.0.
+Brings back right-click entries (Shovel, Gardening, Disassemble) that vanish on a square with an object without a picture name while you carry a tool that clears ashes. The game then also claims you have no permission in a safehouse that isn't there. Split off RVF Fixes 1.11.0.
 
 ## [RVF Log Fixes](RVFLogFixes)
 

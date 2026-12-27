@@ -77,7 +77,7 @@ Repairs for the game and for other authors' mods, without changing their files.
 |---|---|---|
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.11.0 | Vehicle, gun, item and recipe repairs for other authors' mods |
 | [RVF Barricades](mods/Fixes/RVFBarricades) | 1.0.0 | Barricades and welded metal furniture in 3D for Viewpoint |
-| [RVF Menu Fix](mods/Fixes/RVFMenuFix) | 1.0.0 | The right-click menu opens again while you carry a tool that clears ashes |
+| [RVF Menu Fix](mods/Fixes/RVFMenuFix) | 1.0.0 | Right-click entries such as Shovel and Disassemble no longer vanish while you carry a tool that clears ashes |
 | [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.3.2 | Fixes for errors other authors' mods write to the game's log |
 | [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.4.1 | Keeps mods made for game 42.22 working on 42.23 |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |

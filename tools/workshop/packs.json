@@ -91,7 +91,7 @@
       "lead": "Fixes and tuning for the game itself.",
       "features": ["23 single repairs to the base game, in eight mods", "How the game loads its code, its map and a new world, each its own switch"],
       "credits": ["The idea of a limit on map work per frame comes from PzPerformanceFixes by Alex. The code here is our own."],
-      "todo": ["run it in the game with a short mod list, alone and with two players"]
+      "todo": ["run it in the game with two players"]
     },
     {
       "id": "patch-kit", "title": "RVF Patch Kit", "tags": ["Build 42", "QOL", "Misc", "Multiplayer"],

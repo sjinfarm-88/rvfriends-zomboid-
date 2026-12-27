@@ -134,7 +134,7 @@
           "id": "RVFMenuFix",
           "name": "RVF Menu Fix",
           "version": "1.0.0",
-          "what": "The right-click menu opens again while you carry a tool that clears ashes"
+          "what": "Right-click entries such as Shovel and Disassemble no longer vanish while you carry a tool that clears ashes"
         },
         {
           "id": "RVFLogFixes",

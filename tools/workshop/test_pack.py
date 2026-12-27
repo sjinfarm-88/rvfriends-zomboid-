@@ -77,11 +77,13 @@ class PackTest(unittest.TestCase):
 
     def test_build_makes_the_upload_folder_and_leaves_the_mod_alone(self):
         write_mod(self.root, 'One', files={'media/a.txt': 'a'})
+        (self.root / 'One/42/media/a.txt').chmod(0o444)
         out = self.root.parent / 'out'
         made = pack.build_pack(a_pack('One'), pack.find_mods([self.root]), out)
         mod = made / 'Contents/mods/One'
         self.assertTrue((mod / 'common/about.txt').is_file())
         self.assertTrue((mod / 'PERMISSIONS.txt').is_file())
+        self.assertTrue((mod / '42/media/a.txt').stat().st_mode & 0o200, 'a write-protected file came out write-protected')
         self.assertIn('poster=poster.png', (mod / '42/mod.info').read_text(encoding='utf-8'))
         self.assertEqual(pack.png_size(made / 'preview.png'), (256, 256))
         text = (made / 'workshop.txt').read_text(encoding='utf-8')

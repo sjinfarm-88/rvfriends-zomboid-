@@ -188,14 +188,14 @@ def build_pack(pack, mods, out):
     cover = HERE / 'covers' / f"{pack['id']}.png"
     for mod_id in pack['mods']:
         copy = target / 'Contents' / 'mods' / mod_id
-        shutil.copytree(mods[mod_id].folder, copy)
+        shutil.copytree(mods[mod_id].folder, copy, copy_function=shutil.copyfile)
         for path in mods[mod_id].models:
             (copy / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(mods[mod_id].models_folder / path, copy / path)
         for name in pack.get('leaveOut', {}).get(mod_id, []):
             (copy / '42' / name).unlink()
         if mods[mod_id].source:
-            shutil.copytree(mods[mod_id].source, copy / '42' / 'src',
+            shutil.copytree(mods[mod_id].source, copy / '42' / 'src', copy_function=shutil.copyfile,
                             ignore=shutil.ignore_patterns('*.jar', '*.class', '.*'))
         (copy / 'common').mkdir(exist_ok=True)
         (copy / 'common' / 'about.txt').write_text('The game wants this folder beside 42.\n', encoding='utf-8')

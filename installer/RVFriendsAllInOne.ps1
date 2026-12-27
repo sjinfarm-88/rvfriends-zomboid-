@@ -37,7 +37,7 @@ $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, 
 $LOCAL_MODS = @(
     @{ id = 'RVFFixes';       what = 'cargo van size fix, server and Service Rifle fixes, repairs for items, recipes and vehicle parts of other mods' },
     @{ id = 'RVFBarricades';  what = 'barricades, welded crates, lockers and counters in 3D in Viewpoint' },
-    @{ id = 'RVFMenuFix';     what = 'the right-click menu opens again while you carry a tool that clears ashes' },
+    @{ id = 'RVFMenuFix';     what = 'right-click entries such as Shovel and Disassemble no longer vanish while you carry a tool that clears ashes' },
     @{ id = 'RVFTBFreezeFix'; what = 'stops the True Ballistics aim freeze' },
     @{ id = 'RVFHeldItemsFix'; what = 'held items look right on the inventory 3D character' },
     @{ id = 'RVFCareers';     what = 'our own careers: Nomad (starts with an RV), Semi Truck Driver (starts with a semi), Professor (starts at a school, learns fast)' },
