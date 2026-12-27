@@ -1,4 +1,4 @@
-"""Runs publish_files.sh against a stand-in for GitHub's releases: python3 tools/test_publish_files.py"""
+"""Runs publish_files.sh and publish_models.sh against a stand-in for GitHub's releases: python3 tools/test_publish_files.py"""
 import json
 import os
 import random
@@ -8,26 +8,50 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
+
+import changed_files
 
 TOOLS = Path(__file__).resolve().parent
 
 
-class Publishing(unittest.TestCase):
+class OnAStandIn(unittest.TestCase):
     def setUp(self):
         holder = tempfile.TemporaryDirectory(prefix='rvf-publish-')
         self.addCleanup(holder.cleanup)
         self.folder = Path(holder.name)
-        self.repo, self.github = self.folder / 'repo', self.folder / 'github'
-        for new in (self.repo / 'tools', self.github, self.folder / 'bin'):
-            new.mkdir(parents=True)
-        for tool in ('changed_files.py', 'publish_files.sh'):
-            shutil.copy(TOOLS / tool, self.repo / 'tools')
+        self.github = self.folder / 'github'
+        for new in (self.github, self.folder / 'bin'):
+            new.mkdir()
         gh = self.folder / 'bin' / 'gh'
         gh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{TOOLS / "stand_in_gh.py"}" "$@"\n')
         gh.chmod(0o755)
-        self.git('init', '-q')
         self.contents = random.Random(1)
+
+    def run_script(self, *words, folder=None, breaks='', **variables):
+        ran = subprocess.run(['sh', *map(str, words)], cwd=folder, capture_output=True, text=True, env={
+            **os.environ, 'PATH': f'{self.folder / "bin"}{os.pathsep}{os.environ["PATH"]}', 'STAND_IN_GITHUB': str(self.github),
+            'STAND_IN_BREAKS': breaks, 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_SHA': 'x', **variables})
+        self.said = ran.stdout + ran.stderr
+        return ran.returncode
+
+    def noise(self, size=50_000):
+        return self.contents.randbytes(size)
+
+    def online(self):
+        return {f"{asset['tag']}/{asset['name']}": asset for release in json.loads((self.github / 'releases.json').read_text())['releases']
+                for asset in release['assets'] if asset['state'] == 'uploaded'}
+
+
+class Publishing(OnAStandIn):
+    def setUp(self):
+        super().setUp()
+        self.repo = self.folder / 'repo'
+        (self.repo / 'tools').mkdir(parents=True)
+        for tool in ('changed_files.py', 'publish_files.sh'):
+            shutil.copy(TOOLS / tool, self.repo / 'tools')
+        self.git('init', '-q')
 
     def git(self, *words):
         who = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false']
@@ -43,18 +67,8 @@ class Publishing(unittest.TestCase):
     def publish(self, breaks=''):
         output = self.folder / 'output'
         output.write_text('')
-        variables = {**os.environ, 'PATH': f'{self.folder / "bin"}{os.pathsep}{os.environ["PATH"]}', 'STAND_IN_GITHUB': str(self.github),
-                     'STAND_IN_BREAKS': breaks, 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_SHA': 'x', 'GITHUB_OUTPUT': str(output)}
-        ran = subprocess.run(['sh', 'tools/publish_files.sh'], cwd=self.repo, env=variables, capture_output=True, text=True)
-        self.said = ran.stdout + ran.stderr
-        return output.read_text().strip() if ran.returncode == 0 else 'failed'
-
-    def noise(self, size=50_000):
-        return self.contents.randbytes(size)
-
-    def online(self):
-        return {f"{asset['tag']}/{asset['name']}": asset for release in json.loads((self.github / 'releases.json').read_text())['releases']
-                for asset in release['assets'] if asset['state'] == 'uploaded'}
+        code = self.run_script('tools/publish_files.sh', folder=self.repo, breaks=breaks, GITHUB_OUTPUT=str(output))
+        return output.read_text().strip() if code == 0 else 'failed'
 
     def assert_lists_are_whole(self, *versions):
         online = self.online()
@@ -109,6 +123,51 @@ class Publishing(unittest.TestCase):
         self.git('checkout', '-q', old)
         self.assertEqual(self.publish(breaks='.pack'), 'changed=yes', self.said)
         self.assert_lists_are_whole('2026.1.2.1', '2026.1.2.2', '2026.1.2.3')
+
+
+class PublishingModels(OnAStandIn):
+    def put(self, mod, name, content):
+        path = self.folder / 'models' / mod / '42' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+    def publish(self, number, breaks=''):
+        return self.run_script(TOOLS / 'publish_models.sh', self.folder / 'models', breaks=breaks, GITHUB_RUN_NUMBER=str(number))
+
+    def packs_of(self, asset):
+        return re.findall(r'(?m)^pack (\S+)$', (self.github / 'files' / asset).read_text())
+
+    def test_each_mod_uploads_only_what_is_new(self):
+        self.put('RVFGuns', 'a.x', self.noise(600_000))
+        self.put('RVFWalls', 'b.obj', self.noise())
+        self.assertEqual(self.publish(1), 0, self.said)
+        self.put('RVFGuns', 'c.x', self.noise(4_000))
+        self.assertEqual(self.publish(2), 0, self.said)
+        self.assertIn('RVFWalls: nothing changed', self.said)
+        online = self.online()
+        self.assertEqual(sorted(name for name in online if name.endswith('.txt')), ['models-1/RVFGuns.txt', 'models-1/RVFWalls.txt', 'models-2/RVFGuns.txt'])
+        self.assertEqual([pack.split('-')[1] for pack in self.packs_of('models-2/RVFGuns.txt')], ['1/RVFGuns', '2/RVFGuns'])
+        self.assertLess(sum(asset['size'] for name, asset in online.items() if name.startswith('models-2/')), 6_000)
+        self.assertEqual(self.publish(3), 0, self.said)
+        self.assertEqual(self.online(), online)
+
+    def test_an_upload_that_broke_off_is_made_good_by_the_next(self):
+        self.put('RVFGuns', 'a.x', self.noise())
+        for number, kind in enumerate(('.pack', '.txt'), 1):
+            self.assertNotEqual(self.publish(number, breaks=kind), 0)
+            self.assertFalse([name for name in self.online() if name.endswith('.txt')])
+        self.assertEqual(self.publish(3), 0, self.said)
+        for pack in self.packs_of('models-3/RVFGuns.txt'):
+            self.assertIn(pack, self.online())
+
+    def test_packs_stay_under_the_size_github_takes(self):
+        pieces = {str(number): self.noise(40_000) for number in range(10)}
+        with unittest.mock.patch.object(changed_files, 'MOST_BYTES_IN_A_PACK', 100_000):
+            places = changed_files.write_packs(self.folder / 'models-1', 'RVFGuns', pieces)
+        packs = {f'models-1/{pack.name}': pack.read_bytes() for pack in (self.folder / 'models-1').iterdir()}
+        self.assertEqual([len(pack) for pack in packs.values()], [80_000] * 5)
+        for digest, (pack, offset, stored) in places.items():
+            self.assertEqual(packs[pack][offset:offset + stored], pieces[digest])
 
 
 if __name__ == '__main__':

@@ -1984,6 +1984,12 @@ function Show-Partial {
             Foot = 'Steam has to stay open while the mods download. This picks up where it left off.' }
         return
     }
+    if ($S.Need -eq 'models') {
+        Show-View @{ Icon = 'warn'; Title = 'Not finished yet: some 3D models are missing'
+            Body = 'Some of our own 3D models haven''t arrived, so those things can be invisible in the game. Press Keep going to get the rest. What came is kept.'
+            Cards = $(if ($S.Notes.Count -gt 0) { @('Notes') } else { @() }); Primary = '_Keep going'; PrimaryDo = 'Start-Setup'; Secondary = '_Play anyway'; SecondaryDo = 'Do-Play'; Details = $true; Task = 'Paused' }
+        return
+    }
     $n = ''
     if ($S.ProgTotal -gt 0 -and $S.ProgDone -ge 0) { $n = "$($S.ProgDone) of $($S.ProgTotal) mods are downloaded so far. " }
     Show-View @{ Icon = 'warn'; Title = 'Not finished yet: Steam is still downloading'
@@ -2769,7 +2775,14 @@ function Read-SetupLine($line) {
         'FAIL' { Add-Detail "  [X]  $rest"; $S.Fail = $rest }
         'NEED' { $S.Need = $rest }
         'DONE' { }
-        'FACT' { $j = $rest.IndexOf('|'); if ($j -gt 0) { $S.Facts[$rest.Substring(0, $j)] = $rest.Substring($j + 1) } }
+        'FACT' {
+            $j = $rest.IndexOf('|'); if ($j -gt 0) { $S.Facts[$rest.Substring(0, $j)] = $rest.Substring($j + 1) }
+            $models = $rest -split '\|', 4
+            if ($models[0] -eq 'models' -and $models.Count -eq 4 -and $S.Step -eq 'mods') {
+                if ([double]$models[2] -gt 0) { Set-Bar ([double]$models[1]) ([double]$models[2]) $models[3] 'These are the 3D models of our own mods. They come once; after that only what changed.'; Offer-FinishLater }
+                else { Set-Bar -1 0 'Putting our own mods in place...' '' }
+            }
+        }
         'PROGRESS' {
             $nums = $rest -split '\|'
             if ($nums.Count -ge 2) {
@@ -2779,10 +2792,7 @@ function Read-SetupLine($line) {
                     if ($S.ProgDone -ge $S.ProgTotal) { Set-Bar $S.ProgDone $S.ProgTotal "All $($S.ProgTotal) mods are downloaded and up to date" '' }
                     else {
                         Set-Bar $S.ProgDone $S.ProgTotal "Downloaded $($S.ProgDone) of $($S.ProgTotal) mods" 'Steam is downloading the rest. You can watch the speed in Steam under Downloads. Big mods can sit on one number for a while.'
-                        if ($S.MainView -and -not $S.MainView.Secondary) {
-                            $S.MainView.Secondary = '_Finish later'; $S.MainView.SecondaryDo = 'Do-FinishLater'
-                            if ([object]::ReferenceEquals($S.View, $S.MainView)) { $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true }
-                        }
+                        Offer-FinishLater
                     }
                     # Screen readers hear the count at each quarter, not at every single mod.
                     if ($part -gt $S.SaidPart) { $S.SaidPart = $part; Say-Aloud $C.BarText }
@@ -2795,6 +2805,11 @@ function Read-SetupLine($line) {
         $S.MainView.Secondary = $null; $S.MainView.SecondaryDo = $null
         if ([object]::ReferenceEquals($S.View, $S.MainView)) { Set-Show $C.SecondaryBtn $false }
     }
+}
+function Offer-FinishLater {
+    if (-not $S.MainView -or $S.MainView.Secondary) { return }
+    $S.MainView.Secondary = '_Finish later'; $S.MainView.SecondaryDo = 'Do-FinishLater'
+    if ([object]::ReferenceEquals($S.View, $S.MainView)) { $C.SecondaryBtn.Content = '_Finish later'; $C.SecondaryBtn.IsEnabled = $true; Set-Show $C.SecondaryBtn $true }
 }
 function Do-FinishLater {
     try { [IO.File]::WriteAllText($S.StopFile, 'stop', $utf8NoBom) } catch {}
@@ -2951,6 +2966,8 @@ function Show-Demo($name) {
             Set-StepState 'get' 'done' ''; Set-StepState 'find' 'done' ''; $S.Step = 'find'; Enter-Step 'mods'
             Read-SetupLine 'PROGRESS|187|449'
         }
+        'models'   { Show-Demo 'working'; Read-SetupLine 'PROGRESS|449|449'; Read-SetupLine 'FACT|models|214000000|741000000|Getting 706.7 MB of models' }
+        'modelsleft' { $S.Need = 'models'; [void]$S.Notes.Add('The connection broke before all models of RVFGuns had arrived. What came is kept, and Keep going gets the rest.'); Show-Partial }
         'checkup'  {
             Reset-Steps $false; Show-Working 'Checking your setup...' 'Making sure your mods and fixes are in place and up to date. This usually takes under a minute.'
             Enter-Step 'find'; Enter-Step 'mods'; Enter-Step 'loader'; Enter-Step 'fixes'
@@ -2998,7 +3015,7 @@ function Show-Demo($name) {
     }
 }
 # tools\check.ps1 reads the next line by pattern (the names between quotes), so $DEMOS stands on one line.
-$DEMOS = 'checking', 'welcome', 'update', 'working', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hosttests', 'hostdesk', 'testsask', 'tests', 'hostingtests', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
+$DEMOS = 'checking', 'welcome', 'update', 'working', 'models', 'modelsleft', 'checkup', 'ready', 'readynotes', 'playing', 'host', 'hosting', 'hostplay', 'hostplain', 'hosttests', 'hostdesk', 'testsask', 'tests', 'hostingtests', 'hoststeam', 'hostask', 'partial', 'steam', 'needgame', 'gameopen', 'offline', 'problem', 'details', 'undone', 'guide', 'settings'
 function Wait-Idle { $window.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ }) }
 function Save-Shot($file) {
     Wait-Idle; Place-Actions; Wait-Idle

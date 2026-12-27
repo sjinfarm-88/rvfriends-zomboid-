@@ -149,6 +149,7 @@ sealed partial class Flow
                 screens.Ready();
                 break;
             case SetupEnd.NotFinished when Run.Need == "steam": screens.SteamNotReady(); break;
+            case SetupEnd.NotFinished when Run.Need == "models": screens.ModelsMissing(); break;
             case SetupEnd.NotFinished: screens.StillDownloading(); break;
             case SetupEnd.NoGameFolder: screens.NoGame(); break;
             case SetupEnd.GameIsOpen:

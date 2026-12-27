@@ -2225,6 +2225,51 @@ if ($Helper) {
             Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
             Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
 
+            if ($branch) {
+                $heavy = 'RVFWiperMenu'
+                $heavyDir = Join-Path $zmods $heavy; $plainFiles = Files-Of $heavyDir
+                $heavyList = Join-Path $setup "installer\models\$heavy.txt"
+                $heavyFolder = Join-Path $tmp "big models\$heavy"; $heavyWanted = Join-Path $tmp 'mod with models'
+                New-Item -ItemType Directory -Path (Split-Path $heavyList -Parent), (Join-Path $heavyFolder '42\media\models_X') -Force | Out-Null
+                $random = New-Object Random 5
+                function Put-Model($name) { $bytes = New-Object byte[] 100000; $random.NextBytes($bytes); [IO.File]::WriteAllBytes((Join-Path $heavyFolder "42\media\models_X\$name"), $bytes) }
+                function Publish-Models($number) {
+                    $made = & python (Join-Path $root 'tools\model_files.py') $filesDir $heavyFolder --number $number --repository someone/models
+                    Copy-Item -LiteralPath "$made" -Destination $heavyList -Force
+                    Remove-Item -LiteralPath $heavyWanted -Recurse -Force -ErrorAction SilentlyContinue
+                    Copy-Item -LiteralPath (Join-Path $setup "mods\Vehicles\$heavy") -Destination $heavyWanted -Recurse
+                    Copy-Item -LiteralPath (Join-Path $heavyFolder '42') -Destination $heavyWanted -Recurse -Force
+                }
+                $site = $null
+                try {
+                    foreach ($n in 1..30) { Put-Model "big $n.x" }
+                    Publish-Models 1
+                    $site = Start-Site 1000000
+                    $res = Invoke-App 'modelsbroken' 'setup' $fakeGame; $all += $res.Details
+                    [void](Stop-Site $site)
+                    Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*The connection broke before all models of $heavy had arrived*" 'when the line breaks while our big models come, the setup finishes the rest and says so'
+                    $site = Start-Site 0
+                    $res = Invoke-App 'models' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'the next setup puts them into the mod in Zomboid\mods, byte for byte'
+                    Check ($sent -gt 0 -and $sent -lt 2300000) "and goes on where it stopped: $sent of 3000000 bytes came this time"
+                    $res = Invoke-App 'modelsagain' 'setup' $fakeGame; $all += $res.Details
+                    Check ($res.Details -like "*$heavy has all its models (new: 0 files*" -and $res.Details -like "*$heavy mod already up to date*") 'a setup after that needs no connection for them'
+                    Put-Model 'big 7.x'; Remove-Item -LiteralPath (Join-Path $heavyFolder '42\media\models_X\big 9.x')
+                    Publish-Models 2
+                    $site = Start-Site 0
+                    $res = Invoke-App 'modelsnewer' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'a newer set replaces the changed model and takes the dropped one out'
+                    Remove-Item -LiteralPath $heavyList
+                    $res = Invoke-App 'modelsgone' 'setup' $fakeGame; $all += $res.Details
+                    Check ((Files-Of $heavyDir) -eq $plainFiles -and -not (Test-Path -LiteralPath (Join-Path $tmp 'models'))) 'and a version without big models leaves none behind'
+                } finally {
+                    if ($site) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
+                    [Environment]::SetEnvironmentVariable('RVF_FILES', $keep['RVF_FILES'])
+                }
+            }
+
             # ---- undo
             Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details

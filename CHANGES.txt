@@ -1,3 +1,8 @@
+2026.12.27.2  Ready for big 3D models
+  - You can still join without this update
+  - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops
+  - Nothing uses it yet; the first mod with big models will
+
 2026.12.27.1  Updates download only what changed
   - You can still join without this update
   - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB

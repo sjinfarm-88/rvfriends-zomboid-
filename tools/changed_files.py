@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 FIRST_LINE = 'rvfriends-files 1'
 SMALL_PACK = 256 * 1024
+MOST_BYTES_IN_A_PACK = 1_900_000_000  # GitHub refuses a release file of 2 GiB: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
 VERSION = re.compile(r'[0-9]+(\.[0-9]+)+')
 NAME_WINDOWS_REFUSES = re.compile(
     r'[\x00-\x1f<>:"\\|?*]|(^|/)(/|$)|[. ](/|$)|(^|/)(con|prn|aux|nul|conin\$|conout\$|com[0-9\xb9\xb2\xb3]|lpt[0-9\xb9\xb2\xb3])[ .]*([./]|$)',
@@ -32,20 +33,22 @@ def zip_of_commit(repo, commit):
                           check=True, stdout=subprocess.PIPE).stdout
 
 
-def read_files(zipped):
-    files = {}
+def check_paths(paths):
     seen = set()
+    for path in paths:
+        if NAME_WINDOWS_REFUSES.search(path) or path.lower() in seen:
+            sys.exit(f'Windows cannot hold this file as it is: {path!r}')
+        seen.add(path.lower())
+
+
+def read_files(zipped):
     with zipfile.ZipFile(io.BytesIO(zipped)) as archive:
-        for entry in archive.infolist():
-            if entry.is_dir():
-                continue
-            path = entry.filename
-            is_link = (entry.external_attr >> 16) & 0o170000 == 0o120000
-            if is_link or NAME_WINDOWS_REFUSES.search(path) or path.lower() in seen:
-                sys.exit(f'Windows cannot hold this file as it is: {path!r}')
-            seen.add(path.lower())
-            files[path] = archive.read(entry)
-    return files
+        entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+        links = [entry.filename for entry in entries if (entry.external_attr >> 16) & 0o170000 == 0o120000]
+        if links:
+            sys.exit(f'A link does not work on Windows: {links[0]!r}')
+        check_paths(entry.filename for entry in entries)
+        return {entry.filename: archive.read(entry) for entry in entries}
 
 
 def places_in(list_file):
@@ -90,9 +93,30 @@ def pieces_to_pack(contents, places):
     return pieces
 
 
-def build_list(version, whole, files, places):
+def write_packs(folder, prefix, pieces):
+    folder.mkdir(parents=True, exist_ok=True)
+    groups, size = [], 0
+    for digest, piece in pieces.items():
+        if not groups or size + len(piece) > MOST_BYTES_IN_A_PACK:
+            groups.append({})
+            size = 0
+        groups[-1][digest] = piece
+        size += len(piece)
+    places = {}
+    for group in groups:
+        packed = b''.join(group.values())
+        name = f'{prefix}-{hashlib.sha256(packed).hexdigest()[:12]}.pack'
+        (folder / name).write_bytes(packed)
+        offset = 0
+        for digest, piece in group.items():
+            places[digest] = Place(f'{folder.name}/{name}', offset, len(piece))
+            offset += len(piece)
+    return places
+
+
+def build_list(about, files, places):
     packs = sorted({place.pack for place in places.values()})
-    lines = [FIRST_LINE, f'version {version}', f'whole {whole}']
+    lines = [FIRST_LINE, *about]
     lines += [f'pack {pack}' for pack in packs]
     for path, content in files.items():
         digest = hashlib.sha256(content).hexdigest()
@@ -110,21 +134,13 @@ def publish(out, repo, commit, before):
         sys.exit(f'version.txt holds no version: {version!r}')
     tag = 'files-' + version.rpartition('.')[0]
     folder = Path(out, tag)
-    folder.mkdir(parents=True, exist_ok=True)
 
     places = places_in(before) if before else {}
     contents = {hashlib.sha256(content).hexdigest(): content for content in files.values()}
     pieces = pieces_to_pack(contents, places)
     places = {digest: place for digest, place in places.items() if digest in contents}
-    if pieces:
-        packed = b''.join(pieces.values())
-        name = f'{version}-{hashlib.sha256(packed).hexdigest()[:12]}.pack'
-        (folder / name).write_bytes(packed)
-        offset = 0
-        for digest, piece in pieces.items():
-            places[digest] = Place(f'{tag}/{name}', offset, len(piece))
-            offset += len(piece)
-    (folder / f'{version}.txt').write_bytes(build_list(version, len(zipped), files, places))
+    places.update(write_packs(folder, version, pieces))
+    (folder / f'{version}.txt').write_bytes(build_list([f'version {version}', f'whole {len(zipped)}'], files, places))
     return tag
 
 
