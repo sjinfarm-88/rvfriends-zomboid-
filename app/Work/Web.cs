@@ -25,7 +25,7 @@ static class Web
         return await answer.Content.ReadAsStringAsync();
     }
 
-    public static async Task Download(string url, string toFile, int patienceSeconds, Action<long> onBytes = null)
+    public static async Task Download(string url, string toFile, int patienceSeconds)
     {
         if (url.StartsWith("file:")) { File.WriteAllBytes(toFile, File.ReadAllBytes(new Uri(url).LocalPath)); return; }
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(patienceSeconds));
@@ -43,7 +43,7 @@ static class Web
             {
                 await to.WriteAsync(buffer, 0, count);
                 limit.CancelAfter(TimeSpan.FromSeconds(patienceSeconds));
-                onBytes?.Invoke(total += count);
+                total += count;
             }
         }
         catch (Exception) when (limit.IsCancellationRequested) { throw new IOException("The download stood still."); }
