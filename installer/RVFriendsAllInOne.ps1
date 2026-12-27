@@ -28,10 +28,11 @@ $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # Nick's Rideable Elevators' floor signs rely on its panel scan, which RVFFixes switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
-# options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
-$VEHICLE_TEX_KEY  = 'maxVehicleTextureSize'
-$VEHICLE_TEX_WANT = 4
-$VEHICLE_TEX_MARK = '.rvfriends-vehicle-textures'
+# Forced by the game: options.ini counts texture sizes 1 to 4 for 256, 512, 1024 and 2048 px; without a line it uses 1 for models and 2 for vehicles.
+$TEXTURE_SIZES = @(
+    @{ key = 'maxVehicleTextureSize'; want = 4; mark = '.rvfriends-vehicle-textures'; name = 'Vehicle texture size'; why = "the RVs' detailed paint" },
+    @{ key = 'maxTextureSize';        want = 4; mark = '.rvfriends-model-textures';   name = 'Character and item texture size'; why = 'the detail of clothes, bodies, guns and items' }
+)
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
@@ -43,6 +44,7 @@ $LOCAL_MODS = @(
     @{ id = 'RVFDrivingView'; what = 'easier to see while driving: see-through trailers, seat height, a look-back key' },
     @{ id = 'RVFScriptFiles'; what = 'Legendary Naginata and NWMF Weaponry both keep their items, and the 82 Jeep J10 its spare tires, though their script files share names with other mods' },
     @{ id = 'RVFCompat';      what = 'True Ballistics, Recoil & ADS, PatchBundle animations and Viewpoint Visual Fixes, made for 42.22, work on game 42.23' },
+    @{ id = 'RVFRoofEaves';   what = 'no more gaps under the west and north edges of roofs in Viewpoint: the missing edge board is drawn there' },
     @{ id = 'RVFWiperMenu';   what = 'windshield wipers and the washer on the vehicle menu (V)' },
     @{ id = 'RVFSeatBelts';   what = 'seat belts: tap B to buckle up, and a crash hurts half as much' },
     @{ id = 'RVFPDA';         what = 'more for the Survivor PDA: road missions marked on the map, career dispatches, trader stock from our mods, Convoy and Crew board pages' },
@@ -487,9 +489,41 @@ $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
 $gameOpts = Join-Path $zomboidDir 'options.ini'
 function Texture-Px($level) { if ("$level" -match '^[1-4]$') { "$(128 -shl [int]$level) px" } else { 'the game''s default' } }
-function Find-VehicleTexLine($lines) {
-    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$VEHICLE_TEX_KEY=") { return $i } }
+function Find-Option($lines, $key) {
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$key=") { return $i } }
     return -1
+}
+function Raise-TextureSize($size) {
+    $name = $size.name; $key = $size.key; $mark = $gameOpts + $size.mark
+    if (Test-Path -LiteralPath $mark) { Ok "$name left as it is in the game's display options"; return }
+    if (-not (Test-Path -LiteralPath $gameOpts)) { Ok "${name}: the game hasn't saved its options yet, so the app raises it to $(Texture-Px $size.want) after your first start"; return }
+    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+    $i = Find-Option $lines $key
+    $was = $(if ($i -ge 0) { $lines[$i].Substring($key.Length + 1).Trim() } else { '' })
+    if ($was -and $was -notmatch '^[1-4]$') { Advise "${name}: options.ini has $key=$was, which the setup doesn't know, so it was left alone"; return }
+    if ($was -and [int]$was -ge $size.want) { Ok "$name already $(Texture-Px $was)"; $was = $size.want }
+    else {
+        if ($i -ge 0) { $lines[$i] = "$key=$($size.want)" } else { $lines.Add("$key=$($size.want)") }
+        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+        Ok "$name raised from $(Texture-Px $was) to $(Texture-Px $size.want), for $($size.why) (the game's display options can lower it again)"
+    }
+    [IO.File]::WriteAllText($mark, $was, $utf8NoBom)
+}
+function Restore-TextureSize($size) {
+    $name = $size.name; $key = $size.key; $mark = $gameOpts + $size.mark
+    if (-not (Test-Path -LiteralPath $mark)) { return }
+    $was = ([IO.File]::ReadAllText($mark)).Trim()
+    if ((Test-Path -LiteralPath $gameOpts) -and $was -ne "$($size.want)") {
+        $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+        $i = Find-Option $lines $key
+        if ($i -ge 0 -and $lines[$i] -eq "$key=$($size.want)") {
+            if ($was) { $lines[$i] = "$key=$was" } else { $lines.RemoveAt($i) }
+            [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+            Ok "$name put back to $(Texture-Px $was)"
+        }
+        else { Ok "$name left as you set it in the game" }
+    }
+    Remove-Item -LiteralPath $mark
 }
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
 # The host PC: its own mod folders and main-menu list are left alone (the app uses the same test).
@@ -521,19 +555,9 @@ if ($Undo) {
         }
     }
     Restore-One $modOpts
-    if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) {
-        $was = ([IO.File]::ReadAllText($gameOpts + $VEHICLE_TEX_MARK)).Trim()
-        if (Test-Path -LiteralPath $gameOpts) {
-            $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
-            $i = Find-VehicleTexLine $lines
-            if ($i -ge 0 -and $lines[$i] -eq "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" -and $was -ne "$VEHICLE_TEX_WANT") {
-                if ($was) { $lines[$i] = "$VEHICLE_TEX_KEY=$was" } else { $lines.RemoveAt($i) }
-                [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
-                Ok "Vehicle texture size put back to $(Texture-Px $was)"
-            }
-            elseif ($was -ne "$VEHICLE_TEX_WANT") { Ok "Vehicle texture size left as you set it in the game" }
-        }
-        Remove-Item -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)
+    foreach ($size in $TEXTURE_SIZES) {
+        try { Restore-TextureSize $size }
+        catch { Advise "$($size.name) couldn't be put back, so it stays as it is ($($_.Exception.Message))" }
     }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
@@ -543,6 +567,7 @@ if ($Undo) {
             Ok "Removed the $($lm.id) mod folder (the setup had put it there)"
         }
     }
+    if ($LogFile) { Remove-Item -LiteralPath (Join-Path (Split-Path $LogFile -Parent) 'models') -Recurse -Force -ErrorAction SilentlyContinue }
     $vpDir = Item-Dir $VP_ITEM
     if ($vpDir) {
         $zbs = Join-Path $vpDir 'mods\Viewpoint\42\media\java\client\Viewpoint.jar.zbs'
@@ -617,22 +642,77 @@ function Find-OurMod($id) {
         if (Test-Path -LiteralPath (Join-Path $folder '42\mod.info')) { return $folder }
     }
 }
-function Get-TreeHashes($root) {
+function Get-TreeHashes($root, $leaveOut) {
     $h = @{}
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File)) {
-        $h[$f.FullName.Substring($root.Length).TrimStart('\')] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+        $path = $f.FullName.Substring($root.Length).TrimStart('\')
+        if (-not $leaveOut -or -not $leaveOut.Contains($path)) { $h[$path] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash }
     }
     return $h
 }
+function Get-ModelList($id) { return Join-Path $PSScriptRoot "models\$id.txt" }
+function Read-ModelPaths($id) {
+    $paths = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $list = Get-ModelList $id
+    if (Test-Path -LiteralPath $list) {
+        foreach ($line in [IO.File]::ReadAllLines($list)) { if ($line.StartsWith('file ')) { [void]$paths.Add($line.Split([char[]]' ', 7)[6].Replace('/', '\')) } }
+    }
+    return , $paths
+}
+function Remove-AllBut($keep, $root) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)) {
+        if (-not $keep.Contains($f.FullName.Substring($root.Length).TrimStart('\'))) { Remove-Item -LiteralPath $f.FullName -Force }
+    }
+    foreach ($d in @(Get-ChildItem -LiteralPath $root -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending)) {
+        if (-not [IO.Directory]::GetFileSystemEntries($d.FullName).Count) { Remove-Item -LiteralPath $d.FullName -Force }
+    }
+}
+function Read-ModelsNote($path) {
+    try {
+        $file = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite, Delete')
+        try { $said = (New-Object IO.StreamReader($file)).ReadToEnd().Trim() -split '\|', 4 } finally { $file.Dispose() }
+        if ($said.Count -eq 4) { return @{ State = $said[0]; Done = $said[1]; Total = $said[2]; Words = $said[3] } }
+    } catch {}
+    return @{ State = ''; Done = 0; Total = 0; Words = '' }
+}
+function Add-Models($id, $into) {
+    $getter = Join-Path $PSScriptRoot 'GetChanges.ps1'
+    if (-not (Test-Path -LiteralPath $getter)) { Fail-Missing 'GetChanges.ps1' }
+    $work = $(if ($LogFile) { Split-Path $LogFile -Parent } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
+    New-Item -ItemType Directory -Path $work -Force | Out-Null
+    $note = Join-Path $work 'get-models.txt'
+    Remove-Item -LiteralPath $note -Force -ErrorAction SilentlyContinue
+    $psi = New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName = (Get-Process -Id $PID).Path; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Base "{1}" -Models "{2}" -Into "{3}"' -f $getter, $work, (Get-ModelList $id), $into
+    if ($StopFile) { $psi.Arguments += ' -StopFile "{0}"' -f $StopFile }
+    $getting = [Diagnostics.Process]::Start($psi)
+    $told = ''
+    while (-not $getting.WaitForExit(1000)) {
+        $now = Read-ModelsNote $note
+        $line = "models|$($now.Done)|$($now.Total)|$($now.Words)"
+        if ($now.State -eq 'get' -and $line -ne $told) { Emit 'FACT' $line; $told = $line }
+    }
+    $code = $getting.ExitCode; $getting.Dispose()
+    if ($told) { Emit 'FACT' 'models|0|0|' }
+    $now = Read-ModelsNote $note
+    if ($code -eq 0 -and $now.State -eq 'done') { Ok "$id has all its models (new: $($now.Words))"; return }
+    $script:modelsLeft = $true
+    if ($now.State -eq 'stopped') { Advise "The models of $id aren't all here yet; Keep going gets the rest." }
+    elseif ($code -eq 2) { Warn "The connection broke before all models of $id had arrived. What came is kept, and Keep going gets the rest." }
+    else { Warn "The models of $id couldn't be downloaded: $($now.Words)" }
+}
+$modelsLeft = $false
 foreach ($lmod in $LOCAL_MODS) {
     $lm = $lmod.id
     $src = Find-OurMod $lm
     $dst = Join-Path $zomboidDir "mods\$lm"
     if (-not $src) { Fail-Missing "the $lm folder" }
     if ($isHost -and (Test-Path -LiteralPath $dst)) { Ok "$lm is already in your mods folder (host PC: left as it is)"; continue }
+    $models = Read-ModelPaths $lm
     $same = $false
     if (Test-Path -LiteralPath $dst) {
-        $a = Get-TreeHashes ((Resolve-Path -LiteralPath $src).Path); $b = Get-TreeHashes ((Resolve-Path -LiteralPath $dst).Path)
+        $a = Get-TreeHashes ((Resolve-Path -LiteralPath $src).Path); $b = Get-TreeHashes ((Resolve-Path -LiteralPath $dst).Path) $models
         $same = ($a.Count -eq $b.Count) -and -not ($a.Keys | Where-Object { $b[$_] -ne $a[$_] })
     }
     if ($same) { Ok "$lm mod already up to date" }
@@ -640,13 +720,17 @@ foreach ($lmod in $LOCAL_MODS) {
         if (-not (Test-Path -LiteralPath $dst)) {
             New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
             [IO.File]::WriteAllText($dst + $NONE, "Created by RVFriends all-in-one setup. Undo deletes the $lm folder next to this file.", $utf8NoBom)
-        } else { Remove-Item -LiteralPath $dst -Recurse -Force }
-        Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+        }
+        elseif ($models.Count) { Remove-AllBut $models (Resolve-Path -LiteralPath $dst).Path }
+        else { Remove-Item -LiteralPath $dst -Recurse -Force }
+        New-Item -ItemType Directory -Path $dst -Force | Out-Null
+        foreach ($child in (Get-ChildItem -LiteralPath $src -Force)) { Copy-Item -LiteralPath $child.FullName -Destination $dst -Recurse -Force }
         Ok "Installed Trevor's $lm mod ($($lmod.what)) in Zomboid\mods"
     }
     # The game wants a "common" folder next to "42". Ours are empty, and git can't store an empty folder.
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
+    if ($models.Count -and -not $NoDownload) { Add-Models $lm $dst }
 }
 function Rename-SaveMods($savesDir) {
     $renamed = 0
@@ -983,20 +1067,9 @@ else {
     Ok "Elevators floor signs turned off"
 }
 
-if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) { Ok "Vehicle texture size left as it is in the game's display options" }
-elseif (-not (Test-Path -LiteralPath $gameOpts)) { Ok "Vehicle texture size: the game hasn't saved its options yet, so the app raises it to 2048 px after your first start" }
-else {
-    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
-    $i = Find-VehicleTexLine $lines
-    $was = $(if ($i -ge 0) { $lines[$i].Substring($VEHICLE_TEX_KEY.Length + 1).Trim() } else { '' })
-    if ($was -and $was -notmatch '^[1-4]$') { Advise "Vehicle texture size: options.ini has $VEHICLE_TEX_KEY=$was, which the setup doesn't know, so it was left alone" }
-    elseif ($was -and [int]$was -ge $VEHICLE_TEX_WANT) { Ok "Vehicle texture size already $(Texture-Px $was)" }
-    else {
-        if ($i -ge 0) { $lines[$i] = "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" } else { $lines.Add("$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT") }
-        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
-        Ok "Vehicle texture size raised from $(Texture-Px $was) to 2048 px, for the RVs' detailed paint (the game's display options can lower it again)"
-    }
-    if (-not $was -or $was -match '^[1-4]$') { [IO.File]::WriteAllText($gameOpts + $VEHICLE_TEX_MARK, $was, $utf8NoBom) }
+foreach ($size in $TEXTURE_SIZES) {
+    try { Raise-TextureSize $size }
+    catch { Advise "$($size.name) couldn't be raised, so it stays as it is until the next setup ($($_.Exception.Message))" }
 }
 
 Took
@@ -1004,6 +1077,7 @@ Say ""
 $check = $true
 try { if (-not (([IO.File]::ReadAllText($json) | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative')) { $check = $false } } catch { $check = $false }
 if (-not $check) { Fail "ProjectZomboid64.json doesn't start ZombieBuddy. $TELL" }
-if (-not $allDownloaded -and -not $NoDownload) { Emit 'DONE' 'partial'; exit 2 }
+if ($modelsLeft -and $allDownloaded) { Emit 'NEED' 'models' }
+if ($modelsLeft -or (-not $allDownloaded -and -not $NoDownload)) { Emit 'DONE' 'partial'; exit 2 }
 Emit 'DONE' 'ok'
 exit 0

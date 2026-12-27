@@ -83,6 +83,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: The tests of our mods' Lua
         run: sh tools/lua-tests/run.sh
+      - name: No message between a game and its server gets lost
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_lua_messages.py && python3 tools/lua_messages.py mods
       - name: The tests of what puts the files for updates on GitHub
         if: ${{ !cancelled() }}
         run: python3 tools/test_publish_files.py
@@ -95,6 +98,6 @@ jobs:
         with:
           distribution: zulu
           java-version: '25'
-      - name: Each jar of ours is the one built from its sources, the recoil model test passes, and our ZombieBuddy advice only uses public members
+      - name: Each jar of ours is the one built from its sources, the recoil model test passes, our ZombieBuddy advice only uses public members, and every patch was seen going in
         if: ${{ !cancelled() }}
         run: sh tools/java/check-record.sh

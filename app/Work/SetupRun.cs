@@ -32,8 +32,8 @@ sealed class SetupRun
     public readonly Dictionary<string, string> Facts = new();
     public string Failure = "", Need = "";
     public int ModsDone = -1, ModsTotal;
-    public string DownloadWords = "";
-    double downloaded;
+    public string DownloadWords = "", ModelWords = "";
+    double downloaded, modelsDone;
     public bool IsUndo;
     public event Action Changed;
 
@@ -41,6 +41,7 @@ sealed class SetupRun
 
     public SetupStep Current => Steps.FirstOrDefault(s => s.State == StepState.Now);
     public bool WaitsForMods => Current?.Key == "mods" && ModsTotal > 0 && ModsDone < ModsTotal;
+    public bool WaitsForModels => Current?.Key == "mods" && ModelWords != "";
 
     static readonly Dictionary<string, int> StartsAtPercent = new() { ["get"] = 0, ["find"] = 4, ["mods"] = 8, ["loader"] = 80, ["fixes"] = 85, ["approve"] = 91, ["settings"] = 96 };
 
@@ -51,6 +52,7 @@ sealed class SetupRun
             if (Current == null) return Steps.Any(s => s.State == StepState.Waiting) ? 0 : 100;
             var start = StartsAtPercent[Current.Key];
             if (Current.Key == "get") return start + 4 * downloaded;
+            if (WaitsForModels) return start + 72 * modelsDone;
             return Current.Key == "mods" && ModsTotal > 0 ? start + 72.0 * Math.Max(0, ModsDone) / ModsTotal : start;
         }
     }
@@ -147,7 +149,7 @@ sealed class SetupRun
         Changed?.Invoke();
     }
 
-    void ReadLine(string line)
+    internal void ReadLine(string line)
     {
         var (tag, rest) = Halves(line);
         switch (tag)
@@ -173,6 +175,7 @@ sealed class SetupRun
             case "FACT":
                 var (name, value) = Halves(rest);
                 if (value != null) Facts[name] = value;
+                if (name == "models") ReadModels(value);
                 break;
             case "PROGRESS":
                 var (done, total) = Halves(rest);
@@ -180,6 +183,13 @@ sealed class SetupRun
                 break;
             default: Say(line); break;
         }
+    }
+
+    void ReadModels(string said)
+    {
+        var parts = (said ?? "").Split(new[] { '|' }, 3);
+        if (parts.Length < 3 || !double.TryParse(parts[0], out var done) || !double.TryParse(parts[1], out var total)) return;
+        (modelsDone, ModelWords) = (total > 0 ? done / total : 0, parts[2]);
     }
 
     static (string, string) Halves(string text)
