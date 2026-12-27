@@ -4,12 +4,14 @@ import re
 import sys
 
 KNOWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lua_messages_known.txt')
-TOO_EARLY = ('OnGameStart', 'OnCreatePlayer')
+TOO_EARLY = ('OnNewGame', 'OnInitWorld', 'OnPreMapLoad', 'OnGameStart', 'OnCreatePlayer', 'OnLoad')
 SENDS = ('sendClientCommand', 'sendServerCommand')
 RECEIVES = {'sendClientCommand': 'OnClientCommand', 'sendServerCommand': 'OnServerCommand'}
 RUNS_NOW = ('pcall', 'xpcall')
 CALLS_WITH_A_RESULT = ('tostring', 'type', 'getOnlineID', 'getID', 'getId', 'getUsername', 'getDisplayName', 'getX', 'getY', 'getZ',
-                   'getFullType', 'getType', 'getTimestampMs', 'getTimestamp', 'isClient', 'isServer')
+                   'getFullType', 'getType', 'getTimestampMs', 'getTimestamp', 'ZombRand', 'ZombRandFloat')
+RESULT_IS_A_NUMBER = re.compile(r'^math\.\w+$')
+ASKS_YES_OR_NO = re.compile(r'^(?:is|has|can)[A-Z]')
 TOKEN = re.compile(r'''
     (?P<skip>\s+|--\[(?P<c>=*)\[.*?\](?P=c)\]|--[^\n]*)
   | (?P<text>\[(?P<s>=*)\[.*?\](?P=s)\]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
@@ -24,12 +26,19 @@ class Function:
     def __init__(self, file, first, name, params):
         self.file, self.first, self.name, self.params = file, first, name, params
         self.body = self.last = None
+        self.only_here = file.text(first - 1) == 'local' or file.text(first - 1) == '=' and file.text(first - 3) == 'local'
         self.inner = []
 
     def tokens(self):
         at, tokens = self.body, self.file.tokens
+        file = self.file
         inner = {f.first: f for f in self.inner}
         while at < self.last:
+            if file.words(at, 6) == ['if', 'isClient', '(', ')', 'then', 'return'] and file.text(at + 6) == 'end':
+                return
+            if file.words(at, 6) == ['if', 'not', 'isClient', '(', ')', 'then'] or file.words(at, 5) == ['if', 'isServer', '(', ')', 'then']:
+                at = file.end_of_branch(at + 1)
+                continue
             if at in inner:
                 held = inner[at]
                 before = tokens[at - 2].text if at > 1 else ''
@@ -62,10 +71,27 @@ class LuaFile:
             line += found.group().count('\n')
         self.functions = []
         self.find_functions()
+        self.own_names = set(re.findall(r'\blocal\s+(\w+)', source))
         self.modules = {name: path for name, path in re.findall(r'local\s+(\w+)\s*=\s*require\s*\(?\s*["\']([^"\']+)["\']', source)}
 
     def text(self, at):
         return self.tokens[at].text if 0 <= at < len(self.tokens) else ''
+
+    def words(self, at, count):
+        return [token.text for token in self.tokens[at:at + count]]
+
+    def end_of_branch(self, at):
+        depth = 0
+        while at < len(self.tokens):
+            word = self.text(at) if self.tokens[at].kind == 'name' and self.text(at - 1) not in ('.', ':') else ''
+            if word in ('if', 'do', 'repeat', 'function'):
+                depth += 1
+            elif depth == 0 and word in ('else', 'elseif', 'end'):
+                return at
+            elif word in ('end', 'until'):
+                depth -= 1
+            at += 1
+        return at
 
     def find_functions(self):
         blocks, at = [], 0
@@ -149,13 +175,15 @@ class Mod:
         for at, _, names in os.walk(folder):
             self.files += [LuaFile(os.path.join(at, name)) for name in sorted(names) if name.endswith('.lua')]
 
-    def named(self, file, name):
+    def named(self, file, name, on_an_object=False):
         last = name.rsplit('.', 1)[-1]
         here = [f for f in file.functions if f.name == name]
         if not here and name.startswith('self.'):
             here = [f for f in file.functions if f.name.endswith('.' + last)]
         if here or '.' not in name:
-            return here or [f for other in self.files for f in other.functions if f.name == name and other is not file]
+            return here or [f for other in self.files for f in other.functions if f.name == name and other is not file and not f.only_here]
+        if on_an_object:
+            return [f for other in self.files for f in other.functions if f.name == name and name.split('.')[0] not in other.own_names | file.own_names]
         module = file.modules.get(name.split('.')[0])
         if module:
             return [f for other in self.files if other.path.replace(os.sep, '/').endswith('/' + module + '.lua')
@@ -187,7 +215,7 @@ class Mod:
             name = file.chain_before(at)
             if name == 'sendClientCommand':
                 return [(file, file.tokens[at].line)]
-            for called in self.named(file, name):
+            for called in self.named(file, name, file.text(at - 1) == ':'):
                 way = self.way_to_send(called, seen)
                 if way:
                     return [(file, file.tokens[at].line)] + way
@@ -258,12 +286,14 @@ def seems_there(file, start, end):
         return True
     if len(words) == 1:
         return words[0] != 'nil'
-    return words[-1] == '(' and file.text(top[-1] - 1) in CALLS_WITH_A_RESULT
+    called = file.chain_before(top[-1] - 1) if words[-1] == '(' else ''
+    last = called.rsplit('.', 1)[-1]
+    return bool(last in CALLS_WITH_A_RESULT or ASKS_YES_OR_NO.match(last) or RESULT_IS_A_NUMBER.match(called))
 
 
 def known_faults():
     with open(KNOWN, encoding='utf-8') as lines:
-        return {tuple(line.split()) for line in lines if line.strip()}
+        return {tuple(line.split()[:2]): ' '.join(line.split()[2:]) for line in lines if line.strip()}
 
 
 def main():
@@ -277,9 +307,9 @@ def main():
             faults += [(kind, os.path.basename(path)) + (path, line, text) for path, line, text in sorted(set(found))]
     waiting = [fault for fault in faults if fault[:2] in known]
     faults = [fault for fault in faults if fault[:2] not in known]
-    for _, _, path, line, _ in waiting:
-        print('known %s:%d: its thread is mending it' % (path, line))
-    for kind, name in sorted(known - {fault[:2] for fault in waiting}):
+    for kind, name, path, line, _ in waiting:
+        print('known %s:%d: %s' % (path, line, known[kind, name]))
+    for kind, name in sorted(known.keys() - {fault[:2] for fault in waiting}):
         print('note  %s %s is mended or not here: take its line out of %s' % (kind, name, os.path.basename(KNOWN)))
     for _, _, path, line, text in faults:
         print('FAIL  %s:%d: %s' % (path, line, text))
