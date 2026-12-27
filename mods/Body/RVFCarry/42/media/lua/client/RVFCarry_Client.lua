@@ -1,4 +1,3 @@
--- In a hosted game the server works out the stop and each player's own game copies it
 local told = {}
 
 local function keepStop()

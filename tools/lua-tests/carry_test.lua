@@ -43,6 +43,13 @@ for _, case in ipairs({ { STRENGTH_0, 1, 50 }, { STRENGTH_10, 1, 50 }, { STRENGT
     G.same(G.players[1].capacity, case[3], "strength factor " .. case[1] .. " and multiplier " .. case[2])
 end
 
+for name, broken in pairs({ nothing = 0 / 0, endless = 1 / 0 }) do
+    local dying = newPlayer(STRENGTH_0, broken)
+    G.players = { dying }
+    minutes(4)
+    G.same(dying.capacity, 50, "a carry mod that divides by a dying player's 0 (" .. name .. ") leaves the game's stop")
+end
+
 local p = newPlayer(STRENGTH_9, 2)
 G.players = { p }
 minutes(1)

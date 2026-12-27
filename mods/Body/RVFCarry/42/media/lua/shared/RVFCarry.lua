@@ -22,18 +22,19 @@ function C.bonus(player)
     return math.floor(total + 0.5)
 end
 
--- What the game calls max weight, without the points it takes off for hunger, wounds and illness
-function C.comfort(player)
+function C.healthyComfort(player)
     return math.floor(math.floor(player:getMaxWeightBase() * player:getWeightMod()) * player:getMaxWeightDelta())
 end
 
 function C.stopFor(player)
+    local comfort = C.healthyComfort(player)
+    -- Unified Carry Weight Framework divides by the max weight, which is 0 for a weak character close to death
+    if not (comfort < math.huge) then return C.LOWEST_STOP end
     local options = SandboxVars.RVFCarry
-    local stop = math.floor(C.comfort(player) * (options and options.StopTimes or 2))
+    local stop = math.floor(comfort * (options and options.StopTimes or 2))
     return math.max(C.LOWEST_STOP, math.min(C.HIGHEST_STOP, stop))
 end
 
--- The server file replaces this; on a client of a hosted game the server does the work
 function C.refresh() end
 
 local info = getModInfoByID("RVFCarry")

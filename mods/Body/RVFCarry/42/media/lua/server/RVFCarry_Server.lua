@@ -38,7 +38,7 @@ local function applyStop(player, record, minutePassed)
         inventory:setCapacity(stop)
         record.lower = 0
         print("[RVFCarry] " .. player:getUsername() .. ": stop " .. current .. " -> " .. stop
-            .. ", comfortable " .. C.comfort(player) .. ", bonus " .. record.bonus)
+            .. ", comfortable " .. C.healthyComfort(player) .. ", bonus " .. record.bonus)
     end
 end
 

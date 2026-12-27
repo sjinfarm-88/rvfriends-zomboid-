@@ -9,7 +9,7 @@ using Path = System.Windows.Shapes.Path;
 
 namespace RVFriends.Look;
 
-enum Mark { Ok, No, Dot, DotNow, DotDone }
+enum Mark { Ok, No, Look, Dot, DotNow, DotDone }
 
 static class Ui
 {
@@ -45,7 +45,7 @@ static class Ui
     {
         foreach (var child in children.Where(c => c != null))
         {
-            if (panel.Children.Count > 0 && child is FrameworkElement element) element.Margin = gap;
+            if (panel.Children.Count > 0 && child is FrameworkElement element) element.Margin = new Thickness(gap.Left, gap.Top, element.Margin.Right, element.Margin.Bottom);
             panel.Children.Add(child);
         }
         return panel;
@@ -89,6 +89,7 @@ static class Ui
         {
             Mark.Ok => Drawn("M4 13l5 5L20 6", "Green"),
             Mark.No => Drawn("M5 5l14 14M19 5L5 19", "Coral"),
+            Mark.Look => Drawn("M12 3l10 18H2zM12 10v5M12 18v.2", "Coral"),
             Mark.DotDone => Dot("Green", "Green"),
             Mark.DotNow => Dot("Coral", "Coral"),
             _ => Dot("Muted", null),
@@ -135,7 +136,8 @@ static class Ui
     {
         var box = new CheckBox { IsChecked = on }.Named(name);
         box.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
-        box.Click += (_, _) => changed(box.IsChecked == true);
+        box.Checked += (_, _) => changed(true);
+        box.Unchecked += (_, _) => changed(false);
         return box;
     }
 
@@ -218,4 +220,25 @@ sealed class Columns : Panel
 
     protected override Size MeasureOverride(Size available) => Place(double.IsInfinity(available.Width) ? most * NarrowestColumn * 1.5 : available.Width, false);
     protected override Size ArrangeOverride(Size final) { Place(final.Width, true); return final; }
+}
+
+// One evening as a strip: loading first, then the time in the world.
+sealed class TripBar : StackPanel
+{
+    public TripBar(int loading, int inWorld, int whole)
+    {
+        var strip = new Grid { Height = 14, Margin = new Thickness(0, 2, 0, 4) };
+        void Part(double share, string colour)
+        {
+            strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(share, whole * 0.03), GridUnitType.Star) });
+            var part = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Margin = new Thickness(strip.Children.Count == 0 ? 0 : 3, 0, 0, 0) }.Coloured(Border.BackgroundProperty, colour).Coloured(Border.BorderBrushProperty, colour);
+            Grid.SetColumn(part, strip.Children.Count);
+            strip.Children.Add(part);
+        }
+        var reached = inWorld > 0;
+        Part(reached ? loading : whole, "Coral");
+        if (reached) Part(inWorld, "Green");
+        Children.Add(strip);
+        Children.Add(Ui.Soft(reached ? $"{Hosting.Lasted(loading)} to load, then {Hosting.Lasted(inWorld)} in the world" : $"{Hosting.Lasted(whole)}, and the world was never reached", 15));
+    }
 }

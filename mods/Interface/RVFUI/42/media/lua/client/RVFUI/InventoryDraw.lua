@@ -7,7 +7,6 @@ if UI.InventoryDraw then return end
 local Draw = { unit = 1 }
 UI.InventoryDraw = Draw
 
-local ROUND = "media/ui/NeatUI/DefaultPanel/InnerPanel_BG.png"
 local ART = "media/ui/RVFUI/rvf_"
 local TICK = "media/ui/Tick_Mark-10.png"
 local DESIGN_FONT = 14.25
@@ -37,7 +36,7 @@ function Draw.art(ui, name, x, y, w, h, a, c)
     if tex then ui:drawTextureScaled(tex, x, y, w, h, a, c.r, c.g, c.b) end
 end
 
-function Draw.round(ui, x, y, w, h, a, c) UI.Theme.panel(ui, ROUND, x, y, w, h, a, c) end
+function Draw.round(ui, x, y, w, h, a, c) UI.Theme.panel(ui, UI.Theme.tex.inner, x, y, w, h, a, c) end
 
 function Draw.text(ui, value, x, y, c, font) ui:drawText(tostring(value), x, y, c.r, c.g, c.b, 1, font) end
 
