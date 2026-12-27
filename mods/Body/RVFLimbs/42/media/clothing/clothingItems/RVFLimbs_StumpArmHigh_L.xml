@@ -7,8 +7,6 @@
 	<m_AllowRandomHue>false</m_AllowRandomHue>
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
-	<m_Masks>3</m_Masks>
-	<m_Masks>4</m_Masks>
 	<m_MasksFolder>none</m_MasksFolder>
 	<textureChoices>clothes\rvflimbs\rvflimbstumparmhigh</textureChoices>
 </clothingItem>

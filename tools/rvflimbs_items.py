@@ -1,6 +1,6 @@
 import json
 import uuid
-from itertools import combinations
+from itertools import product
 from pathlib import Path
 
 MEDIA = Path(__file__).resolve().parent.parent / 'mods/Body/RVFLimbs/42/media'
@@ -9,8 +9,8 @@ TEXTURES = MEDIA / 'textures/Clothes/RVFLimbs'
 CLOTHING = MEDIA / 'clothing/clothingItems'
 SIDES = {'L': 'Left', 'R': 'Right'}
 END_PIECE = {'Arm': 'Hand', 'Leg': 'Foot'}
-MASK_PARTS = {'Arm_L': 3, 'Hand_L': 4, 'Arm_R': 5, 'Hand_R': 6, 'Leg_L': 7, 'Foot_L': 8, 'Leg_R': 9, 'Foot_R': 10}
-HALF_PARTS = {'LA': 'Hand_L', 'RA': 'Hand_R', 'LL': 'Foot_L', 'RL': 'Foot_R'}
+MASK_PARTS = {'Hand_L': 4, 'Hand_R': 6, 'Foot_L': 8, 'Foot_R': 10}
+SLOT_ENDS = {'LA': 'Hand_L', 'RA': 'Hand_R', 'LL': 'Foot_L', 'RL': 'Foot_R'}
 
 LIMBS = {
     'RebarArm': dict(name='Rebar Arm', weight=1.8, half=True),
@@ -51,15 +51,6 @@ def pieces_of(limb):
         return [('Stump', limb[len('Stump'):], side) for side in SIDES]
     design, kind = limb[:-3], limb[-3:]
     return [(design, piece, side) for side in SIDES for piece in (kind, END_PIECE[kind])]
-
-
-def masks_of(limb, piece, side):
-    if limb.endswith('High'):
-        kind = STUMPS[limb]
-        return MASK_PARTS[f'{kind}_{side}'], MASK_PARTS[f'{END_PIECE[kind]}_{side}']
-    if limb in STUMPS or LIMBS[limb].get('half'):
-        return ()
-    return (MASK_PARTS[f'{piece}_{side}'],)
 
 
 def is_there(limb):
@@ -126,7 +117,7 @@ def write_limb(limb):
     items = []
     for design, piece, side in pieces_of(limb):
         name = f'RVFLimbs_{design}{piece}_{side}'
-        clothing_xml(name, masks=masks_of(limb, piece, side),
+        clothing_xml(name, masks=[MASK_PARTS[f'{piece}_{side}']] if piece in END_PIECE.values() else [],
                      texture=f'clothes\\rvflimbs\\{picture(limb, side, piece).lower()}',
                      **{sex: f'media\\models_X\\Skinned\\RVFLimbs\\{mesh(who, design, piece, side)}.fbx'
                         for sex, who in (('male', 'Bob'), ('female', 'Kate'))})
@@ -143,16 +134,15 @@ def write_masks():
         clothing_xml(name, masks=[MASK_PARTS[part] for part in parts], underlay=underlay, painted='clothes\\rvflimbs\\empty')
         items.append(worn_item(name, location))
 
-    for count in range(1, len(HALF_PARTS) + 1):
-        for mix in combinations(HALF_PARTS, count):
-            parts, limbs = [HALF_PARTS[limb] for limb in mix], '_'.join(mix)
-            folder = f'media/textures/Clothes/RVFLimbs/Masks/Half_{limbs}'
-            add(f'RVFLimbs_Half_{limbs}', 'half', parts, folder)
-            add(f'RVFLimbs_Over_{limbs}', 'over', parts, folder)
-    for part in HALF_PARTS.values():
+    for mix in product(*(((), ((code, part),), ((f'{code}H', part),)) for code, part in SLOT_ENDS.items())):
+        ends = [end for slot in mix for end in slot]
+        if ends:
+            codes, parts = '_'.join(code for code, _ in ends), [part for _, part in ends]
+            folder = f'media/textures/Clothes/RVFLimbs/Masks/Half_{codes}'
+            add(f'RVFLimbs_Half_{codes}', 'half', parts, folder)
+            add(f'RVFLimbs_Over_{codes}', 'over', parts, folder)
+    for part in SLOT_ENDS.values():
         add(f'RVFLimbs_No{part}', f'no_{part}'.lower(), [part])
-        kind = {'Hand': 'Arm', 'Foot': 'Leg'}[part[:-2]] + part[-2:]
-        add(f'RVFLimbs_No{kind}', f'no_{part}'.lower(), [kind, part])
     return items
 
 
