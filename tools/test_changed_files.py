@@ -61,8 +61,8 @@ class ReleaseRequest(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         server = self.server
-        asset = Path(server.folder, self.path.lstrip('/'))
-        if server.answer or not asset.is_file():
+        asset = {f'/{path.relative_to(server.folder).as_posix()}': path for path in Path(server.folder).rglob('*') if path.is_file()}.get(self.path)
+        if server.answer or not asset:
             self.send_error(server.answer or 404)
             return
         content = asset.read_bytes()
