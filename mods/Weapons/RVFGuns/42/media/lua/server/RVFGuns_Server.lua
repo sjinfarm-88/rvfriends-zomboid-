@@ -32,7 +32,7 @@ end
 
 local function tellJam(player, care)
     if isServer() then
-        sendServerCommand(player, "RVFGuns", "jam", { kind = care.jam })
+        sendServerCommand(player, "RVFGuns", "jam", { player = player:getOnlineID(), kind = care.jam })
     else
         RVFGuns.showJam(player, care.jam)
     end
@@ -214,7 +214,7 @@ function Server.finishJob(player, gun, jobId)
     local job, inventory = Jobs.byId[jobId], player:getInventory()
     if not job or not Gun.info(gun) or Gun.info(gun).singleUse or Jobs.skill(player, Gun.info(gun)) < job.skill then return end
     if job.onTable and not Jobs.isAtTable(player) then return end
-    local items = Jobs.gather(job, inventory, gun)
+    local items = Jobs.isWorth(job, gun) and Jobs.gather(job, inventory, gun)
     if not items then return end
     local care = startCare(player, gun)
     local donorParts

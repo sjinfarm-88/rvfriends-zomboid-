@@ -61,6 +61,9 @@ local function pistol(parts, change)
     function item:isContainsClip() return self.clip end
     function item:isRoundChambered() return false end
     function item:getCurrentAmmoCount() return 0 end
+    function item:getAllWeaponParts()
+        return { isEmpty = function() return not self.scope end }
+    end
     return item
 end
 local worn, good, better = pistol(30), pistol(60), pistol(90)
@@ -71,6 +74,7 @@ end
 check("a barrel swap takes the best spare", donorFor("barrel", worn, good, better) == better)
 check("never the gun itself, nor one in hand, on the belt, favourite or loaded",
     not donorFor("barrel", worn, pistol(90, { equipped = true }), pistol(90, { slot = 2 }), pistol(90, { favorite = true }), pistol(90, { clip = true })))
+check("nor one with a sight still on it", not donorFor("barrel", worn, pistol(90, { scope = true })))
 check("a spare with worse parts is no use for a barrel but gives springs",
     not donorFor("barrel", worn, pistol(20)) and donorFor("springs", worn, pistol(20)) ~= nil)
 local swapped = Care.new()
@@ -87,6 +91,9 @@ Perks = {}
 local before = Jobs.skill(reader, M9)
 knows = true
 check("having read its manual counts as two levels", before == 6 and Jobs.skill(reader, M9) == 8)
+
+local function isWorth(jobId, parts) return Jobs.isWorth(Jobs.byId[jobId], pistol(parts)) end
+check("springs are worth it on a worn gun, not on one that just had them", isWorth("springs", 60) and not isWorth("springs", 80))
 
 local texts = io.open(LUA .. "shared/Translate/EN/IG_UI.json"):read("*a")
 local untold = 0

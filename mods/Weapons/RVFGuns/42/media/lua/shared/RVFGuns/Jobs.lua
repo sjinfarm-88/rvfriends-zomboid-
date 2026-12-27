@@ -1,3 +1,4 @@
+local Care = require("RVFGuns/Care")
 local Gun = require("RVFGuns/Gun")
 
 local Jobs = {}
@@ -68,6 +69,14 @@ Jobs.list = {
 Jobs.byId = {}
 for _, job in ipairs(Jobs.list) do Jobs.byId[job.id] = job end
 
+function Jobs.careOf(gun)
+    return Gun.careOf(gun) or Care.fromOldGun(gun:getCondition(), gun:getConditionMax())
+end
+
+function Jobs.isWorth(job, gun)
+    return job.worth(Jobs.careOf(gun))
+end
+
 function Jobs.minutes(job, gun, skill)
     local minutes = type(job.minutes) == "string" and gun[job.minutes] or job.minutes
     return skill >= FASTER_FROM_SKILL and minutes * FASTER_TIME or minutes
@@ -79,13 +88,13 @@ function Jobs.skill(player, gun)
 end
 
 function Jobs.partsOf(item)
-    local care = Gun.careOf(item)
-    return care and care.parts or 100 * item:getCondition() / item:getConditionMax()
+    return Jobs.careOf(item).parts
 end
 
 local function isSpare(item, gun)
     return item ~= gun and not item:isEquipped() and not item:isFavorite() and item:getAttachedSlot() == -1
         and not item:isContainsClip() and not item:isRoundChambered() and item:getCurrentAmmoCount() == 0
+        and item:getAllWeaponParts():isEmpty()
 end
 
 local function findDonor(inventory, need, gun)

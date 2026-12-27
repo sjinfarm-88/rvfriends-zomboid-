@@ -44,7 +44,7 @@ local function step(value)
     return math.floor(value / TELL_OWNER_EVERY)
 end
 
-local function carriedBy(player, gun, inHand, rainedOn)
+local function carriedBy(player, gun, rainedOn)
     local care, isNew = Gun.startCare(gun)
     Care.takeOverCondition(care, gun:getCondition())
     local oil, rust = step(care.oil), step(care.rust)
@@ -52,11 +52,7 @@ local function carriedBy(player, gun, inHand, rainedOn)
     mark(care, "carried", gun:getContainer() ~= player:getInventory())
     if isNew then syncHandWeaponFields(player, gun) end
     if isNew or step(care.oil) ~= oil or step(care.rust) ~= rust then syncItemFields(player, gun) end
-    if inHand then
-        Server.showLook(player, gun)
-    else
-        Gun.updateLook(gun)
-    end
+    Server.showLook(player, gun)
 end
 
 local function whereabouts(gun)
@@ -105,7 +101,7 @@ function Time.sweep()
             for i = 0, guns:size() - 1 do
                 local gun = guns:get(i)
                 stillCarried[gun:getID()] = gun
-                carriedBy(player, gun, gun == player:getPrimaryHandItem(), rainedOn)
+                carriedBy(player, gun, rainedOn)
             end
         end
     end
@@ -118,7 +114,7 @@ end
 local function wasTakenInHand(character, item)
     if instanceof(character, "IsoPlayer") and Gun.info(item) then
         carriedGuns[item:getID()] = item
-        carriedBy(character, item, true, false)
+        carriedBy(character, item, false)
     end
 end
 

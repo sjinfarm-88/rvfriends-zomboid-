@@ -195,6 +195,19 @@ check("the other player's game shows that look", seen.index == 4 and player.rese
 handlers.OnServerCommand("RVFGuns", "look", { player = 9, item = 42, index = 0 })
 handlers.OnServerCommand("RVFGuns", "look", { player = 3, item = 41, index = 0 })
 check("a message about someone out of sight or another gun does nothing", seen.index == 4)
+local second, theirs = { getInventory = function(self) return self.pocket end }, {}
+function theirs:setModelIndex(value) self.index = value end
+second.pocket = { getItemById = function(_, id) return id == 77 and theirs or nil end }
+local first = getPlayerByOnlineID
+function getPlayerByOnlineID(id) return id == 4 and second or first(id) end
+handlers.OnServerCommand("RVFGuns", "magazine", { player = 4, item = 77, index = 3 })
+check("the second player on a screen sees their own magazine change", theirs.index == 3)
+local toldWho
+local showJam = RVFGuns.showJam
+RVFGuns.showJam = function(who) toldWho = who end
+handlers.OnServerCommand("RVFGuns", "jam", { player = 4, kind = "feed" })
+RVFGuns.showJam = showJam
+check("and reads of their own jam", toldWho == second)
 
 roll = 0
 gun.ammo = 5
@@ -419,6 +432,34 @@ gun.fireMode = nil
 count(player, gun)
 check("single shots and the M9 are not counted", handlers.OnTick == nil)
 
+local function shooter()
+    local who = { class = "IsoPlayer", trigger = true, shots = 0 }
+    function who:isLocalPlayer() return true end
+    function who:getPerkLevel() return 0 end
+    function who:getOnlineID() return 9 end
+    function who:isAttackButtonDown() return self.trigger end
+    function who:setBannedAttacking(value) self.banned = value end
+    return who
+end
+local left, right = shooter(), shooter()
+rifle.fireMode = "Auto"
+for _ = 1, 10 do
+    for _, who in ipairs({ left, right }) do
+        if not who.banned then
+            who.shots = who.shots + 1
+            count(who, rifle)
+        end
+    end
+    if handlers.OnTick then handlers.OnTick() end
+end
+check("two on one screen get three rounds each", left.shots == 3 and right.shots == 3)
+left.trigger = false
+handlers.OnTick()
+check("and each lets go for themselves", left.banned == false and right.banned == true)
+right.trigger = false
+handlers.OnTick()
+check("until nothing keeps running", right.banned == false and handlers.OnTick == nil)
+
 onServer = true
 local pocket, bag, shelf, trunk = {}, {}, {}, {}
 for _, box in ipairs({ pocket, bag, shelf, trunk }) do
@@ -469,6 +510,15 @@ wetCare.rust, player.outside = 0, false
 hours(24)
 check("under a roof the rain does nothing", wetCare.rust < 0.6)
 
+wet.box = pocket
+wetCare.dirt = 0
+Gun.updateLook(wet)
+sent, wetCare.dirt = {}, 60
+handlers.EveryTenMinutes()
+check("a gun that changes while it is carried shows it to its owner too", #sent == 1 and sent[1].command == "look" and sent[1].args.index == wet.index)
+wetCare.dirt = 0
+handlers.EveryTenMinutes()
+
 local function putAway(box, lying)
     wet.box, wet.lying, pocket.items = box, lying, {}
     handlers.EveryTenMinutes()
@@ -504,6 +554,12 @@ handlers.OnFillContainer("bedroom", "wardrobe", crate)
 check("a gun that has a past keeps it", Gun.careOf(found) == before)
 handlers.OnFillContainer("Container", "Bag_Police", {})
 check("a loot table passed as a bag does no harm", true)
+
+local fromZombie = newGun("RVFGuns.SINGLE")
+fromZombie.ammo = -1
+crate.getItems = function() return javaList({ fromZombie }) end
+handlers.OnFillContainer("Zombie", "Hunter", crate)
+check("a single shot from a zombie never holds less than nothing", fromZombie.ammo == 1)
 
 local fresh = newGun("Base.Pistol2")
 fresh.index, pictures = 2, {}

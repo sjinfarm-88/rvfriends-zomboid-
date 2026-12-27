@@ -21,7 +21,9 @@ function ZombRandFloat() return roll end
 
 local MODELS = { size = function() return 6 end }
 local function newMagazine(rounds, index)
-    local magazine = { rounds = rounds, index = index }
+    local magazine = { rounds = rounds, index = index, modData = {} }
+    function magazine:hasModData() for _ in pairs(self.modData) do return true end return false end
+    function magazine:getModData() return self.modData end
     function magazine:getFullType() return "Base.9mmClip" end
     function magazine:getID() return 7 end
     function magazine:getMaxAmmo() return 15 end
@@ -32,7 +34,7 @@ local function newMagazine(rounds, index)
     return magazine
 end
 local carried = {}
-local player = { getInventory = function()
+local player = { getOnlineID = function() return 3 end, getInventory = function()
     return { getItems = function()
         return { size = function() return #carried end, get = function(_, i) return carried[i + 1] end }
     end }
@@ -59,7 +61,7 @@ check("with rounds it shows them", magazine.index == 0)
 
 local wear = { A = 35, B = 50, C = 15 }
 local function found(value)
-    roll = value
+    roll, magazine.modData = value, {}
     MagazineLook.startFound(magazine, wear)
     return magazine.index
 end
@@ -86,6 +88,13 @@ check("and doesn't harm a good one", eject(3) == 0)
 gun.modData.RVFGuns = { dirt = 99, rust = 80, parts = 20, oil = 0 }
 check("one found in a gun looks like the gun", eject(3) == 2)
 
+insert(newMagazine(15, 0))
+eject(15)
+local mine = carried[2]
+local before = mine.index
+roll = 99
+MagazineLook.startFound(mine, wear)
+check("a magazine a player has used keeps its look when a locker fills again", mine.index == before and before ~= 2)
 local gunItem = { getMaxAmmo = function() return 15 end, getStaticModelsByIndex = function() return nil end }
 check("other things are left alone", not MagazineLook.isOurs(gunItem))
 onServer = true

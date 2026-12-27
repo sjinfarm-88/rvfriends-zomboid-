@@ -2,6 +2,7 @@ local Magazines = require("RVFGuns/Magazines")
 require("TimedActions/ISReloadWeaponAction")
 require("ISUI/ISFirearmRadialMenu")
 require("ISUI/ISInventoryPaneContextMenu")
+require("ISUI/ISToolTipInv")
 
 local reloadBest = ISReloadWeaponAction.ReloadBestMagazine
 function ISReloadWeaponAction.ReloadBestMagazine(player, gun)
@@ -43,6 +44,12 @@ function ISInventoryPaneContextMenu.doReloadMenuForMagazine(player, magazine, co
         end
     end
     menuForMagazine(player, magazine, context)
+end
+
+local render = ISToolTipInv.render
+function ISToolTipInv:render()
+    if self.item and instanceof(self.item, "HandWeapon") and self.item:isContainsClip() then Magazines.fit(self.item) end
+    render(self)
 end
 
 local function fitInHand(_, item)

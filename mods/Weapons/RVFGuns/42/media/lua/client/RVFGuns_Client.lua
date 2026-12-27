@@ -30,10 +30,11 @@ end
 local function onServerCommand(module, command, args)
     if module == "RVFGuns" and command == "look" then showLook(args) end
     if module == "RVFGuns" and command == "magazine" then
-        local magazine = getPlayer():getInventory():getItemById(args.item)
+        local player = getPlayerByOnlineID(args.player)
+        local magazine = player and player:getInventory():getItemById(args.item)
         if magazine then magazine:setModelIndex(args.index) end
     end
-    if module == "RVFGuns" and command == "jam" then RVFGuns.showJam(getPlayer(), args.kind) end
+    if module == "RVFGuns" and command == "jam" then RVFGuns.showJam(getPlayerByOnlineID(args.player), args.kind) end
 end
 
 Events.OnServerCommand.Add(onServerCommand)

@@ -65,6 +65,7 @@ ISInventoryPaneContextMenu = {
         matches = player:getInventory():getItemsFromCategory():get(0):getMagazineType() == magazine:getFullType()
     end,
 }
+ISToolTipInv = { render = function(self) seen = self.item.max end }
 local Magazines = require("RVFGuns/Magazines")
 dofile(LUA .. "client/RVFGuns_Magazines.lua")
 
@@ -104,6 +105,11 @@ check("the gun now holds thirty", gun.max == 30 and gun.ammo == 25)
 gun.kind, gun.max = "RVFGuns.Mag_STANAG_20", 20
 handlers.OnCreatePlayer(0, { getPrimaryHandItem = function() return gun end })
 check("and still does after a save is loaded", gun.kind == "Base.556Clip" and gun.max == 30)
+gun.kind, gun.max = "RVFGuns.Mag_STANAG_20", 20
+ISToolTipInv.render({ item = gun })
+check("one on the back shows the right size as well", seen == 30)
+ISToolTipInv.render({ item = { class = "Food", max = 1 } })
+check("other things show as before", seen == 1)
 carried = { short }
 ISReloadWeaponAction.BeginAutomaticReload(player, gun)
 check("looking for the next magazine leaves the one in the gun alone", seen == short and gun.kind == "Base.556Clip")

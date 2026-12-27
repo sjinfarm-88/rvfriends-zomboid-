@@ -9,7 +9,7 @@ require("TimedActions/ISUnloadBulletsFromMagazine")
 
 local function tell(player, magazine, index)
     if index and isServer() then
-        sendServerCommand(player, "RVFGuns", "magazine", { item = magazine:getID(), index = index })
+        sendServerCommand(player, "RVFGuns", "magazine", { player = player:getOnlineID(), item = magazine:getID(), index = index })
     end
 end
 
@@ -40,11 +40,13 @@ after(ISEjectMagazine, "complete", function(self)
     local magazine = newest(self.character:getInventory(), self.gun:getMagazineType())
     if not magazine or not MagazineLook.isOurs(magazine) then return end
     tell(self.character, magazine, MagazineLook.show(magazine, MagazineLook.inGun(self.gun)))
+    MagazineLook.keep(magazine)
     MagazineLook.forget(self.gun)
 end)
 
 local function refresh(self)
     if self.magazine and MagazineLook.isOurs(self.magazine) then
+        MagazineLook.keep(self.magazine)
         tell(self.character, self.magazine, MagazineLook.refresh(self.magazine))
     end
 end

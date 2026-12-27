@@ -44,11 +44,17 @@ function Gun.loadSingleUse(item)
     if Gun.info(item).singleUse then item:setCurrentAmmoCount(item:getMaxAmmo()) end
 end
 
+-- The game gives a zombie's gun up to two rounds less than it holds, which leaves a single shot with -1.
+local function mendRounds(item)
+    if item:getCurrentAmmoCount() < 0 then item:setCurrentAmmoCount(1) end
+end
+
 function Gun.startFound(item, wear)
     if careOf(item) then return end
     local care = Care.found(wear, ZombRandFloat)
     item:getModData()[KEY] = care
     Gun.loadSingleUse(item)
+    mendRounds(item)
     Gun.updateCondition(item)
     Gun.updateHitChance(item)
     Gun.updateLook(item)

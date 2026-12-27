@@ -1,5 +1,4 @@
 local Gun = require("RVFGuns/Gun")
-local Care = require("RVFGuns/Care")
 local Jobs = require("RVFGuns/Jobs")
 require("TimedActions/RVFGunsCareAction")
 
@@ -44,7 +43,7 @@ local function addJobs(playerIndex, context, items)
     local gun = gunAmong(items)
     if not gun then return end
     local player = getSpecificPlayer(playerIndex)
-    local care = Gun.careOf(gun) or Care.fromOldGun(gun:getCondition(), gun:getConditionMax())
+    local care = Jobs.careOf(gun)
     local submenu = ISContextMenu:getNew(context)
     context:addSubMenu(context:addOption(getText("IGUI_RVFGuns_Care")), submenu)
     submenu:addOption(describe(care)).notAvailable = true

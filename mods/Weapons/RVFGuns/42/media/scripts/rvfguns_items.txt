@@ -303,6 +303,7 @@ module Base
     item JS14_Clip
     {
         Icon = RVF_MINI14Mag,
+        GunType = Base.JS14_Rifle;RVFGuns.AC556,
         StaticModel = RVF_MINI14Mag,
         WorldStaticModel = RVF_MINI14Mag_World,
         StaticModelsByIndex = RVF_MINI14Mag;RVF_MINI14Mag_B;RVF_MINI14Mag_C;RVF_MINI14Mag_Empty;RVF_MINI14Mag_Empty_B;RVF_MINI14Mag_Empty_C,

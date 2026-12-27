@@ -116,6 +116,14 @@ local function packInCrates(cartons, guns)
     return crates
 end
 
+local function roundShares(place, kind)
+    local weights = {}
+    for id, share in pairs(LootTables.shares[place][kind] or {}) do weights[id] = share end
+    local more = LootTables.roundsOnly[place]
+    for id, share in pairs(more and more[kind] or {}) do weights[id] = share end
+    return weights
+end
+
 local ammoListsDone = {}
 
 local function swapAmmoList(items, place, guns)
@@ -133,7 +141,7 @@ local function swapAmmoList(items, place, guns)
         for kind, old in pairs(ofKind) do
             local total, wanted = 0, {}
             for _, weight in pairs(old) do total = total + weight end
-            for id, share in pairs(LootTables.shares[place][kind] or {}) do
+            for id, share in pairs(roundShares(place, kind)) do
                 if guns[id] then add(wanted, nameIn[group](guns[id]), share) end
             end
             for item, weight in pairs(shareOut(total, wanted) or old) do add(shared[group], item, weight) end

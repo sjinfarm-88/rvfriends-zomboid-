@@ -6,7 +6,7 @@ RVFGunsCareAction = ISBaseTimedAction:derive("RVFGunsCareAction")
 
 function RVFGunsCareAction:isValid()
     local job, inventory = Jobs.byId[self.jobId], self.character:getInventory()
-    return inventory:containsID(self.gun:getID()) and Jobs.gather(job, inventory, self.gun) ~= nil
+    return inventory:containsID(self.gun:getID()) and Jobs.isWorth(job, self.gun) and Jobs.gather(job, inventory, self.gun) ~= nil
         and (not job.onTable or Jobs.isAtTable(self.character))
 end
 

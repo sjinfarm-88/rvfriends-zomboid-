@@ -102,6 +102,10 @@ LootTables.crateNames = {
     ["Base.ShotgunShells"] = "12ga",
 }
 
+LootTables.roundsOnly = {
+    store = { rifle = { AK74 = 0.0026 } },
+}
+
 LootTables.shares = {
     home = {
         handgun = {

@@ -27,9 +27,17 @@ IsoMolotovCocktail = { new = function(_, x, y, _, speedX, speedY, shell, player)
     return shot
 end }
 
-local function newGun(fullType)
-    return { class = "HandWeapon", getFullType = function() return fullType end }
+local lastId = 0
+local function newGun(fullType, rounds)
+    lastId = lastId + 1
+    local id = lastId
+    local gun = { class = "HandWeapon", rounds = rounds or 1 }
+    function gun:getFullType() return fullType end
+    function gun:getID() return id end
+    function gun:getCurrentAmmoCount() return self.rounds end
+    return gun
 end
+ISReloadWeaponAction = { loadAmmo = function(self) self.gun.rounds = 1 end }
 local function newSquare(x, y) return { getX = function() return x end, getY = function() return y end } end
 local here = newSquare(100, 100)
 local player = { target = newSquare(120, 100), gun = newGun("RVFGuns.M79") }
@@ -68,16 +76,27 @@ check("a player on a server asks it for the shot", #sent == 1 and sent[1].comman
 
 onServer = true
 dofile(LUA .. "server/RVFGuns_Launcher.lua")
+local serverSawShot = handlers.OnWeaponSwingHitPoint
 local function launch(args)
     flying = {}
     handlers.OnClientCommand("RVFGuns", "launch", player, args)
     return flying[1]
 end
 check("the server's grenade lands there too", near(launch({ x = 20, y = 0 }).x, 120.5))
-check("two in one second are refused", launch({ x = 20, y = 0 }) == nil)
-now = now + 5
-check("the server keeps to the range", near(launch({ x = 500, y = 0 }).x, 140.5))
-now = now + 5
+check("one round gives one grenade", launch({ x = 20, y = 0 }) == nil)
+player.gun.rounds = 0
+serverSawShot(player, player.gun)
+now = now + 60
+check("an empty launcher gives none, however long one waits", launch({ x = 20, y = 0 }) == nil)
+ISReloadWeaponAction.loadAmmo({ gun = player.gun })
+check("a new round gives the next one, and the server keeps to the range", near(launch({ x = 500, y = 0 }).x, 140.5))
+player.gun = newGun("RVFGuns.M72")
+player.gun.rounds = 0
+serverSawShot(player, player.gun)
+check("a shot whose news arrives before its aim still flies", near(launch({ x = 20, y = 0 }).x, 120.5))
+check("but once only", launch({ x = 20, y = 0 }) == nil)
+player.gun = newGun("RVFGuns.M79")
+check("nonsense for an aim throws nothing", launch({ x = 0 / 0, y = 0 }) == nil and launch({ x = "far", y = {} }) == nil and launch(nil) == nil)
 player.gun = newGun("Base.Pistol")
 check("the server wants a launcher in the hands", launch({ x = 20, y = 0 }) == nil)
 

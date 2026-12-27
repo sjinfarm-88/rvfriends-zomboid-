@@ -82,6 +82,32 @@ check("every item of ours in the loot is written in a script", (function()
     if #missing > 0 then print("missing: " .. table.concat(missing, " ")) end
     return #missing == 0
 end)())
+check("every gun that can be found has rounds on some shelf", (function()
+    local sold = {}
+    local function sell(byKind)
+        for _, shares in pairs(byKind or {}) do
+            for id in pairs(shares) do
+                local gun = LootTables.guns[id]
+                if gun then sold[gun.calibre or gun.ammo] = true end
+            end
+        end
+    end
+    for _, place in ipairs({ "store", "army", "police", "swat" }) do
+        sell(LootTables.shares[place])
+        sell(LootTables.roundsOnly and LootTables.roundsOnly[place])
+    end
+    local without = {}
+    for _, place in pairs(LootTables.shares) do
+        for _, shares in pairs(place) do
+            for id in pairs(shares) do
+                local gun = LootTables.guns[id]
+                if gun and not sold[gun.calibre or gun.ammo] then without[#without + 1] = id end
+            end
+        end
+    end
+    if #without > 0 then print("no rounds for: " .. table.concat(without, " ")) end
+    return #without == 0
+end)())
 check("every zombie weapon list has a known place", (function()
     for _, place in pairs(LootTables.zombiePlaces) do if not LootTables.shares[place] then return false end end
     for _, place in pairs(LootTables.vehiclePlaces) do if not LootTables.shares[place] then return false end end
@@ -159,6 +185,8 @@ check("with rounds for every gun of its place", weightOf(shelf, "RVFGuns.Box_22"
 check("by kind as before", near(weightOf(shelf, "Base.ShotgunShellsBox") + weightOf(shelf, "RVFGuns.Box_20ga"), 10))
 check("magazines too", near(matching(shelf, "Clip$", "%.Mag_"), 10) and weightOf(shelf, "RVFGuns.Mag_G17_17") > 0)
 check("a crate stands for two cartons", near(cartons + 2 * crates, 5) and near(crates, 0.5) and weightOf(shelf, "RVFGuns.Crate_556") > 0)
+check("collectors find rounds for their AK-74 in a gun shop", weightOf(shelf, "RVFGuns.Box_545x39") > 0
+    and weightOf(shelf, "RVFGuns.Mag_AK545_30") > 0 and weightOf(shelf, "RVFGuns.AK74") == 0)
 local before = weightOf(shelf, "Base.Bullets357Box")
 LootSwap.swapAll()
 check("a second start leaves the shelf alone", weightOf(shelf, "Base.Bullets357Box") == before and near(matching(shelf, "%.Crate_", "%.Crate_"), 0.5))

@@ -4,6 +4,7 @@ local Gun = require("RVFGuns/Gun")
 local MagazineLook = {}
 
 local KEY = "RVFGunsMagazineLook"
+local KEPT = "RVFGunsMagazineKept"
 local LOOKS = 3
 
 function MagazineLook.isOurs(item)
@@ -26,7 +27,13 @@ function MagazineLook.refresh(magazine)
     return MagazineLook.show(magazine, MagazineLook.of(magazine))
 end
 
+function MagazineLook.keep(magazine)
+    magazine:getModData()[KEPT] = true
+end
+
 function MagazineLook.startFound(magazine, wear)
+    if magazine:hasModData() and magazine:getModData()[KEPT] then return end
+    MagazineLook.keep(magazine)
     local roll = ZombRandFloat(0, 100)
     local look = roll < wear.A and Care.LOOK_A or roll < wear.A + wear.B and Care.LOOK_B or Care.LOOK_C
     MagazineLook.show(magazine, look)
