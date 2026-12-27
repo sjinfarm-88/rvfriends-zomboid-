@@ -1,4 +1,4 @@
-2026.12.23.48  RVF Creator 3.0.0: the full creator on one screen
+2026.12.27.7  RVF Creator 3.0.0: the full creator on one screen
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The full creator (Options > Mods > RVF Creator) is rebuilt: your character stands full height in the middle, names, people, face, hair, injuries, implants and mood on the left, clothes on a body chart with the item grid beside it on the right, pockets below. Job and traits are the second page. No more seven steps
   - Point at a hairstyle, a piece of clothing or a people to try it on, click to keep it. The people tiles show your own character as each of them
@@ -20,6 +20,21 @@
   - Randomise keeps the sex when you keep the body, the face or the clothes, and otherwise also picks a skin colour
   - A new job or trait offers its clothes at once, and too many implants stop Play with a message that says so
   - The pose menu can be clicked, long texts stay inside their boxes, and the trait list keeps its room on small screens
+
+2026.12.27.3  A download that stops moving starts again sooner
+  - You can still join without this update
+  - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
+
+2026.12.27.2  Ready for big 3D models
+  - You can still join without this update
+  - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops
+  - Nothing uses it yet; the first mod with big models will
+  - If Trevor's page doesn't answer at once, the app now asks three times before it says there is no internet connection
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

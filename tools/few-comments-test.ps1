@@ -370,6 +370,60 @@ function Get-ReportedLinesByPath([string[]]$output) {
     return $reported
 }
 
+$NewCommentCases = @(
+    @{ Path = 'untouched.lua'; Before = "-- old`nlocal a = 1"; After = "-- old`nlocal a = 1"; New = @() }
+    @{ Path = 'edited.lua'; Before = "-- old`nlocal a = 1"; After = "local b = 2`n-- old`nlocal a = 3"; New = @() }
+    @{ Path = 'added-line.lua'; Before = "-- old`nlocal a = 1"; After = "-- old`nlocal a = 1`n-- fresh"; New = @(3) }
+    @{ Path = 'reworded.lua'; Before = "-- first words`nlocal a = 1"; After = "-- other words`nlocal a = 1"; New = @(1) }
+    @{ Path = 'twice.lua'; Before = "-- same`nlocal a = 1"; After = "-- same`nlocal a = 1`n-- same"; New = @(3) }
+    @{ Path = 'moved-from.lua'; Before = "-- travels`nlocal a = 1"; After = $null; New = @() }
+    @{ Path = 'folder/moved-to.lua'; Before = $null; After = "-- travels`nlocal a = 1"; New = @() }
+    @{ Path = 'text.lua'; Before = $null; After = 'local a = "-- no comment"'; New = @() }
+    @{ Path = 'forced.lua'; Before = $null; After = "-- Forced by the game: next is nil in its Lua`nlocal a = 1"; New = @() }
+    @{ Path = 'forced-by-nothing.lua'; Before = $null; After = "-- Forced by the game:`nlocal a = 1"; New = @(1) }
+    @{ Path = 'forced-by-us.lua'; Before = $null; After = "-- Forced by me: easier to read`nlocal a = 1"; New = @(1) }
+    @{ Path = 'forced-essay.lua'; Before = $null; After = "--[[ Forced by the game: next is nil`nand then`na long story ]]`nlocal a = 1"; New = @(1) }
+    @{ Path = 'licence-word.lua'; Before = $null; After = "-- the driver's license is checked here`n-- copyright of the map is unclear`nlocal a = 1"; New = @(1, 2) }
+    @{ Path = 'licence-joke.lua'; Before = $null; After = "-- licensed under duress, the loop counts wheels`n-- Forced by RVFBody: it reads this`n-- Forced by the code below: order`nlocal a = 1"; New = @(1, 2, 3) }
+    @{ Path = 'gpl.py'; Before = $null; After = "# This program is under the GNU General Public License`na = 1"; New = @() }
+    @{ Path = 'spdx.py'; Before = $null; After = "# SPDX-License-Identifier: MIT`n# Licensed under the MIT License`na = 1"; New = @() }
+    @{ Path = 'window.xaml'; Before = $null; After = "<Grid>`n  $markupCommentOpen a note -->`n</Grid>"; New = @(2) }
+    @{ Path = 'behind.sh'; Before = $null; After = "echo hi &&# note`necho `${a#b} `$# 'it # is' `"a # b`"`ncat <<EOF`n# Heading, isn't it`nEOF`necho x#y`n  # more"; New = @(1, 7) }
+    @{ Path = 'link.py'; Before = $null; After = "# https://pzwiki.net/wiki/Mod_structure`na = 1"; New = @() }
+    @{ Path = 'licence.lua'; Before = $null; After = "-- Copyright (c) 2026 Someone`nlocal a = 1"; New = @() }
+    @{ Path = 'Shown.java'; Before = $null; After = "class Shown {`n    /** Opens the door. */`n    @Deprecated`n    public void open() {}`n    /** Hidden. */`n    private void shut() {}`n}"; New = @(5) }
+    @{ Path = 'Shown.cs'; Before = $null; After = "/// <summary>Opens</summary>`npublic class Shown {}`n/// hidden`nclass Hidden {}"; New = @(3) }
+    @{ Path = 'public.lua'; Before = $null; After = "--- Opens the door.`nfunction Door.open(door) end`n--- hidden`nlocal function shut() end"; New = @(3) }
+    @{ Path = 'docstring.py'; Before = $null; After = "def a():`n    '''does it'''`n    return 1"; New = @(2) }
+    @{ Path = 'run.sh'; Before = $null; After = "#!/bin/sh`n# builds it`necho '# no'"; New = @(2) }
+    @{ Path = 'tool.py'; Before = $null; After = "#!/usr/bin/env python3`nimport sys`n#!/usr/bin/env python3"; New = @(3) }
+    @{ Path = 'notes.md'; Before = $null; After = '# A heading'; New = @() }
+)
+
+function Test-NewComments {
+    & git -C $sandbox init --quiet
+    & git -C $sandbox config user.name Tester
+    & git -C $sandbox config user.email tester@example.invalid
+    foreach ($stage in 'Before', 'After') {
+        foreach ($case in $NewCommentCases) {
+            $file = Join-Path $sandbox $case.Path
+            if ($null -eq $case[$stage]) { Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue; continue }
+            [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $file))
+            [IO.File]::WriteAllText($file, $case[$stage])
+        }
+        & git -C $sandbox add --all
+        & git -C $sandbox commit --quiet --message $stage
+    }
+    $output = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox -NewSince HEAD~1)
+    if ($LASTEXITCODE -ne 1) { "new comments: the checker ended with code $LASTEXITCODE, expected 1" }
+    foreach ($case in $NewCommentCases) {
+        $found = @(foreach ($line in $output) { if ($line -match ('^NEW\s+' + [regex]::Escape($case.Path) + ':(?<line>\d+): ')) { $Matches.line } })
+        if (($found -join ',') -ne ($case.New -join ',')) { "$($case.Path): expected new comments on lines [$($case.New -join ',')], the checker said [$($found -join ',')]" }
+    }
+    $quiet = @(& $hostProgram -NoLogo -NoProfile -File $checker -Root $sandbox -NewSince HEAD)
+    if ($LASTEXITCODE -ne 0) { "a branch without changes: the checker ended with code $LASTEXITCODE, expected 0: $($quiet -join ' | ')" }
+}
+
 function Get-ProblemsByPath([string[]]$output) {
     $problems = @{}
     foreach ($line in $output) {
@@ -409,6 +463,10 @@ try {
             $failures += ('{0}: expected [{1}], the checker said [{2}]' -f $sample.Path, ($sample.Problem -join ' | '), (@($problems[$path]) -join ' | '))
         }
     }
+    Remove-Item -LiteralPath $sandbox -Recurse -Force
+
+    [void](New-Item -ItemType Directory -Path $sandbox)
+    $failures += @(Test-NewComments)
 }
 finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue
@@ -418,5 +476,5 @@ if ($failures) {
     $failures | ForEach-Object { Write-Output "FAILED  $_" }
     exit 1
 }
-Write-Output ('All {0} sample files were judged correctly.' -f ($CommentSamples.Count + $AllowanceSamples.Count))
+Write-Output ('All {0} sample files were judged correctly.' -f ($CommentSamples.Count + $AllowanceSamples.Count + $NewCommentCases.Count))
 exit 0
