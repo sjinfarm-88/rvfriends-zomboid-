@@ -28,8 +28,6 @@ H.ROADS = {
     { id = "scav", route = "448" },
     { id = "deal", route = "1230" },
 }
-
--- stage: 1 works now, 2 map and jobs, 3 market and bank, 4 crew, 5 shares and back room, 6 waits for a test in the game
 H.PERKS = {
     { id = "haul-a0", road = "haul", tier = "a", max = 3, stage = 6 },
     { id = "haul-a1", road = "haul", tier = "a", max = 3, stage = 1 },

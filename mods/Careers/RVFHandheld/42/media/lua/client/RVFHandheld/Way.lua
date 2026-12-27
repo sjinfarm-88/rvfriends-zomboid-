@@ -3,7 +3,6 @@ require "RVFHandheld/Roads"
 local H = RVFHandheld
 if H.Way then return end
 
--- The way to a place: RVF UI's own route guide where that mod is on, a plain line along the roads everywhere else
 local Way = {}
 H.Way = Way
 
@@ -95,7 +94,6 @@ end
 local LONG, WIDE = 1500, 12
 local mainRoads
 
--- What a road atlas prints: every wide road, and every named one that runs far
 function Way.mainRoads()
     local graph = Roads.graph
     if not graph then return {} end

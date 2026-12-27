@@ -1,8 +1,6 @@
 require "RVFHandheld/Core"
 
 local H = RVFHandheld
-
--- Real buildings of the 42.23 map, each beside a road: west,north,east,south. detour = road length over straight line to the towns above
 H.TOWNS = {
     { id = "brandenburg", name = "Brandenburg", x = 2056, y = 6070, detour = {},
         places = {
@@ -151,8 +149,6 @@ function H.buildingsAt(site)
     getWorld():getMetaGrid():getBuildingsIntersecting(site.x1, site.y1, site.x2 - site.x1, site.y2 - site.y1, found)
     return found
 end
-
--- A map mod can put something else where a building of the base map stood
 function H.siteStands(site)
     if site.stands == nil then site.stands = H.buildingsAt(site):size() > 0 end
     return site.stands

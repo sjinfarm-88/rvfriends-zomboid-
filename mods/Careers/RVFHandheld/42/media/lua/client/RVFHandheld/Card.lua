@@ -89,7 +89,6 @@ local function covers(other, x, y, w, h)
     return other:getX() < x + w and other:getX() + other:getWidth() > x and other:getY() < y + h and other:getY() + other:getHeight() > y
 end
 
--- Top left, right of the status rings: under the Survivor PDA's card and beside the game's minimap when they stand there
 function Card:defaultPlace()
     local card, map = H.guard("find the other PDA's card", otherCard), H.guard("find the minimap", minimap)
     local x, y, w, h = LEFT, TOP, self.width, self.height
@@ -179,8 +178,8 @@ function Card:onRightMouseUp()
     if not menu then return true end
     menu:addOption(H.text("OpenHome"), nil, function() H.open("home") end)
     menu:addOption(H.text("OpenBoard"), nil, function() H.open("jobs") end)
-    menu:addOption(H.text("OpenTree"), nil, function() H.open("perks") end)
-    menu:addOption(H.text("CardSettings"), nil, function() H.open("settings") end)
+    menu:addOption(H.text("OpenTree"), nil, function() H.open("skills") end)
+    menu:addOption(H.text("CardSettings"), nil, function() H.open("set") end)
     menu:addOption(H.text(Card.settings.locked and "CardUnlock" or "CardLock"), nil, function()
         Card.settings.locked = not Card.settings.locked
         Card.save()

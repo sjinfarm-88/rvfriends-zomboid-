@@ -2,21 +2,17 @@ require "RVFHandheld/Device"
 require "RVFHandheld/Float"
 
 local H = RVFHandheld
-local Look, Float = H.Look, H.Float
+local Look, Float, Machine, Rack, Device = H.Look, H.Float, H.Machine, H.Rack, H.Device
 if H.Window then return end
 
-local SHARE_W, SHARE_H = 0.90, 0.90
-local LEAST_W, LEAST_H, EDGE = 1180, 700, 20
+local SHARES = { large = 1, middle = 0.85, small = 0.7 }
+local LEAST_SCALE = 0.6
 
-local Window = H.Device:derive("RVFHandheldWindow")
+local Window = Device:derive("RVFHandheldWindow")
 H.Window = Window
 
 function Window:new(player)
-    local sw, sh = Look.screen()
-    local w = math.min(sw - EDGE * 2, math.max(LEAST_W, math.floor(sw * SHARE_W)))
-    local h = math.min(sh - EDGE * 2, math.max(LEAST_H, math.floor(sh * SHARE_H)))
-    local o = H.Device.new(self, math.floor((sw - w) / 2), math.floor((sh - h) / 2), w, h, player)
-    -- Viewpoint frees the mouse for the game's own windows, which it knows by this name; its Interface looks for moveWithMouse
+    local o = Device.new(self, 0, 0, 100, 100, player)
     o.Type = "ISLiteratureUI"
     o.moveWithMouse = true
     o:setWantKeyEvents(true)
@@ -33,19 +29,39 @@ function Window:new(player)
     return o
 end
 
+function Window:fit()
+    local sw, sh = Look.screen()
+    local wanted = Machine.now.size .. sw .. "x" .. sh
+    if self.fitted == wanted then return end
+    self.fitted = wanted
+    local whole = math.min(sw / H.RACK.width, sh / H.RACK.height)
+    local scale = math.min(whole, math.max(LEAST_SCALE, whole * SHARES[Machine.now.size]))
+    local w, h = math.floor(H.RACK.width * scale + 0.5), math.floor(H.RACK.height * scale + 0.5)
+    self:setWidth(w)
+    self:setHeight(h)
+    self:setX(math.floor((sw - w) / 2))
+    self:setY(math.floor((sh - h) / 2))
+end
+
+function Window:prerender()
+    self:fit()
+    Device.prerender(self)
+end
+
 function Window:onMouseDown(x, y)
     self:bringToTop()
-    if not self:press(x, y) and not self:isOnGlass(x, y) then Float.grab(self, x, y) end
+    if not self:press(x, y) and Rack.isOnCase(self, x, y) then Float.grab(self, x, y) end
     return true
 end
 
 function Window:onMouseMove()
-    return Float.drag(self)
+    return Float.drag(self) or self:turnWithMouse()
 end
 Window.onMouseMoveOutside = Window.onMouseMove
 
 function Window:onMouseUp()
     Float.drop(self)
+    self:release()
     return true
 end
 Window.onMouseUpOutside = Window.onMouseUp

@@ -41,8 +41,6 @@ local function milesOpen(ranks, perk)
     end
     return Tree.pointsOn(ranks, perk.road) - Tree.rank(ranks, perk) >= perk.mile
 end
-
--- Returns nil when a rank can be bought, or the reason: "later", "single", "mod", "full", "junction", "miles" (+ points missing), "keystones"
 function Tree.lock(ranks, perk)
     if perk.stage ~= 1 then return "later" end
     if not Tree.works(perk) then return perk.needsMod and "mod" or "single" end
@@ -89,8 +87,6 @@ local function fillRoad(ranks, steps, roadId, wanted, skip)
     end
     return Tree.pointsOn(ranks, roadId) - (skip and Tree.rank(ranks, skip) or 0) >= wanted
 end
-
--- The shortest list of perk ids that ends with one more rank of this perk, or nil when today's perks can't reach it
 function Tree.routeTo(ranks, perk)
     local plan, steps = Tree.copy(ranks), {}
     if perk.stage ~= 1 or not Tree.works(perk) or Tree.rank(plan, perk) >= perk.max then return nil end

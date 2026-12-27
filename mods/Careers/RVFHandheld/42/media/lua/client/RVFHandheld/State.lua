@@ -33,7 +33,6 @@ end
 
 local perkTexts = {}
 
--- "{10|20|30}" in a perk's text holds one number per rank: a rank picks its own, no rank shows them all as 10/20/30
 function H.perkText(perk, rank)
     local cached = perk.id .. (rank or 0)
     perkTexts[cached] = perkTexts[cached] or (H.text(H.keyOf(perk) .. "_text"):gsub("{(.-)}", function(numbers)
@@ -130,14 +129,12 @@ local function onNewCharacter()
     askAt = 0
 end
 
--- A tab of RVF UI where that mod is on, a window of its own everywhere else
 function H.open(page)
-    if H.Tab then H.Tab.open(page) else H.Window.open(page) end
+    H.Window.open(page)
 end
 
 function H.isScreenCovered()
-    if H.Tab then return RVFUI.screenCovered() end
-    return H.Window.isOpen()
+    return H.Window.isOpen() or RVFUI ~= nil and RVFUI.screenCovered ~= nil and RVFUI.screenCovered()
 end
 
 local function isDevice(entry)
@@ -150,7 +147,7 @@ local function addMenu(_, context, items)
         if isDevice(entry) then
             context:addOption(H.text("OpenHome"), nil, function() H.open("home") end)
             context:addOption(H.text("OpenBoard"), nil, function() H.open("jobs") end)
-            context:addOption(H.text("OpenTree"), nil, function() H.open("perks") end)
+            context:addOption(H.text("OpenTree"), nil, function() H.open("skills") end)
             return
         end
     end

@@ -82,7 +82,6 @@ Events.OnTick.Add(function()
     end
 end)
 
--- A panel whose content stays the same and that nobody points at fades to a third, if its settings ask for it
 function Float.fade(panel, settings, content, now)
     if panel.content ~= content or panel:isMouseOver() or panel.moving then panel.content, panel.lastChange = content, now end
     local hud = RVFUI and RVFUI.options and RVFUI.options.hudOpacity or 100

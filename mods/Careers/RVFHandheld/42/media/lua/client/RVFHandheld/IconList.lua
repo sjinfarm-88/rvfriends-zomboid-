@@ -1,4 +1,3 @@
--- Written by tools/handheld-icons/build.py
 RVFHandheld.ICON_COLUMNS = 32
 RVFHandheld.ICONS = {
     "disc", "diamond", "haul-a0", "haul-a1", "haul-a2", "haul-a3", "haul-b0", "haul-b1", "haul-b2", "haul-b3", "haul-k0", "haul-k1", "haul-c0",
@@ -24,5 +23,9 @@ RVFHandheld.ICONS = {
     "goods-books", "goods-gasoline", "goods-propane", "goods-medicine", "goods-samples", "goods-machines", "want-bandages", "want-germs",
     "want-vitamins", "want-antibiotics", "want-stitches", "want-cans", "want-staples", "want-bedding", "want-shells", "want-nails",
     "want-lumber", "want-carbattery", "want-gascans", "want-engineparts", "want-metal", "want-batteries", "want-reading", "want-specimens",
-    "part-engine", "part-battery", "part-fuel",
+    "part-engine", "part-battery", "part-fuel", "page-home", "page-map", "page-body", "page-rig", "page-jobs", "page-radio", "page-skills",
+    "page-shop", "page-bank", "page-play", "page-notes", "page-set", "need-food", "need-water", "need-rest", "need-wind", "need-calm",
+    "need-mood", "danger", "crew", "goals", "badges", "trust", "cash", "done", "pickup", "road", "deliver", "route", "tire", "brakes", "inside",
+    "stores", "paint", "carkeys", "print", "blood", "glass", "bone", "burn", "cut", "organs", "log", "photos", "days", "alarms", "mic",
+    "shares", "vault", "forge", "dice", "slots", "boxes", "wheel", "tape", "tab-card",
 }

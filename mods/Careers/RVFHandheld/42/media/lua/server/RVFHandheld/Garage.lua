@@ -66,8 +66,6 @@ local tiresBefore = {}
 local function isSmallLoss(before, now)
     return now < before and now >= before - MOST_WEAR
 end
-
--- What a tire lost since the last minute comes back with the perk's chance; a crash takes more at once and stays
 local function careForTires(player, vehicle)
     local care, before, now = H.bonus(player, "tireCare"), tiresBefore[H.nameOf(player)] or {}, {}
     for _, id in ipairs(TIRES) do
@@ -101,8 +99,6 @@ function Garage.noteDriven(player)
     table.insert(garage, 1, entry)
     garage[MOST_VEHICLES + 1] = nil
 end
-
--- A place that is loaded without the vehicle on it means that somebody moved it
 local function refresh(garage)
     local standing = {}
     for _, vehicle in ipairs(Yard.vehicles()) do standing[vehicle:getSqlId()] = vehicle end
@@ -150,8 +146,6 @@ local function mend(vehicle, points)
         end
     end
 end
-
--- Days nobody was near count too, up to two weeks
 function Garage.care(player)
     local perDay, base = H.bonus(player, "fleetCare"), Server.record(player).base
     if perDay <= 0 or not base then return end

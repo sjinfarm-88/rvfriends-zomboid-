@@ -48,8 +48,6 @@ local function holdFor(player, vehicle, weight)
     end
     return best
 end
-
--- vehicleId nil puts the unit into the player's own hands
 function Board.load(player, id, vehicleId)
     local job = myJob(player, id)
     if not job or job.kind ~= "haul" or (job.loaded or 0) >= job.units or not isAt(player, job.from) then return false end
@@ -109,8 +107,6 @@ local function collectFloor(found, site, player, fits, most)
         end
     end
 end
-
--- Everything of the job that stands at the place: carried, in or on any vehicle there, or on the ground
 function Board.found(player, job)
     local most, site, found = job.units - job.done, H.siteById[job.to], {}
     if job.kind == "wanted" then

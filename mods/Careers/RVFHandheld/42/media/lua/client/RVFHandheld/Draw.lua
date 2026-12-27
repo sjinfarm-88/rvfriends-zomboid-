@@ -48,7 +48,6 @@ local SMALL_CELL, BIG_CELL = 32, 64
 local place, sheets = {}, {}
 for i, name in ipairs(H.ICONS) do place[name] = i - 1 end
 
--- The picture stands around x, y
 function Draw.icon(ui, name, x, y, size, color)
     local cell = size <= SMALL_CELL and SMALL_CELL or BIG_CELL
     sheets[cell] = sheets[cell] or getTexture("media/ui/RVFHandheld/icons" .. cell .. ".png")
@@ -83,7 +82,6 @@ function Draw.stop(ui, perk, x, y, radius, look)
     Draw.icon(ui, perk.id, x, y, radius * (perk.keystone and 1 or PICTURE), look.ink)
 end
 
--- The game moves each corner of a line by its thickness, so a line comes out twice as wide as asked
 function Draw.line(ui, x1, y1, x2, y2, width, color, alpha)
     ui:drawLine(nil, x1, y1, x2, y2, width / 2, alpha or 1, color.r, color.g, color.b)
 end
@@ -144,7 +142,6 @@ function Draw.Hits.at(panel, x, y)
     return nil
 end
 
--- A mouse that has not moved since the page changed points at nothing
 function Draw.isOver(panel, x, y, w, h)
     local mx, my = panel:getMouseX(), panel:getMouseY()
     if panel.restedAt == mx .. "," .. my then return false end
@@ -156,7 +153,6 @@ function Draw.buttonSize(text)
     return Look.textWidth(text) + 24, Look.fontHeight() + 12
 end
 
--- style: "key" is the orange main button, "on" a pressed page button; without an action the button is greyed out
 function Draw.button(panel, text, x, y, action, style, width)
     local w, h = Draw.buttonSize(text)
     w = width or w

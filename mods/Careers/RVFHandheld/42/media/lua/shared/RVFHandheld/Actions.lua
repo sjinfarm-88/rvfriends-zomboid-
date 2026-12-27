@@ -31,8 +31,6 @@ function H.timeFactor(action)
     end
     return slower / speed
 end
-
--- The game asks adjustMaxTime for the length of every timed action, on the player's side and on the server
 local adjustMaxTime = ISBaseTimedAction.adjustMaxTime
 function ISBaseTimedAction:adjustMaxTime(maxTime)
     local time = adjustMaxTime(self, maxTime)

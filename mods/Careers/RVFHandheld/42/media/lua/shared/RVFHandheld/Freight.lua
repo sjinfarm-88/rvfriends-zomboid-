@@ -5,8 +5,6 @@ local Freight = {}
 H.Freight = Freight
 
 Freight.SENDERS = { "fuel", "relief", "farmers", "dispatch", "campus", "wreckers", "watch" }
-
--- rate 1 = a plain van load. perks: any one of them opens these loads
 Freight.GOODS = {
     { id = "groceries", from = { "warehouse", "food" }, to = { "food", "diner", "church" }, unit = "Carton", sender = "dispatch" },
     { id = "drinks", from = { "warehouse", "food" }, to = { "diner" }, unit = "Carton", sender = "dispatch" },
@@ -30,8 +28,6 @@ Freight.SIZES = {
 }
 Freight.SIZE_ORDER = { "S", "M", "L", "XL" }
 Freight.UNIT_WEIGHT = { Carton = 15, FreightSack = 15, FreightDrum = 20, FreightCooler = 10, FreightPallet = 60 }
-
--- worth = what one piece pays
 Freight.WANTED = {
     { id = "bandages", to = { "medical", "church" }, items = { "Base.Bandage", "Base.AlcoholBandage" }, count = 12, worth = 7, sender = "relief" },
     { id = "germs", to = { "medical" }, items = { "Base.Disinfectant", "Base.AlcoholWipes" }, count = 4, worth = 24, sender = "relief" },
@@ -59,8 +55,6 @@ Freight.TOW = { from = { "food", "diner", "church", "study", "farm", "post" }, t
     vehicles = { "Base.CarNormal", "Base.SmallCar", "Base.CarStationWagon", "Base.PickUpTruck", "Base.SUV", "Base.Van", "Base.ModernCar" } }
 Freight.MOST_HELD = 3
 Freight.LENT_TRUCKS = { "Base.StepVan", "Base.Van" }
-
--- What comes back in a thank-you parcel, and what a broken seal gives
 Freight.LOOT = {
     fuel = { "Base.PropaneTank", "Base.PetrolCan", "Base.Matches", "Base.Lighter" },
     relief = { "Base.Bandage", "Base.AlcoholWipes", "Base.Pills", "Base.PillsVitamins", "Base.Disinfectant", "Base.Antibiotics" },
@@ -113,8 +107,6 @@ end
 function Freight.hoursToDo(miles, rush, days)
     return math.floor((HOURS_BASE * (days or 2) + HOURS_PER_MILE * miles) * (rush and RUSH_HOURS or 1))
 end
-
--- How much of the pay is left when the job comes in now: 1 on time, down to half a day later, 0 after that
 function Freight.lateShare(due, now)
     local late = now - due
     if late <= 0 then return 1 end
@@ -143,8 +135,6 @@ function Freight.missingPerk(job, ranks)
     end
     return job.perks[1]
 end
-
--- Returns nil when the job can be taken, or why not: "perk" (+ perk id), "lent", "many", "gone", "trust"
 function Freight.lock(job, ranks, held, trust)
     if job.state ~= "open" then return "gone" end
     local perk = Freight.missingPerk(job, ranks)

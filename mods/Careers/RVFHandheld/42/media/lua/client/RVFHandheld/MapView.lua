@@ -1,23 +1,24 @@
 require "ISUI/ISUIElement"
 require "ISUI/Maps/ISMapDefinitions"
-require "RVFHandheld/Draw"
+require "RVFHandheld/Glass"
 require "RVFHandheld/Work"
 require "RVFHandheld/Way"
 
 local H = RVFHandheld
-local Draw, Look, Work, Way = H.Draw, H.Look, H.Work, H.Way
-local C = Draw.color
+local Draw, Letters, Way = H.Draw, H.Letters, H.Way
+local C = H.Glass.color
 if H.MapView then return end
 
 local View = ISUIElement:derive("RVFHandheldMap")
 H.MapView = View
 
 local MOST_ZOOM, FIRST_ZOOM, CLOSE_ZOOM = 20, 13, 15.5
-local CLICK_SLACK, PIN = 4, 15
+local CLICK_SLACK, PIN, LABEL = 4, 20, 23
+local ROUTE = { r = 0.93, g = 0.18, b = 0.47 }
 local LINE_EDGE = 60
 
-local INK = { land = { 9, 30, 23 }, unknown = { 6, 18, 14 }, grid = { 9, 26, 20 }, wood = { 13, 44, 32 }, water = { 16, 62, 72 }, trail = { 30, 74, 57 },
-    lane = { 44, 104, 80 }, road = { 70, 150, 116 }, rail = { 60, 84, 100 }, house = { 24, 84, 62 }, service = { 34, 116, 86 }, shop = { 52, 142, 104 } }
+local INK = { land = { 157, 144, 112 }, unknown = { 38, 42, 32 }, grid = { 48, 53, 40 }, wood = { 84, 105, 66 }, water = { 46, 93, 112 }, trail = { 131, 116, 84 },
+    lane = { 176, 124, 52 }, road = { 190, 134, 56 }, rail = { 70, 66, 60 }, house = { 112, 88, 72 }, service = { 118, 96, 58 }, shop = { 148, 44, 36 } }
 local HOUSES = { "yes", "Residential" }
 local SERVICES = { "CommunityServices", "Industrial", "Hospitality" }
 local SHOPS = { "Medical", "RestaurantsAndEntertainment", "RetailAndCommercial" }
@@ -72,7 +73,7 @@ end
 
 function View:new()
     local o = ISUIElement.new(self, 0, 0, 100, 100)
-    o.hits = {}
+    o.hits, o.unit = {}, 1
     return o
 end
 
@@ -117,24 +118,27 @@ local ROADS_UNTIL = 14.5
 
 function View:drawAtlas()
     if self.mapAPI:getZoomF() >= ROADS_UNTIL then return end
-    for _, road in ipairs(Way.mainRoads()) do self:lineOn(road.x1, road.y1, road.x2, road.y2, road.wide and 3 or 1.5, C.half, 0.9) end
+    for _, road in ipairs(Way.mainRoads()) do self:lineOn(road.x1, road.y1, road.x2, road.y2, (road.wide and 3 or 1.5) * self.unit, C.high, 0.9) end
 end
 
 function View:drawWay()
     local path = Way.path()
-    for i = 2, path and #path or 0 do self:lineOn(path[i - 1].x, path[i - 1].y, path[i].x, path[i].y, 5, C.key, 0.95) end
+    for _, layer in ipairs({ { 10, C.back }, { 6, ROUTE } }) do
+        for i = 2, path and #path or 0 do self:lineOn(path[i - 1].x, path[i - 1].y, path[i].x, path[i].y, layer[1] * self.unit, layer[2], 1) end
+    end
 end
 
 function View:label(text, x, y, color)
-    local width, height = Look.textWidth(text) + 8, Look.fontHeight()
-    Draw.rect(self, x - width / 2, y, width, height, C.ink, 0.7)
-    Draw.centered(self, text, x, y, color)
+    local size = LABEL * self.unit
+    local width, height = Letters.width("body", size, text), Letters.height("body", size)
+    Draw.rect(self, x - width / 2 - 5, y, width + 10, height, C.back, 0.82)
+    Letters.draw(self, "body", size, text, x - width / 2, y, color)
 end
 
--- A town's name moves up until no pin covers it
 function View:drawTowns(pins)
     if self.mapAPI:getZoomF() >= ROADS_UNTIL then return end
-    local height, spots = Look.fontHeight(), {}
+    local size, spots = LABEL * self.unit, {}
+    local height, wide = Letters.height("body", size), PIN * 1.3 * self.unit
     for i, pin in ipairs(pins) do
         local x, y = self:spot(pin.x, pin.y)
         spots[i] = { x = x, y = y }
@@ -142,24 +146,23 @@ function View:drawTowns(pins)
     table.sort(spots, function(a, b) return a.y > b.y end)
     for _, town in ipairs(H.TOWNS) do
         local x, y = self:spot(town.x, town.y)
-        local reach, top = Look.textWidth(town.name) / 2 + PIN * 1.3, y - height / 2
+        local reach, top = Letters.width("body", size, town.name) / 2 + wide, y - height / 2
         for _, spot in ipairs(spots) do
-            if math.abs(spot.x - x) < reach and spot.y + PIN * 1.3 > top and spot.y - PIN * 1.3 < top + height then top = spot.y - PIN * 1.3 - height - 2 end
+            if math.abs(spot.x - x) < reach and spot.y + wide > top and spot.y - wide < top + height then top = spot.y - wide - height - 2 end
         end
-        if self:isNear(x, y) then self:label(town.name, x, top, C.text) end
+        if self:isNear(x, y) then self:label(town.name, x, top, C.ink) end
     end
 end
 
--- pin: { id, icon, x, y, color, name, isOn }
 function View:drawPin(pin)
     local x, y = self:spot(pin.x, pin.y)
     if not self:isNear(x, y) then return end
-    local size = pin.isOn and PIN * 1.3 or PIN
+    local size = (pin.isOn and PIN * 1.3 or PIN) * self.unit
     local over = Draw.isOver(self, x - size, y - size, size * 2, size * 2)
-    Draw.disc(self, x, y, size + 2, C.ink)
-    Draw.disc(self, x, y, size, pin.isOn and C.key or pin.color)
-    Draw.icon(self, pin.icon, x, y, size * 1.4, C.ink)
-    if over or pin.isOn then self:label(pin.name, x, y + size + 3, pin.isOn and C.key or C.text) end
+    Draw.disc(self, x, y, size + 3 * self.unit, C.back)
+    Draw.disc(self, x, y, size, pin.isOn and C.high or pin.color)
+    Draw.icon(self, pin.icon, x, y, size * 1.4, C.back)
+    if over or pin.isOn then self:label(pin.name, x, y + size + 5, pin.isOn and C.high or C.ink) end
     Draw.Hits.add(self, x - size, y - size, size * 2, size * 2, function() self.onPick(pin) end)
 end
 
@@ -167,9 +170,9 @@ function View:drawMe()
     local player = H.player()
     if not player then return end
     local x, y = self:spot(player:getX(), player:getY())
-    Draw.disc(self, x, y, 9, C.ink)
-    Draw.disc(self, x, y, 7, C.text)
-    Draw.disc(self, x, y, 3, C.key)
+    Draw.disc(self, x, y, 14 * self.unit, C.back)
+    Draw.disc(self, x, y, 11 * self.unit, C.ink)
+    Draw.disc(self, x, y, 5 * self.unit, C.bad)
 end
 
 function View:prerender()
@@ -185,7 +188,6 @@ function View:render()
     for _, pin in ipairs(pins) do self:drawPin(pin) end
     self:drawMe()
     self:clearStencilRect()
-    Draw.frame(self, 0, 0, self.width, self.height, C.line)
 end
 
 function View:onMouseDown(x, y)

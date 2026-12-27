@@ -146,8 +146,6 @@ local function fillingFactor(food)
     if food:isPackaged() then return PACKAGED_COST end
     return (food:isCooked() or food:isFresh()) and OFF_THE_LAND or 0
 end
-
--- Runs the game's own Eat and then adds or takes a share of what that meal changed
 local function eatWithBonuses(player, food, eat)
     if not instanceof(food, "Food") then return eat() end
     local chef, factor = chefOf(food), fillingFactor(food)

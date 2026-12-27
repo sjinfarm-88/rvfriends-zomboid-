@@ -1,0 +1,11 @@
+module Base
+{
+    sound RVFHandheld_key_low { category = UI, clip { file = media/sound/rvfhandheld_key.ogg, distanceMax = 5, volume = 0.25, } }
+    sound RVFHandheld_key_full { category = UI, clip { file = media/sound/rvfhandheld_key.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFHandheld_switch_low { category = UI, clip { file = media/sound/rvfhandheld_switch.ogg, distanceMax = 5, volume = 0.25, } }
+    sound RVFHandheld_switch_full { category = UI, clip { file = media/sound/rvfhandheld_switch.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFHandheld_knob_low { category = UI, clip { file = media/sound/rvfhandheld_knob.ogg, distanceMax = 5, volume = 0.25, } }
+    sound RVFHandheld_knob_full { category = UI, clip { file = media/sound/rvfhandheld_knob.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFHandheld_tap_low { category = UI, clip { file = media/sound/rvfhandheld_tap.ogg, distanceMax = 5, volume = 0.25, } }
+    sound RVFHandheld_tap_full { category = UI, clip { file = media/sound/rvfhandheld_tap.ogg, distanceMax = 5, volume = 0.7, } }
+}

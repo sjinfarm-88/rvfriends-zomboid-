@@ -1,47 +1,50 @@
+require "RVFHandheld/PageKit"
+require "RVFHandheld/JobPage"
 require "RVFHandheld/MapView"
 
 local H = RVFHandheld
-local State, Draw, Look, Work, Way = H.State, H.Draw, H.Look, H.Work, H.Way
-local C = Draw.color
+local Glass, Pages, State, Work, Way, Me = H.Glass, H.Pages, H.State, H.Work, H.Way, H.Me
+local C = Glass.color
 if H.MapPage then return end
 
-local Page = { layers = { jobs = true, vehicles = true, signs = true } }
+local Page = { layers = { places = true, signs = true, crew = true } }
 H.MapPage = Page
 
-local PAD, SIDE = 16, 0.27
-local LAYERS = { "jobs", "vehicles", "signs" }
+local MOST_ROWS = 24
+local SIGN_LENGTH = 40
 
-local function addJobPins(add)
+local function jobPins(add)
     for _, job in ipairs(Work.jobs) do
         local isMine = Work.isMine(job)
         if isMine or job.state == "open" then
-            local stop = Work.nextStop(job)
             local isShut = not isMine and H.JobPage.lockOf(job) ~= nil
-            add("job", job.id, Work.icon(job), stop, isMine and C.key or isShut and C.shade or C.bright, Work.title(job), job)
+            add("job", job.id, Work.icon(job), Work.nextStop(job), isMine and C.high or isShut and C.line or C.ink, Work.title(job), job)
         end
     end
 end
 
 function Page.pins()
     local pins, selected = {}, Page.selected or {}
-    local function add(kind, id, icon, spot, color, name, thing)
-        pins[#pins + 1] = { kind = kind, id = id, icon = icon, x = spot.x, y = spot.y, color = color, name = name, thing = thing,
-            isOn = selected.kind == kind and selected.id == id }
+    local add = function(kind, id, icon, spot, color, name, thing)
+        pins[#pins + 1] = { kind = kind, id = id, icon = icon, x = spot.x, y = spot.y, color = color, name = name, thing = thing, isOn = selected.kind == kind and selected.id == id }
     end
     if Page.layers.signs then
-        for _, sign in ipairs(Work.signs) do add("sign", sign.id, "map-sign", sign, C.text, sign.text ~= "" and sign.text or H.text("SignBy", sign.by), sign) end
+        for _, sign in ipairs(Work.signs) do add("sign", sign.id, "map-sign", sign, C.paper, sign.text ~= "" and sign.text or H.text("SignBy", sign.by), sign) end
         for _, tip in ipairs(Work.tips) do
             local site = H.siteById[tip.site]
-            add("tip", tip.site, "map-tip", site, C.key, H.siteName(site), tip)
+            if site then add("tip", tip.site, "map-tip", site, C.high, H.siteName(site), tip) end
         end
     end
-    if Page.layers.vehicles then
+    if Page.layers.crew then
+        for _, other in ipairs(Me.crew(H.player())) do add("crew", other.name, "crew", other, C.good, other.name, other) end
+    end
+    if Page.layers.places then
         for _, vehicle in ipairs(Work.vehicles) do
-            if not vehicle.missing then add("vehicle", vehicle.id, "map-car", vehicle, C.soft, Work.vehicleName(vehicle.script), vehicle) end
+            if not vehicle.missing then add("vehicle", vehicle.id, "map-car", vehicle, C.cool, Work.vehicleName(vehicle.script), vehicle) end
         end
-        if Work.base then add("base", 1, "map-base", Work.base, C.soft, H.text("Base"), Work.base) end
+        if Work.base then add("base", 1, "map-base", Work.base, C.cool, H.text("Base"), Work.base) end
+        jobPins(add)
     end
-    if Page.layers.jobs then addJobPins(add) end
     return pins
 end
 
@@ -58,97 +61,127 @@ function Page.newView()
     return view
 end
 
-local function selectedPin()
-    if not Page.selected then return nil end
-    for _, pin in ipairs(Page.pins()) do
-        if pin.isOn then return pin end
-    end
-    return Page.selected.thing and Page.selected or nil
-end
-
 function Page.show(kind, id, spot, thing)
     Page.selected = { kind = kind, id = id, x = spot.x, y = spot.y, thing = thing or spot }
     if Page.view then Page.view:goTo(spot.x, spot.y, true) end
 end
 
+local function selectedPin(pins)
+    if not Page.selected then return nil end
+    for _, pin in ipairs(pins) do
+        if pin.isOn then return pin end
+    end
+    return Page.selected.thing and Page.selected or nil
+end
+
+local function stateOf(pin)
+    if pin.kind == "job" then return H.money(pin.thing.pay) end
+    if pin.kind == "vehicle" and pin.thing.fuel then return H.text("FuelShort", tostring(pin.thing.fuel)) end
+    return nil
+end
+
+local function rowsFor(pins)
+    table.sort(pins, function(a, b) return Work.metersFromMe(a.x, a.y) < Work.metersFromMe(b.x, b.y) end)
+    local rows = {}
+    for i, pin in ipairs(pins) do
+        if i > MOST_ROWS then break end
+        rows[i] = { icon = pin.icon, name = pin.name:upper(), note = Work.whereTo(pin):upper(), state = stateOf(pin), isOn = pin.isOn, action = function() Page.show(pin.kind, pin.id, pin, pin.thing) end }
+    end
+    return rows
+end
+
+local function goalItems()
+    local goal = Way.goal()
+    if not goal then return { { icon = "route", name = H.text("NoRoute"), note = H.text("NoRouteNote") } } end
+    local items = { { icon = "route", name = (goal.label ~= "" and goal.label or H.text("Place_picked")):upper(), note = Work.whereTo(goal):upper() } }
+    return items
+end
+
 local function describe(pin)
-    if pin.kind == "job" then
-        local job, stop = pin.thing, Work.nextStop(pin.thing)
-        return H.text(stop.id == job.to and "JobGoes" or "JobStarts", H.siteName(stop), H.money(job.pay))
-    end
-    if pin.kind == "sign" then return H.text("SignBy", pin.thing.by) end
-    if pin.kind == "tip" then return H.text("TipWhy") end
-    if pin.kind == "vehicle" then return H.text("VehicleWhy") end
-    return H.text("BaseWhy")
+    if pin.kind == "job" then return { icon = "page-jobs", name = H.text(Work.nextStop(pin.thing).id == pin.thing.to and "Deliver" or "PickUp"), note = H.text("site_" .. Work.nextStop(pin.thing).kind):upper() } end
+    if pin.kind == "sign" then return { icon = "map-sign", name = pin.thing.by:upper(), note = H.text("LeftSign") } end
+    if pin.kind == "tip" then return { icon = "map-tip", name = H.text("Tip"), note = H.text("TipShort") } end
+    return nil
 end
 
-local function drawPin(panel, pin, x, y, w)
-    Draw.text(panel, Look.fit(pin.name, w, UIFont.Large), x, y, C.bright, UIFont.Large)
-    y = y + Look.fontHeight(UIFont.Large) + 6
-    y = Draw.paragraph(panel, describe(pin), x, y, w, C.text) + 6
-    y = Draw.paragraph(panel, Work.whereTo(pin), x, y, w, C.dim) + PAD
-    local h
-    if pin.kind == "job" then
-        _, h = Draw.button(panel, H.text("OpenJob"), x, y, function() panel:showJob(pin.thing) end, nil, w)
-        y = y + h + 6
-    elseif pin.kind == "sign" and pin.thing.by == H.nameOf(H.player()) then
-        _, h = Draw.button(panel, H.text("RemoveSign"), x, y, function() State.send("removeSign", { id = pin.id }) end, nil, w)
-        y = y + h + 6
+local function actionsFor(panel, pin)
+    local actions = {}
+    if pin then
+        actions[1] = { text = H.text("GoThere"), run = function() Way.to(pin.x, pin.y, pin.name or "") end }
+        if pin.kind == "job" then actions[2] = { text = H.text("OpenJobShort"), run = function() H.JobPage.open(panel, pin.thing) end } end
+        if pin.kind == "vehicle" then actions[2] = { text = H.text("OpenRig"), run = function() H.RigPage.open(panel, pin.thing) end } end
+        if pin.kind == "sign" and pin.thing.by == H.nameOf(H.player()) then actions[2] = { text = H.text("RemoveSignShort"), run = function() State.send("removeSign", { id = pin.id }) end } end
     end
-    _, h = Draw.button(panel, H.text("ShowWay"), x, y, function() Way.to(pin.x, pin.y, pin.name) end, "key", w)
-    return y + h + PAD
+    if Way.goal() then actions[#actions + 1] = { text = H.text("StopRoute"), run = Way.clear } end
+    actions[#actions + 1] = { text = H.text("ToMeShort"), run = function() Page.view:goToMe() end }
+    return actions
 end
 
-local function drawSigns(panel, x, y, w)
-    local most, used = H.bonus(H.player(), "signs"), 0
-    if most == 0 then return y end
+local function drawMap(panel, x, y, w, h)
+    if not panel.map then return end
+    panel:placeControl(panel.map, x, y, w, h)
+    panel.map.unit = panel.glass.unit
+    panel.map:firstLook()
+end
+
+local function atlas(panel)
+    local pins = Page.pins()
+    local pin, side = selectedPin(pins), goalItems()
+    if pin then side[2] = describe(pin) end
+    return { note = H.text("PlacesNear", tostring(#pins)), rows = rowsFor(pins), sideTitle = H.text("RouteTitle"), side = side, actions = actionsFor(panel, pin), draw = drawMap }
+end
+
+local function signsUsed()
+    local used = 0
     for _, sign in ipairs(Work.signs) do
         if sign.by == H.nameOf(H.player()) then used = used + 1 end
     end
-    Draw.text(panel, H.text("SignsUsed", tostring(used), tostring(most)), x, y, C.dim)
-    y = y + Look.fontHeight() + 6
-    panel:placeSignBox(x, y, w)
-    local _, h = Draw.buttonSize("A")
-    y = y + h + 6
-    _, h = Draw.button(panel, H.text("PlaceSign"), x, y, used < most and function() State.send("placeSign", { text = panel:takeSignText() }) end or nil, nil, w)
-    return y + h + PAD
+    return used, H.bonus(H.player(), "signs")
 end
 
-local function drawSide(panel, x, y, w, h)
-    Draw.box(panel, x, y, w, h)
-    local left, inner, at = x + PAD, w - PAD * 2, y + PAD
-    local pin = selectedPin()
-    if pin then
-        at = drawPin(panel, pin, left, at, inner)
-    else
-        at = Draw.paragraph(panel, H.text("MapHelp"), left, at, inner, C.dim) + PAD
+local function mark(panel)
+    local used, most = signsUsed()
+    local model = atlas(panel)
+    model.note = H.text("SignsUsed", tostring(used), tostring(most))
+    model.draw = function(on, x, y, w, h)
+        if most == 0 then
+            Glass.icon(on, "map-sign", x + w / 2, y + h * 0.3, 120, C.high)
+            Glass.paragraph(on, "body", 25, H.text("SignsNeedPerk"), x + w * 0.1, y + h * 0.5, w * 0.8, C.sub)
+            return
+        end
+        on:ask({ id = "sign", hint = H.text("SignText"), onEnter = function(text)
+            if used < most then State.send("placeSign", { text = text:sub(1, SIGN_LENGTH) }) end
+            on:showTab("atlas")
+        end }, x, y, w)
+        drawMap(on, x, y + 52, w, h - 52)
     end
-    local goal = Way.goal()
-    if goal then
-        at = Draw.paragraph(panel, H.text("WayTo", goal.label ~= "" and goal.label or H.text("Place_picked")), left, at, inner, C.key) + 6
-        local _, height = Draw.button(panel, H.text("ClearWay"), left, at, Way.clear, nil, inner)
-        at = at + height + PAD
-    end
-    drawSigns(panel, left, at, inner)
+    model.actions = { { text = H.text("PutSign"), run = used < most and function() panel:enterText() end or nil } }
+    if most == 0 then model.actions = { { text = H.text("ShowSkills"), run = function() panel:showPage("skills") end } } end
+    return model
 end
 
-function Page.render(panel, x, y, w, h)
-    local side = math.floor(w * SIDE)
-    local mapW, left, top = w - side - PAD, x, 0
-    for _, layer in ipairs(LAYERS) do
-        local width, height = Draw.button(panel, H.text("Layer_" .. layer), left, y, function() Page.layers[layer] = not Page.layers[layer] end,
-            Page.layers[layer] and "on" or nil)
-        left, top = left + width + 6, y + height + 10
-    end
-    local view, right = Page.view, x + mapW
-    for _, button in ipairs({ { "+", function() view:zoom(2) end }, { "-", function() view:zoom(-2) end }, { H.text("ToMe"), function() view:goToMe() end } }) do
-        local width = Draw.buttonSize(button[1])
-        right = right - width
-        Draw.button(panel, button[1], right, y, button[2])
-        right = right - 6
-    end
-    panel:placeMap(x, top, mapW, y + h - top)
-    drawSide(panel, x + mapW + PAD, y, side, h)
+local function toggle(name)
+    return { id = name, run = function(panel)
+        Page.layers[name] = not Page.layers[name]
+        if panel.tab ~= "atlas" then panel:showTab("atlas") end
+    end, isOn = function() return Page.layers[name] end }
 end
 
-function Page.wheel() end
+local function zoom(id, by)
+    return { id = id, run = function(panel)
+        if panel.tab ~= "atlas" then panel:showTab("atlas") end
+        Page.view:zoom(by)
+    end, isOn = function() return false end }
+end
+
+function Page.drawOver(panel)
+    local x, y, w, h = Glass.middle(Glass.WIDE, Glass.HIGH)
+    Glass.frame(panel, x, y, w, h, 2, C.line)
+end
+
+function Page.wheel(panel, del)
+    if Page.view and panel.tab == "atlas" then Page.view:zoom(-del) end
+end
+
+Pages.add("map", { icon = "page-map", asks = true, wheel = Page.wheel, keys = { zoom("zoomin", 2), zoom("zoomout", -2), { id = "atlas", view = atlas }, { id = "mark", view = mark }, toggle("signs"), toggle("places"),
+    toggle("crew"), { id = "slips", later = "slips", icon = "print" } } })

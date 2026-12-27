@@ -1,21 +1,19 @@
 require "ISUI/ISPanel"
 require "ISUI/ISTextEntryBox"
-require "RVFHandheld/Home"
-require "RVFHandheld/JobPage"
-require "RVFHandheld/MapPage"
-require "RVFHandheld/GaragePage"
-require "RVFHandheld/PerkPage"
-require "RVFHandheld/SettingsPage"
+require "RVFHandheld/Bays"
+require "RVFHandheld/Pages"
+require "RVFHandheld/Portrait"
 
 local H = RVFHandheld
-local Look = H.Look
-local State, Draw = H.State, H.Draw
-local C = Draw.color
+local Look, State, Draw = H.Look, H.State, H.Draw
+local Glass, Rack, Bays, Machine, Pages = H.Glass, H.Rack, H.Bays, H.Machine, H.Pages
+local C = Glass.color
 if H.Device then return end
 
-local SHELL, SCREEN, KEYS = 16, 14, 46
-local PAGES = { { id = "home", view = H.Home }, { id = "jobs", view = H.JobPage }, { id = "map", view = H.MapPage }, { id = "garage", view = H.GaragePage },
-    { id = "perks", view = H.PerkPage }, { id = "settings", view = H.SettingsPage } }
+local MODEL_MS, BOOT_MS, MOST_STEPS_BACK = 250, 900, 20
+local DARKEST, LIGHT_GAIN = 0.50, 0.75
+local NIGHT_FROM = 0.55
+local BOX_H = 40
 
 local Device = ISPanel:derive("RVFHandheldDevice")
 H.Device = Device
@@ -24,8 +22,8 @@ function Device:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
     o.background = false
     o.player = player
-    o.page = "home"
-    o.hits = {}
+    o.page, o.tab = "home", Pages.first("home")
+    o.hits, o.pressed, o.steps = {}, {}, {}
     return o
 end
 
@@ -39,161 +37,273 @@ function Device:restMouse()
     self.restedAt = self:getMouseX() .. "," .. self:getMouseY()
 end
 
-function Device:showPage(id)
-    self.page = id
+function Device:stale()
+    self.model = nil
+end
+
+local function go(self, page, tab)
+    self.page, self.tab = page, tab or Pages.first(page)
+    self.rowFrom = 1
+    self:stale()
     self:restMouse()
     self:logPage()
-    self:placeControls()
-    if id ~= "perks" and id ~= "settings" then H.Work.refresh() end
+    if Pages.asksServer(page) then H.Work.refresh() end
 end
 
-function Device:showJob(job)
-    H.JobPage.selected = job.id
-    self:showPage("jobs")
+function Device:showPage(page, tab)
+    local last = self.steps[#self.steps]
+    if (self.page ~= page or tab and self.tab ~= tab) and not (last and last.page == self.page and last.tab == self.tab) then
+        self.steps[#self.steps + 1] = { page = self.page, tab = self.tab }
+        if #self.steps > MOST_STEPS_BACK then table.remove(self.steps, 1) end
+    end
+    go(self, page, tab)
 end
 
-function Device:showPlaceOnMap(kind, id, spot, thing)
+function Device:showTab(tab)
+    self:showPage(self.page, tab)
+end
+
+function Device:goBack()
+    if Pages.goBack(self) then
+        self:stale()
+        return
+    end
+    local step = table.remove(self.steps)
+    if step then go(self, step.page, step.tab) else go(self, "home") end
+end
+
+function Device:showPlaceOnMap(kind, id, place, thing)
     self:showPage("map")
-    H.MapPage.show(kind, id, spot, thing)
-end
-
-function Device:showJobOnMap(job, stop)
-    self:showPlaceOnMap("job", job.id, stop, job)
-end
-
-function Device:showRoad(road)
-    H.PerkPage.road, H.PerkPage.scroll = road, 0
-    self:restMouse()
-end
-
-function Device:pick(perk)
-    H.PerkPage.selected = H.PerkPage.selected ~= perk and perk or nil
+    H.MapPage.show(kind, id, place, thing)
 end
 
 function Device:showPerk(perk)
-    H.PerkPage.selected = perk
-    self:showRoad(perk.road and H.roadById[perk.road] or nil)
-    self:showPage("perks")
+    H.SkillPage.show(perk)
+    self:showPage("skills")
 end
 
-function Device:screen()
-    local top = SHELL + SCREEN + Look.fontHeight() + 12 + 10
-    return SHELL + SCREEN, top, self.width - (SHELL + SCREEN) * 2, self.height - top - KEYS - SCREEN
-end
-
-local function newBox(hint)
+function Device:addControls()
+    if self.box or not self.controls then return end
     local box = ISTextEntryBox:new("", 0, 0, 100, Look.fontHeight() + 12)
     box.font = Look.font()
     box:initialise()
     box:instantiate()
-    box:setPlaceholderText(H.text(hint))
     box:setClearButton(true)
     box.javaObject:setCentreVertically(true)
-    return box
-end
-
-function Device:addControls()
-    if self.searchBox or not self.controls then return end
-    self.searchBox, self.signBox = newBox("Search"), newBox("SignText")
-    self.searchBox.onTextChange = function() H.PerkPage.setSearch(self.searchBox:getInternalText() or "") end
-    self.controls.addControl(self.searchBox)
-    self.controls.addControl(self.signBox)
-    self.map = H.MapPage.newView()
-    self.controls.addControl(self.map)
-    self:placeControls()
-end
-
-function Device:placeControls()
-    if not self.searchBox then return end
-    local x, y, w = self:screen()
-    self.searchWidth = math.floor(w * 0.18)
-    self.controls.placeControl(self.searchBox, x, y, self.searchWidth, Look.fontHeight() + 12)
-    self.searchBox:setVisible(self.page == "perks")
-    self.signBox:setVisible(false)
-    self.map:setVisible(self.page == "map")
-end
-
-function Device:placeMap(x, y, w, h)
-    self.controls.placeControl(self.map, x, y, w, h)
-    self.map:firstLook()
-end
-
-function Device:placeSignBox(x, y, w)
-    self.controls.placeControl(self.signBox, x, y, w, Look.fontHeight() + 12)
-    self.signBox:setVisible(true)
-end
-
-function Device:takeSignText()
-    local text = self.signBox:getInternalText() or ""
-    self.signBox:setText("")
-    return text
-end
-
-function Device:drawShell()
-    local w, h = self.width, self.height
-    Draw.rect(self, 0, 0, w, h, C.shell)
-    Draw.rect(self, 0, 0, w, 2, C.edge)
-    Draw.rect(self, 0, 0, 2, h, C.edge)
-    Draw.rect(self, 0, h - 2, w, 2, C.ink)
-    Draw.rect(self, w - 2, 0, 2, h, C.ink)
-    for _, x in ipairs({ 5, w - 11 }) do
-        for _, y in ipairs({ 5, h - 11 }) do Draw.disc(self, x + 3, y + 3, 3, C.edge) end
+    box.onTextChange = function() if self.asking and self.asking.onChange then self.asking.onChange(box:getInternalText() or "") end end
+    box.onCommandEntered = function() self:enterText() end
+    self.box = box
+    self.map, self.portrait = H.MapPage.newView(), H.Portrait.new(self.player)
+    for _, control in ipairs({ self.map, self.portrait, box }) do
+        self.controls.addControl(control)
+        control:setVisible(false)
     end
-    Draw.rect(self, SHELL - 2, SHELL - 2, w - SHELL * 2 + 4, h - SHELL - KEYS + 4, C.ink)
-    Draw.rect(self, SHELL, SHELL, w - SHELL * 2, h - SHELL - KEYS, C.glass)
-    self:drawKeys()
 end
 
-function Device:drawKeys()
-    local middle, y = self.width / 2, self.height - KEYS / 2
-    for _, side in ipairs({ -1, 1 }) do Draw.rect(self, middle + side * 78 - 34, y - 6, 68, 12, C.ink) end
-    local over = Draw.isOver(self, middle - 30, y - 16, 60, 32)
-    Draw.disc(self, middle, y, 17, C.ink)
-    Draw.disc(self, middle, y, over and 16 or 14, C.key)
-    Draw.Hits.add(self, middle - 30, y - 16, 60, 32, function() self:showPage(self.page == "home" and "perks" or "home") end)
-    Draw.text(self, "RVF", SHELL + 6, y - Look.fontHeight() / 2, C.edge)
-    if not self.onClose then return end
-    local width, height = Draw.buttonSize(H.text("Close"))
-    Draw.button(self, H.text("Close"), self.width - SHELL - width, y - height / 2, self.onClose)
-end
-
-function Device:drawStatus()
-    local x, y, right = SHELL + SCREEN, SHELL + 8, self.width - SHELL - SCREEN
-    for _, page in ipairs(PAGES) do
-        local w = Draw.button(self, H.text("Page_" .. page.id), x, y, function() self:showPage(page.id) end, self.page == page.id and "on" or nil)
-        x = x + w + 6
+function Device:ask(ask, x, y, w)
+    local box = self.box
+    if not box then return end
+    self.isAsking = true
+    if not self.asking or self.asking.id ~= ask.id then
+        box:setText(ask.text or "")
+        box:setPlaceholderText(ask.hint)
     end
-    local level = H.levelFor(State.xp)
-    Draw.right(self, H.text("Status", tostring(level), tostring(State.points()), getGameTime():getHour() .. ":"
-        .. string.format("%02d", getGameTime():getMinutes())), right, y + 6, C.dim)
-    Draw.rect(self, SHELL, y + Look.fontHeight() + 18, self.width - SHELL * 2, 1, C.line)
+    self.asking = ask
+    self.controls.placeControl(box, Glass.real(self, x, y, w, BOX_H))
+end
+
+function Device:enterText()
+    local ask = self.asking
+    if not ask or not ask.onEnter then return end
+    local text = (self.box:getInternalText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then return end
+    self.box:setText("")
+    ask.onEnter(text)
+    self:stale()
+end
+
+function Device:placeControl(control, x, y, w, h)
+    self.isPlaced[control] = true
+    self.controls.placeControl(control, Glass.real(self, x, y, w, h))
+end
+
+function Device:showControls()
+    if not self.box then return end
+    self.box:setVisible(self.isAsking == true)
+    if not self.isAsking then self.asking = nil end
+    for _, control in ipairs({ self.map, self.portrait }) do control:setVisible(self.isPlaced[control] == true) end
+end
+
+function Device:readLight()
+    local square = self.player:getCurrentSquare()
+    local light = square and H.clamp(square:getLightLevel(self.player:getPlayerNum()), 0, 1) or 1
+    local how = Machine.now.glass
+    self.tint = how == "bright" and 1 or H.clamp(DARKEST + light * LIGHT_GAIN, DARKEST, 1)
+    self.night = Machine.isOn() and H.clamp((NIGHT_FROM - light) / NIGHT_FROM, 0, 1) or 0
+end
+
+function Device:viewModel()
+    local now = getTimestampMs()
+    if not self.model or now - self.modelAt > MODEL_MS then self.model, self.modelAt = Pages.model(self, self.page, self.tab), now end
+    return self.model
+end
+
+function Device:isBooting()
+    return self.bootAt ~= nil and getTimestampMs() - self.bootAt < BOOT_MS
+end
+
+function Device:drawBoot(w, h)
+    local share = (getTimestampMs() - self.bootAt) / BOOT_MS
+    Glass.text(self, "head", 62, H.text("BootName"), w / 2, h * 0.34, C.high, "middle")
+    Glass.text(self, "body", 25, H.text("BootLine"), w / 2, h * 0.48, C.sub, "middle")
+    Glass.bar(self, w * 0.3, h * 0.58, w * 0.4, 12, share, C.high)
+end
+
+function Device:drawPage(w, h)
+    local page, model = Pages[self.page], self:viewModel()
+    Glass.drawBack(self, w, h)
+    Glass.drawTitle(self, page, H.text("Page_" .. self.page), model.note, w)
+    if model.rows then Glass.drawRows(self, model.rows, h) end
+    local actions = Glass.drawActions(self, model.actions or {}, w, h)
+    Glass.drawSoft(self, Pages.labels(self.page), function(i) return Pages.isOn(self, i) end, function(i) return Pages.isLater(self, i) end, w, h)
+    if model.draw then model.draw(self, Glass.middle(w, h)) end
+    if not (model.drawSide and model.drawSide(self, Glass.side(w, h, actions))) then Glass.drawSide(self, model.sideTitle, model.side or {}, w, h, actions) end
 end
 
 function Device:prerender()
     Draw.Hits.clear(self)
-    self:drawShell()
+    Rack.place(self, self.width, self.height)
+    self.isPlaced, self.isAsking = {}, false
+    self:readLight()
+    Rack.drawBody(self, self.tint)
+    local w, h = Glass.on(self, "main")
+    Glass.rect(self, 0, 0, w, h, C.shade)
+    if Machine.isOn() then
+        if self:isBooting() then
+            self:drawBoot(w, h)
+        elseif not State.ready then
+            Glass.text(self, "head", 30, H.text("Connecting"):upper(), w / 2, h / 2 - 20, C.high, "middle")
+        else
+            self:drawPage(w, h)
+        end
+    end
+    self:showControls()
+    Bays.drawScreens(self, self.player)
 end
 
 function Device:render()
-    self:drawStatus()
-    local x, y, w, h = self:screen()
-    if not State.ready then
-        Draw.centered(self, H.text("Connecting"), self.width / 2, self.height / 2, C.dim)
-        return
+    if self.isPlaced[self.map] then
+        Glass.on(self, "main")
+        H.MapPage.drawOver(self)
     end
-    for _, page in ipairs(PAGES) do
-        if page.id == self.page then page.view.render(self, x, y, w, h) end
+    Rack.drawShine(self, "main", self.tint)
+    Rack.drawGlow(self, self.night)
+    Bays.drawParts(self, self.player, self.tint)
+    Rack.drawKeys(self, self.tint)
+    self:drawTip()
+end
+
+local TIPS = { knob = "TipKnob", mic = "TipMic", card = "TipCard", ["lamp-msg"] = "TipMsg", ["lamp-low"] = "TipLow", ["lamp-link"] = "TipLink", handle = "TipHandle",
+    print = "TipPrint", pay = "TipPay", wider = "TipWider", closer = "TipCloser" }
+
+function Device:drawTip()
+    local x, y = self:getMouseX(), self:getMouseY()
+    local name = self:isMouseOver() and Rack.hitAt(self, x, y)
+    if not name or not TIPS[name] then return end
+    local text = H.text(TIPS[name])
+    local w, h = Look.textWidth(text) + 20, Look.fontHeight() + 10
+    x, y = H.clamp(x - w / 2, 0, self.width - w), y + 26
+    if y + h > self.height then y = self:getMouseY() - h - 10 end
+    Draw.rect(self, x, y, w, h, C.back, 0.94)
+    Draw.frame(self, x, y, w, h, C.high)
+    Draw.text(self, text, x + 10, y + 5, C.ink)
+end
+
+function Device:setPower(isOn)
+    if Machine.isOn() ~= isOn then Machine.toggle() end
+    if isOn then self.bootAt = getTimestampMs() end
+end
+
+function Device:turnKnob(stop)
+    local wasOn = Machine.isOn()
+    Machine.set("stop", H.clamp(stop, 0, Rack.KNOB_STOPS - 1))
+    if not wasOn and Machine.isOn() then self.bootAt = getTimestampMs() end
+end
+
+local function openLamp(page, tab)
+    return function(self) self:showPage(page, tab) end
+end
+
+local PARTS = {
+    back = Device.goBack,
+    ok = function(self)
+        local main = self:viewModel().actions
+        if main and main[1] and main[1].run then main[1].run() end
+    end,
+    wider = function() Bays.zoom(-1) end,
+    closer = function() Bays.zoom(1) end,
+    pay = function() Bays.say(H.text("SlipNoBasket")) end,
+    print = function() Bays.say(H.text("SlipNoPaper")) end,
+    mic = function()
+        Machine.set("mic", not Machine.now.mic)
+        Bays.say(H.text(Machine.now.mic and "SlipMic" or "SlipMicOff"))
+    end,
+    card = openLamp("bank"), ["lamp-msg"] = openLamp("radio", "mail"), ["lamp-low"] = openLamp("rig"), ["lamp-link"] = openLamp("home", "crew"),
+}
+for _, station in ipairs(Bays.STATIONS) do
+    PARTS[station.id] = function(self)
+        Bays.tune(station.id)
+        if self.page == "radio" then self:showTab(Pages.TAB_OF_STATION[station.id]) end
     end
 end
 
-function Device:isOnGlass(x, y)
-    return x >= SHELL and x < self.width - SHELL and y >= SHELL and y < self.height - KEYS
+function Device:pushPart(name, x, y)
+    Rack.press(self, name)
+    self.holding = name
+    if name == "knob" then
+        self.turning = true
+        self:turnKnob(Rack.knobStopAt(self, x, y))
+        Machine.play("knob")
+        return
+    end
+    if name == "handle" then
+        if self.onClose then self.onClose() end
+        return
+    end
+    Machine.play(name == "mic" and "switch" or "key")
+    if not Machine.isOn() then return end
+    local soft = name:match("^soft(%d)$")
+    if soft then
+        Pages.pushSoft(self, tonumber(soft))
+    elseif Pages[name] and Pages.isKey(name) then
+        self:showPage(name)
+    elseif PARTS[name] then
+        PARTS[name](self)
+    end
+    self:stale()
 end
 
 function Device:press(x, y)
     local hit = Draw.Hits.at(self, x, y)
-    if hit then hit.action() end
-    return hit ~= nil
+    if hit then
+        Machine.play("tap")
+        hit.action()
+        self:stale()
+        return true
+    end
+    local name = Rack.hitAt(self, x, y)
+    if name then self:pushPart(name, x, y) end
+    return name ~= nil
+end
+
+function Device:release()
+    self.holding, self.turning = nil, nil
+end
+
+function Device:turnWithMouse()
+    if not self.turning then return false end
+    self:turnKnob(Rack.knobStopAt(self, self:getMouseX(), self:getMouseY()))
+    return true
 end
 
 function Device:onMouseDown(x, y)
@@ -201,19 +311,47 @@ function Device:onMouseDown(x, y)
     return true
 end
 
+function Device:onMouseMove() return self:turnWithMouse() end
+function Device:onMouseMoveOutside() return self:turnWithMouse() end
+
+function Device:onMouseUp()
+    self:release()
+    return true
+end
+
+function Device:onMouseUpOutside()
+    self:release()
+    return true
+end
+
 function Device:onMouseWheel(del)
-    for _, page in ipairs(PAGES) do
-        if page.id == self.page then page.view.wheel(del) end
+    local x, y = self:getMouseX(), self:getMouseY()
+    if Rack.hitAt(self, x, y) == "knob" then
+        self:turnKnob(Machine.now.stop - del)
+        Machine.play("knob")
+        return true
     end
+    if not Machine.isOn() then return true end
+    Glass.on(self, "main")
+    local left, top, w, h = Glass.real(self, 0, 0, Glass.LIST_W, Glass.HIGH)
+    if x >= left and x < left + w and y >= top and y < top + h then
+        self.rowFrom = (self.rowFrom or 1) + del
+    else
+        Pages.wheel(self, del)
+    end
+    self:stale()
     return true
 end
 
 function Device:onShow(args)
     self:addControls()
+    if Machine.isOn() and not self.wasShown then self.bootAt = getTimestampMs() end
+    self.wasShown = true
     self:showPage(args and args.page or self.page)
 end
 
 function Device:onHide()
+    self:release()
     if not self.loggedPage then return end
     H.log("PDA closed: " .. self.loggedPage)
     self.loggedPage = nil

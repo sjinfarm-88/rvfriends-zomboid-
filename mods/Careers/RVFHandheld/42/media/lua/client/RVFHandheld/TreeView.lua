@@ -1,9 +1,8 @@
-require "RVFHandheld/Draw"
+require "RVFHandheld/Glass"
 
 local H = RVFHandheld
-local State, Draw, Tree = H.State, H.Draw, H.Tree
-local Look = H.Look
-local C = Draw.color
+local State, Glass, Tree = H.State, H.Glass, H.Tree
+local C = Glass.color
 if H.TreeView then return end
 
 local View = {}
@@ -16,8 +15,9 @@ local FIRST_ROW, ROW = 0.15, 0.122
 local ROW_OF = { a = 0, b = 2, k = 4, c = 5 }
 local LAST_C = 0.87
 local RADIUS = { a = 11, b = 11, k = 14, c = 11, m = 14, j = 12 }
-local SIDE, JUNCTION_OUT, SIGN_AWAY = 14, 0.94, 19
-local PICTURE_SIGNS_FROM = 1000
+local SIDE, JUNCTION_OUT, SIGN_AWAY = 14, 0.94, 21
+local RING, PICTURE = 0.82, 1.28
+local NO_ROAD = 0.45
 
 local function stopPlace(tier, number)
     if tier == "m" then return 1, 0 end
@@ -56,7 +56,6 @@ local function around(from, to)
     return math.min(away, #H.ROADS - away)
 end
 
--- Between the twelve roads lie twelve gaps, one for each junction. Neighboring roads choose first, so theirs sits right between them
 local function buildJunctions(roads)
     local byRoad, taken, stops = {}, {}, {}
     for _, shape in ipairs(roads) do byRoad[shape.road.id] = shape end
@@ -90,105 +89,94 @@ local function build()
     junctions = buildJunctions(shapes)
 end
 
-local function drawStop(panel, stop, x, y, scale, selected, matches)
+View.looks = {
+    owned = { ring = C.high, fill = C.high, ink = C.back }, started = { ring = C.high, fill = C.line, ink = C.ink }, open = { ring = C.ink, fill = C.panel, ink = C.ink },
+    locked = { ring = C.line, fill = C.back, ink = C.sub }, later = { ring = C.line, fill = C.back, ink = C.line }, found = { ring = C.cool, fill = C.cool, ink = C.back },
+}
+
+function View.lookOf(perk)
+    local rank = Tree.rank(State.ranks, perk)
+    if rank > 0 then return rank < perk.max and View.looks.started or View.looks.owned end
+    if not Tree.works(perk) then return View.looks.later end
+    return Tree.lock(State.ranks, perk) and View.looks.locked or View.looks.open
+end
+
+function View.drawStop(panel, perk, x, y, radius, look)
+    local shape = perk.keystone and "diamond" or "disc"
+    Glass.icon(panel, shape, x, y, radius * 2, look.ring)
+    Glass.icon(panel, shape, x, y, radius * 2 * RING, look.fill)
+    Glass.icon(panel, perk.id, x, y, radius * (perk.keystone and 1 or PICTURE), look.ink)
+end
+
+local function drawStop(panel, stop, x, y, scale, options)
     local perk = stop.perk
     local radius = RADIUS[perk.tier] * scale
     local reach = radius + 2
-    local over = Draw.isOver(panel, x - reach, y - reach, reach * 2, reach * 2)
+    local over = Glass.isOver(panel, x - reach, y - reach, reach * 2, reach * 2)
     if over then View.hover, View.hoverX, View.hoverY = perk, x, y - radius end
-    if over or selected == perk then Draw.icon(panel, perk.keystone and "diamond" or "disc", x, y, (radius + 3 * scale) * 2, C.key) end
-    Draw.stop(panel, perk, x, y, radius, matches and Draw.looks[matches[perk.id] and "found" or "later"] or Draw.lookOf(perk))
-    Draw.Hits.add(panel, x - reach, y - reach, reach * 2, reach * 2, function() panel:pick(perk) end, perk)
+    if over or options.selected == perk then Glass.icon(panel, perk.keystone and "diamond" or "disc", x, y, (radius + 3 * scale) * 2, C.bad) end
+    local look = View.lookOf(perk)
+    View.drawStop(panel, perk, x, y, radius, look)
+    Glass.hit(panel, x - reach, y - reach, reach * 2, reach * 2, function() options.pick(perk) end)
 end
 
 local function drawName(panel, left, top, right)
     if not View.hover then return end
     local name = H.perkName(View.hover)
-    local w, h = Look.textWidth(name) + 20, Look.fontHeight() + 8
-    local x = H.clamp(View.hoverX - w / 2, left, right - w)
-    local y = math.max(top, View.hoverY - h - 10)
-    Draw.rect(panel, x, y, w, h, C.ink)
-    Draw.frame(panel, x, y, w, h, C.key)
-    Draw.text(panel, name, x + 10, y + 4, C.text)
+    local w = Glass.width(panel, "body", 23, name) + 20
+    local x, y = H.clamp(View.hoverX - w / 2, left, right - w), math.max(top, View.hoverY - 42)
+    Glass.rect(panel, x, y, w, 34, C.back)
+    Glass.frame(panel, x, y, w, 34, 2, C.high)
+    Glass.text(panel, "body", 23, name, x + 10, y + 3, C.ink)
 end
 
-local function drawRoad(panel, shape, cx, cy, scale)
+local function drawRoad(panel, shape, cx, cy, scale, alpha)
     local used = Tree.pointsOn(State.ranks, shape.road.id)
     for i = 1, STEPS do
         local from, to = shape.points[i], shape.points[i + 1]
-        local lit = i <= used
-        local color = lit and C.bright or C.line
-        Draw.line(panel, cx + from[1] * scale, cy + from[2] * scale, cx + to[1] * scale, cy + to[2] * scale, 3 * scale, color)
+        Glass.line(panel, cx + from[1] * scale, cy + from[2] * scale, cx + to[1] * scale, cy + to[2] * scale, 3 * scale, i <= used and C.high or C.line, alpha)
     end
 end
 
-local function signCount(road)
-    return H.text("RoadPoints", tostring(Tree.pointsOn(State.ranks, road.id)), tostring(H.ROAD_RANKS))
+local function drawSign(panel, shape, cx, cy, scale, options)
+    local x, y, size = cx + shape.ex * scale + (shape.right and SIGN_AWAY or -SIGN_AWAY) * scale, cy + shape.ey * scale, 34 * scale
+    local isOn = options.road == shape.road
+    local over = Glass.isOver(panel, x - size / 2, y - size / 2, size, size)
+    Glass.icon(panel, "road-" .. shape.road.id, x, y, size, (isOn or over) and C.high or C.sub)
+    Glass.hit(panel, x - size / 2, y - size / 2, size, size, function() options.pickRoad(shape.road) end)
 end
-
-local function signWidth(road, picture)
-    return picture + 28 + math.max(Look.textWidth(H.text("road_" .. road.id)), Look.textWidth(signCount(road)))
-end
-
-local function widestSign(picture)
-    local widest = 0
-    for _, road in ipairs(H.ROADS) do widest = math.max(widest, signWidth(road, picture)) end
-    return widest
-end
-
-local function drawSign(panel, shape, cx, cy, scale, picture)
-    local road = shape.road
-    local w, h = signWidth(road, picture), Look.fontHeight() * 2 + 10
-    local x = cx + shape.ex * scale + (shape.right and SIGN_AWAY * scale or -SIGN_AWAY * scale - w)
-    local y = cy + shape.ey * scale - h / 2
-    local over = Draw.isOver(panel, x, y, w, h)
-    Draw.box(panel, x, y, w, h)
-    if over then Draw.frame(panel, x, y, w, h, C.key) end
-    if picture > 0 then Draw.icon(panel, "road-" .. road.id, x + 8 + picture / 2, y + h / 2, picture, over and C.key or C.bright) end
-    Draw.text(panel, H.text("road_" .. road.id), x + picture + 18, y + 4, C.text)
-    Draw.text(panel, signCount(road), x + picture + 18, y + 5 + Look.fontHeight(), C.dim)
-    Draw.Hits.add(panel, x, y, w, h, function() panel:showRoad(road) end)
-end
-
-local ARC = 60
 
 local function drawHub(panel, cx, cy, scale)
     local _, into, need = H.levelFor(State.xp)
-    Draw.disc(panel, cx, cy, HUB * scale, C.line)
-    Draw.disc(panel, cx, cy, (HUB - 2) * scale, C.panel)
-    local radius, step = (HUB - 6) * scale, math.pi * 2 / ARC
-    for i = 0, ARC - 1 do
-        local from, to = i * step - math.pi / 2, (i + 1) * step - math.pi / 2
-        Draw.line(panel, cx + math.cos(from) * radius, cy + math.sin(from) * radius, cx + math.cos(to) * radius, cy + math.sin(to) * radius,
-            3 * scale, (i + 0.5) / ARC <= into / need and C.bright or C.line)
-    end
-    local points, big = State.points(), UIFont.Large
-    Draw.centered(panel, tostring(points), cx, cy - Look.fontHeight(big) + 2, points > 0 and C.key or C.text, big)
-    Draw.centered(panel, H.text("ToSpend"), cx, cy + 2, C.dim)
+    Glass.disc(panel, cx, cy, HUB * scale, C.line)
+    Glass.disc(panel, cx, cy, (HUB - 2) * scale, C.back)
+    Glass.arc(panel, cx, cy, (HUB - 6) * scale, 0, 360 * into / need, 4 * scale, C.high)
+    local points = State.points()
+    Glass.text(panel, "head", 36 * scale, tostring(points), cx, cy - 32 * scale, points > 0 and C.high or C.ink, "middle")
+    Glass.text(panel, "body", 16 * scale, H.text("ToSpend"):upper(), cx, cy + 9 * scale, C.sub, "middle", HUB * 1.5 * scale)
 end
 
 local function drawJunctionLine(panel, stop, cx, cy, scale)
     for _, shape in ipairs({ stop.one, stop.two }) do
-        Draw.line(panel, cx + shape.ex * scale, cy + shape.ey * scale, cx + stop.x * scale, cy + stop.y * scale, 2 * scale, C.key, 0.8)
+        Glass.line(panel, cx + shape.ex * scale, cy + shape.ey * scale, cx + stop.x * scale, cy + stop.y * scale, 2 * scale, C.high, 0.8)
     end
 end
 
-function View.render(panel, x, y, w, h, selected, matches)
+function View.render(panel, x, y, w, h, options)
     build()
     local lastHover = View.hover
     View.hover = nil
-    local picture = w >= PICTURE_SIGNS_FROM and Look.fontHeight() * 1.5 or 0
-    local scale = math.min((w / 2 - widestSign(picture)) / (END_X * math.cos(math.pi / #H.ROADS) + SIGN_AWAY), h / ART_H)
+    local scale = math.min(w / 2 / (END_X * math.cos(math.pi / #H.ROADS) + SIGN_AWAY + 18), h / ART_H)
     local cx, cy = x + w / 2, y + h / 2
-    for _, shape in ipairs(shapes) do drawRoad(panel, shape, cx, cy, scale) end
+    for _, shape in ipairs(shapes) do drawRoad(panel, shape, cx, cy, scale, options.road and options.road ~= shape.road and NO_ROAD or 1) end
     for _, stop in ipairs(junctions) do
-        if stop.perk == selected or stop.perk == lastHover or Tree.rank(State.ranks, stop.perk) > 0 then drawJunctionLine(panel, stop, cx, cy, scale) end
+        if stop.perk == options.selected or stop.perk == lastHover or Tree.rank(State.ranks, stop.perk) > 0 then drawJunctionLine(panel, stop, cx, cy, scale) end
     end
     drawHub(panel, cx, cy, scale)
     for _, shape in ipairs(shapes) do
-        for _, stop in ipairs(shape.stops) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, selected, matches) end
-        drawSign(panel, shape, cx, cy, scale, picture)
+        for _, stop in ipairs(shape.stops) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, options) end
+        drawSign(panel, shape, cx, cy, scale, options)
     end
-    for _, stop in ipairs(junctions) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, selected, matches) end
+    for _, stop in ipairs(junctions) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, options) end
     drawName(panel, x, y, x + w)
 end

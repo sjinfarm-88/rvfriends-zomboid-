@@ -1,7 +1,7 @@
 name=RVF Handheld
 id=RVFHandheld
-description=Our own PDA. Levels and XP from zombies, skills and travel, a perk tree of twelve roads with 180 perks, 59 of them working so far, delivery jobs between real places on the map, a map with routes, and a garage page for the vehicles you drove. The server keeps every point. Opens in its own window, or as a tab when RVF UI is on. Needs no other mod. Made to replace the Survivor PDA later: while both are on, this one keeps your progress but gives no bonuses.
+description=Our own PDA, a radio rack in a steel case with two rows of keys, a map, a scope, a card slot and a dial. Levels and XP from zombies, skills and travel, a perk tree of twelve roads with 180 perks, 59 of them working so far, delivery jobs between real places on the map, routes, a page for the vehicles you drove, wounds, weather and notes. The server keeps every point. Needs no other mod. Made to replace the Survivor PDA later: while both are on, this one keeps your progress but gives no bonuses.
 author=RVF (built by Claude)
-modversion=0.2.0
+modversion=0.3.0
 versionMin=42.23
 loadModAfter=RVFUI,RVFCareers,RVFCarry

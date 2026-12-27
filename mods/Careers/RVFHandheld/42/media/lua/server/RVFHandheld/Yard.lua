@@ -26,8 +26,6 @@ local function extents(script)
     local size = getScriptManager():getVehicle(script):getExtents()
     return math.ceil(size:x()), math.ceil(size:z())
 end
-
--- The nearest free ground outside the building that the whole vehicle fits on
 local function findGround(site, wide, long)
     local cell = getCell()
     for step = 1, SEARCH do
@@ -77,8 +75,6 @@ function Yard.setTank(vehicle, share)
 end
 
 local DEAD_PARTS = { "Engine", "Battery" }
-
--- A recovery job is for a tow bar, not for a good battery
 function Yard.killEngine(vehicle)
     for _, id in ipairs(DEAD_PARTS) do
         local part = vehicle:getPartById(id)
@@ -127,8 +123,6 @@ function Yard.isEmpty(vehicle)
     end
     return true
 end
-
--- What the player left in a vehicle that goes back stays behind on the ground
 function Yard.takeAway(vehicle)
     local square = vehicle:getSquare()
     for i = 0, vehicle:getPartCount() - 1 do

@@ -52,8 +52,6 @@ local function someone()
     local player = players[1] and oneOf(players)
     return player and { x = player:getX(), y = player:getY() }
 end
-
--- Most jobs start near somebody who plays, the rest anywhere on the map
 local function pickSite(kinds)
     local near = chance(NEAR_SHARE) and someone() or nil
     local sites = near and sitesOf(kinds, near) or {}
@@ -121,8 +119,6 @@ function Board.add(kind)
     end
     return nil
 end
-
--- What a full board of ten holds; the rest of a bigger board are hauls
 local MIX = { "haul", "wanted", "haul", "clear", "haul", "wanted", "haul", "tow", "haul", "wanted" }
 
 local function openOf(kind)

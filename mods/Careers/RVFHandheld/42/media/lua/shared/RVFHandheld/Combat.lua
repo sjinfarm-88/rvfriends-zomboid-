@@ -48,9 +48,7 @@ function Combat.damageBonus(player, weapon)
     end
     return bonus
 end
-
--- A hit of D with a bonus b on health H ends like a hit of D on H / (1 + b), scaled back by (1 + b) if the zombie lives.
--- Done this way the killing blow is always the game's own, so kills, XP and animations stay right.
+-- Forced by the game: kills, XP and death animations count only when its own hit kills, so a hit of D with bonus b on health H lands as D on H / (1 + b), scaled back when the zombie lives
 local shrunk = {}
 
 local function restore(zombie)

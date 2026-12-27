@@ -14,8 +14,6 @@ H.UNDO_HOURS = 1
 function H.isSingle()
     return not (isClient() or isServer())
 end
-
--- Only this side may change points, XP and rewards: the server, or the game itself in single player
 function H.hasAuthority()
     return not isClient()
 end
@@ -45,8 +43,6 @@ end
 function H.otherPDAIsOn()
     return H.modIsOn(H.OTHER_PDA)
 end
-
--- Two PDAs that both hand out bonuses would stack, so ours rests while the Survivor PDA runs, unless the host allows both
 function H.isResting()
     return not H.sandbox("RunBesideOtherPDA", false) and H.otherPDAIsOn()
 end
@@ -129,5 +125,9 @@ end
 Events.OnGameStart.Add(logSettings)
 Events.OnServerStarted.Add(logSettings)
 
-local info = getModInfoByID("RVFHandheld")
-H.log(tostring(info and info:getModVersion()) .. " ready")
+function H.version()
+    local info = getModInfoByID("RVFHandheld")
+    return tostring(info and info:getModVersion())
+end
+
+H.log(H.version() .. " ready")

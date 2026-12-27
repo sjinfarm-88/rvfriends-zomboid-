@@ -53,7 +53,7 @@ def main(svg_folder, chromium):
         for cell in (32, 64):
             sheet([source for _, source in icons], Path(svg_folder), cell, chromium, folder)
     (MOD / "lua/client/RVFHandheld/IconList.lua").write_text(
-        "-- Written by tools/handheld-icons/build.py\nRVFHandheld.ICON_COLUMNS = %d\nRVFHandheld.ICONS = {\n%s\n}\n"
+        "RVFHandheld.ICON_COLUMNS = %d\nRVFHandheld.ICONS = {\n%s\n}\n"
         % (COLUMNS, lua_list(name for name, _ in icons)))
     print(f"{len(icons)} pictures")
 

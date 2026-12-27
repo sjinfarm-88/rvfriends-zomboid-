@@ -67,7 +67,6 @@ function Work.isMine(job)
     return job.state == "taken" and job.by == H.nameOf(H.player())
 end
 
--- Where the job sends you now: to the sender until the load is on board, then to the receiver
 function Work.nextStop(job)
     local from, to = H.siteById[job.from], H.siteById[job.to]
     if not from or job.state == "open" then return from or to end
@@ -269,7 +268,6 @@ end
 
 local checkedAt, lastSpeed = 0, 0
 
--- A crash is a loss of speed no brake can reach
 local function watchCrashes()
     local now = getTimestampMs()
     if now - checkedAt < HIT_CHECK_MS then return end

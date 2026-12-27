@@ -67,8 +67,6 @@ H.HABITS = {
     ghost = { nerve = 0.02 }, medic = { heal = 0.02 }, mech = { vehicleWork = 0.02 }, build = { buildXP = 0.03 },
     home = { appetite = 0.02 }, scav = { loot = 0.01 },
 }
-
--- Switches are on or off, so the host's strength setting leaves them alone
 local SWITCHES = { rollingStone = true, weakest = true, specialist = true, openMind = true, lecture = true, berserker = true, duelist = true,
     shareSwing = true, combatMedic = true, offTheLand = true, ironBelly = true, garageReach = true, ownRig = true, forecast = true, signs = true, tips = true }
 local HIGHEST = { jobPay = 0.5, fleetCare = 6, fuel = 0.6, driveRest = 0.9, vehicleSleep = 0.6, carry = 10, gun = 0.4, melee = 0.4, swing = 0.6, killRush = 0.08, calm = 1,
