@@ -10,7 +10,6 @@ import viewpoint.world.RoofPieces;
 import zombie.iso.IsoObject;
 import zombie.iso.sprite.IsoSprite;
 
-/** Adds the model of a tile to the chunk that Viewpoint is gathering. */
 final class Picture {
     private static MethodHandle ready, place;
 
@@ -25,14 +24,22 @@ final class Picture {
         add(tile, new PackBind(bind.model, turn, -bind.x, -bind.y, bind.z, bind.scale), spot);
     }
 
+    /** As Box.of, but has Viewpoint gather the chunk again when the model was not read yet. */
+    static Box boxOnceRead(IsoSprite tile) throws Throwable {
+        PackBind bind = ModelPacks.bind(tile);
+        return bind != null && isRead(bind) ? Box.of(tile) : null;
+    }
+
     /** While a model is still being read, Viewpoint notes that here and gathers the chunk again once it is there. */
+    private static boolean isRead(PackBind bind) throws Throwable {
+        if (ready == null) ready = method("ready", PackBind.class);
+        return (boolean) ready.invoke(bind);
+    }
+
     private static void add(IsoSprite tile, PackBind bind, Spot spot) throws Throwable {
-        if (bind == null) return;
-        if (place == null) {
-            ready = method("ready", PackBind.class);
-            place = method("place", IsoObject.class, PackBind.class, IsoSprite.class, float.class, float.class, float.class, int.class, int.class);
-        }
-        if ((boolean) ready.invoke(bind)) place.invoke((IsoObject) null, bind, tile, spot.x(), spot.y(), spot.height(), spot.square(), 0);
+        if (bind == null || !isRead(bind)) return;
+        if (place == null) place = method("place", IsoObject.class, PackBind.class, IsoSprite.class, float.class, float.class, float.class, int.class, int.class);
+        place.invoke((IsoObject) null, bind, tile, spot.x(), spot.y(), spot.height(), spot.square(), 0);
     }
 
     private static MethodHandle method(String name, Class<?>... takes) throws ReflectiveOperationException {

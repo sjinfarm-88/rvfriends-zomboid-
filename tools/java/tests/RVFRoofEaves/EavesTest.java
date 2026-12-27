@@ -30,6 +30,7 @@ public class EavesTest {
     private static final String BARN_WEST = "roofs_30_10_20", BARN_NORTH = "roofs_30_10_25", BARN_RIDGE = "roofs_30_10_104";
     private static final String STEEP_EAST = "roofs_01_36", STEEP_EAST_LOW = "roofs_01_37", STEEP_SOUTH = "roofs_01_33", STEEP_SOUTH_LOW = "roofs_01_32";
     private static final String WALL = "stand_in_wall", SIDE_WALL = "stand_in_side_wall", KNEE_WALL = "stand_in_knee", SIDE_KNEE_WALL = "stand_in_side_knee";
+    private static final String ADDED_LOW_WEST = "stand_in_added_low", ADDED_STEEP_WEST = "stand_in_added_steep", ADDED_SIDE_SLOPE = "stand_in_added_side";
     private static final int X = 10, Y = 10;
 
     private static final int READ = 2, ON_THE_CARD = 3;
@@ -70,6 +71,10 @@ public class EavesTest {
         beside.setAdjacentSquare(IsoDirections.W, square("floors_exterior_street_01_14"));
         check("edge over a street", boards(beside).size(), 1);
 
+        IsoGridSquare besideSlope = square(WEST_ROOF);
+        besideSlope.setAdjacentSquare(IsoDirections.W, square(ADDED_SIDE_SLOPE));
+        check("edge beside an added slope that rises past it", boards(besideSlope).size(), 1);
+
         IsoGridSquare besideFlat = square(WEST_ROOF);
         besideFlat.setAdjacentSquare(IsoDirections.W, square(FLAT_ROOF));
         check("edge over the flat roof of a cellar entrance", boards(besideFlat).size(), 1);
@@ -94,12 +99,24 @@ public class EavesTest {
         below(X, Y, SIDE_WALL);
         check("high edge above a side wall", boards(square(STEEP_ROOF)), List.of());
 
+        below(X, Y, WALL);
+        IsoGridSquare goesOn = square(STEEP_ROOF);
+        goesOn.setAdjacentSquare(IsoDirections.W, square(ADDED_LOW_WEST));
+        check("high edge that Viewpoint Roofs has carried on", boards(goesOn), List.of());
+
         below(X - 1, Y, WALL);
         check("roof drawn too high, no steep side to copy", boards(roof(IsoDirections.E, STEEP_ROOF, LOW_ROOF)), List.of());
         check("barn with one steep row", boards(roof(IsoDirections.E, STEEP_ROOF, STEEP_EAST_LOW)), List.of(STEEP_EAST_LOW + " x -0.50 y 0.50 height 2.45 turned"));
         below(X - 2, Y, WALL);
         check("barn, west side", boards(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW)),
             List.of(STEEP_EAST_LOW + " x -1.50 y 0.50 height 2.45 turned", STEEP_EAST + " x -0.50 y 0.50 height 2.45 turned"));
+        IsoGridSquare filled = roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW);
+        filled.setAdjacentSquare(IsoDirections.W, square(ADDED_STEEP_WEST));
+        check("barn whose steep side Viewpoint Roofs has added", boards(filled), List.of());
+        PackModel added = ModelPacks.bind(ADDED_STEEP_WEST).model;
+        state(added, READ);
+        check("Viewpoint waits for the added slope", waiting(filled).contains(added), true);
+        state(added, ON_THE_CARD);
         check("barn with only half its steep side", boards(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST)), List.of());
         below(X, Y - 2, SIDE_WALL);
         check("barn, north side", boards(roof(IsoDirections.S, BARN_NORTH, STEEP_SOUTH, STEEP_SOUTH_LOW)),
@@ -172,6 +189,9 @@ public class EavesTest {
         slope(STEEP_EAST_LOW, 0.009f, 0.88f);
         slope(STEEP_SOUTH, 0.82f, 1.707f);
         slope(STEEP_SOUTH_LOW, 0.01f, 0.891f);
+        slope(ADDED_LOW_WEST, 0f, 0.804f);
+        slope(ADDED_STEEP_WEST, 0.826f, 1.707f);
+        slope(ADDED_SIDE_SLOPE, 0.01f, 0.891f);
         model(WEST_BOARD, -0.4388f, -0.5325f, -0.0138f, -0.4388f, 0.5612f, 0.4902f);
         model(NORTH_BOARD, -0.5325f, -0.4075f, 0.012f, 0.5612f, -0.4075f, 0.516f);
         model(KNEE_WALL, -0.461f, -0.5f, -0.03f, -0.461f, 0.5f, 0.575f);

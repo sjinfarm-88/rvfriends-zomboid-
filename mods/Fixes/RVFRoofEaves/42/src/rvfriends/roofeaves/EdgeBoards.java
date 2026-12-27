@@ -15,6 +15,7 @@ public final class EdgeBoards {
     private static final Side[] SIDES = Side.values();
     /** Gaps in squares. The bottom row of a roof rests on its wall and has none. */
     private static final float LOWEST_GAP = 0.15f, HIGHEST_GAP = 0.7f, HIGHEST_GAP_OVER_A_WALL = 0.9f;
+    private static final float TOP_MEETS_EDGE = 0.15f;
     private static final float BOARD_FROM_MIDDLE = 0.56f, BOARD_ABOVE_LOW_EDGE = 0.08f;
 
     private static GetSquare map = IsoGridSquare.cellGetSquare;
@@ -48,13 +49,13 @@ public final class EdgeBoards {
         }
     }
 
-    private static boolean isOpen(IsoGridSquare square, Side side, float gap) {
+    private static boolean isOpen(IsoGridSquare square, Side side, float gap) throws Throwable {
         if (square == null) return false;
         for (IsoObject object : square.getObjects()) {
             if (closes(object.getSprite(), side, gap)) return false;
         }
         IsoGridSquare next = square.getAdjacentSquare(side.direction);
-        return next == null || !hasRisingRoof(next.getObjects());
+        return next == null || !roofGoesOn(next.getObjects(), gap);
     }
 
     private static boolean closes(IsoSprite sprite, Side side, float gap) {
@@ -65,12 +66,18 @@ public final class EdgeBoards {
     }
 
     /** The flat roof of a porch or a cellar entrance lies below the gap and hides nothing. */
-    private static boolean hasRisingRoof(List<IsoObject> objects) {
-        for (IsoObject object : objects) {
-            RoofPiece piece = object.getSprite() == null ? null : RoofPieces.of(object.getSprite().getName());
-            if (piece != null && piece.planar()) return true;
+    private static boolean roofGoesOn(List<IsoObject> next, float gap) throws Throwable {
+        for (IsoObject object : next) {
+            IsoSprite sprite = object.getSprite();
+            if (sprite == null) continue;
+            RoofPiece piece = RoofPieces.of(sprite.getName());
+            if (piece != null ? piece.planar() : isSlopeAddedByViewpointRoofs(Picture.boxOnceRead(sprite), gap)) return true;
         }
         return false;
+    }
+
+    private static boolean isSlopeAddedByViewpointRoofs(Box box, float gap) {
+        return box != null && box.fillsItsSquare() && Math.abs(box.top() - gap) < TOP_MEETS_EDGE;
     }
 
     static boolean hasWallBelow(IsoGridSquare square, Side side, int stepsOut) {
