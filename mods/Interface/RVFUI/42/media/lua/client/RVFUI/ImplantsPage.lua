@@ -57,8 +57,14 @@ local function nextGrade(B, o)
     return nil
 end
 
+local function standstill(B, def)
+    local most = 0
+    for _, part in pairs(def.replaces or {}) do most = math.max(most, part) end
+    return most > 0 and math.floor((1 - B.ORGAN_LOSS * most) * 100 + 0.5) or 0
+end
+
 local function installed(B, player, rec, entry, tools)
-    if not B.implants[entry.item] then return { implant = getItemNameFromFullType(entry.item), state = "unknown", off = true, gifts = {}, strain = 0, works = 0 } end
+    if not B.implants[entry.item] then return { implant = getItemNameFromFullType(entry.item), state = "unknown", off = true, gifts = {}, strain = 0, works = 0, worth = 0 } end
     local o = describe(B, entry.item, entry.tier)
     local def, leak = o.def, entry.fault == "leak" and 2 or 1
     o.cond = not o.bio and (entry.cond or 100) or nil
@@ -81,6 +87,8 @@ local function installed(B, player, rec, entry, tools)
     elseif entry.fault then o.state, o.faulty = "faulty", true
     else o.state = "working" end
     o.runs = B.isWorking(entry)
+    o.now = o.runs and o.works or standstill(B, def)
+    o.worth = o.cond and o.cond <= 0 and o.now or o.works
     o.stubborn = entry.fault ~= nil and player:getPerkLevel(Perks.Electricity) < Page.FAULT_SKILL
     o.repairs = not o.bio and not def.legend and (o.cond < WHOLE or entry.fault ~= nil)
     o.canRepair = o.repairs and (o.cond < WHOLE or not o.stubborn)
@@ -215,9 +223,9 @@ function Page.read(player)
                     f.why = not can and getText(why) or nil
                     s.carried = s.carried or f
                     if tools.ok then f.chance = B.chance(player, player, id, f.item, tools) end
-                elseif f.sound and (f.item ~= entry.item or f.works > s.has.works) then
+                elseif f.sound and (f.item ~= entry.item or f.works > s.has.worth) then
                     s.better = true
-                    if f.works > s.has.works and (not s.upgrade or f.works > s.upgrade.works) then s.upgrade = f end
+                    if f.works > s.has.worth and (not s.upgrade or f.works > s.upgrade.works) then s.upgrade = f end
                 end
             end
         end

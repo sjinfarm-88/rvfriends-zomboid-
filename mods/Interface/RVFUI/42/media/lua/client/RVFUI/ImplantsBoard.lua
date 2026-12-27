@@ -152,7 +152,7 @@ local function drawTile(ui, d, s, key, x, y, w, h)
     ty = ty + px(8)
     local grade = GRADE[o.tier] or TEXT
     put(ui, fit(o.tierName or "", right - tx - px(50)), tx, ty, o.off and OFF or grade)
-    putRight(ui, percent(o.works), right, ty, o.off and OFF or grade)
+    putRight(ui, percent(o.now), right, ty, o.off and OFF or o.broken and RED or grade)
 end
 
 local function lead(ui, bx, by, x, y, c, leftSide, a)
@@ -292,7 +292,7 @@ local function drawFit(ui, d, s, f, tx, top, right)
     picture(ui, f.item, tx + px(10), top + px(5), tall - px(10), f.have and 1 or 0.6)
     local ix, room = tx + tall + px(12), right - px(12)
     if f.have and s.has then
-        local text = f.sound and f.works > s.has.works and "you carry a better one" or f.count > 1 and "you carry " .. f.count or "you carry one"
+        local text = f.sound and f.works > s.has.worth and "you carry a better one" or f.count > 1 and "you carry " .. f.count or "you carry one"
         putRight(ui, text, room, top + px(8), ELF)
         room = room - wide(body(), text) - px(12)
     elseif f.have and f.chance and not f.why and not UI.Health.busy(ui.player) then
@@ -405,7 +405,7 @@ local function drawInstalled(ui, d, s, x, y, w, h)
     local ix, c = tx + side + px(16), colourOf(o)
     Sheet.putName(ui, o.implant, ix, top, TEXT, right - ix)
     local ty = top + Sheet.nameHigh() + px(2)
-    put(ui, fit(o.settling and percent(o.settle) .. " settled, the rest takes " .. after(o.settleHours) or string.upper(string.sub(o.state, 1, 1)) .. string.sub(o.state, 2), right - ix, head()), ix, ty, c, head())
+    put(ui, fit(o.settling and percent(o.settle) .. " settled, the rest takes " .. after(o.settleHours) or string.upper(string.sub(o.state, 1, 1)) .. string.sub(o.state, 2) .. (not o.runs and (o.now or 0) > 0 and ", works at " .. percent(o.now) or ""), right - ix, head()), ix, ty, c, head())
     if not o.def then
         PartSheet.notes(ui, noteLines(d, o), tx, top + side + px(14), right - tx, floor)
         return
@@ -428,7 +428,7 @@ local function drawInstalled(ui, d, s, x, y, w, h)
             gauge(ui, "Power", o.power, o.off and "saved while off" or o.power <= 0 and "charge it" or o.drain <= 0 and "never runs out" or "lasts " .. lasting(o.power / o.drain), o.power < LOW_POWER and RED or MACHINE, gx, ty, half)
             gx = gx + half + px(24)
         end
-        if o.cond then gauge(ui, "Condition", o.cond, o.wearHours and not o.off and "lasts " .. lasting(o.wearHours) or o.def.legend and not o.off and "mends itself" or "", o.cond < LOW_CONDITION and AMBER or GREEN, gx, ty, half) end
+        if o.cond then gauge(ui, "Condition", o.cond, o.cond <= 0 and "repair it" or o.wearHours and not o.off and "lasts " .. lasting(o.wearHours) or o.def.legend and not o.off and "mends itself" or "", o.cond < LOW_CONDITION and AMBER or GREEN, gx, ty, half) end
         ty = ty + gaugeHigh() + px(6)
     end
     local under = buttons - small - px(16)

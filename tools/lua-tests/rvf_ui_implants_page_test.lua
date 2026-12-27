@@ -278,6 +278,13 @@ G.check(written:find("4% condition, UI_rvfbody_fault_leak", 1, true) ~= nil, "an
 rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
 d = Page.read(player)
 G.check(slot(d, "heart").better and drawn(page):find("you carry a better one", 1, true) ~= nil, "a better grade of the same implant is not hidden")
+B.implants["RVFBody.SyntheticHeart"].replaces, B.ORGAN_LOSS = { pumping = 1 }, 0.6
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "military", power = 60, cond = 0 } }
+d = Page.read(player)
+G.same(slot(d, "heart").has.now .. " " .. tostring(slot(d, "heart").better), "40 true", "a worn-out heart leaves you the 40% of a missing one, so a sound one of the same grade is better")
+written = drawn(page)
+G.check(working() and written:find("Worn out, works at 40%", 1, true) ~= nil and written:find("repair it", 1, true) ~= nil and written:find("lasts under", 1, true) == nil, "and the page says so")
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
 local fullW, fullH = page.width, page.height
 page.width, page.height = 1470, 855
 G.check(drawn(page):find("You carry a better one: SyntheticHeart (UI_rvfbody_tier_military)", 1, true) ~= nil, "nor in a small window")
