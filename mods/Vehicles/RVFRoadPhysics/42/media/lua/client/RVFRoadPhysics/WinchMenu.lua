@@ -57,7 +57,7 @@ function Menu.take(player, truck)
 end
 
 function Menu.hookOn(player, truck, target)
-    if Ropes.at(truck) then ISTimedActionQueue.clear(player) else Menu.take(player, truck) end
+    if Ropes.isOut(truck) then ISTimedActionQueue.clear(player) else Menu.take(player, truck) end
     walkAnd(player, truck, "tie", target)
 end
 
@@ -66,14 +66,44 @@ function Menu.free(player, truck, rope)
     walkAnd(player, truck, "free", { load = rope.load and getVehicleById(rope.load) or false, front = rope.front, x = rope.x, y = rope.y, z = rope.z })
 end
 
-local function controls(rope)
-    local truck = getVehicleById(rope.truck)
+local function controls(player, rope, truck)
+    if rope.carrier == Winch.idOf(player) then return { { "Put the winch hook back", Ropes.drop, rope } } end
     if rope.carrier or not truck then return {} end
-    local list = {}
-    if rope.reels then list[1] = { "Stop the winch", Ropes.reel, rope, false }
-    else list[1] = { "Reel in", Ropes.reel, rope, true } end
-    list[2] = { "Take the hook off", Menu.free, truck, rope }
-    return list
+    return {
+        rope.reels and { "Stop the winch", Ropes.reel, rope, false } or { "Reel in", Ropes.reel, rope, true },
+        { "Take the hook off", Menu.free, truck, rope },
+    }
+end
+
+local function squares(from, to, back, ahead)
+    local count = math.floor(to - from + 0.5)
+    if count == 0 then return nil end
+    return string.format("%d %s %s", math.abs(count), math.abs(count) == 1 and "square" or "squares", count < 0 and back or ahead)
+end
+
+local function whereIs(truck, player)
+    local along = squares(player:getY(), truck:getY(), "north", "south")
+    local across = squares(player:getX(), truck:getX(), "west", "east")
+    return along and across and along .. " and " .. across or along or across or "right here"
+end
+
+local function whichTruck(player, truck, here)
+    local name = ISVehicleMenu.getVehicleDisplayName(truck)
+    return truck == here and "this " .. name or name .. ", " .. whereIs(truck, player)
+end
+
+local function addControls(player, ropes, here, addOne)
+    for _, rope in ipairs(ropes) do
+        local truck = getVehicleById(rope.truck)
+        for _, one in ipairs(controls(player, rope, truck)) do
+            addOne(one[1], #ropes > 1 and truck and whichTruck(player, truck, here), one[2], one[3], one[4])
+        end
+    end
+end
+
+local function truckOfHookInHand(player)
+    local rope = Ropes.carriedBy(player)
+    return rope and getVehicleById(rope.truck)
 end
 
 local function targetFor(truck, vehicle, tree)
@@ -99,17 +129,15 @@ end
 
 function Menu.fill(context, player, vehicle, tree)
     local place = vehicle or tree:getSquare()
-    local rope = vehicle and Ropes.at(vehicle) or tree and Ropes.atTree(place:getX() + 0.5, place:getY() + 0.5, place:getZ())
-    if rope then
-        for _, one in ipairs(controls(rope)) do context:addOption(one[1], player, one[2], one[3], one[4]) end
-        if rope.carrier == Winch.idOf(player) then context:addOption("Put the winch hook back", player, Ropes.drop, rope) end
-        return
-    end
-    local carried = Ropes.carriedBy(player)
-    local truck = carried and getVehicleById(carried.truck)
-    if truck then return offer(context, "Hook the winch on here", player, truck, targetFor(truck, vehicle, tree)) end
+    local ropes = vehicle and Ropes.at(vehicle) or Ropes.atTree(place:getX() + 0.5, place:getY() + 0.5, place:getZ())
+    addControls(player, ropes, vehicle, function(name, whose, action, ...)
+        context:addOption(whose and name .. " (" .. whose .. ")" or name, player, action, ...)
+    end)
+    local truck = truckOfHookInHand(player)
+    if truck and truck ~= vehicle then return offer(context, "Hook the winch on here", player, truck, targetFor(truck, vehicle, tree)) end
+    if #ropes > 0 then return end
     for _, other in ipairs(Winch.trucks(place:getX(), place:getY(), vehicle)) do
-        if not Ropes.at(other) then
+        if not Ropes.isOut(other) then
             local name = ISVehicleMenu.getVehicleDisplayName(other)
             offer(context, tree and "Winch the " .. name .. " to this tree" or "Winch it to the " .. name, player, other, targetFor(other, vehicle, tree))
         end
@@ -118,20 +146,17 @@ end
 
 function Menu.addSlices(menu, player, vehicle)
     local picture = getTexture(PICTURE)
-    local rope = Ropes.at(vehicle)
-    if rope then
-        for _, one in ipairs(controls(rope)) do menu:addSlice(one[1], picture, one[2], player, one[3], one[4]) end
-        if rope.carrier == Winch.idOf(player) then menu:addSlice("Put the winch hook back", picture, Ropes.drop, player, rope) end
-        return
-    end
+    local ropes = Ropes.at(vehicle)
+    addControls(player, ropes, vehicle, function(name, whose, action, ...)
+        menu:addSlice(whose and name .. "\n" .. whose or name, picture, action, player, ...)
+    end)
     if player:getVehicle() then return end
-    local carried = Ropes.carriedBy(player)
-    local truck = carried and getVehicleById(carried.truck)
-    if truck then
+    local truck = truckOfHookInHand(player)
+    if truck and truck ~= vehicle then
         local target = Winch.toVehicle(vehicle, truck)
         local why = Winch.whyNot(truck, target, player)
         menu:addSlice(why and "Hook the winch on\n" .. why or "Hook the winch on here", picture, not why and Menu.hookOn or nil, player, truck, target)
-    elseif Winch.of(vehicle) then
+    elseif #ropes == 0 and Winch.of(vehicle) then
         local why = Winch.broken(vehicle)
         menu:addSlice(why and "Winch\n" .. why or "Take the winch hook", picture, not why and Menu.take or nil, player, vehicle)
     end

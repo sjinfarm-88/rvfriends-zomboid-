@@ -43,6 +43,10 @@ function Winch.apart(x, y, otherX, otherY)
     return math.sqrt((x - otherX) ^ 2 + (y - otherY) ^ 2)
 end
 
+local function isOnFloor(truck, z)
+    return math.abs(truck:getZ() - z) < SAME_FLOOR
+end
+
 function Winch.toVehicle(vehicle, truck)
     local nose = Winch.endOf(truck, true)
     local front, rear = Winch.endOf(vehicle, true), Winch.endOf(vehicle, false)
@@ -101,24 +105,40 @@ function Winch.whyNot(truck, target, player)
     local why = Winch.broken(truck) or wontHold(target, player)
     if why then return why end
     if truck:getCurrentAbsoluteSpeedKmHour() > STANDS_STILL then return "The winch truck has to stand still" end
-    if math.abs(truck:getZ() - target.z) >= SAME_FLOOR then return "The winch truck is on another level" end
+    if not isOnFloor(truck, target.z) then return "The winch truck is on another level" end
     local line, needed = Winch.of(truck).line, Winch.length(truck, target)
     if needed > line then return string.format("The rope is %d squares long, this is %d away", line, math.ceil(needed)) end
     if wallBetween(truck, target) then return "Something is in the way of the rope" end
     return nil
 end
 
+--- A server runs without our Java part, and its list of vehicles is a Java Set, which has no get
+function Winch.near(x, y, reach)
+    if RVFRoadPhysics_near then return RVFRoadPhysics_near(x, y, reach) end
+    local found, all = {}, getCell():getVehicles():iterator()
+    while all:hasNext() do
+        local vehicle = all:next()
+        if Winch.apart(vehicle:getX(), vehicle:getY(), x, y) <= reach then found[#found + 1] = vehicle end
+    end
+    return found
+end
+
 function Winch.trucks(x, y, except)
     local found = {}
-    for _, vehicle in ipairs(RVFRoadPhysics_near(x, y, FARTHEST)) do
+    for _, vehicle in ipairs(Winch.near(x, y, FARTHEST)) do
         if vehicle ~= except and Winch.of(vehicle) then found[#found + 1] = vehicle end
     end
     return found
 end
 
+local function hasRopeOut(truck)
+    local out = R.Winches and R.Winches.out or R.Ropes and R.Ropes.list
+    return out ~= nil and out[truck:getId()] ~= nil
+end
+
 function Winch.forRolled(vehicle)
     for _, truck in ipairs(Winch.trucks(vehicle:getX(), vehicle:getY(), vehicle)) do
-        if not Winch.broken(truck) and Winch.apart(truck:getX(), truck:getY(), vehicle:getX(), vehicle:getY()) <= Winch.of(truck).line then return truck end
+        if isOnFloor(truck, vehicle:getZ()) and not hasRopeOut(truck) and not Winch.whyNot(truck, Winch.toVehicle(vehicle, truck)) then return truck end
     end
     return nil
 end

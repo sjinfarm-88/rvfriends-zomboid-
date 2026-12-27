@@ -6,4 +6,9 @@ function RVFCrash.addListener(listener)
     table.insert(RVFCrash.listeners, listener)
 end
 
+function RVFCrash.isMovedBy(vehicle, player)
+    local driving = player:getVehicle()
+    return driving ~= nil and driving:getDriver() == player and (driving == vehicle or driving:getVehicleTowing() == vehicle)
+end
+
 RVFCrash.now = nil

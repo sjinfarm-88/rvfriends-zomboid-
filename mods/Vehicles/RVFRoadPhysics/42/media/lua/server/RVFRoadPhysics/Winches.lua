@@ -10,9 +10,12 @@ local BATTERY = 60 * 3600
 local MOST_AT_ONCE = 5000
 local HEARD = 20
 local CONTROLS_REACH = 10
+local SILENT_MS = 5000
+local HALF_LOAD_AMPS, QUICKER_THAN_REAL, RIGHTING_SECONDS = 285, 5, 10
 
 local out = {}
 Winches.out = out
+local heardAt = {}
 
 local function tell(rope)
     if isServer() then sendServerCommand("RVFRoadPhysics", "rope", rope)
@@ -72,6 +75,7 @@ local function reel(player, rope, truck, on)
     local why = on and Winch.broken(truck) or nil
     rope.by = Winch.idOf(player)
     if why or not on then return stop(rope, why) end
+    heardAt[rope.truck] = getTimestampMs()
     rope.reels = true
     tell(rope)
 end
@@ -84,8 +88,13 @@ local function drain(truck, ampSeconds)
     truck:transmitPartUsedDelta(battery)
 end
 
+function Winches.righted(truck)
+    drain(truck, HALF_LOAD_AMPS * QUICKER_THAN_REAL * RIGHTING_SECONDS)
+end
+
 local function used(player, rope, truck, args)
     if not rope.reels or rope.by ~= Winch.idOf(player) then return end
+    heardAt[rope.truck] = getTimestampMs()
     drain(truck, math.max(0, math.min(MOST_AT_ONCE, tonumber(args.ampSeconds) or 0)))
     addSound(truck, math.floor(truck:getX()), math.floor(truck:getY()), math.floor(truck:getZ()), HEARD, HEARD)
     local why = Winch.broken(truck)
@@ -104,6 +113,7 @@ function Winches.command(module, command, player, args)
     if module ~= "RVFRoadPhysics" then return end
     if command == "ropes" and isServer() then
         for _, rope in pairs(out) do sendServerCommand(player, "RVFRoadPhysics", "rope", rope) end
+        sendServerCommand(player, "RVFRoadPhysics", "thoseWereAllRopes", {})
         return
     end
     local rope = COMMANDS[command] and args and out[args.truck]
@@ -111,10 +121,24 @@ function Winches.command(module, command, player, args)
     if truck then COMMANDS[command](player, rope, truck, args) end
 end
 
+local function lostHold(rope)
+    if rope.carrier then return nil end
+    if rope.load then return not getVehicleById(rope.load) and "The hook came off" or nil end
+    local square = getCell():getGridSquare(math.floor(rope.x), math.floor(rope.y), rope.z)
+    if not square then return "The hook came off" end
+    return not square:getTree() and "The tree is gone" or nil
+end
+
+--- A paused game sends nothing either, but only a game without a server can be paused by its player
+local function isSilent(rope)
+    return isServer() and getTimestampMs() - heardAt[rope.truck] >= SILENT_MS
+end
+
 local function endedBy(rope)
     local truck = getVehicleById(rope.truck)
     if not truck or not Winch.of(truck) then return "The winch is gone" end
-    if rope.load and not getVehicleById(rope.load) then return "The hook came off" end
+    local lost = lostHold(rope)
+    if lost then return lost end
     local person = Winch.person(rope.carrier)
     if rope.carrier and (not person or person:isDead() or person:getVehicle()) then return "The hook is back at the truck" end
     local length = person and Winch.apart(person:getX(), person:getY(), truck:getX(), truck:getY()) or Winch.length(truck, targetOf(rope))
@@ -126,7 +150,7 @@ function Winches.look()
     for _, rope in pairs(out) do
         local why = endedBy(rope)
         if why then gone[#gone + 1] = { rope = rope, why = why }
-        elseif rope.reels and not Winch.person(rope.by) then stop(rope) end
+        elseif rope.reels and (not Winch.person(rope.by) or isSilent(rope)) then stop(rope, "The winch stopped because nobody was there to run it") end
     end
     for _, one in ipairs(gone) do away(one.rope, one.why) end
 end

@@ -40,9 +40,13 @@
 
 ## On a server
 
-The driver's machine moves the car, as in the game. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.
+The driver's machine moves the car, as in the game, and the car on its tow bar too, whoever sits at that one's wheel. So that driver reports the crashes of both. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.
 
-The server keeps the list of winch ropes and takes the power out of the battery. The machine of the player who reels moves both vehicles, the same way as with a rolled car; everybody else sees the rope. Ropes aren't saved: after a restart the hook is back on the bumper.
+The server keeps the list of winch ropes and takes the power out of the battery. The machine of the player who reels moves both vehicles, the same way as with a rolled car; everybody else sees the rope. That machine reports the current twice a second; after five seconds without a report the server stops the winch. Ropes aren't saved: after a restart the hook is back on the bumper.
+
+The game sends nothing to a server before the first tick, so a player who joins asks for the ropes from then on, every three seconds until the server has answered. A vehicle that comes into view arrives with its hook on the bumper; the player's machine hides it when it lays the rope.
+
+Whether a car can be righted is checked again when the work is done, on the server if there is one. The server runs without our Java part, so what it needs is written in Lua.
 
 Joining a server starts the game's Lua anew, and our Java functions can be missing there afterwards. `Lua.keepKnown` looks once for each start and gives them back.
 
@@ -61,4 +65,5 @@ Joining a server starts the game's Lua anew, and our Java functions can be missi
 ## Checks
 
 - `tools/lua-tests/roadphysics_test.lua`: figures, damage, messages, options, righting a car, the winch from the menu to the flat battery.
+- `tools/lua-tests/roadphysics_two_players_test.lua`: a server and players with a Lua of their own each, messages in between: joining, a player who leaves, what the server charges.
 - The physics was tried on the game's own library outside the game: 18 vehicles against road tests, steering by key on dry road, rain and snow, and crashes into walls, a tree and parked cars. The winch pulled two wrecks, a parked car, a 3 t van and the truck itself to a tree, in 17 to 48 seconds. Four cars were rolled back from their roofs in 2 to 3 seconds, 2 to 3 m away from the people.

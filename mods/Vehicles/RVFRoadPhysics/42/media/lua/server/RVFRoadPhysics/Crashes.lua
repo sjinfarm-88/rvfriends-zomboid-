@@ -40,7 +40,7 @@ end
 local function mayReport(player, vehicle)
     local driving = player:getVehicle()
     local driver = vehicle:getDriver()
-    if driver and driver ~= player and instanceof(driver, "IsoPlayer") then return false end
+    if driver and driver ~= player and instanceof(driver, "IsoPlayer") and not RVFCrash.isMovedBy(vehicle, player) then return false end
     local from = driving or player
     return math.abs(from:getX() - vehicle:getX()) < NEAR_THE_DRIVER and math.abs(from:getY() - vehicle:getY()) < NEAR_THE_DRIVER
 end

@@ -1,12 +1,21 @@
 require "RVFRoadPhysics/Figures"
+require "RVFRoadPhysics/RVFCrash"
 
 local R = RVFRoadPhysics
 
 local HELP = { 0.7, 0.35, 0 }
 
+local function whoMoves(vehicle)
+    for i = 0, getNumActivePlayers() - 1 do
+        local player = getSpecificPlayer(i)
+        if player and RVFCrash.isMovedBy(vehicle, player) then return player end
+    end
+    return getPlayer()
+end
+
 function R.crashed(vehicle, report)
     report.vehicle = vehicle:getId()
-    sendClientCommand(getPlayer(), "RVFRoadPhysics", "crash", report)
+    sendClientCommand(whoMoves(vehicle), "RVFRoadPhysics", "crash", report)
 end
 
 function R.wear(vehicle)
@@ -53,4 +62,11 @@ local function startSoon()
     Events.OnTick.Add(again)
 end
 
+local function showText(module, command, args)
+    if module ~= "RVFRoadPhysics" or command ~= "text" then return end
+    local person = getPlayerByOnlineID(args.to)
+    if person then HaloTextHelper.addText(person, args.text) end
+end
+
 Events.OnGameStart.Add(startSoon)
+Events.OnServerCommand.Add(showText)

@@ -26,6 +26,7 @@ local function newCar(id, script, driver)
     function car:getScriptName() return script end
     function car:getPartById(name) return self.parts[name] end
     function car:getDriver() return driver end
+    function car:getVehicleTowing() return self.towing end
     function car:getX() return 100 end
     function car:getY() return 100 end
     function car:transmitPartItem(p) self.sent = p end
@@ -161,6 +162,17 @@ end
 G.same(sent(newPlayer(400)), false, "nobody can crash a car far away")
 G.same(sent(newPlayer(105)), true, "a parked car somebody ran into can be reported by who did it")
 G.same(sent(newPlayer(105), { driver = newPlayer(100) }), false, "but not a car somebody else drives")
+local function reportedByTheTower(towing)
+    local tower, friend = newPlayer(100), newPlayer(100)
+    local truck, towed = newCar(6, "Base.PickUpTruck", tower), newCar(7, "Base.PickUpTruck", friend)
+    truck.towing = towing and towed or nil
+    tower.getVehicle = function() return truck end
+    cars[7] = towed
+    G.fire("OnClientCommand", "RVFRoadPhysics", "crash", tower, hit())
+    return towed.parts.EngineDoor.condition < 100 and #towed.hurt == 1
+end
+G.same(reportedByTheTower(true), true, "unless that car is on the reporter's tow bar: then the towing driver's machine moves both")
+G.same(reportedByTheTower(false), false, "driving next to it isn't enough")
 G.same(sent(newPlayer(100), { dvFront = 0 / 0 }), false, "a number that is none is thrown away")
 G.same(sent(newPlayer(100), { dvFront = false }), false, "so is a report with a hole in it")
 G.check(pcall(sent, newPlayer(100), { vehicle = 99 }), "a car that is no longer there is no error")
@@ -200,6 +212,26 @@ options.apply()
 G.same(chosen, 0, "changing the driving help takes effect at once")
 R.crashed(newCar(7, "Base.PickUpTruck"), { id = 3 })
 G.check(commands[1][2] == "RVFRoadPhysics" and commands[1][3] == "crash" and commands[1][4].vehicle == 7, "a crash is sent to the server with the car's number")
+
+local first, second = newPlayer(100), newPlayer(100)
+local function carDrivenBy(player)
+    local it = newCar(30, "Base.PickUpTruck", player)
+    player.getVehicle = function() return it end
+    return it
+end
+local function senderOf(vehicle)
+    R.crashed(vehicle, { id = 4 })
+    return commands[#commands][1]
+end
+local firstCar, secondCar = carDrivenBy(first), carDrivenBy(second)
+secondCar.towing = newCar(31, "Base.PickUpTruck", newPlayer(100))
+G.players = { first, second }
+function getPlayer() return second end
+G.check(senderOf(firstCar) == first and senderOf(secondCar) == second, "on a split screen the one who drives the car reports its crash")
+function getPlayer() return first end
+G.check(senderOf(secondCar) == second and senderOf(secondCar.towing) == second, "and also that of the car on the tow bar")
+G.same(senderOf(newCar(32, "Base.PickUpTruck")), first, "a parked car's crash is reported as before")
+G.players = {}
 
 G.same(R.wear({}), nil, "without RVF Roadworthy no car is worn")
 RVFRoadworthy = { driving = function(vehicle) return vehicle.worn end }
@@ -298,6 +330,17 @@ G.check(raised[1] == lying and raised[2] == mechanic and mechanic.breath == 0.75
 raised = nil
 RVFRightVehicle:new(me, lying, "push"):perform()
 G.check(raised == nil and told:find("Needs: ", 1, true), "when the helpers have walked off nothing moves, and the player reads why")
+local function finishAlone(work)
+    work:perform()
+    work:complete()
+end
+sounds, me.breath, told = 0, 1, nil
+finishAlone(RVFRightVehicle:new(me, lying, "push"))
+G.check(raised == nil and told and me.breath == 1 and me.strain == 0 and sounds == 0, "and it costs neither breath nor a stiff back")
+people = { me, person(102, 5), person(99, 5) }
+finishAlone(RVFRightVehicle:new(me, lying, "push"))
+G.check(raised and me.breath == 0.75 and me.strain == 3 and sounds == 1, "with the helpers there it is paid once")
+people = { mechanic }
 lying.up = 1
 G.check(not action:isValid(), "a car that is back on its wheels ends the work")
 lying.up = -1
@@ -351,6 +394,7 @@ local function winchCar(id, x, y, winch)
     function it:getId() return id end
     function it:getX() return self.at[1] end
     function it:getY() return self.at[2] end
+    function it:getZ() return self.floor or 0 end
     function it:getScript() return { getExtents = function() return vec(1.8, 1.5, 5) end, getCenterOfMassOffset = function() return vec(0, 0.3, 0) end } end
     function it:getWorldPos(lx, _, lz) return vec(self.at[1] + lx, self.at[2] + lz, 0) end
     function it:getBatteryCharge() return self.charge end
@@ -497,5 +541,78 @@ G.fire("OnFillWorldObjectContextMenu", 0, context2, { tree(5) }, false)
 G.same(context2.options[1] and context2.options[1].name, "Winch the Ford Ranger to this tree", "a tree offers to pull the truck itself")
 wreck.up = -1
 G.check(Upright.check("rope", roped, wreck, {}), "a truck with a winch pulls a rolled car over without a second engine or a rope")
+local function winchHelps() return Winch.forRolled(wreck) ~= nil end
+ranger.floor = 1
+G.same(winchHelps(), false, "but not from another floor")
+ranger.floor = 0
+sight = "Blocked"
+G.same(winchHelps(), false, "nor through a wall")
+sight = "Clear"
+wreck.at[2] = 140
+G.same(winchHelps(), false, "nor beyond its line")
+wreck.at[2] = 120
+puller.y = 104
+Winches.take(puller, ranger)
+G.same(winchHelps(), false, "nor while its rope is out")
+Winches.free(puller, ranger)
+ranger.charge = 0.5
+puller.y, puller.breath, raised = 116.5, 1, nil
+finishAlone(RVFRightVehicle:new(puller, wreck, "rope"))
+G.check(raised and raised[1] == wreck and math.abs(ranger.charge - (0.5 - 285 * 5 * 10 / (60 * 3600))) < 1e-9, "it takes what ten seconds at half load take from the battery: " .. 0.5 - ranger.charge)
+ranger.charge = 0.5
+wreck.up = 1
+
+local standing = tree(5)
+function getCell()
+    return { getGridSquare = function(_, x, y, z) return { getTree = function() return x == 110 and y == 110 and z == 0 and standing or nil end } end }
+end
+Winches.take(puller, ranger)
+Winches.tie(puller, ranger, Winch.toTree(standing))
+told = nil
+G.fire("EveryOneMinute")
+G.check(java[21] and told == nil, "a rope tied to a tree stays while the tree stands")
+standing = nil
+G.fire("EveryOneMinute")
+G.check(java[21] == nil and told == "The tree is gone" and ranger.shown.Hook == true, "when the tree is cut down the hook comes home")
+
+local secondRanger = winchCar(23, 112, 128, true)
+function RVFRoadPhysics_near() return { ranger, wreck, secondRanger } end
+local function names(list, key)
+    local all = {}
+    for i, one in ipairs(list) do all[i] = one[key]:gsub("\n", ": ") end
+    return table.concat(all, " | ")
+end
+local function wheelAt(vehicle)
+    ISVehicleMenu.getVehicleToInteractWith = function() return vehicle end
+    menu.slices = {}
+    ISVehicleMenu.showRadialMenuOutside(puller)
+    table.remove(menu.slices, 1)
+    return menu.slices
+end
+puller.x, puller.y = 100, 120
+Winches.take(puller, ranger)
+Winches.tie(puller, ranger, Winch.toVehicle(wreck, ranger))
+Winches.take(puller, secondRanger)
+G.same(names(rightClickOn(wreck), "name"), "Reel in | Take the hook off | Hook the winch on here", "with a second hook in hand the wreck offers both: its rope and a place for the hook")
+G.same(names(wheelAt(wreck), "text"), "Reel in | Take the hook off | Hook the winch on here", "in the vehicle wheel too")
+G.same(names(rightClickOn(ranger), "name"), "Reel in | Take the hook off | Hook the winch on here", "so does a truck whose own rope is out")
+G.same(names(rightClickOn(secondRanger), "name"), "Put the winch hook back", "at its own truck the hook can only go back")
+choose(rightClickOn(wreck)[3])
+G.check(#queue == 2 and queue[2].job == "tie" and queue[2].truck == secondRanger, "choosing it ties the hook that is in the hand")
+Winches.tie(puller, secondRanger, Winch.toVehicle(wreck, secondRanger))
+options = rightClickOn(wreck)
+G.same(names(options, "name"), "Reel in (Ford Ranger, 20 squares north) | Take the hook off (Ford Ranger, 20 squares north) | "
+    .. "Reel in (Ford Ranger, 8 squares south and 12 squares east) | Take the hook off (Ford Ranger, 8 squares south and 12 squares east)", "with two ropes each entry says which truck it belongs to")
+G.check(names(wheelAt(wreck), "text"):find("Reel in: Ford Ranger, 8 squares south and 12 squares east", 1, true), "and so does each slice of the wheel")
+choose(options[3])
+G.check(java[23].reels and not java[21].reels, "and works that truck's winch")
+secondRanger.at = { 104, 100 }
+local sideBySide = rightClickOn(wreck)
+G.check(sideBySide[1].name ~= sideBySide[3].name and sideBySide[3].name == "Stop the winch (Ford Ranger, 20 squares north and 4 squares east)", "two of the same kind side by side can be told apart")
+Winches.free(puller, secondRanger)
+secondRanger.at = { 112, 110 }
+Winches.take(puller, secondRanger)
+Winches.tie(puller, secondRanger, Winch.toVehicle(ranger, secondRanger))
+G.check(names(rightClickOn(ranger), "name"):find("Reel in (this Ford Ranger) | Take the hook off (this Ford Ranger) | Reel in (Ford Ranger, 10 squares north and 12 squares east)", 1, true), "a truck between two ropes tells its own from the other")
 
 G.finish()

@@ -88,7 +88,7 @@ function NEEDS.rope(character, vehicle, near)
     local inventory = character:getInventory()
     return {
         need("Rope or heavy chain", inventory:containsTypeRecurse("Rope") or inventory:containsTypeRecurse("HeavyChain")),
-        need(string.format("Another vehicle within %d squares, engine running, at least %d kg, or a truck with a winch", Upright.ROPE_REACH, Upright.weight(vehicle) * PULLER_SHARE),
+        need(string.format("Another vehicle within %d squares, engine running, at least %d kg, or a truck whose winch is free and reaches here", Upright.ROPE_REACH, Upright.weight(vehicle) * PULLER_SHARE),
             Upright.puller(vehicle, near) ~= nil),
     }
 end
