@@ -1,7 +1,7 @@
 package rvfriends.normals;
 
 final class SurfaceEdits {
-    /** What a model's own surface is allowed to be called: these numbers mean nothing to Viewpoint 0.1.7.2 (lib/materials.glsl). */
+    // Forced by Viewpoint: these material numbers are the ones that lib/materials.glsl of 0.1.7.2 leaves unused.
     static final String SURFACES = """
             #define RVF_SURFACES
             const float RVF_SMOOTHEST = 0.08, RVF_ROUGHEST = 0.8;

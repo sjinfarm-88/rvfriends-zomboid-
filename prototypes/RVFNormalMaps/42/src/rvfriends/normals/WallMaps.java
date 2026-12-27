@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL44;
 import org.lwjgl.opengl.GL45;
 import viewpoint.render.PackData;
 
-/** Viewpoint puts the pictures of placed models on shared pages. */
+// Forced by Viewpoint: it puts the pictures of placed models on shared pages.
 final class WallMaps {
     private static final int LEVELS = 4, GAP = 8;
     private static final int TEXELS_AT_ONCE = 2048 * 256;
@@ -72,7 +72,7 @@ final class WallMaps {
         waiting.add(place);
     }
 
-    /** Viewpoint asks for a page just before it draws from it. Others ask too, from threads that cannot draw. */
+    // Forced by Viewpoint: it asks for a page just before drawing from it, and also from threads that cannot draw.
     void used(int page, int colours) {
         if (Thread.currentThread() != drawing) {
             return;

@@ -30,7 +30,6 @@ final class NormalImage {
         return Integer.numberOfTrailingZeros(size) + 1;
     }
 
-    /** Either file may be null. The surface's green is roughness and its blue is metal, as in glTF. */
     static NormalImage read(byte[] reliefFile, byte[] surfaceFile) throws IOException {
         IOException problem = null;
         BufferedImage bumps = null, skin = null;

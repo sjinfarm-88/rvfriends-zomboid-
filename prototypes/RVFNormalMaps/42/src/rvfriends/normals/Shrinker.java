@@ -115,7 +115,7 @@ final class Shrinker {
             """;
 
     private final int[] corners = new int[3];
-    /** Some drivers only take whole pixels for a picture whose packing was left to them, as the game does. */
+    // Forced by some drivers: they only take whole pixels for a picture whose packing was left to them, as the game does.
     private boolean packsItself;
     int lastFormat;
     private int exact;
@@ -201,7 +201,7 @@ final class Shrinker {
         }
     }
 
-    /** A picture whose copies are not of its own exact kind would be drawn black. Copying a corner of it fails then, which does no harm. */
+    // Forced by OpenGL: a picture whose copies are not of its own exact kind is drawn black; copying a corner of it fails.
     private boolean fitsTogether(int asked) {
         int id = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D), kind = asked == DXT5 ? 2 : asked == GL13.GL_COMPRESSED_RGBA ? 1 : 0;
         if (corners[kind] == 0) {

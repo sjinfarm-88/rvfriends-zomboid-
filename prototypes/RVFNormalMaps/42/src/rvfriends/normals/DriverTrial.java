@@ -16,7 +16,7 @@ final class DriverTrial {
         return Boolean.TRUE.equals(refused);
     }
 
-    /** Viewpoint also reads shaders ahead on a thread that cannot draw: nobody can be asked there yet. */
+    // Forced by Viewpoint: it also reads shaders ahead on a thread that cannot draw, where the driver cannot be asked.
     synchronized boolean refuses() {
         if (refused == null && canDraw()) {
             String problem = problem();

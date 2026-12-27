@@ -4,7 +4,7 @@ final class ShaderEdits {
     static final int WALL_UNIT = 61, SMALL_UNIT = 62, LARGE_UNIT = 63;
     static final int LARGE = 128;
     static final int SURFACE = 64;
-    /** Viewpoint uses the flag bits up to 15 (the last are lib/wall_clip.glsl); the map number travels above them. */
+    // Forced by Viewpoint: it uses the flag bits up to 15, the last ones in lib/wall_clip.glsl.
     static final int FLAG_SHIFT = 16;
 
     private static final String VERTEX = "model.vert", MODEL = "model_gbuffer.frag", VEHICLE = "vehicle_gbuffer.frag", WALL = "gbuffer.frag";
@@ -89,7 +89,7 @@ final class ShaderEdits {
             }
             """.formatted(WALL_UNIT);
 
-    /** Viewpoint draws nothing when one of its own fails to compile. */
+    // Forced by Viewpoint: it draws nothing when one of its own shaders fails to compile.
     private static final String TRIAL_VERTEX = VERSION + VERTEX_OUTPUTS
             + "in vec4 indices;\nin vec2 aUv;\nout vec3 vPos;\nvoid main() {\n  " + VERTEX_VALUES + "vPos = indices.xyz;\n  gl_Position = indices;\n}\n";
     private static final String TRIAL_FRAGMENT = VERSION + EXTENSION + "in vec3 vPos;\nout vec4 gAlbedo;\nconst float MATERIAL_GLOW = 0.25;\nbool isPaint(float m) { return m > 0.6; }\n"

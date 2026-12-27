@@ -1,4 +1,3 @@
-"""Lists maps in the given media folders that no picture finds, and pictures that miss a map of their name."""
 import re
 import sys
 from pathlib import Path

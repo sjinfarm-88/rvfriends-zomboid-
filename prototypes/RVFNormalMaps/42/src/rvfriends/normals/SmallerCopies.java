@@ -43,7 +43,7 @@ final class SmallerCopies {
         }
     }
 
-    /** The game paints dirt, blood and dye into a picture that it uses again and again. Things on the ground are even painted anew every frame. */
+    // Forced by the game: it paints dirt, blood and dye into a picture again and again, for things on the ground every frame.
     void repainted(int id) {
         if (state(id) == DONE) {
             limit(id, 0);
@@ -137,7 +137,7 @@ final class SmallerCopies {
         return GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL13.GL_TEXTURE_COMPRESSED) != 0;
     }
 
-    /** Viewpoint remembers for every picture whether it has smaller copies. */
+    // Forced by Viewpoint: it remembers for every picture whether it has smaller copies.
     private void forgetInViewpoint(int id) throws Throwable {
         if (viewpointForget == null) {
             Class<?> filter = Class.forName("viewpoint.render.TextureFilter", false, Texture.class.getClassLoader());

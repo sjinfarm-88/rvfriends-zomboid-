@@ -58,7 +58,7 @@ final class DrawMarker {
         drawn = textures;
     }
 
-    /** Dyed, dirty and bloodied things are drawn with a texture mixed at run time, which has no name of its own. */
+    // Forced by the game: dyed, dirty and bloodied things are drawn with a texture mixed at run time, which has no name.
     private String textureName(Texture texture, ModelInstance model, ItemModelRenderer lying) {
         if (lying != null) {
             return (String) lyingTexture.get(lying);
