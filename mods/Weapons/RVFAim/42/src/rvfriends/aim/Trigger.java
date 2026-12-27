@@ -7,7 +7,6 @@ import zombie.characters.component.CharacterInputComponent;
 import zombie.characters.skills.PerkFactory.Perks;
 import zombie.inventory.types.HandWeapon;
 
-/** Reads the right mouse button and decides whether the sights should be up. Runs on the game's thread. */
 final class Trigger {
     static final long QUICK_CLICK_NANOS = 300_000_000L;
 

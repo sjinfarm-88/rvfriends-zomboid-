@@ -7,6 +7,6 @@ import zombie.characters.IsoGameCharacter;
 public class Patch_Shot {
     @Patch.OnEnter(skipOn = true)
     public static boolean enter(@Patch.Argument(0) IsoGameCharacter shooter) {
-        return Aim.shot(shooter);
+        return Aim.kickedByUs(shooter);
     }
 }

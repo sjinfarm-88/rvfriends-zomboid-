@@ -23,8 +23,6 @@ import zombie.core.skinnedmodel.model.VertexBufferObject;
 import zombie.scripting.objects.ModelAttachment;
 import zombie.scripting.objects.ModelScript;
 
-/** Knows which of the drawn models is the gun, and where its sights are. Runs on the thread that draws; a new gun is
- *  measured on a thread of its own. */
 final class GunModel {
     static final String MUZZLE = "muzzle", REAR = "rvf_sight_rear", FRONT = "rvf_sight_front";
     static final String DOT = "rvf_sight_dot", RIM = "rvf_sight_rim", LENS = "_Lens";
@@ -50,8 +48,6 @@ final class GunModel {
         }
     }
 
-    /** A sight line and which way is up, in the space of the gun's own mesh. For a red dot sight also the radius of its tube,
-     *  0 on iron sights, and how far its rear lies ahead of the gun's rearmost point. */
     static final class Line {
         final Vector3f rear, front, up;
         final float opening, aheadOfButt;
@@ -73,7 +69,6 @@ final class GunModel {
         }
     }
 
-    /** One gun with the parts on it. */
     static final class Gun {
         final String name;
         final ModelMesh[] meshes;
@@ -116,12 +111,10 @@ final class GunModel {
     private static Gun gun, lastGun;
     private static volatile boolean refused;
 
-    /** True while the gun in hand has no sights this can use. */
     static boolean refused() {
         return refused;
     }
 
-    /** The next drawn frame says anew whether the gun can be used: it may be another gun by now. */
     static void lookAgain() {
         refused = false;
     }
@@ -130,7 +123,6 @@ final class GunModel {
         return root;
     }
 
-    /** The sight line of the gun in hand, once it is known. */
     static Line inHand(ModelDraws source) {
         HeldArms arms = source.arms;
         ModelInstance[] instances = (ModelInstance[]) INSTANCES.get(source);
@@ -143,7 +135,6 @@ final class GunModel {
         return gun != null && root >= 0 && !refused ? gun.line : null;
     }
 
-    /** The coated rear lens is for looking at the sight, not through it. */
     static boolean lens(ModelDraws source, int draw) {
         ModelInstance instance = ((ModelInstance[]) INSTANCES.get(source))[draw];
         return instance != null && instance.modelScript != null && instance.modelScript.getName().endsWith(LENS);
@@ -189,7 +180,7 @@ final class GunModel {
         measure(gun, source, instances, parts);
     }
 
-    /** What sits on the muzzle is no part: the flash of a shot is drawn as a model there for a moment. */
+    // Forced by the game: it draws the flash of a shot as a model on the muzzle for a moment.
     static boolean partOf(ModelInstance model, ModelInstance gun) {
         for (ModelInstance at = model; at != null && !MUZZLE.equals(at.attachmentNameParent); at = at.parent) {
             if (at.parent == gun) return true;
@@ -282,7 +273,6 @@ final class GunModel {
         return new Vector3f((float) point[0], (float) point[1], (float) point[2]);
     }
 
-    /** From a mesh's own space to the one its script places attachments in. */
     private static Matrix4f modelSpace(ModelMesh mesh) {
         return mesh.transform == null ? new Matrix4f() : new Matrix4f(mesh.transform).transpose();
     }

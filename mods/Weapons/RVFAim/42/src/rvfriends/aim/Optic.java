@@ -10,7 +10,6 @@ import zombie.scripting.ScriptManager;
 import zombie.scripting.objects.ModelScript;
 import zombie.scripting.objects.ModelWeaponPart;
 
-/** What is mounted where a scope goes, and whether this can aim through it. Runs on the game's thread. */
 final class Optic {
     private static final Set<String> told = new HashSet<>();
     private static String last;
@@ -20,7 +19,6 @@ final class Optic {
         return weapon.getWeaponPart("Scope") != null;
     }
 
-    /** True without one: the gun's own sights are free then. */
     static boolean usable(HandWeapon weapon) {
         WeaponPart sight = weapon.getWeaponPart("Scope");
         if (sight == null) return true;

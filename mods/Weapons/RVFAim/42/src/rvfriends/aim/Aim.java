@@ -72,7 +72,7 @@ public final class Aim {
         return !stopped && (raised > 0 || Trigger.raise);
     }
 
-    // On the game's thread.
+    // Forced by the game: input and shots come on its update thread, down to fieldOfView.
 
     public static void input(CharacterInputComponent input) {
         if (stopped) {
@@ -86,8 +86,7 @@ public final class Aim {
         }
     }
 
-    /** @return true when this shot's kick is ours to give */
-    public static boolean shot(IsoGameCharacter shooter) {
+    public static boolean kickedByUs(IsoGameCharacter shooter) {
         if (!busy() || shooter == null || shooter != IsoPlayer.players[0]) return false;
         try {
             HandWeapon weapon = shooter.getUseHandWeapon();
@@ -109,12 +108,11 @@ public final class Aim {
         }
     }
 
-    /** The game's own shares for skill and strength in a gun's recoil delay, with 5 of each as 1. */
+    // Forced by the game: these are the shares of skill and strength in HandWeapon.getRecoilDelay, made 1 at level 5.
     static double steadied(int aiming, int strength) {
         return (1 - aiming / 40.0) / (1 - 5 / 40.0) * (1 - (2 * strength - 10) / 40.0);
     }
 
-    /** The end of the line that Viewpoint sends the player's shot along. */
     public static void shotWentTo(double east, double south, double up) {
         DrawnLine drawn = drawnLine;
         if (stopped || drawn == null || raised <= 0) return;
@@ -146,14 +144,13 @@ public final class Aim {
         return viewpoints || busy();
     }
 
-    /** Viewpoint asks once an update, in radians from the bottom of the view to its top, and blends the answers for each drawn frame. */
-    public static float fieldOfView(float viewpoints) {
+    public static float fieldOfView(float viewpointsRadiansBottomToTop) {
         double up = raised;
-        if (stopped || up <= 0 || View.thirdPerson || !Settings.ON.get()) return viewpoints;
-        return Zoom.narrowed(viewpoints, 1 + (Settings.ZOOM.get() - 1) * Carry.eased(up));
+        if (stopped || up <= 0 || View.thirdPerson || !Settings.ON.get()) return viewpointsRadiansBottomToTop;
+        return Zoom.narrowed(viewpointsRadiansBottomToTop, 1 + (Settings.ZOOM.get() - 1) * Carry.eased(up));
     }
 
-    // On the thread that draws.
+    // Forced by Viewpoint: everything from here on runs on its drawing thread.
 
     private static final Recoil recoil = new Recoil();
     private static final Carry carry = new Carry();

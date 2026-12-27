@@ -1,6 +1,5 @@
 package rvfriends.aim;
 
-/** A critically damped spring at rest on zero, moved by its exact solution, so its path doesn't depend on the step. */
 final class Spring {
     private static final double LN2 = Math.log(2);
 
@@ -19,7 +18,6 @@ final class Spring {
         if (!Double.isFinite(x) || !Double.isFinite(v) || Math.abs(x) + Math.abs(v) < 1e-9) rest();
     }
 
-    /** A blow that alone would carry the spring out to this peak before it returns. */
     void strike(double peak) {
         v += peak * Math.E * rate;
     }

@@ -9,7 +9,6 @@ import viewpoint.render.HeldArms;
 import viewpoint.render.ModelDraws;
 import viewpoint.render.WorldRenderer;
 
-/** Brings the drawn gun, and the arms that hold it, from where Viewpoint holds it to where its sights are at the eye. */
 final class HeldGun {
     static final float RIFLE_FROM_EYE = 0.09f, PISTOL_FROM_EYE = 0.27f, NEAREST_TO_EYE = 0.065f;
     private static final double FRONT_SEEN_FROM = 0.8, BARREL_LEADS_ASTRAY = Math.toRadians(3);
@@ -30,8 +29,6 @@ final class HeldGun {
     private static final int[] moved = new int[64];
     private static int movedCount;
 
-    /** Where a shot goes, as tangents right and up of the look: over the drawn front sight, or through the red dot, once the gun is up. Before, it goes
-     *  where a shot from the hip would and leans a little toward the barrel, which points at the ground when the raise begins. */
     static double pointsRight, pointsUp;
     static final Vector3f overFront = new Vector3f();
 
@@ -39,7 +36,6 @@ final class HeldGun {
         return way;
     }
 
-    /** @return false, with nothing changed, when the gun can't be placed */
     static boolean draw(ModelDraws source, ModelDraws drawn, GunModel.Line line, Carry carry, Recoil recoil, boolean rifle) {
         float[] values = (float[]) GunModel.VALUES.get(drawn);
         Matrix4f view = WorldRenderer.handView;
@@ -104,7 +100,6 @@ final class HeldGun {
         return true;
     }
 
-    /** A red dot sits farther ahead than the gun's rear sight, but the head stays where it is behind the gun. */
     static float fromEye(GunModel.Line line, boolean rifle, float scale) {
         float iron = rifle ? RIFLE_FROM_EYE : Settings.PISTOL_FROM_EYE.get();
         if (!line.redDot()) return iron;
@@ -117,7 +112,6 @@ final class HeldGun {
         return depth > 0.2f ? direction.dot(along) / depth : 0;
     }
 
-    /** What turns how far the barrel points past the hip's line into a tangent of at most a few degrees. */
     private static double lean(Vector3f barrel) {
         double across = Math.hypot(barrel.dot(right), barrel.dot(up));
         return across < 1e-6 ? 1 : Math.tan(Math.min(BARREL_LEADS_ASTRAY, Math.atan2(across, barrel.dot(ahead)))) / across;

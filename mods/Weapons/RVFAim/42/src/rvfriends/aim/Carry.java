@@ -1,6 +1,5 @@
 package rvfriends.aim;
 
-/** How the drawn gun is carried: how far it is raised, how it trails a turn, and how steps shake it. */
 final class Carry {
     static final double MOST_ACROSS = Math.toRadians(6), MOST_UP = Math.toRadians(4);
     static final double STEPS_SETTLE_IN = 0.17, STEPS_PER_SECOND = 1.8;

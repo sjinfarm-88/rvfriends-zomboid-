@@ -1,6 +1,6 @@
 package rvfriends.aim;
 
-/** What a cartridge pushes back with. Loads are those listed under "Free recoil" on Wikipedia. */
+// Loads: https://en.wikipedia.org/wiki/Free_recoil
 enum Cartridge {
     NINE_MM(8.0, 374, 0.39, "9mm", "9x19"),
     FORTY(12.96, 259, 0.31, "40sw", "40s&w"),
@@ -55,7 +55,6 @@ enum Cartridge {
         return damage > 2 ? FORTY_FOUR : NINE_MM;
     }
 
-    /** How far one shot lifts the view, in degrees, for a shooter of middling skill and strength. */
     double climb(double gunKilograms, boolean stock) {
         double joules = joules(impulse(), gunKilograms);
         return stock ? RIFLE_CLIMB * Math.pow(joules / RIFLE_JOULES, GROWTH)

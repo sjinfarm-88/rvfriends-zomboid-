@@ -37,7 +37,6 @@ final class Trace {
         return Math.toDegrees(one.angle(other));
     }
 
-    /** After each drawn frame: when the sights came up or went down, and how a string of shots came to rest. */
     static void frame(double seconds, double raised, Recoil recoil) {
         if (!Settings.LOG.get()) return;
         boolean up = raised >= 1;

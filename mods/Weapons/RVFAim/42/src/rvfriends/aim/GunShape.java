@@ -1,8 +1,6 @@
 package rvfriends.aim;
 
-/** Finds the iron sights of a gun from its triangles alone. Lengths are the model's own, the barrel runs along y. */
 final class GunShape {
-    /** The points a sight line runs through, and which way is up. Says why instead when there is no sure answer. */
     static final class Sights {
         final double[] rear, front;
         final double up;
@@ -43,11 +41,9 @@ final class GunShape {
     private double up;
     private double lowY = Double.POSITIVE_INFINITY, highY = Double.NEGATIVE_INFINITY;
 
-    /** @param corners nine numbers a triangle
-     *  @param opticHeight z of the point an optic hangs from, or NaN */
-    static Sights measure(float[] corners, double muzzleX, double muzzleY, double muzzleZ, double opticHeight) {
+    static Sights measure(float[] corners, double muzzleX, double muzzleY, double muzzleZ, double opticHeightOrNaN) {
         if (corners.length < 90) return Sights.none("its model is empty");
-        return new GunShape(corners, muzzleX, muzzleY, muzzleZ).find(opticHeight);
+        return new GunShape(corners, muzzleX, muzzleY, muzzleZ).find(opticHeightOrNaN);
     }
 
     private GunShape(float[] corners, double muzzleX, double muzzleY, double muzzleZ) {
@@ -69,7 +65,7 @@ final class GunShape {
         }
     }
 
-    private Sights find(double opticHeight) {
+    private Sights find(double opticHeightOrNaN) {
         double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;
         for (int i = 2; i < at.length; i += 3) {
             low = Math.min(low, at[i]);
@@ -79,7 +75,7 @@ final class GunShape {
         if (below > 1.4 * above) up = 1;
         else if (above > 1.4 * below) up = -1;
         else return Sights.none("neither side of the barrel is clearly the grip's");
-        double optic = opticHeight - muzzleZ;
+        double optic = opticHeightOrNaN - muzzleZ;
         if (Math.abs(optic) > 0.003 && optic * up < 0) return Sights.none("its grip and its optic mount are on the same side");
         if (muzzleY < lowY + 0.75 * (highY - lowY)) return Sights.none("its muzzle isn't at one end");
         if (up < 0) for (int i = 2; i < at.length; i += 3) at[i] = -at[i];
@@ -162,7 +158,6 @@ final class GunShape {
         return Double.isNaN(best) ? null : new double[] {x, best, bestZ};
     }
 
-    /** Looks back from the front sight's tip: what the rear sight leaves open there is where the eye can be. */
     private Sights rear(double[] tip) {
         boolean[] shut = new boolean[VIEW_ACROSS * VIEW_UP];
         float[] nearestEye = new float[VIEW_ACROSS * VIEW_UP];
@@ -281,7 +276,6 @@ final class GunShape {
         return Sights.found(rear, new double[] {tip[0], tip[1] * forward, tip[2] * up}, up, kind);
     }
 
-    /** Where triangle t crosses the plane x: two points as y, z, y, z. */
     private boolean cutAcross(int t, double x, double[] out) {
         int found = 0;
         for (int e = 0; e < 3 && found < 2; e++) {
@@ -296,7 +290,6 @@ final class GunShape {
         return found == 2;
     }
 
-    /** The part of triangle t with y between two planes, as a convex polygon. */
     private int between(int t, double from, double to, double[] out) {
         double[] other = new double[27];
         int count = 3;

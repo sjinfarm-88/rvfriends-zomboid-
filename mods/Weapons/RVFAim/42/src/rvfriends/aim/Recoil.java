@@ -2,8 +2,6 @@ package rvfriends.aim;
 
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
-/** Turns kicks into motion of the view and of the drawn gun. Kicks come from the game's thread; the rest belongs to the
- *  thread that draws. */
 final class Recoil {
     static final double VIEW_HALF_LIFE = 0.16, FLIP_HALF_LIFE = 0.11, PUSH_HALF_LIFE = 0.10;
     static final double BURST_ENDS_AFTER = 0.45, KEPT_RISES_IN = 0.035;
@@ -28,7 +26,6 @@ final class Recoil {
         written++;
     }
 
-    /** Moves everything on to this moment. After it, {@link #turnUp} and {@link #turnAcross} say how far to turn the view. */
     void advance(long nanos, boolean stopped, Feel feel) {
         turnedUp = turnedAcross = 0;
         double gap = timed ? (nanos - at) * 1e-9 : 0;
@@ -76,7 +73,6 @@ final class Recoil {
         sinceShot += seconds;
     }
 
-    /** What the player turns against the kick is taken off the return, so the return never pulls past their aim. */
     void playerTurned(double turnedUpByHand, double turnedAcrossByHand) {
         if (turnedUpByHand * up.x < 0) up.takeFromReturn(Math.abs(turnedUpByHand));
         if (turnedAcrossByHand * across.x < 0) across.takeFromReturn(Math.abs(turnedAcrossByHand));

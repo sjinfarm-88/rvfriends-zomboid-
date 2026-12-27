@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-/** Checks of the kick and the carry on their own: no game, no Viewpoint. */
 public class ModelTest {
     static final long SECOND = 1_000_000_000L, START = 5 * SECOND;
     static final double LASTS = 14, CLOSE = 1e-5;
@@ -62,7 +61,6 @@ public class ModelTest {
         return times;
     }
 
-    /** Where the view, the muzzle and the push are at each of these times. */
     static List<double[]> path(List<Double> times, double[] shots, double climb, boolean stock, Feel feel) {
         Recoil recoil = new Recoil();
         recoil.advance(START, false, feel);
@@ -82,7 +80,6 @@ public class ModelTest {
         return path;
     }
 
-    /** The same in steps of a second, the longest that are safely no freeze. */
     static double[] at(double time, double[] shots, double climb, boolean stock, Feel feel) {
         List<Double> seconds = new ArrayList<>();
         for (double second = 1; second < time; second++) seconds.add(second);

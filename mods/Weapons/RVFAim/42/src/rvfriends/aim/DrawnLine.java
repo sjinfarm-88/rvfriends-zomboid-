@@ -3,7 +3,6 @@ package rvfriends.aim;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-/** Where the gun pointed in one drawn frame, east, south and up: from the eye over its front sight or through its red dot, and along its barrel. */
 final class DrawnLine {
     final Vector3d overFront, barrel;
     final double raised;
@@ -20,7 +19,6 @@ final class DrawnLine {
         return new Vector3d(-drawn.x, -drawn.z, drawn.y).normalize();
     }
 
-    /** @return degrees that this way lies right of and above the front sight as drawn */
     double[] offFront(Vector3d way) {
         double level = Math.hypot(overFront.x, overFront.y);
         double right = (way.y * overFront.x - way.x * overFront.y) / level;

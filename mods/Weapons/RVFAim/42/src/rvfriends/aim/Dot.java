@@ -14,8 +14,6 @@ import org.lwjgl.opengl.GL30;
 
 import viewpoint.render.FrameContext;
 
-/** The dot of a red dot sight. It is drawn over the finished frame, as far away as the target, and only where the tube lets the eye see it.
- *  Runs on the thread that draws. */
 final class Dot {
     static final double REAL_SIZE = Math.toRadians(4 / 60.0);
     static final float FEWEST_PIXELS = 6, OF_ROWS = 1440;
@@ -66,7 +64,6 @@ final class Dot {
     private static final Vector4f clip = new Vector4f();
     private static final float[] at = new float[2], dot = new float[3], first = new float[3], last = new float[3];
 
-    /** For the frame being drawn: where the dot lies, and the two ends of the tube as seen from the eye. */
     static void show(Vector3f direction, Vector3f toRear, Vector3f toFront, float openingRadius) {
         way.set(direction);
         rear.set(toRear);
@@ -137,7 +134,6 @@ final class Dot {
         return Math.max((float) Math.tan(REAL_SIZE / 2) * rowsPerTangent, FEWEST_PIXELS / 2 * high / OF_ROWS);
     }
 
-    /** Where a direction from the eye shows on the screen, in pixels. */
     private static boolean spot(FrameContext frame, Matrix4f world, Vector3f direction, int wide, int high, float[] out) {
         world.transform(clip.set(direction, 0));
         if (!(clip.w > 0)) return false;
