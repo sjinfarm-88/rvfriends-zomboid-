@@ -1,7 +1,4 @@
 #!/bin/sh
-# Loads RVFCompat with the real ZombieBuddy beside the real Viewpoint, and checks where its neon lamps go and how they light the air.
-#   sh tools/java/neon-check.sh [RVFCompat.jar]
-# Needs GAME, ZB, VIEWPOINT and a Java 25 kit, as tools/java/build-jars.sh does.
 set -eu
 cd "$(dirname "$0")/../.."
 BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"
