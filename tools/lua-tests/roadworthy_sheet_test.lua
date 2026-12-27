@@ -1,4 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
+local ourMods = dofile("tools/lua-tests/our_mods.lua")
 
 local MOD = "mods/Vehicles/RVFRoadworthy/42/media/"
 local texts, unknownTexts, unknownArt, said, drawnArt = {}, {}, {}, {}, {}
@@ -25,8 +26,7 @@ end
 function getTexture(name)
     if name:find("^media/ui/RVFRoadworthy/") then
         drawnArt[name:match("rvfr_([%w_]+)%.png$")] = true
-        local file = io.open((MOD:gsub("media/$", "")) .. name)
-        if file then file:close() else unknownArt[#unknownArt + 1] = name end
+        if not ourMods.has("RVFRoadworthy", "42/" .. name) then unknownArt[#unknownArt + 1] = name end
     end
     return name
 end

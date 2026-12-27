@@ -1,4 +1,5 @@
 local G = dofile("tools/lua-tests/game.lua")
+local ourMods = dofile("tools/lua-tests/our_mods.lua")
 
 local MOD = "mods/Vehicles/RVFRoadworthy/42/"
 local function read(path)
@@ -8,6 +9,7 @@ local function read(path)
     file:close()
     return all
 end
+local function has(path) return ourMods.has("RVFRoadworthy", "42/" .. path) end
 
 RVFRW = nil
 function require() end
@@ -21,13 +23,13 @@ local function need(there, what) if not there then wrong[#wrong + 1] = what end 
 for item, body in scripts:gmatch("item (%w+)%s*(%b{})") do
     items[item] = true
     need(item == "LooseEngine" or body:find("WorldStaticModel = RVFRoadworthy." .. item, 1, true), item .. " has no model")
-    need(read("media/textures/Item_" .. body:match("Icon = ([%w_]+)") .. ".png"), item .. " has no icon")
+    need(has("media/textures/Item_" .. body:match("Icon = ([%w_]+)") .. ".png"), item .. " has no icon")
     need(names:find('"RVFRoadworthy.' .. item .. '"', 1, true), item .. " has no name")
     need(tips:find('"' .. body:match("Tooltip = ([%w_]+)") .. '"', 1, true), item .. " has no tooltip")
 end
 for model, body in scripts:gmatch("model (%w+)%s*(%b{})") do
-    need(read("media/models_X/" .. body:match("mesh = ([%w_/]+)") .. ".x"), model .. " has no mesh")
-    need(read("media/textures/" .. body:match("texture = ([%w_/]+)") .. ".png"), model .. " has no texture")
+    need(has("media/models_X/" .. body:match("mesh = ([%w_/]+)") .. ".x"), model .. " has no mesh")
+    need(has("media/textures/" .. body:match("texture = ([%w_/]+)") .. ".png"), model .. " has no texture")
 end
 G.same(table.concat(wrong, ", "), "", "every item has its name, tooltip, icon, model and texture")
 
@@ -64,7 +66,7 @@ local pack = read("media/rvf_roadworthy_3d/package.properties")
 for tile = 0, 3 do
     local model = pack:match("bind%.rvf_roadworthy_01_" .. tile .. "=([%w_]+),")
     local file = model and pack:match("model%." .. model .. "=([%w_.]+)")
-    need(file and read("media/rvf_roadworthy_3d/" .. file), "pump tile " .. tile .. " has no 3D model")
+    need(file and has("media/rvf_roadworthy_3d/" .. file), "pump tile " .. tile .. " has no 3D model")
 end
 local handed = read("media/lua/client/RVFRoadworthy_Pump3D.lua"):match('ModelPacks%.register%("RVFRoadworthy", "([^"]+)"%)')
 need(handed and read(handed), "Viewpoint is not handed the pumps")
