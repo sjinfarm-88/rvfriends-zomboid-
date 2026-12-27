@@ -18,9 +18,22 @@ New-Item -ItemType Directory -Path $base -Force | Out-Null
 Say ""
 Say "  Opening RV Friends..." 'Cyan'
 
+function Get-FromGitHub($path, $to) {
+    foreach ($try in 1..3) {
+        try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri ("$RAW/${path}?t=" + [DateTime]::UtcNow.Ticks) -OutFile $to; return }
+        catch {
+            $why = "$path, try ${try}: $($_.Exception.Message)"
+            Say "  $why" 'Yellow'
+            [IO.File]::AppendAllText((Join-Path $base 'download-problems.txt'), "$((Get-Date).ToString('s'))  $why`r`n")
+            if ($try -eq 3) { throw }
+            Start-Sleep -Seconds (10 * $try - 5)
+        }
+    }
+}
+
 $new = $appFile + '.download'
 try {
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri ("$RAW/gui/RVFriendsApp.ps1?t=" + [DateTime]::UtcNow.Ticks) -OutFile $new
+    Get-FromGitHub 'gui/RVFriendsApp.ps1' $new
     $errs = $null; $toks = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile($new, [ref]$toks, [ref]$errs)
     if ((Get-Content -LiteralPath $new -TotalCount 1) -like '# RV Friends app*' -and -not $errs) { Move-Item -LiteralPath $new -Destination $appFile -Force }
@@ -36,7 +49,7 @@ if (-not (Test-Path -LiteralPath $appFile)) {
 }
 try {
     $newIco = $icoFile + '.download'
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri "$RAW/gui/rvfriends.ico" -OutFile $newIco
+    Get-FromGitHub 'gui/rvfriends.ico' $newIco
     if ((Get-Item -LiteralPath $newIco).Length -gt 1000) { Move-Item -LiteralPath $newIco -Destination $icoFile -Force } else { Remove-Item -LiteralPath $newIco -Force }
 } catch { Remove-Item -LiteralPath ($icoFile + '.download') -Force -ErrorAction SilentlyContinue }
 

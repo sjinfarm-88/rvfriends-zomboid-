@@ -1,7 +1,5 @@
-"""A proxy with a bad connection to one host: python tools/bad_line.py PORT_FILE HOST FAILURES
-
-It refuses the first FAILURES connections to HOST, then passes everything on. The port it took goes into PORT_FILE.
-"""
+"""A proxy that refuses the first FAILURES connections to HOST and writes its port into PORT_FILE.
+python tools/bad_line.py PORT_FILE HOST FAILURES"""
 import socket
 import socketserver
 import sys
