@@ -1,3 +1,9 @@
+2026.12.27.6  Clothes, guns and items are drawn sharp, and a mod that left Steam is off the list
+  - You can still join without this update
+  - The app raises the game's texture size for clothes, bodies, guns and items from 256 to 2048 px (once). At 256 our own gear looked blurry
+  - This uses more of your graphics card's memory. If the game stutters, lower the texture size in its display options; the app leaves it as you set it
+  - Viewpoint - Interface: Plus is gone from Steam, so it is off the server's mod list. The setup no longer waits for it
+
 2026.12.27.3  A download that stops moving starts again sooner
   - You can still join without this update
   - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
