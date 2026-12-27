@@ -32,7 +32,12 @@ function Pane:fill()
     local rows = {}
     if self.build then
         local ok, made = pcall(self.build, self)
-        if ok then rows = made else C.log(self.id .. " list failed: " .. tostring(made)) end
+        if ok then
+            rows = made
+        else
+            C.log(self.id .. " list failed: " .. tostring(made))
+            rows = { C.Widgets.note(C.text("UI_RVFCreator_listFailed", "This list could not be shown. The reason is in the game's log."), col.bad) }
+        end
     end
     self.rows = rows
     self:measure()

@@ -42,7 +42,7 @@ Wear.OTHER = { id = "other", label = "Other", camera = "full", parts = {} }
 
 Wear.WORDS = {
     { "under", "underwear", "bra", "brief", "panties", "codpiece", "legs1", "stocking", "tights", "garter" },
-    { "face", "makeup", "make_up", "mask", "nose" },
+    { "face", "makeup", "make_up", "mask", "nose", "face" },
     { "eyes", "eyes", "glasses", "lefteye", "righteye", "left_eye", "right_eye" },
     { "body", "boilersuit", "coverall", "fullsuit", "full_suit", "bodycostume", "body_costume", "robe", "dress" },
     { "torso", "jacket", "coat", "cuirass", "poncho" },
@@ -93,7 +93,7 @@ local function isLayer(item)
 end
 
 function Wear.isFacePaint(loc, item)
-    return Wear.groupOf(loc).id == "face" and isLayer(item)
+    return C.Looks.isPaintSlot(loc) or Wear.groupOf(loc).id == "face" and isLayer(item)
 end
 
 local HEADWEAR = { "hat", "hood", "helm", "mask", "head" }
@@ -165,15 +165,11 @@ local function itemTile(pane, slot, c)
     c.stats = c.type and M.itemStats(c.type) or {}
     return { key = "item:" .. tostring(slot.loc) .. ":" .. c.index, tex = c.icon, texSize = 64, big = not c.icon and "-" or nil, picked = c.picked,
         item = c, slot = slot, card = { title = c.label, lines = lines(slot.label, c) }, fav = c.type and ("cloth:" .. c.type) or nil,
-        tryOn = function()
-            local before = M.clothingIndex(slot.loc)
-            M.setClothing(slot.loc, c.index)
-            return function() M.setClothing(slot.loc, before) end
-        end,
+        tryOn = function() return M.tryClothing(slot.loc, c.index) end,
         click = function()
             pane.screen.wearSlot = slot.loc
             pane.screen.wearGroup = Wear.groupOf(slot.loc).id
-            M.setClothing(slot.loc, c.index)
+            if M.clothingIndex(slot.loc) ~= c.index then M.setClothing(slot.loc, c.index) end
             pane:changed()
         end }
 end
@@ -207,6 +203,7 @@ function Wear.grid(pane)
     local rows = {}
     if pane.search ~= "" then
         local tiles = searchTiles(pane)
+        if #tiles == 0 then return { S.noMatch(pane.search) } end
         table.insert(rows, W.header(T("UI_RVFCreator_found", "Found"), tostring(#tiles)))
         table.insert(rows, W.grid(tiles, 70, 70))
         return rows

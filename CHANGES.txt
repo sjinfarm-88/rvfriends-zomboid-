@@ -14,6 +14,11 @@
   - Painted faces have the same skin colour as the neck and ears of our own bodies, and come in each of the eleven elven skin tones
   - Every small picture keeps the head and skin colour of its own people, and picking a sculpted head takes the painted face off
   - The extra face Character Customisation puts on everyone stays off our own bodies, so nothing covers the sculpted heads
+  - Pointing at clothes, markings or a skin colour and moving away puts back exactly what you had, with its colour
+  - Undo, Redo, Reset and loading keep your scars and markings, a typed name can be undone, and Reset is one step to undo
+  - Randomise keeps the sex when you keep the body, the face or the clothes, and otherwise also picks a skin colour
+  - A new job or trait offers its clothes at once, and too many implants stop Play with a message that says so
+  - The pose menu can be clicked, long texts stay inside their boxes, and the trait list keeps its room on small screens
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

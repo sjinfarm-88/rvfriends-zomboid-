@@ -107,7 +107,9 @@ function Job.traitCard(pane)
 end
 
 function Job.traits(pane)
-    return { W.strips({ { tiles = S.traitTiles(pane, true), colour = col.good }, { tiles = S.traitTiles(pane, false), colour = col.bad } }, 2) }
+    local good, bad = S.traitTiles(pane, true), S.traitTiles(pane, false)
+    if #good + #bad == 0 and pane.search ~= "" then return { S.noMatch(pane.search) } end
+    return { W.strips({ { tiles = good, colour = col.good }, { tiles = bad, colour = col.bad } }, 2) }
 end
 
 function Job.givenAcross(w)

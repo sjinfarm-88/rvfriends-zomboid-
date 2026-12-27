@@ -13,9 +13,16 @@ local PAD, GAP = 10, 6
 table.insert(D.measures, function() PAD, GAP = sz(10), sz(6) end)
 
 function W.header(title, right)
-    return { h = D.height(D.FONT_MEDIUM) + sz(16), draw = function(ui, x, y, w)
-        D.text(ui, title, x, y + sz(9), col.text, D.FONT_MEDIUM)
-        if right then D.textRight(ui, right, x + w, y + sz(12), col.dim) end
+    local medium, small = D.height(D.FONT_MEDIUM), D.height(D.FONT_SMALL)
+    local below
+    return { measure = function(w)
+        local beside = not right or D.width(D.FONT_MEDIUM, title) + sz(16) + D.width(D.FONT_SMALL, right) <= w
+        below = beside and {} or D.wrap(right, D.FONT_SMALL, w)
+        return medium + sz(16) + #below * small
+    end, draw = function(ui, x, y, w)
+        D.text(ui, D.fit(title, D.FONT_MEDIUM, w), x, y + sz(9), col.text, D.FONT_MEDIUM)
+        if right and #below == 0 then D.textRight(ui, right, x + w, y + sz(12), col.dim) end
+        for i, line in ipairs(below) do D.text(ui, line, x, y + sz(9) + medium + (i - 1) * small, col.dim) end
     end }
 end
 
@@ -78,7 +85,8 @@ function W.link(title, right, target)
     return { h = D.height(D.FONT_MEDIUM) + sz(16), draw = function(ui, x, y, w, _, hover)
         D.text(ui, title, x, y + sz(9), col.text, D.FONT_MEDIUM)
         local hot = hover == target
-        D.textRight(ui, right, x + w - sz(16), y + sz(13), hot and col.accent or col.dim)
+        local room = w - sz(32) - D.width(D.FONT_MEDIUM, title)
+        D.textRight(ui, D.fit(right, D.FONT_SMALL, room), x + w - sz(16), y + sz(13), hot and col.accent or col.dim)
         D.art(ui, "right", x + w - sz(16), y + sz(13), sz(16), sz(16), hot and col.accent or col.dim)
     end, hit = function() return target end }
 end

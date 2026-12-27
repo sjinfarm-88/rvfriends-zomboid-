@@ -71,6 +71,14 @@ function St.capacity()
     return 2 * (fitness + strength)
 end
 
+local function putIn(fullType)
+    local picked, implants = St.choice.implants, body().implants
+    for other in pairs(picked) do
+        if implants[other] and implants[other].slot == implants[fullType].slot then picked[other] = nil end
+    end
+    picked[fullType] = true
+end
+
 function St.toggleImplant(fullType)
     local picked = St.choice.implants
     if picked[fullType] then
@@ -81,10 +89,7 @@ function St.toggleImplant(fullType)
     local def = B and B.implants[fullType]
     if not def then return false end
     if St.implantCost() + (def.load or 0) > St.capacity() then return false, "capacity" end
-    for other in pairs(picked) do
-        if B.implants[other] and B.implants[other].slot == def.slot then picked[other] = nil end
-    end
-    picked[fullType] = true
+    putIn(fullType)
     return true
 end
 
@@ -217,7 +222,10 @@ function St.restore(fields)
         local fullType, n = entry:match("^(.+)%*(%d+)$")
         if fullType then St.addPocket(fullType, tonumber(n)) end
     end
-    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do St.toggleImplant(fullType) end
+    local B = body()
+    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do
+        if B and B.implants[fullType] then putIn(fullType) end
+    end
     for _, m in ipairs(K.MOODS) do
         if m.id == fields.kitMood then St.choice.mood = m.id end
     end

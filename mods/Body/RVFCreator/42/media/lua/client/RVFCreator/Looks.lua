@@ -84,6 +84,15 @@ function L.details()
 end
 
 local DEFAULT_FACE, FACE_SLOT = "SPNCC.DefaultFace", "SPNCC:Face"
+local PAINT_SLOTS = { "^spncc:", "^rvfcreator:" }
+
+function L.isPaintSlot(loc)
+    local key = tostring(loc):lower()
+    for _, pattern in ipairs(PAINT_SLOTS) do
+        if key:find(pattern) then return true end
+    end
+    return false
+end
 
 local function defaultFaceWorn()
     local desc = MainScreen.instance.desc
@@ -115,12 +124,10 @@ function L.setFace(name)
     apply()
 end
 
-function L.toggleDetail(name)
+function L.setDetail(name, on)
     local menu = panel().bodyDetailMenu
-    if menu.selectedOptions and menu.selectedOptions[name] then
-        menu:removeSelectedOption(name)
-    else
-        menu:setSelectedOption(name)
+    if (menu.selectedOptions and menu.selectedOptions[name] == true) ~= on then
+        if on then menu:setSelectedOption(name) else menu:removeSelectedOption(name) end
     end
     apply()
 end

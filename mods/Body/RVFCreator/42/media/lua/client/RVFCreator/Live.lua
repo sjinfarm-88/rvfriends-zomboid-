@@ -5,7 +5,7 @@ local C = RVFCreator
 local Live = {}
 C.Live = Live
 
-local LIVE_MAX = 40
+local LIVE_MAX = 64
 local LIVE_MIN_HEIGHT = 8
 local LIVE_PER_FRAME = 3
 local LOADING_MS, LOADED_MS, LOADING_TRIES = 400, 600, 25

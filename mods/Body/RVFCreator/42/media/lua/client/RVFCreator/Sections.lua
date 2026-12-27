@@ -210,6 +210,11 @@ function S.sectorOf(def)
     return T("UI_RVFCreator_gameJobs", "Game jobs")
 end
 
+function S.noMatch(search)
+    if search == "" then return W.note(T("UI_RVFCreator_nothingListed", "Nothing on this mod list belongs here.")) end
+    return W.note(T("UI_RVFCreator_noMatch", "Nothing matches %1. Clear the search to see everything.", search))
+end
+
 function S.job(screen)
     local rows = {}
     local current = M.profession()
@@ -222,13 +227,15 @@ function S.job(screen)
         if not counts[sec] then table.insert(sectors, sec); counts[sec] = 0 end
         counts[sec] = counts[sec] + 1
     end
+    if #defs == 0 then return { S.noMatch(screen.search) } end
+    local sector = counts[screen.jobSector] and screen.jobSector or nil
     if #sectors > 1 then
         table.sort(sectors)
         local all = T("UI_RVFCreator_allJobs", "All jobs")
-        local chips = { { key = "sector:all", label = all .. " (" .. #defs .. ")", on = screen.jobSector == nil,
+        local chips = { { key = "sector:all", label = all .. " (" .. #defs .. ")", on = sector == nil,
             click = function() screen.jobSector = nil; screen.scroll = 0; screen:rebuild() end } }
         for _, sec in ipairs(sectors) do
-            table.insert(chips, { key = "sector:" .. sec, label = sec .. " (" .. counts[sec] .. ")", on = screen.jobSector == sec,
+            table.insert(chips, { key = "sector:" .. sec, label = sec .. " (" .. counts[sec] .. ")", on = sector == sec,
                 click = function() screen.jobSector = sec; screen.scroll = 0; screen:rebuild() end })
         end
         table.insert(rows, W.chips(chips))
@@ -240,7 +247,7 @@ function S.job(screen)
     }))
     local shown = {}
     for _, def in ipairs(defs) do
-        if not screen.jobSector or S.sectorOf(def) == screen.jobSector then table.insert(shown, def) end
+        if not sector or S.sectorOf(def) == sector then table.insert(shown, def) end
     end
     if sortBy == "points" then
         table.sort(shown, function(a, b)
@@ -358,7 +365,7 @@ function S.skinTiles(screen)
     local tones = C.Tones.list()
     if tones then
         local current = C.Tones.current()
-        local tryTone = tryVia(C.Tones.current, C.Tones.set)
+        local tryTone = tryVia(C.Tones.current, function(tone) C.Tones.set(tone); C.Face.apply() end)
         for _, tone in ipairs(tones) do
             table.insert(tiles, { key = "tone:" .. tone.id, colour = C.Tones.colour(tone), picked = current and current.id == tone.id,
                 tryOn = tryTone(tone), card = { title = C.Tones.label(tone) }, click = function() C.Tones.set(tone); screen:changed() end })
@@ -366,7 +373,7 @@ function S.skinTiles(screen)
         return tiles
     end
     local skin = M.skinIndex()
-    local trySkin = tryVia(M.skinIndex, M.setSkin)
+    local trySkin = tryVia(M.skinIndex, function(index) M.setSkin(index); C.Face.apply() end)
     for i, c in ipairs(M.skinColors()) do
         table.insert(tiles, { key = "skin:" .. i, colour = c, picked = i == skin, tryOn = trySkin(i), click = function() M.setSkin(i); screen:changed() end })
     end
@@ -736,6 +743,10 @@ function S.starRows(screen, tiles, prefix, size, height, title)
         table.insert(rows, W.header(T("UI_RVFCreator_recent", "Recently picked")))
         table.insert(rows, W.grid(recent, size, height))
     end
+    if #tiles == 0 then
+        table.insert(rows, S.noMatch(screen.search))
+        return rows
+    end
     table.insert(rows, W.header(title or T("UI_RVFCreator_everything", "Everything"), tostring(#tiles)))
     table.insert(rows, W.grid(tiles, size, height))
     return rows
@@ -844,8 +855,8 @@ function S.details(screen)
             if o.vision then addFact(lines, T("UI_RVFCreator_note", "Note"), T("UI_RVFCreator_vision", "Changes how well you see."), col.bad) end
             table.insert(tiles, { key = "detail:" .. o.name, label = o.label, tex = o.icon, texSize = 32, picked = o.picked,
                 card = { title = o.label, lines = lines },
-                tryOn = not o.picked and function() L.toggleDetail(o.name); return function() L.toggleDetail(o.name) end end or nil,
-                click = function() L.toggleDetail(o.name); screen:changed() end })
+                tryOn = not o.picked and function() L.setDetail(o.name, true); return function() L.setDetail(o.name, false) end end or nil,
+                click = function() L.setDetail(o.name, not o.picked); screen:changed() end })
         end
         if #tiles > 0 then
             table.insert(rows, W.header(T("UI_RVFCreator_markings", "Markings and details")))
@@ -914,7 +925,8 @@ function S.infoRow(target, title, text, right, rightColour, icon)
     end, function(ui, x, y, w)
         if icon then D.texture(ui, icon, x + sz(8), y + sz(8), sz(36), sz(36)) end
         local tx = x + sz(10) + iconW
-        D.text(ui, title, tx, y + sz(8), target.picked and col.accent or col.text, D.FONT_MEDIUM)
+        local room = w - sz(24) - iconW - (right and D.width(D.FONT_SMALL, right) + sz(8) or 0)
+        D.text(ui, D.fit(title, D.FONT_MEDIUM, room), tx, y + sz(8), target.picked and col.accent or col.text, D.FONT_MEDIUM)
         if right then D.textRight(ui, right, x + w - sz(10), y + sz(10), rightColour or col.dim) end
         for i, l in ipairs(lines) do D.text(ui, l, tx, y + sz(12) + D.height(D.FONT_MEDIUM) + (i - 1) * lh, col.dim) end
     end)
@@ -1026,6 +1038,8 @@ function S.pockets(screen)
         for _, e in ipairs(found) do table.insert(tiles, pocketTile(screen, e, St.choice.pockets[e.type] or 0)) end
         table.insert(rows, W.header(#screen.search < 2 and T("UI_RVFCreator_handy", "Handy things") or T("UI_RVFCreator_found", "Found")))
         table.insert(rows, W.grid(tiles, 92, 88))
+    else
+        table.insert(rows, S.noMatch(screen.search))
     end
     return rows
 end
@@ -1103,7 +1117,7 @@ local function presetRow(screen, preset)
     local bw = sz(66)
     local sub = S.presetSummary(preset)
     return {
-        h = sz(58),
+        h = sz(62),
         draw = function(ui, x, y, w, hh, hover)
             D.rect(ui, x, y, w, hh - sz(6), col.row)
             D.border(ui, x, y, w, hh - sz(6), col.line)

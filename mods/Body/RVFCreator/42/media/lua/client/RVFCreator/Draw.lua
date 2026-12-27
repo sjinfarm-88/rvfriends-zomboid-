@@ -98,17 +98,31 @@ function D.textCentre(ui, text, x, y, c, font)
     ui:drawTextCentre(text, x, y, c.r, c.g, c.b, 1, font or D.FONT_SMALL)
 end
 
+local function breakWord(word, font, width)
+    local parts = {}
+    while #word > 1 and D.width(font, word) > width do
+        local n = #word - 1
+        while n > 1 and D.width(font, word:sub(1, n)) > width do n = n - 1 end
+        table.insert(parts, word:sub(1, n))
+        word = word:sub(n + 1)
+    end
+    table.insert(parts, word)
+    return parts
+end
+
 function D.wrap(text, font, width)
     local lines = {}
     for para in string.gmatch((text or "") .. "\n", "(.-)\n") do
         local line = ""
         for word in string.gmatch(para, "%S+") do
             local test = line == "" and word or (line .. " " .. word)
-            if line ~= "" and D.width(font, test) > width then
-                table.insert(lines, line)
-                line = word
-            else
+            if D.width(font, test) <= width then
                 line = test
+            else
+                if line ~= "" then table.insert(lines, line) end
+                local parts = breakWord(word, font, width)
+                for i = 1, #parts - 1 do table.insert(lines, parts[i]) end
+                line = parts[#parts]
             end
         end
         table.insert(lines, line)
@@ -124,6 +138,7 @@ end
 
 function D.button(ui, x, y, w, h, label, hot, filled, font)
     local c = C.color
+    label = D.fit(label, font or (filled and D.FONT_MEDIUM or D.FONT_SMALL), w - D.px(8))
     if filled then
         D.rect(ui, x, y, w, h, hot and { r = 1, g = 0.78, b = 0.42 } or c.accent)
         D.textCentre(ui, label, x + w / 2, y + (h - D.height(font or D.FONT_MEDIUM)) / 2, c.ink, font or D.FONT_MEDIUM)
@@ -140,12 +155,12 @@ end
 
 function D.chip(ui, x, y, label, on, hot, font)
     font = font or D.FONT_SMALL
-    local w = D.width(font, label) + 20
-    local h = D.height(font) + 10
+    local w = D.width(font, label) + D.px(20)
+    local h = D.height(font) + D.px(10)
     local c = C.color
     D.rect(ui, x, y, w, h, on and c.select or (hot and c.rowHover or c.row))
     D.border(ui, x, y, w, h, on and c.accent or c.line)
-    D.text(ui, label, x + 10, y + 5, on and c.text or c.dim, font)
+    D.text(ui, label, x + D.px(10), y + D.px(5), on and c.text or c.dim, font)
     return w, h
 end
 

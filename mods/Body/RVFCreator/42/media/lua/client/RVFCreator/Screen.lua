@@ -31,6 +31,7 @@ C.Live.addTo(Screen)
 local sz = D.px
 local TRY_DELAY = 120
 local MESSAGE_MS, SETTLE_MS = 5000, 600
+local LEAST_TRAIT_ROWS = 3
 
 Screen.CAMERA = {
     full = { zoom = 0, y = 0 },
@@ -53,7 +54,7 @@ Screen.POSES = {
 Screen.FIDGETS = { 42221, 42222, 42223 }
 
 Screen.VIEWS = { { "job", "UI_RVFCreator_viewJob", "Job and traits" }, { "look", "UI_RVFCreator_viewLook", "Look and clothes" } }
-Screen.GROUPS = { job = { "origin", "traits" }, look = { "body", "face", "clothes", "kit" } }
+Screen.PARTS = { job = { "job", "traits" }, look = { "people", "body", "face", "clothes", "kit" } }
 Screen.LOCKS = { { "body", "UI_RVFCreator_keepBody", "Keep body and name" }, { "face", "UI_RVFCreator_keepFace", "Keep face and hair" },
     { "clothes", "UI_RVFCreator_keepClothes", "Keep clothes" } }
 
@@ -71,11 +72,12 @@ function Screen.open()
     M.prepare()
     C.Start.reset()
     C.Body.reset()
-    C.Body.apply()
     C.Face.reset()
-    C.Face.clearSpongieFace()
     C.Tones.reset()
     C.Height.reset()
+    C.Tones.fit()
+    C.Face.clearSpongieFace()
+    C.Body.apply()
     C.History.reset()
     if Screen.instance then Screen.instance:close() end
     local host = M.inGame() and CoopCharacterCreation.instance or ms
@@ -130,7 +132,9 @@ function Screen:createChildren()
     avatar:setDoRandomExtAnimations(false)
     avatar:setSurvivorDesc(MainScreen.instance.desc)
     avatar.onMouseDown = function(_, x)
-        screen.lockMenu = nil
+        local mx, my = screen:getMouseX(), screen:getMouseY()
+        if screen:zoneAt(mx, my) then return screen:onMouseDown(mx, my) end
+        screen.lockMenu, screen.poseMenu = nil, nil
         screen.turning = x
         return true
     end
@@ -167,8 +171,10 @@ end
 function Screen:syncNames()
     if not self.firstBox then return end
     local first, last = M.name()
+    self.syncing = true
     self.firstBox:setText(first or "")
     self.lastBox:setText(last or "")
+    self.syncing = nil
 end
 
 function Screen:liveSurvivor()
@@ -195,7 +201,9 @@ function Screen:fullName()
 end
 
 function Screen:readNames()
+    if self.syncing then return end
     M.setName(self.firstBox:getInternalText(), self.lastBox:getInternalText())
+    C.History.recordName()
 end
 
 function Screen:frame()
@@ -309,10 +317,16 @@ function Screen:layout()
     local traitBox = math.min(X(330), rw * 0.4)
     placeBox(self.boxes.traits, rx + math.floor(rw * 0.16), rows.head - sz(4), traitBox, searchH, not look)
     rows.kinds = rows.body
-    rows.traitCard = r.y + r.h - Y(16) - math.max(Y(150), sz(132))
-    rows.skills = rows.traitCard - Y(18) - math.max(Y(215), sz(170))
-    rows.skillHead = rows.skills - medium - sz(8)
     f.givenH = sz(49) * (look and 1 or Job.givenRows(p.given, rw + sz(14)))
+    local cardH, skillsH = math.max(Y(150), sz(132)), math.max(Y(215), sz(170))
+    local listH = r.y + r.h - Y(16) - cardH - skillsH - medium - f.givenH - 2 * small - 3 * Y(18) - sz(24) - rows.kinds
+    local short = math.max(0, LEAST_TRAIT_ROWS * sz(49) - listH)
+    local offSkills = math.min(short, skillsH - sz(54))
+    skillsH = skillsH - offSkills
+    cardH = cardH - math.min(short - offSkills, cardH - sz(84))
+    rows.traitCard = r.y + r.h - Y(16) - cardH
+    rows.skills = rows.traitCard - Y(18) - skillsH
+    rows.skillHead = rows.skills - medium - sz(8)
     rows.given = rows.skillHead - Y(18) - f.givenH
     rows.givenHead = rows.given - small - sz(8)
     if not look then
@@ -613,7 +627,7 @@ end
 
 function Screen:resetView()
     self:endTry()
-    for _, group in ipairs(Screen.GROUPS[self.view]) do C.History.resetGroup(group) end
+    C.History.resetTo(Screen.PARTS[self.view])
     self:syncNames()
     self:changed()
     self:flash(T("UI_RVFCreator_resetDone2", "This page is back to how it was when you opened the creator. Undo brings your changes back."), true)
@@ -1004,12 +1018,16 @@ function Screen:randomise()
     C.History.busy = true
     local ok, err = pcall(function()
         M.randomLook()
+        if before then M.setFemale(before.female == "1") end
         if not keep.body then
+            local tones = C.Tones.list()
+            if tones then C.Tones.set(tones[ZombRand(#tones) + 1]) end
             local ready = {}
             for _, b in ipairs(C.Body.builds()) do
                 if b.ready and b.build ~= C.Body.GAME then table.insert(ready, b.build) end
             end
-            if #ready > 0 then C.Body.set(ready[ZombRand(#ready) + 1]) end
+            local facesDiffer = keep.face and not C.Body.showsOurBody()
+            if #ready > 0 and not facesDiffer then C.Body.set(ready[ZombRand(#ready) + 1]) end
         end
         local heads = C.Body.heads()
         if not keep.face and #heads > 0 then
@@ -1143,8 +1161,10 @@ end
 
 function Screen:play()
     self:endTry()
-    if not M.canPlay() then
-        self:flash(T("UI_RVFCreator_overBudgetTip", "You've spent more points than you have. Drop a good trait or take a bad one."))
+    local ok, why = M.canPlay()
+    if not ok then
+        self:flash(why == "implants" and T("UI_RVFCreator_implantsOver", "These implants are more than this body can carry. Take one out, or raise Fitness or Strength.")
+            or T("UI_RVFCreator_overBudgetTip", "You've spent more points than you have. Drop a good trait or take a bad one."))
         return
     end
     self:readNames()

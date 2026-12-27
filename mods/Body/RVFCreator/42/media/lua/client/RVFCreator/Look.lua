@@ -106,8 +106,8 @@ Look.PAGES = {
         end },
     { id = "details", key = "UI_RVFCreator_details", label = "Stubble and marks", build = S.details, camera = "torso",
         value = function()
-            local l = M.looks()
-            return (l.hairStubble or l.beardStubble or l.chestHair) and T("UI_RVFCreator_on", "On") or T("UI_RVFCreator_none", "nothing")
+            local l, marks = M.looks(), C.Looks.state()
+            return (l.hairStubble or l.beardStubble or l.chestHair or marks and #marks.details > 0) and T("UI_RVFCreator_on", "On") or T("UI_RVFCreator_none", "nothing")
         end },
     { id = "hair", key = "UI_characreation_hair", label = "Hair", build = S.hair, hidden = true },
     { id = "kitface", key = "UI_characreation_face", label = "Face", hidden = true, when = painted,

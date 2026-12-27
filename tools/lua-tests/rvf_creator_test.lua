@@ -526,9 +526,9 @@ for _, f in ipairs(Lk.faces()) do faceNames[#faceNames + 1] = f.name end
 G.same(table.concat(faceNames, ","), "Default,Scar", "faces are sorted and locked ones stay hidden")
 Lk.setFace("Scar")
 G.same(Lk.state().face, "Scar", "picking a face goes through Spongie's panel")
-Lk.toggleDetail("ElfMark")
-Lk.toggleDetail("Freckles")
-Lk.toggleDetail("Freckles")
+Lk.setDetail("ElfMark", true)
+Lk.setDetail("Freckles", true)
+Lk.setDetail("Freckles", false)
 G.same(table.concat(Lk.state().details, ","), "ElfMark", "markings toggle on and off")
 
 local slots = M.clothingSlots()
@@ -1434,6 +1434,95 @@ RVFUI = nil
 G.screenH = 1080
 Dr.setSize()
 getTextManager = realText
+do
+    local function frame() G.drawn = ""; S:prerender(); S:render() end
+    S:setView("look")
+    S:openTab("look")
+    frame()
+    local function clickOnFigure(key)
+        for i = #S.zones, 1, -1 do
+            local z = S.zones[i]
+            if z.key == key then
+                G.mouseX, G.mouseY = z.x + z.w / 2, z.y + z.h / 2
+                S.avatar.onMouseDown(S.avatar, G.mouseX - S.avatar.x, G.mouseY - S.avatar.y)
+                return true
+            end
+        end
+    end
+    S:setPose("idle")
+    S.poseMenu = true
+    frame()
+    G.check(clickOnFigure("pose:walk"), "the pose menu opens over the figure")
+    G.same(S.pose, "walk", "and a click there picks the pose, though the figure gets the click first")
+    S.poseMenu, S.lockMenu = true, true
+    S.avatar.onMouseDown(S.avatar, 5, 5)
+    S.locks = nil
+    S.lockMenu = true
+    frame()
+    clickOnFigure("lock:body")
+    G.check(S.locks and S.locks.body, "the same for the menu of what Randomise keeps")
+    S.locks, S.lockMenu, S.poseMenu = nil, nil, nil
+    G.mouseX, G.mouseY = 1, 1
+    S:setPose("idle")
+
+    local listWorn = desc.getWornItems
+    desc.getWornItems = function() return wornView end
+    local shirt = M.wornAt("TShirt")
+    M.setClothing("TShirt", 2)
+    local worn = M.wornAt("TShirt")
+    local putBack = M.tryClothing("TShirt", 3)
+    G.check(M.wornAt("TShirt") ~= worn, "pointing at a piece tries it on")
+    putBack()
+    G.check(M.wornAt("TShirt") == worn, "and moving away gives back the very piece that was worn")
+    desc:setWornItem("TShirt", shirt)
+    G.check(Lk.isPaintSlot("SPNCC:Face") and Lk.isPaintSlot("rvfcreator:lips") and not Lk.isPaintSlot("TShirt"), "painted faces are not clothes")
+    desc.getWornItems = listWorn
+
+    S:changed()
+    local before = #C.History.stack
+    local first = M.name()
+    for _, typed in ipairs({ "Ro", "Rob", "Robin" }) do
+        S.firstBox:setText(typed)
+        S.firstBox.onTextChange(S.firstBox)
+    end
+    G.same(#C.History.stack, before + 1, "typing a name is one step to undo")
+    S:history(-1)
+    G.same((M.name()), first, "Undo takes the name back")
+    S:history(1)
+    G.same((M.name()), "Robin", "and Redo brings it again")
+    C.Start.choice.mood = "tired"
+    M.setHeritage(M.heritages()[2])
+    S:changed()
+    local steps, people = #C.History.stack, M.heritage().id
+    S:resetView()
+    G.same(#C.History.stack, steps + 1, "Reset is one step to undo")
+    S:history(-1)
+    G.check(C.Start.choice.mood == "tired" and M.heritage().id == people, "so one Undo brings everything back")
+    S:resetView()
+
+    for _, size in ipairs({ { 1280, 720 }, { 1366, 768 }, { 1920, 1080 }, { 2560, 1440 } }) do
+        S.width, S.height = size[1], size[2]
+        S:setView("job")
+        G.check(S.panes.traits.h >= 2 * Dr.px(49), "at least two rows of traits fit at " .. size[1] .. "x" .. size[2] .. ", " .. S.panes.traits.h .. " px")
+    end
+    for _, id in ipairs({ "traits", "jobs" }) do
+        S.panes[id].search, S.panes[id].ready = "zzzz", nil
+        S:rebuild()
+        frame()
+        G.check(G.drawn:find("Nothing matches zzzz", 1, true) ~= nil, "a search without a hit says so: " .. id)
+        S.panes[id].search = ""
+    end
+    S:setView("look")
+    local lines = Dr.wrap("Supercalifragilistic word", Dr.FONT_SMALL, 40)
+    for _, l in ipairs(lines) do G.check(Dr.width(Dr.FONT_SMALL, l) <= 40, "a word wider than its box is broken: " .. l) end
+    G.same(table.concat(lines), "Supercalifragilisticword", "without losing a letter")
+    local head = C.Widgets.header("A heading", "a note that is much too long to stand beside it in so narrow a list")
+    G.check(head.measure(120) > head.measure(4000), "a long note goes under its heading, not over it")
+    local implantsOn, cost = St.implantsOn, St.implantCost
+    St.implantsOn, St.implantCost = function() return true end, function() return St.capacity() + 1 end
+    G.same(select(2, M.canPlay()), "implants", "too many implants stop Play")
+    St.implantsOn, St.implantCost = implantsOn, cost
+end
 for _, l in ipairs(G.printed) do if l:find("failed", 1, true) then G.check(false, l) end end
 G.same(G.logged("failed"), 0, "nothing failed inside the screen")
 G.same(tabsOut, nil, "every page's tabs stay inside the panel")
