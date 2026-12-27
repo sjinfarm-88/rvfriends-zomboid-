@@ -355,7 +355,6 @@ function PartPage.register(page, order)
     })
 end
 
--- Keeps another mod's own panel as the plain layout and draws ours over it
 function PartPage.dress(page)
     UI.onTabRegistered(function(def)
         if def.id ~= page.id or def.dressed then return end

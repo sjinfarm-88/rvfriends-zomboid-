@@ -7,9 +7,9 @@ if UI.ImplantsPage then return end
 
 local Page = { id = "implants", title = "Implants and genetics" }
 UI.ImplantsPage = Page
--- What RVF Body's server gives for a full battery
+-- Forced by RVF Body: its server gives this much for a full battery
 Page.BATTERY_POWER = 60
--- From here on its repair clears a fault too
+-- Forced by RVF Body: from this level its repair clears a fault too
 Page.FAULT_SKILL = 4
 local SOUND, WHOLE = 30, 99.5
 local GRADES = { "crude", "medical", "military", "prototype" }
