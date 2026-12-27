@@ -44,9 +44,8 @@ if ($ExeParts) {
             Remove-Item -LiteralPath $portFile, $gotFile -Force -ErrorAction SilentlyContinue
             $server = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList "`"$(Join-Path $PSScriptRoot 'test_changed_files.py')`" --serve `"$served`" `"$portFile`" $cutAfter" -WindowStyle Hidden -PassThru
             try {
-                foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                $said = ''
-                try { (Invoke-Inner 'Web' 'Download' @("http://127.0.0.1:$(Read-All $portFile)/setup.zip", $gotFile, 20)).GetAwaiter().GetResult() } catch { $said = $_.Exception.GetBaseException().Message }
+                $said = ''; $address = "http://127.0.0.1:$(Read-Port $portFile)/setup.zip"
+                try { (Invoke-Inner 'Web' 'Download' @($address, $gotFile, 20)).GetAwaiter().GetResult() } catch { $said = $_.Exception.GetBaseException().Message }
             } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
             if ($cutAfter) { Check ($said -ne '') "a file of a known size that ends early is refused: $said" }
             else { Check ($said -eq '' -and (Get-Item -LiteralPath $gotFile).Length -eq 3000000) "a file of a known size arrives whole$(if ($said) { ': ' + $said })" }
@@ -133,7 +132,9 @@ if ($ExeStart) {
             $env:RVF_BASE = "$exBase bad line"
             $onBadLine = Use-BadLine $python.Source 'raw.githubusercontent.com 2' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
             Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
-            Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub: .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub \(try \d\): .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            Stop-MarkedApps $exMark
+            Test-StillDownload $python.Source $exMark (Join-Path $env:RVF_BASE 'app-log.txt') { Start-Marked $got }
             Stop-MarkedApps $exMark
             Remove-Item -LiteralPath $env:RVF_BASE -Recurse -Force -ErrorAction SilentlyContinue
             $env:RVF_BASE = $exBase
