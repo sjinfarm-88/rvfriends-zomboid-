@@ -113,18 +113,24 @@ local function drawStop(panel, stop, x, y, scale, options)
     local radius = RADIUS[perk.tier] * scale
     local reach = radius + 2
     local over = Glass.isOver(panel, x - reach, y - reach, reach * 2, reach * 2)
-    if over then View.hover, View.hoverX, View.hoverY = perk, x, y - radius end
+    if over then View.hover, View.hoverX, View.hoverY = perk, x, y end
     if over or options.selected == perk then Glass.icon(panel, perk.keystone and "diamond" or "disc", x, y, (radius + 3 * scale) * 2, C.bad) end
     local look = View.lookOf(perk)
     View.drawStop(panel, perk, x, y, radius, look)
     Glass.hit(panel, x - reach, y - reach, reach * 2, reach * 2, function() options.pick(perk) end)
 end
 
-local function drawName(panel, left, top, right)
-    if not View.hover then return end
-    local name = H.perkName(View.hover)
+local LOUPE = 25
+
+local function drawLoupe(panel, left, top, right)
+    local perk = View.hover
+    if not perk then return end
+    Glass.icon(panel, perk.keystone and "diamond" or "disc", View.hoverX, View.hoverY, (LOUPE + 4) * 2, C.high)
+    View.drawStop(panel, perk, View.hoverX, View.hoverY, LOUPE, View.lookOf(perk))
+    local name = H.perkName(perk)
     local w = Glass.width(panel, "body", 23, name) + 20
-    local x, y = H.clamp(View.hoverX - w / 2, left, right - w), math.max(top, View.hoverY - 42)
+    local x, y = H.clamp(View.hoverX - w / 2, left, right - w), View.hoverY - LOUPE - 48
+    if y < top then y = View.hoverY + LOUPE + 14 end
     Glass.rect(panel, x, y, w, 34, C.back)
     Glass.frame(panel, x, y, w, 34, 2, C.high)
     Glass.text(panel, "body", 23, name, x + 10, y + 3, C.ink)
@@ -178,5 +184,5 @@ function View.render(panel, x, y, w, h, options)
         drawSign(panel, shape, cx, cy, scale, options)
     end
     for _, stop in ipairs(junctions) do drawStop(panel, stop, cx + stop.x * scale, cy + stop.y * scale, scale, options) end
-    drawName(panel, x, y, x + w)
+    drawLoupe(panel, x, y, x + w)
 end
