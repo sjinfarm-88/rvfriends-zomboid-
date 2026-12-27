@@ -191,7 +191,7 @@ sealed partial class Screens
     {
         var first = Demo.On || Versions.SetUp == "";
         ShowWorking("working", () => null, first
-            ? "You can close this window or use your PC. Steam keeps downloading, and we'll tell you when it's done."
+            ? "You can close this window or use your PC. The download goes on, and we'll tell you when it's done."
             : "Making sure your mods and fixes are in place. This usually takes under a minute.", true);
     }
 
