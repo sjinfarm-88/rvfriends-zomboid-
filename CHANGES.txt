@@ -1,3 +1,9 @@
+2026.12.27.11  RVF UI 1.20.1: a lighter minimap
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The minimap looks the same, but finding the zombies near you and drawing their dots and the marks on the ring takes a small part of the time it did, most of all with many zombies around
+  - Worn pieces that a mod hides no longer show up as a mystery "?" slot in the inventory
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.27.10  Five mods the server already had are now on your list too
   - You need this update to join: these mods were on the server's list but not in the setup
   - Viewpoint 3D Basebuilding: 3D walls for what players build. Viewpoint leaves them off until you switch on both 3D Basebuilding parts in its add-on list. Joining works with them off too
