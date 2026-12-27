@@ -1,0 +1,13 @@
+RVF mods: what you may do
+
+You may play with these mods, alone or on a server, and put them on a server's mod list or in a Steam collection.
+You may read the code, learn from it and change your own copy for yourself.
+
+Please ask first, and wait for a yes, before you
+- upload any of it again, whole or in part, also in a modpack or a translation;
+- use its code, models, pictures, sounds or texts in something you share.
+
+Ask in the comments on the mod's Workshop page. No answer means no.
+
+Parts by other authors keep their own licenses. They are named under Credits on the Workshop page.
+There is no warranty: the mods come as they are.

@@ -5,13 +5,14 @@ using RVFriends.Work;
 namespace RVFriends;
 
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
-sealed class Flow
+sealed partial class Flow
 {
-    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180;
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, TriesBeforeSetUp = 3, SecondsBetweenTries = 4;
 
     readonly Shell shell;
     readonly Screens screens;
     NotifyIcon notice;
+    string wanted;
 
     public SetupRun Run { get; private set; } = new();
     public bool IsWorking { get; private set; }
@@ -59,8 +60,8 @@ sealed class Flow
         screens.Checking();
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
 
-        var newest = await NewestVersion(VersionSeconds);
         var (here, setUp) = (Versions.Local, Versions.SetUp);
+        var newest = await NewestVersion(VersionSeconds, setUp == "" ? TriesBeforeSetUp : 1);
         if (newest == null) { screens.Offline(setUp != ""); return; }
         CheckedAt = DateTime.Now;
         Files.Log($"check: GitHub has version {newest}; on this PC: downloaded {Or(here)}, set up {Or(setUp)}");
@@ -71,15 +72,19 @@ sealed class Flow
 
     static string Or(string version) => version == "" ? "none" : version;
 
-    static async Task<string> NewestVersion(int seconds)
+    static async Task<string> NewestVersion(int seconds, int tries = 1)
     {
-        try
+        for (var attempt = 1; attempt <= tries; attempt++)
         {
-            var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
-            if (Versions.IsValid(version)) return version;
-            Files.Log("check: GitHub gave something that is no version");
+            if (attempt > 1) await Task.Delay(TimeSpan.FromSeconds(SecondsBetweenTries));
+            try
+            {
+                var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
+                if (Versions.IsValid(version)) return version;
+                Files.Log("check: GitHub gave something that is no version");
+            }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no version came from GitHub: " + (e.InnerException ?? e).Message); }
         }
-        catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no version came from GitHub: " + (e.InnerException ?? e).Message); }
         return null;
     }
 
@@ -88,7 +93,7 @@ sealed class Flow
         var news = new List<Change>();
         try { news = Versions.ReadChanges(await Web.Text(Places.RawUrl + "/CHANGES.txt", VersionSeconds), Versions.Local); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no change notes came: " + e.Message); }
-        await FetchAndSetUp(false, () => screens.Updating(newest, news));
+        await FetchAndSetUp(false, () => screens.Updating(newest, news), newest);
     }
 
     async Task WaitForEarlierRun()
@@ -104,12 +109,12 @@ sealed class Flow
         Run.Changed += () => shell.Refresh(Run.Percent);
     }
 
-    async Task FetchAndSetUp(bool undo, Action show = null)
+    async Task FetchAndSetUp(bool undo, Action show = null, string newest = null)
     {
         NewRun();
         (show ?? screens.Working)();
         Run.Enter("get");
-        try { await SetupDownload.Fetch(); }
+        try { await SetupDownload.Fetch(wanted = newest ?? (File.Exists(Places.Installer) ? await NewestVersion(VersionSeconds) : null) ?? wanted, Run); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Run.Say("Download problem: " + e);
@@ -175,7 +180,13 @@ sealed class Flow
 
     async Task PlayNow(bool join)
     {
-        if (IsHost) { OldApp.Open(shell); return; }
+        if (IsHost)
+        {
+            OldApp.Refresh();
+            if (HostTask.IsThere) await HostNow(true);
+            else OldApp.Open(shell);
+            return;
+        }
         if (Steam.IsGameRunning) { screens.GameRunsAlready(); return; }
         screens.Starting(join, StartStage.Checking, 0);
         var newest = await NewestVersion(VersionSecondsBeforePlay);
@@ -198,10 +209,10 @@ sealed class Flow
         Follow(log, join);
     }
 
-    async void Follow(GameLog log, bool join)
+    async void Follow(GameLog log, bool join, HostStart host = null)
     {
         var began = Stopwatch.StartNew();
-        screens.Starting(join, StartStage.Opening, 0);
+        screens.Starting(join, StartStage.Opening, 0, host);
         while (!Steam.IsGameRunning)
         {
             if (began.Elapsed.TotalSeconds > GameOpensWithinSeconds) { screens.GameDidNotOpen(join); return; }
@@ -252,7 +263,7 @@ sealed class Flow
     {
         Settings.GameFolder = what == "bare" || what == "download" ? "" : AutoTest.GameFolder;
         IsWorking = true;
-        if (what == "download") await FetchAndSetUp(false);
+        if (what == "download") await FetchAndSetUp(false, newest: AutoTest.Version);
         else await SetUp(what == "undo");
         IsWorking = false;
     }
