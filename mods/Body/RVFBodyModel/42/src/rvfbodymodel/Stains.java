@@ -261,10 +261,7 @@ public final class Stains {
         }
         Texture clean = shared(picture);
         if (!drawable(clean)) return;
-        if (paints.isEmpty() && !any(blood) && !any(dirt) || !StainPainter.ready()) {
-            SmallerCopies.makeOnce(clean);
-            return;
-        }
+        if (paints.isEmpty() && !any(blood) && !any(dirt) || !StainPainter.ready()) return;
         if (!(instance.tex instanceof ItemSmartTexture stained && stained.result != null)) {
             ItemSmartTexture made = new ItemSmartTexture(null);
             made.add(clean);

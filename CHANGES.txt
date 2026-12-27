@@ -1,4 +1,4 @@
-2026.12.23.47  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+2026.12.27.1  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - All ten bodies, five women and five men, are sculpted in high detail: muscles, collarbones, tendons and nails, their own skin, and hands whose fingers close around a grip. The plain underwear painted on the skin lies inside every bra, dress and pair of briefs in the game, so none of it shows beside them
   - Ten new, finely modelled heads, two elven and three human for women and the same for men, fit every body of their sex. The neck joins without a visible seam, and the head stays away under closed helmets. Elven ears lie back under hats, hoods and balaclavas
@@ -8,7 +8,8 @@
   - Seven hairstyles of our own for women: loose, temple braids, archer's braid, high tail, long plait, crown braid and a short cut. Hair hangs from the head, moves, and lies on clothes and cloaks. It can be tied, untied and cut in the game's hair menu, and has its own shape under hats
   - A drawn or photo face you picked in the creator stays: you then keep the body's own head, unless you pick one of the new heads yourself
   - Blood, dirt, stubble and make-up on these bodies and heads have sharp edges instead of the game's coarse ones. Vests, dresses, trousers and stockings that are painted on the skin have smooth edges too, not saw-toothed ones. A painted skirt stays under a long coat or robe instead of showing through it. A balaclava no longer opens at the back of the neck when she looks up. Painted skirts and dresses hang from the hips in soft folds instead of clinging. A shaved head shows the game's stubble
-  - Skin stays calm from a distance instead of glittering, in Viewpoint too
+  - Skin stays calm from a distance instead of glittering, and thin hair along the forehead stays soft instead of falling apart into dots, in Viewpoint too
+  - Bodies, faces and hair keep their full detail whatever texture size is set in the game's options
   - A dead player keeps this body, height and face, blood and make-up included, also when you come back later to fetch your things. Whoever turns into a zombie or is down to the bones gets the game's body
   - Players get our own detailed body in five builds (Slim, Average, Athletic, Heavy, ElfSlender), men and women; zombies keep the game's body
   - The bodies stand like real people: level shoulders, a real neck and an upright head, checked against a body survey of 6,068 adults and published posture studies
