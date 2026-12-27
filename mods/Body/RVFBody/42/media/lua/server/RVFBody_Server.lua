@@ -1357,8 +1357,9 @@ end
 local function onClientCommand(module, command, p, args)
     if module ~= B.MODULE or not p then return end
     if command == "hello" then
-        local rec = S.record(p)
-        S.save(user(p), rec)
+        S.save(user(p), S.record(p))
+        sendServerCommand(p, B.MODULE, "hello", { name = user(p) })
+        S.log(p, "joined, record sent")
     elseif command == "charge" then
         S.charge(p)
     elseif command == "branch" and type(args) == "table" then

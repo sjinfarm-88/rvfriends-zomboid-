@@ -22,10 +22,25 @@ local function onReceive(key, data)
     end
 end
 
-local function hello(playerIndex, player)
+local HELLO_EVERY_MS = 1000
+local unanswered = {}
+
+local function newPlayer(playerIndex, player)
     if B.isSingle() or not player then return end
-    sendClientCommand(player, B.MODULE, "hello", {})
-    ModData.request(B.key(player:getUsername()))
+    local name = player:getUsername()
+    C.cache[B.key(name)] = nil
+    unanswered[name] = { player = player, nextAt = 0 }
+end
+
+local function sayHello()
+    if table.isempty(unanswered) then return end
+    local now = getTimestampMs()
+    for _, hello in pairs(unanswered) do
+        if now >= hello.nextAt then
+            hello.nextAt = now + HELLO_EVERY_MS
+            sendClientCommand(hello.player, B.MODULE, "hello", {})
+        end
+    end
 end
 
 RVFBodyBlackout = ISUIElement:derive("RVFBodyBlackout")
@@ -62,6 +77,10 @@ end
 
 local function onServerCommand(module, command, args)
     if module ~= B.MODULE then return end
+    if command == "hello" then
+        unanswered[args.name] = nil
+        return
+    end
     local p = getPlayer()
     if not p then return end
     if command == "blackout" then
@@ -406,7 +425,8 @@ function C.open(player)
 end
 
 Events.OnReceiveGlobalModData.Add(onReceive)
-Events.OnCreatePlayer.Add(hello)
+Events.OnCreatePlayer.Add(newPlayer)
+Events.OnTick.Add(sayHello)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnFillInventoryObjectContextMenu.Add(onInventoryMenu)
 Events.OnFillWorldObjectContextMenu.Add(onWorldMenu)

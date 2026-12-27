@@ -15,6 +15,7 @@
   - Elven armour you drop is a 3D model now instead of a flat picture. It works for all three looks and for armour you already have
   - Animals are calm near wood elves: farm animals learn to trust them sooner, and deer and rabbits let a walking wood elf come closer. Beastfriends are the calmest, half-elves have a weaker calm
   - A worn-out implant is no longer lost when it is taken out, and you are told when one wears out. Two people can no longer operate on the same patient at once
+  - In a hosted game your Body page knows you from the first second. Before, it could stay empty for ten game minutes, or show the implants of your last character
   - An elf path's double XP now comes back after a skill book's bonus ends; before, one book ended it for good
   - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
   - New sandbox options: the blades' light, how far it senses zombies and its hum, how calm animals get, and how often surgery machines appear and how well they operate
