@@ -120,6 +120,12 @@ foreach ($d in $ourModDirs) {
     if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
     else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
 }
+foreach ($list in @(Get-ChildItem -Path (Join-Path $root 'installer\models\*.txt'))) {
+    $mod = $ourModDirs | Where-Object { $_.Name -ceq $list.BaseName }
+    if (-not $mod) { Bad "installer\models\$($list.Name) names the big models of a mod that is not in mods\"; continue }
+    $twice = @([IO.File]::ReadAllLines($list.FullName) | Where-Object { $_.StartsWith('file ') } | ForEach-Object { $_.Split([char[]]' ', 7)[6] } | Where-Object { Test-Path -LiteralPath (Join-Path $mod.FullName $_) })
+    Check (-not $twice.Count) "no big model of $($mod.Name) is in its folder too$(if ($twice.Count) { ": $($twice -join ', ')" })"
+}
 $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
 if ($agentInJava -and $agentInJava -ceq $agentInJar) { Good "the host add-on is version $agentInJava in its source and in the manifest its jar is built with (hostagent\MANIFEST.MF)" }

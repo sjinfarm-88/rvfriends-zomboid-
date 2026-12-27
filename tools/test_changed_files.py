@@ -525,6 +525,14 @@ class BigModels(Case):
         self.assert_complete(newer)
         self.assertLess(self.releases.bytes_sent, 62_000)
 
+    def test_a_newer_model_that_keeps_arriving_damaged_leaves_the_one_before(self):
+        self.assert_complete(self.models)
+        self.pack_models(2, {**self.models, '42/media/models_X/gun 5.x': noise('better', 41_000), '42/media/models_X/text.x': b'net ' * 9_000})
+        good = self.pack().read_bytes()
+        self.pack().write_bytes(noise('wrong', len(good)))
+        self.assertEqual(self.complete(), 1, self.output)
+        self.assertTrue(read_tree(self.mod) == {**self.ours, **self.models})
+
     def test_a_break_then_the_rest(self):
         self.releases.bytes_before_it_breaks = 900_000
         self.assertEqual(self.complete(), 2, self.output)

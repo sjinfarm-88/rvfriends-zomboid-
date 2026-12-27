@@ -308,8 +308,7 @@ function Get-Contents($contents, [long]$whole) {
 
 function Get-PathInNew($file) { return [IO.Path]::Combine($New, $file.Path.Replace('/', [IO.Path]::DirectorySeparatorChar)) }
 
-function Write-File($file, $content, [string]$fromApp) {
-    $target = Get-PathInNew $file
+function Write-File([string]$target, $content, [string]$fromApp) {
     [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
     $to = Use-Patiently { [IO.File]::Open($target, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]'Read, Delete') }
     $from = $null
@@ -332,16 +331,43 @@ function Write-File($file, $content, [string]$fromApp) {
     }
 }
 
+function Get-TimeOf([string]$sha) { return [DateTime]::new(2020, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds(2 * [Convert]::ToInt32($sha.Substring(0, 6), 16)) }
+
+function Set-TimeOf([string]$path, [string]$sha) { Use-Patiently { [IO.File]::SetLastWriteTimeUtc($path, (Get-TimeOf $sha)) } }
+
+function Switch-File([string]$fresh, [string]$path) {
+    if ([IO.File]::Exists($path)) {
+        [IO.File]::SetAttributes($path, [IO.FileAttributes]::Normal)
+        [IO.File]::Delete($path)
+    }
+    [IO.File]::Move($fresh, $path)
+}
+
+function Add-File($file, $content, [string]$fromApp) {
+    $path = Get-PathInNew $file
+    if (-not $Models) {
+        Write-File $path $content $fromApp
+        return (Get-ShaOfFile $path) -ceq $file.Sha
+    }
+    $fresh = "$path.rvf-new"
+    try {
+        Write-File $fresh $content $fromApp
+        if ((Get-ShaOfFile $fresh) -cne $file.Sha) { return $false }
+        Set-TimeOf $fresh $file.Sha
+        Use-Patiently { Switch-File $fresh $path }
+        return $true
+    }
+    finally { [IO.File]::Delete($fresh) }
+}
+
 function Build-New($list, $files, $inApp) {
     for ($try = 1; ; $try++) {
         $toGet = @{}
         foreach ($file in $files) { if (-not $inApp.ContainsKey($file.Sha)) { $toGet[$file.Sha] = $list.Contents[$file.Sha] } }
         Get-Contents @($toGet.Values) $list.Whole
         Show-State 'build' 'Putting the new setup together'
-        foreach ($file in $files) { Write-File $file $list.Contents[$file.Sha] $inApp[$file.Sha] }
-        $files = @($files | Where-Object { (Get-ShaOfFile (Get-PathInNew $_)) -cne $_.Sha })
+        $files = @(foreach ($file in $files) { if (-not (Add-File $file $list.Contents[$file.Sha] $inApp[$file.Sha])) { $file } })
         if (-not $files.Count) { break }
-        if ($Models) { foreach ($file in $files) { Use-Patiently { [IO.File]::Delete((Get-PathInNew $file)) } } }
         if ($try -ge $TriesForDamagedContents) { Stop-ForWhole "A piece of the update arrived damaged: $($files[0].Path)" }
         foreach ($file in $files) {
             $inApp.Remove($file.Sha)
@@ -354,13 +380,6 @@ function Assert-NoFileTooMany($list) {
     if (([IO.DirectoryInfo]$New).GetFiles('*', [IO.SearchOption]::AllDirectories).Count -ne $list.Files.Count) { throw 'the new setup holds a file too many' }
 }
 
-function Get-TimeOf([string]$sha) { return [DateTime]::new(2020, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds(2 * [Convert]::ToInt32($sha.Substring(0, 6), 16)) }
-
-function Set-TimeOf($file) {
-    $path = Get-PathInNew $file
-    Use-Patiently { [IO.File]::SetLastWriteTimeUtc($path, (Get-TimeOf $file.Sha)) }
-}
-
 function Complete-Models {
     $list = Read-List ([IO.File]::ReadAllBytes($Models))
     if ($env:RVF_FILES) { $script:Source = $env:RVF_FILES.TrimEnd('/') }
@@ -370,14 +389,11 @@ function Complete-Models {
         $there = [IO.FileInfo](Get-PathInNew $file)
         if ($there.Exists -and $there.Length -eq $list.Contents[$file.Sha].Size) {
             if ($there.LastWriteTimeUtc -eq (Get-TimeOf $file.Sha)) { continue }
-            if ((Get-ShaOfFile $there.FullName) -ceq $file.Sha) { Set-TimeOf $file; continue }
+            if ((Get-ShaOfFile $there.FullName) -ceq $file.Sha) { Set-TimeOf $there.FullName $file.Sha; continue }
         }
         $file
     })
-    if ($missing.Count) {
-        Build-New $list $missing @{}
-        foreach ($file in $missing) { Set-TimeOf $file }
-    }
+    if ($missing.Count) { Build-New $list $missing @{} }
     Remove-Folder $Download
     return $missing.Count
 }
@@ -419,4 +435,4 @@ try {
     Assert-NoFileTooMany $list
     Stop-With 0 'done' "$(Format-Size $Seen.All) of changes"
 }
-catch { Stop-ForWhole "$(if ($Models) { 'Getting the models' } else { 'Getting only what changed' }) did not work: $($_.Exception.Message)" }
+catch { Stop-ForWhole "$(if ($Models) { 'Getting the models' } else { 'Getting only what changed' }) did not work: $($_.Exception.GetBaseException().Message)" }
