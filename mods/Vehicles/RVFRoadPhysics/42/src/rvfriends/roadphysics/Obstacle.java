@@ -11,6 +11,7 @@ record Obstacle(Crash.Hit kind, BaseVehicle vehicle) {
 
     static Obstacle find(Watch hit, Iterable<Watch> near) {
         BaseVehicle car = hit.vehicle;
+        if (!car.jniIsCollide) return null;
         Blow blow = hit.waiting;
         float flat = (float) Math.hypot(blow.dvLeft, blow.dvFront);
         Vector3f middle = car.getScript().getCenterOfMassOffset();
@@ -23,7 +24,6 @@ record Obstacle(Crash.Hit kind, BaseVehicle vehicle) {
                 return new Obstacle(Crash.Hit.VEHICLE, other.vehicle);
             }
         }
-        if (!car.jniIsCollide) return null;
         if (hit.up.y < 0.6f || Math.abs(blow.dvUp) > 2f * flat) return new Obstacle(Crash.Hit.GROUND, null);
         return new Obstacle(tree(place) ? Crash.Hit.TREE : Crash.Hit.WALL, null);
     }

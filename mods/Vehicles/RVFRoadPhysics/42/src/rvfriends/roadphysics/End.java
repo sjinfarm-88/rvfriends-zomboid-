@@ -28,8 +28,12 @@ final class End {
         mass = Float.POSITIVE_INFINITY;
     }
 
-    float apart(End other) {
-        return speed.distance(other.speed);
+    float closing(End other, Vector3f toMe) {
+        return (other.speed.x - speed.x) * toMe.x + (other.speed.z - speed.z) * toMe.z;
+    }
+
+    float sideways(End other, Vector3f toMe) {
+        return Math.abs((other.speed.x - speed.x) * toMe.z - (other.speed.z - speed.z) * toMe.x);
     }
 
     void pull(Vector3f force, float share) {

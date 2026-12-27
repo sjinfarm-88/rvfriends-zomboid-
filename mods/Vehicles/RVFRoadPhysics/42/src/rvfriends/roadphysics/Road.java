@@ -1,10 +1,13 @@
 package rvfriends.roadphysics;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import org.joml.Vector3f;
 import se.krka.kahlua.vm.KahluaTable;
 import zombie.GameTime;
@@ -28,6 +31,7 @@ public final class Road {
 
     private static final Map<BaseVehicle, Rig> RIGS = new IdentityHashMap<>();
     private static final Map<BaseVehicle, Watch> WATCHED = new IdentityHashMap<>();
+    private static final Set<BaseVehicle> LEFT_TO_THE_GAME = Collections.newSetFromMap(new WeakHashMap<>());
     private static final List<Rig> driven = new ArrayList<>();
     private static final Motion motion = new Motion();
     private static volatile boolean stopped;
@@ -65,25 +69,32 @@ public final class Road {
             Raising.step(motion, STEP);
             Wreck.step(motion, STEP);
             Winch.step(motion, STEP);
-            for (Watch watch : WATCHED.values()) {
-                if (!watch.vehicle.isPhysicsActive() || !motion.read(watch.vehicle.vehicleId)) {
-                    watch.impact.forget();
-                    continue;
-                }
-                Rig rig = RIGS.get(watch.vehicle);
-                watch.step(motion, rig != null && rig.ours ? rig : null, STEP);
-            }
+            if (steps > 1) feelLastStep();
             for (Rig rig : driven) {
-                if (rig.ours && rig.vehicle.isPhysicsActive() && motion.read(rig.vehicle.vehicleId)) rig.step(motion, STEP);
+                if (!rig.ours || !rig.vehicle.isPhysicsActive() || !motion.read(rig.vehicle.vehicleId)) continue;
+                if (!rig.step(motion, STEP)) leaveToTheGame(rig);
             }
         } catch (Throwable problem) {
             stop("moving a car", problem);
         }
     }
 
+    /** The library's word that a vehicle touched something holds for the steps of one frame, so a frame's blows are all felt before it ends. */
+    private static void feelLastStep() {
+        for (Watch watch : WATCHED.values()) {
+            if (!watch.vehicle.isPhysicsActive() || !motion.read(watch.vehicle.vehicleId)) {
+                watch.impact.forget();
+                continue;
+            }
+            Rig rig = RIGS.get(watch.vehicle);
+            watch.step(motion, rig != null && rig.ours ? rig : null, STEP);
+        }
+    }
+
     public static void frameEnds() {
         if (stopped || steps == 0) return;
         try {
+            feelLastStep();
             Raising.finish();
             for (Rig rig : driven) if (rig.ours) rig.show();
             for (Watch watch : WATCHED.values()) {
@@ -158,18 +169,30 @@ public final class Road {
         for (int i = 0; i < IsoPlayer.numPlayers; i++) {
             IsoPlayer player = IsoPlayer.players[i];
             BaseVehicle vehicle = player == null || player.isDead() ? null : player.getVehicle();
-            if (vehicle == null || vehicle.getDriver() != player || !Rig.canRide(vehicle)) continue;
+            if (vehicle == null || vehicle.getDriver() != player || !Rig.canRide(vehicle) || LEFT_TO_THE_GAME.contains(vehicle)) continue;
             Rig rig = RIGS.computeIfAbsent(vehicle, Rig::new);
             rig.lastFrame = frame;
+            rig.handsOn = true;
             if (rig.fits()) driven.add(rig);
         }
         for (Iterator<Rig> all = RIGS.values().iterator(); all.hasNext(); ) {
             Rig rig = all.next();
             if (rig.lastFrame == frame) continue;
+            if (rig.slidesOn()) {
+                rig.handsOn = false;
+                driven.add(rig);
+                continue;
+            }
             all.remove();
             if (rig.ours && rig.vehicle.getController() != null) rig.leave();
         }
         if (driven.isEmpty()) WATCHED.clear();
+    }
+
+    private static void leaveToTheGame(Rig rig) {
+        rig.leave();
+        LEFT_TO_THE_GAME.add(rig.vehicle);
+        say(rig.vehicle.getScriptName() + " drives as in the unmodded game until the next start: its tires came to no sensible force");
     }
 
     private static void change(Rig rig) {

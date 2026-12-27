@@ -18,6 +18,7 @@ final class Wreck {
 
     private final BaseVehicle vehicle;
     private final Skid skid;
+    private final Rest rest = new Rest();
     private float floor;
     private float rubs;
     private boolean onLevelGround;
@@ -33,12 +34,20 @@ final class Wreck {
     }
 
     static void loosen(BaseVehicle vehicle) {
-        LOOSE.computeIfAbsent(vehicle, Wreck::new).look();
+        Wreck wreck = LOOSE.get(vehicle);
+        if (wreck == null) {
+            LOOSE.put(vehicle, wreck = new Wreck(vehicle));
+            wreck.look();
+        }
+        wreck.wanted = true;
     }
 
     static void frameBegins() {
-        LOOSE.values().removeIf(wreck -> !wreck.wanted);
-        for (Wreck wreck : LOOSE.values()) wreck.wanted = false;
+        LOOSE.values().removeIf(wreck -> !wreck.wanted && !wreck.stillMoves());
+        for (Wreck wreck : LOOSE.values()) {
+            wreck.look();
+            wreck.wanted = false;
+        }
     }
 
     static boolean any() {
@@ -53,8 +62,11 @@ final class Wreck {
         LOOSE.clear();
     }
 
+    private boolean stillMoves() {
+        return vehicle.getController() != null && vehicle.isPhysicsActive() && Road.ours(vehicle) && !rest.lies();
+    }
+
     private void look() {
-        wanted = true;
         IsoGridSquare under = Weather.square(vehicle.getX(), vehicle.getY(), vehicle.getZ() + SINKS_IN);
         onLevelGround = under != null && !under.hasSlopedSurface();
         floor = (float) Math.floor(vehicle.getZ() + SINKS_IN) * STOREY;
@@ -63,7 +75,12 @@ final class Wreck {
     }
 
     private void slide(Motion now, float dt) {
-        if (!onLevelGround || vehicle.getController() == null || !vehicle.isPhysicsActive() || !now.read(vehicle.vehicleId)) {
+        if (vehicle.getController() == null || !vehicle.isPhysicsActive() || !now.read(vehicle.vehicleId)) {
+            skid.forget();
+            return;
+        }
+        rest.step(now.vx, now.vUp, now.vy, dt);
+        if (!onLevelGround) {
             skid.forget();
             return;
         }

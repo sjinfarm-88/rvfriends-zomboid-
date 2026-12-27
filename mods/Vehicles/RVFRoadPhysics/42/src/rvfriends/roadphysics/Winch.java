@@ -122,6 +122,7 @@ final class Winch {
             closest = Float.MAX_VALUE;
             still = 0f;
             home = false;
+            cable.tension = 0f;
         }
         reels = on;
     }

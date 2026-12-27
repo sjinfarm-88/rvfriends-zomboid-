@@ -11,6 +11,8 @@ final class Drive {
     private static final float LIBRARY_SPRING_MOST = 6000f;
     private static final float LEAN_PER_G = 0.10f;
     private static final float SWAY_DAMPING = 0.05f;
+    private static final float SLOW = 3f;
+    private static final float SIDEWAYS = 1f;
 
     final CarSpec car;
     final Tire[] tires = { new Tire(), new Tire(), new Tire(), new Tire() };
@@ -154,6 +156,10 @@ final class Drive {
 
     float bestSlip(int wheel) {
         return ground[wheel].bestSlip(snow[wheel], ice[wheel]);
+    }
+
+    boolean slides() {
+        return Math.abs(vLeft) > SIDEWAYS && Math.hypot(vFront, vLeft) > SLOW;
     }
 
     void brake(float pedal) {

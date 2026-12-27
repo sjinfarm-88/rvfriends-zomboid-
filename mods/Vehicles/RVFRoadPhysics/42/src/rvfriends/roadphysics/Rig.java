@@ -37,6 +37,7 @@ final class Rig {
     final Hands hands = new Hands();
     Power power;
     boolean ours;
+    boolean handsOn = true;
     long lastFrame;
 
     private CarSpec asBuilt;
@@ -71,6 +72,12 @@ final class Rig {
         return vehicle.isEngineRunning() || Math.abs(vehicle.getCurrentSpeedKmHour()) > ROLLS;
     }
 
+    /** The library's own tires get their full grip back at once, and a sliding car would trip over them. */
+    boolean slidesOn() {
+        IsoGameCharacter driver = vehicle.getDriver();
+        return ours && vehicle.isPhysicsActive() && Road.ours(vehicle) && (driver == null || driver.isDead()) && drive.slides();
+    }
+
     void take() {
         ours = true;
         untilLook = 0f;
@@ -90,21 +97,23 @@ final class Rig {
             untilLook = LOOK_AGAIN;
             inspect();
         }
-        pedals();
+        if (handsOn) pedals();
+        else letGo();
         floor(dt);
         shiftFourByFour(dt);
         if (!vehicle.isPhysicsActive()) drive.forget();
     }
 
-    void step(Motion now, float dt) {
+    boolean step(Motion now, float dt) {
         for (int i = 0; i < 4; i++) spring[i] = now.spring[wheel[i]];
         hands.step(drive, turnKey, gasKey, brakeKey, dt);
         drive.push = push(dt);
         drive.step(now.turn, now.vx, now.vUp, now.vy, spring, dt);
-        if (!drive.force.isFinite() || !drive.torque.isFinite()) throw new IllegalStateException("no sensible force for " + vehicle.getScriptName());
+        if (!drive.force.isFinite() || !drive.torque.isFinite()) return false;
         Bullet.controlVehicle(vehicle.vehicleId, 1e-4f, 0f, drive.steer);
         Bullet.applyCentralForceToVehicle(vehicle.vehicleId, drive.force.x, drive.force.y, drive.force.z);
         Bullet.applyTorqueToVehicle(vehicle.vehicleId, drive.torque.x, drive.torque.y, drive.torque.z);
+        return true;
     }
 
     void show() {
@@ -146,6 +155,11 @@ final class Rig {
 
         float most = GAME_PUSHES * vehicle.getEnginePower();
         borrowed = Math.max(-most, Math.min(most, GAME_PUSHES * c.engineForce));
+    }
+
+    private void letGo() {
+        turnKey = gasKey = brakeKey = drive.handbrake = 0f;
+        backward = false;
     }
 
     private float cruise() {

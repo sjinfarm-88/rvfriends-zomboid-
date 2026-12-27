@@ -10,6 +10,8 @@ final class Cable {
     private static final float[] SHARE = { 1f, 1f, 0.75f, 0.5f, 0.25f, 0f };
     private static final float[] AMPS = { 435f, 435f, 350f, 285f, 200f, 80f };
     private static final int HALVINGS = 14;
+    private static final float BRAKE_HOLDS = 0.5f;
+    private static final float GOES_TAUT = 0.1f;
 
     final Vector3f pull = new Vector3f();
     float tension;
@@ -29,17 +31,20 @@ final class Cable {
             pull.zero();
             return false;
         }
-        float reels = winch.apart(load);
+        pull.div(length);
+        float closing = winch.closing(load, pull);
+        float comesIn = (float) Math.hypot(Math.max(0f, closing), winch.sideways(load, pull)) - Math.max(0f, -closing);
         float moves = 1f / (1f / winch.mass + 1f / load.mass);
         float least = 0f;
         float most = strongest;
         for (int i = 0; i < HALVINGS; i++) {
             float middle = (least + most) / 2f;
-            if (at(SHARE, reels + middle * dt / moves) * strongest > middle) least = middle;
+            if (at(SHARE, Math.max(0f, comesIn) + middle * dt / moves) * strongest > middle) least = middle;
             else most = middle;
         }
-        tension = least;
-        pull.mul(tension / length);
+        float brake = BRAKE_HOLDS * Math.max(0f, -comesIn) * moves / dt;
+        tension = Math.min(tension + strongest * dt / GOES_TAUT, Math.min(strongest, least + brake));
+        pull.mul(tension);
         return true;
     }
 
