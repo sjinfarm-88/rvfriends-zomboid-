@@ -70,14 +70,13 @@ def find_mods(folders):
     return mods
 
 
-def add_models(mods, lists, folder=None):
-    """Names the big files a mod keeps in RVF-Models, from its list, and where a copy of them lies."""
+def add_models(mods, lists, copy_of_models=None):
     for mod in mods.values():
         listed = Path(lists) / f'{mod.folder.name}.txt'
         if listed.is_file():
             lines = [line.split(' ', 6) for line in listed.read_text(encoding='utf-8').split('\n') if line.startswith('file ')]
             mod.models = {path: digest for _, digest, *_, path in lines}
-            mod.models_folder = Path(folder) / mod.folder.name if folder else None
+            mod.models_folder = Path(copy_of_models) / mod.folder.name if copy_of_models else None
 
 
 def check_models(mod):

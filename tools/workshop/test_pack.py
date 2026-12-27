@@ -6,7 +6,7 @@ from pathlib import Path
 import pack
 
 sys.path.insert(0, str(pack.HERE.parent))
-from model_files import pack_models  # noqa: E402
+from model_files import pack_models
 
 
 def write_mod(root, mod_id, info='', files=None):
