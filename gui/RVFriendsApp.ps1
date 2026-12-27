@@ -2506,14 +2506,15 @@ function Step-Web {
                 $size = (Get-Item -LiteralPath $j.File).Length
                 if ($size -ne $j.Size) { $j.Size = $size; $j.Until = (Get-Date).AddSeconds($j.Patience) }
             }
-            if ((Get-Date) -gt $j.Until) { try { $j.Wc.CancelAsync() } catch {}; $j.Until = (Get-Date).AddSeconds(30) }
+            if ((Get-Date) -gt $j.Until) { $j.StoodStill = $true; try { $j.Wc.CancelAsync() } catch {}; $j.Until = (Get-Date).AddSeconds(30) }
             continue
         }
         $S.Jobs.Remove($j)
         $result = $null; $err = ''
         if ($j.Task.IsFaulted -or $j.Task.IsCanceled) {
             $err = 'timed out'
-            if ($j.Task.Exception) { $x = $j.Task.Exception; while ($x.InnerException) { $x = $x.InnerException }; $err = $x.Message }
+            if ($j.StoodStill) { $err = "nothing came for $($j.Patience) seconds" }
+            elseif ($j.Task.Exception) { $x = $j.Task.Exception; while ($x.InnerException) { $x = $x.InnerException }; $err = $x.Message }
         } elseif ($j.File) { $result = $true } else { $result = $j.Task.Result }
         try { $j.Wc.Dispose() } catch {}
         & $j.Then $result $err
@@ -2595,7 +2596,7 @@ function Start-Download {
 }
 function On-NewestVersion($text, $err) {
     $newest = "$text".Trim()
-    if (Test-Version $newest) { $S.Remote = $newest }
+    if (Test-Version $newest) { $S.Remote = $newest } else { Write-AppLog ('update: no version came from GitHub: ' + (Get-PlainText $err 200)) }
     Start-Getter
 }
 function Start-Getter {
@@ -2633,7 +2634,8 @@ function Try-WholeDownload {
     Set-Bar -1 0 'Getting the latest setup...' ''
     $zipFile = Join-Path $base 'download.zip'
     if (Test-Path -LiteralPath $zipFile) { Remove-Item -LiteralPath $zipFile -Force }
-    Start-Web $ZIP_URL $zipFile 'On-Download' 120
+    Write-AppLog "update: the whole download starts (try $($S.WholeTries))"
+    Start-Web $ZIP_URL $zipFile 'On-Download' 30
 }
 function Stop-WholeDownload($why) {
     Remove-Item -LiteralPath (Join-Path $base 'download.zip') -Force -ErrorAction SilentlyContinue
@@ -2651,6 +2653,7 @@ function On-Download($ok, $err) {
     $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
     if (-not $ok) { Stop-WholeDownload "The download didn't work ($err)."; return }
     try {
+        Write-AppLog "update: the whole download is here, $((Get-Item -LiteralPath $zipFile -ErrorAction Stop).Length) bytes"
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
         [IO.Compression.ZipFile]::ExtractToDirectory($zipFile, $tmp)
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
