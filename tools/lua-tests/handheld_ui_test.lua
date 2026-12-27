@@ -41,7 +41,7 @@ draw()
 shows("DAY 42, 14:05", "in the clock the player chose")
 S.clock24 = false
 push("soft2")
-shows("1,206 STOPPED", "Standing shows the kills")
+shows("1,206 KILLS", "Standing shows the kills")
 G.same(H.State.points(), 20 - 1 + 1 - 18, "points: one per level, one for the career, less the spent ones")
 
 push("skills")
