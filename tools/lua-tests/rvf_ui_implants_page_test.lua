@@ -121,7 +121,7 @@ B.Client = { get = function() return rec end }
 B.tocLimbs = function() return nil end
 
 local server = io.open(BODY_LUA .. "server/RVFBody_Server.lua"):read("*a")
-G.check(server:find("local gain = " .. Page.BATTERY_POWER .. " * battery:getCurrentUsesFloat()", 1, true) ~= nil, "a battery gives what RVF Body's server gives")
+G.check(server:find("local gain = " .. Page.POWER_FROM_A_FULL_BATTERY .. " * battery:getCurrentUsesFloat()", 1, true) ~= nil, "a battery gives what RVF Body's server gives")
 for item in pairs(B.implants) do
     local file = io.open("mods/Interface/RVFUI/42/media/ui/RVFUI/rvf_imp_" .. item:gsub("^.*%.", "") .. ".png")
     G.check(file ~= nil, item .. " has its own picture")

@@ -7,10 +7,8 @@ if UI.ImplantsPage then return end
 
 local Page = { id = "implants", title = "Implants and genetics" }
 UI.ImplantsPage = Page
--- Forced by RVF Body: its server gives this much for a full battery
-Page.BATTERY_POWER = 60
--- Forced by RVF Body: from this level its repair clears a fault too
-Page.FAULT_SKILL = 4
+Page.POWER_FROM_A_FULL_BATTERY = 60
+Page.ELECTRICITY_TO_CLEAR_A_FAULT = 4
 local SOUND, WHOLE = 30, 99.5
 local GRADES = { "crude", "medical", "military", "prototype" }
 
@@ -89,7 +87,7 @@ local function installed(B, player, rec, entry, tools)
     o.runs = B.isWorking(entry)
     o.now = o.runs and o.works or standstill(B, def)
     o.worth = o.cond and o.cond <= 0 and o.now or o.works
-    o.stubborn = entry.fault ~= nil and player:getPerkLevel(Perks.Electricity) < Page.FAULT_SKILL
+    o.stubborn = entry.fault ~= nil and player:getPerkLevel(Perks.Electricity) < Page.ELECTRICITY_TO_CLEAR_A_FAULT
     o.repairs = not o.bio and not def.legend and (o.cond < WHOLE or entry.fault ~= nil)
     o.canRepair = o.repairs and (o.cond < WHOLE or not o.stubborn)
     if tools.ok then o.chance = B.chance(player, player, def.slot, entry.item, tools) end
@@ -236,7 +234,7 @@ function Page.read(player)
         return a.slot < b.slot
     end)
     local battery = usable(player, "Battery")
-    d.battery = battery and math.floor(Page.BATTERY_POWER * battery:getCurrentUsesFloat() + 0.5)
+    d.battery = battery and math.floor(Page.POWER_FROM_A_FULL_BATTERY * battery:getCurrentUsesFloat() + 0.5)
     d.kit = usable(player, B.REPAIR_KIT_TYPE)
     local pills = (rec.antiRej or 0) - getGameTime():getWorldAgeHours()
     if pills > 0 then d.pills = pills end

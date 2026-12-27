@@ -263,8 +263,8 @@ local function drawButtons(ui, d, s, x, y, w)
     end
     if ui.state.failed then return "That did not work. The reason is in the console", RED end
     local note = not o.chance and "Taking it out needs a scalpel and a suture needle" or ui.state.sure == s.id and o.chance .. "% that it goes well"
-        or o.repairs and not o.canRepair and "Clearing the fault needs Electricity " .. Page.FAULT_SKILL
-        or o.repairs and not d.kit and "Repairing needs an implant repair kit" or o.power and o.power < 50 and not d.battery and "Charging needs a battery" or o.repairs and o.stubborn and "Repairing leaves the fault in, that needs Electricity " .. Page.FAULT_SKILL
+        or o.repairs and not o.canRepair and "Clearing the fault needs Electricity " .. Page.ELECTRICITY_TO_CLEAR_A_FAULT
+        or o.repairs and not d.kit and "Repairing needs an implant repair kit" or o.power and o.power < 50 and not d.battery and "Charging needs a battery" or o.repairs and o.stubborn and "Repairing leaves the fault in, that needs Electricity " .. Page.ELECTRICITY_TO_CLEAR_A_FAULT
         or o.chance .. "% that taking it out goes well"
     return note, ui.state.sure == s.id and AMBER or DIM
 end
