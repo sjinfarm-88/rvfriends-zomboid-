@@ -1,5 +1,5 @@
-# -Version: puts that setup together in <Base>\download\new, fetching only what <Base>\app lacks. -Models <list> -Into <mod>: adds the big files on the list.
-# Exit 0: ready and checked. 1: it can't be had this way (a setup: take the whole zip). 2: the connection broke, try again. Lists: tools/changed_files.py.
+# Puts the setup of -Version together in <Base>\download\new from <Base>\app plus only the contents that app lacks.
+# Exit 0: ready and checked. 1: take the whole zip. 2: the connection broke, try again. Lists: tools/changed_files.py.
 param([string]$Base, [string]$Version, [int]$WaitForList = 90, [string]$Models, [string]$Into, [string]$StopFile)
 
 $ErrorActionPreference = 'Stop'

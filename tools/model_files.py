@@ -1,5 +1,3 @@
-"""Packs the big models of one mod for release files; the setup fetches them with installer/GetChanges.ps1 -Models.
-Upload the packs, then put the list into installer/models/<mod>.txt. How it works: docs/MAINTAINING.md, "Big models"."""
 import argparse
 import hashlib
 import re
@@ -30,7 +28,7 @@ def pack_models(out, mod, folder, number, source, before):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description='Packs the big models of one mod for release files and writes the list for installer/models/. See docs/MAINTAINING.md, "Big models".')
     parser.add_argument('out', metavar='OUT')
     parser.add_argument('folder', metavar='FOLDER', type=Path, help="the mod's folder with its big files only, laid out as in the mod")
     parser.add_argument('--number', required=True, help='of the release, models-<number>')

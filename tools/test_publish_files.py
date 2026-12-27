@@ -1,4 +1,4 @@
-"""Runs publish_files.sh and publish_models.sh against a stand-in for GitHub's releases: python3 tools/test_publish_files.py"""
+"""Runs publish_files.sh against a stand-in for GitHub's releases: python3 tools/test_publish_files.py"""
 import json
 import os
 import random
