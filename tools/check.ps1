@@ -585,32 +585,53 @@ if ($FirstStart) {
             }
             Stop-MarkedApps $fsMark
 
-            # ---- a first start on a line that fails twice
+            # ---- a line that refuses connections: it fails twice for the bat, twice for the updater, and always for an app that is there
             $python = Get-Command python.exe -ErrorAction SilentlyContinue
-            if (-not $python) { Bad 'the first start on a bad line needs Python to make the bad line. It was skipped.' }
+            if (-not $python) { Bad 'the starts on a bad line need Python to make the bad line. They were skipped.' }
             else {
                 $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
                 $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
                 $env:RVF_BASE = Join-Path $fsBase 'bad line'
-                $portFile = Join-Path $fsFrom 'port.txt'
-                $badLine = Start-Process -FilePath $python.Source -ArgumentList ('"' + (Join-Path $root 'tools\bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com 2') -WindowStyle Hidden -PassThru
-                try {
-                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
-                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
-                    $ran = Invoke-Bat $theBat 150
-                    $problems = "" + (Read-All (Join-Path $env:RVF_BASE 'download-problems.txt'))
-                    Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath (Join-Path $env:RVF_BASE 'RVFriendsApp.ps1'))) ('RVFriends.bat gets the app on a line that fails twice' + (Tell-Bat $ran))
-                    Check ($problems -match 'Update\.ps1, try 1: .*503' -and $problems -match 'Update\.ps1, try 2: .*503') 'and writes down why each try failed'
-                } finally {
-                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value ([int]$proxyBefore.ProxyEnable) -Type DWord
-                    if ($null -eq $proxyBefore.ProxyServer) { Remove-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -ErrorAction SilentlyContinue }
-                    else { Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value $proxyBefore.ProxyServer }
-                    Stop-Process -Id $badLine.Id -Force -ErrorAction SilentlyContinue
-                    $env:RVF_BASE = $fsBase
+                $problemsFile = Join-Path $env:RVF_BASE 'download-problems.txt'
+                $badUpdate = Join-Path $env:RVF_BASE 'Update.ps1'; $badApp = Join-Path $env:RVF_BASE 'RVFriendsApp.ps1'; $badIco = Join-Path $env:RVF_BASE 'rvfriends.ico'
+                function Invoke-OnBadLine($bat, $refusals) {
+                    $portFile = Join-Path $fsFrom ('port ' + [Guid]::NewGuid().ToString('N') + '.txt')
+                    Remove-Item -LiteralPath $problemsFile -Force -ErrorAction SilentlyContinue
+                    $badLine = Start-Process -FilePath $python.Source -ArgumentList ('"' + (Join-Path $root 'tools\bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com ' + $refusals) -WindowStyle Hidden -PassThru
+                    try {
+                        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
+                        $clock = [Diagnostics.Stopwatch]::StartNew()
+                        $ran = Invoke-Bat $bat 150
+                        $ran.Seconds = $clock.Elapsed.TotalSeconds
+                        $ran.Problems = "" + (Read-All $problemsFile)
+                        return $ran
+                    } finally {
+                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value ([int]$proxyBefore.ProxyEnable) -Type DWord
+                        if ($null -eq $proxyBefore.ProxyServer) { Remove-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -ErrorAction SilentlyContinue }
+                        else { Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value $proxyBefore.ProxyServer }
+                        Stop-Process -Id $badLine.Id -Force -ErrorAction SilentlyContinue
+                    }
                 }
+                $ran = Invoke-OnBadLine $theBat 2
+                Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath $badApp)) ('a first start on a line that refuses twice: RVFriends.bat still gets the app' + (Tell-Bat $ran))
+                Check ($ran.Problems -match 'Update\.ps1, try 1: .*503' -and $ran.Problems -match 'Update\.ps1, try 2: .*503') 'and it writes down why each try failed'
                 [void](Wait-AppWindow $fsMark 'RV Friends - Welcome*' 30)
                 Stop-MarkedApps $fsMark
+
+                Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
+                $undoBat = Join-Path $root 'RVFriends-Undo.bat'
+                $ran = Invoke-OnBadLine $undoBat 2
+                Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath $badApp) -and (Test-Path -LiteralPath $badIco)) ('the updater on a line that refuses twice still gets the app file and the icon' + (Tell-Bat $ran))
+                Check ($ran.Problems -match 'RVFriendsApp\.ps1, try 1: .*503' -and $ran.Problems -match 'RVFriendsApp\.ps1, try 2: .*503') 'and it writes down why each try failed too'
+                Stop-MarkedApps $fsMark
+
+                $ran = Invoke-OnBadLine $undoBat 99
+                Check ($ran.Ended -and $ran.Code -eq 0 -and $ran.Seconds -lt 30) "with the app there and GitHub out of reach, Undo opens the copy it has without more tries ($([math]::Round($ran.Seconds)) s)"
+                [void](Wait-AppWindow $fsMark 'RV Friends - Undo the setup*' 30)
+                Stop-MarkedApps $fsMark
+                $env:RVF_BASE = $fsBase
             }
 
             # ---- RVFriends-Undo.bat opens the app on its Undo question
