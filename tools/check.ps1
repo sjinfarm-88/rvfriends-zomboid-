@@ -21,14 +21,17 @@ function Put-File($path, $text) {
     [IO.File]::WriteAllText($path, $text)
 }
 function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
+function Read-Port($path) {
+    foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
+    throw "the program this test talks to had not started after a minute ($path)"
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
     $portFile = Join-Path ([IO.Path]::GetTempPath()) ('bad line ' + [Guid]::NewGuid().ToString('N') + '.txt')
     $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" ' + $where) -WindowStyle Hidden -PassThru
     try {
-        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-Port $portFile)"
         Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
         return & $run
     } finally {
@@ -120,6 +123,12 @@ foreach ($d in $ourModDirs) {
     $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
     if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
     else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+foreach ($list in @(Get-ChildItem -LiteralPath (Join-Path $root 'installer\models') -Filter *.txt -ErrorAction SilentlyContinue)) {
+    $mod = $ourModDirs | Where-Object { $_.Name -ceq $list.BaseName }
+    if (-not $mod) { Bad "installer\models\$($list.Name) names the big models of a mod that is not in mods\"; continue }
+    $twice = @([IO.File]::ReadAllLines($list.FullName) | Where-Object { $_.StartsWith('file ') } | ForEach-Object { $_.Split([char[]]' ', 7)[6] } | Where-Object { Test-Path -LiteralPath (Join-Path $mod.FullName $_) })
+    Check (-not $twice.Count) "no big model of $($mod.Name) is in its folder too$(if ($twice.Count) { ": $($twice -join ', ')" })"
 }
 $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
@@ -364,6 +373,18 @@ namespace RVFTest {
         $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         return $true
     }
+    function Test-StillDownload($python, $mark, $logFile, [scriptblock]$start) {
+        Remove-Item -LiteralPath $logFile -Force -ErrorAction SilentlyContinue
+        $ends = Use-BadLine $python 'codeload.github.com 1 3000000 hold' {
+            & $start
+            $welcome = Wait-AppWindow $mark 'RV Friends - Welcome*' 90
+            if ($welcome.Seen -and (Press-Button $welcome.Handle 'Install')) { Wait-AppWindow $mark "RV Friends - We couldn't find Project Zomboid*" 150 } else { $welcome }
+        }
+        $log = "" + (Read-All $logFile)
+        Check ($ends.Title -like "*We couldn't find Project Zomboid*") "a whole download that stops moving after 3 MB starts again and gets through: $(Tell-Window $ends)"
+        Check ($log -match "didn't get through \(try 1\): .*[Nn]othing came for 30 seconds" -and $log -match 'the whole download starts \(try 2\)' -and $log -match 'the whole download is here') 'its log says that nothing came for 30 seconds, and that the second try arrived'
+        Note "the app's own notes: $($log.Trim())"
+    }
     function Save-Screen($name) {
         if (-not $StartShots) { return }
         try {
@@ -448,6 +469,15 @@ if ($FirstStart) {
             return $ran
         }
         function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
+        function Wait-Served($commit, $file) {
+            $address = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$commit/$file"
+            foreach ($attempt in 1..24) {
+                try { [void](Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $address); return }
+                catch { Note "this PC's own try $attempt to read $address failed: $($_.Exception.Message)" }
+                Start-Sleep -Seconds 5
+            }
+            throw "GitHub does not serve $address"
+        }
         function Close-App($procId) {
             $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
             if (-not $running) { return $true }
@@ -457,14 +487,7 @@ if ($FirstStart) {
         try {
             # This change's files, by the exact commit under test (a branch name can lag a few minutes on GitHub).
             $env:RVF_BASE = $fsBase; $env:RVF_BRANCH = $env:GITHUB_SHA
-            $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
-            $reachable = $false
-            foreach ($attempt in 1..12) {
-                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } }
-                catch { Note "this PC's own try $attempt to read $probe failed: $($_.Exception.Message)" }
-                Start-Sleep -Seconds 5
-            }
-            if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
+            foreach ($file in 'version.txt', 'updater/Update.ps1', 'gui/RVFriendsApp.ps1', 'gui/rvfriends.ico') { Wait-Served $env:GITHUB_SHA $file }
 
             # ---- what a new player does: unpack the download, double-click RVFriends.bat
             [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $root 'download\RVFriends-Updater.zip'), $fsFrom)
@@ -566,6 +589,7 @@ if ($FirstStart) {
             $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
             if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
                 $env:RVF_BRANCH = $branchName
+                foreach ($file in 'version.txt', 'CHANGES.txt') { Wait-Served $branchName $file }
                 [IO.File]::AppendAllText($gotApp, "# (made to differ from the newest app file, for the test)`r`n")
                 $olderHash = Hash256 $gotApp
                 $fsLog = Join-Path $fsBase 'app-log.txt'
@@ -624,6 +648,24 @@ if ($FirstStart) {
                 Check ($ran.Problems -match 'Update\.ps1, try 1: .*503' -and $ran.Problems -match 'Update\.ps1, try 2: .*503') 'and it writes down why each try failed'
                 [void](Wait-AppWindow $fsMark 'RV Friends - Welcome*' 30)
                 Stop-MarkedApps $fsMark
+
+                $badLog = Join-Path $env:RVF_BASE 'app-log.txt'
+                function Start-AppOnBadLine($refusals, $title) {
+                    Remove-Item -LiteralPath $badLog -Force -ErrorAction SilentlyContinue
+                    $seen = Use-BadLine $python.Source "raw.githubusercontent.com $refusals" {
+                        Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden
+                        Wait-AppWindow $fsMark $title 60
+                    }
+                    Stop-MarkedApps $fsMark
+                    return @{ Seen = $seen; Tries = [regex]::Matches("" + (Read-All $badLog), 'no version came from GitHub \(try \d\): .*503').Count }
+                }
+                $asked = Start-AppOnBadLine 2 'RV Friends - Welcome*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 2) "the app on a line that refuses twice still opens on Welcome, and its log says why both tries failed: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                $asked = Start-AppOnBadLine 99 'RV Friends - No internet connection*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 3) "on a line that always refuses it says so after three tries: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                Test-StillDownload $python.Source $fsMark $badLog { Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden }
+                Stop-MarkedApps $fsMark
+                Remove-Item -LiteralPath (Join-Path $env:RVF_BASE 'app') -Recurse -Force -ErrorAction SilentlyContinue
 
                 Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
                 $undoBat = Join-Path $root 'RVFriends-Undo.bat'
@@ -1975,8 +2017,7 @@ if ($Helper) {
                     Remove-Item -LiteralPath $portFile, $sentFile -Force -ErrorAction SilentlyContinue
                     $with = '"' + (Join-Path $root 'tools\test_changed_files.py') + '" --serve "' + $filesDir + '" "' + $portFile + '" ' + $bytesBeforeItBreaks
                     $started = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList $with -WindowStyle Hidden -PassThru
-                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                    $env:RVF_FILES = "http://127.0.0.1:$(Read-All $portFile)"
+                    $env:RVF_FILES = "http://127.0.0.1:$(Read-Port $portFile)"
                     return $started
                 }
                 function Stop-Site($running) { Start-Sleep -Milliseconds 500; Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue; return [long]("0" + (Read-All $sentFile)) }
@@ -2228,6 +2269,51 @@ if ($Helper) {
             try { $res = Invoke-App 'patchheld' 'setup' $fakeGame; $all += $res.Details } finally { $holder.Dispose() }
             Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
             Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
+
+            if ($branch) {
+                $heavy = 'RVFWiperMenu'
+                $heavyDir = Join-Path $zmods $heavy; $plainFiles = Files-Of $heavyDir
+                $heavyList = Join-Path $setup "installer\models\$heavy.txt"
+                $heavyFolder = Join-Path $tmp "big models\$heavy"; $heavyWanted = Join-Path $tmp 'mod with models'
+                New-Item -ItemType Directory -Path (Split-Path $heavyList -Parent), (Join-Path $heavyFolder '42\media\models_X') -Force | Out-Null
+                $random = New-Object Random 5
+                function Put-Model($name) { $bytes = New-Object byte[] 100000; $random.NextBytes($bytes); [IO.File]::WriteAllBytes((Join-Path $heavyFolder "42\media\models_X\$name"), $bytes) }
+                function Publish-Models($number) {
+                    $made = & python (Join-Path $root 'tools\model_files.py') $filesDir $heavyFolder --number $number --repository someone/models
+                    Copy-Item -LiteralPath "$made" -Destination $heavyList -Force
+                    Remove-Item -LiteralPath $heavyWanted -Recurse -Force -ErrorAction SilentlyContinue
+                    Copy-Item -LiteralPath (Join-Path $setup "mods\Vehicles\$heavy") -Destination $heavyWanted -Recurse
+                    Copy-Item -LiteralPath (Join-Path $heavyFolder '42') -Destination $heavyWanted -Recurse -Force
+                }
+                $site = $null
+                try {
+                    foreach ($n in 1..30) { Put-Model "big $n.x" }
+                    Publish-Models 1
+                    $site = Start-Site 1000000
+                    $res = Invoke-App 'modelsbroken' 'setup' $fakeGame; $all += $res.Details
+                    [void](Stop-Site $site)
+                    Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*The connection broke before all models of $heavy had arrived*" 'when the line breaks while our big models come, the setup finishes the rest and says so'
+                    $site = Start-Site 0
+                    $res = Invoke-App 'models' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'the next setup puts them into the mod in Zomboid\mods, byte for byte'
+                    Check ($sent -gt 0 -and $sent -lt 2300000) "and goes on where it stopped: $sent of 3000000 bytes came this time"
+                    $res = Invoke-App 'modelsagain' 'setup' $fakeGame; $all += $res.Details
+                    Check ($res.Details -like "*$heavy has all its models (new: 0 files*" -and $res.Details -like "*$heavy mod already up to date*") 'a setup after that needs no connection for them'
+                    Put-Model 'big 7.x'; Remove-Item -LiteralPath (Join-Path $heavyFolder '42\media\models_X\big 9.x')
+                    Publish-Models 2
+                    $site = Start-Site 0
+                    $res = Invoke-App 'modelsnewer' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'a newer set replaces the changed model and takes the dropped one out'
+                    Remove-Item -LiteralPath $heavyList
+                    $res = Invoke-App 'modelsgone' 'setup' $fakeGame; $all += $res.Details
+                    Check ((Files-Of $heavyDir) -eq $plainFiles -and -not (Test-Path -LiteralPath (Join-Path $tmp 'models'))) 'and a version without big models leaves none behind'
+                } finally {
+                    if ($site) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
+                    [Environment]::SetEnvironmentVariable('RVF_FILES', $keep['RVF_FILES'])
+                }
+            }
 
             # ---- undo
             Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"

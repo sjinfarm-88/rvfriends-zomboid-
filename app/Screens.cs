@@ -143,6 +143,7 @@ sealed partial class Screens
     {
         var run = flow.Run;
         if (run.Current == null) return ("Setting off", "getting ready", "Getting ready");
+        if (run.WaitsForModels) return ("Our own mods", "3D models", run.ModelWords);
         if (run.WaitsForMods) return ($"{Math.Max(0, run.ModsDone)} of {run.ModsTotal}", "mods downloaded", "Downloading the mods");
         if (run.Current.Key == "get" && run.DownloadWords != "") return ("Downloading", "only what changed", run.DownloadWords);
         return ($"Step {run.Steps.IndexOf(run.Current) + 1} of {run.Steps.Count}", run.Current.Title.ToLowerInvariant(), run.Current.Title);
@@ -169,7 +170,7 @@ sealed partial class Screens
                 if (heading.Text != was) Ui.SayAloud(heading);
                 bar.Value = flow.Run.Percent;
                 shell.Scene?.Update(words.Top, words.Low, flow.Run.Percent);
-                later.Visibility = flow.Run.WaitsForMods ? Visibility.Visible : Visibility.Collapsed;
+                later.Visibility = flow.Run.WaitsForMods || flow.Run.WaitsForModels ? Visibility.Visible : Visibility.Collapsed;
                 if (withSteps) steps.Child = Ui.Columns(2, flow.Run.Steps.Select(StepRow).ToArray());
             };
             screen.Refresh();
@@ -190,7 +191,7 @@ sealed partial class Screens
     {
         var first = Demo.On || Versions.SetUp == "";
         ShowWorking("working", () => null, first
-            ? "You can close this window or use your PC. Steam keeps downloading, and we'll tell you when it's done."
+            ? "You can close this window or use your PC. The download goes on, and we'll tell you when it's done."
             : "Making sure your mods and fixes are in place. This usually takes under a minute.", true);
     }
 
@@ -323,6 +324,9 @@ sealed partial class Screens
             () => new UIElement[] { Ui.Actions(Ui.Main("Keep _going", flow.Repair), ReportButton()) });
     }
 
+    public void ModelsMissing() => ShowTrouble("modelsleft", "Some 3D models are missing", "Not finished yet", "Some of our own 3D models haven't arrived, so those things can be invisible in the game. Press Keep going to get the rest. What came is kept.",
+        () => new UIElement[] { Ui.Actions(Ui.Main("Keep _going", flow.Repair), Ui.Plain("_Play anyway", () => flow.Play(!flow.IsHost)), ReportButton()) });
+
     public void NoGame() => ShowTrouble("nogame", "We couldn't find Project Zomboid", "No game found", "If it isn't installed yet, install it in Steam and press Try again. If it is, show us its folder: in Steam, right-click Project Zomboid, then Manage, then Browse local files.",
         () => new UIElement[] { Ui.Actions(Ui.Main("_Choose the game folder", () => { if (PickGameFolder(shell)) flow.Repair(); }), Ui.Plain("_Try again", flow.Repair)) });
 
@@ -378,6 +382,16 @@ sealed partial class Screens
                 run.Enter("mods");
                 (run.ModsDone, run.ModsTotal) = (247, 486);
                 Working();
+                break;
+            case "models":
+                run.Enter("mods");
+                (run.ModsDone, run.ModsTotal) = (486, 486);
+                run.ReadLine("FACT|models|214000000|741000000|Getting 706.7 MB of models");
+                Working();
+                break;
+            case "modelsleft":
+                run.Notes.Add("The connection broke before all models of RVFGuns had arrived. What came is kept, and Keep going gets the rest.");
+                ModelsMissing();
                 break;
             case "update":
                 run.Enter("fixes");
