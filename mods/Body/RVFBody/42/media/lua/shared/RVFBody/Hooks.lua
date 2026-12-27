@@ -30,7 +30,7 @@ function B.noteSlots(username, rec)
     end
 end
 
--- 0 for a lost limb with nothing in its place, the grade's strength for a working one, nil for the limb you were born with
+--- 0 for a lost limb with nothing in its place, the grade's strength for a working one, nil for the limb you were born with
 function B.limbStrength(rec, cap, side)
     for slotId in pairs(rec.gone or {}) do
         local slot = B.slots[slotId]

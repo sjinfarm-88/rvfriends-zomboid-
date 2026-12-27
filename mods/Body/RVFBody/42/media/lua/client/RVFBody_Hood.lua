@@ -29,7 +29,6 @@ local function lowerHoods(playerObj, locations)
     end
 end
 
--- Only one hood is up at a time: raising or putting on the elven hood first lowers a hoodie's or coat's hood, and the other way round
 local function makeRoomFor(item, playerObj)
     local location = item and item:IsClothing() and item:getBodyLocation()
     if location == ELVEN_HOOD then

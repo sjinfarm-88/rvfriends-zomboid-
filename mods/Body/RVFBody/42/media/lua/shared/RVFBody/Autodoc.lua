@@ -10,7 +10,6 @@ A.PATIENT_FROM_HEAD_TILE = 0.3
 A.REACH = 3
 A.BATTERY_USE = 0.5
 
--- Tiles on each machine's sheet: 8 for the table, 8 for the table in use, then 4 for every pose of the machine and of its sleep machine.
 local TABLE, TABLE_USED, FIRST_POSE = 0, 8, 16
 A.MACHINES = {
     robot = { sheet = "rvf_autodoc_01_", odds = 90, oddsOption = "AutodocOdds",
@@ -75,7 +74,6 @@ local function poseSprite(m, first, poses, pose, face)
     end
 end
 
--- "on" counts the breaths, so the bellows go up and down.
 function A.sleepSprite(face, on, id)
     local m = machine(id)
     if not m.sleepPoses then return nil end
@@ -138,7 +136,7 @@ local function headOf(sq)
     end
 end
 
--- The side the machines are modelled for: the left hand of a patient who lies on the back.
+--- The left hand of a patient who lies on the back, the side every machine is modelled for
 function A.leftOf(face)
     local f = A.FEET[face]
     return { f[2], -f[1] }

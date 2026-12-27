@@ -34,7 +34,7 @@ local function showStars(player, item, lit)
     player:resetEquippedHandsModels()
 end
 
--- A model that is still loading is not drawn, so every stage is loaded when the blade is first drawn
+-- Forced by the game: a model that is still loading is not drawn
 local function loadStages(blade)
     if W.loaded[blade.model] then return end
     W.loaded[blade.model] = true
@@ -45,7 +45,6 @@ local function loadStages(blade)
     end
 end
 
--- The light a hand-held item gives, as a lit lantern does; our Java part gives it the blade's colour
 local function glow(bearer, power)
     if not RVFBody_lightColour then return end
     local level = math.floor(power * GLOW_LEVELS + 0.5)
@@ -179,7 +178,7 @@ local function onEquip(player)
     if bearer and player:getPrimaryHandItem() ~= bearer.item and player:getSecondaryHandItem() ~= bearer.item then W.douse(player) end
 end
 
--- The game saves the model shown with the weapon, so a blade saved while lit starts dark again
+-- Forced by the game: the model a weapon shows is saved with it, stars and all
 local function onCreatePlayer(_, player)
     if not player then return end
     for _, item in ipairs({ player:getPrimaryHandItem() or false, player:getSecondaryHandItem() or false }) do

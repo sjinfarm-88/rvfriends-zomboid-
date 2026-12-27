@@ -6,7 +6,7 @@ B.CALM_TILES = 10
 local CALM = { woodelf = { born = 0.20, level = 0.04 }, halfelf = { born = 0.10, level = 0.04 } }
 local PATH = { beastfriend = 0.4 }
 
--- 0 is no calm at all, 1 the most an elf can grow into. The sandbox setting can go past it
+--- 0 is no calm at all, 1 the most an elf can grow into; the sandbox setting can go past it
 function B.animalCalm(rec)
     local c = CALM[rec.heritage]
     if not c then return 0 end
@@ -14,7 +14,7 @@ function B.animalCalm(rec)
     return math.min(1, calm) * B.sandbox("AnimalCalm", 1)
 end
 
--- How much further off a calm walker seems to a wild animal; AnimalCalm.java uses the same rule
+--- How much further off a calm walker seems to a wild animal, by the same rule as AnimalCalm.java
 function B.wildCloser(calm)
     return 1 + 2 * calm
 end

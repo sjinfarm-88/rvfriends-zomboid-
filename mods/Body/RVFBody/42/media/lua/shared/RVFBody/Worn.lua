@@ -5,7 +5,6 @@ B.WORN_ITEM = "RVFBody.Worn_"
 B.WORN_KINDS = { eyes = "Eyes", ears = "Ears", spine = "Spine" }
 B.WORN_TIERS = { crude = true, replacement = true, medical = true, military = true, prototype = true }
 
--- What hides a part, by where it is worn. A hat hides the ears only if it comes down over them.
 local OVER_EYES = { "MASK_EYES", "MASK_FULL", "FULL_SUIT_HEAD", "FULL_SUIT_HEAD_SCBA", "SCBA", "SCBANOTANK", "LEFT_EYE" }
 local OVER_EARS = { "FULL_HAT", "FULL_SUIT_HEAD", "FULL_SUIT_HEAD_SCBA", "SWEATER_HAT", "JACKET_HAT", "JACKET_HAT_BULKY", "FULL_TOP" }
 local MOD_OVER_EARS = { "rvfbody:cloakhood" }
@@ -68,7 +67,7 @@ function HIDDEN.spine(player)
     return anyWorn(player, function(item) return covers(item, BloodBodyPartType.Back) end)
 end
 
--- The item type that shows this slot's part on the body, or nil
+--- The item type that shows this slot's part on the body, or nil
 function B.wornPart(rec, slotId, player)
     local entry = rec.slots and rec.slots[slotId]
     local def = entry and B.implants[entry.item]
@@ -79,7 +78,7 @@ function B.wornPart(rec, slotId, player)
     return B.WORN_ITEM .. kind .. "_" .. tier
 end
 
--- Puts the wanted parts on this body and takes every other one off. True when something changed.
+--- Puts the wanted parts on this body and takes every other one off; true when something changed
 function B.wearParts(human, wanted)
     local changed, there = false, {}
     local visuals = human:getBodyVisuals()

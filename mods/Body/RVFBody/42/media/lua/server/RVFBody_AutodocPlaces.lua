@@ -79,7 +79,6 @@ local function inTent(from)
     return tent
 end
 
--- What belongs in this building, and the percent chance that it is there.
 local function choose(def, head)
     local chance = B.sandbox("AutodocChance", 50)
     if has(def, "^hospital") then
@@ -122,7 +121,6 @@ local function reach(room, taken, startX, startY)
     return seen, count
 end
 
--- Everything you could walk up to before must still be within reach, and every way out open.
 local function keepsRoomUsable(room, taken, seen)
     for _, key in ipairs(room.doors) do
         if not seen[key] then return false end
@@ -167,7 +165,6 @@ local function rate(room, pieces, step, behind, squares)
     return (atWall and 3 or 0) - 2 * lost
 end
 
--- The best free spot of the room for a machine that brings its own table; the beds stay.
 function A.bestSpot(from, id)
     local room, squares, best, bestRate = readRoom(from), 0, nil, nil
     for _ in pairs(room.walk) do squares = squares + 1 end
@@ -195,7 +192,6 @@ local function floorLeft(room, squares, step)
     return keepsRoomUsable(room, taken, seen) and count or nil
 end
 
--- Swaps a hospital bed for the robot's table, turned the way that leaves more of the room's floor; the head end stays at the pillow if both are equal.
 local function install(pillow, bedFace)
     local cell = getCell()
     local function at(sq, d) return cell:getGridSquare(sq:getX() + d[1], sq:getY() + d[2], sq:getZ()) end
@@ -224,7 +220,7 @@ local function install(pillow, bedFace)
     return A.key(best.head)
 end
 
--- A loaded piece of map always has its ground squares; other levels have none where there is only air or rock.
+-- Forced by the game: only the ground level has a square everywhere, other levels have none in air or rock
 local function loaded(x1, y1, x2, y2)
     for x = x1, x2 do
         for y = y1, y2 do

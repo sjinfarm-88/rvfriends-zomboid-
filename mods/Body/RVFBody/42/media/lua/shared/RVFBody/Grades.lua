@@ -16,7 +16,6 @@ B.TIERS.grown.order = #B.TIER_ORDER + 1
 
 local function standsIn(def) return def.replaces or def.limb end
 
--- Only a part that stands in for an organ can be a plain replacement, and one whose whole point is a trait starts at medical
 function B.tierOf(def, tierId)
     if def and def.kind == "bio" then return "grown" end
     if def and def.legend then return "legendary" end
@@ -28,7 +27,7 @@ function B.tierOf(def, tierId)
     return "medical"
 end
 
--- Position in the item scripts' WorldStaticModelsByIndex and IconsForTexture; 0 is the bare device, as it comes out of a body
+-- Forced by the game: setModelIndex counts WorldStaticModelsByIndex and IconsForTexture from 0, and 0 is the bare device
 B.PACKS = { crude = 1, replacement = 2, medical = 3, military = 4, prototype = 5 }
 
 function B.dress(item, bare)
@@ -72,7 +71,7 @@ function B.giftTexts(fullType, tierId)
     return keys
 end
 
--- A stand-in does the organ's whole job at its grade's strength, and none of the add-on's little extra; when it stops, the organ is simply missing
+--- The share of each organ's job that a stand-in does, and what add-ons give on top of the organ
 function B.partCapacities(rec)
     local share, extra = {}, {}
     for _, entry in pairs(rec.slots) do

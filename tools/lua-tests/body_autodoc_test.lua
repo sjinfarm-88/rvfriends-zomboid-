@@ -499,7 +499,7 @@ check("a small clinic has a third of the chance", A.pieceOn(square(10, 10, 0)) =
 
 local BED = "location_community_medical_01_"
 local SIDES = { N = { 0, -1 }, S = { 0, 1 }, W = { -1, 0 }, E = { 1, 0 } }
--- Rooms of the game's own map: # blocked, o stands loose on the floor, . free.
+local LOOSE, FREE = "o", "."
 local MAP = {
     { name = "camp tent, beds to the west", want = "field", names = { "medical" }, tent = true, beds = { { 5, 0, 21 }, { 5, 3, 21 } }, out = { { 1, 0, "N" } }, windows = { { 3, 0, "N" } },
         rows = { "#...##", "#....o", "#....o", "#o..##" } },
@@ -520,7 +520,7 @@ local function build(m)
         for x = 1, #row do
             local sq, c = square(9 + x, 9 + y, level), row:sub(x, x)
             sq.room = "op"
-            if c ~= "." then table.insert(sq.objs, IsoObject.new(cell, sq, "thing")); sq.objs[1].loose = c == "o" end
+            if c ~= FREE then table.insert(sq.objs, IsoObject.new(cell, sq, "thing")); sq.objs[1].loose = c == LOOSE end
         end
     end
     if m.tent then

@@ -66,7 +66,6 @@ def main():
 
 
 def write_light_stages(source):
-    """One model per lit star: the same blade, with that many stars on the bright half of its texture."""
     out = ["module RVFBody\n{\n    imports\n    {\n        Base\n    }\n"]
     for w in WEAPONS:
         mesh = "rvfelven" + w.lower()

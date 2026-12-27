@@ -12,7 +12,7 @@ group:getOrCreateLocation(CLOAK)
 group:getOrCreateLocation(HOOD)
 group:getOrCreateLocation(ROBE)
 
--- The game draws and masks worn items in list order. Mail and robe go over shirts, skirts and trousers and under jackets: the robe's masks 11 and 15 take away the mail's skirt, and would cut long coats too
+-- Forced by the game: worn items are drawn and masked in list order, and the robe's masks would cut long coats
 group:moveLocationToIndex(MAIL, group:indexOf(L.JACKET))
 group:moveLocationToIndex(ROBE, group:indexOf(L.JACKET))
 
@@ -35,7 +35,6 @@ for _, over in ipairs({ L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY, L.JACKET_HAT, L
 end
 group:setHideModel(L.BOILERSUIT, MAIL)
 
--- The raised hood goes over whatever is on the head, so that stays worn but is not drawn. Shoulder plates show below it
 for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP }) do
     group:setHideModel(HOOD, under)
 end

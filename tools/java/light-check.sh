@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the game's own classes and ZombieBuddy with RVFBody on them: GAME=projectzomboid.jar ZB=ZombieBuddy.jar JAVA_HOME=...
 set -e
+: "${GAME:?path of the game's projectzomboid.jar}" "${ZB:?path of ZombieBuddy.jar}"
 cd "$(dirname "$0")/../.."
 BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"
 WORK=$(mktemp -d)

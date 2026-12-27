@@ -106,8 +106,7 @@ def floor_model(piece):
 
 
 def write_floor_models():
-    """The game draws a dropped helm from its worn model; every other piece needs one made to lie down.
-    They name no texture, so the game uses the one of the piece itself."""
+    # Forced by the game: a dropped helm is drawn from its worn model, any other piece needs one that lies down
     out = ["module RVFBody\n{\n"]
     for mesh in sorted((MEDIA / "models_X/WorldItems/Clothing").glob("RVFElven*_Ground.x")):
         out.append("    model %s\n    {\n        mesh = WorldItems/Clothing/%s,\n    }\n\n" % (mesh.stem, mesh.stem))

@@ -109,7 +109,7 @@ public class CalmTest {
         System.exit(failed ? 1 : 0);
     }
 
-    // The game puts the player in spottedChr before the deer runs. Running itself needs a loaded world, so it may fail here.
+    // Forced by the game: running needs a loaded world, but spottedChr is set before the deer runs
     private static boolean notices(IsoPlayer walker) throws Exception {
         Deer deer = make(Deer.class);
         put(deer, "adef", make(AnimalDefinitions.class));

@@ -17,7 +17,7 @@ public final class BladeLight {
         COLOURS.put(itemType, new float[] {(float) r, (float) g, (float) b});
     }
 
-    // The game gives every hand-held light the same warm colour.
+    /** Forced by the game: every hand-held light has the same warm colour. */
     public static void tint(TorchInfo light, InventoryItem item) {
         float[] colour = item == null ? null : COLOURS.get(item.getFullType());
         if (colour == null) return;
