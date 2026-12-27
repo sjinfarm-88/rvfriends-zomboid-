@@ -25,7 +25,7 @@ function Job.list(pane)
     return S.append(rows, S.job(pane))
 end
 
--- The game ends a job's text with the names of its free traits, which the card lists on its own line
+-- Forced by the game: a job's text ends with the names of its free traits, which the card already lists.
 function Job.ownText(text, gives)
     local given = {}
     for name in string.gmatch(gives or "", "[^,]+") do given[(name:gsub("^%s+", ""):gsub("%s+$", ""))] = true end

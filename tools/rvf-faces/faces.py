@@ -1,4 +1,4 @@
-# Positions follow the eyelids and the mouth modelled on the game's head: below the mouth one row of the texture covers three
+# Forced by the game: its head has modelled eyelids and a mouth to follow, and below the mouth one texture row covers three.
 BASE_M = dict(eyeGap=5.0, eyeY=34.5, eyeW=2.55, eyeH=1.0, eyeTilt=0.15, lidCurve=0.8, lidHeavy=0.3, socket=0.55, cheek=0.5,
               noseW=2.1, noseY=42.0, mouthY=47.0, mouthW=3.3, lipUp=1.0, lipLo=0.7, cupid=1.0, chinW=1.0, lipTint=(0.80, 0.62, 0.60))
 BASE_F = dict(eyeGap=4.95, eyeY=34.4, eyeW=2.6, eyeH=1.12, eyeTilt=0.25, lidCurve=0.75, lidHeavy=0.15, socket=0.5, cheek=0.55,

@@ -50,7 +50,6 @@ Screen.POSES = {
     { id = "shrug", label = "Shrug", ext = 42213, once = true }, { id = "thumbsup", label = "Thumbs up", ext = 42214, once = true },
     { id = "clap", label = "Clap", ext = 42215, once = true },
 }
--- Small movements while standing; numbers of our own, because other mods add moves under the game's
 Screen.FIDGETS = { 42221, 42222, 42223 }
 
 Screen.VIEWS = { { "job", "UI_RVFCreator_viewJob", "Job and traits" }, { "look", "UI_RVFCreator_viewLook", "Look and clothes" } }
@@ -585,7 +584,6 @@ function Screen:bodyLoading()
     return C.Body.pending ~= nil
 end
 
--- A body's versions without head or ears can load a moment after the body itself, so it is dressed once more
 function Screen:awaitBody(now)
     local arrived = C.Body.retry()
     if not arrived and not (self.settleAt and now >= self.settleAt) then return end

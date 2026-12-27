@@ -9,7 +9,6 @@ local LIVE_MAX = 64
 local LIVE_MIN_HEIGHT = 8
 local LIVE_PER_FRAME = 3
 local LOADING_MS, LOADED_MS, LOADING_TRIES = 400, 600, 25
--- Zoom 25 is a point; y is minus the height, on a 1.0 tall person, that sits in the middle
 local ZOOM_POINT, UNITS_PER_BODY = 25, 45.25
 local LIVE_CAMERA = {
     hair = { zoom = 18.9, y = -0.895 },
@@ -35,7 +34,7 @@ function Live:liveTile(live, x, y, w, h)
     return true
 end
 
--- The game doesn't clip a 3D view to the list, so a half scrolled tile gets a lower view of just the part that shows
+-- Forced by the game: a 3D view is not clipped to its list, so a half scrolled tile gets a lower view of the part that shows.
 function Live.liveFrame(camera, e)
     local shown, reach = e.bottom - e.top, ZOOM_POINT - camera.zoom
     local below = (e.top + e.bottom) / 2 - (e.y + e.h / 2)
@@ -62,7 +61,6 @@ function Live:staleLive()
     for _, m in ipairs(self.livePool or {}) do m.stale = true end
 end
 
--- A tile whose body is still loading is dressed again until it's there, and once more for the versions of it that load after it
 local function dressAgain(screen, m)
     local now = getTimestampMs()
     if screen.bodyLoading and screen:bodyLoading() then

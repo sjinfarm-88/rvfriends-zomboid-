@@ -139,7 +139,7 @@ def scar_layer(which):
 MAKEUP = ['Eyeliner', 'Eye shadow', 'Blush', 'Lips']
 
 
-# The mouth sits lower on the game's male head
+# Forced by the game: the mouth sits lower on its male head.
 LIPS = {'F': (46.1, 1.15, 0.8), 'M': (47.0, 1.0, 0.3)}
 
 

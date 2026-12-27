@@ -36,7 +36,6 @@ class Face:
         return self.trail(points, width, wobble, seed, steps)[0]
 
     def trail(self, points, width, wobble=0.0, seed=0, steps=60):
-        """How far each dot lies from a line on the skin, in line widths, how far along it, and on which side: 1 left of its direction, -1 right."""
         points = np.array(points, float)
         t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
         fine = np.linspace(0, 1, steps)
@@ -98,7 +97,6 @@ def picture(cover, light=1.0):
 
 
 def age(face, level):
-    """The shadows of an ageing face, and the raised skin beside its folds that catches the light."""
     k = (level + 1) / 5
     out, raised = np.zeros((N, N)), np.zeros((N, N))
     uneven = np.clip(1 + 0.12 * noise(12, 5) + 0.07 * noise(3, 6), 0.5, 1.4)

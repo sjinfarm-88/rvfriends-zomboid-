@@ -8,10 +8,9 @@ S = 2
 SS = 4
 CX = 127.5
 
-# The skin of our own bodies (RVFBodyModel) round the face, tones 1 to 5; it is less yellow than the game's
 OWN_SKIN = [(247, 197, 167), (241, 182, 145), (203, 144, 107), (149, 99, 73), (107, 71, 55)]
 
-# TONE_COLOURS of the body mod, in the order of ELVEN_TONES in FaceKit.lua. The game darkens soft edges of a tinted picture, so each tone has its own
+# Forced by the game: soft edges of a tinted picture go dark, so each tone has pictures of its own.
 ELVEN_SKIN = {
     'HighElfMoon': (248, 213, 198), 'HighElfRose': (244, 198, 182), 'HighElfGold': (238, 194, 146),
     'WoodElfFawn': (222, 172, 132), 'WoodElfOlive': (190, 143, 103), 'WoodElfCopper': (172, 120, 90), 'WoodElfBark': (124, 84, 61),

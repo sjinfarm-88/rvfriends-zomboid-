@@ -799,7 +799,7 @@ end
 function M.prepare()
     local main = screens()
     C.opening = true
-    -- Without this the game leaves its clothes lists empty until the sex is changed
+    -- Forced by the game: without this its clothes lists stay empty until the sex is changed.
     CharacterCreationMain.forceUpdateCombo = true
     local ok, err = pcall(main.setVisible, main, true)
     C.opening = false
