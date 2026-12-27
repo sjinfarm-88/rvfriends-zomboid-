@@ -21,7 +21,7 @@ import zombie.ZomboidFileSystem;
 
 final class MapStore {
     private static final String FOLDER = "media/textures/";
-    private static final Pattern VARIANT = Pattern.compile("_(?:[abc1-9]|(?:high|wood|dark)elf[a-z]+)$");
+    private static final Pattern VARIANT = Pattern.compile("_(?:[abc1-9]|(?:high|wood|dark)elf[a-z]+)$|(?<=/rvfhair/hair)_[^/]+$|(?<=/rvfhair/men)_[^/]+$");
 
     private static final class Entry {
         File relief, surface;
