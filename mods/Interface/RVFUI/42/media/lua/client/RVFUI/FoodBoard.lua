@@ -100,13 +100,13 @@ local function drawStores(ui, d, x, y, w, h)
         if v > 400 then return "rich: weight gain goes twice as fast", AMBER end
         return rich > 1 and "fine" or "fine, above 400 you gain faster", GREEN
     end
-    local proteinNote, proteinColour = Food.proteinText(d.protein)
+    local proteinNote, proteinColour, proteinShort = Food.proteinText(d.protein)
     local carbsNote, carbsColour = richness(d.carbs)
     local fatNote, fatColour = richness(d.fat)
     local heavy = { { from = -500, to = 400, c = GREEN }, { from = 400, to = 700, c = AMBER }, { from = 700, to = 1000, c = RED } }
     local rows = {
         { "Carbohydrates", d.carbs, carbsNote, carbsColour, heavy }, { "Fat", d.fat, fatNote, fatColour, heavy },
-        { "Protein", d.protein, proteinNote, proteinColour, { { from = -500, to = -300, c = RED }, { from = -300, to = 50, c = FAINT }, { from = 50, to = 300, c = GREEN }, { from = 300, to = 1000, c = FAINT } } },
+        { "Protein", d.protein, { proteinNote, proteinShort }, proteinColour, { { from = -500, to = -300, c = RED }, { from = -300, to = 50, c = FAINT }, { from = 50, to = 300, c = GREEN }, { from = 300, to = 1000, c = FAINT } } },
     }
     local step = math.floor((y + h - px(12) - top) / #rows)
     for i, r in ipairs(rows) do

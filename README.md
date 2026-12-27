@@ -19,7 +19,7 @@ The full guide (joining the server, what gets changed, undo) is in [docs/READ ME
 
 <!-- our mods: written by tools/front_page.py -->
 
-17 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
+18 mods of our own, all named RVF, in 6 sections. The setup installs every one of them. A section's page describes its mods in full.
 
 ### [Body and characters](mods/Body)
 
@@ -45,7 +45,7 @@ What you see on the screen and how you reach it.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF UI](mods/Interface/RVFUI) | 1.19.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
+| [RVF UI](mods/Interface/RVFUI) | 1.20.0 | Skills, Health and Map notes tabs, minimap, compass, moodles and other HUD pieces |
 | [RVF Radial](mods/Interface/RVFRadial) | 2.0.0 | A radial menu on Caps Lock with every right-click action |
 | [RVF Held Items Fix](mods/Interface/RVFHeldItemsFix) | 1.0.1 | Held items drawn at the right size on the inventory's 3D character |
 
@@ -78,6 +78,7 @@ Repairs for the game and for other authors' mods, without changing their files.
 | [RVF Fixes](mods/Fixes/RVFFixes) | 1.10.1 | Barricades and metal furniture in 3D, menu, vehicle, gun, item and recipe fixes |
 | [RVF Log Fixes](mods/Fixes/RVFLogFixes) | 1.3.2 | Fixes for errors the game logs with our mod list |
 | [RVF 42.23 Compat](mods/Fixes/RVFCompat) | 1.4.1 | Keeps mods made for game 42.22 working on 42.23 |
+| [RVF Roof Eaves](mods/Fixes/RVFRoofEaves) | 1.1.1 | Closes the gaps under the west and north edges of roofs in Viewpoint |
 | [RVF Script Files](mods/Fixes/RVFScriptFiles) | 1.1.0 | Lets mods whose script files share a name both keep their items |
 
 <!-- end of our mods -->

@@ -54,10 +54,15 @@ function PartSheet.offer(ui, row, x, y, w)
 end
 
 -- What lies over a part. list: item, name, right, c, note, noteColour. Returns where the next line goes
-function PartSheet.layers(ui, list, more, x, y, right)
+function PartSheet.layers(ui, list, more, x, y, right, floor)
     local small, medium = high(body()), high(head())
     local tall = medium + small + px(10)
-    for _, it in ipairs(list) do
+    local all, shown = #list + more, #list
+    local function bottom(n) return y + n * (tall + px(6)) + (all > n and small or -px(6)) end
+    while shown > 0 and bottom(shown) > floor do shown = shown - 1 end
+    more = all - shown
+    for i = 1, shown do
+        local it = list[i]
         ui:drawRect(x, y, right - x, tall, 0.05, 1, 1, 1)
         ui:drawItemIcon(it.item, x + px(8), y + px(4), 1, tall - px(8), tall - px(8))
         local ix = x + tall + px(10)
@@ -71,7 +76,13 @@ function PartSheet.layers(ui, list, more, x, y, right)
         return y + medium + px(6)
     end
     if more == 0 then return y end
-    put(ui, "and " .. more .. " more", x, y, DIM)
+    local rest = "and " .. more .. " more"
+    if shown == 0 then
+        local names = {}
+        for i, it in ipairs(list) do names[i] = it.name end
+        rest = fit(table.concat(names, ", "), right - x)
+    end
+    put(ui, rest, x, y, DIM)
     return y + small + px(4)
 end
 
