@@ -37,6 +37,21 @@ if ($ExeParts) {
 
         $order = @(@('2026.12.23.10', '2026.12.23.9', $true), @('2026.12.23.1', '2026.12.23.1', $false), @('2026.12.22.9', '2026.12.23.1', $false), @('2027.1.1.1', '2026.12.31.9', $true), @('1.0.0', '', $true))
         Check (@($order | Where-Object { (Invoke-Inner 'Versions' 'IsNewer' @($_[0], $_[1])) -ne $_[2] }).Count -eq 0) 'versions are compared part by part, as numbers'
+        $served = Join-Path $partsDir 'served'; $portFile = Join-Path $partsDir 'port.txt'; $gotFile = Join-Path $partsDir 'got.zip'
+        New-Item -ItemType Directory -Path $served -Force | Out-Null
+        [IO.File]::WriteAllBytes((Join-Path $served 'setup.zip'), (New-Object byte[] 3000000))
+        foreach ($cutAfter in 0, 1000000) {
+            Remove-Item -LiteralPath $portFile, $gotFile -Force -ErrorAction SilentlyContinue
+            $server = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList "`"$(Join-Path $PSScriptRoot 'test_changed_files.py')`" --serve `"$served`" `"$portFile`" $cutAfter" -WindowStyle Hidden -PassThru
+            try {
+                foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+                $said = ''
+                try { (Invoke-Inner 'Web' 'Download' @("http://127.0.0.1:$(Read-All $portFile)/setup.zip", $gotFile, 20)).GetAwaiter().GetResult() } catch { $said = $_.Exception.GetBaseException().Message }
+            } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
+            if ($cutAfter) { Check ($said -ne '') "a file of a known size that ends early is refused: $said" }
+            else { Check ($said -eq '' -and (Get-Item -LiteralPath $gotFile).Length -eq 3000000) "a file of a known size arrives whole$(if ($said) { ': ' + $said })" }
+        }
+
         $changesText = Read-All (Join-Path $root 'CHANGES.txt')
         $changes = Invoke-Inner 'Versions' 'ReadChanges' $changesText
         $heads = [regex]::Matches($changesText, '(?m)^\d{4}\.\d+\.\d+\.\d+').Count
