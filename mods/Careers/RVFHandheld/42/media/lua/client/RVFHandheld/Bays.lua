@@ -167,9 +167,10 @@ end
 
 local function drawLamps(panel, player, tint)
     if not Machine.isOn() then return end
-    if Bays.hasNews() then Rack.drawPart(panel, "lamp-msg", tint) end
-    if Bays.isLow() then Rack.drawPart(panel, "lamp-low", tint) end
-    if #Me.crew(player) > 0 then Rack.drawPart(panel, "lamp-link", tint) end
+    local lit = (1 + tint) / 2
+    if Bays.hasNews() then Rack.drawPart(panel, "lamp-msg", lit) end
+    if Bays.isLow() then Rack.drawPart(panel, "lamp-low", lit) end
+    if #Me.crew(player) > 0 then Rack.drawPart(panel, "lamp-link", lit) end
 end
 
 local TAPE_X, TAPE_Y, TAPE_W = 1435, 172, 190

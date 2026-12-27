@@ -101,7 +101,7 @@ local function drawNeeds(panel, x, y, w, step)
         local top, ink = y + (i - 1) * step, Pages.shareInk(need.share)
         Glass.icon(panel, need.icon, x + 14, top + step / 2, 26, ink)
         Glass.text(panel, "head", 20, H.text("need_" .. need.id), x + 36, top + step / 2 - 15, C.ink)
-        Glass.blocks(panel, x + 102, top + step / 2 - 8, w - 102, 16, BLOCKS, need.share, ink)
+        Glass.blocks(panel, x + 116, top + step / 2 - 8, w - 116, 16, BLOCKS, need.share, ink)
     end
 end
 
