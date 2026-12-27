@@ -17,7 +17,7 @@ end
 function getScriptManager() return { FindItem = function(_, name) return itemsMade[name] end } end
 function instanceof(o, class) return o.class == class or class == "Clothing" and o.covers ~= nil end
 
-ItemBodyLocation = { LONG_SKIRT = "longskirt" }
+ItemBodyLocation = { LONG_SKIRT = "longskirt", SKIRT = "skirt", LONG_DRESS = "longdress", BATH_ROBE = "bathrobe" }
 local partIndex = {}
 for i, name in ipairs({ "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Torso_Upper", "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }) do
     partIndex[name] = { index = function() return i end }
@@ -46,7 +46,10 @@ local paintedGloves = garment("Base.Gloves_LeatherGloves", "", { "Hand_L", "Hand
 local paintedBoots = garment("Base.Shoes_BlackBoots", "", { "Foot_L", "Foot_R" })
 local army = garment("Base.Trousers_Army", "skinned/trousers", LEGS)
 local shorts = garment("Base.Shorts", "skinned/shorts", { "UpperLeg_L", "UpperLeg_R" })
-local skirt = garment("Base.Skirt_Long", "skinned/skirt", LEGS, "longskirt")
+local skirt = garment("Base.Skirt_Long", "", LEGS, "longskirt")
+local shortSkirt = garment("Base.Skirt_Short", "", { "UpperLeg_L", "UpperLeg_R" }, "skirt")
+local weddingDress = garment("Base.WeddingDress", "skinned/dress", LEGS, "longdress")
+local bathrobe = garment("Base.LongCoat_Bathrobe", "skinned/robe", LEGS, "bathrobe")
 local boots = garment("Base.Shoes_ArmyBoots", "skinned/boots", { "Foot_L", "Foot_R" })
 
 local slotHandlers, registered, implants = {}, {}, {}
@@ -111,29 +114,36 @@ end
 local function fitted(slot, item) return { slots = { [slot] = { item = "RVFLimbs." .. item } }, gone = { [slot] = true } } end
 
 local arm, leg = fitted("arm_l", "ShellArm_L"), fitted("leg_r", "ShellLeg_R")
-local BOTH, FEET = "arm_l=ShellArm_L hand_l=ShellHand_L", "foot_r=ShellFoot_R leg_r=ShellLeg_R"
+local OUR_BOTH, OUR_FEET = "arm_l=ShellArm_L hand_l=ShellHand_L", "foot_r=ShellFoot_R leg_r=ShellLeg_R"
+local BOTH, FEET = "arm_l=ShellArm_L half=Half_LAH hand_l=ShellHand_L", "foot_r=ShellFoot_R half=Half_RLH leg_r=ShellLeg_R"
 local ourBody = false
 RVFBodyModel = { wearsOurBody = function() return ourBody end }
 same(wanted({}), "", "a whole body wears nothing of ours")
 same(wanted(arm), BOTH, "a fitted arm is two pieces")
 same(wanted(arm, tee), BOTH, "T-shirt: all of the arm shows")
 same(wanted(arm, jacket), "hand_l=ShellHand_L", "a jacket hides the arm, not the hand")
-same(wanted(arm, gloves), "arm_l=ShellArm_L", "gloves with a model hide the hand")
+same(wanted(arm, gloves), "arm_l=ShellArm_L half=Half_LAH", "gloves with a model hide the hand")
 same(wanted(arm, jacket, gloves), "", "jacket and gloves hide it all")
 same(wanted(leg, army), "foot_r=ShellFoot_R", "military trousers hide the leg")
 same(wanted(leg, shorts), FEET, "shorts leave the leg on show")
-same(wanted(leg, skirt), FEET, "a long skirt leaves the leg on show")
+same(wanted(leg, shortSkirt), FEET, "a short skirt leaves the leg on show")
+same(wanted(leg, bathrobe), FEET, "an open robe leaves the leg on show")
 same(wanted(leg, army, boots), "", "trousers and boots hide the whole leg")
 same(wanted(leg, army, sandals), "foot_r=ShellFoot_R", "sandals leave the foot on show")
 same(wanted(arm, poncho), BOTH, "a poncho leaves the arm on show")
 for _, ours in ipairs({ false, true }) do
     ourBody = ours
     local body = ours and "our body: " or "the game's body: "
-    same(wanted(arm, longSleeves), ours and BOTH or "hand_l=ShellHand_L", body .. "painted sleeves")
-    same(wanted(leg, longJohns), ours and FEET or "foot_r=ShellFoot_R", body .. "painted trousers")
-    same(wanted(arm, tee, paintedGloves), ours and BOTH or "arm_l=ShellArm_L", body .. "painted gloves on a bare arm")
+    same(wanted(arm, longSleeves), ours and OUR_BOTH or "hand_l=ShellHand_L", body .. "painted sleeves")
+    same(wanted(leg, longJohns), ours and OUR_FEET or "foot_r=ShellFoot_R", body .. "painted trousers")
+    same(wanted(arm, tee, paintedGloves), ours and OUR_BOTH or "arm_l=ShellArm_L half=Half_LAH", body .. "painted gloves on a bare arm")
     same(wanted(arm, jacket, paintedGloves), "", body .. "jacket and painted gloves hide it all")
     same(wanted(leg, army, paintedBoots), "", body .. "trousers and painted boots hide it all")
+    for name, long in pairs({ ["a long skirt"] = skirt, ["a wedding dress"] = weddingDress }) do
+        same(wanted(leg, long), "foot_r=ShellFoot_R", body .. name .. " hides the leg, not the foot")
+        same(wanted(leg, long, army), "foot_r=ShellFoot_R", body .. name .. " over trousers as well")
+        same(wanted({ gone = { leg_r = true } }, long), "no_foot_r=NoFoot_R", body .. "no stump under " .. name)
+    end
 end
 ourBody = false
 local gone = { gone = { arm_l = true } }
@@ -153,16 +163,27 @@ same(wanted({ slots = { leg_l = { item = "RVFLimbs.PegLeg_L" } }, gone = { leg_l
     "arm_r=StumpArm_R foot_l=PegFoot_L leg_l=PegLeg_L", "nor two of them together")
 ourBody = false
 
-same(wanted(fitted("leg_l", "LegendLeg_L")), "foot_l=LegendFoot_L leg_l=LegendLeg_L", "a legendary leg replaces all of it")
+same(wanted(fitted("leg_l", "LegendLeg_L")), "foot_l=LegendFoot_L half=Half_LLH leg_l=LegendLeg_L", "a legendary leg ends the skin in the thigh")
+same(wanted({ slots = { arm_l = { item = "RVFLimbs.HookArm_L" }, leg_r = { item = "RVFLimbs.PegLeg_R" } } }, tee, shorts),
+    "arm_l=HookArm_L foot_r=PegFoot_R half=Half_LA_RL hand_l=HookHand_L leg_r=PegLeg_R", "hook arm and peg leg share a folder")
+same(wanted({ slots = { arm_l = { item = "RVFLimbs.PlateArm_L" }, leg_r = { item = "RVFLimbs.PylonLeg_R" } } }, longSleeves, shorts),
+    "foot_r=PylonFoot_R half=Half_RL hand_l=PlateHand_L leg_r=PylonLeg_R", "an arm hidden by its sleeve gives no code")
+same(wanted(fitted("arm_l", "HookArm_L"), jacket), "hand_l=HookHand_L", "neither does a hook arm under a jacket")
+same(wanted(fitted("leg_l", "LegendLeg_L"), skirt), "foot_l=LegendFoot_L", "nor a leg under a long skirt")
 local function stumps(record, ...)
     local out = {}
     for location, item in pairs(L.wanted(record, L.coveredPieces(list({ ... })), { arm_l = true })) do out[#out + 1] = location .. "=" .. item:gsub("^RVFLimbs%.Worn_", "") end
     table.sort(out)
     return table.concat(out, " ")
 end
-same(stumps(gone), "arm_l=StumpArmHigh_L no_hand_l=NoArm_L", "a high stump takes the whole sleeve and the glove")
-same(stumps(gone, jacket), "arm_l=StumpArmHigh_L no_hand_l=NoHand_L", "but leaves a jacket's sleeve")
-same(stumps({ gone = { arm_l = true, arm_r = true } }), "arm_l=StumpArmHigh_L arm_r=StumpArm_R half=Half_RA no_hand_l=NoArm_L over=Over_RA", "a high and a low stump together")
+same(stumps(gone), "arm_l=StumpArmHigh_L half=Half_LAH over=Over_LAH", "a high stump ends the skin and painted sleeves in the upper arm")
+same(stumps(gone, jacket), "arm_l=StumpArmHigh_L half=Half_LAH no_hand_l=NoHand_L", "but leaves a jacket's sleeve")
+same(stumps({ gone = { arm_l = true, arm_r = true } }), "arm_l=StumpArmHigh_L arm_r=StumpArm_R half=Half_LAH_RA over=Over_LAH_RA", "a high and a low stump together")
+same(stumps({ gone = { arm_l = true, leg_r = true } }, shorts), "arm_l=StumpArmHigh_L half=Half_LAH_RL leg_r=StumpLeg_R over=Over_LAH_RL", "a high arm stump and a low leg stump")
+ourBody = true
+same(stumps(gone), "arm_l=StumpArmHigh_L", "on our body a high stump needs no more")
+same(stumps(gone, jacket), "arm_l=StumpArmHigh_L no_hand_l=NoHand_L", "and under a jacket only the glove goes")
+ourBody = false
 for design, facts in pairs(L.DESIGNS) do
     for _, slot in ipairs(L.SLOTS) do
         local item = "RVFLimbs." .. design .. slot.kind .. "_" .. slot.side
@@ -172,10 +193,47 @@ for design, facts in pairs(L.DESIGNS) do
     end
 end
 for _, slot in ipairs(L.SLOTS) do
-    for _, item in ipairs({ L.wornType("Stump", slot.kind, slot.side), L.wornType("Stump", slot.kind .. "High", slot.side), L.wornType("No", slot.kind, slot.side), L.wornType("No", slot.tipKind, slot.side) }) do
+    for _, item in ipairs({ L.wornType("Stump", slot.kind, slot.side), L.wornType("Stump", slot.kind .. "High", slot.side), L.wornType("No", slot.tipKind, slot.side) }) do
         check(itemsMade[item], item .. " exists")
     end
+    check(not itemsMade[L.wornType("No", slot.kind, slot.side)], "nothing hides a whole " .. slot.id .. " any more")
 end
+local function masksOf(item)
+    local masks = {}
+    for part in read(MOD .. "clothing/clothingItems/" .. itemsMade[item].clothing .. ".xml"):gmatch("<m_Masks>(%d+)</m_Masks>") do masks[#masks + 1] = part end
+    return table.concat(masks, " ")
+end
+for i, slot in ipairs(L.SLOTS) do
+    for _, design in ipairs({ "Hook", "Pylon", "Shell", "Stump" }) do
+        for _, high in ipairs({ "", "High" }) do
+            local upper = L.wornType(design, slot.kind .. high, slot.side)
+            if itemsMade[upper] then same(masksOf(upper), "", upper .. " hides no part of the body") end
+        end
+        local tip = L.wornType(design, slot.tipKind, slot.side)
+        if itemsMade[tip] then same(masksOf(tip), tostring(2 + 2 * i), tip .. " hides the one under it") end
+    end
+end
+local mixes = { "" }
+for _, slot in ipairs(L.SLOTS) do
+    local longer = {}
+    for _, mix in ipairs(mixes) do
+        for _, code in ipairs({ "", "_" .. slot.mix, "_" .. slot.mix .. "H" }) do longer[#longer + 1] = mix .. code end
+    end
+    mixes = longer
+end
+local made, missing = 0, {}
+for _, mix in ipairs(mixes) do
+    for _, kind in ipairs(mix == "" and {} or { "Half", "Over" }) do
+        local item = "RVFLimbs.Worn_" .. kind .. mix
+        local folder = "<m_UnderlayMasksFolder>media/textures/Clothes/RVFLimbs/Masks/Half" .. mix .. "</m_UnderlayMasksFolder>"
+        if itemsMade[item] and read(MOD .. "clothing/clothingItems/" .. itemsMade[item].clothing .. ".xml"):find(folder, 1, true) then
+            made = made + 1
+        else
+            missing[#missing + 1] = item
+        end
+    end
+end
+same(made, 160, "80 Half and 80 Over items, each with its mask folder" .. (missing[1] and ", missing " .. missing[1] or ""))
 
 local function onMe()
     local out = {}
@@ -189,23 +247,23 @@ GAME.fire("EveryOneMinute"); GAME.fire("OnTick")
 same(onMe(), "", "no record yet: nothing happens")
 records[me] = arm
 slotChanged()
-same(onMe(), "ShellArm_L ShellHand_L", "the server puts both pieces on")
-same(#bag, 2, "and keeps them in the inventory")
+same(onMe(), "Half_LAH ShellArm_L ShellHand_L", "the server puts both pieces and the skin mask on")
+same(#bag, 3, "and keeps them in the inventory")
 sent = {}
 GAME.fire("EveryOneMinute"); GAME.fire("OnTick")
 same(#sent, 0, "nothing is sent while nothing changes")
 clothes = { jacket }
 GAME.fire("OnClientCommand", "RVFLimbs", "clothes", me, {}); GAME.fire("OnTick")
-same(onMe(), "ShellHand_L", "jacket on: the arm piece comes off")
-same(#bag, 1, "and leaves the inventory")
+same(onMe(), "ShellHand_L", "jacket on: the arm piece and its mask come off")
+same(#bag, 1, "and leave the inventory")
 clothes = {}
 worn.hand_l = nil
 slotChanged()
-same(onMe(), "ShellArm_L ShellHand_L", "a piece knocked off by a crossing change is put back")
-same(#bag, 2, "without leaving a loose copy")
+same(onMe(), "Half_LAH ShellArm_L ShellHand_L", "a piece knocked off by a crossing change is put back")
+same(#bag, 3, "without leaving a loose copy")
 inventory:AddItem(instanceItem("RVFLimbs.Worn_ShellFoot_R"))
 slotChanged()
-same(#bag, 2, "a stranger's piece from a corpse is swept away")
+same(#bag, 3, "a stranger's piece from a corpse is swept away")
 records[me] = { slots = {}, gone = { arm_l = true } }
 slotChanged()
 same(onMe(), "Half_LA Over_LA StumpArm_L", "taken out again: a stump")

@@ -17,6 +17,7 @@ import zombie.core.skinnedmodel.model.Model;
 import zombie.core.skinnedmodel.model.ModelInstance;
 import zombie.core.skinnedmodel.model.SkinningData;
 import zombie.core.skinnedmodel.visual.ItemVisual;
+import zombie.core.skinnedmodel.visual.ItemVisuals;
 import zombie.inventory.InventoryItem;
 import zombie.scripting.ScriptBucketCollection;
 import zombie.scripting.ScriptManager;
@@ -67,6 +68,8 @@ public class DrawTest {
         same(folded("Test.Gloves", "StumpLeg_L"), "", "a lost leg takes no glove");
         same(folded("Test.Shoes", "StumpLeg_R"), "R_Calf>R_Calf R_Foot>R_Calf", "right leg lost: the right shoe goes");
         same(folded("Test.Shoes", "StumpArm_R"), "", "a lost arm takes no shoe");
+        same(folded("Test.Shoes", "NoFoot_R"), "R_Calf>R_Calf R_Foot>R_Calf", "under a long skirt no stump is worn: the shoe of the lost leg still goes");
+        same(folded("Test.Shoes", "NoHand_R"), "", "a hidden hand takes no shoe");
         same(folded("Test.Shirt", "StumpArm_L"), "", "other clothes stay as they are");
 
         same(held("Bip01_Prop1"), "Bip01_Prop1", "a whole body holds the pistol in the right hand");
@@ -122,11 +125,19 @@ public class DrawTest {
         scripts.getFullTypeToScriptMap().put(fullType, item);
     }
 
-    private static ModelInstance wearing(String... ours) {
+    private static ModelInstance wearing(String... ours) throws Exception {
         ModelInstance root = new ModelInstance();
         root.model = body;
         root.animPlayer = skeleton;
-        for (String type : ours) add(root, body, "RVFLimbs.Worn_" + type);
+        Holder wearer = bare(Holder.class);
+        wearer.worn = new ItemVisuals();
+        root.character = wearer;
+        for (String type : ours) {
+            boolean hasModel = !type.startsWith("No");
+            ItemVisual visual = add(root, body, "RVFLimbs.Worn_" + type).getItemVisual();
+            wearer.worn.add(visual);
+            if (!hasModel) root.sub.remove(root.sub.size() - 1);
+        }
         return root;
     }
 
@@ -142,7 +153,7 @@ public class DrawTest {
         return piece;
     }
 
-    private static String folded(String fullType, String... ours) {
+    private static String folded(String fullType, String... ours) throws Exception {
         AnimatedModelInstanceRenderData drawn = new AnimatedModelInstanceRenderData();
         drawn.modelInstance = add(wearing(ours), gloveModel, fullType);
         skeleton.UpdateSkinTransforms();
@@ -199,9 +210,16 @@ public class DrawTest {
 
     private static final class Holder extends IsoPlayer {
         private List<String> cleared;
+        private ItemVisuals worn;
 
         private Holder() {
             super(null);
+        }
+
+        @Override
+        public void getItemVisuals(ItemVisuals visuals) {
+            visuals.clear();
+            visuals.addAll(worn);
         }
 
         @Override

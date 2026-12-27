@@ -40,6 +40,7 @@ public final class Pairs {
         if (pair == Pair.NONE || !(piece.model.tag instanceof SkinningData bones) || piece.animPlayer == null || !piece.animPlayer.isReady()) return;
         for (String side : new String[] { "L", "R" }) {
             Lost.Cut cut = Lost.cut(piece.matrixModel, pair.limb, "_" + side);
+            if (cut == Lost.Cut.NONE && pair == Pair.SHOES && Lost.footUnderSkirt(piece.matrixModel, "_" + side)) cut = Lost.Cut.LOW;
             if (cut != Lost.Cut.NONE) foldBelow("Bip01_" + side + "_" + (cut == Lost.Cut.HIGH ? pair.upper : pair.lower), bones, piece.animPlayer, palette);
         }
     }
