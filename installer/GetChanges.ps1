@@ -358,6 +358,11 @@ try {
     elseif ($env:RVF_BRANCH) { Stop-ForWhole 'This PC follows a trial version, which comes as a whole' }
     if ($Version -cnotmatch $VersionPattern) { Stop-ForWhole "This is not a version: $Version" }
     if (-not [IO.Directory]::Exists($App)) { Stop-ForWhole 'There is no setup on this PC yet' }
+    $VersionFile = [IO.Path]::Combine($App, 'version.txt')
+    if ([IO.File]::Exists($VersionFile)) {
+        $here = [IO.File]::ReadAllText($VersionFile).Trim()
+        if (($here -as [version]) -gt ($Version -as [version])) { Stop-ForWhole "This PC already has $here, which is newer than $Version" }
+    }
 
     Show-State 'look' 'Looking for what changed'
     $Lock = Open-Lock

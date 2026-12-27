@@ -23,7 +23,7 @@ if [ -e "$out/lists" ]; then
 fi
 if [ -z "$tag" ]; then tag=$(python3 tools/changed_files.py "$out"); fi
 
-version=$(cat version.txt)
+version=$(tr -d '[:space:]' < version.txt)
 if cmp -s "$before" "$out/$tag/$version.txt"; then
   echo "Nothing changed since the last push"
   echo 'changed=no' >> "$GITHUB_OUTPUT"

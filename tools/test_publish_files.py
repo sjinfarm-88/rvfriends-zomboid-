@@ -85,6 +85,11 @@ class Publishing(unittest.TestCase):
         self.assertEqual(self.publish(), 'changed=yes', self.said)
         self.assert_lists_are_whole('2026.1.2.1', '2026.1.2.2', '2026.1.3.1')
 
+    def test_a_version_file_with_a_windows_line_end(self):
+        self.commit('2026.1.2.1', a=self.noise(), **{'version.txt': b'2026.1.2.1\r\n'})
+        self.assertEqual(self.publish(), 'changed=yes', self.said)
+        self.assert_lists_are_whole('2026.1.2.1')
+
     def test_a_list_that_cannot_be_read_does_not_stop_the_next_ones(self):
         self.commit('2026.1.2.1', a=self.noise())
         self.publish()

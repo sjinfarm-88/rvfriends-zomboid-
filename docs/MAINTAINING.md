@@ -321,7 +321,7 @@ Tried on the real logs of 2026-12-15 (copied to a cloud session): the report nam
 
 ## What an update downloads
 
-Only what changed. The whole repository is over 50 MB, most updates change less than 1 MB, and a player's line can be slow.
+Only what changed. The whole repository is over 50 MB, most updates change less than 1 MB, and a player's line can be slow. An older version than the one on the PC comes as the whole zip, so give a revert a new, higher version too.
 
 - After every push to `main` the workflow "Put out what changed" (`.github/workflows/files.yml`) runs `tools/publish_files.sh`. That makes a pack of the contents no earlier pack holds, uploads it to the release `files-<version without its last number>`, and then uploads `<version>.txt`: every file of the version, its SHA-256, and where its contents are. These releases are marked as pre-releases, because `releases/latest` belongs to the app. Never delete one: later lists point into its packs.
 - On a player's PC both apps start `installer/GetChanges.ps1` from the setup that is there, without a window. It compares that setup with the list by contents, so a moved file costs nothing, fetches the missing pieces, puts the new setup together in `download\new` and checks every file's SHA-256. Then the app swaps the folders, as it does with the whole download. What arrived before a line broke is kept until the new setup is in place, and the next try goes on from there.

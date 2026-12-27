@@ -2649,7 +2649,7 @@ function Use-NewSetup($fresh) {
         catch { if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $app)) { Rename-Item -LiteralPath $old -NewName 'app' }; throw }
         Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
     } catch {
-        Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        if ($fresh -ne (Join-Path $tmp 'new')) { Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue }
         Show-DownloadProblem $_.Exception.Message
         return
     }

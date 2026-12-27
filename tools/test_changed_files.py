@@ -430,6 +430,12 @@ class WholeZipInstead(Case):
         self.assert_updates('2026.1.2.2', wanted, wait=60)
         self.assertGreater(self.friend.seconds, 4)
 
+    def test_an_older_version_than_the_one_on_the_pc(self):
+        self.friend.install(self.publish('2026.1.2.10', {**self.files, 'x.txt': b'x'}))
+        self.assert_takes_whole('2026.1.2.1')
+        self.assertIn('newer', self.friend.words)
+        self.assertEqual(self.releases.requests, [])
+
     def test_everything_changed(self):
         self.publish('2026.1.2.2', {f'{i}.bin': noise(('n', i), 40_000) for i in range(20)})
         self.assert_takes_whole('2026.1.2.2')

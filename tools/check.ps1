@@ -1893,7 +1893,12 @@ if ($Helper) {
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
             if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
             else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
-            if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes" }
+            $arrived = 0; $until = (Get-Date).AddMinutes(4)
+            while (-not $p.WaitForExit(2000)) {
+                $zipNow = Get-Item -LiteralPath (Join-Path $tmp 'download.zip') -ErrorAction SilentlyContinue
+                if ($zipNow -and $zipNow.Length -ne $arrived) { $arrived = $zipNow.Length; $until = (Get-Date).AddMinutes(4) }
+                if ((Get-Date) -gt $until) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes without a download"; break }
+            }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
             $lines | ForEach-Object { Write-Host "        [$name] $_" }
             $details = "" + (Read-All ($out + '.details.txt'))
@@ -2010,6 +2015,18 @@ if ($Helper) {
                     $sentNow = Stop-Site $site
                     Check ((Read-Setup $setup) -ceq $wantedSetup) 'with the line back the update arrives'
                     Check ($sentNow -gt 0 -and $sentNow -lt $sent - 1000000) "and goes on where it stopped: $([math]::Round($sentNow / 1MB, 1)) MB came this time"
+                    Check ((@(("" + (Read-All $appLog)) -split "\r?\n" | Where-Object { $_ -like '*update: *' })[-1]) -like '*update: downloaded only what changed: *') 'without the whole download'
+
+                    Make-Older
+                    $inUse = [IO.File]::Open((Join-Path $setup 'version.txt'), 'Open', 'Read', 'ReadWrite')
+                    $site = Start-Site 0
+                    try { $res = Invoke-App 'changesheld' 'download' $bareGame } finally { $inUse.Dispose(); [void](Stop-Site $site) }
+                    Expect-Line $res 1 "run1|Couldn't get the update|*" 'when another program holds a file of the setup the app says it couldn''t get the update'
+                    Check ((Read-Setup $setup) -ceq $olderSetup) 'and leaves the setup as it was'
+                    $site = Start-Site 0
+                    $res = Invoke-App 'changesfreed' 'download' $bareGame; $all += $res.Details
+                    $sentNow = Stop-Site $site
+                    Check ((Read-Setup $setup) -ceq $wantedSetup -and $sentNow -lt $goodList.Length + 100000) "with the file free the update goes in without downloading it again: $([math]::Round($sentNow / 1MB, 1)) MB came this time"
                 } finally {
                     if ($site) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
                     $env:RVF_BRANCH = $branch

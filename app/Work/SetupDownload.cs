@@ -22,7 +22,12 @@ static class SetupDownload
         {
             await Task.Run(() => PutInPlace(got ? Path.Combine(Unpacked, "new") : Directory.GetDirectories(Whole).FirstOrDefault()));
         }
-        finally { Files.TryDelete(Unpacked); }
+        catch when (!got)
+        {
+            Files.TryDelete(Unpacked);
+            throw;
+        }
+        Files.TryDelete(Unpacked);
     }
 
     public static void Stop()
