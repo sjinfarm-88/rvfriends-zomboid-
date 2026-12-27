@@ -20,11 +20,15 @@ $LanguageByExtension = @{
     '.java'          = 'Java'
     '.cs'            = 'CSharp'
     '.py'            = 'Python'
-    '.sh'            = 'HashLines'
+    '.sh'            = 'Shell'
     '.yml'           = 'Yaml'
     '.yaml'          = 'Yaml'
     '.properties'    = 'Properties'
     '.gitattributes' = 'HashLines'
+    '.xml'           = 'Markup'
+    '.xaml'          = 'Markup'
+    '.csproj'        = 'Markup'
+    '.targets'       = 'Markup'
 }
 $ZomboidScriptPath = '(^|/)media/scripts/.+\.txt$'
 
@@ -34,8 +38,9 @@ $SignatureLineReadByOurPrograms = @{
     'gui/RVFriendsHost.ps1' = '# RV Friends host desk'
 }
 
-$ForcedByPattern = '^\W*Forced by [^:\n]+: \S'
-$LicencePattern = '(?i)\bcopyright\b|\blicen[cs]ed?\b|SPDX-License-Identifier'
+$ForcedByPattern = '^\W*Forced by (?!(?:I|me|my|us|our|we|this|these|it|Claude|Trevor|(?:RVF|TRV)\w*|the code)\b)[^:\n]+: \S'
+$LicencePattern = '(?i)\bcopyright\s+(?:\(c\)\s*|\u00A9\s*)?\d{4}\b|\blicen[cs]ed under [^\n,]*\b(?:licen[cs]e|terms|MIT|BSD|MPL|A?L?GPL|Apache|CC)\b|\bGNU (?:Lesser |Affero )?General Public Licen[cs]e\b|SPDX-License-Identifier:'
+$MostLinesOfANewReason = 2
 $LinkPattern = 'https?://\S+'
 $PublicDescriptionByLanguage = @{
     Java   = @{ Comment = '^/\*\*'; Next = '^\s*(?:@\w+(?:\([^)]*\))?\s*)*public\b' }
@@ -58,6 +63,9 @@ $TokenPatternByLanguage = @{
                     '|(?<text>' + $DoubleQuoted + "|(?<!\w)'(?:''|[^'\n])*'?)"
     ZomboidScript = '(?<comment>/\*[\s\S]*?(?:\*/|\z))'
     Batch         = '(?im)^[ \t]*@?[ \t]*(?<comment>(?:rem(?=[ \t\r]|$)|::)[^\n]*)'
+    Shell         = '(?m)(?<comment>(?<=^|[ \t;&|])#[^\n]*)' +
+                    '|(?<text><<-?[ \t]*["'']?(?<tag>\w+)["'']?[^\n]*\n(?:[\s\S]*?\n)??[ \t]*\k<tag>[ \t\r]*$|\\.|"(?:\\[\s\S]|[^"\\])*"?|''[^'']*''?)'
+    Markup        = '(?<comment><!--[\s\S]*?(?:-->|\z))'
     HashLines     = '(?m)^[ \t]*(?<comment>#[^\n]*)'
     Properties    = '(?m)^[ \t]*(?<comment>[#!][^\n]*)'
 }
@@ -234,7 +242,9 @@ function Get-TextAt([string]$root, [string]$commit, [string]$path) {
 }
 
 function Test-MayBeAdded([string]$comment, [string]$language, [string]$textBehind) {
-    if ($comment -match $ForcedByPattern -or $comment -match $LicencePattern -or $comment -match $LinkPattern) { return $true }
+    if ($comment -match $LicencePattern) { return $true }
+    $isShort = @($comment.TrimEnd() -split "`n").Count -le $MostLinesOfANewReason
+    if ($isShort -and ($comment -match $ForcedByPattern -or $comment -match $LinkPattern)) { return $true }
     $public = $PublicDescriptionByLanguage[$language]
     return [bool]($public -and $comment -match $public.Comment -and $textBehind -match $public.Next)
 }
@@ -296,10 +306,11 @@ $HowToDoWithoutNewComments = @"
 
 New comments are refused. Make the code say it: a clearer name, a smaller function, a named constant.
 Four kinds may still be added:
-  - a licence or copyright notice,
+  - a licence or copyright notice ("Copyright 2026 ...", "Licensed under ...", "SPDX-License-Identifier: ..."),
   - the description of something public that others call (/** */ or /// above public, --- above a Lua function that is not local),
-  - a comment with a link that explains a limit from outside,
-  - a fact forced by something we cannot change, written as "Forced by <the game, Viewpoint, Windows, a mod>: <the fact>".
+  - a comment of at most $MostLinesOfANewReason lines with a link that explains a limit from outside,
+  - a fact forced by something we cannot change, written as "Forced by <the game, Viewpoint, Windows, a mod>: <the fact>",
+    at most $MostLinesOfANewReason lines.
 Check your branch with:    pwsh tools/few-comments.ps1 -NewSince origin/main
 "@
 

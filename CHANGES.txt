@@ -1,4 +1,4 @@
-2026.12.27.6  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
+2026.12.27.9  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Every place that can take an implant stands beside your glass body with a line to where it is; the one you click shows its grade, power, condition, what it gives you, and buttons to install, charge, repair, turn off or take out
   - All 29 implants have a real picture, made from their 3D models
@@ -8,6 +8,22 @@
   - Skills, Food, Warmth and Protection no longer cut words off or lose a heading in a small window
   - "Plain layout" at the top right brings the old list back
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.6  Clothes, guns and items are drawn sharp, and a mod that left Steam is off the list
+  - You can still join without this update
+  - The app raises the game's texture size for clothes, bodies, guns and items from 256 to 2048 px (once). At 256 our own gear looked blurry
+  - This uses more of your graphics card's memory. If the game stutters, lower the texture size in its display options; the app leaves it as you set it
+  - Viewpoint - Interface: Plus is gone from Steam, so it is off the server's mod list. The setup no longer waits for it
+
+2026.12.27.3  A download that stops moving starts again sooner
+  - You can still join without this update
+  - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
+
+2026.12.27.2  Ready for big 3D models
+  - You can still join without this update
+  - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops
+  - Nothing uses it yet; the first mod with big models will
+  - If Trevor's page doesn't answer at once, the app now asks three times before it says there is no internet connection
 
 2026.12.27.1  Updates download only what changed
   - You can still join without this update
