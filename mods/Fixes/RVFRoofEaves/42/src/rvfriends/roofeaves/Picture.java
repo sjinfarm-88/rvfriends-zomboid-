@@ -24,13 +24,12 @@ final class Picture {
         add(tile, new PackBind(bind.model, turn, -bind.x, -bind.y, bind.z, bind.scale), spot);
     }
 
-    /** As Box.of, but has Viewpoint gather the chunk again when the model was not read yet. */
     static Box boxOnceRead(IsoSprite tile) throws Throwable {
         PackBind bind = ModelPacks.bind(tile);
         return bind != null && isRead(bind) ? Box.of(tile) : null;
     }
 
-    /** While a model is still being read, Viewpoint notes that here and gathers the chunk again once it is there. */
+    /** Forced by Viewpoint: a model that is still being read has to be asked for here, or the chunk is not gathered again. */
     private static boolean isRead(PackBind bind) throws Throwable {
         if (ready == null) ready = method("ready", PackBind.class);
         return (boolean) ready.invoke(bind);

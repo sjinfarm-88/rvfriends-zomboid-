@@ -10,10 +10,8 @@ import zombie.iso.IsoObject;
 import zombie.iso.sprite.IsoSprite;
 import zombie.iso.sprite.IsoSpriteManager;
 
-/** Closes the gap under the low edge of a west or north roof with the game's own edge board. */
 public final class EdgeBoards {
     private static final Side[] SIDES = Side.values();
-    /** Gaps in squares. The bottom row of a roof rests on its wall and has none. */
     private static final float LOWEST_GAP = 0.15f, HIGHEST_GAP = 0.7f, HIGHEST_GAP_OVER_A_WALL = 0.9f;
     private static final float TOP_MEETS_EDGE = 0.15f;
     private static final float BOARD_FROM_MIDDLE = 0.56f, BOARD_ABOVE_LOW_EDGE = 0.08f;
@@ -39,7 +37,6 @@ public final class EdgeBoards {
         }
     }
 
-    /** A higher gap is a missing board only where a wall ends under it, and a missing piece of roof where the wall stands further out. */
     private static void close(IsoGridSquare square, Side side, RoofPiece piece, float gap, Spot spot) throws Throwable {
         if (gap <= HIGHEST_GAP) {
             board(side, gap, spot);
@@ -62,10 +59,10 @@ public final class EdgeBoards {
         if (sprite == null) return false;
         if (side.hasWall(sprite.getProperties())) return true;
         Box box = Box.of(sprite);
-        return box != null && side.back(box) > 0.3f && side.length(box) > 0.8f && box.bottom() < 0.1f && box.top() > gap - 0.1f;
+        return box != null && side.innermost(box) > 0.3f && side.length(box) > 0.8f && box.bottom() < 0.1f && box.top() > gap - 0.1f;
     }
 
-    /** The flat roof of a porch or a cellar entrance lies below the gap and hides nothing. */
+    /** Forced by the game: its cellar entrances put a flat roof next door, below the gap, which hides nothing. */
     private static boolean roofGoesOn(List<IsoObject> next, float gap) throws Throwable {
         for (IsoObject object : next) {
             IsoSprite sprite = object.getSprite();
@@ -93,7 +90,7 @@ public final class EdgeBoards {
         IsoSprite board = IsoSpriteManager.instance.namedMap.get(side.board);
         if (board == null) return;
         Box box = Box.of(board);
-        float out = box == null ? 0f : BOARD_FROM_MIDDLE - side.reach(box);
+        float out = box == null ? 0f : BOARD_FROM_MIDDLE - side.outermost(box);
         float up = box == null ? 0f : gap + BOARD_ABOVE_LOW_EDGE - box.top();
         Picture.add(board, spot.moved(side, out, up));
         boolean leavesGapBelow = box != null && box.bottom() + up > 0.05f;

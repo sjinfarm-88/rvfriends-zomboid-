@@ -4,7 +4,6 @@ import me.zed_0xff.zombie_buddy.Patch;
 import zombie.iso.IsoObject;
 import zombie.iso.sprite.IsoSprite;
 
-/** Runs after Viewpoint has added one object of a square to the picture. */
 @Patch(className = "viewpoint.world.PackGather", methodName = "object")
 public class Patch_RoofPiece {
     @Patch.OnExit

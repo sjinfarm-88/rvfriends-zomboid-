@@ -22,7 +22,6 @@ import zombie.iso.SpriteDetails.IsoFlagType;
 import zombie.iso.sprite.IsoSprite;
 import zombie.iso.sprite.IsoSpriteManager;
 
-/** Edge boards in the real Viewpoint, patched by the real ZombieBuddy, on plain stand-in models: EavesTest zomboid-folder models-folder */
 public class EavesTest {
     private static final String WEST_BOARD = "roofs_accents_01_18", NORTH_BOARD = "roofs_accents_01_17";
     private static final String WEST_ROOF = "roofs_01_83", NORTH_ROOF = "roofs_01_84", FRONT_ROOF = "roofs_01_5", CORNER_ROOF = "roofs_01_120";
@@ -48,42 +47,42 @@ public class EavesTest {
         models = Path.of(args[1]);
         openViewpoint();
         makeModels();
-        below(0, 0, WALL);
+        putOnlyThisBelow(0, 0, WALL);
 
-        check("west edge", boards(square(WEST_ROOF)), List.of(WEST_BOARD + " x 0.38 y 0.50 height 2.45"));
-        check("north edge", boards(square(NORTH_ROOF)), List.of(NORTH_BOARD + " x 0.50 y 0.35 height 2.42"));
-        check("north-east corner of a roof", boards(square(CORNER_ROOF)).size(), 1);
-        check("second row of a porch, two boards", boards(square(TALL_ROOF)).size(), 2);
-        check("front edge", boards(square(FRONT_ROOF)), List.of());
-        check("edge that rests on the wall", boards(square(LOW_ROOF)), List.of());
-        check("slope that hangs far too high", boards(square(STEEP_ROOF)), List.of());
+        check("west edge", addedModels(square(WEST_ROOF)), List.of(WEST_BOARD + " x 0.38 y 0.50 height 2.45"));
+        check("north edge", addedModels(square(NORTH_ROOF)), List.of(NORTH_BOARD + " x 0.50 y 0.35 height 2.42"));
+        check("north-east corner of a roof", addedModels(square(CORNER_ROOF)).size(), 1);
+        check("second row of a porch, two boards", addedModels(square(TALL_ROOF)).size(), 2);
+        check("front edge", addedModels(square(FRONT_ROOF)), List.of());
+        check("edge that rests on the wall", addedModels(square(LOW_ROOF)), List.of());
+        check("slope that hangs far too high", addedModels(square(STEEP_ROOF)), List.of());
 
-        check("edge with a wall", boards(square(WEST_ROOF, WALL)), List.of());
-        check("edge with only a side wall", boards(square(WEST_ROOF, SIDE_WALL)).size(), 1);
-        check("edge with a knee wall", boards(square(WEST_ROOF, KNEE_WALL)), List.of());
-        check("edge with a knee wall across it", boards(square(WEST_ROOF, SIDE_KNEE_WALL)).size(), 1);
-        check("edge with its own board", boards(square(WEST_ROOF, WEST_BOARD)), List.of());
+        check("edge with a wall", addedModels(square(WEST_ROOF, WALL)), List.of());
+        check("edge with only a side wall", addedModels(square(WEST_ROOF, SIDE_WALL)).size(), 1);
+        check("edge with a knee wall", addedModels(square(WEST_ROOF, KNEE_WALL)), List.of());
+        check("edge with a knee wall across it", addedModels(square(WEST_ROOF, SIDE_KNEE_WALL)).size(), 1);
+        check("edge with its own board", addedModels(square(WEST_ROOF, WEST_BOARD)), List.of());
 
         IsoGridSquare inside = square(WEST_ROOF);
         inside.setAdjacentSquare(IsoDirections.W, square(TALL_ROOF));
-        check("slope that goes on in the next square", boards(inside), List.of());
+        check("slope that goes on in the next square", addedModels(inside), List.of());
         IsoGridSquare beside = square(WEST_ROOF);
         beside.setAdjacentSquare(IsoDirections.W, square("floors_exterior_street_01_14"));
-        check("edge over a street", boards(beside).size(), 1);
+        check("edge over a street", addedModels(beside).size(), 1);
 
         IsoGridSquare besideSlope = square(WEST_ROOF);
         besideSlope.setAdjacentSquare(IsoDirections.W, square(ADDED_SIDE_SLOPE));
-        check("edge beside an added slope that rises past it", boards(besideSlope).size(), 1);
+        check("edge beside an added slope that rises past it", addedModels(besideSlope).size(), 1);
 
         IsoGridSquare besideFlat = square(WEST_ROOF);
         besideFlat.setAdjacentSquare(IsoDirections.W, square(FLAT_ROOF));
-        check("edge over the flat roof of a cellar entrance", boards(besideFlat).size(), 1);
-        check("clay roof with a small gap", boards(square(CLAY_ROOF)), List.of(WEST_BOARD + " x 0.38 y 0.50 height 2.26"));
+        check("edge over the flat roof of a cellar entrance", addedModels(besideFlat).size(), 1);
+        check("clay roof with a small gap", addedModels(square(CLAY_ROOF)), List.of(WEST_BOARD + " x 0.38 y 0.50 height 2.26"));
         highEdges();
 
         PackModel board = ModelPacks.bind(WEST_BOARD).model;
         state(board, READ);
-        check("board still on its way", boards(square(WEST_ROOF)), List.of());
+        check("board still on its way", addedModels(square(WEST_ROOF)), List.of());
         check("Viewpoint waits for the board", waiting(square(WEST_ROOF)).contains(board), true);
         state(board, ON_THE_CARD);
 
@@ -94,38 +93,37 @@ public class EavesTest {
     }
 
     private static void highEdges() throws Exception {
-        below(X, Y, WALL);
-        check("high edge right above its wall, two boards", boards(square(STEEP_ROOF)).size(), 2);
-        below(X, Y, SIDE_WALL);
-        check("high edge above a side wall", boards(square(STEEP_ROOF)), List.of());
+        putOnlyThisBelow(X, Y, WALL);
+        check("high edge right above its wall, two boards", addedModels(square(STEEP_ROOF)).size(), 2);
+        putOnlyThisBelow(X, Y, SIDE_WALL);
+        check("high edge above a side wall", addedModels(square(STEEP_ROOF)), List.of());
 
-        below(X, Y, WALL);
+        putOnlyThisBelow(X, Y, WALL);
         IsoGridSquare goesOn = square(STEEP_ROOF);
         goesOn.setAdjacentSquare(IsoDirections.W, square(ADDED_LOW_WEST));
-        check("high edge that Viewpoint Roofs has carried on", boards(goesOn), List.of());
+        check("high edge that Viewpoint Roofs has carried on", addedModels(goesOn), List.of());
 
-        below(X - 1, Y, WALL);
-        check("roof drawn too high, no steep side to copy", boards(roof(IsoDirections.E, STEEP_ROOF, LOW_ROOF)), List.of());
-        check("barn with one steep row", boards(roof(IsoDirections.E, STEEP_ROOF, STEEP_EAST_LOW)), List.of(STEEP_EAST_LOW + " x -0.50 y 0.50 height 2.45 turned"));
-        below(X - 2, Y, WALL);
-        check("barn, west side", boards(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW)),
+        putOnlyThisBelow(X - 1, Y, WALL);
+        check("roof drawn too high, no steep side to copy", addedModels(roof(IsoDirections.E, STEEP_ROOF, LOW_ROOF)), List.of());
+        check("barn with one steep row", addedModels(roof(IsoDirections.E, STEEP_ROOF, STEEP_EAST_LOW)), List.of(STEEP_EAST_LOW + " x -0.50 y 0.50 height 2.45 turned"));
+        putOnlyThisBelow(X - 2, Y, WALL);
+        check("barn, west side", addedModels(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW)),
             List.of(STEEP_EAST_LOW + " x -1.50 y 0.50 height 2.45 turned", STEEP_EAST + " x -0.50 y 0.50 height 2.45 turned"));
         IsoGridSquare filled = roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW);
         filled.setAdjacentSquare(IsoDirections.W, square(ADDED_STEEP_WEST));
-        check("barn whose steep side Viewpoint Roofs has added", boards(filled), List.of());
+        check("barn whose steep side Viewpoint Roofs has added", addedModels(filled), List.of());
         PackModel added = ModelPacks.bind(ADDED_STEEP_WEST).model;
         state(added, READ);
         check("Viewpoint waits for the added slope", waiting(filled).contains(added), true);
         state(added, ON_THE_CARD);
-        check("barn with only half its steep side", boards(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST)), List.of());
-        below(X, Y - 2, SIDE_WALL);
-        check("barn, north side", boards(roof(IsoDirections.S, BARN_NORTH, STEEP_SOUTH, STEEP_SOUTH_LOW)),
+        check("barn with only half its steep side", addedModels(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST)), List.of());
+        putOnlyThisBelow(X, Y - 2, SIDE_WALL);
+        check("barn, north side", addedModels(roof(IsoDirections.S, BARN_NORTH, STEEP_SOUTH, STEEP_SOUTH_LOW)),
             List.of(STEEP_SOUTH_LOW + " x 0.50 y -1.50 height 2.45 turned", STEEP_SOUTH + " x 0.50 y -0.50 height 2.45 turned"));
-        below(X - 1, Y, WALL);
-        check("barn whose wall stands elsewhere", boards(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW)), List.of());
+        putOnlyThisBelow(X - 1, Y, WALL);
+        check("barn whose wall stands elsewhere", addedModels(roof(IsoDirections.E, BARN_WEST, BARN_RIDGE, STEEP_EAST, STEEP_EAST_LOW)), List.of());
     }
 
-    /** One tile on each square, from the edge of the roof onwards; returns the edge. */
     private static IsoGridSquare roof(IsoDirections towards, String... tiles) {
         IsoGridSquare edge = square(tiles[0]), last = edge;
         for (int i = 1; i < tiles.length; i++) {
@@ -136,8 +134,7 @@ public class EavesTest {
         return edge;
     }
 
-    /** Makes the storey below empty but for one tile. */
-    private static void below(int wallX, int wallY, String wall) throws Exception {
+    private static void putOnlyThisBelow(int wallX, int wallY, String wall) throws Exception {
         IsoGridSquare square = square(wall);
         Field map = Class.forName("rvfriends.roofeaves.EdgeBoards").getDeclaredField("map");
         map.setAccessible(true);
@@ -155,11 +152,10 @@ public class EavesTest {
         waitingModels = recipe.getDeclaredField("waiting");
         drawnModels.setAccessible(true);
         waitingModels.setAccessible(true);
-        roofsFromPacks();
+        drawRoofsAsViewpointRoofsDoes();
     }
 
-    /** As Viewpoint Roofs does: Viewpoint itself builds no roofs, so it draws their models. */
-    private static void roofsFromPacks() throws Exception {
+    private static void drawRoofsAsViewpointRoofsDoes() throws Exception {
         Class.forName("viewpoint.world.RoofGather");
         Method find = Class.forName("viewpoint.platform.LiveSettings").getDeclaredMethod("find", String.class);
         find.setAccessible(true);
@@ -169,7 +165,6 @@ public class EavesTest {
         }
     }
 
-    /** Sizes as Viewpoint Roofs has them, in squares from the middle of the tile. */
     private static void makeModels() throws Exception {
         ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB), "png", models.resolve("plain.png").toFile());
         Files.writeString(models.resolve("plain.mtl"), "newmtl plain\nmap_Kd plain.png\n");
@@ -246,8 +241,7 @@ public class EavesTest {
         return square;
     }
 
-    /** The models the add-on drew for the first tile of a square. */
-    private static List<String> boards(IsoGridSquare square) throws Exception {
+    private static List<String> addedModels(IsoGridSquare square) throws Exception {
         List<String> found = new ArrayList<>();
         List<?> drawn = (List<?>) drawnModels.get(gather(square));
         for (Object op : drawn.subList(1, drawn.size())) {

@@ -1,7 +1,4 @@
 #!/bin/sh
-# Loads RVFRoofEaves with the real ZombieBuddy beside the real Viewpoint, and checks which roof edges get a board and where it goes.
-#   sh tools/java/eaves-check.sh [RVFRoofEaves.jar]
-# Needs GAME, ZB, VIEWPOINT and a Java 25 kit, as tools/java/build-jars.sh does.
 set -eu
 cd "$(dirname "$0")/../.."
 BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"

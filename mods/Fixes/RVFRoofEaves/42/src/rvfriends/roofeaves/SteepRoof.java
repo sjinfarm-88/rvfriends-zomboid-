@@ -6,7 +6,7 @@ import zombie.iso.IsoGridSquare;
 import zombie.iso.IsoObject;
 import zombie.iso.sprite.IsoSprite;
 
-/** Barn roofs get steeper near the walls, but the game has steep tiles for the south and east only. This turns those round for the other sides. */
+/** Forced by the game: it has steep roof tiles for the south and east only, so the other sides get those turned round. */
 final class SteepRoof {
     private static final int ROWS_PER_STOREY = 3, WIDEST_ROOF = 14;
     private static final float ROW_HEIGHT = 2.4494896f / ROWS_PER_STOREY;
@@ -14,13 +14,12 @@ final class SteepRoof {
     static void goOn(IsoGridSquare edge, Side side, float gap, Spot spot) throws Throwable {
         int rows = Math.round(gap / ROW_HEIGHT);
         if (rows < 1 || rows > ROWS_PER_STOREY || Math.abs(gap - rows * ROW_HEIGHT) > 0.05f || !EdgeBoards.hasWallBelow(edge, side, rows)) return;
-        IsoSprite[] tiles = farSide(edge, side, rows);
+        IsoSprite[] tiles = farSideLowestFirst(edge, side, rows);
         if (tiles == null) return;
         for (int row = 0; row < rows; row++) Picture.addTurnedRound(tiles[row], spot.moved(side, rows - row, 0f));
     }
 
-    /** Lowest first; null when the far side has no steep tiles. */
-    private static IsoSprite[] farSide(IsoGridSquare edge, Side side, int rows) {
+    private static IsoSprite[] farSideLowestFirst(IsoGridSquare edge, Side side, int rows) {
         IsoSprite[] tiles = new IsoSprite[rows];
         int found = 0;
         IsoGridSquare square = edge;
