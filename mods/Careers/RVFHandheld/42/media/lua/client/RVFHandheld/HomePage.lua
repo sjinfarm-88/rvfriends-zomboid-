@@ -176,7 +176,8 @@ end
 local function dangerView(panel)
     local model = standing(panel)
     model.note, model.draw = H.text("DangerLevel", tostring((Me.danger(panel.player)))), drawDangerPage
-    model.side[1] = { icon = "need-calm", name = tostring(Me.pulse(panel.player)), note = H.text("Pulse") }
+    model.sideTitle, model.side[3] = H.text("RightNow"), nil
+    model.side[1] = { icon = "page-body", name = tostring(Me.pulse(panel.player)), note = H.text("Pulse") }
     return model
 end
 
@@ -188,8 +189,8 @@ end
 
 local function logView(panel)
     local lines, model = {}, me(panel)
-    for i, text in ipairs(State.log) do lines[i] = { icon = "log", left = text, leftInk = i > 1 and C.sub or nil } end
-    model.draw = Pages.drawLines(H.text("Recent"):upper(), lines, H.text("NoRecent"))
+    for i, text in ipairs(State.log) do lines[i] = { icon = "log", left = text, right = State.logTimes[i] } end
+    model.draw = Pages.drawPad(H.text("Recent"):upper(), lines, H.text("NoRecent"))
     return model
 end
 

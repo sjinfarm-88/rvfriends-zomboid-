@@ -85,7 +85,7 @@ local function rowsFor(pins)
     local rows = {}
     for i, pin in ipairs(pins) do
         if i > MOST_ROWS then break end
-        rows[i] = { icon = pin.icon, name = pin.name:upper(), note = Work.whereTo(pin):upper(), state = stateOf(pin), isOn = pin.isOn, action = function() Page.show(pin.kind, pin.id, pin, pin.thing) end }
+        rows[i] = { icon = pin.icon, name = pin.name:upper(), note = Work.whereToShort(pin):upper(), state = stateOf(pin), stateInk = pin.kind == "vehicle" and pin.thing.fuel and Pages.shareInk(pin.thing.fuel / 100) or nil, isOn = pin.isOn, action = function() Page.show(pin.kind, pin.id, pin, pin.thing) end }
     end
     return rows
 end
@@ -142,7 +142,7 @@ end
 local function mark(panel)
     local used, most = signsUsed()
     local model = atlas(panel)
-    model.note = H.text("SignsUsed", tostring(used), tostring(most))
+    model.note = H.text("SignsUsed", tostring(used), tostring(most)):upper()
     model.draw = function(on, x, y, w, h)
         if most == 0 then
             Glass.icon(on, "map-sign", x + w / 2, y + h * 0.3, 120, C.high)

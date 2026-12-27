@@ -36,7 +36,7 @@ local function rowsFor(panel, keep)
             first = first or job
             local state, ink = stateOf(job)
             local stop = Work.nextStop(job)
-            rows[#rows + 1] = { icon = Work.icon(job), name = Work.title(job):upper(), note = (H.text("site_" .. stop.kind) .. ", " .. Work.whereTo(stop)):upper(), state = state, stateInk = ink,
+            rows[#rows + 1] = { icon = Work.icon(job), name = Work.title(job):upper(), note = (H.text("site_" .. stop.kind) .. ", " .. Work.whereToShort(stop)):upper(), state = state, stateInk = ink,
                 isOn = Page.selected == job.id, action = function() Page.selected = job.id end, job = job }
         end
     end
@@ -147,14 +147,14 @@ local function loadText(job)
     end
     if job.kind == "wanted" then return H.text("AnyOf", tostring(job.units), namesOf(job.want)) end
     if job.kind == "clear" then return H.text("ZombiesThere", tostring(job.units)) end
-    return H.text("job_tow")
+    return job.vehicle and Work.vehicleName(job.vehicle) or H.text("job_tow")
 end
 
 local function facts(job)
     local from, out = job.from and H.siteById[job.from], {}
     if from then out[1] = { H.text("From"), H.siteName(from) } end
     out[#out + 1] = { H.text("To"), H.siteName(H.siteById[job.to]) }
-    out[#out + 1] = { H.text("Load"), loadText(job) }
+    out[#out + 1] = { H.text(job.kind == "clear" and "Goal" or job.kind == "tow" and "Vehicle" or "Load"), loadText(job) }
     if Work.isMine(job) then
         out[#out + 1] = { H.text("Due"), H.timeLeft(job.due - getGameTime():getWorldAgeHours()) }
         if job.kind == "haul" then out[#out + 1] = { H.text("Condition"), math.floor(job.condition) .. "%" } end
@@ -196,7 +196,7 @@ local function drawWaybill(panel, job, x, y, w, h)
         Glass.text(panel, "body", 21, H.text("LoadedOf", tostring((job.loaded or 0) + job.done), tostring(job.units)), left, y + h - 70, C.print)
         drawCells(panel, job, left, y + h - 42, inner * 0.7)
     end
-    if job.state == "taken" then Glass.text(panel, "hand", 36, Work.isMine(job) and H.text("Taken") or job.byName:upper(), x + w - 46, y + h - 66, C.bad, "right", inner * 0.3) end
+    if job.state == "taken" then Glass.text(panel, "hand", 36, Work.isMine(job) and H.text("Yours") or job.byName:upper(), x + w - 46, y + h - 66, C.bad, "right", inner * 0.3) end
 end
 
 local function drawJob(job)

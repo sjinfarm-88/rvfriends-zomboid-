@@ -157,7 +157,7 @@ G.mouseX, G.mouseY = nil, nil
 presses = 0
 push("map")
 push("soft4")
-shows("Your signs: 1 of 3", "Waypost shows how many signs are left")
+shows("YOUR SIGNS: 1 OF 3", "Waypost shows how many signs are left")
 window.box:setText("Fuel here")
 click("PUT IT HERE")
 G.same(lastSent("placeSign").text, "Fuel here", "and places one")

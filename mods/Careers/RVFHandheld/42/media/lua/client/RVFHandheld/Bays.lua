@@ -11,7 +11,7 @@ local Bays = {}
 H.Bays = Bays
 
 local AMBER = { back = { r = 0.08, g = 0.045, b = 0.012 }, ink = { r = 1, g = 0.70, b = 0.28 }, bright = { r = 1, g = 0.84, b = 0.56 }, hand = { r = 1, g = 0.34, b = 0.16 } }
-local GREEN = { back = { r = 0.012, g = 0.055, b = 0.030 }, ink = { r = 0.53, g = 0.90, b = 0.48 }, dim = { r = 0.20, g = 0.42, b = 0.22 }, crew = { r = 1, g = 0.78, b = 0.30 } }
+local GREEN = { back = { r = 0.012, g = 0.055, b = 0.030 }, ink = { r = 0.53, g = 0.90, b = 0.48 }, dim = { r = 0.20, g = 0.42, b = 0.22 }, dead = { r = 1, g = 0.42, b = 0.24 } }
 
 local LOWEST, HIGHEST, MARKS = 88, 108, 40
 local STATIONS = { { id = "crew", at = 4 }, { id = "news", at = 10 }, { id = "cb", at = 15 }, { id = "wx", at = 20 } }
@@ -123,8 +123,8 @@ local function drawScope(panel, player)
     local dot = function(dx, dy, far, size, ink)
         if far <= range then Glass.disc(panel, cx + dx / range * radius, cy + dy / range * radius, size, ink) end
     end
-    for _, zombie in ipairs(Me.dead(player)) do dot(zombie.dx, zombie.dy, zombie.far, 5, GREEN.ink) end
-    for _, other in ipairs(Me.crew(player)) do dot(other.x - player:getX(), other.y - player:getY(), other.far, 6, GREEN.crew) end
+    for _, zombie in ipairs(Me.dead(player)) do dot(zombie.dx, zombie.dy, zombie.far, 5, GREEN.dead) end
+    for _, other in ipairs(Me.crew(player)) do dot(other.x - player:getX(), other.y - player:getY(), other.far, 6, GREEN.ink) end
     Glass.disc(panel, cx, cy, 5, AMBER.bright)
     Glass.text(panel, "body", 21, H.text("ScopeRange", tostring(math.floor(range + 0.5))), cx, h - 42, GREEN.ink, "middle")
 end

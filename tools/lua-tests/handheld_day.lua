@@ -33,7 +33,7 @@ S.jobs = {
         state = "open", hours = 32, minTrust = 10, lent = true, done = 0, condition = 100 },
     { id = 7, kind = "tow", vehicle = "Base.Van", units = 1, from = "west-diner-1", to = "west-garage-1", miles = 0.6, pay = 65, xp = 285, sender = "wreckers", state = "taken",
         by = "Dee", byName = "Dee", hours = 50, done = 0, perks = { "haul-c1" } },
-    { id = 8, kind = "tow", vehicle = "Base.Van", units = 1, from = "rosewood-police-1", to = "west-garage-1", miles = 0.6, pay = 65, xp = 285, sender = "wreckers", state = "open", hours = 50, done = 0, minTrust = 5 },
+    { id = 8, kind = "tow", vehicle = "Base.Van", units = 1, from = "rosewood-police-1", to = "west-garage-1", miles = 5.9, pay = 165, xp = 565, sender = "wreckers", state = "open", hours = 50, done = 0, minTrust = 5 },
 }
 S.garage = { vehicles = {
     { id = 11, script = "Base.PickUpTruck", x = player.x + 6, y = player.y, hour = 9, fuel = 62, engine = 81, tires = 38, brakes = 73, battery = 18, wheels = { 72, 81, 38, 55 } },
@@ -45,7 +45,7 @@ function S.fullDay()
     G.fire("OnServerCommand", H.MODULE, "ranks", { user = "Rex", ranks = { ["nomad-c1"] = 1 }, picks = {} })
     S.answer("jobs", { jobs = S.jobs, trust = { dispatch = 72, wreckers = 55, relief = 20, farmers = 31, watch = 12, campus = 44, fuel = 90 }, cash = 1240, jobsDone = 14 })
     S.answer("places", { signs = { { id = 1, by = "Rex", text = "Coach parked here", x = near.x1 - 300, y = near.y1 + 200 }, { id = 2, by = "Dee", text = "", x = near.x1 + 500, y = near.y1 } },
-        tips = { { site = "march-food-1", day = 0 } }, forecast = { { sky = "storm", low = 9, high = 16 }, { sky = "clear", low = 4, high = 12 }, { sky = "clouds", low = 4, high = 12 } } })
+        tips = { { site = "march-food-1", day = 0 } }, forecast = { { sky = "storm", low = 9, high = 16 }, { sky = "clear", low = 4, high = 12 } } })
     S.answer("garage", S.garage)
     S.goOnline(true)
     S.addPlayer("Dee", 220, -90)
@@ -61,7 +61,7 @@ function S.fullDay()
     S.wear("Work Boots", 0.55, false, "Foot_L")
     S.wear("Padded Knee Pads (Left)", 0.2, false, "LowerLeg_L")
     S.wear("Hidden Layer", 1, true)
-    for i, text in ipairs({ "Fresh produce done. You earned $180.", "Dee took the recovery at the diner in West Point.", "New level: 20. One more point for the tree.", "A sign was put up near Muldraugh." }) do table.insert(H.State.log, i, text) end
+    for i, text in ipairs({ "Fresh produce done. You earned $180.", "Dee took the recovery at the diner in West Point.", "New level: 20. One more point for the tree.", "A sign was put up near Muldraugh." }) do H.State.log[i], H.State.logTimes[i] = text, ({ "2:01 PM", "1:46 PM", "12:20 PM", "9:05 AM" })[i] end
 end
 
 return S

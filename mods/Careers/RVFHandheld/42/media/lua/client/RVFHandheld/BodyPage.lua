@@ -7,7 +7,7 @@ local C = Glass.color
 local BLOCKS = 16
 local SUPPLIES = { { id = "bandages", icon = "want-bandages", types = { "Base.Bandage", "Base.AlcoholBandage", "Base.RippedSheets", "Base.AlcoholRippedSheets" } },
     { id = "sutures", icon = "want-stitches", types = { "Base.SutureNeedle", "Base.SutureNeedleHolder" } }, { id = "painkillers", icon = "want-antibiotics", types = { "Base.Pills" } },
-    { id = "germs", icon = "want-germs", types = { "Base.Disinfectant", "Base.AlcoholWipes" } }, { id = "antibiotics", icon = "want-antibiotics", types = { "Base.Antibiotics" } },
+    { id = "germs", icon = "want-germs", types = { "Base.Disinfectant", "Base.AlcoholWipes" } }, { id = "antibiotics", icon = "antibiotics", types = { "Base.Antibiotics" } },
     { id = "splints", icon = "bone", types = { "Base.Splint" } } }
 
 local FIGURE_W, FIGURE_H = 512, 1024
@@ -25,14 +25,16 @@ local function drawFigure(panel, x, y, w, h)
     panel:drawTextureScaled(pictures[name], left, top, wide, high, 1, 1, 1, 1)
 end
 
-local LABEL_STEP, LABEL_W, LABEL_H = 78, 190, 60
+local LABEL_STEP, LABEL_W, LABEL_H, DOT_STEP = 78, 190, 60, 30
 
 local function placeLabels(marks, left, top, k, y, h)
-    local columns = { left = {}, right = {} }
+    local columns, used = { left = {}, right = {} }, {}
     for _, mark in ipairs(marks) do
         local spot = SPOTS[mark.part] or SPOTS.Torso_Upper
         local side = spot[1] > FIGURE_W / 2 and "right" or spot[1] < FIGURE_W / 2 and "left" or #columns.right < #columns.left and "right" or "left"
-        columns[side][#columns[side] + 1] = { mark = mark, side = side, cx = left + spot[1] * k, cy = top + spot[2] * k }
+        local shared = used[spot] or 0
+        used[spot] = shared + 1
+        columns[side][#columns[side] + 1] = { mark = mark, side = side, cx = left + spot[1] * k + (side == "right" and 1 or -1) * math.min(shared, 2) * DOT_STEP, cy = top + spot[2] * k }
     end
     local labels = {}
     for _, column in pairs(columns) do
@@ -108,8 +110,8 @@ end
 local function drawWounds(wounds, player)
     local marks, have = {}, counts(player)
     for i, wound in ipairs(wounds) do
-        local _, ink = care(wound, have)
-        marks[i] = { part = wound.part, name = wound.name, state = H.text("wound_" .. wound.id), ink = ink }
+        local state, ink = care(wound, have)
+        marks[i] = { part = wound.part, name = wound.name, state = wound.isTended and state or H.text("wound_" .. wound.id), ink = ink }
     end
     return drawMarks(marks, H.text("AllWell"))
 end

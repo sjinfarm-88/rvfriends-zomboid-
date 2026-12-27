@@ -5,11 +5,16 @@ local H = RVFHandheld
 local Glass, Pages, State, Work, Bays, Machine, Me = H.Glass, H.Pages, H.State, H.Work, H.Bays, H.Machine, H.Me
 local C = Glass.color
 
+local function noteOf(station, player)
+    local site = station == "cb" and Work.tips[1] and H.siteById[Work.tips[1].site]
+    return site and H.siteName(site) or Bays.lines(station, player)[1]
+end
+
 local function rows(panel)
     local out = {}
-    local icons = { crew = "crew", news = "log", cb = "map-tip", wx = Work.forecast[1] and "sky-" .. Work.forecast[1].sky or "sky-clouds" }
+    local icons = { crew = "crew", news = "log", cb = "cb", wx = Work.forecast[1] and "sky-" .. Work.forecast[1].sky or "sky-clouds" }
     for i, station in ipairs(Bays.STATIONS) do
-        out[i] = { icon = icons[station.id], name = H.text("Air_" .. station.id):upper(), note = Bays.lines(station.id, panel.player)[1]:upper(), isOn = Pages.TAB_OF_STATION[station.id] == panel.tab, action = function()
+        out[i] = { icon = icons[station.id], name = H.text("Air_" .. station.id):upper(), note = noteOf(station.id, panel.player):upper(), isOn = Pages.TAB_OF_STATION[station.id] == panel.tab, action = function()
             Bays.tune(station.id)
             panel:showTab(Pages.TAB_OF_STATION[station.id])
         end }
@@ -19,7 +24,9 @@ end
 
 local function model(panel, draw)
     local crew = Me.crew(panel.player)
-    return { note = H.text("OnAir", tostring(#crew)), rows = rows(panel), sideTitle = H.text("TheSet"), side = { { icon = "mic", name = H.text(Machine.now.mic and "MicOn" or "MicOff"), note = H.text("MicNote") }, { icon = "crew", name = tostring(#crew), note = H.text("InTheGame") } },
+    local onAir = 0
+    for _, other in ipairs(crew) do onAir = onAir + ((other.isAsleep or other.isDead) and 0 or 1) end
+    return { note = H.text("OnAir", tostring(onAir)), rows = rows(panel), sideTitle = H.text("TheSet"), side = { { icon = "mic", name = H.text(Machine.now.mic and "MicOn" or "MicOff"), note = H.text("MicNote") }, { icon = "crew", name = tostring(#crew), note = H.text("InTheGame") } },
         actions = {}, draw = draw }
 end
 

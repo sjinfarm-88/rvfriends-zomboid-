@@ -28,7 +28,7 @@ end
 local function rows(panel)
     return { { icon = "page-notes", name = H.text("MyList"), note = H.text("NotesOpen", tostring(Notes.open())), isOn = panel.tab == "list", action = function() panel:showTab("list") end },
         { icon = "log", name = H.text("Key_manual"), note = H.text("ManualNote"), isOn = panel.tab == "manual", action = function() panel:showTab("manual") end }, { icon = "page-jobs", name = H.text("Key_mine"), note = H.text("JobsTaken", tostring(#H.Work.mine)), action = function() panel:showPage("jobs", "mine") end },
-        { icon = "map-sign", name = H.text("MapSigns"), note = tostring(#H.Work.signs), action = function() panel:showPage("map") end } }
+        { icon = "map-sign", name = H.text("MapSigns"), note = H.text("SignsInAll", tostring(#H.Work.signs)), action = function() panel:showPage("map") end } }
 end
 
 local function list(panel)
@@ -44,7 +44,7 @@ local function drawManual(panel, x, y, w, h)
     local top = y + 8
     for _, id in ipairs(MANUAL) do
         Glass.text(panel, "typed", 25, H.text("man_" .. id), x + MARGIN, top, C.print, nil, w - MARGIN - 10)
-        top = Glass.paragraph(panel, "typed", 21, H.text("man_" .. id .. "_text"), x + MARGIN, top + 34, w - MARGIN - 20, C.pen, 3) + 12
+        top = Glass.paragraph(panel, "typed", 21, H.text("man_" .. id .. "_text"), x + MARGIN, top + 34, w - MARGIN - 52, C.pen, 3) + 12
     end
 end
 

@@ -136,9 +136,11 @@ local function drawRig(vehicle)
     end
 end
 
+local SOON = { r = 0.70, g = 0.40, b = 0.04 }
+
 local function penFor(value)
     if value < 25 then return "pen_now", C.bad end
-    if value < 50 then return "pen_soon", C.bad end
+    if value < 50 then return "pen_soon", SOON end
     return "pen_good", C.pen
 end
 

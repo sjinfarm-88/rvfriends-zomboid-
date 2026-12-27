@@ -33,9 +33,9 @@ function H.degrees(celsius)
     return H.text("Fahrenheit", tostring(math.floor(celsius * 9 / 5 + 32.5)))
 end
 
-function H.direction(dx, dy)
+function H.direction(dx, dy, isShort)
     local eighth = math.floor(math.deg(math.atan2(dx, -dy)) / 45 + 0.5)
-    return H.text("Compass_" .. COMPASS[(eighth + 8) % 8 + 1])
+    return H.text((isShort and "CompassShort_" or "Compass_") .. COMPASS[(eighth + 8) % 8 + 1])
 end
 
 function H.timeLeft(hours)
@@ -78,6 +78,12 @@ end
 function Work.metersFromMe(x, y)
     local player = H.player()
     return math.sqrt((x - player:getX()) ^ 2 + (y - player:getY()) ^ 2)
+end
+
+function Work.whereToShort(stop)
+    local player, meters = H.player(), Work.metersFromMe(stop.x, stop.y)
+    if meters < SITE_REACH then return H.text("Here") end
+    return H.text("Away", H.miles(meters), (H.direction(stop.x - player:getX(), stop.y - player:getY(), true)))
 end
 
 function Work.whereTo(stop)

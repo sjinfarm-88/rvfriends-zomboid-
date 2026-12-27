@@ -1,12 +1,18 @@
 module RVFHandheld
 {
+    model SignalRack
+    {
+        mesh = RVFHandheld/RVFSignalRack,
+        texture = RVFHandheld/RVFSignalRack,
+    }
+
     item Handheld
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         Weight = 0.3,
         Icon = RVFHandheld,
-        WorldStaticModel = Pager,
+        WorldStaticModel = RVFHandheld.SignalRack,
         Tags = base:hasmetal;base:miscelectronic,
         Tooltip = Tooltip_RVFHandheld,
     }

@@ -94,6 +94,10 @@ local function drawPicked(panel, x, y, w, h)
         top = top + 32
     end
     local text = rank > 0 and rank < perk.max and H.text("NowNext", H.perkText(perk, rank), H.perkText(perk, rank + 1)) or H.perkText(perk, rank > 0 and rank or nil)
+    if rank == 0 and perk.max > 1 then
+        Glass.text(panel, "body", 21, H.text("PerRank" .. math.min(perk.max, 3)), x + 12, top + 4, C.ink, nil, w - 24)
+        top = top + 28
+    end
     top = Glass.paragraph(panel, "body", 21, text, x + 12, top + 8, w - 24, C.sub)
     local why, steps = lockText(perk), Tree.lock(State.ranks, perk) and route(perk)
     if steps and #steps > 1 then why = (why and why .. " " or "") .. H.text("RouteIs", tostring(#steps)) end
@@ -194,11 +198,17 @@ local function totals(panel)
     local lines = {}
     for _, perk in ipairs(H.PERKS) do
         local rank = Tree.rank(State.ranks, perk)
-        if rank > 0 then lines[#lines + 1] = { left = H.perkText(perk, rank), leftInk = C.ink } end
+        if rank > 0 then
+            local text = H.perkText(perk, rank)
+            lines[#lines + 1] = { icon = perk.id, left = text, leftInk = C.ink, right = text:match("%d+%%"), ink = C.high }
+        end
     end
     for _, road in ipairs(H.ROADS) do
         local times = H.HABITS[road.id] and math.floor(Tree.pointsOn(State.ranks, road.id) / H.HABIT_POINTS) or 0
-        if times > 0 then lines[#lines + 1] = { left = H.text("habit_" .. road.id), right = "x" .. times, ink = C.high } end
+        if times > 0 then
+            local gain = H.text("habit_" .. road.id):gsub("(%d+)%%", function(one) return one * times .. "%" end)
+            lines[#lines + 1] = { icon = "road-" .. road.id, left = gain, leftInk = C.ink, right = H.text("HabitWord"), ink = C.high }
+        end
     end
     return model(panel, Pages.drawLines(H.text("AllTogether"), lines, H.text("NoPerksShort")))
 end
@@ -233,7 +243,7 @@ local function lecture(panel)
             return
         end
         Glass.icon(on, "prof-c0", x + w / 2, y + h * 0.3, 120, canTeach and C.high or C.line)
-        Glass.paragraph(on, "body", 25, canTeach and H.text(State.lectured and "LectureDone" or "LectureReady") or H.perkText(H.perkById["prof-c0"]), x + w * 0.1, y + h * 0.5, w * 0.8, C.sub)
+        Glass.paragraph(on, "body", 25, canTeach and H.text(State.lectured and "LectureDone" or "LectureReady") or H.text("LectureNone", H.perkText(H.perkById["prof-c0"])), x + w * 0.1, y + h * 0.5, w * 0.8, C.sub)
     end)
     shown.actions = canTeach and { { text = H.text("TeachNow"), run = not State.lectured and State.lecture or nil } }
         or { { text = H.text("ShowSkill"), run = function() panel:showPerk(H.perkById["prof-c0"]) end } }

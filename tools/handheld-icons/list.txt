@@ -314,3 +314,6 @@ wheel ferris-wheel
 tape label
 tab-card card-account-details
 key-below menu-down
+cb radio-tower
+antibiotics bottle-tonic-plus
+plate card-text

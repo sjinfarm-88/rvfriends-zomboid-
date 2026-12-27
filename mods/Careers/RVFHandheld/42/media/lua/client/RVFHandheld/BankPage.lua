@@ -7,27 +7,40 @@ local C = Glass.color
 
 local LEAST_CASH = 100
 
+local BOOK_LINE = 40
+
+local function drawBook(panel, x, y, w, h)
+    Glass.paper(panel, x, y, w, h, true)
+    local left, right, total = x + 46, x + w - 46, Work.cash
+    Glass.text(panel, "typed", 30, H.text("BookTitle"), left, y + 10, C.print, nil, w - 92)
+    Glass.rect(panel, left, y + 56, w - 92, 2, C.print)
+    local lines, fits = { { H.text("BookNow"), H.money(Work.cash) } }, math.floor((h - 66 - BOOK_LINE - 14) / BOOK_LINE)
+    for _, job in ipairs(Work.mine) do
+        total = total + job.pay
+        if #lines < fits then lines[#lines + 1] = { H.text("BookJob", Work.title(job)), "+" .. H.money(job.pay) } end
+    end
+    for i, line in ipairs(lines) do
+        local top = y + 64 + (i - 1) * BOOK_LINE
+        Glass.text(panel, "typed", 25, line[2], right, top, C.print, "right")
+        Glass.text(panel, "typed", 25, line[1], left, top, i == 1 and C.print or C.pen, nil, w - 240)
+    end
+    local top = y + 64 + #lines * BOOK_LINE
+    Glass.rect(panel, left, top + 2, w - 92, 2, C.print)
+    Glass.text(panel, "hand", 30, H.text(#Work.mine > 0 and "BookThen" or "NothingComes"), left, top + 8, C.pen, nil, #Work.mine > 0 and w - 260 or w - 92)
+    if #Work.mine > 0 then Glass.text(panel, "hand", 30, H.money(total), right, top + 8, C.pen, "right") end
+end
+
 local function drawAccount(panel, x, y, w, h)
     local wide = math.min(390, w * 0.6)
     local high = wide * 322 / 512
     Glass.picture(panel, "media/ui/RVFHandheld/card.png", x, y, wide, high)
     local person = panel.player:getDescriptor()
     Glass.text(panel, "body", 25, (person:getForename():sub(1, 1) .. ". " .. person:getSurname()):upper(), x + 22, y + high - 46, C.ink, nil, wide - 40)
-    Glass.text(panel, "head", 62, H.money(Work.cash), x, y + high + 4, C.ink)
-    Glass.text(panel, "body", 25, H.text("OnTheCard"), x, y + high + 88, C.sub)
-    Glass.rect(panel, x, y + high + 130, w, 2, C.line)
-    Glass.paragraph(panel, "body", 25, H.text("BankHow", H.money(LEAST_CASH)), x, y + high + 142, w, C.sub)
     local right = x + wide + 24
-    Glass.text(panel, "head", 23, H.text("ComesIn"), right, y - 4, C.high, nil, w - wide - 24)
-    local top = y + 34
-    for i, job in ipairs(Work.mine) do
-        if i > 4 then break end
-        Glass.rect(panel, right, top, w - wide - 24, 2, C.line)
-        Glass.text(panel, "body", 21, Work.title(job), right, top + 6, C.ink, nil, w - wide - 24)
-        Glass.text(panel, "head", 23, "+" .. H.money(job.pay), right, top + 30, C.good)
-        top = top + 66
-    end
-    if #Work.mine == 0 then Glass.paragraph(panel, "body", 21, H.text("NothingComes"), right, top, w - wide - 24, C.sub) end
+    Glass.text(panel, "head", 62, H.money(Work.cash), right, y - 14, C.ink, nil, w - wide - 24)
+    Glass.text(panel, "body", 25, H.text("OnTheCard"), right, y + 72, C.sub, nil, w - wide - 24)
+    Glass.paragraph(panel, "body", 21, H.text("BankHow", H.money(LEAST_CASH)), right, y + 122, w - wide - 24, C.sub, 4)
+    drawBook(panel, x, y + high + 20, w, h - high - 20)
 end
 
 local function rows(panel)
