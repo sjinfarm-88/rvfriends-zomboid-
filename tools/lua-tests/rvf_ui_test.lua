@@ -1388,6 +1388,11 @@ do
     ProjectALife = { Interop = { isNpc = function(z) return z.npc == true end } }
     local mixed = javaList({ zed(105, 100, 0, true), person })
     G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "A-Life people get no zombie dot")
+    RVFUI_zombiesAround = function(list) return list end
+    RVFUI_zombiesSensed = function(list) return list end
+    G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "nor when our Java part does the search")
+    G.same(Mini.zombiesNear(player, mixed, "visible", 70)[1].dist, 5, "which also knows how far each one is, for the warning arcs")
+    RVFUI_zombiesAround, RVFUI_zombiesSensed = nil, nil
     ProjectALife = nil
 end
 do
@@ -1507,20 +1512,30 @@ mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn on the ring")
 G.same(G.drawn:find("|" .. mp.line2, 1, true) ~= nil, true, "and the line under the map")
 G.quads = 0
-mp:drawDots()
-mp:drawPlayer(player)
+mp:drawDots(mp:readLook())
+mp:drawPlayer(player, mp:readLook())
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+do
+    local asked = {}
+    RVFUI_mapDots = function(_, dots, look, half) asked.dots = #dots .. " " .. look.ex .. " " .. look.sy .. " " .. half end
+    RVFUI_mapTicks = function(_, centre, radius) asked.ticks = centre == mp.f.cx and radius == mp.f.r end
+    G.quads = 0
+    mp:drawDots(mp:readLook())
+    mp:drawBezel(mp.f, mp:readLook())
+    G.same(asked.dots .. " " .. tostring(asked.ticks) .. " " .. G.quads, "1 2 2 3 true 1", "with our Java part the dots and the ring's marks are drawn there, only the heading notch here")
+    RVFUI_mapDots, RVFUI_mapTicks = nil, nil
+end
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "the ring has a mark every 15 degrees between the letters, and the heading notch")
 do
     local apex
     mp.quad = function(_, x1, y1) apex = { x = x1, y = y1 } end
     mp.yaw, mp.facing = 1.2, 1.2
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(math.abs(apex.x - mp.f.cx) < 0.01 and apex.y < mp.f.cy, true, "while the map turns with you the heading notch stays at the top")
     mp.yaw, mp.facing = nil, 0
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(apex.x > mp.f.cx and math.abs(apex.y - mp.f.cy) < 0.01, true, "north up, it moves round the ring to where you face")
     mp.quad = nil
 end
@@ -1561,7 +1576,7 @@ mp:prerender()
 mp:render()
 G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "and its bezel gets the same marks along the edge")
 Mini.settings.shape = "round"
 
@@ -1885,6 +1900,9 @@ do
     local Inv = RVFUI.Inventory
     Inv.install()
     G.same(tostring(Inv.installed) .. " " .. tostring(Inv.active()), "nil false", "without Interface the inventory leaves everything alone")
+    local function wornItem(name, hidden) return { name = name, isHidden = function() return hidden end } end
+    local seen = Inv.withoutHidden({ legs = { wornItem("jeans", false) }, other = { wornItem("limb", true), wornItem("limb", true) }, tee = { wornItem("limb", true), wornItem("shirt", false) } })
+    G.same(tostring(seen.other) .. " " .. #seen.legs .. " " .. #seen.tee .. seen.tee[1].name, "nil 1 1shirt", "worn pieces a mod hides from the player get no slot in the inventory")
     local kept = Inv.decode(Inv.encode({ layout = "plain", view = "rows", proximity = true }))
     G.same(kept.layout .. " " .. kept.view .. " " .. tostring(kept.proximity), "plain rows true", "the inventory settings survive saving")
     local odd = Inv.decode({ "layout=other", "view=9" })

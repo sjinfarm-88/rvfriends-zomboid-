@@ -89,7 +89,7 @@ $OUR_JARS = @{
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
     'mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar' = 'ee5851a344bcc30f7d0fbd808ace9f9fed072869aad5e0e81cc1241fa869984c'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'f3ddbc926e21430cf2bc800db6bfb34fd89642fdcbcfcfef39f5700676a6bc84'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '75f27e54a8e8e832ea658b33e8256e9670c2a293c861ae29c87135ac51c9ecc1'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }

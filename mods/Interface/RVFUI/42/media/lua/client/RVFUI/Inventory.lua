@@ -491,7 +491,22 @@ local function isProximity(entry)
     return entry.container:getType() == "proxInv" or string.find(tostring(entry.title), "Proximity", 1, true) ~= nil
 end
 
+function Inv.withoutHidden(worn)
+    local shown = {}
+    for slot, items in pairs(worn) do
+        for _, item in ipairs(items) do
+            if not item:isHidden() then
+                shown[slot] = shown[slot] or {}
+                table.insert(shown[slot], item)
+            end
+        end
+    end
+    return shown
+end
+
 local function wrapGear()
+    local worn = Gear.worn
+    function Gear.worn(player) return Inv.withoutHidden(worn(player)) end
     local refresh, cell, draw = Panel.refresh, Panel.drawCell, Panel.draw
     function Panel:refresh(player)
         refresh(self, player)
@@ -597,7 +612,7 @@ local function fits()
     if not (screens and ui and inventory and VPUI.Hub and VPUI.Text and VPUI.Util and screens.Inventory and screens.GearPanel and ui.VPScreen and ui.Region) then return false end
     return present(screens.Inventory, { "layout", "placeModel", "placeYouList", "rebuild", "render", "rowUnder", "updateTooltip", "open", "player", "drop" })
         and present(screens.GearPanel, { "refresh", "draw", "drawCell", "shown", "accepts", "onModel", "layout" })
-        and present(inventory.Model, { "lootContainers", "barOf" }) and present(inventory.Gear, { "placeholder", "slotForItem" })
+        and present(inventory.Model, { "lootContainers", "barOf" }) and present(inventory.Gear, { "placeholder", "slotForItem", "worn" })
         and present(inventory.Filter, { "category" }) and present(ui.VPScreen, { "prerender", "layoutAll", "active" }) and present(VPUI.Hub, { "screen", "isOpen" })
 end
 
