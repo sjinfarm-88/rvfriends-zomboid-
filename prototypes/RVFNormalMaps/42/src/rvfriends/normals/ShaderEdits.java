@@ -68,6 +68,7 @@ final class ShaderEdits {
                 return;
               }
             #ifdef RVF_SURFACES
+              if (isPaint(gAlbedo.a)) return;
               float rough = rvfOwn.r * %6$s;
               bool metal = rvfOwn.g > 0.5;
               if (!metal && rough > RVF_USUAL) return;
@@ -91,7 +92,7 @@ final class ShaderEdits {
     /** Viewpoint draws nothing when one of its own fails to compile. */
     private static final String TRIAL_VERTEX = VERSION + VERTEX_OUTPUTS
             + "in vec4 indices;\nin vec2 aUv;\nout vec3 vPos;\nvoid main() {\n  " + VERTEX_VALUES + "vPos = indices.xyz;\n  gl_Position = indices;\n}\n";
-    private static final String TRIAL_FRAGMENT = VERSION + EXTENSION + "in vec3 vPos;\nout vec4 gAlbedo;\nconst float MATERIAL_GLOW = 0.25;\n"
+    private static final String TRIAL_FRAGMENT = VERSION + EXTENSION + "in vec3 vPos;\nout vec4 gAlbedo;\nconst float MATERIAL_GLOW = 0.25;\nbool isPaint(float m) { return m > 0.6; }\n"
             + SurfaceEdits.SURFACES + RELIEF + "void main() {\n  vec3 n = rvfRelief(normalize(vPos));\n  gAlbedo = vec4(n, 1.0);\n" + SURFACE_OUT.formatted("vPos.x > 0.0") + "}\n";
 
     private static final String WALL_TRIAL_VERTEX = VERSION + "in vec4 indices;\nout vec2 vUv;\nout vec3 vPos;\n"

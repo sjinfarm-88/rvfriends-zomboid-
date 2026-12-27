@@ -66,8 +66,8 @@ final class CostCheck {
             Log.say(marks == 0 ? "nothing measured: no model with a map was in view" : "nothing measured: the card's timings did not arrive");
             return;
         }
-        Log.say(String.format(Locale.ROOT, "cost: %.3f ms a frame on the graphics card (models and light take %.3f ms with maps shown), %.3f ms on the processor, %d mapped draws a frame",
-                card, median(shown), markNanos / 1e6 / marks, markedDraws / marks));
+        Log.say(String.format(Locale.ROOT, "cost: %.3f ms a frame on the graphics card (%.3f to %.3f over %d rounds; models and light take %.3f ms with maps shown), %.3f ms on the processor, %d mapped draws a frame",
+                card, Arrays.stream(extra).min().getAsDouble(), Arrays.stream(extra).max().getAsDouble(), extra.length, median(shown), markNanos / 1e6 / marks, markedDraws / marks));
     }
 
     private static double median(double[] values) {

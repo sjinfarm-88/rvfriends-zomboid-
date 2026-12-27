@@ -11,7 +11,7 @@ import org.lwjgl.system.MemoryUtil;
 
 final class NormalImage {
     static final int SMALL = 1024, LARGE = 2048, ROUGHEST = 200;
-    private static final int SHINES_FROM = 224, FLAT = 128, USUAL = 150;
+    private static final int SHINES_FROM = 224, FLAT = 128, USUAL = 150, GLOWS = 255;
 
     final int size;
     final ByteBuffer[] levels;
@@ -31,11 +31,36 @@ final class NormalImage {
     }
 
     /** Either file may be null. The surface's green is roughness and its blue is metal, as in glTF. */
-    static NormalImage read(byte[] relief, byte[] surface) throws IOException {
-        BufferedImage bumps = relief == null ? null : picture(relief), skin = surface == null ? null : picture(surface);
+    static NormalImage read(byte[] reliefFile, byte[] surfaceFile) throws IOException {
+        IOException problem = null;
+        BufferedImage bumps = null, skin = null;
+        try {
+            bumps = reliefFile == null ? null : picture(reliefFile);
+        } catch (IOException unreadable) {
+            problem = unreadable;
+        }
+        try {
+            skin = surfaceFile == null ? null : picture(surfaceFile);
+        } catch (IOException unreadable) {
+            problem = unreadable;
+        }
         int size = Math.max(widest(bumps), widest(skin)) > SMALL ? LARGE : SMALL;
-        int[] directions = bumps == null ? null : directions(bumps, size, size);
-        int[] skins = skin == null ? null : sized(skin, size, size).getRGB(0, 0, size, size, null, 0, size);
+        int[] directions = null;
+        try {
+            directions = bumps == null ? null : directions(bumps, size, size);
+        } catch (IOException notRelief) {
+            problem = notRelief;
+        }
+        if (directions == null && skin == null) {
+            throw problem;
+        }
+        if (problem != null) {
+            Log.say("one of the two files is left out: " + problem.getMessage());
+        }
+        return packed(directions, skin == null ? null : sized(skin, size, size).getRGB(0, 0, size, size, null, 0, size), size);
+    }
+
+    private static NormalImage packed(int[] directions, int[] skins, int size) {
         byte[] level = new byte[size * size * 2], own = new byte[level.length];
         boolean anyOwn = skins != null;
         for (int i = 0; i < size * size; i++) {
@@ -43,22 +68,66 @@ final class NormalImage {
             boolean flat = shining || directions == null;
             level[i * 2] = (byte) (flat ? FLAT : directions[i] >> 16);
             level[i * 2 + 1] = (byte) (flat ? FLAT : directions[i] >> 8);
-            own[i * 2] = (byte) (shining ? 255 : skins == null ? USUAL : (skins[i] >> 8 & 255) * ROUGHEST / 255);
+            own[i * 2] = (byte) (shining ? GLOWS : skins == null ? USUAL : (skins[i] >> 8 & 255) * ROUGHEST / 255);
             own[i * 2 + 1] = (byte) (shining || skins == null ? 0 : skins[i]);
             anyOwn |= shining;
         }
-        NormalImage image = withSmallerCopies(level, size);
-        image.surface = anyOwn ? withSmallerCopies(own, size) : null;
+        NormalImage image = new NormalImage(size, levels(size));
+        image.surface = anyOwn ? new NormalImage(size, image.levels.length) : null;
+        float[] steepness = anyOwn && skins != null ? steepness(level) : null;
+        for (int i = 0; i < image.levels.length; i++) {
+            int width = size >> i;
+            image.levels[i] = direct(level);
+            if (anyOwn) {
+                image.surface.levels[i] = direct(i == 0 || steepness == null ? own : roughened(own, level, steepness));
+                own = halved(own, width, width);
+                steepness = steepness == null ? null : halved(steepness, width);
+            }
+            level = halved(level, width, width);
+        }
         return image;
     }
 
-    private static NormalImage withSmallerCopies(byte[] level, int size) {
-        NormalImage image = new NormalImage(size, levels(size));
-        for (int i = 0; i < image.levels.length; i++) {
-            image.levels[i] = MemoryUtil.memAlloc(level.length).put(level).flip();
-            level = halved(level, size >> i, size >> i);
+    private static ByteBuffer direct(byte[] level) {
+        return MemoryUtil.memAlloc(level.length).put(level).flip();
+    }
+
+    private static float[] steepness(byte[] level) {
+        float[] steepness = new float[level.length / 2];
+        for (int i = 0; i < steepness.length; i++) {
+            steepness[i] = squared(level, i);
         }
-        return image;
+        return steepness;
+    }
+
+    private static float squared(byte[] level, int texel) {
+        float x = (level[texel * 2] & 255) / 127.5F - 1, y = (level[texel * 2 + 1] & 255) / 127.5F - 1;
+        return x * x + y * y;
+    }
+
+    private static byte[] roughened(byte[] own, byte[] level, float[] steepness) {
+        byte[] rougher = own.clone();
+        for (int i = 0; i < steepness.length; i++) {
+            int code = own[i * 2] & 255;
+            float lostRelief = Math.max(steepness[i] - squared(level, i), 0);
+            if (code < ROUGHEST && lostRelief > 0.0005F) {
+                float rough = (float) code / ROUGHEST, spread = rough * rough * rough * rough + lostRelief;
+                rougher[i * 2] = (byte) Math.round(Math.sqrt(Math.sqrt(Math.min(spread, 1))) * ROUGHEST);
+            }
+        }
+        return rougher;
+    }
+
+    private static float[] halved(float[] level, int width) {
+        int half = width / 2;
+        float[] smaller = new float[half * half];
+        for (int y = 0; y < half; y++) {
+            for (int x = 0; x < half; x++) {
+                int at = y * 2 * width + x * 2;
+                smaller[y * half + x] = (level[at] + level[at + 1] + level[at + width] + level[at + width + 1]) / 4;
+            }
+        }
+        return smaller;
     }
 
     private static int widest(BufferedImage picture) {
@@ -98,11 +167,26 @@ final class NormalImage {
     }
 
     private static BufferedImage picture(byte[] file) throws IOException {
-        BufferedImage picture = ImageIO.read(new ByteArrayInputStream(file));
+        BufferedImage picture;
+        try {
+            picture = ImageIO.read(new ByteArrayInputStream(file));
+        } catch (RuntimeException broken) {
+            throw new IOException("broken picture", broken);
+        }
         if (picture == null) {
             throw new IOException("not a picture");
         }
-        return picture;
+        return withoutAlpha(picture);
+    }
+
+    private static BufferedImage withoutAlpha(BufferedImage picture) {
+        if (!picture.getColorModel().hasAlpha()) {
+            return picture;
+        }
+        int width = picture.getWidth(), height = picture.getHeight();
+        BufferedImage opaque = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        opaque.setRGB(0, 0, width, height, picture.getRGB(0, 0, width, height, null, 0, width), 0, width);
+        return opaque;
     }
 
     private static int[] directions(BufferedImage picture, int width, int height) throws IOException {
