@@ -5,14 +5,13 @@ local L = RVFLimbs
 
 local Work = {}
 
--- The game starts and rebuilds an action by its global name and the names of new's arguments.
+-- Forced by the game: it starts and rebuilds an action by its global name and the names of new's arguments.
 local function define(name)
     local class = ISBaseTimedAction:derive(name)
     for key, method in pairs(Work) do class[key] = method end
     return class
 end
 
--- Returns nil for anything a changed client may name; the server then refuses the action.
 local function begin(class, character, patient, slotId)
     if not (instanceof(character, "IsoPlayer") and instanceof(patient, "IsoPlayer") and L.slot(slotId)) then return nil end
     local o = ISBaseTimedAction.new(class, character)
@@ -34,7 +33,7 @@ end
 function Work:isValid()
     if ISHealthPanel.DidPatientMove(self.character, self.patient, self.patientX, self.patientY) then return false end
     if not L.inReach(self.character, self.patient) then return false end
-    -- The server's result arrives before its "done", and an action that isn't valid then empties the player's queue.
+    -- Forced by the game: the server's result arrives before its "done", and an action that isn't valid then empties the player's queue.
     if isClient() and self.startedAt then return true end
     for _, name in ipairs(self.needs) do
         if not holds(self.character, self[name]) then return false end

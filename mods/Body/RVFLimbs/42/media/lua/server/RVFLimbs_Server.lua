@@ -50,7 +50,7 @@ local function wornPieces(player)
     return out
 end
 
--- The game's "Loot all" takes hidden items from a corpse too.
+-- Forced by the game: "Loot all" takes hidden items from a corpse too.
 function S.sweep(player)
     local loose = player:getInventory():getAllEvalRecurse(function(item)
         return L.isWorn(item:getFullType()) and not player:isEquippedClothing(item)

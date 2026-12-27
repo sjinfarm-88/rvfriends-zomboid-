@@ -6,7 +6,7 @@ local L = RVFLimbs
 local B = RVFBody
 local S = L.Server
 
--- A stitched foot is the game's own way to a steady limp that shows as no wound; 50 is fully healed and stays.
+-- Forced by the game: a stitched foot limps steadily and shows as no wound; 50 is fully healed and stays.
 local LIMP = 50
 local AFTER_NO_MS, OPEN_MS = 10000, 60000
 local BANDAGE_HOURS = 24
@@ -128,7 +128,7 @@ function S.botch(patient, slot)
     sendBody(patient)
 end
 
--- SetBitten with one argument would set the infection, so both are given.
+-- Forced by the game: SetBitten with one argument sets the infection.
 function S.cure(player)
     local body = player:getBodyDamage()
     for i = 0, body:getBodyParts():size() - 1 do
@@ -247,7 +247,7 @@ local function strapHurts(player, slot, strap)
     return true
 end
 
--- The game calls a bandage dirty after a few hours on a deep wound; here one that was clean lasts a day.
+-- Forced by the game: a bandage on a deep wound counts as dirty after a few hours.
 local function cleanBandage(state, slot, part)
     state.bandage = state.bandage or {}
     local seen, life = state.bandage[slot.id], part:getBandageLife()
@@ -262,7 +262,7 @@ local function cleanBandage(state, slot, part)
     return life > 0 or now() - seen.at < BANDAGE_HOURS
 end
 
--- Taken out before 40, stitches leave the wound open again.
+-- Forced by the game: stitches taken out before 40 leave the wound open again.
 local function closed(part)
     local stitches = part:getStitchTime()
     return not part:HasInjury() and part:getDeepWoundTime() <= 0 and (stitches <= 0 or stitches >= 40)
@@ -294,7 +294,7 @@ local function noteWound(player, slot, passed)
     local old, new = (L.state(player).wound or {})[slot.id], L.wound(player, slot)
     if not old and not new then return end
     if new then
-        -- A player's infection stands still while they are offline, the world's clock doesn't.
+        -- Forced by the game: a player's infection stands still while they are offline, the world's clock doesn't.
         new.age = old and old.age and old.bitten == new.bitten and old.age + passed or now() - new.at
         new.at = now() - new.age
         if old then old.age = new.age end

@@ -58,7 +58,7 @@ end
 
 local function onOtherScreen(player) return isClient() and not player:isLocalPlayer() end
 
--- On a client getBodyDamage() of another player is always healthy; the wounds come in here while the health page is open.
+-- Forced by the game: on a client getBodyDamage() of another player is always healthy; their wounds come in only while the health page is open.
 local function bodyOf(player)
     if onOtherScreen(player) then return player:getBodyDamageRemote() end
     return player:getBodyDamage()
@@ -106,7 +106,6 @@ end
 
 function L.hasTool(player, kind, item) return item ~= nil and findTool(player, kind, item) ~= nil end
 
--- As far as the game's own health page reaches.
 function L.inReach(doctor, patient)
     if doctor == patient then return true end
     if math.abs(doctor:getX() - patient:getX()) <= REACH and math.abs(doctor:getY() - patient:getY()) <= REACH then return true end
@@ -141,7 +140,7 @@ function L.cutProblem(doctor, patient, slot)
 end
 
 local function infected(part) return part:IsInfected() end
--- A bandage hides the flags of a wound, its times stay.
+-- Forced by the game: a bandage hides the flags of a wound, its times stay.
 local function bitten(part) return part:bitten() or part:getBiteTime() > 0 end
 local function open(part) return bitten(part) or part:scratched() or part:getScratchTime() > 0 or part:getCutTime() > 0 end
 
@@ -177,8 +176,8 @@ end
 
 local function fever(player) return player:getStats():get(CharacterStat.ZOMBIE_INFECTION) > FEVER end
 
--- What anybody can see of a wounded limb, never whether a scratch is infected:
--- { at = world hour it came, bitten, high = above the elbow or knee, late = no cut can stop the infection any more }.
+--- What anybody can see of a wounded limb, never whether a scratch is infected:
+--- { at = world hour it came, bitten, high = above the elbow or knee, late = no cut can stop the infection any more }.
 function L.wound(player, slot)
     local parts, known = L.parts(player, slot), entry(L.state(player), "wound", slot)
     if known and onOtherScreen(player) then return known end
@@ -196,7 +195,7 @@ local function cureShown(wound)
     return L.cureByAge(getGameTime():getWorldAgeHours() - wound.at)
 end
 
--- The true chance, for the side that decides. Players are shown cutPlan's.
+--- The true chance, for the side that decides. Players are shown cutPlan's.
 function L.cureChance(player, slot, age)
     local parts, here = L.parts(player, slot), false
     for _, part in pairs(parts) do here = here or infected(part) or bitten(part) end
@@ -206,7 +205,7 @@ function L.cureChance(player, slot, age)
     return L.cureByAge(age or L.infectionAge(player))
 end
 
--- Only the server counts a painkiller down.
+-- Forced by the game: only the server counts a painkiller down.
 function L.numb(player)
     if isClient() then return L.state(player).numb == true end
     return player:getPainEffect() > 0

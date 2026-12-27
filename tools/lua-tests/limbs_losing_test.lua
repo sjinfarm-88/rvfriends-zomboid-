@@ -40,7 +40,7 @@ function Part:SetBitten(bitten, infected)
     assert(infected ~= nil, "SetBitten with one argument sets the infection")
     self.bite = bitten
 end
--- As BodyPart.java: a bandage takes the flags away and the times stay, and HasInjury doesn't look at a deep wound's time.
+-- Forced by the game: BodyPart.java takes the flags away with a bandage and keeps the times, and HasInjury doesn't look at a deep wound's time.
 function Part:HasInjury()
     return self.bite or self.deep or self.scratch or self.bleed > 0 and not self.bandage or self.cutTime > 0 or self.scratchTime > 0 or self.biteTime > 0
 end
@@ -131,7 +131,7 @@ for _, name in ipairs({ "sendDamage", "syncPlayerStats", "sendEquip", "sendCloth
     _G[name] = function() end
 end
 function isMultiplayer() return GAME.server end
--- The game's takes an int; anything else is an error.
+-- Forced by the game: this method takes an int; anything else is an error.
 function getPlayerByOnlineID(id) return GAME.players[id + 0] end
 GAME.here = {}
 function getNumActivePlayers() return #GAME.here end
@@ -360,7 +360,7 @@ S.strap(me, me, arm, belt, stick)
 GAME.fire("OnCharacterDeath", me)
 same(L.strapped(me, arm), nil, "death ends it all")
 
--- Healing: a day under the game's own wound, a bandage's life and festering as BodyPart.java 266-470 counts them.
+-- Forced by the game: BodyPart.java 266-470 counts wounds, a bandage's life and festering this way.
 local STEP = 10
 local function live(stump, dayMinutes, m)
     local units = 2 * dayMinutes * STEP
@@ -373,7 +373,7 @@ local function live(stump, dayMinutes, m)
         if not stump.bandage then stump.deepTime = math.max(3, stump.deepTime) end
     end
 end
--- ISHealthPanel.lua BaseHandler:isInjured: the menu offers a bandage for a wound or stitches only.
+-- Forced by the game: ISHealthPanel.lua BaseHandler:isInjured offers a bandage for a wound or stitches only.
 local function bandage(stump, type)
     if stump.bandage then stump:setBandaged(false, 0) end
     if stump:HasInjury() or stump:stitched() then stump:setBandaged(true, type == "Base.Bandage" and 4.5 or 0, false, type) end
@@ -455,7 +455,6 @@ same(me.items[1].condition .. " " .. me.items[2].condition, "2 1", "belt and sti
 GAME.modData.RVFLimbs.me.strap.arm_l = { at = clock, band = "Base.Belt2", stick = "Base.WoodenStick2", held = {} }
 check(RVFLimbsUnstrapAction:new(me, me, "arm_l"):complete() and #me.items == 4, "a strap from an older save comes off too")
 
--- The odds
 local function oddsAfter(delay, restart)
     me = fresh("me")
     hold(me, saw, knife)
@@ -530,7 +529,6 @@ function getGameTime() return { getWorldAgeHours = function() return clock end, 
 same(L.cutPlan(fresh("me"), GAME.players[1], arm, false).minutes, 15, "75 seconds are 15 minutes of a two hour day, and the question says so")
 getGameTime = oldTime
 
--- What hung on the limb
 me = fresh("me")
 record(me).gone.leg_l, record(me).gone.arm_l = true, true
 local function wear(...)
@@ -543,7 +541,6 @@ same(wear("gaiter", "knee", "elbow"), 2, "a gaiter comes off, knee and elbow sta
 GAME.modData.RVFLimbs.me = { high = { leg_l = true, arm_l = true } }
 same(wear("knee", "elbow"), 0, "a high cut takes them")
 
--- Another player, on the server
 me, doc = fresh("me", "doc")
 hold(doc, saw, knife, belt, stick)
 local function command(player, name, args) GAME.fire("OnClientCommand", "RVFLimbs", name, player, args) end
@@ -663,7 +660,6 @@ record(me).slots.leg_l = { item = "RVFLimbs.ShellLeg_L" }
 GAME.fire("EveryOneMinute")
 same(me.runs, true, "a new leg can")
 
--- With a controller
 local pad = {}
 local menuShown
 local openedMenu = { addOption = function() return {} end, setVisible = function(_, on) menuShown = on end }
@@ -677,7 +673,6 @@ ISHealthPanel.doBodyPartContextMenu({ character = me }, part(me, arm, "tip"), 0,
 check(menuShown and pad.told == openedMenu, "the controller steers the menu")
 JoypadState.players = {}
 
--- The doctor's machine on a server, with two players on its screen
 local second
 me, doc = fresh("me", "doc")
 second = newPlayer("second")

@@ -225,7 +225,6 @@ local fits = 0
 for _ in pairs(implants) do fits = fits + 1 end
 same(fits, 24, "twelve limbs, left and right")
 
--- BodyLocationGroup.java
 local group = { list = {} }
 function group:size() return #self.list end
 function group:indexOf(id)

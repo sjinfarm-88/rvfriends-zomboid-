@@ -13,7 +13,7 @@ local function coveredText(player)
     return table.concat(pieces, ",")
 end
 
--- On a server the game doesn't fire OnClothingUpdated for a change of clothes.
+-- Forced by the game: a server doesn't fire OnClothingUpdated for a change of clothes.
 Events.OnClothingUpdated.Add(function(character)
     if not instanceof(character, "IsoPlayer") or not character:isLocalPlayer() then return end
     local index, covered = character:getPlayerNum(), coveredText(character)

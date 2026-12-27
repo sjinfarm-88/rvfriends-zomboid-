@@ -95,7 +95,7 @@ local function strapOption(doctor, patient, slot, tools)
     end }
 end
 
--- What can be done to a limb now, for any page that wants to offer it: { id, text, why, run }, without run when it can't be done.
+--- What can be done to a limb now, for any page that wants to offer it: { id, text, why, run }, without run when it can't be done.
 function L.limbOptions(doctor, patient, slotId)
     local slot, out = L.slot(slotId), {}
     local record = slot and L.record(patient)
@@ -242,7 +242,7 @@ Events.OnServerCommand.Add(function(module, command, args)
     if module == L.MODULE and commands[command] then commands[command](args) end
 end)
 
--- The game drops what a client sends before it is in the world, so this asks until the server has answered.
+-- Forced by the game: what a client sends before it is in the world is dropped.
 Events.OnTick.Add(function()
     if greeted or askedAt and getTimestampMs() - askedAt < 3000 then return end
     askedAt = getTimestampMs()

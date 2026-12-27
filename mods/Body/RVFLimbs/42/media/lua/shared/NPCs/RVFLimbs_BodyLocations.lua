@@ -10,9 +10,9 @@ local function location(id)
 end
 
 local function putInOrder()
-    -- "half" stays innermost: the skin takes its masks from the first worn item that names a mask folder.
+    -- Forced by the game: the skin takes its masks from the first worn item that names a mask folder.
     for i, id in ipairs(RVFLimbs.LOCATIONS) do group:moveLocationToIndex(location(id), i - 1) end
-    -- These stay outermost: an item's masks only cut what is worn further in.
+    -- Forced by the game: an item's masks only cut what is worn further in.
     for _, id in ipairs(RVFLimbs.OUTER_LOCATIONS) do group:moveLocationToIndex(location(id), group:size() - 1) end
 end
 
