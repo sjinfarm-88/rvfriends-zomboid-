@@ -13,6 +13,8 @@ patches_in.py write FOLDER JAR...      has ZombieBuddy put each jar's patches in
 Settings for write, all paths: CHECK = PatchApplyCheck.java of the coach repository, GAME = projectzomboid.jar,
 ZB = ZombieBuddy.jar, VIEWPOINT = Viewpoint.jar, OTHERS = jars of other mods that get patched, JAVA_HOME = a Java 25 kit.'''
 RECORD = os.path.join('tools', 'patches-in.txt')
+COMMAND = ('CHECK=<coach repository>/tools/PatchApplyCheck.java GAME=<projectzomboid.jar> ZB=<ZombieBuddy.jar> VIEWPOINT=<Viewpoint.jar> '
+           'python3 tools/java/patches_in.py write %s %s')
 SIGNATURES = ('.SF', '.RSA', '.DSA', '.EC')
 
 
@@ -45,7 +47,8 @@ def check(roots):
             name = os.path.basename(jar)
             jar_hash, result = (record.get(name) or ['', ''])[:2]
             if jar_hash != hash_of(jar):
-                print('FAIL  %s has no recorded pass that its patches go in: run tools/java/patches_in.py write' % name)
+                print('FAIL  %s has no recorded pass that its patches go in. Run this, then commit %s:' % (name, RECORD))
+                print('      ' + COMMAND % (root, os.path.relpath(jar)))
                 failed = 1
             elif result == 'not-tried':
                 print('note  %s was never tried: %s' % (name, ' '.join(record[name][2:])))
