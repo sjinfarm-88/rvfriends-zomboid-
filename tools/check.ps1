@@ -87,6 +87,7 @@ $OUR_JARS = @{
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
+    'mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar' = 'ee5851a344bcc30f7d0fbd808ace9f9fed072869aad5e0e81cc1241fa869984c'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = '0de9ea8dad1937a2b90f8588ca82c1a319af40db4b4f46b9282b724380567443'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
@@ -2149,7 +2150,7 @@ if ($Helper) {
             $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
             Put-File (Join-Path $retired '42\mod.info') $retiredInfo
             Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
-            $gameOptsFile = Join-Path $fakeHome 'Zomboid\options.ini'; $vehTexMark = $gameOptsFile + '.rvfriends-vehicle-textures'
+            $gameOptsFile = Join-Path $fakeHome 'Zomboid\options.ini'; $vehTexMark = $gameOptsFile + '.rvfriends-vehicle-textures'; $itemTexMark = $gameOptsFile + '.rvfriends-model-textures'
             Put-File $gameOptsFile "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n"
             $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
             try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
@@ -2214,10 +2215,13 @@ if ($Helper) {
             $radialHash = $OUR_JARS['mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar']
             $radial = @($am | Where-Object { $_.id -eq 'RVFRadial' })
             Check ($radial.Count -eq 1 -and $radial[0].jar_hash -eq $radialHash -and $radial[0].decision -eq $true -and @($radial[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Radial''s typing part approved, by its exact fingerprint, with no Workshop number'
+            $eavesHash = $OUR_JARS['mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar']
+            $eaves = @($am | Where-Object { $_.id -eq 'RVFRoofEaves' })
+            Check ($eaves.Count -eq 1 -and $eaves[0].jar_hash -eq $eavesHash -and $eaves[0].decision -eq $true -and @($eaves[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Roof Eaves approved, by its exact fingerprint, with no Workshop number'
             $beltsHash = $OUR_JARS['mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar']
             $belts = @($am | Where-Object { $_.id -eq 'RVFSeatBelts' })
             Check ($belts.Count -eq 1 -and $belts[0].jar_hash -eq $beltsHash -and $belts[0].decision -eq $true -and @($belts[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Seat Belts approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 13) "the second run added nothing twice ($($am.Count) approvals, 13 expected)"
+            Check ($am.Count -eq 14) "the second run added nothing twice ($($am.Count) approvals, 14 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2231,7 +2235,7 @@ if ($Helper) {
             Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=4`r`nfps=60`r`n" -and (Read-All $vehTexMark) -eq '2' -and $res.Details -like '*Vehicle texture size raised from 512 px to 2048 px*') 'the game''s vehicle texture size is raised from 512 to 2048 px, the rest of options.ini is as it was, and the old size is noted for undo'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=4`r`nfps=60`r`n" -and (Read-All $vehTexMark) -eq '2' -and (Read-All $itemTexMark) -eq '1' -and $res.Details -like '*Character and item texture size raised from 256 px to 2048 px*' -and $res.Details -like '*Vehicle texture size raised from 512 px to 2048 px*') 'the game''s texture sizes are raised to 2048 px, from 512 for vehicles and 256 for everything else, the rest of options.ini is as it was, and the old sizes are noted for undo'
 
             Add-Type -AssemblyName System.Drawing
             $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
@@ -2321,7 +2325,8 @@ if ($Helper) {
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
             Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
             Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo put the vehicle texture size back to 512 px'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n" -and -not (Test-Path -LiteralPath $vehTexMark) -and -not (Test-Path -LiteralPath $itemTexMark)) 'undo put the texture sizes back to 512 px for vehicles and 256 px for everything else'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=2`r`n"
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
             Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
             Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
@@ -2345,20 +2350,20 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 10 of its 12 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 10 of the 12'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 11 of its 13 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 10 of the 12'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $beltsHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $eavesHash, $beltsHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
-            Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
-            Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
+            Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxTextureSize=4*maxVehicleTextureSize=4*' -and $res.Details -like '*Character and item texture size already 2048 px*') 'a setup after undo raises the vehicle texture size again, and keeps the 2048 px a player has for everything else'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 12 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 12 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*') 'a vehicle texture size the player lowered in the game stays as they set it'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 13 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 13 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*' -and $res.Details -like '*Character and item texture size left as it is*') 'texture sizes the player lowered in the game stay as they set them'
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
@@ -2367,7 +2372,7 @@ if ($Helper) {
             Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
             Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
             Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo keeps the vehicle texture size the player picked'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $vehTexMark) -and -not (Test-Path -LiteralPath $itemTexMark)) 'undo keeps the texture sizes the player picked'
 
             $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
             Put-File $hostIni "Mods=ZombieBuddy`r`n"
@@ -2389,7 +2394,13 @@ if ($Helper) {
             Put-File $apprFile $apprNewer
             Put-File $tbJar 'not a jar any more'
             Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $itemTexMark) -and $res.Details -like "*Vehicle texture size couldn't be raised*Character and item texture size couldn't be raised*") 'options.ini that may not be written to: the setup goes on, says so, and tries again the next time'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Put-File $itemTexMark '1'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=3`r`n"
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
@@ -2404,6 +2415,9 @@ if ($Helper) {
             Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
             $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $itemTexMark) -eq '1' -and $res.Details -like "*Character and item texture size couldn't be put back*") 'undo goes on past an options.ini it may not write to, says so, and keeps the old size noted'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Remove-Item -LiteralPath $itemTexMark
             Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
             Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'

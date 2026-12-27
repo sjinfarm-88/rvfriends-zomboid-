@@ -23,4 +23,5 @@ jobs:
       - name: Upload what no earlier release holds, then each mod's list
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: sh setup/tools/publish_models.sh models
