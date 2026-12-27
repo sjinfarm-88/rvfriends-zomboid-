@@ -129,7 +129,7 @@ local function lostHold(rope)
     return not square:getTree() and "The tree is gone" or nil
 end
 
---- A paused game sends nothing either, but only a game without a server can be paused by its player
+--- Forced by the game: a paused one sends nothing either, but only one without a server can be paused by its player
 local function isSilent(rope)
     return isServer() and getTimestampMs() - heardAt[rope.truck] >= SILENT_MS
 end

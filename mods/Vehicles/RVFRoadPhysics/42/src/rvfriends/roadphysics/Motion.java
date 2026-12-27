@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import zombie.core.physics.Bullet;
 
-/** The library's x and y are the map's, less the offset of WorldSimulation. */
+/** Forced by the game: x and y in its library are the map's, less the offset of WorldSimulation. */
 final class Motion {
     private static final int BODY = 10;
     private static final int WHEEL = 4;
@@ -19,7 +19,7 @@ final class Motion {
     float vUp;
     float vy;
 
-    /** The library throws an error for a vehicle that has just left the map. */
+    /** Forced by the game: its library throws an error for a vehicle that has just left the map. */
     boolean read(int vehicleId) {
         try {
             if (Bullet.getOwnVehiclePhysics(vehicleId, TOLD) != 0) return false;

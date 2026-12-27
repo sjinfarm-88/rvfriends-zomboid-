@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The library rubs a body without wheels with almost four times its weight, so it is carried just clear of the road.
+/** Forced by the game: its library rubs a body without wheels with almost four times its weight, so it is carried just clear of the road.
  * It also throws a box this light metres into the air when a car hits it, so its corners are held down. */
 final class Skid {
     private static final float CLEAR = 0.06f;

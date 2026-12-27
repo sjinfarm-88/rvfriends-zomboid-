@@ -79,7 +79,7 @@ public final class Road {
         }
     }
 
-    /** The library's word that a vehicle touched something holds for the steps of one frame, so a frame's blows are all felt before it ends. */
+    /** Forced by the game: its library's word that a vehicle touched something holds for the steps of one frame, so a frame's blows are all felt before it ends. */
     private static void feelLastStep() {
         for (Watch watch : WATCHED.values()) {
             if (!watch.vehicle.isPhysicsActive() || !motion.read(watch.vehicle.vehicleId)) {
@@ -224,7 +224,7 @@ public final class Road {
             && !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.RemoteCollide);
     }
 
-    /** The game's own message for a bumped parked car hands it to the machine of the player who moves it. */
+    /** Forced by the game: its message for a bumped parked car hands it to the machine of the player who moves it. */
     static void takeOver(BaseVehicle vehicle, IsoPlayer by) {
         if (!GameClient.client || vehicle.isLocalPhysicSim() || vehicle.getDriver() != null) return;
         INetworkPacket.send(PacketTypes.PacketType.VehicleCollide, vehicle, by, true);

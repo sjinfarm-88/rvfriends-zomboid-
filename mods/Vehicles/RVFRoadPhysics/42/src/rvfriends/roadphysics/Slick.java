@@ -5,7 +5,7 @@ import java.lang.invoke.VarHandle;
 import zombie.scripting.objects.VehicleScript;
 import zombie.vehicles.BaseVehicle;
 
-/** The library reads the friction of a car's script at the moment the game sends the car's wheels,
+/** Forced by the game: its library reads the friction of a car's script at the moment the game sends the car's wheels,
  * so the script says 0 for just that moment. */
 final class Slick {
     private static final VarHandle FRICTION = handle();

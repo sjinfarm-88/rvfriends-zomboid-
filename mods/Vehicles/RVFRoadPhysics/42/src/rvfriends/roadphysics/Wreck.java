@@ -6,7 +6,7 @@ import zombie.core.physics.Bullet;
 import zombie.iso.IsoGridSquare;
 import zombie.vehicles.BaseVehicle;
 
-/** The game glues every burnt wreck to the road, once in each frame. */
+/** Forced by the game: it glues every burnt wreck to the road, once in each frame. */
 final class Wreck {
     private static final float STOREY = 2.44949f;
     private static final float SINKS_IN = 0.1f;

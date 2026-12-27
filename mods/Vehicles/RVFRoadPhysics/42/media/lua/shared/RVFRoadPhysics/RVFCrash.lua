@@ -1,7 +1,6 @@
--- Tells other mods about crashes, on the server or in single player: RVFCrash.addListener(function(vehicle, report) end).
--- The fields of a report are listed in this mod's README.
 RVFCrash = RVFCrash or { listeners = {} }
 
+--- Calls listener(vehicle, report) for each crash, on the server or in single player. This mod's README lists the fields of a report.
 function RVFCrash.addListener(listener)
     table.insert(RVFCrash.listeners, listener)
 end

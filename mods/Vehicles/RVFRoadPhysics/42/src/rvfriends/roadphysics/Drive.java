@@ -7,7 +7,7 @@ final class Drive {
     private static final float SETTLE = 0.12f;
     private static final float HALF_AIR = 0.6f;
     private static final double LOAD_LOSS = -0.12;
-    /** The library never lets one spring push harder than this, in N. */
+    /** Forced by the game: its library never lets one spring push harder than this, in N. */
     private static final float LIBRARY_SPRING_MOST = 6000f;
     private static final float LEAN_PER_G = 0.10f;
     private static final float SWAY_DAMPING = 0.05f;
@@ -127,7 +127,7 @@ final class Drive {
         lastLean = lean;
     }
 
-    /** The library's capped springs can't tell the load on a wheel of a heavy car. */
+    /** Forced by the game: the capped springs of its library can't tell the load on a wheel of a heavy car. */
     private float load(int wheel) {
         boolean isFront = wheel < 2;
         float dive = car.mass * pullFront * car.height / car.base() / 2f;

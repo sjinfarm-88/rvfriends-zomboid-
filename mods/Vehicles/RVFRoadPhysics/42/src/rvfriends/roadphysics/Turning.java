@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The game's library doesn't tell how fast a body turns. */
+/** Forced by the game: its library doesn't tell how fast a body turns. */
 final class Turning {
     final Vector3f speed = new Vector3f();
     private final Quaternionf last = new Quaternionf();

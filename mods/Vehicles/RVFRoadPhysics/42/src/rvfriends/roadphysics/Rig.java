@@ -16,14 +16,14 @@ import zombie.vehicles.TransmissionNumber;
 import zombie.vehicles.VehiclePart;
 
 final class Rig {
-    /** The game stops every vehicle at 34 m/s, so that the map can load ahead. */
+    /** Forced by the game: it stops every vehicle at 34 m/s, so that the map can load ahead. */
     private static final float TOP = 34f * 3.6f;
     private static final float ROLLS = 5f;
     private static final float LOOK_AGAIN = 1f;
     private static final float FOUR_GOOD_BRAKES_OF_THE_GAME = 80f;
     private static final float LEVER_IS_STRONGER = 13f;
     private static final float SPRING_BRAKES = 20f;
-    /** The library pushes with every one of the two driven wheels, so the game's figure counts twice. */
+    /** Forced by the game: its library pushes with each of the two driven wheels, so the figure of its engine counts twice. */
     private static final float GAME_PUSHES = 2f;
     private static final float GAME_COASTS = 0.035f;
     private static final float HEAVY = 4500f;
@@ -72,7 +72,7 @@ final class Rig {
         return vehicle.isEngineRunning() || Math.abs(vehicle.getCurrentSpeedKmHour()) > ROLLS;
     }
 
-    /** The library's own tires get their full grip back at once, and a sliding car would trip over them. */
+    /** Forced by the game: the tires of its library get their full grip back at once, and a sliding car would trip over them. */
     boolean slidesOn() {
         IsoGameCharacter driver = vehicle.getDriver();
         return ours && vehicle.isPhysicsActive() && Road.ours(vehicle) && (driver == null || driver.isDead()) && drive.slides();
@@ -145,7 +145,7 @@ final class Rig {
         gasKey = c.isGas() ? cruise() : backward ? 1f : 0f;
         if (gasKey > 0f) gasKey *= Math.min(1f, Math.max(0f, (top() - Math.abs(vehicle.getCurrentSpeedKmHour())) / 6f));
 
-        // other mods weaken the pedal or lock the wheels through the game's own brake figure
+        // Forced by other mods: they weaken the pedal or lock the wheels through the game's own brake figure
         float full = Math.max(1f, vehicle.getBrakingForce());
         float works = c.isBreak() ? Math.min(1f, c.brakingForce / full / (lever ? LEVER_IS_STRONGER : 1f)) : 0f;
         brakeKey = onlyLever ? 0f : works;
@@ -343,7 +343,7 @@ final class Rig {
         return false;
     }
 
-    /** The game weakens a poor engine, and other mods change engines, through this power figure. */
+    /** Forced by the game: it weakens a poor engine, and other mods change engines, through this power figure. */
     private void strength() {
         if (power == null) return;
         float asNew = figures.engine.gamePower > 0f ? figures.engine.gamePower : vehicle.getScript().getEngineForce();

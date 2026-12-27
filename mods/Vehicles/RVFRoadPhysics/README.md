@@ -10,7 +10,7 @@ The player's own car rides on tires of ours instead of the physics library's. Ea
 - our own vehicles: `RVFVehicles.physics` and `RVFVehicles.engineData`
 - any other mod's car keeps its own engine and weight
 - wear from RVF Roadworthy counts: weaker brakes and engine, a slipping gearbox, a coach held to walking speed
-- `RVFRoadPhysics.register("Base.MyCar", figures)` gives a car figures, in the shape of an entry in `Cars.lua`
+- `RVFRoadPhysics.register("Base.MyCar", figures)` gives a car figures, in the shape of an entry in `Cars.lua`: kg, meters, rpm and lb-ft; `tested` is a road test of the real car, 0 to 60 mph in s, then the quarter mile in s and mph
 
 Cars that nobody drives, and trailers, stay with the game. "Driving help" in the mod options says how much a steady driver behind the keys saves you from skids. In a tight turn that driver lifts off the gas, so a U-turn takes as much room as the real car needs.
 

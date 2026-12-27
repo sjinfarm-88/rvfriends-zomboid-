@@ -28,7 +28,7 @@ final class Lying {
         middle = new Vector3f(left).mul(offset.x).fma(offset.y, up).fma(offset.z, forward);
     }
 
-    /** The game's path finder takes x, y, z one after the other. */
+    /** Forced by the game: its path finder takes x, y, z one after the other. */
     static KahluaTable spots(BaseVehicle vehicle) {
         Lying lying = new Lying(vehicle);
         if (lying.up.y < ON_ITS_ROOF) {

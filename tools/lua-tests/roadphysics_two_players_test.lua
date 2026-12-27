@@ -20,7 +20,7 @@ local mail, machines, clock = {}, {}, 0
 
 local function vec(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end
 
--- The game sends an empty table as none at all.
+-- Forced by the game: it sends an empty table as none at all.
 local function travels(message)
     local copy
     for key, value in pairs(message) do
@@ -109,7 +109,7 @@ local function messages(machine, me)
         if fourth then mail[#mail + 1] = { to = first:getOnlineID(), second, third, travels(fourth) }
         else mail[#mail + 1] = { first, second, travels(third) } end
     end
-    -- The game sends nothing before its first update (GameClient.ingame)
+    -- Forced by the game: it sends nothing before its first update (GameClient.ingame)
     machine.sendClientCommand = function(player, module, command, args)
         if machine.inGame then mail[#mail + 1] = { from = player:getOnlineID(), module, command, travels(args) } end
     end

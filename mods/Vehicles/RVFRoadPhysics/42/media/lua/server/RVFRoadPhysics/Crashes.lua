@@ -11,7 +11,6 @@ local FASTEST = 45
 local NEAR_THE_DRIVER = 25
 local GAME_DAMAGE_PER_SPEED = 3
 local SLOW, SLOW_HURTS_LESS = 6, 1 / 3
--- The middle setting of the game's own "damage on impact" option leaves our figures as they are
 local IMPACT_OPTION = { 1.3 / 1.9, 1.3 / 1.6, 1, 1.3 / 1.1, 1.3 / 0.9 }
 
 local function number(value, least, most)

@@ -8,7 +8,7 @@ import zombie.statistics.StatisticsManager;
 import zombie.vehicles.BaseVehicle;
 
 final class Noise {
-    /** The game's own steps between its three sounds, as the speed lost in m/s. */
+    /** Forced by the game: its own steps between its three crash sounds, as the speed lost in m/s. */
     private static final float LOUD = 5f / 3f;
     private static final float LOUDEST = 10f;
 

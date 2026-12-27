@@ -11,7 +11,7 @@ import zombie.core.skinnedmodel.model.VehicleSubModelInstance;
 import zombie.scripting.ScriptManager;
 import zombie.vehicles.BaseVehicle;
 
-/** The game lights and hides the extra parts of a vehicle together with it. */
+/** Forced by the game: it lights and hides the extra parts of a vehicle together with it. */
 final class Strand {
     static final String ROPE = "Base.RVF_WinchCable";
     static final String HOOK = "Base.RVF_WinchHook";
@@ -37,7 +37,7 @@ final class Strand {
         body = drawn;
     }
 
-    /** The x of the physics library runs the other way in the game's drawing. */
+    /** Forced by the game: the x of its physics library runs the other way in its drawing. */
     void lay(String model, Vector3f from, Vector3f to, boolean stretch) {
         if (body == null || !slot.active) return;
         VehicleSubModelInstance piece = piece(used, model);

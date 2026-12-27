@@ -19,7 +19,7 @@ public final class Lua {
         return answer.length > 1 && Boolean.TRUE.equals(answer[0]) ? answer[1] : null;
     }
 
-    /** Joining a server can start Lua anew without the functions below. */
+    /** Forced by the game: joining a server can start Lua anew without the functions below. */
     static void keepKnown() {
         if (LuaManager.env == null || LuaManager.env == knownIn) return;
         knownIn = LuaManager.env;

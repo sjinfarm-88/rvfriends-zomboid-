@@ -76,7 +76,7 @@ local function look(rope)
     end
 end
 
---- The game sends nothing to a server before the first tick, and the server may not know the player for a while after it
+--- Forced by the game: it sends nothing to a server before the first tick, and the server may not know the player for a while after it
 local function askForRopes()
     if knowsAll or not isClient() or getTimestampMs() < askAgain then return end
     askAgain = getTimestampMs() + ASK_EVERY

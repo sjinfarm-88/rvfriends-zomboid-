@@ -46,7 +46,7 @@ local function start()
     return true
 end
 
---- Joining a server starts the game's Lua anew, and our Java functions come a moment later
+--- Forced by the game: joining a server starts its Lua anew, and our Java functions come a moment later
 local function startSoon()
     if start() then return end
     local ticks = 0

@@ -6,7 +6,7 @@ import zombie.scripting.objects.Item;
 import zombie.vehicles.BaseVehicle;
 import zombie.vehicles.VehiclePart;
 
-/** The game adds the weight of parts and cargo to a vehicle's own. */
+/** Forced by the game: it adds the weight of parts and cargo to a vehicle's own. */
 final class Weight {
     static void set(BaseVehicle vehicle, float kg) {
         if (kg <= 0f) return;

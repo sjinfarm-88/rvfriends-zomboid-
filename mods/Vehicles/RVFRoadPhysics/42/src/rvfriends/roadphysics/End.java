@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Vector3f;
 import zombie.core.physics.Bullet;
 
-/** Places are the physics library's: x, height, y. */
+/** Forced by the game: places in its physics library are x, height, y. */
 final class End {
     final Vector3f at = new Vector3f();
     float mass;

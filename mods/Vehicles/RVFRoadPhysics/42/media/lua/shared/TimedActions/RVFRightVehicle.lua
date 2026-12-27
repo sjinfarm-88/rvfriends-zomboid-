@@ -1,7 +1,7 @@
 require "TimedActions/ISBaseTimedAction"
 require "RVFRoadPhysics/Upright"
 
--- The game asks for this class by its global name when a player on a server starts it.
+-- Forced by the game: it asks for this class by its global name when a player on a server starts it.
 RVFRightVehicle = ISBaseTimedAction:derive("RVFRightVehicle")
 
 local Upright, Winch = RVFRoadPhysics.Upright, RVFRoadPhysics.Winch
