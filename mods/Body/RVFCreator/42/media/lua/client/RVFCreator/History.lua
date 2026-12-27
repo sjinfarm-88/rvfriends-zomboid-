@@ -16,16 +16,30 @@ function H.reset()
     H.base = P.capture("-")
     H.stack = { P.encode(H.base) }
     H.pos = 1
+    H.naming = nil
+end
+
+local function push(snap, naming)
+    for i = #H.stack, H.pos + 1, -1 do table.remove(H.stack, i) end
+    table.insert(H.stack, snap)
+    if #H.stack > H.LIMIT then table.remove(H.stack, 1) end
+    H.pos = #H.stack
+    H.naming = naming
 end
 
 function H.record()
     if H.busy or not H.stack then return end
     local snap = snapshot()
+    if snap ~= H.stack[H.pos] then push(snap) end
+end
+
+function H.recordName()
+    if H.busy or not H.stack then return end
+    local preset = P.decode(H.stack[H.pos])
+    preset.first, preset.last = P.names()
+    local snap = P.encode(preset)
     if snap == H.stack[H.pos] then return end
-    for i = #H.stack, H.pos + 1, -1 do table.remove(H.stack, i) end
-    table.insert(H.stack, snap)
-    if #H.stack > H.LIMIT then table.remove(H.stack, 1) end
-    H.pos = #H.stack
+    if H.naming and H.pos == #H.stack then H.stack[H.pos] = snap else push(snap, true) end
 end
 
 local function guarded(fn, ...)
@@ -37,6 +51,7 @@ local function guarded(fn, ...)
 end
 
 local function go(i)
+    H.naming = nil
     if guarded(P.apply, P.decode(H.stack[i])) then H.pos = i end
 end
 
@@ -64,11 +79,11 @@ function H.redo()
     return true
 end
 
-function H.resetGroup(group)
+function H.resetTo(parts)
     if not H.base then return false end
-    guarded(P.apply, H.base, { [group] = true })
-    H.record()
-    return true
+    local want = {}
+    for _, part in ipairs(parts) do want[part] = true end
+    return guarded(P.apply, H.base, want)
 end
 
 return H

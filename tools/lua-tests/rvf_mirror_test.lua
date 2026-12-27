@@ -70,7 +70,7 @@ function getAllBeardStyles() return G.list({ "", "Full" }) end
 function getHairStylesInstance()
     local function find(_, id)
         if id == "Short" or id == "Long" or id == "" then return { isNoChoose = function() return false end } end
-        if id == "Hidden" then return { isNoChoose = function() return true end } end
+        if id == "Hidden" or id == "RVFHair_Loose" then return { isNoChoose = function() return true end } end
     end
     return { FindFemaleStyle = find, FindMaleStyle = find }
 end
@@ -80,8 +80,8 @@ ScriptManager = { instance = { getItem = function() return nil end } }
 function getTexture() return nil end
 function instanceItem(id)
     local visual = { setBaseTexture = function(s, t) s.base = t end, setTextureChoice = function(s, t) s.choice = t end,
-        setTint = function(s, c) s.tint = c end }
-    return { id = id, getVisual = function() return visual end, getBodyLocation = function() return "spn:" .. id end, getFullType = function() return id end }
+        setTint = function(s, c) s.tint = c end, getTint = function(s) return s.tint end, getTextureChoice = function(s) return s.choice end }
+    return { id = id, getContainer = function() end, synchWithVisual = function() end, getVisual = function() return visual end, getBodyLocation = function() return "spn:" .. id end, getFullType = function() return id end }
 end
 
 local function newDesc()
@@ -97,6 +97,7 @@ local function newDesc()
     function hv:getHairColor() return self.colour end
     function hv:setForceModel(m) self.force = m end
     function hv:getSkinTextureIndex() return 2 end
+    function hv:getBodyVisuals() return { size = function() return 0 end } end
     function d:getHumanVisual() return hv end
     function d:getWornItems()
         return { clear = function() d.worn = {} end, size = function() return #d.worn end, get = function(_, i) return d.worn[i + 1] end,
@@ -161,6 +162,7 @@ function sendHumanVisual() G.count("sendHumanVisual") end
 function player:getHoursSurvived() return 0 end
 function player:resetModelNextFrame() end
 function player:isAlive() return true end
+IsoPlayer = { getPlayers = function() return G.list({ player }) end }
 BloodBodyPartType = { MAX = { index = function() return 0 end } }
 function triggerEvent(name, ...) G.fire(name, ...) end
 local sent = {}
@@ -189,6 +191,15 @@ G.same(ask({ hair = "Long" }).reason, "noMirror", "away from a mirror nothing ch
 G.same(player.hv.hair, "Short", "and the hair stays")
 table.insert(items, tool("Mirror"))
 G.same(ask({ hair = "Hidden" }).reason, "style", "styles the game hides from players are refused")
+do
+    local plain = getAllHairStyles
+    getAllHairStyles = function() return G.list({ "", "Short", "Hidden", "RVFHair_Loose" }) end
+    RVFBodyModel = { isOwnHair = function(id) return id:sub(1, 8) == "RVFHair_" end, ownHair = function() return { "RVFHair_Loose" } end, fitsOwnHair = function(body) return body == "F_ElfSlender" end }
+    G.same(table.concat(C.Hair.list(true, "F_ElfSlender"), ","), ",RVFHair_Loose,Short", "our own hairstyles come first on a body they fit")
+    G.same(table.concat(C.Hair.list(true, nil), ","), ",Short", "and stay away from the game's body")
+    G.check(C.Hair.valid(true, "RVFHair_Loose") and not C.Hair.valid(true, "Hidden"), "the server takes our styles and still refuses hidden ones")
+    RVFBodyModel, getAllHairStyles = nil, plain
+end
 G.same(ask({ beard = "Full", colour = { r = 2, g = 0, b = 0 } }).reason, "colour", "colours outside 0..1 are refused")
 G.same(ask({ face = "Locked" }).reason, "face", "locked faces are refused")
 G.same(ask({ body = "../x" }).reason, "body", "odd build ids are refused")
@@ -319,6 +330,21 @@ change = w:changes()
 G.check(change and change.faceKit.liner == 3 and change.faceKit.freckles == 2 and change.faceKit.linerColour, "makeup adds to the same face kit, with its colour")
 w:onMouseDown(b.cancel.x + 2, b.cancel.y + 2)
 G.check(Mw.instance == nil, "Close closes it")
+do
+    local FK = C.FaceKit
+    C.ServerFaces.wear(player, FK.clean({ face = 0, age = 3 }))
+    local function worn(name)
+        for _, x in ipairs(player.worn) do if x.item:getFullType() == "RVFCreator.RVFFace_" .. name then return x.item:getVisual() end end
+    end
+    local before = { worn("Age"):getTint(), worn("Relief"):getTint() }
+    local plain = FK.wornSkin
+    FK.wornSkin = function() return { tone = 1, own = true, colour = { r = 0.4, g = 0.4, b = 0.5 } } end
+    G.fire("EveryOneMinute")
+    G.check(worn("Age"):getTint():getRedFloat() < before[1]:getRedFloat() and worn("Relief"):getTint():getRedFloat() < before[2]:getRedFloat(),
+        "wrinkles follow a skin tone that comes on after the start")
+    FK.wornSkin = plain
+    C.ServerFaces.wear(player, nil)
+end
 G.same(G.logged("failed"), 0, "nothing failed inside the window")
 G.same(G.logged("[RVFCreator] mirror window opened"), 1, "the log says when the mirror window opens")
 G.same(G.logged("[RVFCreator] mirror window closed"), 1, "and when it closes")

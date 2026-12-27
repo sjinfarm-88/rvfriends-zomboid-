@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rvf_idle3</m_Name>
+	<m_AnimName>Bob_IdleExt05</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.25</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_Conditions x_name="61ca529b-a73d-5a0c-b617-452a9061b240">
+		<m_Name>Ext</m_Name>
+		<m_Type>EQU</m_Type>
+		<m_Value>42223</m_Value>
+	</m_Conditions>
+</animNode>

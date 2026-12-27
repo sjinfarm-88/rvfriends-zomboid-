@@ -49,9 +49,13 @@ function Ht.saved()
     return tostring(Ht.current())
 end
 
+function Ht.choice()
+    return Ht.available() and Ht.picked and tostring(Ht.current()) or ""
+end
+
 function Ht.restore(text)
     local v = tonumber(text)
-    if v and v == math.floor(v) then Ht.picked = v end
+    Ht.picked = v and v == math.floor(v) and v or nil
 end
 
 function Ht.preview(avatar, percent)

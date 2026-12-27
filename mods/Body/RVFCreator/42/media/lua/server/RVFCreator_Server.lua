@@ -1,6 +1,7 @@
 require "RVFCreator/Kit"
 require "RVFCreator/Mirror"
 require "RVFCreator/FaceKit"
+require "RVFCreator/Hair"
 
 local K = RVFCreator.Kit
 local Mi = RVFCreator.Mirror
@@ -43,8 +44,7 @@ end
 local function validStyle(female, id, beard)
     if type(id) ~= "string" or #id > 80 then return false end
     if beard then return not female and getBeardStylesInstance():FindStyle(id) ~= nil end
-    local style = female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id)
-    return style ~= nil and not style:isNoChoose()
+    return RVFCreator.Hair.valid(female, id)
 end
 
 local function validColour(c)

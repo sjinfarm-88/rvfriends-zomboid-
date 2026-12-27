@@ -1,4 +1,5 @@
 require "RVFCreator/Core"
+require "RVFCreator/Hair"
 
 local C = RVFCreator
 local M = {}
@@ -73,6 +74,7 @@ function M.hasTrait(def)
 end
 
 function M.heritage()
+    if M.previewing then return M.previewing end
     for _, t in ipairs(M.selectedTraits()) do
         local h = isHeritage(t)
         if h then return h end
@@ -102,6 +104,30 @@ function M.isGranted(def)
     return false
 end
 
+local function offeredClothes()
+    local out = {}
+    for _, combo in pairs(screens().clothingCombo or {}) do
+        for i = 1, #combo.options do
+            local fullType = combo:getOptionData(i)
+            if fullType then out[fullType] = true end
+        end
+    end
+    return out
+end
+
+local function refreshClothes()
+    local main = screens()
+    if M.allClothes() then return end
+    local before = offeredClothes()
+    main:initClothing()
+    local after = offeredClothes()
+    M.without(function(_, item) return before[item:getFullType()] and not after[item:getFullType()] end)
+end
+
+local function givesClothes(def)
+    return TraitClothingSelectionDefinitions ~= nil and TraitClothingSelectionDefinitions[def:getType()] ~= nil
+end
+
 function M.removeTrait(def, force)
     local _, prof = screens()
     local i = indexOf(prof, def)
@@ -109,6 +135,7 @@ function M.removeTrait(def, force)
     if not force and M.isGranted(def) then return false end
     prof:removeTrait(i)
     prof:checkXPBoost()
+    if givesClothes(def) then refreshClothes() end
     return true
 end
 
@@ -134,6 +161,7 @@ function M.addTrait(def, replaceClashes)
     if not prof:isTraitEnabled(def) or not allowed(def) then return false end
     prof:addTrait(def)
     prof:checkXPBoost()
+    if givesClothes(def) then refreshClothes() end
     return true
 end
 
@@ -173,7 +201,7 @@ function M.traits(positive, search)
     for i = 0, all:size() - 1 do
         local def = all:get(i)
         local cost = def:getCost()
-        if not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def)
+        if def:getLabel() and not def:isFree() and cost ~= 0 and (cost > 0) == positive and prof:isTraitEnabled(def) and allowed(def) and not isHeritage(def)
             and not (M.hasTrait(def) and M.isGranted(def)) then
             if not needle or string.find(M.searchText(def), needle, 1, true) then
                 table.insert(out, { def = def, picked = M.hasTrait(def), blocked = #M.clashes(def) > 0 })
@@ -196,7 +224,7 @@ function M.professions(search)
     local needle = search and search ~= "" and string.lower(search) or nil
     for i = 0, all:size() - 1 do
         local def = all:get(i)
-        if not needle or string.find(M.searchText(def), needle, 1, true) then table.insert(out, def) end
+        if def:getUIName() and (not needle or string.find(M.searchText(def), needle, 1, true)) then table.insert(out, def) end
     end
     table.sort(out, function(a, b)
         local ua, ub = a:getType() == CharacterProfession.UNEMPLOYED, b:getType() == CharacterProfession.UNEMPLOYED
@@ -214,6 +242,7 @@ end
 function M.setProfession(def)
     local _, prof = screens()
     prof:onSelectProf(def)
+    refreshClothes()
     for i, row in ipairs(prof.listboxProf and prof.listboxProf.items or {}) do
         if row.item == def then prof.listboxProf.selected = i end
     end
@@ -285,6 +314,10 @@ function M.setFemale(female)
     if M.isFemale() == female then return end
     main.genderCombo.selected = female and 1 or 2
     main:onGenderSelected(main.genderCombo)
+    if not C.Hair.valid(female, M.hair()) then
+        local styles = C.Hair.list(female, C.Body and C.Body.id())
+        M.setHair(styles[2] or styles[1] or "")
+    end
 end
 
 function M.skinColors()
@@ -311,16 +344,9 @@ local function styleLabel(id, prefix, none)
 end
 
 function M.hairStyles()
-    local _, _, desc = screens()
-    local female = desc:isFemale()
     local out = {}
-    local styles = getAllHairStyles(female)
-    for i = 0, styles:size() - 1 do
-        local id = styles:get(i)
-        local style = female and getHairStylesInstance():FindFemaleStyle(id) or getHairStylesInstance():FindMaleStyle(id)
-        if not (style and style:isNoChoose()) then
-            table.insert(out, { id = id, label = styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald") })
-        end
+    for _, id in ipairs(C.Hair.list(M.isFemale(), C.Body and C.Body.id())) do
+        table.insert(out, { id = id, label = styleLabel(id, "IGUI_Hair_", "IGUI_Hair_Bald") })
     end
     return out
 end
@@ -451,6 +477,32 @@ function M.randomLook()
     main:onRandomCharacter()
 end
 
+local function wear(list)
+    local _, _, desc = screens()
+    local worn = desc:getWornItems()
+    worn:clear()
+    for _, it in ipairs(list) do desc:setWornItem(it.loc, it.item) end
+end
+
+local function wornNow()
+    local _, _, desc = screens()
+    local worn, list = desc:getWornItems(), {}
+    for i = 0, worn:size() - 1 do
+        local w = worn:get(i)
+        table.insert(list, { loc = w:getLocation(), item = w:getItem() })
+    end
+    return list
+end
+
+local function keepingFacePaint(change)
+    local before = wornNow()
+    change()
+    local _, _, desc = screens()
+    for _, w in ipairs(before) do
+        if C.Wear.isFacePaint(w.loc, w.item) then desc:setWornItem(w.loc, w.item) end
+    end
+end
+
 local function location(loc)
     return ItemBodyLocation.get(ResourceLocation.of(loc))
 end
@@ -460,27 +512,60 @@ function M.wornAt(loc)
     return desc:getWornItem(location(loc))
 end
 
+local SLOT_WORDS = {
+    { "openroll", "open, sleeves rolled" }, { "^jacket roll$", "jacket, sleeves rolled" }, { "cloakhood", "cloak hood" },
+    { "legharness", "leg harness" }, { "harnessover", "harness over" }, { "harnessunder", "harness under" }, { "duffellow", "duffel low" },
+    { "^sling(%l+)$", "sling %1" }, { "^xl(%l+)$", "XL %1" }, { "^nvg$", "night vision" }, { "^backquiverlook$", "back quiver look" }, { "^backquiver$", "back quiver" },
+    { "^armorshell(%l*)$", "armor shell %1" }, { " l([al][re][mg])$", " left %1" }, { " r([al][re][mg])$", " right %1" }, { " helm$", " helmet" },
+    { "chefapron", "chef apron" }, { " prost ", " prosthesis " }, { " l$", " left" }, { " r$", " right" }, { "%s+$", "" },
+}
+
 function M.slotLabel(loc)
     local text = C.text("UI_ClothingType_" .. tostring(loc), "")
     if text ~= "" and text ~= "UI_ClothingType_" .. tostring(loc) then return text end
-    local name = tostring(loc):gsub("^[%w_]+:", "")
-    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " ")
-    name = name:lower():gsub("^%l", string.upper)
-    return name
+    local space, name = tostring(loc):match("^([%w_]+):(.*)$")
+    name = name or tostring(loc)
+    name = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%u%u)(%u%l)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("_", " "):lower()
+    if space and space:lower() ~= "base" then
+        local first, rest = name:match("^(%l%l+) (.+)$")
+        if first and space:lower():sub(1, #first) == first then name = rest end
+        name = name:gsub("^tw(%l%l%l)", "%1")
+    end
+    for _, w in ipairs(SLOT_WORDS) do name = name:gsub(w[1], w[2]) end
+    if space and space:lower() == "rvfbody" then name = "elven " .. name end
+    return (name:gsub("^%l", string.upper))
+end
+
+local function tellApart(slots)
+    local seen = {}
+    for _, s in ipairs(slots) do
+        local key = s.label:lower()
+        seen[key] = (seen[key] or 0) + 1
+        if seen[key] > 1 then s.label = s.label .. " " .. seen[key] end
+    end
+    return slots
 end
 
 function M.clothingSlots()
     local main = screens()
     local out = {}
     for loc, combo in pairs(main.clothingCombo or {}) do
-        if #combo.options > 1 and #M.clothingChoices(loc) > 1 then
+        if not C.Looks.isPaintSlot(loc) and #combo.options > 1 and #M.clothingChoices(loc) > 1 then
             local item = M.wornAt(loc)
             table.insert(out, { loc = loc, label = M.slotLabel(loc), current = item and item:getDisplayName() or nil,
                 icon = item and M.itemIcon(item:getFullType()) or nil })
         end
     end
-    table.sort(out, function(a, b) return a.label < b.label end)
-    return out
+    table.sort(out, function(a, b)
+        if a.label ~= b.label then return a.label < b.label end
+        return tostring(a.loc) < tostring(b.loc)
+    end)
+    return tellApart(out)
+end
+
+function M.allClothes()
+    local main = screens()
+    return not main.shouldShowAllOutfits or main:shouldShowAllOutfits() == true
 end
 
 function M.clothingChoices(loc)
@@ -529,6 +614,18 @@ function M.setClothing(loc, index)
     main:onClothingComboSelected(combo, loc)
 end
 
+function M.tryClothing(loc, index)
+    local main = screens()
+    local combo = main.clothingCombo[loc]
+    local before, selected = wornNow(), combo.selected
+    M.setClothing(loc, index)
+    return function()
+        wear(before)
+        combo.selected = selected
+        main:disableBtn()
+    end
+end
+
 function M.itemStats(fullType)
     local ok, script = pcall(function() return getScriptManager():FindItem(fullType) end)
     if not ok or not script then return nil end
@@ -571,12 +668,36 @@ function M.outfitContents(name)
         local worn = scratch:getWornItems()
         for i = 0, worn:size() - 1 do
             local item = worn:getItemByIndex(i)
-            if item then table.insert(out, { type = item:getFullType(), label = item:getDisplayName() }) end
+            if item then table.insert(out, { type = item:getFullType(), label = item:getDisplayName(), item = item, loc = worn:get(i):getLocation() }) end
         end
     end)
     if not ok then C.log("outfit contents failed: " .. tostring(err)) end
     outfitCache[key] = out
     return out
+end
+
+function M.without(off)
+    local _, _, desc = screens()
+    local gone = {}
+    for _, w in ipairs(wornNow()) do
+        if off(w.loc, w.item) then
+            table.insert(gone, w)
+            desc:getWornItems():remove(w.item)
+        end
+    end
+    return function()
+        for _, w in ipairs(gone) do desc:setWornItem(w.loc, w.item) end
+    end
+end
+
+function M.tryOutfit(name, keep)
+    local before = wornNow()
+    wear(M.outfitContents(name))
+    local _, _, desc = screens()
+    for _, w in ipairs(before) do
+        if keep(w.loc, w.item) then desc:setWornItem(w.loc, w.item) end
+    end
+    return function() wear(before) end
 end
 
 function M.canTint(loc)
@@ -642,17 +763,27 @@ end
 
 function M.setOutfit(index)
     local main = screens()
+    local name = main.outfitCombo:getOptionData(index)
     main.outfitCombo.selected = index
-    main:onOutfitSelected(main.outfitCombo)
+    local pieces = name and M.outfitContents(name) or {}
+    keepingFacePaint(function()
+        main:onOutfitSelected(main.outfitCombo)
+        if #pieces > 0 then wear(pieces) end
+    end)
+    if #pieces == 0 then return end
+    main:disableBtn()
+    outfitCache[(M.isFemale() and "F:" or "M:") .. name] = nil
 end
 
 function M.randomOutfit()
     local main = screens()
-    main:onRandomizeOutfitClicked()
+    keepingFacePaint(function() main:onRandomizeOutfitClicked() end)
 end
 
 function M.canPlay()
-    return M.points() >= 0
+    if M.points() < 0 then return false, "points" end
+    if C.Start.implantsOn() and C.Start.implantCost() > C.Start.capacity() then return false, "implants" end
+    return true
 end
 
 function M.back()
@@ -668,6 +799,8 @@ end
 function M.prepare()
     local main = screens()
     C.opening = true
+    -- Forced by the game: without this its clothes lists stay empty until the sex is changed.
+    CharacterCreationMain.forceUpdateCombo = true
     local ok, err = pcall(main.setVisible, main, true)
     C.opening = false
     ISPanelJoypad.setVisible(main, false)

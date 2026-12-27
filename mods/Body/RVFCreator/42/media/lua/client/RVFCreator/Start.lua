@@ -71,6 +71,14 @@ function St.capacity()
     return 2 * (fitness + strength)
 end
 
+local function putIn(fullType)
+    local picked, implants = St.choice.implants, body().implants
+    for other in pairs(picked) do
+        if implants[other] and implants[other].slot == implants[fullType].slot then picked[other] = nil end
+    end
+    picked[fullType] = true
+end
+
 function St.toggleImplant(fullType)
     local picked = St.choice.implants
     if picked[fullType] then
@@ -81,10 +89,7 @@ function St.toggleImplant(fullType)
     local def = B and B.implants[fullType]
     if not def then return false end
     if St.implantCost() + (def.load or 0) > St.capacity() then return false, "capacity" end
-    for other in pairs(picked) do
-        if B.implants[other] and B.implants[other].slot == def.slot then picked[other] = nil end
-    end
-    picked[fullType] = true
+    putIn(fullType)
     return true
 end
 
@@ -108,6 +113,12 @@ function St.injuredCount()
     for _ in pairs(St.choice.injuries) do n = n + 1 end
     return n
 end
+
+St.HANDY = { "Base.LighterDisposable", "Base.Matches", "Base.Bandage", "Base.Bandaid", "Base.AlcoholWipes", "Base.Pills",
+    "Base.PillsBeta", "Base.PillsVitamins", "Base.Needle", "Base.Thread", "Base.KnifePocket", "Base.PenLight",
+    "Base.Battery", "Base.CompassDirectional", "Base.Whistle", "Base.Tweezers", "Base.Notepad", "Base.Pen",
+    "Base.Pencil", "Base.CigarettePack", "Base.Chocolate", "Base.Crisps", "Base.Gum", "Base.MintCandy",
+    "Base.Comb", "Base.Razor", "Base.Paperclip", "Base.Tissue", "Base.Harmonica" }
 
 local catalogue
 
@@ -134,6 +145,15 @@ function St.searchItems(text, limit)
             table.insert(out, entry)
             if #out >= (limit or 30) then break end
         end
+    end
+    return out
+end
+
+function St.handyItems()
+    local out = {}
+    for _, fullType in ipairs(St.HANDY) do
+        local script, weight = K.pocketItem(fullType)
+        if script then table.insert(out, { type = fullType, label = script:getDisplayName() or fullType, weight = weight }) end
     end
     return out
 end
@@ -202,7 +222,10 @@ function St.restore(fields)
         local fullType, n = entry:match("^(.+)%*(%d+)$")
         if fullType then St.addPocket(fullType, tonumber(n)) end
     end
-    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do St.toggleImplant(fullType) end
+    local B = body()
+    for fullType in string.gmatch(fields.kitImplants or "", "[^,]+") do
+        if B and B.implants[fullType] then putIn(fullType) end
+    end
     for _, m in ipairs(K.MOODS) do
         if m.id == fields.kitMood then St.choice.mood = m.id end
     end

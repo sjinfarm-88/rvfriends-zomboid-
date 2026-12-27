@@ -23,6 +23,8 @@ for i in range(len(Ly.SCARS)):
 for k, name in enumerate(('Liner', 'Shadow', 'Blush', 'Lips')):
     for s in range(3):
         files['%s%d' % (name, s + 1)] = Ly.makeup_layer(k, s)
+for s in range(3):
+    files['Lips%d' % (s + 4)] = Ly.makeup_layer(3, s, 'M')
 for i in range(len(Ly.MARKS)):
     files['Mark%d' % (i + 1)] = Ly.mark_layer(i)
 for name, a in files.items():

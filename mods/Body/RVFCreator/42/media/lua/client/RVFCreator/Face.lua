@@ -14,6 +14,7 @@ end
 
 function Fc.reset()
     Fc.look = nil
+    Fc.kept = nil
 end
 
 function Fc.using()
@@ -82,6 +83,17 @@ function Fc.setEyes(colour, side)
     Fc.apply()
 end
 
+function Fc.setHeadEyes(colour)
+    Fc.look = Fc.look or FK.clean({ face = 0 })
+    Fc.look.headEyes = colour and 1 or 0
+    Fc.look.headEyesColour = colour and { r = colour.r, g = colour.g, b = colour.b } or nil
+    Fc.apply()
+end
+
+function Fc.headEyes()
+    return Fc.get("headEyes") == 1 and Fc.look.headEyesColour or nil
+end
+
 function Fc.randomise()
     local list = FK.EYE_COLOURS
     local eye = list[ZombRand(#list) + 1]
@@ -102,6 +114,14 @@ function Fc.off()
     Fc.apply()
 end
 
+function Fc.takeOff(keepDetails)
+    if Fc.usingFace() then Fc.kept = Fc.look end
+    local details = keepDetails and FK.hasDetails(Fc.look) and FK.clean(Fc.look) or nil
+    if details then details.face = 0 end
+    Fc.look = details
+    Fc.apply()
+end
+
 function Fc.clearSpongieFace()
     if not L.available() then return end
     local menu = C.Model.screens().characterCustomisationPanel.faceMenu
@@ -115,7 +135,7 @@ end
 
 function Fc.apply()
     if not Fc.using() and not Fc.shown then return end
-    local ok, err = pcall(FK.dressDesc, desc(), Fc.using() and Fc.look or nil)
+    local ok, err = pcall(FK.dressDesc, desc(), Fc.using() and Fc.look or nil, C.Body ~= nil and C.Body.showsOurBody(), C.Tones and C.Tones.saved())
     if not ok then C.log("face kit preview failed: " .. tostring(err)) end
     Fc.shown = Fc.using()
 end

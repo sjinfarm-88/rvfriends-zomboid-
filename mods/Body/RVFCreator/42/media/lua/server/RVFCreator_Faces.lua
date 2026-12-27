@@ -35,6 +35,24 @@ local function copyBlood(player, item)
     return changed
 end
 
+local function sameTint(worn, tint)
+    if not worn then return false end
+    return math.abs(worn:getRedFloat() - tint.r) + math.abs(worn:getGreenFloat() - tint.g) + math.abs(worn:getBlueFloat() - tint.b) < 0.02
+end
+
+local function matchSkin(player, item)
+    local look, visual, wanted = player:getModData()[FK.KEY], item:getVisual(), nil
+    if not look or not visual then return false end
+    for _, piece in ipairs(FK.pieces(look, player:isFemale(), FK.wornSkin(player:getHumanVisual()))) do
+        if piece.type == item:getFullType() then wanted = piece end
+    end
+    if not wanted or (visual:getTextureChoice() == wanted.texture and sameTint(visual:getTint(), wanted.tint)) then return false end
+    visual:setBaseTexture(wanted.texture)
+    visual:setTextureChoice(wanted.texture)
+    visual:setTint(ImmutableColor.new(wanted.tint.r, wanted.tint.g, wanted.tint.b, 1))
+    return true
+end
+
 local function pushVisual(player, item)
     item:synchWithVisual()
     if isServer() then
@@ -57,7 +75,7 @@ end
 function Faces.wear(player, look)
     takeOff(player)
     local inv = player:getInventory()
-    for _, piece in ipairs(FK.pieces(look, player:isFemale(), FK.toneOf(player:getHumanVisual()))) do
+    for _, piece in ipairs(FK.pieces(look, player:isFemale(), FK.wornSkin(player:getHumanVisual()))) do
         local item = FK.makeItem(piece)
         if item then
             copyBlood(player, item)
@@ -94,7 +112,8 @@ local function syncBlood()
     for _, player in ipairs(players()) do
         local changed = false
         for _, item in ipairs(FK.wornKitItems(player:getWornItems())) do
-            if copyBlood(player, item) then
+            local blood, skin = copyBlood(player, item), matchSkin(player, item)
+            if blood or skin then
                 pushVisual(player, item)
                 changed = true
             end
