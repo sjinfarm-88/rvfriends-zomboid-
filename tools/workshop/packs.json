@@ -20,14 +20,14 @@
       "leaveOut": {"Trevors_RVs_and_friends": ["media/lua/client/TRV_TestMenu.lua"]},
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the coach in 3D so that you can walk through it"},
       "lead": "A 41-foot tour coach you live in. Walk aboard, cook, wash, sleep, then drive the whole house to the next town.",
-      "features": ["Three luxury looks: Trail lodge, Streamliner and Grand tourer", "Slide-outs, awning, armor plates and roof gear", "25 rooms to swap, built from materials you find", "A dash with a map that guides you", "Six coaches in a whole world"]
+      "features": ["Four looks: Luxury Tour Coach, Trail lodge, Streamliner and Grand tourer", "Slide-outs, awning, armor plates and roof gear", "25 rooms to swap, built from materials you find", "A dash with a map that guides you", "Six coaches in a whole world"]
     },
     {
       "id": "lifelike", "title": "RVF Lifelike", "tags": ["Build 42", "Models", "Textures", "Multiplayer"],
       "mods": ["RVFBodyModel", "RVFCreator"], "outside": {"ZombieBuddy": "loads the new body"},
       "lead": "New bodies, faces and hair, and a character creator to put them together.",
       "features": ["Detailed men and women on the game's own skeleton", "Ten faces and seven hairstyles", "A full character creator with looks, clothes, traits and job in one place"],
-      "credits": ["MakeHuman (CC0)", "BodyParts3D, The Database Center for Life Science (CC BY 4.0)", "ICT-FaceKit (MIT)"]
+      "credits": ["MakeHuman (CC0)", "BodyParts3D, The Database Center for Life Science (CC BY 4.0)", "ICT-FaceKit (MIT)", "Google GNM Head (Apache 2.0)"]
     },
     {
       "id": "elvenkind", "title": "RVF Elvenkind", "tags": ["Build 42", "Clothing/Armor", "Weapons", "Multiplayer"],
@@ -75,7 +75,7 @@
       "outside": {"ZombieBuddy": "loads the Java part", "Viewpoint": "draws the world in 3D", "ViewpointRoofs": "only for RVF Roof Eaves"},
       "lead": "Bases that look solid from every side.",
       "features": ["Roof edges closed on houses that showed the sky", "Planks, welded sheets and bars on the side of the window where you put them", "Welded crates, lockers and counters with doors, hasps and lids"],
-      "todo": ["give the barricades the high-detail pass", "add our own 3D walls"]
+      "todo": ["add our own 3D walls"]
     },
     {
       "id": "relief", "title": "RVF Relief", "tags": ["Build 42", "Framework", "Textures", "Models"],
@@ -89,7 +89,7 @@
       "mods": ["RVFRequireIndex", "RVFKahluaFixes", "RVFChunkBudget", "RVFSquareRecalc", "RVFStreamSave", "RVFEngineFixesBase", "RVFLoadFixesBase", "RVFMenuFix"],
       "outside": {"ZombieBuddy": "loads the Java parts"},
       "lead": "Fixes and tuning for the game itself.",
-      "features": ["Fixes for the base game", "Changes to how the game loads code and map, each its own switch"],
+      "features": ["23 single repairs to the base game, in eight mods", "How the game loads its code, its map and a new world, each its own switch"],
       "credits": ["The idea of a limit on map work per frame comes from PzPerformanceFixes by Alex. The code here is our own."],
       "todo": ["run it in the game with a short mod list, alone and with two players"]
     },

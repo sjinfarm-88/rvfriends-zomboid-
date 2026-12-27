@@ -1,8 +1,12 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import pack
+
+sys.path.insert(0, str(pack.HERE.parent))
+from model_files import pack_models
 
 
 def write_mod(root, mod_id, info='', files=None):
@@ -103,6 +107,27 @@ class PackTest(unittest.TestCase):
         self.assertFalse((mod / 'media/lua/client/Menu.lua').exists())
         the_pack['leaveOut'] = {'One': ['media/gone.lua']}
         self.assertIn('no longer has', pack.check_pack(the_pack, mods)[0][0])
+
+    def test_models_from_the_other_repository_are_checked_and_built_in(self):
+        write_mod(self.root, 'One', files={'media/lua/client/A.lua': ''})
+        models = self.root.parent / 'RVF-Models'
+        model = models / 'One/42/media/models_X/big one.obj'
+        model.parent.mkdir(parents=True)
+        model.write_text('v 0 0 0', encoding='utf-8')
+        lists = pack_models(self.root.parent / 'packed', 'One', models / 'One', '1', 'https://example.com', None).parent
+        mods = pack.find_mods([self.root])
+
+        pack.add_models(mods, lists)
+        self.assertIn('name a copy of it with --models', pack.check_pack(a_pack('One'), mods)[0][0])
+        pack.add_models(mods, lists, models)
+        self.assertEqual(pack.check_pack(a_pack('One'), mods), ([], []))
+        made = pack.build_pack(a_pack('One'), mods, self.root.parent / 'out')
+        self.assertEqual((made / 'Contents/mods/One/42/media/models_X/big one.obj').read_text(encoding='utf-8'), 'v 0 0 0')
+
+        model.write_text('v 1 1 1', encoding='utf-8')
+        self.assertIn('1 files in', pack.check_pack(a_pack('One'), mods)[0][0])
+        model.unlink()
+        self.assertIn('missing or of another version', pack.check_pack(a_pack('One'), mods)[0][0])
 
 
 if __name__ == '__main__':

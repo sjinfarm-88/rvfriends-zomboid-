@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks that each Workshop pack in packs.json works alone, and builds its upload folder."""
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -9,6 +10,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+MODEL_LISTS = HERE.parent.parent / 'installer' / 'models'
 DESCRIPTION_LIMIT = 8000
 PRIVATE_WORDS = re.compile(r"RV ?Friends|Trevor|not on the Workshop|our mod list", re.I)
 CODE = {'.lua', '.txt', '.java'}
@@ -21,6 +23,8 @@ class Mod:
         self.info = info.read_text(encoding='utf-8-sig')
         self.id = self.value('id')
         self.source = None
+        self.models = {}
+        self.models_folder = None
 
     def value(self, key):
         found = re.search(rf'(?m)^{key}=(.*?)\s*$', self.info)
@@ -66,9 +70,28 @@ def find_mods(folders):
     return mods
 
 
+def add_models(mods, lists, copy_of_models=None):
+    for mod in mods.values():
+        listed = Path(lists) / f'{mod.folder.name}.txt'
+        if listed.is_file():
+            lines = [line.split(' ', 6) for line in listed.read_text(encoding='utf-8').split('\n') if line.startswith('file ')]
+            mod.models = {path: digest for _, digest, *_, path in lines}
+            mod.models_folder = Path(copy_of_models) / mod.folder.name if copy_of_models else None
+
+
+def check_models(mod):
+    if not mod.models:
+        return []
+    if not mod.models_folder:
+        return [f'{mod.id} keeps {len(mod.models)} files in RVF-Models: name a copy of it with --models']
+    wrong = [path for path, digest in mod.models.items() if not (mod.models_folder / path).is_file()
+             or hashlib.sha256((mod.models_folder / path).read_bytes()).hexdigest() != digest]
+    return [f'{mod.id}: {len(wrong)} files in {mod.models_folder} are missing or of another version, such as {wrong[0]}'] if wrong else []
+
+
 def check_mod(mod, pack, mods, viewpoint_optional):
     allowed = set(pack['mods']) | set(pack['outside'])
-    errors, notes = [], []
+    errors, notes = check_models(mod), []
     for needed in mod.requires:
         if needed not in allowed:
             errors.append(f'{mod.id} needs {needed}, which is not in this pack')
@@ -166,6 +189,9 @@ def build_pack(pack, mods, out):
     for mod_id in pack['mods']:
         copy = target / 'Contents' / 'mods' / mod_id
         shutil.copytree(mods[mod_id].folder, copy)
+        for path in mods[mod_id].models:
+            (copy / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(mods[mod_id].models_folder / path, copy / path)
         for name in pack.get('leaveOut', {}).get(mod_id, []):
             (copy / '42' / name).unlink()
         if mods[mod_id].source:
@@ -193,6 +219,7 @@ def main(argv=None):
     parser.add_argument('packs', nargs='*')
     parser.add_argument('--from', dest='folders', action='append')
     parser.add_argument('--source', action='append', default=[], metavar='MOD=FOLDER')
+    parser.add_argument('--models', metavar='FOLDER')
     parser.add_argument('--out')
     args = parser.parse_args(argv)
     if args.action == 'build' and not args.out:
@@ -203,6 +230,7 @@ def main(argv=None):
     if unknown:
         parser.error(f"no such pack: {', '.join(sorted(unknown))}")
     mods = find_mods(args.folders or [HERE.parent.parent / 'mods'])
+    add_models(mods, MODEL_LISTS, args.models)
     for pair in args.source:
         mod_id, _, folder = pair.partition('=')
         if mod_id not in mods or not Path(folder).is_dir():
