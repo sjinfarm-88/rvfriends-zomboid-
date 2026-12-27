@@ -1,3 +1,8 @@
+2026.12.27.11  Ceiling lamps keep hanging right after a trip deep underground
+  - You can still join without this update
+  - RVF 42.23 Compat 1.4.2: after a visit to a deep basement or laboratory, Ceiling Lights hung its lamps as if every roof were flat, until you restarted the game. Now they keep following sloped roofs
+  - RVF 42.23 Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.27.10  Five mods the server already had are now on your list too
   - You need this update to join: these mods were on the server's list but not in the setup
   - Viewpoint 3D Basebuilding: 3D walls for what players build. Viewpoint leaves them off until you switch on both 3D Basebuilding parts in its add-on list. Joining works with them off too
