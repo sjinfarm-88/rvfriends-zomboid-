@@ -1,8 +1,10 @@
-2026.12.23.40  RVF Handheld 0.1.0: the first version of our own PDA, with a perk tree of twelve roads
+2026.12.23.40  RVF Handheld 0.3.0: the first version of our own PDA, a field radio rack with a perk tree of twelve roads
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
-  - New tab in the RVF inventory screen: PDA. Home shows your level, XP, points and what your perks do; Perks shows the tree
+  - It opens as a machine of its own: a steel case with twelve page keys, eight keys under the glass, a radio, a scope that shows the dead and your crew, a bank slot, lamps and a knob. It glows at night, and it lies in the world as the same machine
+  - Home, Map, Body, Rig, Jobs, Radio, Skills, Bank, Notes and Set work. Shop and Play, and some keys on the other pages, say what will come there
   - You earn XP from zombies, from practicing skills and from new areas, and get one point a level. No level costs more than 2,400 XP
-  - 47 perks work now, such as more damage, faster reloads, less fuel, faster healing, better loot and teaching people near you. The others are shown with what they wait for
+  - 59 of 180 perks work now, such as more damage, faster reloads, less fuel, better loot and teaching people near you. The others are shown with what they wait for
+  - Jobs: loads between 182 real places, errands, clearing work and vehicle recovery, paid onto the bank card, with a route on the map
   - Every 3 points on a road add its small bonus for free, a click buys a whole route, and you can undo a purchase for an hour
   - While the Survivor PDA is on too, the new PDA keeps your levels and perks but gives no bonuses, so nothing counts twice
 
