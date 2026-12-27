@@ -7,13 +7,14 @@ import java.util.regex.Pattern;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
+import zombie.asset.AssetPath;
 import zombie.core.textures.Texture;
 import zombie.core.textures.TextureID;
 
 /** Smaller copies of our pictures for characters further away. The game makes none for models, so fine skin glitters there and thin hair falls apart into dots. Render thread only. */
 public final class SmallerCopies {
     private static final int ALL = 1000;
-    private static final Pattern OURS = Pattern.compile(".*[/\\\\](RVFHair[/\\\\]Hair(?!_n\\.)|Body[/\\\\]RVF)\\w*\\.png");
+    private static final Pattern OURS = Pattern.compile(".*[/\\\\](RVFHair[/\\\\]Hair|Body[/\\\\]RVF)\\w*(?<!_n)\\.png", Pattern.CASE_INSENSITIVE);
     private static final Set<Integer> made = new HashSet<>();
 
     private SmallerCopies() {
@@ -24,8 +25,8 @@ public final class SmallerCopies {
     }
 
     public static boolean ours(TextureID picture) {
-        String file = picture.getPathFileName();
-        return file != null && OURS.matcher(file).matches();
+        AssetPath file = picture.getPath();
+        return file != null && OURS.matcher(file.getPath()).matches();
     }
 
     static void make(Texture texture) {
@@ -40,8 +41,12 @@ public final class SmallerCopies {
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, ALL);
         GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
         boolean refused = StainPainter.lastError() != GL11.GL_NO_ERROR;
-        if (refused) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 0);
-        else picture.setMinFilter(GL11.GL_LINEAR_MIPMAP_LINEAR);
+        if (refused) {
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 0);
+        } else {
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            picture.setMinFilter(GL11.GL_LINEAR_MIPMAP_LINEAR);
+        }
         made.add(id);
         lookAgain(id);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
