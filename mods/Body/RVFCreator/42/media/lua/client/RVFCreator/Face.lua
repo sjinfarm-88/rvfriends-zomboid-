@@ -83,6 +83,17 @@ function Fc.setEyes(colour, side)
     Fc.apply()
 end
 
+function Fc.setHeadEyes(colour)
+    Fc.look = Fc.look or FK.clean({ face = 0 })
+    Fc.look.headEyes = colour and 1 or 0
+    Fc.look.headEyesColour = colour and { r = colour.r, g = colour.g, b = colour.b } or nil
+    Fc.apply()
+end
+
+function Fc.headEyes()
+    return Fc.get("headEyes") == 1 and Fc.look.headEyesColour or nil
+end
+
 function Fc.randomise()
     local list = FK.EYE_COLOURS
     local eye = list[ZombRand(#list) + 1]
@@ -103,9 +114,11 @@ function Fc.off()
     Fc.apply()
 end
 
-function Fc.takeOff()
-    Fc.kept = Fc.look
-    Fc.look = nil
+function Fc.takeOff(keepDetails)
+    if Fc.usingFace() then Fc.kept = Fc.look end
+    local details = keepDetails and FK.hasDetails(Fc.look) and FK.clean(Fc.look) or nil
+    if details then details.face = 0 end
+    Fc.look = details
     Fc.apply()
 end
 

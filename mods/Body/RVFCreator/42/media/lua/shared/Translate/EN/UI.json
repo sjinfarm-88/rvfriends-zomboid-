@@ -102,6 +102,7 @@
   "UI_RVFCreator_eyeRight": "Right eye",
   "UI_RVFCreator_eyes": "Eye colour",
   "UI_RVFCreator_eyesBoth": "Both eyes",
+    "UI_RVFCreator_eyesOwn": "This face's own",
   "UI_RVFCreator_eyesNeedFace": "Eye colour works with our own faces. Pick one under Face first.",
   "UI_RVFCreator_eyesShort": "Eyes",
   "UI_RVFCreator_firstMatches": "First one matches your hair",

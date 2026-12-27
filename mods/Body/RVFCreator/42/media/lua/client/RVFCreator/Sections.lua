@@ -517,7 +517,13 @@ function S.faceLabel()
     return T("UI_RVFCreator_kitOff", "Off")
 end
 
+local function headEyeEditor()
+    local Fc = C.Face
+    return { side = "both", now = Fc.headEyes, set = Fc.setHeadEyes, try = tryVia(Fc.headEyes, Fc.setHeadEyes) }
+end
+
 local function eyeEditor(screen)
+    if C.Body.paintsDetails() then return headEyeEditor() end
     local Fc = C.Face
     local side = screen.eyeSide or "both"
     local ed = { side = side }
@@ -542,15 +548,21 @@ end
 
 function S.eyes(screen)
     local rows = {}
-    if not C.Face.usingFace() then
+    local onHead = C.Body.paintsDetails()
+    if not onHead and not C.Face.usingFace() then
         table.insert(rows, W.note(T("UI_RVFCreator_eyesNeedFace", "Eye colour works with our own faces. Pick one under Face first.")))
         return rows
     end
     local ed = eyeEditor(screen)
     local chips = {}
-    for _, o in ipairs({ { "both", "UI_RVFCreator_eyesBoth", "Both eyes" }, { "L", "UI_RVFCreator_eyeLeft", "Left eye" }, { "R", "UI_RVFCreator_eyeRight", "Right eye" } }) do
-        table.insert(chips, { key = "eyeside:" .. o[1], label = T(o[2], o[3]), on = ed.side == o[1],
-            click = function() screen.eyeSide = o[1]; screen:rebuild() end })
+    if onHead then
+        table.insert(chips, { key = "eyes:own", label = T("UI_RVFCreator_eyesOwn", "This face's own"), on = ed.now() == nil,
+            click = function() ed.set(nil); screen:changed() end })
+    else
+        for _, o in ipairs({ { "both", "UI_RVFCreator_eyesBoth", "Both eyes" }, { "L", "UI_RVFCreator_eyeLeft", "Left eye" }, { "R", "UI_RVFCreator_eyeRight", "Right eye" } }) do
+            table.insert(chips, { key = "eyeside:" .. o[1], label = T(o[2], o[3]), on = ed.side == o[1],
+                click = function() screen.eyeSide = o[1]; screen:rebuild() end })
+        end
     end
     table.insert(rows, W.chips(chips))
     table.insert(rows, W.grid(S.eyeTiles(screen), 34, 34))
@@ -594,7 +606,7 @@ local MAKEUP_COLOURS = {
     lips = { { r = 0.6, g = 0.15, b = 0.18 }, { r = 0.75, g = 0.35, b = 0.38 }, { r = 0.5, g = 0.28, b = 0.25 }, { r = 0.35, g = 0.1, b = 0.15 }, { r = 0.85, g = 0.45, b = 0.45 }, { r = 0.15, g = 0.1, b = 0.12 } },
 }
 local MARK_COLOURS = {
-    { r = 0.85, g = 0.78, b = 0.5 }, { r = 0.85, g = 0.86, b = 0.9 }, { r = 0.25, g = 0.38, b = 0.18 }, { r = 0.2, g = 0.3, b = 0.55 },
+    { r = 0.7, g = 0.5, b = 0.18 }, { r = 0.85, g = 0.86, b = 0.9 }, { r = 0.25, g = 0.38, b = 0.18 }, { r = 0.2, g = 0.3, b = 0.55 },
     { r = 0.1, g = 0.1, b = 0.12 }, { r = 0.55, g = 0.15, b = 0.15 }, { r = 0.95, g = 0.95, b = 0.95 },
 }
 local AGELESS = { highelf = true, woodelf = true, darkelf = true }
@@ -630,12 +642,15 @@ end
 local function detailTiles(ed, field, names, texName, tint, textureOf, max)
     local base = ed.base()
     local try = ed.try and ed.try(field)
+    local function closeUp(i)
+        return try and { kind = "face", id = field .. ":" .. i, apply = try(i) }
+    end
     local tiles = { { key = field .. ":0", label = T("UI_RVFCreator_none", "nothing"), face = base, picked = (ed.get(field) or 0) == 0, tryOn = try and try(0),
-        click = function() ed.set(field, 0) end } }
+        live = closeUp(0), click = function() ed.set(field, 0) end } }
     for i, name in ipairs(names) do
         if not max or i <= max then
             table.insert(tiles, { key = field .. ":" .. i, label = T("UI_RVFCreator_detail_" .. name, name), face = base,
-                layers = { { tex = detailTexture(texName, textureOf and textureOf(i) or i), tint = tint } }, picked = ed.get(field) == i, tryOn = try and try(i),
+                layers = { { tex = detailTexture(texName, textureOf and textureOf(i) or i), tint = tint } }, picked = ed.get(field) == i, tryOn = try and try(i), live = closeUp(i),
                 click = function() ed.set(field, i) end })
         end
     end

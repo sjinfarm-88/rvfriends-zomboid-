@@ -1070,6 +1070,53 @@ do
     Bd.apply()
 end
 do
+    local Fc = C.Face
+    local function page(id) for _, p in ipairs(C.Look.PAGES) do if p.id == id then return p end end end
+    local function offered(id) return page(id).when() == true end
+    local before = Fc.look
+    Fc.look, Fc.kept = nil, nil
+    Bd.setHead("M_Vic")
+    G.check(not offered("lines") and not offered("makeup") and not offered("eyes"), "a sculpted head that can't show details gets no pages for them")
+    RVFBodyModel_paintsDetails = function(id) return id ~= "M_Bare" end
+    G.check(offered("lines") and offered("makeup") and offered("eyes"), "one that can show them gets lines, makeup and eye colour")
+    G.check(not offered("brows"), "but not the painted face's eyebrows")
+    G.same(page("eyes").value(S), "This face's own", "its eyes start as made")
+    Fc.setHeadEyes({ r = 0.32, g = 0.52, b = 0.82 })
+    local worn = C.FaceKit.pieces(Fc.look, false, { tone = 1 })
+    G.check(#worn == 1 and worn[1].type == "RVFCreator.RVFFace_HeadEyes" and worn[1].tint.b == 0.82, "an eye colour for a sculpted head is worn without the painted face's eyes")
+    Fc.setDetail("scarA", 2)
+    local text = Fc.encode(Fc.look)
+    local back = Fc.decode(text)
+    G.check(back.headEyes == 1 and math.abs(back.headEyesColour.b - 0.82) < 0.01 and back.scarA == 2, "saved characters keep the head's eye colour and scars")
+    local old = text:gsub("%.[^%.]+%.[^%.]+$", "")
+    G.check(Fc.decode(old).headEyes == 0 and Fc.decode(old).scarA == 2, "characters saved before that still load")
+    Bd.pickHead("M_HighElf")
+    G.check(Fc.get("scarA") == 2 and Fc.headEyes(), "another sculpted head keeps them")
+    Fc.setHeadEyes(nil)
+    local aged = C.FaceKit.pieces({ face = 0, age = 3 }, false, { tone = 1, own = true })
+    G.check(#aged == 2 and aged[1].type == "RVFCreator.RVFFace_Relief" and aged[1].tint.g > aged[2].tint.g and aged[1].texture == 2, "wrinkles on a sculpted head get lit edges under their shadows")
+    G.check(#C.FaceKit.pieces(Fc.look, false, { tone = 1 }) == 1 and Fc.get("scarA") == 2, "the head's own eyes come back alone")
+    Fc.set("face", 3)
+    G.check(Bd.paintedFace(), "a painted face is worn")
+    Bd.pickHead("M_Vic")
+    G.check(Fc.get("face") == 0 and Fc.get("scarA") == 2, "going back to a sculpted head keeps the scar")
+    Bd.paintFace()
+    G.same(Fc.get("face"), 3, "and the painted face picked before comes back")
+    Bd.pickHead("M_Bare")
+    G.same(Fc.look, nil, "a head that can't show details drops them")
+    local grid, live = C.Widgets.grid, nil
+    C.Widgets.grid = function(tiles, ...)
+        for _, tile in ipairs(tiles) do if tile.key == "scarA:2" then live = tile.live end end
+        return grid(tiles, ...)
+    end
+    C.Sections.faceDetails(S)
+    C.Widgets.grid = grid
+    G.check(live and live.kind == "face", "scars are shown as small 3D pictures close to the face")
+    RVFBodyModel_paintsDetails, Fc.look, Fc.kept = nil, before, nil
+    Bd.setHead(nil)
+    Fc.apply()
+end
+do
     local item = { getFullType = function() return "SPNCC.DefaultFace" end }
     local update, random = main.spn_update_character_customisation, main.onRandomCharacter
     function main:spn_update_character_customisation() update(self); if spn.faceMenu.selectedOptions.Default then clothesOn["SPNCC:Face"] = item end end

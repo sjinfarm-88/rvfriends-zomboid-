@@ -72,4 +72,12 @@
         <path>media/clothing/clothingItems/RVFFace_Mark.xml</path>
         <guid>89c6605c-ffb5-5398-9e8c-ad34734632b9</guid>
     </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_HeadEyes.xml</path>
+        <guid>e7fd0c17-a566-5449-af27-218eb2f36291</guid>
+    </files>
+    <files>
+        <path>media/clothing/clothingItems/RVFFace_Relief.xml</path>
+        <guid>cf5b0eb2-12dc-5a11-aff0-324ec1605908</guid>
+    </files>
 </fileGuidTable>

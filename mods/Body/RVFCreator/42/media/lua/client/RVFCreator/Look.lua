@@ -78,17 +78,24 @@ local function painted()
     return C.Body.shownHead() == nil
 end
 
+local function drawable()
+    return painted() or C.Body.paintsDetails()
+end
+
 local function eyeRow(pane)
     return W.swatches(T("UI_RVFCreator_eyesShort", "Eyes"), S.eyeTiles(pane))
 end
 
 Look.PAGES = {
     { id = "brows", key = "UI_RVFCreator_brows", label = "Eyebrows", build = S.brows, value = S.browLabel, when = function() return painted() and C.Face.usingFace() end },
-    { id = "eyes", key = "UI_RVFCreator_eyes", label = "Eye colour", build = S.eyes, when = function() return painted() and C.Face.usingFace() end,
-        value = function(pane) return colourName(S.eyeTiles(pane)) end },
-    { id = "lines", key = "UI_RVFCreator_skinDetails", label = "Lines and scars", build = S.faceDetails, when = painted,
+    { id = "eyes", key = "UI_RVFCreator_eyes", label = "Eye colour", build = S.eyes, when = function() return C.Face.usingFace() or C.Body.paintsDetails() end,
+        value = function(pane)
+            if C.Body.paintsDetails() and not C.Face.headEyes() then return T("UI_RVFCreator_eyesOwn", "This face's own") end
+            return colourName(S.eyeTiles(pane))
+        end },
+    { id = "lines", key = "UI_RVFCreator_skinDetails", label = "Lines and scars", build = S.faceDetails, when = drawable,
         value = function() return detailCount({ "age", "freckles", "moles", "scarA", "scarB" }) end },
-    { id = "makeup", key = "UI_RVFCreator_makeupTab", label = "Makeup and marks", build = S.makeup, when = painted,
+    { id = "makeup", key = "UI_RVFCreator_makeupTab", label = "Makeup and marks", build = S.makeup, when = drawable,
         value = function() return detailCount({ "liner", "shadow", "blush", "lips", "mark" }) end },
     { id = "beard", key = "UI_characreation_beard", label = "Beard", build = S.beard, search = true, when = function() return not M.isFemale() end,
         value = function() return styleName(M.beardStyles(), M.beard()) end },

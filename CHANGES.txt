@@ -12,6 +12,7 @@
   - The painted faces are redrawn to sit on the eyelids and the mouth of the game's head. Lips no longer run down to the chin
   - Our own hairstyles come first in the hair list on our own bodies, in the creator and at the mirror. Needs RVF Body Model 0.9.0 or later
   - Painted faces have the same skin colour as the neck and ears of our own bodies, and come in each of the eleven elven skin tones
+  - Age lines, freckles, moles, scars, makeup, elf marks and ten eye colours or any colour now work on our ten sculpted heads too, drawn anew for them. Needs the coming RVF Body Model update; without it those pages stay hidden there
   - Every small picture keeps the head and skin colour of its own people, and picking a sculpted head takes the painted face off
   - The extra face Character Customisation puts on everyone stays off our own bodies, so nothing covers the sculpted heads
   - Pointing at clothes, markings or a skin colour and moving away puts back exactly what you had, with its colour

@@ -92,13 +92,21 @@ function Bd.shownHead()
     return usual
 end
 
+function Bd.paintsDetails(id)
+    if not id then
+        local head = Bd.shownHead()
+        id = head and head.id
+    end
+    return id ~= nil and type(RVFBodyModel_paintsDetails) == "function" and RVFBodyModel_paintsDetails(id) == true
+end
+
 function Bd.setHead(id)
     Bd.head = id
     return Bd.apply()
 end
 
 function Bd.pickHead(id)
-    if C.Face.using() then C.Face.takeOff() end
+    if C.Face.using() then C.Face.takeOff(Bd.paintsDetails(id)) end
     if Bd.paintedFace() then C.Face.clearSpongieFace() end
     return Bd.setHead(id)
 end
@@ -108,8 +116,9 @@ function Bd.paintFace(tryingOn)
     local face = kit and kit.face
     Bd.head = nil
     if not Bd.paintedFace() then
-        C.Face.look = kit or C.Face.kept
-        C.Face.set("face", math.max(1, C.Face.get("face")), tryingOn)
+        local kept = C.Face.kept
+        C.Face.look = kit or kept
+        C.Face.set("face", math.max(1, kept and kept.face or C.Face.get("face")), tryingOn)
     end
     Bd.apply()
     return function()

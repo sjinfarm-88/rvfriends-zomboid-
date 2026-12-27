@@ -16,6 +16,7 @@ local LIVE_CAMERA = {
     beard = { zoom = 20.6, y = -0.875 },
     people = { zoom = 19.6, y = -0.89 },
     try = { zoom = 21.4, y = -0.887 },
+    face = { zoom = 22.7, y = -0.893 },
     outfit = { zoom = 0.5, y = -0.5 },
 }
 

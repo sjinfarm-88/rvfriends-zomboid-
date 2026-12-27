@@ -179,4 +179,24 @@ module RVFCreator
         Weight = 0,
         hidden = true,
     }
+
+    item RVFFace_HeadEyes
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_HeadEyes,
+        BodyLocation = rvfcreator:headeyes,
+        Weight = 0,
+        hidden = true,
+    }
+
+    item RVFFace_Relief
+    {
+        DisplayCategory = Appearance,
+        ItemType = base:clothing,
+        ClothingItem = RVFFace_Relief,
+        BodyLocation = rvfcreator:relief,
+        Weight = 0,
+        hidden = true,
+    }
 }
