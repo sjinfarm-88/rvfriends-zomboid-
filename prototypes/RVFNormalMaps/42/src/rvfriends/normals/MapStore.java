@@ -1,10 +1,14 @@
 package rvfriends.normals;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -20,17 +24,22 @@ final class MapStore {
     private static final Pattern VARIANT = Pattern.compile("_[abc1-9]$");
 
     private static final class Entry {
-        File file;
+        File relief, surface;
         NormalImage image;
         volatile Entry same;
         int layer = -1, number;
         boolean reliefDone;
+
+        @Override
+        public String toString() {
+            return relief == null ? surface.toString() : surface == null ? relief.toString() : relief + " with " + surface.getName();
+        }
     }
 
     private final MapArray small = new MapArray(NormalImage.SMALL, ShaderEdits.SMALL_UNIT);
     private final MapArray large = new MapArray(NormalImage.LARGE, ShaderEdits.LARGE_UNIT);
     private final Map<String, Entry> byTexture = new HashMap<>();
-    private final Map<File, Entry> byFile = new HashMap<>();
+    private final Map<List<String>, Entry> byFiles = new HashMap<>();
     private final Map<ByteBuffer, Entry> byContent = new HashMap<>();
     private final ConcurrentLinkedQueue<Entry> decoded = new ConcurrentLinkedQueue<>();
     static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
@@ -72,56 +81,71 @@ final class MapStore {
         int folder = path.lastIndexOf(FOLDER);
         path = folder < 0 ? FOLDER + path : path.substring(folder);
         path = path.endsWith(".png") ? path.substring(0, path.length() - 4) : path;
-        String found = ZomboidFileSystem.instance.activeFileMap.get(path + "_n.png");
-        if (found == null && VARIANT.matcher(path).find()) {
-            found = ZomboidFileSystem.instance.activeFileMap.get(path.substring(0, path.length() - 2) + "_n.png");
-        }
-        return found == null ? new Entry() : byFile.computeIfAbsent(new File(found), this::request);
+        String relief = file(path, "_n.png"), surface = file(path, "_orm.png");
+        return relief == null && surface == null ? new Entry() : byFiles.computeIfAbsent(Arrays.asList(relief, surface), this::request);
     }
 
-    private Entry request(File file) {
+    private static String file(String path, String ending) {
+        String found = ZomboidFileSystem.instance.activeFileMap.get(path + ending);
+        return found != null || !VARIANT.matcher(path).find() ? found
+                : ZomboidFileSystem.instance.activeFileMap.get(path.substring(0, path.length() - 2) + ending);
+    }
+
+    private Entry request(List<String> files) {
         Entry entry = new Entry();
-        entry.file = file;
+        entry.relief = files.get(0) == null ? null : new File(files.get(0));
+        entry.surface = files.get(1) == null ? null : new File(files.get(1));
         READER.execute(() -> read(entry));
         return entry;
     }
 
     private void read(Entry entry) {
         try {
-            byte[] bytes = Files.readAllBytes(entry.file.toPath());
-            Entry first = byContent.putIfAbsent(ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest(bytes)), entry);
+            byte[] relief = bytes(entry.relief), surface = bytes(entry.surface);
+            Entry first = byContent.putIfAbsent(ByteBuffer.wrap(fingerprint(relief, surface)), entry);
             if (first != null) {
                 entry.same = first;
-                Log.say(entry.file + " is the same picture as " + first.file.getName());
+                Log.say(entry + " is the same picture as " + first);
                 return;
             }
-            entry.image = NormalImage.read(bytes);
+            entry.image = NormalImage.read(relief, surface);
             decoded.add(entry);
         } catch (Exception | OutOfMemoryError problem) {
-            Log.say(entry.file + " is not used: " + problem.getMessage());
+            Log.say(entry + " is not used: " + problem.getMessage());
         }
     }
 
+    private static byte[] bytes(File file) throws IOException {
+        return file == null ? null : Files.readAllBytes(file.toPath());
+    }
+
+    private static byte[] fingerprint(byte[] relief, byte[] surface) throws GeneralSecurityException {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        digest.update(relief == null ? new byte[0] : digest.digest(relief));
+        digest.update((byte) (surface == null ? 0 : 1));
+        return digest.digest(surface == null ? new byte[0] : surface);
+    }
+
     private void uploadSome(MapArray array) {
-        NormalImage shine = uploading.image.shine();
+        NormalImage surface = uploading.image.surface();
         if (uploading.layer < 0) {
-            uploading.layer = array.take(shine == null ? 1 : 2);
+            uploading.layer = array.take(surface == null ? 1 : 2);
         }
         boolean full = uploading.layer < 0;
         if (!full && !uploading.reliefDone) {
             uploading.reliefDone = array.upload(uploading.image, uploading.layer);
-            if (!uploading.reliefDone || shine != null) {
+            if (!uploading.reliefDone || surface != null) {
                 return;
             }
-        } else if (!full && !array.upload(shine, uploading.layer + 1)) {
+        } else if (!full && !array.upload(surface, uploading.layer + 1)) {
             return;
         }
         uploading.image.free();
         uploading.image = null;
         if (!full) {
-            uploading.number = uploading.layer + 1 | (array == large ? ShaderEdits.LARGE : 0) | (shine != null ? ShaderEdits.SHINES : 0);
+            uploading.number = uploading.layer + 1 | (array == large ? ShaderEdits.LARGE : 0) | (surface != null ? ShaderEdits.SURFACE : 0);
         }
-        Log.say(uploading.file + (full ? " is not used: " + "no room for more maps of its size" : " is in use"));
+        Log.say(uploading + (full ? " is not used: " + "no room for more maps of its size" : " is in use"));
         uploading = null;
     }
 }

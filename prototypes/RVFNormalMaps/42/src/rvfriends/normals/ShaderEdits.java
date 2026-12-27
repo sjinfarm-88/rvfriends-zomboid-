@@ -3,7 +3,7 @@ package rvfriends.normals;
 final class ShaderEdits {
     static final int WALL_UNIT = 61, SMALL_UNIT = 62, LARGE_UNIT = 63;
     static final int LARGE = 128;
-    static final int SHINES = 64;
+    static final int SURFACE = 64;
     /** Viewpoint uses the flag bits up to 15 (the last are lib/wall_clip.glsl); the map number travels above them. */
     static final int FLAG_SHIFT = 16;
 
@@ -11,7 +11,8 @@ final class ShaderEdits {
     private static final String MARK = "vRvfMap", WALL_MARK = "uRvfWallMaps";
     private static final String MAIN = "void main() {";
     private static final String NORMAL_OUT = "  gNormal = gNormalPack(n,";
-    private static final String SHINE_OUT = "  if (rvfShines) gAlbedo.a = MATERIAL_GLOW;\n";
+    private static final String VEHICLE_SNOW = "  float snow = lamp ?";
+    private static final String SURFACE_OUT = "  rvfSurfaceOut(n, %s);\n";
     private static final String RESOLVED = "  Surface s = resolve(c, vLocal, vNormal, vFill, vFlags, vPos, uEye, face);\n";
     private static final String WALL_BENT = "  if (uModels != 0) s.normal = rvfWallRelief(s.normal);\n";
     private static final String LIT_SIDE = "n = litSide(n, face, vPos, uEye);";
@@ -42,9 +43,10 @@ final class ShaderEdits {
     private static final String RELIEF = BENT + """
             flat in int vRvfMap;
             in vec2 vRvfUv;
+            const float RVF_GLOWS = 0.9, RVF_USUAL = 0.72;
             layout(binding = %4$d) uniform sampler2DArray uRvfSmallMaps;
             layout(binding = %5$d) uniform sampler2DArray uRvfLargeMaps;
-            bool rvfShines = false;
+            vec2 rvfOwn = vec2(-1.0);
             vec3 rvfRelief(vec3 n) {
               vec2 uvDx = dFdx(vRvfUv), uvDy = dFdy(vRvfUv);
               if (vRvfMap <= 0) return n;
@@ -52,12 +54,28 @@ final class ShaderEdits {
               vec3 at = vec3(vRvfUv, float((vRvfMap & %2$d) - 1));
               if ((vRvfMap & %3$d) != 0) {
                 vec3 next = at + vec3(0.0, 0.0, 1.0);
-                rvfShines = (large ? textureLod(uRvfLargeMaps, next, 0.0) : textureLod(uRvfSmallMaps, next, 0.0)).r > 0.5;
+                rvfOwn = (large ? textureLod(uRvfLargeMaps, next, 0.0) : textureLod(uRvfSmallMaps, next, 0.0)).rg;
+                if (rvfOwn.r < RVF_GLOWS) rvfOwn = (large ? textureGrad(uRvfLargeMaps, next, uvDx, uvDy) : textureGrad(uRvfSmallMaps, next, uvDx, uvDy)).rg;
               }
               vec2 bend = (large ? textureGrad(uRvfLargeMaps, at, uvDx, uvDy) : textureGrad(uRvfSmallMaps, at, uvDx, uvDy)).rg * 2.0 - 1.0;
               return rvfBent(n, uvDx, uvDy, bend);
             }
-            """.formatted(LARGE, SHINES - 1, SHINES, SMALL_UNIT, LARGE_UNIT);
+            void rvfSurfaceOut(vec3 n, bool bare) {
+              vec3 nDx = dFdx(n), nDy = dFdy(n);
+              if (rvfOwn.r < 0.0 || !bare) return;
+              if (rvfOwn.r >= RVF_GLOWS) {
+                gAlbedo.a = MATERIAL_GLOW;
+                return;
+              }
+            #ifdef RVF_SURFACES
+              float rough = rvfOwn.r * %6$s;
+              bool metal = rvfOwn.g > 0.5;
+              if (!metal && rough > RVF_USUAL) return;
+              float a = rough * rough, spread = min(0.5 * (dot(nDx, nDx) + dot(nDy, nDy)), 0.18);
+              gAlbedo.a = rvfMaterial(sqrt(sqrt(min(a * a + spread, 1.0))), metal);
+            #endif
+            }
+            """.formatted(LARGE, SURFACE - 1, SURFACE, SMALL_UNIT, LARGE_UNIT, 255F / NormalImage.ROUGHEST);
 
     private static final String WALL_RELIEF = BENT + """
             layout(binding = %1$d) uniform sampler2D uRvfWallMaps;
@@ -74,7 +92,7 @@ final class ShaderEdits {
     private static final String TRIAL_VERTEX = VERSION + VERTEX_OUTPUTS
             + "in vec4 indices;\nin vec2 aUv;\nout vec3 vPos;\nvoid main() {\n  " + VERTEX_VALUES + "vPos = indices.xyz;\n  gl_Position = indices;\n}\n";
     private static final String TRIAL_FRAGMENT = VERSION + EXTENSION + "in vec3 vPos;\nout vec4 gAlbedo;\nconst float MATERIAL_GLOW = 0.25;\n"
-            + RELIEF + "void main() {\n  gAlbedo = vec4(rvfRelief(normalize(vPos)), 1.0);\n" + SHINE_OUT + "}\n";
+            + SurfaceEdits.SURFACES + RELIEF + "void main() {\n  vec3 n = rvfRelief(normalize(vPos));\n  gAlbedo = vec4(n, 1.0);\n" + SURFACE_OUT.formatted("vPos.x > 0.0") + "}\n";
 
     private static final String WALL_TRIAL_VERTEX = VERSION + "in vec4 indices;\nout vec2 vUv;\nout vec3 vPos;\n"
             + "void main() {\n  vUv = indices.xy;\n  vPos = indices.xyz;\n  gl_Position = indices;\n}\n";
@@ -100,7 +118,7 @@ final class ShaderEdits {
     static String apply(String file, String source) {
         boolean wall = file.equals(WALL);
         if (!wall && !file.equals(VERTEX) && !file.equals(MODEL) && !file.equals(VEHICLE) || source.contains(wall ? WALL_MARK : MARK)) {
-            return source;
+            return SurfaceEdits.apply(file, source);
         }
         if ((wall ? WALLS_TRIAL : MODELS_TRIAL).refuses()) {
             return source;
@@ -121,29 +139,25 @@ final class ShaderEdits {
     }
 
     private static String editVertex(String source) {
-        return once(source, MAIN) && once(source, FADE)
+        return SurfaceEdits.once(source, MAIN) && SurfaceEdits.once(source, FADE)
                 ? source.replace(FADE, VERTEX_VALUES + FADE).replace(MAIN, VERTEX_OUTPUTS + MAIN)
                 : null;
     }
 
     private static String editFragment(String source) {
-        if (!source.startsWith(VERSION) || !once(source, MAIN) || !once(source, LIT_SIDE) || !once(source, NORMAL_OUT)) {
+        if (!source.startsWith(VERSION) || !SurfaceEdits.once(source, MAIN) || !SurfaceEdits.once(source, LIT_SIDE) || !SurfaceEdits.once(source, NORMAL_OUT)) {
             return null;
         }
+        boolean snowy = SurfaceEdits.once(source, VEHICLE_SNOW);
         String extended = VERSION + EXTENSION + source.substring(VERSION.length());
-        return extended.replace(LIT_SIDE, LIT_SIDE + "\n  n = rvfRelief(n);").replace(MAIN, RELIEF + MAIN).replace(NORMAL_OUT, SHINE_OUT + NORMAL_OUT);
+        return extended.replace(LIT_SIDE, LIT_SIDE + "\n  n = rvfRelief(n);").replace(MAIN, RELIEF + MAIN).replace(NORMAL_OUT, SURFACE_OUT.formatted(snowy ? "!lamp && snow < 0.5" : "true") + NORMAL_OUT);
     }
 
     private static String editWall(String source) {
-        if (!source.startsWith(VERSION) || !once(source, MAIN) || !once(source, RESOLVED)) {
+        if (!source.startsWith(VERSION) || !SurfaceEdits.once(source, MAIN) || !SurfaceEdits.once(source, RESOLVED)) {
             return null;
         }
         String extended = VERSION + EXTENSION + source.substring(VERSION.length());
         return extended.replace(RESOLVED, RESOLVED + WALL_BENT).replace(MAIN, WALL_RELIEF + MAIN);
-    }
-
-    private static boolean once(String source, String part) {
-        int at = source.indexOf(part);
-        return at >= 0 && source.indexOf(part, at + 1) < 0;
     }
 }

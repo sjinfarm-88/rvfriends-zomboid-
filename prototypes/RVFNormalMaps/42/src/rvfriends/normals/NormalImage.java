@@ -10,49 +10,59 @@ import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
 final class NormalImage {
-    static final int SMALL = 1024, LARGE = 2048;
-    private static final int SHINES_FROM = 224, FLAT = 128;
+    static final int SMALL = 1024, LARGE = 2048, ROUGHEST = 200;
+    private static final int SHINES_FROM = 224, FLAT = 128, USUAL = 150;
 
     final int size;
     final ByteBuffer[] levels;
-    private NormalImage shine;
+    private NormalImage surface;
 
     private NormalImage(int size, int levels) {
         this.size = size;
         this.levels = new ByteBuffer[levels];
     }
 
-    NormalImage shine() {
-        return shine;
+    NormalImage surface() {
+        return surface;
     }
 
     static int levels(int size) {
         return Integer.numberOfTrailingZeros(size) + 1;
     }
 
-    static NormalImage read(byte[] file) throws IOException {
-        BufferedImage picture = picture(file);
-        int size = Math.max(picture.getWidth(), picture.getHeight()) > SMALL ? LARGE : SMALL;
-        int[] pixels = directions(picture, size, size);
-        byte[] level = new byte[size * size * 2], shines = new byte[level.length];
-        boolean anyShines = false;
-        for (int i = 0; i < pixels.length; i++) {
-            boolean shining = shines(pixels[i]);
-            level[i * 2] = (byte) (shining ? FLAT : pixels[i] >> 16);
-            level[i * 2 + 1] = (byte) (shining ? FLAT : pixels[i] >> 8);
-            shines[i * 2] = (byte) (shining ? 255 : 0);
-            anyShines |= shining;
+    /** Either file may be null. The surface's green is roughness and its blue is metal, as in glTF. */
+    static NormalImage read(byte[] relief, byte[] surface) throws IOException {
+        BufferedImage bumps = relief == null ? null : picture(relief), skin = surface == null ? null : picture(surface);
+        int size = Math.max(widest(bumps), widest(skin)) > SMALL ? LARGE : SMALL;
+        int[] directions = bumps == null ? null : directions(bumps, size, size);
+        int[] skins = skin == null ? null : sized(skin, size, size).getRGB(0, 0, size, size, null, 0, size);
+        byte[] level = new byte[size * size * 2], own = new byte[level.length];
+        boolean anyOwn = skins != null;
+        for (int i = 0; i < size * size; i++) {
+            boolean shining = directions != null && shines(directions[i]);
+            boolean flat = shining || directions == null;
+            level[i * 2] = (byte) (flat ? FLAT : directions[i] >> 16);
+            level[i * 2 + 1] = (byte) (flat ? FLAT : directions[i] >> 8);
+            own[i * 2] = (byte) (shining ? 255 : skins == null ? USUAL : (skins[i] >> 8 & 255) * ROUGHEST / 255);
+            own[i * 2 + 1] = (byte) (shining || skins == null ? 0 : skins[i]);
+            anyOwn |= shining;
         }
+        NormalImage image = withSmallerCopies(level, size);
+        image.surface = anyOwn ? withSmallerCopies(own, size) : null;
+        return image;
+    }
+
+    private static NormalImage withSmallerCopies(byte[] level, int size) {
         NormalImage image = new NormalImage(size, levels(size));
-        if (anyShines) {
-            image.shine = new NormalImage(size, 1);
-            image.shine.levels[0] = MemoryUtil.memAlloc(shines.length).put(shines).flip();
-        }
-        for (int i = 0; i < image.levels.length; i++, size /= 2) {
+        for (int i = 0; i < image.levels.length; i++) {
             image.levels[i] = MemoryUtil.memAlloc(level.length).put(level).flip();
-            level = size > 1 ? halved(level, size, size) : level;
+            level = halved(level, size >> i, size >> i);
         }
         return image;
+    }
+
+    private static int widest(BufferedImage picture) {
+        return picture == null ? 0 : Math.max(picture.getWidth(), picture.getHeight());
     }
 
     static NormalImage readForPage(byte[] file, int width, int height, int pageWidth, int pageHeight, int levels) throws IOException {
@@ -82,8 +92,8 @@ final class NormalImage {
         for (ByteBuffer level : levels) {
             MemoryUtil.memFree(level);
         }
-        if (shine != null) {
-            shine.free();
+        if (surface != null) {
+            surface.free();
         }
     }
 

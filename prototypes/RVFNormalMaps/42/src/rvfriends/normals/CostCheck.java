@@ -30,9 +30,9 @@ final class CostCheck {
             report();
             return false;
         }
-        double models = GpuParts.newest(GpuParts.MODELS);
-        if (passed % WINDOW_NANOS >= SETTLE_NANOS && !Double.isNaN(models)) {
-            cardMs[window] += models;
+        double card = GpuParts.newest(GpuParts.MODELS) + GpuParts.newest(GpuParts.LIGHT);
+        if (passed % WINDOW_NANOS >= SETTLE_NANOS && !Double.isNaN(card)) {
+            cardMs[window] += card;
             frames[window]++;
         }
         return window % 2 == 1;
@@ -66,7 +66,7 @@ final class CostCheck {
             Log.say(marks == 0 ? "nothing measured: no model with a map was in view" : "nothing measured: the card's timings did not arrive");
             return;
         }
-        Log.say(String.format(Locale.ROOT, "cost: %.3f ms a frame on the graphics card (models take %.3f ms with maps shown), %.3f ms on the processor, %d mapped draws a frame",
+        Log.say(String.format(Locale.ROOT, "cost: %.3f ms a frame on the graphics card (models and light take %.3f ms with maps shown), %.3f ms on the processor, %d mapped draws a frame",
                 card, median(shown), markNanos / 1e6 / marks, markedDraws / marks));
     }
 

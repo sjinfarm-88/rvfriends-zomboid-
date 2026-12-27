@@ -34,10 +34,10 @@ final class DrawMarker {
         int[] own = (int[]) flags.get(draws);
         long began = System.nanoTime();
         boolean on = Settings.ON.get() && !cost.hidesMaps(began);
-        int mapped = 0;
+        int mapped = 0, shown = Settings.SURFACES.get() ? -1 : ~ShaderEdits.SURFACE;
         for (int draw = 0; draw < draws.count(); draw++) {
             boolean spare = own[draw] >>> ShaderEdits.FLAG_SHIFT == 0;
-            int map = on && spare ? maps.number(textureName(textures[draw], models[draw], lying[draw])) : 0;
+            int map = on && spare ? shown & maps.number(textureName(textures[draw], models[draw], lying[draw])) : 0;
             records[draw * RECORD + FLAGS] = own[draw] | map << ShaderEdits.FLAG_SHIFT;
             mapped += map > 0 ? 1 : 0;
         }
