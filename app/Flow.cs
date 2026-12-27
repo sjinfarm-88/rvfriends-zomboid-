@@ -7,7 +7,7 @@ namespace RVFriends;
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
 sealed partial class Flow
 {
-    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 3, SecondsBetweenTries = 3, NoNewTryAfterSeconds = 30;
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 3, SecondsBetweenTries = 3, NoNewTryAfterSeconds = 15;
 
     readonly Shell shell;
     readonly Screens screens;

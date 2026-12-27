@@ -2555,7 +2555,7 @@ function On-Version($text, $err) {
         $S.Remote = ''
         Add-Detail "Couldn't reach GitHub (try $($S.VersionTries)): $err"
         Write-AppLog ("check: no version came from GitHub (try $($S.VersionTries)): " + (Get-PlainText $err 200))
-        if ($S.VersionTries -lt 3 -and ((Get-Date) - $S.AskedSince).TotalSeconds -lt 30) {
+        if ($S.VersionTries -lt 3 -and ((Get-Date) - $S.AskedSince).TotalSeconds -lt 15) {
             [void]$S.Jobs.Add(@{ At = (Get-Date).AddSeconds(3); Then = 'Ask-Version' })
             return
         }

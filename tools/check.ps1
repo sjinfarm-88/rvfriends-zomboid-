@@ -636,7 +636,6 @@ if ($FirstStart) {
                 [void](Wait-AppWindow $fsMark 'RV Friends - Welcome*' 30)
                 Stop-MarkedApps $fsMark
 
-                Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
                 $badLog = Join-Path $env:RVF_BASE 'app-log.txt'
                 function Start-AppOnBadLine($refusals, $title) {
                     Remove-Item -LiteralPath $badLog -Force -ErrorAction SilentlyContinue
@@ -651,6 +650,8 @@ if ($FirstStart) {
                 Check ($asked.Seen.Seen -and $asked.Tries -eq 2) "the app on a line that refuses twice still opens on Welcome, and its log says why both tries failed: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
                 $asked = Start-AppOnBadLine 99 'RV Friends - No internet connection*'
                 Check ($asked.Seen.Seen -and $asked.Tries -eq 3) "on a line that always refuses it says so after three tries: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+
+                Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
                 $undoBat = Join-Path $root 'RVFriends-Undo.bat'
                 $ran = Invoke-OnBadLine $undoBat 2
                 Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath $badApp) -and (Test-Path -LiteralPath $badIco)) ('the updater on a line that refuses twice still gets the app file and the icon' + (Tell-Bat $ran))
