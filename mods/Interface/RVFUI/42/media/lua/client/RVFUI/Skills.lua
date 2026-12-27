@@ -601,9 +601,14 @@ function Panel:render()
 end
 
 function Panel:onMouseDown(x, y)
-    local h = self:hitAt(x, y)
+    local h, picking = self:hitAt(x, y), self.picking
+    self.picking = nil
     if not h then return true end
-    if h.kind == "trained" then
+    if h.kind == "goal" then
+        self.picking = picking ~= h.data.id and h.data.id or nil
+    elseif h.kind == "picker" then
+        self.picking = picking
+    elseif h.kind == "trained" then
         Skills.settings.trained = not Skills.settings.trained
         Skills.save()
         self.scroll = 0
@@ -635,15 +640,6 @@ function Panel:onMouseDown(x, y)
         Skills.setGoal(row.id, Skills.settings.goals[row.id] ~= level and level or nil)
         self:rebuild()
     end
-    self.pressed = h.kind
-    return true
-end
-
--- The menu opens when the button is let go, or the same click would already pick from it
-function Panel:onMouseUp(x, y)
-    local pressed, h = self.pressed, self:hitAt(x, y)
-    self.pressed = nil
-    if pressed == "goal" and h and h.kind == "goal" then self:openActions(h.data, h.x, h.y + h.h + 4) end
     return true
 end
 

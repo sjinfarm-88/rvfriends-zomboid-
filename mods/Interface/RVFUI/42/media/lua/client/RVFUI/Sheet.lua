@@ -88,16 +88,33 @@ local function badge(ui, x, y, number, c)
     put(ui, number, x - wide(font, tostring(number)) / 2, y - high(font) / 2, INK, font)
 end
 
+-- drawTextureAllPoint takes places on the screen, unlike the other draw calls; half the picture's width is the line, the rest fades
+local function stroke(ui, x1, y1, x2, y2, c, a)
+    local dx, dy = x2 - x1, y2 - y1
+    local long = math.sqrt(dx * dx + dy * dy)
+    if long < 1 then return end
+    local left, top, thick = ui:getAbsoluteX(), ui:getAbsoluteY(), px(2)
+    local nx, ny = -dy / long * thick, dx / long * thick
+    x1, y1, x2, y2 = left + x1, top + y1, left + x2, top + y2
+    ui:drawTextureAllPoint(Theme.texture(ART .. "line.png"), x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, x1 + nx, y1 + ny, c.r, c.g, c.b, a or 0.9)
+end
+Sheet.stroke = stroke
+
 local function join(ui, bx, by, x, y, c)
-    local left, top = ui:getAbsoluteX(), ui:getAbsoluteY()
-    local bend = left + x - px(36)
-    -- drawLine2 takes places on the screen, unlike the other draw calls, and shows nothing for a level line
-    local steep = math.abs(by - y) > math.abs(bend - left - bx)
-    for d = 0, 1 do
-        local dx, dy = steep and d or 0, steep and 0 or d
-        ui:drawLine2(left + bx + dx, top + by + dy, bend + dx, top + y + dy, 0.8, c.r, c.g, c.b)
-    end
-    ui:drawRect(bend - left, y, x - bend + left, 2, 0.8, c.r, c.g, c.b)
+    local bend, thick = x - px(36), px(2)
+    stroke(ui, bx, by, bend, y, c)
+    ui:drawRect(bend, math.floor(y - thick / 2), x - bend, thick, 0.9, c.r, c.g, c.b)
+end
+
+-- The same line in right angles, for a place whose straight line would cross other marked places; it first goes down by drop
+local function joinSquare(ui, bx, by, x, y, c, drop)
+    local bend, thick = x - px(36), px(2)
+    by, y = math.floor(by - thick / 2), math.floor(y - thick / 2)
+    ui:drawRect(bx, by, thick, drop, 0.9, c.r, c.g, c.b)
+    by = by + drop
+    ui:drawRect(bx, by, bend - bx, thick, 0.9, c.r, c.g, c.b)
+    ui:drawRect(bend, math.min(by, y), thick, math.abs(by - y) + thick, 0.9, c.r, c.g, c.b)
+    ui:drawRect(bend + thick, y, x - bend - thick, thick, 0.9, c.r, c.g, c.b)
 end
 
 local function dot(ui, x, y, c)
@@ -120,7 +137,7 @@ function Sheet.vitals(ui, list, y)
         put(ui, v[1], x, y, DIM)
         put(ui, v[2], x, y + small, v[6] and v[5] or TEXT, medium)
         local after = x + wide(medium, v[2]) + px(8)
-        put(ui, fit(v[3], x + w - after), after, y + small + high(medium) - small - px(2), v[5])
+        put(ui, fit(v[3], x + w - after), after, y + small + high(medium) - small - px(2), v[7] or v[5])
         Sheet.bar(ui, x, y + small + high(medium) + px(3), w, px(3), v[4], v[5])
     end
 end
@@ -139,6 +156,6 @@ function Sheet.titleHigh() return px(18) + high(head()) end
 Sheet.px, Sheet.unit, Sheet.high, Sheet.wide, Sheet.body, Sheet.head = px, unit, high, wide, body, head
 Sheet.put, Sheet.putRight, Sheet.fit, Sheet.putName, Sheet.nameHigh = put, putRight, fit, putName, nameHigh
 Sheet.art, Sheet.box, Sheet.over, Sheet.button, Sheet.badge = art, box, over, button, badge
-Sheet.join, Sheet.dot, Sheet.stand = join, dot, stand
+Sheet.join, Sheet.joinSquare, Sheet.dot, Sheet.stand = join, joinSquare, dot, stand
 
 return Sheet

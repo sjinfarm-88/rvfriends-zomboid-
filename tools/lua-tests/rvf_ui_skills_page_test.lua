@@ -201,14 +201,22 @@ Skills.pace = function(id) return id == "Fitness" and 540 or nil end
 ui:rebuild()
 G.same(ui.view.strip[1][2] .. " " .. ui.view.strip[1][3], "Fitness 3 in 30 min", "a skill being learned right now comes first")
 
-local offered, offeredY
-ui.rvf.host, ui.rvf.openMenu = "hub", function(_, y, title) offered, offeredY = title, y end
-local goal = hit(ui, "goal")
-ui:onMouseDown(goal.x + 2, goal.y + 2)
-G.same(offered, nil, "the goal menu waits for the button to be let go")
-ui:onMouseUp(goal.x + 2, goal.y + 2)
-G.same(offered, ui.view.row.name, "and then opens")
-G.same(offeredY >= goal.y + goal.h, true, "under the button, not over it")
+local goal, row = hit(ui, "goal"), ui.view.row
+press(ui, goal)
+local picker = hit(ui, "picker")
+G.same(says("Which level is your goal?") and picker.y >= goal.y + goal.h, true, "Set a goal opens the levels under the button")
+G.same(picker.x >= 0 and picker.x + picker.w <= ui.width, true, "inside the page")
+press(ui, picker)
+G.same(hit(ui, "picker") ~= nil, true, "a click beside the levels keeps it open")
+local cell
+for _, h in ipairs(ui.hits) do if h.kind == "level" and h.data.level == row.level + 2 then cell = h end end
+press(ui, cell)
+G.same(Skills.settings.goals[row.id], row.level + 2, "a click on a level sets the goal")
+G.same(hit(ui, "picker"), nil, "and closes it")
+Skills.setGoal(row.id, nil)
+press(ui, hit(ui, "goal"))
+press(ui, hit(ui, "goal"))
+G.same(hit(ui, "picker"), nil, "the button closes it too")
 
 press(ui, hit(ui, "look"))
 G.same(tostring(ui:board()) .. tostring(says("RVF layout")), "falsetrue", "Plain layout brings the list back, with the way to return")

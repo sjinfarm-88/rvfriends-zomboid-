@@ -15,7 +15,7 @@ UI.BodyBoard = Board
 local TEXT, DIM, OFF = Sheet.TEXT, Sheet.DIM, Sheet.OFF
 local RED, AMBER, GREEN, BLUE = Sheet.RED, Sheet.AMBER, Sheet.GREEN, Sheet.BLUE
 local MACHINE, GRAFT = { r = 0.25, g = 0.80, b = 0.76 }, { r = 0.60, g = 0.84, b = 0.42 }
-local GLASS, GONE = { r = 0.34, g = 0.36, b = 0.40 }, { r = 0.06, g = 0.06, b = 0.07 }
+local GLASS, GONE = { r = 0.56, g = 0.59, b = 0.64 }, { r = 0.06, g = 0.06, b = 0.07 }
 local px, high, wide, body, head = Sheet.px, Sheet.high, Sheet.wide, Sheet.body, Sheet.head
 local put, putRight, fit = Sheet.put, Sheet.putRight, Sheet.fit
 

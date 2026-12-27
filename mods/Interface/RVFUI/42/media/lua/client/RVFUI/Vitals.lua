@@ -33,7 +33,6 @@ local ARROWS = { up = "media/ui/RVFUI/rvf_arrow_up.png", down = "media/ui/RVFUI/
 local RINGS = "media/ui/RVFUI/rvf_ring_%02d.png"
 local ICONS = { BLEEDING = "media/ui/RVFUI/rvf_blood.png" }
 local DARK = { r = 0.03, g = 0.035, b = 0.04 }
-local SKIN = { r = 0.82, g = 0.84, b = 0.88 }
 local C = { red = Sheet.RED, amber = Sheet.AMBER, good = Sheet.GREEN, text = Sheet.TEXT, dim = Sheet.DIM }
 
 local STAT_OF = { THIRST = "THIRST", HUNGRY = "HUNGER", TIRED = "FATIGUE", ENDURANCE = "ENDURANCE", PAIN = "PAIN", PANIC = "PANIC", STRESS = "STRESS",
@@ -268,7 +267,7 @@ function Panel:gear() return { cx = px(GEAR_R), cy = self.height - px(BODY_H) + 
 function Panel:draw()
     local f = self:figure()
     Mannequin.shade(self, f, 0.7)
-    Mannequin.draw(self, f, self.looks, nil, SKIN)
+    Mannequin.draw(self, f, self.looks)
     self:drawHealth()
     local ring = self:pointedRing()
     for i, row in ipairs(self.rows) do self:drawRing(i, row, ring and ring ~= i) end

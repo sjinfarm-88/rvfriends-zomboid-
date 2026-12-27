@@ -92,6 +92,7 @@ local function drawThreats(ui, d, right, y)
         ui:hit("button", x, y, w, h, t.id)
         x = x - px(5)
     end
+    return x
 end
 
 local function rowOf(d, g, chosen)
@@ -102,8 +103,14 @@ local function rowOf(d, g, chosen)
 end
 
 local function drawWeakest(ui, d, groups, count, x, y, w, h, chosen)
-    local top = Sheet.titled(ui, x, y, w, h, "Where you are weakest")
-    drawThreats(ui, d, x + w - px(18), y + px(7))
+    local top = Sheet.titled(ui, x, y, w, h, "")
+    local room = drawThreats(ui, d, x + w - px(18), y + px(7)) - x - px(26)
+    for _, title in ipairs({ "Where you are weakest", "Weakest" }) do
+        if wide(head(), title) <= room then
+            put(ui, title, x + px(18), y + px(10), TEXT, head())
+            break
+        end
+    end
     local tx, step = x + px(18), PartSheet.offerHigh() + px(8)
     for i = 1, count do
         local gy = top + (i - 1) * step
