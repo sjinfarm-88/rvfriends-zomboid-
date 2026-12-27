@@ -32,6 +32,8 @@ sealed class SetupRun
     public readonly Dictionary<string, string> Facts = new();
     public string Failure = "", Need = "";
     public int ModsDone = -1, ModsTotal;
+    public string DownloadWords = "";
+    double downloaded;
     public bool IsUndo;
     public event Action Changed;
 
@@ -48,6 +50,7 @@ sealed class SetupRun
         {
             if (Current == null) return Steps.Any(s => s.State == StepState.Waiting) ? 0 : 100;
             var start = StartsAtPercent[Current.Key];
+            if (Current.Key == "get") return start + 4 * downloaded;
             return Current.Key == "mods" && ModsTotal > 0 ? start + 72.0 * Math.Max(0, ModsDone) / ModsTotal : start;
         }
     }
@@ -58,6 +61,12 @@ sealed class SetupRun
         if (at < 0) return;
         for (var i = 0; i < at; i++) Steps[i].State = StepState.Done;
         Steps[at].State = StepState.Now;
+        Changed?.Invoke();
+    }
+
+    public void ShowDownload(long done, long total, string words)
+    {
+        (downloaded, DownloadWords) = (total > 0 ? (double)done / total : 0, words);
         Changed?.Invoke();
     }
 
