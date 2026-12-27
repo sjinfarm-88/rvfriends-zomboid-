@@ -22,7 +22,6 @@ local function ours(female, body)
     return model.ownHair(female)
 end
 
--- Every style to offer on this body: bald, then the ones made for our heads, then the game's
 function H.list(female, body)
     local out, rest = {}, {}
     local all = getAllHairStyles(female)

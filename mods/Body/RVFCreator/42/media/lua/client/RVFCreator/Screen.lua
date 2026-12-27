@@ -175,12 +175,10 @@ function Screen:liveSurvivor()
     return MainScreen.instance.desc
 end
 
--- Head tiles show the head, whatever is worn over it
 function Screen:bareHead()
     return M.without(Wear.coversHead)
 end
 
--- Some hairstyles lay the ears back, so the head is chosen again for every one
 function Screen:fitHead()
     C.Body.apply()
 end
@@ -200,7 +198,6 @@ function Screen:readNames()
     M.setName(self.firstBox:getInternalText(), self.lastBox:getInternalText())
 end
 
--- Positions are drawn for 2560x1440 and scaled to the window
 function Screen:frame()
     local v = self.height / 1440
     local u = math.min(self.width / 2560, v * 1.1)
@@ -638,7 +635,6 @@ function Screen:randomName()
     self:changed()
 end
 
--- A clickable area for this frame; returns whether the pointer is on it
 function Screen:tap(x, y, w, h, key, method, arg)
     table.insert(self.zones, { x = x, y = y, w = w, h = h, key = key, method = method, arg = arg })
     return self.hotZone == key
@@ -889,7 +885,6 @@ function Screen:toggleLock(id)
     self.locks[id] = not self.locks[id] or nil
 end
 
--- A list that opens upwards from a button
 function Screen:drawMenu(at, items)
     local h = D.height(D.FONT_SMALL) + sz(14)
     local w = at.w
@@ -1018,7 +1013,7 @@ function Screen:randomise()
         end
         local heads = C.Body.heads()
         if not keep.face and #heads > 0 then
-            C.Body.setHead(heads[ZombRand(#heads) + 1].id)
+            C.Body.pickHead(heads[ZombRand(#heads) + 1].id)
         elseif not keep.face and C.Looks.available() then
             local faces = {}
             for _, o in ipairs(C.Looks.faces()) do

@@ -48,7 +48,6 @@ FK.DETAILS = {
     { field = "mark", item = "RVFFace_Mark", max = #FK.MARKS, colour = "markColour", default = { r = 0.85, g = 0.78, b = 0.5 } },
 }
 
--- Each has its own pictures of all faces, in this order after those for human skins
 FK.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
     "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
 
@@ -109,7 +108,6 @@ function FK.isEmpty(look)
     return not look or (look.face == 0 and not FK.hasDetails(look))
 end
 
--- Lips come once for each sex, because the mouths sit at different heights
 local function detailTexture(look, d, female)
     local v = look[d.field]
     if d.field == "lips" and not female then return v - 1 + #FK.STRENGTHS end
@@ -131,7 +129,6 @@ function FK.toneOf(humanVisual)
     return math.max(0, math.min(FK.TONES - 1, i))
 end
 
--- Our own bodies have their own skin colours, so every face comes in both. In the game an unseen piece names the body.
 function FK.hasOwnSkin(body)
     if not body then return false end
     return getScriptManager():getModelScript("RVFBodyModel_" .. body) ~= nil
@@ -148,7 +145,6 @@ function FK.wearsOwnSkin(humanVisual)
     return false
 end
 
--- The skin a face has to match: the game's tone, whether one of our bodies wears it, and the colour of an elven tone
 function FK.skin(humanVisual, ownSkin, elvenTone)
     local skin = { tone = FK.toneOf(humanVisual), own = ownSkin == true }
     local toneColour = RVFBodyModel and RVFBodyModel.toneColour
@@ -169,7 +165,6 @@ function FK.wornSkin(humanVisual)
     return FK.skin(humanVisual, FK.wearsOwnSkin(humanVisual), wornTone and wornTone(humanVisual))
 end
 
--- Five pictures of a face for the game's skins, five for ours and one for every elven tone
 function FK.base(face, skin)
     local faces = #FK.FACES.M
     if skin.elven then return (2 * FK.TONES + skin.elven - 1) * faces + face - 1 end

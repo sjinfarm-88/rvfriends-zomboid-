@@ -455,7 +455,6 @@ function M.wornAt(loc)
     return desc:getWornItem(location(loc))
 end
 
--- Mods name their slots for themselves; these are the pieces that need turning into words
 local SLOT_WORDS = {
     { "openroll", "open, sleeves rolled" }, { "^jacket roll$", "jacket, sleeves rolled" }, { "cloakhood", "cloak hood" },
     { "legharness", "leg harness" }, { "harnessover", "harness over" }, { "harnessunder", "harness under" }, { "duffellow", "duffel low" },
@@ -625,7 +624,6 @@ local function wornNow()
     return list
 end
 
--- Takes off, for one picture, what `off` says yes to; returns the way back
 function M.without(off)
     local _, _, desc = screens()
     local gone = {}
@@ -640,7 +638,6 @@ function M.without(off)
     end
 end
 
--- Dresses in the outfit exactly as its tile shows it, except for what `keep` says yes to; returns the way back
 function M.tryOutfit(name, keep)
     local before = wornNow()
     wear(M.outfitContents(name))
@@ -721,7 +718,6 @@ function M.setOutfit(index)
     if #pieces == 0 then return end
     wear(pieces)
     main:disableBtn()
-    -- Outfits are dressed by chance, so the next click on the same one gives another version
     outfitCache[(M.isFemale() and "F:" or "M:") .. name] = nil
 end
 

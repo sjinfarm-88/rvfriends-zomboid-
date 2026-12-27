@@ -186,7 +186,7 @@ function S.archetypes(screen)
             addFact(lines, T("UI_RVFCreator_job", "Job"), job:getUIName())
             addFact(lines, T("UI_RVFCreator_traits", "Traits"), table.concat(names, ", "))
             addFact(lines, T("UI_RVFCreator_moodTab", "Mood"), S.moodLabel(a.mood))
-            table.insert(tiles, { key = "arch:" .. a.id, label = label, tex = job:getTexture(), texSize = 48, card = { title = label, lines = lines },
+            table.insert(tiles, { key = "arch:" .. a.id, label = label, tex = D.jobIcon(job), texSize = 48, card = { title = label, lines = lines },
                 click = function()
                     local skipped = C.Presets.applyArchetype(a)
                     screen:changed()
@@ -250,7 +250,7 @@ function S.job(screen)
     end
     for _, def in ipairs(shown) do
         local cost = -def:getCost()
-        table.insert(tiles, { key = "job:" .. def:getUIName(), label = def:getUIName(), tex = def:getTexture(), texSize = 48,
+        table.insert(tiles, { key = "job:" .. def:getUIName(), label = def:getUIName(), tex = D.jobIcon(def), texSize = 48,
             badge = badge(cost), badgeColour = costColour(cost), picked = def == current, card = jobCard(def), def = def, inPlace = true,
             click = function() M.setProfession(def); screen:changed() end })
     end

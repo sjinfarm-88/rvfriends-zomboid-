@@ -139,7 +139,6 @@ function W.options(list, per)
     }
 end
 
--- columns: lists of { tiles, colour } side by side, each with `per` strips across
 local function drawName(ui, label, x, y, w, h, c)
     local font = D.FONT_SMALL
     local lines = { label }
@@ -205,7 +204,6 @@ function W.segments(ui, x, y, w, h, level, after)
     end
 end
 
--- change(name) gives the level a skill would have with the thing under the pointer
 function W.skills(list, per, change)
     local lh = D.height(D.FONT_SMALL) + sz(9)
     local cw = 0

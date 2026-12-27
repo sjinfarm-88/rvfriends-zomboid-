@@ -74,9 +74,12 @@ local function detailCount(fields)
     return n > 0 and tostring(n) or T("UI_RVFCreator_none", "nothing")
 end
 
--- What is painted on the skin does not show on a sculpted head yet
 local function painted()
     return C.Body.shownHead() == nil
+end
+
+local function eyeRow(pane)
+    return W.swatches(T("UI_RVFCreator_eyesShort", "Eyes"), S.eyeTiles(pane))
 end
 
 Look.PAGES = {
@@ -107,6 +110,12 @@ Look.PAGES = {
             return (l.hairStubble or l.beardStubble or l.chestHair) and T("UI_RVFCreator_on", "On") or T("UI_RVFCreator_none", "nothing")
         end },
     { id = "hair", key = "UI_characreation_hair", label = "Hair", build = S.hair, hidden = true },
+    { id = "kitface", key = "UI_characreation_face", label = "Face", hidden = true, when = painted,
+        build = function(pane)
+            local rows = { W.grid(S.kitFaceTiles(pane, M.isFemale()), 112, 132) }
+            if C.Face.usingFace() then table.insert(rows, eyeRow(pane)) end
+            return rows
+        end },
 }
 
 local function pageById(id)
@@ -117,7 +126,6 @@ local function opener(pane, id)
     return function() pane.screen:openLook(id) end
 end
 
--- Whole sculpted heads, for the bodies that take them; the painted faces go on the body's own head
 local function headTiles(pane, heads, shown)
     local tiles = {}
     local function add(id, label, picked, try, click)
@@ -129,7 +137,7 @@ local function headTiles(pane, heads, shown)
             local before = C.Body.head
             C.Body.setHead(h.id)
             return function() C.Body.setHead(before) end
-        end, function() C.Body.setHead(h.id) end)
+        end, function() C.Body.pickHead(h.id) end)
     end
     add("painted", T("UI_RVFCreator_paintedFace", "Painted face"), shown == nil,
         function() return C.Body.paintFace(true) end, function() C.Body.paintFace() end)
@@ -143,12 +151,15 @@ function Look.home(pane)
         table.insert(rows, W.header(T("UI_RVFCreator_heads", "Head"), shown and shown.name or T("UI_RVFCreator_paintedFace", "Painted face")))
         table.insert(rows, W.grid(headTiles(pane, heads, shown), 112, 132))
     end
-    if not shown then
+    if #heads > 0 and not shown then
+        table.insert(rows, W.link(T("UI_characreation_face", "Face"), T("UI_RVFCreator_allFaces", "%1, see all", S.faceLabel()),
+            { key = "page:kitface", click = opener(pane, "kitface") }))
+    elseif not shown then
         table.insert(rows, W.header(T("UI_characreation_face", "Face"), S.faceLabel()))
         table.insert(rows, W.grid(S.kitFaceTiles(pane, M.isFemale()), 112, 132))
     end
     table.insert(rows, W.swatches(T("UI_SkinColor", "Skin"), S.skinTiles(pane)))
-    if not shown and C.Face.usingFace() then table.insert(rows, W.swatches(T("UI_RVFCreator_eyesShort", "Eyes"), S.eyeTiles(pane))) end
+    if #heads == 0 and C.Face.usingFace() then table.insert(rows, eyeRow(pane)) end
     local near, at, count = S.hairNear(pane, 5)
     table.insert(rows, W.link(T("UI_characreation_hair", "Hair"), T("UI_RVFCreator_allStyles", "Style %1 of %2, see all", at, count),
         { key = "page:hair", click = opener(pane, "hair") }))

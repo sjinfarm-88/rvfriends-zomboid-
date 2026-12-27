@@ -59,6 +59,10 @@ end
 
 local ART = "media/ui/RVFCreator/"
 
+function D.jobIcon(job)
+    return job:getTexture() or getTexture(ART .. "job.png")
+end
+
 function D.art(ui, name, x, y, w, h, c, a)
     local tex = getTexture(ART .. name .. ".png")
     if tex then ui:drawTextureScaled(tex, x, y, w, h, a or 1, c.r, c.g, c.b) end

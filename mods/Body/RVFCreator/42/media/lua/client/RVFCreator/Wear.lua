@@ -40,7 +40,6 @@ Wear.RIGHT = {
 }
 Wear.OTHER = { id = "other", label = "Other", camera = "full", parts = {} }
 
--- The first word found in a slot's name decides where it goes
 Wear.WORDS = {
     { "under", "underwear", "bra", "brief", "panties", "codpiece", "legs1", "stocking", "tights", "garter" },
     { "face", "makeup", "make_up", "mask", "nose" },
@@ -93,7 +92,6 @@ local function isLayer(item)
     return not clothing or not clothing:hasModel()
 end
 
--- Painted faces and makeup are worn items too, without a model of their own
 function Wear.isFacePaint(loc, item)
     return Wear.groupOf(loc).id == "face" and isLayer(item)
 end

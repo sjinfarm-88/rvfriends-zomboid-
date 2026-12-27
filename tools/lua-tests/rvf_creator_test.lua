@@ -162,8 +162,18 @@ function hv:setBeardModel(id) desc.beard = id end
 function hv:getHairColor() return { getRedFloat = function() return 0.1 end, getGreenFloat = function() return 0.1 end, getBlueFloat = function() return 0.1 end } end
 function hv:getBodyHairIndex() return self.bodyHair end
 function hv:hasBodyVisualFromItemType(t) return self.visuals[t] == true end
-function hv:addBodyVisualFromItemType(t) self.visuals[t] = true; return { setTextureChoice = function(_, i) hv.earSkin = i end } end
-function hv:removeBodyVisualFromItemType(t) self.visuals[t] = nil end
+local pieces = {}
+function hv:addBodyVisualFromItemType(t)
+    self.visuals[t] = true
+    local piece = { setTextureChoice = function(_, i) hv.earSkin = i end, getItemType = function() return t end }
+    table.insert(pieces, piece)
+    return piece
+end
+function hv:removeBodyVisualFromItemType(t)
+    self.visuals[t] = nil
+    for i = #pieces, 1, -1 do if pieces[i]:getItemType() == t then table.remove(pieces, i) end end
+end
+function hv:getBodyVisuals() return list(pieces) end
 function desc:getHumanVisual() return hv end
 function desc:isFemale() return self.female end
 function desc:setForename(v) self.first = v end
@@ -254,6 +264,7 @@ SurvivorFactory = { randomName = function(d) d.first, d.last = "Sam", "Lee" end 
 ResourceLocation = { of = function(s) return s end }
 ItemBodyLocation = { get = function(s) return s end }
 local worn = {}
+local clothesOn = worn
 local function wornRows()
     local rows = {}
     for loc, item in pairs(worn) do rows[#rows + 1] = { getLocation = function() return loc end, getItem = function() return item end } end
@@ -671,7 +682,7 @@ local function hoverAt(x, y, ms)
     S:update()
 end
 
-for _, size in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 1366, 768 }, { 3440, 1440 } }) do
+for _, size in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 }, { 1366, 768 }, { 3440, 1440 } }) do
     S:setWidth(size[1])
     S:setHeight(size[2])
     local name = size[1] .. "x" .. size[2]
@@ -1026,6 +1037,29 @@ do
     bodyLoaded, S.livePool, S.liveSeen, getTimestampMs = loading, pool, listed, clock
 end
 do
+    local plain = RVFBodyModel.previewHead
+    RVFBodyModel.previewHead = function(human, look)
+        local body
+        for _, piece in ipairs(pieces) do if piece:getItemType() == "RVFBodyModel.Body" then body = piece end end
+        body = body or human:addBodyVisualFromItemType("RVFBodyModel.Body")
+        body.head = look.head
+        return true
+    end
+    hv:addBodyVisualFromItemType("RVFBody.Scar")
+    local function copied() local out = {}; for i, piece in ipairs(pieces) do out[i] = piece end return out end
+    Bd.setHead("M_Vic")
+    local tilePieces = copied()
+    Bd.setHead("M_HighElf")
+    local kept = 0
+    for _, piece in ipairs(tilePieces) do if piece.head == "M_Vic" then kept = kept + 1 end end
+    G.same(kept, 1, "a picture dressed with one head keeps it when the next one is dressed, though the game shares the pieces")
+    G.check(hv.visuals["RVFBody.Scar"], "and pieces of other mods stay on")
+    hv:removeBodyVisualFromItemType("RVFBody.Scar")
+    hv:removeBodyVisualFromItemType("RVFBodyModel.Body")
+    RVFBodyModel.previewHead = plain
+    Bd.setHead(nil)
+end
+do
     local tone
     RVFBodyModel.wearPiece = function(_, target, look, heritage) tone = target .. " " .. tostring(look.skin ~= nil) .. " " .. heritage end
     local pick = RVFBodyModel.previewHead
@@ -1034,6 +1068,29 @@ do
     G.check(tone and tone:find("^RVFBodyModel%.Ears_"), "the body mod puts the ears on, so that they take the skin's tone")
     RVFBodyModel.wearPiece, RVFBodyModel.previewHead = nil, pick
     Bd.apply()
+end
+do
+    local item = { getFullType = function() return "SPNCC.DefaultFace" end }
+    local update, random = main.spn_update_character_customisation, main.onRandomCharacter
+    function main:spn_update_character_customisation() update(self); if spn.faceMenu.selectedOptions.Default then clothesOn["SPNCC:Face"] = item end end
+    function main:onRandomCharacter() random(self); clothesOn["SPNCC:Face"] = item end
+    S:randomise()
+    G.same(desc:getWornItem("SPNCC:Face"), nil, "Randomise leaves no default face of the other mod on our bodies")
+    C.Looks.setFace("Default")
+    G.same(desc:getWornItem("SPNCC:Face"), nil, "nor does picking it")
+    Bd.set(Bd.GAME)
+    G.same(desc:getWornItem("SPNCC:Face"), item, "the game's own body gets it back")
+    Bd.setAuto()
+    G.same(desc:getWornItem("SPNCC:Face"), nil, "and one of ours takes it off again")
+    C.Looks.setFace("Scar")
+    clothesOn["SPNCC:Face"] = { getFullType = function() return "SPNCC.FaceScar" end }
+    Bd.apply()
+    G.check(desc:getWornItem("SPNCC:Face") ~= nil, "a face that was picked stays on")
+    clothesOn["SPNCC:Face"] = nil
+    main.spn_update_character_customisation, main.onRandomCharacter = update, random
+    C.Looks.setFace("Default")
+    C.Face.reset()
+    Bd.setHead(nil)
 end
 S:setView("look")
 G.check(not Bd.paintedFace(), "a new character starts without the face mod's random face")
@@ -1047,7 +1104,8 @@ G.check(not hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and no separate 
 findTarget("head:M_Vic").click()
 G.same(worn, "M_Vic", "another head can be picked")
 G.same(Bd.look().head, "M_Vic", "and goes with the character")
-G.check(findTarget("kitface:1") == nil, "painted faces are not offered on a sculpted head")
+G.check(findTarget("page:kitface") == nil, "painted faces are not offered on a sculpted head")
+G.check(findTarget("page:lines") == nil and findTarget("page:makeup") == nil, "nor are lines and makeup, which smear on it")
 local withHead = C.Presets.decode(C.Presets.encode(C.Presets.capture("h")))
 local tile = findTarget("head:painted")
 local undo = tile.tryOn()
@@ -1056,15 +1114,51 @@ undo()
 G.check(worn == "M_Vic" and not C.Face.usingFace(), "and leaving it brings the sculpted head back")
 tile.click()
 G.same(worn, nil, "the painted face takes the head off")
-G.check(findTarget("kitface:1") ~= nil and hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and brings the faces and ears back")
+G.check(findTarget("page:kitface") ~= nil and hv.visuals["RVFBodyModel.Ears_M_WoodElf_Neutral"], "and brings the faces and ears back")
+do
+    local w, h = S.width, S.height
+    for _, size in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 } }) do
+        S:setWidth(size[1])
+        S:setHeight(size[2])
+        S:layout()
+        S:changed()
+        draws("a painted face at " .. size[1])
+        local left, y, after = S.panes.left, 0, nil
+        for _, r in ipairs(left.rows) do
+            y = y + r.h
+            local target = r.hit and r.hit(1, 1, left:inner())
+            if after == nil and target and target.key == "page:hair" then after = false elseif after == false then after = y end
+        end
+        G.check(after and after <= left.h, "the hair names are on screen under a painted face at " .. size[1])
+    end
+    S:setWidth(w)
+    S:setHeight(h)
+    S:layout()
+    S:changed()
+end
+findTarget("page:kitface").click()
+G.check(findTarget("kitface:1") ~= nil, "which have their own page")
+S:openLook(nil)
 C.Presets.apply(withHead, { face = true })
 G.same(worn, "M_Vic", "a saved character keeps its head")
 local kitLook = C.Face.look
 Bd.head, C.Face.look = nil, C.Face.defaultLook()
 S:changed()
-G.check(worn == nil and Bd.shownHead() == nil and findTarget("kitface:1") ~= nil, "a painted face keeps the body's own head until a head is picked, as in the game")
+G.check(worn == nil and Bd.shownHead() == nil and findTarget("page:kitface") ~= nil, "a painted face keeps the body's own head until a head is picked, as in the game")
+C.Face.set("face", 3)
+C.Face.setDetail("scarA", 2)
 findTarget("head:M_Vic").click()
 G.same(worn, "M_Vic", "a picked head wins over a painted face")
+G.check(not Bd.paintedFace() and not C.Face.using(), "and takes the painted face off, so that other peoples show a sculpted head as well")
+findTarget("head:painted").click()
+G.check(C.Face.get("face") == 3 and C.Face.get("scarA") == 2, "the painted face that was on before comes back")
+findTarget("head:M_Vic").click()
+C.Looks.setFace("Scar")
+findTarget("head:M_Vic").click()
+G.check(not Bd.paintedFace(), "a picked head takes the other mod's face off too")
+C.Face.set("face", 2)
+S:randomise()
+G.check(not Bd.paintedFace() and Bd.shownHead() ~= nil or #Bd.heads() == 0, "Randomise leaves no painted face under a sculpted head")
 C.Face.look = kitLook
 S:randomise()
 Bd.setAuto()

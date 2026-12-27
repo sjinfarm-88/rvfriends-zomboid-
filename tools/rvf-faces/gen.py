@@ -6,7 +6,7 @@ from scipy.ndimage import median_filter, gaussian_filter
 REF = os.environ.get('PZ_BODY_TEXTURES', 'ref') + '/'
 S = 2
 SS = 4
-CX = 127.5       # face centre line in game texels
+CX = 127.5
 
 # The skin of our own bodies (RVFBodyModel) round the face, tones 1 to 5; it is less yellow than the game's
 OWN_SKIN = [(247, 197, 167), (241, 182, 145), (203, 144, 107), (149, 99, 73), (107, 71, 55)]
@@ -91,7 +91,6 @@ def build(p, sex, tone, colour=None):
         m = (mask * amount)[:, :, None]
         col = col * (1 - m) + col * np.array(rgb)[None, None, :] * m
 
-    # structure: sockets, cheekbones, nose sides, jaw, chin
     for side in (-1, 1):
         ex = CX + side * p['eyeGap']
         shade(mask_of(ellipse(ex, p['eyeY'] - 0.6, p['eyeW'] + 1.9, 2.4), 1.5), (0.80, 0.70, 0.66), p['socket'])
@@ -105,7 +104,6 @@ def build(p, sex, tone, colour=None):
     shade(mask_of(ellipse(CX, p['mouthY'] + p['lipLo'] + 0.45, 2.6 * p['chinW'], 0.3), 0.35), (0.84, 0.78, 0.76), 0.55)
     shade(mask_of(ellipse(CX, p['mouthY'] - 1.8, 0.7, 1.0), 0.5), (0.85, 0.79, 0.77), 0.5)
 
-    # lips
     lw = p['mouthW']; my = p['mouthY']
     up = [(CX - lw, my)] + [(CX - lw + t * lw, my - p['lipUp'] * math.sin(math.pi * t / 1.0) ** 0.6 + (0.35 if 0.4 < t < 0.6 else 0) * p['cupid']) for t in [i / 12 for i in range(1, 12)]] + [(CX, my - p['lipUp'] * 0.75)]
     up = up + mirror_pts(up[::-1])
@@ -115,7 +113,6 @@ def build(p, sex, tone, colour=None):
     shade(mask_of(poly(lo), 0.25), lipc, 0.8)
     shade(mask_of(poly([(CX - lw - 0.2, my - 0.22), (CX + lw + 0.2, my - 0.22), (CX + lw + 0.2, my + 0.1), (CX - lw - 0.2, my + 0.1)]), 0.12), (0.48, 0.34, 0.33), 0.8)
 
-    # eyes: white, lid line, lashes (iris is its own layer)
     eye_masks = []
     for side in (-1, 1):
         pts, c = eye_shape(p, side)
@@ -131,7 +128,6 @@ def build(p, sex, tone, colour=None):
         lower = pts[24:]
         shade(mask_of(lambda d, lw_=lower: d.line([P(x, y + 0.15) for x, y in lw_], fill=255, width=int(0.35 * S * SS)), 0.2), (0.66, 0.56, 0.52), 0.45)
 
-    # cover area: where this layer is opaque
     cover = mask_of(ellipse(CX, 39.5, 17.5, 13.5), 2.2)
     cover = np.clip(cover * 1.25, 0, 1)
     alpha = cover

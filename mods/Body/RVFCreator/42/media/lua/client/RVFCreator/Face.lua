@@ -14,6 +14,7 @@ end
 
 function Fc.reset()
     Fc.look = nil
+    Fc.kept = nil
 end
 
 function Fc.using()
@@ -99,6 +100,12 @@ function Fc.off()
     else
         Fc.look = nil
     end
+    Fc.apply()
+end
+
+function Fc.takeOff()
+    Fc.kept = Fc.look
+    Fc.look = nil
     Fc.apply()
 end
 

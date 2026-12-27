@@ -52,7 +52,6 @@ local function hovered(screen)
     return screen.hover and screen.hover.def
 end
 
--- One row that always shows the thing pointed at, or what is picked
 local function factCard(pane, kind, nameOf, costOf, current)
     local cache
     return {
@@ -67,7 +66,7 @@ local function factCard(pane, kind, nameOf, costOf, current)
                 cache.lines = D.wrap(cache.text, D.FONT_SMALL, w - sz(88))
             end
             local lh = D.height(D.FONT_SMALL)
-            D.texture(ui, def:getTexture(), x, y + sz(4), sz(64), sz(64))
+            D.texture(ui, kind == "job:" and D.jobIcon(def) or def:getTexture(), x, y + sz(4), sz(64), sz(64))
             local tx = x + sz(80)
             D.text(ui, D.fit(nameOf(def), D.FONT_LARGE, w - sz(200)), tx, y, col.text, D.FONT_LARGE)
             local cost = costOf(def)

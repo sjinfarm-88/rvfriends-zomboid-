@@ -51,7 +51,6 @@ local function drawSlot(ui, s, x, y, k, hot)
     if s.count and s.count > 1 then D.textRight(ui, tostring(s.count), x + k - 4, y + k - D.height(D.FONT_SMALL), col.dim) end
 end
 
--- def: female, height, slot, left, right, shade(part) -> colour, alpha, part(part) -> target
 function W.chart(def)
     local art = Ch.art(def.female)
     local g = {}

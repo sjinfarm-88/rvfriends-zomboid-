@@ -8,6 +8,7 @@ Bd.BUILDS = { "Slim", "Average", "Athletic", "Heavy", "ElfSlender" }
 Bd.GAME = "game"
 Bd.ELF_BUILD = "ElfSlender"
 Bd.ELVES = { highelf = true, woodelf = true, darkelf = true }
+Bd.PIECES = { "RVFBodyModel.Body", "RVFBodyModel.Head_", "RVFBodyModel.Ears_" }
 Bd.EARS = { highelf = "HighElf", woodelf = "WoodElf", darkelf = "DarkElf", halfelf = "HalfElf" }
 
 local function desc()
@@ -81,7 +82,6 @@ function Bd.paintedFace()
     return photo ~= nil and not photo:find("Default", 1, true)
 end
 
--- As in the game: the picked head, else the body's own when a painted face is on, else the usual one of these people
 function Bd.shownHead()
     local usual
     for _, head in ipairs(Bd.heads()) do
@@ -97,12 +97,20 @@ function Bd.setHead(id)
     return Bd.apply()
 end
 
--- The body's own head shows with a painted face, so one is put on when there is none yet; returns the way back
+function Bd.pickHead(id)
+    if C.Face.using() then C.Face.takeOff() end
+    if Bd.paintedFace() then C.Face.clearSpongieFace() end
+    return Bd.setHead(id)
+end
+
 function Bd.paintFace(tryingOn)
     local head, kit = Bd.head, C.Face.look
     local face = kit and kit.face
     Bd.head = nil
-    if not Bd.paintedFace() then C.Face.set("face", 1, tryingOn) end
+    if not Bd.paintedFace() then
+        C.Face.look = kit or C.Face.kept
+        C.Face.set("face", math.max(1, C.Face.get("face")), tryingOn)
+    end
     Bd.apply()
     return function()
         if kit then kit.face = face end
@@ -112,9 +120,25 @@ function Bd.paintFace(tryingOn)
     end
 end
 
+-- HumanVisual.copyFrom hands these objects on to every 3D picture, and the game paints from them a frame later,
+-- so a picture only keeps its own skin tone and head when the next one is dressed with new objects.
+local function takeOffPieces(hv)
+    local visuals = hv:getBodyVisuals()
+    for i = visuals:size() - 1, 0, -1 do
+        local itemType = visuals:get(i):getItemType()
+        for _, piece in ipairs(Bd.PIECES) do
+            if itemType:sub(1, #piece) == piece then
+                hv:removeBodyVisualFromItemType(itemType)
+                break
+            end
+        end
+    end
+end
+
 local function wearHead(head, body)
     local model = RVFBodyModel
     if not model or not model.previewHead then return false end
+    takeOffPieces(desc():getHumanVisual())
     body = body or Bd.id() or Bd.GAME
     local skin = body ~= Bd.GAME and C.Tones and C.Tones.saved() or nil
     return model.previewHead(desc():getHumanVisual(), { body = body, head = head, skin = skin }, heritageId(), desc():isFemale(), Bd.paintedFace()) == true
@@ -151,7 +175,9 @@ function Bd.apply()
     if Bd.facedFor ~= Bd.showsOurBody() then
         Bd.facedFor = Bd.showsOurBody()
         if C.Face then C.Face.apply() end
+        if C.Looks and not Bd.showsOurBody() then C.Looks.wearDefaultFace() end
     end
+    if C.Looks and Bd.showsOurBody() then C.Looks.takeOffDefaultFace() end
     local hv = desc():getHumanVisual()
     local id = Bd.id()
     if not Bd.showsOurBody() then

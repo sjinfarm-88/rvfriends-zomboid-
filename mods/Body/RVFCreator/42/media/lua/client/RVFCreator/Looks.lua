@@ -83,8 +83,31 @@ function L.details()
     return sorted(menu.options, menu.selectedOptions or {})
 end
 
+local DEFAULT_FACE, FACE_SLOT = "SPNCC.DefaultFace", "SPNCC:Face"
+
+local function defaultFaceWorn()
+    local desc = MainScreen.instance.desc
+    local slot = ItemBodyLocation.get(ResourceLocation.of(FACE_SLOT))
+    local item = slot and desc:getWornItem(slot)
+    return item and item:getFullType() == DEFAULT_FACE and item or nil
+end
+
+function L.takeOffDefaultFace()
+    local item = defaultFaceWorn()
+    if not item then return end
+    MainScreen.instance.desc:getWornItems():remove(item)
+    L.defaultFaceOff = true
+end
+
 local function apply()
     main():spn_update_character_customisation()
+    if C.Body and C.Body.showsOurBody() then L.takeOffDefaultFace() end
+end
+
+function L.wearDefaultFace()
+    if not L.defaultFaceOff or not L.available() then return end
+    L.defaultFaceOff = nil
+    apply()
 end
 
 function L.setFace(name)
