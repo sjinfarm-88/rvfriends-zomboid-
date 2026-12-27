@@ -608,6 +608,16 @@
         "EBA\\.setOpt\\(\\\"barY\\\""
       ],
       "why": "The Corners layout moves the sorting bar, which goes back to anchorY by itself."
+    },
+    {
+      "fix": "RVFCarry",
+      "file": "media/lua/server/RVFCarry_Server.lua",
+      "target": "UnifiedCarryWeightFramework",
+      "needs": [
+        "function UnifiedCarryWeightFramework\\.registerBaseModifier\\(",
+        "function UnifiedCarryWeightFramework\\.recomputeAll\\(player\\)"
+      ],
+      "why": "RVF Carry hands the summed carry bonus to the framework as one base modifier and asks it to recompute when the sum changes."
     }
   ],
   "companions": [

@@ -1,0 +1,5 @@
+{
+  "Sandbox_RVFCarry": "RVF Carry",
+  "Sandbox_RVFCarry_StopTimes": "Carry stop",
+  "Sandbox_RVFCarry_StopTimes_tooltip": "You can't pick up more than this many times the weight you carry comfortably. The stop is never below 50, the game's own, or above 100."
+}

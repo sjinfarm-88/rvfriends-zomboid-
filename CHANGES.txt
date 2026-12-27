@@ -1,3 +1,9 @@
+2026.12.27.5  RVF Carry 1.0.0: strong characters can pick up heavier things
+  - You need this update to join: there is a new mod on the list
+  - The game refused anything that brought you past 50, however strong you were. That stop is now twice the weight you carry comfortably, from 50 up to 100, so Strength and carry perks count
+  - Carrying more than is comfortable still slows you down and strains your back, as before
+  - The host can change the "twice" in the sandbox options, page RVF Carry
+
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Wounds, Body, Food, Protection and Warmth show your body as glass with the skeleton in it, instead of the gray figure with a face; a broken bone lights up where it is
