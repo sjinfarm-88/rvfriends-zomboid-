@@ -2390,7 +2390,13 @@ if ($Helper) {
             Put-File $apprFile $apprNewer
             Put-File $tbJar 'not a jar any more'
             Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $itemTexMark) -and $res.Details -like "*Vehicle texture size couldn't be raised*Character and item texture size couldn't be raised*") 'options.ini that may not be written to: the setup goes on, says so, and tries again the next time'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Put-File $itemTexMark '1'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=3`r`n"
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
@@ -2405,6 +2411,9 @@ if ($Helper) {
             Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
             $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $itemTexMark) -eq '1' -and $res.Details -like "*Character and item texture size couldn't be put back*") 'undo goes on past an options.ini it may not write to, says so, and keeps the old size noted'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Remove-Item -LiteralPath $itemTexMark
             Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
             Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'

@@ -553,7 +553,10 @@ if ($Undo) {
         }
     }
     Restore-One $modOpts
-    foreach ($size in $TEXTURE_SIZES) { Restore-TextureSize $size }
+    foreach ($size in $TEXTURE_SIZES) {
+        try { Restore-TextureSize $size }
+        catch { Advise "$($size.name) couldn't be put back, so it stays as it is ($($_.Exception.Message))" }
+    }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
         if (Test-Path -LiteralPath ($dst + $NONE)) {
@@ -1062,7 +1065,10 @@ else {
     Ok "Elevators floor signs turned off"
 }
 
-foreach ($size in $TEXTURE_SIZES) { Raise-TextureSize $size }
+foreach ($size in $TEXTURE_SIZES) {
+    try { Raise-TextureSize $size }
+    catch { Advise "$($size.name) couldn't be raised, so it stays as it is until the next setup ($($_.Exception.Message))" }
+}
 
 Took
 Say ""
