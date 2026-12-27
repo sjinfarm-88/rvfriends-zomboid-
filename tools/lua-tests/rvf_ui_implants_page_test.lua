@@ -298,6 +298,18 @@ written = drawn(page)
 G.check(working() and written:find("Back to the first", 1, true) ~= nil and written:find("ThreatLens", 1, true) == nil, "the click shows the next ones")
 page.width, page.height, page.state.slot = fullW, fullH, "heart"
 rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
+local readGifts, said = Page.gifts, "When your health falls very low it surges and heals you once per half charge. Can't stop an instant kill"
+Page.gifts = function() return { said } end
+items, rec.slots = { implantItem("SecondHeart", "medical", 60, "static"), implantItem("SecondHeart", "military") }, {}
+for _, size in ipairs({ { 1470, 855 }, { 2430, 1330 } }) do
+    page.width, page.height = size[1], size[2]
+    written = string.gsub(drawn(page), "\n", " ")
+    G.check(working() and written:find(said, 1, true) ~= nil, "what an implant does is written in full at " .. size[1])
+end
+Page.gifts = readGifts
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" }, skin = { item = "RVFBody.RegenerativeGraft", settle = 35, hours = 25, cond = 100 } }
+written = drawn(page)
+G.check(written:find("35% settled", 1, true) ~= nil and written:find("\n0%", 1, true) == nil, "a settling graft shows how far it is and no 0%")
 skill = 2
 G.same(tostring(slot(Page.read(player), "heart").has.canRepair), "false", "no kit is spent on a fault you can't clear")
 G.check(drawn(page):find("Clearing the fault needs Electricity 4", 1, true) ~= nil, "and the page says so")

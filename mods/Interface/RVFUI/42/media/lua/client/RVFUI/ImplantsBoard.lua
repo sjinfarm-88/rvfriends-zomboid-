@@ -98,7 +98,8 @@ end
 local function pips(ui, o, x, y, w, h)
     local grades, gap = Page.grades(RVFBody), px(3)
     if o.bio then
-        ui:drawRect(x, y, w, h, 0.9, GRAFT.r, GRAFT.g, GRAFT.b)
+        ui:drawRect(x, y, w, h, 0.14, 1, 1, 1)
+        ui:drawRect(x, y, math.floor(w * (o.settling and o.settle or 100) / 100), h, 0.9, GRAFT.r, GRAFT.g, GRAFT.b)
         return
     end
     local cw, at = math.floor((w - gap * (#grades - 1)) / #grades), RVFBody.TIERS[o.tier].order
@@ -152,7 +153,7 @@ local function drawTile(ui, d, s, key, x, y, w, h)
     ty = ty + px(8)
     local grade = GRADE[o.tier] or TEXT
     put(ui, fit(o.tierName or "", right - tx - px(50)), tx, ty, o.off and OFF or grade)
-    putRight(ui, percent(o.now), right, ty, o.off and OFF or o.broken and RED or grade)
+    if not o.settling then putRight(ui, percent(o.now), right, ty, o.off and OFF or o.broken and RED or grade) end
 end
 
 local function lead(ui, bx, by, x, y, c, leftSide, a)
@@ -208,14 +209,19 @@ local function ladderHigh() return high(body()) * 2 + px(16) end
 local function drawLadder(ui, o, x, y, w)
     local grades, gap, small = Page.grades(RVFBody), px(4), high(body())
     local cw = math.floor((w - gap * (#grades - 1)) / #grades)
+    local names, allFit = {}, true
+    for i, id in ipairs(grades) do
+        names[i] = getText("UI_rvfbody_tier_" .. id)
+        if wide(body(), names[i]) > cw - px(4) then allFit = false end
+    end
     for i, id in ipairs(grades) do
         local cx, c, mine = x + (i - 1) * (cw + gap), GRADE[id], id == o.tier
         local reached = RVFBody.TIERS[id].order <= RVFBody.TIERS[o.tier].order
         ui:drawRect(cx, y, cw, px(6), reached and 1 or 0.25, c.r, c.g, c.b)
         if mine then ui:drawRect(cx, y + px(6), cw, small * 2 + px(8), 0.14, c.r, c.g, c.b) end
-        local name, eff = getText("UI_rvfbody_tier_" .. id), percent(RVFBody.TIERS[id].eff * 100)
-        name = fit(name, cw - px(4))
-        put(ui, name, cx + (cw - wide(body(), name)) / 2, y + px(9), mine and c or OFF)
+        local eff, nameWide = percent(RVFBody.TIERS[id].eff * 100), wide(body(), names[i])
+        local nx = math.max(x, math.min(x + w - nameWide, cx + (cw - nameWide) / 2))
+        if mine or allFit then put(ui, names[i], nx, y + px(9), mine and c or OFF) end
         put(ui, eff, cx + (cw - wide(body(), eff)) / 2, y + px(9) + small, mine and TEXT or OFF)
     end
 end
@@ -285,25 +291,60 @@ end
 
 local function fitHigh() return high(body()) * 2 + high(head()) + px(22) end
 
-local function drawFit(ui, d, s, f, tx, top, right)
-    local small, medium, tall, c = high(body()), high(head()), fitHigh(), f.bio and GRAFT or MACHINE
-    ui:drawRect(tx, top, right - tx, tall, f.have and 0.10 or 0.04, 1, 1, 1)
-    ui:drawRect(tx, top, px(3), tall, f.have and 1 or 0.4, c.r, c.g, c.b)
-    picture(ui, f.item, tx + px(10), top + px(5), tall - px(10), f.have and 1 or 0.6)
-    local ix, room = tx + tall + px(12), right - px(12)
-    if f.have and s.has then
+local function besideFit(ui, s, f)
+    if not f.have then return nil, 0, false end
+    if s.has then
         local text = f.sound and f.works > s.has.worth and "you carry a better one" or f.count > 1 and "you carry " .. f.count or "you carry one"
-        putRight(ui, text, room, top + px(8), ELF)
-        room = room - wide(body(), text) - px(12)
-    elseif f.have and f.chance and not f.why and not UI.Health.busy(ui.player) then
-        local bw, odds = wide(head(), "Install") + px(20), f.chance .. "% that it goes well"
-        Sheet.button(ui, "Install", room - bw, top + px(8), bw, "act", { install = f.have, slot = s.id })
-        putRight(ui, odds, room, top + px(8) + medium + px(12), DIM)
-        room = room - math.max(bw, wide(body(), odds)) - px(12)
-    elseif f.have then
-        local text = f.why or f.chance and "busy" or "needs surgery tools"
-        putRight(ui, text, room, top + px(8), OFF)
-        room = room - wide(body(), text) - px(12)
+        return text, wide(body(), text) + px(12), false
+    end
+    if f.chance and not f.why and not UI.Health.busy(ui.player) then
+        local odds = f.chance .. "% that it goes well"
+        return odds, math.max(wide(head(), "Install") + px(20), wide(body(), odds)) + px(12), true
+    end
+    local text = f.why or f.chance and "busy" or "needs surgery tools"
+    return text, wide(body(), text) + px(12), false
+end
+
+local function measureFit(ui, s, f, tx, right, oneLine)
+    local beside, taken, install = besideFit(ui, s, f)
+    local ix = tx + fitHigh() + px(12)
+    local r = { f = f, beside = beside, install = install, ix = ix, room = right - px(12) - taken, tall = fitHigh() }
+    local worn = {}
+    if f.cond and f.cond < 100 then worn[1] = percent(f.cond) .. " condition" end
+    if f.fault then worn[#worn + 1] = f.fault end
+    r.worn = #worn > 0 and fit(table.concat(worn, ", "), r.room - ix) or nil
+    local gifts, indent = table.concat(f.gifts, ", "), r.worn and wide(body(), r.worn) + px(12) or 0
+    r.indent = indent
+    if gifts == "" then
+        r.gifts = {}
+    elseif wide(body(), gifts) <= r.room - ix - indent then
+        r.gifts = { gifts }
+    elseif oneLine then
+        r.gifts = r.room - ix - indent > px(60) and { fit(gifts, r.room - ix - indent) } or {}
+    else
+        r.below = r.worn ~= nil
+        local first = UI.PartPage.wrap(gifts, r.room - ix, body())[1]
+        local rest = UI.PartPage.wrap(string.sub(gifts, #first + 2), right - px(12) - ix, body())
+        r.gifts = { first }
+        if rest[1] then r.gifts[2] = rest[1] end
+        if rest[2] then r.gifts[3] = fit(table.concat(rest, " ", 2), right - px(12) - ix) end
+        r.tall = r.tall + (#r.gifts - (r.below and 0 or 1)) * high(body())
+    end
+    return r
+end
+
+local function drawFit(ui, d, s, r, tx, top, right)
+    local f, ix, room = r.f, r.ix, r.room
+    local small, medium, side, c = high(body()), high(head()), fitHigh() - px(10), f.bio and GRAFT or MACHINE
+    ui:drawRect(tx, top, right - tx, r.tall, f.have and 0.10 or 0.04, 1, 1, 1)
+    ui:drawRect(tx, top, px(3), r.tall, f.have and 1 or 0.4, c.r, c.g, c.b)
+    picture(ui, f.item, tx + px(10), top + (r.tall - side) / 2, side, f.have and 1 or 0.6)
+    if r.install then
+        local bw = wide(head(), "Install") + px(20)
+        Sheet.button(ui, "Install", right - px(12) - bw, top + px(8), bw, "act", { install = f.have, slot = s.id })
+        putRight(ui, r.beside, right - px(12), top + px(8) + medium + px(12), DIM)
+    elseif r.beside then
+        putRight(ui, r.beside, right - px(12), top + px(8), s.has and ELF or OFF)
     end
     put(ui, fit(f.implant, room - ix, head()), ix, top + px(6), f.have and TEXT or DIM, head())
     local over = not s.has and d.load.used + f.strain > d.load.limit
@@ -311,15 +352,10 @@ local function drawFit(ui, d, s, f, tx, top, right)
     local facts = (over and "Strain " .. f.strain .. ": more than you can carry. " or "") .. (f.have and f.tierName .. ", works at " .. percent(f.works) or kind) .. ends
     if wide(body(), facts) > room - ix then facts = over and "Strain " .. f.strain .. ", too much" or (f.have and f.tierName .. ", " .. percent(f.works) or kind) .. ends end
     put(ui, fit(facts, room - ix), ix, top + px(8) + medium, over and AMBER or f.have and (GRADE[f.tier] or DIM) or OFF)
-    local worn = {}
-    if f.cond and f.cond < 100 then worn[1] = percent(f.cond) .. " condition" end
-    if f.fault then worn[#worn + 1] = f.fault end
-    if #worn > 0 then
-        local text = fit(table.concat(worn, ", "), room - ix)
-        put(ui, text, ix, top + px(10) + medium + small, f.sound and AMBER or RED)
-        ix = ix + wide(body(), text) + px(12)
-    end
-    if room - ix > px(60) then put(ui, fit(table.concat(f.gifts, ", "), room - ix), ix, top + px(10) + medium + small, f.have and TEXT or DIM) end
+    local ty = top + px(10) + medium + small
+    if r.worn then put(ui, r.worn, ix, ty, f.sound and AMBER or RED) end
+    if r.below then ty = ty + small else ix = ix + r.indent end
+    for n, line in ipairs(r.gifts) do put(ui, line, ix, ty + (n - 1) * small, f.have and TEXT or DIM) end
 end
 
 local function countCarried(s)
@@ -334,12 +370,14 @@ local function moreLine(ui, slot, text, x, y, c, from)
 end
 
 local function drawList(ui, d, s, x, y, right, floor)
-    local step, small, from = fitHigh() + px(8), high(body()), 1
+    local small, from = high(body()), 1
     if ui.state.moreOf == s.id and ui.state.more <= #s.fits then from = ui.state.more end
     if from > 1 then floor = floor - small - px(6) end
     for i = from, #s.fits do
-        local last = i == #s.fits
-        if y + step + (last and 0 or small) > floor then
+        local below = i == #s.fits and 0 or small
+        local r = measureFit(ui, s, s.fits[i], x, right, false)
+        if y + r.tall + px(8) + below > floor then r = measureFit(ui, s, s.fits[i], x, right, true) end
+        if y + r.tall + px(8) + below > floor then
             local yours = 0
             for n = i, #s.fits do if s.fits[n].have then yours = yours + 1 end end
             local text = "and " .. #s.fits - i + 1 .. " more" .. (yours > 0 and ", " .. yours .. " in your bags" or "")
@@ -347,8 +385,8 @@ local function drawList(ui, d, s, x, y, right, floor)
             y = y + small
             break
         end
-        drawFit(ui, d, s, s.fits[i], x, y, right)
-        y = y + step
+        drawFit(ui, d, s, r, x, y, right)
+        y = y + r.tall + px(8)
     end
     if from > 1 then
         moreLine(ui, s.id, "Back to the first", x, y + px(6), DIM, 1)
