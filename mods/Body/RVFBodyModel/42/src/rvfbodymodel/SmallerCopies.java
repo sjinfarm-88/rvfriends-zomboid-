@@ -14,7 +14,7 @@ import zombie.core.textures.TextureID;
 /** Smaller copies of our pictures for characters further away. The game makes none for models, so fine skin glitters there and thin hair falls apart into dots. Render thread only. */
 public final class SmallerCopies {
     private static final int ALL = 1000;
-    private static final Pattern OURS = Pattern.compile(".*[/\\\\](RVFHair[/\\\\]Hair|Body[/\\\\]RVF)\\w*(?<!_n)\\.png", Pattern.CASE_INSENSITIVE);
+    private static final Pattern OURS = Pattern.compile(".*[/\\\\](RVFHair[/\\\\]Hair|Body[/\\\\]RVF|RVFFaces[/\\\\]Heads[/\\\\])\\w*(?<!_n)\\.png", Pattern.CASE_INSENSITIVE);
     private static final Set<Integer> made = new HashSet<>();
 
     private SmallerCopies() {

@@ -37,8 +37,11 @@ final class StainPainter {
     record Part(int mask, float amount) {
     }
 
-    /** One picture in the game's layout. How crisp its outline gets: 0 stays as soft as drawn, 1 becomes a clean edge. */
-    record Paint(int picture, float red, float green, float blue, float hue, float crisp, boolean hairs) {
+    /** What happens to a picture's outline on the way. The numbers go to the shader. */
+    enum Edge { SOFT, CRISP, HAIRS, AS_DRAWN }
+
+    /** One picture. map: where it goes when it has a layout of its own, null for the game's layout. */
+    record Paint(int picture, File map, float red, float green, float blue, float hue, Edge edge) {
     }
 
     /** Everything on one skin. Texture ids; 0 where there is none. */
@@ -162,14 +165,14 @@ final class StainPainter {
 
     static void paint(Job job) throws IOException {
         leavingNoTrace(() -> {
-            Mesh mesh = meshes.get(job.mesh);
-            if (mesh == null) meshes.put(job.mesh, mesh = load(job.mesh));
+            Mesh mesh = mesh(job.mesh);
+            for (Paint paint : job.paints) if (paint.map != null) mesh(paint.map);
             GL11.glEnable(GL11.GL_BLEND);
             boolean dirty = cover(job.dirtPicture, job.dirt, 1), bloody = cover(job.bloodPicture, job.blood, 0);
             onto(job);
             if (dirty) stain(mesh, job, 1, job.dirtPicture, null);
             if (bloody) stain(mesh, job, 0, job.bloodPicture, null);
-            for (Paint paint : job.paints) stain(mesh, job, 2, paint.picture, paint);
+            for (Paint paint : job.paints) stain(paint.map == null ? mesh : mesh(paint.map), job, 2, paint.picture, paint);
         });
     }
 
@@ -297,8 +300,7 @@ final class StainPainter {
         if (paint != null) {
             GL20.glUniform3f(GL20.glGetUniformLocation(stainProgram, "uTint"), paint.red, paint.green, paint.blue);
             set(stainProgram, "uHue", paint.hue);
-            set(stainProgram, "uCrisp", paint.crisp);
-            set(stainProgram, "uHairs", paint.hairs ? 1 : 0);
+            set(stainProgram, "uEdge", paint.edge.ordinal());
         }
         GL30.glBindVertexArray(mesh.vao);
         int shift = GL20.glGetUniformLocation(stainProgram, "uShift");
@@ -365,6 +367,12 @@ final class StainPainter {
             if (columns.length != size) throw new IOException("cut short: " + file);
             return ByteBuffer.wrap(columns).order(ByteOrder.LITTLE_ENDIAN);
         }
+    }
+
+    private static Mesh mesh(File file) throws IOException {
+        Mesh mesh = meshes.get(file);
+        if (mesh == null) meshes.put(file, mesh = load(file));
+        return mesh;
     }
 
     private static Mesh load(File file) throws IOException {

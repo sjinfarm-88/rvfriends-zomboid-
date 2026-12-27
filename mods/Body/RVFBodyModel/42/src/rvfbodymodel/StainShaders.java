@@ -47,14 +47,16 @@ final class StainShaders {
         #version 330
         const int BLOOD = 0;
         const int DIRT = 1;
+        const int CRISP = 1;
+        const int HAIRS = 2;
+        const int AS_DRAWN = 3;
         uniform sampler2D uPicture;
         uniform sampler2D uCover;
         uniform sampler2D uClean;
         uniform int uKind;
         uniform vec3 uTint = vec3(1.0);
         uniform float uHue = 0.0;
-        uniform float uCrisp = 1.0;
-        uniform int uHairs = 0;
+        uniform int uEdge = 0;
         in vec2 vOurs;
         in vec2 vGames;
         in vec3 vPlace;
@@ -135,9 +137,10 @@ final class StainShaders {
                 fColor = vec4(grime * dense, dense);
             } else {
                 vec4 paint = smoothly(uPicture, vGames, false);
-                float edge = paint.a + 0.05 * noise(vPlace / 1.6) * uCrisp;
-                float crisp = smoothstep(mix(0.12, 0.40, uCrisp), mix(0.75, 0.60, uCrisp), edge) * mix(1.0, 0.93 + 0.14 * noise(vPlace / 0.8), uCrisp);
-                float dense = uHairs != 0 ? paint.a * clamp(1.0 + 1.6 * noise(vPlace / 0.55), 0.0, 1.5) : crisp;
+                float dense = smoothstep(0.12, 0.75, paint.a);
+                if (uEdge == CRISP) dense = smoothstep(0.40, 0.60, paint.a + 0.05 * noise(vPlace / 1.6)) * (0.93 + 0.14 * noise(vPlace / 0.8));
+                if (uEdge == HAIRS) dense = paint.a * clamp(1.0 + 1.6 * noise(vPlace / 0.55), 0.0, 1.5);
+                if (uEdge == AS_DRAWN) dense = paint.a;
                 vec3 color = paint.rgb * uTint;
                 if (uHue != 0.0) color = turned(color, uHue);
                 color *= 0.86 + 0.2 * dot(clean, vec3(1.0 / 3.0));

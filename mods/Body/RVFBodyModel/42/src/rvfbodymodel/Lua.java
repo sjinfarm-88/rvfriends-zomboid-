@@ -23,6 +23,12 @@ public final class Lua {
         return Bodies.takesHeads(body);
     }
 
+    /** Whether lines, freckles and make-up are painted from pictures made for this head, such as F_Ruth. */
+    @LuaMethod(name = "RVFBodyModel_paintsDetails", global = true)
+    public static boolean paintsDetails(String head) {
+        return Stains.hasDetails(head);
+    }
+
     @LuaMethod(name = "RVFBodyModel_model", global = true)
     public static Model model(String body) {
         return Bodies.readyModel(body);

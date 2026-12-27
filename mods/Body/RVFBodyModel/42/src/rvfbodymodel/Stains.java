@@ -12,6 +12,7 @@ import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.lwjgl.opengl.GL11;
+import rvfbodymodel.StainPainter.Edge;
 import rvfbodymodel.StainPainter.Reach;
 import zombie.ZomboidFileSystem;
 import zombie.characterTextures.CharacterSmartTexture;
@@ -29,8 +30,12 @@ public final class Stains {
     private static final String BLOOD = PICTURES + "BloodTextures/";
     /** Our heads have their own eyes and brows, so the creator's drawn ones stay off them. */
     private static final Pattern OTHER_FACE = Pattern.compile("RVFFaces[/\\\\][FM][/\\\\]");
+    /** Lines, freckles, make-up: the creator has them once in the game's layout and once more in the layout that all our heads share. */
+    private static final Pattern DETAIL = Pattern.compile("(.*RVFFaces[/\\\\])Detail([/\\\\][^/\\\\]+\\.png)");
     private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_" + Tones.TONE + "\\.png");
     private static final Map<String, File> meshes = new HashMap<>();
+    private static final Map<String, File> detailMaps = new HashMap<>();
+    private static final Map<String, String> redrawn = new HashMap<>();
     private static final Map<String, Reach> reaching = new HashMap<>();
     private static final Map<String, Boolean> skirts = new HashMap<>();
     private static final Map<ModelInstanceTextureCreator, Long> waiting = new WeakHashMap<>();
@@ -191,6 +196,22 @@ public final class Stains {
         if (onItsWay(skin) || stainOnItsWay("BloodOverlay", (float[]) f.blood.get(character)) || stainOnItsWay("GrimeOverlay", (float[]) f.dirt.get(character))) return true;
         List<?> items = (List<?>) f.allItems.get(creator);
         for (int i = 0; i < items.size(); i++) if (onItsWay((String) f.picture.get(items.get(i)))) return true;
+        return redrawnOnItsWay(f, items);
+    }
+
+    /** The game only asks for the pictures it knows of, so this also asks for the ones that take their place on our heads. */
+    private static boolean redrawnOnItsWay(Fields f, List<?> items) throws ReflectiveOperationException {
+        String head = null;
+        for (int i = 0; i < items.size() && head == null; i++) {
+            String picture = (String) f.picture.get(items.get(i));
+            if (f.instance.get(items.get(i)) != null && picture != null && picture.contains("RVFHead_")) head = picture;
+        }
+        if (detailMap(head) == null) return false;
+        for (int i = 0; i < items.size(); i++) {
+            String picture = redrawn((String) f.picture.get(items.get(i)));
+            Texture texture = picture == null ? null : shared(picture);
+            if (texture != null && !texture.isFailure() && !drawable(texture)) return true;
+        }
         return false;
     }
 
@@ -277,14 +298,21 @@ public final class Stains {
 
     private static void add(List<StainPainter.Paint> to, String picture, ImmutableColor tint, float hue, String head) throws IOException {
         if (OTHER_FACE.matcher(picture).find()) return;
+        ImmutableColor color = tint == null ? ImmutableColor.white : tint;
+        File map = detailMap(head);
+        String redrawn = map == null ? null : redrawn(picture);
+        Texture forOurHeads = redrawn == null ? null : shared(redrawn);
+        if (drawable(forOurHeads)) {
+            to.add(new StainPainter.Paint(forOurHeads.getID(), map, color.r, color.g, color.b, hue, Edge.AS_DRAWN));
+            return;
+        }
         Texture texture = shared(picture);
         if (!drawable(texture)) return;
         Reach reach = reaching.get(picture);
         if (reach == null) reaching.put(picture, reach = StainPainter.reach(meshFor(head), texture.getID()));
         boolean hairs = picture.contains("Stubble"), soft = picture.contains("shadow"), drawn = picture.contains("MakeUp");
         if (reach == Reach.NOTHING || reach == Reach.WHOLE_FACE && !drawn) return;
-        ImmutableColor color = tint == null ? ImmutableColor.white : tint;
-        to.add(new StainPainter.Paint(texture.getID(), color.r, color.g, color.b, hue, drawn && !soft ? 1 : 0, hairs));
+        to.add(new StainPainter.Paint(texture.getID(), null, color.r, color.g, color.b, hue, hairs ? Edge.HAIRS : drawn && !soft ? Edge.CRISP : Edge.SOFT));
     }
 
     private static void paint(Texture onto, String picture, float[] blood, float[] dirt, List<StainPainter.Paint> paints) throws IOException {
@@ -320,12 +348,38 @@ public final class Stains {
         return false;
     }
 
+    static boolean hasDetails(String head) {
+        return head != null && map("details", head).isFile();
+    }
+
     private static File meshFor(String picture) {
-        return picture == null || !picture.contains("RVF") ? null : meshes.computeIfAbsent(picture, name -> {
+        return mapFor(picture, "stains", meshes);
+    }
+
+    private static File detailMap(String head) {
+        return mapFor(head, "details", detailMaps);
+    }
+
+    private static File mapFor(String picture, String folder, Map<String, File> known) {
+        return picture == null || !picture.contains("RVF") ? null : known.computeIfAbsent(picture, name -> {
             Matcher ours = OURS.matcher(name);
-            if (!ours.matches()) return new File("");
-            return new File(ZomboidFileSystem.instance.getString("media/RVFBodyModel/stains/" + ours.group(1) + ".bin"));
+            return ours.matches() ? map(folder, ours.group(1)) : new File("");
         }) instanceof File file && file.isFile() ? file : null;
+    }
+
+    private static File map(String folder, String body) {
+        return new File(ZomboidFileSystem.instance.getString("media/RVFBodyModel/" + folder + "/" + body + ".bin"));
+    }
+
+    /** The picture that takes this one's place on our heads, null when there is none. */
+    private static String redrawn(String picture) {
+        if (picture == null || !picture.contains("RVFFaces")) return null;
+        String other = redrawn.computeIfAbsent(picture, name -> {
+            Matcher detail = DETAIL.matcher(name);
+            String path = detail.matches() ? detail.group(1) + "Heads" + detail.group(2) : "";
+            return !path.isEmpty() && new File(ZomboidFileSystem.instance.getString(path)).isFile() ? path : "";
+        });
+        return other.isEmpty() ? null : other;
     }
 
     private static Fields fields(Object creator) throws ReflectiveOperationException {
