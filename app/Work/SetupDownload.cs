@@ -4,7 +4,7 @@ namespace RVFriends.Work;
 
 static class SetupDownload
 {
-    const int Ready = 0, ConnectionBroke = 2, WholeTries = 3, SecondsBetweenTries = 4;
+    const int Ready = 0, ConnectionBroke = 2, WholeTries = 3, SecondsBetweenTries = 4, SecondsWithoutData = 30;
 
     static string Unpacked => Places.InBase("download");
     static string Whole => Path.Combine(Unpacked, "whole");
@@ -59,7 +59,9 @@ static class SetupDownload
         {
             try
             {
-                await Web.Download(Places.ZipUrl, zip, 120);
+                Files.Log($"update: the whole download starts (try {attempt})");
+                await Web.Download(Places.ZipUrl, zip, SecondsWithoutData);
+                Files.Log($"update: the whole download is here, {new FileInfo(zip).Length} bytes");
                 Files.TryDelete(Unpacked);
                 await Task.Run(() => ZipFile.ExtractToDirectory(zip, Whole));
                 return;

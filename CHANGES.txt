@@ -1,3 +1,7 @@
+2026.12.27.3  A download that stops moving starts again sooner
+  - You can still join without this update
+  - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
+
 2026.12.27.2  Ready for big 3D models
   - You can still join without this update
   - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops

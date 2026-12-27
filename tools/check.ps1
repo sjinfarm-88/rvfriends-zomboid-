@@ -372,6 +372,18 @@ namespace RVFTest {
         $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         return $true
     }
+    function Test-StillDownload($python, $mark, $logFile, [scriptblock]$start) {
+        Remove-Item -LiteralPath $logFile -Force -ErrorAction SilentlyContinue
+        $ends = Use-BadLine $python 'codeload.github.com 1 3000000 hold' {
+            & $start
+            $welcome = Wait-AppWindow $mark 'RV Friends - Welcome*' 90
+            if ($welcome.Seen -and (Press-Button $welcome.Handle 'Install')) { Wait-AppWindow $mark "RV Friends - We couldn't find Project Zomboid*" 150 } else { $welcome }
+        }
+        $log = "" + (Read-All $logFile)
+        Check ($ends.Title -like "*We couldn't find Project Zomboid*") "a whole download that stops moving after 3 MB starts again and gets through: $(Tell-Window $ends)"
+        Check ($log -match "didn't get through \(try 1\): .*[Nn]othing came for 30 seconds" -and $log -match 'the whole download starts \(try 2\)' -and $log -match 'the whole download is here') 'its log says that nothing came for 30 seconds, and that the second try arrived'
+        Note "the app's own notes: $($log.Trim())"
+    }
     function Save-Screen($name) {
         if (-not $StartShots) { return }
         try {
@@ -650,6 +662,9 @@ if ($FirstStart) {
                 Check ($asked.Seen.Seen -and $asked.Tries -eq 2) "the app on a line that refuses twice still opens on Welcome, and its log says why both tries failed: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
                 $asked = Start-AppOnBadLine 99 'RV Friends - No internet connection*'
                 Check ($asked.Seen.Seen -and $asked.Tries -eq 3) "on a line that always refuses it says so after three tries: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                Test-StillDownload $python.Source $fsMark $badLog { Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden }
+                Stop-MarkedApps $fsMark
+                Remove-Item -LiteralPath (Join-Path $env:RVF_BASE 'app') -Recurse -Force -ErrorAction SilentlyContinue
 
                 Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
                 $undoBat = Join-Path $root 'RVFriends-Undo.bat'
