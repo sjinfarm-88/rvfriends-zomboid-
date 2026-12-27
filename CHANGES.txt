@@ -3,6 +3,9 @@
   - Every place that can take an implant stands beside your glass body with a line to where it is; the one you click shows its grade, power, condition, what it gives you, and buttons to install, charge, repair, turn off or take out
   - All 29 implants have a real picture, made from their 3D models
   - Elves get a page of their own: the road to level 10, what their blood gives them and when, and the path they choose
+  - It names the better implant you carry, shows the wear and fault of each one, and says why a repair can't clear a fault
+  - A double click on a treatment or an implant button counts once
+  - Skills, Food, Warmth and Protection no longer cut words off or lose a heading in a small window
   - "Plain layout" at the top right brings the old list back
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
