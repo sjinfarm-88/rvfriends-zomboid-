@@ -1,9 +1,14 @@
-2026.12.27.1  New mod RVF Roof Eaves 1.1.1: no more gaps under west and north roof edges
+2026.12.27.2  New mod RVF Roof Eaves 1.1.1: no more gaps under west and north roof edges
   - You need this update to join: the server's mod list changed
   - In Viewpoint, many porches and houses showed the sky between the wall and the roof when you stood west or north of them. The white edge board from the front of the same roof now closes that gap
   - Barns get the steep lower part of their roof on those sides too
   - It only changes what you see. Nothing is written to the save, and a house that already looks right stays as it is
   - RVF Roof Eaves has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
