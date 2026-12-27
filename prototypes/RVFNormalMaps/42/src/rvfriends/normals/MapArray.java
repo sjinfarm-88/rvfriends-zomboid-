@@ -11,25 +11,17 @@ import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 
 final class MapArray {
-    static final int MOST_LAYERS = 63;
     private static final int FIRST_LAYERS = 4, TEXELS_A_FRAME = 2048 * 256;
     private static final int TARGET = GL30.GL_TEXTURE_2D_ARRAY;
 
     private final int size, unit;
-    private int texture, sampler, layers, used;
+    private int texture, sampler, layers;
+    final Places places = new Places();
     private int nextLevel, nextRow;
 
     MapArray(int size, int unit) {
         this.size = size;
         this.unit = unit;
-    }
-
-    int take(int count) {
-        if (used + count > MOST_LAYERS) {
-            return -1;
-        }
-        used += count;
-        return used - count;
     }
 
     void bind() {
@@ -62,7 +54,7 @@ final class MapArray {
     }
 
     private void grow() {
-        int more = Math.min(MOST_LAYERS, Math.max(FIRST_LAYERS, layers * 2)), bigger = GL11.glGenTextures();
+        int more = Math.min(Places.COUNT, Math.max(FIRST_LAYERS, layers * 2)), bigger = GL11.glGenTextures();
         int levels = NormalImage.levels(size);
         GL11.glBindTexture(TARGET, bigger);
         GL42.glTexStorage3D(TARGET, levels, GL30.GL_RG8, size, size, more);

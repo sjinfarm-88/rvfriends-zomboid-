@@ -8,9 +8,11 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,12 +25,12 @@ final class MapStore {
     private static final String FOLDER = "media/textures/";
     private static final Pattern VARIANT = Pattern.compile("(/rvfhair/[a-z]+)_[^/]+$|_(?:[abc1-9]|(?:high|wood|dark)elf[a-z]+)$");
 
-    private static final class Entry {
+    private static final class Entry extends Places.Tenant {
         File relief, surface;
         NormalImage image;
         volatile Entry same;
-        int layer = -1, number;
         boolean reliefDone;
+        MapArray array;
 
         @Override
         public String toString() {
@@ -48,9 +50,10 @@ final class MapStore {
         thread.setPriority(Thread.MIN_PRIORITY);
         return thread;
     });
+    private final Set<String> said = new HashSet<>();
     private Entry uploading;
 
-    int number(String textureName) {
+    int number(String textureName, long now) {
         if (textureName == null) {
             return 0;
         }
@@ -59,17 +62,23 @@ final class MapStore {
             entry = find(textureName);
             byTexture.put(textureName, entry);
         }
-        Entry same = entry.same;
-        return same == null ? entry.number : same.number;
+        Entry shown = entry.same == null ? entry : entry.same;
+        shown.seen = now;
+        if (shown.gaveWay && shown.array.places.haveRoom(shown.count, now)) {
+            shown.gaveWay = false;
+            READER.execute(() -> read(shown));
+        }
+        return shown.number;
     }
 
-    void uploadAndBind() {
+    void uploadAndBind(long now) {
         int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         if (uploading == null) {
             uploading = decoded.poll();
         }
         if (uploading != null) {
-            uploadSome(uploading.image.size == NormalImage.LARGE ? large : small);
+            uploading.array = uploading.image.size == NormalImage.LARGE ? large : small;
+            uploadSome(uploading.array, now);
         }
         small.bind();
         large.bind();
@@ -102,7 +111,7 @@ final class MapStore {
         try {
             byte[] relief = bytes(entry.relief), surface = bytes(entry.surface);
             Entry first = byContent.putIfAbsent(ByteBuffer.wrap(fingerprint(relief, surface)), entry);
-            if (first != null) {
+            if (first != null && first != entry) {
                 entry.same = first;
                 Log.say(entry + " is the same picture as " + first);
                 return;
@@ -125,10 +134,12 @@ final class MapStore {
         return digest.digest(surface == null ? new byte[0] : surface);
     }
 
-    private void uploadSome(MapArray array) {
+    private void uploadSome(MapArray array, long now) {
         NormalImage surface = uploading.image.surface();
         if (uploading.layer < 0) {
-            uploading.layer = array.take(surface == null ? 1 : 2);
+            uploading.count = surface == null ? 1 : 2;
+            uploading.layer = array.places.take(uploading, now);
+            uploading.reliefDone = false;
         }
         boolean full = uploading.layer < 0;
         if (!full && !uploading.reliefDone) {
@@ -141,10 +152,19 @@ final class MapStore {
         }
         uploading.image.free();
         uploading.image = null;
-        if (!full) {
+        if (full) {
+            uploading.gaveWay = true;
+        } else {
+            uploading.seen = now;
             uploading.number = uploading.layer + 1 | (array == large ? ShaderEdits.LARGE : 0) | (surface != null ? ShaderEdits.SURFACE : 0);
         }
-        Log.say(uploading + (full ? " is not used: " + "no room for more maps of its size" : " is in use"));
+        sayOnce(uploading + (full ? " waits for room: too many maps of its size are in view" : " is in use"));
         uploading = null;
+    }
+
+    private void sayOnce(String text) {
+        if (said.add(text)) {
+            Log.say(text);
+        }
     }
 }
