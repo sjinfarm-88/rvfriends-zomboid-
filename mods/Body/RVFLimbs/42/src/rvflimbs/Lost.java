@@ -12,7 +12,6 @@ import zombie.core.skinnedmodel.visual.ItemVisuals;
 public final class Lost {
     private static final String STUMP = "RVFLimbs.Worn_Stump", NO_FOOT = "RVFLimbs.Worn_NoFoot";
 
-    /** How much of a limb is gone. */
     public enum Cut { NONE, LOW, HIGH }
 
     private Lost() {
