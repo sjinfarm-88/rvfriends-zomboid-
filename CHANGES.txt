@@ -1,6 +1,6 @@
 2026.12.27.10  Five mods the server already had are now on your list too
   - You need this update to join: these mods were on the server's list but not in the setup
-  - Viewpoint 3D Basebuilding: walls that players build are real 3D
+  - Viewpoint 3D Basebuilding: 3D walls for what players build. Viewpoint leaves them off until you switch on both 3D Basebuilding parts in its add-on list. Joining works with them off too
   - Texture Fix, Thicker Walls, KI5 Blood Texture Fix and KI5 Disappearing Panels Fix: fewer broken walls and car parts in Viewpoint
   - They have Java files, so the setup approves them for ZombieBuddy (if you approve the mods yourself, the game asks once for each)
 
