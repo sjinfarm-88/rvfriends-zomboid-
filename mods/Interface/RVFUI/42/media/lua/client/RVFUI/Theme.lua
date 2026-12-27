@@ -112,8 +112,11 @@ function Theme.textWidth(text, font)
     return getTextManager():MeasureStringX(font or Theme.font(), tostring(text))
 end
 
--- The text, or as much of it as fits with "..." after it
 function Theme.fit(text, maxWidth, font)
+    if type(text) == "table" then
+        for i = 1, #text - 1 do if Theme.textWidth(text[i], font) <= maxWidth then return text[i] end end
+        text = text[#text]
+    end
     text = tostring(text)
     if Theme.textWidth(text, font) <= maxWidth then return text end
     local fits, tooLong = 0, #text

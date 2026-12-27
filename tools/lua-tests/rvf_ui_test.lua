@@ -1092,6 +1092,8 @@ do
     G.drawn = ""
     G.figure = {}
     hpn:render()
+    local fit, long, brief = RVFUI.Theme.fit, "click a level to set one", "click a level"
+    G.same(fit({ long, brief }, RVFUI.Theme.textWidth(long)) .. "|" .. fit({ long, brief }, RVFUI.Theme.textWidth(long) - 1), long .. "|" .. brief, "a text with a shorter wording takes that before it is cut")
     G.same(#G.figure == 19 and G.figure[5].scale == hpn.figure.scale and G.figure[5].x == hpn.figure.x, true,
         "the Health tab draws its figure the same way, so each part sits where a click finds it")
     G.same(G.drawn:find("Bleeding 1, about 5 min left at this rate", 1, true) ~= nil, true, "the vitals strip carries the countdown")
@@ -1126,6 +1128,16 @@ do
     local step = boardHit("step", "Stitch the deep wound")
     big:onMouseDown(step.x + 2, step.y + 2)
     G.same(dropped and #dropped.items, 2, "Start on a step hands the same things to the game as the plain line")
+    local stamp, halted = getTimestampMs, getTimestampMs()
+    getTimestampMs = function() return halted end
+    big:onMouseDown(step.x + 2, step.y + 2)
+    dropped, halted = nil, halted + 200
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped, nil, "a double click on Start treats once")
+    halted = halted + 600
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped ~= nil, true, "a later click counts again")
+    getTimestampMs = stamp
     dropped = nil
     big:render()
     local thing, chosen = boardHit("thing", "Bandage"), boardHit("card")
