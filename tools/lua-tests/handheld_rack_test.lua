@@ -89,6 +89,15 @@ for _, perk in ipairs(H.PERKS) do
     H.Window.shown:showPage("skills", "totals")
     look(H.Window.shown, "perk " .. perk.id, perk.id == "gun-a0" and "skills-picked" or nil)
 end
+local names = {}
+for name in pairs(H.RACK.hits) do names[#names + 1] = name end
+for i, one in ipairs(names) do
+    for j = i + 1, #names do
+        local a, b = H.RACK.hits[one], H.RACK.hits[names[j]]
+        local isShared = a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]
+        G.check(not isShared, one .. " and " .. names[j] .. " have their own places on the case")
+    end
+end
 for text, where in pairs(cuts) do io.write("cut on ", where, ": ", text, "\n") end
 for i, key in ipairs(S.missing) do
     if not seen[key] then G.check(false, "no words for " .. key) end
