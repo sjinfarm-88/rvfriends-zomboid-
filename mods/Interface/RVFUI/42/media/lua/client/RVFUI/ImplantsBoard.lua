@@ -121,7 +121,8 @@ local function drawEmpty(ui, d, s, key, x, tx, y, w, h, side, lit)
     local ty = y + (h - small * 2 - medium) / 2
     put(ui, s.name, tx, ty, DIM)
     put(ui, fit(s.gone and "Lost" or s.id == "power" and "Empty" or s.damage > 0 and "Your own, bruised" or "Your own", right - tx, head()), tx, ty + small, (s.gone or s.damage > 0) and AMBER or TEXT, head())
-    if s.carried then put(ui, fit("You carry: " .. s.carried.implant, right - tx), tx, ty + small + medium, ELF)
+    local mine = s.carried and "You carry: " .. s.carried.implant
+    if mine then put(ui, wide(body(), mine) <= right - tx and mine or "You carry one", tx, ty + small + medium, ELF)
     elseif s.fits then put(ui, fit(#s.fits == 1 and "1 implant fits here" or #s.fits .. " implants fit here", right - tx), tx, ty + small + medium, OFF) end
 end
 
@@ -306,8 +307,10 @@ local function drawFit(ui, d, s, f, tx, top, right)
     end
     put(ui, fit(f.implant, room - ix, head()), ix, top + px(6), f.have and TEXT or DIM, head())
     local over = not s.has and d.load.used + f.strain > d.load.limit
-    local facts = f.have and f.tierName .. ", works at " .. percent(f.works) or f.bio and "Grown graft" or "Machine"
-    put(ui, fit(over and "Strain " .. f.strain .. ": more than you can carry. " .. facts or facts .. ", strain " .. f.strain, room - ix), ix, top + px(8) + medium, over and AMBER or f.have and (GRADE[f.tier] or DIM) or OFF)
+    local kind, ends = f.bio and "Grown graft" or "Machine", over and "" or ", strain " .. f.strain
+    local facts = (over and "Strain " .. f.strain .. ": more than you can carry. " or "") .. (f.have and f.tierName .. ", works at " .. percent(f.works) or kind) .. ends
+    if wide(body(), facts) > room - ix then facts = over and "Strain " .. f.strain .. ", too much" or (f.have and f.tierName .. ", " .. percent(f.works) or kind) .. ends end
+    put(ui, fit(facts, room - ix), ix, top + px(8) + medium, over and AMBER or f.have and (GRADE[f.tier] or DIM) or OFF)
     local worn = {}
     if f.cond and f.cond < 100 then worn[1] = percent(f.cond) .. " condition" end
     if f.fault then worn[#worn + 1] = f.fault end
