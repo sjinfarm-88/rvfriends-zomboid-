@@ -1,4 +1,3 @@
--- Visible limbs: which pieces a record asks for, what clothes hide, and what the server puts on and takes off.
 local GAME = dofile("tools/lua-tests/game.lua")
 local same, check = GAME.same, GAME.check
 local MOD = "mods/Body/RVFLimbs/42/media/"

@@ -42,7 +42,6 @@ local function bleeding(patient, slot)
     return false
 end
 
--- The patient's own game knows the infection best, so a friend goes by the number that came with the yes.
 local function cureShown(doctor, patient, slot, plan)
     if not suspicious(patient, slot) and not plan.cure then return nil end
     if doctor ~= patient and isClient() then return toldCure[patient:getUsername() .. slot.id] or plan.cure end
@@ -163,7 +162,6 @@ local function near(doctor)
     return out
 end
 
--- A healthy limb has no line on the health page, so the saw offers it too.
 Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
     local doctor, found = getSpecificPlayer(playerNum), false
     for _, item in ipairs(ISInventoryPane.getActualItems(items)) do found = found or isSaw(item) end

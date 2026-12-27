@@ -188,7 +188,6 @@ local function hurt(part)
     return part:HasInjury() or part:IsInfected() or part:isInfectedWound() or part:getBleedingTime() > 0 or part:getHealth() < 100
 end
 
--- Metal and air can't be bitten: a wound there goes, and an infection that came in through it as well.
 local function clearLostParts(player, slot, record)
     local fitted = record.slots and record.slots[slot.id]
     local parts, cleared, bite = L.parts(player, slot), false, false
@@ -231,7 +230,6 @@ local function strapHurts(player, slot, strap)
     return true
 end
 
--- Ten days with a clean bandage; slower when it is dirty, open or festering.
 local function heal(player, slot, hours)
     local part = L.stumpPart(player, slot)
     local pace = 1

@@ -16,7 +16,6 @@ local function hasOwnModel(clothing)
     return model ~= nil and model ~= ""
 end
 
--- A skirt hangs clear of the leg and ends above the foot, so the leg under it stays on show.
 local function isSkirt(item)
     local location = item:getBodyLocation()
     for _, name in ipairs(SKIRTS) do
@@ -41,7 +40,6 @@ local function covers(item, under, names, kind)
     return kind ~= "Leg" or not isSkirt(item)
 end
 
--- Limb pieces under clothes: "shape" for a garment with a model of its own, "paint" for one painted on the skin.
 function L.coveredPieces(wornItems)
     local covered = {}
     for i = 0, wornItems:size() - 1 do
@@ -65,14 +63,12 @@ local function onGameBody(record)
     return not (RVFBodyModel and RVFBodyModel.wearsOurBody and RVFBodyModel.wearsOurBody(record.look))
 end
 
--- Our own bodies end where a limb begins, paint included; with nothing of the limb on show they are whole again.
 local function hidden(slot, covered, gameBody)
     local upper = covered[slot.id] == "shape" or gameBody and covered[slot.id] ~= nil
     local tip = covered[slot.tip] == "shape" or covered[slot.tip] ~= nil and (gameBody or upper)
     return upper, tip
 end
 
--- What a player should wear for this record: body location to item type.
 function L.wanted(record, covered, high)
     local want, half, over = {}, {}, {}
     local gameBody = onGameBody(record)

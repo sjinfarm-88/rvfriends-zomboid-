@@ -50,7 +50,7 @@ local function wornPieces(player)
     return out
 end
 
--- Pieces in a bag instead of on a body: taken along from a corpse, or left by a change of clothes that crossed ours.
+-- The game's "Loot all" takes hidden items from a corpse too.
 function S.sweep(player)
     local loose = player:getInventory():getAllEvalRecurse(function(item)
         return L.isWorn(item:getFullType()) and not player:isEquippedClothing(item)

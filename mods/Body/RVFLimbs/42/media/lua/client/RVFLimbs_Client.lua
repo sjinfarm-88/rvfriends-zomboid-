@@ -13,7 +13,7 @@ local function coveredText(player)
     return table.concat(pieces, ",")
 end
 
--- The server only sees a change of clothes at its next look, a game minute later at most; this makes it look now.
+-- On a server the game doesn't fire OnClothingUpdated for a change of clothes.
 Events.OnClothingUpdated.Add(function(character)
     if not instanceof(character, "IsoPlayer") or not character:isLocalPlayer() then return end
     local index, covered = character:getPlayerNum(), coveredText(character)

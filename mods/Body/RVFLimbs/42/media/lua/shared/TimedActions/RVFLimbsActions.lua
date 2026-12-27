@@ -145,7 +145,6 @@ function RVFLimbsCutAction:getDuration()
     return L.workTime(plan.minutes, 10, 75)
 end
 
--- Stopped after the first seconds, the wound is already there.
 function RVFLimbsCutAction:broken()
     if self.startedAt and getTimestampMs() - self.startedAt > 3000 and not self:problem() then L.Server.botch(self.patient, self.slot) end
     self.startedAt = nil

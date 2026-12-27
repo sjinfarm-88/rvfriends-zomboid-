@@ -9,7 +9,6 @@ local STICKS = { "Base.WoodenStick2", "Base.TreeBranch2", "Base.Screwdriver" }
 local SAWS = { "SAW", "SMALL_SAW", "METAL_SAW", "CRUDE_SAW" }
 local BLADES = { "SHARP_KNIFE", "MEAT_CLEAVER" }
 
--- Chance in 100 that the cut stops a bite's infection, by hours since the bite.
 local CURE = { { 0.25, 95 }, { 0.5, 85 }, { 1, 65 }, { 3, 30 }, { 12, 5 } }
 local FEVER = 25
 
@@ -21,7 +20,6 @@ function L.option(name, default)
     return default
 end
 
--- What we keep of a player beside RVF Body's record: straps, healing stumps, who may cut.
 function L.state(player)
     local states = isClient() and L.fromServer or ModData.getOrCreate(L.MODULE)
     return states[player:getUsername()] or {}
@@ -100,7 +98,6 @@ local function whoCan(doctor, patient, slot)
     return record ~= nil and L.workingHands(record, doctor == patient and slot or nil) > 0
 end
 
--- Why it can't be done, as a text key; nil when it can.
 function L.strapProblem(doctor, patient, slot)
     local record = L.record(patient)
     if not record or record.dead or patient:isDead() then return "UI_RVFLimbs_NotNow" end
@@ -149,7 +146,6 @@ function L.cureByAge(hours)
     return last[2]
 end
 
--- nil when no bite is involved.
 function L.cureChance(player, slot)
     local here = false
     for _, part in pairs(L.parts(player, slot)) do here = here or infected(part) end
@@ -177,7 +173,6 @@ function L.cutPlan(doctor, patient, slot, withAxe)
     }
 end
 
--- Game minutes to the units of a timed action, 50 to a second.
 function L.workTime(minutes, least, most)
     local seconds = minutes * getGameTime():getMinutesPerDay() / 24
     return math.max(least, math.min(most, seconds)) * 50

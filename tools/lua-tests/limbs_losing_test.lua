@@ -1,4 +1,3 @@
--- Losing a limb: strap, cut, blood, the bite's infection, the stump, one hand and one leg.
 local GAME = dofile("tools/lua-tests/game.lua")
 local same, check = GAME.same, GAME.check
 local LUA = "mods/Body/RVFLimbs/42/media/lua/"

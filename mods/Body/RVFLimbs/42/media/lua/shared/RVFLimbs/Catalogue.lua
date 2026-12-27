@@ -45,7 +45,6 @@ function L.slot(id)
     end
 end
 
--- The design fitted in a slot, or nil when the slot holds nothing of ours.
 function L.designIn(slot, entry)
     if not entry then return nil end
     for design in pairs(L.DESIGNS) do
