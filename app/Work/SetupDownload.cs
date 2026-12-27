@@ -66,8 +66,8 @@ static class SetupDownload
             }
             catch (Exception e) when (attempt < WholeTries && e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or InvalidDataException)
             {
-                run.Say("The download broke off, so it starts again: " + e.Message);
-                Files.Log($"update: the download broke off (try {attempt}): {e.Message}");
+                run.Say("The whole download didn't get through, so it starts again: " + e.Message);
+                Files.Log($"update: the whole download didn't get through (try {attempt}): {e.Message}");
             }
             finally { Files.TryDelete(zip); }
             await Task.Delay(TimeSpan.FromSeconds(SecondsBetweenTries));

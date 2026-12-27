@@ -2426,7 +2426,7 @@ public static class RVFSteam {
                 $res = Use-BadLine (Get-Command python.exe).Source 'codeload.github.com 2 5000000' { Invoke-App 'undo-nofiles' 'undo' $fakeGame }; $all += $res.Details
                 Expect-Line $res 1 'run1|Everything was put back|*' 'undo on a PC that no longer has the setup files: the app fetches them and ends on "Everything was put back"'
                 Check ($res.Details -like '*Downloaded version*' -and $res.Details -notlike '*Step 1 of 7*' -and (Test-Path -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1'))) 'that run downloaded the setup files and then ran the undo, not a setup'
-                Check ([regex]::Matches($res.Details, 'The download broke off').Count -eq 2) 'on a line that cut the first two downloads after 5 MB'
+                Check ([regex]::Matches($res.Details, 'The whole download didn''t get through').Count -eq 2) 'on a line that cut the first two downloads after 5 MB'
             }
 
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'

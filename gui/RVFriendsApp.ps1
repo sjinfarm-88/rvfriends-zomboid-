@@ -2621,10 +2621,10 @@ function Try-WholeDownload {
     Start-Web $ZIP_URL $zipFile 'On-Download' 120
 }
 function Stop-WholeDownload($why) {
-    Remove-Item -LiteralPath (Join-Path $base 'download.zip'), (Join-Path $base 'download') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $base 'download.zip') -Force -ErrorAction SilentlyContinue
     if ($S.WholeTries -ge 3) { Show-DownloadProblem $why; return }
-    Add-Detail "The download broke off, so it starts again: $why"
-    Write-AppLog "update: the download broke off (try $($S.WholeTries)): $why"
+    Add-Detail "The whole download didn't get through, so it starts again: $why"
+    Write-AppLog "update: the whole download didn't get through (try $($S.WholeTries)): $why"
     [void]$S.Jobs.Add(@{ At = (Get-Date).AddSeconds(4); Then = 'Try-WholeDownload' })
 }
 function Show-DownloadProblem($why) {
@@ -2641,6 +2641,7 @@ function On-Download($ok, $err) {
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
         if (-not $top) { throw "The download didn't contain the setup." }
     } catch {
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
         Stop-WholeDownload $_.Exception.Message
         return
     }
