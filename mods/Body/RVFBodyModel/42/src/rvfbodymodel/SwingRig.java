@@ -5,16 +5,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** Lays the swinging grid into a mesh that hangs down the back, and shares the mesh out to the grid's bones. */
 final class SwingRig {
     private static final int EVERY = 2, LEVELS = 24;
     private static final double REACH_OF_LENGTH = 1.7, SELVEDGE = 0.15, MOST = 0.9, PARTING = 0.012;
 
     final Swing.Rig rig = new Swing.Rig();
-    /** Per vertex four bones and shares; bones from the first new one on are the swinging ones. */
     int[] bones;
     float[] shares;
-    /** The vertices whose bones have changed. */
     final boolean[] swings;
     int moved;
 
@@ -41,7 +38,6 @@ final class SwingRig {
         swings = new boolean[at.length / 3];
     }
 
-    /** A sheet hanging behind the body. Only what the back bones carry below pin is let go. */
     static SwingRig sheet(float[] at, int[] bones, float[] shares, boolean[] back, SwingKind kind) {
         SwingRig s = new SwingRig(at, bones, shares, back, kind);
         s.rig.bundled = kind.cut.isTail();
@@ -56,7 +52,6 @@ final class SwingRig {
         return ((columns - 1) / EVERY + 1) * boneRows.length;
     }
 
-    /** How much of each vertex is carried by the back and not by an arm or the head. */
     private static double[] loose(int[] bones, float[] shares, boolean[] back) {
         double[] l = new double[bones.length / 4];
         for (int i = 0; i < bones.length; i++) if (bones[i] >= 0 && back[bones[i]]) l[i / 4] += shares[i];
@@ -156,7 +151,6 @@ final class SwingRig {
         return sum / all;
     }
 
-    /** How far the folds reach in towards the body from the grid that stands for them. */
     double folds() {
         double[] in = new double[at.length / 3];
         int n = 0;
@@ -247,7 +241,6 @@ final class SwingRig {
         }
     }
 
-    /** In the seam the two strongest body bones share the vertex with the two bones of the hung row. */
     private void mix(int v, int[] b, double[] w, double own, boolean lower) {
         if (lower) {
             b[0] = b[2];

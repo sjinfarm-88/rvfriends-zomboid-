@@ -2,11 +2,9 @@ package rvfbodymodel;
 
 import java.util.Arrays;
 
-/** Where the garment's own rig places each of our bones, for garments that were bound in another pose than our body. */
 final class GarmentRig {
     final int[] garmentBone;
     final double[][] toBind;
-    /** The bone that carries most of the garment, or -1. A bone the garment never used is placed like this one. */
     final int main;
 
     GarmentRig(Garments.Body body, boolean[] direct, float[] profile, float[][] offsets, int[] toBody, boolean[] used) {

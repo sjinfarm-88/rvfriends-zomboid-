@@ -77,7 +77,7 @@ public final class Heights {
         preview(model.getAnimationPlayer(), h);
     }
 
-    /** The game draws many dead with one and the same model, so a height must not stay behind for the next. */
+    /** Forced by the game: it draws many dead with one and the same model. */
     static void lay(AnimatedModel model, Float height) {
         if (height == null) {
             if (!ofTheDead.isEmpty() && ofTheDead.remove(model)) previewUI(model, 1f);

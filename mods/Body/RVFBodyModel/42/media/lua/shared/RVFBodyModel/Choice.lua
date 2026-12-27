@@ -42,7 +42,6 @@ function M.heightRange(heritage)
     return M.HEIGHTS[heritage] or M.HEIGHTS.human
 end
 
--- rec is the player's record from RVF Body; the answer is in percent.
 function M.heightIn(rec)
     local range = M.heightRange(rec and rec.heritage)
     local picked = tonumber(rec and rec.look and rec.look.height)
@@ -59,7 +58,6 @@ function M.markFor(rec, female)
     return string.format("%s/%d", body, math.floor(M.heightIn(rec) + 0.5)) .. (tone and "/" .. tone or "")
 end
 
--- An unseen piece names body, height and elven tone, which the game doesn't save with a dead player; nil takes it off. True when something changed.
 function M.markBody(human, mark)
     local visuals = human:getBodyVisuals()
     for i = 0, visuals:size() - 1 do
@@ -76,7 +74,6 @@ function M.markBody(human, mark)
     return true
 end
 
--- The elven tone a dressed character is drawn in, or nil.
 function M.wornTone(human)
     local visuals = human:getBodyVisuals()
     for i = 0, visuals:size() - 1 do

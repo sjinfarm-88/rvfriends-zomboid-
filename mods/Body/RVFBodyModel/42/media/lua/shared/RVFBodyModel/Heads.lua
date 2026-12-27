@@ -9,7 +9,6 @@ M.POINTED_EARS = { highelf = true, woodelf = true, darkelf = true, halfelf = tru
 M.ELVEN_TONES = { "HighElfMoon", "HighElfRose", "HighElfGold", "WoodElfFawn", "WoodElfOlive", "WoodElfCopper", "WoodElfBark",
     "DarkElfMoonpale", "DarkElfAsh", "DarkElfSlate", "DarkElfObsidian" }
 
--- Red, green and blue at the neck of every elven tone that is painted. A tone that is missing here is drawn as the game's nearest skin.
 M.TONE_COLOURS = {
     HighElfMoon = { 248, 213, 198 },
     HighElfRose = { 244, 198, 182 },
@@ -24,7 +23,6 @@ M.TONE_COLOURS = {
     DarkElfObsidian = { 68, 60, 74 },
 }
 
--- "default" lists the peoples who get this head when nothing was picked; without a match the first head with their kind of ears.
 M.HEADS = {
     { id = "F_HighElf", sex = "F", pointed = true, default = { highelf = true, darkelf = true } },
     { id = "F_WoodElf", sex = "F", pointed = true, default = { woodelf = true, halfelf = true } },
@@ -44,7 +42,6 @@ function M.hairOverEars(human, female)
     return female and M.WOMENS_HAIR_OVER_EARS[human:getHairModel() or ""] == true
 end
 
--- The elven tone from the creator and its place among an elven head's pictures, which start with the game's five skins.
 function M.elvenTone(look, heritage)
     if not look or not M.POINTED_EARS[heritage] then return nil end
     for i, id in ipairs(M.ELVEN_TONES) do
@@ -71,7 +68,6 @@ local function choices(sex, heritage)
     return out, usual
 end
 
--- painted: the player chose a drawn or photo face, which only shows on the body's own head. A head they picked themselves still wins.
 function M.headFor(look, heritage, female, painted)
     local body = M.bodyNameFor(look, heritage, female)
     if not body or not M.BODIES_FOR_HEADS[body] then return nil end
@@ -103,7 +99,6 @@ local function isPiece(itemType)
     return type(itemType) == "string" and (itemType:sub(1, #M.EAR_ITEM) == M.EAR_ITEM or itemType:sub(1, #M.HEAD_ITEM) == M.HEAD_ITEM)
 end
 
--- Puts one head or pair of ears on in the player's skin tone and takes any other off; nil takes all off. True when something changed.
 function M.wearPiece(human, target, look, heritage)
     local tone = math.max(0, math.min(4, human:getSkinTextureIndex()))
     local _, elven = M.elvenTone(look, heritage)

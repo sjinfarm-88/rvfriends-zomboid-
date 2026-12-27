@@ -13,12 +13,10 @@ local function styles(female)
     return female and all:getAllFemaleStyles() or all:getAllMaleStyles()
 end
 
--- Our hair is made for the size of our own heads.
 function M.fitsOwnHair(body)
     return body ~= nil and M.BODIES_FOR_HEADS[body] == true
 end
 
--- Every style of ours somebody can choose, without the versions for under a hat.
 function M.ownHair(female)
     local out = {}
     local all = styles(female)

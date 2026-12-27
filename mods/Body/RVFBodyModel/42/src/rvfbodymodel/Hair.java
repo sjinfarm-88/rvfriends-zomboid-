@@ -6,7 +6,6 @@ import java.util.Map;
 import zombie.core.skinnedmodel.population.HairStyle;
 import zombie.core.skinnedmodel.population.HairStyles;
 
-/** Long hair rides on the skull, falls straight below it at its own length and keeps its own bones; with our skin's it spread over the arms like a cape. */
 final class Hair {
     static final int HAIR = 1 << 16;
 
@@ -41,7 +40,6 @@ final class Hair {
         return out;
     }
 
-    /** Our hair is made for our heads. Somebody with the game's body shows the game's style that comes closest; null where nothing changes. */
     static HairStyle onTheGamesBody(String meshName) {
         if (!isOwn(meshName) || HairStyles.instance == null) return null;
         String mesh = Masks.normal(meshName), game = ON_THE_GAMES_BODY.get(mesh.substring(mesh.lastIndexOf('/') + 1));

@@ -3,11 +3,10 @@ package rvfbodymodel;
 import java.util.Arrays;
 import java.util.Locale;
 
-/** Garment points near our skin bend with it. What rides on the head alone stays there: first person hides the head by that bone. */
+/** Forced by Viewpoint: first person hides the head by its bone. */
 final class SkinWeights {
     static final float NEAR = 0.015f;
     static final float FAR = 0.04f;
-    /** Skin that hangs on other bones than the garment point is another limb: below ALIEN it is not followed, from KIN on fully. */
     private static final double ALIEN = 0.4;
     private static final double KIN = 0.8;
     private static final double ON_NECK = 0.1;
@@ -21,7 +20,6 @@ final class SkinWeights {
         return b.contains("dress") || b.contains("prop") || b.equals("bip01") || b.equals("backpack");
     }
 
-    /** Returns how many points changed, or -1 when out of time. A bone the garment never used gets its main bone's offset. */
     static int apply(Garments.Body body, float[] g, boolean[] direct, float[] profile, float[] weights, int[] bones, GarmentRig rig,
                      Neighbours neighbours, float[] kept, boolean[] used, double[] blend, float[][] newOffsets, long deadline) {
         int n = direct.length, nb = body.bones.length;
@@ -89,7 +87,6 @@ final class SkinWeights {
         return changed;
     }
 
-    /** Our neck is longer than the game's, so cloth that hangs on the head there can lie on skin that goes with the chest. neck: its own bone first. */
     private static boolean roundTheNeck(int[] neck, float[] profile, int at, double[] fromSkin) {
         double cloth = 0, skin = 0;
         for (int b : neck) {
@@ -115,7 +112,6 @@ final class SkinWeights {
         return t < 0 ? 0 : Math.min(t, 1);
     }
 
-    /** The four largest entries and their weights, scaled to a sum of 1. */
     private static void heaviest(double[] w, int[] top, double[] tw) {
         Arrays.fill(top, -1);
         Arrays.fill(tw, 0);

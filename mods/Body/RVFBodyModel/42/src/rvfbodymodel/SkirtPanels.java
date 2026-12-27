@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
-/** The two sheets between the legs that painted skirts lie on. They span the hollow between the thighs and would stand out of a coat, so what a coat covers stays empty. */
 final class SkirtPanels {
     static final int SIZE = 256;
     private static final int MAGIC = 0x50465652;
@@ -20,7 +19,6 @@ final class SkirtPanels {
     private static final float BEHIND = 50 * MM;
     private static final float IN_FRONT = 150 * MM;
     private static final float CLEAR = 6 * MM;
-    /** A coat covers a point only with these places beside it, as its hem swings more than its sides. A point that touches the coat or stands out of it is left out at once. */
     private static final float[][] AROUND = {{0, 0}, {8 * MM, 0}, {-8 * MM, 0}, {0, 8 * MM}, {0, -20 * MM}};
     private static final float CELL = 20 * MM;
     private static final double SKIRT = 0.05;
@@ -59,7 +57,6 @@ final class SkirtPanels {
         }).orElse(null);
     }
 
-    /** Which of these points of the body, in the bind pose, are on a sheet. */
     static boolean[] on(String body, float[] p) {
         boolean[] out = new boolean[p.length / 3];
         SkirtPanels panels = of(body);
@@ -71,7 +68,6 @@ final class SkirtPanels {
         return out;
     }
 
-    /** Called while a garment loads. mesh: its path with our tag; p: its points on our body in the bind pose. */
     static void remember(String mesh, String body, float[] p, int[] elements) {
         SkirtPanels panels = of(body);
         if (panels == null) return;
@@ -79,7 +75,6 @@ final class SkirtPanels {
         covered.put(mesh, map == null ? NOTHING : map);
     }
 
-    /** Where a garment covers the sheets, in the skin's layout; null when it covers nothing. */
     static byte[] coveredBy(String mesh) {
         byte[] map = covered.get(mesh);
         return map == null || map.length == 0 ? null : map;

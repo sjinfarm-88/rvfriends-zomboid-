@@ -16,7 +16,6 @@ final class Affine {
         }
     }
 
-    /** a * b for 3x4 matrices whose last row is 0 0 0 1. */
     static void multiply(double[] a, int ao, double[] b, int bo, double[] out, int oo) {
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 4; c++) {
@@ -57,7 +56,6 @@ final class Affine {
         out[11] = -(out[8] * tx + out[9] * ty + out[10] * tz);
     }
 
-    /** inverse(a) * b as a full 4x4, row by row. */
     static float[] inverseTimes(float[] a, double[] b) {
         double[] m = new double[12], inv = new double[12];
         for (int i = 0; i < 12; i++) m[i] = a[i];

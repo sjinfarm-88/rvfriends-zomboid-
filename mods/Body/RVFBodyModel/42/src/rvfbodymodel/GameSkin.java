@@ -39,7 +39,6 @@ public final class GameSkin {
     private static final Map<String, List<Pixels>> skins = new HashMap<>();
     private static boolean broken;
 
-    /** keep: how much of each dot is more than the game's skin. */
     private static final class Face {
         private final int width, height;
         private final byte[] keep;
@@ -89,7 +88,6 @@ public final class GameSkin {
         }
     }
 
-    /** The skin that most of the picture's dots are taken from, null when hardly any are. */
     static Pixels nearest(Pixels face, List<Pixels> skins) {
         Pixels best = null;
         float most = WORTH_IT;

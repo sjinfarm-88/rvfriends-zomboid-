@@ -8,7 +8,7 @@ import zombie.characters.animals.IsoAnimal;
 
 /** The game exchanges a character's skeleton wherever it first notices another body. Two of its threads doing that at once hand the old one back twice, or wait for each other for good. */
 public final class SkeletonSwap {
-    /** A new body may have to wait for the render thread, which must not wait here for long. */
+    /** Forced by the game: its render thread must not wait here for long. */
     private static final int LONGEST_WAIT_MS = 50;
     private static final ReentrantLock oneAtATime = new ReentrantLock();
 

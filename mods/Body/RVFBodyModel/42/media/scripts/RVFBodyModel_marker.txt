@@ -1,6 +1,5 @@
 module RVFBodyModel
 {
-    /* never seen: it names the body and height a player has, so that both outlast death and a save */
     item Body
     {
         ItemType = base:clothing,

@@ -6,7 +6,6 @@ import zombie.characters.IsoGameCharacter;
 import zombie.characters.IsoPlayer;
 import zombie.vehicles.BaseVehicle;
 
-/** Where somebody stands inside our driving coach. Its miles are not their own steps. Without the coach's mod nobody is carried. */
 final class Carried {
     private static final long LOOK_AGAIN_NANOS = 5_000_000_000L;
     private static final float FAR_ENOUGH_FOR_A_STEADY_HEADING = 100;
@@ -18,7 +17,6 @@ final class Carried {
     private Carried() {
     }
 
-    /** The coach that carries them, or null. Fills in their place aboard, in tiles along the coach and to its side, and the coach's heading. */
     static BaseVehicle by(IsoGameCharacter chr, double[] place) {
         if (!(chr instanceof IsoPlayer) || !found()) return null;
         try {

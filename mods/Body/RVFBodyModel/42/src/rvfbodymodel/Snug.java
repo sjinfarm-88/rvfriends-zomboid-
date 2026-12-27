@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Draws armour in towards our body, which is thinner than the game's. One rule for all pieces keeps the layers in order; snug.txt says which. */
 final class Snug {
     private static final float MM = 1f / 1840, HIP = 0.44f, WAIST = 0.56f, REACH = 0.16f, BLUNT = 0.004f;
     private static final int K = 32;
@@ -46,7 +45,6 @@ final class Snug {
         return out;
     }
 
-    /** g: the garment on our body in the bind pose, moved in place. False when out of time. */
     boolean draw(Garments.Body body, float[] p, float[] g, boolean[] ok, float[] profile, float[] carried, Neighbours neighbours, long deadline) {
         int nb = body.bones.length, head = body.indexOf(Garments.HEAD);
         boolean[] lower = new boolean[nb];
@@ -77,7 +75,6 @@ final class Snug {
         return true;
     }
 
-    /** The skin under a point: near it, on the bones it moves with, and not on the head. */
     private static boolean skinUnder(Garments.Body body, int head, float[] profile, int v, int[] idx, float[] dist, int found, double[] c) {
         int nb = body.bones.length;
         double length = 0, sum = 0;

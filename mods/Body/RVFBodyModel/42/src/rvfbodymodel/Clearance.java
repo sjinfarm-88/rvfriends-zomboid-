@@ -3,10 +3,8 @@ package rvfbodymodel;
 import java.util.Arrays;
 import java.util.HashSet;
 
-/** Pushes a garment out of the visible skin, in the bind pose and as it hangs in the standing pose. */
 final class Clearance {
     static final float GAP = 0.0014f;
-    /** Hair has large flat faces, and our heads differ from each other by a millimetre at the crown. */
     static final float HAIR_GAP = 0.0024f;
     static final float INSIDE = 0.0008f;
     static final float REACH = 0.04f;
@@ -78,8 +76,6 @@ final class Clearance {
         }
     }
 
-    /** g: bind positions, moved in place. p: where the garment sits on the game's body. share: how much of a point's weight our
-     *  body carries. stand: each point's blend into the standing pose. onShoulders: a neck or shoulder piece. */
     static boolean run(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, boolean[] ok, float[] share, double[] stand,
                        int[] elements, boolean[] alone, boolean onShoulders, Neighbours neighbours, long deadline) {
         int n = ok.length;
@@ -98,7 +94,6 @@ final class Clearance {
         return true;
     }
 
-    /** 1 for a spot that shows on the game's body, 0 for one that its maker sank into it. */
     private double shows(boolean standing, int a, int b, int c, float wa, float wb, float wc) {
         float[] q = standing ? onGame : p, skin = standing ? body.gameStanding() : body.gameSkin;
         float x = at(q, a, b, c, wa, wb, wc, 0), y = at(q, a, b, c, wa, wb, wc, 1), z = at(q, a, b, c, wa, wb, wc, 2);
@@ -108,7 +103,6 @@ final class Clearance {
         return Math.max(0, Math.min(1, (now.d + SUNK_TO) / (SUNK_TO - SUNK_FROM)));
     }
 
-    /** How deep a spot may stay in our skin: any depth if it is sunk on the game's body, less the more of it shows there. */
     private double mayStay(boolean standing, int a, int b, int c, float wa, float wb, float wc) {
         float[] corners = standing ? showsStanding : shows;
         double out = wa * corners[a] + wb * corners[b] + wc * corners[c];
@@ -177,7 +171,6 @@ final class Clearance {
         return true;
     }
 
-    /** How high a point stands over the skin below it, and which way that skin faces. */
     private float over(PointGrid grid, float[] skin, float[] of, int v, float[] faces) {
         float x = of[v * 3], y = of[v * 3 + 1], z = of[v * 3 + 2];
         int found = grid.nearest(x, y, z, K, FAR_QUERY, idx, dist);
@@ -203,7 +196,6 @@ final class Clearance {
         if (much > 0) need((much - mayStay(true, a, b, c, wa, wb, wc)) * shown, a, b, c, side.n, true);
     }
 
-    /** An arm that hangs down has left the plate it was next to in the bind pose; only the skin that is nearest now can press on it. */
     private double nowNeeded(float gap, float x, float y, float z) {
         int found = body.standingGrid().nearest(x, y, z, K, QUERY, idx, dist);
         if (found == 0) return 0;
@@ -215,8 +207,6 @@ final class Clearance {
         return q[a * 3 + k] * wa + q[b * 3 + k] * wb + q[c * 3 + k] * wc;
     }
 
-    /** A spot too deep to come out at all does not drag the rest of the plate with it, nor on a shoulder piece does a long face through a
-     *  round shoulder. The long faces of trousers and sleeves have to rise, or the skin shows through them. */
     private void need(double amount, int a, int b, int c, double[] way, boolean standing) {
         if (amount <= 0) return;
         amount *= Math.min(1, (MOST - amount) / (MOST - DEEP));
@@ -227,7 +217,6 @@ final class Clearance {
         if (c != b) claim(first[c], (float) amount, way, standing);
     }
 
-    /** A rim inside the arm stays there, instead of coming out through the armpit when that is nearer than its own side. */
     private void claim(int v, float amount, double[] way, boolean standing) {
         float[] side = standing ? facingStanding : facing;
         double same = way[0] * side[v * 3] + way[1] * side[v * 3 + 1] + way[2] * side[v * 3 + 2];
@@ -240,7 +229,6 @@ final class Clearance {
         }
     }
 
-    /** Signed distance of a spot from its nearest skin points, and the blended normal there. */
     static final class Side {
         final double[] n = new double[3];
         final double[] w = new double[K];
@@ -268,7 +256,6 @@ final class Clearance {
             }
         }
 
-        /** How much of the skin around the spot is drawn, 0 to 1. */
         double shown(short[] bits, int visible, int[] idx, int found) {
             double out = 0;
             for (int j = 0; j < found; j++) if ((bits[idx[j]] & visible) != 0) out += w[j];
@@ -276,7 +263,6 @@ final class Clearance {
         }
     }
 
-    /** Leaves out the discs that close a waistband, hem or cuff. They cut through the body and never show, so they must not push the edge out. */
     static int[] openFaces(Garments.Body body, float[] p, float[] g, int[] faces, long deadline) {
         int nf = faces.length / 3, n = g.length / 3;
         int[] idx = new int[K];
@@ -323,7 +309,6 @@ final class Clearance {
         return Arrays.copyOf(out, kept);
     }
 
-    /** For each point, the first ok point at exactly the same raw position. */
     static int[] copiesOf(float[] raw, boolean[] ok) {
         int n = raw.length / 3;
         int[] first = new int[n];

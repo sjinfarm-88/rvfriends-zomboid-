@@ -1,7 +1,5 @@
 package rvfbodymodel;
 
-/** Gives a garment back the air it has over the game's skin. Our shoulder blades and hips are rounder, and what only follows them sinks in.
- *  What stands further off keeps its place, or a breastplate would rise past the shoulder plates over it. */
 final class StandOff {
     private static final float MOST = 0.007f;
 

@@ -1,6 +1,5 @@
 package rvfbodymodel;
 
-/** The outside of a swinging cloak as it hangs now, seen from the bind pose of the trunk: long hair lies on it and follows it. */
 final class Drape {
     private static final double MM = 1 / 1840.0, BESIDE = 55 * MM, THROUGH = 200 * MM;
     private static final int FINE = 2, REACH = 6;
@@ -43,7 +42,6 @@ final class Drape {
         drawn = true;
     }
 
-    /** At a part of the frame. follow: how much of its own way hair near the cloak gives up for the cloak's in this step. */
     void at(double part, double follow) {
         this.follow = follow;
         System.arraycopy(now, 0, before, 0, now.length);
@@ -73,7 +71,6 @@ final class Drape {
         for (int e = 0; e < 3; e++) off += (p[e] - now[near + e]) * out[near + e];
     }
 
-    /** Hair up to this far above the cloak moves along with it instead of being tossed up. */
     boolean takeAlong(double[] p, double[] seen, int o, double margin, double upTo, double[] move) {
         double part = follow * Math.min(1, 1 - (off - margin) / upTo);
         if (!beside || part <= 0) return false;

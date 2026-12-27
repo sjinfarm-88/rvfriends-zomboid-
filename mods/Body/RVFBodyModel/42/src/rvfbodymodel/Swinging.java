@@ -17,7 +17,6 @@ import zombie.vehicles.BaseVehicle;
 
 /** Moves the swinging bones of everybody's cloaks and hair, once a frame, when the game asks for a mesh's bones. */
 public final class Swinging {
-    /** How lively cloth is. Off: it hangs from its bones as if it were stiff. Heavier cloth falls back sooner after a heel has kicked it up. */
     enum Liveliness {
         OFF(0, 0, 0, 0, 0, 1),
         CALM(0.35, 0.65, 0.85, 1.6, 0.5, 2.5),
@@ -35,7 +34,6 @@ public final class Swinging {
             this.weight = weight;
         }
 
-        /** A tail of hair is thin and heavy: hardly any air, and it settles sooner. A plait is rope: the air of a run barely lifts it. */
         void set(Swing.Feel feel, SwingKind.Cut cut) {
             boolean tail = cut.isTail(), plait = cut == SwingKind.Cut.PLAIT, hair = cut == SwingKind.Cut.HAIR;
             feel.air = tail ? air * 0.11 : hair ? air * 0.3 : air;
@@ -100,7 +98,6 @@ public final class Swinging {
         }
     }
 
-    /** How many swinging bones of a mesh carry hair, which goes with the head when a player sees with their own eyes. */
     static int hairBones(SkinningData mesh) {
         if (SwingPiece.none() || mesh == null || SwingPiece.firstBone(mesh) < 0) return 0;
         SwingPiece piece = pieces.computeIfAbsent(mesh, SwingPiece::of);
@@ -122,7 +119,6 @@ public final class Swinging {
             return false;
         }
 
-        /** What the hair lies on: every garment drawn until just before the hair was last drawn. */
         BackSheet clothes(long lastDrawn) {
             worn.values().removeIf(seen -> seen < lastDrawn - TAKEN_OFF_NANOS);
             all.clear();
@@ -141,7 +137,6 @@ public final class Swinging {
         final Swing swing;
         final float[] posed, swung;
         final HairBed bed;
-        /** A cloak as it hangs now, for the hair above it. */
         Drape hanging;
         final double[] root = new double[4], wind = new double[3], aboard = new double[3];
         long at;
@@ -190,7 +185,6 @@ public final class Swinging {
             swing.drawOn(hanging, piece.trunk, ways);
         }
 
-        /** Where the whole body stands and which way it faces, aboard our coach seen from inside it; false for somebody who only moves within a seat or a picture. */
         private boolean place(IsoGameCharacter chr, AnimationPlayer skeleton, double height) {
             boolean walks = chr != null && !chr.isSeatedInVehicle();
             BaseVehicle carries = walks ? Carried.by(chr, aboard) : null;
@@ -229,7 +223,6 @@ public final class Swinging {
             for (int c = 0; c < 4; c++) posed[o + c] = x * back[c] + y * back[4 + c] + z * back[8 + c] + (c == 3 ? w : 0);
         }
 
-        /** The game's own time for this frame, which is what the wearer moved by. After a pause in drawing, the time that really went by. */
         private static double frame(IsoGameCharacter chr, double passed) {
             GameTime time = GameTime.getInstance();
             if (chr != null && GameTime.isGamePaused()) return 0;

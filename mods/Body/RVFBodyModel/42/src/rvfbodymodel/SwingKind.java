@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Which meshes swing, and how: one line per mesh in swing.txt. */
 final class SwingKind {
     enum Cut {
         CLOAK(7, new int[] {0, 2, 4, 6, 8, 10}, 0.05, 0.4, 0, 1, Set.of("Bip01_Spine", "Bip01_Pelvis", "Bip01_Spine1", "Bip01_BackPack")),
@@ -19,7 +18,6 @@ final class SwingKind {
         HAIR(7, new int[] {0, 1, 2, 4, 6, 8}, 0.03, 0.06, 0, 1, Set.of(Garments.HEAD, "Bip01_Neck", "Bip01_Spine1", "Bip01_Spine"));
 
         final int columns, rows;
-        /** The rows of the grid that have bones, closer together where the piece bends most. */
         final int[] boneRows;
         final double fade, fold, bundle, reach;
         final Set<String> hangsOn;
@@ -45,7 +43,6 @@ final class SwingKind {
     private static Map<String, SwingKind> byMesh;
 
     final Cut cut;
-    /** In body units: hangs free below pin and further back than behind (the hair on the skull stays), with room for what is worn below. */
     final double pin, room, behind;
 
     private SwingKind(Cut cut, double pin, double room, double behind) {

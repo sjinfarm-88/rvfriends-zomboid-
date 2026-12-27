@@ -1,11 +1,9 @@
 package rvfbodymodel;
 
-/** The turn, single scale and shift that carry one set of points closest to another (Horn 1987, unit quaternions). */
 final class Similarity {
     private Similarity() {
     }
 
-    /** Points are weighted by weight + floor. Returns a 3x4 matrix, row by row. */
     static double[] between(float[] from, float[] to, double[] weight, double floor) {
         int n = weight.length;
         double[] a = new double[3], b = new double[3];
@@ -54,7 +52,6 @@ final class Similarity {
         return out;
     }
 
-    /** Largest eigenvalue of a symmetric 4x4 matrix by Jacobi rotations; its unit eigenvector goes to vector. */
     private static double largest(double[][] m, double[] vector) {
         double[][] e = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
         for (int sweep = 0; sweep < 50; sweep++) {

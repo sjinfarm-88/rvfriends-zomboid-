@@ -20,7 +20,6 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
-/** Paints blood, dirt, stubble and make-up onto a finished skin picture, with outlines as sharp as that picture, and cleans up the edges of painted clothes. Render thread only. */
 final class StainPainter {
     private static final int MAGIC = 0x54535652;
     private static final int CORNER_BYTES = 14;
@@ -29,22 +28,17 @@ final class StainPainter {
     private static final int CELLS = 64;
     private static final int FAINT = 8;
     private static final int SOLID = 230;
-    /** Forehead, both cheeks, nose and chin in the game's skin layout. */
     private static final float[][] FACE_SPOTS = {{0.498f, 0.12f}, {0.459f, 0.16f}, {0.537f, 0.16f}, {0.498f, 0.156f}, {0.498f, 0.188f}};
     private static final int[][] EDGES = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
-    /** One body part's share of the blood or dirt. mask: texture id. */
     record Part(int mask, float amount) {
     }
 
-    /** What happens to a picture's outline on the way. The numbers go to the shader. */
     enum Edge { SOFT, CRISP, HAIRS, AS_DRAWN }
 
-    /** One picture. map: where it goes when it has a layout of its own, null for the game's layout. */
     record Paint(int picture, File map, float red, float green, float blue, float hue, Edge edge) {
     }
 
-    /** Everything on one skin. Texture ids; 0 where there is none. */
     record Job(int target, int clean, int size, File mesh, int bloodPicture, List<Part> blood, int dirtPicture, List<Part> dirt, List<Paint> paints) {
     }
 
@@ -67,7 +61,6 @@ final class StainPainter {
     private StainPainter() {
     }
 
-    /** False when this graphics driver does not take our shaders. */
     static boolean ready() {
         if (failed) return false;
         int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
@@ -82,14 +75,13 @@ final class StainPainter {
         return !failed;
     }
 
-    /** The latest graphics error, with all of them cleared. The game leaves some of its own behind. */
+    /** Forced by the game: it leaves graphics errors of its own behind. */
     static int lastError() {
         int error = GL11.GL_NO_ERROR;
         for (int next; (next = GL11.glGetError()) != GL11.GL_NO_ERROR; ) error = next;
         return error;
     }
 
-    /** What a picture in the game's layout has for a mesh: nothing, some marks, or a complete face with its own eyes and nose. */
     enum Reach { NOTHING, MARKS, WHOLE_FACE }
 
     static Reach reach(File file, int picture) throws IOException {
@@ -109,7 +101,6 @@ final class StainPainter {
         return true;
     }
 
-    /** A picture read back from the graphics card. */
     record Pixels(int width, int height, ByteBuffer rgba) {
         static Pixels of(int picture) {
             int bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
@@ -127,7 +118,6 @@ final class StainPainter {
             return rgba.get((y * width + x) * 4 + 3) & 0xFF;
         }
 
-        /** How far a dot of another picture is from the colour here at the same place, by its worst channel. */
         float apart(Pixels other, int x, int y) {
             float u = Math.max(0, Math.min(width - 1, (x + 0.5f) * width / other.width - 0.5f)), v = Math.max(0, Math.min(height - 1, (y + 0.5f) * height / other.height - 0.5f));
             int x0 = Math.min(width - 2, (int) u), y0 = Math.min(height - 2, (int) v), at = (y0 * width + x0) * 4, from = (y * other.width + x) * 4;
@@ -176,7 +166,6 @@ final class StainPainter {
         });
     }
 
-    /** Draws a garment's picture larger, with clean edges. Texture ids; size: of the target; underCoat: what a coat hides of the skirt panels, or null. */
     static void cloth(int from, int skin, int target, int size, byte[] underCoat) throws IOException {
         leavingNoTrace(() -> {
             if (underCoat != null) fill(underCoat);
@@ -233,7 +222,6 @@ final class StainPainter {
         }
     }
 
-    /** Joins all parts into one picture of how much lies where: blood in red, dirt in green. */
     private static boolean cover(int picture, List<Part> parts, int channel) {
         if (picture == 0 || parts.isEmpty()) return false;
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
@@ -287,7 +275,6 @@ final class StainPainter {
         GL11.glStencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_INCR);
     }
 
-    /** Each texel is painted once. The shifted rounds only fill the rim outside the triangles, so no clean line shows along a seam. */
     private static void stain(Mesh mesh, Job job, int kind, int picture, Paint paint) {
         GL11.glClearStencil(0);
         GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
@@ -358,7 +345,6 @@ final class StainPainter {
         return program;
     }
 
-    /** Seven columns of two bytes for each corner: place in our picture, place in the game's layout, place in space in 0.1 mm. */
     private static ByteBuffer columns(File file) throws IOException {
         try (DataInputStream in = new DataInputStream(new GZIPInputStream(new BufferedInputStream(Files.newInputStream(file.toPath()))))) {
             if (Integer.reverseBytes(in.readInt()) != MAGIC) throw new IOException("not a paint map: " + file);

@@ -41,7 +41,6 @@ local function modLocations(ids)
     return found[ids]
 end
 
--- a balaclava sits in the mask slot; the game calls whatever covers the hair a hat
 local function coversHair(player)
     local worn = player:getWornItems()
     for i = 0, worn:size() - 1 do
@@ -107,7 +106,6 @@ local function earType(player, set, pose)
     return M.EAR_ITEM .. (player:isFemale() and "F_" or "M_") .. set .. "_" .. pose
 end
 
--- A head brings its own ears, so a player wears either a head or a pair of ear pieces.
 local function pieceFor(player)
     local rec = record(player)
     local head = rec and M.headItemFor(rec.look, rec.heritage, player:isFemale(), M.earsLieFlat(player), M.hasPaintedFace(player))

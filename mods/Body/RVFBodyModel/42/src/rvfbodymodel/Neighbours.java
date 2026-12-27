@@ -3,19 +3,16 @@ package rvfbodymodel;
 import java.util.Arrays;
 import java.util.HashMap;
 
-/** Plates, straps and relief keep their form: every point moves and bends as its neighbourhood does, instead of going its own way. */
 final class Neighbours {
     private static final float WIDTH = 0.0109f, REACH = 2.5f * WIDTH, SPOT = WIDTH / 2;
     private static final int MOST_COUNTED = 6, LEAST_SPOTS = 4;
 
     private final int[] first;
     private final int nb;
-    /** 1 for a point that follows its neighbourhood, down to 0 on the fingers, which stand too close together. */
     private final float[] bound;
     private final int[] spot;
     private int[] members;
     private final float[] middle;
-    /** near[start[v]] to near[start[v + 1]] are the spots around point v. */
     private final int[] start;
     private int[] near = new int[1 << 14];
     private float[] share = new float[1 << 14];
@@ -31,13 +28,11 @@ final class Neighbours {
         start = new int[n + 1];
     }
 
-    /** p: where the garment sits on the game's body. Null when out of time. */
     static Neighbours of(Garments.Body body, float[] p, boolean[] ok, float[] profile, int[] first, long deadline) {
         Neighbours out = new Neighbours(body, p, ok, profile, first);
         return out.find(p, profile, deadline) ? out : null;
     }
 
-    /** One spot for all points of a small cell that hang on the same bone. */
     private int[] spots(float[] p, boolean[] ok, float[] profile) {
         HashMap<Long, Integer> known = new HashMap<>();
         int[] out = new int[first.length];
@@ -103,7 +98,6 @@ final class Neighbours {
         return at + 1;
     }
 
-    /** g: where each point was carried to. It turns, scales and shifts as its neighbourhood does. */
     void keepShape(float[] p, float[] g) {
         float[] to = means(g, 3), out = g.clone(), a = new float[0], b = a;
         for (int v = 0; v < spot.length; v++) {
@@ -129,7 +123,6 @@ final class Neighbours {
         for (int v = 0; v < spot.length; v++) System.arraycopy(out, (spot[v] < 0 && spot[first[v]] >= 0 ? first[v] : v) * 3, g, v * 3, 3);
     }
 
-    /** Gives each point the mean of its neighbourhood, for a list with width numbers for each point. */
     void average(float[] values, int width) {
         float[] of = means(values, width);
         double[] sum = new double[width];

@@ -67,7 +67,7 @@ public final class SmallerCopies {
         return true;
     }
 
-    /** Viewpoint remembers for every picture whether it has smaller copies, from the first time it draws it. */
+    /** Forced by Viewpoint: it remembers from the first draw whether a picture has smaller copies. */
     private static void lookAgain(int id) {
         if (Viewpoint.FORGET == null) return;
         try {

@@ -67,7 +67,6 @@ public final class Cuts {
         }
     }
 
-    /** What stands in the name of a mesh that is cut, bones in order, so that the same cuts always have the same name. */
     static String text(Map<String, Integer> cuts) {
         if (cuts.isEmpty()) return NONE;
         StringBuilder out = new StringBuilder(TAG);
@@ -102,7 +101,6 @@ public final class Cuts {
         }
     }
 
-    /** Collapses the triangles past each cut and draws the last ring onto the cut, so the edge is straight. The skirt sheets, keep, stay whole. */
     static int leaveOut(String text, float[] raw, boolean[] keep, float[] weights, int[] bones, String[] names, int[] parents, float[][] offsets, int[] elements) {
         int gone = 0;
         for (String cut : text.substring(TAG.length() + 1).split("\\+")) {

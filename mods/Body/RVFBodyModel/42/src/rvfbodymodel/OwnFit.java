@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import zombie.ZomboidFileSystem;
 
-/** A mesh can bring its own shape for each of our bodies and heads, in a .fits file beside it. Then it is worn exactly as it was made. */
 final class OwnFit {
     private static final int MAGIC = 0x46465652, NAME = 16;
     private static final String HEAD = "Head_", EARS_BACK = "Tuck_", TUCKED = "_tucked";
@@ -30,7 +29,6 @@ final class OwnFit {
         this.moves = moves;
     }
 
-    /** True for a mesh with shapes of its own for some of our heads. */
     static boolean fitsHeads(String meshName) {
         return fitsHeads.computeIfAbsent(Masks.normal(meshName), mesh -> {
             try (DataInputStream in = new DataInputStream(new FileInputStream(ZomboidFileSystem.instance.getString("media/models_x/" + mesh + ".fits")))) {
@@ -54,7 +52,6 @@ final class OwnFit {
         return new String(letters, StandardCharsets.US_ASCII).trim();
     }
 
-    /** The shape for the head that is worn, with its ears back or as they are, else the one for the body. */
     private static List<String> wanted(String body, String head) {
         List<String> names = new ArrayList<>();
         if (head != null) {
@@ -67,7 +64,6 @@ final class OwnFit {
         return names;
     }
 
-    /** head: our separate head that is worn, or null. Null when there is no such file for this mesh, or neither head nor body is in it. */
     static OwnFit read(String meshFile, String body, String head) throws IOException {
         File file = meshFile == null ? null : new File(meshFile.substring(0, meshFile.lastIndexOf('.') + 1) + "fits");
         if (file == null || !file.isFile()) return null;
@@ -95,7 +91,6 @@ final class OwnFit {
         return new OwnFit(points, moves);
     }
 
-    /** Moves the points in raw. The game may turn a file's z round while it reads it. Says what is wrong and moves nothing when a point is not in the list. */
     String apply(float[] raw) {
         PointGrid grid = new PointGrid(points, 3, CELL);
         int[] found = new int[raw.length / 3];

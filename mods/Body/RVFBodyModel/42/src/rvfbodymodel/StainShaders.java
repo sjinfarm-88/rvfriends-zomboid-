@@ -8,7 +8,6 @@ final class StainShaders {
         }
         """;
 
-    /** The same sum as the game's own blood: the picture's outline times the part's mask, cut off by the amount. */
     static final String COVER = """
         #version 330
         uniform sampler2D uPicture;
@@ -150,7 +149,6 @@ final class StainShaders {
         }
         """;
 
-    /** A garment's picture drawn larger, its outline along the middle line through the picture's steps. Straps of one texel keep their width, sheer cloth stays sheer. */
     static final String CLOTH = """
         #version 330
         const float WIDE = 1.25;

@@ -1,6 +1,5 @@
 package rvfbodymodel;
 
-/** Keeps long hair outside of the clothes its wearer has on: every point looks up, in the bind pose of the trunk, how far cloth stands out below it. */
 final class HairBed {
     private static final double LEAST = 3 / 1840.0, FOLLOW_A_SECOND = 60, FOLLOWS_WITHIN = 150 / 1840.0;
 
@@ -14,7 +13,6 @@ final class HairBed {
     private Drape cloak;
     private boolean posed, cloaked;
 
-    /** skin: hair that is combed onto the back lies no higher on clothes than it does on this; null for a tail, which lies on them with its whole thickness and does not follow the cloak. */
     HairBed(Trunk trunk, BackSheet skin, Swing.Rig rig) {
         this.trunk = trunk;
         combed = skin == null ? null : new Combed(rig);
@@ -27,7 +25,6 @@ final class HairBed {
         }
     }
 
-    /** Once a frame: the clothes and the swinging cloak, or null for none, and how the body stands now. */
     void frame(BackSheet clothes, Drape cloak, float[] bones) {
         this.clothes = clothes;
         this.cloak = cloak;

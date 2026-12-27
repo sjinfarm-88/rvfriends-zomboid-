@@ -32,7 +32,6 @@ public final class HeadLift {
         }
     }
 
-    /** The face looks along the bone's third axis and the first one runs up through the crown. A head that lies or looks up stays as it is. */
     static double angle(Matrix4f joint, boolean female) {
         double ahead = Math.sqrt(joint.m02 * joint.m02 + joint.m12 * joint.m12 + joint.m22 * joint.m22);
         double up = Math.sqrt(joint.m00 * joint.m00 + joint.m10 * joint.m10 + joint.m20 * joint.m20);

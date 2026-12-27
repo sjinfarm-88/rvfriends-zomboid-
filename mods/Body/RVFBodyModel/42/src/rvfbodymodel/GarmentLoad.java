@@ -120,7 +120,6 @@ public final class GarmentLoad {
         return f;
     }
 
-    /** Makes the change the tag asks for and says what was done. */
     private static String changed(Object scene, Garments.Body body, Garments.Tag tag) throws ReflectiveOperationException {
         sceneFields(scene);
         Map<?, ?> boneIndices = (Map<?, ?>) boneIndicesField.get(skeletonField.get(scene));
@@ -168,7 +167,6 @@ public final class GarmentLoad {
         return out;
     }
 
-    /** Directions through the turning part of m, each brought back to length 1. */
     private static float[] turned(double[] m, float[] n) {
         double[] turn = m.clone();
         turn[3] = turn[7] = turn[11] = 0;
@@ -181,7 +179,6 @@ public final class GarmentLoad {
         return out;
     }
 
-    /** A mesh with bone weights as the game has read it, in plain arrays. */
     private static final class Skinned {
         Object skeleton;
         List<?> offsetList;
@@ -304,7 +301,6 @@ public final class GarmentLoad {
         }
     }
 
-    /** Adds the swinging bones to the mesh's own skeleton; the game sizes the mesh's bone list by it. */
     @SuppressWarnings("unchecked")
     private static String letSwing(Object skeleton, VertexArray va, int[] elements, SwingPiece.Mesh hung) throws ReflectiveOperationException {
         List<Object> parents = (List<Object>) parentsField.get(skeleton);

@@ -35,7 +35,6 @@ public final class Bodies {
     private static final Map<Model, Map<String, Model>> cutByModel = new ConcurrentHashMap<>();
     private static final Map<Model, Cut> cutOf = new ConcurrentHashMap<>();
 
-    /** How a body with all its limbs was loaded, to load it again with a cut. */
     private record Source(ModelScript script, String body, Garments.Change change) {
     }
 
@@ -75,7 +74,6 @@ public final class Bodies {
         return asWorn(model, visual);
     }
 
-    /** False while the version of this body that goes with the worn head, ears and limbs is still loading. */
     static boolean complete(Model model, WornItems worn, HumanVisual visual) {
         Model whole = whole(model), plain = plainByModel.getOrDefault(whole, whole);
         Model part = Heads.worn(visual) ? headlessByModel.get(plain) : ElfEars.worn(visual) ? foldedByModel.get(plain) : null;
@@ -98,7 +96,6 @@ public final class Bodies {
         return cut == null ? model : cut.whole;
     }
 
-    /** Starts loading the cut body when it is asked for the first time. */
     private static Model cut(Model whole, String cuts) {
         Source source = cuts.equals(Cuts.NONE) ? null : sourceByModel.get(whole);
         if (source == null) return whole;
@@ -111,7 +108,6 @@ public final class Bodies {
         });
     }
 
-    /** Without its own head while one of our heads is worn, or with its ears folded away under elf ears. */
     private static Model withHead(Model model, HumanVisual visual) {
         Model plain = plainByModel.getOrDefault(model, model);
         Model headless = headlessByModel.get(plain);
@@ -245,11 +241,11 @@ public final class Bodies {
     }
 
     public static String picture(String meshName, String texture, AnimationPlayer player) {
-        HairStyle games = player != null && bodyOf(player.getModel()) != null ? null : Hair.onTheGamesBody(meshName);
+        String body = player == null ? null : bodyOf(player.getModel());
+        HairStyle games = body != null ? null : Hair.onTheGamesBody(meshName);
         return games == null ? texture : games.texture;
     }
 
-    /** One of our heads goes on the wearer's neck. It stays away from bodies it does not fit and from under closed helmets. */
     private static String head(String meshName, String body) {
         String fitted = body == null || Masks.covered() ? null : Garments.tagChanged(meshName, body, Garments.Change.ON_THE_NECK);
         return fitted == null ? Garments.tagGone(meshName) : fitted;

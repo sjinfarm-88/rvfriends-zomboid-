@@ -1,6 +1,5 @@
 package rvfbodymodel;
 
-/** Clothes that replace the chest or the arms rest on the shoulders, instead of standing off them like pads. */
 final class Shoulders {
     static final int UPPER_BODY = 1 << 3 | 1 << 5 | 1 << 12;
     static final float EASE = 0.0033f;
@@ -12,7 +11,6 @@ final class Shoulders {
     private Shoulders() {
     }
 
-    /** Where the skin below faces up, takes away most of the air above EASE. Outer layers stay outside inner ones. */
     static void rest(Garments.Body body, float[] g, boolean[] ok, float[] share, double[] stand) {
         boolean[] shoulder = new boolean[body.bones.length];
         for (String bone : BONES) if (body.indexOf(bone) >= 0) shoulder[body.indexOf(bone)] = true;

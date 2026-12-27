@@ -2,23 +2,19 @@ package rvfbodymodel;
 
 import java.util.Arrays;
 
-/** A hanging sheet or tail that swings: a grid of points hung from the body, solved in small steps, read back as bones. Lengths in body units, y up. */
 final class Swing {
     static final double METRE = 1 / 1.84, GRAVITY = 9.81 * METRE, STEP = 1 / 240.0;
     private static final double LONGEST = 0.1, JUMP = 1, SPEED_LIMIT = 14 * METRE, FLOOR = 0.004, UNSEEN = 1, FASTEST_TURN = Math.toRadians(500), FASTEST_WAY = 10 * METRE;
     private static final int SWEEPS = 3, FIRST_REST = 360, REST = 60, FITS = 4;
 
-    /** What one piece is made of. Points are row by row, row 0 hangs on the body. */
     static final class Rig {
         int columns, rows, every;
         int[] boneRows;
         boolean bundled;
-        /** In the mesh, and the same points as the body carries them at rest, which differs on a build that widens its bones. */
         double[] rest, worn;
         int[] carriers;
         double[] shares;
         double[] reach;
-        /** How far the mesh reaches in from each point towards the body, and out from it. */
         double[] inward, outward, innermost, outermost;
 
         int boneRowAbove(double row) {
@@ -27,13 +23,11 @@ final class Swing {
             return r;
         }
 
-        /** 0 on this row with bones, 1 on the next. */
         double pastBoneRow(int r, double row) {
             return (row - boneRows[r]) / (boneRows[r + 1] - boneRows[r]);
         }
     }
 
-    /** A rounded cone between two places on the body; room is the least that cloth keeps from it, for the clothes worn there; sewn, where set, is each point's own. */
     static final class Limb {
         int boneA, boneB;
         double[] a, b;
@@ -45,9 +39,7 @@ final class Swing {
     static final class Feel {
         double air = 0.65, carried = 0.35, turned = 0.65, damping = 0.6, spread = 0.96, across = 0.6, slant = 0.25, fold = 0.08, friction = 0.35;
         double weight = 1;
-        /** Keeps every point this part of its own distance from where the piece hangs: a tied bundle of hair does not crumple. */
         double bundle;
-        /** Calms the movement against the wearer, where damping calms it against the ground and so works like wind. */
         double inner;
     }
 
@@ -59,7 +51,6 @@ final class Swing {
     private final double[] rootLast = new double[4], facing = new double[3], downward = new double[3], travel = new double[3], across = new double[3], miss = new double[3];
     private final double[] home, swung, shift, restFrame = new double[12], homeFrame = new double[12];
     private final double[] rootNow = new double[4], rootAt = new double[4];
-    /** The clothes a head of hair lies on, for hair alone. */
     private HairBed bed;
     private boolean started;
     private double lastStep = STEP;
@@ -103,7 +94,6 @@ final class Swing {
         return l;
     }
 
-    /** Brings a stretched thread back to length without giving it speed. */
     private void shorten(int a, int b, double length) {
         double d = distance(now, a, b);
         if (d <= length) return;
@@ -133,7 +123,6 @@ final class Swing {
         out[i + 2] += w * (m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11]);
     }
 
-    /** The wearer went from the ground to a floor that travels, or back: the same cloth around the same body, told from the new place. */
     void seenFrom(double[] root) {
         for (double[] p : new double[][] {now, before, goalLast, limbLast}) {
             for (int i = 0; i < p.length; i += 3) {
@@ -144,7 +133,6 @@ final class Swing {
         System.arraycopy(root, 0, rootLast, 0, 4);
     }
 
-    /** The wearer is somewhere else altogether: the cloth hangs anew at the next step. */
     void elsewhere() {
         rootLast[0] = Double.POSITIVE_INFINITY;
     }
@@ -163,7 +151,6 @@ final class Swing {
         p[i + 2] = -s * x + c * z + root[2];
     }
 
-    /** bones: rest place to posed place, 12 numbers each, by rows; root: x, y, z and turn of the whole body; wind may be null. */
     void step(float[] bones, double[] root, double[] wind, double dt) {
         pose(bones, root);
         System.arraycopy(root, 0, rootNow, 0, 4);
@@ -181,7 +168,6 @@ final class Swing {
         if (dt > 0 || jumped || !started) keep(root);
     }
 
-    /** Hangs the cloth where its bones hold it, without any swing. */
     void still(float[] bones, double[] root) {
         pose(bones, root);
         System.arraycopy(root, 0, rootNow, 0, 4);
@@ -225,7 +211,7 @@ final class Swing {
         }
     }
 
-    /** Nobody turns or travels faster than this: the game sets a wearer down facing another way within one frame, and the cloth goes along with what is beyond. */
+    /** Forced by the game: it sets a wearer down facing another way within one frame. */
     private void snap(double[] root, double dt) {
         double turn = Math.IEEEremainder(root[3] - rootLast[3], 2 * Math.PI), x = root[0] - rootLast[0], z = root[2] - rootLast[2], way = Math.hypot(x, z);
         double tooFar = Math.abs(turn) - FASTEST_TURN * dt, tooWide = way - FASTEST_WAY * dt;
@@ -239,7 +225,6 @@ final class Swing {
         seenFrom(rootAt);
     }
 
-    /** Takes part of the body's own travel and turn along, so a sudden start or turn does not whip the cloth. */
     private void carry(double[] root, double share) {
         double turn = Math.IEEEremainder(root[3] - rootLast[3], 2 * Math.PI) * feel.turned, s = Math.sin(turn), c = Math.cos(turn);
         carry(now, root, s, c, share);
@@ -317,7 +302,6 @@ final class Swing {
         }
     }
 
-    /** How far the folds hang below a point as the sheet lies now: nothing upright, their whole depth flat on the ground. */
     private double foldsBelow(int i) {
         normal(i, facing);
         return facing[1] < 0 ? -facing[1] * rig.innermost[i] : facing[1] * rig.outermost[i];
@@ -340,7 +324,6 @@ final class Swing {
         }
     }
 
-    /** Every limb's start, direction and squared length at this part of the frame. */
     private void limbsAt(double part) {
         for (int k = 0; k < limbs.length; k++) {
             for (int e = 0; e < 6; e++) limbAt[k * 7 + e] = limbLast[k * 6 + e] + (limbNow[k * 6 + e] - limbLast[k * 6 + e]) * part;
@@ -425,7 +408,6 @@ final class Swing {
         return rig.boneRows.length;
     }
 
-    /** How grid point (c, r) sits in the given points, as an axis frame: down, across and out, then the place. */
     private void frame(double[] p, int c, int r, double[] f) {
         int o = at(c, r), reach = rig.bundled ? rig.columns : 1, along = rig.bundled ? rig.columns / 2 : c;
         int above = at(along, Math.max(0, r - 1)), below = at(along, Math.min(rig.rows - 1, r + 1));
@@ -451,7 +433,6 @@ final class Swing {
         if (l > 1e-12) for (int e = 0; e < 3; e++) v[e] /= l;
     }
 
-    /** Rest place to swung place in the body's own space, 12 numbers per bone. */
     void read(double[] root, float[] out) {
         for (int i = 0; i < home.length; i += 3) toBody(now, i, root, home, i);
         if (rig.bundled) untwist();
@@ -466,7 +447,6 @@ final class Swing {
         for (int i = 0; i < out.length; i++) out[i] = (float) swung[i];
     }
 
-    /** A tail is a rope: its sides keep their place round the middle and turn no further than it bends, however the three threads have wound round each other. */
     private void untwist() {
         int middle = rig.columns / 2;
         double[] flank = new double[3], off = new double[3];
@@ -508,7 +488,6 @@ final class Swing {
         }
     }
 
-    /** Shifts the bones so that the mesh they carry also passes through the points between them. The hung row stays where the body holds it. */
     private void closer() {
         int wide = boneColumns();
         Arrays.fill(shift, 0);
@@ -531,7 +510,6 @@ final class Swing {
         for (int b = wide; b < shift.length / 4; b++) for (int e = 0; e < 3; e++) swung[b * 12 + e * 4 + 3] += shift[b * 4 + e] / shift[b * 4 + 3];
     }
 
-    /** Where the swung bones carry what lies this far outside of a grid point. */
     private void carried(int i, double out, double[] place) {
         int c = i % rig.columns, r = i / rig.columns, wide = boneColumns(), bc = Math.min(c / rig.every, wide - 2), br = rig.boneRowAbove(r);
         double fc = (double) c / rig.every - bc, fr = rig.pastBoneRow(br, r), x = rig.rest[i * 3], y = rig.rest[i * 3 + 1], z = rig.rest[i * 3 + 2] + out;
@@ -547,7 +525,6 @@ final class Swing {
         return now;
     }
 
-    /** Draws the outside of the sheet as it hangs, as seen from the bind pose of the trunk. After read. */
     void drawOn(Drape drape, Trunk trunk, double[] ways) {
         double[] p = new double[count * 3], way = new double[12], outside = new double[3];
         for (int i = 0; i < count; i++) {

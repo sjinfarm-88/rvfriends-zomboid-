@@ -10,7 +10,6 @@ final class PointGrid {
     private final int nx, ny, nz;
     private final int[] start;
     private final int[] items;
-    /** The points in the order of items, so that a search reads memory in one run. */
     private final float[] sorted;
 
     PointGrid(float[] data, int stride, float cell) {
@@ -65,7 +64,6 @@ final class PointGrid {
         return (z * ny + y) * nx + x;
     }
 
-    /** How far a point sits, along one axis, inside the block of cells that the rings before this one covered. */
     private float inside(float at, int i, int ring) {
         return Math.min(at - (i - ring + 1) * cell, (i + ring) * cell - at) - ROUNDING;
     }
@@ -78,7 +76,6 @@ final class PointGrid {
         return nearest(x, y, z, k, reach, reach, idx, dist);
     }
 
-    /** As above, but finds nothing when no point lies within close. */
     int nearest(float x, float y, float z, int k, float close, float reach, int[] idx, float[] dist) {
         float ax = x - minX, ay = y - minY, az = z - minZ;
         if (outside(ax, nx) > close || outside(ay, ny) > close || outside(az, nz) > close) return 0;
@@ -106,7 +103,6 @@ final class PointGrid {
         return found == 0 || dist[0] > close ? 0 : found;
     }
 
-    /** The least distance along one axis from a point to cell i. */
     private float gap(float at, int i) {
         return Math.max(0, Math.max(i * cell - at, at - (i + 1) * cell) - ROUNDING);
     }

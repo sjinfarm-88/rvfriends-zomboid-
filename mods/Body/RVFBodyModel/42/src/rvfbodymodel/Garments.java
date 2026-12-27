@@ -30,7 +30,6 @@ public final class Garments {
     static final float BOX_MARGIN = 0.15f;
     static final double MAX_CONDITION = 1e4;
     static final String HEAD = "Bip01_Head";
-    /** Set beside the hidden parts, which use the low 16 bits, and Hair.HAIR: made for this body, so it is not fitted. */
     static final int AS_MADE = 1 << 17;
     static final float WHOLE = 0.99f;
     private static final Set<String> SHOULDERS = Set.of(HEAD, "Bip01_Neck", "Bip01_Spine1", "Bip01_L_Clavicle", "Bip01_R_Clavicle", "Bip01_L_UpperArm", "Bip01_R_UpperArm");
@@ -61,7 +60,6 @@ public final class Garments {
         return insert(meshName, text(body, hidden, null));
     }
 
-    /** For a piece that has a shape of its own for the head that is worn. */
     static String tagOnHead(String meshName, String body, int hidden, String head) {
         if (!usable(meshName, body)) return meshName;
         return insert(meshName, text(body, hidden, null) + ON_HEAD + head.toLowerCase(Locale.ROOT));
@@ -74,7 +72,6 @@ public final class Garments {
         return insert(meshName, text(body, hidden, bone));
     }
 
-    /** The same mesh with a change made while it loads, or null when this body has no data for that change. */
     static String tagChanged(String meshName, String body, Change change) {
         File file = changeFile(body, change);
         if (meshName == null || !fileHookLive || file == null || !file.isFile()) return null;
@@ -82,14 +79,12 @@ public final class Garments {
         return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + change.text);
     }
 
-    /** A body that ends where a limb is replaced, with or without another change. */
     static String tagCut(String meshName, String body, Change change, String cuts) {
         if (meshName == null || !fileHookLive) return null;
         canonical.putIfAbsent(body.toLowerCase(Locale.ROOT), body);
         return insert(meshName, TAG + body.toLowerCase(Locale.ROOT) + (change == null ? "" : change.text) + cuts);
     }
 
-    /** The mesh with nothing to see in it. */
     static String tagGone(String meshName) {
         return fileHookLive ? insert(meshName, TAG + "any" + Change.GONE.text) : meshName;
     }
@@ -98,7 +93,6 @@ public final class Garments {
         return beside(body, change.folder);
     }
 
-    /** A body's file in one of the other folders of our data. */
     static File beside(String body, String folder) {
         File conform = fileFor(canonical.getOrDefault(body.toLowerCase(Locale.ROOT), body));
         return conform == null ? null : new File(new File(conform.getParentFile().getParentFile(), folder), conform.getName());
@@ -136,7 +130,6 @@ public final class Garments {
         return bar < 0 ? path.substring(0, at) : path.substring(0, at) + path.substring(bar);
     }
 
-    /** What is done to a mesh of our own while it loads. */
     enum Change {
         EARS_FOLDED("~ears", "ears"),
         HEAD_LEFT_OUT("~nohead", "heads"),
@@ -158,7 +151,6 @@ public final class Garments {
         final String bone;
         final Change change;
         final String cuts;
-        /** Our separate head, only for a piece with a shape of its own for heads. */
         String head;
 
         Tag(String body, int hidden, String bone, Change change, String cuts) {
@@ -169,7 +161,6 @@ public final class Garments {
             this.cuts = cuts;
         }
 
-        /** Changed as the tag says, not fitted. */
         boolean ownMesh() {
             return change != null || !cuts.equals(Cuts.NONE);
         }
@@ -210,7 +201,6 @@ public final class Garments {
         return tag;
     }
 
-    /** True for clothes that are fitted to one of our bodies while they load. */
     static boolean fits(String path) {
         Tag tag = parse(path);
         return tag != null && !tag.ownMesh() && tag.bone == null;
@@ -218,7 +208,6 @@ public final class Garments {
 
     static final class Result {
         float[] positions;
-        /** The same points on our body in the bind pose, only for a garment with bone weights of its own. */
         float[] onOurBody;
         float[] weights;
         int[] bones;
@@ -238,7 +227,6 @@ public final class Garments {
         return fitSkinned(body, hidden, raw, blendWeights, blendBones, offsets, skeleton, parents, elements, null, deadline);
     }
 
-    /** snug: how a piece of armour is drawn in towards our body, or null. */
     static Result fitSkinned(Body body, int hidden, float[] raw, float[] blendWeights, int[] blendBones, float[][] offsets,
                              String[] skeleton, int[] parents, int[] elements, Snug snug, long deadline) {
         int n = raw.length / 3, nb = body.bones.length, ns = skeleton.length;
@@ -332,7 +320,6 @@ public final class Garments {
         return r.positions == null ? Result.skip(BROKEN) : r;
     }
 
-    /** Neck pieces, shoulder plates and scarves: hardly any of them lies below the chest. */
     private static boolean onShoulders(Body body, boolean[] ok, float[] profile) {
         if (mostlyHead(body, ok, profile)) return false;
         int nb = body.bones.length, points = 0;
@@ -358,7 +345,6 @@ public final class Garments {
         return out;
     }
 
-    /** Points that touch in the file share the mean of their moves, so a hood stays on its cloak. */
     private static void together(float[] p, float[] g, int[] first) {
         int n = first.length;
         double[] sum = new double[n * 3];
@@ -405,7 +391,6 @@ public final class Garments {
         return fitHard(body.forStatics(), hidden, raw, blend, ok, profile, elements, deadline);
     }
 
-    /** Hair, beards and masks that hang on the head bone alone keep their shape and their weights, like hats. */
     private static boolean onlyOnTheHead(Body body, boolean[] ok, float[] profile) {
         int head = body.indexOf(HEAD), nb = body.bones.length;
         if (head < 0) return false;
@@ -423,7 +408,6 @@ public final class Garments {
         return r.positions == null ? Result.skip(BROKEN) : r;
     }
 
-    /** Where the garment sits on the game's body in the bind pose, or null with the reason to leave it alone in r. */
     private static float[] onBody(Body body, float[] raw, double[] blend, boolean[] ok, Result r) {
         float[] p = raw.clone();
         int inBox = 0;
@@ -446,7 +430,6 @@ public final class Garments {
         return Float.isFinite(p[v * 3]) && Float.isFinite(p[v * 3 + 1]) && Float.isFinite(p[v * 3 + 2]);
     }
 
-    /** Back to the file's own space, or null when a point has no valid position. */
     private static float[] solve(float[] raw, double[] blend, boolean[] ok, float[] g) {
         float[] out = raw.clone();
         double[] inv = new double[12];
@@ -459,7 +442,6 @@ public final class Garments {
         return out;
     }
 
-    /** Cloth moves with the skin it lies on. Cloth that hangs well clear of the skin goes with both legs, so a skirt's halves stay together. */
     static float[] follow(Body body, float[] p, boolean[] ok, float[] profile, boolean cloth, long deadline) {
         int n = p.length / 3, nb = body.bones.length;
         double[] pooled = new double[nb];
@@ -517,7 +499,6 @@ public final class Garments {
         final float[] sampleWeights;
         final float[] sampleWeightLength;
         final float[] samplePooledLength;
-        /** Each bone's own number; a right leg bone has its left twin's. */
         final int[] eitherLeg;
         final byte[] targetBones;
         final float[] targetWeights;
@@ -602,13 +583,11 @@ public final class Garments {
                 && x <= box[3] + margin && y <= box[4] + margin && z <= box[5] + margin;
         }
 
-        /** Our skin points and normals in the standing pose. */
         synchronized float[] standing() {
             if (standing == null) standing = moved(cloud, stand, cloudBones, cloudWeights);
             return standing;
         }
 
-        /** The same for the game's own skin. */
         synchronized float[] gameStanding() {
             if (gameStanding == null) gameStanding = moved(gameSkin, stand, sampleBones, sampleWeights);
             return gameStanding;

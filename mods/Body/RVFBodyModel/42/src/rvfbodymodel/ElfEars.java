@@ -9,7 +9,6 @@ import java.util.List;
 import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.core.skinnedmodel.visual.ItemVisual;
 
-/** A body worn with elf ears folds its own ears away, under the skin of the elf ear piece. */
 final class ElfEars {
     static final String ITEM_PREFIX = "RVFBodyModel.Ears_";
     private static final int MAGIC = 0x31455652;
@@ -38,7 +37,6 @@ final class ElfEars {
         return moves;
     }
 
-    /** Moves the matching vertices in raw and returns how many; they keep their normals, so the skin around the ear shades as before. */
     static int fold(float[] moves, float[] headBind, float[] headOffset, float[] raw) {
         double[] toBind = new double[12], toRaw = new double[12];
         Affine.multiply(headBind, headOffset, toBind);

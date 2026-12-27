@@ -7,7 +7,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import zombie.ZomboidFileSystem;
 
-/** Skin pictures made for our bodies. The game's own skin number picks the tone, so saves and servers keep the game's names. */
 final class Skins {
     private static final Pattern GAME_SKIN = Pattern.compile("(?:Fem|M)aleBody0([1-5])a?");
     private static final String FOLDER = "media/textures/Body/";
@@ -16,7 +15,6 @@ final class Skins {
     private Skins() {
     }
 
-    /** Our picture for this body in its elven tone or that of the game's skin, or the game's skin when we have none. */
     static String forBody(String body, String gameSkin, String elvenTone) {
         if (gameSkin == null) return null;
         return pictures.computeIfAbsent(body + '/' + gameSkin + '/' + elvenTone, key -> find(body, gameSkin, elvenTone));

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** What swinging cloth may not pass through: rounded cones measured on the skin of one of our bodies. All our bodies share the game's joints. */
 final class SwingLimbs {
     private static final float MM = 1 / 1840f;
     private static final float THICKEST = 115 * MM, NEAR_LIMB = 120 * MM, UNDER_A_SKIRT = 78 * MM, BEHIND_A_HEM = 120 * MM, OVER_A_SLEEVE = 52 * MM, SHALLOW_FOLD = 30 * MM, DEEPEST_FOLD = 65 * MM;
@@ -18,7 +17,6 @@ final class SwingLimbs {
         this.room = room;
     }
 
-    /** Armour makes the trunk thicker, but hardly the arms and shins. Deep folds need more room behind the body, or what is worn below shows in them. */
     static Swing.Limb[] of(Garments.Body body, SwingKind kind, double folds) {
         boolean cloak = kind.cut == SwingKind.Cut.CLOAK;
         double deep = cloak ? Math.max(0, Math.min(folds, DEEPEST_FOLD) - SHALLOW_FOLD) : kind.cut == SwingKind.Cut.HAIR ? Math.min(folds, DEEPEST_FOLD) : 0;
@@ -47,12 +45,10 @@ final class SwingLimbs {
         return s.limbs.toArray(new Swing.Limb[0]);
     }
 
-    /** Hair lies as close to the neck and the shoulders as it was combed, never closer. */
     static void asCombed(Swing.Limb[] limbs, double[] rest) {
         for (Swing.Limb l : limbs) for (int i = 0; i < rest.length; i += 3) l.room = Math.min(l.room, gap(l, rest, i));
     }
 
-    /** Every point of a cloak may lie as close to the trunk as it was sewn, so standing still it falls the way it was cut. */
     static void asSewn(Swing.Limb[] limbs, double[] rest) {
         for (Swing.Limb l : limbs) {
             if (!l.trunk) continue;
@@ -100,7 +96,6 @@ final class SwingLimbs {
         return edge(y, x, tall, wide, 1);
     }
 
-    /** The skin's largest (way 1) or smallest (way -1) z in a patch, all in millimetres. */
     private double edge(double y, double x, double tall, double wide, int way) {
         double best = -Double.MAX_VALUE;
         for (int i = 0; i < body.cloud.length; i += 6) {
@@ -115,7 +110,6 @@ final class SwingLimbs {
         return add(bone, at(-half, y, most - r), at(half, y, most - r), r, r);
     }
 
-    /** Clothes go straight over the small of the back. */
     private void hollowOfTheBack(double x) {
         double low = edge(930, 75, 25, 25, 1) - THICKEST, high = edge(1270, 65, 25, 25, 1) - THICKEST;
         add("Bip01_Pelvis", at(x, 930, low), at(x, 1270, high), THICKEST, THICKEST).boneB = body.indexOf("Bip01_Spine1");

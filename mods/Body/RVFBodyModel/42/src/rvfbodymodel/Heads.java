@@ -17,7 +17,6 @@ import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.core.skinnedmodel.visual.ItemVisual;
 import zombie.core.skinnedmodel.visual.ItemVisuals;
 
-/** A head of its own, worn as a body visual. The body leaves its own head out, and the head's neck follows the wearer's. */
 final class Heads {
     static final String ITEM_PREFIX = "RVFBodyModel.Head_";
     private static final String FOLDER = "rvfbodymodel/heads/";
@@ -33,12 +32,10 @@ final class Heads {
     private static final int RING_K = 4;
     private static Field previewClothes;
 
-    /** The wearer's own head points, and how the neck around the join differs from the one heads are built on. */
     static final class Neck {
         float[] ownHead;
         final float[] middle = new float[3];
         final float[] up = new float[3];
-        /** Six numbers each: where the point was, how far it moved. */
         float[] skin;
         float[] ring;
         float[] ringNormals;
@@ -51,7 +48,6 @@ final class Heads {
         return wornOn(visual) != null;
     }
 
-    /** The name of the head without its prefix, such as F_HighElf or F_HighElf_Tucked, or null. */
     static String wornOn(HumanVisual visual) {
         if (visual == null) return null;
         List<ItemVisual> shown = visual.getBodyVisuals();
@@ -70,7 +66,6 @@ final class Heads {
         return item != null && (isHead(item.maleModel) || isHead(item.femaleModel));
     }
 
-    /** True when something worn, such as a closed helmet, hides the whole head. */
     static boolean covered(IsoGameCharacter chr) {
         if (chr == null) return false;
         ItemVisuals worn = new ItemVisuals();
@@ -78,7 +73,7 @@ final class Heads {
         return covered(worn);
     }
 
-    /** The preview's own getItemVisuals answers nothing, so its field is read. */
+    /** Forced by the game: the preview's own getItemVisuals answers nothing. */
     static boolean covered(AnimatedModel preview) {
         if (preview == null) return false;
         try {
@@ -122,7 +117,6 @@ final class Heads {
         return out;
     }
 
-    /** Collapses the triangles of the body's own head and returns how many. p: points in the bind pose. */
     static int leaveOut(Neck neck, float[] p, int[] elements) {
         PointGrid own = new PointGrid(neck.ownHead, 3, CELL);
         int[] idx = new int[1];
@@ -140,7 +134,6 @@ final class Heads {
         return gone;
     }
 
-    /** Brings a head's neck onto the wearer's: full at the join, nothing from 46 mm above it. p and n change in place. */
     static int toNeck(Neck neck, float[] p, float[] n, int[] elements) {
         int count = p.length / 3, moved = 0;
         float[] was = p.clone();
@@ -191,7 +184,6 @@ final class Heads {
         return moved;
     }
 
-    /** How many places on the wearer's neck ring no point of the head reaches. */
     static int openJoins(Neck neck, float[] p) {
         PointGrid head = new PointGrid(p, 3, CELL);
         int[] idx = new int[1];
@@ -203,7 +195,6 @@ final class Heads {
         return open;
     }
 
-    /** Turns each normal as far as the surface under it has turned. A point without one gets the surface's own. */
     private static void turn(float[] was, float[] now, float[] n, int[] elements) {
         boolean[] all = new boolean[was.length / 3];
         Arrays.fill(all, true);
@@ -241,7 +232,6 @@ final class Heads {
         return Math.sqrt(p[at] * p[at] + p[at + 1] * p[at + 1] + p[at + 2] * p[at + 2]);
     }
 
-    /** Which way the surface faces at each place, 0 where two sides cancel out, as on a sheet drawn from both sides. */
     private static double[] facing(float[] p, int[] first, int[] elements) {
         double[] out = new double[p.length], e = new double[6], c = new double[3];
         for (int t = 0; t + 2 < elements.length; t += 3) {

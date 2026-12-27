@@ -7,9 +7,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.lwjgl.util.vector.Matrix4f;
 import zombie.core.skinnedmodel.model.SkinningData;
 
-/** One loaded mesh with bones of its own for the part that swings. The mesh's bone names lead back to it. */
 final class SwingPiece {
-    /** The most bones the game's shaders hold for one mesh. */
+    /** Forced by the game: its shaders hold no more bones than this for one mesh. */
     static final int MOST_BONES = 60;
 
     private static final String FIRST = "RVFSwing", MORE = "RVFSwing_";
@@ -25,7 +24,6 @@ final class SwingPiece {
     private final BackSheet skin;
     final String[] bodyBones;
     final float[][] fromBind;
-    /** From the mesh file's own space to the bind pose. */
     final double[] toBind;
 
     private SwingPiece(Garments.Body body, SwingKind kind, SwingRig laid, double[] toBind) {
@@ -59,7 +57,6 @@ final class SwingPiece {
         rig.worn = worn(body);
     }
 
-    /** Out of the bind pose into the bone's own space, widened as Girth does. */
     private static float[] fromBind(float[] bindPose, float wide) {
         double[] bind = new double[12], back = new double[12];
         for (int e = 0; e < 12; e++) bind[e] = bindPose[e];
@@ -82,7 +79,6 @@ final class SwingPiece {
         return out;
     }
 
-    /** For hair, what keeps it outside of the clothes; null for a cloak. */
     HairBed bed() {
         return kind.cut == SwingKind.Cut.CLOAK ? null : new HairBed(trunk, kind.cut == SwingKind.Cut.HAIR ? skin : null, rig);
     }
@@ -101,7 +97,6 @@ final class SwingPiece {
         String left;
     }
 
-    /** Lets the loose part of a fitted mesh swing. g holds its points on our body in the bind pose, offsets lead from the file's space to each mesh bone. */
     static Mesh hang(Garments.Body body, SwingKind kind, String[] names, float[][] offsets, float[] raw, float[] g, float[] weights, int[] bones) {
         Mesh out = new Mesh();
         int count = names.length;
@@ -173,7 +168,6 @@ final class SwingPiece {
         return null;
     }
 
-    /** Writes a swung place of new bone k into the game's matrix, taller or smaller with the wearer. */
     void write(float[] swung, int k, double height, Matrix4f out) {
         double[] m = new double[12];
         for (int r = 0; r < 3; r++) {

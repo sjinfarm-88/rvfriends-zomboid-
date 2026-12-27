@@ -2,7 +2,6 @@ package rvfbodymodel;
 
 import java.util.Arrays;
 
-/** Fits hats, watches, plates and other items carried by one bone. They keep their shape and only bend where they lie on the skin. */
 final class HardItem {
     static final float SOFT_BELOW = 0.004348f;
     static final float STIFF_ABOVE = 0.016304f;
@@ -43,7 +42,6 @@ final class HardItem {
         step = new double[n * 4];
     }
 
-    /** p: where the item sits on the game's body. g: where our skin carries each point, changed in place to the final fit. */
     static boolean fit(Garments.Body body, int hidden, float[] raw, float[] p, float[] g, int[] elements, long deadline) {
         stiffen(body, p, g, null);
         boolean[] all = new boolean[p.length / 3];
@@ -53,8 +51,6 @@ final class HardItem {
         return faces.length == 0 || new HardItem(body, hidden, p, g, Clearance.copiesOf(raw, all), faces).clear(deadline);
     }
 
-    /** The item turns, scales and shifts as one piece; the parts near the skin also follow its shape, except for loose points.
-     *  Returns the move of the whole piece. */
     static double[] stiffen(Garments.Body body, float[] p, float[] g, boolean[] loose) {
         int n = p.length / 3;
         double[] near = new double[n];
@@ -78,7 +74,6 @@ final class HardItem {
         return whole;
     }
 
-    /** Pushes the item out of the visible skin. Every spot on a face asks its corners to move, and neighbours move together. */
     private boolean clear(long deadline) {
         int n = first.length;
         float[] start = g.clone();
@@ -139,7 +134,6 @@ final class HardItem {
         return true;
     }
 
-    /** 0 for a spot that lies deep under the game's skin, where nobody sees it. */
     private double careAt(int a, int b, int c, float wa, float wb, float wc) {
         float x = Clearance.at(p, a, b, c, wa, wb, wc, 0), y = Clearance.at(p, a, b, c, wa, wb, wc, 1), z = Clearance.at(p, a, b, c, wa, wb, wc, 2);
         int found = body.sampleGrid.nearest(x, y, z, Clearance.K, Clearance.FAR_QUERY, idx, dist);
@@ -148,7 +142,6 @@ final class HardItem {
         return 1 - clamp((-under.d - DEEP_FROM) / (DEEP_TO - DEEP_FROM));
     }
 
-    /** False when this spot needs no room. How much it counts is looked up once, and only for spots that need room. */
     private boolean ask(int a, int b, int c, float wa, float wb, float wc, double[] care, int spot) {
         if (care[spot] == 0) return false;
         float x = Clearance.at(g, a, b, c, wa, wb, wc, 0), y = Clearance.at(g, a, b, c, wa, wb, wc, 1), z = Clearance.at(g, a, b, c, wa, wb, wc, 2);
@@ -172,7 +165,6 @@ final class HardItem {
         for (int k = 0; k < 3; k++) sum[v * 3 + k] += need * w * share * w * side.n[k];
     }
 
-    /** Lets each point move at least as far as its close neighbours do, so straps and rims stay straight. False when nothing has to move. */
     private boolean spread() {
         int n = first.length;
         double most = 0, reach2 = 9 * TOGETHER * TOGETHER;

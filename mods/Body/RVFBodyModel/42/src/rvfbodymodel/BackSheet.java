@@ -8,13 +8,12 @@ import java.util.WeakHashMap;
 import org.lwjgl.util.vector.Matrix4f;
 import zombie.core.skinnedmodel.model.SkinningData;
 
-/** How far something stands out behind the trunk of a body in its bind pose, cell by cell. Long hair lies on it. */
 final class BackSheet {
     private static final double MM = 1 / 1840.0, CELL = 20 * MM, LOW = 880 * MM, STEEPEST = 8, ON_EDGE = -1e-6;
     private static final int WIDE = 26, HIGH = 36;
     private static final double LEFT = -WIDE / 2.0 * CELL, NOTHING = Double.NEGATIVE_INFINITY;
 
-    /** The game keeps a mesh's first bone matrix for as long as the mesh, so it leads from the mesh to its sheet. */
+    /** Forced by the game: it keeps a mesh's first bone matrix for as long as the mesh. */
     private static final Map<Matrix4f, BackSheet> byFirstBone = Collections.synchronizedMap(new WeakHashMap<>());
 
     private final double[] out = new double[WIDE * HIGH];
@@ -32,7 +31,6 @@ final class BackSheet {
         if (firstBone instanceof Matrix4f key) byFirstBone.put(key, sheet);
     }
 
-    /** What a garment on our body stands out, without its sleeves, and only the part from a height on when the rest swings. */
     static BackSheet worn(Garments.Body body, float[] p, int[] elements, float[] weights, int[] bones, String[] names, double from) {
         BackSheet s = new BackSheet(), skin = skin(body);
         for (int t = 0; t + 2 < elements.length; t += 3) {
@@ -57,7 +55,6 @@ final class BackSheet {
         return s;
     }
 
-    /** Grows by one cell all round, so that a rim does not cut into the hair; true while something is still empty. */
     private boolean spread() {
         double[] was = out.clone();
         boolean open = false, any = false;
@@ -113,7 +110,6 @@ final class BackSheet {
         return (int) Math.ceil(Math.max(-9, Math.min(99, (place - start) / CELL - 0.5)));
     }
 
-    /** How far a point at x, y has to move to lie this far outside; false when it does or when nothing is there. */
     boolean lift(double x, double y, double z, double margin, double[] move) {
         double cx = (x - LEFT) / CELL - 0.5, ry = (y - LOW) / CELL - 0.5;
         int c = (int) Math.floor(cx), r = (int) Math.floor(ry);

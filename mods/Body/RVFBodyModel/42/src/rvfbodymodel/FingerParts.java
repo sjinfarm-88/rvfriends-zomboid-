@@ -1,6 +1,5 @@
 package rvfbodymodel;
 
-/** The game's hand is a mitten and ours has free fingers, so a glove's finger plates and tubes each move as one piece and keep their shape. */
 final class FingerParts {
     private static final String[] BONES = {"Bip01_L_Finger0", "Bip01_L_Finger1", "Bip01_R_Finger0", "Bip01_R_Finger1"};
     private static final double ON_A_FINGER = 0.5, SHARE = 0.35;
@@ -12,7 +11,6 @@ final class FingerParts {
     private FingerParts() {
     }
 
-    /** p are the points on the game's body, g where they follow our skin to; first names one point for all that touch. */
     static void keepWhole(Garments.Body body, float[] p, float[] g, boolean[] ok, float[] profile, int[] elements, int[] first) {
         int n = ok.length;
         double[] finger = new double[n];
@@ -47,8 +45,6 @@ final class FingerParts {
         return sum;
     }
 
-    /** A glove that hides the whole hand need not follow it: from the wrist on it moves as one piece and bends as its maker meant.
-     *  Returns how much each point does so, 0 to 1. */
     static float[] keepGloves(Garments.Body body, int hidden, float[] p, float[] g, boolean[] ok, float[] profile) {
         int n = ok.length, nb = body.bones.length;
         float[] kept = new float[n];
@@ -95,7 +91,6 @@ final class FingerParts {
         }
     }
 
-    /** One number for all points that faces or touching copies join. */
     private static int[] pieces(int[] elements, int[] first) {
         int[] up = new int[first.length];
         for (int v = 0; v < up.length; v++) up[v] = v;

@@ -2,7 +2,6 @@ package rvfbodymodel;
 
 import java.util.Arrays;
 
-/** The way back from a posed trunk to its bind pose, blended from hip to chest by height as the skin of the back is. */
 final class Trunk {
     private static final String[] BONES = {"Bip01_Pelvis", "Bip01_Spine", "Bip01_Spine1"};
     static final int COUNT = BONES.length, NUMBERS = COUNT * 12;
@@ -31,7 +30,6 @@ final class Trunk {
         return (int) Math.max(0, Math.min(ROWS - 1, (y - LOW) / TALL * ROWS));
     }
 
-    /** posed: each bone's way from the bind pose to where it is, 12 numbers by rows. */
     void back(float[] posed, double[] out) {
         double[] there = new double[12], back = new double[12];
         for (int k = 0; k < COUNT; k++) {

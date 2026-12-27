@@ -50,7 +50,6 @@ public final class Masks {
         wearers.remove();
     }
 
-    /** Our separate head on whoever is being dressed, or null. */
     static String headWorn() {
         IHumanVisual wearer = wearers.get();
         return wearer == null ? null : Heads.wornOn(wearer.getHumanVisual());

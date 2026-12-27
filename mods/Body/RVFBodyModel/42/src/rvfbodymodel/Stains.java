@@ -28,9 +28,7 @@ import zombie.core.textures.Texture;
 public final class Stains {
     private static final String PICTURES = "media/textures/";
     private static final String BLOOD = PICTURES + "BloodTextures/";
-    /** Our heads have their own eyes and brows, so the creator's drawn ones stay off them. */
     private static final Pattern OTHER_FACE = Pattern.compile("RVFFaces[/\\\\][FM][/\\\\]");
-    /** Lines, freckles, make-up: the creator has them once in the game's layout and once more in the layout that all our heads share. */
     private static final Pattern DETAIL = Pattern.compile("(.*RVFFaces[/\\\\])Detail([/\\\\][^/\\\\]+\\.png)");
     private static final Pattern OURS = Pattern.compile("media[/\\\\]textures[/\\\\]Body[/\\\\]RVF(?:Head)?_(.+)_" + Tones.TONE + "\\.png");
     private static final Map<String, File> meshes = new HashMap<>();
@@ -47,7 +45,7 @@ public final class Stains {
     private static float[] heldBlood = noBlood;
     private static float[] heldDirt = noBlood;
 
-    /** The game keeps what it is about to paint in private fields. */
+    /** Forced by the game: what it is about to paint is private. */
     private record Fields(Field character, Field allItems, Field items, Field body, Field blood, Field dirt, Field skin, Field instance, Field picture, Field tint, Field hue) {
         static Fields find(Object creator) throws ReflectiveOperationException {
             Field character = open(creator.getClass(), "chrData"), all = open(creator.getClass(), "itemData"), items = open(creator.getClass(), "localItemData");
@@ -91,7 +89,7 @@ public final class Stains {
         }
     }
 
-    /** The game puts the clean picture back on a head without freeing the painted one. */
+    /** Forced by the game: it puts the clean picture back on a head without freeing the painted one. */
     private static void giveBack(Fields f, List<?> items) throws ReflectiveOperationException {
         for (int i = 0; i < items.size(); i++) {
             Object item = items.get(i);
@@ -117,11 +115,9 @@ public final class Stains {
         }
     }
 
-    /** A garment that is painted on the skin. skin: texture id of the clean skin; underCoat: what the coats over a skirt hide of its panels, or null. */
     record Garment(String path, int skin, byte[] underCoat) {
     }
 
-    /** What the game is about to paint on our own skin, null for an item with its own mesh or on a skin that isn't ours. */
     static Garment onOurSkin(ModelInstanceTextureCreator creator, Object item) throws ReflectiveOperationException {
         Fields f = fields(creator);
         String skin = (String) f.skin.get(f.character.get(creator));
@@ -130,7 +126,6 @@ public final class Stains {
         return new Garment(picture, id(skin), isSkirt(picture, skin) ? underCoat(f, (List<?>) f.items.get(creator), item) : null);
     }
 
-    /** Something the game paints on our own skin that may be a face, with the graphics number of its picture. */
     record Face(String path, int picture, boolean female) {
     }
 
@@ -154,7 +149,7 @@ public final class Stains {
         return skirt;
     }
 
-    /** The game lists the outermost piece first. */
+    /** Forced by the game: it lists the outermost piece first. */
     private static byte[] underCoat(Fields f, List<?> items, Object skirt) throws ReflectiveOperationException {
         byte[] all = null;
         for (int i = 0; i < items.size() && items.get(i) != skirt; i++) {
@@ -188,7 +183,7 @@ public final class Stains {
         return now - since < PATIENCE;
     }
 
-    /** The game calls a picture ready as soon as it has read the file. The graphics card gets it, and gives it a number, a frame later. */
+    /** Forced by the game: a picture counts as ready once the file is read, a frame before it has a number on the graphics card. */
     private static boolean pictureOnItsWay(Fields f, ModelInstanceTextureCreator creator) throws ReflectiveOperationException {
         Object character = f.character.get(creator);
         String skin = (String) f.skin.get(character);
@@ -199,7 +194,6 @@ public final class Stains {
         return redrawnOnItsWay(f, items);
     }
 
-    /** The game only asks for the pictures it knows of, so this also asks for the ones that take their place on our heads. */
     private static boolean redrawnOnItsWay(Fields f, List<?> items) throws ReflectiveOperationException {
         String head = null;
         for (int i = 0; i < items.size() && head == null; i++) {
@@ -371,7 +365,6 @@ public final class Stains {
         return new File(ZomboidFileSystem.instance.getString("media/RVFBodyModel/" + folder + "/" + body + ".bin"));
     }
 
-    /** The picture that takes this one's place on our heads, null when there is none. */
     private static String redrawn(String picture) {
         if (picture == null || !picture.contains("RVFFaces")) return null;
         String other = redrawn.computeIfAbsent(picture, name -> {

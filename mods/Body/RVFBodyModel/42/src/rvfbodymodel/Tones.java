@@ -53,7 +53,6 @@ public final class Tones {
         return own.isFile() || !family.lookingAt() ? own : new File(folder, family.group() + ".bin");
     }
 
-    /** What each colour of the picture becomes in one tone: a cube of colours for every box of the picture, a later box over an earlier one. */
     static final class Table {
         private final int steps;
         private final float[][] boxes;
@@ -82,7 +81,6 @@ public final class Tones {
             return null;
         }
 
-        /** Every box starts from the colours of the file, so the boxes are set aside before the first one is painted. */
         void paint(ByteBuffer pixels, int width, int height, int stride) {
             Area[] areas = new Area[boxes.length];
             for (int b = 0; b < boxes.length; b++) areas[b] = new Area(boxes[b], width, height, stride);
@@ -136,7 +134,6 @@ public final class Tones {
         }
     }
 
-    /** The part of a picture's memory that a box covers. */
     private static final class Area {
         private final int first, stride, rowLength, rows;
 

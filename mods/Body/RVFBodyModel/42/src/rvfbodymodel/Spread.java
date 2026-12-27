@@ -3,8 +3,6 @@ package rvfbodymodel;
 import java.util.Arrays;
 import java.util.HashMap;
 
-/** A push takes the points around it along: less the further away they are, and less the further out they already stand, so that
- *  layers worn over each other draw closer and never change places. */
 final class Spread {
     private static final float RADIUS = 0.0245f, SLOPE = 4f, SQUEEZE = 3f;
     private static final int WIDEST = 2;
@@ -30,7 +28,6 @@ final class Spread {
         }
     }
 
-    /** wish: how far each point itself has to go. out: how far it goes, once it follows the points around it too. */
     void run(float[] wish, float[] out) {
         Arrays.fill(most, 0f);
         Arrays.fill(sum, 0);
