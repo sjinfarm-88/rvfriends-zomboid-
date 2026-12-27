@@ -1388,6 +1388,11 @@ do
     ProjectALife = { Interop = { isNpc = function(z) return z.npc == true end } }
     local mixed = javaList({ zed(105, 100, 0, true), person })
     G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "A-Life people get no zombie dot")
+    RVFUI_zombiesAround = function(list) return list end
+    RVFUI_zombiesSensed = function(list) return list end
+    G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "nor when our Java part does the search")
+    G.same(Mini.zombiesNear(player, mixed, "visible", 70)[1].dist, 5, "which also knows how far each one is, for the warning arcs")
+    RVFUI_zombiesAround, RVFUI_zombiesSensed = nil, nil
     ProjectALife = nil
 end
 do
@@ -1510,6 +1515,16 @@ G.quads = 0
 mp:drawDots(mp:readLook())
 mp:drawPlayer(player, mp:readLook())
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+do
+    local asked = {}
+    RVFUI_mapDots = function(_, dots, look, half) asked.dots = #dots .. " " .. look.ex .. " " .. look.sy .. " " .. half end
+    RVFUI_mapTicks = function(_, centre, radius) asked.ticks = centre == mp.f.cx and radius == mp.f.r end
+    G.quads = 0
+    mp:drawDots(mp:readLook())
+    mp:drawBezel(mp.f, mp:readLook())
+    G.same(asked.dots .. " " .. tostring(asked.ticks) .. " " .. G.quads, "1 2 2 3 true 1", "with our Java part the dots and the ring's marks are drawn there, only the heading notch here")
+    RVFUI_mapDots, RVFUI_mapTicks = nil, nil
+end
 G.quads = 0
 mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "the ring has a mark every 15 degrees between the letters, and the heading notch")

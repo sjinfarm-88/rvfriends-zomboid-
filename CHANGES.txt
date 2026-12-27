@@ -1,3 +1,9 @@
+2026.12.27.11  RVF UI 1.20.1: a lighter minimap
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - The minimap looks the same, but finding the zombies near you and drawing their dots and the marks on the ring takes a small part of the time it did, most of all with many zombies around
+  - Worn bionic arms and legs no longer show up as a mystery "?" slot in the inventory
+  - RVF UI's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.27.9  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Every place that can take an implant stands beside your glass body with a line to where it is; the one you click shows its grade, power, condition, what it gives you, and buttons to install, charge, repair, turn off or take out

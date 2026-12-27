@@ -34,6 +34,7 @@ local BEZEL, BEZEL_PAD = 12.5, 6
 local GRIP = 14
 local BUTTON = 22
 local DOTS_MS = 250
+local PLACE_MS = 100
 local ZOMBIE_RANGE = 70
 local ZOOM_MIN, ZOOM_MAX = 12, 20
 local SPEED_ZOOM_OUT = 2
@@ -476,8 +477,11 @@ end
 function Panel:prerender()
     local now = getTimestampMs()
     Float.updateFade(self, Mini.settings, now)
-    self.fontH = Theme.fontHeight(self.rvfFont)
-    if not self.moving and not self.resizing then self:place() else self:measure() end
+    if not self.moving and not self.resizing and now >= (self.nextPlace or 0) then
+        self.nextPlace = now + PLACE_MS
+        self.fontH = Theme.fontHeight(self.rvfFont)
+        self:place()
+    end
     local player = getSpecificPlayer(self.pn)
     if player then self:follow(player) end
     self:applySymbols()
