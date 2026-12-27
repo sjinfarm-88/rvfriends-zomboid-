@@ -25,11 +25,19 @@ static class Web
         return await answer.Content.ReadAsStringAsync();
     }
 
+    static IOException StoodStill(int seconds) => new($"Nothing came for {seconds} seconds.");
+
+    static async Task<HttpResponseMessage> Answer(string url, CancellationToken limit, int patienceSeconds)
+    {
+        try { return await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, limit); }
+        catch (OperationCanceledException) { throw StoodStill(patienceSeconds); }
+    }
+
     public static async Task Download(string url, string toFile, int patienceSeconds)
     {
         if (url.StartsWith("file:")) { File.WriteAllBytes(toFile, File.ReadAllBytes(new Uri(url).LocalPath)); return; }
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(patienceSeconds));
-        using var answer = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+        using var answer = await Answer(url, limit.Token, patienceSeconds);
         answer.EnsureSuccessStatusCode();
         using var from = await answer.Content.ReadAsStreamAsync();
         using var stop = limit.Token.Register(answer.Dispose);
@@ -46,7 +54,7 @@ static class Web
                 total += count;
             }
         }
-        catch (Exception) when (limit.IsCancellationRequested) { throw new IOException("The download stood still."); }
+        catch (Exception) when (limit.IsCancellationRequested) { throw StoodStill(patienceSeconds); }
         if (answer.Content.Headers.ContentLength is { } promised && total < promised) throw new IOException("The download stopped before the end.");
     }
 }

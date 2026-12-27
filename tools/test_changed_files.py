@@ -18,6 +18,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 PUBLISHER = TOOLS / 'changed_files.py'
+MODEL_PACKER = TOOLS / 'model_files.py'
 CLIENT = TOOLS.parent / 'installer' / 'GetChanges.ps1'
 POWERSHELL = os.environ.get('RVF_POWERSHELL') or shutil.which('powershell') or shutil.which('pwsh')
 FOLDER_OF_A_FRIEND = "Zo\u00eb's [RV] pc & co"
@@ -474,6 +475,115 @@ class Publisher(Case):
         shutil.rmtree(self.out / 'files-2026.1.2')
         self.publish('2026.1.2.2', files)
         self.assertEqual([path.name for path in (self.out / 'files-2026.1.2').iterdir()], ['2026.1.2.2.txt'])
+
+
+class BigModels(Case):
+    def setUp(self):
+        super().setUp()
+        self.mod = self.friend.base / "mods in the game's folder" / 'RVFGuns'
+        self.ours = {'42/mod.info': b'id=RVFGuns', '42/media/lua/x.lua': b'x = 1'}
+        write_tree(self.mod, self.ours)
+        self.models = {f'42/media/models_X/gun {i}.x': noise(i, 40_000) for i in range(40)}
+        self.models |= {'42/media/textures/skin.png': noise('skin', 300_000), '42/media/models_X/twin.x': noise(3, 40_000), '42/media/models_X/text.x': b'mesh ' * 9_000}
+        self.list = None
+        self.pack_models(1, self.models)
+
+    def pack_models(self, number, models):
+        folder = self.folder / 'packed' / 'RVFGuns'
+        shutil.rmtree(folder, ignore_errors=True)
+        write_tree(folder, models)
+        before = ['--before', str(self.list)] if self.list else []
+        ran = subprocess.run([sys.executable, str(MODEL_PACKER), str(self.out), str(folder), '--number', str(number), '--repository', 'someone/models', *before],
+                             capture_output=True, text=True)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.list = Path(ran.stdout.strip())
+
+    def complete(self, *words, **environment):
+        self.releases.requests.clear()
+        ran = subprocess.run([POWERSHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(CLIENT), '-Base', str(self.friend.base), '-Models', str(self.list),
+                              '-Into', str(self.mod), *words], env={**os.environ, 'RVF_FILES': self.releases.address, **environment}, capture_output=True, timeout=110)
+        self.state, _, _, self.words = (self.friend.base / 'get-models.txt').read_text('utf-8').strip().split('|')
+        self.output = (self.words, ran.stdout, ran.stderr)
+        return ran.returncode
+
+    def assert_complete(self, models):
+        self.assertEqual(self.complete(), 0, self.output)
+        self.assertEqual(self.state, 'done')
+        self.assertTrue(read_tree(self.mod) == {**self.ours, **models}, 'the mod is not what was packed')
+        self.assertFalse((self.friend.base / 'models').exists())
+
+    def test_they_come_once(self):
+        self.assert_complete(self.models)
+        self.assertLess(self.releases.bytes_sent, 40 * 40_000 + 301_000)
+        self.assert_complete(self.models)
+        self.assertEqual(self.releases.requests, [])
+
+    def test_a_newer_set_brings_only_what_changed(self):
+        self.assert_complete(self.models)
+        newer = {**self.models, '42/media/models_X/gun 5.x': noise('better', 41_000), '42/media/models_X/new.x': noise('new', 20_000)}
+        self.pack_models(2, newer)
+        self.assert_complete(newer)
+        self.assertLess(self.releases.bytes_sent, 62_000)
+
+    def test_a_newer_model_that_keeps_arriving_damaged_leaves_the_one_before(self):
+        self.assert_complete(self.models)
+        self.pack_models(2, {**self.models, '42/media/models_X/gun 5.x': noise('better', 41_000), '42/media/models_X/text.x': b'net ' * 9_000})
+        good = self.pack().read_bytes()
+        self.pack().write_bytes(noise('wrong', len(good)))
+        self.assertEqual(self.complete(), 1, self.output)
+        self.assertTrue(read_tree(self.mod) == {**self.ours, **self.models})
+
+    def test_a_break_then_the_rest(self):
+        self.releases.bytes_before_it_breaks = 900_000
+        self.assertEqual(self.complete(), 2, self.output)
+        self.assertEqual(self.state, 'broke')
+        self.releases.be_well()
+        self.assert_complete(self.models)
+        self.assertLess(self.releases.bytes_sent, 40 * 40_000 + 301_000 - 850_000)
+
+    def test_stopped_by_the_player(self):
+        stop = self.folder / 'stop.flag'
+        self.releases.seconds_a_megabyte = 8
+        threading.Timer(5, stop.write_bytes, [b'stop']).start()
+        started = time.monotonic()
+        self.assertEqual(self.complete('-StopFile', str(stop)), 2, self.output)
+        self.assertEqual(self.state, 'stopped')
+        self.assertLess(time.monotonic() - started, 10)
+        self.releases.be_well()
+        self.assert_complete(self.models)
+        self.assertLess(self.releases.bytes_sent, 40 * 40_000 + 301_000 - 100_000)
+
+    def test_damaged_files_are_replaced_and_untouched_ones_only_looked_at(self):
+        self.assert_complete(self.models)
+        folder = self.mod / '42/media/models_X'
+        (folder / 'gun 1.x').write_bytes(noise('damaged', 40_000))
+        (folder / 'gun 2.x').write_bytes(noise(2, 40_000)[:100])
+        (folder / 'gun 4.x').unlink()
+        os.utime(folder / 'gun 6.x')
+        self.assert_complete(self.models)
+        self.assertLess(self.releases.bytes_sent, 200_000)
+        self.assertGreater(self.releases.bytes_sent, 3 * 40_000 - 1)
+
+    def test_what_cannot_be_had_leaves_the_mod_as_it_was(self):
+        good = self.list.read_bytes()
+        pack = self.pack()
+        kept = pack.read_bytes()
+        for name, break_it in {'no pack': pack.unlink, 'a wrong pack': lambda: pack.write_bytes(noise('wrong', len(kept))),
+                               'a damaged list': lambda: self.list.write_bytes(good[:-90]), 'a list of another kind': lambda: self.list.write_bytes(b'?')}.items():
+            with self.subTest(name):
+                break_it()
+                self.assertEqual(self.complete(), 1, self.output)
+                self.assertEqual(read_tree(self.mod), self.ours)
+                pack.write_bytes(kept)
+                self.list.write_bytes(good)
+        self.assert_complete(self.models)
+
+    def test_the_list_says_where_they_are(self):
+        self.assertIn(b'\nfrom https://github.com/someone/models/releases/download\n', self.list.read_bytes())
+        body = self.list.read_bytes().rpartition(b'end ')[0].replace(b'from https://github.com/', b'from http://127.0.0.1/')
+        self.list.write_bytes(body + f'end {hashlib.sha256(body).hexdigest()}\n'.encode())
+        self.assertEqual(self.complete(), 1, self.output)
+        self.assertEqual(self.releases.requests, [])
 
 
 class TheRealSetup(Case):

@@ -1,4 +1,4 @@
-2026.12.27.2  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+2026.12.27.7  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - All ten bodies, five women and five men, are sculpted in high detail: muscles, collarbones, tendons and nails, their own skin, and hands whose fingers close around a grip. The plain underwear painted on the skin lies inside every bra, dress and pair of briefs in the game, so none of it shows beside them
   - Ten new, finely modelled heads, two elven and three human for women and the same for men, fit every body of their sex. The neck joins without a visible seam, and the head stays away under closed helmets. Elven ears lie back under hats, hoods and balaclavas
@@ -26,6 +26,22 @@
   - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
+
+2026.12.27.6  Clothes, guns and items are drawn sharp, and a mod that left Steam is off the list
+  - You can still join without this update
+  - The app raises the game's texture size for clothes, bodies, guns and items from 256 to 2048 px (once). At 256 our own gear looked blurry
+  - This uses more of your graphics card's memory. If the game stutters, lower the texture size in its display options; the app leaves it as you set it
+  - Viewpoint - Interface: Plus is gone from Steam, so it is off the server's mod list. The setup no longer waits for it
+
+2026.12.27.3  A download that stops moving starts again sooner
+  - You can still join without this update
+  - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
+
+2026.12.27.2  Ready for big 3D models
+  - You can still join without this update
+  - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops
+  - Nothing uses it yet; the first mod with big models will
+  - If Trevor's page doesn't answer at once, the app now asks three times before it says there is no internet connection
 
 2026.12.27.1  Updates download only what changed
   - You can still join without this update

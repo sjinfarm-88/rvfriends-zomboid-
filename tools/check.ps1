@@ -21,14 +21,17 @@ function Put-File($path, $text) {
     [IO.File]::WriteAllText($path, $text)
 }
 function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
+function Read-Port($path) {
+    foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
+    throw "the program this test talks to had not started after a minute ($path)"
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
     $portFile = Join-Path ([IO.Path]::GetTempPath()) ('bad line ' + [Guid]::NewGuid().ToString('N') + '.txt')
     $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" ' + $where) -WindowStyle Hidden -PassThru
     try {
-        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-Port $portFile)"
         Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
         return & $run
     } finally {
@@ -120,6 +123,12 @@ foreach ($d in $ourModDirs) {
     $inJava = $(if ($mains.Count -eq 1) { Find-Text $mains[0].FullName 'String VERSION = "([^"]+)"' } else { '' })
     if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
     else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
+}
+foreach ($list in @(Get-ChildItem -LiteralPath (Join-Path $root 'installer\models') -Filter *.txt -ErrorAction SilentlyContinue)) {
+    $mod = $ourModDirs | Where-Object { $_.Name -ceq $list.BaseName }
+    if (-not $mod) { Bad "installer\models\$($list.Name) names the big models of a mod that is not in mods\"; continue }
+    $twice = @([IO.File]::ReadAllLines($list.FullName) | Where-Object { $_.StartsWith('file ') } | ForEach-Object { $_.Split([char[]]' ', 7)[6] } | Where-Object { Test-Path -LiteralPath (Join-Path $mod.FullName $_) })
+    Check (-not $twice.Count) "no big model of $($mod.Name) is in its folder too$(if ($twice.Count) { ": $($twice -join ', ')" })"
 }
 $agentInJava = Find-Text (Join-Path $root 'hostagent\src\rvfriends\hostagent\HostAgent.java') 'String VERSION = "([^"]+)"'
 $agentInJar = Find-Text (Join-Path $root 'hostagent\MANIFEST.MF') '(?m)^Implementation-Version:\s*(\S+)'
@@ -364,6 +373,18 @@ namespace RVFTest {
         $match[0].Element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         return $true
     }
+    function Test-StillDownload($python, $mark, $logFile, [scriptblock]$start) {
+        Remove-Item -LiteralPath $logFile -Force -ErrorAction SilentlyContinue
+        $ends = Use-BadLine $python 'codeload.github.com 1 3000000 hold' {
+            & $start
+            $welcome = Wait-AppWindow $mark 'RV Friends - Welcome*' 90
+            if ($welcome.Seen -and (Press-Button $welcome.Handle 'Install')) { Wait-AppWindow $mark "RV Friends - We couldn't find Project Zomboid*" 150 } else { $welcome }
+        }
+        $log = "" + (Read-All $logFile)
+        Check ($ends.Title -like "*We couldn't find Project Zomboid*") "a whole download that stops moving after 3 MB starts again and gets through: $(Tell-Window $ends)"
+        Check ($log -match "didn't get through \(try 1\): .*[Nn]othing came for 30 seconds" -and $log -match 'the whole download starts \(try 2\)' -and $log -match 'the whole download is here') 'its log says that nothing came for 30 seconds, and that the second try arrived'
+        Note "the app's own notes: $($log.Trim())"
+    }
     function Save-Screen($name) {
         if (-not $StartShots) { return }
         try {
@@ -448,6 +469,15 @@ if ($FirstStart) {
             return $ran
         }
         function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
+        function Wait-Served($commit, $file) {
+            $address = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$commit/$file"
+            foreach ($attempt in 1..24) {
+                try { [void](Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $address); return }
+                catch { Note "this PC's own try $attempt to read $address failed: $($_.Exception.Message)" }
+                Start-Sleep -Seconds 5
+            }
+            throw "GitHub does not serve $address"
+        }
         function Close-App($procId) {
             $running = Get-Process -Id $procId -ErrorAction SilentlyContinue
             if (-not $running) { return $true }
@@ -457,14 +487,7 @@ if ($FirstStart) {
         try {
             # This change's files, by the exact commit under test (a branch name can lag a few minutes on GitHub).
             $env:RVF_BASE = $fsBase; $env:RVF_BRANCH = $env:GITHUB_SHA
-            $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
-            $reachable = $false
-            foreach ($attempt in 1..12) {
-                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } }
-                catch { Note "this PC's own try $attempt to read $probe failed: $($_.Exception.Message)" }
-                Start-Sleep -Seconds 5
-            }
-            if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
+            foreach ($file in 'version.txt', 'updater/Update.ps1', 'gui/RVFriendsApp.ps1', 'gui/rvfriends.ico') { Wait-Served $env:GITHUB_SHA $file }
 
             # ---- what a new player does: unpack the download, double-click RVFriends.bat
             [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $root 'download\RVFriends-Updater.zip'), $fsFrom)
@@ -566,6 +589,7 @@ if ($FirstStart) {
             $branchName = $(if ($env:GITHUB_HEAD_REF) { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME })
             if ($first.Seen -and $branchName -and (Test-Path -LiteralPath $useLnk)) {
                 $env:RVF_BRANCH = $branchName
+                foreach ($file in 'version.txt', 'CHANGES.txt') { Wait-Served $branchName $file }
                 [IO.File]::AppendAllText($gotApp, "# (made to differ from the newest app file, for the test)`r`n")
                 $olderHash = Hash256 $gotApp
                 $fsLog = Join-Path $fsBase 'app-log.txt'
@@ -624,6 +648,24 @@ if ($FirstStart) {
                 Check ($ran.Problems -match 'Update\.ps1, try 1: .*503' -and $ran.Problems -match 'Update\.ps1, try 2: .*503') 'and it writes down why each try failed'
                 [void](Wait-AppWindow $fsMark 'RV Friends - Welcome*' 30)
                 Stop-MarkedApps $fsMark
+
+                $badLog = Join-Path $env:RVF_BASE 'app-log.txt'
+                function Start-AppOnBadLine($refusals, $title) {
+                    Remove-Item -LiteralPath $badLog -Force -ErrorAction SilentlyContinue
+                    $seen = Use-BadLine $python.Source "raw.githubusercontent.com $refusals" {
+                        Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden
+                        Wait-AppWindow $fsMark $title 60
+                    }
+                    Stop-MarkedApps $fsMark
+                    return @{ Seen = $seen; Tries = [regex]::Matches("" + (Read-All $badLog), 'no version came from GitHub \(try \d\): .*503').Count }
+                }
+                $asked = Start-AppOnBadLine 2 'RV Friends - Welcome*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 2) "the app on a line that refuses twice still opens on Welcome, and its log says why both tries failed: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                $asked = Start-AppOnBadLine 99 'RV Friends - No internet connection*'
+                Check ($asked.Seen.Seen -and $asked.Tries -eq 3) "on a line that always refuses it says so after three tries: $(Tell-Window $asked.Seen), $($asked.Tries) written down"
+                Test-StillDownload $python.Source $fsMark $badLog { Start-Process -FilePath $ps -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $badApp + '"') -WindowStyle Hidden }
+                Stop-MarkedApps $fsMark
+                Remove-Item -LiteralPath (Join-Path $env:RVF_BASE 'app') -Recurse -Force -ErrorAction SilentlyContinue
 
                 Remove-Item -LiteralPath $badApp, $badIco -Force -ErrorAction SilentlyContinue
                 $undoBat = Join-Path $root 'RVFriends-Undo.bat'
@@ -1975,8 +2017,7 @@ if ($Helper) {
                     Remove-Item -LiteralPath $portFile, $sentFile -Force -ErrorAction SilentlyContinue
                     $with = '"' + (Join-Path $root 'tools\test_changed_files.py') + '" --serve "' + $filesDir + '" "' + $portFile + '" ' + $bytesBeforeItBreaks
                     $started = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList $with -WindowStyle Hidden -PassThru
-                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                    $env:RVF_FILES = "http://127.0.0.1:$(Read-All $portFile)"
+                    $env:RVF_FILES = "http://127.0.0.1:$(Read-Port $portFile)"
                     return $started
                 }
                 function Stop-Site($running) { Start-Sleep -Milliseconds 500; Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue; return [long]("0" + (Read-All $sentFile)) }
@@ -2109,7 +2150,7 @@ if ($Helper) {
             $retiredInfo = "name=A mod of ours that came off the server's list`r`nid=RVFriendsReloadTrace`r`n"
             Put-File (Join-Path $retired '42\mod.info') $retiredInfo
             Put-File ($retired + '.rvfriends-created') 'put there by an earlier setup'
-            $gameOptsFile = Join-Path $fakeHome 'Zomboid\options.ini'; $vehTexMark = $gameOptsFile + '.rvfriends-vehicle-textures'
+            $gameOptsFile = Join-Path $fakeHome 'Zomboid\options.ini'; $vehTexMark = $gameOptsFile + '.rvfriends-vehicle-textures'; $itemTexMark = $gameOptsFile + '.rvfriends-model-textures'
             Put-File $gameOptsFile "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n"
             $held = [IO.File]::Open($heldPng, 'Open', 'Read', 'None')
             try { $res = Invoke-App 'setup' 'setup,setup' $fakeGame; $all += $res.Details } finally { $held.Dispose() }
@@ -2194,7 +2235,7 @@ if ($Helper) {
             Check ((Read-All $batFile) -eq $batBefore.Replace("`"%~dp0`"`r`n", "`"%~dp0`"`r`nSET _JAVA_OPTIONS=-agentlib:zbNative`r`n")) 'Alternate Launch starts ZombieBuddy: ProjectZomboid64.bat has one new line for it, and the rest of the file is as it was'
             $propsFile = Join-Path $fakeHome 'Zomboid\viewpoint-live.properties'; $optsFile = Join-Path $fakeHome 'Zomboid\Lua\ModOptions.ini'
             Check (("" + (Read-All $propsFile)) -like '*inventory.screen=false*' -and ("" + (Read-All $optsFile)) -like '*combobox|VPInterface|interactStyle|3*') 'the Viewpoint and Interface settings are set'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=4`r`nfps=60`r`n" -and (Read-All $vehTexMark) -eq '2' -and $res.Details -like '*Vehicle texture size raised from 512 px to 2048 px*') 'the game''s vehicle texture size is raised from 512 to 2048 px, the rest of options.ini is as it was, and the old size is noted for undo'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=4`r`nfps=60`r`n" -and (Read-All $vehTexMark) -eq '2' -and (Read-All $itemTexMark) -eq '1' -and $res.Details -like '*Character and item texture size raised from 256 px to 2048 px*' -and $res.Details -like '*Vehicle texture size raised from 512 px to 2048 px*') 'the game''s texture sizes are raised to 2048 px, from 512 for vehicles and 256 for everything else, the rest of options.ini is as it was, and the old sizes are noted for undo'
 
             Add-Type -AssemblyName System.Drawing
             $topLeft = 0; try { $shown = New-Object System.Drawing.Bitmap($maskPng); $topLeft = $shown.GetPixel(0, 0).ToArgb(); $shown.Dispose() } catch {}
@@ -2229,6 +2270,51 @@ if ($Helper) {
             Expect-Line $res 1 "run1|Something went wrong|*|Viewpoint - Interface: the fix couldn't be applied; the mod's file is as it was before. Make sure the game is closed, then press Try again.*" 'a jar that another program holds open: the setup stops and says that the mod''s file is as it was'
             Check ((Hash256 $uiJar) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'and it is, with no half-made file beside it'
 
+            if ($branch) {
+                $heavy = 'RVFWiperMenu'
+                $heavyDir = Join-Path $zmods $heavy; $plainFiles = Files-Of $heavyDir
+                $heavyList = Join-Path $setup "installer\models\$heavy.txt"
+                $heavyFolder = Join-Path $tmp "big models\$heavy"; $heavyWanted = Join-Path $tmp 'mod with models'
+                New-Item -ItemType Directory -Path (Split-Path $heavyList -Parent), (Join-Path $heavyFolder '42\media\models_X') -Force | Out-Null
+                $random = New-Object Random 5
+                function Put-Model($name) { $bytes = New-Object byte[] 100000; $random.NextBytes($bytes); [IO.File]::WriteAllBytes((Join-Path $heavyFolder "42\media\models_X\$name"), $bytes) }
+                function Publish-Models($number) {
+                    $made = & python (Join-Path $root 'tools\model_files.py') $filesDir $heavyFolder --number $number --repository someone/models
+                    Copy-Item -LiteralPath "$made" -Destination $heavyList -Force
+                    Remove-Item -LiteralPath $heavyWanted -Recurse -Force -ErrorAction SilentlyContinue
+                    Copy-Item -LiteralPath (Join-Path $setup "mods\Vehicles\$heavy") -Destination $heavyWanted -Recurse
+                    Copy-Item -LiteralPath (Join-Path $heavyFolder '42') -Destination $heavyWanted -Recurse -Force
+                }
+                $site = $null
+                try {
+                    foreach ($n in 1..30) { Put-Model "big $n.x" }
+                    Publish-Models 1
+                    $site = Start-Site 1000000
+                    $res = Invoke-App 'modelsbroken' 'setup' $fakeGame; $all += $res.Details
+                    [void](Stop-Site $site)
+                    Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*The connection broke before all models of $heavy had arrived*" 'when the line breaks while our big models come, the setup finishes the rest and says so'
+                    $site = Start-Site 0
+                    $res = Invoke-App 'models' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'the next setup puts them into the mod in Zomboid\mods, byte for byte'
+                    Check ($sent -gt 0 -and $sent -lt 2300000) "and goes on where it stopped: $sent of 3000000 bytes came this time"
+                    $res = Invoke-App 'modelsagain' 'setup' $fakeGame; $all += $res.Details
+                    Check ($res.Details -like "*$heavy has all its models (new: 0 files*" -and $res.Details -like "*$heavy mod already up to date*") 'a setup after that needs no connection for them'
+                    Put-Model 'big 7.x'; Remove-Item -LiteralPath (Join-Path $heavyFolder '42\media\models_X\big 9.x')
+                    Publish-Models 2
+                    $site = Start-Site 0
+                    $res = Invoke-App 'modelsnewer' 'setup' $fakeGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    Check ((Files-Of $heavyDir) -eq (Files-Of $heavyWanted)) 'a newer set replaces the changed model and takes the dropped one out'
+                    Remove-Item -LiteralPath $heavyList
+                    $res = Invoke-App 'modelsgone' 'setup' $fakeGame; $all += $res.Details
+                    Check ((Files-Of $heavyDir) -eq $plainFiles -and -not (Test-Path -LiteralPath (Join-Path $tmp 'models'))) 'and a version without big models leaves none behind'
+                } finally {
+                    if ($site) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
+                    [Environment]::SetEnvironmentVariable('RVF_FILES', $keep['RVF_FILES'])
+                }
+            }
+
             # ---- undo
             Put-File $optsFile "slider|ZombieBuddy|watermarkOpacity|0.4`r`ntickbox|NicksRideableElevators|sound|true`r`ntickbox|NicksRideableElevators|floorSign|false`r`ntickbox|VPInterface|enabled|true`r`ncombobox|VPInterface|interactStyle|3`r`n"
             $res = Invoke-App 'undo' 'undo' $fakeGame; $all += $res.Details
@@ -2239,7 +2325,8 @@ if ($Helper) {
             Check ((Read-All $jsonFile) -eq $jsonBefore -and (Read-All $batFile) -eq $batBefore) 'undo put the game''s two launch files back'
             Check (-not (Test-Path -LiteralPath $propsFile)) 'undo removed the Viewpoint settings file the setup had created'
             Check ((@(("" + (Read-All $optsFile)) -split "\r?\n" | Where-Object { $_ }) -join ' ') -eq 'slider|ZombieBuddy|watermarkOpacity|0.4 tickbox|NicksRideableElevators|sound|true tickbox|VPInterface|enabled|true' -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created'))) 'undo took the setup''s two settings out of a ModOptions.ini the setup had created, and kept the options the game has written into it since'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo put the vehicle texture size back to 512 px'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=1`r`nmaxVehicleTextureSize=2`r`nfps=60`r`n" -and -not (Test-Path -LiteralPath $vehTexMark) -and -not (Test-Path -LiteralPath $itemTexMark)) 'undo put the texture sizes back to 512 px for vehicles and 256 px for everything else'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=2`r`n"
             Check ((Hash256 $tbJar) -eq $tbHash -and (Hash256 $uiJar) -eq $uiHash) 'undo left True Ballistics and Interface alone'
             Check ((Read-Pic $maskPng) -eq $picNewer -and -not (Test-Path -LiteralPath ($maskPng + '.pre-vp017-backup'))) 'undo put the clothing mask picture back'
             Check (-not (Test-Path -LiteralPath $nreOurs) -and -not (Test-Path -LiteralPath ($nreOurs + '.rvfriends-created'))) 'undo took our Lua file out of Nick''s Rideable Elevators'
@@ -2272,11 +2359,11 @@ if ($Helper) {
             $uiFixed = Hash256 $uiJar
             $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $bodyModelHash, $beltsHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
-            Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
-            Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
+            Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxTextureSize=4*maxVehicleTextureSize=4*' -and $res.Details -like '*Character and item texture size already 2048 px*') 'a setup after undo raises the vehicle texture size again, and keeps the 2048 px a player has for everything else'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
             Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 13 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 13 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*') 'a vehicle texture size the player lowered in the game stays as they set it'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*' -and $res.Details -like '*Character and item texture size left as it is*') 'texture sizes the player lowered in the game stay as they set them'
             Put-File $answerFile 'yes'
 
             $res = Invoke-App 'undonogame' 'undo' (Join-Path $tmp 'no game here'); $all += $res.Details
@@ -2285,7 +2372,7 @@ if ($Helper) {
             Check ((Read-All (Join-Path $retired '42\mod.info')) -eq $retiredInfo) 'undo left the player''s own folder of the mod that came off the list alone as well'
             Check (("" + (Read-All $jsonFile)) -like '*zbNative*' -and (Test-Path -LiteralPath ($jsonFile + '.pre-rvfriends-backup'))) 'undo without the game: the launch files in the game folder it could not find stayed as they were'
             Check (-not (Test-Path -LiteralPath $optsFile) -and -not (Test-Path -LiteralPath ($optsFile + '.rvfriends-created')) -and (Read-All $propsFile) -eq $propsOwn) 'undo removed a ModOptions.ini that held nothing but the setup''s two settings, and left the Viewpoint settings it had not changed'
-            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $vehTexMark)) 'undo keeps the vehicle texture size the player picked'
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $vehTexMark) -and -not (Test-Path -LiteralPath $itemTexMark)) 'undo keeps the texture sizes the player picked'
 
             $hostIni = Join-Path $fakeHome 'Zomboid\Server\RVFriendsSPMP.ini'
             Put-File $hostIni "Mods=ZombieBuddy`r`n"
@@ -2307,7 +2394,13 @@ if ($Helper) {
             Put-File $apprFile $apprNewer
             Put-File $tbJar 'not a jar any more'
             Put-File ($tbJar + '.pre-rvfriends-backup') 'what an older setup saved'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             $res = Invoke-App 'hostsetup' 'setup' $fakeGame; $all += $res.Details
+            Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and -not (Test-Path -LiteralPath $itemTexMark) -and $res.Details -like "*Vehicle texture size couldn't be raised*Character and item texture size couldn't be raised*") 'options.ini that may not be written to: the setup goes on, says so, and tries again the next time'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Put-File $itemTexMark '1'
+            Put-File $gameOptsFile "version=1`r`nmaxTextureSize=4`r`nmaxVehicleTextureSize=3`r`n"
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $true
             Check ((Read-All ($tbJar + '.pre-rvfriends-backup')) -eq 'what an older setup saved' -and $res.Details -like "*True Ballistics: its file couldn't be read, so it was left as it is*") 'a True Ballistics file that can''t be read as a jar: the original an older setup saved beside it is kept, and the setup says so'
             Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*Your ZombieBuddy approvals file is in a newer form than this setup knows (format 3)*" 'an approvals file in a form newer than the setup knows: the screen says that it wasn''t changed'
             Check ((Read-All $apprFile) -eq $apprNewer -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup'))) 'that approvals file is exactly as it was'
@@ -2322,6 +2415,9 @@ if ($Helper) {
             Check ($hostProps -like '*inventory.screen=false*' -and $hostProps -like '*shadows.size=4096*') 'the host PC: the Viewpoint settings the setup needs are set, and the others kept'
             $res = Invoke-App 'hostundo' 'undo' $fakeGame; $all += $res.Details
             Expect-Line $res 1 'run1|Everything was put back|*' 'the host PC: undo ends on "Everything was put back"'
+            Check ((Read-All $itemTexMark) -eq '1' -and $res.Details -like "*Character and item texture size couldn't be put back*") 'undo goes on past an options.ini it may not write to, says so, and keeps the old size noted'
+            (Get-Item -LiteralPath $gameOptsFile).IsReadOnly = $false
+            Remove-Item -LiteralPath $itemTexMark
             Check ((Read-All $modsFile) -eq $hostList -and (Read-All $propsFile) -eq $hostProps -and $res.Details -like '*your main-menu Mods list and your Viewpoint settings were left as they are*') 'the host PC: undo left its main-menu mod list and its Viewpoint settings exactly as they were'
             Check ((Read-All $ownFile) -eq $ownText -and -not (Test-Path -LiteralPath $newMod)) 'the host PC: undo left its own copy of our mod alone, and removed the one the setup had put there'
             Check ((Read-All $jsonFile) -eq $jsonOwn -and (Read-All $batFile) -eq $batBefore) 'the host PC: undo put the game''s two launch files back'
