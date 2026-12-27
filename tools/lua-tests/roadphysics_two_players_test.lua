@@ -154,6 +154,7 @@ local function javaPart(machine)
         return state ~= nil
     end
     machine.RVFRoadPhysics_winchNow = function(truck) return machine.java[truck:getId()] and machine.now end
+    machine.RVFRoadPhysics_works = function() return true end
     machine.RVFRoadPhysics_raise = function(vehicle)
         machine.raised = vehicle:getId()
         return true

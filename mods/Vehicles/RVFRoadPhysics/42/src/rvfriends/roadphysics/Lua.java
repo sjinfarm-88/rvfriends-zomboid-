@@ -66,6 +66,12 @@ public final class Lua {
         return Main.VERSION;
     }
 
+    /** Whether this part still runs: any error it can't put down to one car switches it off until the next start. */
+    @LuaMethod(name = "RVFRoadPhysics_works", global = true)
+    public static boolean works() {
+        return Road.works();
+    }
+
     /** How much the driver behind the keys helps: 0 not at all, 1 as much as possible. */
     @LuaMethod(name = "RVFRoadPhysics_setHelp", global = true)
     public static void setHelp(double help) {

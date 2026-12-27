@@ -318,6 +318,8 @@ G.check(Upright.check("rope", roped, lying, { carThatIs(1, "Base.PickUpTruck", 9
 local raised, sounds, told = nil, 0, nil
 function RVFRoadPhysics_raise(vehicle, by) raised = { vehicle, by } return true end
 function RVFRoadPhysics_spots() return { 1, 2, 0 } end
+local javaWorks = true
+function RVFRoadPhysics_works() return javaWorks end
 function addSound() sounds = sounds + 1 end
 HaloTextHelper = { addText = function(_, text) told = text end }
 people = { mechanic }
@@ -379,6 +381,10 @@ lying.up = 1
 ISVehicleMenu.showRadialMenuOutside(mechanic)
 G.same(#menu.slices, 1, "a car on its wheels gets no such entries")
 lying.up = -1
+javaWorks = false
+ISVehicleMenu.showRadialMenuOutside(mechanic)
+G.same(#menu.slices, 1, "nor does any car once the Java part has switched itself off")
+javaWorks = true
 local context = contextMenu()
 ISVehicleMenu.FillMenuOutsideVehicle(0, context, lying, false)
 local ways = context.options[1].sub.options

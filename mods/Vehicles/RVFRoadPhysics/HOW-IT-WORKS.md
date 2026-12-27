@@ -44,7 +44,7 @@
 
 ## Who has a car when
 
-- We have a car while its driver is a player of this machine. When the driver gets out or dies while it slides sideways faster than 3 m/s, we keep it with nobody at the keys, until it no longer slides or is slower than that.
+- We have a car while its driver is a player of this machine. When the driver gets out or dies while it slides sideways and moves faster than 3 m/s, we keep it with nobody at the keys, until it no longer slides or is slower than that.
 - When another machine takes a car over, it leaves our hands in the same frame.
 - We have a burnt wreck from the moment a driven car comes near until it lies still, also when that car is long gone.
 
@@ -84,4 +84,4 @@ Joining a server starts the game's Lua anew, and our Java functions can be missi
 - `tools/lua-tests/roadphysics_test.lua`: figures, damage, messages, options, righting a car, the winch from the menu to the flat battery.
 - `tools/lua-tests/roadphysics_two_players_test.lua`: a server and players with a Lua of their own each, messages in between: joining, a player who leaves, what the server charges.
 - The physics was tried on the game's own library outside the game: 18 vehicles against road tests, steering by key on dry road, rain and snow, and crashes into walls, a tree and parked cars. The winch pulled two wrecks, a parked car, a 3 t van and the truck itself to a tree, in 17 to 48 seconds. Four cars were rolled back from their roofs in 2 to 3 seconds, 2 to 3 m away from the people.
-- Hits on the same library: 3400 drives into walls and trees at 10 to 144 frames a second were all noticed. Three cars hit three burnt wrecks 648 times at 29 to 74 mph: no lower corner of a wreck came higher than 0.9 m, none stayed on its side or in the air, and 3 of the cars overturned, against 6 in the unmodded game. Seventeen cars were left by their driver in 238 slides, and none overturned.
+- Hits on the same library: 3400 drives into walls and trees at 10 to 144 frames a second were all noticed. Three cars hit three burnt wrecks 648 times at 29 to 74 mph: no lower corner of a wreck came higher than 0.9 m, none stayed on its side or in the air, and 3 of the cars overturned, against 6 in the unmodded game. Seventeen cars were left by their driver in 1666 slides: 3 overturned, all of them a big pickup with 900 kg on board, which also tips with its driver in. With 500 kg it did not, and its bed holds 130 in the game.

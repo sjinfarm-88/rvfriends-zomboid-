@@ -163,7 +163,7 @@ function Menu.addSlices(menu, player, vehicle)
 end
 
 local function guarded(action, ...)
-    if not RVFRoadPhysics_winch then return end
+    if not RVFRoadPhysics_works or not RVFRoadPhysics_works() then return end
     local ok, problem = pcall(action, ...)
     if not ok then print("[RVFRoadPhysics] could not offer the winch: " .. tostring(problem)) end
 end

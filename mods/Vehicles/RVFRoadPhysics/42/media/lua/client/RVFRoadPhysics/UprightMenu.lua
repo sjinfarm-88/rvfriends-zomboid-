@@ -16,7 +16,7 @@ function Menu.begin(player, vehicle, way)
 end
 
 function Menu.applies(vehicle)
-    return vehicle ~= nil and RVFRoadPhysics_raise ~= nil and Upright.isLying(vehicle)
+    return vehicle ~= nil and RVFRoadPhysics_works ~= nil and RVFRoadPhysics_works() and Upright.isLying(vehicle)
 end
 
 function Menu.addSlices(menu, player, vehicle)

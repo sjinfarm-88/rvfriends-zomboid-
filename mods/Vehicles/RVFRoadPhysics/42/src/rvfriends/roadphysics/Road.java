@@ -156,6 +156,10 @@ public final class Road {
         }
     }
 
+    static boolean works() {
+        return !stopped;
+    }
+
     static Rig rig(BaseVehicle vehicle) {
         return RIGS.get(vehicle);
     }
