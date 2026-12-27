@@ -224,4 +224,23 @@ same(table.concat(places, " "), table.concat(L.LOCATIONS, " ") .. " " .. table.c
 local fits = 0
 for _ in pairs(implants) do fits = fits + 1 end
 same(fits, 24, "twelve limbs, left and right")
+
+-- BodyLocationGroup.java
+local group = { list = {} }
+function group:size() return #self.list end
+function group:indexOf(id)
+    for i, place in ipairs(self.list) do if place == id then return i - 1 end end
+    return -1
+end
+function group:getOrCreateLocation(id) if self:indexOf(id) < 0 then table.insert(self.list, id) end end
+function group:moveLocationToIndex(id, index) if index >= 0 and index < #self.list then table.insert(self.list, index + 1, table.remove(self.list, self:indexOf(id) + 1)) end end
+BodyLocations = { getGroup = function() return group end }
+ResourceLocation = { of = function(id) return id end }
+ItemBodyLocation.get = function(id) return id end
+for _, id in ipairs({ "shirt", "jacket" }) do group:getOrCreateLocation(id) end
+dofile(MOD .. "lua/shared/NPCs/RVFLimbs_BodyLocations.lua")
+group:getOrCreateLocation("latermod:sleeve")
+GAME.fire("OnInitWorld")
+same(table.concat(group.list, " "), "rvflimbs:" .. table.concat(L.LOCATIONS, " rvflimbs:") .. " shirt jacket latermod:sleeve rvflimbs:" .. table.concat(L.OUTER_LOCATIONS, " rvflimbs:"),
+    "ours are innermost and outermost, also around a place a later mod adds")
 GAME.finish()

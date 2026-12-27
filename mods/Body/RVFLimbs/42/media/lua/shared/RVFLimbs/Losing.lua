@@ -4,10 +4,14 @@ require "RVFLimbs/Catalogue"
 local L = RVFLimbs
 local B = RVFBody
 
-local BANDS = { "Base.Belt2", "Base.RopeBelt", "Base.LeatherStrips", "Base.RippedSheets" }
-local STICKS = { "Base.WoodenStick2", "Base.TreeBranch2", "Base.Screwdriver" }
-local SAWS = { "SAW", "SMALL_SAW", "METAL_SAW", "CRUDE_SAW" }
-local BLADES = { "SHARP_KNIFE", "MEAT_CLEAVER" }
+local TOOLS = {
+    band = { types = { "Base.Belt2", "Base.RopeBelt", "Base.LeatherStrips", "Base.RippedSheets" } },
+    stick = { types = { "Base.WoodenStick2", "Base.TreeBranch2", "Base.Screwdriver" } },
+    saw = { tags = { "SAW", "SMALL_SAW", "METAL_SAW", "CRUDE_SAW" } },
+    blade = { tags = { "SHARP_KNIFE", "MEAT_CLEAVER" } },
+    axe = { tags = { "CHOP_TREE" } },
+}
+local REACH = 2
 
 local CURE = { { 0.25, 95 }, { 0.5, 85 }, { 1, 65 }, { 3, 30 }, { 12, 5 } }
 local FEVER = 25
@@ -52,8 +56,16 @@ function L.workingHands(record, without)
     return hands
 end
 
+local function onOtherScreen(player) return isClient() and not player:isLocalPlayer() end
+
+-- On a client getBodyDamage() of another player is always healthy; the wounds come in here while the health page is open.
+local function bodyOf(player)
+    if onOtherScreen(player) then return player:getBodyDamageRemote() end
+    return player:getBodyDamage()
+end
+
 function L.parts(player, slot)
-    local body = player:getBodyDamage()
+    local body = bodyOf(player)
     local function part(name) return body:getBodyPart(BodyPartType[name]) end
     return { upper = part(slot.upperSkin[1]), lower = part(slot.upperSkin[2]), tip = part(slot.tipSkin[1]) }
 end
@@ -71,20 +83,34 @@ function L.slotOfPart(bodyPart)
     end
 end
 
-local function firstOf(find, names)
-    for _, name in ipairs(names) do
-        local item = find(name)
+local function findTool(player, kind, only)
+    local inventory = player:getInventory()
+    local function fits(item)
+        return (only == nil or item == only) and not item:isBroken() and not player:isEquippedClothing(item)
+    end
+    for _, name in ipairs(TOOLS[kind].types or {}) do
+        local item = inventory:getFirstTypeEvalRecurse(name, fits)
+        if item then return item end
+    end
+    for _, name in ipairs(TOOLS[kind].tags or {}) do
+        local item = inventory:getFirstTagEvalRecurse(ItemTag[name], fits)
         if item then return item end
     end
 end
 
 function L.tools(player)
-    local inventory = player:getInventory()
-    local function free(item) return not item:isBroken() and not player:isEquippedClothing(item) end
-    local function tagged(name) return inventory:getFirstTagEvalRecurse(ItemTag[name], free) end
-    local function typed(name) return inventory:getFirstTypeEvalRecurse(name, free) end
-    return { saw = firstOf(tagged, SAWS), blade = firstOf(tagged, BLADES), axe = tagged("CHOP_TREE"),
-        band = firstOf(typed, BANDS), stick = firstOf(typed, STICKS) }
+    local tools = {}
+    for kind in pairs(TOOLS) do tools[kind] = findTool(player, kind) end
+    return tools
+end
+
+function L.hasTool(player, kind, item) return item ~= nil and findTool(player, kind, item) ~= nil end
+
+-- As far as the game's own health page reaches.
+function L.inReach(doctor, patient)
+    if doctor == patient then return true end
+    if math.abs(doctor:getX() - patient:getX()) <= REACH and math.abs(doctor:getY() - patient:getY()) <= REACH then return true end
+    return doctor:getVehicle() ~= nil and doctor:getVehicle() == patient:getVehicle()
 end
 
 function L.mayCut(doctor, patient, slot)
@@ -114,17 +140,20 @@ function L.cutProblem(doctor, patient, slot)
     if not whoCan(doctor, patient, slot) then return "UI_RVFLimbs_NeedHand" end
 end
 
-local function infected(part) return part:IsInfected() or part:bitten() end
+local function infected(part) return part:IsInfected() end
+-- A bandage hides the flags of a wound, its times stay.
+local function bitten(part) return part:bitten() or part:getBiteTime() > 0 end
+local function open(part) return bitten(part) or part:scratched() or part:getScratchTime() > 0 or part:getCutTime() > 0 end
 
-local function onlyIn(player, slot)
+local function elsewhere(player, slot, test)
     local mine = {}
     for _, part in pairs(L.parts(player, slot)) do mine[part:getType()] = true end
-    local parts = player:getBodyDamage():getBodyParts()
+    local parts = bodyOf(player):getBodyParts()
     for i = 0, parts:size() - 1 do
         local part = parts:get(i)
-        if part:IsInfected() and not mine[part:getType()] then return false end
+        if not mine[part:getType()] and test(part) then return true end
     end
-    return true
+    return false
 end
 
 function L.infectionAge(player)
@@ -146,13 +175,40 @@ function L.cureByAge(hours)
     return last[2]
 end
 
-function L.cureChance(player, slot)
-    local here = false
-    for _, part in pairs(L.parts(player, slot)) do here = here or infected(part) end
+local function fever(player) return player:getStats():get(CharacterStat.ZOMBIE_INFECTION) > FEVER end
+
+-- What anybody can see of a wounded limb, never whether a scratch is infected:
+-- { at = world hour it came, bitten, high = above the elbow or knee, late = no cut can stop the infection any more }.
+function L.wound(player, slot)
+    local parts, known = L.parts(player, slot), entry(L.state(player), "wound", slot)
+    if known and onOtherScreen(player) then return known end
+    local hurt, bite = false, false
+    for _, part in pairs(parts) do hurt, bite = hurt or open(part), bite or bitten(part) end
+    if not hurt then return nil end
+    local at = known and known.bitten == bite and known.at or getGameTime():getWorldAgeHours() - (bite and L.infectionAge(player) or 0)
+    return { at = at, bitten = bite, high = open(parts.upper), late = elsewhere(player, slot, bitten) or bite and fever(player) }
+end
+
+local function cureShown(wound)
+    if not wound then return nil end
+    if wound.late or not L.option("CutStopsInfection", true) then return 0 end
+    return L.cureByAge(getGameTime():getWorldAgeHours() - wound.at)
+end
+
+-- The true chance, for the side that decides. Players are shown cutPlan's.
+function L.cureChance(player, slot, age)
+    local parts, here = L.parts(player, slot), false
+    for _, part in pairs(parts) do here = here or infected(part) or bitten(part) end
     if not here then return player:getBodyDamage():isInfected() and 0 or nil end
-    if not L.option("CutStopsInfection", true) or not onlyIn(player, slot) then return 0 end
-    if player:getStats():get(CharacterStat.ZOMBIE_INFECTION) > FEVER then return 0 end
-    return L.cureByAge(L.infectionAge(player))
+    if not L.option("CutStopsInfection", true) or elsewhere(player, slot, infected) or fever(player) then return 0 end
+    if infected(parts.upper) and not open(parts.upper) then return 0 end
+    return L.cureByAge(age or L.infectionAge(player))
+end
+
+-- Only the server counts a painkiller down.
+function L.numb(player)
+    if isClient() then return L.state(player).numb == true end
+    return player:getPainEffect() > 0
 end
 
 function L.cutPlan(doctor, patient, slot, withAxe)
@@ -160,16 +216,17 @@ function L.cutPlan(doctor, patient, slot, withAxe)
     local strapped = L.strapped(patient, slot) ~= nil
     local arm = slot.kind == "Arm"
     local blood = strapped and (arm and 600 or 800) or (arm and 1900 or 2600)
-    local high = infected(L.parts(patient, slot).upper)
+    local wound = L.wound(patient, slot)
+    local high = wound ~= nil and wound.high
     local minutes = (doctor == patient and 30 or 12) * (1 - 0.04 * skill)
     return {
         high = high,
         strapped = strapped,
         minutes = withAxe and minutes / 6 or minutes,
         blood = math.floor(blood * (high and 1.3 or 1) * (withAxe and 1.25 or 1) * (1 - 0.03 * skill)),
-        faint = patient:getPainEffect() > 0 and 8 or 35,
+        faint = L.numb(patient) and 8 or 35,
         dirt = withAxe and 50 or 25,
-        cure = L.cureChance(patient, slot),
+        cure = cureShown(wound),
     }
 end
 

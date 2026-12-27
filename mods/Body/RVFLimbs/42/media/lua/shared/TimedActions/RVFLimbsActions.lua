@@ -12,7 +12,9 @@ local function define(name)
     return class
 end
 
+-- Returns nil for anything a changed client may name; the server then refuses the action.
 local function begin(class, character, patient, slotId)
+    if not (instanceof(character, "IsoPlayer") and instanceof(patient, "IsoPlayer") and L.slot(slotId)) then return nil end
     local o = ISBaseTimedAction.new(class, character)
     o.patient = patient
     o.slotId = slotId
@@ -31,6 +33,7 @@ end
 
 function Work:isValid()
     if ISHealthPanel.DidPatientMove(self.character, self.patient, self.patientX, self.patientY) then return false end
+    if not L.inReach(self.character, self.patient) then return false end
     for _, name in ipairs(self.needs) do
         if not holds(self.character, self[name]) then return false end
     end
@@ -38,6 +41,8 @@ function Work:isValid()
 end
 
 function Work:problem() return nil end
+
+function Work:mayComplete() return L.Server.canTreat(self.character, self.patient) and not self:problem() end
 
 function Work:waitToStart()
     if self.character == self.patient or self.character:isSeatedInVehicle() then return false end
@@ -56,11 +61,14 @@ function Work:start()
         self:setAnimVariable("BandageType", ISHealthPanel.getBandageType(self.part))
     end
     self:setOverrideHandModels(self.sawing, nil)
-    self.startedAt = getTimestampMs()
+    self:serverStart()
     self.noise = self.character:playSound(self.soundName)
 end
 
-function Work:serverStart() self.startedAt = getTimestampMs() end
+function Work:serverStart()
+    self.startedAt = getTimestampMs()
+    self.biteAge = L.infectionAge(self.patient)
+end
 
 function Work:update()
     if self.character ~= self.patient then self.character:faceThisObject(self.patient) end
@@ -97,13 +105,15 @@ function RVFLimbsStrapAction:problem() return L.strapProblem(self.character, sel
 function RVFLimbsStrapAction:getDuration() return self.character:isTimedActionInstant() and 1 or 200 end
 
 function RVFLimbsStrapAction:complete()
-    if self:problem() or not self.band or not self.stick then return false end
+    if not self:mayComplete() then return false end
+    if not L.hasTool(self.character, "band", self.band) or not L.hasTool(self.character, "stick", self.stick) then return false end
     L.Server.strap(self.character, self.patient, self.slot, self.band, self.stick)
     return true
 end
 
 function RVFLimbsStrapAction:new(character, patient, slotId, band, stick)
     local o = begin(self, character, patient, slotId)
+    if not o then return nil end
     o.band, o.stick = band, stick
     o.maxTime = o:getDuration()
     return o
@@ -118,13 +128,14 @@ function RVFLimbsUnstrapAction:problem() return not L.strapped(self.patient, sel
 function RVFLimbsUnstrapAction:getDuration() return self.character:isTimedActionInstant() and 1 or 100 end
 
 function RVFLimbsUnstrapAction:complete()
-    if self:problem() then return false end
+    if not self:mayComplete() then return false end
     L.Server.unstrap(self.character, self.patient, self.slot)
     return true
 end
 
 function RVFLimbsUnstrapAction:new(character, patient, slotId)
     local o = begin(self, character, patient, slotId)
+    if not o then return nil end
     o.maxTime = o:getDuration()
     return o
 end
@@ -146,19 +157,26 @@ function RVFLimbsCutAction:getDuration()
 end
 
 function RVFLimbsCutAction:broken()
-    if self.startedAt and getTimestampMs() - self.startedAt > 3000 and not self:problem() then L.Server.botch(self.patient, self.slot) end
+    if self.startedAt and getTimestampMs() - self.startedAt > 3000 and L.Server.isOnline(self.patient) and not self:problem() then L.Server.botch(self.patient, self.slot) end
     self.startedAt = nil
 end
 
+function RVFLimbsCutAction:hasTools()
+    local function has(kind) return L.hasTool(self.character, kind, self[kind]) end
+    if self.axe ~= nil then return has("axe") end
+    return has("saw") and has("blade")
+end
+
 function RVFLimbsCutAction:complete()
-    if self:problem() or not (self.axe or self.saw and self.blade) then return false end
+    if not self:mayComplete() or not self:hasTools() then return false end
     self.startedAt = nil
-    L.Server.cut(self.character, self.patient, self.slot, self.axe ~= nil)
+    L.Server.cut(self.character, self.patient, self.slot, self.axe ~= nil, self.biteAge)
     return true
 end
 
 function RVFLimbsCutAction:new(character, patient, slotId, saw, blade, axe)
     local o = begin(self, character, patient, slotId)
+    if not o then return nil end
     o.saw, o.blade, o.axe = saw, blade, axe
     o.sawing = axe or saw
     o.soundName = axe and "ChopTree" or "Sawing"

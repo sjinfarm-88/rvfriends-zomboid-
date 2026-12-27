@@ -5,7 +5,6 @@ require "ISUI/ISModalDialog"
 require "ISUI/ISInventoryPaneContextMenu"
 
 local L = RVFLimbs
-local toldCure = {}
 
 local function limbName(slot) return getText("UI_RVFLimbs_" .. slot.id) end
 local function nameOf(player) return isClient() and player:getUsername() or player:getDescriptor():getForename() end
@@ -19,13 +18,6 @@ end
 
 local function fetch(doctor, item)
     if item then ISInventoryPaneContextMenu.transferIfNeeded(doctor, item) end
-end
-
-local function suspicious(patient, slot)
-    for _, part in pairs(L.parts(patient, slot)) do
-        if part:bitten() or part:scratched() or part:getCutTime() > 0 then return true end
-    end
-    return false
 end
 
 local function wounded(patient, slot)
@@ -42,12 +34,6 @@ local function bleeding(patient, slot)
     return false
 end
 
-local function cureShown(doctor, patient, slot, plan)
-    if not suspicious(patient, slot) and not plan.cure then return nil end
-    if doctor ~= patient and isClient() then return toldCure[patient:getUsername() .. slot.id] or plan.cure end
-    return plan.cure or L.cureByAge(0)
-end
-
 function L.cutText(doctor, patient, slot, withAxe)
     local plan = L.cutPlan(doctor, patient, slot, withAxe)
     local lines = {
@@ -57,8 +43,7 @@ function L.cutText(doctor, patient, slot, withAxe)
         getText("UI_RVFLimbs_Blood", string.format("%.1f", plan.blood / 1000)),
         getText("UI_RVFLimbs_Faint", tostring(plan.faint)),
     }
-    local cure = cureShown(doctor, patient, slot, plan)
-    if cure then lines[#lines + 1] = getText("UI_RVFLimbs_Cure", tostring(cure)) end
+    if plan.cure then lines[#lines + 1] = getText("UI_RVFLimbs_Cure", tostring(plan.cure)) end
     if not plan.strapped then lines[#lines + 1] = getText("UI_RVFLimbs_NoStrap") end
     lines[#lines + 1] = ""
     lines[#lines + 1] = getText("UI_RVFLimbs_Forever")
@@ -136,6 +121,7 @@ end
 local openMenu = ISHealthPanel.doBodyPartContextMenu
 function ISHealthPanel:doBodyPartContextMenu(bodyPart, x, y)
     openMenu(self, bodyPart, x, y)
+    if self.blockingMessage then return end
     local doctor, patient = self.otherPlayer or self.character, self.character
     local slot = L.slotOfPart(bodyPart)
     local menu = slot and getPlayerContextMenu(doctor:getPlayerNum())
@@ -144,6 +130,10 @@ function ISHealthPanel:doBodyPartContextMenu(bodyPart, x, y)
     if #options == 0 then return end
     addTo(menu, options)
     menu:setVisible(true)
+    local joypad = JoypadState.players[doctor:getPlayerNum() + 1]
+    if not joypad then return end
+    menu.mouseOver, menu.origin, joypad.focus = 1, self, menu
+    updateJoypadFocus(joypad)
 end
 
 local function isSaw(item)
@@ -212,24 +202,38 @@ Events.EveryOneMinute.Add(checkAllLegs)
 
 if not isClient() then return end
 
-local commands = {}
+local commands, greeted, askedAt = {}, false, nil
+
+local function playerAt(username)
+    for i = 0, getNumActivePlayers() - 1 do
+        local player = getSpecificPlayer(i)
+        if player and player:getUsername() == username then return player end
+    end
+    return getPlayer()
+end
 
 function commands.state(args) L.fromServer[args.username] = args.state end
+function commands.hello() greeted = true end
 
 function commands.asked(args)
-    local player = getPlayer()
+    local player = playerAt(args.to)
     local text = getText("UI_RVFLimbs_FriendAsks", args.by, limbName(L.slot(args.slot)))
     ask(player, text .. "\n\n" .. getText("UI_RVFLimbs_Forever"), function(yes)
-        sendClientCommand(player, L.MODULE, "answer", { yes = yes })
+        sendClientCommand(player, L.MODULE, "answer", { id = args.id, yes = yes })
     end)
 end
 
 function commands.answered(args)
-    toldCure[args.by .. args.slot] = args.cure
-    getPlayer():setHaloNote(getText(args.yes and "UI_RVFLimbs_SaysYes" or "UI_RVFLimbs_SaysNo", args.by))
+    playerAt(args.to):setHaloNote(getText(args.yes and "UI_RVFLimbs_SaysYes" or "UI_RVFLimbs_SaysNo", args.by))
 end
 
 Events.OnServerCommand.Add(function(module, command, args)
     if module == L.MODULE and commands[command] then commands[command](args) end
 end)
-Events.OnCreatePlayer.Add(function(_, player) sendClientCommand(player, L.MODULE, "hello", {}) end)
+
+-- The game drops what a client sends before it is in the world, so this asks until the server has answered.
+Events.OnTick.Add(function()
+    if greeted or askedAt and getTimestampMs() - askedAt < 3000 then return end
+    askedAt = getTimestampMs()
+    sendClientCommand(getPlayer(), L.MODULE, "hello", {})
+end)
