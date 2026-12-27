@@ -1,4 +1,4 @@
-2026.12.23.45  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
+2026.12.27.6  RVF UI 1.20.0: Implants and genetics looks like the other Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Every place that can take an implant stands beside your glass body with a line to where it is; the one you click shows its grade, power, condition, what it gives you, and buttons to install, charge, repair, turn off or take out
   - All 29 implants have a real picture, made from their 3D models
@@ -8,6 +8,11 @@
   - Skills, Food, Warmth and Protection no longer cut words off or lose a heading in a small window
   - "Plain layout" at the top right brings the old list back
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

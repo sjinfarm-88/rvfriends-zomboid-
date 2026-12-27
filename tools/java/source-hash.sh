@@ -1,5 +1,4 @@
 #!/bin/sh
-# One fingerprint for every .java file under a source folder: path inside that folder and content, in a fixed order.
 set -eu
 export LC_ALL=C
 cd "$1"

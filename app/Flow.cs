@@ -7,11 +7,12 @@ namespace RVFriends;
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
 sealed partial class Flow
 {
-    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180;
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, TriesBeforeSetUp = 3, SecondsBetweenTries = 4;
 
     readonly Shell shell;
     readonly Screens screens;
     NotifyIcon notice;
+    string wanted;
 
     public SetupRun Run { get; private set; } = new();
     public bool IsWorking { get; private set; }
@@ -59,8 +60,8 @@ sealed partial class Flow
         screens.Checking();
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
 
-        var newest = await NewestVersion(VersionSeconds);
         var (here, setUp) = (Versions.Local, Versions.SetUp);
+        var newest = await NewestVersion(VersionSeconds, setUp == "" ? TriesBeforeSetUp : 1);
         if (newest == null) { screens.Offline(setUp != ""); return; }
         CheckedAt = DateTime.Now;
         Files.Log($"check: GitHub has version {newest}; on this PC: downloaded {Or(here)}, set up {Or(setUp)}");
@@ -71,15 +72,19 @@ sealed partial class Flow
 
     static string Or(string version) => version == "" ? "none" : version;
 
-    static async Task<string> NewestVersion(int seconds)
+    static async Task<string> NewestVersion(int seconds, int tries = 1)
     {
-        try
+        for (var attempt = 1; attempt <= tries; attempt++)
         {
-            var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
-            if (Versions.IsValid(version)) return version;
-            Files.Log("check: GitHub gave something that is no version");
+            if (attempt > 1) await Task.Delay(TimeSpan.FromSeconds(SecondsBetweenTries));
+            try
+            {
+                var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
+                if (Versions.IsValid(version)) return version;
+                Files.Log("check: GitHub gave something that is no version");
+            }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no version came from GitHub: " + (e.InnerException ?? e).Message); }
         }
-        catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no version came from GitHub: " + (e.InnerException ?? e).Message); }
         return null;
     }
 
@@ -88,7 +93,7 @@ sealed partial class Flow
         var news = new List<Change>();
         try { news = Versions.ReadChanges(await Web.Text(Places.RawUrl + "/CHANGES.txt", VersionSeconds), Versions.Local); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no change notes came: " + e.Message); }
-        await FetchAndSetUp(false, () => screens.Updating(newest, news));
+        await FetchAndSetUp(false, () => screens.Updating(newest, news), newest);
     }
 
     async Task WaitForEarlierRun()
@@ -104,12 +109,12 @@ sealed partial class Flow
         Run.Changed += () => shell.Refresh(Run.Percent);
     }
 
-    async Task FetchAndSetUp(bool undo, Action show = null)
+    async Task FetchAndSetUp(bool undo, Action show = null, string newest = null)
     {
         NewRun();
         (show ?? screens.Working)();
         Run.Enter("get");
-        try { await SetupDownload.Fetch(); }
+        try { await SetupDownload.Fetch(wanted = newest ?? (File.Exists(Places.Installer) ? await NewestVersion(VersionSeconds) : null) ?? wanted, Run); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Run.Say("Download problem: " + e);
@@ -258,7 +263,7 @@ sealed partial class Flow
     {
         Settings.GameFolder = what == "bare" || what == "download" ? "" : AutoTest.GameFolder;
         IsWorking = true;
-        if (what == "download") await FetchAndSetUp(false);
+        if (what == "download") await FetchAndSetUp(false, newest: AutoTest.Version);
         else await SetUp(what == "undo");
         IsWorking = false;
     }
