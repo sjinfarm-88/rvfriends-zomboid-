@@ -96,3 +96,21 @@ What it keeps:
 - The file is written under another name first and then moved into place. One that cannot be read is set aside as `sessions.json.damaged` and built again from the logs. So is one written by an older version of the tool.
 
 On the host PC a copy of the tool lives in `D:\Claude Work\speed-check`, and the test file `D:\Claude Work\rvfriends-tests\speed-check.json` has the app start it with the game and again when the game has closed (see "Tests that start with the game" in `MAINTAINING.md`). That copy is put there by hand, so it has to be replaced when the tool changes, and the test file runs out on 2027-01-12. `tools/speed-check-test.ps1` builds sample logs and fails when the numbers or verdicts are wrong; GitHub runs it in Windows PowerShell 5.1 whenever the tool changes ("Speed check tool").
+
+## Messages between a game and its server that get lost
+
+`tools/lua_messages.py mods` reads the Lua of each mod and stops two mistakes. `tools/test_lua_messages.py` is its test.
+
+- **Sent too early.** `sendClientCommand` in a function that `Events.OnGameStart` or `Events.OnCreatePlayer` runs, also when a function in between calls it. In 42.23 the game hands a message on only when `GameClient.ingame` is set, and the first update of the running game sets it, after both events. The message is dropped without a word. Send it from the first `OnTick`, or ask on `OnTick` until the server answers.
+- **Arrives as nil.** A message whose every value is a field (`record(p).seat`) or the result of a call. When all are nil the table is empty, and the game sends an empty table as nothing, so `args.seat` in the reader is an error. Look first (`if not args then return end`, `args = args or {}`), or send a value that is always there. A plain variable counts as always there.
+
+It does not see: a function kept under another name (`local send = sendClientCommand`), one reached through a list (`handlers[name]()`), a message put together before it is sent (`local m = {} ... send(m)`), or a plain variable that is nil.
+
+`tools/lua_messages_known.txt` names the mistakes that were there when the check came; each goes out with its mend. Nothing new belongs in it.
+
+## Java patches that are left out without a word
+
+ZombieBuddy says nothing when a patch finds no place in the game's class. Two checks in `tools/java/check-record.sh`:
+
+- `zb_access_check.py` stops a patch that takes an array as `@Patch.Argument`. ZombieBuddy 2.3.4 never puts such a patch in: declare the parameter `Object` and cast it in a public method of ours.
+- `patches_in.py check .` stops a jar with patches that has no line for exactly this jar in `tools/patches-in.txt`. A line is written only after ZombieBuddy itself put every patch into the game's classes and Java verified them. That needs the game's jar, which cannot be stored here, so whoever builds a jar runs `patches_in.py write . <jar>` and commits the line with the jar. How: `tools/java/README.md`.
