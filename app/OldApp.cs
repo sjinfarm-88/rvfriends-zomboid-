@@ -2,13 +2,20 @@ using RVFriends.Work;
 
 namespace RVFriends;
 
-// The hosting tools still live in the PowerShell app, so on the host PC Play and Host open that one.
+// The PowerShell app does the hosting work. Its window opens only when a setup is too old to work without one.
 static class OldApp
 {
-    public static void Open(Shell shell)
+    public static string Script => Places.OldApp;
+
+    public static void Refresh()
     {
         Refresh(@"gui\RVFriendsApp.ps1", Places.OldApp, "# RV Friends app");
         Refresh(@"gui\RVFriendsHost.ps1", Places.OldHostDesk, "# RV Friends host desk");
+    }
+
+    public static void Open(Shell shell)
+    {
+        Refresh();
         Files.Log("host: the hosting tools were opened");
         Program.LetGo();
         Process.Start(new ProcessStartInfo(Places.PowerShell, $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{Places.OldApp}\"") { WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Places.Base });
