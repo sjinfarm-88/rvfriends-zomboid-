@@ -424,6 +424,8 @@ if ($FirstStart) {
             $batWindows = @(Get-NewConsoles $wasThere)
             $ran = @{ Ended = $batProc.WaitForExit($seconds * 1000); Code = $null; Console = $(if ($batWindows.Count -gt 0) { $CONSOLE_KINDS[$batWindows[0].Class] } else { '' }) }
             if ($ran.Ended) { $ran.Code = $batProc.ExitCode } else { & taskkill.exe /PID $batProc.Id /T /F | Out-Null }
+            $problems = "" + (Read-All (Join-Path $env:RVF_BASE 'download-problems.txt'))
+            foreach ($line in ($problems -split "\r?\n" | Where-Object { $_ })) { Note "download-problems.txt: $line" }
             return $ran
         }
         function Tell-Bat($ran) { return $(if (-not $ran.Ended) { ': it was still open after the time allowed, so it was stopped' } elseif ($ran.Code -ne 0) { ": it ended with error code $($ran.Code)" } else { '' }) }
@@ -439,7 +441,8 @@ if ($FirstStart) {
             $probe = "https://raw.githubusercontent.com/sjinfarm-88/rvfriends-zomboid-/$($env:GITHUB_SHA)/version.txt"
             $reachable = $false
             foreach ($attempt in 1..12) {
-                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } } catch {}
+                try { if (("" + (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $probe).Content).Trim() -eq $ver) { $reachable = $true; break } }
+                catch { Note "this PC's own try $attempt to read $probe failed: $($_.Exception.Message)" }
                 Start-Sleep -Seconds 5
             }
             if (-not $reachable) { throw "GitHub doesn't serve this commit's files yet ($probe)" }
@@ -581,6 +584,34 @@ if ($FirstStart) {
                 $env:RVF_BRANCH = $env:GITHUB_SHA
             }
             Stop-MarkedApps $fsMark
+
+            # ---- a first start on a line that fails twice
+            $python = Get-Command python.exe -ErrorAction SilentlyContinue
+            if (-not $python) { Bad 'the first start on a bad line needs Python to make the bad line. It was skipped.' }
+            else {
+                $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+                $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
+                $env:RVF_BASE = Join-Path $fsBase 'bad line'
+                $portFile = Join-Path $fsFrom 'port.txt'
+                $badLine = Start-Process -FilePath $python.Source -ArgumentList ('"' + (Join-Path $root 'tools\bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com 2') -WindowStyle Hidden -PassThru
+                try {
+                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
+                    $ran = Invoke-Bat $theBat 150
+                    $problems = "" + (Read-All (Join-Path $env:RVF_BASE 'download-problems.txt'))
+                    Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath (Join-Path $env:RVF_BASE 'RVFriendsApp.ps1'))) ('RVFriends.bat gets the app on a line that fails twice' + (Tell-Bat $ran))
+                    Check ($problems -match 'Update\.ps1, try 1: .*503' -and $problems -match 'Update\.ps1, try 2: .*503') 'and writes down why each try failed'
+                } finally {
+                    Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value ([int]$proxyBefore.ProxyEnable) -Type DWord
+                    if ($null -eq $proxyBefore.ProxyServer) { Remove-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -ErrorAction SilentlyContinue }
+                    else { Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value $proxyBefore.ProxyServer }
+                    Stop-Process -Id $badLine.Id -Force -ErrorAction SilentlyContinue
+                    $env:RVF_BASE = $fsBase
+                }
+                [void](Wait-AppWindow $fsMark 'RV Friends - Welcome*' 30)
+                Stop-MarkedApps $fsMark
+            }
 
             # ---- RVFriends-Undo.bat opens the app on its Undo question
             $thereBefore = @(Get-ScreenWindows | ForEach-Object { $_.Handle })
