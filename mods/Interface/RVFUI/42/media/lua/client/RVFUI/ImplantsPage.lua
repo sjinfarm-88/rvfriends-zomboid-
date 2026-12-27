@@ -98,16 +98,18 @@ local function fitting(B, slotId, carried, without)
         end
         o.place = #list + 1
         list[o.place] = o
+        return o
     end
     local kinds = {}
     for item, def in pairs(B.implants) do if def.slot == slotId then kinds[#kinds + 1] = item end end
     table.sort(kinds)
     for _, item in ipairs(kinds) do
-        for _, have in ipairs(carried[item] or {}) do add(item, have) end
+        for n, have in ipairs(carried[item] or {}) do add(item, have).again = n > 1 end
         if not carried[item] and item ~= without and not B.implants[item].legend then add(item) end
     end
     table.sort(list, function(a, b)
         if (a.have ~= nil) ~= (b.have ~= nil) then return a.have ~= nil end
+        if a.have and a.again ~= b.again then return b.again end
         if a.have and a.sound ~= b.sound then return a.sound end
         if a.have and a.works ~= b.works then return a.works > b.works end
         return a.place < b.place
@@ -213,7 +215,10 @@ function Page.read(player)
                     f.why = not can and getText(why) or nil
                     s.carried = s.carried or f
                     if tools.ok then f.chance = B.chance(player, player, id, f.item, tools) end
-                elseif f.sound and (f.item ~= entry.item or f.works > s.has.works) then s.better = true end
+                elseif f.sound and (f.item ~= entry.item or f.works > s.has.works) then
+                    s.better = true
+                    if f.works > s.has.works and (not s.upgrade or f.works > s.upgrade.works) then s.upgrade = f end
+                end
             end
         end
         if entry or gone or not limb then d.slots[#d.slots + 1] = s end

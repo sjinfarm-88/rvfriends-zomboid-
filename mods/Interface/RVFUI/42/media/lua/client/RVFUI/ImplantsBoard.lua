@@ -141,7 +141,8 @@ local function drawTile(ui, d, s, key, x, y, w, h)
     local ty = y + (h - tall) / 2
     local state = shortState(o)
     putRight(ui, state, right, ty, c)
-    put(ui, fit(s.better and s.name .. ", you carry another" or s.name, right - tx - wide(body(), state) - px(8)), tx, ty, s.better and ELF or DIM)
+    local another, room = s.name .. ", you carry another", right - tx - wide(body(), state) - px(8)
+    put(ui, fit(s.better and wide(body(), another) <= room and another or s.name, room), tx, ty, s.better and ELF or DIM)
     ty = ty + small
     put(ui, fit(o.implant, right - tx, head()), tx, ty, o.off and OFF or TEXT, head())
     ty = ty + medium + px(4)
@@ -263,7 +264,7 @@ end
 
 local function lasting(hours) return after(hours >= 240 and math.floor(hours / 24) * 24 or hours) end
 
-local function noteLines(d, o)
+local function noteLines(d, o, upgrade)
     local list = {}
     if not o.def then return { { text = "The mod it came from is missing, so your body will lose it.", c = AMBER } } end
     if o.settling then
@@ -272,7 +273,9 @@ local function noteLines(d, o)
     end
     if o.fault then list[#list + 1] = { text = o.fault, c = RED } end
     for _, g in ipairs(o.gifts) do list[#list + 1] = { text = g, c = o.runs and GREEN or OFF } end
-    if o.next then
+    if upgrade then
+        list[#list + 1] = { text = "You carry a better one: " .. upgrade.implant .. " (" .. upgrade.tierName .. "), works at " .. percent(upgrade.works), c = ELF }
+    elseif o.next then
         local more = #o.next.gifts > 0 and ": " .. table.concat(o.next.gifts, ", ") or ""
         list[#list + 1] = { text = o.next.tierName .. " would work at " .. percent(o.next.works) .. more, c = GRADE[o.next.tier] or DIM }
     end
@@ -322,16 +325,31 @@ local function countCarried(s)
     return names
 end
 
+local function moreLine(ui, slot, text, x, y, c, from)
+    put(ui, text, x, y, c)
+    ui:hit("act", x, y - px(3), wide(body(), text) + px(8), high(body()) + px(6), { more = from, slot = slot })
+end
+
 local function drawList(ui, d, s, x, y, right, floor)
-    local step, small = fitHigh() + px(8), high(body())
-    for i, f in ipairs(s.fits) do
+    local step, small, from = fitHigh() + px(8), high(body()), 1
+    if ui.state.moreOf == s.id and ui.state.more <= #s.fits then from = ui.state.more end
+    if from > 1 then floor = floor - small - px(6) end
+    for i = from, #s.fits do
         local last = i == #s.fits
         if y + step + (last and 0 or small) > floor then
-            put(ui, "and " .. #s.fits - i + 1 .. " more", x, y, DIM)
-            return y + small
+            local yours = 0
+            for n = i, #s.fits do if s.fits[n].have then yours = yours + 1 end end
+            local text = "and " .. #s.fits - i + 1 .. " more" .. (yours > 0 and ", " .. yours .. " in your bags" or "")
+            if i > from then moreLine(ui, s.id, text .. ". Show them", x, y, yours > 0 and ELF or DIM, i) else put(ui, text, x, y, yours > 0 and ELF or DIM) end
+            y = y + small
+            break
         end
-        drawFit(ui, d, s, f, x, y, right)
+        drawFit(ui, d, s, s.fits[i], x, y, right)
         y = y + step
+    end
+    if from > 1 then
+        moreLine(ui, s.id, "Back to the first", x, y + px(6), DIM, 1)
+        y = y + px(6) + small
     end
     return y
 end
@@ -411,7 +429,7 @@ local function drawInstalled(ui, d, s, x, y, w, h)
         ty = ty + gaugeHigh() + px(6)
     end
     local under = buttons - small - px(16)
-    ty = PartSheet.notes(ui, noteLines(d, o), tx, ty, right - tx, #countCarried(s) > 0 and under - small - px(6) or under) + px(6)
+    ty = PartSheet.notes(ui, noteLines(d, o, s.upgrade), tx, ty, right - tx, #countCarried(s) > 0 and under - small - px(6) or under) + px(6)
     drawOthers(ui, d, s, tx, ty, right, under)
     local note, noteColour = drawButtons(ui, d, s, tx, buttons, right - tx)
     put(ui, fit(note, right - tx), tx, buttons - small - px(5), noteColour)
@@ -556,10 +574,16 @@ local function drawNow(ui, g, x, y, w, h)
         end
         top = top + math.ceil(#list / 2) * (tall + gap) + px(4)
     end
+    local function plain(list, c)
+        for i, e in ipairs(list) do
+            put(ui, fit(e[1] .. " " .. e[2], cw), tx + UI.floorMod(i - 1, 2) * (cw + gap), top + math.floor((i - 1) / 2) * (small + px(4)), c)
+        end
+        top = top + math.ceil(#list / 2) * (small + px(4)) + px(4)
+    end
     local now = { { "+" .. percent(g.lasts), "food and water" }, { "-" .. percent(g.calm), "new panic" }, { "+" .. percent(g.senses), "sight and hearing" } }
     if g.wild then now[#now + 1] = { g.wild .. " times", "closer to wild animals" } end
     if g.price then top = PartSheet.notes(ui, { { text = "The price: " .. g.price, c = RED } }, tx, top, tw, y + h - px(4)) + px(8) end
-    cells(now, GREEN)
+    if top + math.ceil(#now / 2) * (tall + gap) - gap > y + h then plain(now, GREEN) else cells(now, GREEN) end
     if not g.after or top + medium + px(6) + tall > y + h then return end
     put(ui, "Next, at level " .. g.level + 1, tx, top, TEXT, head())
     top = top + medium + px(6)
@@ -654,6 +678,7 @@ end
 
 function Board.act(ui, data)
     local C, player, state, now = RVFBody.Client, ui.player, ui.state, getTimestampMs()
+    if data.more then state.more, state.moreOf = data.more, data.slot return end
     if now - (state.actedAt or 0) < DOUBLE_MS then return end
     state.actedAt = now
     if data.ask then state.sure, state.slot = data.ask, data.ask return end
