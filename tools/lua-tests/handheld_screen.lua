@@ -84,6 +84,8 @@ function ISTextEntryBox.new(class, text, x, y, w, h)
 end
 function ISTextEntryBox:instantiate() self.javaObject = { isFocused = function() return self.isTyping == true end, getCursorPos = function() return #self.text end } end
 function ISTextEntryBox:focus() self.isTyping = true end
+function ISTextEntryBox:unfocus() self.isTyping = false end
+function ISTextEntryBox:setMaxTextLength(most) self.most = most end
 function ISTextEntryBox:setText(text) self.text = text end
 function ISTextEntryBox:render() end
 ISUI3DModel = Base:derive("ISUI3DModel")

@@ -12,24 +12,24 @@ FACES = {
     "hand": ("permanent-marker-400.ttf", (21, 25, 30, 36, 43)),
 }
 SHEETS = {"a": ("head", "typed", "digits"), "b": ("body", "hand")}
-CHARS = [chr(c) for c in range(33, 127)] + list("\u00b0\u00b7\u00d7\u00bd\u00bc\u00be\u00e9\u00f1\u2019\u2013")
+CHARS = [chr(c) for c in range(33, 127)] + list("\u00b0\u00b7\u00bd\u00bc\u00be\u2019\u2013") + [chr(c) for c in range(0xC0, 0x100)]
 ONLY = {"digits": list("0123456789-:.")}
-SIDE, GAP = 1024, 2
+WIDE, HIGH, GAP = 1024, 2048, 2
 
 MOD = pathlib.Path(__file__).resolve().parents[2] / "mods/Careers/RVFHandheld/42/media"
 
 
 class Sheet:
     def __init__(self, name):
-        self.name, self.image = name, Image.new("L", (SIDE, SIDE))
+        self.name, self.image = name, Image.new("L", (WIDE, HIGH))
         self.x = self.y = self.tallest = 0
 
     def place(self, char, font):
         left, top, right, bottom = font.getbbox(char)
         width, height = right - left, bottom - top
-        if self.x + width + GAP > SIDE:
+        if self.x + width + GAP > WIDE:
             self.x, self.y, self.tallest = 0, self.y + self.tallest + GAP, 0
-        if self.y + height > SIDE:
+        if self.y + height > HIGH:
             raise SystemExit(f"sheet {self.name} is full")
         ImageDraw.Draw(self.image).text((self.x - left, self.y - top), char, font=font, fill=255)
         cell = f"{ord(char)} {self.x} {self.y} {width} {height} {left} {top} {font.getlength(char):.2f}"

@@ -49,6 +49,7 @@ local place, sheets = {}, {}
 for i, name in ipairs(H.ICONS) do place[name] = i - 1 end
 
 function Draw.icon(ui, name, x, y, size, color)
+    if not place[name] then return end
     local cell = size <= SMALL_CELL and SMALL_CELL or BIG_CELL
     sheets[cell] = sheets[cell] or getTexture("media/ui/RVFHandheld/icons" .. cell .. ".png")
     if not sheets[cell] then return end

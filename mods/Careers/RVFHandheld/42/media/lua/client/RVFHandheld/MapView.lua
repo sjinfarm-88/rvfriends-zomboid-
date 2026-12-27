@@ -78,6 +78,8 @@ function View:new()
 end
 
 function View:goTo(x, y, isClose)
+    if not self.hasLooked then self.mapAPI:setZoom(FIRST_ZOOM) end
+    self.hasLooked = true
     self.mapAPI:setZoom(isClose and math.max(CLOSE_ZOOM, self.mapAPI:getZoomF()) or self.mapAPI:getZoomF())
     self.mapAPI:centerOn(x, y)
 end
@@ -89,8 +91,6 @@ end
 
 function View:firstLook()
     if self.hasLooked then return end
-    self.hasLooked = true
-    self.mapAPI:setZoom(FIRST_ZOOM)
     self:goToMe()
 end
 
@@ -216,8 +216,12 @@ function View:onMouseUp(x, y)
     return true
 end
 
-function View:onMouseUpOutside()
+function View:letGo()
     self.drag = nil
+end
+
+function View:onMouseUpOutside()
+    self:letGo()
     return true
 end
 

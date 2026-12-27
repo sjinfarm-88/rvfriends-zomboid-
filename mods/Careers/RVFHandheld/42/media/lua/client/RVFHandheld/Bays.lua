@@ -143,7 +143,9 @@ local function drawSlip(panel)
         return
     end
     Glass.text(panel, "body", 21, H.text("Balance"):upper(), 12, 6, GREEN.ink)
-    Glass.text(panel, "digits", 30, tostring(math.floor(Work.cash)), w - 12, 38, GREEN.ink, "right")
+    local cash = tostring(math.floor(Work.cash))
+    local size = Glass.width(panel, "digits", 30, cash) <= w - 24 and 30 or 21
+    Glass.text(panel, "digits", size, cash, w - 12, 38, GREEN.ink, "right")
 end
 
 function Bays.isLow()
@@ -153,12 +155,14 @@ function Bays.isLow()
     return false
 end
 
+Bays.heard = 0
+
 function Bays.hasNews()
-    return Bays.readAt ~= nil and #State.log > 0 and State.log[1] ~= Bays.readAt
+    return State.heard > Bays.heard
 end
 
 function Bays.read()
-    Bays.readAt = State.log[1] or ""
+    Bays.heard = State.heard
 end
 
 local function drawLamps(panel, player, tint)

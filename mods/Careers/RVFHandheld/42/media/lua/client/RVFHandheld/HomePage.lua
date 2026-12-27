@@ -58,7 +58,7 @@ end
 local function drawPoints(panel, cx, cy, radius)
     local level, into, need = H.levelFor(State.xp)
     Glass.arc(panel, cx, cy, radius, 0, 360, 10, C.line)
-    Glass.arc(panel, cx, cy, radius, 0, 360 * into / need, 10, C.high)
+    Glass.arc(panel, cx, cy, radius, 0, 360 * math.min(1, into / need), 10, C.high)
     Glass.text(panel, "head", 52, tostring(level), cx, cy - 39, C.ink, "middle")
     local points = State.points()
     Glass.text(panel, "head", 21, H.text("PointsShort", tostring(points)), cx, cy + radius + 4, points > 0 and C.high or C.sub, "middle")

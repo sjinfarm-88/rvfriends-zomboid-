@@ -128,7 +128,7 @@ end
 
 local function openHealth(panel)
     return function()
-        local info = getPlayerInfoPanel(panel.player:getPlayerNum())
+        local info = getPlayerInfoPanel and getPlayerInfoPanel(panel.player:getPlayerNum())
         if panel.onClose then panel.onClose() end
         if info then info:toggleView(xpSystemText.health) end
     end

@@ -8,20 +8,26 @@ if H.Notes then return end
 local Notes = { list = {} }
 H.Notes = Notes
 
-local MOST, LONGEST = 40, 60
+local MOST = 40
+Notes.LONGEST = 60
 
-local function file()
-    return "RVFHandheld_notes_" .. H.nameOf(H.player()):gsub("%W", "") .. ".txt"
+local file
+
+local function fileOf(player)
+    local name = H.nameOf(player):gsub("[^A-Za-z0-9 ]", function(letter) return string.format("_%x", letter:byte()) end)
+    return "RVFHandheld_notes_" .. name:gsub(" ", "") .. ".txt"
 end
 
 function Notes.save()
     local values = {}
     for i, note in ipairs(Notes.list) do values["n" .. i] = (note.isDone and "x" or "o") .. note.text end
-    Float.writeValues(file(), values)
+    Float.writeValues(file, values)
 end
 
 function Notes.load()
-    local values = Float.readValues(file())
+    if file then Notes.save() end
+    file = fileOf(H.player())
+    local values = Float.readValues(file)
     Notes.list = {}
     for i = 1, MOST do
         local line = values["n" .. i]
@@ -29,11 +35,14 @@ function Notes.load()
     end
 end
 
+function Notes.isFull()
+    return #Notes.list >= MOST
+end
+
 function Notes.add(text)
-    if #Notes.list >= MOST then return false end
-    Notes.list[#Notes.list + 1] = { text = text:gsub("[\r\n]", " "):sub(1, LONGEST), isDone = false }
+    if Notes.isFull() then return end
+    Notes.list[#Notes.list + 1] = { text = text:gsub("[\r\n]", " "):sub(1, Notes.LONGEST), isDone = false }
     Float.saveSoon(Notes.save)
-    return true
 end
 
 function Notes.tick(i)
@@ -59,3 +68,4 @@ function Notes.open()
 end
 
 Events.OnGameStart.Add(Notes.load)
+Events.OnCreatePlayer.Add(Notes.load)

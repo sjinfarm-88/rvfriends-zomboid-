@@ -92,6 +92,7 @@ function Window.open(page)
     end
     Window.shown:setVisible(true)
     Window.shown:bringToTop()
+    Window.shown:fit()
     Window.shown:onShow({ page = page })
 end
 

@@ -168,7 +168,7 @@ local function search(panel)
     end
     local draw = drawCards(list, Page.search and H.text("Found", tostring(#list)) or H.text("SearchHow"), H.text(Page.search and "FoundNone" or "SearchTip"))
     return model(panel, function(on, x, y, w, h)
-        on:ask({ id = "search", hint = H.text("Search"), onChange = function(text)
+        on:ask({ id = "search", most = 30, hint = H.text("Search"), text = Page.search or "", onChange = function(text)
             text = text:lower()
             Page.search, Page.from = text ~= "" and text or nil, 0
             on:stale()

@@ -82,7 +82,7 @@ end
 
 function Pages.model(panel, id, tab)
     local page = Pages[id]
-    local key = page.byId[tab]
+    local key = page.byId[tab] or page.byId[Pages.first(id)]
     return key.view and key.view(panel) or Pages.later(page, key)
 end
 
@@ -93,7 +93,16 @@ end
 
 function Pages.wheel(panel, del)
     local page = Pages[panel.page]
-    if page.wheel then page.wheel(panel, del) end
+    if page.wheel then page.wheel(panel, del) else panel.scroll = panel.scroll + del end
+end
+
+local MORE_H = 30
+
+local function scrolled(panel, count, fits, x, bottom, w)
+    panel.scroll = H.clamp(panel.scroll, 0, math.max(0, count - fits))
+    local below = count - fits - panel.scroll
+    if count > fits then Glass.text(panel, "body", 21, H.text(below > 0 and "MoreBelow" or "EndOfList", tostring(below)), x + w / 2, bottom - MORE_H + 2, C.sub, "middle") end
+    return panel.scroll
 end
 
 function Pages.drawLines(title, lines, empty)
@@ -106,9 +115,10 @@ function Pages.drawLines(title, lines, empty)
         end
         local step = H.clamp((h - 4) / #lines, LEAST_LINE, MOST_LINE)
         local size, high = step - 12, step - 6
-        for i, line in ipairs(lines) do
-            local top = y + (i - 1) * step
-            if top + high > y + h then break end
+        local fits = #lines * step <= h and #lines or math.floor((h - MORE_H) / step)
+        local from = scrolled(panel, #lines, fits, x, y + h, w)
+        for i = 1, fits do
+            local line, top = lines[from + i], y + (i - 1) * step
             Glass.rect(panel, x, top, w, high, C.panel, 0.75)
             Glass.rect(panel, x, top, 5, high, line.ink or C.line)
             local left = x + 16
@@ -148,9 +158,10 @@ function Pages.drawCrew(panel, x, y, w, h)
         return
     end
     local step = H.clamp(h / #crew, CARD_LEAST, CARD_MOST)
-    for i, other in ipairs(crew) do
-        local top, high = y + (i - 1) * step, step - 12
-        if top + high > y + h then break end
+    local fits = #crew * step <= h and #crew or math.floor((h - MORE_H) / step)
+    local from = scrolled(panel, #crew, fits, x, y + h, w)
+    for i = 1, fits do
+        local other, top, high = crew[from + i], y + (i - 1) * step, step - 12
         Glass.paper(panel, x, top, w, high)
         Glass.rect(panel, x, top, w, 30, other.isDead and C.bad or C.print)
         Glass.text(panel, "head", 18, H.text("CrewCard"), x + 14, top + 1, C.paper)

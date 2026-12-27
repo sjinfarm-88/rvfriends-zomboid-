@@ -8,7 +8,6 @@ local Contacts = {}
 Server.Contacts = Contacts
 
 local SIGNS = "RVFHandheldSigns"
-local SIGN_LETTERS = 32
 local WEEK, TIP_DAYS = 7, 7
 local TIP_KINDS = { warehouse = true, medical = true, police = true, hardware = true, food = true, garage = true }
 
@@ -56,7 +55,7 @@ end
 function Contacts.placeSign(player, text)
     local name, store = H.nameOf(player), signs()
     if signsBy(name) >= H.bonus(player, "signs") then return false end
-    text = tostring(text or ""):gsub("[%c]", ""):sub(1, SIGN_LETTERS)
+    text = tostring(text or ""):gsub("[%c]", ""):sub(1, H.SIGN_LETTERS)
     store.list[#store.list + 1] = { id = store.nextId, by = name, text = text, x = math.floor(player:getX()), y = math.floor(player:getY()) }
     store.nextId = store.nextId + 1
     Contacts.sendAll()

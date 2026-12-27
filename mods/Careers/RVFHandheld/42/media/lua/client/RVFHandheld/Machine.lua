@@ -37,8 +37,8 @@ end
 
 function Machine.load()
     local values, now = Float.readValues(FILE), defaults()
-    now.stop = H.clamp(tonumber(values.stop) or now.stop, 0, Rack.KNOB_STOPS - 1)
-    now.zoom = H.clamp(tonumber(values.zoom) or now.zoom, 1, 3)
+    now.stop = H.clamp(math.floor(tonumber(values.stop) or now.stop), 0, Rack.KNOB_STOPS - 1)
+    now.zoom = H.clamp(math.floor(tonumber(values.zoom) or now.zoom), 1, 3)
     if has(STATIONS, values.station) then now.station = values.station end
     for name, choices in pairs(SETTINGS) do
         if has(choices, values[name]) then now[name] = values[name] end

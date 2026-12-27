@@ -62,6 +62,7 @@ H.BONUSES = {
 }
 
 H.HABIT_POINTS = 3
+H.SIGN_LETTERS = 32
 H.HABITS = {
     haul = { fuel = 0.01 }, nomad = { spirits = 0.02 }, prof = { skillXP = 0.02 }, gun = { gun = 0.01 }, melee = { melee = 0.01 },
     ghost = { nerve = 0.02 }, medic = { heal = 0.02 }, mech = { vehicleWork = 0.02 }, build = { buildXP = 0.03 },

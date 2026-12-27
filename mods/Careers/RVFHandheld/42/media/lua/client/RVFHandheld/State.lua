@@ -9,7 +9,7 @@ local Tree = H.Tree
 if H.State then return end
 
 local State = { xp = 0, kills = 0, ranks = {}, picks = {}, undo = 0, resetDays = 0, resting = false, lectured = false, ready = false,
-    log = {}, logTimes = {}, gains = {}, version = 0 }
+    log = {}, logTimes = {}, heard = 0, gains = {}, version = 0 }
 H.State = State
 
 local LOG_LINES = 12
@@ -64,6 +64,7 @@ function State.pickSkills(ids) send("skills", { ids = ids }) end
 function State.lecture() send("lecture") end
 
 function State.note(text)
+    State.heard = State.heard + 1
     table.insert(State.log, 1, text)
     table.insert(State.logTimes, 1, H.clock and H.clock() or "")
     State.log[LOG_LINES + 1], State.logTimes[LOG_LINES + 1] = nil, nil

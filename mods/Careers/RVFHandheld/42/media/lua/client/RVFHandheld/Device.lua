@@ -23,7 +23,7 @@ function Device:new(x, y, w, h, player)
     o.background = false
     o.player = player
     o.page, o.tab = "home", Pages.first("home")
-    o.hits, o.pressed, o.steps = {}, {}, {}
+    o.hits, o.pressed, o.steps, o.drafts, o.scroll = {}, {}, {}, {}, 0
     return o
 end
 
@@ -41,9 +41,19 @@ function Device:stale()
     self.model = nil
 end
 
+local function leaveField(self)
+    local ask = self.asking
+    if not ask then return end
+    if not ask.text then self.drafts[ask.id] = self.box:getInternalText() end
+    self.asking = nil
+    self.box:unfocus()
+end
+
 local function go(self, page, tab)
+    leaveField(self)
+    Draw.Hits.clear(self)
     self.page, self.tab = page, tab or Pages.first(page)
-    self.rowFrom = 1
+    self.rowFrom, self.scroll = 1, 0
     self:stale()
     self:restMouse()
     self:logPage()
@@ -103,7 +113,8 @@ function Device:ask(ask, x, y, w)
     if not box then return end
     self.isAsking = true
     if not self.asking or self.asking.id ~= ask.id then
-        box:setText(ask.text or "")
+        box:setMaxTextLength(ask.most)
+        box:setText(ask.text or self.drafts[ask.id] or "")
     end
     self.asking = ask
     if self.wantsTyping then box:focus() end
@@ -131,6 +142,7 @@ function Device:enterText()
     local text = (self.box:getInternalText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if text == "" then return end
     self.box:setText("")
+    self.drafts[ask.id] = nil
     ask.onEnter(text)
     self:stale()
 end
@@ -143,8 +155,9 @@ end
 function Device:showControls()
     if not self.box then return end
     self.box:setVisible(self.isAsking == true)
-    if not self.isAsking then self.asking = nil end
+    if not self.isAsking then leaveField(self) end
     for _, control in ipairs({ self.map, self.portrait }) do control:setVisible(self.isPlaced[control] == true) end
+    if not self.isPlaced[self.map] then self.map:letGo() end
 end
 
 function Device:readLight()
@@ -315,7 +328,8 @@ end
 
 function Device:turnWithMouse()
     if not self.turning then return false end
-    self:turnKnob(Rack.knobStopAt(self, self:getMouseX(), self:getMouseY()))
+    local stop = Rack.knobStopAt(self, self:getMouseX(), self:getMouseY())
+    if math.abs(stop - Machine.now.stop) < Rack.KNOB_STOPS / 2 then self:turnKnob(stop) end
     return true
 end
 
@@ -357,6 +371,7 @@ function Device:onMouseWheel(del)
 end
 
 function Device:onShow(args)
+    Rack.place(self, self.width, self.height)
     self:addControls()
     if Machine.isOn() and not self.wasShown then self.bootAt = getTimestampMs() end
     self.wasShown = true
@@ -365,6 +380,8 @@ end
 
 function Device:onHide()
     self:release()
+    leaveField(self)
+    if self.map then self.map:letGo() end
     if not self.loggedPage then return end
     H.log("PDA closed: " .. self.loggedPage)
     self.loggedPage = nil

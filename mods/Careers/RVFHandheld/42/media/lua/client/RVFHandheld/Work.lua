@@ -101,8 +101,11 @@ local function sortJobs()
     table.sort(Work.jobs, function(a, b) return a.order < b.order end)
 end
 
+local ASK_AGAIN_MS, askedAt = 1000, 0
+
 function Work.refresh()
-    if not State.ready then return end
+    if not State.ready or getTimestampMs() - askedAt < ASK_AGAIN_MS then return end
+    askedAt = getTimestampMs()
     State.send("jobs")
     State.send("places")
     State.send("garage")
@@ -117,11 +120,20 @@ end
 
 local receive = {}
 
+local function isKnown(job)
+    for _, id in ipairs(job.perks or {}) do
+        if not H.perkById[id] then return false end
+    end
+    if not H.siteById[job.to] or job.from and not H.siteById[job.from] then return false end
+    if job.kind == "haul" then return Freight.goodsById[job.goods] ~= nil and Freight.UNIT_WEIGHT[job.unit] ~= nil end
+    return job.kind ~= "wanted" or Freight.wantedById[job.want] ~= nil
+end
+
 function receive.jobs(args)
     Work.jobs, Work.mine, Work.trust = {}, {}, args.trust
     Work.cash, Work.done, Work.ready = args.cash, args.jobsDone, true
     for _, job in ipairs(args.jobs) do
-        if H.siteById[job.to] and (not job.from or H.siteById[job.from]) then Work.jobs[#Work.jobs + 1] = job end
+        if isKnown(job) then Work.jobs[#Work.jobs + 1] = job end
     end
     sortJobs()
     for _, job in ipairs(Work.jobs) do

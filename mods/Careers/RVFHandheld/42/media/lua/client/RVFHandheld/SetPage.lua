@@ -66,7 +66,7 @@ local function tape(panel)
         Glass.text(on, "head", 25, H.text("TapeTitle"), x, y - 4, C.high)
         Glass.paper(on, x, y + 48, w, 120)
         Glass.text(on, "hand", 43, Machine.now.tape, x + w / 2, y + 74, C.pen, "middle", w - 30)
-        on:ask({ id = "tape", hint = H.text("TapeHint"), text = Machine.now.tape, onEnter = function(text) Machine.set("tape", text:sub(1, Machine.MOST_TAPE):upper()) end }, x, y + 190, w)
+        on:ask({ id = "tape", most = Machine.MOST_TAPE, hint = H.text("TapeHint"), text = Machine.now.tape, onEnter = function(text) Machine.set("tape", text:upper()) end }, x, y + 190, w)
         Glass.paragraph(on, "body", 25, H.text("TapeHow"), x, y + 250, w, C.sub)
     end)
     shown.actions = { { text = H.text("WriteIt"), run = function() panel:enterText() end } }

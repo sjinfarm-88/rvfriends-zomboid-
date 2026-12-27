@@ -11,7 +11,6 @@ local Page = { layers = { places = true, signs = true, crew = true } }
 H.MapPage = Page
 
 local MOST_ROWS = 24
-local SIGN_LENGTH = 40
 
 local function jobPins(add)
     for _, job in ipairs(Work.jobs) do
@@ -66,7 +65,18 @@ function Page.show(kind, id, spot, thing)
     if Page.view then Page.view:goTo(spot.x, spot.y, true) end
 end
 
+local function has(list, id)
+    for _, entry in ipairs(list) do
+        if entry.id == id then return true end
+    end
+    return false
+end
+
+local LIST_OF = { job = "jobs", sign = "signs", vehicle = "vehicles" }
+
 local function selectedPin(pins)
+    local list = Page.selected and LIST_OF[Page.selected.kind]
+    if list and not has(Work[list], Page.selected.id) then Page.selected = nil end
     if not Page.selected then return nil end
     for _, pin in ipairs(pins) do
         if pin.isOn then return pin end
@@ -149,8 +159,8 @@ local function mark(panel)
             Glass.paragraph(on, "body", 25, H.text("SignsNeedPerk"), x + w * 0.1, y + h * 0.5, w * 0.8, C.sub)
             return
         end
-        on:ask({ id = "sign", hint = H.text("SignText"), onEnter = function(text)
-            if used < most then State.send("placeSign", { text = text:sub(1, SIGN_LENGTH) }) end
+        on:ask({ id = "sign", most = H.SIGN_LETTERS, hint = H.text("SignText"), onEnter = function(text)
+            if used < most then State.send("placeSign", { text = text }) end
             on:showTab("atlas")
         end }, x, y, w)
         drawMap(on, x, y + 52, w, h - 52)

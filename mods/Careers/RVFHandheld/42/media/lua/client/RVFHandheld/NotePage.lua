@@ -9,7 +9,11 @@ local LINE, MARGIN = 40, 62
 local from = 0
 
 local function drawList(panel, x, y, w, h)
-    panel:ask({ id = "note", hint = H.text("NoteHint"), onEnter = Notes.add }, x, y + h - 42, w)
+    panel:ask({ id = "note", most = Notes.LONGEST, hint = H.text(Notes.isFull() and "NotesFull" or "NoteHint"), onEnter = function(text)
+        if Notes.isFull() then H.Bays.say(H.text("NotesFull")) end
+        Notes.add(text)
+        from = #Notes.list
+    end }, x, y + h - 42, w)
     h = h - 52
     Pages.drawPadPaper(panel, x, y, w, h, LINE, MARGIN)
     local fits = math.floor(h / LINE)
