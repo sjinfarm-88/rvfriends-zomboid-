@@ -31,6 +31,10 @@ ISPanel.__index, ISButton.__index = ISPanel, ISButton
 UIFont = { Small = 1, Medium = 2 }
 function getTextManager() return { getFontHeight = function() return 16 end } end
 function getCore() return { getScreenWidth = function() return 2560 end, getScreenHeight = function() return 1440 end } end
+function getPlayerScreenLeft() return 0 end
+function getPlayerScreenTop() return 0 end
+function getPlayerScreenWidth() return 2560 end
+function getPlayerScreenHeight() return 1440 end
 function getText(k, a) return k .. (a and "(" .. a .. ")" or "") end
 function getItemNameFromFullType(t) return t end
 local clock, played, sent = 100000, {}, {}
@@ -85,6 +89,7 @@ local function person(id)
     function p:setVariable(k, v) self.vars[k] = v end
     function p:clearVariable(k) self.vars[k] = nil end
     function p:getOnlineID() return self.id end
+    function p:getPlayerNum() return 0 end
     function p:isDead() return false end
     function p:DistToSquared(x, y) return (self.x - x) ^ 2 + (self.y - y) ^ 2 end
     function p:getCurrentSquare() return nil end

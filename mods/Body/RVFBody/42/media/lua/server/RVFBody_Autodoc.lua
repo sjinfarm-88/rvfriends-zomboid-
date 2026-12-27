@@ -54,6 +54,21 @@ local function plugIn(op)
     return true
 end
 
+local function canReach(from, to)
+    local dx, dy = to:getX() - from:getX(), to:getY() - from:getY()
+    if dx == 0 and dy == 0 then return true end
+    if dx == 0 or dy == 0 then return not from:isBlockedTo(to) end
+    for _, corner in ipairs({ { dx, 0 }, { 0, dy } }) do
+        local via = getCell():getGridSquare(from:getX() + corner[1], from:getY() + corner[2], from:getZ())
+        if via and not from:isBlockedTo(via) and not via:isBlockedTo(to) then return true end
+    end
+    return false
+end
+
+local function zombieCanReach(sq)
+    return S.zombieNear(sq, ZOMBIE_WAKES_AT, function(from) return canReach(from, sq) end)
+end
+
 function D.start(p, sq, item, slotId, mode)
     if not p or p:isDead() or not sq or p:getVehicle() then return false end
     if math.floor(p:getZ()) ~= sq:getZ() or math.abs(p:getX() - sq:getX()) > A.REACH or math.abs(p:getY() - sq:getY()) > A.REACH then return false end
@@ -62,6 +77,7 @@ function D.start(p, sq, item, slotId, mode)
     local implantType = mode == "install" and item and item:getFullType() or (rec.slots[slotId] and rec.slots[slotId].item)
     why = why or A.refuses(p, rec, set, implantType, mode)
     if not why and D.running[A.key(set.head)] then why = "UI_rvfbody_autodoc_busy" end
+    if not why and zombieCanReach(set.head) then why = "UI_rvfbody_autodoc_zombie" end
     if why then
         S.tell(p, why, false)
         return false
@@ -87,7 +103,7 @@ function D.nextPhase(op)
     pose(op, op.poses[1])
     local h = op.set.head
     local x, y, dx, dy = A.lyingAt(h, op.set.face)
-    send({ key = op.key, machine = op.set.machine, phase = op.phase, id = op.patient:getOnlineID(), implant = op.implant, mode = op.mode,
+    send({ key = op.key, machine = op.set.machine, phase = op.phase, id = op.patient:getOnlineID(), seat = op.patient:getPlayerNum(), implant = op.implant, mode = op.mode,
         x = x, y = y, z = h:getZ(), dx = dx, dy = dy, bx = op.set.step:getX() + 0.5, by = op.set.step:getY() + 0.5 })
 end
 
@@ -151,7 +167,7 @@ local function trouble(op)
         if piece:getObjectIndex() == -1 then return "UI_rvfbody_autodoc_moved" end
     end
     if not plugIn(op) then return "UI_rvfbody_autodoc_powerCut" end
-    if S.zombieNear(p, ZOMBIE_WAKES_AT) then return "UI_rvfbody_autodoc_attacked" end
+    if zombieCanReach(set.head) then return "UI_rvfbody_autodoc_attacked" end
 end
 
 local function step(op, dt)

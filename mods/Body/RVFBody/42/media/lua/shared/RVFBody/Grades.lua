@@ -36,7 +36,8 @@ function B.dress(item, bare)
     local pack = def and B.PACKS[B.itemTier(item)]
     local shapes = pack and item:getWorldStaticModelsByIndex()
     if not shapes or shapes:size() <= B.PACKS.prototype then return end
-    if bare then pack = 0 end
+    if bare then item:getModData()[B.BARE_ITEM_KEY] = true end
+    if item:getModData()[B.BARE_ITEM_KEY] then pack = 0 end
     if item:getModelIndex() ~= pack then item:setModelIndex(pack) end
 end
 

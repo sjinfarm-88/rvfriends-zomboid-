@@ -130,6 +130,7 @@ end
 
 B.TIER_ITEM_KEY = "RVFBodyTier"
 B.FAULT_ITEM_KEY = "RVFBodyFault"
+B.BARE_ITEM_KEY = "RVFBodyBare"
 
 function B.needsPower(def)
     return def ~= nil and def.kind == "cyber" and not def.source and not def.wornItem and not def.legend
@@ -322,6 +323,7 @@ end
 
 B.SURGERY_RANGE = 2.5
 B.CONSENT_MS = 120000
+B.FIX_FAULT_SKILL = 4
 B.TUNED_DAY_MINUTES = 90
 
 -- The game's endurance regen, food sickness decay and wound bleeding run on real time, not game time

@@ -69,6 +69,7 @@ local function square(x, y, z)
         function s:isWallTo(o) return self.room ~= o.room and not s:opensTo(o) and not s:isWindowTo(o) end
         function s:opensTo(o) return openings[key .. ">" .. o:getX() .. "," .. o:getY()] == "out" end
         function s:isWindowTo(o) return openings[key .. ">" .. o:getX() .. "," .. o:getY()] == "window" end
+        function s:isBlockedTo(o) return s:isWallTo(o) or s:isWindowTo(o) end
         function s:isDoorTo() return false end
         function s:HasStairs() return false end
         function s:getRoom() return roomObjects[self.room] end
@@ -80,7 +81,8 @@ local function square(x, y, z)
     end
     return grid[key]
 end
-local cell = { getGridSquare = function(_, x, y, z) return square(x, y, z) end }
+local unloaded
+local cell = { getGridSquare = function(_, x, y, z) return not (unloaded and unloaded(x, y)) and square(x, y, z) or nil end }
 function getCell() return cell end
 local function place(x, y, name)
     local o = IsoObject.new(cell, square(x, y, 0), name)
@@ -105,7 +107,8 @@ local A = B.Autodoc
 local rec, told, wounds, changed, zombies = nil, {}, {}, 0, false
 B.Server = {
     user = function() return "kate" end, log = function() end, record = function() return rec end,
-    tell = function(_, key) table.insert(told, key) end, zombieNear = function() return zombies end,
+    tell = function(_, key) table.insert(told, key) end, 
+    zombieNear = function(_, _, counts) return zombies == true or zombies and counts(zombies) end,
     wound = function(_, slot, bad) table.insert(wounds, slot .. (bad and " deep" or " cut")) end,
     changeImplant = function(_, _, _, implant, slot, mode, _, ok)
         changed = changed + 1
@@ -183,6 +186,45 @@ setUp("E")
 robot = A.find(square(10, 10, 0)).robot
 robot.sq.room = "next door"
 check("a robot behind a wall doesn't count", why() == "UI_rvfbody_autodoc_noRobot", why())
+do
+    setUp("E")
+    place(10, 11, "cupboard")
+    place(9, 10, "cupboard")
+    square(12, 10, 0).room = "next door"
+    check("with only the far side of a wall free there is no room to climb on", why() == "UI_rvfbody_autodoc_noRoom", why())
+    openings["11,10,0>12,10"], openings["12,10,0>11,10"] = "out", "out"
+    check("  through an opening there is", A.find(square(10, 10, 0)).step == square(12, 10, 0))
+end
+local function machineAt(x, y, face, id)
+    local f = A.FEET[face]
+    local s = { f[2], -f[1] }
+    local toTable = A.facing(-s[1], -s[2])
+    local set = { head = square(x, y, 0), squares = { square(x, y, 0), square(x + f[1], y + f[2], 0), square(x + s[1], y + s[2], 0) } }
+    place(x, y, A.tableSprite(face, true, id))
+    place(x + f[1], y + f[2], A.tableSprite(face, false, id))
+    place(x + s[1], y + s[2], A.robotSprite(toTable, "park", id))
+    if A.MACHINES[id].sleepPoses then
+        place(x + s[1] - f[1], y + s[2] - f[2], A.sleepSprite(toTable, false, id))
+        table.insert(set.squares, square(x + s[1] - f[1], y + s[2] - f[2], 0))
+    end
+    return set
+end
+for _, id in ipairs({ "robot", "field", "ring" }) do
+    for face in pairs(A.FEET) do
+        clearGrid()
+        local both = { machineAt(10, 10, face, id) }
+        local f = A.FEET[face]
+        both[2] = machineAt(10 + 2 * f[2], 10 - 2 * f[1], face, id)
+        local wrong
+        for i, m in ipairs(both) do
+            for _, sq in ipairs(m.squares) do
+                local set = A.find(sq)
+                if set.head ~= m.head then wrong = "machine " .. i .. " from " .. A.key(sq) .. " gives " .. A.key(set.head) end
+            end
+        end
+        check("two " .. id .. " machines side by side facing " .. face .. " are told apart from every piece", not wrong, wrong)
+    end
+end
 clearGrid()
 check("nothing there", why() == "UI_rvfbody_autodoc_noTable", why())
 
@@ -202,6 +244,7 @@ local function player()
     function p:getY() return self.y end
     function p:getZ() return 0 end
     function p:getOnlineID() return 7 end
+    function p:getPlayerNum() return 0 end
     function p:getCurrentSquare() return square(10, 10, 0) end
     function p:DistTo(o) return math.abs(self.x - o.x) + math.abs(self.y - o.y) end
     return p
@@ -292,6 +335,25 @@ run(20)
 zombies = true
 run(1)
 check("a zombie beside you ends it", wounds[1] == "eyes deep" and told[1] == "UI_rvfbody_autodoc_attacked_open", told[1])
+do
+    local outside = square(10, 11, 0)
+    outside.room = "outside"
+    robot, gas = setUp("E")
+    square(10, 11, 0).room, square(9, 11, 0).room, square(11, 11, 0).room = "outside", "outside", "outside"
+    local step = square(12, 10, 0)
+    rec, told, wounds, power, roll = { heritage = "human", slots = {} }, {}, {}, true, 0
+    zombies = square(10, 11, 0)
+    check("a zombie behind the wall doesn't matter", D.start(player(), square(10, 10, 0), eye, nil, "install") and step, told[1])
+    run(total + 2)
+    check("  to the end", rec.slots.eyes ~= nil and wounds[1] == "eyes cut", told[1])
+    for name, spot in pairs({ beside = { 9, 10 }, ["round the corner"] = { 9, 9 } }) do
+        setUp("E")
+        rec, told, wounds = { heritage = "human", slots = {} }, {}, {}
+        zombies = square(spot[1], spot[2], 0)
+        check("a zombie " .. name .. " is noticed before gas or power is used", not D.start(player(), square(10, 10, 0), eye, nil, "install")
+            and bottle.uses == 1 and told[1] == "UI_rvfbody_autodoc_zombie" and table.isempty(D.running), told[1])
+    end
+end
 begin()
 run(39)
 power = false
@@ -368,6 +430,64 @@ for face, b in pairs(BEDS) do
     fire("EveryOneMinute")
     local set, no = A.find(square(10 + f[1], 10 + f[2], 0))
     check("a cabinet beside the pillow of a bed facing " .. face .. ": the table turns round", set and not no and A.FEET[set.face][1] == -f[1] and A.FEET[set.face][2] == -f[2], no)
+end
+do
+    local function bedInHospital()
+        clearGrid()
+        store, rooms, roll = {}, { { getName = function() return "hospitalroom" end } }, 10
+        local bed = place(10, 10, "location_community_medical_01_22")
+        place(11, 10, "location_community_medical_01_23")
+        onNew[bed.name](bed)
+    end
+    local function stands() return A.pieceOn(square(10, 10, 0), "table") ~= nil end
+    bedInHospital()
+    unloaded = function(x) return x >= 20 end
+    fire("EveryOneMinute")
+    unloaded = function() return true end
+    for _ = 1, 60 do fire("EveryOneMinute") end
+    unloaded = nil
+    check("a bed seen while driving past has no machine yet", not stands())
+    fire("EveryOneMinute")
+    check("  it stands there when you come back", stands())
+    bedInHospital()
+    local saved = store
+    handlers.EveryOneMinute = {}
+    dofile(ROOT .. "lua/server/RVFBody_AutodocPlaces.lua")
+    store = saved
+    fire("EveryOneMinute")
+    check("a game closed within the first minute still gets its machine", stands())
+    check("  and the list of beds is empty again", table.isempty(store.RVFBodyAutodocs.beds))
+
+    clearGrid()
+    plan = { x = 10, y = 10, w = 3, h = 9 }
+    store, roll = {}, 10
+    for y = 9, 19 do
+        for x = 9, 13 do square(x, y, 0).room = (x > 9 and x < 13 and y > 9 and y < 19) and "op" or "outside" end
+    end
+    openings["11,18,0>11,19"], openings["11,19,0>11,18"] = "out", "out"
+    local bed = place(11, 12, "location_community_medical_01_17")
+    place(11, 13, "location_community_medical_01_16")
+    place(10, 11, "medicine cabinet")
+    place(11, 10, "shelf")
+    local function walkable()
+        local seen, list = { ["11,18"] = true }, { { 11, 18 } }
+        while #list > 0 do
+            local s = table.remove(list)
+            for _, f in pairs(A.FEET) do
+                local x, y = s[1] + f[1], s[2] + f[2]
+                if square(x, y, 0).room == "op" and square(x, y, 0):isFree() and not seen[x .. "," .. y] then
+                    seen[x .. "," .. y] = true
+                    table.insert(list, { x, y })
+                end
+            end
+        end
+        return seen
+    end
+    onNew[bed.name](bed)
+    fire("EveryOneMinute")
+    local after = walkable()
+    check("a narrow room gets its machine and the shelf at its far end stays in reach", A.pieceOn(square(11, 12, 0), "table") and (after["10,10"] or after["12,10"] or after["11,11"]))
+    clearGrid()
 end
 clearGrid()
 store, rooms, roll = {}, { { getName = function() return "medical" end } }, 30

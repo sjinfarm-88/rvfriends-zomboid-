@@ -45,7 +45,7 @@ Perks = { Blacksmith = "Blacksmith", Doctor = "Doctor", Fitness = "Fitness", Str
 ItemTag = { HAS_METAL = "hasmetal" }
 ItemBodyLocation = { EYES = "Eyes" }
 local multipliers = {}
-function addXpMultiplier(p, perk, mul) multipliers[perk] = mul end
+function addXpMultiplier(_, perk, mul) multipliers[perk] = mul end
 local daylight = 0.9
 function getClimateManager() return { getDayLightStrength = function() return daylight end } end
 local zombieAt = nil
@@ -110,6 +110,7 @@ local function makePlayer(nameStr, traits)
     p.maxW = 8
     p.cls = "IsoPlayer"
     function p:getUsername() return nameStr end
+    function p:getXp() return { getMultiplier = function(_, perk) return multipliers[perk] or 0 end } end
     function p:getMaxWeightBase() return self.maxW end
     function p:setMaxWeightBase(v) self.maxW = v end
     function p:getVehicle() return self.vehicle end

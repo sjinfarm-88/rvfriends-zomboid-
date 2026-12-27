@@ -186,7 +186,6 @@ local function onInventoryMenu(playerIndex, context, items)
         if instanceof(item, "InventoryItem") then
             local def = B.implants[item:getFullType()]
             if def then
-                if item:getModelIndex() ~= 0 then B.dress(item) end
                 local parent = context:addOption(getText("UI_rvfbody_install"))
                 local sub = ISContextMenu:getNew(context)
                 context:addSubMenu(parent, sub)

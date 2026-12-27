@@ -141,11 +141,14 @@ function K.stop(player, key)
     end
 end
 
-local function playerWithId(id)
+local function patientOf(op)
+    if B.isSingle() then return getSpecificPlayer(op.seat or 0) end
     local me = getPlayer()
-    if me and me:getOnlineID() == id then return me end
-    return not B.isSingle() and getPlayerByOnlineID(id) or nil
+    if me and me:getOnlineID() == op.id then return me end
+    return getPlayerByOnlineID(op.id)
 end
+
+local function isHere(p) return p ~= nil and (B.isSingle() or p == getPlayer()) end
 
 local function hold(p, op)
     p:setCollidable(false)
@@ -169,23 +172,24 @@ local function letGo(p, op)
 end
 
 local function begin(op)
-    if op.patient ~= getPlayer() then return end
+    if not isHere(op.patient) then return end
     hold(op.patient, op)
     op.patient:setLastX(op.x)
     op.patient:setLastY(op.y)
-    local ui = RVFBodyAutodocSleep:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
+    local seat = op.patient:getPlayerNum()
+    local ui = RVFBodyAutodocSleep:new(getPlayerScreenLeft(seat), getPlayerScreenTop(seat), getPlayerScreenWidth(seat), getPlayerScreenHeight(seat))
     ui.player, ui.op, ui.level = op.patient, op, 0
     ui:initialise()
     ui:addToUIManager()
-    K.sleep = ui
+    K.sleep, op.sleep = ui, ui
 end
 
 local function finish(op)
     K.ops[op.key] = nil
     if op.patient then op.patient:clearVariable("RVFAutodoc") end
-    if op.patient ~= getPlayer() then return end
+    if not isHere(op.patient) then return end
     letGo(op.patient, op)
-    if K.sleep then K.sleep.endedAt = getTimestampMs() / 1000 end
+    if op.sleep then op.sleep.endedAt = getTimestampMs() / 1000 end
 end
 
 function C.onAutodoc(args)
@@ -197,7 +201,7 @@ function C.onAutodoc(args)
     local fresh = op == nil
     op = op or { key = args.key }
     for k, v in pairs(args) do op[k] = v end
-    op.at, op.patient = getTimestampMs() / 1000, playerWithId(args.id)
+    op.at, op.patient = getTimestampMs() / 1000, patientOf(op)
     K.ops[args.key] = op
     if fresh then begin(op) end
 end
@@ -224,14 +228,14 @@ end
 
 function K.tick()
     if table.isempty(K.ops) then return end
-    local now, me = getTimestampMs() / 1000, getPlayer()
+    local now = getTimestampMs() / 1000
     for _, op in pairs(K.ops) do
-        op.patient = op.patient or playerWithId(op.id)
+        op.patient = op.patient or patientOf(op)
         if op.patient then op.patient:setVariable("RVFAutodoc", "lie") end
-        if op.patient == me and me then
-            if not op.settled then ISTimedActionQueue.clear(me) end
+        if isHere(op.patient) then
+            if not op.settled then ISTimedActionQueue.clear(op.patient) end
             op.settled = true
-            hold(me, op)
+            hold(op.patient, op)
         end
         hum(op, now)
     end

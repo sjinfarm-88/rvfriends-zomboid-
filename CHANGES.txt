@@ -14,6 +14,8 @@
   - The elven robe falls straight, fits the waist with a gold-trimmed girdle, and shin guards or a skirt under it no longer come through. Elven armour fits closer to the body
   - Elven armour you drop is a 3D model now instead of a flat picture. It works for all three looks and for armour you already have
   - Animals are calm near wood elves: farm animals learn to trust them sooner, and deer and rabbits let a walking wood elf come closer. Beastfriends are the calmest, half-elves have a weaker calm
+  - A worn-out implant is no longer lost when it is taken out, and you are told when one wears out. Two people can no longer operate on the same patient at once
+  - An elf path's double XP now comes back after a skill book's bonus ends; before, one book ended it for good
   - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
   - New sandbox options: the blades' light, how far it senses zombies and its hum, how calm animals get, and how often surgery machines appear and how well they operate
   - RVF Body now has a small Java part for the blades' light and the calm animals. The setup approves it; if ZombieBuddy asks about RVF Body, answer Yes

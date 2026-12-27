@@ -96,6 +96,12 @@ wear("FULL_HAT", "Hat_FootballHelmet_Blue", { "Head" }, { hat = true })
 check(shows("ears") == nil and shows("eyes"), "a football helmet is open in front")
 wear("rvfbody:cloakhood", "ElvenCloakHood", {})
 check(shows("ears") == nil and shows("eyes"), "our own hood covers the ear")
+for place, slot in pairs({ HAT = "ears", FULL_HAT = "eyes", EYES = "eyes" }) do
+    wear(place, "StorageHelmet", {}, { kind = "InventoryContainer" })
+    worn[1].getCoveredParts = nil
+    local ok, err = pcall(shows, slot)
+    check(ok, "another mod's " .. place .. " item that is no clothing breaks nothing" .. (ok and "" or ": " .. tostring(err)))
+end
 worn = {}
 
 local function human(...)

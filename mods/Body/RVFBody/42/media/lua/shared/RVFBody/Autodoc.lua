@@ -120,6 +120,24 @@ local function headNear(sq)
     end
 end
 
+local function headOf(sq)
+    local _, piece = A.pieceOn(sq)
+    if not piece then return end
+    local f = A.FEET[piece.face]
+    local ways = { f }
+    if piece.kind == "table" then
+        ways = { piece.head and { 0, 0 } or { -f[1], -f[2] } }
+    elseif piece.kind == "sleep" then
+        ways = { { f[1] + f[2], f[2] + f[1] }, { f[1] - f[2], f[2] - f[1] } }
+    end
+    for _, way in ipairs(ways) do
+        local s = at(sq, way[1], way[2])
+        local o, found = A.pieceOn(s, "table", piece.machine)
+        local feet = o and found.head and A.FEET[found.face]
+        if feet and (piece.kind ~= "sleep" or way[1] == f[1] + feet[1] and way[2] == f[2] + feet[2]) then return s, o, found end
+    end
+end
+
 -- The side the machines are modelled for: the left hand of a patient who lies on the back.
 function A.leftOf(face)
     local f = A.FEET[face]
@@ -154,7 +172,8 @@ local function findSleep(set)
 end
 
 function A.find(sq)
-    local head, table_, piece = headNear(sq)
+    local head, table_, piece = headOf(sq)
+    if not head then head, table_, piece = headNear(sq) end
     if not head then return nil, "UI_rvfbody_autodoc_noTable" end
     local face, id = piece.face, piece.machine
     local fx, fy = A.FEET[face][1], A.FEET[face][2]
@@ -163,9 +182,9 @@ function A.find(sq)
     if not set.tableFoot then return nil, "UI_rvfbody_autodoc_noTable" end
     local why = findRobot(set) or findSleep(set)
     if why then return set, why end
-    for _, d in ipairs({ { -set.side[1], -set.side[2] }, { -fx, -fy }, { 2 * fx, 2 * fy } }) do
-        local s = at(head, d[1], d[2])
-        if s and not set.step and s:isFree(false) and (d[1] == 2 * fx and d[2] == 2 * fy or openTo(head, s)) then set.step = s end
+    for _, way in ipairs({ { head, -set.side[1], -set.side[2] }, { head, -fx, -fy }, { set.foot, fx, fy } }) do
+        local s = at(way[1], way[2], way[3])
+        if s and not set.step and s:isFree(false) and openTo(way[1], s) then set.step = s end
     end
     if not set.step then return set, "UI_rvfbody_autodoc_noRoom" end
     return set

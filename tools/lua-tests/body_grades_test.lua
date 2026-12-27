@@ -147,13 +147,19 @@ for ft in pairs(B.implants) do
 end
 check(#missing == 0 and packed == 22, "every implant has a model and an icon for each grade it comes in " .. table.concat(missing, ", "))
 
-local boxed = { ft = "RVFBody.SyntheticHeart", tier = "military", pack = -1, getFullType = function(s) return s.ft end,
-    getModData = function(s) return { [B.TIER_ITEM_KEY] = s.tier } end, getModelIndex = function(s) return s.pack end, setModelIndex = function(s, i) s.pack = i end,
+local boxed = { ft = "RVFBody.SyntheticHeart", pack = -1, getFullType = function(s) return s.ft end,
+    md = { [B.TIER_ITEM_KEY] = "military" }, getModData = function(s) return s.md end, getModelIndex = function(s) return s.pack end, setModelIndex = function(s, i) s.pack = i end,
     getWorldStaticModelsByIndex = function(s) return s.shapes and { size = function() return s.shapes end } end, shapes = 6 }
 B.dress(boxed)
 check(boxed.pack == 4, "a military heart lies in its army case")
 B.dress(boxed, true)
 check(boxed.pack == 0, "one cut out of a body is bare")
+boxed.pack = 3
+B.dress(boxed)
+check(boxed.pack == 0, "  and stays bare")
+boxed.md = { [B.TIER_ITEM_KEY] = "crude" }
+B.dress(boxed)
+check(boxed.pack == 1, "an old save's part that lost its picture gets the one of its grade back")
 boxed.ft, boxed.pack = "RVFBody.BioStomach", -1
 B.dress(boxed)
 check(boxed.pack == -1, "a living graft stays in its jar")

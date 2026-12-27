@@ -14,7 +14,7 @@ local CLINIC_SHARE = 1 / 3
 local RING_IN_HOSPITAL_WITH_LAB = 33
 local TENT = "^location_military_tent_01_"
 local TRIES = 30
-local waiting = {}
+local tries = {}
 
 local function bedTile(sq, face, head)
     local objs = sq and sq:getObjects()
@@ -128,7 +128,7 @@ local function keepsRoomUsable(room, taken, seen)
         if not seen[key] then return false end
     end
     for _, b in ipairs(room.blocked) do
-        local before, after = false, false
+        local before, after = false, taken[b[1] .. "," .. b[2]] == true
         nextTo(b[1], b[2], function(key)
             before = before or room.walk[key] ~= nil
             after = after or seen[key] == true
@@ -188,7 +188,14 @@ local function installWithTable(from, id)
     return pieces[1][1] .. "," .. pieces[1][2] .. "," .. from:getZ()
 end
 
--- Swaps a hospital bed for the robot's table, head end where the pillow was if there is room for the machine on that side, else turned round.
+local function floorLeft(room, squares, step)
+    local taken = {}
+    for _, sq in ipairs(squares) do taken[sq:getX() .. "," .. sq:getY()] = true end
+    local seen, count = reach(room, taken, step:getX(), step:getY())
+    return keepsRoomUsable(room, taken, seen) and count or nil
+end
+
+-- Swaps a hospital bed for the robot's table, turned the way that leaves more of the room's floor; the head end stays at the pillow if both are equal.
 local function install(pillow, bedFace)
     local cell = getCell()
     local function at(sq, d) return cell:getGridSquare(sq:getX() + d[1], sq:getY() + d[2], sq:getZ()) end
@@ -196,22 +203,25 @@ local function install(pillow, bedFace)
     local other = at(pillow, f)
     local bedHead, bedFoot = bedTile(pillow, bedFace, true), bedTile(other, bedFace, false)
     if not bedHead or not bedFoot then return false end
-    local bed = { [pillow] = bedHead, [other] = bedFoot }
+    local bed, room, best = { [pillow] = bedHead, [other] = bedFoot }, readRoom(pillow), nil
     for _, try in ipairs({ { pillow, other, bedFace }, { other, pillow, A.facing(-f[1], -f[2]) } }) do
         local head, foot, face = try[1], try[2], try[3]
         local feet, left = A.FEET[face], A.leftOf(face)
         local robot, step = at(head, left), at(head, { -left[1], -left[2] })
         local gas = at(head, { left[1] - feet[1], left[2] - feet[2] })
         if clear(head, robot) and clear(robot, gas) and step and step:isFree(false) and not head:isWallTo(step) then
-            local toTable = A.facing(-left[1], -left[2])
-            swap(bed[head], A.tableSprite(face, true))
-            swap(bed[foot], A.tableSprite(face, false))
-            put(robot, A.robotSprite(toTable, "park"))
-            put(gas, A.sleepSprite(toTable, false))
-            return A.key(head)
+            local floor = floorLeft(room, { head, foot, robot, gas }, step)
+            if floor and (not best or floor > best.floor) then
+                best = { floor = floor, head = head, foot = foot, robot = robot, gas = gas, face = face, toTable = A.facing(-left[1], -left[2]) }
+            end
         end
     end
-    return false
+    if not best then return false end
+    swap(bed[best.head], A.tableSprite(best.face, true))
+    swap(bed[best.foot], A.tableSprite(best.face, false))
+    put(best.robot, A.robotSprite(best.toTable, "park"))
+    put(best.gas, A.sleepSprite(best.toTable, false))
+    return A.key(best.head)
 end
 
 -- A loaded piece of map always has its ground squares; other levels have none where there is only air or rock.
@@ -224,24 +234,15 @@ local function loaded(x1, y1, x2, y2)
     return true
 end
 
-local function aroundLoaded(spot)
-    if not loaded(spot.x - 2, spot.y - 2, spot.x + 2, spot.y + 2) then return false end
-    local sq = getCell():getGridSquare(spot.x, spot.y, spot.z)
+local function roomLoaded(sq)
     local def = sq and sq:getRoom() and sq:getRoom():getRoomDef()
     return not def or loaded(def:getX() - 1, def:getY() - 1, def:getX2(), def:getY2())
 end
 
-local function settle(spot)
-    if not aroundLoaded(spot) and spot.tries < TRIES then
-        spot.tries = spot.tries + 1
-        table.insert(waiting, spot)
-        return
-    end
-    local head = getCell():getGridSquare(spot.x, spot.y, spot.z)
+local function furnish(store, head, bedFace)
     local building = head and head:getBuilding()
     local def = building and building:getDef()
     if not def or not head:getRoom() then return end
-    local store = ModData.getOrCreate(STORE)
     local key = def:getX() .. "," .. def:getY()
     if store[key] == nil then
         local id, chance = choose(def, head)
@@ -250,22 +251,40 @@ local function settle(spot)
     local id = tostring(store[key]):match("^wanted (%a+)$")
     if not id then return end
     local place
-    if id == "robot" then place = install(head, spot.face) else place = installWithTable(head, id) end
+    if id == "robot" then place = install(head, bedFace) else place = installWithTable(head, id) end
     if not place then return end
     store[key] = place
     print("[RVFBody] autodoc (" .. id .. ") stands at " .. place)
 end
 
+local function bedsToSee()
+    local store = ModData.getOrCreate(STORE)
+    store.beds = store.beds or {}
+    return store.beds, store
+end
+
 local function onNewBed(obj)
     local sq = obj:getSquare()
-    local n = tonumber(obj:getSprite():getName():match("(%d+)$"))
-    if sq and BED_TILES[n] then table.insert(waiting, { x = sq:getX(), y = sq:getY(), z = sq:getZ(), face = BED_TILES[n][1], tries = 0 }) end
+    local bed = BED_TILES[tonumber(obj:getSprite():getName():match("(%d+)$"))]
+    if sq and bed then bedsToSee()[A.key(sq)] = bed[1] end
 end
 
 local function everyMinute()
-    local list = waiting
-    waiting = {}
-    for _, spot in ipairs(list) do settle(spot) end
+    local beds, store = bedsToSee()
+    local ready = {}
+    for key in pairs(beds) do
+        local x, y, z = key:match("^(-?%d+),(-?%d+),(-?%d+)$")
+        x, y, z = tonumber(x), tonumber(y), tonumber(z)
+        if loaded(x - 2, y - 2, x + 2, y + 2) then
+            local sq = getCell():getGridSquare(x, y, z)
+            tries[key] = (tries[key] or 0) + 1
+            if roomLoaded(sq) or tries[key] > TRIES then table.insert(ready, { key = key, sq = sq }) end
+        end
+    end
+    for _, bed in ipairs(ready) do
+        furnish(store, bed.sq, beds[bed.key])
+        beds[bed.key], tries[bed.key] = nil, nil
+    end
 end
 
 local heads = {}

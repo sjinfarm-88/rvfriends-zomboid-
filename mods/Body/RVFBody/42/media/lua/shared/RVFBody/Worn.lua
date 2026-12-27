@@ -29,6 +29,7 @@ local function wearsAtModded(player, ids)
 end
 
 local function covers(item, part)
+    if not instanceof(item, "Clothing") then return false end
     local parts = item:getCoveredParts()
     return parts ~= nil and parts:contains(part)
 end
