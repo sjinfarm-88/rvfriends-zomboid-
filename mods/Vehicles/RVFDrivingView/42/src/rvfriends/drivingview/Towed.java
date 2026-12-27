@@ -1,5 +1,7 @@
 package rvfriends.drivingview;
 
+import java.util.Arrays;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -23,7 +25,6 @@ final class Towed {
 
     static void frameBegins(IsoGameCharacter player, boolean lookingBack) {
         collecting = -1;
-        LeftOut.drawing(LeftOut.NOT_TOWED);
         paused = lookingBack;
         if (paused) return;
         handToRenderer();
@@ -37,10 +38,20 @@ final class Towed {
         }
     }
 
+    static Box[] leftOutNow() {
+        if (paused || towed == 0 || !Settings.HIDE_AROUND_CAMERA.get()) return NOTHING;
+        Box[] out = NOTHING;
+        for (Box box : drawn) {
+            if (!LeftOut.isLeftOut(box)) continue;
+            out = Arrays.copyOf(out, out.length + 1);
+            out[out.length - 1] = box;
+        }
+        return out;
+    }
+
     static void vehicleBegins(BaseVehicle vehicle) {
         collecting = -1;
         if (!paused) for (int i = 0; i < towed; i++) if (train[i] == vehicle) collecting = i;
-        LeftOut.drawing(collecting >= 0 ? vehicle.getId() : LeftOut.NOT_TOWED);
     }
 
     static void model(Matrix4f placed, Vector3f meshLow, Vector3f meshHigh) {
@@ -49,7 +60,6 @@ final class Towed {
 
     static void vehicleEnds() {
         collecting = -1;
-        LeftOut.drawing(LeftOut.NOT_TOWED);
     }
 
     static Box[] drawn() {
@@ -66,7 +76,7 @@ final class Towed {
             if (box != null) found[count++] = box;
             train[i] = null;
         }
-        drawn = count == 0 ? NOTHING : count == found.length ? found : java.util.Arrays.copyOf(found, count);
+        drawn = count == 0 ? NOTHING : count == found.length ? found : Arrays.copyOf(found, count);
         Trace.towed(before, drawn);
     }
 

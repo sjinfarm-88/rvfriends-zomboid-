@@ -1,6 +1,6 @@
 2026.12.27.12  RVF Driving View 1.1.0: the road shows when the camera ends up inside your trailer
   - You can still join without this update
-  - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, that vehicle is left out of the picture: you see the road and your truck instead of its dark inside walls. It keeps its shadow on the road. While the camera is outside it, the see-through opening works as before
+  - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, that vehicle is left out of the picture with everyone and everything in it: you see the road and your truck instead of its dark inside walls. Its shadow stays on the road. While the camera is outside it, the see-through opening works as before
   - It is a setting, on by default: "Hide what you tow when the camera is inside it", in Viewpoint's settings under RVF
   - RVF Driving View's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 

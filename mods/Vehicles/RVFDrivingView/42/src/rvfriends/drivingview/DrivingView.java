@@ -51,6 +51,7 @@ public final class DrivingView {
         try {
             LookBack.frameBegins(frame, number, player);
             Towed.frameBegins(player, LookBack.looking());
+            Draws.frameBegins(frame.scene.models, Towed.leftOutNow());
         } catch (Throwable problem) {
             stop("starting a frame", problem);
         }
@@ -89,6 +90,7 @@ public final class DrivingView {
         if (stopped) return;
         try {
             Towed.vehicleBegins(vehicle);
+            Draws.of(vehicle);
         } catch (Throwable problem) {
             stop("marking which vehicle is placed", problem);
         }
@@ -103,10 +105,10 @@ public final class DrivingView {
         }
     }
 
-    public static int drawAdded(int flags) {
+    public static int drawAdded(Object draws, Matrix4f placed, int flags) {
         if (stopped) return flags;
         try {
-            return LeftOut.flagsOfDraw(flags);
+            return Draws.flags(draws, placed, flags);
         } catch (Throwable problem) {
             stop("leaving what is towed out of the picture", problem);
             return flags;
@@ -117,8 +119,27 @@ public final class DrivingView {
         if (stopped) return;
         try {
             Towed.vehicleEnds();
+            Draws.ofNobody();
         } catch (Throwable problem) {
             stop("marking which vehicle is placed", problem);
+        }
+    }
+
+    public static void personBegins(IsoGameCharacter person) {
+        if (stopped) return;
+        try {
+            Draws.of(person);
+        } catch (Throwable problem) {
+            stop("marking which person is placed", problem);
+        }
+    }
+
+    public static void personEnds() {
+        if (stopped) return;
+        try {
+            Draws.ofNobody();
+        } catch (Throwable problem) {
+            stop("marking which person is placed", problem);
         }
     }
 

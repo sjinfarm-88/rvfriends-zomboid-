@@ -29,9 +29,10 @@ final class Settings {
             + "the road through it. It works only while Viewpoint's \"Models near the camera dissolve\" (Camera, Third "
             + "person) is on. Your own vehicle, walls and people stay solid.");
         HIDE_AROUND_CAMERA.describe("In third person, when the camera ends up inside a trailer or anything else you "
-            + "tow, that vehicle is left out of the picture, so you see the road and your vehicle instead of its inside "
-            + "walls. It keeps its shadow on the road. Unlike the hole, this works whether or not \"Models near the "
-            + "camera dissolve\" is on. While the camera is outside it, the hole is cut as before.");
+            + "tow, that vehicle is left out of the picture with everyone and everything in it, so you see the road and "
+            + "your vehicle instead of its inside walls. Its shadow stays on the road. Unlike the hole, this works whether "
+            + "or not \"Models near the camera dissolve\" is on. While the camera is outside it, the hole is cut as "
+            + "before.");
         SEE_THROUGH_WIDTH.describe("How wide the hole is where it reaches your vehicle, in squares from its middle. "
             + "Viewpoint's own hole is 0.85.");
         SEE_THROUGH_SOFT_EDGE.describe("How much of the hole's width fades out instead of being cut clean: a small "
