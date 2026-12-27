@@ -21,6 +21,24 @@ function Put-File($path, $text) {
     [IO.File]::WriteAllText($path, $text)
 }
 function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
+function Use-BadLine($python, $refusals, [scriptblock]$run) {
+    $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
+    $portFile = Join-Path ([IO.Path]::GetTempPath()) ('bad line ' + [Guid]::NewGuid().ToString('N') + '.txt')
+    $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com ' + $refusals) -WindowStyle Hidden -PassThru
+    try {
+        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
+        return & $run
+    } finally {
+        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value ([int]$proxyBefore.ProxyEnable) -Type DWord
+        if ($null -eq $proxyBefore.ProxyServer) { Remove-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -ErrorAction SilentlyContinue }
+        else { Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value $proxyBefore.ProxyServer }
+        Stop-Process -Id $badLine.Id -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $portFile -Force -ErrorAction SilentlyContinue
+    }
+}
 
 Write-Host "PowerShell $($PSVersionTable.PSVersion)"
 # Plain ASCII: Windows PowerShell 5.1 misreads other characters in a file without a BOM.
@@ -589,30 +607,16 @@ if ($FirstStart) {
             $python = Get-Command python.exe -ErrorAction SilentlyContinue
             if (-not $python) { Bad 'the starts on a bad line need Python to make the bad line. They were skipped.' }
             else {
-                $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-                $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
                 $env:RVF_BASE = Join-Path $fsBase 'bad line'
                 $problemsFile = Join-Path $env:RVF_BASE 'download-problems.txt'
                 $badUpdate = Join-Path $env:RVF_BASE 'Update.ps1'; $badApp = Join-Path $env:RVF_BASE 'RVFriendsApp.ps1'; $badIco = Join-Path $env:RVF_BASE 'rvfriends.ico'
                 function Invoke-OnBadLine($bat, $refusals) {
-                    $portFile = Join-Path $fsFrom ('port ' + [Guid]::NewGuid().ToString('N') + '.txt')
                     Remove-Item -LiteralPath $problemsFile -Force -ErrorAction SilentlyContinue
-                    $badLine = Start-Process -FilePath $python.Source -ArgumentList ('"' + (Join-Path $root 'tools\bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com ' + $refusals) -WindowStyle Hidden -PassThru
-                    try {
-                        foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
-                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
-                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value 1 -Type DWord
-                        $clock = [Diagnostics.Stopwatch]::StartNew()
-                        $ran = Invoke-Bat $bat 150
-                        $ran.Seconds = $clock.Elapsed.TotalSeconds
-                        $ran.Problems = "" + (Read-All $problemsFile)
-                        return $ran
-                    } finally {
-                        Set-ItemProperty -LiteralPath $proxyKey -Name ProxyEnable -Value ([int]$proxyBefore.ProxyEnable) -Type DWord
-                        if ($null -eq $proxyBefore.ProxyServer) { Remove-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -ErrorAction SilentlyContinue }
-                        else { Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value $proxyBefore.ProxyServer }
-                        Stop-Process -Id $badLine.Id -Force -ErrorAction SilentlyContinue
-                    }
+                    $clock = [Diagnostics.Stopwatch]::StartNew()
+                    $ran = Use-BadLine $python.Source $refusals { Invoke-Bat $bat 150 }
+                    $ran.Seconds = $clock.Elapsed.TotalSeconds
+                    $ran.Problems = "" + (Read-All $problemsFile)
+                    return $ran
                 }
                 $ran = Invoke-OnBadLine $theBat 2
                 Check ($ran.Ended -and $ran.Code -eq 0 -and (Test-Path -LiteralPath $badApp)) ('a first start on a line that refuses twice: RVFriends.bat still gets the app' + (Tell-Bat $ran))

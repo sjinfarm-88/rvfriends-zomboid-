@@ -111,10 +111,24 @@ if ($ExeStart) {
         Copy-Item -LiteralPath $Exe -Destination $got
         Set-Content -LiteralPath $got -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3"
         Put-Feed $exVersion $Exe
+
+        $python = Get-Command python.exe -ErrorAction SilentlyContinue
+        if (-not $python) { Bad 'the start on a bad line needs Python to make the bad line. It was skipped.' }
+        else {
+            $env:RVF_BASE = "$exBase bad line"
+            $onBadLine = Use-BadLine $python.Source 2 { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
+            Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
+            Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub: .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            Stop-MarkedApps $exMark
+            Remove-Item -LiteralPath $env:RVF_BASE -Recurse -Force -ErrorAction SilentlyContinue
+            $env:RVF_BASE = $exBase
+        }
+
         Start-Marked $got
         $first = Wait-AppWindow $exMark 'RV Friends - Welcome*' 90
         Save-Screen 'exe-1-first-start'
         Check ($first.Seen -and -not $first.Minimized) ('a file straight from the browser opens on Welcome: ' + (Tell-Window $first))
+        if (-not $first.Seen) { Note "its log: $(Read-All $exLog)" }
         $running = @(Get-MarkedApps $exMark)
         Check ($running.Count -eq 1 -and "$($running[0].ExecutablePath)" -like "*$exMark\RVFriends.exe") 'it put a copy of itself in its own folder, and that copy is the one that runs'
         Check ((Test-Marked $got) -and -not (Test-Marked $exHome) -and (Hash256 $exHome) -eq (Hash256 $Exe)) 'the copy is the same file without the browser''s "from the internet" mark, which is what Windows'' warning goes by'
