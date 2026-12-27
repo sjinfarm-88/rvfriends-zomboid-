@@ -98,6 +98,7 @@ local function newPlayer(name)
     function p:setAllowSprint() end
     function p:setHaloNote(text) self.note = text end
     function p:getUsername() return name end
+    function p:getDescriptor() return { getForename = function() return name end } end
     function p:isDead() return self.dead == true end
     function p:getHoursSurvived() return self.hours end
     function p:getPainEffect() return self.painkiller end
@@ -397,7 +398,7 @@ for _, day in ipairs({ 60, 90, 120 }) do
     local days = healingDays(day, daily("Base.Bandage"))
     check(days >= 9.99 and days <= 11, "a fresh bandage every day heals in ten days, " .. day .. " minutes a day: " .. days)
     local dirty, lazy, none = healingDays(day, daily("Base.BandageDirty")), healingDays(day, once), healingDays(day, function() end)
-    check(dirty > 12 and lazy > 12 and none > dirty and none > lazy, string.format("dirty %.1f, never changed %.1f and none %.1f are slower", dirty, lazy, none))
+    check(dirty > 11 and lazy > 11 and none > dirty and none > lazy, string.format("dirty %.1f, never changed %.1f and none %.1f are slower", dirty, lazy, none))
 end
 local function paceOf(change)
     local p = fresh("me")
@@ -413,16 +414,20 @@ same(paceOf(function(s) s:setBandaged(true, 0, false, "Base.BandageDirty") end),
 same(paceOf(function() end), 0.4, "no bandage")
 same(paceOf(function(s) s.festers = true end), 0.25, "festering and open")
 same(paceOf(function(s) s.festers = true; s:setBandaged(true, 0, false, "Base.Bandage") end), 1, "festering under a bandage that was clean an hour ago")
-same(paceOf(function(s) s.deepTime = 0; s:setBandaged(true, 0, false, "Base.BandageDirty") end), 0.6, "dirty stays dirty when the game's wound has closed")
+same(paceOf(function(s) s.deepTime = 0; s:setBandaged(true, 0, false, "Base.BandageDirty") end), 1, "a closed wound needs no more care")
+same(paceOf(function(s) s:setStitched(true); s.stitch = 20 end), 0.4, "fresh stitches do")
+same(paceOf(function(s) s:setBandaged(true, 4, false, "Base.Bandage"); minutes(GAME.players[1], 1); s:setBandaged(true, 0, false, "Base.BandageDirty") end), 0.6, "a dirty bandage over a clean one is dirty at once")
 me = fresh("me")
 S.cut(me, me, arm, false)
-stump = part(me, arm, "lower")
-stump:RestoreToFullHealth()
+part(me, arm, "lower"):RestoreToFullHealth()
 minutes(me, 1)
-check(stump:stitched(), "the closed wound of a healing stump can still be bandaged")
-stump.festers = true
-minutes(me, 1)
-check(not stump.festers, "and doesn't fester")
+same(part(me, arm, "lower").stitch, 0, "a closed stump gets no stitches that could be taken out for experience")
+local packets, sendDamageBefore = 0, sendDamage
+function sendDamage() packets = packets + 1 end
+part(me, arm, "tip").health = 90
+minutes(me, 10)
+same(packets, 0, "nothing is sent every minute for a hand that is gone")
+sendDamage = sendDamageBefore
 
 me = fresh("me")
 S.cut(me, me, arm, false)
@@ -497,6 +502,34 @@ S.cut(me, me, arm, false)
 SandboxVars = nil
 check(part(me, arm, "lower").deep and not L.healing(me, arm), "StumpDays 0: a wound but no waiting")
 
+local function biteAfterScratch(infected)
+    me = fresh("me")
+    local wound = part(me, leg, "lower")
+    wound.scratch, wound.scratchTime = true, 10
+    if infected then wound.infected, me.body.infected, me.body.time = true, true, me.hours end
+    minutes(me, 1)
+    clock, me.hours = clock + 5, me.hours + 5
+    local bitten = part(me, arm, "lower")
+    bitten.bite, bitten.infected = true, true
+    if not infected then me.body.infected, me.body.time = true, me.hours end
+    minutes(me, 1)
+    return line(me, arm)
+end
+same(biteAfterScratch(true) .. " " .. biteAfterScratch(false), "95 95", "a new bite doesn't tell that an old scratch was infected")
+me = fresh("me")
+hold(me, saw, knife)
+me.painkiller, luck, fainted = 1, 20, 0
+local cut = RVFLimbsCutAction:new(me, me, "arm_l", saw, knife)
+cut:serverStart()
+me.painkiller = 0
+cut:complete()
+same(fainted, 0, "a painkiller that runs out during the cut still counts")
+luck = 0
+local oldTime = getGameTime
+function getGameTime() return { getWorldAgeHours = function() return clock end, getMinutesPerDay = function() return 120 end } end
+same(L.cutPlan(fresh("me"), GAME.players[1], arm, false).minutes, 15, "75 seconds are 15 minutes of a two hour day, and the question says so")
+getGameTime = oldTime
+
 -- What hung on the limb
 me = fresh("me")
 record(me).gone.leg_l, record(me).gone.arm_l = true, true
@@ -522,6 +555,12 @@ local function consent(slot)
     command(doc, "ask", { patient = 1, slot = slot })
     command(me, "answer", { id = lastTo(me, "asked").id, yes = true })
 end
+command(doc, "ask", { patient = 1, slot = "arm_l" })
+me.dead = true
+command(me, "answer", { yes = true })
+me.dead = nil
+check(not L.mayCut(doc, me, arm), "the dead allow nothing")
+command(me, "answer", { yes = false })
 consent("arm_l")
 check(lastTo(doc, "answered") and lastTo(doc, "answered").yes, "the doctor hears the answer")
 command(doc, "ask", { patient = 1, slot = "arm_l" })
@@ -536,7 +575,7 @@ check(not L.mayCut(doc, me, leg), "but after a minute, and the old answer doesn'
 command(me, "answer", { id = lastTo(me, "asked").id, yes = false })
 local questions = #sent
 command(doc, "ask", { patient = 1, slot = "leg_r" })
-same(#sent, questions, "a no holds for ten seconds")
+check(#sent == questions + 1 and lastTo(doc, "busy"), "a no holds for ten seconds, and the doctor hears it")
 for _, args in ipairs({ {}, { patient = "me", slot = "arm_l" }, { patient = 1 }, { patient = 1, slot = {} } }) do
     check(pcall(command, doc, "ask", args), "an odd question is no error")
 end
@@ -604,6 +643,17 @@ dialog.answer(nil, { internal = "NO" })
 same(#queue, 0, "no means no")
 dialog.answer(nil, { internal = "YES" })
 same(table.concat(queue, " "), "Base.Saw Base.KitchenKnife RVFLimbsCutAction", "yes fetches the tools and cuts")
+local partner
+me, partner = fresh("me", "partner")
+hold(partner, saw, knife)
+local asking = L.limbOptions(partner, me, "arm_l")[2]
+same(asking.id, "ask", "a partner on the same screen has to ask as well")
+asking.run()
+same(dialog.player, 0, "on the half of the one who loses the arm")
+dialog.answer(nil, { internal = "YES" })
+check(L.mayCut(partner, me, arm) and not L.mayCut(partner, me, leg), "and may then cut that limb")
+me = fresh("me")
+hold(me, saw, knife)
 GAME.fire("EveryOneMinute")
 same(me.runs, nil, "two legs: running is left alone")
 record(me).gone.leg_l = true
@@ -667,5 +717,10 @@ local answer = up[#up]
 check(answer.player == second and answer.name == "answer" and answer.args.id == 7 and answer.args.yes, "and the answer names the question")
 told("answered", { to = "doc", by = "me", slot = "arm_l", yes = true })
 check(doc.note:find("SaysYes", 1, true), "the doctor reads the answer")
+local tying = RVFLimbsStrapAction:new(doc, me, "arm_l", nil, nil)
+check(tying:isValid(), "tying off may start")
+tying:serverStart()
+told("state", { username = "me", state = { strap = { arm_l = { at = clock } } } })
+check(tying:isValid() and not RVFLimbsStrapAction:new(doc, me, "arm_l", nil, nil):isValid(), "the server's result doesn't stop the action that made it, or the queue would be emptied")
 GAME.client = false
 GAME.finish()

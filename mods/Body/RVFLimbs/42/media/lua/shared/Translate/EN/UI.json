@@ -20,15 +20,16 @@
   "UI_RVFLimbs_Time": "About %1 minutes",
   "UI_RVFLimbs_Blood": "Blood lost: about %1 of 5 liters",
   "UI_RVFLimbs_Faint": "Passing out: %1 in 100",
-  "UI_RVFLimbs_Cure": "If the wound carries the infection, the cut stops it: %1 in 100",
+  "UI_RVFLimbs_Cure": "If the infection came in through this limb alone, the cut stops it: %1 in 100",
   "UI_RVFLimbs_NoStrap": "The limb is not tied off: three times the blood. Weak or badly hurt, that can kill.",
   "UI_RVFLimbs_Forever": "This can't be undone.",
   "UI_RVFLimbs_AskFriend": "Ask %1 to let you cut off the %2",
   "UI_RVFLimbs_FriendAsks": "%1 wants to cut off your %2. Do you allow it?",
   "UI_RVFLimbs_SaysYes": "%1 lets you cut",
   "UI_RVFLimbs_SaysNo": "%1 says no",
-  "UI_RVFLimbs_StumpDays": "The stump heals: about %1 days left",
-  "UI_RVFLimbs_StumpHelp": "Keep a clean bandage on it and change it daily. Dirty or open it heals slower and can turn bad.",
+  "UI_RVFLimbs_AskedAlready": "%1 has just been asked",
+  "UI_RVFLimbs_StumpDays": "The stump heals: about %1 days left with good care",
+  "UI_RVFLimbs_StumpHelp": "Until the wound has closed, keep a clean bandage on it and change it daily. Dirty or open it heals slower and can turn bad.",
   "UI_RVFLimbs_StumpHealing": "The stump has to heal first.",
   "UI_RVFLimbs_NotNow": "Not now.",
   "UI_RVFLimbs_TurnedOff": "Cutting off limbs is switched off in this world.",
@@ -37,5 +38,5 @@
   "UI_RVFLimbs_NeedHand": "This takes a working hand on another arm.",
   "UI_RVFLimbs_NeedYes": "They haven't allowed it.",
   "UI_RVFLimbs_NeedTools": "You need a saw and a knife or cleaver.",
-  "UI_RVFLimbs_NeedStrap": "You need a belt, leather strips or ripped sheets, and a stick or screwdriver."
+  "UI_RVFLimbs_NeedStrap": "You need a belt you aren't wearing, leather strips or ripped sheets, and a stick or screwdriver."
 }

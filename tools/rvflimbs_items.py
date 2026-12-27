@@ -37,9 +37,13 @@ def mesh(sex, design, piece, side):
     return f'{sex}_RVFLimb{design}{piece}_{side}'
 
 
-def picture(limb, side):
-    own = f'RVFLimb{limb}_R'
-    return own if side == 'R' and (TEXTURES / f'{own}.png').exists() else f'RVFLimb{limb}'
+def picture(limb, side, piece='', ground=''):
+    of_piece = f'{limb[:-3]}{piece}' if limb in LIMBS else limb
+    for name in (of_piece, limb):
+        for own in (f'RVFLimb{name}_R{ground}',) * (side == 'R') + (f'RVFLimb{name}{ground}',):
+            if (TEXTURES / f'{own}.png').exists():
+                return own
+    return picture(limb, side) if ground else f'RVFLimb{limb}'
 
 
 def pieces_of(limb):
@@ -112,7 +116,7 @@ def limb_item(limb, side):
     model {ground}
     {{
         mesh = WorldItems/RVFLimbs/{ground},
-        texture = Clothes/RVFLimbs/{picture(limb, side)},
+        texture = Clothes/RVFLimbs/{picture(limb, side, limb[-3:], '_Ground')},
         scale = 1.0,
     }}
 """
@@ -123,7 +127,7 @@ def write_limb(limb):
     for design, piece, side in pieces_of(limb):
         name = f'RVFLimbs_{design}{piece}_{side}'
         clothing_xml(name, masks=masks_of(limb, piece, side),
-                     texture=f'clothes\\rvflimbs\\{picture(limb, side).lower()}',
+                     texture=f'clothes\\rvflimbs\\{picture(limb, side, piece).lower()}',
                      **{sex: f'media\\models_X\\Skinned\\RVFLimbs\\{mesh(who, design, piece, side)}.fbx'
                         for sex, who in (('male', 'Bob'), ('female', 'Kate'))})
         items.append(worn_item(name, f'{STUMPS.get(limb, piece)}_{side}'.lower()))

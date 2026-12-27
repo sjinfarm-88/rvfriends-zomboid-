@@ -165,8 +165,9 @@ local function takeOffWhatHung(player, slot)
     if #off > 0 and not isServer() then triggerEvent("OnClothingUpdated", player) end
 end
 
-function S.cut(doctor, patient, slot, withAxe, biteAge)
-    local plan, chance = L.cutPlan(doctor, patient, slot, withAxe), L.cureChance(patient, slot, biteAge)
+function S.cut(doctor, patient, slot, withAxe, began)
+    began = began or { numb = L.numb(patient) }
+    local plan, chance = L.cutPlan(doctor, patient, slot, withAxe), L.cureChance(patient, slot, began.biteAge)
     local parts = L.parts(patient, slot)
     local cured = chance ~= nil and ZombRand(100) < chance
     change(patient, "high", slot.id, plan.high or nil)
@@ -177,7 +178,7 @@ function S.cut(doctor, patient, slot, withAxe, biteAge)
 
     local wound = L.stumpPart(patient, slot)
     wound:generateDeepWound()
-    wound:setAdditionalPain(patient:getPainEffect() > 0 and 40 or 80)
+    wound:setAdditionalPain(began.numb and 40 or 80)
     local clean = B.findTools(doctor).sterile
     if ZombRand(100) < (clean and plan.dirt / 5 or plan.dirt) then wound:setInfectedWound(true) end
     local strap = L.strapped(patient, slot)
@@ -192,7 +193,7 @@ function S.cut(doctor, patient, slot, withAxe, biteAge)
     change(patient, "allow", nil, nil)
     B.Server.setGone(patient, slot.id, true)
     B.Server.loseBlood(patient, plan.blood)
-    if ZombRand(100) < plan.faint then B.Server.blackout(patient, B.Server.record(patient), "a limb cut off") end
+    if ZombRand(100) < L.faintChance(began.numb) then B.Server.blackout(patient, B.Server.record(patient), "a limb cut off") end
     addXp(doctor, Perks.Doctor, 25)
     if patient:getSquare() then addBloodSplat(patient:getSquare(), plan.strapped and 8 or 20) end
     takeOffWhatHung(patient, slot)
@@ -203,7 +204,7 @@ function S.cut(doctor, patient, slot, withAxe, biteAge)
 end
 
 local function hurt(part)
-    return part:HasInjury() or part:IsInfected() or part:isInfectedWound() or part:getBleedingTime() > 0 or part:getHealth() < 100
+    return part:HasInjury() or part:IsInfected() or part:isInfectedWound() or part:getBleedingTime() > 0
 end
 
 local function clearLostParts(player, slot, record)
@@ -250,11 +251,10 @@ end
 local function cleanBandage(state, slot, part)
     state.bandage = state.bandage or {}
     local seen, life = state.bandage[slot.id], part:getBandageLife()
-    if not part:bandaged() then
+    if not part:bandaged() or (part:getBandageType() or "Dirty"):find("Dirty") then
         seen = nil
     elseif not seen or life > seen.life then
-        local fresh = life > 0 or not (part:getBandageType() or "Dirty"):find("Dirty")
-        seen = { at = fresh and now() or now() - BANDAGE_HOURS }
+        seen = { at = now() }
     end
     state.bandage[slot.id] = seen
     if not seen then return false end
@@ -262,22 +262,16 @@ local function cleanBandage(state, slot, part)
     return life > 0 or now() - seen.at < BANDAGE_HOURS
 end
 
--- The game's wound closes days before the stump has healed, and only a wound or stitches can be bandaged.
--- A closed wound stops festering, but not while the game sees stitches.
-local function keepBandageable(part)
+-- Taken out before 40, stitches leave the wound open again.
+local function closed(part)
     local stitches = part:getStitchTime()
-    if part:HasInjury() or part:getDeepWoundTime() > 0 or stitches > 0 and stitches < LIMP then return false end
-    if stitches == LIMP and not part:isInfectedWound() then return false end
-    if stitches == 0 and not part:bandaged() then part:setStitched(true) end
-    part:setStitchTime(LIMP)
-    part:setWoundInfectionLevel(0)
-    return true
+    return not part:HasInjury() and part:getDeepWoundTime() <= 0 and (stitches <= 0 or stitches >= 40)
 end
 
 local function heal(player, slot, left, passed)
     local state, part = states()[player:getUsername()], L.stumpPart(player, slot)
     local pace = 0.4
-    if cleanBandage(state, slot, part) then
+    if cleanBandage(state, slot, part) or closed(part) then
         pace = 1
     elseif part:isInfectedWound() then
         pace = 0.25
@@ -293,14 +287,18 @@ local function heal(player, slot, left, passed)
         part:RestoreToFullHealth()
     end
     if math.ceil(left / 24) ~= before then tell(player:getUsername()) end
-    return healed or keepBandageable(part)
+    return healed
 end
 
-local function noteWound(player, slot)
+local function noteWound(player, slot, passed)
     local old, new = (L.state(player).wound or {})[slot.id], L.wound(player, slot)
     if not old and not new then return end
-    -- A player's infection stands still while they are offline, the world's clock doesn't.
-    if new and new.bitten then new.at = now() - L.infectionAge(player) end
+    if new then
+        -- A player's infection stands still while they are offline, the world's clock doesn't.
+        new.age = old and old.age and old.bitten == new.bitten and old.age + passed or now() - new.at
+        new.at = now() - new.age
+        if old then old.age = new.age end
+    end
     if old and new and old.bitten == new.bitten and old.high == new.high and old.late == new.late and math.abs(old.at - new.at) < 0.02 then return end
     change(player, "wound", slot.id, new)
 end
@@ -327,7 +325,7 @@ function S.tend(player)
                 change(player, "high", slot.id, true)
             end
         else
-            noteWound(player, slot)
+            noteWound(player, slot, passed)
             if L.healing(player, slot) then change(player, "stump", slot.id, nil) end
             if L.cutHigh(player, slot) then change(player, "high", slot.id, nil) end
         end
@@ -391,17 +389,22 @@ function commands.ask(player, args)
     local patient, slot = type(args.patient) == "number" and getPlayerByOnlineID(args.patient), L.slot(args.slot)
     if not patient or not slot or patient == player or L.cutProblem(player, patient, slot) then return end
     local username = patient:getUsername()
-    if not L.inReach(player, patient) or not mayAsk(asked[username]) then return end
+    if not L.inReach(player, patient) then return end
+    if not mayAsk(asked[username]) then return sendServerCommand(player, L.MODULE, "busy", { to = player:getUsername(), by = username }) end
     questions = questions + 1
     asked[username] = { id = questions, by = player:getUsername(), slot = slot.id, at = getTimestampMs() }
     sendServerCommand(patient, L.MODULE, "asked", { id = questions, to = username, by = player:getUsername(), slot = slot.id })
 end
 
+function S.allow(patient, doctorName, slotId)
+    change(patient, "allow", nil, { by = doctorName, slot = slotId, till = now() + 1 })
+end
+
 function commands.answer(player, args)
     local question = asked[player:getUsername()]
-    if not question or question.answered or args.id and args.id ~= question.id then return end
+    if not question or player:isDead() or question.answered or args.id and args.id ~= question.id then return end
     question.answered, question.saidNo, question.at = true, args.yes ~= true, getTimestampMs()
-    if args.yes == true then change(player, "allow", nil, { by = question.by, slot = question.slot, till = now() + 1 }) end
+    if args.yes == true then S.allow(player, question.by, question.slot) end
     local doctor = online(question.by)
     if not doctor then return end
     sendServerCommand(doctor, L.MODULE, "answered", { to = question.by, by = player:getUsername(), slot = question.slot, yes = args.yes == true })

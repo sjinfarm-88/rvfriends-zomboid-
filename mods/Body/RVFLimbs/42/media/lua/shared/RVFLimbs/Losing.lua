@@ -114,7 +114,7 @@ function L.inReach(doctor, patient)
 end
 
 function L.mayCut(doctor, patient, slot)
-    if doctor == patient or not isMultiplayer() then return true end
+    if doctor == patient then return true end
     local yes = L.state(patient).allow
     return yes ~= nil and yes.by == doctor:getUsername() and yes.slot == slot.id and getGameTime():getWorldAgeHours() < yes.till
 end
@@ -185,7 +185,8 @@ function L.wound(player, slot)
     local hurt, bite = false, false
     for _, part in pairs(parts) do hurt, bite = hurt or open(part), bite or bitten(part) end
     if not hurt then return nil end
-    local at = known and known.bitten == bite and known.at or getGameTime():getWorldAgeHours() - (bite and L.infectionAge(player) or 0)
+    local at = known and known.bitten == bite and known.at or getGameTime():getWorldAgeHours()
+    if bite and not known and not elsewhere(player, slot, open) then at = at - L.infectionAge(player) end
     return { at = at, bitten = bite, high = open(parts.upper), late = elsewhere(player, slot, bitten) or bite and fever(player) }
 end
 
@@ -211,6 +212,14 @@ function L.numb(player)
     return player:getPainEffect() > 0
 end
 
+function L.faintChance(numb) return numb and 8 or 35 end
+
+local function cutSeconds(minutes, withAxe)
+    local seconds = minutes * getGameTime():getMinutesPerDay() / 24
+    if withAxe then return math.max(4, math.min(15, seconds / 6)) end
+    return math.max(10, math.min(75, seconds))
+end
+
 function L.cutPlan(doctor, patient, slot, withAxe)
     local skill = doctor:getPerkLevel(Perks.Doctor)
     local strapped = L.strapped(patient, slot) ~= nil
@@ -218,21 +227,17 @@ function L.cutPlan(doctor, patient, slot, withAxe)
     local blood = strapped and (arm and 600 or 800) or (arm and 1900 or 2600)
     local wound = L.wound(patient, slot)
     local high = wound ~= nil and wound.high
-    local minutes = (doctor == patient and 30 or 12) * (1 - 0.04 * skill)
+    local seconds = cutSeconds((doctor == patient and 30 or 12) * (1 - 0.04 * skill), withAxe)
     return {
         high = high,
         strapped = strapped,
-        minutes = withAxe and minutes / 6 or minutes,
+        seconds = seconds,
+        minutes = seconds * 24 / getGameTime():getMinutesPerDay(),
         blood = math.floor(blood * (high and 1.3 or 1) * (withAxe and 1.25 or 1) * (1 - 0.03 * skill)),
-        faint = L.numb(patient) and 8 or 35,
+        faint = L.faintChance(L.numb(patient)),
         dirt = withAxe and 50 or 25,
         cure = cureShown(wound),
     }
-end
-
-function L.workTime(minutes, least, most)
-    local seconds = minutes * getGameTime():getMinutesPerDay() / 24
-    return math.max(least, math.min(most, seconds)) * 50
 end
 
 return L

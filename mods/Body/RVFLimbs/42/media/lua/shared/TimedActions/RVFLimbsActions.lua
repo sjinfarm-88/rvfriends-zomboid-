@@ -34,6 +34,8 @@ end
 function Work:isValid()
     if ISHealthPanel.DidPatientMove(self.character, self.patient, self.patientX, self.patientY) then return false end
     if not L.inReach(self.character, self.patient) then return false end
+    -- The server's result arrives before its "done", and an action that isn't valid then empties the player's queue.
+    if isClient() and self.startedAt then return true end
     for _, name in ipairs(self.needs) do
         if not holds(self.character, self[name]) then return false end
     end
@@ -67,7 +69,7 @@ end
 
 function Work:serverStart()
     self.startedAt = getTimestampMs()
-    self.biteAge = L.infectionAge(self.patient)
+    self.began = { biteAge = L.infectionAge(self.patient), numb = L.numb(self.patient) }
 end
 
 function Work:update()
@@ -151,9 +153,7 @@ end
 
 function RVFLimbsCutAction:getDuration()
     if self.character:isTimedActionInstant() then return 1 end
-    local plan = L.cutPlan(self.character, self.patient, self.slot, self.axe ~= nil)
-    if self.axe then return L.workTime(plan.minutes, 4, 15) end
-    return L.workTime(plan.minutes, 10, 75)
+    return L.cutPlan(self.character, self.patient, self.slot, self.axe ~= nil).seconds * 50
 end
 
 function RVFLimbsCutAction:broken()
@@ -170,7 +170,7 @@ end
 function RVFLimbsCutAction:complete()
     if not self:mayComplete() or not self:hasTools() then return false end
     self.startedAt = nil
-    L.Server.cut(self.character, self.patient, self.slot, self.axe ~= nil, self.biteAge)
+    L.Server.cut(self.character, self.patient, self.slot, self.axe ~= nil, self.began)
     return true
 end
 

@@ -50,15 +50,25 @@ function L.cutText(doctor, patient, slot, withAxe)
     return table.concat(lines, "\n")
 end
 
+local function askPatient(patient, doctorName, slot, answer)
+    local text = getText("UI_RVFLimbs_FriendAsks", doctorName, limbName(slot))
+    ask(patient, text .. "\n\n" .. getText("UI_RVFLimbs_Forever"), answer)
+end
+
+local function askToCut(doctor, patient, slot)
+    if isClient() then return sendClientCommand(doctor, L.MODULE, "ask", { patient = patient:getOnlineID(), slot = slot.id }) end
+    askPatient(patient, nameOf(doctor), slot, function(yes)
+        if yes then L.Server.allow(patient, doctor:getUsername(), slot.id) end
+    end)
+end
+
 local function cutOption(doctor, patient, slot, tools, withAxe)
     local problem = L.cutProblem(doctor, patient, slot)
     if not problem and not withAxe and not (tools.saw and tools.blade) then problem = "UI_RVFLimbs_NeedTools" end
     local text = getText(withAxe and "UI_RVFLimbs_CutAxe" or "UI_RVFLimbs_Cut", limbName(slot))
     if problem then return { id = "cut", text = text, why = getText(problem) } end
     if not L.mayCut(doctor, patient, slot) then
-        return { id = "ask", text = getText("UI_RVFLimbs_AskFriend", nameOf(patient), limbName(slot)), run = function()
-            sendClientCommand(doctor, L.MODULE, "ask", { patient = patient:getOnlineID(), slot = slot.id })
-        end }
+        return { id = "ask", text = getText("UI_RVFLimbs_AskFriend", nameOf(patient), limbName(slot)), run = function() askToCut(doctor, patient, slot) end }
     end
     return { id = withAxe and "cutAxe" or "cut", text = text, why = L.cutText(doctor, patient, slot, withAxe), run = function()
         ask(doctor, L.cutText(doctor, patient, slot, withAxe), function(yes)
@@ -217,8 +227,7 @@ function commands.hello() greeted = true end
 
 function commands.asked(args)
     local player = playerAt(args.to)
-    local text = getText("UI_RVFLimbs_FriendAsks", args.by, limbName(L.slot(args.slot)))
-    ask(player, text .. "\n\n" .. getText("UI_RVFLimbs_Forever"), function(yes)
+    askPatient(player, args.by, L.slot(args.slot), function(yes)
         sendClientCommand(player, L.MODULE, "answer", { id = args.id, yes = yes })
     end)
 end
@@ -226,6 +235,8 @@ end
 function commands.answered(args)
     playerAt(args.to):setHaloNote(getText(args.yes and "UI_RVFLimbs_SaysYes" or "UI_RVFLimbs_SaysNo", args.by))
 end
+
+function commands.busy(args) playerAt(args.to):setHaloNote(getText("UI_RVFLimbs_AskedAlready", args.by)) end
 
 Events.OnServerCommand.Add(function(module, command, args)
     if module == L.MODULE and commands[command] then commands[command](args) end
