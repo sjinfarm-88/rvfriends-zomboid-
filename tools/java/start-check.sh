@@ -1,7 +1,4 @@
 #!/bin/sh
-# Starts the game's own mod loading with the real ZombieBuddy and RVFCompat, and checks which mods load.
-#   sh tools/java/start-check.sh [RVFCompat.jar]
-# Needs GAME, ZB and a Java 25 kit, as tools/java/build-jars.sh does. The mods on the lists are empty stand-ins.
 set -eu
 cd "$(dirname "$0")/../.."
 BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"

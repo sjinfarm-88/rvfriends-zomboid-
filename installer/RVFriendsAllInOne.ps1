@@ -544,6 +544,7 @@ if ($Undo) {
             Ok "Removed the $($lm.id) mod folder (the setup had put it there)"
         }
     }
+    if ($LogFile) { Remove-Item -LiteralPath (Join-Path (Split-Path $LogFile -Parent) 'models') -Recurse -Force -ErrorAction SilentlyContinue }
     $vpDir = Item-Dir $VP_ITEM
     if ($vpDir) {
         $zbs = Join-Path $vpDir 'mods\Viewpoint\42\media\java\client\Viewpoint.jar.zbs'
@@ -618,22 +619,77 @@ function Find-OurMod($id) {
         if (Test-Path -LiteralPath (Join-Path $folder '42\mod.info')) { return $folder }
     }
 }
-function Get-TreeHashes($root) {
+function Get-TreeHashes($root, $leaveOut) {
     $h = @{}
     foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File)) {
-        $h[$f.FullName.Substring($root.Length).TrimStart('\')] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+        $path = $f.FullName.Substring($root.Length).TrimStart('\')
+        if (-not $leaveOut -or -not $leaveOut.Contains($path)) { $h[$path] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash }
     }
     return $h
 }
+function Get-ModelList($id) { return Join-Path $PSScriptRoot "models\$id.txt" }
+function Read-ModelPaths($id) {
+    $paths = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $list = Get-ModelList $id
+    if (Test-Path -LiteralPath $list) {
+        foreach ($line in [IO.File]::ReadAllLines($list)) { if ($line.StartsWith('file ')) { [void]$paths.Add($line.Split([char[]]' ', 7)[6].Replace('/', '\')) } }
+    }
+    return , $paths
+}
+function Remove-AllBut($keep, $root) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)) {
+        if (-not $keep.Contains($f.FullName.Substring($root.Length).TrimStart('\'))) { Remove-Item -LiteralPath $f.FullName -Force }
+    }
+    foreach ($d in @(Get-ChildItem -LiteralPath $root -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending)) {
+        if (-not [IO.Directory]::GetFileSystemEntries($d.FullName).Count) { Remove-Item -LiteralPath $d.FullName -Force }
+    }
+}
+function Read-ModelsNote($path) {
+    try {
+        $file = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite, Delete')
+        try { $said = (New-Object IO.StreamReader($file)).ReadToEnd().Trim() -split '\|', 4 } finally { $file.Dispose() }
+        if ($said.Count -eq 4) { return @{ State = $said[0]; Done = $said[1]; Total = $said[2]; Words = $said[3] } }
+    } catch {}
+    return @{ State = ''; Done = 0; Total = 0; Words = '' }
+}
+function Add-Models($id, $into) {
+    $getter = Join-Path $PSScriptRoot 'GetChanges.ps1'
+    if (-not (Test-Path -LiteralPath $getter)) { Fail-Missing 'GetChanges.ps1' }
+    $work = $(if ($LogFile) { Split-Path $LogFile -Parent } else { Join-Path $env:LOCALAPPDATA 'RVFriends' })
+    New-Item -ItemType Directory -Path $work -Force | Out-Null
+    $note = Join-Path $work 'get-models.txt'
+    Remove-Item -LiteralPath $note -Force -ErrorAction SilentlyContinue
+    $psi = New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName = (Get-Process -Id $PID).Path; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Base "{1}" -Models "{2}" -Into "{3}"' -f $getter, $work, (Get-ModelList $id), $into
+    if ($StopFile) { $psi.Arguments += ' -StopFile "{0}"' -f $StopFile }
+    $getting = [Diagnostics.Process]::Start($psi)
+    $told = ''
+    while (-not $getting.WaitForExit(1000)) {
+        $now = Read-ModelsNote $note
+        $line = "models|$($now.Done)|$($now.Total)|$($now.Words)"
+        if ($now.State -eq 'get' -and $line -ne $told) { Emit 'FACT' $line; $told = $line }
+    }
+    $code = $getting.ExitCode; $getting.Dispose()
+    if ($told) { Emit 'FACT' 'models|0|0|' }
+    $now = Read-ModelsNote $note
+    if ($code -eq 0 -and $now.State -eq 'done') { Ok "$id has all its models (new: $($now.Words))"; return }
+    $script:modelsLeft = $true
+    if ($now.State -eq 'stopped') { Advise "The models of $id aren't all here yet; Keep going gets the rest." }
+    elseif ($code -eq 2) { Warn "The connection broke before all models of $id had arrived. What came is kept, and Keep going gets the rest." }
+    else { Warn "The models of $id couldn't be downloaded: $($now.Words)" }
+}
+$modelsLeft = $false
 foreach ($lmod in $LOCAL_MODS) {
     $lm = $lmod.id
     $src = Find-OurMod $lm
     $dst = Join-Path $zomboidDir "mods\$lm"
     if (-not $src) { Fail-Missing "the $lm folder" }
     if ($isHost -and (Test-Path -LiteralPath $dst)) { Ok "$lm is already in your mods folder (host PC: left as it is)"; continue }
+    $models = Read-ModelPaths $lm
     $same = $false
     if (Test-Path -LiteralPath $dst) {
-        $a = Get-TreeHashes ((Resolve-Path -LiteralPath $src).Path); $b = Get-TreeHashes ((Resolve-Path -LiteralPath $dst).Path)
+        $a = Get-TreeHashes ((Resolve-Path -LiteralPath $src).Path); $b = Get-TreeHashes ((Resolve-Path -LiteralPath $dst).Path) $models
         $same = ($a.Count -eq $b.Count) -and -not ($a.Keys | Where-Object { $b[$_] -ne $a[$_] })
     }
     if ($same) { Ok "$lm mod already up to date" }
@@ -641,13 +697,17 @@ foreach ($lmod in $LOCAL_MODS) {
         if (-not (Test-Path -LiteralPath $dst)) {
             New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
             [IO.File]::WriteAllText($dst + $NONE, "Created by RVFriends all-in-one setup. Undo deletes the $lm folder next to this file.", $utf8NoBom)
-        } else { Remove-Item -LiteralPath $dst -Recurse -Force }
-        Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+        }
+        elseif ($models.Count) { Remove-AllBut $models (Resolve-Path -LiteralPath $dst).Path }
+        else { Remove-Item -LiteralPath $dst -Recurse -Force }
+        New-Item -ItemType Directory -Path $dst -Force | Out-Null
+        foreach ($child in (Get-ChildItem -LiteralPath $src -Force)) { Copy-Item -LiteralPath $child.FullName -Destination $dst -Recurse -Force }
         Ok "Installed Trevor's $lm mod ($($lmod.what)) in Zomboid\mods"
     }
     # The game wants a "common" folder next to "42". Ours are empty, and git can't store an empty folder.
     $common = Join-Path $dst 'common'
     if (-not (Test-Path -LiteralPath $common)) { New-Item -ItemType Directory -Path $common -Force | Out-Null }
+    if ($models.Count -and -not $NoDownload) { Add-Models $lm $dst }
 }
 function Rename-SaveMods($savesDir) {
     $renamed = 0
@@ -1005,6 +1065,7 @@ Say ""
 $check = $true
 try { if (-not (([IO.File]::ReadAllText($json) | ConvertFrom-Json).vmArgs -match '^-agentlib:zbNative')) { $check = $false } } catch { $check = $false }
 if (-not $check) { Fail "ProjectZomboid64.json doesn't start ZombieBuddy. $TELL" }
-if (-not $allDownloaded -and -not $NoDownload) { Emit 'DONE' 'partial'; exit 2 }
+if ($modelsLeft -and $allDownloaded) { Emit 'NEED' 'models' }
+if ($modelsLeft -or (-not $allDownloaded -and -not $NoDownload)) { Emit 'DONE' 'partial'; exit 2 }
 Emit 'DONE' 'ok'
 exit 0
