@@ -581,7 +581,7 @@ local function drawNow(ui, g, x, y, w, h)
         top = top + math.ceil(#list / 2) * (small + px(4)) + px(4)
     end
     local now = { { "+" .. percent(g.lasts), "food and water" }, { "-" .. percent(g.calm), "new panic" }, { "+" .. percent(g.senses), "sight and hearing" } }
-    if g.wild then now[#now + 1] = { g.wild .. " times", "closer to wild animals" } end
+    if g.wild then now[#now + 1] = { g.wild .. "x", "closer to animals" } end
     if g.price then top = PartSheet.notes(ui, { { text = "The price: " .. g.price, c = RED } }, tx, top, tw, y + h - px(4)) + px(8) end
     if top + math.ceil(#now / 2) * (tall + gap) - gap > y + h then plain(now, GREEN) else cells(now, GREEN) end
     if not g.after or top + medium + px(6) + tall > y + h then return end
