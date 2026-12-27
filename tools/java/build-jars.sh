@@ -1,9 +1,4 @@
 #!/bin/sh
-# Builds our Java add-ons from mods/<Section>/<Mod>/42/src and compares each with the jar stored beside it.
-#   sh tools/java/build-jars.sh check [Mod...]   rebuild into a temporary folder and compare, byte for byte
-#   sh tools/java/build-jars.sh write [Mod...]   rebuild, replace the stored jar, update tools/java/built-from.txt
-# Needs a Java 25 kit (JAVA_HOME or javac on PATH) and the jars we compile against, none of which may be stored here:
-#   GAME (projectzomboid.jar), ZB (ZombieBuddy.jar), VIEWPOINT (Viewpoint.jar), TB (True Ballistics' jar).
 set -eu
 export LC_ALL=C
 cd "$(dirname "$0")/../.."
