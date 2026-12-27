@@ -143,6 +143,25 @@ do
     check("  or was smaller", p.multipliers.LongBlade == 2, p.multipliers.LongBlade)
 end
 
+do
+    F.online = {}
+    local p = F.player("carrier")
+    local wrong = 0
+    for tier, pack in pairs(B.PACKS) do
+        for index = 0, 5 do
+            local part = p.inv:AddItem(HEART)
+            part.md[B.TIER_ITEM_KEY], part.idx, part.want = tier, index, pack
+        end
+    end
+    local cut, other = p.inv:AddItem(HEART), p.inv:AddItem("Base.Scalpel")
+    B.dress(cut, true)
+    cut.idx, cut.want, other.idx = 4, 0, 4
+    F.fire("EveryOneMinute")
+    for _, item in ipairs(p.inv.items) do if item.want and item.idx ~= item.want then wrong = wrong + 1 end end
+    check("parts from an old save or a server's workbench get the picture of their grade", wrong == 0, wrong)
+    check("  other things keep theirs", other.idx == 4, other.idx)
+end
+
 check("no Lua error", #F.errors == 0, F.errors[1])
 print(failed == 0 and "all passed" or failed .. " failed")
 os.exit(failed == 0 and 0 or 1)

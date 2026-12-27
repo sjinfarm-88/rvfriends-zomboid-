@@ -360,6 +360,12 @@ local function clientCarry()
     carried.amount = want
 end
 
+local function clientMinute()
+    clientCarry()
+    local p = getPlayer()
+    if p and not B.isSingle() then B.dressCarried(p) end
+end
+
 local LENS_RANGE = 8
 local LENS_EVERY_MS = 4000
 local LENS_BEHIND = -0.3
@@ -404,6 +410,6 @@ Events.OnCreatePlayer.Add(hello)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnFillInventoryObjectContextMenu.Add(onInventoryMenu)
 Events.OnFillWorldObjectContextMenu.Add(onWorldMenu)
-Events.EveryOneMinute.Add(clientCarry)
+Events.EveryOneMinute.Add(clientMinute)
 Events.EveryTenMinutes.Add(requestOthers)
 Events.OnTick.Add(threatLens)

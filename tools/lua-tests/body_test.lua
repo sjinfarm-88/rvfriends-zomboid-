@@ -148,6 +148,11 @@ local function makePlayer(nameStr, traits)
         getFirstTypeRecurse = function(_, t) for _, it in ipairs(s.inv) do if it:getType() == t then return it end end end,
         AddItem = function(_, ft) local it = item(ft); table.insert(s.inv, it); return it end,
         getItemWithIDRecursiv = function(_, id) for _, it in ipairs(s.inv) do if it.id == id then return it end end end,
+        getAllEvalRecurse = function(_, wanted)
+            local found = {}
+            for _, it in ipairs(s.inv) do if wanted(it) then table.insert(found, it) end end
+            return { size = function() return #found end, get = function(_, i) return found[i + 1] end }
+        end,
         Remove = function(_, it) for i, x in ipairs(s.inv) do if x == it then table.remove(s.inv, i) return end end end } end
     return p
 end

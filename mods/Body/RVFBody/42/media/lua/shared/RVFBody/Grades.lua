@@ -41,6 +41,13 @@ function B.dress(item, bare)
     if item:getModelIndex() ~= pack then item:setModelIndex(pack) end
 end
 
+local function isImplant(item) return B.implants[item:getFullType()] ~= nil end
+
+function B.dressCarried(player)
+    local items = player:getInventory():getAllEvalRecurse(isImplant)
+    for i = 0, items:size() - 1 do B.dress(items:get(i)) end
+end
+
 function B.strain(def, tierId)
     return math.floor((def.load or 0) * B.TIERS[B.tierOf(def, tierId)].strain + 0.5)
 end

@@ -107,6 +107,11 @@ function F.box()
     end
     function b:Remove(x) for i, y in ipairs(self.items) do if y == x then table.remove(self.items, i) x.box = nil return end end end
     function b:getFirstTypeRecurse(t) for _, y in ipairs(self.items) do if y:getType() == t then return y end end end
+    function b:getAllEvalRecurse(wanted)
+        local found = {}
+        for _, y in ipairs(self.items) do if wanted(y) then found[#found + 1] = y end end
+        return { size = function() return #found end, get = function(_, i) return found[i + 1] end }
+    end
     function b:containsRecursive(x) for _, y in ipairs(self.items) do if y == x then return true end end return false end
     function b:getItemWithIDRecursiv(id) for _, y in ipairs(self.items) do if y.id == id then return y end end end
     function b:count(ft) local n = 0 for _, y in ipairs(self.items) do if y.ft == ft then n = n + 1 end end return n end

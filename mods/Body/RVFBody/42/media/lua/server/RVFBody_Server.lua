@@ -715,6 +715,7 @@ local function everyMinute()
         if changed or ended or rec.reverie then S.save(user(p), rec) end
         S.animalMinute(p, rec)
         keepBranchXp(p, rec)
+        B.dressCarried(p)
     end
 end
 
