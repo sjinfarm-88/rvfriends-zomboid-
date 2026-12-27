@@ -120,7 +120,7 @@ foreach ($d in $ourModDirs) {
     if ($inInfo -and $inInfo -ceq $inJava) { Good "$($d.Name) is version $inInfo in its mod.info and in what its jar prints (VERSION in its Main.java)" }
     else { Bad "$($d.Name) is version '$inInfo' in its mod.info but '$inJava' in what its jar prints (VERSION in its Main.java): the two must be the same" }
 }
-foreach ($list in @(Get-ChildItem -Path (Join-Path $root 'installer\models\*.txt'))) {
+foreach ($list in @(Get-ChildItem -LiteralPath (Join-Path $root 'installer\models') -Filter *.txt -ErrorAction SilentlyContinue)) {
     $mod = $ourModDirs | Where-Object { $_.Name -ceq $list.BaseName }
     if (-not $mod) { Bad "installer\models\$($list.Name) names the big models of a mod that is not in mods\"; continue }
     $twice = @([IO.File]::ReadAllLines($list.FullName) | Where-Object { $_.StartsWith('file ') } | ForEach-Object { $_.Split([char[]]' ', 7)[6] } | Where-Object { Test-Path -LiteralPath (Join-Path $mod.FullName $_) })
