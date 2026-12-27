@@ -82,11 +82,10 @@ function ISTextEntryBox.new(class, text, x, y, w, h)
     box.text = text
     return box
 end
-function ISTextEntryBox:instantiate() self.javaObject = { setCentreVertically = function() end } end
-function ISTextEntryBox:setClearButton() end
-function ISTextEntryBox:setPlaceholderText(text) self.hint = text end
+function ISTextEntryBox:instantiate() self.javaObject = { isFocused = function() return self.isTyping == true end, getCursorPos = function() return #self.text end } end
+function ISTextEntryBox:focus() self.isTyping = true end
 function ISTextEntryBox:setText(text) self.text = text end
-function ISTextEntryBox:render() record("box", self, self.width, self.height, self.text ~= "" and self.text or self.hint or "") end
+function ISTextEntryBox:render() end
 ISUI3DModel = Base:derive("ISUI3DModel")
 for _, name in ipairs({ "setState", "setDirection", "setIsometric", "setZoom", "setYOffset", "setCharacter" }) do ISUI3DModel[name] = function() end end
 function ISUI3DModel:render() record("portrait", self, self.width, self.height) end
@@ -173,13 +172,13 @@ S.stats = { HUNGER = 0.22, THIRST = 0.61, FATIGUE = 0.35, ENDURANCE = 0.9, STRES
 local PART_NAMES = { { "Hand_L", "Left Hand" }, { "Hand_R", "Right Hand" }, { "ForeArm_L", "Left Forearm" }, { "ForeArm_R", "Right Forearm" }, { "UpperArm_L", "Left Upper Arm" }, { "UpperArm_R", "Right Upper Arm" },
     { "Torso_Upper", "Upper Torso" }, { "Torso_Lower", "Lower Torso" }, { "Head", "Head" }, { "Neck", "Neck" }, { "Groin", "Groin" }, { "UpperLeg_L", "Left Thigh" }, { "UpperLeg_R", "Right Thigh" },
     { "LowerLeg_L", "Left Shin" }, { "LowerLeg_R", "Right Shin" }, { "Foot_L", "Left Foot" }, { "Foot_R", "Right Foot" } }
-BodyPartType = { ToString = function(kind) return kind[1] end, getDisplayName = function(kind) return kind[2] end }
-S.wounds = {}
+BodyPartType = { ToString = function(kind) return kind[1] end, getDisplayName = function(kind) return kind[2] end, FromIndex = function(i) return S.partKinds[i + 1] end }
+S.wounds, S.partKinds = {}, PART_NAMES
 local bodyParts = {}
 for i, kind in ipairs(PART_NAMES) do
     local part = { getType = function() return kind end, getPain = function() return 10 end }
     local flag = function(call, name) part[call] = function() return S.wounds[kind[1]] ~= nil and S.wounds[kind[1]][name] == true end end
-    for call, name in pairs({ bleeding = "bleeding", bandaged = "bandaged", isBandageDirty = "dirty", haveBullet = "bullet", haveGlass = "glass", deepWounded = "deep", bitten = "bite", isInfectedWound = "infected",
+    for call, name in pairs({ bleeding = "bleeding", bandaged = "bandaged", isSplint = "splint", isBandageDirty = "dirty", haveBullet = "bullet", haveGlass = "glass", deepWounded = "deep", bitten = "bite", isInfectedWound = "infected",
         isCut = "cut", scratched = "scratch" }) do flag(call, name) end
     local time = function(call, name) part[call] = function() return S.wounds[kind[1]] and S.wounds[kind[1]][name] or 0 end end
     time("getFractureTime", "fracture")
@@ -188,9 +187,13 @@ for i, kind in ipairs(PART_NAMES) do
     bodyParts[i] = part
 end
 S.worn, S.carried = {}, {}
-function S.wear(name, share, isHidden)
+function S.wear(name, share, isHidden, on)
+    local covered = {}
+    for i, kind in ipairs(S.partKinds) do
+        if kind[1] == on then covered[1] = { index = function() return i - 1 end } end
+    end
     S.worn[#S.worn + 1] = { getItem = function() return { classes = { Clothing = true }, isHidden = function() return isHidden == true end, getCondition = function() return share * 10 end, getConditionMax = function() return 10 end,
-        getDisplayName = function() return name end } end }
+        getDisplayName = function() return name end, getCoveredParts = function() return list(covered) end } end }
 end
 
 function getGameTime() return clock end
@@ -226,7 +229,7 @@ PZAPI = { ModOptions = { getOptions = function(_, id) return modOptions[id] end,
 end } }
 
 local texts = {}
-for key, value in io.open("mods/Careers/RVFHandheld/42/media/lua/shared/Translate/EN/UI.json"):read("*a"):gmatch('"([%w_]+)": "(.-)",?\n') do texts[key] = value end
+for key, value in io.open("mods/Careers/RVFHandheld/42/media/lua/shared/Translate/EN/UI.json"):read("*a"):gmatch('"([%w_]+)": "(.-)",?\n') do texts[key] = value:gsub("\194([\128-\191])", "%1") end
 function getText(key, ...)
     local text, args = texts[key], { ... }
     if not text then

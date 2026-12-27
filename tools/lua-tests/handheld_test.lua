@@ -116,7 +116,6 @@ end
 
 local function near(got, want, what) G.check(math.abs(got - want) < 0.0001, what .. " (" .. tostring(got) .. ")") end
 
--- The rules of the tree
 G.same(#H.PERKS, 180, "twelve roads of 14 perks and 12 junctions")
 local ranks, perRoad, live = 0, {}, 0
 local opensJobs = {}
@@ -179,7 +178,6 @@ for _, one in ipairs(H.PERKS) do
     if Tree.works(one) then G.check(steps and Tree.isValid(Tree.buyAll({}, steps, #steps)), one.id .. " can be reached with today's perks") end
 end
 
--- Levels
 G.same(H.levelFor(0), 1, "a new survivor is level 1")
 G.same(H.levelFor(149), 1, "149 XP is not enough")
 G.same(H.levelFor(150), 2, "150 XP is level 2")
@@ -187,7 +185,6 @@ G.same((H.levelFor(105915)), 63, "105,915 XP is level 63")
 G.same(H.pointsEarned(150, "rvf_nomad"), 2, "one of our careers opens with a point")
 G.same(H.pointsEarned(150, "unemployed"), 1, "other jobs start without one")
 
--- The server side
 local ann = newPlayer("Ann", "rvf_nomad")
 G.players = { ann }
 local function command(name, args, player) G.fire("OnClientCommand", H.MODULE, name, player or ann, args or {}) end
@@ -253,7 +250,6 @@ G.fire("OnTick")
 G.same(told[#told].command, "xp", "gains are told together")
 G.same(told[#told].args.gain, 102, "with their sum")
 
--- Skill XP
 local function set(player, list)
     Server.record(player).ranks = list
     Server.shareRanks(player)
@@ -301,7 +297,6 @@ near(extra(bob, "Woodwork", 10), 5, "a lecture teaches the best skill")
 hours = hours + 3
 near(extra(bob, "Woodwork", 10), 0, "for two hours")
 
--- Damage: the hit itself is the game's, only the health it works on changes
 local gun = { classes = { HandWeapon = true }, isRanged = function() return true end }
 local bat = { classes = { HandWeapon = true }, isRanged = function() return false end }
 local function hit(z, weapon, damage)
@@ -335,7 +330,6 @@ G.fire("OnZombieDead", clubbed)
 near(hit(zombie(2), gun, 1), 0.75, "Close Quarters lifts the next shot")
 near(hit(zombie(2), gun, 1), 1, "only that one")
 
--- Endurance
 local function swing()
     ann.values.ENDURANCE = 0.5
     G.fire("OnWeaponHitCharacter", ann, zombie(5), bat, 1)
@@ -353,7 +347,6 @@ set(bob, { ["melee-a1"] = 2, ["melee-c2"] = 1 })
 near(swing(), 0.42, "Shoulder to Shoulder shares the saving")
 set(bob, {})
 
--- Timed actions
 local function time(name, target)
     return ISBaseTimedAction.adjustMaxTime({ Type = name, character = ann, otherPlayer = target }, 100)
 end
@@ -372,7 +365,6 @@ fill:create()
 near(ann.variables.ReloadSpeed, 1.65, "Walking Reload fills magazines faster")
 G.same(fill.stopOnRun, false, "and running doesn't stop it")
 
--- Needs and wounds, minute by minute
 local function minute(changes)
     G.fire("EveryOneMinute")
     for stat, value in pairs(changes) do ann.values[stat] = value end
@@ -405,7 +397,6 @@ H.modsOn.RVFCarry = false
 G.same(Tree.lock({}, perk["nomad-a2"]), "mod", "without RVF Carry the carry perks can't be bought")
 H.modsOn.RVFCarry = nil
 
--- Food
 local function food(spec)
     spec.classes = { Food = true }
     function spec:getChef() return self.chef end
@@ -432,7 +423,6 @@ eat(food({ hunger = 0.1, mood = 10, poison = 20 }))
 G.same(ann.values.POISON, 0, "an iron belly is never poisoned by food")
 G.same(ann.values.UNHAPPINESS, 50, "and never cheered up by it")
 
--- Books, trees, fuel, loot
 set(ann, { ["prof-a1"] = 3, ["prof-k1"] = 1 })
 local book = { character = ann, maxMultiplier = 8 }
 ISReadABook.checkMultiplier(book)
@@ -469,7 +459,6 @@ G.check(#more.items > 435 and #more.items < 490, "Sharp Eye adds about 16% (" ..
 G.fire("OnFillContainer", "kitchen", "crate", {})
 ann.x = 0
 
--- A new character, and the Survivor PDA beside ours
 ann.modData.RPGSkillTree = { totalXP = 900 }
 ann.hoursLived = 50
 Server.record(ann)

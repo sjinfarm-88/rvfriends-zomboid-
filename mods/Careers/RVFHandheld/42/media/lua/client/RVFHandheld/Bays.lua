@@ -169,15 +169,18 @@ local function drawLamps(panel, player, tint)
 end
 
 local TAPE_X, TAPE_Y, TAPE_W = 1435, 172, 190
-local CARD_X, CARD_Y, CARD_W = 1754, 1190, 230
+local CARD_X, CARD_Y, CARD_W = 1757, 1216, 200
 
 local function drawOnCase(panel, player, tint)
     local at = panel.rack
     panel.glass = { x = at.x, y = at.y, unit = at.scale }
     local pen = { r = 0.11 * tint, g = 0.12 * tint, b = 0.17 * tint }
-    local ink = { r = 0.93 * tint, g = 0.90 * tint, b = 0.78 * tint }
+    local ink, under = { r = 0.79 * tint, g = 0.78 * tint, b = 0.66 * tint }, { r = 0.05 * tint, g = 0.09 * tint, b = 0.06 * tint }
     Glass.text(panel, "hand", 34, Machine.now.tape, TAPE_X, TAPE_Y - 25, pen, "middle", TAPE_W)
-    Glass.text(panel, "body", 28, player:getDescriptor():getForename():sub(1, 1):upper() .. ". " .. player:getDescriptor():getSurname():upper(), CARD_X, CARD_Y + 34, ink, nil, CARD_W)
+    local person = player:getDescriptor()
+    local name = (person:getForename():sub(1, 1) .. ". " .. person:getSurname()):upper()
+    Glass.text(panel, "body", 21, name, CARD_X + 1.5, CARD_Y + 1.5, under, nil, CARD_W)
+    Glass.text(panel, "body", 21, name, CARD_X, CARD_Y, ink, nil, CARD_W)
 end
 
 function Bays.drawScreens(panel, player)

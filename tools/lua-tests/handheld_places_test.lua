@@ -1,4 +1,3 @@
--- The PDA's garage, base, signs, tip-offs and forecast on the server
 local W = dofile("tools/lua-tests/handheld_world.lua")
 local G, command, lastTold = W.G, W.command, W.lastTold
 function ZombRand() return 50 end
@@ -62,7 +61,6 @@ command("forgetVehicle", trevor, { id = Garage.of(trevor)[1].id })
 G.same(#Garage.of(trevor), 11, "one can be taken off")
 trevor.vehicle = nil
 
--- Tire Care
 local tire = truck.parts.TireFrontLeft
 trevor.vehicle, truck.seats[0], tire.amount = truck, trevor, 30
 give(trevor, "mech-b1", 1)
@@ -78,7 +76,6 @@ G.fire("EveryOneMinute")
 G.same(tire.condition, 89, "a swapped tire is not the old one")
 trevor.vehicle, truck.seats[0] = nil, nil
 
--- The base, and Fleet Care
 trevor.x, trevor.y = 105, 100
 command("setBase", trevor)
 G.same(lastTold("garage").base.x, 105, "the base is where you stand")
@@ -119,7 +116,6 @@ G.same(#lastTold("places").signs, 3, "nobody takes down another's sign")
 command("removeSign", trevor, { id = sign.id })
 G.same(#lastTold("places").signs, 2, "its owner does")
 
--- Tip-offs
 local store = H.siteById["muldraugh-food-1"]
 trevor.x, trevor.y = store.x1, store.y1
 G.same(Contacts.tip(trevor), nil, "no tips without the perk")
@@ -151,7 +147,6 @@ G.same(lastTold("places").forecast[1].low, 9, "and its temperatures")
 command("places", dana)
 G.same(#lastTold("places").forecast, 0, "nobody else sees it")
 
--- Both mods carry the same road finder
 local function roads(path)
     local text = io.open(path):read("*a")
     return text:sub(text:find("\n", text:find("local UI = ", 1, true), true), -1)

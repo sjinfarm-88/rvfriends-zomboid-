@@ -164,7 +164,7 @@ local function toggle(name)
     return { id = name, run = function(panel)
         Page.layers[name] = not Page.layers[name]
         if panel.tab ~= "atlas" then panel:showTab("atlas") end
-    end, isOn = function() return Page.layers[name] end }
+    end, isSwitch = true, isOn = function() return Page.layers[name] end }
 end
 
 local function zoom(id, by)

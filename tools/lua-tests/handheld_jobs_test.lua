@@ -1,4 +1,3 @@
--- The PDA's jobs on the server: the board, loading, driving, handing over
 local W = dofile("tools/lua-tests/handheld_world.lua")
 local G, told, newPlayer, newVehicle, command = W.G, W.told, W.newPlayer, W.newVehicle, W.command
 
@@ -73,7 +72,6 @@ W.gone[muldraugh.x1 .. "," .. muldraugh.y1] = true
 G.check(not H.siteStands(muldraugh), "a building a map mod took away gets no jobs")
 W.gone, muldraugh.stands = {}, nil
 
--- A job that is just what the test needs
 local function post(job)
     local data = G.modData.RVFHandheldJobs
     job.id, job.state, job.done, job.untilHour = data.nextId, "open", 0, W.hours + 50
@@ -137,7 +135,6 @@ command("handOver", trevor, { id = job.id })
 G.same(record(trevor).jobsDone, 2, "a pallet set down beside the building counts")
 G.same(#G.square(trevor.x + 4, trevor.y, 0).objects, 0, "and is taken inside")
 
--- Hits, being late and giving up
 job = haul({ fragile = 2 })
 Board.take(trevor, job.id)
 command("hitFreight", trevor, { ids = { job.id }, hardness = 5 })
@@ -156,7 +153,6 @@ G.same(Board.job(job.id), nil, "a day late and the job is lost")
 G.check(lastNews("lost"), "and the PDA says so")
 G.same(record(trevor).trust.dispatch, 47, "that costs trust")
 
--- Three at once, trust
 for _ = 1, 3 do Board.take(dana, haul().id) end
 G.same(Board.take(dana, haul().id), false, "three jobs at once are the most")
 record(trevor).trust.dispatch = 5
@@ -164,7 +160,6 @@ job = haul({ minTrust = 10 })
 G.same(Board.take(trevor, job.id), false, "a sender who was robbed hands out no more loads")
 record(trevor).trust.dispatch = 50
 
--- Opening a load
 job = haul()
 Board.take(trevor, job.id)
 goTo(trevor, job.from)
@@ -179,7 +174,6 @@ G.same(job.pay, 133, "and pays less")
 G.same(record(trevor).trust.dispatch, 40, "the sender remembers")
 command("giveBackJob", trevor, { id = job.id })
 
--- Errands
 job = post({ kind = "wanted", want = "bandages", units = 3, to = "muldraugh-medical-1", pay = 60, sender = "relief" })
 Board.take(trevor, job.id)
 goTo(trevor, job.to)
@@ -195,7 +189,6 @@ command("handOver", trevor, { id = job.id })
 G.same(#trevor.inventory.items, 3, "no more taken than were asked for")
 G.same(Board.job(job.id), nil, "the errand is done")
 
--- Clearing
 job = post({ kind = "clear", units = 2, to = "muldraugh-church-1", pay = 70, sender = "watch" })
 Board.take(trevor, job.id)
 goTo(trevor, job.to)
@@ -210,7 +203,6 @@ local cash = record(trevor).cash
 command("handOver", trevor, { id = job.id })
 G.check(record(trevor).cash > cash, "a cleared place pays")
 
--- Recovery
 job = post({ kind = "tow", vehicle = "Base.NoSuchCar", units = 1, from = "muldraugh-food-1", to = "muldraugh-garage-1", pay = 150, sender = "wreckers", perks = { "haul-c1" } })
 Board.take(trevor, job.id)
 trevor.x, trevor.y = 0, 0
@@ -237,7 +229,6 @@ G.same(#G.vehicles, 1, "and it is gone")
 G.same(#wreck:getSquare().objects, 1, "what lay in its trunk stays behind")
 G.same(record(trevor).trust.wreckers, 54, "no trust lost over a truck")
 
--- A lent truck
 job = haul({ lent = true })
 Board.take(trevor, job.id)
 goTo(trevor, job.from)

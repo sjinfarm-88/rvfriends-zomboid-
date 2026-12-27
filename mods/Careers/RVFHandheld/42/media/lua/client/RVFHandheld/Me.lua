@@ -15,18 +15,20 @@ local NEEDS = { { id = "food", icon = "need-food", stat = "HUNGER" }, { id = "wa
     { id = "rest", icon = "need-rest", stat = "FATIGUE" }, { id = "wind", icon = "need-wind", stat = "ENDURANCE", isGood = true },
     { id = "calm", icon = "need-calm", stat = "STRESS" }, { id = "mood", icon = "need-mood", stat = "UNHAPPINESS" } }
 
+local function isBandaged(part) return part:bandaged() end
+
 local WOUNDS = {
     { id = "bleeding", rank = 9, has = function(part) return part:bleeding() and not part:bandaged() end },
     { id = "bullet", rank = 8, has = function(part) return part:haveBullet() end },
     { id = "glass", rank = 7, has = function(part) return part:haveGlass() end },
     { id = "deep", rank = 6, has = function(part) return part:deepWounded() end },
-    { id = "bite", rank = 6, has = function(part) return part:bitten() end },
+    { id = "bite", rank = 6, has = function(part) return part:bitten() end, isTended = isBandaged },
     { id = "dirty", rank = 5, has = function(part) return part:bandaged() and part:isBandageDirty() end },
     { id = "infected", rank = 5, has = function(part) return part:isInfectedWound() end },
-    { id = "fracture", rank = 4, has = function(part) return part:getFractureTime() > 0 end },
-    { id = "burn", rank = 4, has = function(part) return part:getBurnTime() > 0 end },
-    { id = "cut", rank = 3, has = function(part) return part:isCut() end },
-    { id = "scratch", rank = 2, has = function(part) return part:scratched() end },
+    { id = "fracture", rank = 4, has = function(part) return part:getFractureTime() > 0 end, isTended = function(part) return part:isSplint() end },
+    { id = "burn", rank = 4, has = function(part) return part:getBurnTime() > 0 end, isTended = isBandaged },
+    { id = "cut", rank = 3, has = function(part) return part:isCut() end, isTended = isBandaged },
+    { id = "scratch", rank = 2, has = function(part) return part:scratched() end, isTended = isBandaged },
     { id = "sore", rank = 1, has = function(part) return part:getStiffness() > 20 end },
 }
 local URGENT = 7
@@ -62,12 +64,13 @@ Me.wounds = kept(function(player)
             if wound.has(part) then
                 local kind = part:getType()
                 out[#out + 1] = { part = BodyPartType.ToString(kind), name = BodyPartType.getDisplayName(kind), id = wound.id, rank = wound.rank,
-                    isUrgent = wound.rank >= URGENT, isBandaged = part:bandaged(), pain = part:getPain() }
+                    isUrgent = wound.rank >= URGENT, isTended = wound.isTended ~= nil and wound.isTended(part), pain = part:getPain() }
                 break
             end
         end
     end
     table.sort(out, function(a, b)
+        if a.isTended ~= b.isTended then return b.isTended end
         if a.rank ~= b.rank then return a.rank > b.rank end
         return a.part < b.part
     end)

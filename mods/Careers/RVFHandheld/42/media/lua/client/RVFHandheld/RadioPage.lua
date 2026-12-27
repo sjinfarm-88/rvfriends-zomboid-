@@ -6,10 +6,10 @@ local Glass, Pages, State, Work, Bays, Machine, Me = H.Glass, H.Pages, H.State, 
 local C = Glass.color
 
 local function rows(panel)
-    local out, now = {}, Bays.station()
-    local icons = { crew = "crew", news = "log", cb = "map-tip", wx = "sky-clear" }
+    local out = {}
+    local icons = { crew = "crew", news = "log", cb = "map-tip", wx = Work.forecast[1] and "sky-" .. Work.forecast[1].sky or "sky-clouds" }
     for i, station in ipairs(Bays.STATIONS) do
-        out[i] = { icon = icons[station.id], name = H.text("Air_" .. station.id):upper(), note = Bays.lines(station.id, panel.player)[1]:upper(), isOn = now == station, action = function()
+        out[i] = { icon = icons[station.id], name = H.text("Air_" .. station.id):upper(), note = Bays.lines(station.id, panel.player)[1]:upper(), isOn = Pages.TAB_OF_STATION[station.id] == panel.tab, action = function()
             Bays.tune(station.id)
             panel:showTab(Pages.TAB_OF_STATION[station.id])
         end }
@@ -42,15 +42,50 @@ local function mail(panel)
 end
 
 local function crew(panel)
-    local lines = {}
-    for _, other in ipairs(Me.crew(panel.player)) do lines[#lines + 1] = { left = other.name, right = H.text("MilesAway", H.miles(other.far)), ink = C.good } end
-    return model(panel, Pages.drawLines(H.text("Crew"), lines, H.text("CrewNone")))
+    return model(panel, Pages.drawCrew)
+end
+
+local CHANNELS, OURS = 40, 19
+local SWEEP = 0.40
+
+local function drawAir(panel, x, y, w, h, isHeard)
+    Glass.rect(panel, x, y, w, h, C.shade, 0.55)
+    Glass.frame(panel, x, y, w, h, 2, C.line)
+    Glass.text(panel, "head", 25, H.text("Channel"), x + 14, y + 4, C.high)
+    local step, floor, now = (w - 40) / CHANNELS, y + h - 40, getTimestampMs() / 260
+    Glass.rect(panel, x + 20 + (OURS - 1) * step - 4, y + 44, step + 4, floor - y - 44, C.high, 0.14)
+    for i = 1, CHANNELS do
+        local noise = 0.10 + 0.06 * math.sin(now + i * 1.7) + 0.05 * math.sin(now * 1.9 + i * 0.6)
+        local ours = isHeard and math.max(0, 1 - math.abs(i - OURS) / 2.5) * (0.72 + 0.12 * math.sin(now * 2.3)) or 0
+        local high = (floor - y - 50) * math.max(noise, ours)
+        Glass.rect(panel, x + 20 + (i - 1) * step, floor - high, step - 4, high, ours > noise and C.high or C.good, ours > noise and 1 or 0.7)
+        if i == 1 or i % 10 == 0 and i ~= OURS + 1 or i == OURS then Glass.text(panel, "body", 20, tostring(i), x + 20 + (i - 0.5) * step - 2, floor + 6, i == OURS and C.high or C.sub, "middle") end
+    end
+end
+
+local function drawTips(panel, x, y, w, h)
+    local tips = {}
+    for _, tip in ipairs(Work.tips) do tips[#tips + 1] = H.siteById[tip.site] end
+    drawAir(panel, x, y, w, h * SWEEP, #tips > 0)
+    local top = y + h * SWEEP + 26
+    Glass.paper(panel, x + 24, top, w - 48, y + h - top)
+    Glass.rect(panel, x + w / 2 - 60, top - 12, 120, 26, C.paper, 0.75)
+    Glass.text(panel, "typed", 25, H.text("TipsHeard"), x + 50, top + 18, C.print, nil, w - 100)
+    Glass.rect(panel, x + 50, top + 56, w - 100, 2, C.print)
+    local line = top + 66
+    if #tips == 0 then Glass.paragraph(panel, "hand", 25, H.text("AirNoTips"), x + 50, line, w - 100, C.pen) end
+    for _, site in ipairs(tips) do
+        if line + 120 > y + h then break end
+        Glass.icon(panel, "site-" .. site.kind, x + 78, line + 44, 56, C.print)
+        Glass.text(panel, "hand", 30, H.siteName(site), x + 124, line, C.pen, nil, w - 174)
+        Glass.text(panel, "hand", 25, Work.whereTo(site), x + 124, line + 40, C.bad, nil, w - 174)
+        Glass.text(panel, "hand", 21, H.text("NobodyTouched"), x + 124, line + 76, C.pen, nil, w - 174)
+        line = line + 122
+    end
 end
 
 local function stations(panel)
-    local lines = {}
-    for _, text in ipairs(Bays.lines("cb", panel.player)) do lines[#lines + 1] = { left = text } end
-    local shown = model(panel, Pages.drawLines(H.text("TipsHeard"), lines, ""))
+    local shown = model(panel, drawTips)
     shown.actions = { { text = H.text("ShowMap"), run = function() panel:showPage("map") end } }
     return shown
 end

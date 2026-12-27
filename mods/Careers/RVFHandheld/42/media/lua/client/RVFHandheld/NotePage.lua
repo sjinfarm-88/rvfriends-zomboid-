@@ -8,16 +8,10 @@ local C = Glass.color
 local LINE, MARGIN = 40, 62
 local from = 0
 
-local function drawPaper(panel, x, y, w, h)
-    Glass.paper(panel, x, y, w, h)
-    for top = y + LINE, y + h - 4, LINE do Glass.rect(panel, x, top, w, 1.5, C.cool, 0.6) end
-    Glass.rect(panel, x + MARGIN - 12, y, 2, h, C.bad, 0.6)
-end
-
 local function drawList(panel, x, y, w, h)
     panel:ask({ id = "note", hint = H.text("NoteHint"), onEnter = Notes.add }, x, y + h - 42, w)
     h = h - 52
-    drawPaper(panel, x, y, w, h)
+    Pages.drawPadPaper(panel, x, y, w, h, LINE, MARGIN)
     local fits = math.floor(h / LINE)
     from = H.clamp(from, 0, math.max(0, #Notes.list - fits))
     for i = 1, math.min(fits, #Notes.list - from) do

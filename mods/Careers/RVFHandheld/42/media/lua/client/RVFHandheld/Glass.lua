@@ -24,7 +24,7 @@ local ROW_W, SIDE_W, GAP = 252, 232, 24
 local ACTION_H, ACTION_GAP, MOST_ACTIONS = 58, 8, 4
 local GRID = 22
 local ARC_STEP = 6
-local SMALLEST, SQUEEZE = 0.78, 0.06
+local SMALLEST, SQUEEZE = 0.70, 0.05
 
 Glass.EDGE, Glass.TITLE_H, Glass.FOOT_H = EDGE, TITLE_H, FOOT_H
 Glass.LIST_W, Glass.HIGH = EDGE + ROW_W + GAP, 719
@@ -129,9 +129,21 @@ function Glass.paragraph(panel, face, size, text, x, y, width, ink, most)
     return y
 end
 
+local NARROWEST, NARROWER = 0.5, 0.04
+
+local function evenLines(panel, face, size, text, width)
+    local best = Glass.lines(panel, face, size, text, width)
+    for share = 1 - NARROWER, NARROWEST, -NARROWER do
+        local lines = Glass.lines(panel, face, size, text, width * share)
+        if #lines > #best then break end
+        best = lines
+    end
+    return best
+end
+
 function Glass.centered(panel, face, size, text, x, y, width, ink)
-    local unit, step = panel.glass.unit, Glass.lineHeight(panel, face, size)
-    for _, line in ipairs(Letters.lines(face, size * unit, text, width * unit)) do
+    local step = Glass.lineHeight(panel, face, size)
+    for _, line in ipairs(evenLines(panel, face, size, text, width)) do
         Glass.text(panel, face, size, line, x, y, ink, "middle")
         y = y + step
     end
@@ -210,13 +222,21 @@ function Glass.softX(i, w)
     return (SOFT_FROM + (i - 1) * SOFT_STEP) * w
 end
 
-function Glass.drawSoft(panel, labels, isOn, isLater, w, h)
-    local top, room = h - 40, SOFT_STEP * w - 10
+local LAMP = 12
+
+function Glass.drawSoft(panel, labels, isOn, isLater, isSwitch, w, h)
+    local top, room = h - 45, SOFT_STEP * w - 10
     for i, label in ipairs(labels) do
-        local x, ink = Glass.softX(i, w), isOn(i) and C.high or isLater(i) and C.dark or C.ink
-        local width = Glass.text(panel, "head", 21, label, x, top + 1, ink, "middle", room)
-        if isOn(i) then Glass.rect(panel, x - width / 2, top, width, 3, C.high) end
-        for step = 0, 4 do Glass.rect(panel, x - 9 + step * 2, top + 29 + step * 1.8, 18 - step * 4, 1.8, ink) end
+        local x, lit, switch = Glass.softX(i, w), isOn(i), isSwitch(i)
+        local ink = lit and not switch and C.high or isLater(i) and C.dark or C.ink
+        local width = Glass.text(panel, "head", 21, label, switch and x + LAMP * 0.75 or x, top + 1, ink, "middle", room - (switch and LAMP * 2 or 0))
+        if switch then
+            Glass.rect(panel, x - width / 2 - LAMP * 0.75, top + 12, LAMP, LAMP, C.line)
+            Glass.rect(panel, x - width / 2 - LAMP * 0.75 + 2, top + 14, LAMP - 4, LAMP - 4, lit and C.good or C.back)
+        elseif lit then
+            Glass.rect(panel, x - width / 2, top, width, 3, C.high)
+        end
+        Glass.icon(panel, "key-below", x, top + 38, 30, ink)
     end
 end
 
@@ -304,8 +324,8 @@ end
 
 function Glass.button(panel, x, y, w, h, text, isOn, action)
     local over = action and Glass.isOver(panel, x, y, w, h)
-    Glass.rect(panel, x, y, w, h, isOn and C.high or C.panel)
+    Glass.rect(panel, x, y, w, h, isOn and (action and C.high or C.line) or C.panel)
     if not isOn then Glass.frame(panel, x, y, w, h, 2, over and C.high or C.line) end
-    Glass.text(panel, "head", 22, text, x + w / 2, y + h / 2 - 16, isOn and C.back or action and C.ink or C.line, "middle", w - 12)
+    Glass.text(panel, "head", 22, text, x + w / 2, y + h / 2 - 16, not action and C.dark or isOn and C.back or C.ink, "middle", w - 12)
     if action then Glass.hit(panel, x, y, w, h, action) end
 end

@@ -24,7 +24,7 @@ local function stateOf(job)
     if Work.isMine(job) then return H.timeLeft(job.due - getGameTime():getWorldAgeHours()):upper() end
     if job.state == "taken" then return H.text("TakenBy", job.byName):upper(), C.sub end
     local lock, detail = Page.lockOf(job)
-    if lock == "perk" then return H.text("NeedsPerkShort"), C.bad end
+    if lock == "perk" then return H.text("NeedsPerk", H.perkName(H.perkById[detail])):upper(), C.bad end
     if lock == "trust" then return H.text("NeedsTrust", tostring(detail)):upper(), C.bad end
     return H.money(job.pay)
 end
@@ -157,8 +157,8 @@ local function facts(job)
     out[#out + 1] = { H.text("Load"), loadText(job) }
     if Work.isMine(job) then
         out[#out + 1] = { H.text("Due"), H.timeLeft(job.due - getGameTime():getWorldAgeHours()) }
-        if job.kind == "haul" then out[#out + 1] = { H.text("Condition"), math.floor(job.condition) .. " %" } end
-    else
+        if job.kind == "haul" then out[#out + 1] = { H.text("Condition"), math.floor(job.condition) .. "%" } end
+    elseif job.state == "open" then
         out[#out + 1] = { H.text("Time"), H.text("HoursToDo", tostring(job.hours)) }
     end
     out[#out + 1] = { H.text("Sender"), H.text("sender_" .. job.sender) .. ", " .. H.text("TrustOf", tostring(math.floor(Work.trust[job.sender] or 50))) }
@@ -188,12 +188,15 @@ local function drawWaybill(panel, job, x, y, w, h)
         local below = Glass.paragraph(panel, "body", 25, fact[2], left + 118, top, inner - 118, C.print, 2)
         top = math.max(top + 32, below + 2)
     end
-    if not Work.isMine(job) and top + 90 < y + h then
+    if job.state == "open" and top + 90 < y + h then
         Glass.rect(panel, left, top + 8, inner, 1.5, C.print, 0.5)
         Glass.paragraph(panel, "typed", 21, H.text("how_" .. job.kind), left, top + 18, inner, C.pen, 4)
     end
-    if Work.isMine(job) and job.kind ~= "tow" and top + 34 < y + h then drawCells(panel, job, left, y + h - 42, inner) end
-    if Work.isMine(job) then Glass.text(panel, "hand", 30, H.text("Taken"), x + w - 46, y + h - 58, C.bad, "right") end
+    if Work.isMine(job) and job.kind ~= "tow" and top + 34 < y + h then
+        Glass.text(panel, "body", 21, H.text("LoadedOf", tostring((job.loaded or 0) + job.done), tostring(job.units)), left, y + h - 70, C.print)
+        drawCells(panel, job, left, y + h - 42, inner * 0.7)
+    end
+    if job.state == "taken" then Glass.text(panel, "hand", 36, Work.isMine(job) and H.text("Taken") or job.byName:upper(), x + w - 46, y + h - 66, C.bad, "right", inner * 0.3) end
 end
 
 local function drawJob(job)
@@ -218,13 +221,13 @@ local function view(keep)
         for _, each in ipairs(Work.jobs) do
             if each.state == "open" then open = open + 1 end
         end
-        local cash = { text = H.text("TakeCashShort"), run = Work.cash >= 100 and function() State.send("takeCash") end or nil }
-        local model = { note = Work.noticeNow() or H.text("OpenJobs", tostring(open), H.money(Work.cash)), rows = rows }
+        local model = { note = Work.noticeNow() or H.text("OpenJobs", tostring(open)), rows = rows }
         if job then
-            model.sideTitle, model.side, model.actions, model.draw = H.text("ToDo"), steps(job), actionsFor(panel, job), drawJob(job)
-            if #model.actions < 4 then model.actions[#model.actions + 1] = cash end
+            local isTheirs = job.state == "taken" and not Work.isMine(job)
+            model.sideTitle, model.side = not isTheirs and H.text("ToDo") or nil, isTheirs and {} or steps(job)
+            model.actions, model.draw = actionsFor(panel, job), drawJob(job)
         else
-            model.actions, model.draw = { cash }, drawNothing(H.text(Work.ready and "NoJobsHere" or "Asking"))
+            model.draw = drawNothing(H.text(Work.ready and "NoJobsHere" or "Asking"))
         end
         return model
     end

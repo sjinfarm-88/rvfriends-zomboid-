@@ -13,7 +13,7 @@ if H.Device then return end
 local MODEL_MS, BOOT_MS, MOST_STEPS_BACK = 250, 900, 20
 local DARKEST, LIGHT_GAIN = 0.50, 0.75
 local NIGHT_FROM = 0.55
-local BOX_H = 40
+local BOX_H, FIELD_SIZE, BLINK_MS, OFF_SCREEN = 40, 25, 1000, -4000
 
 local Device = ISPanel:derive("RVFHandheldDevice")
 H.Device = Device
@@ -85,11 +85,8 @@ end
 function Device:addControls()
     if self.box or not self.controls then return end
     local box = ISTextEntryBox:new("", 0, 0, 100, Look.fontHeight() + 12)
-    box.font = Look.font()
     box:initialise()
     box:instantiate()
-    box:setClearButton(true)
-    box.javaObject:setCentreVertically(true)
     box.onTextChange = function() if self.asking and self.asking.onChange then self.asking.onChange(box:getInternalText() or "") end end
     box.onCommandEntered = function() self:enterText() end
     self.box = box
@@ -98,6 +95,7 @@ function Device:addControls()
         self.controls.addControl(control)
         control:setVisible(false)
     end
+    self.controls.placeControl(box, OFF_SCREEN, 0, box.width, box.height)
 end
 
 function Device:ask(ask, x, y, w)
@@ -106,10 +104,25 @@ function Device:ask(ask, x, y, w)
     self.isAsking = true
     if not self.asking or self.asking.id ~= ask.id then
         box:setText(ask.text or "")
-        box:setPlaceholderText(ask.hint)
     end
     self.asking = ask
-    self.controls.placeControl(box, Glass.real(self, x, y, w, BOX_H))
+    if self.wantsTyping then box:focus() end
+    self.wantsTyping = nil
+    self:drawField(x, y, w)
+end
+
+function Device:drawField(x, y, w)
+    local isTyping, text = self.box.javaObject:isFocused(), self.box:getInternalText() or ""
+    Glass.rect(self, x, y, w, BOX_H, C.shade)
+    Glass.frame(self, x, y, w, BOX_H, 2, isTyping and C.high or C.line)
+    local before = Glass.width(self, "body", FIELD_SIZE, text:sub(1, self.box.javaObject:getCursorPos()))
+    local shift = math.max(0, before - (w - 28))
+    Glass.clip(self, x + 4, y, w - 8, BOX_H)
+    if text == "" and not isTyping then Glass.text(self, "body", FIELD_SIZE, self.asking.hint, x + 12, y + 5, C.dark) end
+    Glass.text(self, "body", FIELD_SIZE, text, x + 12 - shift, y + 5, C.ink)
+    if isTyping and getTimestampMs() % BLINK_MS < BLINK_MS / 2 then Glass.rect(self, x + 13 + before - shift, y + 8, 2.5, BOX_H - 16, C.high) end
+    Glass.unclip(self)
+    Glass.hit(self, x, y, w, BOX_H, function() self.wantsTyping = true end)
 end
 
 function Device:enterText()
@@ -165,7 +178,7 @@ function Device:drawPage(w, h)
     Glass.drawTitle(self, page, H.text("Page_" .. self.page), model.note, w)
     if model.rows then Glass.drawRows(self, model.rows, h) end
     local actions = Glass.drawActions(self, model.actions or {}, w, h)
-    Glass.drawSoft(self, Pages.labels(self.page), function(i) return Pages.isOn(self, i) end, function(i) return Pages.isLater(self, i) end, w, h)
+    Glass.drawSoft(self, Pages.labels(self.page), function(i) return Pages.isOn(self, i) end, function(i) return Pages.isLater(self, i) end, function(i) return Pages.isSwitch(self, i) end, w, h)
     if model.draw then model.draw(self, Glass.middle(w, h)) end
     if not (model.drawSide and model.drawSide(self, Glass.side(w, h, actions))) then Glass.drawSide(self, model.sideTitle, model.side or {}, w, h, actions) end
 end

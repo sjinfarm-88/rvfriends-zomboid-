@@ -27,5 +27,5 @@ RVFHandheld.ICONS = {
     "page-shop", "page-bank", "page-play", "page-notes", "page-set", "need-food", "need-water", "need-rest", "need-wind", "need-calm",
     "need-mood", "danger", "crew", "goals", "badges", "trust", "cash", "done", "pickup", "road", "deliver", "route", "tire", "brakes", "inside",
     "stores", "paint", "carkeys", "print", "blood", "glass", "bone", "burn", "cut", "organs", "log", "photos", "days", "alarms", "mic",
-    "shares", "vault", "forge", "dice", "slots", "boxes", "wheel", "tape", "tab-card",
+    "shares", "vault", "forge", "dice", "slots", "boxes", "wheel", "tape", "tab-card", "key-below",
 }

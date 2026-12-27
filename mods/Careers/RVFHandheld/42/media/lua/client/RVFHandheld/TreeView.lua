@@ -15,7 +15,7 @@ local FIRST_ROW, ROW = 0.15, 0.122
 local ROW_OF = { a = 0, b = 2, k = 4, c = 5 }
 local LAST_C = 0.87
 local RADIUS = { a = 11, b = 11, k = 14, c = 11, m = 14, j = 12 }
-local SIDE, JUNCTION_OUT, SIGN_AWAY = 14, 0.94, 21
+local SIDE, JUNCTION_OUT, SIGN_AWAY = 14, 0.94, 34
 local RING, PICTURE = 0.82, 1.28
 local NO_ROAD = 0.45
 
@@ -91,7 +91,7 @@ end
 
 View.looks = {
     owned = { ring = C.high, fill = C.high, ink = C.back }, started = { ring = C.high, fill = C.line, ink = C.ink }, open = { ring = C.ink, fill = C.panel, ink = C.ink },
-    locked = { ring = C.line, fill = C.back, ink = C.sub }, later = { ring = C.line, fill = C.back, ink = C.line }, found = { ring = C.cool, fill = C.cool, ink = C.back },
+    locked = { ring = C.dark, fill = C.back, ink = C.sub }, later = { ring = C.line, fill = C.back, ink = C.dark }, found = { ring = C.cool, fill = C.cool, ink = C.back },
 }
 
 function View.lookOf(perk)

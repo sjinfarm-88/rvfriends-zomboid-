@@ -28,7 +28,7 @@ local function rigRow(panel)
     end
     if not worst then return { icon = "map-car", name = H.text("NoRigRow"), note = H.text("NoRigNote"), action = function() panel:showPage("rig") end } end
     local ink = Pages.shareInk(low / 100)
-    return { icon = "map-car", name = Work.vehicleName(worst.script):upper(), note = H.text("meter_" .. name):upper(), state = math.floor(low) .. " %", stateInk = ink,
+    return { icon = "map-car", name = Work.vehicleName(worst.script):upper(), note = H.text("meter_" .. name):upper(), state = math.floor(low) .. "%", stateInk = ink,
         action = function() H.RigPage.open(panel, worst) end }
 end
 
@@ -40,8 +40,8 @@ local function skyRow(panel)
 end
 
 local function dangerRow(panel)
-    local level = Me.danger(panel.player)
-    return { icon = "danger", name = H.text("DangerLevel", tostring(level)), note = H.text("DeadNear", tostring(#Me.dead(panel.player))), state = H.text("DangerWord" .. level),
+    local level, inScope = Me.danger(panel.player)
+    return { icon = "danger", name = H.text("DangerLevel", tostring(level)), note = H.text("DeadNear", tostring(inScope)), state = H.text("DangerWord" .. level),
         stateInk = level >= 3 and C.bad or level > 0 and C.high or C.good, action = function() panel:showTab("danger") end }
 end
 
@@ -181,12 +181,8 @@ local function dangerView(panel)
 end
 
 local function crewView(panel)
-    local lines = {}
-    for _, other in ipairs(Me.crew(panel.player)) do
-        lines[#lines + 1] = { icon = "crew", left = other.name, right = H.text("Away", H.miles(other.far), H.direction(other.x - panel.player:getX(), other.y - panel.player:getY())), ink = other.isDead and C.bad or C.good }
-    end
-    local model = me(panel)
-    model.note, model.draw = H.text("CrewCount", tostring(#lines)), Pages.drawLines(H.text("Crew"), lines, H.text("CrewNone"))
+    local model = standing(panel)
+    model.note, model.draw = H.text("CrewCount", tostring(#Me.crew(panel.player))), Pages.drawCrew
     return model
 end
 
@@ -198,15 +194,16 @@ local function logView(panel)
 end
 
 local function today(panel)
-    local lines, wounds = {}, Me.wounds(panel.player)
+    local lines, open = {}, 0
+    for _, wound in ipairs(Me.wounds(panel.player)) do open = open + (wound.isTended and 0 or 1) end
     for _, job in ipairs(Work.mine) do lines[#lines + 1] = { icon = Work.icon(job), left = Work.title(job), right = H.timeLeft(job.due - getGameTime():getWorldAgeHours()) } end
     for _, need in ipairs(Me.needs(panel.player)) do
-        if need.share < 0.5 then lines[#lines + 1] = { icon = need.icon, left = H.text("Low_" .. need.id), right = math.floor(need.share * 100) .. " %", ink = Pages.shareInk(need.share) } end
+        if need.share < 0.5 then lines[#lines + 1] = { icon = need.icon, left = H.text("Low_" .. need.id), right = math.floor(need.share * 100) .. "%", ink = Pages.shareInk(need.share) } end
     end
-    if #wounds > 0 then lines[#lines + 1] = { icon = "page-body", left = H.text("WoundsOpen"), right = tostring(#wounds), ink = C.bad } end
+    if open > 0 then lines[#lines + 1] = { icon = "page-body", left = H.text("WoundsOpen"), right = tostring(open), ink = C.bad } end
     if State.points() > 0 then lines[#lines + 1] = { icon = "page-skills", left = H.text("PointsLeft"), right = tostring(State.points()), ink = C.high } end
     local model = me(panel)
-    model.draw = Pages.drawLines(H.text("ForToday"), lines, H.text("NothingToday"))
+    model.draw = Pages.drawPad(H.text("ForToday"), lines, H.text("NothingToday"))
     return model
 end
 

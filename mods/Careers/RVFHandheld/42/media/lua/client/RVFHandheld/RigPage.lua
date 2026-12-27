@@ -62,11 +62,10 @@ local function rows()
     return out
 end
 
-local function meterItems(vehicle)
+local function tireItems(vehicle)
     local items = {}
-    for _, name in ipairs(METERS) do
-        if vehicle[name] then items[#items + 1] = { icon = METER_ICONS[name], name = H.text("meter_" .. name):upper(), note = math.floor(vehicle[name]) .. " %", ink = Pages.shareInk(vehicle[name] / 100) } end
-    end
+    for i, value in ipairs(vehicle.wheels or {}) do items[i] = { icon = "tire", name = H.text("Tire" .. i), note = math.floor(value) .. "%", ink = Pages.shareInk(value / 100) } end
+    if #items == 0 then items[1] = { icon = "tire", name = H.text("NoTires"), ink = C.line } end
     return items
 end
 
@@ -137,19 +136,40 @@ local function drawRig(vehicle)
     end
 end
 
+local function penFor(value)
+    if value < 25 then return "pen_now", C.bad end
+    if value < 50 then return "pen_soon", C.bad end
+    return "pen_good", C.pen
+end
+
 local function drawService(vehicle)
     return function(panel, x, y, w, h)
-        Glass.text(panel, "head", 36, H.text("ServiceSheet"), x, y - 6, C.ink)
-        local step = math.min(84, (h - 170) / #METERS)
+        Glass.paper(panel, x, y, w, h, true)
+        local left, inner = x + 46, w - 92
+        Glass.text(panel, "typed", 36, H.text("ServiceSheet"), left, y + 12, C.print, nil, inner)
+        Glass.text(panel, "typed", 21, Work.vehicleName(vehicle.script) .. ", " .. ago(vehicle), left, y + 58, C.pen, nil, inner)
+        Glass.rect(panel, left, y + 90, inner, 2, C.print)
+        local plan = math.min(inner * 0.62, (h - 440) * PLAN_W / PLAN_H)
+        local below = y + 100 + plan * PLAN_H / PLAN_W
+        drawPicture(panel, planOf(vehicle.script) .. "-lines", x + (w - plan) / 2, y + 100, plan, plan * PLAN_H / PLAN_W, C.print)
+        local worst, step = worstOf(vehicle), math.min(52, (y + h - 92 - below) / #METERS)
         for i, name in ipairs(METERS) do
-            local top, value = y + 60 + (i - 1) * step, vehicle[name]
-            Glass.icon(panel, METER_ICONS[name], x + 22, top + 26, 38, value and Pages.shareInk(value / 100) or C.line)
-            Glass.text(panel, "head", 25, H.text("meter_" .. name):upper(), x + 54, top - 2, C.ink)
-            Glass.text(panel, "head", 25, value and math.floor(value) .. " %" or H.text("Unknown"), x + w, top - 2, value and Pages.shareInk(value / 100) or C.sub, "right")
-            Glass.bar(panel, x + 54, top + 38, w - 54, 12, (value or 0) / 100, value and Pages.shareInk(value / 100) or C.line)
+            local top, value = below + 6 + (i - 1) * step, vehicle[name]
+            Glass.icon(panel, METER_ICONS[name], left + 16, top + step / 2, 32, C.print)
+            local wide = Glass.text(panel, "typed", 25, H.text("meter_" .. name), left + 44, top + step / 2 - 16, C.print, nil, inner * 0.44)
+            local shown = value and math.floor(value) .. "%" or H.text("Unknown")
+            local from, to = left + 52 + wide, left + inner - 120 - Glass.width(panel, "typed", 25, shown)
+            for at = from, to, 12 do Glass.rect(panel, at, top + step / 2 + 9, 3, 3, C.print, 0.6) end
+            Glass.text(panel, "typed", 25, shown, left + inner - 106, top + step / 2 - 16, C.print, "right")
+            if value then
+                local word, ink = penFor(value)
+                local long = Glass.text(panel, "hand", 30, H.text(word), left + inner - 88, top + step / 2 - 22, ink)
+                if name == worst then
+                    for line = 0, 1 do Glass.line(panel, left + inner - 92, top + step / 2 + 17 + line * 5, left + inner - 84 + long, top + step / 2 + 14 + line * 5, 2.5, C.bad) end
+                end
+            end
         end
-        local worst = worstOf(vehicle)
-        Glass.paragraph(panel, "body", 25, H.text(worst and "tip_" .. worst or "tip_fine"), x, y + h - 88, w, C.high)
+        Glass.paragraph(panel, "hand", 25, H.text(worst and "tip_" .. worst or "tip_fine"), left, y + h - 82, inner, worst and C.bad or C.pen, 2)
     end
 end
 
@@ -171,7 +191,7 @@ local function view(draw)
         if vehicle.far then actions[2] = { text = H.text("ShowSkill"), run = function() panel:showPerk(H.perkById["haul-a3"]) end } end
         actions[#actions + 1] = base()
         actions[#actions + 1] = { text = H.text("Forget"), run = function() State.send("forgetVehicle", { id = vehicle.id }) end }
-        return { note = note, rows = rows(), sideTitle = H.text("Meters"), side = meterItems(vehicle), actions = actions, draw = draw(vehicle) }
+        return { note = note, rows = rows(), sideTitle = H.text("Tires"), side = tireItems(vehicle), actions = actions, draw = draw(vehicle) }
     end
 end
 

@@ -29,8 +29,8 @@ function H.money(amount)
 end
 
 function H.degrees(celsius)
-    if getCore():getOptionDisplayAsCelsius() then return tostring(math.floor(celsius + 0.5)) end
-    return tostring(math.floor(celsius * 9 / 5 + 32.5))
+    if getCore():getOptionDisplayAsCelsius() then return H.text("Celsius", tostring(math.floor(celsius + 0.5))) end
+    return H.text("Fahrenheit", tostring(math.floor(celsius * 9 / 5 + 32.5)))
 end
 
 function H.direction(dx, dy)

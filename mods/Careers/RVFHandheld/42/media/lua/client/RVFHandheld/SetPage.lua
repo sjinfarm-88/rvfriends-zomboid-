@@ -48,7 +48,12 @@ end
 local function card(panel)
     local rows, usable = {}, Card.shown ~= nil
     for i, row in ipairs(Card.rows()) do rows[i] = { label = row.label, choices = row.choices, get = row.get, set = row.set, isUsable = usable } end
-    local shown = model(panel, drawChoices(rows))
+    local choices = drawChoices(rows)
+    local shown = model(panel, usable and choices or function(on, x, y, w, h)
+        Glass.rect(on, x, y, w, 84, C.bad, 0.9)
+        Glass.paragraph(on, "head", 23, H.text("CardOffLine"), x + 16, y + 6, w - 32, C.back, 2)
+        choices(on, x, y + 96, w, h - 96)
+    end)
     shown.sideTitle, shown.side = H.text("CardTitle"):upper(), { { icon = "tab-card", name = H.text(usable and "CardIsOn" or "CardIsOff"), note = H.text("InModOptions") } }
     shown.actions = { { text = H.text("ResetIt"), run = usable and Card.reset or nil } }
     return shown

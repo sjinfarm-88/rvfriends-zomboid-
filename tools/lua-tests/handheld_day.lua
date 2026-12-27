@@ -33,7 +33,7 @@ S.jobs = {
         state = "open", hours = 32, minTrust = 10, lent = true, done = 0, condition = 100 },
     { id = 7, kind = "tow", vehicle = "Base.Van", units = 1, from = "west-diner-1", to = "west-garage-1", miles = 0.6, pay = 65, xp = 285, sender = "wreckers", state = "taken",
         by = "Dee", byName = "Dee", hours = 50, done = 0, perks = { "haul-c1" } },
-    { id = 8, kind = "tow", vehicle = "Base.Van", units = 1, from = "west-diner-1", to = "west-garage-1", miles = 0.6, pay = 65, xp = 285, sender = "wreckers", state = "open", hours = 50, done = 0, minTrust = 5 },
+    { id = 8, kind = "tow", vehicle = "Base.Van", units = 1, from = "rosewood-police-1", to = "west-garage-1", miles = 0.6, pay = 65, xp = 285, sender = "wreckers", state = "open", hours = 50, done = 0, minTrust = 5 },
 }
 S.garage = { vehicles = {
     { id = 11, script = "Base.PickUpTruck", x = player.x + 6, y = player.y, hour = 9, fuel = 62, engine = 81, tires = 38, brakes = 73, battery = 18, wheels = { 72, 81, 38, 55 } },
@@ -51,12 +51,17 @@ function S.fullDay()
     S.addPlayer("Dee", 220, -90)
     S.addPlayer("Marlowe the Long-Named", 900, 1400, true)
     for _, at in ipairs({ { 4, 6 }, { -7, 2 }, { 11, -3 }, { 9, 9 }, { -12, -13 }, { 2, -14 } }) do S.addZombie(at[1], at[2]) end
-    S.wounds = { ForeArm_L = { cut = true, bleeding = true }, Hand_R = { scratch = true }, LowerLeg_L = { deep = true, bandaged = true, dirty = true }, UpperLeg_R = { fracture = 30 }, Head = { cut = true } }
+    S.wounds = { ForeArm_L = { cut = true, bleeding = true }, Hand_R = { scratch = true }, LowerLeg_L = { deep = true, bandaged = true, dirty = true }, UpperLeg_R = { fracture = 30 }, Head = { cut = true, bandaged = true } }
     S.carried = { ["Base.Bandage"] = 4, ["Base.RippedSheets"] = 7, ["Base.Pills"] = 1 }
-    S.wear("Leather Jacket", 0.8)
-    S.wear("Padded Knee Pads (Left)", 0.3)
+    S.wear("Leather Jacket", 0.8, false, "Torso_Upper")
+    S.wear("Baseball Cap", 0.6, false, "Head")
+    S.wear("Denim Shirt", 0.45, false, "Torso_Upper")
+    S.wear("Blue Jeans", 0.7, false, "Groin")
+    S.wear("Leather Gloves", 0.9, false, "Hand_R")
+    S.wear("Work Boots", 0.55, false, "Foot_L")
+    S.wear("Padded Knee Pads (Left)", 0.2, false, "LowerLeg_L")
     S.wear("Hidden Layer", 1, true)
-    for i, text in ipairs({ "Groceries done. You earned $260.", "Dee took the recovery at the garage in West Point.", "New level: 7. One more point for the tree.", "A sign was put up near Muldraugh." }) do table.insert(H.State.log, i, text) end
+    for i, text in ipairs({ "Fresh produce done. You earned $180.", "Dee took the recovery at the diner in West Point.", "New level: 20. One more point for the tree.", "A sign was put up near Muldraugh." }) do table.insert(H.State.log, i, text) end
 end
 
 return S

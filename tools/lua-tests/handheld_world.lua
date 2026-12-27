@@ -1,4 +1,3 @@
--- A small world for the PDA's server side: containers, squares, vehicles and players
 local G = dofile("tools/lua-tests/game.lua")
 local W = { G = G }
 local MOD = "mods/Careers/RVFHandheld/42/media/lua/"
