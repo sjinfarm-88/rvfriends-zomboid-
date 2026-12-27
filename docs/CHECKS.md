@@ -33,7 +33,7 @@ What it counts:
 | `.txt` under `media/scripts/` | `/* */` |
 | `.properties` | a line that starts with `#` or `!` |
 | `.sh` | `#` at the start of a word, not inside quotes or a here-document |
-| `.xml`, `.xaml`, `.csproj` | `<!-- -->` |
+| `.xml`, `.xaml`, `.csproj`, `.targets` | `<!-- -->` |
 | `.gitattributes` | a line that starts with `#` |
 
 PowerShell files are read with PowerShell's own parser, so nothing inside a PowerShell string is taken for a PowerShell comment. The other languages are read with one pattern each, at the top of the checker; a pattern knows the language's strings and comments, not its whole grammar.
@@ -44,6 +44,8 @@ What it does not see:
 - A note written as a string (`$null = 'remember to ...'`) is a string to the checker. A reviewer has to catch that.
 - In `.bat` files a `rem` behind `&` on a line of code. In `.yml` files the text of a `run: |` block is read as YAML, so a `#` after a space in it is counted.
 - A Python docstring on the same line as its `def`.
+- Text behind a copyright line in the same block comment. A licence text written line by line with `#` or `--` is stopped from its second line on: write it as one block, or keep it in a file of its own.
+- In `.sh` files quotes inside `$( )` inside quotes can make a `#` look like a comment.
 - Any other kind of file, among them `mod.info`, `sandbox-options.txt`, `.json` and the play files of RVF Playtest. A comment that moves from such a file into one that is read counts as new.
 
 Not counted, because a program reads them:

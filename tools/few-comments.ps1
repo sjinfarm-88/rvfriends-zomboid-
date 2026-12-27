@@ -28,6 +28,7 @@ $LanguageByExtension = @{
     '.xml'           = 'Markup'
     '.xaml'          = 'Markup'
     '.csproj'        = 'Markup'
+    '.targets'       = 'Markup'
 }
 $ZomboidScriptPath = '(^|/)media/scripts/.+\.txt$'
 
@@ -37,8 +38,8 @@ $SignatureLineReadByOurPrograms = @{
     'gui/RVFriendsHost.ps1' = '# RV Friends host desk'
 }
 
-$ForcedByPattern = '^\W*Forced by (?!(?:I|me|my|us|our|we|this|these|it|Claude|Trevor)\b)[^:\n]+: \S'
-$LicencePattern = '(?i)\bcopyright\s+(?:\(c\)\s*|\u00A9\s*)?\d{4}\b|\blicen[cs]ed under\b|SPDX-License-Identifier:'
+$ForcedByPattern = '^\W*Forced by (?!(?:I|me|my|us|our|we|this|these|it|Claude|Trevor|(?:RVF|TRV)\w*|the code)\b)[^:\n]+: \S'
+$LicencePattern = '(?i)\bcopyright\s+(?:\(c\)\s*|\u00A9\s*)?\d{4}\b|\blicen[cs]ed under [^\n,]*\b(?:licen[cs]e|terms|MIT|BSD|MPL|A?L?GPL|Apache|CC)\b|\bGNU (?:Lesser |Affero )?General Public Licen[cs]e\b|SPDX-License-Identifier:'
 $MostLinesOfANewReason = 2
 $LinkPattern = 'https?://\S+'
 $PublicDescriptionByLanguage = @{
@@ -62,7 +63,7 @@ $TokenPatternByLanguage = @{
                     '|(?<text>' + $DoubleQuoted + "|(?<!\w)'(?:''|[^'\n])*'?)"
     ZomboidScript = '(?<comment>/\*[\s\S]*?(?:\*/|\z))'
     Batch         = '(?im)^[ \t]*@?[ \t]*(?<comment>(?:rem(?=[ \t\r]|$)|::)[^\n]*)'
-    Shell         = '(?m)(?<comment>(?<=^|[ \t;])#[^\n]*)' +
+    Shell         = '(?m)(?<comment>(?<=^|[ \t;&|])#[^\n]*)' +
                     '|(?<text><<-?[ \t]*["'']?(?<tag>\w+)["'']?[^\n]*\n(?:[\s\S]*?\n)??[ \t]*\k<tag>[ \t\r]*$|\\.|"(?:\\[\s\S]|[^"\\])*"?|''[^'']*''?)'
     Markup        = '(?<comment><!--[\s\S]*?(?:-->|\z))'
     HashLines     = '(?m)^[ \t]*(?<comment>#[^\n]*)'
