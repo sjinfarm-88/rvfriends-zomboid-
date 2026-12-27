@@ -1365,6 +1365,7 @@ function getPlayerMiniMap() return gameMini end
 loaded["ISUI/Maps/ISMiniMap"] = true
 dofile(ROOT .. "RVFUI/MiniMap.lua")
 local Mini = RVFUI.MiniMap
+RVFUI.HubClear = { find = function() return G.pieces or {} end }
 G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
 local function zed(x, y, z, seen)
     return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
@@ -1511,6 +1512,31 @@ G.drawn = ""
 mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn on the ring")
 G.same(G.drawn:find("|" .. mp.line2, 1, true) ~= nil, true, "and the line under the map")
+do
+    local function piece(x, y, w, h, away)
+        return { getAbsoluteX = function() return mp:getX() + x end, getAbsoluteY = function() return mp:getY() + y end,
+            getWidth = function() return w end, getHeight = function() return h end, isVisible = function() return not away end }
+    end
+    local f, plate = mp.f, {}
+    local realPanel, line = Th.panel, mp.line1
+    Th.panel = function(ui, tex, x, y, w) if ui == mp then plate = { x = x, right = x + w } end end
+    local function drawnWith(...)
+        G.pieces = { ... }
+        mp:readSpan()
+        mp:drawPlate(f)
+        return plate
+    end
+    mp.line1 = "Dixie Highway (Route 31W), Muldraugh"
+    local alone = drawnWith()
+    local alongside = drawnWith(piece(alone.x - 10, f.box - 8, 32, 72))
+    G.same(alongside.x >= alone.x + 22 and alongside.right <= f.box - f.pad, true, "a handle of another mod over the street name: the name moves beside it and stays under the map")
+    G.same(drawnWith(piece(alone.x - 10, f.box - 8, 32, 72, true)).x, alone.x, "a hidden one moves nothing")
+    G.same(drawnWith(piece(alone.x - 10, 10, 32, 72)).x, alone.x, "nor one beside the map, above the name")
+    G.same(drawnWith(piece(alone.right - 10, f.box - 8, 32, 72)).right <= alone.right - 10, true, "one at the right end moves it to the left")
+    G.same(drawnWith(piece(-50, f.box - 8, f.box + 100, 72)).x, alone.x, "one across the whole width leaves it where it was")
+    mp.line1, Th.panel, G.pieces = line, realPanel, nil
+    mp:readSpan()
+end
 G.quads = 0
 mp:drawDots(mp:readLook())
 mp:drawPlayer(player, mp:readLook())

@@ -1,3 +1,8 @@
+2026.12.27.13  RVF UI 1.20.2: the street name under the minimap can be read again
+  - You need this update to join: our Lua mods changed, so server and players must have the same versions
+  - Where another mod's button sits under the minimap, such as the brass handle of Ente Base Autosorter, a long street name now moves beside it
+  - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.27.11  RVF UI 1.20.1: a lighter minimap
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - The minimap looks the same, but finding the zombies near you and drawing their dots and the marks on the ring takes a small part of the time it did, most of all with many zombies around
