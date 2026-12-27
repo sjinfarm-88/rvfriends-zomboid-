@@ -37,6 +37,21 @@ if ($ExeParts) {
 
         $order = @(@('2026.12.23.10', '2026.12.23.9', $true), @('2026.12.23.1', '2026.12.23.1', $false), @('2026.12.22.9', '2026.12.23.1', $false), @('2027.1.1.1', '2026.12.31.9', $true), @('1.0.0', '', $true))
         Check (@($order | Where-Object { (Invoke-Inner 'Versions' 'IsNewer' @($_[0], $_[1])) -ne $_[2] }).Count -eq 0) 'versions are compared part by part, as numbers'
+        $served = Join-Path $partsDir 'served'; $portFile = Join-Path $partsDir 'port.txt'; $gotFile = Join-Path $partsDir 'got.zip'
+        New-Item -ItemType Directory -Path $served -Force | Out-Null
+        [IO.File]::WriteAllBytes((Join-Path $served 'setup.zip'), (New-Object byte[] 3000000))
+        foreach ($cutAfter in 0, 1000000) {
+            Remove-Item -LiteralPath $portFile, $gotFile -Force -ErrorAction SilentlyContinue
+            $server = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList "`"$(Join-Path $PSScriptRoot 'test_changed_files.py')`" --serve `"$served`" `"$portFile`" $cutAfter" -WindowStyle Hidden -PassThru
+            try {
+                foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+                $said = ''
+                try { (Invoke-Inner 'Web' 'Download' @("http://127.0.0.1:$(Read-All $portFile)/setup.zip", $gotFile, 20)).GetAwaiter().GetResult() } catch { $said = $_.Exception.GetBaseException().Message }
+            } finally { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
+            if ($cutAfter) { Check ($said -ne '') "a file of a known size that ends early is refused: $said" }
+            else { Check ($said -eq '' -and (Get-Item -LiteralPath $gotFile).Length -eq 3000000) "a file of a known size arrives whole$(if ($said) { ': ' + $said })" }
+        }
+
         $changesText = Read-All (Join-Path $root 'CHANGES.txt')
         $changes = Invoke-Inner 'Versions' 'ReadChanges' $changesText
         $heads = [regex]::Matches($changesText, '(?m)^\d{4}\.\d+\.\d+\.\d+').Count
@@ -111,10 +126,24 @@ if ($ExeStart) {
         Copy-Item -LiteralPath $Exe -Destination $got
         Set-Content -LiteralPath $got -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3"
         Put-Feed $exVersion $Exe
+
+        $python = Get-Command python.exe -ErrorAction SilentlyContinue
+        if (-not $python) { Bad 'the start on a bad line needs Python to make the bad line. It was skipped.' }
+        else {
+            $env:RVF_BASE = "$exBase bad line"
+            $onBadLine = Use-BadLine $python.Source 'raw.githubusercontent.com 2' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
+            Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
+            Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub: .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            Stop-MarkedApps $exMark
+            Remove-Item -LiteralPath $env:RVF_BASE -Recurse -Force -ErrorAction SilentlyContinue
+            $env:RVF_BASE = $exBase
+        }
+
         Start-Marked $got
         $first = Wait-AppWindow $exMark 'RV Friends - Welcome*' 90
         Save-Screen 'exe-1-first-start'
         Check ($first.Seen -and -not $first.Minimized) ('a file straight from the browser opens on Welcome: ' + (Tell-Window $first))
+        if (-not $first.Seen) { Note "its log: $(Read-All $exLog)" }
         $running = @(Get-MarkedApps $exMark)
         Check ($running.Count -eq 1 -and "$($running[0].ExecutablePath)" -like "*$exMark\RVFriends.exe") 'it put a copy of itself in its own folder, and that copy is the one that runs'
         Check ((Test-Marked $got) -and -not (Test-Marked $exHome) -and (Hash256 $exHome) -eq (Hash256 $Exe)) 'the copy is the same file without the browser''s "from the internet" mark, which is what Windows'' warning goes by'

@@ -12,9 +12,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: The checker judges its own sample files correctly
         shell: pwsh
         run: ./tools/few-comments-test.ps1
       - name: No file of ours has more comments than its allowance
         shell: pwsh
         run: ./tools/few-comments.ps1
+      - name: No comment is new, apart from the four kinds docs/CHECKS.md allows
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: ./tools/few-comments.ps1 -NewSince origin/${{ github.base_ref }}

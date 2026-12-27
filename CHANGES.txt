@@ -1,7 +1,12 @@
-2026.12.27.2  RVF Driving View 1.1.0: the road shows when the camera ends up inside your trailer
+2026.12.27.3  RVF Driving View 1.1.0: the road shows when the camera ends up inside your trailer
   - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, that vehicle is left out of the picture: you see the road and your truck instead of its dark inside walls. It keeps its shadow on the road. While the camera is outside it, the see-through opening works as before
   - It is a setting, on by default: "Hide what you tow when the camera is inside it", in Viewpoint's settings under RVF
   - RVF Driving View's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions

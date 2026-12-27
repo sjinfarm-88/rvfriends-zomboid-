@@ -1,6 +1,7 @@
 param(
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
-    [switch]$ListEveryComment
+    [switch]$ListEveryComment,
+    [string]$NewSince
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,7 @@ $LanguageByExtension = @{
     '.java'          = 'Java'
     '.cs'            = 'CSharp'
     '.py'            = 'Python'
+    '.sh'            = 'HashLines'
     '.yml'           = 'Yaml'
     '.yaml'          = 'Yaml'
     '.properties'    = 'Properties'
@@ -30,6 +32,15 @@ $SignatureLineReadByOurPrograms = @{
     'updater/Update.ps1'    = '# RV Friends updater'
     'gui/RVFriendsApp.ps1'  = '# RV Friends app'
     'gui/RVFriendsHost.ps1' = '# RV Friends host desk'
+}
+
+$ForcedByPattern = '^\W*Forced by [^:\n]+: \S'
+$LicencePattern = '(?i)\bcopyright\b|\blicen[cs]ed?\b|SPDX-License-Identifier'
+$LinkPattern = 'https?://\S+'
+$PublicDescriptionByLanguage = @{
+    Java   = @{ Comment = '^/\*\*'; Next = '^\s*(?:@\w+(?:\([^)]*\))?\s*)*public\b' }
+    CSharp = @{ Comment = '^///'; Next = '^\s*(?:(?:///[^\n]*|\[[^\]\n]*\])\s*)*public\b' }
+    Lua    = @{ Comment = '^---(?!-)'; Next = '^\s*(?:---[^\n]*\s*)*function\b' }
 }
 
 $DoubleQuoted = '"(?:\\[\s\S]|[^"\\\n])*"?'
@@ -146,6 +157,7 @@ function Find-Comments([string]$relativePath, [string]$text) {
     $findings = if ($language -eq 'PowerShell') { Find-PowerShellComments $text } else { Find-CommentsByPattern $text $language }
     $signature = $SignatureLineReadByOurPrograms[$relativePath]
     foreach ($finding in $findings) {
+        if ($finding.Start -eq 0 -and $finding.Text.StartsWith('#!/')) { continue }
         if ($signature -and $finding.Start -eq 0 -and $finding.Text.StartsWith($signature, [StringComparison]::Ordinal)) { continue }
         $finding | Add-Member -NotePropertyName Path -NotePropertyValue $relativePath -PassThru
     }
@@ -211,6 +223,51 @@ function Find-TooManyComments([string]$relativePath, [string]$text, $findings, $
     }
 }
 
+function Invoke-Git([string]$root, [string[]]$words) {
+    $output = & git -C $root -c core.quotepath=off $words
+    if ($LASTEXITCODE -ne 0) { throw "git $words ended with code $LASTEXITCODE" }
+    return $output
+}
+
+function Get-TextAt([string]$root, [string]$commit, [string]$path) {
+    return (Invoke-Git $root 'show', "${commit}:$path") -join "`n"
+}
+
+function Test-MayBeAdded([string]$comment, [string]$language, [string]$textBehind) {
+    if ($comment -match $ForcedByPattern -or $comment -match $LicencePattern -or $comment -match $LinkPattern) { return $true }
+    $public = $PublicDescriptionByLanguage[$language]
+    return [bool]($public -and $comment -match $public.Comment -and $textBehind -match $public.Next)
+}
+
+function Get-WordsOf([string]$comment) {
+    return ($comment -replace '\s+', ' ').Trim()
+}
+
+function Find-NewComments([string]$root, [string]$since) {
+    $start = Invoke-Git $root 'merge-base', $since, 'HEAD'
+    $changes = foreach ($line in (Invoke-Git $root 'diff', '--no-renames', '--name-status', $start, 'HEAD')) {
+        $status, $path = $line -split "`t", 2
+        if (Get-LanguageOf $path) { [pscustomobject]@{ Status = $status; Path = $path } }
+    }
+    $before = @{}
+    foreach ($change in ($changes | Where-Object { $_.Status -ne 'A' })) {
+        $text = Get-TextAt $root $start $change.Path
+        foreach ($finding in (Find-Comments $change.Path $text)) {
+            $before[(Get-WordsOf $text.Substring($finding.Start, $finding.Length))]++
+        }
+    }
+    foreach ($change in ($changes | Where-Object { $_.Status -ne 'D' })) {
+        $text = Get-TextAt $root 'HEAD' $change.Path
+        foreach ($finding in (Find-Comments $change.Path $text)) {
+            $comment = $text.Substring($finding.Start, $finding.Length)
+            $words = Get-WordsOf $comment
+            if ($before[$words] -gt 0) { $before[$words]--; continue }
+            if (Test-MayBeAdded $comment (Get-LanguageOf $change.Path) $text.Substring($finding.Start + $finding.Length)) { continue }
+            [pscustomobject]@{ Kind = 'NEW'; Path = $change.Path; Line = $finding.Line; Problem = "a new comment: $($finding.Text)" }
+        }
+    }
+}
+
 function Find-MissingSignatureLine([string]$relativePath, [string]$text) {
     $signature = $SignatureLineReadByOurPrograms[$relativePath]
     if ($signature -and -not $text.StartsWith($signature, [StringComparison]::Ordinal)) {
@@ -221,7 +278,7 @@ function Find-MissingSignatureLine([string]$relativePath, [string]$text) {
 
 $HowToFix = @"
 
-Comments are welcome where they help, and they are kept to a minimum:
+The comments that are already there are kept to a minimum until they are cleared:
   - a file may carry a comment on 1 line for every $LinesOfCodePerCommentLine lines of its code (any file may have $CommentLinesAnyFileMayHave),
   - and on at most $MostCommentLinesInARow lines in a row.
 How to get a file back under that, without renaming anything in the code:
@@ -235,9 +292,20 @@ Check again with:    pwsh tools/few-comments.ps1
 See every comment:   pwsh tools/few-comments.ps1 -ListEveryComment
 "@
 
+$HowToDoWithoutNewComments = @"
+
+New comments are refused. Make the code say it: a clearer name, a smaller function, a named constant.
+Four kinds may still be added:
+  - a licence or copyright notice,
+  - the description of something public that others call (/** */ or /// above public, --- above a Lua function that is not local),
+  - a comment with a link that explains a limit from outside,
+  - a fact forced by something we cannot change, written as "Forced by <the game, Viewpoint, Windows, a mod>: <the fact>".
+Check your branch with:    pwsh tools/few-comments.ps1 -NewSince origin/main
+"@
+
 $commentLineTotal = 0
 $filesWithComments = 0
-$problems = @(
+$problems = if ($NewSince) { @(Find-NewComments $Root $NewSince) } else { @(
     foreach ($relativePath in (Get-FilesToCheck $Root)) {
         if (-not (Get-LanguageOf $relativePath)) { continue }
         $fullPath = Join-Path $Root $relativePath
@@ -254,15 +322,16 @@ $problems = @(
         }
         Find-TooManyComments $relativePath $text $findings $commentLines
     }
-)
+) }
+$problems = @($problems)
 
-Write-Output ('{0} lines carry a comment, in {1} files.' -f $commentLineTotal, $filesWithComments)
+if (-not $NewSince) { Write-Output ('{0} lines carry a comment, in {1} files.' -f $commentLineTotal, $filesWithComments) }
 if (-not $problems.Count) {
-    Write-Output 'Every file keeps its comments to a minimum.'
+    Write-Output $(if ($NewSince) { 'No comment is new.' } else { 'Every file keeps its comments to a minimum.' })
     exit 0
 }
 
-$TitleByKind = @{ 'TOO MANY' = 'Too many comments'; 'MISSING' = 'A line our programs read is missing' }
+$TitleByKind = @{ 'TOO MANY' = 'Too many comments'; 'MISSING' = 'A line our programs read is missing'; 'NEW' = 'New comment' }
 foreach ($problem in $problems) {
     Write-Output ('{0,-8}  {1}:{2}: {3}' -f $problem.Kind, $problem.Path, $problem.Line, $problem.Problem)
     if ($env:GITHUB_ACTIONS) {
@@ -276,5 +345,10 @@ if ($missing.Count) { Write-Output ('{0} files have lost the first line that our
 if ($tooMany.Count) {
     Write-Output ('{0} places in {1} files have more comments than the minimum.' -f $tooMany.Count, @($tooMany | Group-Object Path).Count)
     Write-Output $HowToFix
+}
+$new = @($problems | Where-Object { $_.Kind -eq 'NEW' })
+if ($new.Count) {
+    Write-Output ('{0} comments are new.' -f $new.Count)
+    Write-Output $HowToDoWithoutNewComments
 }
 exit 1
