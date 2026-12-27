@@ -9,14 +9,12 @@ import java.util.Arrays;
 import javax.imageio.ImageIO;
 import org.lwjgl.system.MemoryUtil;
 
-/** A normal map's red and green, 1024 or 2048 wide, with its smaller copies. Where it is white, which no direction is, the model shines by itself. */
 final class NormalImage {
     static final int SMALL = 1024, LARGE = 2048;
     private static final int SHINES_FROM = 224, FLAT = 128;
 
     final int size;
     final ByteBuffer[] levels;
-    /** Its red says where the model shines, in one level only. Null for a map without such places. */
     private NormalImage shine;
 
     private NormalImage(int size, int levels) {
@@ -57,7 +55,6 @@ final class NormalImage {
         return image;
     }
 
-    /** The map of a picture on a shared page: signed, so that nothing there means flat, and with the page's gap at its right and lower side. */
     static NormalImage readForPage(byte[] file, int width, int height, int pageWidth, int pageHeight, int levels) throws IOException {
         int[] pixels = directions(picture(file), width, height);
         byte[] level = new byte[pageWidth * pageHeight * 2];

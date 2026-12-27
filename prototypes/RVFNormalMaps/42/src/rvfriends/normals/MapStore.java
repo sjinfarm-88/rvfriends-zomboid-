@@ -15,10 +15,8 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import zombie.ZomboidFileSystem;
 
-/** Finds normal maps by the name of the colour texture they belong to, reads them and hands them to the graphics card. */
 final class MapStore {
     private static final String FOLDER = "media/textures/";
-    /** Pictures of one model that differ only in wear (_a to _c) or skin tone (_1 to _9) share the map without that ending. */
     private static final Pattern VARIANT = Pattern.compile("_[abc1-9]$");
 
     private static final class Entry {
@@ -43,7 +41,6 @@ final class MapStore {
     });
     private Entry uploading;
 
-    /** 0 while the texture has no map, or its map is still on the way. */
     int number(String textureName) {
         if (textureName == null) {
             return 0;

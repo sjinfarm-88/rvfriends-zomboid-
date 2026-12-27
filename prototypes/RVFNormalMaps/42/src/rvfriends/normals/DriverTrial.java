@@ -3,7 +3,6 @@ package rvfriends.normals;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL20;
 
-/** Our lines in the smallest shaders that hold them all: asks the graphics driver once whether it takes them. */
 final class DriverTrial {
     private final String vertex, fragment;
     private volatile Boolean refused;

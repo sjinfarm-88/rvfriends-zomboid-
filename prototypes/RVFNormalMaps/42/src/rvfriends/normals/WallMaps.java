@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL44;
 import org.lwjgl.opengl.GL45;
 import viewpoint.render.PackData;
 
-/** Normal maps for walls and other placed models. Viewpoint puts their pictures on shared pages; the maps lie at the same places of pages of their own. */
+/** Viewpoint puts the pictures of placed models on shared pages. */
 final class WallMaps {
     private static final int LEVELS = 4, GAP = 8;
     private static final int TEXELS_AT_ONCE = 2048 * 256;

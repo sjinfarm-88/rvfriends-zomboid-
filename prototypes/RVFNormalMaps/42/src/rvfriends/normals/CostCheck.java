@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.Locale;
 import viewpoint.platform.GpuParts;
 
-/** Shows and hides the maps second by second and logs what they cost: tick the setting while looking at mapped models. */
 final class CostCheck {
     private static final int WINDOWS = 20;
     private static final long WINDOW_NANOS = 1_000_000_000L, SETTLE_NANOS = 250_000_000L;

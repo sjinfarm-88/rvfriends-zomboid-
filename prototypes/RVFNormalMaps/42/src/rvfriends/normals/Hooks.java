@@ -58,10 +58,10 @@ public final class Hooks {
         }
     }
 
-    public static void wallPicturePlaced(PackData picture, int page, int[] corner) {
+    public static void wallPicturePlaced(PackData picture, int page, Object corner) {
         if (!wallsOff) {
             try {
-                WALLS.placed(picture, page, corner);
+                WALLS.placed(picture, page, (int[]) corner);
             } catch (Throwable problem) {
                 failedWalls(problem);
             }

@@ -2,9 +2,7 @@ package rvfriends.normals;
 
 final class ShaderEdits {
     static final int WALL_UNIT = 61, SMALL_UNIT = 62, LARGE_UNIT = 63;
-    /** Set in the number of a map that is in the array of the larger size. */
     static final int LARGE = 128;
-    /** Set in the number of a map whose next layer marks shining places. */
     static final int SHINES = 64;
     /** Viewpoint uses the flag bits up to 15 (the last are lib/wall_clip.glsl); the map number travels above them. */
     static final int FLAG_SHIFT = 16;
@@ -72,7 +70,7 @@ final class ShaderEdits {
             }
             """.formatted(WALL_UNIT);
 
-    /** Our lines in the smallest shaders that hold them all: Viewpoint draws nothing when one of its own fails to compile. */
+    /** Viewpoint draws nothing when one of its own fails to compile. */
     private static final String TRIAL_VERTEX = VERSION + VERTEX_OUTPUTS
             + "in vec4 indices;\nin vec2 aUv;\nout vec3 vPos;\nvoid main() {\n  " + VERTEX_VALUES + "vPos = indices.xyz;\n  gl_Position = indices;\n}\n";
     private static final String TRIAL_FRAGMENT = VERSION + EXTENSION + "in vec3 vPos;\nout vec4 gAlbedo;\nconst float MATERIAL_GLOW = 0.25;\n"

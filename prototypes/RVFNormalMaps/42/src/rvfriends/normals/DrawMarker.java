@@ -15,7 +15,6 @@ import zombie.core.textures.SmartTexture;
 import zombie.core.textures.Texture;
 import viewpoint.render.ModelDraws;
 
-/** Writes each draw's map number into the spare high bits of the flags Viewpoint sends to the graphics card. */
 final class DrawMarker {
     private static final int RECORD = 68, FLAGS = 55;
 

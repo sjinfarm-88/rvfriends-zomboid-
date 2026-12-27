@@ -10,15 +10,12 @@ import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import zombie.core.textures.Texture;
 
-/** Gives the pictures of models smaller copies of themselves, so that fine detail doesn't glitter from a distance. The game makes none. */
 final class SmallerCopies {
-    /** Enough against the glitter. In still smaller ones, the parts of a picture would run into each other. */
     private static final int COPIES = 5;
     private static final long NANOS_A_FRAME = 1_000_000;
     private static final int NEW = 0, DONE = -1, REFUSED = -2;
 
     private final Shrinker shrinker = new Shrinker();
-    /** For each picture's number on the graphics card: one of the above, or the frame from which on it counts as settled. */
     private int[] states = new int[4096];
     private int frame, made, refused, nextReport = 1;
     private long bytes, waited, spent, slowest;
@@ -54,7 +51,6 @@ final class SmallerCopies {
         set(id, frame + 2);
     }
 
-    /** The number may soon belong to another picture, which has no copies. */
     void deleted(int id) throws Throwable {
         if (state(id) == DONE) {
             forgetInViewpoint(id);
@@ -70,7 +66,6 @@ final class SmallerCopies {
     private void make(int id) throws Throwable {
         long asked = System.nanoTime();
         int bound = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        // The first question waits until the driver has caught up with the game, or with the screen. That is not our work.
         long began = System.nanoTime();
         waited += began - asked;
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);

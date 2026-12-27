@@ -12,10 +12,8 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 
-/** Draws a picture's smaller copies. The driver's own way mixes in the empty space between a picture's parts, which shows as dotted seams. */
 final class Shrinker {
     static final int DXT5 = 0x83F3;
-    /** How the picture was once handed over: as the game does it, or ready packed. The copies must be handed over in the same way. */
     private static final int[] ASKED_PACKED = {GL13.GL_COMPRESSED_RGBA, DXT5}, ASKED_PLAIN = {GL11.GL_RGBA};
     private static final int WORK = 0, GROUP = 8, PICTURE = GL11.GL_TEXTURE_2D;
     private static final int[] UNPACKING = {GL11.GL_UNPACK_ALIGNMENT, GL11.GL_UNPACK_ROW_LENGTH, GL11.GL_UNPACK_SKIP_ROWS, GL11.GL_UNPACK_SKIP_PIXELS};
@@ -56,7 +54,6 @@ final class Shrinker {
             }
             """;
 
-    /** Into the graphics card's own 4 by 4 blocks (DXT5). */
     private static final String PACK = HEAD + """
             vec4 texel(ivec2 at) {
               at = min(at, uSize - 1);
@@ -121,11 +118,9 @@ final class Shrinker {
     /** Some drivers only take whole pixels for a picture whose packing was left to them, as the game does. */
     private boolean packsItself;
     int lastFormat;
-    /** Reads only the picture itself. Without it, a picture whose copies are still to come reads as black. */
     private int exact;
     private int halve, pack, buffer, room;
 
-    /** The picture is bound to the active texture unit. False when its kind is one we cannot write. */
     boolean shrink(int copies) {
         lastFormat = level(0, GL11.GL_TEXTURE_INTERNAL_FORMAT);
         int width = level(0, GL11.GL_TEXTURE_WIDTH), height = level(0, GL11.GL_TEXTURE_HEIGHT);
@@ -231,7 +226,6 @@ final class Shrinker {
         GL42.glMemoryBarrier(GL43.GL_SHADER_STORAGE_BARRIER_BIT);
     }
 
-    /** All copies take a third of the picture's texels, and their blocks a quarter of that on top. */
     private void makeRoom(int texels) {
         if (texels <= room) {
             return;

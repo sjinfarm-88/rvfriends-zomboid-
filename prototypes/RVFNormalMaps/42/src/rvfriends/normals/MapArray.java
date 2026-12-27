@@ -10,7 +10,6 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
 
-/** The maps of one size on the graphics card: a layer each, and one more for a map that marks shining places. */
 final class MapArray {
     static final int MOST_LAYERS = 63;
     private static final int FIRST_LAYERS = 4, TEXELS_A_FRAME = 2048 * 256;
@@ -25,7 +24,6 @@ final class MapArray {
         this.unit = unit;
     }
 
-    /** The first of this many layers, or -1 when they don't fit. */
     int take(int count) {
         if (used + count > MOST_LAYERS) {
             return -1;
@@ -42,7 +40,6 @@ final class MapArray {
         }
     }
 
-    /** True once the last part of the picture is on the card. */
     boolean upload(NormalImage image, int layer) {
         GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
         if (layer >= layers) {
