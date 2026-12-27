@@ -33,9 +33,17 @@ class Function:
         at, tokens = self.body, self.file.tokens
         file = self.file
         inner = {f.first: f for f in self.inner}
+        branch_ends = []
         while at < self.last:
+            while branch_ends and at >= branch_ends[-1]:
+                branch_ends.pop()
+            if tokens[at].kind == 'name' and tokens[at].text in ('then', 'else', 'do', 'repeat') and file.text(at - 1) not in ('.', ':'):
+                branch_ends.append(file.end_of_branch(at + 1))
             if file.words(at, 6) == ['if', 'isClient', '(', ')', 'then', 'return'] and file.text(at + 6) == 'end':
-                return
+                if not branch_ends:
+                    return
+                at = branch_ends.pop()
+                continue
             if file.words(at, 6) == ['if', 'not', 'isClient', '(', ')', 'then'] or file.words(at, 5) == ['if', 'isServer', '(', ')', 'then']:
                 at = file.end_of_branch(at + 1)
                 continue
@@ -63,6 +71,7 @@ class LuaFile:
         self.path = path
         with open(path, encoding='utf-8-sig', errors='replace') as lua:
             source = lua.read()
+        self.source = source
         self.tokens, line = [], 1
         for found in TOKEN.finditer(source):
             kind = next(k for k in ('skip', 'text', 'number', 'name', 'sign') if found.group(k) is not None)
@@ -86,7 +95,7 @@ class LuaFile:
             word = self.text(at) if self.tokens[at].kind == 'name' and self.text(at - 1) not in ('.', ':') else ''
             if word in ('if', 'do', 'repeat', 'function'):
                 depth += 1
-            elif depth == 0 and word in ('else', 'elseif', 'end'):
+            elif depth == 0 and word in ('else', 'elseif', 'end', 'until'):
                 return at
             elif word in ('end', 'until'):
                 depth -= 1
@@ -183,12 +192,17 @@ class Mod:
         if here or '.' not in name:
             return here or [f for other in self.files for f in other.functions if f.name == name and other is not file and not f.only_here]
         if on_an_object:
-            return [f for other in self.files for f in other.functions if f.name == name and name.split('.')[0] not in other.own_names | file.own_names]
+            objects = self.made_from(file, name.split('.')[0])
+            return [f for f in file.functions if f.name.rsplit('.', 1) in [[made, last] for made in objects]] or [
+                f for other in self.files for f in other.functions if f.name == name and name.split('.')[0] not in other.own_names | file.own_names]
         module = file.modules.get(name.split('.')[0])
         if module:
             return [f for other in self.files if other.path.replace(os.sep, '/').endswith('/' + module + '.lua')
                     for f in other.functions if f.name.endswith('.' + last)]
         return [f for other in self.files for f in other.functions if f.name == name or f.name.endswith('.' + '.'.join(name.split('.')[1:]))]
+
+    def made_from(self, file, name):
+        return {found.group(1) for found in re.finditer(r'\b' + re.escape(name) + r'\s*=\s*([\w.]+)[.:]new\b', file.source)}
 
     def handlers(self, event):
         for file in self.files:
