@@ -307,16 +307,16 @@ local function facts(ui, row)
     end
     local goal, left, goalHours = Road.goal(ui.player, row)
     out[2] = goal and { "Goal, level " .. goal, goalHours and "in " .. Skills.duration(goalHours) or XP.groupDigits(left) .. " XP to go", AMBER }
-        or { "Goal", "none, click a level", OFF }
+        or { "Goal", { "none, click a level", "none yet" }, OFF }
     local pace = Skills.pace(row.id, row.total)
     out[3] = { "Speed", not pace and "not yet known" or pace > 0 and XP.groupDigits(pace) .. " XP an hour" or "no XP lately", pace and pace > 0 and TEXT or OFF }
-    local parts = {}
+    local parts, short = {}, {}
     local books, trait = XP.boosts(ui.player, row.perk)
-    if books > 0 then parts[#parts + 1] = string.format("book x%g", books) end
-    if trait then parts[#parts + 1] = "trait " .. trait end
+    if books > 0 then parts[#parts + 1] = string.format("book x%g", books) short[#short + 1] = "book" end
+    if trait then parts[#parts + 1] = "trait " .. trait short[#short + 1] = "trait" end
     local path = Skills.branchRate(ui.player, row.id)
-    if path then parts[#parts + 1] = string.format("path x%g", path) end
-    out[4] = { "Faster by", #parts > 0 and table.concat(parts, ", ") or "nothing right now", #parts > 0 and GREEN or OFF }
+    if path then parts[#parts + 1] = string.format("path x%g", path) short[#short + 1] = "path" end
+    out[4] = { "Faster by", #parts > 0 and { table.concat(parts, ", "), table.concat(short, ", ") } or { "nothing right now", "nothing" }, #parts > 0 and GREEN or OFF }
     return out
 end
 

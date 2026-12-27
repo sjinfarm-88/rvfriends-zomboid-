@@ -78,17 +78,18 @@ local function holds(group, part)
     return false
 end
 
-local function drawThreats(ui, d, right, y)
-    local h, x = high(body()) + px(8), right
-    local threats = Protection.THREATS
+local function drawThreats(ui, d, right, y, room)
+    local h, x, threats, all = high(body()) + px(8), right, Protection.THREATS, 0
+    for _, t in ipairs(threats) do all = all + wide(body(), t.title) + px(23) end
+    local name = all <= room and "title" or "short"
     for k = #threats, 1, -1 do
         local t = threats[k]
-        local on, w = t.id == d.threat.id, wide(body(), t.title) + px(18)
+        local on, w = t.id == d.threat.id, wide(body(), t[name]) + px(18)
         x = x - w
         local back = on and Sheet.BUTTON or Sheet.PANEL
         ui:drawRect(x, y, w, h, 1, back.r, back.g, back.b)
         ui:drawRectBorder(x, y, w, h, on and 0.9 or Sheet.over(ui, x, y, w, h) and 0.5 or 0.18, on and AMBER.r or 1, on and AMBER.g or 1, on and AMBER.b or 1)
-        put(ui, t.title, x + px(9), y + px(4), on and AMBER or DIM)
+        put(ui, t[name], x + px(9), y + px(4), on and AMBER or DIM)
         ui:hit("button", x, y, w, h, t.id)
         x = x - px(5)
     end
@@ -104,13 +105,8 @@ end
 
 local function drawWeakest(ui, d, groups, count, x, y, w, h, chosen)
     local top = Sheet.titled(ui, x, y, w, h, "")
-    local room = drawThreats(ui, d, x + w - px(18), y + px(7)) - x - px(26)
-    for _, title in ipairs({ "Where you are weakest", "Weakest" }) do
-        if wide(head(), title) <= room then
-            put(ui, title, x + px(18), y + px(10), TEXT, head())
-            break
-        end
-    end
+    local room = drawThreats(ui, d, x + w - px(18), y + px(7), w - px(44) - wide(head(), "Weakest")) - x - px(26)
+    put(ui, fit({ "Where you are weakest", "Weakest" }, room, head()), x + px(18), y + px(10), TEXT, head())
     local tx, step = x + px(18), PartSheet.offerHigh() + px(8)
     for i = 1, count do
         local gy = top + (i - 1) * step
@@ -151,7 +147,7 @@ local function drawPart(ui, d, index, x, y, w, h)
         local marks, layer = marksOf(it), place(#shown + more, i)
         list[i] = { item = it.item, name = it.name, right = math.floor(it.value + 0.5) .. "%", c = it.hole and RED or AMBER, note = marks ~= "" and layer .. ", " .. marks or layer, noteColour = it.hole and RED or DIM }
     end
-    local ty = PartSheet.layers(ui, list, more, tx, top, right)
+    local ty = PartSheet.layers(ui, list, more, tx, top, right, y + h - px(8) - medium - small)
     local rows, gap = SQUARES / ACROSS, px(4)
     local cell = math.floor((right - tx + gap) / ACROSS)
     local tallCell = math.min(cell - gap, math.floor((y + h - px(14) - ty - small * 2 - medium - px(14)) / rows) - gap)

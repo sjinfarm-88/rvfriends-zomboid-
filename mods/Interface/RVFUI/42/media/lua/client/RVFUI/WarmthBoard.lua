@@ -125,7 +125,7 @@ end
 
 local function drawRows(ui, d, rows, count, x, y, w, h)
     local hot = d.hot > 0
-    local top = Sheet.titled(ui, x, y, w, h, hot and "What keeps you warm" or "Where your clothes are thinnest", hot and "take the warmest off first" or "warmth, of the most a part can get")
+    local top = Sheet.titled(ui, x, y, w, h, hot and "What keeps you warm" or "Where your clothes are thinnest", hot and { "take the warmest off first", "warmest first" } or { "warmth, of the most a part can get", "of the most possible", "" })
     if #rows == 0 then put(ui, "You wear nothing warm", x + px(18), top, GREEN, head()) end
     for i = 1, math.min(count, #rows) do PartSheet.offer(ui, rows[i], x + px(18), top + (i - 1) * (PartSheet.offerHigh() + px(8)), w - px(36)) end
 end
@@ -203,7 +203,7 @@ local function drawPart(ui, d, index, x, y, w, h)
         local note = it.hole and "hole: no warmth here" or it.wet > 0.05 and percent(it.wet) .. " wet" or "whole and dry"
         list[i] = { item = it.item, name = it.name, right = it.hole and "0" or "+" .. math.floor(it.warmth * 100 + 0.5), c = it.hole and RED or AMBER, note = note, noteColour = it.hole and RED or it.wet > 0.05 and BLUE or DIM }
     end
-    local y2 = PartSheet.layers(ui, list, more, tx, top, right)
+    local y2 = PartSheet.layers(ui, list, more, tx, top, right, y + h - px(6))
     if not n and y2 + small < y + h then put(ui, fit(Warmth.waitingText(d.source), tw), tx, y2, DIM) end
 end
 
