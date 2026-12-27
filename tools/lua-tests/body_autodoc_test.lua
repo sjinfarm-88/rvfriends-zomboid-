@@ -104,9 +104,9 @@ B.slots = { eyes = { part = "Head" } }
 require "RVFBody/Autodoc"
 local A = B.Autodoc
 
-local rec, told, wounds, changed, zombies = nil, {}, {}, 0, false
+local rec, told, wounds, changed, zombies, logged = nil, {}, {}, 0, false, {}
 B.Server = {
-    user = function() return "kate" end, log = function() end, record = function() return rec end,
+    user = function() return "kate" end, log = function(_, text) table.insert(logged, text) end, record = function() return rec end,
     tell = function(_, key) table.insert(told, key) end, 
     zombieNear = function(_, _, counts) return zombies == true or zombies and counts(zombies) end,
     wound = function(_, slot, bad) table.insert(wounds, slot .. (bad and " deep" or " cut")) end,
@@ -264,6 +264,10 @@ for _, ph in ipairs(A.PHASES) do total = total + ph.secs end
 local p, started = begin()
 check("the operation starts, uses a quarter bottle and wakes the machines", started and bottle.uses == 0.75 and A.parse(robot.name).pose == "ready" and A.parse(gas.name).on)
 check("a second operation on the same table is refused", not D.start(p, square(10, 10, 0), eye, nil, "install") and told[1] == "UI_rvfbody_autodoc_busy", told[1])
+check("and the log says why", logged[#logged] == "autodoc refuses: UI_rvfbody_autodoc_busy", logged[#logged])
+p.y = 14
+check("from too far away you are told to come closer", not D.start(p, square(10, 10, 0), eye, nil, "install") and told[#told] == "UI_rvfbody_autodoc_tooFar", told[#told])
+p.y = 9.5
 run(9)
 check("the arms move while scanning", A.parse(robot.name).pose:find("work") or A.parse(robot.name).pose == "ready")
 run(total - 9 + 2)

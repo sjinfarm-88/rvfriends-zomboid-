@@ -4,14 +4,17 @@ require "RVFBody/Autodoc"
 RVFBodyLieOnTable = ISBaseTimedAction:derive("RVFBodyLieOnTable")
 
 local B = RVFBody
+local LONGEST_TURN_MS = 2500
 
 function RVFBodyLieOnTable:isValid()
     return self.robot ~= nil and self.robot:getObjectIndex() ~= -1
 end
 
 function RVFBodyLieOnTable:waitToStart()
+    local now = getTimestampMs()
+    self.turningSince = self.turningSince or now
     self.character:faceThisObject(self.robot)
-    return self.character:shouldBeTurning()
+    return now - self.turningSince < LONGEST_TURN_MS and self.character:shouldBeTurning()
 end
 
 function RVFBodyLieOnTable:start()

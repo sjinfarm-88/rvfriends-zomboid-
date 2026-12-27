@@ -182,6 +182,23 @@ check("and it says the odds", not top.sub.options[1].notAvailable and top.sub.op
 local o = top.sub.options[1]
 o.fn(o.target, unpack(o.args))
 check("choosing it walks you there and lies you down", queue[1].walk == square(10, 11) and queue[2].mode == "install" and queue[2].slot == "eyes" and queue[2].robot == robot)
+queue = {}
+me.getCurrentSquare = function() return square(10, 11) end
+o.fn(o.target, unpack(o.args))
+check("standing there already, you lie down without a walk", #queue == 1 and queue[1].mode == "install", #queue)
+
+ISBaseTimedAction = Base:derive()
+dofile(ROOT .. "shared/TimedActions/RVFBodyLieOnTable.lua")
+local turning, faced = true, nil
+local lie = setmetatable({ robot = robot }, { __index = RVFBodyLieOnTable })
+lie.character = { faceThisObject = function(_, what) faced = what end, shouldBeTurning = function() return turning end }
+check("you turn to the machine first", lie:waitToStart() == true and faced == robot)
+clock = clock + 2400
+check("and wait for the turn to end", lie:waitToStart() == true)
+clock = clock + 200
+check("a turn that never ends doesn't hold you up", lie:waitToStart() == false)
+lie.turningSince, turning = nil, false
+check("facing it already, you start at once", lie:waitToStart() == false)
 me.bottle = nil
 check("without anaesthetic it is greyed out", open().sub.options[1].notAvailable and open().sub.options[1].tip == "UI_rvfbody_autodoc_noGas")
 square(9, 9).objs = {}

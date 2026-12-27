@@ -331,6 +331,7 @@
   "UI_rvfbody_autodoc_noGas": "You need a bottle of halothane for the sleep gas.",
   "UI_rvfbody_autodoc_noGrafts": "It only knows machine implants. A living graft needs a surgeon.",
   "UI_rvfbody_autodoc_busy": "It is already operating.",
+  "UI_rvfbody_autodoc_tooFar": "Stand beside the table to climb on.",
   "UI_rvfbody_autodoc_zombie": "A zombie can reach the table. Deal with it first.",
   "UI_rvfbody_autodoc_stopped": "The operation stopped.",
   "UI_rvfbody_autodoc_stopped_open": "The operation stopped with the wound still open!",

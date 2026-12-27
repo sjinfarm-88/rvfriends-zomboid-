@@ -69,19 +69,26 @@ local function zombieCanReach(sq)
     return S.zombieNear(sq, ZOMBIE_WAKES_AT, function(from) return canReach(from, sq) end)
 end
 
+local function refuse(p, why)
+    S.log(p, "autodoc refuses: " .. why)
+    S.tell(p, why, false)
+    return false
+end
+
+local function reaches(p, sq)
+    return math.floor(p:getZ()) == sq:getZ() and math.abs(p:getX() - sq:getX()) <= A.REACH and math.abs(p:getY() - sq:getY()) <= A.REACH
+end
+
 function D.start(p, sq, item, slotId, mode)
     if not p or p:isDead() or not sq or p:getVehicle() then return false end
-    if math.floor(p:getZ()) ~= sq:getZ() or math.abs(p:getX() - sq:getX()) > A.REACH or math.abs(p:getY() - sq:getY()) > A.REACH then return false end
+    if not reaches(p, sq) then return refuse(p, "UI_rvfbody_autodoc_tooFar") end
     local rec = S.record(p)
     local set, why = A.find(sq)
     local implantType = mode == "install" and item and item:getFullType() or (rec.slots[slotId] and rec.slots[slotId].item)
     why = why or A.refuses(p, rec, set, implantType, mode)
     if not why and D.running[A.key(set.head)] then why = "UI_rvfbody_autodoc_busy" end
     if not why and zombieCanReach(set.head) then why = "UI_rvfbody_autodoc_zombie" end
-    if why then
-        S.tell(p, why, false)
-        return false
-    end
+    if why then return refuse(p, why) end
     A.gas(p):UseAndSync()
     if mode == "install" then slotId = B.implants[implantType].slot end
     local op = { key = A.key(set.head), set = set, patient = p, name = S.user(p), item = item, slot = slotId, mode = mode,

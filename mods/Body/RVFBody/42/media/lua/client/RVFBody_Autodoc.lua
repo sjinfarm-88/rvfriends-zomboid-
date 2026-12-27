@@ -251,7 +251,7 @@ end
 
 function K.lieDown(player, set, item, slotId, mode)
     if item then ISInventoryPaneContextMenu.transferIfNeeded(player, item) end
-    ISTimedActionQueue.add(ISWalkToTimedAction:new(player, set.step))
+    if player:getCurrentSquare() ~= set.step then ISTimedActionQueue.add(ISWalkToTimedAction:new(player, set.step)) end
     ISTimedActionQueue.add(RVFBodyLieOnTable:new(player, set.robot, item, slotId, mode))
 end
 
