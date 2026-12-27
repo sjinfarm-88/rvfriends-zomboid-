@@ -257,6 +257,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        Visual Fixes, made for 42.22, load on 42.23. It changes no file
        of any other mod. It's on the server's mod list, so every player needs
        it. Its source code is in the same folder. Undo removes it;
+     mods\RVFRoofEaves: our own small ZombieBuddy add-on from the
+       download. In Viewpoint many roofs have a gap under their west and
+       north edges, with the sky and the ceiling lamps in it. This draws
+       the game's own white edge board there, as on the front of the roof.
+       It changes only the picture, never a save. It's on the server's
+       mod list. Its source code is in the same folder. Undo removes it;
      mods\RVFScriptFiles: our own small ZombieBuddy add-on from
        the download. Legendary Naginata and NWMF Weaponry ship script
        files with the same names and the game reads only one of each, so
@@ -271,10 +277,12 @@ WHAT THE SETUP CHANGES (all backed up first)
        fills in everything else with its defaults);
      Lua\ModOptions.ini: Viewpoint Interface interaction style = Vanilla,
        Elevators floor signs off;
-     options.ini: vehicle texture size raised to 2048 px (maxVehicleTextureSize=4;
-       the game starts at 512), once, so our RVs' paint shows its detail. Lower
-       it in the game's display options and it stays lowered. Undo puts back
-       the size you had, unless you changed it since.
+     options.ini: texture sizes raised to 2048 px, once: vehicles
+       (maxVehicleTextureSize=4; the game starts at 512) and everything else
+       with a model, like clothes, bodies, guns and items (maxTextureSize=4;
+       the game starts at 256). A higher size of your own stays. Lower them in
+       the game's display options and they stay lowered. Undo puts back the
+       sizes you had, unless you changed them since.
  - ZombieBuddy approvals (only with "Approve the server's mods for me" ticked):
      C:\Users\<you>\.zombie_buddy\mod_approvals.json gets one "allow" entry per
      Java mod file on the server list (our own add-on included), by its
