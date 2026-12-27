@@ -101,9 +101,9 @@ function Food.strengthRate(protein)
 end
 
 local function proteinText(v)
-    if v > 50 and v < 300 then return "Strength XP is 1.5 times as fast now", C.good end
-    if v < -300 then return "Too little: Strength XP is down to 0.7 times", C.warn end
-    return "Between 50 and 300 Strength XP is 1.5 times as fast", C.dim
+    if v > 50 and v < 300 then return "Strength XP is 1.5 times as fast now", C.good, "Strength XP x1.5" end
+    if v < -300 then return "Too little: Strength XP is down to 0.7 times", C.warn, "Strength XP x0.7" end
+    return "Between 50 and 300 Strength XP is 1.5 times as fast", C.dim, "50 to 300: Strength XP x1.5"
 end
 Food.proteinText = proteinText
 

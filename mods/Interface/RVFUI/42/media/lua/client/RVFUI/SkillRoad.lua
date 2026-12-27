@@ -158,12 +158,12 @@ function Road.strip(player, rows)
     out[1] = near and fact("Closest", near, near.name .. " " .. near.level + 1, when, near.fill, Sheet.GREEN)
         or fact("Closest", nil, "Nothing begun", "", 0, Sheet.OFF)
     local quick, pace = fastest(rows)
-    out[2] = quick and fact("Learning fastest", quick, quick.name, "+" .. XP.groupDigits(pace) .. " XP an hour", quick.fill, Sheet.BLUE)
+    out[2] = quick and fact("Learning fastest", quick, quick.name, { "+" .. XP.groupDigits(pace) .. " XP an hour", "+" .. XP.groupDigits(pace) .. " an hour" }, quick.fill, Sheet.BLUE)
         or fact("Learning fastest", nil, "Nothing", "in the last half hour", 0, Sheet.OFF)
     local aim, goal, left, hours = nearestGoal(player, rows)
     out[3] = aim and fact("Your goal", aim, aim.name .. " " .. goal, hours and "in " .. UI.Skills.duration(hours)
         or XP.groupDigits(left) .. " XP to go", aim.total / math.max(1, aim.total + left), Sheet.AMBER)
-        or fact("Your goal", nil, "None yet", "click a level to set one", 0, Sheet.OFF)
+        or fact("Your goal", nil, "None yet", { "click a level to set one", "click a level" }, 0, Sheet.OFF)
     local best, begun, count, books, bookRate, bookCount = nil, 0, 0, nil, 0, 0
     for _, r in ipairs(rows) do
         if not r.genes then
