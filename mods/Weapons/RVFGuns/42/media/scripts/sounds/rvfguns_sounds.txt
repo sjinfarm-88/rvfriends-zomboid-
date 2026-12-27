@@ -1,0 +1,14 @@
+module Base
+{
+    /* Has no FullAuto partner, so the game plays it once per round and a burst stops with its third round. */
+    sound RVF_M16A2_Shot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 3,
+        clip
+        {
+            event = Weapon/Firearm/M16/Shoot,
+            distanceMax = 1000,
+        }
+    }
+}

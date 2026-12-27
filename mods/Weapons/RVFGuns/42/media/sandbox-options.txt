@@ -1,0 +1,10 @@
+VERSION = 1,
+
+option RVFGuns.Jams {
+    type = enum,
+    default = 2,
+    numValues = 3,
+    page = RVFGuns,
+    translation = RVFGuns_Jams,
+    valueTranslation = RVFGuns_Jams,
+}

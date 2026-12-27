@@ -1,0 +1,173 @@
+module Base
+{
+    item Bullets9mm
+    {
+        Icon = RVF_Round_9mm,
+        WorldStaticModel = RVF_Round_9mm,
+    }
+
+    item Bullets9mmBox
+    {
+        Icon = RVF_Box_9mm,
+        StaticModel = RVF_Box_9mm,
+        WorldStaticModel = RVF_Box_9mm,
+    }
+
+    item Bullets9mmCarton
+    {
+        Icon = RVF_Carton_9mm,
+        WorldStaticModel = RVF_Carton_9mm,
+    }
+
+    item 556Bullets
+    {
+        Icon = RVF_Round_556,
+        WorldStaticModel = RVF_Round_556,
+    }
+
+    item 556Box
+    {
+        Icon = RVF_Box_556,
+        StaticModel = RVF_Box_556,
+        WorldStaticModel = RVF_Box_556,
+    }
+
+    item 556Carton
+    {
+        Icon = RVF_Carton_556,
+        WorldStaticModel = RVF_Carton_556,
+    }
+
+    item Bullets45
+    {
+        Icon = RVF_Round_45,
+        WorldStaticModel = RVF_Round_45,
+    }
+
+    item Bullets45Box
+    {
+        Icon = RVF_Box_45,
+        StaticModel = RVF_Box_45,
+        WorldStaticModel = RVF_Box_45,
+    }
+
+    item Bullets45Carton
+    {
+        Icon = RVF_Carton_45,
+        WorldStaticModel = RVF_Carton_45,
+    }
+
+    item Bullets38
+    {
+        Icon = RVF_Round_38,
+        WorldStaticModel = RVF_Round_38,
+    }
+
+    item Bullets38Box
+    {
+        Icon = RVF_Box_38,
+        StaticModel = RVF_Box_38,
+        WorldStaticModel = RVF_Box_38,
+    }
+
+    item Bullets38Carton
+    {
+        Icon = RVF_Carton_38,
+        WorldStaticModel = RVF_Carton_38,
+    }
+
+    item Bullets357
+    {
+        Icon = RVF_Round_357,
+        WorldStaticModel = RVF_Round_357,
+    }
+
+    item Bullets357Box
+    {
+        Icon = RVF_Box_357,
+        StaticModel = RVF_Box_357,
+        WorldStaticModel = RVF_Box_357,
+    }
+
+    item Bullets357Carton
+    {
+        Icon = RVF_Carton_357,
+        WorldStaticModel = RVF_Carton_357,
+    }
+
+    item Bullets44
+    {
+        Icon = RVF_Round_44,
+        WorldStaticModel = RVF_Round_44,
+    }
+
+    item Bullets44Box
+    {
+        Icon = RVF_Box_44,
+        StaticModel = RVF_Box_44,
+        WorldStaticModel = RVF_Box_44,
+    }
+
+    item Bullets44Carton
+    {
+        Icon = RVF_Carton_44,
+        WorldStaticModel = RVF_Carton_44,
+    }
+
+    item 3030Bullets
+    {
+        Icon = RVF_Round_3030,
+        WorldStaticModel = RVF_Round_3030,
+    }
+
+    item 3030Box
+    {
+        Icon = RVF_Box_3030,
+        StaticModel = RVF_Box_3030,
+        WorldStaticModel = RVF_Box_3030,
+    }
+
+    item 3030Carton
+    {
+        Icon = RVF_Carton_3030,
+        WorldStaticModel = RVF_Carton_3030,
+    }
+
+    item 308Bullets
+    {
+        Icon = RVF_Round_762N,
+        WorldStaticModel = RVF_Round_762N,
+    }
+
+    item 308Box
+    {
+        Icon = RVF_Box_762N,
+        StaticModel = RVF_Box_762N,
+        WorldStaticModel = RVF_Box_762N,
+    }
+
+    item 308Carton
+    {
+        Icon = RVF_Carton_762N,
+        WorldStaticModel = RVF_Carton_762N,
+    }
+
+    item ShotgunShells
+    {
+        Icon = RVF_Round_12ga,
+        WorldStaticModel = RVF_Round_12ga,
+    }
+
+    item ShotgunShellsBox
+    {
+        Icon = RVF_Box_12ga,
+        StaticModel = RVF_Box_12ga,
+        WorldStaticModel = RVF_Box_12ga,
+    }
+
+    item ShotgunShellsCarton
+    {
+        Icon = RVF_Carton_12ga,
+        WorldStaticModel = RVF_Carton_12ga,
+    }
+}

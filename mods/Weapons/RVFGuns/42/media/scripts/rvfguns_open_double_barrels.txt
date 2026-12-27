@@ -1,0 +1,88 @@
+module Base
+{
+    model ShotgunDoubleBarrel_OPEN
+    {
+        mesh = weapons/rvfguns/RVF_S311_1,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.45691 0.03103,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.4618 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+
+    model ShotgunDoubleBarrelSawn_OPEN
+    {
+        mesh = weapons/rvfguns/RVF_S311_3,
+        texture = weapons/rvfguns/RVF_S311_A,
+        attachment rvf_sight_rear
+        {
+            offset = 0.0 0.0732 0.03312,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment rvf_sight_front
+        {
+            offset = 0.0 0.24277 0.0315,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment muzzle
+        {
+            offset = 0.0 0.2444 0.0235,
+            rotate = -90 0.0 180,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.154 -0.0443,
+            rotate = 2.5 0.0 0.0,
+            scale = 0.95,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.4723 0.0293,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.69,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180 0.0 180,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.14 0.0,
+            rotate = -180 1 -180,
+        }
+    }
+}

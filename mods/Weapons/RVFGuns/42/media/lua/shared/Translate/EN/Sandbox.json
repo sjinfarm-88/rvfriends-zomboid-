@@ -1,0 +1,8 @@
+{
+    "Sandbox_RVFGuns": "RVF Guns",
+    "Sandbox_RVFGuns_Jams": "Gun jams",
+    "Sandbox_RVFGuns_Jams_tooltip": "How often a gun jams. Dirt, rust and worn parts raise it, cleaning brings it down.",
+    "Sandbox_RVFGuns_Jams_option1": "Never",
+    "Sandbox_RVFGuns_Jams_option2": "Like real guns",
+    "Sandbox_RVFGuns_Jams_option3": "Harsher"
+}
