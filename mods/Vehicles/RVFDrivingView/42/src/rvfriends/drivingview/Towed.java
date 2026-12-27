@@ -7,7 +7,6 @@ import viewpoint.core.View;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
-/** Finds, on the game's main thread, where Viewpoint draws what the player's vehicle tows. */
 final class Towed {
     static final int LONGEST_TRAIN = 3;
     static final Box[] NOTHING = new Box[0];
@@ -22,14 +21,12 @@ final class Towed {
         for (int i = 0; i < LONGEST_TRAIN; i++) builders[i] = new Box.Builder();
     }
 
-    /** Hands the renderer what the frame before this one collected, then looks at what is towed now. A look back
-     *  leaves both as they are, so the see-through is as it was when the view returns. */
     static void frameBegins(IsoGameCharacter player, boolean lookingBack) {
         collecting = -1;
         LeftOut.drawing(LeftOut.NOT_TOWED);
         paused = lookingBack;
         if (paused) return;
-        hand();
+        handToRenderer();
         towed = 0;
         BaseVehicle own = player == null ? null : player.getVehicle();
         if (own == null || !Settings.SEE_THROUGH.get() || !View.thirdPerson) return;
@@ -59,7 +56,7 @@ final class Towed {
         return drawn;
     }
 
-    private static void hand() {
+    private static void handToRenderer() {
         Box[] before = drawn;
         if (towed == 0 && before.length == 0) return;
         Box[] found = new Box[towed];

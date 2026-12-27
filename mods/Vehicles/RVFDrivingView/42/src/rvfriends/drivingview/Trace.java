@@ -2,7 +2,6 @@ package rvfriends.drivingview;
 
 import java.util.Locale;
 
-/** With "Write what the driving view does to the log" on: one line whenever something changes. */
 final class Trace {
     static void seated(String vehicle, float height, String from) {
         if (Settings.LOG.get()) DrivingView.say(String.format(Locale.ROOT, "seat height %.2f in %s (%s)", height, vehicle, from));
@@ -26,16 +25,11 @@ final class Trace {
     static void leftOut(int[] before, int[] now) {
         if (!Settings.LOG.get()) return;
         for (int vehicle : now) {
-            if (!contains(before, vehicle)) DrivingView.say("the camera is inside towed vehicle " + vehicle + ": left out of the picture, shadow kept");
+            if (!LeftOut.has(before, vehicle)) DrivingView.say("the camera is inside towed vehicle " + vehicle + ": left out of the picture, shadow kept");
         }
         for (int vehicle : before) {
-            if (!contains(now, vehicle)) DrivingView.say("towed vehicle " + vehicle + " is back in the picture");
+            if (!LeftOut.has(now, vehicle)) DrivingView.say("towed vehicle " + vehicle + " is back in the picture");
         }
-    }
-
-    private static boolean contains(int[] vehicles, int vehicle) {
-        for (int each : vehicles) if (each == vehicle) return true;
-        return false;
     }
 
     static void seeThrough(float before, float open) {

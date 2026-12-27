@@ -3,7 +3,6 @@ package rvfriends.drivingview;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** The box round everything one towed vehicle draws, lying along the vehicle, in the scene's own coordinates. */
 final class Box {
     final int vehicle;
     private final Matrix4f sceneToBox, boxToScene;
@@ -21,7 +20,6 @@ final class Box {
         highZ = high.z;
     }
 
-    /** How much of the straight line between two scene points runs inside the box, in scene units. */
     float lengthInside(float fromX, float fromY, float fromZ, float toX, float toY, float toZ) {
         Matrix4f m = sceneToBox;
         float ax = m.m00() * fromX + m.m10() * fromY + m.m20() * fromZ + m.m30();
@@ -38,8 +36,7 @@ final class Box {
         return (inside[1] - inside[0]) * (float) Math.sqrt(x * x + y * y + z * z);
     }
 
-    /** How far a scene point is from the box, in scene units: 0 inside it. */
-    float distance(float x, float y, float z) {
+    float distanceOutside(float x, float y, float z) {
         Matrix4f m = sceneToBox;
         float bx = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
         float by = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
@@ -67,7 +64,6 @@ final class Box {
         return String.format(java.util.Locale.ROOT, "%.2f x %.2f x %.2f", highX - lowX, highY - lowY, highZ - lowZ);
     }
 
-    /** Collects the models of one vehicle as Viewpoint places them; the first model sets which way the box lies. */
     static final class Builder {
         private final Matrix4f sceneToBox = new Matrix4f(), boxToScene = new Matrix4f(), modelToBox = new Matrix4f();
         private final Vector3f low = new Vector3f(), high = new Vector3f(), corner = new Vector3f();
@@ -81,17 +77,7 @@ final class Box {
 
         void add(Matrix4f placed, Vector3f meshLow, Vector3f meshHigh) {
             if (meshLow.x > meshHigh.x) return;
-            if (!started) {
-                started = true;
-                float size = placed.determinant3x3();
-                usable = size != 0f && Float.isFinite(size);
-                if (usable) {
-                    placed.invertAffine(sceneToBox);
-                    boxToScene.set(placed);
-                }
-                low.set(Float.POSITIVE_INFINITY);
-                high.set(Float.NEGATIVE_INFINITY);
-            }
+            if (!started) lieAlong(placed);
             if (!usable) return;
             sceneToBox.mulAffine(placed, modelToBox);
             for (int i = 0; i < 8; i++) {
@@ -101,6 +87,18 @@ final class Box {
                 low.min(corner);
                 high.max(corner);
             }
+        }
+
+        private void lieAlong(Matrix4f firstModel) {
+            started = true;
+            float size = firstModel.determinant3x3();
+            usable = size != 0f && Float.isFinite(size);
+            if (usable) {
+                firstModel.invertAffine(sceneToBox);
+                boxToScene.set(firstModel);
+            }
+            low.set(Float.POSITIVE_INFINITY);
+            high.set(Float.NEGATIVE_INFINITY);
         }
 
         Box build() {

@@ -5,7 +5,7 @@ import org.joml.Vector3f;
 
 import me.zed_0xff.zombie_buddy.Patch;
 
-/** The parameter types pick the one "bounds" that is given a model's matrix and its mesh's corners. */
+/** Forced by Viewpoint: it has two methods named bounds, and only the one with these parameters gets a model's matrix. */
 @Patch(className = "viewpoint.render.ModelDraws", methodName = "bounds")
 public class Patch_ModelPlaced {
     @Patch.OnEnter

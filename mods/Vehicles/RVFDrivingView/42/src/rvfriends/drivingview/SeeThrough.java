@@ -3,8 +3,6 @@ package rvfriends.drivingview;
 import viewpoint.platform.GlProgram;
 import viewpoint.render.CameraClear;
 
-/** Widens the hole Viewpoint cuts between the third-person camera and the player while what they tow is in the way.
- *  A look back, which has no hole, leaves it as it is for when the view returns. Runs on the render thread. */
 final class SeeThrough {
     static final float OPENS_IN_SECONDS = 0.1f;
     static final float LENGTH_THAT_HIDES = 0.6f;
@@ -13,12 +11,12 @@ final class SeeThrough {
     private static final float VIEWPOINTS_EDGE = 0.3f;
 
     private static float open, chestX, chestY, chestZ;
-    private static boolean timed, held;
+    private static boolean timed, heldForLookBack;
     private static long frameNanos;
 
     static void frame(boolean on, boolean models, float[] eye, float x, float y, float z, long now) {
-        held = Carry.lookBackPlacedSinceLastAsked();
-        if (held) {
+        heldForLookBack = Carry.lookBackPlacedSinceLastAsked();
+        if (heldForLookBack) {
             frameNanos = now;
             return;
         }
@@ -39,7 +37,7 @@ final class SeeThrough {
     }
 
     static void apply(GlProgram program) {
-        if (held || open == 0f || !program.has("uClearEye")) return;
+        if (heldForLookBack || open == 0f || !program.has("uClearEye")) return;
         float width = width();
         float edge = Math.max(VIEWPOINTS_EDGE, Settings.SEE_THROUGH_SOFT_EDGE.get() * width);
         program.set("uClearChest", chestX, chestY, chestZ, width);
@@ -52,7 +50,6 @@ final class SeeThrough {
         return CameraClear.CHEST_RADIUS + (widest - CameraClear.CHEST_RADIUS) * open;
     }
 
-    /** Of five lines of sight to the player's vehicle (its middle and four points round it), the share a drawn tow blocks. */
     static float shareHidden(Box[] towed, float eyeX, float eyeY, float eyeZ, float x, float y, float z) {
         float alongX = x - eyeX, alongZ = z - eyeZ;
         float flat = (float) Math.sqrt(alongX * alongX + alongZ * alongZ);

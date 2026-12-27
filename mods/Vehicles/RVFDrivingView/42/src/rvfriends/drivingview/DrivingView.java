@@ -10,8 +10,8 @@ import viewpoint.platform.GlProgram;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
-/** What the patches call. Anything thrown here lands in Viewpoint, which then switches itself off for the session, or
- *  in the game's own update of the player, so a problem ends this add-on instead and leaves both as they were. */
+/** Forced by Viewpoint and the game: what a patch throws switches Viewpoint off for the session, or breaks off the
+ *  game's own update of the player. */
 public final class DrivingView {
     private static final String TAG = "[RVFDrivingView] ";
     private static volatile boolean stopped;
@@ -26,7 +26,7 @@ public final class DrivingView {
         }
     }
 
-    // From here on: called on the game's main thread, as Viewpoint fills a frame.
+    // Forced by Viewpoint: from here on it calls on the game's main thread, as it fills a frame.
 
     private static String viewpointHeightIn;
 
@@ -106,7 +106,7 @@ public final class DrivingView {
     public static int drawAdded(int flags) {
         if (stopped) return flags;
         try {
-            return LeftOut.flags(flags);
+            return LeftOut.flagsOfDraw(flags);
         } catch (Throwable problem) {
             stop("leaving what is towed out of the picture", problem);
             return flags;
@@ -122,7 +122,7 @@ public final class DrivingView {
         }
     }
 
-    // From here on: called on the render thread, as Viewpoint draws a frame.
+    // Forced by Viewpoint: from here on it calls on the render thread, as it draws a frame.
 
     public static void betweenSteps(float share) {
         if (stopped) return;
