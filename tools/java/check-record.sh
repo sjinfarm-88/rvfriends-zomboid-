@@ -23,4 +23,5 @@ RECOIL=mods/Weapons/RVFRecoil/42/media/java/client/RVFRecoil.jar
 grep -E "FAIL|===" "$WORK/model.log"
 grep -q "=== model: [0-9]* passed, 0 failed ===" "$WORK/model.log" || failed=1
 python3 tools/java/zb_access_check.py mods || failed=1
+python3 tools/java/patches_in.py check . || failed=1
 exit $failed

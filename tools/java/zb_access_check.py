@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import re
 import struct
 import sys
 import zipfile
@@ -90,9 +91,9 @@ def parse_class(b):
             'fields': fields, 'methods': methods, 'attrs': cattrs, 'utf': utf}
 
 
-def annotations(data, utf):
+def annotations(data, utf, pos=None):
     """[(type, {name: raw})] from a Runtime(In)VisibleAnnotations body."""
-    pos = [0]
+    pos = pos or [0]
 
     def r1():
         v = data[pos[0]]; pos[0] += 1; return v
@@ -121,6 +122,15 @@ def annotations(data, utf):
         return (t, pairs)
 
     return [annotation() for _ in range(r2())]
+
+
+def parameter_annotations(data, utf):
+    pos = [1]
+    return [annotations(data, utf, pos) for _ in range(data[0])]
+
+
+def parameter_types(desc):
+    return re.findall(r'\[*(?:L[^;]+;|[A-Z])', desc[1:desc.index(')')])
 
 
 def code_refs(code):
@@ -229,6 +239,13 @@ def scan_jar(path):
             for t, pairs in advice:
                 if 'inline' in pairs:
                     notes.append('%s sets inline=... (check: not copied into the game class)' % where)
+            for an, data in m['attrs']:
+                if an != 'RuntimeVisibleParameterAnnotations':
+                    continue
+                for ptype, marks in zip(parameter_types(m['desc']), parameter_annotations(data, utf)):
+                    if ptype.startswith('[') and any(t == ADVICE_PREFIX + 'Argument;' for t, _ in marks):
+                        problems.append('%s takes an array as @Patch.Argument, so ZombieBuddy leaves the patch out and says nothing: '
+                                        'declare it Object and cast it in a public method of ours' % where)
             code = next((d for an, d in m['attrs'] if an == 'Code'), None)
             if code is None:
                 continue
