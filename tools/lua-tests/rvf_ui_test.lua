@@ -1507,20 +1507,20 @@ mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn on the ring")
 G.same(G.drawn:find("|" .. mp.line2, 1, true) ~= nil, true, "and the line under the map")
 G.quads = 0
-mp:drawDots()
-mp:drawPlayer(player)
+mp:drawDots(mp:readLook())
+mp:drawPlayer(player, mp:readLook())
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "the ring has a mark every 15 degrees between the letters, and the heading notch")
 do
     local apex
     mp.quad = function(_, x1, y1) apex = { x = x1, y = y1 } end
     mp.yaw, mp.facing = 1.2, 1.2
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(math.abs(apex.x - mp.f.cx) < 0.01 and apex.y < mp.f.cy, true, "while the map turns with you the heading notch stays at the top")
     mp.yaw, mp.facing = nil, 0
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(apex.x > mp.f.cx and math.abs(apex.y - mp.f.cy) < 0.01, true, "north up, it moves round the ring to where you face")
     mp.quad = nil
 end
@@ -1561,7 +1561,7 @@ mp:prerender()
 mp:render()
 G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "and its bezel gets the same marks along the edge")
 Mini.settings.shape = "round"
 

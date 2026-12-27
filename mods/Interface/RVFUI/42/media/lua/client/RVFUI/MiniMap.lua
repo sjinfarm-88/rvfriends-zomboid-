@@ -41,6 +41,7 @@ local SPEED_FOR_FULL_ZOOM_OUT = 120
 local CLICK_SLOP = 3
 local TILT = 0.75
 local AHEAD = 0.22
+local LOOK_SPAN = 100
 local TURN_EASE_MS = 100
 local CIRCLE = "media/ui/circle.png"
 local GEAR = Float.GEAR
@@ -171,6 +172,10 @@ end
 function Mini.zombiesNear(player, list, mode, range)
     if mode == "off" or not list then return {} end
     if mode == "visible" then return UI.Senses.zombies(player, list, range) end
+    if RVFUI_zombiesAround then
+        local at = { x = player:getX(), y = player:getY() }
+        return UI.Senses.places(RVFUI_zombiesAround(list, at.x, at.y, player:getZ(), range), at)
+    end
     local scan = Mini.newScan(player, list, range)
     while not Mini.stepScan(scan) do end
     return scan.out
@@ -423,7 +428,7 @@ function Panel:tick(now)
         self.nextDots = now + DOTS_MS
         local cell = getCell()
         local list = cell and cell:getZombieList()
-        if mode == "all" and list then
+        if mode == "all" and list and not RVFUI_zombiesAround then
             self.dotScan = Mini.newScan(player, list, ZOMBIE_RANGE)
         else
             self.dots = Mini.zombiesNear(player, list, mode, ZOMBIE_RANGE)
@@ -497,9 +502,24 @@ function Panel:prerender()
     end
 end
 
-function Panel:toPanel(wx, wy)
-    local api = self.inner.mapAPI
-    return api:worldToUIX(wx, wy) + self.inner:getX(), api:worldToUIY(wx, wy) + self.inner:getY()
+function Panel:readLook()
+    local api, f = self.inner.mapAPI, self.f or self:measure()
+    local wx, wy = self.centreX or 0, self.centreY or 0
+    local x, y = api:worldToUIX(wx, wy), api:worldToUIY(wx, wy)
+    local look = self.look or {}
+    self.look = look
+    look.wx, look.wy = wx, wy
+    look.x, look.y = x + f.edge, y + f.edge
+    look.ex, look.ey = (api:worldToUIX(wx + LOOK_SPAN, wy) - x) / LOOK_SPAN, (api:worldToUIY(wx + LOOK_SPAN, wy) - y) / LOOK_SPAN
+    look.sx, look.sy = (api:worldToUIX(wx, wy + LOOK_SPAN) - x) / LOOK_SPAN, (api:worldToUIY(wx, wy + LOOK_SPAN) - y) / LOOK_SPAN
+    look.left, look.top, look.side = f.edge, f.edge, f.side
+    look.round = self:round()
+    return look
+end
+
+function Mini.toPanel(look, wx, wy)
+    local dx, dy = wx - look.wx, wy - look.wy
+    return look.x + dx * look.ex + dy * look.sx, look.y + dx * look.ey + dy * look.sy
 end
 
 function Panel:inMap(x, y)
@@ -515,21 +535,25 @@ function Panel:quad(x1, y1, x2, y2, x3, y3, x4, y4, c, a)
     self.javaObject:DrawPolygon(nil, x1, y1, x2, y2, x3, y3, x4, y4, c.r, c.g, c.b, a * (self.fadeAlpha or 1))
 end
 
-function Panel:drawDots()
+function Panel:drawDots(look)
     local d = math.max(2, math.floor(sz(3)))
+    if RVFUI_mapDots then
+        RVFUI_mapDots(self.javaObject, self.dots, look, d, C.warn, 0.95 * (self.fadeAlpha or 1))
+        return
+    end
     for _, z in ipairs(self.dots) do
-        local x, y = self:toPanel(z.x, z.y)
+        local x, y = Mini.toPanel(look, z.x, z.y)
         if self:inMap(x - d, y - d) and self:inMap(x + d, y + d) then
             self:quad(x - d, y - d, x + d, y - d, x + d, y + d, x - d, y + d, C.warn, 0.95)
         end
     end
 end
 
-function Panel:drawPlayer(player)
-    local x, y = self:toPanel(player:getX(), player:getY())
+function Panel:drawPlayer(player, look)
+    local x, y = Mini.toPanel(look, player:getX(), player:getY())
     local f = player:getForwardDirection()
-    local ax, ay = self:toPanel(player:getX() + f:getX(), player:getY() + f:getY())
-    local fx, fy = ax - x, ay - y
+    local east, south = f:getX(), f:getY()
+    local fx, fy = east * look.ex + south * look.sx, east * look.ey + south * look.sy
     local len = math.sqrt(fx * fx + fy * fy)
     if len < 0.0001 then fx, fy, len = 0, -1, 1 end
     fx, fy = fx / len, fy / len
@@ -548,35 +572,25 @@ function Panel:drawPlayer(player)
         x - fx * s * 0.4, y - fy * s * 0.4, x - fx * s - rx * s, y - fy * s - ry * s, C.accent, 1)
 end
 
-function Panel:compassDirection(dx, dy)
-    local wx, wy = self.centreX, self.centreY
-    if not wx then return dx, dy end
-    local api = self.inner.mapAPI
-    local sx = api:worldToUIX(wx + dx * 10, wy + dy * 10) - api:worldToUIX(wx, wy)
-    local sy = api:worldToUIY(wx + dx * 10, wy + dy * 10) - api:worldToUIY(wx, wy)
+function Mini.compassDirection(look, dx, dy)
+    local sx, sy = dx * look.ex + dy * look.sx, dx * look.ey + dy * look.sy
     local len = math.sqrt(sx * sx + sy * sy)
-    if len < 0.0001 then return dx, dy end
+    if len < 0.00001 then return dx, dy end
     return sx / len, sy / len
 end
 
-function Panel:screenTurn()
-    local wx, wy = self.centreX, self.centreY
-    local api = self.inner and self.inner.mapAPI
-    if not (wx and api) then return 0 end
-    local origin = api:worldToUIX(wx, wy)
-    local east = api:worldToUIX(wx + 10, wy) - origin
-    local north = api:worldToUIX(wx, wy - 10) - origin
-    if math.abs(east) + math.abs(north) < 0.0001 then return 0 end
-    return math.atan2(north, east)
+function Mini.screenTurn(look)
+    if math.abs(look.ex) + math.abs(look.sx) < 0.00001 then return 0 end
+    return math.atan2(-look.sx, look.ex)
 end
 
-function Panel:drawCompass()
+function Panel:drawCompass(look)
     local ix, iy, w, h = self.inner:getX(), self.inner:getY(), self.inner:getWidth(), self.inner:getHeight()
     local cx, cy = ix + w / 2, iy + h / 2
     local font = self.rvfFont
     local margin = self.fontH * 0.75 + 2
     for i, p in ipairs(Mini.POINTS) do
-        local vx, vy = self:compassDirection(p[2], p[3])
+        local vx, vy = Mini.compassDirection(look, p[2], p[3])
         local reach
         if self:round() then
             reach = w / 2 - margin
@@ -605,9 +619,11 @@ function Panel:edgePoint(f, angle, dist)
     return x, y, ux < 0 and -1 or 1, 0
 end
 
-function Panel:drawBezel(f)
-    local turn = self:screenTurn()
-    if not self:round() then self:drawRectBorder(f.edge - 1, f.edge - 1, f.side + 2, f.side + 2, 0.22, 1, 1, 1) end
+function Panel:drawTicks(f, turn)
+    if RVFUI_mapTicks then
+        RVFUI_mapTicks(self.javaObject, f.cx, f.r, f.band, turn, self:round(), C.text, self.fadeAlpha or 1)
+        return
+    end
     for _, t in ipairs(Mini.TICKS) do
         local from, to = f.r + f.band * (t.major and 0.17 or 0.31), f.r + f.band * (t.major and 0.78 or 0.64)
         local x, y, nx, ny = self:edgePoint(f, turn + math.rad(t.bearing) - math.pi / 2, (from + to) / 2)
@@ -615,6 +631,12 @@ function Panel:drawBezel(f)
         local w = t.major and math.max(1.5, f.band * 0.11) or math.max(1, f.band * 0.067)
         Draw.line(self, x - nx * half, y - ny * half, x + nx * half, y + ny * half, w, C.text, t.major and 0.8 or 0.45)
     end
+end
+
+function Panel:drawBezel(f, look)
+    local turn = Mini.screenTurn(look)
+    if not self:round() then self:drawRectBorder(f.edge - 1, f.edge - 1, f.side + 2, f.side + 2, 0.22, 1, 1, 1) end
+    self:drawTicks(f, turn)
     local letterH = Theme.fontHeight(f.letters)
     for i, p in ipairs(Mini.POINTS) do
         local x, y = self:edgePoint(f, turn + math.rad(p[4]) - math.pi / 2, f.r + f.band / 2)
@@ -805,17 +827,18 @@ function Panel:render()
     if not self.inner then return end
     local player = getSpecificPlayer(self.pn)
     local f = self.f or self:measure()
+    local look = self:readLook()
     self:drawRoute()
-    self:drawDots()
-    if player then self:drawPlayer(player) end
+    self:drawDots(look)
+    if player then self:drawPlayer(player, look) end
     if self.stencilOn then
         self:clearStencilRect()
         self.stencilOn = nil
     end
     if f.kind == "bezel" then
-        self:drawBezel(f)
+        self:drawBezel(f, look)
     else
-        self:drawCompass()
+        self:drawCompass(look)
         if f.kind == "thin" and not self:round() then
             self:drawRectBorder(0, 0, f.box, f.box, 1, C.accent.r, C.accent.g, C.accent.b)
         end

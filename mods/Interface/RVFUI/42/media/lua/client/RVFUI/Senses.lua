@@ -52,6 +52,7 @@ function Senses.zombies(player, list, range)
     local out = {}
     if not list then return out end
     local frame = Senses.frame(player)
+    if RVFUI_zombiesSensed then return Senses.places(RVFUI_zombiesSensed(list, frame, range), frame) end
     local r2 = range * range
     for i = 0, list:size() - 1 do
         local z = list:get(i)
@@ -63,6 +64,19 @@ function Senses.zombies(player, list, range)
                     and Senses.within(frame, dx, dy) and not UI.ALife.isPerson(z) then
                 out[#out + 1] = { x = zx, y = zy, dist = math.sqrt(d2) }
             end
+        end
+    end
+    return out
+end
+
+function Senses.places(zombies, from)
+    local out = {}
+    for i = 0, zombies:size() - 1 do
+        local z = zombies:get(i)
+        if not UI.ALife.isPerson(z) then
+            local x, y = z:getX(), z:getY()
+            local dx, dy = x - from.x, y - from.y
+            out[#out + 1] = { x = x, y = y, dist = math.sqrt(dx * dx + dy * dy) }
         end
     end
     return out
