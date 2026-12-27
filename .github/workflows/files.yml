@@ -1,0 +1,36 @@
+name: Put out what changed
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: files
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload the contents no earlier version has, then the list of this version
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh tools/publish_files.sh
+  try:
+    needs: publish
+    if: needs.publish.outputs.changed == 'yes'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Update the version before to this one, the way a player's PC does
+        shell: powershell
+        run: ./tools/try_update.ps1 -From HEAD^ -To HEAD

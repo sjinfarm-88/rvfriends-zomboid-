@@ -1,4 +1,4 @@
-2026.12.27.1  RVF Body 1.18.0: implants by grade, surgery machines, new elven blades and cloak
+2026.12.27.2  RVF Body 1.18.0: implants by grade, surgery machines, new elven blades and cloak
   - You need this update to join: our mods changed, so server and players must have the same versions
   - Implants come in five grades: Makeshift 80%, Replacement 100%, Medical 110%, Military 125% and Prototype 140% of what a healthy organ does. Before, even a crude one made you stronger
   - The better the grade, the less it strains your body. The special gift of a part starts at Medical. Prototypes have a second one
@@ -20,6 +20,11 @@
   - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
   - New sandbox options: the blades' light, how far it senses zombies and its hum, how calm animals get, and how often surgery machines appear and how well they operate
   - RVF Body now has a small Java part for the blades' light and the calm animals. The setup approves it; if ZombieBuddy asks about RVF Body, answer Yes
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
