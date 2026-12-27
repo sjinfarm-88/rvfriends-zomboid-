@@ -1885,6 +1885,9 @@ do
     local Inv = RVFUI.Inventory
     Inv.install()
     G.same(tostring(Inv.installed) .. " " .. tostring(Inv.active()), "nil false", "without Interface the inventory leaves everything alone")
+    local function wornItem(name, hidden) return { name = name, isHidden = function() return hidden end } end
+    local seen = Inv.withoutHidden({ legs = { wornItem("jeans", false) }, other = { wornItem("limb", true), wornItem("limb", true) }, tee = { wornItem("limb", true), wornItem("shirt", false) } })
+    G.same(tostring(seen.other) .. " " .. #seen.legs .. " " .. #seen.tee .. seen.tee[1].name, "nil 1 1shirt", "worn pieces a mod hides from the player get no slot in the inventory")
     local kept = Inv.decode(Inv.encode({ layout = "plain", view = "rows", proximity = true }))
     G.same(kept.layout .. " " .. kept.view .. " " .. tostring(kept.proximity), "plain rows true", "the inventory settings survive saving")
     local odd = Inv.decode({ "layout=other", "view=9" })
