@@ -669,6 +669,7 @@ local function onPlayerGetDamage(character, damageType, damage)
     if not instanceof(character, "IsoPlayer") or not S.isPlayer(character) then return end
     if CONCUSSING[damageType] and (damage or 0) >= LOG_HIT_FROM then
         local cause, chance = hitText(damageType, damage), S.concussionChance(damageType, damage)
+        if damageType == "CARCRASHDAMAGE" and RVFSeatBelts then chance = chance * RVFSeatBelts.concussionShare(character) end
         S.log(character, cause .. ", concussion chance " .. math.floor(chance) .. "%")
         if ZombRand(100) < chance then
             local rec = S.record(character)

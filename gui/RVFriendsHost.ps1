@@ -733,17 +733,25 @@ function Add-DeskHookRows($checks, $state) {
     elseif ($changedTargets.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" "$(Get-DeskCount $changedTargets.Count 'mod they lean on' 'mods they lean on') changed since the review; all $checked hooks are still there.")) }
     else { [void]$checks.Rows.Add((New-DeskRow 'ok' "Our fixes' hooks still fit" 'None of the mods they lean on changed since the review.')) }
 }
+function Set-DeskPlace($checks, $place) { foreach ($row in $checks.Rows) { if (-not $row.Place) { $row.Place = $place } } }
 # $request: ZomboidDir, GameDir, ServerFile, ReviewDir, DeskDir, HookRules, ModsDir.
 function Get-DeskChecks($request) {
     $checks = @{ Rows = (New-Object System.Collections.ArrayList); Asks = (New-Object System.Collections.ArrayList); Skipped = @(); CheckedAt = (Get-Date).ToString('s') }
     $state = @{ Request = $request; ListName = [IO.Path]::GetFileNameWithoutExtension("$($request.ServerFile)"); Listed = (Get-DeskListMods $request.ServerFile) }
     Add-DeskGameRows $checks $state
-    if (-not (Add-DeskSteamRows $checks $state) -or $state.GameInt -lt 0) { return $checks }
+    Set-DeskPlace $checks 'game'
+    $steamKnown = Add-DeskSteamRows $checks $state
+    Set-DeskPlace $checks 'steam'
+    if (-not $steamKnown -or $state.GameInt -lt 0) { return $checks }
     Add-DeskModRows $checks $state
+    Set-DeskPlace $checks 'mods'
     try { Add-DeskOwnModRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'Our own mods could not be compared with the download' (Get-DeskShort $_.Exception.Message 200))) }
+    Set-DeskPlace $checks 'ours'
     if (-not $request.ReviewDir) { return $checks }
     try { Add-DeskReviewRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'The mod review could not be looked at' (Get-DeskShort $_.Exception.Message 200))) }
+    Set-DeskPlace $checks 'mods'
     try { Add-DeskHookRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'Our fixes'' hooks could not be checked' (Get-DeskShort $_.Exception.Message 200))) }
+    Set-DeskPlace $checks 'ours'
     return $checks
 }
 function Get-DeskChecksText($checks) {

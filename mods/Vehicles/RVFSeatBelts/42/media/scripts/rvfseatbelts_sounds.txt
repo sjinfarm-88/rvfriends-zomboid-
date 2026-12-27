@@ -1,0 +1,6 @@
+module Base
+{
+    sound RVFSeatBeltsClick { category = UI, clip { file = media/sound/rvfseatbelts_click.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFSeatBeltsOpen { category = UI, clip { file = media/sound/rvfseatbelts_open.ogg, distanceMax = 5, volume = 0.7, } }
+    sound RVFSeatBeltsChime { category = UI, clip { file = media/sound/rvfseatbelts_chime.ogg, distanceMax = 5, volume = 0.35, } }
+}
