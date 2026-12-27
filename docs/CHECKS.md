@@ -1,15 +1,24 @@
 # Checks that run by themselves
 
-## Comments kept to a minimum
+## Comments: no new ones, the old ones kept to a minimum
 
-GitHub runs `tools/few-comments.ps1` on every pull request and on `main` ("Comments kept to a minimum" in the Actions tab). Trevor's rule (2026-12-13): comments are welcome where they help, but they are kept to a minimum, and the code itself has to be clear enough for a developer to see what it does. Nothing in the code needs renaming for this.
+GitHub runs `tools/few-comments.ps1` on every pull request and on `main` ("Comments kept to a minimum" in the Actions tab). The rule since 2026-12-26: our code carries no comments, and code that needs one gets clearer names or smaller functions instead.
+
+On a pull request, a comment that is not on the base branch yet fails the check. Moving a commented line or its whole file is fine; rewording a comment counts as adding one. Four kinds may still be added:
+
+- A licence or copyright notice.
+- The description of something public that others call: `/** */` or `///` above `public`, `---` above a Lua function that is not local.
+- A comment with a link that explains a limit from outside.
+- A fact forced by something we cannot change, written as `Forced by <the game, Viewpoint, Windows, a mod>: <the fact>`.
+
+The comments from before that rule are cleared mod by mod. Until then every file also stays within the older limits.
 
 The check fails for a file when either is true:
 
 - More of its lines carry a comment than its allowance: 1 line for every 20 lines of its code, and never fewer than 2. A line of code is a line that still has something on it once the comments are taken away, so deleting comments never makes the allowance smaller.
 - More than 2 lines in a row carry a comment.
 
-Trevor agreed to these numbers on 2026-12-13. They are at the top of the checker. It names each file and place that is over, and ends with how to fix it.
+These numbers are from 2026-12-13. They are at the top of the checker. It names each file and place that is over, and ends with how to fix it.
 
 What it counts:
 
@@ -23,6 +32,7 @@ What it counts:
 | `.yml`, `.yaml` | `#` |
 | `.txt` under `media/scripts/` | `/* */` |
 | `.properties` | a line that starts with `#` or `!` |
+| `.sh` | a line that starts with `#` |
 | `.gitattributes` | a line that starts with `#` |
 
 PowerShell files are read with PowerShell's own parser, so nothing inside a PowerShell string is taken for a PowerShell comment. The other languages are read with one pattern each, at the top of the checker; a pattern knows the language's strings and comments, not its whole grammar.
@@ -36,17 +46,18 @@ What it does not see:
 
 Not counted, because a program reads them:
 
+- A first line that starts with `#!/`.
 - `#Requires` at the start of a line in PowerShell.
 - The first line of `updater/Update.ps1` and of `gui/RVFriendsApp.ps1`, when it begins with `# RV Friends updater` and `# RV Friends app`. `RVFriends.bat` and the updater accept a download only when it starts with those words, and old copies of `RVFriends.bat` on players' PCs will keep asking for them. The check fails when one of the two files no longer starts that way.
 
 How to get a file back under its allowance:
 
 - Delete a comment that repeats what the code next to it already shows.
-- Keep one short line where a reader could not work out why from the code (a fact about the game, Windows or a past bug), and move the long version into `docs/MAINTAINING.md`.
+- Move what a reader could not work out from the code into `docs/MAINTAINING.md`, unless it is one of the four kinds above.
 - Delete a comment that tells whoever edits the file what to do. Instructions belong in `docs/MAINTAINING.md`, where Trevor can sign them off.
 - Delete code that was switched off. Git keeps the old version.
 
-Run it yourself with `pwsh tools/few-comments.ps1` (PowerShell 7; it is not run in Windows PowerShell 5.1 anywhere); add `-ListEveryComment` to see each comment as `file:line`. In a clone it checks the files git tracks. `tools/few-comments-test.ps1` feeds the checker sample files in every language, with Linux and with Windows line ends and through git's file list, and files within and over the allowance. It fails when the checker misjudges one; add a sample there before changing a pattern or a number.
+Run it yourself with `pwsh tools/few-comments.ps1` (PowerShell 7; it is not run in Windows PowerShell 5.1 anywhere); add `-ListEveryComment` to see each comment as `file:line`. `-NewSince origin/main` looks only for new comments, in the commits of your branch. In a clone it checks the files git tracks. `tools/few-comments-test.ps1` feeds the checker sample files in every language, with Linux and with Windows line ends and through git's file list, files within and over the allowance, and a small git history with added, moved and reworded comments. It fails when the checker misjudges one; add a sample there before changing a pattern or a number.
 
 ## Speed check (host PC only)
 
@@ -85,3 +96,21 @@ What it keeps:
 - The file is written under another name first and then moved into place. One that cannot be read is set aside as `sessions.json.damaged` and built again from the logs. So is one written by an older version of the tool.
 
 On the host PC a copy of the tool lives in `D:\Claude Work\speed-check`, and the test file `D:\Claude Work\rvfriends-tests\speed-check.json` has the app start it with the game and again when the game has closed (see "Tests that start with the game" in `MAINTAINING.md`). That copy is put there by hand, so it has to be replaced when the tool changes, and the test file runs out on 2027-01-12. `tools/speed-check-test.ps1` builds sample logs and fails when the numbers or verdicts are wrong; GitHub runs it in Windows PowerShell 5.1 whenever the tool changes ("Speed check tool").
+
+## Messages between a game and its server that get lost
+
+`tools/lua_messages.py mods` reads the Lua of each mod and stops two mistakes. `tools/test_lua_messages.py` is its test.
+
+- **Sent too early.** `sendClientCommand` in a function that `Events.OnGameStart` or `Events.OnCreatePlayer` runs, also when a function in between calls it. In 42.23 the game hands a message on only when `GameClient.ingame` is set, and the first update of the running game sets it, after both events. The message is dropped without a word. Send it from the first `OnTick`, or ask on `OnTick` until the server answers.
+- **Arrives as nil.** A message whose every value is a field (`record(p).seat`) or the result of a call. When all are nil the table is empty, and the game sends an empty table as nothing, so `args.seat` in the reader is an error. Look first (`if not args then return end`, `args = args or {}`), or send a value that is always there. A plain variable counts as always there.
+
+It does not see: a function kept under another name (`local send = sendClientCommand`), one reached through a list (`handlers[name]()`), a message put together before it is sent (`local m = {} ... send(m)`), or a plain variable that is nil.
+
+`tools/lua_messages_known.txt` names the mistakes that were there when the check came; each goes out with its mend. Nothing new belongs in it.
+
+## Java patches that are left out without a word
+
+ZombieBuddy says nothing when a patch finds no place in the game's class. Two checks in `tools/java/check-record.sh`:
+
+- `zb_access_check.py` stops a patch that takes an array as `@Patch.Argument`. ZombieBuddy 2.3.4 never puts such a patch in: declare the parameter `Object` and cast it in a public method of ours.
+- `patches_in.py check .` stops a jar with patches that has no line for exactly this jar in `tools/patches-in.txt`. A line is written only after ZombieBuddy itself put every patch into the game's classes and Java verified them. That needs the game's jar, which cannot be stored here, so whoever builds a jar runs `patches_in.py write . <jar>` and commits the line with the jar. How: `tools/java/README.md`.

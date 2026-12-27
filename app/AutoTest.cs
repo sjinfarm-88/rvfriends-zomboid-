@@ -9,6 +9,8 @@ static class AutoTest
     public static bool On { get; private set; }
     public static string GameFolder => Environment.GetEnvironmentVariable("RVF_TEST_GAME") ?? "";
 
+    public static string Version => Environment.GetEnvironmentVariable("RVF_TEST_VERSION");
+
     public static async void Run(Shell shell, string resultFile, string pictures)
     {
         On = true;
