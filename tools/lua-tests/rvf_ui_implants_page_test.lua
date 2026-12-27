@@ -278,6 +278,19 @@ G.check(written:find("4% condition, UI_rvfbody_fault_leak", 1, true) ~= nil, "an
 rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
 d = Page.read(player)
 G.check(slot(d, "heart").better and drawn(page):find("you carry a better one", 1, true) ~= nil, "a better grade of the same implant is not hidden")
+local fullW, fullH = page.width, page.height
+page.width, page.height = 1470, 855
+G.check(drawn(page):find("You carry a better one: SyntheticHeart (UI_rvfbody_tier_military)", 1, true) ~= nil, "nor in a small window")
+rec.slots = {}
+page.state.slot = "eyes"
+items = { implantItem("OpticImplant", "prototype"), implantItem("OpticImplant", "military"), implantItem("OpticImplant", "medical"), implantItem("OpticImplant", "crude"), implantItem("OpticImplant", "crude", 40), implantItem("OpticImplant", "medical", 30), implantItem("ThreatLens", "crude") }
+written = drawn(page)
+G.check(written:find("ThreatLens", 1, true) ~= nil and written:find(" in your bags. Show them", 1, true) ~= nil, "each kind you carry comes before further grades of one, and the rest is a click away")
+press(page, "more")
+written = drawn(page)
+G.check(working() and written:find("Back to the first", 1, true) ~= nil and written:find("ThreatLens", 1, true) == nil, "the click shows the next ones")
+page.width, page.height, page.state.slot = fullW, fullH, "heart"
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
 skill = 2
 G.same(tostring(slot(Page.read(player), "heart").has.canRepair), "false", "no kit is spent on a fault you can't clear")
 G.check(drawn(page):find("Clearing the fault needs Electricity 4", 1, true) ~= nil, "and the page says so")

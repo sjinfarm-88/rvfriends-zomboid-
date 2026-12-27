@@ -359,7 +359,7 @@ local function drawOthers(ui, d, s, x, y, right, floor)
     if not s.fits or #s.fits == 0 then return end
     if y + small * 2 + px(14) + fitHigh() > floor then
         local names = countCarried(s)
-        if #names > 0 and y + small <= floor then put(ui, fit("You carry: " .. table.concat(names, ", "), right - x), x, y, ELF) end
+        if #names > (s.upgrade and 1 or 0) and y + small <= floor then put(ui, fit("You carry: " .. table.concat(names, ", "), right - x), x, y, ELF) end
         return
     end
     put(ui, "Also made for this place", x, y, DIM)
@@ -429,7 +429,7 @@ local function drawInstalled(ui, d, s, x, y, w, h)
         ty = ty + gaugeHigh() + px(6)
     end
     local under = buttons - small - px(16)
-    ty = PartSheet.notes(ui, noteLines(d, o, s.upgrade), tx, ty, right - tx, #countCarried(s) > 0 and under - small - px(6) or under) + px(6)
+    ty = PartSheet.notes(ui, noteLines(d, o, s.upgrade), tx, ty, right - tx, #countCarried(s) > (s.upgrade and 1 or 0) and under - small - px(6) or under) + px(6)
     drawOthers(ui, d, s, tx, ty, right, under)
     local note, noteColour = drawButtons(ui, d, s, tx, buttons, right - tx)
     put(ui, fit(note, right - tx), tx, buttons - small - px(5), noteColour)
