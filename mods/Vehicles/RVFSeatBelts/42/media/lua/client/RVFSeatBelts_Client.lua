@@ -8,7 +8,7 @@ B.Client = T
 local BUCKLE_MS = 1100
 local PROMPT_MS = 6000
 local HOLD_MS = 400
-local RESEND_MS, JOIN_MS = 2000, 10000
+local RESEND_MS, JOIN_MS, ASK_MS = 2000, 10000, 3000
 local UNBUCKLE_TICKS, PANIC_TICKS = 25, 12
 
 local function seated()
@@ -240,24 +240,33 @@ if PZAPI and PZAPI.ModOptions then
     opts.apply = readOptions
 end
 
-local function hello()
+local function joined()
     T.joinedAt = getTimestampMs()
-    if isClient() then sendClientCommand(getPlayer(), B.MODULE, "hello", {}) end
+    T.unanswered = isClient()
+end
+
+local function askForMyBelt()
+    local now = getTimestampMs()
+    if not T.unanswered or now - (T.askedAt or 0) < ASK_MS then return end
+    T.askedAt = now
+    sendClientCommand(getPlayer(), B.MODULE, "hello", {})
 end
 
 local function onServerCommand(module, command, args)
     if module ~= B.MODULE then return end
     if command == "belt" then
-        B.records[B.user(getPlayer())] = { seat = args.seat }
+        T.unanswered = false
+        B.records[B.user(getPlayer())] = { seat = args and args.seat }
     elseif command == "msg" then
         HaloTextHelper.addBadText(getPlayer(), getText(args.key))
     end
 end
 
 Events.OnServerCommand.Add(onServerCommand)
-Events.OnGameStart.Add(hello)
+Events.OnGameStart.Add(joined)
 Events.OnGameStart.Add(readOptions)
 Events.OnGameStart.Add(hook)
+Events.OnTick.Add(askForMyBelt)
 Events.OnTick.Add(watch)
 Events.OnTick.Add(finishHold)
 Events.OnKeyStartPressed.Add(keyDown)
