@@ -132,22 +132,10 @@ function Page.read(player)
     return d
 end
 
--- Keeps RVF Body's own panel as the plain layout and draws ours over it
-function Page.dress(def)
-    if def.id ~= Page.id or def.dressed then return end
-    local create, layout = def.create, def.layout
-    def.dressed = true
-    Page.plain = { create = create, layout = layout }
-    def.create = function(player, x, y, w, h) return UI.PartPage.Panel:new(x, y, w, h, player, Page) end
-    def.layout = function(panel) panel:layout() end
-    def.onShow = function(panel) panel:onShow() end
-    def.refresh = function(panel) panel:refresh() end
-end
-
 Page.strip = function(d) return UI.BodyBoard.strip(d) end
 Page.board = function(ui, d) UI.BodyBoard.draw(ui, d) end
 Page.act = function(ui, data) UI.BodyBoard.act(ui, data) end
 
-UI.onTabRegistered(Page.dress)
+UI.PartPage.dress(Page)
 
 return Page
