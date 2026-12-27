@@ -48,7 +48,7 @@ function Base:bringToTop() end
 function Base:setWantKeyEvents(v) self.wantKeyEvents = v end
 function Base:setCapture(v) self.captured = v end
 function Base:update() end
-for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre", "drawLine2", "drawItemIcon" }) do
+for _, f in ipairs({ "drawRect", "drawRectBorder", "drawTextureScaledAspect", "drawTextureScaled", "drawTexture", "setStencilRect", "clearStencilRect", "drawTextCentre", "drawLine2", "drawTextureAllPoint", "drawItemIcon" }) do
     Base[f] = function() end
 end
 function Base:drawText(t) G.drawn = (G.drawn or "") .. "|" .. t end
@@ -1111,6 +1111,10 @@ do
     big:render()
     G.same(tostring(RVFUI.stopped[RVFUI.HealthBoard.WHAT]), "nil", "the new layout draws without an error")
     G.same(big:board() and G.drawn:find("Treat now", 1, true) ~= nil and G.drawn:find("Your medical things", 1, true) ~= nil, true, "with the wounds and what you carry")
+    local seen = { vitals = {}, doctor = 0, cards = { { name = "Left Forearm", text = "bleeding, infected" }, { name = "Right Shin", text = "scratch" } } }
+    G.same(RVFUI.HealthBoard.vitals(seen)[5][2], "Left Forearm", "one infected wound is named in the top line")
+    seen.cards[2].text = "infected"
+    G.same(RVFUI.HealthBoard.vitals(seen)[5][2], "2 places", "two are counted")
     local function boardHit(kind, label)
         for _, h in ipairs(big.hits) do
             if h.kind == kind and (not label or (h.data.need and h.data.need.label or h.data.name) == label) then return h end

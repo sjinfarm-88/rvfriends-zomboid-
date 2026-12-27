@@ -79,6 +79,7 @@ static class Program
                 else shell.Flow.Check();
             };
         }
+        shell.Closed += (_, _) => SetupDownload.Stop();
         return app.Run(shell);
     }
 

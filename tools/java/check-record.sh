@@ -1,7 +1,4 @@
 #!/bin/sh
-# Without the game: every jar of ours is the one tools/java/built-from.txt records for its sources, and the
-# recoil model test passes against the stored jar. A source change without a rebuild fails here.
-# No ZombieBuddy advice of ours uses a member of ours that the game's class may not reach (zb_access_check.py).
 set -eu
 export LC_ALL=C
 cd "$(dirname "$0")/../.."
@@ -26,4 +23,5 @@ RECOIL=mods/Weapons/RVFRecoil/42/media/java/client/RVFRecoil.jar
 grep -E "FAIL|===" "$WORK/model.log"
 grep -q "=== model: [0-9]* passed, 0 failed ===" "$WORK/model.log" || failed=1
 python3 tools/java/zb_access_check.py mods || failed=1
+python3 tools/java/patches_in.py check . || failed=1
 exit $failed

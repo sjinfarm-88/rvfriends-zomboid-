@@ -144,6 +144,7 @@ sealed partial class Screens
         var run = flow.Run;
         if (run.Current == null) return ("Setting off", "getting ready", "Getting ready");
         if (run.WaitsForMods) return ($"{Math.Max(0, run.ModsDone)} of {run.ModsTotal}", "mods downloaded", "Downloading the mods");
+        if (run.Current.Key == "get" && run.DownloadWords != "") return ("Downloading", "only what changed", run.DownloadWords);
         return ($"Step {run.Steps.IndexOf(run.Current) + 1} of {run.Steps.Count}", run.Current.Title.ToLowerInvariant(), run.Current.Title);
     }
 
@@ -197,7 +198,7 @@ sealed partial class Screens
     {
         var needed = news.Any(c => c.NeededToJoin);
         var list = news.Count == 0 ? null : Ui.Card("What's changing", news.Take(4).Select(c => Ui.Point(Mark.Ok, c.Title)).ToArray());
-        ShowWorking("updating", () => "Getting Trevor's changes", needed ? "You need this one to join. It installs by itself." : "It installs by itself.", false, list);
+        ShowWorking("updating", () => flow.Run.Current?.Key == "get" && flow.Run.DownloadWords != "" ? flow.Run.DownloadWords : "Getting Trevor's changes", needed ? "You need this one to join. It installs by itself." : "It installs by itself.", false, list);
     }
 
     public void Ready() => Show("ready", new Screen

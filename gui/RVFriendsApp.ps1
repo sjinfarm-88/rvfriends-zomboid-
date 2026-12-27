@@ -61,6 +61,12 @@ function Write-AppLog($m) {
     try { [IO.File]::AppendAllText((Join-Path $base 'app-log.txt'), ((Get-Date).ToString('s') + '  ' + $m + "`r`n"), $utf8NoBom) } catch {}
 }
 function Read-Text($path) { if (Test-Path -LiteralPath $path) { return ([IO.File]::ReadAllText($path)).Trim() }; return '' }
+function Read-Shared($path) {
+    try {
+        $file = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+        try { return (New-Object IO.StreamReader $file).ReadToEnd() } finally { $file.Dispose() }
+    } catch { return '' }
+}
 function Get-LocalVersion { return (Read-Text (Join-Path $app 'version.txt')) }
 function Get-InstalledVersion { return (Read-Text (Join-Path $base 'installed.txt')) }
 function Test-Version($v) { return [bool]($v -and $v.Length -le 40 -and $v -match '^[0-9A-Za-z][0-9A-Za-z.\-]*$') }
@@ -2483,11 +2489,17 @@ function Start-Web($url, $toFile, $then, $timeoutSec) {
     $wc.Headers['Cache-Control'] = 'no-cache'
     $wc.Headers['User-Agent'] = 'RVFriendsApp'
     $task = if ($toFile) { $wc.DownloadFileTaskAsync($url, $toFile) } else { $wc.DownloadStringTaskAsync($url) }
-    [void]$S.Jobs.Add(@{ Wc = $wc; Task = $task; Then = $then; Until = (Get-Date).AddSeconds($timeoutSec); File = $toFile })
+    [void]$S.Jobs.Add(@{ Wc = $wc; Task = $task; Then = $then; Until = (Get-Date).AddSeconds($timeoutSec); Patience = $timeoutSec; File = $toFile; Size = 0 })
 }
 function Step-Web {
     foreach ($j in @($S.Jobs)) {
+        if ($j.Getter) { Step-Getter $j; continue }
+        if ($j.At) { if ((Get-Date) -ge $j.At) { $S.Jobs.Remove($j); & $j.Then }; continue }
         if (-not $j.Task.IsCompleted) {
+            if ($j.File -and (Test-Path -LiteralPath $j.File)) {
+                $size = (Get-Item -LiteralPath $j.File).Length
+                if ($size -ne $j.Size) { $j.Size = $size; $j.Until = (Get-Date).AddSeconds($j.Patience) }
+            }
             if ((Get-Date) -gt $j.Until) { try { $j.Wc.CancelAsync() } catch {}; $j.Until = (Get-Date).AddSeconds(30) }
             continue
         }
@@ -2564,29 +2576,90 @@ function Start-Download {
     Reset-Steps $true
     Show-Working 'Getting the latest setup...' 'Downloading the newest mod list and fixes from Trevor''s page.'
     Enter-Step 'get'
+    if ($AutoTest) { Start-Getter } else { Start-Web ("$RAW_URL/version.txt?t=" + [DateTime]::UtcNow.Ticks) $null 'On-NewestVersion' 25 }
+}
+function On-NewestVersion($text, $err) {
+    $newest = "$text".Trim()
+    if (Test-Version $newest) { $S.Remote = $newest }
+    Start-Getter
+}
+function Start-Getter {
+    $getter = Join-Path $app 'installer\GetChanges.ps1'
+    if (-not $S.Remote -or -not (Test-Path -LiteralPath $getter)) { Start-WholeDownload; return }
+    $psi = New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName = $psExe; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = $base
+    $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Base "{1}" -Version "{2}"' -f $getter, $base.TrimEnd('\'), $S.Remote
+    Remove-Item -LiteralPath (Join-Path $base 'get-changes.txt') -Force -ErrorAction SilentlyContinue
+    try { [void]$S.Jobs.Add(@{ Getter = [Diagnostics.Process]::Start($psi) }) }
+    catch { Add-Detail "Couldn't look for the changes: $($_.Exception.Message)"; Start-WholeDownload }
+}
+function Step-Getter($job) {
+    $ended = $job.Getter.HasExited
+    $told = @((Read-Shared (Join-Path $base 'get-changes.txt')).Trim() -split '\|', 4)
+    if (-not $ended) {
+        if ($told[0] -eq 'get' -and $told.Count -eq 4) { Set-Bar ([double]$told[1]) ([double]$told[2]) $told[3] '' }
+        return
+    }
+    $code = $job.Getter.ExitCode
+    $S.Jobs.Remove($job); $job.Getter.Dispose()
+    $why = $told[-1]
+    if ($code -eq 0 -and $told[0] -eq 'done') { Add-Detail "Downloaded only what changed: $why"; Write-AppLog "update: downloaded only what changed: $why"; Use-NewSetup (Join-Path $base 'download\new'); return }
+    Write-AppLog "update: could not get only what changed (code $code): $why"
+    if ($code -eq 2) { Show-DownloadProblem $why; return }
+    Add-Detail "Taking the whole download: $why"
+    Start-WholeDownload
+}
+function Start-WholeDownload {
+    $S.WholeTries = 0
+    Try-WholeDownload
+}
+function Try-WholeDownload {
+    $S.WholeTries++
+    Set-Bar -1 0 'Getting the latest setup...' ''
     $zipFile = Join-Path $base 'download.zip'
     if (Test-Path -LiteralPath $zipFile) { Remove-Item -LiteralPath $zipFile -Force }
-    Start-Web $ZIP_URL $zipFile 'On-Download' 240
+    Start-Web $ZIP_URL $zipFile 'On-Download' 120
+}
+function Stop-WholeDownload($why) {
+    Remove-Item -LiteralPath (Join-Path $base 'download.zip') -Force -ErrorAction SilentlyContinue
+    if ($S.WholeTries -ge 3) { Show-DownloadProblem $why; return }
+    Add-Detail "The whole download didn't get through, so it starts again: $why"
+    Write-AppLog "update: the whole download didn't get through (try $($S.WholeTries)): $why"
+    [void]$S.Jobs.Add(@{ At = (Get-Date).AddSeconds(4); Then = 'Try-WholeDownload' })
+}
+function Show-DownloadProblem($why) {
+    Add-Detail "Download problem: $why"
+    Set-StepState 'get' 'error'
+    Show-Problem 'Couldn''t get the update' ("We couldn't download the latest setup from Trevor's page. $why Check your internet connection and try again.") 'Start-Download'
 }
 function On-Download($ok, $err) {
     $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
+    if (-not $ok) { Stop-WholeDownload "The download didn't work ($err)."; return }
     try {
-        if (-not $ok) { throw "The download didn't work ($err)." }
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
         [IO.Compression.ZipFile]::ExtractToDirectory($zipFile, $tmp)
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
-        if (-not $top -or -not (Test-Path -LiteralPath (Join-Path $top.FullName 'installer\RVFriendsAllInOne.ps1')) -or -not (Test-Version (Read-Text (Join-Path $top.FullName 'version.txt')))) { throw "The download didn't contain the setup." }
+        if (-not $top) { throw "The download didn't contain the setup." }
+    } catch {
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        Stop-WholeDownload $_.Exception.Message
+        return
+    }
+    Use-NewSetup $top.FullName
+}
+function Use-NewSetup($fresh) {
+    $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
+    try {
+        if (-not (Test-Path -LiteralPath (Join-Path $fresh 'installer\RVFriendsAllInOne.ps1')) -or -not (Test-Version (Read-Text (Join-Path $fresh 'version.txt')))) { throw "The download didn't contain the setup." }
         $old = Join-Path $base 'app.old'
         if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
         if (Test-Path -LiteralPath $app) { Rename-Item -LiteralPath $app -NewName 'app.old' }
-        try { Move-Item -LiteralPath $top.FullName -Destination $app }
+        try { Move-Item -LiteralPath $fresh -Destination $app }
         catch { if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $app)) { Rename-Item -LiteralPath $old -NewName 'app' }; throw }
         Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
     } catch {
-        Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
-        Add-Detail ("Download problem: " + $_.Exception.Message)
-        Set-StepState 'get' 'error'
-        Show-Problem 'Couldn''t get the update' ('We couldn''t download the latest setup from Trevor''s page. ' + $_.Exception.Message + ' Check your internet connection and try again.') 'Start-Download'
+        if ($fresh -ne (Join-Path $tmp 'new')) { Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+        Show-DownloadProblem $_.Exception.Message
         return
     }
     Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -2824,7 +2897,7 @@ function Do-Undo {
 }
 function Do-UndoNow { Start-Setup -UndoMode }
 function Stop-WebJobs {
-    foreach ($j in @($S.Jobs)) { try { $j.Wc.CancelAsync(); $j.Wc.Dispose() } catch {} }
+    foreach ($j in @($S.Jobs)) { try { if ($j.Getter) { $j.Getter.Kill() } else { $j.Wc.CancelAsync(); $j.Wc.Dispose() } } catch {} }
     $S.Jobs.Clear()
 }
 function Show-UndoAsk {
@@ -2953,7 +3026,7 @@ function Step-AutoTest {
     if ($S.TestPhase -gt $TEST_PLAN.Count) { $S.Closing = $true; $window.Close(); return }
     $S.Settings.gameDir = ''
     switch ($TEST_PLAN[$S.TestPhase - 1]) {
-        'download' { Start-Download }
+        'download' { $S.Remote = "$env:RVF_TEST_VERSION"; Start-Download }
         'setup'    { $S.Settings.gameDir = "$env:RVF_TEST_GAME"; Start-Setup }
         'undo'     { $S.Settings.gameDir = "$env:RVF_TEST_GAME"; Start-Setup -UndoMode }
         default    { Start-Setup }
@@ -3043,6 +3116,7 @@ $window.Add_ContentRendered({
         if (-not $isPreview -and -not $AutoTest) { Write-AppLog "start: the window showed $([math]::Round(([DateTime]::UtcNow - (Get-Process -Id $PID).StartTime.ToUniversalTime()).TotalSeconds, 1)) s after this process began" }
     } catch {}
 })
+$window.Add_Closed({ Stop-WebJobs })
 $window.Add_Closing({
     param($src, $ev)
     if ($S.Closing -or -not $S.Proc -or $S.Proc.HasExited) { return }

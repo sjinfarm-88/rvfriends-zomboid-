@@ -762,7 +762,7 @@ G.same(gaps[1].name .. ", " .. gaps[1].stop, "Both hands, 0", "the widest gap co
 local strip = UI.ProtectionBoard.strip(reading)
 G.same(#strip .. " " .. strip[5][1] .. " " .. strip[5][2], "6 Swing speed x 0.97", "the row on top: four kinds of hits, then what the gear costs")
 
-for _, f in ipairs({ "drawItemIcon", "drawLine2", "drawTextureScaled", "drawTextZoomed", "drawTextureScaledAspect" }) do Base[f] = function() end end
+for _, f in ipairs({ "drawItemIcon", "drawLine2", "drawTextureAllPoint", "drawTextureScaled", "drawTextZoomed", "drawTextureScaledAspect" }) do Base[f] = function() end end
 apple.getJobDelta, water.getJobDelta = function() return 0 end, function() return 0 end
 for _, b in ipairs(bags) do for i = 0, b.getItems():size() - 1 do b.getItems():get(i).getJobDelta = function() return 0 end end end
 local worn2
