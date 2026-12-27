@@ -38,6 +38,13 @@ jobs:
           name: screens
           path: ${{ runner.temp }}/screens
           if-no-files-found: warn
+  updates:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Updates that fetch only what changed, on good and bad connections
+        run: python tools/test_changed_files.py -v
   host:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -76,6 +83,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: The tests of our mods' Lua
         run: sh tools/lua-tests/run.sh
+      - name: The tests of what puts the files for updates on GitHub
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_publish_files.py
       - name: The tests of the Workshop packing tool
         if: ${{ !cancelled() }}
         run: cd tools/workshop && python3 test_pack.py
