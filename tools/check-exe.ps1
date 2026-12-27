@@ -134,6 +134,8 @@ if ($ExeStart) {
             Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
             Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub \(try \d\): .*503').Count -eq 2) 'and its log says why the first two tries failed'
             Stop-MarkedApps $exMark
+            Test-StillDownload $python.Source $exMark (Join-Path $env:RVF_BASE 'app-log.txt') { Start-Marked $got }
+            Stop-MarkedApps $exMark
             Remove-Item -LiteralPath $env:RVF_BASE -Recurse -Force -ErrorAction SilentlyContinue
             $env:RVF_BASE = $exBase
         }
