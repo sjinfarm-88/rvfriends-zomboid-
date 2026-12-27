@@ -5,7 +5,7 @@ using RVFriends.Work;
 namespace RVFriends;
 
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
-sealed class Flow
+sealed partial class Flow
 {
     const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180;
 
@@ -175,7 +175,13 @@ sealed class Flow
 
     async Task PlayNow(bool join)
     {
-        if (IsHost) { OldApp.Open(shell); return; }
+        if (IsHost)
+        {
+            OldApp.Refresh();
+            if (HostTask.IsThere) await HostNow(true);
+            else OldApp.Open(shell);
+            return;
+        }
         if (Steam.IsGameRunning) { screens.GameRunsAlready(); return; }
         screens.Starting(join, StartStage.Checking, 0);
         var newest = await NewestVersion(VersionSecondsBeforePlay);
@@ -198,10 +204,10 @@ sealed class Flow
         Follow(log, join);
     }
 
-    async void Follow(GameLog log, bool join)
+    async void Follow(GameLog log, bool join, HostStart host = null)
     {
         var began = Stopwatch.StartNew();
-        screens.Starting(join, StartStage.Opening, 0);
+        screens.Starting(join, StartStage.Opening, 0, host);
         while (!Steam.IsGameRunning)
         {
             if (began.Elapsed.TotalSeconds > GameOpensWithinSeconds) { screens.GameDidNotOpen(join); return; }

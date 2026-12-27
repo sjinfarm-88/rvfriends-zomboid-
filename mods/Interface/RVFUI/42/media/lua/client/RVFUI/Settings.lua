@@ -82,6 +82,8 @@ function Panel:new()
     o.scroll = 0
     o.hits = {}
     o.wrapped = {}
+    -- Viewpoint - Interface frees the cursor for windows that say this
+    o.moveWithMouse = true
     return o
 end
 
