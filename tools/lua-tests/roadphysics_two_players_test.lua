@@ -20,11 +20,13 @@ local mail, machines, clock = {}, {}, 0
 
 local function vec(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end
 
+-- The game sends an empty table as none at all.
 local function travels(message)
-    local copy = {}
+    local copy
     for key, value in pairs(message) do
         local kind = type(value)
         if kind ~= "number" and kind ~= "string" and kind ~= "boolean" then error(key .. " can't be sent: it is a " .. kind) end
+        copy = copy or {}
         copy[key] = value
     end
     return copy
