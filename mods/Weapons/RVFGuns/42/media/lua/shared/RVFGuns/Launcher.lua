@@ -36,7 +36,6 @@ function Launcher.shoot(player, gun, x, y)
         x / WAY_PER_SPEED, y / WAY_PER_SPEED, shell, player)
 end
 
--- A grenade or rocket arms itself on the way and only thuds when it lands too near.
 local function disarmWhenNear(trap, square)
     local shell, player = trap:getHandWeapon(), trap:getAttacker()
     local distance = shell and player and armsAfter[shell:getFullType()]

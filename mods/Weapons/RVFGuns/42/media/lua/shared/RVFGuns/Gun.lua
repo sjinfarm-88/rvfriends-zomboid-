@@ -59,7 +59,6 @@ local function isInHand(item)
     return holder ~= nil and holder:getPrimaryHandItem() == item
 end
 
--- A revolver shows its rounds in the cylinder, fired cases included, the Topper its cocked hammer and the LAW whether it is pulled out, where other guns show their magazine.
 local function looksLoaded(item)
     local info = Gun.info(item)
     if info.singleUse then return isInHand(item) end
@@ -70,7 +69,6 @@ local function looksLoaded(item)
     return item:isContainsClip()
 end
 
--- An open bolt gun is ready with its bolt back and closes on the last round.
 local function looksOpen(item, care)
     local info = Gun.info(item)
     if info.openBolt then return item:isRoundChambered() end
@@ -78,7 +76,6 @@ local function looksOpen(item, care)
     return care ~= nil and care.open == true
 end
 
--- Guns with folding sights have a second dozen pictures with the sights down, for use under a scope.
 local function firstPicture(item)
     return Gun.info(item).foldsSights and item:getWeaponPart("Scope") and Care.PICTURES or 0
 end
@@ -96,7 +93,6 @@ function Gun.updateLook(item)
     return wanted
 end
 
--- Moves the gun's own hit chance by what the barrel lost since last time, so attachments keep their share.
 function Gun.updateHitChance(item)
     local care = careOf(item)
     local lostBefore = care.hitChanceLost or 0

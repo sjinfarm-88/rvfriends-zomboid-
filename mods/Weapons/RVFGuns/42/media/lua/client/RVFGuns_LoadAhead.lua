@@ -30,7 +30,6 @@ function RVFGuns.loadAhead(gun)
     if look < Care.LOOK_C then loadLook(gun, look + 1) end
 end
 
--- Cleaning can bring back any better look.
 function RVFGuns.loadBetterLooks(gun)
     for look = Care.LOOK_A, lookOf(gun) do loadLook(gun, look) end
 end

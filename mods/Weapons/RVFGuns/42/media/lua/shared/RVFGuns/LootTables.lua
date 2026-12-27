@@ -1,4 +1,3 @@
--- Only guns listed under guns turn up; the shares of the others go to those until they exist.
 local LootTables = {}
 
 LootTables.guns = {
@@ -72,9 +71,16 @@ LootTables.guns = {
     M70 = { item = "RVFGuns.M70", kind = "rifle", calibre = "270" },
     M635 = { item = "RVFGuns.M635", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_C9_32" },
     SR25 = { item = "RVFGuns.SR25", kind = "rifle", ammo = "Base.308", magazine = "RVFGuns.Mag_SR25_20" },
+    UZI = { item = "RVFGuns.UZI", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_UZI_32" },
+    MINIUZI = { item = "RVFGuns.MINIUZI", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_UZI_32" },
+    MICROUZI = { item = "RVFGuns.MICROUZI", kind = "rifle", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_UZI_20" },
+    AC556 = { item = "RVFGuns.AC556", kind = "rifle", ammo = "Base.556", magazine = "RVFGuns.Mag_MINI14_30" },
+    AKM = { item = "RVFGuns.AKM", kind = "rifle", calibre = "762x39", magazine = "RVFGuns.Mag_AK762_30" },
+    AK74 = { item = "RVFGuns.AK74", kind = "rifle", calibre = "545x39", magazine = "RVFGuns.Mag_AK545_30" },
+    AKS74U = { item = "RVFGuns.AKS74U", kind = "rifle", calibre = "545x39", magazine = "RVFGuns.Mag_AK545_30" },
+    DE50 = { item = "RVFGuns.DE50", kind = "handgun", calibre = "50AE", magazine = "RVFGuns.Mag_DE50_7" },
 }
 
--- Added on top, as a part of what the list's rifles weigh.
 LootTables.extras = {
     ArmyStorageGuns = {
         ["RVFGuns.M79"] = 0.04, ["RVFGuns.Box_40mm_HE"] = 0.04,

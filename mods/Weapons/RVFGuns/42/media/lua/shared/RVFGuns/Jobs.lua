@@ -108,7 +108,6 @@ local function findNeed(inventory, need, gun)
     return need.donor and findDonor(inventory, need, gun)
 end
 
--- Returns the items for the job, or nil and the first need nobody can meet.
 function Jobs.gather(job, inventory, gun)
     local items = {}
     for i, need in ipairs(job.needs) do

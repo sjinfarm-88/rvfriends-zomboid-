@@ -88,6 +88,14 @@ Catalog.guns = {
     ["RVFGuns.M2HB"] = { name = "M2HB", kind = "machinegun" },
     ["RVFGuns.SR25"] = { name = "Knight's SR-25", kind = "rifle", foldsSights = true },
     ["RVFGuns.M72"] = { name = "M72 LAW", kind = "launcher", throws = "RVFGuns.Rocket_66mm", armsAfter = 10, singleUse = true },
+    ["RVFGuns.UZI"] = { name = "IMI Uzi", kind = "smg", openBolt = true },
+    ["RVFGuns.MINIUZI"] = { name = "IMI Mini Uzi", kind = "smg", openBolt = true },
+    ["RVFGuns.MICROUZI"] = { name = "IMI Micro Uzi", kind = "smg", openBolt = true },
+    ["RVFGuns.AC556"] = { name = "Ruger AC-556", kind = "rifle" },
+    ["RVFGuns.AKM"] = { name = "AKM", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.AK74"] = { name = "AK-74", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.AKS74U"] = { name = "AKS-74U", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.DE50"] = { name = "Desert Eagle .50", kind = "pistol" },
 }
 
 local function withKindDefaults(gun)

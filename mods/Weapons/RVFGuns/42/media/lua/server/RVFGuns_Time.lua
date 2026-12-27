@@ -28,7 +28,6 @@ local function isGunInstance(item)
     return Gun.info(item) ~= nil
 end
 
--- Rain on a carried gun is counted as it falls; on one left outdoors it is read from the world's rain so far.
 function Time.settle(care, rainedOnCarrier)
     if not care.at then return end
     local exposure = { hours = now() - care.at, place = care.place, inBag = care.inBag, rainHours = 0 }

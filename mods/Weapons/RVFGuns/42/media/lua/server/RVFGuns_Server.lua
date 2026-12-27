@@ -62,7 +62,6 @@ local function isHeldOpen(gun, info)
     return stays and not gun:isRoundChambered() and gun:getCurrentAmmoCount() == 0
 end
 
--- The M1 Garand throws its clip out with the last case.
 local function throwClip(player, gun)
     gun:setContainsClip(false)
     local clip, square = instanceItem(gun:getMagazineType()), player:getCurrentSquare()
@@ -113,7 +112,6 @@ local function magazineWasMoved(player, gun)
     Server.showLook(player, gun)
 end
 
--- Returns whether this pull of the slide may go through.
 local function jamGivesWay(player, gun)
     local care = Gun.careOf(gun)
     if not gun:isJammed() or not care then return true end
@@ -192,7 +190,6 @@ for _, action in ipairs({ ISUpgradeWeapon, ISRemoveWeaponUpgrade }) do
     end
 end
 
--- A LAW is folded up while it is carried and pulled out when it comes into the hands.
 local lastTube = {}
 local function foldOrPullOut(player, item)
     if not instanceof(player, "IsoPlayer") then return end

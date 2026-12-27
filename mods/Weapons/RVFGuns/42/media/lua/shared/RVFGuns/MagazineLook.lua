@@ -15,7 +15,6 @@ function MagazineLook.of(magazine)
     return math.max(0, magazine:getModelIndex()) % LOOKS
 end
 
--- Returns the new picture's number when it changed. The second three pictures are the empty ones.
 function MagazineLook.show(magazine, look)
     local wanted = look + (magazine:getCurrentAmmoCount() == 0 and LOOKS or 0)
     if magazine:getModelIndex() == wanted then return nil end
@@ -46,7 +45,6 @@ function MagazineLook.forget(gun)
     gun:getModData()[KEY] = nil
 end
 
--- Cleaning takes off dirt but not wear, and nobody refinishes a magazine.
 function MagazineLook.clean(gun)
     if gun:isContainsClip() then gun:getModData()[KEY] = math.min(MagazineLook.inGun(gun), Care.LOOK_B) end
 end

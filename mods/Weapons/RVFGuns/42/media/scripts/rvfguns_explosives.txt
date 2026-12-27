@@ -209,8 +209,8 @@ module RVFGuns
         MaxHitcount = 0,
         MinDamage = 0.0,
         SwingAnim = Throw,
-        WeaponSprite = RVF_Shell_40mm_HE,
+        WeaponSprite = RVF_Rocket_66mm,
         Hidden = true,
-        WorldStaticModel = RVF_Shell_40mm_HE,
+        WorldStaticModel = RVF_Rocket_66mm,
     }
 }

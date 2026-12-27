@@ -58,6 +58,30 @@ check("every gun of ours can be found", (function()
     end
     return true
 end)())
+local SCRIPTS = { "items", "new_guns", "ammo", "ammo_crates", "explosives", "care_items" }
+local written = {}
+for _, name in ipairs(SCRIPTS) do
+    local script = assert(io.open("mods/Weapons/RVFGuns/42/media/scripts/rvfguns_" .. name .. ".txt"))
+    local module
+    for line in script:lines() do
+        module = line:match("^module (%w+)") or module
+        local item = line:match("^%s+item (%S+)")
+        if item then written[module .. "." .. item] = true end
+    end
+    script:close()
+end
+check("every item of ours in the loot is written in a script", (function()
+    local missing = {}
+    local function need(item) if item and item:find("^RVFGuns") and not written[item] then missing[#missing + 1] = item end end
+    for _, gun in pairs(LootTables.guns) do
+        need(gun.item)
+        need(gun.magazine)
+        for _, pack in ipairs({ "Round", "Box", "Carton", "Crate" }) do need(gun.calibre and "RVFGuns." .. pack .. "_" .. gun.calibre) end
+    end
+    for _, extras in pairs(LootTables.extras) do for item in pairs(extras) do need(item) end end
+    if #missing > 0 then print("missing: " .. table.concat(missing, " ")) end
+    return #missing == 0
+end)())
 check("every zombie weapon list has a known place", (function()
     for _, place in pairs(LootTables.zombiePlaces) do if not LootTables.shares[place] then return false end end
     for _, place in pairs(LootTables.vehiclePlaces) do if not LootTables.shares[place] then return false end end

@@ -5,7 +5,6 @@ local Magazines = {}
 
 local KEY = "RVFGunsMagazine"
 
--- The first of each list is the one the gun is found with.
 Magazines.accepts = {
     ["Base.AssaultRifle"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
     ["RVFGuns.AR15"] = { "RVFGuns.Mag_STANAG_20", "Base.556Clip" },
@@ -14,9 +13,18 @@ Magazines.accepts = {
     ["RVFGuns.CAR15"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
     ["RVFGuns.M4"] = { "Base.556Clip", "RVFGuns.Mag_STANAG_20" },
     ["RVFGuns.XM177"] = { "RVFGuns.Mag_STANAG_20", "Base.556Clip" },
+    ["Base.JS14_Rifle"] = { "Base.JS14_Clip", "RVFGuns.Mag_MINI14_30" },
+    ["RVFGuns.AC556"] = { "RVFGuns.Mag_MINI14_30", "Base.JS14_Clip" },
+    ["RVFGuns.UZI"] = { "RVFGuns.Mag_UZI_32", "RVFGuns.Mag_UZI_20" },
+    ["RVFGuns.MINIUZI"] = { "RVFGuns.Mag_UZI_32", "RVFGuns.Mag_UZI_20" },
+    ["RVFGuns.MICROUZI"] = { "RVFGuns.Mag_UZI_20", "RVFGuns.Mag_UZI_32" },
 }
 
-local ROUNDS = { ["Base.556Clip"] = 30, ["RVFGuns.Mag_STANAG_20"] = 20 }
+local ROUNDS = {
+    ["Base.556Clip"] = 30, ["RVFGuns.Mag_STANAG_20"] = 20,
+    ["Base.JS14_Clip"] = 20, ["RVFGuns.Mag_MINI14_30"] = 30,
+    ["RVFGuns.Mag_UZI_32"] = 32, ["RVFGuns.Mag_UZI_20"] = 20,
+}
 
 local function setKind(gun, magazineType)
     gun:setMagazineType(magazineType)
@@ -54,7 +62,6 @@ local function isBetter(magazine, best)
     return rounds > bestRounds or rounds == bestRounds and magazine:getMaxAmmo() > best:getMaxAmmo()
 end
 
--- Points the gun at the fullest magazine the player carries, so the game's own menus and reload pick it.
 function Magazines.choose(player, gun)
     local accepted = Magazines.accepted(gun)
     if not accepted then return end

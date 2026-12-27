@@ -2,7 +2,7 @@ local Parts = {}
 
 local AR15_FAMILY = { "AR15", "M16A1", "M16A3", "XM177", "CAR15", "M4", "Base.AssaultRifle" }
 local COLT_SMGS = { "M635" }
-local HUNTING_RIFLES = { "M60R", "R1022", "M336", "M1895", "SKS", "M1903", "M70", "SR25", "Base.VarmintRifle", "Base.HuntingRifle",
+local HUNTING_RIFLES = { "M60R", "R1022", "M336", "M1895", "SKS", "M1903", "M70", "SR25", "AC556", "Base.VarmintRifle", "Base.HuntingRifle",
     "Base.MSR7T_Rifle", "Base.AssaultRifle2", "Base.JS14_Rifle" }
 local CARBINES = { "M1CARB", "Base.TrapperCarbine" }
 local SLUG_SHOTGUNS = { "M500", "PUMP20", "Base.Shotgun", "Base.JS3T_Shotgun" }
@@ -25,7 +25,6 @@ Parts.fits = {
     ["Base.ChokeTubeImproved"] = { SHOTGUNS_WITH_CHOKES },
 }
 
--- The M24 has a rubber butt from the factory.
 Parts.fitsNoMore = { ["Base.RecoilPad"] = "Base.MSR7T_Rifle" }
 
 -- The rear glass of a sight is a model of its own, so that RVF Aim can look through it.

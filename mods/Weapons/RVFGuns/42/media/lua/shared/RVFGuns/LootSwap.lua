@@ -35,7 +35,6 @@ local function add(weights, key, weight)
     if key then weights[key] = (weights[key] or 0) + weight end
 end
 
--- Shares the total out by the weights, or returns nil when none of the names has any.
 local function shareOut(total, weights)
     local sum, shared = 0, {}
     for _, weight in pairs(weights) do sum = sum + weight end
@@ -119,7 +118,6 @@ end
 
 local ammoListsDone = {}
 
--- Lists without guns keep their shares of handgun, rifle and shotgun rounds.
 local function swapAmmoList(items, place, guns)
     if ammoListsDone[items] then return end
     local kept, _, taken = takeOut(items, groups(guns))
@@ -170,7 +168,6 @@ function LootSwap.swapList(items, place, guns)
     putBack(items, kept, shared)
 end
 
--- Whole slots that add up to the total, the biggest remainders first.
 local function wholeSlots(total, weights)
     local slots, rest, left = {}, {}, total
     for item, amount in pairs(shareOut(total, weights)) do
@@ -186,7 +183,6 @@ local function wholeSlots(total, weights)
     return slots
 end
 
--- A zombie's weapon is picked evenly from its list, so a gun's share is how often it stands there.
 function LootSwap.swapZombieWeapons(definition, place, guns)
     if definition.rvfGunsSwapped then return end
     local groupOf, count, weapons = groups(guns), {}, {}

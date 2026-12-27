@@ -1,6 +1,5 @@
 local Places = {}
 
--- Chance in percent that a found gun is as issued (A), used (B) or neglected (C).
 Places.wear = {
     home = { A = 35, B = 50, C = 15 },
     garage = { A = 25, B = 50, C = 25 },
@@ -74,7 +73,6 @@ for place, names in pairs(lists) do
     for _, name in ipairs(names) do placeOfList[name] = place end
 end
 
--- For cars, dead bodies and bags, by the name of the car, outfit or bag. The first match counts.
 local names = {
     { "SWAT", "swat" }, { "PoliceState", "state_police" }, { "StatePolice", "state_police" }, { "Police", "police" },
     { "Sheriff", "police" }, { "Detective", "police" }, { "Army", "army" }, { "Military", "army" }, { "ALICE", "army" },

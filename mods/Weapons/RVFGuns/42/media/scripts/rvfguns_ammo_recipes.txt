@@ -36,7 +36,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm;RVFGuns.Carton_3006;RVFGuns.Carton_40mm_HE;RVFGuns.Carton_25;RVFGuns.Carton_270;RVFGuns.Carton_50BMG] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Carton_380;RVFGuns.Carton_40;RVFGuns.Carton_22;RVFGuns.Carton_45LC;RVFGuns.Carton_4570;RVFGuns.Carton_762x39;RVFGuns.Carton_30C;RVFGuns.Carton_20ga;RVFGuns.Carton_10mm;RVFGuns.Carton_3006;RVFGuns.Carton_40mm_HE;RVFGuns.Carton_25;RVFGuns.Carton_270;RVFGuns.Carton_50BMG;RVFGuns.Carton_545x39;RVFGuns.Carton_50AE] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -58,6 +58,8 @@ module Base
             RVFGuns.Box_25 = RVFGuns.Carton_25,
             RVFGuns.Box_270 = RVFGuns.Carton_270,
             RVFGuns.Box_50BMG = RVFGuns.Carton_50BMG,
+            RVFGuns.Box_545x39 = RVFGuns.Carton_545x39,
+            RVFGuns.Box_50AE = RVFGuns.Carton_50AE,
         }
     }
 
@@ -96,7 +98,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Box_4570;RVFGuns.Box_762x39;RVFGuns.Box_3006;RVFGuns.Box_270] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Box_4570;RVFGuns.Box_762x39;RVFGuns.Box_3006;RVFGuns.Box_270;RVFGuns.Box_545x39;RVFGuns.Box_50AE] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -108,6 +110,8 @@ module Base
             RVFGuns.Round_762x39 = RVFGuns.Box_762x39,
             RVFGuns.Round_3006 = RVFGuns.Box_3006,
             RVFGuns.Round_270 = RVFGuns.Box_270,
+            RVFGuns.Round_545x39 = RVFGuns.Box_545x39,
+            RVFGuns.Round_50AE = RVFGuns.Box_50AE,
         }
     }
 
@@ -119,7 +123,7 @@ module Base
         Tags = InHandCraft,
         inputs
         {
-            item 20 [RVFGuns.Round_4570;RVFGuns.Round_762x39;RVFGuns.Round_3006;RVFGuns.Round_270] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
+            item 20 [RVFGuns.Round_4570;RVFGuns.Round_762x39;RVFGuns.Round_3006;RVFGuns.Round_270;RVFGuns.Round_545x39;RVFGuns.Round_50AE] mappers[ammoTypes] flags[AllowFavorite;InheritFavorite;IsExclusive],
         }
         outputs
         {
@@ -131,6 +135,8 @@ module Base
             RVFGuns.Box_762x39 = RVFGuns.Round_762x39,
             RVFGuns.Box_3006 = RVFGuns.Round_3006,
             RVFGuns.Box_270 = RVFGuns.Round_270,
+            RVFGuns.Box_545x39 = RVFGuns.Round_545x39,
+            RVFGuns.Box_50AE = RVFGuns.Round_50AE,
         }
     }
 
@@ -227,7 +233,7 @@ module Base
         Tags = InHandCraft;CanBeDoneInDark;CanBeDoneWhileWalking,
         inputs
         {
-            item 1 [RVFGuns.Crate_380;RVFGuns.Crate_40;RVFGuns.Crate_22;RVFGuns.Crate_45LC;RVFGuns.Crate_4570;RVFGuns.Crate_762x39;RVFGuns.Crate_30C;RVFGuns.Crate_20ga;RVFGuns.Crate_10mm;RVFGuns.Crate_3006;RVFGuns.Crate_40mm_HE;RVFGuns.Crate_25;RVFGuns.Crate_9mm;RVFGuns.Crate_556;RVFGuns.Crate_45;RVFGuns.Crate_38;RVFGuns.Crate_357;RVFGuns.Crate_44;RVFGuns.Crate_3030;RVFGuns.Crate_762N;RVFGuns.Crate_12ga;RVFGuns.Crate_270;RVFGuns.Crate_50BMG] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
+            item 1 [RVFGuns.Crate_380;RVFGuns.Crate_40;RVFGuns.Crate_22;RVFGuns.Crate_45LC;RVFGuns.Crate_4570;RVFGuns.Crate_762x39;RVFGuns.Crate_30C;RVFGuns.Crate_20ga;RVFGuns.Crate_10mm;RVFGuns.Crate_3006;RVFGuns.Crate_40mm_HE;RVFGuns.Crate_25;RVFGuns.Crate_9mm;RVFGuns.Crate_556;RVFGuns.Crate_45;RVFGuns.Crate_38;RVFGuns.Crate_357;RVFGuns.Crate_44;RVFGuns.Crate_3030;RVFGuns.Crate_762N;RVFGuns.Crate_12ga;RVFGuns.Crate_270;RVFGuns.Crate_50BMG;RVFGuns.Crate_545x39;RVFGuns.Crate_50AE] mappers[ammoTypes] flags[Prop2;AllowFavorite;InheritFavorite],
         }
         outputs
         {
@@ -258,6 +264,8 @@ module Base
             Base.ShotgunShellsCarton = RVFGuns.Crate_12ga,
             RVFGuns.Carton_270 = RVFGuns.Crate_270,
             RVFGuns.Carton_50BMG = RVFGuns.Crate_50BMG,
+            RVFGuns.Carton_545x39 = RVFGuns.Crate_545x39,
+            RVFGuns.Carton_50AE = RVFGuns.Crate_50AE,
         }
     }
 
@@ -302,5 +310,4 @@ module Base
             RVFGuns.Box_50BMG = RVFGuns.Round_50BMG,
         }
     }
-
 }

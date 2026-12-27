@@ -3,7 +3,6 @@ local Catalog = require("RVFGuns/Catalog")
 local roundsInBurst = 0
 local triggerHeld = nil
 
--- Runs only while a burst is under way: from its first round until the trigger is let go.
 local function waitForRelease()
     if triggerHeld:isAttackButtonDown() then return end
     triggerHeld:setBannedAttacking(false)

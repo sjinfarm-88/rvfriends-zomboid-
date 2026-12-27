@@ -8,7 +8,6 @@ local function isSingleUse(gun)
     return info ~= nil and info.singleUse == true
 end
 
--- The rocket can't be taken out of its tube, so nothing offers to unload it.
 local canRack = ISReloadWeaponAction.canRack
 function ISReloadWeaponAction.canRack(gun)
     return not isSingleUse(gun) and canRack(gun)
