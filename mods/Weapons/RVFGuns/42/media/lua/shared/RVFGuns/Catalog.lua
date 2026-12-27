@@ -96,6 +96,11 @@ Catalog.guns = {
     ["RVFGuns.AK74"] = { name = "AK-74", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
     ["RVFGuns.AKS74U"] = { name = "AKS-74U", kind = "rifle", jamBase = 1 / 5000, holdsOpen = false },
     ["RVFGuns.DE50"] = { name = "Desert Eagle .50", kind = "pistol" },
+    ["RVFGuns.RPK"] = { name = "RPK", kind = "machinegun", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.RPK74"] = { name = "RPK-74", kind = "machinegun", jamBase = 1 / 5000, holdsOpen = false },
+    ["RVFGuns.TEC9"] = { name = "Intratec TEC-9", kind = "pistol", jamBase = 1 / 300, holdsOpen = false },
+    ["RVFGuns.PM"] = { name = "Makarov PM", kind = "pistol", jamBase = 1 / 5000 },
+    ["RVFGuns.TT33"] = { name = "Tokarev TT-33", kind = "pistol" },
 }
 
 local function withKindDefaults(gun)

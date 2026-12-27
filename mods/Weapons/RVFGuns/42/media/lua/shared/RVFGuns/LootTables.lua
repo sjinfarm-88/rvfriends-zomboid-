@@ -79,6 +79,11 @@ LootTables.guns = {
     AK74 = { item = "RVFGuns.AK74", kind = "rifle", calibre = "545x39", magazine = "RVFGuns.Mag_AK545_30" },
     AKS74U = { item = "RVFGuns.AKS74U", kind = "rifle", calibre = "545x39", magazine = "RVFGuns.Mag_AK545_30" },
     DE50 = { item = "RVFGuns.DE50", kind = "handgun", calibre = "50AE", magazine = "RVFGuns.Mag_DE50_7" },
+    RPK = { item = "RVFGuns.RPK", kind = "rifle", calibre = "762x39", magazine = "RVFGuns.Mag_AK762_40" },
+    RPK74 = { item = "RVFGuns.RPK74", kind = "rifle", calibre = "545x39", magazine = "RVFGuns.Mag_AK545_45" },
+    TEC9 = { item = "RVFGuns.TEC9", kind = "handgun", ammo = "Base.Bullets9mm", magazine = "RVFGuns.Mag_TEC9_32" },
+    PM = { item = "RVFGuns.PM", kind = "handgun", calibre = "9x18", magazine = "RVFGuns.Mag_PM_8" },
+    TT33 = { item = "RVFGuns.TT33", kind = "handgun", calibre = "762x25", magazine = "RVFGuns.Mag_TT33_8" },
 }
 
 LootTables.extras = {

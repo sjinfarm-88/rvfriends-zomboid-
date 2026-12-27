@@ -18,12 +18,20 @@ Magazines.accepts = {
     ["RVFGuns.UZI"] = { "RVFGuns.Mag_UZI_32", "RVFGuns.Mag_UZI_20" },
     ["RVFGuns.MINIUZI"] = { "RVFGuns.Mag_UZI_32", "RVFGuns.Mag_UZI_20" },
     ["RVFGuns.MICROUZI"] = { "RVFGuns.Mag_UZI_20", "RVFGuns.Mag_UZI_32" },
+    ["RVFGuns.MAK90"] = { "RVFGuns.Mag_AK762_30", "RVFGuns.Mag_AK762_40" },
+    ["RVFGuns.AKM"] = { "RVFGuns.Mag_AK762_30", "RVFGuns.Mag_AK762_40" },
+    ["RVFGuns.RPK"] = { "RVFGuns.Mag_AK762_40", "RVFGuns.Mag_AK762_30" },
+    ["RVFGuns.AK74"] = { "RVFGuns.Mag_AK545_30", "RVFGuns.Mag_AK545_45" },
+    ["RVFGuns.AKS74U"] = { "RVFGuns.Mag_AK545_30", "RVFGuns.Mag_AK545_45" },
+    ["RVFGuns.RPK74"] = { "RVFGuns.Mag_AK545_45", "RVFGuns.Mag_AK545_30" },
 }
 
 local ROUNDS = {
     ["Base.556Clip"] = 30, ["RVFGuns.Mag_STANAG_20"] = 20,
     ["Base.JS14_Clip"] = 20, ["RVFGuns.Mag_MINI14_30"] = 30,
     ["RVFGuns.Mag_UZI_32"] = 32, ["RVFGuns.Mag_UZI_20"] = 20,
+    ["RVFGuns.Mag_AK762_30"] = 30, ["RVFGuns.Mag_AK762_40"] = 40,
+    ["RVFGuns.Mag_AK545_30"] = 30, ["RVFGuns.Mag_AK545_45"] = 45,
 }
 
 local function setKind(gun, magazineType)

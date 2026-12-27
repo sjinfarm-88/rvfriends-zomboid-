@@ -376,4 +376,34 @@ module RVFGuns
         DoubleClickRecipe = RVFGuns_OpenCrate2,
         WorldStaticModel = RVF_Crate_50AE,
     }
+
+    item Crate_9x18
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 14.2,
+        Icon = RVF_Crate_9x18,
+        AlwaysWelcomeGift = true,
+        MetalValue = 600.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCrate2,
+        WorldStaticModel = RVF_Crate_9x18,
+    }
+
+    item Crate_762x25
+    {
+        DisplayCategory = Ammo,
+        ItemType = base:normal,
+        Weight = 14.8,
+        Icon = RVF_Crate_762x25,
+        AlwaysWelcomeGift = true,
+        MetalValue = 600.0,
+        PlaceMultipleSound = BoxOfRoundsPlaceAll,
+        PlaceOneSound = BoxOfRoundsPlaceOne,
+        Tags = base:hasmetal;base:ignorezombiedensity,
+        DoubleClickRecipe = RVFGuns_OpenCrate2,
+        WorldStaticModel = RVF_Crate_762x25,
+    }
 }
