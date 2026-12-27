@@ -28,6 +28,9 @@ for _, over in ipairs({ L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY, L.JACKET_HAT, L
     group:setAltModel(over, MAIL)
 end
 group:setHideModel(L.BOILERSUIT, MAIL)
+for _, over in ipairs({ L.JACKET, L.JACKET_SUIT, L.SWEATER, L.SWEATER_HAT, L.BOILERSUIT }) do
+    group:setAltModel(over, L.GORGET)
+end
 
 for _, under in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT, L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY, L.JACKET_HAT, L.JACKET_HAT_BULKY, L.JACKET_SUIT }) do
     group:setAltModel(under, CAPE)
