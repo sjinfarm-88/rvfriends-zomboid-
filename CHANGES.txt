@@ -1,9 +1,15 @@
-2026.12.27.4  New mod RVF Roof Eaves 1.1.1: no more gaps under west and north roof edges
+2026.12.27.7  New mod RVF Roof Eaves 1.1.1: no more gaps under west and north roof edges
   - You need this update to join: the server's mod list changed
   - In Viewpoint, many porches and houses showed the sky between the wall and the roof when you stood west or north of them. The white edge board from the front of the same roof now closes that gap
   - Barns get the steep lower part of their roof on those sides too
   - It only changes what you see. Nothing is written to the save, and a house that already looks right stays as it is
   - RVF Roof Eaves has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.6  Clothes, guns and items are drawn sharp, and a mod that left Steam is off the list
+  - You can still join without this update
+  - The app raises the game's texture size for clothes, bodies, guns and items from 256 to 2048 px (once). At 256 our own gear looked blurry
+  - This uses more of your graphics card's memory. If the game stutters, lower the texture size in its display options; the app leaves it as you set it
+  - Viewpoint - Interface: Plus is gone from Steam, so it is off the server's mod list. The setup no longer waits for it
 
 2026.12.27.3  A download that stops moving starts again sooner
   - You can still join without this update

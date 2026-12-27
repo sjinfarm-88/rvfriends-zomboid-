@@ -28,10 +28,11 @@ $NRE_PATCH = 'NRE_zz_RVFriends_NoPanelScan.lua'
 # Nick's Rideable Elevators' floor signs rely on its panel scan, which RVFFixes switches off.
 $UI_OPTION   = 'combobox|VPInterface|interactStyle|3'
 $SIGN_OPTION = 'tickbox|NicksRideableElevators|floorSign|false'
-# options.ini maxVehicleTextureSize: 1..4 = 256, 512, 1024, 2048 px (the game's default is 2). Raised once, so a lower pick in the game stays.
-$VEHICLE_TEX_KEY  = 'maxVehicleTextureSize'
-$VEHICLE_TEX_WANT = 4
-$VEHICLE_TEX_MARK = '.rvfriends-vehicle-textures'
+# Forced by the game: options.ini counts texture sizes 1 to 4 for 256, 512, 1024 and 2048 px; without a line it uses 1 for models and 2 for vehicles.
+$TEXTURE_SIZES = @(
+    @{ key = 'maxVehicleTextureSize'; want = 4; mark = '.rvfriends-vehicle-textures'; name = 'Vehicle texture size'; why = "the RVs' detailed paint" },
+    @{ key = 'maxTextureSize';        want = 4; mark = '.rvfriends-model-textures';   name = 'Character and item texture size'; why = 'the detail of clothes, bodies, guns and items' }
+)
 $OLD_UI_SUFFIX = '.pre-vp017-patch-backup'   # used by the older Interface-Fix, still honoured
 # Not on the Workshop, but on the server's mod list. tools\check.ps1 looks for each  id = '...'  here.
 $LOCAL_MODS = @(
@@ -487,9 +488,41 @@ $modsTxt = Join-Path $zomboidDir 'mods\default.txt'
 $modOpts = Join-Path $zomboidDir 'Lua\ModOptions.ini'
 $gameOpts = Join-Path $zomboidDir 'options.ini'
 function Texture-Px($level) { if ("$level" -match '^[1-4]$') { "$(128 -shl [int]$level) px" } else { 'the game''s default' } }
-function Find-VehicleTexLine($lines) {
-    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$VEHICLE_TEX_KEY=") { return $i } }
+function Find-Option($lines, $key) {
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match "^$key=") { return $i } }
     return -1
+}
+function Raise-TextureSize($size) {
+    $name = $size.name; $key = $size.key; $mark = $gameOpts + $size.mark
+    if (Test-Path -LiteralPath $mark) { Ok "$name left as it is in the game's display options"; return }
+    if (-not (Test-Path -LiteralPath $gameOpts)) { Ok "${name}: the game hasn't saved its options yet, so the app raises it to $(Texture-Px $size.want) after your first start"; return }
+    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+    $i = Find-Option $lines $key
+    $was = $(if ($i -ge 0) { $lines[$i].Substring($key.Length + 1).Trim() } else { '' })
+    if ($was -and $was -notmatch '^[1-4]$') { Advise "${name}: options.ini has $key=$was, which the setup doesn't know, so it was left alone"; return }
+    if ($was -and [int]$was -ge $size.want) { Ok "$name already $(Texture-Px $was)"; $was = $size.want }
+    else {
+        if ($i -ge 0) { $lines[$i] = "$key=$($size.want)" } else { $lines.Add("$key=$($size.want)") }
+        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+        Ok "$name raised from $(Texture-Px $was) to $(Texture-Px $size.want), for $($size.why) (the game's display options can lower it again)"
+    }
+    [IO.File]::WriteAllText($mark, $was, $utf8NoBom)
+}
+function Restore-TextureSize($size) {
+    $name = $size.name; $key = $size.key; $mark = $gameOpts + $size.mark
+    if (-not (Test-Path -LiteralPath $mark)) { return }
+    $was = ([IO.File]::ReadAllText($mark)).Trim()
+    if ((Test-Path -LiteralPath $gameOpts) -and $was -ne "$($size.want)") {
+        $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
+        $i = Find-Option $lines $key
+        if ($i -ge 0 -and $lines[$i] -eq "$key=$($size.want)") {
+            if ($was) { $lines[$i] = "$key=$was" } else { $lines.RemoveAt($i) }
+            [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
+            Ok "$name put back to $(Texture-Px $was)"
+        }
+        else { Ok "$name left as you set it in the game" }
+    }
+    Remove-Item -LiteralPath $mark
 }
 $zbApprovals = Join-Path $env:USERPROFILE '.zombie_buddy\mod_approvals.json'
 # The host PC: its own mod folders and main-menu list are left alone (the app uses the same test).
@@ -521,19 +554,9 @@ if ($Undo) {
         }
     }
     Restore-One $modOpts
-    if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) {
-        $was = ([IO.File]::ReadAllText($gameOpts + $VEHICLE_TEX_MARK)).Trim()
-        if (Test-Path -LiteralPath $gameOpts) {
-            $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
-            $i = Find-VehicleTexLine $lines
-            if ($i -ge 0 -and $lines[$i] -eq "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" -and $was -ne "$VEHICLE_TEX_WANT") {
-                if ($was) { $lines[$i] = "$VEHICLE_TEX_KEY=$was" } else { $lines.RemoveAt($i) }
-                [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
-                Ok "Vehicle texture size put back to $(Texture-Px $was)"
-            }
-            elseif ($was -ne "$VEHICLE_TEX_WANT") { Ok "Vehicle texture size left as you set it in the game" }
-        }
-        Remove-Item -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)
+    foreach ($size in $TEXTURE_SIZES) {
+        try { Restore-TextureSize $size }
+        catch { Advise "$($size.name) couldn't be put back, so it stays as it is ($($_.Exception.Message))" }
     }
     foreach ($lm in @($LOCAL_MODS) + @($RETIRED_LOCAL_MODS | ForEach-Object { @{ id = $_ } })) {
         $dst = Join-Path $zomboidDir "mods\$($lm.id)"
@@ -1043,20 +1066,9 @@ else {
     Ok "Elevators floor signs turned off"
 }
 
-if (Test-Path -LiteralPath ($gameOpts + $VEHICLE_TEX_MARK)) { Ok "Vehicle texture size left as it is in the game's display options" }
-elseif (-not (Test-Path -LiteralPath $gameOpts)) { Ok "Vehicle texture size: the game hasn't saved its options yet, so the app raises it to 2048 px after your first start" }
-else {
-    $lines = [Collections.Generic.List[string]]@([IO.File]::ReadAllLines($gameOpts))
-    $i = Find-VehicleTexLine $lines
-    $was = $(if ($i -ge 0) { $lines[$i].Substring($VEHICLE_TEX_KEY.Length + 1).Trim() } else { '' })
-    if ($was -and $was -notmatch '^[1-4]$') { Advise "Vehicle texture size: options.ini has $VEHICLE_TEX_KEY=$was, which the setup doesn't know, so it was left alone" }
-    elseif ($was -and [int]$was -ge $VEHICLE_TEX_WANT) { Ok "Vehicle texture size already $(Texture-Px $was)" }
-    else {
-        if ($i -ge 0) { $lines[$i] = "$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT" } else { $lines.Add("$VEHICLE_TEX_KEY=$VEHICLE_TEX_WANT") }
-        [IO.File]::WriteAllLines($gameOpts, [string[]]$lines, $utf8NoBom)
-        Ok "Vehicle texture size raised from $(Texture-Px $was) to 2048 px, for the RVs' detailed paint (the game's display options can lower it again)"
-    }
-    if (-not $was -or $was -match '^[1-4]$') { [IO.File]::WriteAllText($gameOpts + $VEHICLE_TEX_MARK, $was, $utf8NoBom) }
+foreach ($size in $TEXTURE_SIZES) {
+    try { Raise-TextureSize $size }
+    catch { Advise "$($size.name) couldn't be raised, so it stays as it is until the next setup ($($_.Exception.Message))" }
 }
 
 Took
