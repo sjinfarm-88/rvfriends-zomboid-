@@ -21,7 +21,7 @@ import zombie.ZomboidFileSystem;
 
 final class MapStore {
     private static final String FOLDER = "media/textures/";
-    private static final Pattern VARIANT = Pattern.compile("_[abc1-9]$");
+    private static final Pattern VARIANT = Pattern.compile("_(?:[abc1-9]|(?:high|wood|dark)elf[a-z]+)$");
 
     private static final class Entry {
         File relief, surface;
@@ -87,8 +87,7 @@ final class MapStore {
 
     private static String file(String path, String ending) {
         String found = ZomboidFileSystem.instance.activeFileMap.get(path + ending);
-        return found != null || !VARIANT.matcher(path).find() ? found
-                : ZomboidFileSystem.instance.activeFileMap.get(path.substring(0, path.length() - 2) + ending);
+        return found != null ? found : ZomboidFileSystem.instance.activeFileMap.get(VARIANT.matcher(path).replaceFirst("") + ending);
     }
 
     private Entry request(List<String> files) {
