@@ -5,7 +5,7 @@ import java.util.Arrays;
 /** A hanging sheet or tail that swings: a grid of points hung from the body, solved in small steps, read back as bones. Lengths in body units, y up. */
 final class Swing {
     static final double METRE = 1 / 1.84, GRAVITY = 9.81 * METRE, STEP = 1 / 240.0;
-    private static final double LONGEST = 0.1, JUMP = 1, SPEED_LIMIT = 14 * METRE, FLOOR = 0.004, UNSEEN = 1;
+    private static final double LONGEST = 0.1, JUMP = 1, SPEED_LIMIT = 14 * METRE, FLOOR = 0.004, UNSEEN = 1, FASTEST_TURN = Math.toRadians(500), FASTEST_WAY = 10 * METRE;
     private static final int SWEEPS = 3, FIRST_REST = 360, REST = 60, FITS = 4;
 
     /** What one piece is made of. Points are row by row, row 0 hangs on the body. */
@@ -173,6 +173,7 @@ final class Swing {
         } else if (dt > 0) {
             double part = Math.min(dt, LONGEST);
             int steps = (int) Math.ceil(part / STEP - 1e-6);
+            snap(root, dt);
             carry(root, 1 - (1 - feel.carried) * part / dt);
             for (int e = 0; e < 3; e++) travel[e] = (root[e] - rootLast[e]) * (1 - feel.carried) * part / dt / steps;
             for (int s = 1; s <= steps; s++) solve((double) s / steps, wind, false, part / steps, rootLast[1] + (root[1] - rootLast[1]) * s / steps);
@@ -222,6 +223,20 @@ final class Swing {
             toWorld(limbNow, i * 6, root);
             toWorld(limbNow, i * 6 + 3, root);
         }
+    }
+
+    /** Nobody turns or travels faster than this: the game sets a wearer down facing another way within one frame, and the cloth goes along with what is beyond. */
+    private void snap(double[] root, double dt) {
+        double turn = Math.IEEEremainder(root[3] - rootLast[3], 2 * Math.PI), x = root[0] - rootLast[0], z = root[2] - rootLast[2], way = Math.hypot(x, z);
+        double tooFar = Math.abs(turn) - FASTEST_TURN * dt, tooWide = way - FASTEST_WAY * dt;
+        if (tooFar <= 0 && tooWide <= 0) return;
+        System.arraycopy(rootLast, 0, rootAt, 0, 4);
+        if (tooFar > 0) rootAt[3] += Math.signum(turn) * tooFar;
+        if (tooWide > 0) {
+            rootAt[0] += x * tooWide / way;
+            rootAt[2] += z * tooWide / way;
+        }
+        seenFrom(rootAt);
     }
 
     /** Takes part of the body's own travel and turn along, so a sudden start or turn does not whip the cloth. */
@@ -420,9 +435,7 @@ final class Swing {
             across[e] = p[right + e] - p[left + e];
         }
         unit(downward);
-        double slant = downward[0] * across[0] + downward[1] * across[1] + downward[2] * across[2];
-        for (int e = 0; e < 3; e++) across[e] -= slant * downward[e];
-        unit(across);
+        squareTo(downward, across);
         for (int e = 0; e < 3; e++) {
             f[e * 4] = downward[e];
             f[e * 4 + 1] = across[e];
@@ -441,6 +454,7 @@ final class Swing {
     /** Rest place to swung place in the body's own space, 12 numbers per bone. */
     void read(double[] root, float[] out) {
         for (int i = 0; i < home.length; i += 3) toBody(now, i, root, home, i);
+        if (rig.bundled) untwist();
         for (int r = 0, o = 0; r < boneRows(); r++) {
             for (int k = 0; k < boneColumns(); k++, o += 12) {
                 frame(rig.rest, k * rig.every, rig.boneRows[r], restFrame);
@@ -450,6 +464,36 @@ final class Swing {
         }
         for (int n = 0; n < FITS; n++) closer();
         for (int i = 0; i < out.length; i++) out[i] = (float) swung[i];
+    }
+
+    /** A tail is a rope: its sides keep their place round the middle and turn no further than it bends, however the three threads have wound round each other. */
+    private void untwist() {
+        int middle = rig.columns / 2;
+        double[] flank = new double[3], off = new double[3];
+        for (int e = 0; e < 3; e++) flank[e] = home[at(rig.columns - 1, 0) + e] - home[at(0, 0) + e];
+        for (int r = 1; r < rig.rows; r++) {
+            frame(rig.rest, middle, r, restFrame);
+            int m = at(middle, r), above = at(middle, r - 1), below = at(middle, Math.min(rig.rows - 1, r + 1));
+            for (int e = 0; e < 3; e++) downward[e] = home[below + e] - home[above + e];
+            unit(downward);
+            squareTo(downward, flank);
+            for (int c = 0; c < rig.columns; c++) {
+                if (c == middle) continue;
+                int o = at(c, r);
+                Arrays.fill(off, 0);
+                for (int e = 0; e < 3; e++) for (int axis = 0; axis < 3; axis++) off[axis] += restFrame[e * 4 + axis] * (rig.rest[o + e] - rig.rest[m + e]);
+                for (int e = 0; e < 3; e++) {
+                    double out = downward[(e + 1) % 3] * flank[(e + 2) % 3] - downward[(e + 2) % 3] * flank[(e + 1) % 3];
+                    home[o + e] = home[m + e] + off[0] * downward[e] + off[1] * flank[e] + off[2] * out;
+                }
+            }
+        }
+    }
+
+    private static void squareTo(double[] along, double[] v) {
+        double slant = along[0] * v[0] + along[1] * v[1] + along[2] * v[2];
+        for (int e = 0; e < 3; e++) v[e] -= slant * along[e];
+        unit(v);
     }
 
     private static void between(double[] a, double[] b, double[] out, int o) {

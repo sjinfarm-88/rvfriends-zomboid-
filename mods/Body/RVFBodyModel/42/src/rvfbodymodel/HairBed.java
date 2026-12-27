@@ -6,9 +6,9 @@ final class HairBed {
 
     private final Trunk trunk;
     private final double[] reachesIn, lastHeight;
-    private final double[] before = new double[Trunk.NUMBERS], next = new double[Trunk.NUMBERS], ways = new double[Trunk.NUMBERS], way = new double[12], place = new double[3], move = new double[3];
+    private final double[] before = new double[Trunk.NUMBERS], next = new double[Trunk.NUMBERS], ways = new double[Trunk.NUMBERS], way = new double[12], place = new double[3], top = new double[3], move = new double[3];
     private final double[] placeLast;
-    private final boolean spread;
+    private final Combed combed;
     private double sin, cos, x, y, z;
     private BackSheet clothes;
     private Drape cloak;
@@ -17,7 +17,7 @@ final class HairBed {
     /** skin: hair that is combed onto the back lies no higher on clothes than it does on this; null for a tail, which lies on them with its whole thickness and does not follow the cloak. */
     HairBed(Trunk trunk, BackSheet skin, Swing.Rig rig) {
         this.trunk = trunk;
-        spread = skin != null;
+        combed = skin == null ? null : new Combed(rig);
         reachesIn = rig.inward.clone();
         lastHeight = new double[reachesIn.length];
         placeLast = new double[reachesIn.length * 3];
@@ -54,11 +54,16 @@ final class HairBed {
 
     boolean lift(double[] p, int i) {
         boolean lifted = false;
+        if (combed != null) {
+            find(p, combed.top(i));
+            System.arraycopy(place, 0, top, 0, 3);
+        }
         find(p, i);
+        if (combed != null && combed.hold(place, top, i, move)) shift(p, i);
         if (clothes.lift(place[0], place[1], place[2], reachesIn[i], move)) lifted = shift(p, i);
         if (cloak == null) return lifted;
         cloak.nearest(place);
-        if (spread && cloak.takeAlong(place, placeLast, i * 3, reachesIn[i], FOLLOWS_WITHIN, move)) shift(p, i);
+        if (combed != null && cloak.takeAlong(place, placeLast, i * 3, reachesIn[i], FOLLOWS_WITHIN, move)) shift(p, i);
         if (cloak.lift(place, reachesIn[i], move)) lifted = shift(p, i);
         System.arraycopy(place, 0, placeLast, i * 3, 3);
         return lifted;
