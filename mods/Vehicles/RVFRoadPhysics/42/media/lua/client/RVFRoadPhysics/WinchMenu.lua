@@ -2,7 +2,6 @@ require "Vehicles/ISUI/ISVehicleMenu"
 require "TimedActions/RVFWinchHook"
 require "RVFRoadPhysics/Ropes"
 
--- Offers the winch: right-click what should be pulled, or the vehicle wheel at the truck, at the load and in the seat.
 local R = RVFRoadPhysics
 local Winch, Ropes = R.Winch, R.Ropes
 local Menu = {}
@@ -67,7 +66,6 @@ function Menu.free(player, truck, rope)
     walkAnd(player, truck, "free", { load = rope.load and getVehicleById(rope.load) or false, front = rope.front, x = rope.x, y = rope.y, z = rope.z })
 end
 
---- What can be done with a rope that is out: name, action and its arguments
 local function controls(rope)
     local truck = getVehicleById(rope.truck)
     if rope.carrier or not truck then return {} end
@@ -99,7 +97,6 @@ local function offer(context, name, player, truck, target)
     end
 end
 
---- For the right-click menu of a vehicle or a tree
 function Menu.fill(context, player, vehicle, tree)
     local place = vehicle or tree:getSquare()
     local rope = vehicle and Ropes.at(vehicle) or tree and Ropes.atTree(place:getX() + 0.5, place:getY() + 0.5, place:getZ())
@@ -119,7 +116,6 @@ function Menu.fill(context, player, vehicle, tree)
     end
 end
 
---- For the vehicle wheel, in the seat or beside the vehicle
 function Menu.addSlices(menu, player, vehicle)
     local picture = getTexture(PICTURE)
     local rope = Ropes.at(vehicle)

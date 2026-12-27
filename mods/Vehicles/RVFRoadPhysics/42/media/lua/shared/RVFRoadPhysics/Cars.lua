@@ -1,7 +1,7 @@
 RVFRoadPhysics = RVFRoadPhysics or {}
 
--- The real cars the base game's look like: kg, metres, rpm, lb-ft. HOW-IT-WORKS.md says what is measured and what estimated.
--- `tested` is the road test each kind was checked against: 0 to 60 mph in s, quarter mile in s and mph.
+-- One entry per kind, also from other mods through RVFRoadPhysics.register: kg, metres, rpm, lb-ft.
+-- `tested` is a road test of the real car: 0 to 60 mph in s, quarter mile in s and mph.
 local AUTO_GM = { ratios = { 3.06, 1.63, 1.00, 0.70 }, reverse = 2.29 }
 local AUTO_FORD = { ratios = { 2.40, 1.47, 1.00, 0.67 }, reverse = 2.00 }
 local AUTO_LIGHT = { ratios = { 2.74, 1.57, 1.00 }, reverse = 2.07 }
@@ -115,7 +115,6 @@ RVFRoadPhysics.kinds = {
     },
 }
 
--- Every car of the base game by its script name; burnt wrecks are left out.
 local NAMES = {
     sedan = "CarNormal CarNormalSmashedFront CarNormalSmashedLeft CarNormalSmashedRear CarNormalSmashedRight CarTaxi CarTaxi2",
     police = [[

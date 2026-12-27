@@ -1,7 +1,5 @@
 require "RVFRoadPhysics/Cars"
 
--- Finds the real figures of a vehicle for the Java side, which asks about each driven car once a second.
--- The same table must come back as long as nothing changed, because Java compares tables, not their contents.
 local R = RVFRoadPhysics
 local NM_PER_LBFT = 1.3558
 local ready = {}

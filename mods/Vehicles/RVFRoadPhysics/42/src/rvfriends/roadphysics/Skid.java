@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** A wreck without wheels, sliding on its corners. The library rubs with almost four times the weight, so the wreck is carried just clear of the road. */
+/** The library rubs a body without wheels with almost four times its weight, so it is carried just clear of the road. */
 final class Skid {
     private static final float CLEAR = 0.06f;
     private static final float LETS_GO = 0.12f;
@@ -30,8 +30,7 @@ final class Skid {
         this.middle = new Vector3f(middle);
     }
 
-    /** above: how high the wreck's origin is over the ground */
-    void step(Quaternionf q, float above, float vx, float vUp, float vz, float mass, float rubs, float dt) {
+    void step(Quaternionf q, float originHeight, float vx, float vUp, float vz, float mass, float rubs, float dt) {
         Vector3f spin = turning.step(q, dt);
         force.zero();
         torque.zero();
@@ -40,7 +39,7 @@ final class Skid {
         float under = q.transform(push.set(0f, 1f, 0f)).y > 0f ? -halfHigh : halfHigh;
         for (int corner = 0; corner < 4; corner++) {
             q.transform(arm.set((corner & 1) == 0 ? halfWide : -halfWide, under, corner < 2 ? halfLong : -halfLong));
-            float gap = above + originToMiddle + arm.y;
+            float gap = originHeight + originToMiddle + arm.y;
             if (gap > LETS_GO) continue;
             spin.cross(arm, speed).add(vx, vUp, vz);
             float carries = share * (CarSpec.GRAVITY + STIFF * (CLEAR - gap) - DAMPED * speed.y);

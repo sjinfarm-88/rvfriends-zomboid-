@@ -46,7 +46,6 @@ for _, file in ipairs({ "shared/RVFRoadPhysics/Cars.lua", "shared/RVFRoadPhysics
     "server/RVFRoadPhysics/Crashes.lua" }) do dofile(MOD .. file) end
 local R = RVFRoadPhysics
 
--- Figures
 local count, missing, broken = 0, 0, 0
 for name, kind in pairs(R.cars) do
     count = count + 1
@@ -60,7 +59,6 @@ G.same(broken, 0, "and all of them are within what real cars have")
 G.check(R.figures(newCar(1, "Base.SportsCar")) == R.figures(newCar(2, "Base.SportsCar")), "asking again gives the same table, which Java relies on")
 G.same(R.figures(newCar(1, "Base.SomeModCar")), nil, "a car nobody knows has none")
 
--- Crashes
 local function hit(values)
     local r = { id = 1, rolls = 0, speed = 13.4, pulse = 0.1, dvLeft = 0, dvFront = -13.4, dvUp = 0, atLeft = 0, atFront = 1, hit = "wall", followUp = false, onWheels = true }
     for key, value in pairs(values or {}) do r[key] = value end
@@ -107,7 +105,6 @@ G.check(math.abs(crash({ dvFront = -4, speed = 4 }).hurt[1].amount - 4) < 0.01, 
 car = crash(nil, function(_, driver) driver.god = true end)
 G.same(car.parts.EngineDoor.condition, 100, "a driver in god mode keeps the car whole")
 
--- Bolt-on guards of RVF Vehicles
 local function guarded(share, values, condition)
     RVFVehicles = { fitted = function(vehicle, slot) return vehicle.fitted == slot and { guard = share } or nil end }
     local slot = values and values.dvFront and values.dvFront > 0 and "RVFRear" or "RVFFront"
@@ -137,7 +134,6 @@ truck.parts.RVFFront = truck.parts.Engine
 G.check(R.guardFront(truck) == 0.6 and R.guardRear(truck) == 1, "Java asks for the share of a zombie's damage by end")
 RVFVehicles = nil
 
--- What other mods get
 local seen
 RVFCrash.addListener(function(vehicle, report) seen = report seen.engineThen = vehicle:getPartById("Engine"):getCondition() end)
 car = crash({ atLeft = 0.8, rolls = 1, hit = "vehicle", otherMass = 1600 })
@@ -157,7 +153,6 @@ G.check(G.logged("a crash listener failed") == 1 and car.parts.EngineDoor.condit
 G.same(#car.hurt, 0, "a listener that has hurt people itself switches the game's injuries off")
 RVFCrash.listeners = {}
 
--- Messages that can't be right
 local function sent(player, values)
     cars[7] = newCar(7, "Base.PickUpTruck", player.drives and player or values and values.driver or nil)
     G.fire("OnClientCommand", "RVFRoadPhysics", "crash", player, hit(values))
@@ -172,7 +167,6 @@ G.check(pcall(sent, newPlayer(100), { vehicle = 99 }), "a car that is no longer 
 local huge = R.Crashes.read(hit({ dvFront = -1e6, atLeft = 50 }))
 G.check(huge.dvFront == -45 and huge.atLeft == 1, "figures out of the world are brought back into it")
 
--- The player's side
 local box, options, chosen
 PZAPI = { ModOptions = {
     create = function(_, id) options = { id = id, list = {}, addComboBox = function(self, name)
@@ -212,7 +206,6 @@ RVFRoadworthy = { driving = function(vehicle) return vehicle.worn end }
 G.check(R.wear({ worn = { slip = 0.4, crawls = 8 } }).crawls == 8 and R.wear({}) == nil, "with it Java hears how a car slips and what it is held to")
 RVFRoadworthy = nil
 
--- Putting a rolled car back on its wheels
 CharacterStat, Perks = { ENDURANCE = "endurance" }, { Strength = "strength", Mechanics = "mechanics" }
 local people = {}
 IsoPlayer = { getPlayers = function() return { size = function() return #people end, get = function(_, i) return people[i + 1] end } end }
@@ -309,7 +302,6 @@ lying.up = 1
 G.check(not action:isValid(), "a car that is back on its wheels ends the work")
 lying.up = -1
 
--- The menus
 local queue, menu, shown = {}, nil, false
 ISTimedActionQueue = { clear = function() queue = {} end, add = function(what) queue[#queue + 1] = what end }
 ISPathFindAction = { pathToNearest = function(_, _, spots) return spots end }
@@ -349,7 +341,6 @@ ISVehicleMenu.FillMenuOutsideVehicle(0, context, lying, false)
 local ways = context.options[1].sub.options
 G.check(#ways == 3 and ways[1].notAvailable and not ways[2].notAvailable and ways[2].toolTip.description:find("Car jack", 1, true), "the right-click menu has the same three with their needs")
 
--- The winch
 local function vec(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end
 Vector3f = { new = function() return {} end }
 local ids = {}

@@ -3,7 +3,7 @@ package rvfriends.roadphysics;
 import org.joml.Vector3f;
 import zombie.core.physics.Bullet;
 
-/** One end of a winch rope: on a vehicle, or on something that doesn't move. Places are the physics library's: x, height, y. */
+/** Places are the physics library's: x, height, y. */
 final class End {
     final Vector3f at = new Vector3f();
     float mass;
@@ -28,7 +28,6 @@ final class End {
         mass = Float.POSITIVE_INFINITY;
     }
 
-    /** Any speed counts, also sideways, so that a rope pulling at an angle can't sling a car around. */
     float apart(End other) {
         return speed.distance(other.speed);
     }

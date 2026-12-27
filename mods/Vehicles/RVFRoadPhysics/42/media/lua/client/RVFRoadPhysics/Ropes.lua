@@ -1,6 +1,5 @@
 require "RVFRoadPhysics/Winch"
 
--- What this machine knows about ropes: Java draws them and pulls, the player who runs a winch reports what it takes.
 local R = RVFRoadPhysics
 local Winch = R.Winch
 local Ropes = { list = {} }
@@ -27,7 +26,6 @@ local function whine(truck, on)
     end
 end
 
---- @return whether the rope is laid out here, which takes both vehicles in view
 local function lay(rope)
     local truck = getVehicleById(rope.truck)
     if not truck then
@@ -83,7 +81,6 @@ function Ropes.tick()
     for _, rope in ipairs(ropes) do look(rope) end
 end
 
---- The rope that goes from or to this vehicle
 function Ropes.at(vehicle)
     local id = vehicle:getId()
     if Ropes.list[id] then return Ropes.list[id] end

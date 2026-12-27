@@ -1,13 +1,11 @@
 package rvfriends.roadphysics;
 
-/** Engine and gearbox of a car whose real figures we have: what reaches the road, which gear is in and how fast the engine turns. */
 final class Power {
     private static final float TO_RPM = 60f / (2f * (float) Math.PI);
     private static final float COASTS_BELOW = 0.05f;
     private static final float DRAG = 0.06f;
     private static final float DRAG_FAST = 0.12f;
     private static final float WALKING = 0.5f;
-    /** Spinning the wheels and the engine up costs push as if the car were heavier: a share of the car, and kg m2 per Nm of the engine's best torque. */
     private static final float WHEELS_COST = 0.04f;
     private static final float ENGINE_INERTIA = 0.0008f;
     private static final float MANUAL_LEAVES = 0.90f;
@@ -29,12 +27,10 @@ final class Power {
     float carMass = 1400f;
     float shiftTime = 0.30f;
 
-    /** -1 is reverse, 0 neutral. */
     int gear;
     float rpm = 750f;
     private float shifting;
 
-    /** @return N at the road for all driven wheels together, + forward */
     float step(float speed, float gas, boolean backward, float dt) {
         choose(speed, gas, backward);
         shifting = Math.max(0f, shifting - dt);

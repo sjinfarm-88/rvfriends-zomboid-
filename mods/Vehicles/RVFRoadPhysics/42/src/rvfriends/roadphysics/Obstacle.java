@@ -4,13 +4,11 @@ import org.joml.Vector3f;
 import zombie.iso.IsoGridSquare;
 import zombie.vehicles.BaseVehicle;
 
-/** What stands where a vehicle was hit. */
 record Obstacle(Crash.Hit kind, BaseVehicle vehicle) {
     private static final float REACH = 0.5f;
     private static final Vector3f place = new Vector3f();
     private static final Vector3f local = new Vector3f();
 
-    /** @return null when there is nothing to hit, such as when a zombie or a low fence slowed the vehicle down */
     static Obstacle find(Watch hit, Iterable<Watch> near) {
         BaseVehicle car = hit.vehicle;
         Blow blow = hit.waiting;

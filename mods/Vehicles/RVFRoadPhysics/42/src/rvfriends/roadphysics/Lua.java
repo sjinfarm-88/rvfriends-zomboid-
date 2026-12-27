@@ -8,12 +8,10 @@ import zombie.characters.IsoPlayer;
 import zombie.iso.IsoWorld;
 import zombie.vehicles.BaseVehicle;
 
-/** Both directions between this code and the mod's Lua files, whose global table is RVFRoadPhysics. */
 public final class Lua {
     private static final String TABLE = "RVFRoadPhysics";
     private static KahluaTable knownIn;
 
-    /** Calls RVFRoadPhysics.<name>(vehicle). @return its answer, or null */
     static Object ask(String name, BaseVehicle vehicle) {
         Object function = function(name);
         if (function == null) return null;

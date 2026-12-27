@@ -8,12 +8,10 @@ import zombie.iso.IsoPuddles;
 import zombie.iso.IsoWorld;
 import zombie.iso.weather.ClimateManager;
 
-/** What lies under a wheel: the kind of ground from the floor's picture, and the water, snow and ice on it. */
 final class Weather {
     private static final Map<String, Ground> SEEN = new HashMap<>();
     private static final float FREEZES = -1f;
 
-    /** 0 to 1, in the open. */
     static float rain;
     static float ice;
 

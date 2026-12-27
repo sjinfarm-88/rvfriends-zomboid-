@@ -6,7 +6,6 @@ import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
 import zombie.vehicles.BaseVehicle;
 
-/** The real figures of one kind of vehicle, as the Lua side hands them over (see Cars.lua). Real size, kg, m, Nm. */
 final class Figures {
     private static final Map<KahluaTable, Figures> READ = new IdentityHashMap<>();
 
@@ -22,7 +21,6 @@ final class Figures {
     final String drives;
     final Engine engine;
 
-    /** Null in a car whose weight we know but not its engine. */
     static final class Engine {
         final float[] rpm;
         final float[] nm;
@@ -33,7 +31,6 @@ final class Figures {
         final float idle;
         final float redline;
         final float tire;
-        /** The game's own power figure that goes with this engine as new, 0 for the one in the car's script. */
         final float gamePower;
         final boolean automatic;
 

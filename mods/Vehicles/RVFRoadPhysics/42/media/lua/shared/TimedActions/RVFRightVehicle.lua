@@ -28,7 +28,6 @@ function RVFRightVehicle:update()
     self.character:setMetabolicTarget(Metabolics.HeavyWork)
 end
 
---- Runs on the player's machine, which then rolls the car over for everyone. Helpers may have walked away meanwhile.
 function RVFRightVehicle:perform()
     ISBaseTimedAction.perform(self)
     local near = RVFRoadPhysics_near(self.vehicle:getX(), self.vehicle:getY(), Upright.ROPE_REACH)

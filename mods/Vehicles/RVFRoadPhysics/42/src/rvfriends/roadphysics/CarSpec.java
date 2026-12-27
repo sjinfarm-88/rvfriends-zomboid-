@@ -1,6 +1,5 @@
 package rvfriends.roadphysics;
 
-/** The figures of one car, in the game's metres. Wheels: front left, front right, rear left, rear right. */
 final class CarSpec {
     static final float GRAVITY = 10f;
 
@@ -13,7 +12,6 @@ final class CarSpec {
     float springStiffness = 40f;
     float springIn = 3.83f;
     float springOut = 2.88f;
-    /** Resistance to turning, kg m2: what the game's library uses, and what a real car of this size has. */
     float libraryYaw = 1500f;
     float realYaw = 1900f;
     float leanFront = 0.58f;

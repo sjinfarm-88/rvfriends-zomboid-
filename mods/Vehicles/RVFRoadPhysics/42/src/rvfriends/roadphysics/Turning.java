@@ -3,14 +3,13 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Turning speed of a body, worked out from two steps, because the game's library doesn't tell it. */
+/** The game's library doesn't tell how fast a body turns. */
 final class Turning {
     final Vector3f speed = new Vector3f();
     private final Quaternionf last = new Quaternionf();
     private final Quaternionf change = new Quaternionf();
     private boolean known;
 
-    /** rad/s about the world's axes. */
     Vector3f step(Quaternionf now, float dt) {
         if (known) {
             now.mul(change.set(last).conjugate(), change);

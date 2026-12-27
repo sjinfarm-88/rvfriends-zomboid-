@@ -1,6 +1,5 @@
 require "RVFRoadPhysics/Winch"
 
--- What it takes to put a car that lies on its side or roof back on its wheels, in three ways.
 local R = RVFRoadPhysics
 local Upright = {}
 R.Upright = Upright
@@ -40,7 +39,6 @@ local function isBeside(person, vehicle)
 end
 Upright.isBeside = isBeside
 
---- Everyone standing at the car lends a hand; the one who asks counts wherever they are
 function Upright.helpers(character, vehicle)
     local people, push = 0, 0
     local all = everyone()
@@ -95,7 +93,6 @@ function NEEDS.rope(character, vehicle, near)
     }
 end
 
---- @return whether it can be done now, and every need with its text and whether it is met
 function Upright.check(way, character, vehicle, near)
     local needs = NEEDS[way](character, vehicle, near)
     needs[#needs + 1] = need("Enough breath left", character:getStats():get(CharacterStat.ENDURANCE) > COST[way])
@@ -111,7 +108,7 @@ function Upright.missing(needs)
     end
 end
 
---- In the game's own units, 50 to a second; the jack takes 20 minutes of a one-hour day, less with skill
+--- The game counts the time of an action in fiftieths of a second
 function Upright.duration(way, character)
     if way == "push" then return 250 end
     if way == "rope" then return 500 end

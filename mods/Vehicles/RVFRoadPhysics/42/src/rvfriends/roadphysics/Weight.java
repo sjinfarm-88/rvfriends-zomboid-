@@ -6,7 +6,7 @@ import zombie.scripting.objects.Item;
 import zombie.vehicles.BaseVehicle;
 import zombie.vehicles.VehiclePart;
 
-/** Gives a vehicle the weight of the real one. The game adds the parts and the cargo on top, so the parts a whole car has come off first. */
+/** The game adds the weight of parts and cargo to a vehicle's own. */
 final class Weight {
     static void set(BaseVehicle vehicle, float kg) {
         if (kg <= 0f) return;

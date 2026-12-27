@@ -1,7 +1,5 @@
 RVFRoadPhysics = RVFRoadPhysics or {}
 
--- Speeds in m/s. Places on the body run from -1 to 1: atLeft 1 is the driver's side, atFront 1 the front bumper.
--- How deep the metal goes follows crash tests: nothing below about 5 mph, about half a metre at 30 mph into a wall.
 local D = {}
 RVFRoadPhysics.Damage = D
 
@@ -9,14 +7,12 @@ local BUMPERS_TAKE = 2.2
 local CRUSH_PER_SPEED = 0.045
 local NARROW = 1.3
 local CORNER = 0.4
--- A guard stands this far in front of the metal, in metres: up to the first it does all it can, past the second it is folded flat
-local GUARD_HOLDS, GUARD_FOLDS = 0.10, 0.40
+local GUARD_HOLDS_TO_M, GUARD_FOLDS_AT_M = 0.10, 0.40
 
 local function ramp(x, from, to)
     return math.max(0, math.min(1, (x - from) / (to - from)))
 end
 
---- Which face was hit, and on which side of it: "front", "left", "rear" or "right", then the place along that face from -1 to 1.
 function D.face(report)
     if math.abs(report.dvFront) >= math.abs(report.dvLeft) then
         return report.dvFront <= 0 and "front" or "rear", report.atLeft
@@ -45,7 +41,6 @@ local function crush(report, face, corner)
     return corner and depth * 1.1 or depth
 end
 
--- Trevor's pick: parts lose about half of what the crash tests say, less forgiving only in wrecks
 local function soften(c)
     return 0.5 + 0.4 * ramp(c, 0.9, 1.8)
 end
@@ -136,11 +131,9 @@ local function underneath(put, c)
 end
 
 local function pastGuard(share, c)
-    return share + (1 - share) * ramp(c, GUARD_HOLDS, GUARD_FOLDS)
+    return share + (1 - share) * ramp(c, GUARD_HOLDS_TO_M, GUARD_FOLDS_AT_M)
 end
 
---- @param guard share of a light hit that a bolt-on guard on that end lets through, and guardPart the part that takes the rest; both may be nil
---- @return share of its condition each part loses, by part id, and how far the body is pushed into each seat, by seat number
 function D.of(report, guard, guardPart)
     local parts = {}
     local zone = D.zone(report)

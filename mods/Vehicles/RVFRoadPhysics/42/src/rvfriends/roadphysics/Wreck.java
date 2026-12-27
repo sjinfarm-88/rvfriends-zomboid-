@@ -6,7 +6,7 @@ import zombie.core.physics.Bullet;
 import zombie.iso.IsoGridSquare;
 import zombie.vehicles.BaseVehicle;
 
-/** Burnt wrecks near a driven car or on a winch. The game glues them to the road; here they can be shoved, rammed and dragged like real ones. */
+/** The game glues every burnt wreck to the road, once in each frame. */
 final class Wreck {
     private static final float STOREY = 2.44949f;
     private static final float SINKS_IN = 0.1f;
@@ -32,7 +32,6 @@ final class Wreck {
         return vehicle.getScript().getWheelCount() == 0;
     }
 
-    /** To be asked for again in every frame. */
     static void loosen(BaseVehicle vehicle) {
         LOOSE.computeIfAbsent(vehicle, Wreck::new).look();
     }

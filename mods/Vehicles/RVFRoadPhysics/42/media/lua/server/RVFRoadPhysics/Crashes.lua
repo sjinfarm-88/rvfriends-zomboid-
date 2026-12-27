@@ -3,7 +3,6 @@ require "RVFRoadPhysics/Damage"
 require "RVFRoadPhysics/Guards"
 require "RVFRoadPhysics/RVFCrash"
 
--- The driver's machine moves the car and notices the hit; what it breaks and whom it hurts is decided here.
 local R = RVFRoadPhysics
 local Crashes = {}
 R.Crashes = Crashes
@@ -12,7 +11,7 @@ local FASTEST = 45
 local NEAR_THE_DRIVER = 25
 local GAME_DAMAGE_PER_SPEED = 3
 local SLOW, SLOW_HURTS_LESS = 6, 1 / 3
--- the game's own "damage on impact" option, whose middle setting leaves our figures as they are
+-- The middle setting of the game's own "damage on impact" option leaves our figures as they are
 local IMPACT_OPTION = { 1.3 / 1.9, 1.3 / 1.6, 1, 1.3 / 1.1, 1.3 / 0.9 }
 
 local function number(value, least, most)
@@ -23,7 +22,6 @@ end
 
 local HITS = { vehicle = true, wall = true, tree = true, ground = true }
 
---- A client's message as numbers we can trust the shape of, or nil
 function Crashes.read(args)
     local r = {
         id = number(args.id, 0, 1e9), rolls = number(args.rolls, 0, 100), speed = number(args.speed, 0, FASTEST), pulse = number(args.pulse, 0, 2),
@@ -79,7 +77,6 @@ local function hurtPeople(vehicle, report)
     end
 end
 
---- What other mods get to see, as RVFCrash promises
 function Crashes.report(vehicle, r, seats)
     local dv = R.Damage.speedLost(r)
     local flat = math.max(0.01, math.sqrt(r.dvLeft ^ 2 + r.dvFront ^ 2))

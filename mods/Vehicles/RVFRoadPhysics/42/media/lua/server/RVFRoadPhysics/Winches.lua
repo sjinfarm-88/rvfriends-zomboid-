@@ -1,7 +1,6 @@
 if isClient() then return end
 require "RVFRoadPhysics/Winch"
 
--- Keeps the list of ropes that are out, tells every player about them and takes the power out of the battery.
 local R = RVFRoadPhysics
 local Winch = R.Winch
 local Winches = {}
@@ -38,7 +37,6 @@ local function stop(rope, why)
     rope.why = nil
 end
 
---- The three things a character does with the hook. They come from RVFWinchHook when it is done.
 function Winches.take(player, truck)
     local piece = Winch.of(truck)
     if out[truck:getId()] or not piece or Winch.broken(truck) then return false end

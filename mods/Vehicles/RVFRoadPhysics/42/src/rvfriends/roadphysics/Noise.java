@@ -7,7 +7,6 @@ import zombie.statistics.StatisticType;
 import zombie.statistics.StatisticsManager;
 import zombie.vehicles.BaseVehicle;
 
-/** What the game does besides damage when a car crashes: the sound, the music and the count in the statistics. */
 final class Noise {
     /** The game's own steps between its three sounds, as the speed lost in m/s. */
     private static final float LOUD = 5f / 3f;

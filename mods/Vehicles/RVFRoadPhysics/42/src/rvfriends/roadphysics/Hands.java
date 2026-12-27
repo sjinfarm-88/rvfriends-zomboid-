@@ -1,6 +1,5 @@
 package rvfriends.roadphysics;
 
-/** A key is only on or off, so this steers and brakes the way a steady driver would: quickly, but not past what the tires can take. */
 final class Hands {
     private static final float WALKING = 2f;
     private static final float BRAKES_STRAIGHT = 0.89f;
@@ -12,13 +11,11 @@ final class Hands {
     float steer;
     float gas;
     float brake;
-    /** Seconds left in which the handbrake says that the slide is wanted. */
-    private float play;
-    private float keep = Float.MAX_VALUE;
+    private float slideWantedFor;
+    private float keptSpeed = Float.MAX_VALUE;
 
-    /** turn: -1 to 1, + to the left. gasKey and brakeKey: 0 to 1. */
     void step(Drive drive, float turn, float gasKey, float brakeKey, float dt) {
-        play = drive.handbrake > 0f ? 0.6f : Math.max(0f, play - dt);
+        slideWantedFor = drive.handbrake > 0f ? 0.6f : Math.max(0f, slideWantedFor - dt);
         float loose = drive.vFront < WALKING ? steerSlowly(drive, turn, dt) : steer(drive, turn, dt);
         gas = ease(gas, gasKey * liftOff(drive, turn), dt, 0.25f, 0.15f);
         brake = ease(brake, brakeKey, dt, drive.car.brakeDelay, 0.10f);
@@ -27,7 +24,6 @@ final class Hands {
         pedals(drive, turn, loose);
     }
 
-    /** In a tight turn a driver keeps the speed instead of flooring it, so that a U-turn stays as small as the car can make it. */
     private float liftOff(Drive drive, float turn) {
         CarSpec car = drive.car;
         float side = 0f;
@@ -38,10 +34,10 @@ final class Hands {
         }
         float circle = car.base() / (float) Math.tan(car.steerMost);
         float calm = (float) Math.sqrt(CALM * (drive.peak[0] + drive.peak[1]) / 2f * CarSpec.GRAVITY * circle);
-        if (turn == 0f || play > 0f) keep = Float.MAX_VALUE;
-        else if (keep == Float.MAX_VALUE) keep = Math.max(calm, drive.vFront);
+        if (turn == 0f || slideWantedFor > 0f) keptSpeed = Float.MAX_VALUE;
+        else if (keptSpeed == Float.MAX_VALUE) keptSpeed = Math.max(calm, drive.vFront);
         float tight = clamp01((side / grip - 0.45f) / 0.3f) * Math.min(1f, help * 1.5f);
-        return 1f - tight * clamp01(drive.vFront - keep + 0.5f);
+        return 1f - tight * clamp01(drive.vFront - keptSpeed + 0.5f);
     }
 
     private float steerSlowly(Drive drive, float turn, float dt) {
@@ -54,13 +50,13 @@ final class Hands {
         CarSpec car = drive.car;
         float path = (float) Math.atan2(drive.vLeft + drive.spin * (car.z[0] - car.weightAt()), drive.vFront);
         float hang = (float) Math.atan2(drive.vLeft - drive.spin * (car.weightAt() - car.z[2]), drive.vFront);
-        float bend = drive.bend(0);
-        float best = bend * (0.80f + 0.45f * (1f - help));
-        float loose = play > 0f ? 0f : Math.max(0f, Math.abs(hang) / drive.bend(2) - 0.8f);
+        float bestSlip = drive.bestSlip(0);
+        float best = bestSlip * (0.80f + 0.45f * (1f - help));
+        float loose = slideWantedFor > 0f ? 0f : Math.max(0f, Math.abs(hang) / drive.bestSlip(2) - 0.8f);
         float want;
         if (turn == 0f) {
-            float save = Math.abs(hang) / drive.bend(2) - 0.35f;
-            want = play > 0f ? 0f : path * clamp01(save * (1f + 2f * help));
+            float save = Math.abs(hang) / drive.bestSlip(2) - 0.35f;
+            want = slideWantedFor > 0f ? 0f : path * clamp01(save * (1f + 2f * help));
         } else {
             float mild = turn * best * Math.max(-0.4f, 1f - loose * 2.2f * help);
             float moving = Math.min(1f, (drive.vFront - WALKING) / 3f);

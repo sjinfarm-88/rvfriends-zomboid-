@@ -1,6 +1,5 @@
 package rvfriends.roadphysics;
 
-/** One push from outside, or several that belong together: the change of speed in the car's own directions, in m/s, and where it landed, in m from the middle. */
 final class Blow {
     float dvLeft;
     float dvFront;
@@ -26,11 +25,10 @@ final class Blow {
         dvLeft += other.dvLeft;
         dvFront += other.dvFront;
         dvUp += other.dvUp;
-        // squared, so that the small knocks of a rebound don't move the place where the car was really hit
-        float counts = size * size;
-        atLeft = (atLeft * weight + other.atLeft * counts) / (weight + counts);
-        atFront = (atFront * weight + other.atFront * counts) / (weight + counts);
-        weight += counts;
+        float bigHitsCountMore = size * size;
+        atLeft = (atLeft * weight + other.atLeft * bigHitsCountMore) / (weight + bigHitsCountMore);
+        atFront = (atFront * weight + other.atFront * bigHitsCountMore) / (weight + bigHitsCountMore);
+        weight += bigHitsCountMore;
         strongest = Math.max(strongest, size);
     }
 

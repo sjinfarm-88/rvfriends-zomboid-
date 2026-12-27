@@ -5,7 +5,6 @@ import se.krka.kahlua.vm.KahluaTable;
 import zombie.Lua.LuaManager;
 import zombie.vehicles.BaseVehicle;
 
-/** Where people stand to put a rolled car back on its wheels: at its roof, or on either side when it lies on that. */
 final class Lying {
     private static final float ON_ITS_ROOF = -0.7f;
     private static final float ROOM_FOR_A_PERSON = 0.6f;
@@ -29,7 +28,7 @@ final class Lying {
         middle = new Vector3f(left).mul(offset.x).fma(offset.y, up).fma(offset.z, forward);
     }
 
-    /** x, y, z one after the other, as the game's path finder takes them */
+    /** The game's path finder takes x, y, z one after the other. */
     static KahluaTable spots(BaseVehicle vehicle) {
         Lying lying = new Lying(vehicle);
         if (lying.up.y < ON_ITS_ROOF) {

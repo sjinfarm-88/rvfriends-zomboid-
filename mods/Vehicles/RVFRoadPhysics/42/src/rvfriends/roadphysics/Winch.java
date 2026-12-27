@@ -13,7 +13,6 @@ import zombie.network.GameClient;
 import zombie.scripting.objects.ModelAttachment;
 import zombie.vehicles.BaseVehicle;
 
-/** The winches in use nearby. Every player's machine draws the rope and pulls the vehicles that it moves itself. */
 final class Winch {
     private static final float STOREY = 2.44949f;
     private static final float HAND = 0.95f;
@@ -27,8 +26,7 @@ final class Winch {
     private static final List<BaseVehicle> GONE = new ArrayList<>();
 
     final Cable cable;
-    /** Whom it is run by when that is a player on this machine. */
-    private IsoPlayer by;
+    private IsoPlayer localOperator;
     private IsoGameCharacter carrier;
     private BaseVehicle load;
     private final Vector3f loadSpot = new Vector3f();
@@ -64,7 +62,6 @@ final class Winch {
         if (winch != null) winch.rope.remove();
     }
 
-    /** Tells where the rope goes now; a machine asks again when the truck has come into view. */
     static boolean set(BaseVehicle truck, KahluaTable now) {
         if (now == null || truck.getController() == null) {
             away(truck);
@@ -74,7 +71,7 @@ final class Winch {
         if (load != null && load.getController() == null) return false;
         Winch winch = OUT.computeIfAbsent(truck, t -> new Winch(t, Figures.number(now, "kg", 0f)));
         winch.carrier = now.rawget("carrier") instanceof IsoGameCharacter person ? person : null;
-        winch.by = now.rawget("by") instanceof IsoPlayer player && player.isLocalPlayer() ? player : null;
+        winch.localOperator = now.rawget("by") instanceof IsoPlayer player && player.isLocalPlayer() ? player : null;
         winch.tie(load, Boolean.TRUE.equals(now.rawget("front")));
         winch.anchor.set(Figures.number(now, "x", 0f) - WorldSimulation.instance.offsetX, Figures.number(now, "z", 0f) * STOREY + LOW_ON_THE_TREE, Figures.number(now, "y", 0f) - WorldSimulation.instance.offsetY);
         winch.reel(Boolean.TRUE.equals(now.rawget("reels")));
@@ -85,7 +82,6 @@ final class Winch {
         return !OUT.isEmpty();
     }
 
-    /** Whether a driver should let this vehicle roll: it is the load, or its own winch pulls it to a tree. */
     static boolean moves(BaseVehicle vehicle) {
         for (Winch winch : OUT.values()) if (winch.reels && (winch.load == null ? winch.truck : winch.load) == vehicle) return true;
         return false;
@@ -108,7 +104,6 @@ final class Winch {
         OUT.clear();
     }
 
-    /** Where a rope is tied to a vehicle: at one of its towing points, or in the middle of its nose or tail. */
     private static Vector3f spot(BaseVehicle vehicle, String attachment, boolean front) {
         ModelAttachment known = vehicle.getScript().getAttachmentById(attachment);
         if (known != null) return vehicle.getAttachmentLocalPos(attachment, new Vector3f());
@@ -160,7 +155,7 @@ final class Winch {
 
     private void keepMoving(BaseVehicle vehicle) {
         if (Wreck.is(vehicle)) Wreck.loosen(vehicle);
-        if (by != null && untilAsk <= 0f) Road.takeOver(vehicle, by);
+        if (localOperator != null && untilAsk <= 0f) Road.takeOver(vehicle, localOperator);
         if (isOurs(vehicle)) vehicle.setPhysicsActive(true);
     }
 
@@ -171,7 +166,7 @@ final class Winch {
     private void pull(Motion motion, float dt) {
         boolean movesTruck = isOurs(truck);
         boolean movesLoad = load != null && isOurs(load);
-        if (!movesTruck && !movesLoad && by == null || !tied(motion, truck, truckSpot, front)) return;
+        if (!movesTruck && !movesLoad && localOperator == null || !tied(motion, truck, truckSpot, front)) return;
         if (load == null) far.fixed(anchor);
         else if (!tied(motion, load, loadSpot, far)) return;
         home = !cable.step(front, far, dt);

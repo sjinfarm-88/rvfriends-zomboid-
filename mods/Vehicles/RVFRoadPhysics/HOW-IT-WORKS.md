@@ -30,6 +30,14 @@
 
 `Drive`, `Tire`, `Hands`, `Power`, `Impact`, `Skid` and `Cable` use no class of the game, so they can be tried outside it.
 
+## Units and order
+
+- Metres, kilograms, newtons, seconds and radians.
+- Wheels come as front left, front right, rear left, rear right. `left` and `front` count up toward the driver's side and the hood, so a turn to the left is positive.
+- Rain, snow, ice and a tire's `baldness` run from 0 (dry, new) to 1. A gear of -1 is reverse, 0 neutral.
+- Places on the body in a crash report run from -1 to 1: `atLeft` 1 is the driver's side, `atFront` 1 the front bumper.
+- `Figures.lua` gives the same table for a vehicle until its engine or gearbox changes, because Java recognizes figures by their table.
+
 ## On a server
 
 The driver's machine moves the car, as in the game. A rolled car has no driver: the machine of the player who rights it takes it over with the game's own message for a bumped parked car, and the server takes it back a second after it stopped moving.

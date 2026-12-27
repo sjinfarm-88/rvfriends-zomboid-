@@ -11,7 +11,6 @@ final class Watch {
     final Crash crash = new Crash();
     final Vector3f left = new Vector3f(1, 0, 0);
     final Vector3f up = new Vector3f(0, 1, 0);
-    /** Pushes since the last frame that nobody has explained yet. */
     final Blow waiting = new Blow();
     long lastFrame;
     private float sinceSound = BETWEEN_SOUNDS;
@@ -22,7 +21,6 @@ final class Watch {
         impact = new Impact(size.x, size.z);
     }
 
-    /** @param rig the driving part when the car rides on our tires, whose push isn't a blow */
     void step(Motion now, Rig rig, float dt) {
         float share = rig == null ? 0f : dt / rig.car.mass;
         float x = rig == null ? 0f : rig.drive.force.x * share;

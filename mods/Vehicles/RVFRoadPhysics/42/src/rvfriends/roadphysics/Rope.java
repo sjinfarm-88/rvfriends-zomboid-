@@ -3,7 +3,6 @@ package rvfriends.roadphysics;
 import org.joml.Vector3f;
 import zombie.vehicles.BaseVehicle;
 
-/** The rope as it is seen: whole metres with one shorter piece, hanging down when nothing pulls on it. */
 final class Rope {
     private static final float TIGHT = 0.004f;
     private static final float TIGHTENS = 6f;
@@ -21,7 +20,6 @@ final class Rope {
         atTruck = new Strand(truck);
     }
 
-    /** The half next to the load is a part of the load, so that it shows when only that is in view. */
     void lay(Vector3f from, Vector3f to, BaseVehicle onto, float slack, float floor, float dt) {
         if (onto != load) {
             if (atLoad != null) atLoad.remove();

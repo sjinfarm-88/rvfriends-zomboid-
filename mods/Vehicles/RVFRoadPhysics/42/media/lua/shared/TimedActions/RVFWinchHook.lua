@@ -1,7 +1,6 @@
 require "TimedActions/ISBaseTimedAction"
 require "RVFRoadPhysics/Winch"
 
--- Taking the hook from the truck, tying it to something and freeing it again.
 RVFWinchHook = ISBaseTimedAction:derive("RVFWinchHook")
 
 local Winch = RVFRoadPhysics.Winch
@@ -37,7 +36,7 @@ function RVFWinchHook:getDuration()
     return self.character:isTimedActionInstant() and 1 or TIME[self.job]
 end
 
---- The place is a vehicle's end (load, front) or a tree (load is false, then x, y, z)
+--- The game sends every parameter of new to the server by its name
 function RVFWinchHook:new(character, truck, job, load, front, x, y, z)
     local o = ISBaseTimedAction.new(self, character)
     o.truck, o.job = truck, job

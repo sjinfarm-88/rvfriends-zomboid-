@@ -9,7 +9,6 @@ function R.crashed(vehicle, report)
     sendClientCommand(getPlayer(), "RVFRoadPhysics", "crash", report)
 end
 
---- Java asks once a second: RVF Roadworthy's slip of the gearbox (0 to 1) and the speed a car is held to (crawls, km/h)
 function R.wear(vehicle)
     return RVFRoadworthy and RVFRoadworthy.driving and RVFRoadworthy.driving(vehicle) or nil
 end
@@ -38,7 +37,7 @@ local function start()
     return true
 end
 
---- After joining a server the Java part gives Lua its functions a moment later
+--- Joining a server starts the game's Lua anew, and our Java functions come a moment later
 local function startSoon()
     if start() then return end
     local ticks = 0

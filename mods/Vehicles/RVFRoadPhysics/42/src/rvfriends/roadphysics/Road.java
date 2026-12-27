@@ -17,11 +17,9 @@ import zombie.network.PacketTypes;
 import zombie.network.packets.INetworkPacket;
 import zombie.vehicles.BaseVehicle;
 
-/** What the patches call. Anything thrown in here gives every car back to the game instead of breaking its physics. */
 public final class Road {
     static final String TAG = "[RVFRoadPhysics] ";
     static final float STEP = 0.01f;
-    /** Vehicles this near to a driven one are watched for blows, in squares. */
     private static final float NEAR = 14f;
 
     static volatile boolean driving = true;
@@ -36,7 +34,6 @@ public final class Road {
     private static long frame;
     private static int steps;
 
-    /** Before the game moves its vehicles: who drives, with which keys, on what ground. */
     public static void frameBegins() {
         if (stopped || GameServer.server) return;
         try {
@@ -84,7 +81,6 @@ public final class Road {
         }
     }
 
-    /** After the game has read back where its vehicles are. */
     public static void frameEnds() {
         if (stopped || steps == 0) return;
         try {
@@ -100,7 +96,6 @@ public final class Road {
         }
     }
 
-    /** The game is about to send a vehicle's wheels to the library. */
     public static void wheelsBegin(BaseVehicle vehicle) {
         if (stopped || GameServer.server) return;
         Rig rig = RIGS.get(vehicle);
@@ -120,12 +115,10 @@ public final class Road {
         }
     }
 
-    /** Whether we report the crashes of this vehicle, so that the game shouldn't. */
     public static boolean reports(BaseVehicle vehicle) {
         return !stopped && crashes && !GameServer.server && WATCHED.containsKey(vehicle) && Lua.listens();
     }
 
-    /** Zombies, people and animals are light hits, so a bolt-on guard takes its share of every one of them. */
     public static int pastGuard(BaseVehicle vehicle, IsoGameCharacter hit, int damage) {
         if (stopped || !crashes || damage <= 1) return damage;
         Vector3f ahead = vehicle.getForwardVector(new Vector3f());
@@ -134,7 +127,6 @@ public final class Road {
         return share instanceof Double through ? Math.max(1, (int) Math.round(damage * through)) : damage;
     }
 
-    /** @return whether the car is on its way back to its wheels */
     static boolean raise(BaseVehicle vehicle, IsoPlayer by) {
         try {
             return !stopped && Raising.begin(vehicle, by);
@@ -200,13 +192,12 @@ public final class Road {
         WATCHED.values().removeIf(watch -> watch.lastFrame != frame && watch.crash.quiet());
     }
 
-    /** Another player's machine reports what happens to the vehicle that player drives. */
     static boolean ours(BaseVehicle vehicle) {
         return !GameClient.client || !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.Remote)
             && !vehicle.isNetPlayerAuthorization(BaseVehicle.Authorization.RemoteCollide);
     }
 
-    /** On a server the machine of a player who moves a car takes it over first, as the game does when they bump into a parked one. */
+    /** The game's own message for a bumped parked car hands it to the machine of the player who moves it. */
     static void takeOver(BaseVehicle vehicle, IsoPlayer by) {
         if (!GameClient.client || vehicle.isLocalPhysicSim() || vehicle.getDriver() != null) return;
         INetworkPacket.send(PacketTypes.PacketType.VehicleCollide, vehicle, by, true);

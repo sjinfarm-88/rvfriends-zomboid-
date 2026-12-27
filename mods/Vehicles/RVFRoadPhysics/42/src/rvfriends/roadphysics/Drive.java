@@ -3,14 +3,12 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** What the road does to one car in one step of the physics. No game classes in here, so it can be tested outside the game. */
 final class Drive {
     private static final float SETTLE = 0.12f;
     private static final float HALF_AIR = 0.6f;
     private static final double LOAD_LOSS = -0.12;
-    /** The library never lets one spring push harder than this, N, so cars above 2400 kg drag their belly without help. */
+    /** The library never lets one spring push harder than this, in N. */
     private static final float LIBRARY_SPRING_MOST = 6000f;
-    /** Most cars lean about this much for each g of cornering, rad; softer springs than that get a sway bar. */
     private static final float LEAN_PER_G = 0.10f;
     private static final float SWAY_DAMPING = 0.05f;
 
@@ -18,14 +16,12 @@ final class Drive {
     final Tire[] tires = { new Tire(), new Tire(), new Tire(), new Tire() };
     final Ground[] ground = { Ground.ASPHALT, Ground.ASPHALT, Ground.ASPHALT, Ground.ASPHALT };
     final float[] tread = { 1f, 1f, 1f, 1f };
-    /** 0 is a new tire, 1 a bald one. */
-    final float[] wear = new float[4];
+    final float[] baldness = new float[4];
     final float[] rain = new float[4];
     final float[] snow = new float[4];
     final float[] ice = new float[4];
     final float[] drag = new float[4];
 
-    /** N at the road from the engine, for all driven wheels together. */
     float push;
     float pushMost = Float.MAX_VALUE;
     float brakeFront;
@@ -46,9 +42,8 @@ final class Drive {
     float spin;
 
     private final Turning turning = new Turning();
-    /** Pull forward and to the left, m/s2, as the springs have felt it so far. */
-    private float gain;
-    private float bend;
+    private float pullFront;
+    private float pullLeft;
     private final float[] lastSpring = new float[4];
     private float lastLean;
     private boolean known;
@@ -82,7 +77,7 @@ final class Drive {
             float side = steers ? roadLeft * cos - roadFront * sin : roadLeft;
 
             Tire tire = tires[i];
-            tire.step(along, side, load[i], car.mass / 4f, peak[i], ground[i].slide(snow[i], ice[i]), bend(i), pushOn(i), brakeOn(i), dt);
+            tire.step(along, side, load[i], car.mass / 4f, peak[i], ground[i].slidingShare(snow[i], ice[i]), bestSlip(i), pushOn(i), brakeOn(i), dt);
 
             float f = steers ? tire.forceAlong * cos - tire.forceSide * sin : tire.forceAlong;
             float l = steers ? tire.forceAlong * sin + tire.forceSide * cos : tire.forceSide;
@@ -91,8 +86,8 @@ final class Drive {
             yaw += l * lever - f * car.x[i];
         }
         float ease = dt / SETTLE;
-        gain += (sumFront / car.mass - gain) * ease;
-        bend += (sumLeft / car.mass - bend) * ease;
+        pullFront += (sumFront / car.mass - pullFront) * ease;
+        pullLeft += (sumLeft / car.mass - pullLeft) * ease;
         sumFront -= HALF_AIR * car.dragArea * vFront * (float) Math.hypot(vFront, vLeft);
 
         force.zero().fma(sumFront, front).fma(sumLeft, left);
@@ -130,11 +125,11 @@ final class Drive {
         lastLean = lean;
     }
 
-    /** Worked out from the car's own pull, because the library's capped springs can't tell for a heavy car. */
+    /** The library's capped springs can't tell the load on a wheel of a heavy car. */
     private float load(int wheel) {
         boolean isFront = wheel < 2;
-        float dive = car.mass * gain * car.height / car.base() / 2f;
-        float lean = car.mass * bend * car.height / car.track() * (isFront ? car.leanFront : 1f - car.leanFront);
+        float dive = car.mass * pullFront * car.height / car.base() / 2f;
+        float lean = car.mass * pullLeft * car.height / car.track() * (isFront ? car.leanFront : 1f - car.leanFront);
         return Math.max(0f, car.standing(wheel) + (isFront ? -dive : dive) + (car.x[wheel] > 0 ? -lean : lean));
     }
 
@@ -142,7 +137,7 @@ final class Drive {
         float even = car.mass * CarSpec.GRAVITY / 4f;
         float hold = wheel < 2 ? 1f : car.rearHold + steady;
         float speed = (float) Math.hypot(vFront, vLeft);
-        return ground[wheel].peak(rain[wheel], snow[wheel], ice[wheel], speed, wear[wheel]) * tread[wheel] * car.tireGrip * hold
+        return ground[wheel].peak(rain[wheel], snow[wheel], ice[wheel], speed, baldness[wheel]) * tread[wheel] * car.tireGrip * hold
             * (float) Math.pow(Math.max(0.2f, load[wheel] / even), LOAD_LOSS);
     }
 
@@ -154,11 +149,11 @@ final class Drive {
         float weight = car.mass * CarSpec.GRAVITY;
         float pedal = (wheel < 2 ? brakeFront : brakeRear) * car.brakeMost * weight * car.brakeShare(wheel);
         float lever = wheel < 2 ? 0f : handbrake * car.handbrakeMost * weight / 2f;
-        return pedal + lever + (ground[wheel].roll(snow[wheel]) + drag[wheel]) * load[wheel];
+        return pedal + lever + (ground[wheel].rollingDrag(snow[wheel]) + drag[wheel]) * load[wheel];
     }
 
-    float bend(int wheel) {
-        return ground[wheel].bend(snow[wheel], ice[wheel]);
+    float bestSlip(int wheel) {
+        return ground[wheel].bestSlip(snow[wheel], ice[wheel]);
     }
 
     void brake(float pedal) {
@@ -168,7 +163,7 @@ final class Drive {
     void forget() {
         turning.forget();
         known = false;
-        gain = bend = 0f;
+        pullFront = pullLeft = 0f;
         for (Tire tire : tires) tire.forget();
     }
 }

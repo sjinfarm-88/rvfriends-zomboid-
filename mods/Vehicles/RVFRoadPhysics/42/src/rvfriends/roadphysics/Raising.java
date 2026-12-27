@@ -7,7 +7,6 @@ import zombie.characters.IsoPlayer;
 import zombie.core.physics.Bullet;
 import zombie.vehicles.BaseVehicle;
 
-/** Rolled cars that people here are putting back on their wheels. */
 final class Raising {
     private static final List<Raising> GOING = new ArrayList<>();
 

@@ -1,6 +1,5 @@
 require "RVFRoadPhysics/Figures"
 
--- Which vehicles have a winch and what it can be hooked to. The menu and the server ask the same questions.
 local R = RVFRoadPhysics
 local Winch = {}
 R.Winch = Winch
@@ -15,7 +14,6 @@ local FARTHEST = 40
 local FREE = { Clear = true, ClearThroughOpenDoor = true }
 Winch.MORE_ROPE = 3
 
---- @return the row of RVF Vehicles with winch (kg) and line (squares), or nil
 function Winch.of(vehicle)
     local piece = RVFVehicles and RVFVehicles.fitted and RVFVehicles.fitted(vehicle, SLOT)
     return piece and piece.winch and piece or nil
@@ -35,7 +33,6 @@ function Winch.person(id)
     return (isClient() or isServer()) and getPlayerByOnlineID(id) or not (isClient() or isServer()) and getSpecificPlayer(id) or nil
 end
 
---- A spot at the nose or tail of a vehicle, `out` squares away from it and `aside` (-1 to 1) of its middle
 function Winch.endOf(vehicle, front, out, aside)
     local middle, size = vehicle:getScript():getCenterOfMassOffset(), vehicle:getScript():getExtents()
     local along = size:z() / 2 + (out or 0)
@@ -76,7 +73,6 @@ function Winch.isBeside(person, target)
     return Winch.apart(person:getX(), person:getY(), x, y) <= ARM and math.abs(person:getZ() - z) < SAME_FLOOR
 end
 
---- @return why this truck can't pull with its winch, or nil when it can
 function Winch.broken(truck)
     local part = truck:getPartById(SLOT)
     if not Winch.of(truck) then return "The winch is gone" end
@@ -120,7 +116,6 @@ function Winch.trucks(x, y, except)
     return found
 end
 
---- A truck whose winch can roll this car back over
 function Winch.forRolled(vehicle)
     for _, truck in ipairs(Winch.trucks(vehicle:getX(), vehicle:getY(), vehicle)) do
         if not Winch.broken(truck) and Winch.apart(truck:getX(), truck:getY(), vehicle:getX(), vehicle:getY()) <= Winch.of(truck).line then return truck end

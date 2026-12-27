@@ -3,7 +3,6 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** A blow changes a car's speed and turning together, and the ratio of the two says how far from the middle it landed. */
 final class Impact {
     private static final float LEAST = 0.4f;
     private static final float LEAST_FROM_BELOW = 3f;
@@ -27,7 +26,6 @@ final class Impact {
         spinPerKg = (wide * wide + lengthwise * lengthwise) / 12f;
     }
 
-    /** ownX, ownY, ownZ: the speed the car's own tires gave it in the last step, m/s, which is no blow. */
     boolean step(Quaternionf q, float vx, float vy, float vz, float ownX, float ownY, float ownZ, float dt) {
         Vector3f spin = turning.step(q, dt);
         boolean hit = false;

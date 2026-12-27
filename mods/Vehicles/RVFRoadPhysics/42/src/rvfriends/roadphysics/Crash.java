@@ -2,12 +2,12 @@ package rvfriends.roadphysics;
 
 import org.joml.Vector3f;
 
-/** Puts the blows of one car together: hits that follow each other within a moment are one report, and reports close together one crash. */
 final class Crash {
     private static final float GROUP = 0.15f;
     private static final float SAME_CRASH = 2f;
     private static final float LEAST = 1f;
     private static final float QUARTER = (float) (Math.PI / 2);
+    private static final float OVER_THE_EDGE = 0.6f * QUARTER;
 
     enum Hit { VEHICLE, WALL, TREE, GROUND }
 
@@ -59,15 +59,13 @@ final class Crash {
         return !open && sinceLast > SAME_CRASH;
     }
 
-    /** Quarter turns about the car's length: 0 on its wheels, 1 and 3 on a side, 2 on its roof. */
     private void countRolls(Vector3f left, Vector3f up) {
         float angle = (float) Math.atan2(left.y, up.y);
         int now = Math.floorMod(Math.round(angle / QUARTER), 4);
         if (now == side) return;
-        // half a quarter more than needed keeps a car that rocks on an edge from counting again and again
         float past = Math.abs(angle - side * QUARTER);
         past = Math.min(past, Math.abs(past - 4 * QUARTER));
-        if (past < 0.6f * QUARTER) return;
+        if (past < OVER_THE_EDGE) return;
         side = now;
         rolls++;
     }

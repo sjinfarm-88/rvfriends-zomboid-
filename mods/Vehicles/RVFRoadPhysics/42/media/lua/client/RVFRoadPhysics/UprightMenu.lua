@@ -1,7 +1,6 @@
 require "Vehicles/ISUI/ISVehicleMenu"
 require "TimedActions/RVFRightVehicle"
 
--- Adds the three ways to put a rolled car back on its wheels to the vehicle wheel and the right-click menu.
 local Upright = RVFRoadPhysics.Upright
 local Menu = {}
 RVFRoadPhysics.UprightMenu = Menu

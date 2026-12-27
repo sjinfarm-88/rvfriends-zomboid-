@@ -3,7 +3,6 @@ package rvfriends.roadphysics;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Rolls a car that lies on its side or roof back onto its wheels, as people or a rope would: slowly up, held back on the way down. */
 final class Heave {
     private static final float TURNING = 1.2f;
     private static final float STRENGTH = 1.6f;
@@ -25,7 +24,6 @@ final class Heave {
     private float direction;
     private float time;
 
-    /** @param awayX and awayY point from the people to the car: one on its roof can roll to both sides, and goes there */
     Heave(float mass, float wide, float awayX, float awayY) {
         strongest = STRENGTH * mass * GRAVITY * wide / 2f;
         this.awayX = awayX;

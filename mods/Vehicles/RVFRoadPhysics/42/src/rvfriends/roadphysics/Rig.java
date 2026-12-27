@@ -15,22 +15,19 @@ import zombie.vehicles.BaseVehicle;
 import zombie.vehicles.TransmissionNumber;
 import zombie.vehicles.VehiclePart;
 
-/** A car that a player on this machine drives: their keys, its engine, and our tires under it instead of the library's. */
 final class Rig {
     /** The game stops every vehicle at 34 m/s, so that the map can load ahead. */
     private static final float TOP = 34f * 3.6f;
     private static final float ROLLS = 5f;
     private static final float LOOK_AGAIN = 1f;
-    /** Four good brakes of the lightest kind, in the game's unit. */
-    private static final float GOOD_BRAKES = 80f;
+    private static final float FOUR_GOOD_BRAKES_OF_THE_GAME = 80f;
     private static final float LEVER_IS_STRONGER = 13f;
     private static final float SPRING_BRAKES = 20f;
     /** The library pushes with every one of the two driven wheels, so the game's figure counts twice. */
     private static final float GAME_PUSHES = 2f;
     private static final float GAME_COASTS = 0.035f;
     private static final float HEAVY = 4500f;
-    /** Below this a car without gas is held, so that it doesn't creep away, m/s. */
-    private static final float HOLDS_BELOW = 1.2f;
+    private static final float CREEPS_BELOW = 1.2f;
     private static final float DRIES = 0.2f;
     private static final float SLIPS_UP = 0.6f;
 
@@ -38,7 +35,6 @@ final class Rig {
     final CarSpec car = new CarSpec();
     final Drive drive = new Drive(car);
     final Hands hands = new Hands();
-    /** Null in a car without real figures: its push then comes from the game's own engine. */
     Power power;
     boolean ours;
     long lastFrame;
@@ -69,7 +65,6 @@ final class Rig {
             && !vehicle.isBurntOrSmashed();
     }
 
-    /** Whether the car should ride on our tires now. A parked or stalled car stays with the game, which holds it still. */
     boolean wanted() {
         if (vehicle.getVehicleTowedBy() != null || vehicle.isBurntOrSmashed()) return false;
         if (GameClient.client && !vehicle.isLocalPhysicSim()) return false;
@@ -112,7 +107,6 @@ final class Rig {
         Bullet.applyTorqueToVehicle(vehicle.vehicleId, drive.torque.x, drive.torque.y, drive.torque.z);
     }
 
-    /** What the game shows and plays: engine speed, gear and the squeal of the tires. */
     void show() {
         if (power != null && vehicle.isEngineRunning()) {
             vehicle.setEngineSpeed(power.rpm + SLIPS_UP * slips * hands.gas * Math.max(0f, power.redline - power.rpm));
@@ -147,14 +141,13 @@ final class Rig {
         float works = c.isBreak() ? Math.min(1f, c.brakingForce / full / (lever ? LEVER_IS_STRONGER : 1f)) : 0f;
         brakeKey = onlyLever ? 0f : works;
         if (!c.isBreak() && c.brakingForce > SPRING_BRAKES) brakeKey = Math.min(1f, c.brakingForce / full);
-        if (gasKey == 0f && brakeKey == 0f && Math.abs(drive.vFront) < HOLDS_BELOW && !Winch.moves(vehicle)) brakeKey = 0.35f;
+        if (gasKey == 0f && brakeKey == 0f && Math.abs(drive.vFront) < CREEPS_BELOW && !Winch.moves(vehicle)) brakeKey = 0.35f;
         drive.handbrake = lever ? 1f : 0f;
 
         float most = GAME_PUSHES * vehicle.getEnginePower();
         borrowed = Math.max(-most, Math.min(most, GAME_PUSHES * c.engineForce));
     }
 
-    /** Full gas, or with cruise control just as much as keeps the speed. */
     private float cruise() {
         CarController.ClientControls keys = vehicle.getController().clientControls;
         if (keys.forward && !keys.shift || !vehicle.isRegulator()) return slowHands() ? 0.75f : 1f;
@@ -190,7 +183,6 @@ final class Rig {
         }
     }
 
-    /** Nobody in the game can pull the lever, so a part-time four-wheel drive goes in where a driver would want it. */
     private void shiftFourByFour(float dt) {
         if (figures != null && !figures.drives.equals("part4") || figures == null && !asBuilt.drivesFront) return;
         boolean slippery = false;
@@ -221,7 +213,6 @@ final class Rig {
         return z > thanZ || z == thanZ && index < thanIndex;
     }
 
-    /** A vehicle whose wheels don't stand like a car's stays with the game. */
     boolean fits() {
         return fitted;
     }
@@ -293,7 +284,6 @@ final class Rig {
         return p;
     }
 
-    /** What the car carries sits towards the back and lifts the weight a little. */
     private void load() {
         float mass = vehicle.getFudgedMass();
         float cargo = Math.max(0f, mass - asBuilt.mass);
@@ -314,20 +304,20 @@ final class Rig {
             drive.drag[i] = 0f;
             if (tire == null) {
                 drive.tread[i] = 1f;
-                drive.wear[i] = 0.3f;
+                drive.baldness[i] = 0.3f;
             } else if (item == null) {
                 drive.tread[i] = 0.35f;
-                drive.wear[i] = 0f;
+                drive.baldness[i] = 0f;
                 drive.drag[i] = 0.25f;
             } else {
                 float air = Math.min(1f, tire.getContainerContentAmount() / Math.max(1f, tire.getContainerCapacity() - 10f));
                 float flat = Math.min(1f, Math.max(0f, (0.7f - air) / 0.5f));
                 drive.tread[i] = Math.min(1.1f, Math.max(0.9f, 0.7f + 0.2f * item.getWheelFriction())) * (1f - 0.45f * flat);
-                drive.wear[i] = 1f - Math.min(1f, Math.max(0f, item.getCondition() / (float) Math.max(1, item.getConditionMax())));
+                drive.baldness[i] = 1f - Math.min(1f, Math.max(0f, item.getCondition() / (float) Math.max(1, item.getConditionMax())));
                 drive.drag[i] = 0.08f * flat;
             }
         }
-        float brakes = hasBrakes() ? Math.min(1.15f, vehicle.getBrakingForce() / GOOD_BRAKES) : 1f;
+        float brakes = hasBrakes() ? Math.min(1.15f, vehicle.getBrakingForce() / FOUR_GOOD_BRAKES_OF_THE_GAME) : 1f;
         car.brakeMost = asBuilt.brakeMost * brakes * (figures != null ? figures.brakes : 1f);
         car.tireGrip = asBuilt.tireGrip * (figures != null ? figures.grip : 1f);
     }
@@ -339,7 +329,7 @@ final class Rig {
         return false;
     }
 
-    /** The game weakens a poor engine, and a mod may have worked on it, so its own power figure decides how much of the real one is left. */
+    /** The game weakens a poor engine, and other mods change engines, through this power figure. */
     private void strength() {
         if (power == null) return;
         float asNew = figures.engine.gamePower > 0f ? figures.engine.gamePower : vehicle.getScript().getEngineForce();

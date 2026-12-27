@@ -2,7 +2,6 @@ package rvfriends.roadphysics;
 
 import org.joml.Vector3f;
 
-/** The pull of an electric winch, after the figures of a Warn M8000: strong when slow, weak when fast. */
 final class Cable {
     static final float SHORTEST = 1.2f;
     static final float QUICKER = 5f;
@@ -21,7 +20,6 @@ final class Cable {
         strongest = kg * CarSpec.GRAVITY;
     }
 
-    /** The pull points from the load to the winch. @return false once it is reeled in */
     boolean step(End winch, End load, float dt) {
         winch.at.sub(load.at, pull);
         pull.y = 0f;
