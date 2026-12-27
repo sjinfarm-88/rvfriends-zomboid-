@@ -1,4 +1,4 @@
-2026.12.27.1  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
+2026.12.27.2  RVF Body Model 0.9.0: our own player body, and the first one with film-level detail
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - All ten bodies, five women and five men, are sculpted in high detail: muscles, collarbones, tendons and nails, their own skin, and hands whose fingers close around a grip. The plain underwear painted on the skin lies inside every bra, dress and pair of briefs in the game, so none of it shows beside them
   - Ten new, finely modelled heads, two elven and three human for women and the same for men, fit every body of their sex. The neck joins without a visible seam, and the head stays away under closed helmets. Elven ears lie back under hats, hoods and balaclavas
@@ -26,6 +26,11 @@
   - Each body has a bare-foot and a shoe-foot version; the shoe-foot one shows under shoes and socks that are only painted on
   - Elf ears grow out of the head and replace the human ear. They show on our own bodies only, tuck under hats and hoods, RVF Body's raised elven hood too, and change with the mood less often
   - Height ranges come from RVF Body, so both mods keep each lineage to the same range
+
+2026.12.27.1  Updates download only what changed
+  - You can still join without this update
+  - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB
+  - If your internet drops during an update, the next try goes on where it stopped, and a slow line no longer ends the download after 4 minutes
 
 2026.12.23.44  RVF UI 1.19.0: a glass body with the skeleton inside on the Health pages
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
