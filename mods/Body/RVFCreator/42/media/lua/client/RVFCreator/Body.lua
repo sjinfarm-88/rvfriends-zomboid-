@@ -129,8 +129,7 @@ function Bd.paintFace(tryingOn)
     end
 end
 
--- Forced by the game: HumanVisual.copyFrom hands these same objects to every 3D picture and paints from them a frame later,
--- so each picture needs new ones to keep its own skin tone and head.
+-- Forced by the game: HumanVisual.copyFrom shares these objects between 3D pictures and paints from them a frame later.
 local function takeOffPieces(hv)
     local visuals = hv:getBodyVisuals()
     for i = visuals:size() - 1, 0, -1 do
