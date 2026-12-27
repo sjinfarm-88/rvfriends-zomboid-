@@ -1,4 +1,4 @@
-2026.12.27.1  RVF Carry 1.0.0: strong characters can pick up heavier things
+2026.12.27.5  RVF Carry 1.0.0: strong characters can pick up heavier things
   - You need this update to join: there is a new mod on the list
   - The game refused anything that brought you past 50, however strong you were. That stop is now twice the weight you carry comfortably, from 50 up to 100, so Strength and carry perks count
   - Carrying more than is comfortable still slows you down and strains your back, as before
