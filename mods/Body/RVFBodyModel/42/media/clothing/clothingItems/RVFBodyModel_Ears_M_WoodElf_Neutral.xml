@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\RVFBodyModel\Ears\M_WoodElf_Neutral.fbx</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\RVFBodyModel\Ears\M_WoodElf_Neutral.fbx</m_FemaleModel>
+	<m_GUID>aafeb768-cc92-5a20-9ec4-958dcd4347d7</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVF_M_Ears_1</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_2</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_3</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_4</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_5</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_HighElfMoon</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_HighElfRose</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_HighElfGold</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_WoodElfFawn</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_WoodElfOlive</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_WoodElfCopper</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_WoodElfBark</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_DarkElfMoonpale</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_DarkElfAsh</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_DarkElfSlate</textureChoices>
+	<textureChoices>Body\RVF_M_Ears_DarkElfObsidian</textureChoices>
+</clothingItem>

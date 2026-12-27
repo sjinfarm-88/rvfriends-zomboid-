@@ -12,6 +12,12 @@
           "what": "Elf and half-elf heritage, implants and surgery, elven arms and armour"
         },
         {
+          "id": "RVFBodyModel",
+          "name": "RVF Body Model",
+          "version": "0.9.0",
+          "what": "A detailed player body in five builds, with clothes, hair and hats fitted to it and elf ears that grow from the head"
+        },
+        {
           "id": "RVFCreator",
           "name": "RVF Creator",
           "version": "2.6.2",

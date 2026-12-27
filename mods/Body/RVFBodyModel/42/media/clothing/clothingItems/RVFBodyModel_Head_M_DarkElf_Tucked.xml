@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\RVFBodyModel\Heads\M_DarkElf_Tucked</m_MaleModel>
+	<m_FemaleModel>Skinned\RVFBodyModel\Heads\M_DarkElf_Tucked</m_FemaleModel>
+	<m_GUID>a1b6531d-954e-53a7-b0c6-a402df18dc2c</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVFHead_M_DarkElf_1</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_2</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_3</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_4</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_5</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_HighElfMoon</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_HighElfRose</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_HighElfGold</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_WoodElfFawn</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_WoodElfOlive</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_WoodElfCopper</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_WoodElfBark</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_DarkElfMoonpale</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_DarkElfAsh</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_DarkElfSlate</textureChoices>
+	<textureChoices>Body\RVFHead_M_DarkElf_DarkElfObsidian</textureChoices>
+</clothingItem>

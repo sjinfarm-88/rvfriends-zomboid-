@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\RVFBodyModel\Heads\M_Dante_Tucked</m_MaleModel>
+	<m_FemaleModel>Skinned\RVFBodyModel\Heads\M_Dante_Tucked</m_FemaleModel>
+	<m_GUID>04d4d551-1a41-5dfa-bfbb-5f669bfef7fa</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>Body\RVFHead_M_Dante_1</textureChoices>
+	<textureChoices>Body\RVFHead_M_Dante_2</textureChoices>
+	<textureChoices>Body\RVFHead_M_Dante_3</textureChoices>
+	<textureChoices>Body\RVFHead_M_Dante_4</textureChoices>
+	<textureChoices>Body\RVFHead_M_Dante_5</textureChoices>
+</clothingItem>
