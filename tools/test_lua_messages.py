@@ -50,6 +50,23 @@ class Messages(unittest.TestCase):
         self.early(0, a='Events.OnGameStart.Add(function() Events.OnTick.Add(function() sendClientCommand("M", "x", {}) end) end)')
         self.early(0, a='Events.OnGameStart.Add(function() button.onclick = function() sendClientCommand("M", "x", {}) end end)')
 
+    def test_early_events(self):
+        for event in ('OnLoad', 'OnNewGame', 'OnInitWorld', 'OnPreMapLoad'):
+            with self.subTest(event):
+                self.early(1, a=HELLO + 'Events.%s.Add(hello)' % event)
+
+    def test_what_only_runs_without_a_server_is_fine(self):
+        self.early(0, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then if a then b() end hello() end end)')
+        self.early(0, a=HELLO + 'Events.OnGameStart.Add(function() if isClient() then return end hello() end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then a() else hello() end end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then a() end hello() end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then return end hello() end)')
+
+    def test_the_same_name_elsewhere_is_another_function(self):
+        sender = 'local Row = {}\nfunction Row:add() sendClientCommand("M", "x", {}) end\nlocal function add() sendClientCommand("M", "x", {}) end'
+        self.early(0, a=sender, b='Events.OnGameStart.Add(function() local list = {} list:add(1) add() end)')
+        self.early(1, a='Row = {}\nfunction Row:add() sendClientCommand("M", "x", {}) end', b='Events.OnGameStart.Add(function() Row:add() end)')
+
     def test_words_in_text_and_comments_are_no_calls(self):
         self.early(0, a='Events.OnGameStart.Add(function() print("sendClientCommand(") --[[ sendClientCommand() ]] end) -- sendClientCommand()')
 
@@ -65,7 +82,7 @@ class Messages(unittest.TestCase):
 
     def test_not_empty_with_one_sure_value(self):
         for message in ('{ seat = record(p).seat, on = true }', '{ seat = record(p).seat or 0 }', '{ on = a.b == c.d }',
-                        '{ id = p:getOnlineID() }', '{ seat = seat }', '{ list = { a.b } }', '{ "text" }', '{ ["seat"] = 1 }'):
+                        '{ id = p:getOnlineID() }', '{ seat = seat }', '{ list = { a.b } }', '{ dead = p:isDead() }', '{ n = ZombRand(5) }', '{ n = math.floor(a.b) }', '{ "text" }', '{ ["seat"] = 1 }'):
             with self.subTest(message):
                 self.empty(0, message)
 

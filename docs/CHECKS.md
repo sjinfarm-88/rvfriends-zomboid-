@@ -6,10 +6,10 @@ GitHub runs `tools/few-comments.ps1` on every pull request and on `main` ("Comme
 
 On a pull request, a comment that is not on the base branch yet fails the check. Moving a commented line or its whole file is fine; rewording a comment counts as adding one. Four kinds may still be added:
 
-- A licence or copyright notice.
+- A licence or copyright notice: `Copyright 2026 ...`, `Licensed under ...`, `SPDX-License-Identifier: ...`. The word alone is not enough.
 - The description of something public that others call: `/** */` or `///` above `public`, `---` above a Lua function that is not local.
-- A comment with a link that explains a limit from outside.
-- A fact forced by something we cannot change, written as `Forced by <the game, Viewpoint, Windows, a mod>: <the fact>`.
+- A comment of at most 2 lines with a link that explains a limit from outside.
+- A fact forced by something we cannot change, written as `Forced by <the game, Viewpoint, Windows, a mod>: <the fact>`, at most 2 lines. Not forced by ourselves.
 
 The comments from before that rule are cleared mod by mod. Until then every file also stays within the older limits.
 
@@ -32,7 +32,8 @@ What it counts:
 | `.yml`, `.yaml` | `#` |
 | `.txt` under `media/scripts/` | `/* */` |
 | `.properties` | a line that starts with `#` or `!` |
-| `.sh` | a line that starts with `#` |
+| `.sh` | `#` at the start of a word, not inside quotes or a here-document |
+| `.xml`, `.xaml`, `.csproj` | `<!-- -->` |
 | `.gitattributes` | a line that starts with `#` |
 
 PowerShell files are read with PowerShell's own parser, so nothing inside a PowerShell string is taken for a PowerShell comment. The other languages are read with one pattern each, at the top of the checker; a pattern knows the language's strings and comments, not its whole grammar.
@@ -43,6 +44,7 @@ What it does not see:
 - A note written as a string (`$null = 'remember to ...'`) is a string to the checker. A reviewer has to catch that.
 - In `.bat` files a `rem` behind `&` on a line of code. In `.yml` files the text of a `run: |` block is read as YAML, so a `#` after a space in it is counted.
 - A Python docstring on the same line as its `def`.
+- Any other kind of file, among them `mod.info`, `sandbox-options.txt`, `.json` and the play files of RVF Playtest. A comment that moves from such a file into one that is read counts as new.
 
 Not counted, because a program reads them:
 
@@ -101,12 +103,12 @@ On the host PC a copy of the tool lives in `D:\Claude Work\speed-check`, and the
 
 `tools/lua_messages.py mods` reads the Lua of each mod and stops two mistakes. `tools/test_lua_messages.py` is its test.
 
-- **Sent too early.** `sendClientCommand` in a function that `Events.OnGameStart` or `Events.OnCreatePlayer` runs, also when a function in between calls it. In 42.23 the game hands a message on only when `GameClient.ingame` is set, and the first update of the running game sets it, after both events. The message is dropped without a word. Send it from the first `OnTick`, or ask on `OnTick` until the server answers.
-- **Arrives as nil.** A message whose every value is a field (`record(p).seat`) or the result of a call. When all are nil the table is empty, and the game sends an empty table as nothing, so `args.seat` in the reader is an error. Look first (`if not args then return end`, `args = args or {}`), or send a value that is always there. A plain variable counts as always there.
+- **Sent too early.** `sendClientCommand` in a function that one of these events runs: `OnNewGame`, `OnInitWorld`, `OnPreMapLoad`, `OnGameStart`, `OnCreatePlayer`, `OnLoad`. Also when a function in between calls it. In 42.23 the game hands a message on only when `GameClient.ingame` is set, and the first update of the running game sets it, after all of them. What stands in `if not isClient() then` only runs without a server and is left alone. The message is dropped without a word. Send it from the first `OnTick`, or ask on `OnTick` until the server answers.
+- **Arrives as nil.** A message whose every value is a field (`record(p).seat`) or the result of a call. When all are nil the table is empty, and the game sends an empty table as nothing, so `args.seat` in the reader is an error. Look first (`if not args then return end`, `args = args or {}`), or send a value that is always there. A plain variable counts as always there, and so do numbers from `math` and `ZombRand` and answers of `isX`, `hasX` and `canX`.
 
 It does not see: a function kept under another name (`local send = sendClientCommand`), one reached through a list (`handlers[name]()`), a message put together before it is sent (`local m = {} ... send(m)`), or a plain variable that is nil.
 
-`tools/lua_messages_known.txt` names the mistakes that were there when the check came; each goes out with its mend. Nothing new belongs in it.
+`tools/lua_messages_known.txt` holds the exceptions: `early` or `empty`, the file's name, and the reason. In it are mistakes a thread is mending, which go out with the mend, and sound Lua the check stops wrongly. For the second kind mend the check first if that is possible.
 
 ## Java patches that are left out without a word
 
