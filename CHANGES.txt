@@ -1,7 +1,24 @@
-2026.12.27.3  RVF Driving View 1.1.0: the road shows when the camera ends up inside your trailer
+2026.12.27.8  RVF Driving View 1.1.0: the road shows when the camera ends up inside your trailer
+  - You can still join without this update
   - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, that vehicle is left out of the picture: you see the road and your truck instead of its dark inside walls. It keeps its shadow on the road. While the camera is outside it, the see-through opening works as before
   - It is a setting, on by default: "Hide what you tow when the camera is inside it", in Viewpoint's settings under RVF
   - RVF Driving View's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.6  Clothes, guns and items are drawn sharp, and a mod that left Steam is off the list
+  - You can still join without this update
+  - The app raises the game's texture size for clothes, bodies, guns and items from 256 to 2048 px (once). At 256 our own gear looked blurry
+  - This uses more of your graphics card's memory. If the game stutters, lower the texture size in its display options; the app leaves it as you set it
+  - Viewpoint - Interface: Plus is gone from Steam, so it is off the server's mod list. The setup no longer waits for it
+
+2026.12.27.3  A download that stops moving starts again sooner
+  - You can still join without this update
+  - When nothing arrives for 30 seconds, the app starts the download again; before, it waited 2 minutes
+
+2026.12.27.2  Ready for big 3D models
+  - You can still join without this update
+  - The setup can now fetch the 3D models of our own mods separately: once, with a progress bar, and going on where it stopped if your internet drops
+  - Nothing uses it yet; the first mod with big models will
+  - If Trevor's page doesn't answer at once, the app now asks three times before it says there is no internet connection
 
 2026.12.27.1  Updates download only what changed
   - You can still join without this update
