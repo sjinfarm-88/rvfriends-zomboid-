@@ -3,7 +3,7 @@ local same, check = GAME.same, GAME.check
 local LUA = "mods/Body/RVFLimbs/42/media/lua/"
 
 local NAMES = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }
-BodyPartType, ItemTag, ItemBodyLocation, CharacterStat, Perks = {}, {}, { LEFT_WRIST = "wrist", CALF_LEFT = "calf", GAITER_LEFT = "gaiter", KNEE_LEFT = "knee", ELBOW_LEFT = "elbow" }, { ZOMBIE_INFECTION = "zi", ZOMBIE_FEVER = "zf" }, { Doctor = "Doctor" }
+BodyPartType, ItemTag, ItemBodyLocation, CharacterStat, Perks = {}, {}, { LEFT_WRIST = "wrist", CALF_LEFT = "calf", GAITER_LEFT = "gaiter", KNEE_LEFT = "knee", ELBOW_LEFT = "elbow", HANDS = "hands", SHOES = "shoes" }, { ZOMBIE_INFECTION = "zi", ZOMBIE_FEVER = "zf" }, { Doctor = "Doctor" }
 for _, name in ipairs(NAMES) do BodyPartType[name] = name end
 for _, name in ipairs({ "SAW", "SMALL_SAW", "METAL_SAW", "CRUDE_SAW", "SHARP_KNIFE", "MEAT_CLEAVER", "CHOP_TREE" }) do ItemTag[name] = name end
 
@@ -540,6 +540,16 @@ end
 same(wear("gaiter", "knee", "elbow"), 2, "a gaiter comes off, knee and elbow stay below them")
 GAME.modData.RVFLimbs.me = { high = { leg_l = true, arm_l = true } }
 same(wear("knee", "elbow"), 0, "a high cut takes them")
+
+me = fresh("me")
+record(me).gone.arm_l, record(me).gone.leg_r = true, true
+same(wear("hands", "shoes"), 2, "with one hand and one foot left the gloves and shoes stay on them")
+record(me).gone.arm_r = true
+same(wear("hands", "shoes"), 1, "with both hands lost the gloves come off, the shoes stay")
+record(me).gone.leg_l = true
+same(wear("hands", "shoes"), 0, "with both feet lost the shoes come off too")
+record(me).slots.arm_l, record(me).slots.leg_r = { item = "RVFLimbs.HookArm_L" }, { item = "RVFLimbs.PegLeg_R" }
+same(wear("hands", "shoes"), 2, "a fitted arm or leg holds them again")
 
 me, doc = fresh("me", "doc")
 hold(doc, saw, knife, belt, stick)
