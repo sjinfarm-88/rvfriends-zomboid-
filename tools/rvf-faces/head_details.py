@@ -69,9 +69,10 @@ def line(distance, soft=0.5):
     return np.clip((1 + soft - distance) / (2 * soft), 0, 1)
 
 
-def groove(distance, along):
+def groove(distance, along, softness=0.0):
     near = np.minimum(distance, 60)
-    shape = 0.50 * np.exp(-0.5 * near ** 2) + 0.34 * np.exp(-0.5 * (near / 2.4) ** 2) + 0.16 * np.exp(-0.5 * (near / 5.5) ** 2)
+    shape = sum(share * np.exp(-0.5 * (near / reach) ** 2) for share, reach in (
+        (0.50 - 0.32 * softness, 1.0), (0.34 - 0.04 * softness, 2.4), (0.16 + 0.36 * softness, 5.5)))
     return shape * ends(along)
 
 
@@ -106,11 +107,11 @@ def age(face, level):
         nonlocal out
         out = 1 - (1 - out) * (1 - np.clip((0.85 + 0.50 * k) * depth * shape * uneven, 0, 0.95))
 
-    def fold(points, width, depth, seed=0, wobble=0.0, high=0):
+    def fold(points, width, depth, seed=0, wobble=0.0, high=0, softness=0.0):
         nonlocal raised
         distance, along, side = face.trail(points, [width * w for w in (0.7, 1.0, 1.0, 0.7)], wobble, seed)
         beside = 1 if high == 0 else np.where(side == high, 1.0, 0.25)
-        shade(depth, groove(distance, along))
+        shade(depth, groove(np.where(side == high, distance * 1.8, distance) if high else distance, along, softness))
         raised = np.maximum(raised, 0.75 * depth * np.exp(-0.5 * ((np.minimum(distance, 60) - 4.2) / 1.9) ** 2) * ends(along) * beside)
 
     def hollow(x, y, radius, depth):
@@ -119,23 +120,23 @@ def age(face, level):
     for i, (height, half, start) in enumerate([(8.05, 3.9, 0), (7.35, 3.3, 0.3), (8.75, 3.6, 0.5), (9.45, 2.9, 0.7)]):
         if k > start:
             bow = [(-half, height - 0.42), (-half * 0.5, height + 0.10), (0, height - 0.10), (half * 0.55, height + 0.13), (half, height - 0.38)]
-            fold(bow, 0.042, 0.62 * np.clip((k - start) / (1 - start) + 0.12, 0, 1), 11 + i, 0.035)
+            fold(bow, 0.056, 0.62 * np.clip((k - start) / (1 - start) + 0.12, 0, 1), 11 + i, 0.035, softness=0.6)
     hollow(3.0, 2.0, 0.85, 0.05 + 0.20 * k)
     hollow(4.9, -1.9, 1.5, 0.45 * max(k - 0.4, 0))
     hollow(6.4, 5.6, 1.2, 0.40 * max(k - 0.4, 0))
     for side in (-1, 1):
         if k > 0.3:
-            fold([(side * 0.72, 6.7), (side * 0.60, 5.9), (side * 0.78, 5.1)], 0.042, 0.66 * (k - 0.1), 21 + side, 0.02)
+            fold([(side * 0.72, 6.7), (side * 0.60, 5.9), (side * 0.78, 5.1)], 0.056, 0.66 * (k - 0.1), 21 + side, 0.02, softness=0.6)
         for j, (rise, length) in enumerate([(0.10, 1.0), (0.55, 0.9), (-0.40, 0.9), (0.95, 0.7), (-0.85, 0.7)][:1 + int(k * 4.5)]):
             start = (side * 4.75, 3.35 + rise * 0.35)
             end = (side * (5.3 + length * (0.80 + 0.6 * k)), start[1] + rise * length * 0.8)
             fold([start, ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - 0.06), end], 0.026, 0.30 + 0.45 * k, 31 + j, 0.012)
-        fold([(side * 1.55, 2.85), (side * 2.2, 2.10), (side * 3.1, 1.66), (side * 4.2, 1.70)], 0.060, 0.14 + 0.42 * k, 41, 0, side)
+        fold([(side * 1.55, 2.85), (side * 2.2, 2.10), (side * 3.1, 1.66), (side * 4.2, 1.70)], 0.072, 0.14 + 0.42 * k, 41, 0, side, 0.6)
         if k > 0.5:
-            fold([(side * 2.0, 1.75), (side * 2.8, 1.10), (side * 3.8, 0.86), (side * 4.9, 1.15)], 0.060, 0.62 * (k - 0.35), 43, 0.01, side)
-        fold([(side * 1.60, 0.05), (side * 2.25, -0.95), (side * 2.95, -2.2), (side * 3.35, -3.9)], 0.078, 0.22 + 0.50 * k, 51, 0, side)
+            fold([(side * 2.0, 1.75), (side * 2.8, 1.10), (side * 3.8, 0.86), (side * 4.9, 1.15)], 0.072, 0.62 * (k - 0.35), 43, 0.01, side, 0.6)
+        fold([(side * 1.72, 0.0), (side * 2.28, -0.95), (side * 2.95, -2.2), (side * 3.35, -3.9)], 0.105, 0.22 + 0.50 * k, 51, 0, side, 0.9)
         if k > 0.35:
-            fold([(side * 2.75, -3.5), (side * 3.05, -4.6), (side * 3.0, -6.1)], 0.066, 0.80 * (k - 0.2), 53, 0, side)
+            fold([(side * 2.70, -3.6), (side * 3.02, -4.4), (side * 3.22, -5.4)], 0.095, 0.60 * (k - 0.2), 53, 0, side, 1.0)
     if k > 0.55:
         for i, x in enumerate((-1.55, -1.0, -0.5, 0.45, 0.95, 1.5)):
             fold([(x, -2.62 - abs(x) * 0.24), (x * 1.05, -1.75 + 0.25 * np.sin(i * 2.4) - abs(x) * 0.2)], 0.026, (0.62 + 0.2 * np.sin(i * 1.7)) * (k - 0.4), 71 + i, 0.01)
