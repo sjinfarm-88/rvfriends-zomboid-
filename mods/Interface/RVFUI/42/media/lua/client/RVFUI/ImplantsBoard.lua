@@ -526,10 +526,16 @@ local function drawTraits(ui, g, x, y, w, h)
         if e.t.tex then ui:drawTextureScaledAspect(e.t.tex, cx + px(14), cy + (tall - icon) / 2, icon, icon, e.on and 1 or 0.35, 1, 1, 1) end
         local ix, right = cx + px(26) + icon, cx + cw - px(12)
         local ty = cy + math.max(px(4), (tall - medium - small * 2) / 2)
-        putRight(ui, e.when, right, ty + medium - small - px(2), e.on and ELF or OFF)
-        put(ui, fit(e.t.name, right - ix - wide(body(), e.when) - px(10), head()), ix, ty, e.on and TEXT or DIM, head())
-        for n, line in ipairs(UI.PartPage.wrap(e.t.text, right - ix, body())) do
-            if n > lines then break end
+        local text = e.t.text
+        if wide(head(), e.t.name) + wide(body(), e.when) + px(10) <= right - ix then
+            putRight(ui, e.when, right, ty + medium - small - px(2), e.on and ELF or OFF)
+        else
+            text = string.upper(string.sub(e.when, 1, 1)) .. string.sub(e.when, 2) .. ". " .. text
+        end
+        put(ui, fit(e.t.name, right - ix, head()), ix, ty, e.on and TEXT or DIM, head())
+        local wrapped = UI.PartPage.wrap(text, right - ix, body())
+        for n = 1, math.min(lines, #wrapped) do
+            local line = n == lines and #wrapped > lines and fit(wrapped[n] .. " " .. wrapped[n + 1], right - ix) or wrapped[n]
             put(ui, line, ix, ty + medium + (n - 1) * small, e.on and DIM or OFF)
         end
     end
@@ -550,14 +556,14 @@ local function drawNow(ui, g, x, y, w, h)
         end
         top = top + math.ceil(#list / 2) * (tall + gap) + px(4)
     end
-    local now = { { "+" .. percent(g.lasts), "food and water last longer" }, { "-" .. percent(g.calm), "new panic" }, { "+" .. percent(g.senses), "sight and hearing" } }
+    local now = { { "+" .. percent(g.lasts), "food and water" }, { "-" .. percent(g.calm), "new panic" }, { "+" .. percent(g.senses), "sight and hearing" } }
     if g.wild then now[#now + 1] = { g.wild .. " times", "closer to wild animals" } end
     if g.price then top = PartSheet.notes(ui, { { text = "The price: " .. g.price, c = RED } }, tx, top, tw, y + h - px(4)) + px(8) end
     cells(now, GREEN)
     if not g.after or top + medium + px(6) + tall > y + h then return end
     put(ui, "Next, at level " .. g.level + 1, tx, top, TEXT, head())
     top = top + medium + px(6)
-    cells({ { "+" .. percent(g.after.lasts), "food and water last longer" }, { "-" .. percent(g.after.calm), "new panic" } }, OFF)
+    cells({ { "+" .. percent(g.after.lasts), "food and water" }, { "-" .. percent(g.after.calm), "new panic" } }, OFF)
 end
 
 local function pathHigh(ui, p, w)

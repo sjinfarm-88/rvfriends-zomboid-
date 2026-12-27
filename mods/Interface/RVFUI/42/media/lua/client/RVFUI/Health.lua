@@ -19,6 +19,8 @@ local Health = {}
 UI.Health = Health
 
 local READ_MS = 500
+local DOUBLE_MS = 450
+local STARTS = { step = true, need = true, all = true }
 local SAMPLE_MS = 2000
 local TREND_MS = 60000
 local MIN_TREND_MS = 10000
@@ -823,10 +825,16 @@ end
 
 function Panel:onMouseUpOutside() self.dragged = nil end
 
+function Panel:secondPress(x, y)
+    local now, last = getTimestampMs(), self.started
+    self.started = { at = now, x = x, y = y }
+    return last ~= nil and now - last.at < DOUBLE_MS and math.abs(x - last.x) + math.abs(y - last.y) < px(8)
+end
+
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
     self.dragged = nil
-    if not h then return true end
+    if not h or STARTS[h.kind] and self:secondPress(x, y) then return true end
     if h.kind == "look" then
         self:setLook(h.data)
     elseif h.kind == "thing" then

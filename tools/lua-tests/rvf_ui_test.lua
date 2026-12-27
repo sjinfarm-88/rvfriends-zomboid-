@@ -1126,6 +1126,16 @@ do
     local step = boardHit("step", "Stitch the deep wound")
     big:onMouseDown(step.x + 2, step.y + 2)
     G.same(dropped and #dropped.items, 2, "Start on a step hands the same things to the game as the plain line")
+    local stamp, halted = getTimestampMs, getTimestampMs()
+    getTimestampMs = function() return halted end
+    big:onMouseDown(step.x + 2, step.y + 2)
+    dropped, halted = nil, halted + 200
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped, nil, "a double click on Start treats once")
+    halted = halted + 600
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped ~= nil, true, "a later click counts again")
+    getTimestampMs = stamp
     dropped = nil
     big:render()
     local thing, chosen = boardHit("thing", "Bandage"), boardHit("card")
