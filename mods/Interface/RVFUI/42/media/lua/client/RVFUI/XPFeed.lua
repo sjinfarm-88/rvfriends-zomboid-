@@ -39,7 +39,10 @@ local SKILL_ITEMS = {
     SmallBlunt = "Base.Hammer", Tailoring = "Base.Needle", Tracking = "Base.Glasses", Husbandry = "Base.Rope",
     FlintKnapping = "Base.FlintKnife", Masonry = "Base.ClayBrick", Pottery = "Base.Clay", Carving = "Base.Saw",
     Butchering = "Base.MeatCleaver", Sneak = "Base.Hat_BalaclavaFull", Glassmaking = "Base.GlassBlowingPipe",
+    Mining = "Base.PickAxe", Computing = "Base.Calculator",
 }
+-- For a skill whose thing has no picture of its own: The Only Cure+'s, Fletcher's and the game's
+local SKILL_PICTURES = { Reloading = "Item_BerettaClip", Archery = "Item_FletcherArrow", Side_L = "Item_HookArm", Side_R = "Item_HookArm", ProstFamiliarity = "Item_BaseMed", [GENES] = "media/ui/RVFUI/rvf_genes.png" }
 local CATEGORY_COLOURS = {
     Combat = { r = 0.86, g = 0.36, b = 0.30 }, Firearm = { r = 0.90, g = 0.66, b = 0.25 },
     Crafting = { r = 0.42, g = 0.62, b = 0.90 }, Survivalist = { r = 0.45, g = 0.78, b = 0.42 },
@@ -127,13 +130,18 @@ function XP.progress(player, perk)
     return level, cur, need, clamp(cur / math.max(need, 1))
 end
 
-function XP.boostText(player, perk)
-    local parts = {}
+function XP.boosts(player, perk)
     local xp = player:getXp()
     local mult = num(function() return xp:getMultiplier(perk:getType()) end) or 0
-    if mult > 0 then parts[#parts + 1] = string.format("XP x%g", math.floor(mult * 100 + 0.5) / 100) end
     local boost = num(function() return xp:getPerkBoost(perk:getType()) end) or 0
-    if BOOST_RATE[boost] then parts[#parts + 1] = BOOST_RATE[boost] .. " from traits" end
+    return math.floor(mult * 100 + 0.5) / 100, BOOST_RATE[boost]
+end
+
+function XP.boostText(player, perk)
+    local parts = {}
+    local mult, rate = XP.boosts(player, perk)
+    if mult > 0 then parts[#parts + 1] = string.format("XP x%g", mult) end
+    if rate then parts[#parts + 1] = rate .. " from traits" end
     return table.concat(parts, "   ")
 end
 
@@ -197,6 +205,8 @@ function XP.icon(id)
         end)
         tex = ok and t or false
     end
+    local name = not tex and SKILL_PICTURES[id]
+    if name then tex = Theme.texture(name) or Theme.texture("media/textures/" .. name .. ".png") or false end
     iconCache[id] = tex
     return tex or nil
 end
@@ -333,6 +343,7 @@ end
 
 function Panel:prerender()
     self.gearShown = self:isMouseOver() == true
+    if not self:currentInfo() then return end
     Theme.panel(self, Theme.tex.inner, 0, 0, self.width, self.height, 0.92)
 end
 

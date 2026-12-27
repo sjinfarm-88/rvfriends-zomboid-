@@ -192,6 +192,7 @@ local function clothing(spec)
     function item:getWindresistance() return spec.wind or 0 end
     function item:getCondition() return spec.condition or 10 end
     function item:getWetness() return spec.wet or 0 end
+    function item:getCurrentCondition() return spec.kept or 100 end
     return item
 end
 
@@ -630,5 +631,203 @@ local broken = open("broken")
 G.check(drawn(broken):find("This page stopped after an error", 1, true) ~= nil, "a page that fails says so once instead of failing every frame")
 broken:rebuild()
 G.same(G.logged("page broken stopped until the next start"), 1, "and logs the error once")
+
+CharacterTrait = CharacterTrait or {}
+CharacterTrait.WEIGHT_GAIN, CharacterTrait.WEIGHT_LOSS, CharacterTrait.ILLITERATE = "gains", "loses", "illiterate"
+local function eater(weight, calories, carbs, fat, protein, trait)
+    local n = { getWeight = function() return weight end, getCalories = function() return calories end, getCarbohydrates = function() return carbs end,
+        getLipids = function() return fat end, getProteins = function() return protein end }
+    local stats = { get = function(_, k) return k == "thirst" and THIRSTY or 0 end }
+    local moodles = { getMoodleLevel = function(_, k) return k == "eaten" and EATEN or 0 end }
+    return { getStats = function() return stats end, getMoodles = function() return moodles end, getPlayerNum = function() return 0 end,
+        isKnownPoison = function(_, item) return item.known == true end, isRecipeActuallyKnown = function() return false end,
+        getNutrition = function() return n end, hasTrait = function(_, t) return t == trait end, isDead = function() return false end, isFemale = function() return false end }
+end
+CharacterStat = { HUNGER = "hunger", THIRST = "thirst" }
+MoodleType = { HUNGRY = "hungry", THIRST = "thirsty", FOOD_EATEN = "eaten" }
+THIRSTY, EATEN = 0.4, 0
+UI.Health = { busy = function() return false end }
+dofile(CLIENT .. "RVFUI/Larder.lua")
+dofile(CLIENT .. "RVFUI/Food.lua")
+local Food, Larder = UI.Food, UI.Larder
+local even = Food.read(eater(80, 500, 100, 100, 100))
+G.same(even.gainAt .. " " .. even.loseAt .. " " .. even.perDay, "1000 0 0", "at 80 kg weight holds between 0 and 1000 calories")
+G.same(Food.read(eater(80, 500, 0, 0, 0, "gains")).gainAt .. " " .. Food.read(eater(80, 500, 0, 0, 0, "loses")).gainAt, "700 1800", "the weight traits move the gaining mark")
+G.same(Food.read(eater(60, -200, 0, 0, 0)).loseAt, -300, "a light body only loses below a deeper mark")
+G.check(near(Food.read(eater(80, 2000, 0, 0, 0)).perDay, 1.3e-5 * 0.5 * 86400, 1e-6), "half the full rate at 2000 calories")
+G.check(near(Food.read(eater(80, 2000, 401, 0, 0)).perDay, 1.3e-5 * 86400, 1e-6) and near(Food.read(eater(80, 2000, 0, 701, 0)).perDay, 1.3e-5 * 1.5 * 86400, 1e-6),
+    "much carbohydrate or fat makes the gain two or three times as fast")
+G.check(near(Food.read(eater(80, -1250, 900, 0, 0)).perDay, -8.5e-6 * 0.5 * 86400, 1e-6), "losing does not care about carbohydrates")
+G.same(Food.weightClass(50).name .. "|" .. Food.weightClass(65).name .. "|" .. Food.weightClass(80).name .. "|" .. Food.weightClass(100).name, "Emaciated|Very underweight|Healthy weight|Obese",
+    "weight classes change where the game changes the traits")
+G.same(tostring(Food.badge(eater(80, 0, 0, 0, 0))) .. " " .. tostring(Food.badge(eater(101, 0, 0, 0, 0))), "nil bad", "only a weight far out marks the page")
+text = drawn(open("food", eater(82.44, 640, 210, 180, 120)))
+G.check(text:find("82.4 kg", 1, true) ~= nil and text:find("640", 1, true) ~= nil and text:find("Protein", 1, true) ~= nil and text:find("1.5 times as fast now", 1, true) ~= nil,
+    "the Food page shows weight, calories and what was eaten")
+
+local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end
+local function bag(kind, mine, t)
+    return { getItems = function() return list(t) end, getType = function() return kind end, isInCharacterInventory = function() return mine end }
+end
+local function edible(name, o)
+    local item = { cls = "Food", known = o.known }
+    local values = { getDisplayName = name, getScriptItem = { isCantEat = function() return o.sealed == true end }, getOpeningRecipe = o.sealed and "OpenCannedFood" or false,
+        isSpice = false, isBurnt = false, isRotten = o.rotten == true, isTainted = false, getHungerChange = (o.hunger or 0) / 100, getBaseHunger = (o.base or o.hunger or 0) / 100,
+        getThirstChange = 0, getOffAgeMax = o.days and 10 or 1000000000, getAge = 10 - (o.days or 0), isFrozen = false, isFresh = true, isPackaged = o.packaged == true,
+        getCustomMenuOption = false, getCalories = 100, getProteins = 5, isbDangerousUncooked = o.raw == true, isCooked = false, getUnhappyChange = 0 }
+    for k, v in pairs(values) do item[k] = function() return v or nil end end
+    for _, k in ipairs({ "isRotten", "isPackaged", "isbDangerousUncooked" }) do item[k] = function() return values[k] end end
+    return item
+end
+local function bottle(amount, tainted)
+    local fluids = { isEmpty = function() return amount == 0 end, isTaintedStatusKnown = function() return tainted == true end, isHiddenAmount = function() return false end,
+        getCapacity = function() return 1 end, getAmount = function() return amount end,
+        getPrimaryFluid = function() return { getFluidTypeString = function() return "Water" end, getTranslatedName = function() return "Water" end } end }
+    return { getDisplayName = function() return "Bottle" end, getFluidContainer = function() return fluids end, isSealed = function() return false end }
+end
+local gameInstanceof = instanceof
+function instanceof(o, c) return o.cls == c or gameInstanceof ~= nil and gameInstanceof(o, c) end
+local opener, bags, done = false, {}, {}
+getScriptManager = function() return { getCraftRecipe = function(_, name) return name end } end
+HandcraftLogic = { new = function() return { setContainers = function() end, setRecipeFromContextClick = function() end, canPerformCurrentRecipe = function() return opener end } end }
+ISInventoryPaneContextMenu = { getContainers = function() return list(bags) end,
+    onEatItems = function(items, share, num, recipe, percent) done = { items[1], share, num, recipe, percent } end,
+    onDrinkFluid = function(item, share) done = { item, share } end }
+
+local apple, can, water = edible("Apple", { hunger = -15, days = 0.5 }), edible("Chili", { sealed = true, packaged = true }), bottle(1)
+bags = { bag("none", true, { edible("Chips", { hunger = -15, packaged = true }), edible("Chips", { hunger = -15, packaged = true }), can, apple, water, bottle(1, true),
+        edible("Old meat", { hunger = -20, rotten = true }), edible("Berry", { hunger = -5, known = true }), edible("Matches", {}) }),
+    bag("fridge", false, { edible("Egg", { hunger = -8, days = 6, raw = true }) }) }
+local eats = eater(80, 500, 100, 100, 100)
+local larder = Larder.read(eats)
+local function names(t)
+    local out = {}
+    for _, e in ipairs(t) do out[#out + 1] = e.name .. (e.count > 1 and " x" .. e.count or "") .. (e.rank == 3 and " later" or "") end
+    return table.concat(out, ", ")
+end
+G.same(names(larder.foods), "Apple, Chips x2, Egg later, Chili later", "food that spoils soonest comes first, then what must be cooked or opened, and nothing rotten or known to be poison")
+G.same(names(larder.drinks), "Bottle", "water known to be tainted is left out")
+G.same(larder.foods[3].place .. ", " .. larder.foods[3].keep .. ", " .. larder.foods[3].gives, "in the fridge, 6 days left, cook it first", "a card says where it is and what stands in the way")
+G.same(larder.foods[2].note .. "|" .. larder.foods[1].note, "100 kcal, 5 protein|", "calories show for packaged food only, unless the character knows nutrition")
+G.same(names(Larder.pick(larder, 3, false)) .. " / " .. names(Larder.pick(larder, 3, true)), "Apple, Chips x2, Bottle / Bottle, Apple, Chips x2", "there is always a place for a drink, first when thirsty")
+Larder.use(eats, larder.foods[1])
+G.check(done[1] == apple and done[2] == 1 and done[3] == 0, "Eat eats all of it, the way the game does")
+Larder.use(eats, larder.foods[1], true)
+G.same(done[2] .. " " .. done[5], "0.5 50", "Half eats half")
+Larder.use(eats, larder.drinks[1])
+G.check(done[1] == water and near(done[2], 0.8, 1e-6), "Drink takes what the thirst asks for")
+done = {}
+G.check(not Larder.use(eats, larder.foods[4]) and done[1] == nil, "a can that can't be opened does nothing")
+opener = true
+G.now = G.now + 3000
+larder = Larder.read(eats)
+G.same(names(larder.foods), "Apple, Chips x2, Chili, Egg later", "with an opener the can is ready")
+Larder.use(eats, larder.foods[3])
+G.check(done[1] == can and done[4] == "OpenCannedFood" and done[5] == 100, "and is opened and eaten in one go")
+G.same(tostring(Larder.usable(larder.foods[1], true)), "false", "nobody eats on a full stomach")
+
+local function at(item, location)
+    item.getBodyLocation = function() return location end
+    return item
+end
+local wornNow = { at(shirt, "tshirt"), at(jacket, "jacket"), at(helmet, "hat") }
+local dresser = makePlayer(wornNow)
+function dresser:getWornItems()
+    local entries = {}
+    for _, it in ipairs(wornNow) do entries[#entries + 1] = { getItem = function() return it end, getLocation = function() return it:getBodyLocation() end } end
+    local all = G.list(entries)
+    all.getBodyLocationGroup = function() return { isExclusive = function(_, a, b) return a == "coat" and b == "jacket" end } end
+    return all
+end
+function dresser:isEquippedClothing(item)
+    for _, it in ipairs(wornNow) do if it == item then return true end end
+    return false
+end
+local gloves = at(clothing({ name = "Leather Gloves", parts = { 0, 1 }, bite = 40, scratch = 60 }), "hands")
+local thinCoat = at(clothing({ name = "Thin Coat", parts = { 2, 3, 4, 5, 6, 7 }, bite = 5, scratch = 5 }), "coat")
+local vest = at(clothing({ name = "Thick Shirt", parts = { 6, 7 }, bite = 20, scratch = 20 }), "tshirt")
+bags = { bag("none", true, { gloves, thinCoat, shirt }), bag("floor", false, { vest }) }
+local reading = P.read(dresser, "bite")
+local better = P.better(dresser, reading)
+G.same(better[0].name .. " " .. better[0].stop .. " " .. tostring(better[0].mine), "Leather Gloves 0.4 true", "bare hands are offered the gloves from the bag")
+G.check(better[2] == nil and better[3] == nil, "a coat that closes one gap but takes the better jacket off is not offered")
+G.same(better[6].name .. " " .. better[6].stop .. " " .. tostring(better[6].mine), "Thick Shirt 0.5 false", "a shirt lying near counts together with the jacket kept on over it")
+G.same(tostring(better[8]), "nil", "what you wear already is never offered")
+
+require "RVFUI/ProtectionBoard"
+require "RVFUI/FoodBoard"
+reading.better, reading.burden = better, P.burden(dresser)
+local gaps = UI.ProtectionBoard.weakest(reading)
+G.same(gaps[1].name .. ", " .. gaps[1].stop, "Both hands, 0", "the widest gap comes first, left and right together")
+local strip = UI.ProtectionBoard.strip(reading)
+G.same(#strip .. " " .. strip[5][1] .. " " .. strip[5][2], "6 Swing speed x 0.97", "the row on top: four kinds of hits, then what the gear costs")
+
+for _, f in ipairs({ "drawItemIcon", "drawLine2", "drawTextureAllPoint", "drawTextureScaled", "drawTextZoomed", "drawTextureScaledAspect" }) do Base[f] = function() end end
+apple.getJobDelta, water.getJobDelta = function() return 0 end, function() return 0 end
+for _, b in ipairs(bags) do for i = 0, b.getItems():size() - 1 do b.getItems():get(i).getJobDelta = function() return 0 end end end
+local worn2
+ISInventoryPaneContextMenu.onWearItems = function(items) worn2 = items[1] end
+local function boarded(id, who)
+    local def = UI.byId[id]
+    local p = def.create(who, 0, 0, 1700, 900)
+    p.parent = { board = function() return true end }
+    p:initialise()
+    p:instantiate()
+    def.onShow(p)
+    return p, drawn(p)
+end
+local function press(p, wanted)
+    for _, h in ipairs(p.hits) do
+        if h.kind == "act" and wanted(h.data) then return p:onMouseDown(h.x + 1, h.y + 1) end
+    end
+end
+UI.stopped["better clothes"], UI.stopped["what you can eat"] = nil, nil
+local page, written = boarded("protection", dresser)
+G.check(UI.stopped["page layout protection"] == nil and written:find("Where you are weakest", 1, true) ~= nil and written:find("0% to 40%", 1, true) ~= nil, "the Protection page draws in the new look")
+press(page, function(data) return data.wear == gloves end)
+G.check(worn2 == gloves, "Wear puts the offered gloves on")
+bags = { bag("none", true, { can, apple, water }) }
+can.getJobDelta = function() return 0 end
+page, written = boarded("food", eats)
+G.check(UI.stopped["page layout food"] == nil and written:find("Good to eat now", 1, true) ~= nil and written:find("Open and eat", 1, true) ~= nil, "the Food page draws in the new look")
+press(page, function(data) return data.entry and data.entry.item == apple and data.half end)
+G.check(done[1] == apple and done[2] == 0.5, "its Half button eats half")
+
+require "RVFUI/WarmthBoard"
+Temperature.getTrueInsulationValue = function(v) return 2 * v + 0.5 * v * v * v end
+Temperature.getTemperaturePostfix = Temperature.getTemperaturePostfix or function() return "C" end
+local coat = at(clothing({ name = "Winter Coat", parts = { 2, 3, 4, 5, 6, 7 }, warmth = 0.9, wind = 0.8 }), "coat")
+local mittens = at(clothing({ name = "Wet Mittens", parts = { 0, 1 }, warmth = 0.4, wet = 100, kept = 50 }), "hands")
+shirt = at(clothing({ name = "Holed Shirt", parts = { 6, 7 }, warmth = 0.2, holes = { [6] = true } }), "tshirt")
+jacket = at(clothing({ name = "Jacket", parts = { 2, 3, 4, 5, 6, 7 }, warmth = 0.6 }), "jacket")
+wornNow[1], wornNow[2] = shirt, jacket
+bags = { bag("none", true, { coat, mittens }) }
+local sums = W.sums(dresser)
+G.check(near(sums[6], 0.05 + 0.05 + 1.308, 1e-6) and near(sums[7] - sums[6], 0.404, 1e-6), "warmth adds up as in the game: a little for each layer, and nothing more from a layer with a hole there")
+local found = W.search(dresser)
+G.check(near(found.worn[6], sums[6] * 0.25, 1e-6), "and is a share of what the game reckons with for that part")
+G.check(near(found.better[0].warmth, 0.05 + (0.8 + 0.032) * 0.25 * 0.75, 1e-6), "wet and worn mittens keep less")
+G.check(found.better[6].item == coat and near(found.better[6].warmth, (0.05 + 0.05 + 1.8 + 0.3645) * 0.25, 1e-6), "a coat counts without the jacket the game takes off for it")
+G.same(found.pieces[1].name .. ", " .. found.pieces[2].name, "Jacket, Holed Shirt", "what you wear is listed by the warmth it adds")
+local off
+ISInventoryPaneContextMenu.unequipItem = function(item) off = item end
+local shivers = makePlayer(wornNow, { thermos = cold, moodles = { hypo = 1 }, core = 36.2 })
+shivers.getWornItems, shivers.isEquippedClothing = dresser.getWornItems, dresser.isEquippedClothing
+G.client, W.remote = false, nil
+MoodleType.HYPOTHERMIA, MoodleType.HYPERTHERMIA, CharacterStat.TEMPERATURE = "hypo", "hyper", "temp"
+page, written = boarded("warmth", shivers)
+G.check(UI.stopped["page layout warmth"] == nil and UI.stopped["warmer clothes"] == nil and written:find("Where your clothes are thinnest", 1, true) ~= nil and written:find("Winter Coat", 1, true) ~= nil, "the Warmth page draws in the new look")
+press(page, function(data) return data.wear == coat end)
+G.check(worn2 == coat, "Wear puts the coat on")
+G.same(#UI.WarmthBoard.strip(W.read(shivers, G.now)), 6, "with six readings on top")
+local sweats = makePlayer(wornNow, { thermos = cold, moodles = { hyper = 2 }, core = 39.2 })
+sweats.getWornItems, sweats.isEquippedClothing = dresser.getWornItems, dresser.isEquippedClothing
+page, written = boarded("warmth", sweats)
+G.check(written:find("What keeps you warm", 1, true) ~= nil, "when too hot it lists what to take off")
+press(page, function(data) return data.off == jacket end)
+G.check(off == jacket, "and Take off does that")
+page = boarded("food", eats)
+page.parent = nil
+G.check(drawn(page):find("The white mark is where you are now", 1, true) ~= nil, "and the plain page is still there")
 
 G.finish()
