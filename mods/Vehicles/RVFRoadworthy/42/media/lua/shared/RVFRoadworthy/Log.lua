@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Schedule"
 
--- The service log that stays with the vehicle. Days are counted from 1 March of year 0, so that a date is one number
 local R = RVFRW
 local Log = {}
 R.Log = Log
@@ -48,7 +47,6 @@ local function initial()
     return string.sub(LETTERS, at, at) .. "."
 end
 
--- What the last owner wrote down: the services this vehicle really had, none later than the day the world ended
 function Log.found(state, now)
     if ZombRandFloat(0, 1) >= R.FOUND_WITH_A_LOG then return end
     local by, last = initial() .. initial(), Log.today() - floor(now / 24)

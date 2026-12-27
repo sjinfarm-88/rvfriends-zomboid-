@@ -8,7 +8,6 @@ R.Codes = Codes
 Codes.READER = "RVFRoadworthy.CodeReader"
 Codes.FLASH_SKILL = 2
 
--- The reader works from the driver's seat, out of the driver's things or the glove box
 function Codes.hasReader(player, vehicle)
     if player:getInventory():containsTypeRecurse(Codes.READER) then return true end
     local box = vehicle:getPartById("GloveBox")
@@ -16,7 +15,6 @@ function Codes.hasReader(player, vehicle)
     return inside ~= nil and inside:containsTypeRecurse(Codes.READER)
 end
 
--- What still goes wrong keeps its code. Returns how many were cleared
 function Codes.clear(state, running, now)
     local kept, cleared = {}, 0
     for _, code in ipairs(State.codeList(state, running, now)) do

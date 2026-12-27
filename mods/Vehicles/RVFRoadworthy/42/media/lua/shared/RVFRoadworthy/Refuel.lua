@@ -4,7 +4,6 @@ require "Vehicles/TimedActions/ISAddGasolineToVehicle"
 require "Vehicles/TimedActions/ISTakeGasolineFromVehicle"
 require "RVFRoadworthy/State"
 
--- The game moves the litres. This keeps count of which fuel they were
 local R = RVFRW
 local Fuel, State = R.Fuel, R.State
 
@@ -53,7 +52,6 @@ whenAsked(ISTakeGasolineFromVehicle, function(self)
     self.canOther = self.fluidCont:getAmount() - self.canPetrol - self.canDiesel
 end)
 
--- The game fills every can with gasoline, or with more of what it held
 after(ISTakeGasolineFromVehicle, { "update", "complete", "serverStop", "stop" }, function(self)
     local state = State.of(self.vehicle)
     local share = state and Fuel.dieselShare(state) or 0

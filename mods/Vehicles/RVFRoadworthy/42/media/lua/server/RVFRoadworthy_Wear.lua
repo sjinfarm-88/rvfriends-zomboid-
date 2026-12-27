@@ -3,7 +3,6 @@ if isClient() then return end
 require "Vehicles/Vehicles"
 require "RVFRoadworthy/Gear"
 
--- The game wears tires, brakes, shocks and exhaust by the minute, many times faster than real ones. Ours go by the mile
 local Gear = RVFRW.Gear
 local lower, brakes = Vehicles.LowerCondition, Vehicles.Update.Brakes
 

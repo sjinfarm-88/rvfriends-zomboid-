@@ -2,8 +2,6 @@ require "RVFRoadworthy/Kinds"
 
 local R = RVFRW
 
--- on: miles driven, engineHours run or calendar days between services, whichever comes first. life: until worn out.
--- hours: shop time on the game's clock, best and slowest mechanic.
 R.TILES_PER_MILE = 1609
 
 local A = "https://dds.georgia.gov/section-62"
@@ -554,12 +552,10 @@ R.SERVICE_ORDER = { "drainFuel", "clearWax", "bleed", "coolantHose", "airLines",
     "timingBelt", "gearboxFluid", "turbo", "gearbox", "airDrain", "hubOil", "brakeAdjust", "magnets", "linings", "bearings", "chassis", "legs", "dryer",
     "compressor", "roof", "slideSeals", "waste", "freshTank", "airFilters", "houseBatteries", "exhaustFluid", "plugIn", "treatFuel", "fluidHolder", "fitWarmer", "sprayFluid", "cage", "uncage" }
 
--- share of the interval used up: "soon" from here, "overdue" from here. Overdue work wears parts faster.
 R.SOON = 0.9
 R.OVERDUE = 1.25
 R.OVERDUE_WEAR = 2
 
--- What a manual teaches is known for good, like a recipe. From this level nobody needs the manual for a big job
 R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair",
     diesel = "Diesel Engine Repair", petrol = "Gasoline Engine Repair", swaps = "Engine Swapping" }
 R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse", diesel = "ManualDiesel",
@@ -567,23 +563,19 @@ R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", h
 R.FROM_MEMORY = 8
 R.EMPTIES_TANK = { drainFuel = true, swap_fuel = true }
 
--- From these Mechanics levels a look tells roughly, or exactly, how worn a part is
 R.JUDGES_WEAR = { roughly = 3, exactly = 5 }
 
--- What practice is worth: from this Maintenance level work lasts longer, from the second nothing is spilt
 R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8 }
 
 R.HOSE_LEAK_PSI_A_MINUTE = { 3, 10 }
 R.MILES_BETWEEN_SPLIT_HOSES = 60000
 
--- a neglected bearing fails after a few thousand miles, a cared for one hardly ever
 R.MILES_BETWEEN_HOT_HUBS = { cared = 600000, dry = 12000, unserviced = 8000 }
 R.HOT_HUB_DRAG = 0.15
 R.DRY_CHASSIS_MILES_A_POINT = 500
 R.ROOF_SOAKS_HOURS = 12
 R.WORN_COMPRESSOR_LOSES = 2 / 3
 
--- A coach's rooms. The filters' share is the Department of Energy's 5 to 15 %; what dirty terminals cost is our estimate
 R.WASTE_TANK = 400
 R.DIRTY_FILTERS_DRAW = 0.15
 R.DIRTY_TERMINALS_LOSE = 0.3
@@ -613,7 +605,6 @@ function R.addService(id, before, service)
     end
 end
 
--- Diesel vans have the engines of the diesel pickups
 for _, service in pairs(R.SERVICES) do
     service.on.dieselvan = service.on.dieselpickup
     if service.fill then service.fill.dieselvan = service.fill.dieselpickup end

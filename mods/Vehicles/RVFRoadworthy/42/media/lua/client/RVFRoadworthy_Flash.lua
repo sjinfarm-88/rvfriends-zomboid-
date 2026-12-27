@@ -1,7 +1,6 @@
 require "RVFRoadworthy/Codes"
 require "RVFRoadworthy_DashRead"
 
--- Without a reader: the engine lamp counts its codes out, red for those still there and amber for old ones
 local R = RVFRW
 local Flash = {}
 R.Flash = Flash
@@ -51,7 +50,6 @@ function Flash.isOn(vehicle)
     return showing ~= nil and showing.vehicle == vehicle
 end
 
--- nil in the dark, otherwise "active" or "stored"
 function Flash.lamp(vehicle, ms)
     if not Flash.isOn(vehicle) then return nil end
     local at = ms - showing.from

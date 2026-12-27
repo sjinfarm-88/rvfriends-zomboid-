@@ -1,6 +1,5 @@
 require "RVFRoadworthy_Sheet"
 
--- The shop binder: the vehicle's service log on the left, the manuals the player has read on the right
 local R = RVFRW
 local Jobs, Log, Rig, Sheet = R.Jobs, R.Log, R.Rig, R.Sheet
 RVFRWBinder = Sheet:derive("RVFRWBinder")
@@ -73,7 +72,6 @@ function Binder:picture(name, area, alpha)
     self:drawTextureScaled(art(name), math.floor(box.x), math.floor(box.y), box.w, box.h, alpha or 1, 1, 1, 1)
 end
 
--- Handwriting: the game's own pen font, shrunk further when a line needs more room than there is
 function Binder:hand(string, x, y, size, colour, room)
     local font = UIFont.Handwritten
     local zoom = size * self.scale
@@ -238,7 +236,6 @@ function Binder:onKeyRelease(key)
     if key == Keyboard.KEY_ESCAPE then self:leave() end
 end
 
--- Opens at the log of the vehicle and the page of the job that the sheet was showing
 function Binder.show(player, vehicle, entry)
     local binder = Binder:new(player, vehicle)
     binder.index = entry and entry.index or 1

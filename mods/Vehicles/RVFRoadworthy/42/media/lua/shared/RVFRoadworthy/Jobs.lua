@@ -12,7 +12,6 @@ local Job = RVFRWJob
 
 local UNITS_A_SECOND = 50
 
--- Shop hours on the game's clock: the slow end at level 0, the quick end at level 10
 function Jobs.hours(id, level)
     local range = R.SERVICES[id].hours
     return range[2] - (range[2] - range[1]) * math.min(level, 10) / 10
@@ -35,18 +34,15 @@ function R.fillOf(service, kind)
     return service.fill and (service.fill[kind] or service.fill[R.KINDS[kind].brakes])
 end
 
--- The same step of two engine swaps goes by one set of texts
 function R.wordsFor(id)
     return R.SERVICES[id].words or id
 end
 
--- What a petrol engine has of its own for a job that diesels need too
 function R.own(service, kind, field)
     local own = R.KINDS[kind].petrol and service.petrol
     return own and own[field] or service[field]
 end
 
--- Everything the work takes: tools stay, items are used up whole, a fill takes some of a tube or bottle
 function Jobs.needs(id, kind)
     local service, list = R.SERVICES[id], {}
     for _, tool in ipairs(service.tools or {}) do list[#list + 1] = { type = fullType(tool), count = 1 } end
@@ -80,7 +76,6 @@ local function has(bag, need)
     return bag:getItemCountRecurse(need.type) >= need.count
 end
 
--- Returns what is still needed as item types; an empty list means the work can start
 function Jobs.missing(character, id, kind)
     local bag, list = character:getInventory(), {}
     for _, need in ipairs(Jobs.needs(id, kind)) do
@@ -153,7 +148,6 @@ function Jobs.emptyTank(vehicle, state)
     vehicle:transmitPartModData(tank)
 end
 
--- What the hoist needs for this job; nil when it can start. Both sides ask, each from what it knows
 function Jobs.hoistMissing(vehicle, id)
     if not R.SERVICES[id].hoist then return nil end
     local known = isClient() and R.Client.of(vehicle) or not isClient() and State.of(vehicle)
@@ -189,12 +183,10 @@ function Job:stop()
     ISBaseTimedAction.stop(self)
 end
 
--- Books and recipes do the same: the client gives up on a job longer than half an hour otherwise
 function Job:isUsingTimeout()
     return false
 end
 
--- How much of the whole job this worker has done since starting
 function Job:share()
     local clock = self.netAction
     local part = clock and clock:getProgress() or not clock and self.action and self.action:getJobDelta() or 0
@@ -232,7 +224,6 @@ function Job:serverStop()
     R.Server.changed(self.vehicle)
 end
 
--- Online, everybody at the same job adds to it; it is finished once their shares make it whole
 function Jobs.finishShared()
     if not isServer() then return end
     for _, crew in pairs(crews) do

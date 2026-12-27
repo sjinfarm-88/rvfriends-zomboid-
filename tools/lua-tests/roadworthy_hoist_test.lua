@@ -25,7 +25,6 @@ ISBaseTimedAction = { derive = function() return {} end, new = function(class, c
     return setmetatable({ character = character }, { __index = class })
 end }
 
--- Squares of open floor that hold items, except where wall says so
 local squares, wall = {}, nil
 local nextId = 0
 local function newItem(type)
@@ -123,7 +122,6 @@ RVFVehicles = {
     refresh = function() end,
 }
 
--- Every vehicle here points north, its nose two tiles in front of its middle
 local function car(script, x, y, force, bed)
     local v = G.vehicle({ script = "Base." .. script, x = x, y = y })
     v.ours = script:find("^RVF_") ~= nil

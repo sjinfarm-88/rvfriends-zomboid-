@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Engine"
 
--- Petrol engines and their gearboxes. Heat, oil and wear work as in a diesel; spark, fuel and gears are their own
 local R = RVFRW
 local Engine = R.Engine
 local Petrol = setmetatable({}, { __index = Engine })
@@ -12,7 +11,6 @@ Petrol.MILES_BETWEEN_SNAPS = 5000
 Petrol.BENT_VALVES = 60
 Petrol.LOW_OIL_PSI = 8
 
--- Engines whose camshaft hangs on a belt; "bends" = the valves then hit the pistons
 local TIMING_BELTS = {
     { "volvo200", "bends" }, { "vwGolf", "bends" }, { "geoMetro", "stops" }, { "lancerEVO", "stops" }, { "impreza", "stops" },
     { "toyotaMR2", "stops" }, { "toyotaCorolla", "stops" }, { "lexusLS400", "stops" }, { "trooper", "stops" }, { "bmwE30", "stops" },
@@ -84,7 +82,6 @@ function Petrol.stalls(state, minutes, now)
     return starved > 0 and chance(1 - math.exp(-minutes * starved / Engine.STALLS_EVERY))
 end
 
--- As a 1982 to 1995 computer counts them out; it takes a misfire for a lean mixture
 Petrol.CODES = {
     { pid = 44, fmi = 0, flash = 44, text = "Oxygen sensor: lean", bad = function(s, now) return late(s, "fuelFilter", now) >= 0.5 or late(s, "ignition", now) >= 0.5 or R.Fuel.starves(s) > 0 or R.Parts.fuelLost(s) >= 0.5 end },
     { pid = 45, fmi = 0, flash = 45, text = "Oxygen sensor: rich", bad = function(s, now) return late(s, "engineAir", now) >= 0.5 end },

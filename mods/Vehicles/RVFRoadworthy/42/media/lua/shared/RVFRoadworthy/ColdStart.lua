@@ -1,7 +1,6 @@
 require "Vehicles/TimedActions/ISStartVehicleEngine"
 require "RVFRoadworthy/State"
 
--- The game turns the key. Here a worn starter only clicks, and in the cold a diesel may not catch
 local R = RVFRW
 local Cold, State = R.Cold, R.State
 
@@ -10,7 +9,6 @@ local CAB_HEAT = 60
 
 local game = ISStartVehicleEngine.complete
 
--- The game's own odds, without the part for the cold that ours stand in for
 local function gameWouldStart(vehicle)
     local quality = vehicle:getEngineQuality()
     return SandboxVars.VehicleEasyUse or ZombRandFloat(0, 1) * (quality + 50) > 31

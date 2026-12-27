@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Kinds"
 
--- Diesel as a fuel of its own. state.diesel = the share of diesel in the tank, nil while it holds what its engine burns
 local R = RVFRW
 local Fuel = {}
 R.Fuel = Fuel
@@ -22,7 +21,6 @@ function Fuel.burnt(kind)
     return R.KINDS[kind].diesel and "diesel" or R.KINDS[kind].petrol and "petrol" or nil
 end
 
--- What this vehicle burns; nil for anything without an engine of ours
 function Fuel.of(vehicle)
     local kind = R.enginesOurs() and R.kindOf(vehicle)
     return kind and Fuel.burnt(kind) or nil
@@ -77,8 +75,6 @@ function Fuel.drained(state)
     state.diesel = nil
 end
 
--- Cans and pumps
-
 function Fuel.fluid(fuel)
     return fuel == "diesel" and Fluid.Get(Fuel.DIESEL) or Fluid.Petrol
 end
@@ -102,7 +98,6 @@ function Fuel.pumpOf(object)
     return R.enginesOurs() and object:hasModData() and object:getModData().RVFuel == "diesel" and "diesel" or "petrol"
 end
 
--- The game knows one fuel. While its own code runs through here, that one is the fuel asked for, and its texts say so
 local TEXTS = {
     ContextMenu_VehicleAddGas = "IGUI_RVFRoadworthy_AddDiesel",
     ContextMenu_VehicleSiphonGas = "IGUI_RVFRoadworthy_SiphonDiesel",

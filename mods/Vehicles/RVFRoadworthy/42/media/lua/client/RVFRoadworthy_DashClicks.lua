@@ -21,7 +21,6 @@ function Clicks.radio(player, vehicle)
     if open then ISRadioWindow.closeIfActive(player, radio) end
 end
 
--- Holds the speed the vehicle has now; Shift with W and S changes it, as ever
 function Clicks.cruise(_, vehicle)
     if vehicle:isRegulator() then return vehicle:setRegulator(false) end
     if not vehicle:isEngineRunning() then return end
@@ -29,7 +28,6 @@ function Clicks.cruise(_, vehicle)
     vehicle:setRegulator(true)
 end
 
--- What a click on the lock does: its right half starts the engine, its left half puts the key in and takes it out
 function Clicks.keyDoes(player, vehicle, right)
     if vehicle:isEngineRunning() then return "stop" end
     if vehicle:isEngineStarted() then return nil end

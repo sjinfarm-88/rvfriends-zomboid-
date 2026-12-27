@@ -31,7 +31,6 @@ function Client.of(vehicle)
     return nil
 end
 
--- Asks for a vehicle's state; the answer is there by the next look at it
 function Client.ask(player, vehicle)
     local id, ms = vehicle:getId(), getTimestampMs()
     if not R.kindOf(vehicle) or ms - (asked[id] or -ASK_MS) < ASK_MS then return end
@@ -43,7 +42,6 @@ function Client.receiveLog(args)
     logs[args.id] = args
 end
 
--- The vehicle's service log. Asks for it again whenever a line has been added; nil until the first answer
 function Client.log(player, vehicle)
     local id, ms = vehicle:getId(), getTimestampMs()
     local log, snap = logs[id], Client.of(vehicle)
@@ -75,7 +73,6 @@ local function heard(vehicle, before, snap)
     if (snap.purges or 0) > (before.purges or 0) then vehicle:playSound("RVFAirDryerPurge") end
 end
 
--- Online, the engine a swap has put in is news to this client
 local function fitted(vehicle, snap)
     if not isClient() or not snap.fitted then return end
     local data = vehicle:getModData()
@@ -126,7 +123,6 @@ local function buzz(vehicle, on)
     end
 end
 
--- Once for every time the engine stands still with air in its fuel
 local function tellAirInFuel(player, vehicle, snap)
     if vehicle:isEngineRunning() or not snap.airInFuel then
         toldAir = nil
@@ -145,7 +141,6 @@ local function tellExhaustFluid(player, vehicle, snap)
     toldExhaust.vehicle, toldExhaust.word = vehicle, now
 end
 
--- Once a drive, as soon as the engine burns what it shouldn't
 local function tellWrongFuel(player, vehicle, snap)
     if not snap.wrongFuel then
         toldFuel = nil
@@ -189,7 +184,6 @@ function Client.oilPsi(vehicle)
     return math.floor((20 + 35 * revs) * (0.5 + 0.5 * health) * holds + 0.5)
 end
 
--- For dashboards. Read-only; nil when this mod has nothing to say about the vehicle yet
 function R.readings(vehicle)
     local snap = Client.of(vehicle)
     if not snap then
@@ -205,7 +199,6 @@ function R.readings(vehicle)
     }
 end
 
--- Shares from 0 to 1 for mods that move the car themselves. The game's braking force and engine power already hold them; slip is part of power
 function R.driving(vehicle)
     local snap = Client.of(vehicle)
     return snap and { pedal = snap.pedal, springs = snap.springs, towed = snap.towed, power = snap.power or 1, slip = snap.slip or 0,

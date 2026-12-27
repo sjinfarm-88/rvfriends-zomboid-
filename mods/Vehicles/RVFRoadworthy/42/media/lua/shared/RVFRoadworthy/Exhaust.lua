@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Kinds"
 
--- Exhaust fluid (DEF) for engines from 2010 on. state.def = how full its tank is, 0 to 1. Figures from Prevost's D13 manual, pages 45 and 49
 local R = RVFRW
 local Exhaust = {}
 R.Exhaust = Exhaust
@@ -27,7 +26,6 @@ local function holds(tankSize)
     return Exhaust.TANKS_OF_DIESEL * Exhaust.SHARE_OF_FUEL * tankSize
 end
 
--- burnt and filled in litres of diesel since the last look, stood in minutes without moving
 function Exhaust.step(state, burnt, filled, stood, tankSize)
     if not Exhaust.fitted(state) or tankSize <= 0 then return end
     state.defHolds = holds(tankSize)

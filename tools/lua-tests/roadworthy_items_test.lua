@@ -15,7 +15,6 @@ for _, name in ipairs({ "Kinds", "Air", "Schedule" }) do dofile(MOD .. "media/lu
 local scripts = read("media/scripts/RVFRoadworthy_items.txt")
 local names, tips = read("media/lua/shared/Translate/EN/ItemName.json"), read("media/lua/shared/Translate/EN/Tooltip.json")
 
--- A loose engine gets its model from the vehicles mod. It comes out of vehicles, and a pallet with whatever is set down
 local MADE_IN_PLAY = { LooseEngine = true, EnginePallet = true }
 local items, wrong = {}, {}
 local function need(there, what) if not there then wrong[#wrong + 1] = what end end

@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Schedule"
 
--- Engine swaps. Each recipe is a list of jobs like the services, in any order that the real work allows
 local R = RVFRW
 local Swap = {}
 R.Swap = Swap
@@ -9,7 +8,6 @@ local STATION = "https://www.therangerstation.com/"
 local DRIVE = "https://www.thedrive.com/gear-up/5081/the-build-part-vii-an-fj62-v-8-swap-labor-guide"
 local HOURS = "; hours are our estimate from " .. DRIVE
 
--- hours: shop time of a level 5 mechanic. skills: what the hardest work takes. A step without hours is not part of the job
 Swap.RECIPES = {
     same = { hours = { out = 6, fit = 5, cooling = 1, exhaust = 1, start = 1 }, skills = { mechanics = 4 },
         source = "the same engine again, https://engineerfix.com" .. HOURS },
@@ -33,7 +31,6 @@ local RECIPE_OF = { v6_29 = "v6", v6_30 = "v6", v6_40 = "v6", v8_50 = "v8", d4_3
 local WRENCHES = { "Wrench", "Ratchet" }
 local WELDER = { "WeldingMask" }
 
--- after: what has to be finished first. optional: the engine runs without it, and suffers
 Swap.STEPS = {
     { id = "out", place = "engine", hoist = "lifts", tools = { "Wrench", "Ratchet", "Screwdriver", "Base.Bucket" } },
     { id = "mounts", place = "engine", after = { "out" }, weld = true, bolts = 4 },
@@ -117,7 +114,6 @@ R.SERVICES.mountWeld = {
 }
 table.insert(R.SERVICE_ORDER, 1, "mountWeld")
 
--- Any other vehicle can give up its engine, and take one of the same kind back
 R.SERVICES.pullEngine = {
     name = "Pull the engine", icon = "Item_EngineParts", manual = "swaps", engine = true, exact = true, on = {},
     offered = function(state) return state.donor and not Swap.isOut(state) end,
@@ -139,7 +135,6 @@ function Swap.recipeFor(built, factory, to)
     return to == factory and "stock" or RECIPE_OF[to]
 end
 
--- Whether this step can be worked on now
 function Swap.open(state, step)
     local swap = state.swap
     if swap.done[step.id] then return false end
@@ -160,7 +155,6 @@ local function carries(state, vehicle)
     return state.engine and state.engine.id or RVFVehicles.factoryEngine(vehicle)
 end
 
--- Only our own rebuilt vehicles: we know what fits in them and can show it
 function Swap.engines(vehicle)
     local factory = RVFVehicles and R.enginesOurs() and RVFVehicles.factoryEngine(vehicle)
     return factory and RVFVehicles.engines or nil, factory
@@ -176,7 +170,6 @@ function Swap.plan(state, vehicle, to)
     return true
 end
 
--- With only the old engine out, another one can still be chosen
 function Swap.begun(swap)
     for step in pairs(swap.done) do
         if step ~= "out" then return true end
@@ -190,7 +183,6 @@ function Swap.cancel(state)
     return true
 end
 
--- Engines are { id, miles, hours, condition }, wherever they are: under a hood, on a hoist or on a pallet
 function Swap.bring(state, engine)
     local swap = state.swap
     if not swap or swap.engine or swap.done.fit or engine.id ~= swap.to then return false end
@@ -209,7 +201,6 @@ function Swap.isOut(state)
     return state.engine ~= nil and state.engine.id == "none"
 end
 
--- Miles and hours of the engine itself, which may have seen another vehicle before this one
 function Swap.age(state)
     local engine = state.engine
     if not engine then return state.miles, state.engineHours end
@@ -223,7 +214,6 @@ local function setCondition(vehicle, condition)
     vehicle:transmitPartCondition(part)
 end
 
--- An engine part in ruins is what keeps the game from starting a truck without an engine
 function Swap.keepOff(vehicle, state)
     if Swap.isOut(state) then setCondition(vehicle, 0) end
 end
@@ -281,7 +271,6 @@ function WORKED.start(state, vehicle)
     putIn(state, vehicle, engine)
 end
 
--- The engine a job with the hoist takes to be done; nil when it takes none
 function Swap.takes(state, id)
     if R.SERVICES[id].hoist ~= "brings" then return nil end
     return state.swap and state.swap.to or state.donor
@@ -291,7 +280,6 @@ local FRESH = { "engineOil", "fuelFilter", "coolant", "coolantTest", "gearboxFlu
 local OF_THE_ENGINE = { "beltGone", "splitCoolant", "timing", "timingGone", "airInFuel", "fuelWater", "turboWorn", "engineWear", "oilPsi", "heat",
     "fouled", "fouling", "spoiltFilter", "glowWorn", "shots", "warmer", "pluggedIn", "warmerOn", "sprayed" }
 
--- From here on the vehicle is looked after as what it now is. A swap ends with new oil, filters and coolant
 function Swap.settle(state, vehicle)
     local held = R.Fuel.dieselShare(state)
     state.kind, state.codes = R.kindOf(vehicle), {}
@@ -311,7 +299,6 @@ function Swap.settle(state, vehicle)
     end
 end
 
--- engine = what the hoist has brought. Gives back the engine that now hangs on it
 function Swap.finish(state, vehicle, id, level, engine)
     local step = R.SERVICES[id].swap
     if id == "pullEngine" then return takeOut(state, vehicle, state.donor) end
@@ -330,7 +317,6 @@ end
 
 Swap.GOOD_WELD = 6
 
--- What was left out or done badly shows on the road
 function Swap.drive(state, miles)
     if state.weakMounts and not state.mountCracked and ZombRandFloat(0, 1) < miles * state.weakMounts / Swap.MILES_BETWEEN_CRACKS then
         state.mountCracked = true

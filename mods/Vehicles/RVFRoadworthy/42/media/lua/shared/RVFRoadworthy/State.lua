@@ -34,7 +34,6 @@ function State.now()
     return getGameTime():getWorldAgeHours()
 end
 
--- Engine work comes and goes with the mod that is in charge of engines
 local function version()
     return VERSION + (R.enginesOurs() and 0.5 or 0)
 end
@@ -44,7 +43,6 @@ local function planOf(service, kind)
     return service.on[kind]
 end
 
--- A vehicle's past, made up once when somebody first uses it: real mileage, and services that are partly late
 local function found(kind, name, now, engine)
     local state = { v = version(), kind = kind, miles = between(R.FOUND_MILES[kind]), engineHours = 0, at = now, done = {}, codes = {} }
     state.engineHours = R.KINDS[kind].engine and state.miles / 35 or 0
@@ -80,7 +78,6 @@ function State.splitHose(state)
     state[where] = between(R.HOSE_LEAK_PSI_A_MINUTE)
 end
 
--- Work this vehicle did not know when it was first used counts from today
 local function catchUp(state, now)
     for id, service in pairs(R.SERVICES) do
         if planOf(service, state.kind) and not state.done[id] then
@@ -103,7 +100,6 @@ function State.of(vehicle)
     return data.RVFRoadworthy
 end
 
--- How much of the service's interval is used up: 1 = due now, nil = this vehicle never needs it
 function State.used(state, id, now)
     local service = R.SERVICES[id]
     if service.engine and not R.engineOf(state.kind) then return nil end
@@ -125,7 +121,6 @@ function State.used(state, id, now)
     return used / (done.lasts or 1)
 end
 
--- 0 until the service is due, 1 when a whole interval has passed since then
 function State.late(state, id, now)
     return clamp((State.used(state, id, now) or 0) - 1, 0, 1)
 end
@@ -144,7 +139,6 @@ function State.due(state, now)
     return list
 end
 
--- Brakes backed off to the limit need up to 75 % more road (SGI air brake manual); worn linings lose the rest
 function State.brakeHealth(state, now)
     local slack = clamp(((State.used(state, "brakeAdjust", now) or 0) - 0.5) / 1.5, 0, 1)
     local worn = clamp(((state.lining or 0) - 0.9) / 0.1, 0, 1)
@@ -176,7 +170,6 @@ function State.drive(state, miles, now)
     R.Swap.drive(state, miles)
 end
 
--- Condition points the suspension has lost to dry joints since the last call
 function State.dryWear(state)
     local points = math.floor((state.dryMiles or 0) / R.DRY_CHASSIS_MILES_A_POINT)
     state.dryMiles = (state.dryMiles or 0) - points * R.DRY_CHASSIS_MILES_A_POINT
@@ -187,13 +180,11 @@ function State.roofLeaks(state, now)
     return State.late(state, "roof", now) > 0 or State.late(state, "slideSeals", now) > 0
 end
 
--- What leaves the fresh water tank ends up in the waste tank
 function State.water(state, litres)
     if state.fresh and litres < state.fresh then state.waste = math.min(R.WASTE_TANK, (state.waste or 0) + state.fresh - litres) end
     state.fresh = litres
 end
 
--- What the upkeep of a coach's rooms means for its power and water; nil for anything without such rooms
 function State.house(state, now)
     if not R.SERVICES.waste.on[state.kind] then return nil end
     return {
@@ -245,7 +236,6 @@ function State.codeList(state, running, now)
     return active
 end
 
--- What the brakes of this vehicle do right now. tower = the state of what pulls it, false when that has no air to give
 function State.brakes(state, now, tower)
     local brakes = R.KINDS[state.kind].brakes
     local health = State.brakeHealth(state, now)
@@ -301,7 +291,6 @@ local function round(x, step)
     return math.floor(x / step + 0.5) * step
 end
 
--- What a client gets to see of a vehicle. trailer = the state of the air trailer behind it, if any
 function State.snapshot(state, now, running, brakes, trailer)
     local snap = {
         logged = state.logged,
@@ -349,7 +338,6 @@ function State.lampKey(lamps)
         .. (lamps.stop and "s" or "")
 end
 
--- Two snapshots with the same key look the same on a dash
 function State.key(snap)
     local parts = { snap.front or "", snap.rear or "", snap.trailer or "", tostring(snap.parked), round(snap.springs, 0.05),
         round(snap.pedal, 0.05), round(snap.towed, 0.05), #snap.codes, #snap.due, snap.purges or 0, tostring(snap.caged),
@@ -360,7 +348,6 @@ function State.key(snap)
     return table.concat(parts, "|")
 end
 
--- For the coach, on the server and on clients. nil while there is nothing to say about the vehicle
 function R.house(vehicle)
     if not isClient() then
         local state = State.of(vehicle)

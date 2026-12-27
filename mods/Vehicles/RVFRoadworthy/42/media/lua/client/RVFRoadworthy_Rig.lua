@@ -1,6 +1,5 @@
 require "RVFRoadworthy_Menu"
 
--- What the service sheet has to say: the coupled vehicles and all their work, in words
 local R = RVFRW
 local Jobs, State, Menu = R.Jobs, R.State, R.Menu
 local Rig = {}
@@ -23,7 +22,6 @@ end
 
 Rig.grouped = grouped
 
--- Everything coupled together that we look after, from the front to the back
 function Rig.vehicles(vehicle)
     for _ = 1, MAX_LENGTH do
         local tower = vehicle:getVehicleTowedBy()
@@ -59,7 +57,6 @@ end
 
 local WEAR = { { 0.35, "WearLittle", 0.2 }, { 0.7, "WearHalf", 0.5 }, { 0.9, "WearThin", 0.8 }, { 100, "WearGone", 1 } }
 
--- How worn a part looks to this player, and how far to fill its bar. Everybody notices one that is worn out
 local function judge(used, player)
     local level = player:getPerkLevel(Perks.Mechanics)
     if level >= R.JUDGES_WEAR.exactly then return text("Worn", tostring(math.floor(used * 100 + 0.5))), used end
@@ -107,7 +104,6 @@ local function words(kind, id)
     return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or R.wordsFor(id)
 end
 
--- All work on the coupled vehicles, most urgent first
 function Rig.work(vehicles, player)
     local list = {}
     for i, vehicle in ipairs(vehicles) do
@@ -151,7 +147,6 @@ local function manual(entry)
     return Menu.manualName(Jobs.manual(entry.id, entry.snap.kind))
 end
 
--- The steps of a big job stay in the manual until the player has read it
 function Rig.steps(entry, player)
     local list = {}
     if Jobs.untaught(player, entry.id, entry.snap.kind) then return list, text("InTheManual", manual(entry)) end
@@ -180,7 +175,6 @@ function Rig.banked(entry)
     return part >= 0.01 and text("PartDone", tostring(math.floor(part * 100))) or nil
 end
 
--- What the player's own practice adds to this job
 function Rig.practice(entry, player)
     local service, lines = R.SERVICES[entry.id], {}
     local plan = service.on[entry.snap.kind]
@@ -210,8 +204,6 @@ function Rig.needs(entry, player)
     return list
 end
 
--- What the log's "next due" box says, most urgent first, and whether nothing at all is waiting
--- From this share of an interval on, the pace so far says when the service is due
 local WORN_IN = 0.1
 
 function Rig.due(vehicle, snap)

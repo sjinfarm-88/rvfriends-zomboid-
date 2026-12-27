@@ -1,6 +1,5 @@
 require "RVFRoadworthy_DashRead"
 
--- What the code reader's four lines of twenty letters say
 local R = RVFRW
 local Screen = {}
 R.ReaderScreen = Screen
@@ -88,7 +87,6 @@ function Screen.say(view, text, ms)
     view.says, view.saysUntil = text, ms + SAYS_MS
 end
 
--- Returns true when the driver asks for the codes to be cleared
 function Screen.press(view, key, snap, ms)
     if not snap then return false end
     if key == "ENTER" then

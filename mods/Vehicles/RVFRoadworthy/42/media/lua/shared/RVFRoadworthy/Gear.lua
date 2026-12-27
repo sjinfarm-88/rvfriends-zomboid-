@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Schedule"
 
--- Running gear: tires, brakes, shocks and exhaust last as many miles as real ones, and the jobs that go with them
 local R = RVFRW
 local Gear = {}
 R.Gear = Gear
@@ -12,13 +11,10 @@ local ACURA = "https://www.manualslib.com/manual/803928/Acura-Mdx-2002.html?page
 local LIGHT = { "car", "pickup", "van", "motorhome", "dieselpickup", "dieselvan" }
 local ENGINES = { "semi", "truck", "bus", "coach", "armytruck", "dieselpickup", "dieselvan", "car", "pickup", "van", "motorhome" }
 
--- Miles until a new part is worn out. Car tires: cars.com, car brakes and shocks: the plan page, exhaust: AA1Car.
--- Truck tires run "hundreds of thousands of miles" (Tire Review); the other truck figures are our estimate
 Gear.LIFE = {
     light = { Tire = 50000, Brake = 75000, Suspension = 75000, Muffler = 100000 },
     heavy = { Tire = 200000, Brake = 400000, Suspension = 250000, Muffler = 300000 },
 }
--- Steering and braking wear the front tires faster; rough ground, a dry hitch plate and bare pads have no published figure
 Gear.FRONT, Gear.REAR = 1.4, 0.6
 Gear.OFF_ROAD = 4
 Gear.BARE_PADS = 75
@@ -74,7 +70,6 @@ local function lives(kind)
     return (brakes == "spring" or brakes == "assisted") and Gear.LIFE.heavy or Gear.LIFE.light
 end
 
--- Which parts of a vehicle wear is the same for all of its script, so it is looked up once
 local worn = {}
 
 local function partsOf(vehicle)
@@ -91,7 +86,6 @@ local function partsOf(vehicle)
     return list
 end
 
--- How much faster than on an even road, with good care, this part wears
 local function pace(part, state, rough, now)
     if part.name == "Brake" then return (state.lining or 0) >= 1 and Gear.BARE_PADS or 1 end
     local by = rough and part.name ~= "Muffler" and Gear.OFF_ROAD or 1

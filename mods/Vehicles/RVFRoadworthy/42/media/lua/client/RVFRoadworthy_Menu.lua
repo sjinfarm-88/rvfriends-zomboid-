@@ -64,7 +64,6 @@ function Menu.start(player, vehicle, id)
     ISTimedActionQueue.add(RVFRWJob:new(player, vehicle, id, snap.work and snap.work[id] or 0))
 end
 
--- The work this vehicle can have done. Empty until the server has answered
 function Menu.jobs(vehicle, player, place)
     local snap = R.Client.of(vehicle)
     R.Client.ask(player, vehicle)
@@ -87,7 +86,6 @@ local PLACES = { steerbay = "tanks", roof = "roof", waste = "waste", waterinlet 
     slides = "slides", compressor = "compressor", engine = "engine", fuel = "fuel", cooling = "cooling", intake = "intake",
     gearbox = "gearbox" }
 
--- For the coach: the work that belongs to one of its doors, wheels or bays
 function R.placeActions(vehicle, place, player)
     local ours = PLACES[place] or (string.find(place, "^wheel") and "wheel")
     return ours and Menu.jobs(vehicle, player, ours) or {}
@@ -151,7 +149,6 @@ local function addParkSlice(menu, player, vehicle)
     menu:addSlice(getText(key), getTexture("Item_CarBrakes"), Menu.togglePark, player, vehicle)
 end
 
--- Computer engines tell the driver what is wrong: through the reader, or by counting the lamp's flashes
 local function addCodeSlices(menu, player, vehicle)
     local snap = R.Client.of(vehicle)
     if not snap or not snap.computer or not vehicle:isDriver(player) then return end
@@ -186,7 +183,6 @@ function ISVehicleMenu.FillMenuOutsideVehicle(index, context, vehicle, test)
     return result
 end
 
--- Cranking the landing legs is most of the work of coupling a semi trailer, and dry ones crank four times as slowly
 local function crank(action, trailer)
     local snap = trailer and R.kindOf(trailer) and R.Client.of(trailer)
     local late = snap and snap.used.legs and math.max(0, math.min(1, snap.used.legs - 1)) or 0

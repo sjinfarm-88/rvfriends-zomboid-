@@ -16,7 +16,6 @@ local function cold(vehicle)
     return snap and snap.cold
 end
 
--- The seconds before the starter turns, while the glow plugs or the intake heater do their work. This side of the game only
 RVFRWWait = ISBaseTimedAction:derive("RVFRWWait")
 local Wait = RVFRWWait
 
@@ -74,7 +73,6 @@ end
 
 local tries = {}
 
--- What a mechanic would say about a start that failed
 local function tellTry(player, vehicle, view)
     local id, last = vehicle:getId(), view.try
     local n = last and last.n or 0
@@ -131,7 +129,6 @@ end
 
 local fillParts = ISVehicleMenu.FillPartMenu
 
--- At a diesel pump with a bottle in the bag, one pick does both
 function ISVehicleMenu.FillPartMenu(playerIndex, context, slice, vehicle, ...)
     local result = fillParts(playerIndex, context, slice, vehicle, ...)
     local player, tank = getSpecificPlayer(playerIndex), vehicle:getPartById("GasTank")

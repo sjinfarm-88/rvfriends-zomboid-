@@ -18,7 +18,7 @@ public final class Brakes {
 
     private static final Map<BaseVehicle, Float> LIMITS = Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** The most this vehicle's engine will do in km/h, 0 for no limit. */
+
     static void limit(BaseVehicle vehicle, float kmh) {
         if (kmh <= 0f) LIMITS.remove(vehicle);
         else LIMITS.put(vehicle, kmh);
@@ -38,7 +38,7 @@ public final class Brakes {
         Bullet.controlVehicle(vehicle.vehicleId, car.engineForce, car.brakingForce, car.getVehicleSteering());
     }
 
-    /** All shares from 0 to 1: pedal left, springs applied, own brakes while towed (0 as in the unmodded game). */
+
     static void set(BaseVehicle vehicle, float pedal, float springs, float towed) {
         if (pedal == 1f && springs == 0f && towed == 0f) STATES.remove(vehicle);
         else STATES.put(vehicle, new State(pedal, springs, towed));
@@ -77,7 +77,7 @@ public final class Brakes {
         Bullet.controlVehicle(trailer.vehicleId, 0f, brake, car.getVehicleSteering());
     }
 
-    /** The force each wheel of the trailer needs to slow the trailer as fast as the same pedal slows the tower. */
+
     static float share(BaseVehicle trailer, BaseVehicle tower) {
         return sharePerWheel(trailer.getInitialMass(), trailer.getScript().getWheelCount(),
             tower.getInitialMass(), tower.getScript().getWheelCount());

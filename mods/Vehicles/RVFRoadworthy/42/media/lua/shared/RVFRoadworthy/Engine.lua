@@ -3,12 +3,10 @@ require "RVFRoadworthy/Cold"
 require "RVFRoadworthy/Exhaust"
 require "RVFRoadworthy/Parts"
 
--- Diesel engines: what neglect does to their fuel, heat, power and life. State has the services, this has the consequences
 local R = RVFRW
 local Engine = {}
 R.Engine = Engine
 
--- Temperatures in degrees Fahrenheit, times in minutes of the game's clock, miles as driven
 Engine.OUTSIDE_TO_WARM = 190
 Engine.HOT = 215
 Engine.DAMAGE = 235
@@ -52,7 +50,6 @@ function Engine.found(state, _, id)
     state.def = R.Exhaust.fitted(state) and ZombRandFloat(0.15, 1) or nil
 end
 
--- Belts and hoses go without warning, the later their service the sooner
 function Engine.wearBelts(state, miles, now)
     local between = Engine.MILES_BETWEEN
     if not state.beltGone and chance(miles * late(state, "belts", now) / between.neglectedBelts) then state.beltGone = true end
@@ -150,7 +147,6 @@ function Engine.thirst()
     return 0
 end
 
--- The share of its pressure that old oil still holds
 function Engine.oilHolds(state, now)
     return 1 - 0.45 * late(state, "engineOil", now)
 end
@@ -159,7 +155,6 @@ function Engine.oilPsi(state, revs, condition, now)
     return (20 + 35 * clamp(revs, 0, 1)) * (0.5 + 0.5 * condition / 100) * Engine.oilHolds(state, now)
 end
 
--- Flash numbers as on a 1990s Detroit diesel; the stop lamp is for what kills an engine in minutes
 Engine.CODES = {
     { pid = 100, fmi = 1, flash = 45, stop = true, text = "Low oil pressure", bad = function(s) return (s.oilPsi or 99) < Engine.LOW_OIL_PSI end },
     { pid = 110, fmi = 0, flash = 44, stop = true, text = "Engine overheating", bad = function(s) return (s.heat or 0) >= Engine.HOT end },
@@ -199,14 +194,12 @@ for id, done in pairs(R.Parts.DONE) do Engine.DONE[id] = done end
 
 local LOUDNESS_KEPT = 0.37037036
 
--- memory remembers the full power, so that this can be called again and again. Another mod that sets the power sets a new full power
 function R.setPower(vehicle, memory, share)
     local power = vehicle:getEnginePower()
     if power ~= memory.powerSet then memory.powerFull = power end
     local wanted = math.floor(memory.powerFull * share + 0.5)
     memory.powerSet = wanted
     if wanted == power then return end
-    -- RVF Vehicles watches the game's own function, and would take our figure for the power of a new engine
     local set = RVFVehicles and RVFVehicles.setEngineFeature or vehicle.setEngineFeature
     set(vehicle, vehicle:getEngineQuality(), math.floor((vehicle:getEngineLoudness() + 0.5) / LOUDNESS_KEPT), wanted)
 end

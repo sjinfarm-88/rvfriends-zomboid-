@@ -4,7 +4,6 @@ require "RVFRoadworthy_Client"
 
 local R = RVFRW
 
--- For whoever keeps the game's own dashboard: the air gauge and the warning lamps beside it. Every size below is in the pixels of a 1090 wide dashboard, as at 2560x1440
 RVFRWPod = ISUIElement:derive("RVFRWPod")
 local Pod = RVFRWPod
 R.Pod = Pod
@@ -52,7 +51,6 @@ function Pod:word(key, x, y, lit)
     self:drawTextCentre(getText("IGUI_RVFRoadworthy_" .. key), x * self.scale, y * self.scale, r, g, b, 1, UIFont.Small)
 end
 
--- All lamps light up for a moment when the engine starts, so that a dead bulb would show
 function Pod:drawLamps(width, lamps)
     local size = self.wide and "" or "_small"
     local inset, bottom = LAMPS.inset, LAMPS.bottom
@@ -140,7 +138,6 @@ end
 
 local pod
 
--- The driver has the gauge with air brakes and the lamps with our engines, for as long as the dashboard itself shows
 function Pod.tick()
     local player = getSpecificPlayer(0)
     local vehicle = player and player:getVehicle()

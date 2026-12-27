@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Swap"
 
--- The engine hoist and engines outside a vehicle. An engine is one item that keeps { id, miles, hours, condition, on, hoist, work }
 local R = RVFRW
 local Hoist = {}
 R.Hoist = Hoist
@@ -8,15 +7,12 @@ R.Hoist = Hoist
 Hoist.ITEM, Hoist.ENGINE, Hoist.PALLET = "RVFRoadworthy.EngineHoist", "RVFRoadworthy.LooseEngine", "RVFRoadworthy.EnginePallet"
 Hoist.REACH = 8
 
--- Sizes in tiles, from the hoist's and the pallet's own models
 local HOOK_AHEAD, CHAIN_END, PALLET_TOP, BESIDE, CLEAR = 0.46, 1, 0.12, 1.3, 0.35
 local LEVEL = 2.44949
 local KG_A_UNIT = 5
--- The game draws loose items half as large again as vehicles, and these models are made to a vehicle's size
 local LOOSE_SCALE = 2 / 3
 local HEIGHTS = { i4_23 = 0.559, v6_29 = 0.482, v6_30 = 0.486, v6_40 = 0.486, v8_50 = 0.489, d4_39 = 0.667, d8_73 = 0.542 }
 
--- What a game vehicle has under its hood, by the engine force in its script. The diesels are the ones such vans really had
 local SMALL_CAR, BIG_CAR = 3700, 4800
 local DIESELS = { { "^StepVan", "d4_39" }, { "^VanAmbulance", "d8_73" } }
 local OFFROADERS = { "OffRoad", "SUV", "[Jj]eep", "[Bb]ronco", "[Tt]rooper", "4Runner", "Ranger", "S10", "Hilux", "Tacoma" }
@@ -38,7 +34,6 @@ function Hoist.engineIn(kind, name, force)
     return force <= SMALL_CAR and "i4_23" or force >= BIG_CAR and "v8_50" or "v6_30"
 end
 
--- nil for vehicles whose engines we have no model of, and for our own, which know their engine themselves
 function Hoist.donor(vehicle, kind)
     if not RVFVehicles or not R.enginesOurs() or RVFVehicles.factoryEngine(vehicle) then return nil end
     local script = vehicle:getScript()
@@ -101,7 +96,6 @@ end
 local LOOK_AGAIN_MS = 400
 local looks = {}
 
--- Every hoist, engine, pallet and truck bed within reach
 function Hoist.look(x, y, z, reach)
     reach = reach or Hoist.REACH
     local key, ms = math.floor(x) .. "|" .. math.floor(y) .. "|" .. z .. "|" .. reach, getTimestampMs()
@@ -137,7 +131,6 @@ function Hoist.free(look)
     return nil
 end
 
--- The engine to fit: one that hangs ready goes first, then the best of its kind
 function Hoist.wanted(look, id)
     local best, rank
     for _, entry in ipairs(look.engines) do
@@ -149,7 +142,6 @@ function Hoist.wanted(look, id)
     return best
 end
 
--- What stands in the way of a job that needs the hoist; nil when nothing does. id = the engine it takes, if any
 function Hoist.missing(vehicle, service, id)
     if not service.hoist then return nil end
     local look = Hoist.lookBy(vehicle)
@@ -217,7 +209,6 @@ local function hookOf(hoist)
     return hoist.object:getWorldPosX() + dx * HOOK_AHEAD, hoist.object:getWorldPosY() + dy * HOOK_AHEAD, dx, dy
 end
 
--- Rolls the hoist up to the vehicle's nose, unless something is in the way there
 function Hoist.roll(hoist, vehicle)
     local nose = vehicle:getAreaCenter("Engine")
     if not nose then return hoist end
@@ -262,7 +253,6 @@ function Hoist.hang(item, hoist)
     return put(item, x, y, hoist.object:getSquare():getZ(), CHAIN_END - HEIGHTS[engine.id], -dx, -dy)
 end
 
--- Puts an engine that hangs down on a pallet, beside the hoist where there is room
 local function setDown(entry, look)
     local hoist
     for _, one in ipairs(look.hoists) do
@@ -286,7 +276,6 @@ local function setDown(entry, look)
     put(entry.item, x, y, z, PALLET_TOP, dx, dy)
 end
 
--- The truck bed or trailer with the most room for this engine
 function Hoist.bed(look, item)
     local best, most
     for _, bed in ipairs(look.beds) do
@@ -304,7 +293,6 @@ local function load(entry, look)
     sendAddItemToContainer(bed.container, entry.item)
 end
 
--- Clients only learn what has changed about an engine on its pallet when it is put there anew
 function Hoist.showAgain(entry)
     local object = entry.object
     local x, y, z, dx, dy = object:getWorldPosX(), object:getWorldPosY(), object:getSquare():getZ(), facing(entry.item)
@@ -319,7 +307,6 @@ local function rebuilt(entry)
     Hoist.showAgain(entry)
 end
 
--- What can be done with an engine that is out of its vehicle. from = where it has to be
 Hoist.WORKS = {
     down = { hours = { 0.2, 0.4 }, from = { hoist = true }, run = setDown },
     load = { hours = { 0.3, 0.6 }, from = { hoist = true }, bed = true, run = load },
@@ -346,7 +333,6 @@ function Hoist.find(id, x, y, z)
     return nil
 end
 
--- What keeps this character from doing it: a text key and what goes into it
 function Hoist.why(character, work, entry, look)
     local rules, bag = Hoist.WORKS[work], character:getInventory()
     if #look.hoists == 0 and (rules.hook or rules.bed) then return "NoHoist" end
@@ -364,7 +350,6 @@ function Hoist.why(character, work, entry, look)
     return nil
 end
 
--- A finished job that pulls an engine hands it over here; one that fits an engine asks for it first
 function Hoist.pulled(vehicle, engine)
     local hoist = Hoist.free(Hoist.lookBy(vehicle))
     if not hoist then return false end
@@ -381,7 +366,6 @@ function Hoist.fetch(vehicle, id)
     return { id = engine.id, miles = engine.miles, hours = engine.hours, condition = engine.condition }
 end
 
--- Engines are moved with the hoist, never by hand, and a hoist or pallet stays put while an engine is on it
 function Hoist.stuck(item)
     local type = item:getFullType()
     if type == Hoist.ENGINE then return true end

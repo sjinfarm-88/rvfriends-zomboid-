@@ -4,7 +4,6 @@ require "RVFRoadworthy_Rig"
 local R = RVFRW
 local Rig = R.Rig
 
--- The service sheet. Every size below is in the pixels of a 2560x1440 screen
 RVFRWSheet = ISUIElement:derive("RVFRWSheet")
 local Sheet = RVFRWSheet
 R.Sheet = Sheet
@@ -27,7 +26,6 @@ local PANEL, BUTTON_TEXT = { 0.086, 0.094, 0.102 }, { 0.1, 0.08, 0.03 }
 local RED, AMBER, GREEN = { 0.94, 0.33, 0.25 }, { 0.94, 0.69, 0.3 }, { 0.58, 0.78, 0.52 }
 local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET, unknown = QUIET }
 
--- Where each drawing couples to the next one, and where the work on it is done
 local ART = {
     semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
         chassis = { 192, 526 }, dryer = { 468, 554 }, compressor = { 218, 428 },
@@ -284,7 +282,6 @@ function Sheet:refresh()
     self.detail.time, self.detail.real = Rig.time(entry)
 end
 
--- Where each vehicle's drawing goes, coupled nose to tail
 function Sheet:arrange()
     local at, from, to, x, behind = {}, 0, 0, 0, nil
     for i, vehicle in ipairs(self.vehicles) do
@@ -551,7 +548,6 @@ function Sheet:drawTopButton(area, word)
     return box
 end
 
--- Which of the coupled vehicles can take another engine
 function Sheet:swappable()
     for _, vehicle in ipairs(self.vehicles) do
         if R.Swap.engines(vehicle) and R.Client.of(vehicle) then return vehicle end
@@ -647,7 +643,6 @@ end
 function Sheet:new(player, vehicle)
     local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
     o.player, o.vehicle, o.scroll = player, vehicle, 0
-    -- Viewpoint Interface frees the cursor for windows that say this
     o.moveWithMouse = true
     return o
 end

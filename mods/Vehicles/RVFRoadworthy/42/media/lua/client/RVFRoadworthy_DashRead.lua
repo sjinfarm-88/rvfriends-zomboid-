@@ -23,7 +23,6 @@ function Read.powered(vehicle)
     return vehicle:isEngineRunning() or vehicle:isStarting() or vehicle:isKeysInIgnition() or R.Client.warmsIntake == vehicle
 end
 
--- Trucks and buses turn slowly: the game's 800 to 6000 is their 650 to 2150. RVF Road Physics gives the real figure
 local function revs(vehicle, layout)
     if not vehicle:isEngineRunning() then return 0 end
     local real = RVFRoadPhysics_read and RVFRoadPhysics_read(vehicle)
@@ -38,7 +37,6 @@ local function fuel(vehicle)
     return share(tank:getContainerContentAmount(), 0, tank:getContainerCapacity())
 end
 
--- Our own engines have a coolant temperature in F, the others the game's 0 to 100
 local function heat(vehicle, snap)
     if snap and snap.coolant then return share(snap.coolant, 100, 240) end
     local engine = vehicle:getPartById("Engine")
@@ -80,7 +78,6 @@ end
 
 local OIL, HOT = { [100] = true }, { [110] = true, [111] = true }
 
--- The nine warning lights. Those of the engine stay dark while another mod looks after it
 function Read.lamps(vehicle, snap, ms, sincePower)
     local found, on = slowly(vehicle, ms), {}
     local belt = RVFSeatBelts and RVFSeatBelts.Client
@@ -101,7 +98,6 @@ function Read.lamps(vehicle, snap, ms, sincePower)
     return on
 end
 
--- Everything the needles stand at, 0 to 1; without power they rest
 function Read.needles(vehicle, snap, layout, metric)
     local speed = math.abs(vehicle:getCurrentSpeedKmHour()) * BaseVehicle.getFakeSpeedModifier()
     local at = { speed = share(metric and speed or speed * MPH, 0, metric and layout.kmh or layout.mph), volts = 0, oil = 0, temp = 0, fuel = 0, tach = 0 }
@@ -114,7 +110,6 @@ function Read.needles(vehicle, snap, layout, metric)
     return at
 end
 
--- Six digits, the last one tenths; nil while nobody counts this vehicle's miles
 function Read.odometer(snap, metric)
     if not snap then return nil end
     local tenths = math.floor(snap.miles * (metric and MILES_TO_KM or 1) * 10 + 0.001) % 1000000

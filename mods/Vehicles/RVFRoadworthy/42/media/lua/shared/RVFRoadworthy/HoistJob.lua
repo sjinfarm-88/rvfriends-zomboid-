@@ -2,7 +2,6 @@ require "TimedActions/ISBaseTimedAction"
 require "RVFRoadworthy/Hoist"
 require "RVFRoadworthy/Jobs"
 
--- Work on an engine that is out of its vehicle. The engine is known by its item id and where it stands
 local R = RVFRW
 local Hoist, Jobs = R.Hoist, R.Jobs
 
@@ -41,7 +40,6 @@ function Job:isUsingTimeout()
     return false
 end
 
--- Only a rebuild is long enough to be worth putting down and taking up again
 function Job:bank()
     local clock = self.netAction
     local part = clock and clock:getProgress() or not clock and self.action and self.action:getJobDelta() or 0

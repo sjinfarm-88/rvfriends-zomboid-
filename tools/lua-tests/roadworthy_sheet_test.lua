@@ -429,7 +429,6 @@ for _, step in ipairs(R.Swap.STEPS) do
     end
 end
 sheet:close()
--- The swap screen, from a stock truck to one with only the last jobs left
 for _, name in ipairs({ "showRadialMenuOutside", "FillMenuOutsideVehicle" }) do ISVehicleMenu[name] = function() end end
 ISInventoryTransferAction, ISGrabItemAction, ISWorldObjectContextMenu = { isValid = function() end }, { isValid = function() end }, {}
 function isClient() return false end

@@ -4,8 +4,6 @@ local R = RVFRW
 R.VERSION = "0.2.3"
 R.MODULE = "RVFRoadworthy"
 
--- brakes: "spring" = air brakes with spring parking brakes, "assisted" = hydraulic brakes with an air booster,
--- "electric" = worked by the tow vehicle. computer = the engine stores fault codes
 R.KINDS = {
     coach = { brakes = "spring", engine = true, diesel = true, computer = true, house = true, exhaustFluid = true },
     semi = { brakes = "spring", engine = true, diesel = true, computer = true },
@@ -61,7 +59,6 @@ local function oneOf(patterns, name)
     return false
 end
 
--- Step vans and ambulances of the time: the first mostly had a 3.9 four, the second nearly all a 7.3 V8, both diesels
 local DIESEL_VANS = { "^StepVan", "^VanAmbulance" }
 
 function R.petrolKind(name)
@@ -108,7 +105,6 @@ function R.enginesOurs()
     return ours
 end
 
--- The rules for this vehicle's engine; nil while they are another mod's business
 function R.engineOf(kind)
     if not R.enginesOurs() then return nil end
     return R.KINDS[kind].diesel and R.Engine or R.KINDS[kind].petrol and R.Petrol or nil

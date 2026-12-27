@@ -8,7 +8,6 @@ require "RVFRoadworthy_Flash"
 local R = RVFRW
 local Read, Clicks = R.DashRead, R.DashClicks
 
--- Our own dashboard, one look per kind of vehicle, in place of the game's. Sizes are pixels of a 2560x1440 screen
 RVFRWDash = ISUIElement:derive("RVFRWDash")
 local Dash = RVFRWDash
 R.Dash = Dash
@@ -160,7 +159,6 @@ local function inRound(place, x, y)
     return place and (x - place[1]) ^ 2 + (y - place[2]) ^ 2 <= place[3] ^ 2
 end
 
--- What is under the mouse: the name of a control, a gauge or a lamp, and which half of it
 function Dash:under(x, y)
     local layout = R.DashLayout[self.look]
     if not layout then return nil end
@@ -228,7 +226,6 @@ local function towards(now, goal, ms)
     return goal + (now - goal) * math.exp(-ms / NEEDLE_LAG_MS)
 end
 
--- The game's panel makes these sounds, and it is asleep while ours shows
 local function keySound(self, panel)
     local keyIn = self.vehicle:isKeysInIgnition() and not self.vehicle:isHotwired()
     if panel.wasKeyInIgnition ~= nil and keyIn ~= panel.wasKeyInIgnition then
@@ -284,14 +281,12 @@ function Dash:new()
     return o
 end
 
--- The coach shows its own built-in dash to its driver in first person
 local function coachEyes(vehicle)
     return TRV_TourCoach ~= nil and TRVEngine_ownEyes ~= nil and TRV_TourCoach.isCoach(vehicle) and TRVEngine_ownEyes()
 end
 
 local dash
 
--- How long the key has been turned in this vehicle, as far as our dash has seen
 function Dash.secondsOfPower(vehicle)
     return dash and dash.vehicle == vehicle and dash.powered and not dash.running and (dash.lastMs - dash.poweredAt) / 1000 or 0
 end
@@ -342,7 +337,6 @@ if PZAPI and PZAPI.ModOptions then
     Events.OnGameStart.Add(readOptions)
 end
 
--- The seat belt mod has a lamp of its own for the game's panel. Ours is on the dash
 Events.OnGameStart.Add(function()
     local belts = RVFSeatBelts and RVFSeatBelts.Client
     local theirs = belts and belts.drawLamp

@@ -1,13 +1,11 @@
 require "RVFRoadworthy/Kinds"
 
--- Diesels in the cold: starting, fuel that turns to wax, and what a driver can do about both. Sources are in the manual's sources
 local R = RVFRW
 local Cold = {}
 R.Cold = Cold
 
 local OFF, HARSH = 1, 3
 
--- Temperatures in degrees Fahrenheit, times in minutes of the game's clock
 Cold.FREEZING, Cold.DEEP, Cold.BITTER, Cold.EXTREME = 32, 20, 10, 0
 Cold.HARSH_IS_COLDER = 10
 Cold.WINTER = 50
@@ -39,13 +37,11 @@ local function mode()
     return SandboxVars and SandboxVars.RVFRoadworthy and SandboxVars.RVFRoadworthy.Cold or 2
 end
 
--- How cold it is to a diesel; nil while the weather is no business of this vehicle
 function Cold.feels(state)
     if mode() == OFF or not state.outside or not R.KINDS[state.kind].diesel then return nil end
     return state.outside - (mode() == HARSH and Cold.HARSH_IS_COLDER or 0)
 end
 
--- What the engine has to warm its own intake: "plugs", "heater", "flame" (only while it cranks) or nothing
 function Cold.aid(state)
     if state.kind == "dieselpickup" or state.kind == "dieselvan" then return state.noTurbo and "plugs" or "heater" end
     return state.kind == "coach" and "heater" or state.kind == "armytruck" and "flame" or nil
@@ -76,7 +72,6 @@ local function weakBattery(feels, charge)
     return clamp(1 - charge * share / battery.weak, 0, 1)
 end
 
--- The odds of one turn of the key, and what is most to blame when they are bad
 function Cold.odds(state, charge, condition)
     if not Cold.soaked(state) then return 1 end
     local feels, odds, why = Cold.feels(state), 1, nil
@@ -99,7 +94,6 @@ function Cold.odds(state, charge, condition)
     return odds, why
 end
 
--- One turn of the key. Remembers why it failed, so that the driver can be told
 function Cold.try(state, charge, condition)
     if state.sprayed then
         state.sprayed = nil
@@ -118,7 +112,6 @@ function Cold.warmerAdds(state)
     return state.warmerOn and Cold.WARMER.adds or 0
 end
 
--- Burning or siphoning fuel takes its share of the additive along, filling up thins it
 local function mix(state, litres)
     local before = state.litres or litres
     if state.additive and litres < before then state.additive = before > 0 and state.additive * litres / before or nil end
@@ -213,7 +206,6 @@ local function live(square)
     return generator ~= nil and generator:isActivated()
 end
 
--- Where an extension cord from this vehicle finds power, the nearest place first
 function Cold.outlet(vehicle)
     local x, y, z, best, nearest = vehicle:getX(), vehicle:getY(), vehicle:getZ(), nil, nil
     local reach = Cold.WARMER.reach
@@ -234,7 +226,6 @@ function Cold.plugIn(state, vehicle)
     if square then state.pluggedIn = { x = square:getX(), y = square:getY(), z = square:getZ() } end
 end
 
--- The cord comes off by itself when the engine starts or the vehicle moves
 function Cold.checkCord(state, vehicle, running)
     local at = state.pluggedIn
     state.warmerOn = nil

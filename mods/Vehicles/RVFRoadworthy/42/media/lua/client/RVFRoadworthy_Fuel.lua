@@ -11,7 +11,6 @@ local REACH = 2
 
 local gamePump = ISVehiclePartMenu.getNearbyFuelPump
 
--- The nearest pump with the fuel that is being asked for
 function ISVehiclePartMenu.getNearbyFuelPump(vehicle)
     if not R.enginesOurs() then return gamePump(vehicle) end
     local tank = vehicle:getPartById("GasTank")
@@ -31,7 +30,6 @@ function ISVehiclePartMenu.getNearbyFuelPump(vehicle)
     return nil
 end
 
--- Each works for the fuel its vehicle burns; with[name][fuel] is the same for a fuel of one's choice
 local with = {}
 for _, name in ipairs({ "onPumpGasoline", "onAddGasoline", "onTakeGasoline" }) do
     local game = ISVehiclePartMenu[name]
@@ -63,7 +61,6 @@ local function offer(context, slice, label, picture, work, player, part)
     if slice then slice:addSlice(label, getTexture(picture), work, player, part) else context:addOption(label, player, work, part) end
 end
 
--- Nothing stops anybody from filling up with the wrong fuel, here as little as at a real station
 local function offerOther(player, context, slice, vehicle, fuel)
     local tank = vehicle:getPartById("GasTank")
     if not tank or vehicle:isEngineStarted() or tank:getContainerContentAmount() >= tank:getContainerCapacity() then return end

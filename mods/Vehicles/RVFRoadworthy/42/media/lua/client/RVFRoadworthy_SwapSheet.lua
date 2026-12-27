@@ -1,7 +1,6 @@
 require "RVFRoadworthy_Sheet"
 require "RVFRoadworthy_Hoist"
 
--- The swap screen: every engine that fits this truck, what each one takes and what the truck becomes with it
 local R = RVFRW
 local Swap, Hoist, Jobs, Rig, Sheet, Lifts = R.Swap, R.Hoist, R.Jobs, R.Rig, R.Sheet, R.Lifts
 RVFRWSwapSheet = Sheet:derive("RVFRWSwapSheet")
@@ -18,7 +17,6 @@ local SIDE = { x = 1770, y = 70, w = 710, h = 1290, pad = 34, button = 70, need 
 local REFRESH_MS = 250
 local POUNDS = 2.20462
 
--- Where each job shows on the drawing, in its own pixels
 local SPOTS = { mounts = { 170, 519 }, firewall = { 268, 440 }, gearbox = { 316, 498 }, springs = { 184, 546 }, cooling = { 91, 486 },
     exhaust = { 290, 560 }, fuel = { 540, 522 }, wiring = { 119, 430 } }
 
@@ -48,7 +46,6 @@ local function wide(string, font)
     return getTextManager():MeasureStringX(font, string)
 end
 
--- What fits this truck, the engine it has now left out unless it has none
 local function choices(vehicle, snap)
     local engines, factory = Swap.engines(vehicle)
     local list = {}
@@ -84,7 +81,6 @@ local function amount(bag, need)
     return bag:getItemCountRecurse(need.type)
 end
 
--- Tools are shared by all the jobs, parts add up
 local function things(list, kind, bag)
     local found, order = {}, {}
     for _, job in ipairs(list) do
@@ -318,7 +314,6 @@ function Screen:drawNear()
     end
 end
 
--- The whole reason why something can't be done, beside the pointer
 function Screen:drawWhy()
     for _, box in ipairs(self.offers or {}) do
         if inside(box, self:getMouseX(), self:getMouseY()) then

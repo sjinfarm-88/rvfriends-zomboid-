@@ -1,6 +1,5 @@
 require "RVFRoadworthy/Schedule"
 
--- What wears out around an engine without a service of its own: alternator, starter, water pump, radiator, fuel pump
 local R = RVFRW
 local Parts = {}
 R.Parts = Parts
@@ -104,7 +103,6 @@ local function chance(odds)
     return ZombRandFloat(0, 1) < odds
 end
 
--- How much of the current that a running engine uses its alternator still makes
 function Parts.charging(state)
     return state.beltGone and 0 or (1 - share(state.altWorn)) * (1 - R.DIRTY_TERMINALS_LOSE * (state.crust or 0))
 end
@@ -113,19 +111,16 @@ function Parts.short(state)
     return Parts.charging(state) < Parts.COVERS
 end
 
--- What is left in the battery of a running engine, with what the game puts back taken off again
 function Parts.battery(state, charge, minutes, lights)
     if not Parts.short(state) then return charge end
     local missing = 1 - Parts.charging(state) / Parts.COVERS
     return math.max(0, charge - minutes * (missing * (lights and Parts.LIGHTS_TAKE or 1) / Parts.BATTERY_LASTS + Parts.GAME_CHARGES))
 end
 
--- Without current the ignition, the fuel solenoid or the computer lets go. An army truck's engine needs none of them
 function Parts.goesDark(state, charge)
     return Parts.short(state) and charge <= Parts.FLAT and state.kind ~= "armytruck"
 end
 
--- One turn of the key: false when the starter only clicks. Crusted battery terminals do the same, but tapping doesn't help those
 function Parts.cranks(state)
     if state.starterTapped then
         state.starterTapped, state.starterStuck = nil, nil
@@ -162,7 +157,6 @@ function Parts.drive(state, miles, now)
     if not state.radiatorLeak and chance(miles * (1 / between.leaks + oldCoolant / between.neglected)) then state.radiatorLeak = true end
 end
 
--- An engine brings its own pump, starter and alternator along, as worn as its miles say
 function Parts.cameWith(state, miles)
     for _, id in ipairs({ "alternator", "starter", "waterPump", "fuelPump" }) do
         local plan = R.SERVICES[id].on[state.kind]

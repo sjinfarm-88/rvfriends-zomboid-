@@ -186,7 +186,6 @@ SandboxVars.RVFRoadworthy.Cold = 1
 G.check(not Cold.soaked(truck) and Cold.view(truck) == nil, "Off is off")
 SandboxVars.RVFRoadworthy.Cold = 2
 
--- The driver's side
 local said, sounds, slices, started, dieselPump = {}, {}, {}, nil, true
 HaloTextHelper = { addBadText = function(_, text) said[#said + 1] = text end }
 local ring = { isReallyVisible = function() return false end, addSlice = function(_, text) slices[text] = true end }

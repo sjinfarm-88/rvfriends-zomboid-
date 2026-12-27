@@ -43,7 +43,6 @@ end
 
 local function near(a, b, what) G.check(math.abs(a - b) < 0.01, what .. " (" .. a .. ")") end
 
--- The game's four fuel actions, as short as they can be
 local function action(work)
     local class = {}
     class.__index = class

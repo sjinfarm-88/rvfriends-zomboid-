@@ -4,7 +4,6 @@ local R = RVFRW
 local Air = {}
 R.Air = Air
 
--- Pressures in psi, times in minutes of the game's clock
 Air.CUT_IN = 100
 Air.CUT_OUT = 125
 Air.LOW = 60
@@ -28,7 +27,6 @@ function Air.springs(psi)
     return clamp((Air.SPRINGS_DRAG - psi) / (Air.SPRINGS_DRAG - Air.SPRINGS_LOCK), 0, 1)
 end
 
--- Water takes up room in the tanks: full of water they hold half the air, so they fill and empty twice as fast
 local function room(state)
     return 1 - 0.5 * clamp(state.water or 0, 0, 1)
 end
@@ -62,7 +60,6 @@ function Air.step(state, minutes, env, trailer)
     state.rear = math.min(state.rear, Air.CUT_OUT)
 end
 
--- The valve that protects the truck shuts the trailer off before the truck loses its own brakes
 function Air.supply(state)
     if state.parked then return 0 end
     local psi = math.min(state.front, state.rear)
@@ -91,7 +88,6 @@ function Air.press(state, trailer, slack)
     if trailer then trailer.rear = math.max(0, trailer.rear - used) end
 end
 
--- Returns true when this step made the parking valve pop
 function Air.valve(state)
     if state.parked or math.min(state.front, state.rear) > Air.VALVE_POPS then return false end
     state.parked = true

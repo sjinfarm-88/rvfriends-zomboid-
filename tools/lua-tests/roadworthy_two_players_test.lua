@@ -79,7 +79,6 @@ local function newPeer(role, me)
         loaded[name] = true
         peer.load((name:find("/") and "shared/" or "client/") .. name .. ".lua")
     end
-    -- Each side has its own object for a vehicle and its own mod data; the game syncs only what is in `world`
     function peer.car(real)
         if peer.cars[real.id] then return peer.cars[real.id] end
         local car, data = {}, {}
@@ -175,7 +174,6 @@ local far, farPC = join("Far")
 far.x = 900
 local truckOnServer = peers.server.car(semi):getModData()
 local boxOnServer = peers.server.car(box):getModData()
-
 
 sit(ann, semi, true)
 sit(bo, semi, false)

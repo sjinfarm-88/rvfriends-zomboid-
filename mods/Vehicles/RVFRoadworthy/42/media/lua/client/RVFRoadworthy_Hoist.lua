@@ -5,7 +5,6 @@ require "RVFRoadworthy/HoistJob"
 require "RVFRoadworthy_Menu"
 require "RVFRoadworthy_Rig"
 
--- What a player can do with engines that are out of their vehicles: by looking at one, or from the truck that carries it
 local R = RVFRW
 local Hoist, Jobs = R.Hoist, R.Jobs
 local Lifts = {}
@@ -39,7 +38,6 @@ local function placed(entry)
     return entry
 end
 
--- All that can be done with one engine: { work, label, icon, why, run }
 function Lifts.works(player, entry, look)
     local list = {}
     placed(entry)
@@ -88,7 +86,6 @@ function Lifts.fill(index, context, worldObjects, test)
     end
 end
 
--- For the vehicle's own menus: engines in its bed, and those on hoists or pallets around it
 function Lifts.around(vehicle)
     if not RVFVehicles then return {}, nil end
     local look, list = Hoist.lookBy(vehicle), {}

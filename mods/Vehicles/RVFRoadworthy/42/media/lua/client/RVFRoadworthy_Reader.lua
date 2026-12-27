@@ -8,7 +8,6 @@ RVFRWReader = ISPanel:derive("RVFRWReader")
 local Reader = RVFRWReader
 R.Reader = Reader
 
--- Sizes as in the picture of the reader, 760 x 900
 local W, H = 760, 900
 local HEIGHT_OF_SCREEN = 0.5
 local GLASS = { x = 176, y = 220, w = 348, h = 170, edge = 9 }

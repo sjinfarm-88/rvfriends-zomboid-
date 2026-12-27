@@ -2,12 +2,10 @@ if isClient() then return end
 
 require "RVFRoadworthy/Fuel"
 
--- Which pumps of a station sell diesel is settled once, when all of the station has loaded, and kept in the pumps themselves
 local R = RVFRW
 local Pumps = {}
 R.Pumps = Pumps
 
--- 55 % of stations had diesel in 2014 (US Energy Department); more pumps than BIG make a truck stop
 Pumps.WITH_DIESEL = 0.55
 Pumps.BIG = 8
 Pumps.SHARE, Pumps.BIG_SHARE = 1 / 3, 1 / 2
@@ -17,7 +15,6 @@ Pumps.LOOK_MS = 2000
 local SHEET = "rvf_roadworthy_01_"
 local GAME_SHEETS = { "location_shop_fossoil_01_", "location_shop_gas2go_01_" }
 
--- A pump is two tiles: where its other half stands, seen from the first
 local HALVES = {
     { tile = 12, ours = 0, other = 13, x = 0, y = -1 },
     { tile = 13, ours = 1 },
@@ -47,7 +44,6 @@ local function pumpOn(square)
     return nil
 end
 
--- Every half pump near the square, or nil while some of the ground is still to be loaded
 local function around(square)
     local found = {}
     for dx = -Pumps.REACH, Pumps.REACH do
@@ -131,7 +127,6 @@ local function loaded(object)
     waiting[key(square:getX(), square:getY(), square:getZ())] = object
 end
 
--- With another engine mod in charge there is one fuel again, and every pump looks like it
 local function ourLoaded(object)
     local data = object:getModData()
     if R.enginesOurs() or not data.RVFuel then return end

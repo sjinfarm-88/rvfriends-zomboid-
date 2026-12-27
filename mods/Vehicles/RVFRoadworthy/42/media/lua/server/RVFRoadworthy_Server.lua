@@ -15,7 +15,6 @@ local RESEND_MS = 10000
 local NEAR = 60
 local JUMP_TILES = 100
 
--- id = { x, y, lights, key, sentAt }: what is only true while the vehicle is in use, so it is never saved
 local active = {}
 local lastLook, lastStep = 0, 0
 
@@ -102,7 +101,6 @@ local function wearSuspension(vehicle, state)
     end
 end
 
--- Rain through an unsealed roof soaks the clothes stored under it
 local function soak(vehicle, state, minutes, now)
     local climate = getClimateManager()
     if not State.roofLeaks(state, now) or not climate:isRaining() then return end
@@ -152,7 +150,6 @@ local function wearEngine(vehicle, state)
     vehicle:transmitPartCondition(engine)
 end
 
--- A misfiring engine burns more: that share is taken on top of what the game took since the last look
 local function burnMore(vehicle, state, tank, share, running, minutes)
     local run, litres = runtime(vehicle), tank:getContainerContentAmount()
     local used = (run.litres or litres) - litres
@@ -167,7 +164,6 @@ local function burnMore(vehicle, state, tank, share, running, minutes)
     run.litres = litres
 end
 
--- A worn alternator lets the battery run down while the engine runs; returns whether the engine goes out for want of it
 local function stepBattery(vehicle, state, minutes)
     local part = vehicle:getPartById("Battery")
     local battery = part and part:getInventoryItem()
@@ -205,7 +201,6 @@ local function freshWater(vehicle)
     return shell and tonumber(shell:getModData().water)
 end
 
--- Brings one vehicle up to now, however long ago it was last touched
 function Server.step(vehicle)
     local state = State.of(vehicle)
     if not state then return nil end
@@ -312,7 +307,6 @@ function Server.tick()
     R.Jobs.finishShared()
 end
 
--- Water also runs in a parked coach, which nothing else here looks at
 local function lookAtHouses()
     local vehicles = getCell():getVehicles():iterator()
     while vehicles:hasNext() do
