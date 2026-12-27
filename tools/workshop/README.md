@@ -11,6 +11,8 @@ Add `--from FOLDER` once for each folder that holds mods of ours (the RV engine 
 
 Add `--source MOD=FOLDER` when a mod's Java source lies outside the mod, as the engine's does: `build` copies that folder into the mod's `src`, without jars. Take jar and source from the same commit.
 
+Add `--models FOLDER` for mods whose big models live in our RVF-Models repository: FOLDER is a copy of it. The tool takes the files that `installer/models/<Mod>.txt` names and says `FIX` when one is missing or isn't the version on that list.
+
 `check` says `FIX` for what would break a lone download: a requirement or a Lua file from outside the pack, a jar without its source, Viewpoint used but not required, a description written for our friends, and any `todo` in `packs.json`. It says `look` where a mod mentions another of ours: usually a link that is only used when the other mod is there, which a person has to confirm.
 
 `build` copies the mods of every pack that is ready. It adds the `common` folder the game wants (this repository can't hold an empty folder, and the friends app makes it for players), the poster, the preview picture and `workshop.txt` with the description. The upload starts as private.
