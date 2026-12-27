@@ -90,8 +90,9 @@ local player = {
     hasTrait = function() return false end, isFemale = function() return true end, isDead = function() return false end,
 }
 G.players = { player }
-local function implantItem(kind, tier)
-    return { getFullType = function() return "RVFBody." .. kind end, getModData = function() return { RVFBodyTier = tier } end }
+local function implantItem(kind, tier, cond, fault)
+    return { getFullType = function() return "RVFBody." .. kind end, getCondition = function() return cond or 100 end,
+        getModData = function() return { RVFBodyTier = tier, RVFBodyFault = fault } end }
 end
 CharacterTrait = { get = function(id) return id end }
 ResourceLocation = { of = function(id) return id end }
@@ -160,7 +161,7 @@ G.check(plainAt ~= nil and plainAt.visible, "while RVF Body has not answered yet
 
 rec = B.newRecord()
 local written = drawn(page)
-G.check(working() and not plainAt.visible and written:find("Room for any implant", 1, true) ~= nil, "a body without implants draws, and the plain page is put away")
+G.check(working() and not plainAt.visible and written:find("Room for 20 more", 1, true) ~= nil, "a body without implants draws, and the plain page is put away")
 G.check(written:find("3 implants fit here", 1, true) ~= nil and written:find("Human", 1, true) ~= nil, "every place says how much fits, and the bloodline shows")
 G.same(#Board.strip(Page.read(player)), 6, "six readings on top")
 
@@ -208,9 +209,21 @@ drawn(page)
 press(page, "remove")
 G.same(tostring(did), "nil", "nothing is taken out at once")
 press(page, "ask")
-G.check(drawn(page):find("Yes, take it out", 1, true) ~= nil and did == nil, "the first press only asks")
+texts = {}
+page:render()
+page:render()
+now = now + 200
+press(page, "remove")
+G.check(table.concat(texts, "\n"):find("Yes, take it out", 1, true) ~= nil and did == nil, "the first press only asks, and a double click is no answer")
+now = now + 1000
 press(page, "remove")
 G.same(did, "heart remove ", "the second press takes it out")
+now = now + 1000
+page:render()
+press(page, "ask")
+page:render()
+G.same(page.state.sure, "heart", "asked again")
+G.check(not drawn(page):find("Yes, take it out", 1, true), "a question left alone is forgotten")
 press(page, "ask")
 page:onMouseDown(page.hits[1].x + 1, page.hits[1].y + 1)
 G.same(tostring(page.state.sure), "nil", "looking at another place forgets the question")
@@ -221,7 +234,7 @@ press(page, "charge")
 G.same(#called, 0, "no repair without a kit, no charge without a battery")
 tools.Battery, tools[B.REPAIR_KIT_TYPE] = 0.5, 0.5
 drawn(page)
-for _, kind in ipairs({ "toggle", "repair", "charge" }) do press(page, kind) end
+for _, kind in ipairs({ "toggle", "repair", "charge" }) do press(page, kind) now = now + 1000 end
 G.same(table.concat(called, ", "), "toggle heart, repair heart, charge nil", "the other buttons do what they say")
 
 skill = 2
@@ -244,11 +257,62 @@ written = drawn(page)
 G.check(working() and written:find("What your blood gives you", 1, true) ~= nil, "an elf gets a page of their own")
 press(page, "askPath")
 G.same(#called, 0, "a path is for good, so the first press only asks")
-drawn(page)
+now = now + 1000
+page:render()
+page:render()
 press(page, "path")
+now = now + 1000
 press(page, "reverie")
 G.same(table.concat(called, ", "), "chooseBranch loremaster, reverie nil", "then it is chosen, and Reverie starts")
 rec.branch, rec.genes.level = "loremaster", 10
 G.check(drawn(page):find("the highest level", 1, true) ~= nil and working(), "an elf at the highest level draws too")
+
+
+rec = B.newRecord()
+skill, page.state.slot = 5, "heart"
+items = { implantItem("SyntheticHeart", "prototype", 4, "leak"), implantItem("SyntheticHeart", "military"), implantItem("SyntheticHeart", "military") }
+d = Page.read(player)
+G.same(slot(d, "heart").carried.tier .. " x" .. slot(d, "heart").carried.count, "military x2", "a sound implant is offered before a stronger one that is nearly dead")
+written = drawn(page)
+G.check(written:find("4% condition, UI_rvfbody_fault_leak", 1, true) ~= nil, "and the bad one says what is wrong with it")
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "crude", power = 60, cond = 100, fault = "static" } }
+d = Page.read(player)
+G.check(slot(d, "heart").better and drawn(page):find("you carry a better one", 1, true) ~= nil, "a better grade of the same implant is not hidden")
+skill = 2
+G.same(tostring(slot(Page.read(player), "heart").has.canRepair), "false", "no kit is spent on a fault you can't clear")
+G.check(drawn(page):find("Clearing the fault needs Electricity 4", 1, true) ~= nil, "and the page says so")
+
+B.registerSlot("arm_l", { group = "limbs", part = "UpperArm_L", order = 20, limb = { cap = "manipulation", side = "L" } })
+B.registerImplant("Other.Arm", { slot = "arm_l", limb = true, kind = "cyber", tier = "medical", load = 3 })
+rec = B.newRecord()
+G.check(slot(Page.read(player), "arm_l") == nil, "an arm of your own has no tile")
+rec.gone = { arm_l = true }
+page.state.slot = "arm_l"
+items = { { getFullType = function() return "Other.Arm" end, getCondition = function() return 100 end, getModData = function() return {} end } }
+local canInstall = B.canInstall
+B.canInstall = function() return false, "still healing" end
+written = drawn(page)
+B.canInstall = canInstall
+G.check(working() and written:find("Lost", 1, true) ~= nil and written:find("still healing", 1, true) ~= nil, "a lost one has, with what could take its place and why not yet")
+
+B.Client.toggle = function() error("broken") end
+rec.slots = { heart = { item = "RVFBody.SyntheticHeart", tier = "medical", power = 60, cond = 100 } }
+page.state.slot = "heart"
+drawn(page)
+press(page, "toggle")
+G.check(drawn(page):find("That did not work", 1, true) ~= nil, "a button that fails says so")
+B.Client.toggle = function(_, arg) called = { arg } end
+press(page, "toggle")
+G.same(called[1], "heart", "and works again on the next press")
+
+rec = B.newRecord()
+rec.heritage, rec.genes = "woodelf", { level = 5, xp = 7 }
+for _, size in ipairs({ { 1470, 740 }, { 1500, 765 }, { 2430, 1215 } }) do
+    page.width, page.height = size[1], size[2]
+    drawn(page)
+    local offered = 0
+    for _, h in ipairs(page.hits) do if h.kind == "act" and h.data.askPath and h.y + h.h <= size[2] then offered = offered + 1 end end
+    G.same(offered, 2, "both paths can be chosen at " .. size[1])
+end
 
 G.finish()

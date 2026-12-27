@@ -84,7 +84,10 @@ function Panel:refresh()
     self:showPlain()
 end
 
-function Panel:onShow() self:rebuild() end
+function Panel:onShow()
+    self.state.sure, self.state.path = nil, nil
+    self:rebuild()
+end
 
 function Panel:layout()
     self.wraps, self.wrapCount = {}, 0
@@ -315,7 +318,9 @@ function Panel:onMouseDown(x, y)
     local state = self.state
     if self.page.click and self.page.click(self, h, x, y) then return true end
     if h.kind == "act" then
+        UI.stopped["page action"] = nil
         UI.guard("page action", self.page.act, self, h.data)
+        state.failed = UI.stopped["page action"]
         self:rebuild()
     elseif h.kind == "button" then
         self.page.press(state, h.data)

@@ -28,11 +28,11 @@ local after = UI.BodyBoard.after
 local GAP = 18
 local ART = "media/ui/RVFUI/rvf_imp_"
 local LOW_POWER, LOW_CONDITION, PATH_LEVEL = 25, 30, 5
--- Where each place sits in the 512 x 1024 picture of the body
+local DOUBLE_MS, FORGET_MS = 450, 15000
 local SPOT = { eyes = { 278, 100 }, ears = { 206, 106 }, lungs = { 306, 262 }, kidneys = { 298, 366 }, brain = { 256, 66 }, heart = { 262, 260 }, stomach = { 288, 334 }, liver = { 206, 326 }, spine = { 256, 404 }, skin = { 330, 210 }, skeleton = { 200, 640 }, blood = { 378, 404 },
-    power = { 300, 470 } }
+    power = { 300, 470 }, arm_l = { 386, 430 }, arm_r = { 126, 430 }, leg_l = { 317, 800 }, leg_r = { 195, 800 } }
 local MIDDLE = { 256, 512 }
-local LEFT = { brain = true, ears = true, heart = true, liver = true, spine = true, skeleton = true }
+local LEFT = { brain = true, ears = true, heart = true, liver = true, spine = true, skeleton = true, arm_r = true, leg_r = true }
 
 local function percent(v) return math.floor(v + 0.5) .. "%" end
 
@@ -70,7 +70,7 @@ function Board.strip(d)
             { "Bloodline", h.name, "", 1, ELF },
             { "Genetics level", h.level .. " of " .. h.most, "", h.level / h.most, ELF },
             { "Next level", h.level >= h.most and "done" or percent(h.xp * 100 / h.need), "", h.level >= h.most and 1 or h.xp / h.need, ELF },
-            { "Food and water", "last " .. percent(h.lasts) .. " longer", "", h.lasts / 20, GREEN },
+            { "Food and water", "last " .. percent(h.lasts) .. " longer", "", h.lasts / 25, GREEN },
             { "New panic", percent(h.calm) .. " less", "", h.calm / 50, GREEN },
         }
     end
@@ -95,7 +95,6 @@ function Board.strip(d)
     }
 end
 
--- The steps of the ladder, lit up to the grade the implant has
 local function pips(ui, o, x, y, w, h)
     local grades, gap = Page.grades(RVFBody), px(3)
     if o.bio then
@@ -121,7 +120,7 @@ local function drawEmpty(ui, d, s, key, x, tx, y, w, h, side, lit)
     elseif s.fits and s.fits[1] then picture(ui, s.fits[1].item, x + px(10), y + (h - side) / 2, side, lit and 0.4 or 0.22) end
     local ty = y + (h - small * 2 - medium) / 2
     put(ui, s.name, tx, ty, DIM)
-    put(ui, fit(s.id == "power" and "Empty" or s.damage > 0 and "Your own, bruised" or "Your own", right - tx, head()), tx, ty + small, s.damage > 0 and AMBER or TEXT, head())
+    put(ui, fit(s.gone and "Lost" or s.id == "power" and "Empty" or s.damage > 0 and "Your own, bruised" or "Your own", right - tx, head()), tx, ty + small, (s.gone or s.damage > 0) and AMBER or TEXT, head())
     if s.carried then put(ui, fit("You carry: " .. s.carried.implant, right - tx), tx, ty + small + medium, ELF)
     elseif s.fits then put(ui, fit(#s.fits == 1 and "1 implant fits here" or #s.fits .. " implants fit here", right - tx), tx, ty + small + medium, OFF) end
 end
@@ -142,7 +141,7 @@ local function drawTile(ui, d, s, key, x, y, w, h)
     local ty = y + (h - tall) / 2
     local state = shortState(o)
     putRight(ui, state, right, ty, c)
-    put(ui, fit(s.name, right - tx - wide(body(), state) - px(8)), tx, ty, DIM)
+    put(ui, fit(s.better and s.name .. ", you carry another" or s.name, right - tx - wide(body(), state) - px(8)), tx, ty, s.better and ELF or DIM)
     ty = ty + small
     put(ui, fit(o.implant, right - tx, head()), tx, ty, o.off and OFF or TEXT, head())
     ty = ty + medium + px(4)
@@ -154,7 +153,6 @@ local function drawTile(ui, d, s, key, x, y, w, h)
     putRight(ui, percent(o.works), right, ty, o.off and OFF or grade)
 end
 
--- A line from the middle of a tile's inner edge to its place in the body
 local function lead(ui, bx, by, x, y, c, leftSide, a)
     local bend, thick = leftSide and x + px(24) or x - px(24), px(2)
     ui:drawRect(math.min(x, bend), math.floor(y - thick / 2), px(24), thick, a, c.r, c.g, c.b)
@@ -178,7 +176,6 @@ local function drawPlaces(ui, d, w, h)
     local function higher(a, b) return (SPOT[a.id] or MIDDLE)[2] < (SPOT[b.id] or MIDDLE)[2] end
     for _, list in ipairs(sides) do table.sort(list, higher) end
     local tile, gap = math.floor(w * 0.32), px(8)
-    -- The arms reach over three quarters of the picture, so it may be wider than the room between the tiles
     local fw = math.min(math.floor(h / 2), math.floor((w - tile * 2 - px(30)) * 1.28))
     local f = Sheet.stand(ui, math.floor((w - fw) / 2), 0, fw, h)
     Mannequin.draw(ui, f, {}, nil, GLASS)
@@ -215,8 +212,8 @@ local function drawLadder(ui, o, x, y, w)
         ui:drawRect(cx, y, cw, px(6), reached and 1 or 0.25, c.r, c.g, c.b)
         if mine then ui:drawRect(cx, y + px(6), cw, small * 2 + px(8), 0.14, c.r, c.g, c.b) end
         local name, eff = getText("UI_rvfbody_tier_" .. id), percent(RVFBody.TIERS[id].eff * 100)
-        if mine then name = fit(name, cw - px(4)) end
-        if wide(body(), name) <= cw then put(ui, name, cx + (cw - wide(body(), name)) / 2, y + px(9), mine and c or OFF) end
+        name = fit(name, cw - px(4))
+        put(ui, name, cx + (cw - wide(body(), name)) / 2, y + px(9), mine and c or OFF)
         put(ui, eff, cx + (cw - wide(body(), eff)) / 2, y + px(9) + small, mine and TEXT or OFF)
     end
 end
@@ -242,7 +239,7 @@ local function drawButtons(ui, d, s, x, y, w)
         local sure = ui.state.sure == s.id
         add(sure and "Yes, take it out" or "Take out", sure and { remove = s.id } or { ask = s.id }, not busy)
     else add("Take out", {}, false) end
-    if o.canRepair then add("Repair", { repair = s.id }, d.kit ~= nil and not busy) end
+    if o.repairs then add("Repair", { repair = s.id }, o.canRepair and d.kit ~= nil and not busy) end
     if o.power and o.power < 100 then add("Charge", { charge = true }, d.battery ~= nil) end
     if not o.bio and o.def then add(o.off and "Turn on" or "Turn off", { toggle = s.id }, true) end
     local tall = high(head()) + px(6)
@@ -256,15 +253,23 @@ local function drawButtons(ui, d, s, x, y, w)
         end
         x = x + bw + px(8)
     end
+    if ui.state.failed then return "That did not work. The reason is in the console", RED end
     local note = not o.chance and "Taking it out needs a scalpel and a suture needle" or ui.state.sure == s.id and o.chance .. "% that it goes well"
-        or o.canRepair and not d.kit and "Repairing needs an implant repair kit" or o.power and o.power < 50 and not d.battery and "Charging needs a battery" or o.chance .. "% that taking it out goes well"
+        or o.repairs and not o.canRepair and "Clearing the fault needs Electricity " .. Page.FAULT_SKILL
+        or o.repairs and not d.kit and "Repairing needs an implant repair kit" or o.power and o.power < 50 and not d.battery and "Charging needs a battery" or o.repairs and o.stubborn and "Repairing leaves the fault in, that needs Electricity " .. Page.FAULT_SKILL
+        or o.chance .. "% that taking it out goes well"
     return note, ui.state.sure == s.id and AMBER or DIM
 end
 
 local function lasting(hours) return after(hours >= 240 and math.floor(hours / 24) * 24 or hours) end
 
-local function noteLines(o)
+local function noteLines(d, o)
     local list = {}
+    if not o.def then return { { text = "The mod it came from is missing, so your body will lose it.", c = AMBER } } end
+    if o.settling then
+        list[1] = d.pills and { text = "Anti-rejection pills work for another " .. after(d.pills), c = GREEN }
+            or { text = "Your body can still reject it. Anti-rejection pills cut the risk to a third", c = AMBER }
+    end
     if o.fault then list[#list + 1] = { text = o.fault, c = RED } end
     for _, g in ipairs(o.gifts) do list[#list + 1] = { text = g, c = o.runs and GREEN or OFF } end
     if o.next then
@@ -283,38 +288,66 @@ local function drawFit(ui, d, s, f, tx, top, right)
     picture(ui, f.item, tx + px(10), top + px(5), tall - px(10), f.have and 1 or 0.6)
     local ix, room = tx + tall + px(12), right - px(12)
     if f.have and s.has then
-        putRight(ui, "you carry one", room, top + px(8), ELF)
-        room = room - wide(body(), "you carry one") - px(12)
-    elseif f.have and f.chance and not UI.Health.busy(ui.player) then
+        local text = f.sound and f.works > s.has.works and "you carry a better one" or f.count > 1 and "you carry " .. f.count or "you carry one"
+        putRight(ui, text, room, top + px(8), ELF)
+        room = room - wide(body(), text) - px(12)
+    elseif f.have and f.chance and not f.why and not UI.Health.busy(ui.player) then
         local bw, odds = wide(head(), "Install") + px(20), f.chance .. "% that it goes well"
         Sheet.button(ui, "Install", room - bw, top + px(8), bw, "act", { install = f.have, slot = s.id })
         putRight(ui, odds, room, top + px(8) + medium + px(12), DIM)
         room = room - math.max(bw, wide(body(), odds)) - px(12)
     elseif f.have then
-        putRight(ui, f.chance and "busy" or "needs surgery tools", room, top + px(8), OFF)
-        room = room - wide(body(), "needs surgery tools") - px(12)
+        local text = f.why or f.chance and "busy" or "needs surgery tools"
+        putRight(ui, text, room, top + px(8), OFF)
+        room = room - wide(body(), text) - px(12)
     end
     put(ui, fit(f.implant, room - ix, head()), ix, top + px(6), f.have and TEXT or DIM, head())
     local over = not s.has and d.load.used + f.strain > d.load.limit
-    local facts = (f.have and f.tierName .. ", works at " .. percent(f.works) or f.bio and "Grown graft" or "Machine") .. ", strain " .. f.strain
-    put(ui, fit(over and facts .. ": more than you can carry" or facts, room - ix), ix, top + px(8) + medium, over and AMBER or f.have and (GRADE[f.tier] or DIM) or OFF)
-    put(ui, fit(table.concat(f.gifts, ", "), room - ix), ix, top + px(10) + medium + small, f.have and TEXT or DIM)
+    local facts = f.have and f.tierName .. ", works at " .. percent(f.works) or f.bio and "Grown graft" or "Machine"
+    put(ui, fit(over and "Strain " .. f.strain .. ": more than you can carry. " .. facts or facts .. ", strain " .. f.strain, room - ix), ix, top + px(8) + medium, over and AMBER or f.have and (GRADE[f.tier] or DIM) or OFF)
+    local worn = {}
+    if f.cond and f.cond < 100 then worn[1] = percent(f.cond) .. " condition" end
+    if f.fault then worn[#worn + 1] = f.fault end
+    if #worn > 0 then
+        local text = fit(table.concat(worn, ", "), room - ix)
+        put(ui, text, ix, top + px(10) + medium + small, f.sound and AMBER or RED)
+        ix = ix + wide(body(), text) + px(12)
+    end
+    if room - ix > px(60) then put(ui, fit(table.concat(f.gifts, ", "), room - ix), ix, top + px(10) + medium + small, f.have and TEXT or DIM) end
 end
 
--- What else could sit in this place, as far as there is room
-local function drawOthers(ui, d, s, x, y, right, floor)
-    local small, step = high(body()), fitHigh() + px(8)
-    if not s.fits or #s.fits == 0 or y + small + px(6) + step > floor then return end
-    put(ui, "Also made for this place", x, y, DIM)
-    y = y + small + px(6)
-    for _, f in ipairs(s.fits) do
-        if y + step > floor then return end
+local function countCarried(s)
+    local names = {}
+    for _, f in ipairs(s.fits or {}) do if f.have then names[#names + 1] = f.implant .. " (" .. f.tierName .. ")" end end
+    return names
+end
+
+local function drawList(ui, d, s, x, y, right, floor)
+    local step, small = fitHigh() + px(8), high(body())
+    for i, f in ipairs(s.fits) do
+        local last = i == #s.fits
+        if y + step + (last and 0 or small) > floor then
+            put(ui, "and " .. #s.fits - i + 1 .. " more", x, y, DIM)
+            return y + small
+        end
         drawFit(ui, d, s, f, x, y, right)
         y = y + step
     end
+    return y
 end
 
--- What raises the chance of an operation, lit when you have it
+local function drawOthers(ui, d, s, x, y, right, floor)
+    local small = high(body())
+    if not s.fits or #s.fits == 0 then return end
+    if y + small * 2 + px(14) + fitHigh() > floor then
+        local names = countCarried(s)
+        if #names > 0 and y + small <= floor then put(ui, fit("You carry: " .. table.concat(names, ", "), right - x), x, y, ELF) end
+        return
+    end
+    put(ui, "Also made for this place", x, y, DIM)
+    drawList(ui, d, s, x, y + small + px(6), right, floor)
+end
+
 local function safer(d, s)
     local t = d.tools
     local function line(have, text) return { text = text, c = have and GREEN or OFF } end
@@ -331,16 +364,11 @@ local function drawFits(ui, d, s, x, y, w, h)
     local top = Sheet.titled(ui, x, y, w, h, s.name, s.critical and "hard to reach by yourself" or nil)
     local tx, right, floor = x + px(18), x + w - px(18), y + h - px(8)
     local medium = high(head())
-    put(ui, s.id == "power" and "Empty: your implants run on batteries" or s.damage > 0 and "Your own, bruised: " .. math.ceil(s.damage) .. " of 100" or "Your own, sound", tx, top,
-        s.id == "power" and DIM or s.damage > 0 and AMBER or GREEN, head())
+    put(ui, s.gone and "Lost" or s.id == "power" and "Empty: your implants run on batteries" or s.damage > 0 and "Your own, bruised: " .. math.ceil(s.damage) .. " of 100" or "Your own, sound", tx, top,
+        s.gone and AMBER or s.id == "power" and DIM or s.damage > 0 and AMBER or GREEN, head())
     top = top + medium + px(10)
     if not s.fits then return end
-    for _, f in ipairs(s.fits) do
-        if top + fitHigh() > floor then return end
-        drawFit(ui, d, s, f, tx, top, right)
-        top = top + fitHigh() + px(8)
-    end
-    top = top + px(10)
+    top = drawList(ui, d, s, tx, top, right, floor + px(8)) + px(10)
     if top + medium * 3 > floor then return end
     put(ui, "What makes an operation go well", tx, top, TEXT, head())
     PartSheet.notes(ui, safer(d, s), tx, top + medium + px(8), right - tx, floor)
@@ -357,7 +385,10 @@ local function drawInstalled(ui, d, s, x, y, w, h)
     Sheet.putName(ui, o.implant, ix, top, TEXT, right - ix)
     local ty = top + Sheet.nameHigh() + px(2)
     put(ui, fit(o.settling and percent(o.settle) .. " settled, the rest takes " .. after(o.settleHours) or string.upper(string.sub(o.state, 1, 1)) .. string.sub(o.state, 2), right - ix, head()), ix, ty, c, head())
-    if not o.def then return end
+    if not o.def then
+        PartSheet.notes(ui, noteLines(d, o), tx, top + side + px(14), right - tx, floor)
+        return
+    end
     ty = ty + medium + px(4)
     put(ui, fit((o.bio and "Grown graft" or "Machine") .. (s.critical and ", hard to reach by yourself" or ""), right - ix), ix, ty, DIM)
     ty = top + side + px(14)
@@ -373,14 +404,14 @@ local function drawInstalled(ui, d, s, x, y, w, h)
     if o.power or o.cond then
         local gx = tx
         if o.power then
-            gauge(ui, "Power", o.power, o.off and "saved while off" or o.power > 0 and "lasts " .. lasting(o.power / math.max(0.01, o.drain)) or "charge it", o.power < LOW_POWER and RED or MACHINE, gx, ty, half)
+            gauge(ui, "Power", o.power, o.off and "saved while off" or o.power <= 0 and "charge it" or o.drain <= 0 and "never runs out" or "lasts " .. lasting(o.power / o.drain), o.power < LOW_POWER and RED or MACHINE, gx, ty, half)
             gx = gx + half + px(24)
         end
-        if o.cond then gauge(ui, "Condition", o.cond, o.wearHours and not o.off and "lasts " .. lasting(o.wearHours) or o.def.legend and "mends itself" or "", o.cond < LOW_CONDITION and AMBER or GREEN, gx, ty, half) end
+        if o.cond then gauge(ui, "Condition", o.cond, o.wearHours and not o.off and "lasts " .. lasting(o.wearHours) or o.def.legend and not o.off and "mends itself" or "", o.cond < LOW_CONDITION and AMBER or GREEN, gx, ty, half) end
         ty = ty + gaugeHigh() + px(6)
     end
     local under = buttons - small - px(16)
-    ty = PartSheet.notes(ui, noteLines(o), tx, ty, right - tx, under) + px(6)
+    ty = PartSheet.notes(ui, noteLines(d, o), tx, ty, right - tx, #countCarried(s) > 0 and under - small - px(6) or under) + px(6)
     drawOthers(ui, d, s, tx, ty, right, under)
     local note, noteColour = drawButtons(ui, d, s, tx, buttons, right - tx)
     put(ui, fit(note, right - tx), tx, buttons - small - px(5), noteColour)
@@ -393,7 +424,7 @@ local function drawStrain(ui, d, x, y, w, h)
     local tw, most = right - tx, math.max(load.used, load.limit, 1)
     local c = loadColour(load)
     put(ui, load.used .. " of " .. load.limit, tx, top, c, head())
-    put(ui, fit(load.used > load.limit and "Too much: stress, pain, and grafts are rejected more easily" or load.used == 0 and "Room for any implant" or "Room for " .. load.limit - load.used .. " more", tw - px(100)),
+    put(ui, fit(load.used > load.limit and "Too much: stress, pain, and grafts are rejected more easily" or "Room for " .. load.limit - load.used .. " more", tw - px(100)),
         tx + wide(head(), load.used .. " of " .. load.limit) + px(12), top + medium - small - px(2), load.used > load.limit and RED or DIM)
     local by, bh, from = top + medium + px(8), px(14), 0
     ui:drawRect(tx, by, tw, bh, 0.10, 1, 1, 1)
@@ -505,12 +536,13 @@ local function drawTraits(ui, g, x, y, w, h)
 end
 
 local function drawNow(ui, g, x, y, w, h)
-    local top = Sheet.titled(ui, x, y, w, h, "At level " .. g.level)
+    local top = Sheet.titled(ui, x, y, w, h, "At level " .. g.level, "takes no implants or grafts")
     local tx, tw, gap, small, medium = x + px(18), w - px(36), px(8), high(body()), high(head())
     local cw, tall = math.floor((tw - gap) / 2), medium + small + px(12)
     local function cells(list, c)
         for i, e in ipairs(list) do
             local cx, cy = tx + UI.floorMod(i - 1, 2) * (cw + gap), top + math.floor((i - 1) / 2) * (tall + gap)
+            if cy + tall > y + h then break end
             ui:drawRect(cx, cy, cw, tall, 0.05, 1, 1, 1)
             ui:drawRect(cx, cy, px(3), tall, 1, c.r, c.g, c.b)
             put(ui, e[1], cx + px(14), cy + px(5), c, head())
@@ -520,14 +552,23 @@ local function drawNow(ui, g, x, y, w, h)
     end
     local now = { { "+" .. percent(g.lasts), "food and water last longer" }, { "-" .. percent(g.calm), "new panic" }, { "+" .. percent(g.senses), "sight and hearing" } }
     if g.wild then now[#now + 1] = { g.wild .. " times", "closer to wild animals" } end
+    if g.price then top = PartSheet.notes(ui, { { text = "The price: " .. g.price, c = RED } }, tx, top, tw, y + h - px(4)) + px(8) end
     cells(now, GREEN)
-    local list = { { text = "Your body takes no implants and no grafts", c = OFF } }
-    if g.price then table.insert(list, 1, { text = "The price: " .. g.price, c = RED }) end
-    top = PartSheet.notes(ui, list, tx, top, tw, y + h - px(4)) + px(6)
     if not g.after or top + medium + px(6) + tall > y + h then return end
     put(ui, "Next, at level " .. g.level + 1, tx, top, TEXT, head())
     top = top + medium + px(6)
     cells({ { "+" .. percent(g.after.lasts), "food and water last longer" }, { "-" .. percent(g.after.calm), "new panic" } }, OFF)
+end
+
+local function pathHigh(ui, p, w)
+    local lines = UI.PartPage.wrap(p.text, w - px(64), body())
+    return high(head()) + #lines * high(body()) + px(p.open and 28 or 20), lines
+end
+
+local function pathsHigh(ui, g, w)
+    local tall = Sheet.titleHigh() + px(4)
+    for _, p in ipairs(g.paths) do tall = tall + pathHigh(ui, p, w) + px(8) end
+    return tall
 end
 
 local function drawPaths(ui, g, x, y, w, h)
@@ -535,14 +576,12 @@ local function drawPaths(ui, g, x, y, w, h)
     for _, p in ipairs(g.paths) do mine, open = p.mine and p or mine, open or p.open end
     local top = Sheet.titled(ui, x, y, w, h, "Your path", mine and "chosen for good" or open and "choose once, for good" or "you choose at level " .. PATH_LEVEL)
     for _, p in ipairs(g.paths) do
-        local lines = UI.PartPage.wrap(p.text, w - px(64), body())
-        local tall = medium + #lines * small + px(20)
-        if top + tall > y + h then break end
+        local tall, lines = pathHigh(ui, p, w)
         local c = p.mine and ELF or OFF
         ui:drawRect(x + px(18), top, w - px(36), tall, p.mine and 0.10 or 0.05, 1, 1, 1)
         ui:drawRect(x + px(18), top, px(3), tall, p.mine and 1 or 0.6, c.r, c.g, c.b)
         put(ui, p.name, x + px(32), top + px(8), p.mine and ELF or (mine and OFF or TEXT), head())
-        for i, line in ipairs(lines) do put(ui, line, x + px(32), top + px(10) + medium + (i - 1) * small, mine and not p.mine and OFF or DIM) end
+        for i, line in ipairs(lines) do put(ui, line, x + px(32), top + px(p.open and 18 or 10) + medium + (i - 1) * small, mine and not p.mine and OFF or DIM) end
         if p.open then
             local sure = ui.state.path == p.id
             local label = sure and "Yes, for good" or "Choose"
@@ -568,12 +607,11 @@ local function drawElf(ui, d, w, h)
     drawTrack(ui, g, tx, top + Sheet.nameHigh() + px(12), right - tx)
     local y, left = tall + gap, math.floor(bw * 0.56)
     drawTraits(ui, g, x, y, left, h - y)
-    local rx, rw, now = x + left + gap, bw - left - gap, math.floor((h - y - gap) * 0.54)
+    local rx, rw, now = x + left + gap, bw - left - gap, math.min(math.floor((h - y - gap) * 0.54), h - y - gap - pathsHigh(ui, g, bw - left - gap))
     drawNow(ui, g, rx, y, rw, now)
     drawPaths(ui, g, rx, y + now + gap, rw, h - y - now - gap)
 end
 
--- The place shown at the right: the one clicked, else what needs care first, else what could go in
 local function chosen(d, id)
     local best, rank = d.slots[1], -1
     for _, s in ipairs(d.slots) do
@@ -587,6 +625,7 @@ end
 
 function Board.draw(ui, d)
     local w, h, gap = ui.width, ui.height, px(GAP)
+    if getTimestampMs() - (ui.state.actedAt or 0) > FORGET_MS then ui.state.sure, ui.state.path = nil, nil end
     if d.noImplants and d.count == 0 then return drawElf(ui, d, w, h) end
     ui.state.over = underMouse(ui)
     local s = chosen(d, ui.state.slot)
@@ -608,7 +647,9 @@ function Board.draw(ui, d)
 end
 
 function Board.act(ui, data)
-    local C, player, state = RVFBody.Client, ui.player, ui.state
+    local C, player, state, now = RVFBody.Client, ui.player, ui.state, getTimestampMs()
+    if now - (state.actedAt or 0) < DOUBLE_MS then return end
+    state.actedAt = now
     if data.ask then state.sure, state.slot = data.ask, data.ask return end
     if data.askPath then state.path = data.askPath return end
     state.sure, state.path = nil, nil

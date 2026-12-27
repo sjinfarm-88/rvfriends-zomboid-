@@ -5,21 +5,32 @@ require "RVFUI/BodyPage"
 local UI = RVFUI
 if UI.ImplantsPage then return end
 
--- RVF Body's Implants and genetics page, drawn in the look of the other Health pages. All numbers come from RVF Body.
 local Page = { id = "implants", title = "Implants and genetics" }
 UI.ImplantsPage = Page
 -- What RVF Body's server gives for a full battery
 Page.BATTERY_POWER = 60
+-- From here on its repair clears a fault too
+Page.FAULT_SKILL = 4
+local SOUND, WHOLE = 30, 99.5
 local GRADES = { "crude", "medical", "military", "prototype" }
 
 local function word(key, ...) return getText("UI_rvfbody_" .. key, ...) end
+local function known(key)
+    local text = getText(key)
+    return text ~= key and text or nil
+end
+
+local function slotName(id)
+    local name = known("UI_rvfbody_slot_" .. id) or known("UI_RVFLimbs_" .. id) or id
+    return string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
+end
 
 function Page.grades(B) return B.TIER_ORDER or GRADES end
 function Page.strain(B, def, tier) return B.strain and B.strain(def, tier) or def.load or 0 end
 
 function Page.gifts(B, item, tier)
     local list = {}
-    for _, key in ipairs(B.giftTexts and B.giftTexts(item, tier) or { "UI_rvfbody_fx_" .. string.gsub(item, "^RVFBody%.", "") }) do list[#list + 1] = getText(key) end
+    for _, key in ipairs(B.giftTexts and B.giftTexts(item, tier) or { "UI_rvfbody_fx_" .. string.gsub(item, "^RVFBody%.", "") }) do list[#list + 1] = known(key) end
     return list
 end
 
@@ -30,7 +41,6 @@ local function describe(B, item, tierId)
         works = math.floor(B.TIERS[tier].eff * 100 + 0.5), strain = Page.strain(B, def, tierId), gifts = Page.gifts(B, item, tierId) }
 end
 
--- What the next grade up of the same implant would add
 local function nextGrade(B, o)
     if o.bio or o.def.legend then return nil end
     local order, after = Page.grades(B), false
@@ -71,38 +81,62 @@ local function installed(B, player, rec, entry, tools)
     elseif entry.fault then o.state, o.faulty = "faulty", true
     else o.state = "working" end
     o.runs = B.isWorking(entry)
-    o.canRepair = not o.bio and not def.legend and (o.cond < 100 or entry.fault ~= nil)
+    o.stubborn = entry.fault ~= nil and player:getPerkLevel(Perks.Electricity) < Page.FAULT_SKILL
+    o.repairs = not o.bio and not def.legend and (o.cond < WHOLE or entry.fault ~= nil)
+    o.canRepair = o.repairs and (o.cond < WHOLE or not o.stubborn)
     if tools.ok then o.chance = B.chance(player, player, def.slot, entry.item, tools) end
     return o
 end
 
--- Everything that fits in a place, what you carry first, then what this body doesn't have
 local function fitting(B, slotId, carried, without)
     local list = {}
-    for item, def in pairs(B.implants) do
-        if def.slot == slotId and item ~= without and not def.legend then
-            local have = carried[item]
-            local o = describe(B, item, have and have.tier or nil)
-            o.have = have and have.item
-            list[#list + 1] = o
+    local function add(item, have)
+        local o = describe(B, item, have and have.tier or nil)
+        if have then
+            o.have, o.count, o.cond, o.sound = have.item, have.count, have.cond, have.sound
+            o.fault = have.fault and word("fault_" .. have.fault)
         end
+        o.place = #list + 1
+        list[o.place] = o
+    end
+    local kinds = {}
+    for item, def in pairs(B.implants) do if def.slot == slotId then kinds[#kinds + 1] = item end end
+    table.sort(kinds)
+    for _, item in ipairs(kinds) do
+        for _, have in ipairs(carried[item] or {}) do add(item, have) end
+        if not carried[item] and item ~= without and not B.implants[item].legend then add(item) end
     end
     table.sort(list, function(a, b)
         if (a.have ~= nil) ~= (b.have ~= nil) then return a.have ~= nil end
-        return a.item < b.item
+        if a.have and a.sound ~= b.sound then return a.sound end
+        if a.have and a.works ~= b.works then return a.works > b.works end
+        return a.place < b.place
     end)
     return list
 end
 
--- The best of each kind of implant with the player
 local function carriedImplants(B, player)
-    local carried = {}
+    local carried, seen = {}, {}
     local items = player:getInventory():getAllEvalRecurse(function(item) return B.implants[item:getFullType()] ~= nil end)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
-        local kind, tier = item:getFullType(), B.itemTier(item)
-        local old = carried[kind]
-        if not old or B.TIERS[tier].eff > B.TIERS[old.tier].eff then carried[kind] = { item = item, tier = tier } end
+        local kind, tier, fault = item:getFullType(), B.itemTier(item), B.FAULT_ITEM_KEY and item:getModData()[B.FAULT_ITEM_KEY]
+        local cond = B.implants[kind].kind ~= "bio" and item:getCondition() or nil
+        local key = kind .. "|" .. tier .. "|" .. tostring(cond) .. "|" .. tostring(fault)
+        if seen[key] then seen[key].count = seen[key].count + 1
+        else
+            local list = carried[kind] or {}
+            seen[key] = { item = item, tier = tier, fault = fault, cond = cond, count = 1, place = #list, sound = not fault and (cond or 100) >= SOUND }
+            list[#list + 1], carried[kind] = seen[key], list
+        end
+    end
+    for _, list in pairs(carried) do
+        table.sort(list, function(a, b)
+            if a.sound ~= b.sound then return a.sound end
+            if a.tier ~= b.tier then return B.TIERS[a.tier].eff > B.TIERS[b.tier].eff end
+            if a.cond ~= b.cond then return a.cond > b.cond end
+            return a.place < b.place
+        end)
     end
     return carried
 end
@@ -132,7 +166,7 @@ local function readHeritage(B, rec)
     end
     local function strength(at)
         local fx = h.atLevel(at, rec.branch)
-        return { lasts = math.floor((1 - (fx.hungerMul or 1)) * 100 + 0.5), calm = math.floor((1 - (fx.panicMul or 1)) * 100 + 0.5) }
+        return { lasts = math.floor((1 / (fx.hungerMul or 1) - 1) * 100 + 0.5), calm = math.floor((1 - (fx.panicMul or 1)) * 100 + 0.5) }
     end
     local now = strength(level)
     d.lasts, d.calm, d.after = now.lasts, now.calm, level < h.maxLevel and strength(level + 1) or nil
@@ -162,23 +196,27 @@ function Page.read(player)
     d.load = { used = B.load(rec, limbs), limit = B.capacity(player), limbs = B.limbLoad(limbs), parts = {} }
     d.noImplants = d.heritage ~= nil and d.heritage.noImplants
     for _, id in ipairs(B.slotOrder) do
-        local entry = rec.slots[id]
-        local s = { id = id, name = word("slot_" .. id), critical = B.slots[id].critical == true, damage = not entry and rec.organs and rec.organs[id] or 0 }
+        local entry, limb, gone = rec.slots[id], B.slots[id].limb, rec.gone and rec.gone[id]
+        local s = { id = id, name = slotName(id), critical = B.slots[id].critical == true, damage = not entry and rec.organs and rec.organs[id] or 0, gone = gone and not entry }
         if entry then
             s.has = installed(B, player, rec, entry, tools)
             s.fits = fitting(B, id, carried, entry.item)
             d.count = d.count + 1
             if s.has.strain > 0 then d.load.parts[#d.load.parts + 1] = { name = s.has.implant, strain = s.has.strain, slot = id, o = s.has } end
-        elseif not d.noImplants and not B.slots[id].limb then
+        elseif not d.noImplants and (gone or not limb) then
             s.fits = fitting(B, id, carried)
-            for _, f in ipairs(s.fits) do
-                if f.have then
+        end
+        for _, f in ipairs(s.fits or {}) do
+            if f.have then
+                if not entry then
+                    local can, why = B.canInstall(rec, f.item, player)
+                    f.why = not can and getText(why) or nil
                     s.carried = s.carried or f
                     if tools.ok then f.chance = B.chance(player, player, id, f.item, tools) end
-                end
+                elseif f.sound and (f.item ~= entry.item or f.works > s.has.works) then s.better = true end
             end
         end
-        if entry or not B.slots[id].limb then d.slots[#d.slots + 1] = s end
+        if entry or gone or not limb then d.slots[#d.slots + 1] = s end
     end
     table.sort(d.load.parts, function(a, b)
         if a.strain ~= b.strain then return a.strain > b.strain end

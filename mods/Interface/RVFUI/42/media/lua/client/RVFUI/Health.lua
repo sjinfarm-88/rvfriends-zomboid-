@@ -821,8 +821,11 @@ function Panel:onMouseUp(x, y)
     return true
 end
 
+function Panel:onMouseUpOutside() self.dragged = nil end
+
 function Panel:onMouseDown(x, y)
     local h = self:hitAt(x, y)
+    self.dragged = nil
     if not h then return true end
     if h.kind == "look" then
         self:setLook(h.data)
