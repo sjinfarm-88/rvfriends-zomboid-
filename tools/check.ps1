@@ -21,11 +21,11 @@ function Put-File($path, $text) {
     [IO.File]::WriteAllText($path, $text)
 }
 function Find-Text($path, $pattern) { if (("" + (Read-All $path)) -match $pattern) { return $Matches[1] }; return '' }
-function Use-BadLine($python, $refusals, [scriptblock]$run) {
+function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
     $portFile = Join-Path ([IO.Path]::GetTempPath()) ('bad line ' + [Guid]::NewGuid().ToString('N') + '.txt')
-    $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" raw.githubusercontent.com ' + $refusals) -WindowStyle Hidden -PassThru
+    $badLine = Start-Process -FilePath $python -ArgumentList ('"' + (Join-Path $PSScriptRoot 'bad_line.py') + '" "' + $portFile + '" ' + $where) -WindowStyle Hidden -PassThru
     try {
         foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
         Set-ItemProperty -LiteralPath $proxyKey -Name ProxyServer -Value "127.0.0.1:$(Read-All $portFile)"
@@ -613,7 +613,7 @@ if ($FirstStart) {
                 function Invoke-OnBadLine($bat, $refusals) {
                     Remove-Item -LiteralPath $problemsFile -Force -ErrorAction SilentlyContinue
                     $clock = [Diagnostics.Stopwatch]::StartNew()
-                    $ran = Use-BadLine $python.Source $refusals { Invoke-Bat $bat 150 }
+                    $ran = Use-BadLine $python.Source "raw.githubusercontent.com $refusals" { Invoke-Bat $bat 150 }
                     $ran.Seconds = $clock.Elapsed.TotalSeconds
                     $ran.Problems = "" + (Read-All $problemsFile)
                     return $ran
@@ -2423,9 +2423,10 @@ public static class RVFSteam {
 
             if ($branch) {
                 Remove-Item -LiteralPath (Join-Path $tmp 'app') -Recurse -Force
-                $res = Invoke-App 'undo-nofiles' 'undo' $fakeGame; $all += $res.Details
+                $res = Use-BadLine (Get-Command python.exe).Source 'codeload.github.com 2 5000000' { Invoke-App 'undo-nofiles' 'undo' $fakeGame }; $all += $res.Details
                 Expect-Line $res 1 'run1|Everything was put back|*' 'undo on a PC that no longer has the setup files: the app fetches them and ends on "Everything was put back"'
                 Check ($res.Details -like '*Downloaded version*' -and $res.Details -notlike '*Step 1 of 7*' -and (Test-Path -LiteralPath (Join-Path $tmp 'app\installer\RVFriendsAllInOne.ps1'))) 'that run downloaded the setup files and then ran the undo, not a setup'
+                Check ([regex]::Matches($res.Details, 'The download broke off').Count -eq 2) 'on a line that cut the first two downloads after 5 MB'
             }
 
             Check ($all -notmatch 'Unexpected error|App error') 'no unexpected error in any run'

@@ -4,7 +4,7 @@ namespace RVFriends.Work;
 
 static class SetupDownload
 {
-    const int Ready = 0, ConnectionBroke = 2;
+    const int Ready = 0, ConnectionBroke = 2, WholeTries = 3, SecondsBetweenTries = 4;
 
     static string Unpacked => Places.InBase("download");
     static string Whole => Path.Combine(Unpacked, "whole");
@@ -17,7 +17,7 @@ static class SetupDownload
     {
         Directory.CreateDirectory(Places.Base);
         var got = version != null && File.Exists(Getter) && await FetchChanges(version, run);
-        if (!got) await FetchWhole();
+        if (!got) await FetchWhole(run);
         try
         {
             await Task.Run(() => PutInPlace(got ? Path.Combine(Unpacked, "new") : Directory.GetDirectories(Whole).FirstOrDefault()));
@@ -52,16 +52,26 @@ static class SetupDownload
         Files.TryDelete(old);
     }
 
-    static async Task FetchWhole()
+    static async Task FetchWhole(SetupRun run)
     {
         var zip = Places.InBase("download.zip");
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            await Web.Download(Places.ZipUrl, zip, 120);
-            Files.TryDelete(Unpacked);
-            await Task.Run(() => ZipFile.ExtractToDirectory(zip, Whole));
+            try
+            {
+                await Web.Download(Places.ZipUrl, zip, 120);
+                Files.TryDelete(Unpacked);
+                await Task.Run(() => ZipFile.ExtractToDirectory(zip, Whole));
+                return;
+            }
+            catch (Exception e) when (attempt < WholeTries && e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or InvalidDataException)
+            {
+                run.Say("The download broke off, so it starts again: " + e.Message);
+                Files.Log($"update: the download broke off (try {attempt}): {e.Message}");
+            }
+            finally { Files.TryDelete(zip); }
+            await Task.Delay(TimeSpan.FromSeconds(SecondsBetweenTries));
         }
-        finally { Files.TryDelete(zip); }
     }
 
     static async Task<bool> FetchChanges(string version, SetupRun run)

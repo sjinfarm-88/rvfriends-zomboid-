@@ -116,7 +116,7 @@ if ($ExeStart) {
         if (-not $python) { Bad 'the start on a bad line needs Python to make the bad line. It was skipped.' }
         else {
             $env:RVF_BASE = "$exBase bad line"
-            $onBadLine = Use-BadLine $python.Source 2 { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
+            $onBadLine = Use-BadLine $python.Source 'raw.githubusercontent.com 2' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
             Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
             Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub: .*503').Count -eq 2) 'and its log says why the first two tries failed'
             Stop-MarkedApps $exMark

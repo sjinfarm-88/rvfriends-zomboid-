@@ -2494,6 +2494,7 @@ function Start-Web($url, $toFile, $then, $timeoutSec) {
 function Step-Web {
     foreach ($j in @($S.Jobs)) {
         if ($j.Getter) { Step-Getter $j; continue }
+        if ($j.At) { if ((Get-Date) -ge $j.At) { $S.Jobs.Remove($j); & $j.Then }; continue }
         if (-not $j.Task.IsCompleted) {
             if ($j.File -and (Test-Path -LiteralPath $j.File)) {
                 $size = (Get-Item -LiteralPath $j.File).Length
@@ -2609,10 +2610,22 @@ function Step-Getter($job) {
     Start-WholeDownload
 }
 function Start-WholeDownload {
+    $S.WholeTries = 0
+    Try-WholeDownload
+}
+function Try-WholeDownload {
+    $S.WholeTries++
     Set-Bar -1 0 'Getting the latest setup...' ''
     $zipFile = Join-Path $base 'download.zip'
     if (Test-Path -LiteralPath $zipFile) { Remove-Item -LiteralPath $zipFile -Force }
     Start-Web $ZIP_URL $zipFile 'On-Download' 120
+}
+function Stop-WholeDownload($why) {
+    Remove-Item -LiteralPath (Join-Path $base 'download.zip'), (Join-Path $base 'download') -Recurse -Force -ErrorAction SilentlyContinue
+    if ($S.WholeTries -ge 3) { Show-DownloadProblem $why; return }
+    Add-Detail "The download broke off, so it starts again: $why"
+    Write-AppLog "update: the download broke off (try $($S.WholeTries)): $why"
+    [void]$S.Jobs.Add(@{ At = (Get-Date).AddSeconds(4); Then = 'Try-WholeDownload' })
 }
 function Show-DownloadProblem($why) {
     Add-Detail "Download problem: $why"
@@ -2621,19 +2634,14 @@ function Show-DownloadProblem($why) {
 }
 function On-Download($ok, $err) {
     $zipFile = Join-Path $base 'download.zip'; $tmp = Join-Path $base 'download'
-    if (-not $ok) {
-        Remove-Item -LiteralPath $zipFile -Force -ErrorAction SilentlyContinue
-        Show-DownloadProblem "The download didn't work ($err)."
-        return
-    }
+    if (-not $ok) { Stop-WholeDownload "The download didn't work ($err)."; return }
     try {
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
         [IO.Compression.ZipFile]::ExtractToDirectory($zipFile, $tmp)
         $top = @(Get-ChildItem -LiteralPath $tmp -Directory) | Select-Object -First 1
         if (-not $top) { throw "The download didn't contain the setup." }
     } catch {
-        Remove-Item -LiteralPath $zipFile, $tmp -Recurse -Force -ErrorAction SilentlyContinue
-        Show-DownloadProblem $_.Exception.Message
+        Stop-WholeDownload $_.Exception.Message
         return
     }
     Use-NewSetup $top.FullName
