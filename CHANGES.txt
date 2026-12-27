@@ -1,3 +1,26 @@
+2026.12.27.2  RVF Body 1.18.0: implants by grade, surgery machines, new elven blades and cloak
+  - You need this update to join: our mods changed, so server and players must have the same versions
+  - Implants come in five grades: Makeshift 80%, Replacement 100%, Medical 110%, Military 125% and Prototype 140% of what a healthy organ does. Before, even a crude one made you stronger
+  - The better the grade, the less it strains your body. The special gift of a part starts at Medical. Prototypes have a second one
+  - You can build makeshift and replacement eyes, ears, hearts, lungs, livers, kidneys and spines, by skill or with a handbook called Spare Parts. Two worn parts of the same kind and a repair kit make one good medical part
+  - Machine eyes, ears and spines show on your character, with a different look for each grade. A shirt hides the spine, goggles and gas masks the eye, helmets and hoods the ear
+  - Every implant, living graft, blood bag, the repair kit and the handbook is a real 3D object now when it lies on the floor, with a new icon. The pack shows the grade
+  - Surgery machines put machine implants in and take them out while you sleep: a robot in some hospitals (90% chance that it goes well), a folding field unit in army camps (85%) and a scanner ring in the secret laboratory and some hospitals (95%). They need power and a bottle of halothane. Right-click one to lie down
+  - A surgery machine is loud. If the power fails or a zombie reaches you after the first cut, you wake up with the wound still open. A friend beside you can press stop
+  - You can take all of them home. A machine goes beside the head half of its own table, on the patient's left, and the sleep machine or picture cart right beside it, facing the same way. Only places nobody has visited yet can have one
+  - The elven longsword, short sword, dagger and glaive have a new shape: a curved leaf blade with raised wings, in three looks (high, wood and dark elf)
+  - An elven blade of Fine grade or better warns you: its stars light one by one from the guard to the tip as the nearest zombie comes closer, from 16 tiles to 4. At night it also lights the ground around you
+  - The elven cloak is made anew, for men and women: narrower, set back on the shoulders, hanging in real folds from two jewelled leaf clasps. The hood is thin cloth that lies in a soft fold when down and follows the head when up
+  - The elven robe falls straight, fits the waist with a gold-trimmed girdle, and shin guards or a skirt under it no longer come through. Elven armour fits closer to the body
+  - Elven armour you drop is a 3D model now instead of a flat picture. It works for all three looks and for armour you already have
+  - Animals are calm near wood elves: farm animals learn to trust them sooner, and deer and rabbits let a walking wood elf come closer. Beastfriends are the calmest, half-elves have a weaker calm
+  - A worn-out implant is no longer lost when it is taken out, and you are told when one wears out. Two people can no longer operate on the same patient at once
+  - In a hosted game your Body page knows you from the first second. Before, it could stay empty for ten game minutes, or show the implants of your last character
+  - An elf path's double XP now comes back after a skill book's bonus ends; before, one book ended it for good
+  - The Body and Implants pages use RVF UI's text size and show genetics levels as a track
+  - New sandbox options: the blades' light, how far it senses zombies and its hum, how calm animals get, and how often surgery machines appear and how well they operate
+  - RVF Body now has a small Java part for the blades' light and the calm animals. The setup approves it; if ZombieBuddy asks about RVF Body, answer Yes
+
 2026.12.27.1  Updates download only what changed
   - You can still join without this update
   - From the next update on, the app downloads only the files that changed: usually under 1 MB instead of more than 50 MB

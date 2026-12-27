@@ -87,6 +87,7 @@ $OUR_JARS = @{
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
     'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
+    'mods\Body\RVFBody\42\media\java\RVFBody.jar' = '301eb28d312f72c34b47bfaa989c2e834533fc0059ebe7b5390c0c0f58acb8c5'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
 foreach ($f in (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.Extension -eq '.jar' -and $_.FullName -notmatch '\\\.git\\' })) {
@@ -2176,7 +2177,10 @@ if ($Helper) {
             $beltsHash = $OUR_JARS['mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar']
             $belts = @($am | Where-Object { $_.id -eq 'RVFSeatBelts' })
             Check ($belts.Count -eq 1 -and $belts[0].jar_hash -eq $beltsHash -and $belts[0].decision -eq $true -and @($belts[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Seat Belts approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 13) "the second run added nothing twice ($($am.Count) approvals, 13 expected)"
+            $bodyHash = $OUR_JARS['mods\Body\RVFBody\42\media\java\RVFBody.jar']
+            $body = @($am | Where-Object { $_.id -eq 'RVFBody' })
+            Check ($body.Count -eq 1 -and $body[0].jar_hash -eq $bodyHash -and $body[0].decision -eq $true -and @($body[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Body''s blade light approved, by its exact fingerprint, with no Workshop number'
+            Check ($am.Count -eq 14) "the second run added nothing twice ($($am.Count) approvals, 14 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2259,19 +2263,19 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 10 of its 12 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 10 of the 12'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 11 of its 13 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 11 of the 13'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $beltsHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $beltsHash, $bodyHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
             Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxVehicleTextureSize=4*') 'a setup after undo raises the vehicle texture size again'
             Put-File $gameOptsFile "version=1`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 12 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 12 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 13 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 12 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
             Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*') 'a vehicle texture size the player lowered in the game stays as they set it'
             Put-File $answerFile 'yes'
 

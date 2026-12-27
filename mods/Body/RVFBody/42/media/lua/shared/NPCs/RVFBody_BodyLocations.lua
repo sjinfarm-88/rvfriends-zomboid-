@@ -12,8 +12,9 @@ group:getOrCreateLocation(CLOAK)
 group:getOrCreateLocation(HOOD)
 group:getOrCreateLocation(ROBE)
 
--- The game draws and masks worn items in list order. Mail sits over shirts, sweaters and trousers and under jackets
+-- Forced by the game: worn items are drawn and masked in list order, and the robe's masks would cut long coats
 group:moveLocationToIndex(MAIL, group:indexOf(L.JACKET))
+group:moveLocationToIndex(ROBE, group:indexOf(L.JACKET))
 
 local function exclusive(location, others)
     for _, other in ipairs(others) do group:setExclusive(location, other) end
@@ -34,14 +35,18 @@ for _, over in ipairs({ L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY, L.JACKET_HAT, L
 end
 group:setHideModel(L.BOILERSUIT, MAIL)
 
--- The raised hood goes over whatever is on the head and over the shoulders, so those stay worn but are not drawn
-for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
+for _, under in ipairs({ L.HAT, L.FULL_HAT, L.EARS, L.EAR_TOP }) do
     group:setHideModel(HOOD, under)
 end
 group:setAltModel(HOOD, L.MASK)
 
-group:setAltModel(L.CUIRASS, HOOD)
-for _, plate in ipairs({ L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT }) do
-    group:setAltModel(plate, CLOAK)
-    group:setAltModel(plate, HOOD)
+for _, under in ipairs({ L.CUIRASS, L.SHOULDERPAD_LEFT, L.SHOULDERPAD_RIGHT, L.JACKET, L.JACKET_DOWN, L.JACKET_BULKY,
+    L.JACKET_HAT, L.JACKET_HAT_BULKY, L.JACKET_SUIT }) do
+    group:setAltModel(under, CLOAK)
+    group:setAltModel(under, HOOD)
+end
+
+local PLATES_NEEDING_THE_LOOSER_ROBE = { L.CUIRASS, L.THIGH_LEFT, L.THIGH_RIGHT }
+for _, plate in ipairs(PLATES_NEEDING_THE_LOOSER_ROBE) do
+    group:setAltModel(plate, ROBE)
 end

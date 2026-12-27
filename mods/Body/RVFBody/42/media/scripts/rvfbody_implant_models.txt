@@ -1,0 +1,776 @@
+module RVFBody
+{
+    model RVFBody_OpticImplant_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplant,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_OpticImplantDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplantDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_OpticImplantTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplantTray,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_OpticImplantSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplantSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_OpticImplantCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplantCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_OpticImplantSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_OpticImplantSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOptic_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOptic,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOpticDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOpticDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOpticTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOpticTray,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOpticSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOpticSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOpticCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOpticCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ZoomOpticSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ZoomOpticSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ThreatLens_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ThreatLens,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ThreatLensDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ThreatLensDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ThreatLensSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ThreatLensSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ThreatLensCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ThreatLensCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ThreatLensSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ThreatLensSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancer_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancer,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancerDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancerDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancerTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancerTray,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancerSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancerSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancerCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancerCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_AudioEnhancerSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_AudioEnhancerSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NoiseDampener_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NoiseDampener,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NoiseDampenerDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NoiseDampenerDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NoiseDampenerSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NoiseDampenerSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NoiseDampenerCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NoiseDampenerCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NoiseDampenerSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NoiseDampenerSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_NeuralRegulator_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NeuralRegulator,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_NeuralRegulatorDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NeuralRegulatorDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_NeuralRegulatorSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NeuralRegulatorSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_NeuralRegulatorCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NeuralRegulatorCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_NeuralRegulatorSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NeuralRegulatorSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_MemoryChip_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MemoryChip,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MemoryChipSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MemoryChipSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MemoryChipCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MemoryChipCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MemoryChipSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MemoryChipSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_PainEditor_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_PainEditor,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_PainEditorDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_PainEditorDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_PainEditorSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_PainEditorSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_PainEditorCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_PainEditorCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_PainEditorSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_PainEditorSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_SyntheticHeart_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeart,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SyntheticHeartDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeartDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SyntheticHeartTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeartTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SyntheticHeartSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeartSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SyntheticHeartCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeartCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SyntheticHeartSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SyntheticHeartSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SecondHeart_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SecondHeart,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SecondHeartDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SecondHeartDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SecondHeartSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SecondHeartSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SecondHeartCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SecondHeartCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SecondHeartSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SecondHeartSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungs_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungs,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungsDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungsDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungsTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungsTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungsSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungsSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungsCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungsCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_RespiratorLungsSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RespiratorLungsSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ToxinFilter_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ToxinFilter,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ToxinFilterDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ToxinFilterDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ToxinFilterSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ToxinFilterSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ToxinFilterCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ToxinFilterCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ToxinFilterSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ToxinFilterSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiver_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiver,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiverDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiverDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiverTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiverTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiverSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiverSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiverCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiverCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_FiltrationLiverSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_FiltrationLiverSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneys_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneys,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneysDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneysDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneysTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneysTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneysSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneysSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneysCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneysCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_DialysisKidneysSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_DialysisKidneysSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampener_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampener,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampenerDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampenerDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampenerTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampenerTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampenerSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampenerSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampenerCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampenerCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SpinalDampenerSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SpinalDampenerSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpine_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpine,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpineDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpineDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpineTray_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpineTray,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpineSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpineSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpineCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpineCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_LoadSpineSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_LoadSpineSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SubdermalArmour_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SubdermalArmour,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SubdermalArmourDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SubdermalArmourDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SubdermalArmourSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SubdermalArmourSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SubdermalArmourCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SubdermalArmourCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_SubdermalArmourSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_SubdermalArmourSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_BoneLacing_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BoneLacing,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_BoneLacingDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BoneLacingDish,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_BoneLacingSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BoneLacingSterile,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_BoneLacingCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BoneLacingCase,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_BoneLacingSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BoneLacingSealed,
+        texture = RVFImplantsA,
+    }
+
+    model RVFBody_ClottingNanites_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ClottingNanites,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ClottingNanitesDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ClottingNanitesDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ClottingNanitesSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ClottingNanitesSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ClottingNanitesCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ClottingNanitesCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ClottingNanitesSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ClottingNanitesSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_KineticCore_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_KineticCore,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_KineticCoreDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_KineticCoreDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_KineticCoreSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_KineticCoreSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_KineticCoreCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_KineticCoreCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_KineticCoreSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_KineticCoreSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MetabolicCell_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MetabolicCell,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MetabolicCellDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MetabolicCellDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MetabolicCellSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MetabolicCellSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MetabolicCellCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MetabolicCellCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_MetabolicCellSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MetabolicCellSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ChargePort_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ChargePort,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ChargePortDish_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ChargePortDish,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ChargePortSterile_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ChargePortSterile,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ChargePortCase_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ChargePortCase,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ChargePortSealed_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ChargePortSealed,
+        texture = RVFImplantsB,
+    }
+
+    model RVFBody_ElvenEarGraft_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ElvenEarGraft,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_ElvenEyeGraft_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ElvenEyeGraft,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_RegenerativeGraft_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_RegenerativeGraft,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_BioStomach_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BioStomach,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_NutrientSac_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_NutrientSac,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_BarkskinGraft_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BarkskinGraft,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_MarrowGraft_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_MarrowGraft,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_ImplantRepairKit_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ImplantRepairKit,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_BloodBag_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BloodBag,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_BloodBagEmpty_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_BloodBagEmpty,
+        texture = RVFImplantsC,
+    }
+
+    model RVFBody_ImplantManual_Ground
+    {
+        mesh = WorldItems/Implants/RVFBody_ImplantManual,
+        texture = RVFImplantsC,
+    }
+}

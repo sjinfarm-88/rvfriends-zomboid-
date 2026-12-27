@@ -1,0 +1,1303 @@
+module RVFBody
+{
+    imports
+    {
+        Base
+    }
+
+    model RVFElvenLongsword_1
+    {
+        mesh = weapons/rvfelvenlongsword_1,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_2
+    {
+        mesh = weapons/rvfelvenlongsword_2,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_3
+    {
+        mesh = weapons/rvfelvenlongsword_3,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_4
+    {
+        mesh = weapons/rvfelvenlongsword_4,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_5
+    {
+        mesh = weapons/rvfelvenlongsword_5,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_6
+    {
+        mesh = weapons/rvfelvenlongsword_6,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_7
+    {
+        mesh = weapons/rvfelvenlongsword_7,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_8
+    {
+        mesh = weapons/rvfelvenlongsword_8,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongsword_9
+    {
+        mesh = weapons/rvfelvenlongsword_9,
+        texture = weapons/RVFElvenLongsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_1
+    {
+        mesh = weapons/rvfelvenlongsword_1,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_2
+    {
+        mesh = weapons/rvfelvenlongsword_2,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_3
+    {
+        mesh = weapons/rvfelvenlongsword_3,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_4
+    {
+        mesh = weapons/rvfelvenlongsword_4,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_5
+    {
+        mesh = weapons/rvfelvenlongsword_5,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_6
+    {
+        mesh = weapons/rvfelvenlongsword_6,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_7
+    {
+        mesh = weapons/rvfelvenlongsword_7,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_8
+    {
+        mesh = weapons/rvfelvenlongsword_8,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordWood_9
+    {
+        mesh = weapons/rvfelvenlongsword_9,
+        texture = weapons/RVFElvenLongsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_1
+    {
+        mesh = weapons/rvfelvenlongsword_1,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_2
+    {
+        mesh = weapons/rvfelvenlongsword_2,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_3
+    {
+        mesh = weapons/rvfelvenlongsword_3,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_4
+    {
+        mesh = weapons/rvfelvenlongsword_4,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_5
+    {
+        mesh = weapons/rvfelvenlongsword_5,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_6
+    {
+        mesh = weapons/rvfelvenlongsword_6,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_7
+    {
+        mesh = weapons/rvfelvenlongsword_7,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_8
+    {
+        mesh = weapons/rvfelvenlongsword_8,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenLongswordDark_9
+    {
+        mesh = weapons/rvfelvenlongsword_9,
+        texture = weapons/RVFElvenLongsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0105 0.0002 0.0,
+            rotate = 0.0 0.0 -1.0335,
+        }
+    }
+
+    model RVFElvenShortsword_1
+    {
+        mesh = weapons/rvfelvenshortsword_1,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_2
+    {
+        mesh = weapons/rvfelvenshortsword_2,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_3
+    {
+        mesh = weapons/rvfelvenshortsword_3,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_4
+    {
+        mesh = weapons/rvfelvenshortsword_4,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_5
+    {
+        mesh = weapons/rvfelvenshortsword_5,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_6
+    {
+        mesh = weapons/rvfelvenshortsword_6,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortsword_7
+    {
+        mesh = weapons/rvfelvenshortsword_7,
+        texture = weapons/RVFElvenShortsword,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_1
+    {
+        mesh = weapons/rvfelvenshortsword_1,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_2
+    {
+        mesh = weapons/rvfelvenshortsword_2,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_3
+    {
+        mesh = weapons/rvfelvenshortsword_3,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_4
+    {
+        mesh = weapons/rvfelvenshortsword_4,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_5
+    {
+        mesh = weapons/rvfelvenshortsword_5,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_6
+    {
+        mesh = weapons/rvfelvenshortsword_6,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordWood_7
+    {
+        mesh = weapons/rvfelvenshortsword_7,
+        texture = weapons/RVFElvenShortsword_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_1
+    {
+        mesh = weapons/rvfelvenshortsword_1,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_2
+    {
+        mesh = weapons/rvfelvenshortsword_2,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_3
+    {
+        mesh = weapons/rvfelvenshortsword_3,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_4
+    {
+        mesh = weapons/rvfelvenshortsword_4,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_5
+    {
+        mesh = weapons/rvfelvenshortsword_5,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_6
+    {
+        mesh = weapons/rvfelvenshortsword_6,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenShortswordDark_7
+    {
+        mesh = weapons/rvfelvenshortsword_7,
+        texture = weapons/RVFElvenShortsword_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+        attachment world
+        {
+            offset = -0.0115 0.0003 0.0,
+            rotate = 0.0 0.0 -1.5707,
+        }
+    }
+
+    model RVFElvenDagger_1
+    {
+        mesh = weapons/rvfelvendagger_1,
+        texture = weapons/RVFElvenDagger,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDagger_2
+    {
+        mesh = weapons/rvfelvendagger_2,
+        texture = weapons/RVFElvenDagger,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDagger_3
+    {
+        mesh = weapons/rvfelvendagger_3,
+        texture = weapons/RVFElvenDagger,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDagger_4
+    {
+        mesh = weapons/rvfelvendagger_4,
+        texture = weapons/RVFElvenDagger,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDagger_5
+    {
+        mesh = weapons/rvfelvendagger_5,
+        texture = weapons/RVFElvenDagger,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerWood_1
+    {
+        mesh = weapons/rvfelvendagger_1,
+        texture = weapons/RVFElvenDagger_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerWood_2
+    {
+        mesh = weapons/rvfelvendagger_2,
+        texture = weapons/RVFElvenDagger_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerWood_3
+    {
+        mesh = weapons/rvfelvendagger_3,
+        texture = weapons/RVFElvenDagger_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerWood_4
+    {
+        mesh = weapons/rvfelvendagger_4,
+        texture = weapons/RVFElvenDagger_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerWood_5
+    {
+        mesh = weapons/rvfelvendagger_5,
+        texture = weapons/RVFElvenDagger_Wood,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerDark_1
+    {
+        mesh = weapons/rvfelvendagger_1,
+        texture = weapons/RVFElvenDagger_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerDark_2
+    {
+        mesh = weapons/rvfelvendagger_2,
+        texture = weapons/RVFElvenDagger_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerDark_3
+    {
+        mesh = weapons/rvfelvendagger_3,
+        texture = weapons/RVFElvenDagger_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerDark_4
+    {
+        mesh = weapons/rvfelvendagger_4,
+        texture = weapons/RVFElvenDagger_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenDaggerDark_5
+    {
+        mesh = weapons/rvfelvendagger_5,
+        texture = weapons/RVFElvenDagger_Dark,
+        attachment world
+        {
+            offset = 0.0022 0.115 -0.0089,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0166 -0.0017 0.0064,
+            rotate = 0.0 -82.5857 2.9014,
+        }
+    }
+
+    model RVFElvenGlaive_1
+    {
+        mesh = weapons/rvfelvenglaive_1,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaive_2
+    {
+        mesh = weapons/rvfelvenglaive_2,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaive_3
+    {
+        mesh = weapons/rvfelvenglaive_3,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaive_4
+    {
+        mesh = weapons/rvfelvenglaive_4,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaive_5
+    {
+        mesh = weapons/rvfelvenglaive_5,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaive_6
+    {
+        mesh = weapons/rvfelvenglaive_6,
+        texture = weapons/RVFElvenGlaive,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_1
+    {
+        mesh = weapons/rvfelvenglaive_1,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_2
+    {
+        mesh = weapons/rvfelvenglaive_2,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_3
+    {
+        mesh = weapons/rvfelvenglaive_3,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_4
+    {
+        mesh = weapons/rvfelvenglaive_4,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_5
+    {
+        mesh = weapons/rvfelvenglaive_5,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveWood_6
+    {
+        mesh = weapons/rvfelvenglaive_6,
+        texture = weapons/RVFElvenGlaive_Wood,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_1
+    {
+        mesh = weapons/rvfelvenglaive_1,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_2
+    {
+        mesh = weapons/rvfelvenglaive_2,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_3
+    {
+        mesh = weapons/rvfelvenglaive_3,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_4
+    {
+        mesh = weapons/rvfelvenglaive_4,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_5
+    {
+        mesh = weapons/rvfelvenglaive_5,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model RVFElvenGlaiveDark_6
+    {
+        mesh = weapons/rvfelvenglaive_6,
+        texture = weapons/RVFElvenGlaive_Dark,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+}

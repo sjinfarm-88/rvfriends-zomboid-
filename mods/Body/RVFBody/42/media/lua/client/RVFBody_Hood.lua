@@ -29,14 +29,23 @@ local function lowerHoods(playerObj, locations)
     end
 end
 
--- Only one hood is up at a time: raising the elven hood first lowers a hoodie's or coat's hood, and the other way round
-ISInventoryPaneContextMenu.onClothingItemExtra = function(item, extra, playerObj)
-    local target = ISInventoryPaneContextMenu.getItemInstance(extra)
-    local location = target and target:IsClothing() and target:getBodyLocation()
+local function makeRoomFor(item, playerObj)
+    local location = item and item:IsClothing() and item:getBodyLocation()
     if location == ELVEN_HOOD then
         lowerHoods(playerObj, GAME_HOODS)
     elseif location and isIn(location, GAME_HOODS) then
         lowerHoods(playerObj, { ELVEN_HOOD })
     end
+end
+
+ISInventoryPaneContextMenu.onClothingItemExtra = function(item, extra, playerObj)
+    makeRoomFor(ISInventoryPaneContextMenu.getItemInstance(extra), playerObj)
     return switch(item, extra, playerObj)
+end
+
+local wear = ISInventoryPaneContextMenu.wearItem
+
+ISInventoryPaneContextMenu.wearItem = function(item, player)
+    makeRoomFor(item, getSpecificPlayer(player))
+    return wear(item, player)
 end

@@ -17,5 +17,20 @@
   "RVF_ForgeElvenGreave": "Forge Moonsteel Greave",
   "RVF_ForgeElvenBoots": "Forge Moonsteel Boots",
   "RVF_ForgeElvenGauntlets": "Forge Moonsteel Gauntlets",
-  "RVF_ForgeElvenGorget": "Forge Moonsteel Gorget"
+  "RVF_ForgeElvenGorget": "Forge Moonsteel Gorget",
+  "RVF_MakeshiftEye": "Build a Makeshift Eye",
+  "RVF_MakeshiftEar": "Build a Makeshift Ear",
+  "RVF_MakeshiftHeart": "Build a Makeshift Heart",
+  "RVF_MakeshiftLungs": "Build a Makeshift Lungs",
+  "RVF_MakeshiftLiver": "Build a Makeshift Liver",
+  "RVF_MakeshiftKidneys": "Build a Makeshift Kidneys",
+  "RVF_MakeshiftSpine": "Build a Makeshift Spine",
+  "RVF_ReplacementEye": "Build a Replacement Eye",
+  "RVF_ReplacementEar": "Build a Replacement Ear",
+  "RVF_ReplacementHeart": "Build a Replacement Heart",
+  "RVF_ReplacementLungs": "Build a Replacement Lungs",
+  "RVF_ReplacementLiver": "Build a Replacement Liver",
+  "RVF_ReplacementKidneys": "Build a Replacement Kidneys",
+  "RVF_ReplacementSpine": "Build a Replacement Spine",
+  "RVF_RebuildImplant": "Rebuild One Good Implant from Two"
 }

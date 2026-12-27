@@ -3,7 +3,6 @@ require "ISUI/ISUI3DModel"
 require "RVFBody/Content"
 
 local B = RVFBody
-local FS = UIFont.Small
 
 local TEX = {}
 local function tex(name)
@@ -78,6 +77,7 @@ function RVFBodyFigure:new(x, y, w, h, player)
     o.player = player
     o.layer = "auto"
     o.zoom, o.panX, o.panY = 1, 0, 0
+    o.font = UIFont.Small
     o.backgroundColor = { r = 0.05, g = 0.055, b = 0.06, a = 0.95 }
     o.borderColor = { r = 0.3, g = 0.35, b = 0.34, a = 0.6 }
     o.markers = {}
@@ -153,10 +153,12 @@ function RVFBodyFigure:collect(rec, limbs)
     return out
 end
 
-local BAR = 26
+function RVFBodyFigure:barHeight()
+    return math.max(26, getTextManager():getFontHeight(self.font) + 10)
+end
 
 function RVFBodyFigure:view()
-    local h = self.height - BAR
+    local h = self.height - self:barHeight()
     local ppu = h * self.zoom / FIT_UNITS
     return self.width / 2, h / 2, ppu
 end
@@ -169,7 +171,7 @@ end
 function RVFBodyFigure:placeModel()
     local m = self.model
     if not m then return end
-    local h = self.height - BAR
+    local h = self.height - self:barHeight()
     if m.width ~= self.width or m.height ~= h then
         m:setX(0)
         m:setY(0)
@@ -222,9 +224,9 @@ function RVFBodyFigure:render()
     local rec = B.Client.get(self.player) or B.newRecord()
     local inner = self.layer == "bones" or self.layer == "organs"
     if not self.model then
-        self:drawTextCentre(getText("UI_rvfbody_noModel"), self.width / 2, (self.height - BAR) / 2, 0.62, 0.60, 0.56, 1, FS)
+        self:drawTextCentre(getText("UI_rvfbody_noModel"), self.width / 2, (self.height - self:barHeight()) / 2, 0.62, 0.60, 0.56, 1, self.font)
     end
-    if inner then self:drawRect(0, 0, self.width, self.height - BAR, 0.6, 0.03, 0.035, 0.04) end
+    if inner then self:drawRect(0, 0, self.width, self.height - self:barHeight(), 0.6, 0.03, 0.035, 0.04) end
     if self.layer == "bones" then self:drawBones() end
     if self.layer == "organs" then self:drawOrganRings(rec) end
     self.markers = {}
@@ -258,43 +260,46 @@ function RVFBodyFigure:render()
 end
 
 function RVFBodyFigure:drawFan(m, pinned)
-    local fh = getTextManager():getFontHeight(FS)
+    local tm = getTextManager()
+    local step = tm:getFontHeight(self.font) + 4
+    local wide = tm:MeasureStringX(self.font, m.title)
+    for _, line in ipairs(m.lines) do wide = math.max(wide, tm:MeasureStringX(self.font, line)) end
     local right = m.x < self.width / 2
-    local lx = right and math.min(self.width - 150, m.x + 60) or math.max(10, m.x - 200)
+    local edge = right and math.min(self.width - wide - 10, m.x + 60) or math.max(wide + 10, m.x - 10)
     local n = #m.lines + 1
-    local top = math.max(6, math.min(self.height - n * (fh + 4) - 6, m.y - n * (fh + 4) / 2))
+    local top = math.max(6, math.min(self.height - n * step - 6, m.y - n * step / 2))
     for i = 0, n - 1 do
-        local ty = top + i * (fh + 4)
-        local ex = right and lx - 4 or lx + 194
+        local ty = top + i * step
         local c = i == 0 and { 1, 1, 1 } or m.colour
-        self:drawLine(nil, m.x, m.y, ex, ty + fh / 2, 1, 0.5, c[1], c[2], c[3])
+        self:drawLine(nil, m.x, m.y, right and edge - 4 or edge + 4, ty + step / 2 - 2, 1, 0.5, c[1], c[2], c[3])
         local text = i == 0 and m.title or m.lines[i]
-        local tw = getTextManager():MeasureStringX(FS, text)
-        local tx = right and lx or lx + 190 - tw
-        self:drawRect(tx - 3, ty - 1, tw + 6, fh + 2, pinned and 0.85 or 0.7, 0.05, 0.06, 0.07)
-        self:drawText(text, tx, ty, c[1], c[2], c[3], 1, FS)
+        local tw = tm:MeasureStringX(self.font, text)
+        local tx = right and edge or edge - tw
+        self:drawRect(tx - 3, ty - 1, tw + 6, step - 2, pinned and 0.85 or 0.7, 0.05, 0.06, 0.07)
+        self:drawText(text, tx, ty, c[1], c[2], c[3], 1, self.font)
     end
 end
 
 function RVFBodyFigure:drawLayerButtons()
-    local fh = getTextManager():getFontHeight(FS)
+    local fh = getTextManager():getFontHeight(self.font)
     local tm = getTextManager()
     self.layerHits = {}
     local labels, total = {}, 0
     for _, l in ipairs(LAYERS) do
         local t = getText("UI_rvfbody_layer_" .. l)
         labels[l] = t
-        total = total + tm:MeasureStringX(FS, t) + 22
+        total = total + tm:MeasureStringX(self.font, t) + 22
     end
-    local y = self.height - BAR + (BAR - fh) / 2
-    self:drawRect(0, self.height - BAR, self.width, BAR, 0.85, 0.04, 0.045, 0.05)
+    local bar = self:barHeight()
+    local y = self.height - bar + (bar - fh) / 2
+    self:drawRect(0, self.height - bar, self.width, bar, 0.85, 0.04, 0.045, 0.05)
     local x = (self.width - total) / 2
     for _, l in ipairs(LAYERS) do
         local on = self.layer == l
         local c = on and 1 or 0.55
-        local w = tm:MeasureStringX(FS, labels[l]) + 22
+        local w = tm:MeasureStringX(self.font, labels[l]) + 22
         self:drawRect(x + 2, y + fh / 2 - 3, 6, 6, 1, c, c * 0.8, c * 0.6)
-        self:drawText(labels[l], x + 12, y, c, c, c, 1, FS)
+        self:drawText(labels[l], x + 12, y, c, c, c, 1, self.font)
         table.insert(self.layerHits, { x = x, w = w, id = l })
         x = x + w
     end
@@ -357,7 +362,7 @@ function RVFBodyFigure:onMouseUp(x, y)
     end
     self.lastClick = now
     for _, h in ipairs(self.layerHits or {}) do
-        if y >= self.height - BAR and x >= h.x and x <= h.x + h.w then
+        if y >= self.height - self:barHeight() and x >= h.x and x <= h.x + h.w then
             self.layer = h.id
             self.pinned = nil
             return true

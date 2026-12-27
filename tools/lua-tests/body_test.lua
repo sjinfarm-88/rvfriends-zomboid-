@@ -7,10 +7,12 @@ local loaded = {}
 function require(name)
     if loaded[name] then return loaded[name] end
     local map = { ["RVFBody/Core"] = "shared/RVFBody/Core.lua", ["RVFBody/Content"] = "shared/RVFBody/Content.lua",
+        ["RVFBody/Grades"] = "shared/RVFBody/Grades.lua",
+        ["RVFBody/Hooks"] = "shared/RVFBody/Hooks.lua",
         ["TimedActions/RVFBodySurgery"] = "shared/TimedActions/RVFBodySurgery.lua",
         ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua",
         ["RVFBody/ElvenArms"] = "shared/RVFBody/ElvenArms.lua", ["RVFBody/Forge"] = "shared/RVFBody/Forge.lua",
-        ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["TimedActions/RVFBodyDissect"] = "shared/TimedActions/RVFBodyDissect.lua" }
+        ["RVFBody/Zombies"] = "shared/RVFBody/Zombies.lua", ["RVFBody/Animals"] = "shared/RVFBody/Animals.lua" }
     if not map[name] then error("no module " .. name) end
     local r = dofile(ROOT .. "/media/lua/" .. map[name]) or true
     loaded[name] = r
@@ -43,10 +45,11 @@ Perks = { Blacksmith = "Blacksmith", Doctor = "Doctor", Fitness = "Fitness", Str
 ItemTag = { HAS_METAL = "hasmetal" }
 ItemBodyLocation = { EYES = "Eyes" }
 local multipliers = {}
-function addXpMultiplier(p, perk, mul) multipliers[perk] = mul end
+function addXpMultiplier(_, perk, mul) multipliers[perk] = mul end
 local daylight = 0.9
 function getClimateManager() return { getDayLightStrength = function() return daylight end } end
 local zombieAt = nil
+herd = {}
 function getCell() return { getGridSquare = function(_, x, y) return { getMovingObjects = function()
     local l = (zombieAt and zombieAt[1] == x and zombieAt[2] == y) and { "zombie" } or {}
     return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end } end } end
@@ -87,6 +90,9 @@ local function item(fullType, cond)
     function it:isCustomName() return self.custom == true end
     function it:getFullType() return self.ft end
     function it:getType() return self.ft:gsub("^.-%.", "") end
+    function it:getWorldStaticModelsByIndex() return nil end
+    function it:getModelIndex() return self.pack or -1 end
+    function it:setModelIndex(i) self.pack = i end
     function it:getCondition() return self.cond end
     function it:setCondition(c) self.cond = c end
     function it:UseAndSync() self.used = self.used + 1; self.uses = self.uses - 0.25 end
@@ -104,6 +110,7 @@ local function makePlayer(nameStr, traits)
     p.maxW = 8
     p.cls = "IsoPlayer"
     function p:getUsername() return nameStr end
+    function p:getXp() return { getMultiplier = function(_, perk) return multipliers[perk] or 0 end } end
     function p:getMaxWeightBase() return self.maxW end
     function p:setMaxWeightBase(v) self.maxW = v end
     function p:getVehicle() return self.vehicle end
@@ -122,6 +129,9 @@ local function makePlayer(nameStr, traits)
     function p:getX() return self.x end
     function p:getY() return self.y end
     function p:getZ() return 0 end
+    function p:isRunning() return p.running == true end
+    function p:isSprinting() return false end
+    function p:getCell() return { getAnimals = function() return { size = function() return #herd end, get = function(_, i) return herd[i + 1] end } end } end
     function p:getWornItems() local w = self.worn; return { size = function() return #w end, get = function(_, i) return { getItem = function() return w[i + 1] end } end,
         getItem = function(_, loc) for _, it in ipairs(w) do if it.loc == loc then return it end end end,
         remove = function(_, it) for i, x in ipairs(w) do if x == it then table.remove(w, i) return end end end } end
@@ -138,6 +148,11 @@ local function makePlayer(nameStr, traits)
         getFirstTypeRecurse = function(_, t) for _, it in ipairs(s.inv) do if it:getType() == t then return it end end end,
         AddItem = function(_, ft) local it = item(ft); table.insert(s.inv, it); return it end,
         getItemWithIDRecursiv = function(_, id) for _, it in ipairs(s.inv) do if it.id == id then return it end end end,
+        getAllEvalRecurse = function(_, wanted)
+            local found = {}
+            for _, it in ipairs(s.inv) do if wanted(it) then table.insert(found, it) end end
+            return { size = function() return #found end, get = function(_, i) return found[i + 1] end }
+        end,
         Remove = function(_, it) for i, x in ipairs(s.inv) do if x == it then table.remove(s.inv, i) return end end end } end
     return p
 end
@@ -258,6 +273,51 @@ W.worn = { armour("Base", 80), armour("Base", 80), armour("Base", 10), armour("R
 fire("EveryOneMinute")
 check(math.abs(W.stats.UNHAPPINESS - 0.3) < 1e-9 and math.abs(W.stats.ENDURANCE - 0.398) < 1e-9, "Iron-sick: two heavy metal pieces, light and elven ones ignored")
 
+do
+    local function animal(tiles, wild)
+        local a = { stress = 80, trust = 10 }
+        function a:isWild() return wild == true end
+        function a:isDead() return false end
+        function a:DistTo() return tiles end
+        function a:getZ() return 0 end
+        function a:getStress() return a.stress end
+        function a:changeStress(by) a.stress = math.max(0, a.stress + by) end
+        function a:getAcceptanceLevel() return a.trust end
+        function a:setDebugAcceptance(_, v) a.trust = v end
+        return a
+    end
+    local calmTold = {}
+    function RVFBody_animalCalm(p, calm) calmTold[p] = calm end
+    local cow, farCow, deer = animal(5), animal(14), animal(5, true)
+    herd = { cow, farCow, deer }
+    W.worn = {}
+    local wrec = B.Server.record(W)
+    wrec.genes.level = 1
+    fire("EveryOneMinute")
+    check(cow.stress < 80 and cow.trust > 10, "a farm animal near a wood elf loses stress and gains trust")
+    check(farCow.stress == 80 and farCow.trust == 10 and deer.stress == 80, "animals beyond 10 tiles and wild ones keep theirs")
+    check(math.abs(calmTold[W] - 0.24) < 1e-9, "the Java part hears how calm a level 1 wood elf is")
+    local slow = 80 - cow.stress
+    wrec.genes.level, wrec.branch = 10, "beastfriend"
+    cow.stress, cow.trust = 80, 10
+    fire("EveryOneMinute")
+    check(calmTold[W] == 1 and 80 - cow.stress > 4 * slow, "a level 10 Beastfriend is the calmest of all")
+    for _ = 1, 3000 do fire("EveryOneMinute") end
+    check(cow.stress == 0 and math.abs(cow.trust - 90) < 1e-6, "being near takes trust to 90 at most; the rest needs care")
+    cow.stress, W.running = 80, true
+    fire("EveryOneMinute")
+    check(cow.stress == 80, "a running elf calms nobody")
+    W.running = nil
+    SandboxVars.RVFBody.AnimalCalm = 0
+    fire("EveryOneMinute")
+    check(cow.stress == 80 and calmTold[W] == 0, "the sandbox can switch it off")
+    SandboxVars.RVFBody.AnimalCalm = nil
+    wrec.genes.level, wrec.branch = 1, nil
+    check(math.abs(B.wildCloser(1) - 3) < 1e-9 and B.animalCalm({ heritage = "halfelf", genes = { level = 5 } }) < B.animalCalm({ heritage = "woodelf", genes = { level = 5 } })
+        and B.animalCalm({ heritage = "highelf", genes = { level = 10 } }) == 0, "half-elves calm animals less than wood elves, high elves not at all")
+    herd = {}
+end
+
 local HE = makePlayer("hale", { "rvfbody:halfelf" })
 cur = HE
 rec = B.Server.record(HE)
@@ -338,9 +398,9 @@ B.Server.operate(H, H, mil, nil, "install")
 rec = ModData.get("RVFBody_sam")
 check(rec.slots.heart and rec.slots.heart.tier == "military", "installed heart keeps its Military tier")
 local fx = B.collect(rec)
-check(math.abs(fx.endurance - 0.003 * 1.15) < 1e-9, "Military heart works at 115%")
+check(math.abs(fx.endurance - 0.003 * 1.25) < 1e-9, "Military heart works at 125%")
 local caps = B.capacities(H, rec, nil)
-check(math.abs(caps.pumping - (100 + 15 * 1.15)) < 1e-9 and caps.sight == 100, "blood pumping 117%, sight 100%")
+check(math.abs(caps.pumping - 125) < 1e-9 and caps.sight == 100, "blood pumping 125%, sight 100%")
 H.parts.Torso_Upper.health = 50
 check(math.abs(B.capacities(H, rec, nil).breathing - 50) < 1e-9, "a hurt upper torso halves breathing")
 H.parts.Torso_Upper.health = 100
@@ -361,11 +421,11 @@ check(kit.used == 1, "repair uses one charge of the kit")
 
 H.perks.Fitness = 1; H.perks.Strength = 1
 rec = ModData.get("RVFBody_sam")
-check(B.capacity(H) == 4 and B.Server.overCapacity(H, rec) == 8 - 4, "capacity 4, load 8 (heart 6 + graft 2)")
+check(B.capacity(H) == 4 and B.Server.overCapacity(H, rec) == 7 - 4, "capacity 4, load 7 (military heart 5 + graft 2)")
 H.stats.STRESS = 0
 rolls = { 0, 0 }
 fire("EveryHours")
-check(math.abs(H.stats.STRESS - 0.08) < 1e-9, "over capacity by 4: stress +0.08 an hour")
+check(math.abs(H.stats.STRESS - 0.06) < 1e-9, "over capacity by 3: stress +0.06 an hour")
 H.perks.Fitness = nil; H.perks.Strength = nil
 
 RVFBody_OnAntiRejection(item("RVFBody.AntiRejectionPills"), H)
@@ -412,22 +472,22 @@ slot("power", "RVFBody.KineticCore", { power = nil })
 fire("EveryOneMinute")
 K.x = K.x + 10
 fire("EveryOneMinute")
-check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core: walking 10 tiles charges 0.4 at medical tier")
+check(math.abs(kh.power - (10 + 0.4 * 1.1)) < 1e-9, "kinetic core: walking 10 tiles charges 0.44 at medical tier")
 K.x = K.x + 100
 fire("EveryOneMinute")
-check(math.abs(kh.power - (10 + 0.4 * 0.9)) < 1e-9, "kinetic core ignores a jump of 100 tiles")
+check(math.abs(kh.power - (10 + 0.4 * 1.1)) < 1e-9, "kinetic core ignores a jump of 100 tiles")
 
 slot("power", "RVFBody.ChargePort", { power = nil })
 K.vehicle = { isEngineRunning = function() return true end }
 local before = kh.power
 fire("EveryOneMinute")
-check(math.abs(kh.power - (before + 1.5 * 0.9)) < 1e-9, "charge port: a running engine charges 1.35 a minute")
+check(math.abs(kh.power - (before + 1.5 * 1.1)) < 1e-9, "charge port: a running engine charges 1.65 a minute")
 K.vehicle = nil
 
 slot("power", "RVFBody.MetabolicCell", { power = nil })
 kh.power = 50; K.stats.HUNGER = 0.2
 fire("EveryHours")
-check(math.abs(kh.power - (50 - 2 + 6 * 0.9)) < 1e-9 and math.abs(K.stats.HUNGER - 0.23) < 1e-9, "metabolic cell: +5.4 power for 0.03 hunger an hour")
+check(math.abs(kh.power - (50 - 2 + 6 * 1.1)) < 1e-9 and math.abs(K.stats.HUNGER - 0.23) < 1e-9, "metabolic cell: +6.6 power for 0.03 hunger an hour")
 kr.slots.power = nil
 
 K.stats.WETNESS = 50; kh.power = 50
@@ -480,13 +540,13 @@ tp.frac, tp.bleed = 10, 5
 fire("EveryOneMinute")
 tp.frac, tp.bleed = 9.5, 4.8
 fire("EveryOneMinute")
-check(math.abs(tp.frac - (9.5 - 0.5 * 0.9)) < 1e-9 and math.abs(tp.bleed - (4.8 - 0.2 * 0.9)) < 1e-9, "bone lacing and clotting nanites nearly double healing at medical tier")
+check(math.abs(tp.frac - (9.5 - 0.5 * 1.1)) < 1e-9 and math.abs(tp.bleed - (4.8 - 0.2 * 1.1)) < 1e-9, "bone lacing and clotting nanites a little more than double healing at medical tier")
 tp.frac, tp.bleed = 0, 0
 
 slot("brain", "RVFBody.PainEditor")
 K.parts.Head.pain = 80
 fire("EveryOneMinute")
-check(math.abs(K.parts.Head.pain - 50 * (1 - 0.4 * 0.9)) < 1e-9, "pain editor caps wound pain at 32")
+check(math.abs(K.parts.Head.pain - 50 * (1 - 0.4 * 1.1)) < 1e-9, "pain editor caps wound pain at 28")
 
 slot("spine", "RVFBody.LoadSpine")
 fire("EveryOneMinute")
@@ -494,6 +554,17 @@ check(K.maxW == 11, "load spine: carry 3 more (2.7 rounded)")
 kr.slots.spine = nil
 fire("EveryOneMinute")
 check(K.maxW == 8, "carry weight back after removal")
+do
+local refreshed = 0
+RVFCarry = { refresh = function() refreshed = refreshed + 1 end }
+slot("spine", "RVFBody.LoadSpine")
+fire("EveryOneMinute")
+fire("EveryOneMinute")
+check(K.maxW == 8 and refreshed == 1, "with RVF Carry on the list it hears of the change once and does the adding")
+kr.slots.spine = nil
+fire("EveryOneMinute")
+RVFCarry = nil
+end
 
 slot("skin", "RVFBody.SubdermalArmour")
 fire("EveryOneMinute")
@@ -713,7 +784,7 @@ local function weapon(ft, id)
 end
 local sw = weapon("RVFBody.ElvenLongsword", 31)
 B.setGrade(sw, "masterwork", "Ari Moon")
-check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Grade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
+check(math.abs(sw.max - 3.48) < 1e-9 and sw.crit == 30 and sw.clc == 53 and sw.custom and sw.name:find("masterwork") and sw.md.rvfMaker == "Ari Moon" and sw.md.Tooltip == "Tooltip_RVFBody_Blade_masterwork", "masterwork: more damage, crit and wear life, named and signed")
 sw.crit, sw.clc = 25, 35
 check(B.applyGrade(sw) and sw.crit == 30 and sw.clc == 53 and not B.applyGrade(sw), "a piece whose stats came back from its script gets its grade again, and only when they differ")
 B.applyGrade(sw, true)
@@ -893,7 +964,10 @@ check(table.concat(masks, ",") == "12,13,14,3,5" and not mailXml:find("m_MasksFo
     "mail hides chest, waist, belt and arms beneath it, keeps the body's mask layout, and has its skirtless mesh for under jackets")
 for _, name in ipairs({ "RVFBody_ElvenCloak", "RVFBody_ElvenCloakHoodDark", "RVFBody_ElvenRobe", "RVFBody_ElvenRobeWood", "RVFBody_ElvenCuirassDark" }) do
     local x = io.open(ROOT .. "/media/clothing/clothingItems/" .. name .. ".xml"):read("*a")
-    check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true) and not x:find("<m_Masks>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
+    local own = {}
+    for m in x:gmatch("<m_Masks>(%d+)</m_Masks>") do table.insert(own, m) end
+    check(x:find("<m_MasksFolder>none</m_MasksFolder>", 1, true), name .. " has its own texture layout, so no item worn over it may mask it")
+    check(table.concat(own, ",") == (name:find("ElvenRobe") and "11,15" or ""), name .. " takes only what it covers off the clothes beneath: the robe the skirt sheets, the others nothing")
 end
 
 local order = { "SHIRT", "PANTS", "SWEATER", "PANTS_EXTRA", "JACKET", "CUIRASS", "ZED_DMG" }
@@ -916,17 +990,21 @@ BodyLocations = { getGroup = function() return fakeGroup end }
 function require(name) if name ~= "NPCs/BodyLocations" then return savedRequire(name) end end
 dofile(ROOT .. "/media/lua/shared/NPCs/RVFBody_BodyLocations.lua")
 ItemBodyLocation, require = savedLocations, savedRequire
-check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood rvfbody:robe",
-    "mail is layered over shirts, trousers and sweaters and under jackets; cloak, raised hood and robe go on top (" .. table.concat(order, " ") .. ")")
+check(table.concat(order, " ") == "SHIRT PANTS SWEATER PANTS_EXTRA rvfbody:mail rvfbody:robe JACKET CUIRASS ZED_DMG rvfbody:cloak rvfbody:cloakhood",
+    "mail, then the robe, go over shirts, trousers and sweaters and under jackets; cloak and raised hood go on top (" .. table.concat(order, " ") .. ")")
 check(altModel["JACKET>rvfbody:mail"] and altModel["BATH_ROBE>rvfbody:mail"] and not altModel["SWEATER>rvfbody:mail"],
     "a jacket over the mail swaps in the skirtless mesh; a sweater under it does not")
 check(hidden["BOILERSUIT>rvfbody:mail"] and not altModel["BOILERSUIT>rvfbody:mail"], "a boiler suit hides the mail under it instead of showing its second mesh")
-check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
-    "the raised hood hides hats, helmets and shoulder plates under it without taking them off")
+check(hidden["rvfbody:cloakhood>HAT"] and hidden["rvfbody:cloakhood>FULL_HAT"] and not hidden["rvfbody:cloakhood>SHOULDERPAD_LEFT"] and not exclusive["rvfbody:cloakhood>HAT"],
+    "the raised hood hides hats and helmets under it without taking them off, and leaves shoulder plates in sight")
 check(altModel["SHOULDERPAD_LEFT>rvfbody:cloak"] and altModel["SHOULDERPAD_RIGHT>rvfbody:cloakhood"] and exclusive["rvfbody:cloakhood>rvfbody:cloak"],
     "over shoulder plates both cloaks draw their armour mesh, and only one of hood up or hood down is worn")
-check(altModel["CUIRASS>rvfbody:cloakhood"] and not altModel["CUIRASS>rvfbody:cloak"],
-    "a breastplate alone keeps the cloak that lies on the shoulders")
+check(altModel["JACKET>rvfbody:cloak"] and altModel["JACKET_BULKY>rvfbody:cloakhood"] and not altModel["SWEATER_HAT>rvfbody:cloak"],
+    "jackets draw the roomier cloak too, so they no longer come through it")
+check(altModel["CUIRASS>rvfbody:cloakhood"] and altModel["CUIRASS>rvfbody:cloak"],
+    "a breastplate alone is enough for the armour mesh, so its back plate stays under the cloth")
+check(altModel["CUIRASS>rvfbody:robe"] and altModel["THIGH_LEFT>rvfbody:robe"] and altModel["THIGH_RIGHT>rvfbody:robe"] and not altModel["JACKET>rvfbody:robe"],
+    "a breastplate or a thigh plate loosens the robe; alone or under a jacket it fits the waist")
 check(exclusive["rvfbody:robe>LONG_SKIRT"] and exclusive["rvfbody:robe>BATH_ROBE"] and exclusive["rvfbody:mail>LEFT_ARM"] and not exclusive["rvfbody:robe>PANTS"],
     "the robe replaces long skirts and long coats but goes over trousers")
 local registries = io.open(ROOT .. "/media/registries.lua"):read("*a")
@@ -1050,7 +1128,7 @@ local ZD = makePlayer("zed", {})
 ZD.doctor = 2
 cur = ZD
 local patientZ = zombie("HospitalPatient")
-rolls = { 39, 0, 50, 40, 99 }
+rolls = { 39, 0, 80, 40, 99 }
 fire("OnZombieDead", patientZ)
 local found = patientZ.md and patientZ.md[B.CORPSE_IMPLANT_KEY]
 check(found and found.item == "RVFBody.SyntheticHeart" and found.tier == "medical" and found.cond == 70 and found.fault == nil,

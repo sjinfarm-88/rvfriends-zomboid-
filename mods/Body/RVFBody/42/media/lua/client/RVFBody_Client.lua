@@ -18,13 +18,29 @@ end
 local function onReceive(key, data)
     if type(key) == "string" and key:sub(1, 8) == "RVFBody_" then
         C.cache[key] = type(data) == "table" and data or nil
+        B.noteSlots(key:sub(9), C.cache[key])
     end
 end
 
-local function hello(playerIndex, player)
+local HELLO_EVERY_MS = 1000
+local unanswered = {}
+
+local function newPlayer(playerIndex, player)
     if B.isSingle() or not player then return end
-    sendClientCommand(player, B.MODULE, "hello", {})
-    ModData.request(B.key(player:getUsername()))
+    local name = player:getUsername()
+    C.cache[B.key(name)] = nil
+    unanswered[name] = { player = player, nextAt = 0 }
+end
+
+local function sayHello()
+    if table.isempty(unanswered) then return end
+    local now = getTimestampMs()
+    for _, hello in pairs(unanswered) do
+        if now >= hello.nextAt then
+            hello.nextAt = now + HELLO_EVERY_MS
+            sendClientCommand(hello.player, B.MODULE, "hello", {})
+        end
+    end
 end
 
 RVFBodyBlackout = ISUIElement:derive("RVFBodyBlackout")
@@ -61,6 +77,10 @@ end
 
 local function onServerCommand(module, command, args)
     if module ~= B.MODULE then return end
+    if command == "hello" then
+        unanswered[args.name] = nil
+        return
+    end
     local p = getPlayer()
     if not p then return end
     if command == "blackout" then
@@ -139,6 +159,7 @@ local function toolTip(option, text)
     tip.description = text
     option.toolTip = tip
 end
+C.toolTip = toolTip
 
 local function surgeryOption(menu, player, patient, item, slotId, mode, label)
     local tools = B.findTools(player)
@@ -151,7 +172,7 @@ local function surgeryOption(menu, player, patient, item, slotId, mode, label)
         return
     end
     if mode == "install" then
-        local can, why = B.canInstall(rec, implantType)
+        local can, why = B.canInstall(rec, implantType, patient)
         if not can then
             opt.notAvailable = true
             toolTip(opt, getText(why))
@@ -169,8 +190,8 @@ function C.installNote(patient, rec, item)
     local tier = B.itemTier(item)
     local used, cap = B.load(rec, B.tocLimbs(patient)), B.capacity(patient)
     local text = getText("UI_rvfbody_tierLine", getText("UI_rvfbody_tier_" .. tier), tostring(math.floor(B.TIERS[tier].eff * 100 + 0.5)) .. "%")
-        .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(def.load or 0), tostring(used), tostring(cap))
-    if used + (def.load or 0) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
+        .. " <LINE> " .. getText("UI_rvfbody_capacityInstall", tostring(B.strain(def, tier)), tostring(used), tostring(cap))
+    if used + B.strain(def, tier) > cap then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_capacityWarn") end
     local fault = item:getModData()[B.FAULT_ITEM_KEY]
     if fault then text = text .. " <LINE> <RED> " .. getText("UI_rvfbody_fault_" .. fault) end
     return text
@@ -349,13 +370,19 @@ local carried = { player = nil, amount = 0 }
 local function clientCarry()
     local p = getPlayer()
     local rec = p and C.get(p)
-    if B.isSingle() or not rec then return end
+    if RVFCarry or B.isSingle() or not rec then return end
     if carried.player ~= p then carried = { player = p, amount = 0 } end
     local fx = B.collect(rec)
     local want = math.floor((fx.carry or 0) + 0.5)
     if want == carried.amount then return end
     p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - carried.amount + want))
     carried.amount = want
+end
+
+local function clientMinute()
+    clientCarry()
+    local p = getPlayer()
+    if p and not B.isSingle() then B.dressCarried(p) end
 end
 
 local LENS_RANGE = 8
@@ -398,10 +425,11 @@ function C.open(player)
 end
 
 Events.OnReceiveGlobalModData.Add(onReceive)
-Events.OnCreatePlayer.Add(hello)
+Events.OnCreatePlayer.Add(newPlayer)
+Events.OnTick.Add(sayHello)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnFillInventoryObjectContextMenu.Add(onInventoryMenu)
 Events.OnFillWorldObjectContextMenu.Add(onWorldMenu)
-Events.EveryOneMinute.Add(clientCarry)
+Events.EveryOneMinute.Add(clientMinute)
 Events.EveryTenMinutes.Add(requestOthers)
 Events.OnTick.Add(threatLens)

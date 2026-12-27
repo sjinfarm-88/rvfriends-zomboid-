@@ -2,6 +2,7 @@ if isClient() then return end
 require "RVFBody/Content"
 require "RVFBody/ElvenArms"
 require "RVFBody/Zombies"
+require "RVFBody/Animals"
 
 local B = RVFBody
 local S = {}
@@ -11,6 +12,7 @@ local lastSeen = {}
 local ALL_PART_FLAGS = 0xFFFFFFFFFFF
 
 local function user(p) return p and tostring(p:getUsername() or "") or "" end
+S.user = user
 
 function S.log(p, text)
     print("[RVFBody] " .. user(p) .. ": " .. text)
@@ -54,6 +56,25 @@ function S.save(username, rec)
     if isServer() then ModData.transmit(key) end
 end
 
+local function setAsideUnknown(rec)
+    local waiting = rec.waiting or {}
+    for slotId, entry in pairs(rec.slots) do
+        if not B.implants[entry.item] then waiting[slotId] = entry end
+    end
+    if table.isempty(waiting) then return end
+    local still
+    for slotId, entry in pairs(waiting) do
+        if not B.implants[entry.item] or rec.slots[slotId] then
+            if rec.slots[slotId] == entry then rec.slots[slotId] = nil end
+            still = still or {}
+            still[slotId] = entry
+        else
+            rec.slots[slotId] = entry
+        end
+    end
+    rec.waiting = still
+end
+
 function S.record(p)
     local u = user(p)
     local key = B.key(u)
@@ -67,6 +88,7 @@ function S.record(p)
     rec.seen = hours
     rec.heritage = B.heritageOf(p)
     rec.organs = rec.organs or {}
+    setAsideUnknown(rec)
     rec.blood = rec.blood or { ml = B.BLOOD_FULL, type = B.rollBloodType(ZombRand(100)) }
     return rec
 end
@@ -183,8 +205,16 @@ local function applyCarry(p, fx)
     local last = lastCarry[u]
     local had = (last and last.player == p) and last.amount or 0
     if want == had then return end
-    p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
+    if RVFCarry then
+        RVFCarry.refresh(p)
+    else
+        p:setMaxWeightBase(math.max(1, p:getMaxWeightBase() - had + want))
+    end
     lastCarry[u] = { player = p, amount = want }
+end
+
+if RVFCarry then
+    RVFCarry.addSource("RVFBody", function(p) return B.collect(S.record(p)).carry end)
 end
 
 function S.wornImplantItem(p, fullType)
@@ -255,7 +285,24 @@ function S.grantLore(p, rec)
     return true
 end
 
+function S.setGone(p, slotId, gone)
+    if p:isDead() then return end
+    local rec = S.record(p)
+    rec.gone = rec.gone or {}
+    rec.gone[slotId] = gone and true or nil
+    S.refresh(p, rec)
+    S.save(user(p), rec)
+end
+
+function S.loseBlood(p, ml)
+    if p:isDead() then return end
+    local rec = S.record(p)
+    rec.blood.ml = clamp(rec.blood.ml - ml, 0, B.BLOOD_FULL)
+    S.save(user(p), rec)
+end
+
 function S.refresh(p, rec)
+    B.noteSlots(user(p), rec)
     S.grantLore(p, rec)
     local fx, traits = B.collect(rec)
     applyStats(p, fx)
@@ -311,14 +358,14 @@ local DRAWBACKS = {
     end,
 }
 
-function S.zombieNear(p, range)
-    local cell, x, y, z = getCell(), math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
+function S.zombieNear(place, range, counts)
+    local cell, x, y, z = getCell(), math.floor(place:getX()), math.floor(place:getY()), math.floor(place:getZ())
     for dx = -range, range do
         for dy = -range, range do
             local sq = cell:getGridSquare(x + dx, y + dy, z)
             local objs = sq and sq:getMovingObjects()
             for i = 0, (objs and objs:size() or 0) - 1 do
-                if instanceof(objs:get(i), "IsoZombie") then return true end
+                if instanceof(objs:get(i), "IsoZombie") and (not counts or counts(sq)) then return true end
             end
         end
     end
@@ -621,6 +668,35 @@ function S.markDead(character)
     S.save(user(character), rec)
 end
 
+local calmSaid = {}
+
+function S.animalMinute(p, rec)
+    local calm = B.animalCalm(rec)
+    if RVFBody_animalCalm then RVFBody_animalCalm(p, calm) end
+    if calmSaid[user(p)] ~= calm then
+        calmSaid[user(p)] = calm
+        if calm > 0 then S.log(p, "animals are calm nearby, strength " .. string.format("%.2f", calm)) end
+    end
+    if calm <= 0 or p:isRunning() or p:isSprinting() then return end
+    local animals = p:getCell():getAnimals()
+    for i = 0, animals:size() - 1 do
+        local a = animals:get(i)
+        if not a:isWild() and not a:isDead() and a:DistTo(p) <= B.CALM_TILES and math.abs(a:getZ() - p:getZ()) < 1 then
+            local stress, trust = B.farmMinute(calm, a:getStress(), a:getAcceptanceLevel(p))
+            a:changeStress(stress)
+            a:setDebugAcceptance(p, trust)
+        end
+    end
+end
+
+local function keepBranchXp(p, rec)
+    local branch = B.branchOf(rec)
+    for name, mul in pairs(branch and branch.xp or {}) do
+        local perk = Perks[name]
+        if perk and p:getXp():getMultiplier(perk) < mul then addXpMultiplier(p, perk, mul, 0, 10) end
+    end
+end
+
 local function everyMinute()
     for _, p in ipairs(S.allPlayers()) do
         if p:isDead() then S.markDead(p) end
@@ -637,6 +713,9 @@ local function everyMinute()
         if not table.isempty(rec.slots) and bodyTick(p, rec, fx) then changed = true end
         if S.healthMinute(p, rec, fx) then changed = true end
         if changed or ended or rec.reverie then S.save(user(p), rec) end
+        S.animalMinute(p, rec)
+        keepBranchXp(p, rec)
+        B.dressCarried(p)
     end
 end
 
@@ -695,18 +774,11 @@ function S.startReverie(p)
     return true
 end
 
-local function applyBranchXp(p, branch)
-    for name, mul in pairs(branch.xp or {}) do
-        local perk = Perks[name]
-        if perk then addXpMultiplier(p, perk, mul, 0, 10) end
-    end
-end
-
 function S.chooseBranch(p, branchId)
     local rec = S.record(p)
     if not B.canChooseBranch(rec, branchId) then return false end
     rec.branch = branchId
-    applyBranchXp(p, B.branchOf(rec))
+    keepBranchXp(p, rec)
     S.tell(p, "UI_rvfbody_branchChosen", true, getText("UI_rvfbody_branch_" .. branchId))
     S.refresh(p, rec)
     S.save(user(p), rec)
@@ -849,14 +921,15 @@ local function everyHour()
         local over = S.overCapacity(p, rec)
         for slotId, entry in pairs(rec.slots) do
             local def = B.implants[entry.item]
-            if not def then
-                rec.slots[slotId] = nil
-            elseif def.kind == "cyber" then
+            if def.kind == "cyber" then
                 if not entry.off then
                     local before = entry.power or 0
                     local leak = entry.fault == "leak" and 2 or 1
                     entry.power = clamp(before - (def.drain or 1) * drainMul * leak, 0, 100)
-                    entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * B.TIERS[B.tierOf(def, entry.tier)].wear, 0, 100)
+                    local grade = B.TIERS[B.tierOf(def, entry.tier)]
+                    local worked = (entry.cond or 100) > 0
+                    entry.cond = clamp((entry.cond or 100) - (def.wear or 0) * grade.wear + (grade.mendsPerHour or 0), 0, 100)
+                    if worked and entry.cond <= 0 then S.tell(p, "UI_rvfbody_wornOut", false, getItemNameFromFullType(entry.item)) end
                     if B.needsPower(def) and before > 0 and entry.power <= 0 then S.tell(p, "UI_rvfbody_noPower", false, getItemNameFromFullType(entry.item)) end
                     faultHour(p, slotId, entry)
                     shortHour(p, slotId, entry)
@@ -890,18 +963,21 @@ end
 
 function B.markTier(item, tier)
     local def = B.implants[item:getFullType()]
-    if not def or def.kind == "bio" then return end
+    if not def or def.kind == "bio" or def.legend then return end
+    tier = B.tierOf(def, tier)
     item:getModData()[B.TIER_ITEM_KEY] = tier
     item:setName(getItemNameFromFullType(item:getFullType()) .. " (" .. getText("UI_rvfbody_tier_" .. tier) .. ")")
     item:setCustomName(true)
+    B.dress(item)
 end
 
 local function giveItem(character, fullType, cond, tier, fault)
     local inv = character:getInventory()
     local item = inv:AddItem(fullType)
     if item then
-        item:setCondition(math.floor(clamp(cond or 100, 0, 100)))
+        item:setCondition(math.floor(clamp(cond or 100, 1, 100)))
         if tier then B.markTier(item, tier) end
+        B.dress(item, true)
         if fault then item:getModData()[B.FAULT_ITEM_KEY] = fault end
         if isServer() then sendAddItemToContainer(inv, item) end
     end
@@ -933,9 +1009,48 @@ local function wound(patient, slotId, failed, sterile)
     end
     if isServer() then syncBodyPart(part, ALL_PART_FLAGS) end
 end
+S.wound = wound
 
 local CRUDE_FAULT_CHANCE = 25
-local FIX_FAULT_SKILL = 4
+local ROUGH_HANDLING = 40
+local LEGEND_MIN_COND = 10
+
+local function condAfterDamage(def, cond, damage)
+    return def.legend and math.max(LEGEND_MIN_COND, cond - damage) or cond - damage
+end
+
+function S.changeImplant(holder, patient, item, implantType, slotId, mode, chance, ok)
+    local rec, def = S.record(patient), B.implants[implantType]
+    local news, good
+    if mode == "install" then
+        local cond = item:getCondition()
+        local tier = B.itemTier(item)
+        local fault = item:getModData()[B.FAULT_ITEM_KEY]
+        takeItem(holder, item)
+        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40) * B.TIERS[tier].faults
+        if ok or seatFaulty then
+            if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
+                fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
+            end
+            rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
+                settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
+            news, good = fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault
+        else
+            local left = condAfterDamage(def, cond, ROUGH_HANDLING)
+            if left > 0 then giveItem(holder, implantType, left, tier, fault) end
+            news, good = "UI_rvfbody_failed", false
+        end
+    else
+        local entry = rec.slots[slotId]
+        rec.slots[slotId] = nil
+        local cond = ok and (entry.cond or 100) or condAfterDamage(def, entry.cond or 100, ROUGH_HANDLING)
+        if ok or cond > 0 then giveItem(holder, implantType, cond, entry.tier, entry.fault) end
+        news, good = ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok
+    end
+    S.refresh(patient, rec)
+    S.save(user(patient), rec)
+    return news, good
+end
 
 function S.operate(surgeon, patient, item, slotId, mode)
     local tools = B.findTools(surgeon)
@@ -944,7 +1059,11 @@ function S.operate(surgeon, patient, item, slotId, mode)
     local implantType = mode == "install" and item and item:getFullType() or (rec.slots[slotId] and rec.slots[slotId].item)
     if not implantType then return false end
     if mode == "install" then
-        if not B.canInstall(rec, implantType) then return false end
+        local can, why = B.canInstall(rec, implantType, patient)
+        if not can then
+            S.tell(surgeon, why, false)
+            return false
+        end
         slotId = B.implants[implantType].slot
     end
     local chance = B.chance(surgeon, patient, slotId, implantType, tools)
@@ -952,33 +1071,8 @@ function S.operate(surgeon, patient, item, slotId, mode)
     useTools(tools)
     wound(patient, slotId, not ok, tools.sterile ~= nil)
     addXp(surgeon, Perks.Doctor, ok and 25 or 10)
-    local def = B.implants[implantType]
-    if mode == "install" then
-        local cond = item:getCondition()
-        local tier = B.itemTier(item)
-        local fault = item:getModData()[B.FAULT_ITEM_KEY]
-        takeItem(surgeon, item)
-        local seatFaulty = not ok and def.kind == "cyber" and ZombRand(100) < B.sandbox("FaultChance", 40)
-        if ok or seatFaulty then
-            if def.kind == "cyber" and not fault and (seatFaulty or (tier == "crude" and ZombRand(100) < CRUDE_FAULT_CHANCE)) then
-                fault = B.FAULTS[ZombRand(#B.FAULTS) + 1]
-            end
-            rec.slots[slotId] = { item = implantType, cond = cond, tier = tier, power = def.kind == "cyber" and 50 or nil,
-                settle = def.kind == "bio" and 0 or nil, q = chance / 100, fault = fault, at = getGameTime():getWorldAgeHours() }
-            S.tell(patient, fault and "UI_rvfbody_installedFaulty" or "UI_rvfbody_installed", not fault, getItemNameFromFullType(implantType))
-        else
-            if cond > 40 then giveItem(surgeon, implantType, cond - 40, tier, fault) end
-            S.tell(patient, "UI_rvfbody_failed", false, getItemNameFromFullType(implantType))
-        end
-    else
-        local entry = rec.slots[slotId]
-        rec.slots[slotId] = nil
-        local cond = (entry.cond or 100) - (ok and 0 or 40)
-        if cond > 0 then giveItem(surgeon, implantType, cond, entry.tier, entry.fault) end
-        S.tell(patient, ok and "UI_rvfbody_removed" or "UI_rvfbody_removedBadly", ok, getItemNameFromFullType(implantType))
-    end
-    S.refresh(patient, rec)
-    S.save(user(patient), rec)
+    local news, good = S.changeImplant(surgeon, patient, item, implantType, slotId, mode, chance, ok)
+    S.tell(patient, news, good, getItemNameFromFullType(implantType))
     return ok
 end
 
@@ -1023,14 +1117,19 @@ function S.repair(p, slotId)
     local entry = rec.slots[slotId]
     local def = entry and B.implants[entry.item]
     local kit = p:getInventory():getFirstTypeRecurse(B.REPAIR_KIT_TYPE)
-    if not def or def.kind ~= "cyber" or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
+    if not def or def.kind ~= "cyber" or def.legend or not kit or kit:getCurrentUsesFloat() <= 0 then return false end
+    local beyondSkill = entry.fault and p:getPerkLevel(Perks.Electricity) < B.FIX_FAULT_SKILL
+    if beyondSkill and (entry.cond or 0) >= 100 then
+        S.tell(p, "UI_rvfbody_faultSkill", false, tostring(B.FIX_FAULT_SKILL))
+        return false
+    end
     local gain = 15 + 5 * p:getPerkLevel(Perks.Electricity) + 2 * p:getPerkLevel(Perks.Doctor)
     entry.cond = clamp((entry.cond or 0) + gain, 0, 100)
-    local fixed = entry.fault and p:getPerkLevel(Perks.Electricity) >= FIX_FAULT_SKILL
-    if fixed then entry.fault = nil end
+    local news = beyondSkill and "UI_rvfbody_repairedNotFault" or entry.fault and "UI_rvfbody_faultFixed" or "UI_rvfbody_repaired"
+    if not beyondSkill then entry.fault = nil end
     kit:UseAndSync()
     addXp(p, Perks.Electricity, 5)
-    S.tell(p, fixed and "UI_rvfbody_faultFixed" or "UI_rvfbody_repaired", true, getItemNameFromFullType(entry.item))
+    S.tell(p, news, true, getItemNameFromFullType(entry.item))
     S.refresh(p, rec)
     S.save(user(p), rec)
     return true
@@ -1145,7 +1244,7 @@ function S.grantStartingImplants(p, types)
     for _, t in ipairs(type(types) == "table" and types or {}) do
         local def = B.implants[tostring(t)]
         if def and B.canStartWith(rec.heritage, def.item) and B.canInstall(rec, def.item)
-            and B.load(rec, limbs) + (def.load or 0) <= cap then
+            and B.load(rec, limbs) + B.strain(def) <= cap then
             rec.slots[def.slot] = { item = def.item, cond = 100, tier = B.tierOf(def), q = 1,
                 power = def.kind == "cyber" and 100 or nil, settle = def.kind == "bio" and 100 or nil,
                 at = getGameTime():getWorldAgeHours() }
@@ -1209,12 +1308,24 @@ local function askedFor(patient, mode, args)
     return "blood", nil
 end
 
+local function heldByAnother(entry, surgeon, patient)
+    if not entry or entry.by == user(surgeon) or getTimestampMs() - entry.at > B.CONSENT_MS then return false end
+    for _, p in ipairs(S.players()) do
+        if user(p) == entry.by then return inReach(p, patient) end
+    end
+    return false
+end
+
 function S.ask(surgeon, args)
     local patient = getPlayerByOnlineID(tonumber(args.patient) or -1)
     local mode = tostring(args.mode)
     if not patient or patient == surgeon or patient:isDead() or not CONSENT_MODES[mode] or not inReach(surgeon, patient) then return false end
     local slotId, implantType = askedFor(patient, mode, args)
     if not slotId then return false end
+    if heldByAnother(asks[user(patient)], surgeon, patient) or heldByAnother(consents[user(patient)], surgeon, patient) then
+        S.tell(surgeon, "UI_rvfbody_patientBusy", false)
+        return false
+    end
     asks[user(patient)] = { by = user(surgeon), mode = mode, slot = slotId, at = getTimestampMs() }
     sendServerCommand(patient, B.MODULE, "ask", { from = surgeon:getOnlineID(), name = surgeon:getDisplayName(), mode = mode, item = implantType })
     return true
@@ -1246,8 +1357,9 @@ end
 local function onClientCommand(module, command, p, args)
     if module ~= B.MODULE or not p then return end
     if command == "hello" then
-        local rec = S.record(p)
-        S.save(user(p), rec)
+        S.save(user(p), S.record(p))
+        sendServerCommand(p, B.MODULE, "hello", { name = user(p) })
+        S.log(p, "joined, record sent")
     elseif command == "charge" then
         S.charge(p)
     elseif command == "branch" and type(args) == "table" then

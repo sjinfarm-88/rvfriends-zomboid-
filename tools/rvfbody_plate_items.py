@@ -101,6 +101,19 @@ def xml_name(p, side, look):
     return "RVFBody_" + item_type(p, side, look)
 
 
+def floor_model(piece):
+    return "RVFElven%s_Ground" % piece
+
+
+def write_floor_models():
+    # Forced by the game: a dropped helm is drawn from its worn model, any other piece needs one that lies down
+    out = ["module RVFBody\n{\n"]
+    for mesh in sorted((MEDIA / "models_X/WorldItems/Clothing").glob("RVFElven*_Ground.x")):
+        out.append("    model %s\n    {\n        mesh = WorldItems/Clothing/%s,\n    }\n\n" % (mesh.stem, mesh.stem))
+    out[-1] = out[-1][:-1] + "}\n"
+    (MEDIA / "scripts/rvfbody_elven_floor.txt").write_text("".join(out))
+
+
 def item_block(p, side, look):
     t = item_type(p, side, look)
     out = ["    item %s" % t, "    {", COMMON.format(condition=p.get("condition", 8), wear=p.get("wear", 6)).rstrip("\n"),
@@ -109,6 +122,8 @@ def item_block(p, side, look):
            "        BodyLocation = %s," % fill(p["location"], side),
            "        BloodLocation = %s," % fill(p["blood"], side),
            "        ClothingItem = %s," % xml_name(p, side, look)]
+    if p["name"] != "Helm":
+        out.append("        WorldStaticModel = RVFBody.%s," % floor_model(p["name"] + ("_" + side[0] if side else "")))
     if side:
         other = SIDES[side][1]
         out += ["        ClothingExtraSubmenu = %s," % fill(p["option"], side),
@@ -156,6 +171,7 @@ def main():
                 names.append(xml)
     script.append("}\n")
     (MEDIA / "scripts/rvfbody_elven_plate.txt").write_text("".join(script))
+    write_floor_models()
     table = MEDIA / "fileGuidTable.xml"
     text = table.read_text()
     text = re.sub(r"\s*<files>\s*<path>media/clothing/clothingItems/RVFBody_Elven(?:%s)[^<]*</path>\s*<guid>[^<]*</guid>\s*</files>" % "|".join(p["name"] for p in PIECES), "", text)

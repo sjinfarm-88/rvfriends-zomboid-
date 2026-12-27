@@ -1,0 +1,473 @@
+module RVFBody
+{
+    imports
+    {
+        Base
+    }
+
+    item ImplantManual
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 1.0,
+        Icon = RVFBody_ImplantManual,
+        WorldStaticModel = RVFBody.RVFBody_ImplantManual_Ground,
+        Tooltip = Tooltip_RVFBody_ImplantManual,
+        BoredomChange = -10,
+        LearnedRecipes = RVF_MakeshiftEye;RVF_MakeshiftEar;RVF_MakeshiftHeart;RVF_MakeshiftLungs;RVF_MakeshiftLiver;RVF_MakeshiftKidneys;RVF_MakeshiftSpine;RVF_ReplacementEye;RVF_ReplacementEar;RVF_ReplacementHeart;RVF_ReplacementLungs;RVF_ReplacementLiver;RVF_ReplacementKidneys;RVF_ReplacementSpine,
+        StaticModel = Book,
+        Tags = base:hardcover,
+    }
+
+    craftRecipe RVF_MakeshiftEye
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.Camera;Base.CameraDisposable;Base.CameraExpensive] mode:destroy flags[ItemCount],
+            item 2 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 2 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.OpticImplant,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftEar
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.Earbuds;Base.Headphones] mode:destroy flags[ItemCount],
+            item 1 [Base.Amplifier],
+            item 1 [Base.ElectricWire],
+            item 2 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.AudioEnhancer,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftHeart
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 1 [Base.TirePump] mode:destroy flags[ItemCount],
+            item 2 [Base.RubberHose],
+            item 1 [Base.Timer;Base.TimerCrafted] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectricWire],
+            item 3 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.SyntheticHeart,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftLungs
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.TirePump] mode:destroy flags[ItemCount],
+            item 2 [Base.RubberHose],
+            item 1 [Base.RagFilter;Base.GasmaskFilter;Base.GasmaskFilterCrafted;Base.RespiratorFilters;Base.RespiratorFiltersRecharged] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectronicsScrap],
+            item 3 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.RespiratorLungs,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftLiver
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 4 tags[base:charcoal],
+            item 2 [Base.RubberHose],
+            item 1 tags[base:tincan] mode:destroy flags[ItemCount],
+            item 1 [Base.Sponge] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectronicsScrap],
+            item 3 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.FiltrationLiver,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftKidneys
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 2 tags[base:tincan] mode:destroy flags[ItemCount],
+            item 2 [Base.RubberHose],
+            item 1 [Base.CheeseCloth;Base.Sheet] mode:destroy flags[ItemCount],
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 3 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.DialysisKidneys,
+        }
+    }
+
+    craftRecipe RVF_MakeshiftSpine
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4;Doctor:2,
+        AutoLearnAll = Electricity:5;Doctor:4,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:15;Doctor:5,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 2 [Base.SteelRodHalf] mode:destroy flags[ItemCount],
+            item 2 tags[base:smallsheetmetal] mode:destroy flags[ItemCount],
+            item 4 [Base.NutsBolts],
+            item 1 [Base.ElectricWire],
+            item 1 [Base.ElectronicsScrap],
+            item 2 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 RVFBody.SpinalDampener,
+        }
+    }
+
+    craftRecipe RVF_ReplacementEye
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.CameraExpensive;Base.Camera] mode:destroy flags[ItemCount],
+            item 1 [Base.MagnifyingGlass;Base.Loupe] mode:destroy flags[ItemCount],
+            item 3 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 2 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.OpticImplant,
+        }
+    }
+
+    craftRecipe RVF_ReplacementEar
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.Earbuds] mode:destroy flags[ItemCount],
+            item 1 [Base.Microphone] mode:destroy flags[ItemCount],
+            item 1 [Base.Amplifier],
+            item 2 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 2 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.AudioEnhancer,
+        }
+    }
+
+    craftRecipe RVF_ReplacementHeart
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 2 [Base.RubberHose],
+            item 1 [Base.TimerCrafted] mode:destroy flags[ItemCount],
+            item 4 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 1 tags[base:smallsheetmetal] mode:destroy flags[ItemCount],
+            item 3 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.SyntheticHeart,
+        }
+    }
+
+    craftRecipe RVF_ReplacementLungs
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 3 [Base.RubberHose],
+            item 2 [Base.GasmaskFilter;Base.GasmaskFilterCrafted;Base.RespiratorFilters;Base.RespiratorFiltersRecharged] mode:destroy flags[ItemCount],
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 3 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.RespiratorLungs,
+        }
+    }
+
+    craftRecipe RVF_ReplacementLiver
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 8 tags[base:charcoal],
+            item 2 [Base.RubberHose],
+            item 1 [Base.EmptyJar] mode:destroy flags[ItemCount],
+            item 1 [Base.GasmaskFilter;Base.GasmaskFilterCrafted;Base.RespiratorFilters;Base.RespiratorFiltersRecharged] mode:destroy flags[ItemCount],
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 3 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.FiltrationLiver,
+        }
+    }
+
+    craftRecipe RVF_ReplacementKidneys
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.EmptyJar] mode:destroy flags[ItemCount],
+            item 6 [Base.FishingLine;Base.PremiumFishingLine],
+            item 2 [Base.RubberHose],
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 3 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.DialysisKidneys,
+        }
+    }
+
+    craftRecipe RVF_ReplacementSpine
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        OnCreate = RVFBody.onImplantBuilt,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:6;Doctor:4,
+        AutoLearnAll = Electricity:9;Doctor:7,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:30;Doctor:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 2 [Base.SteelRodHalf] mode:destroy flags[ItemCount],
+            item 3 [Base.Latch;Base.Hinge] mode:destroy flags[ItemCount],
+            item 8 [Base.Screws],
+            item 3 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 2 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 RVFBody.SpinalDampener,
+        }
+    }
+
+    craftRecipe RVF_RebuildImplant
+    {
+        timedAction = MakingElectrical,
+        time = 900,
+        OnTest = RVFBody.canRebuild,
+        OnCreate = RVFBody.onImplantRebuilt,
+        SkillRequired = Electricity:5;Doctor:3,
+        Tags = AnySurfaceCraft,
+        category = Medical,
+        xpAward = Electricity:25;Doctor:10,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 tags[base:smallsaw;base:lightmetalsnips] mode:keep flags[MayDegradeVeryLight],
+            item 2 [RVFBody.MemoryChip;RVFBody.NeuralRegulator;RVFBody.PainEditor;RVFBody.OpticImplant;RVFBody.ThreatLens;RVFBody.ZoomOptic;RVFBody.AudioEnhancer;RVFBody.NoiseDampener;RVFBody.SecondHeart;RVFBody.SyntheticHeart;RVFBody.RespiratorLungs;RVFBody.ToxinFilter;RVFBody.FiltrationLiver;RVFBody.DialysisKidneys;RVFBody.LoadSpine;RVFBody.SpinalDampener;RVFBody.SubdermalArmour;RVFBody.BoneLacing;RVFBody.ClottingNanites;RVFBody.ChargePort;RVFBody.KineticCore;RVFBody.MetabolicCell] mappers[partType] flags[IsExclusive;ItemCount] mode:destroy,
+            item 2 [RVFBody.ImplantRepairKit],
+            item 2 [Base.ElectronicsScrap],
+        }
+        outputs
+        {
+            item 1 mapper:partType,
+        }
+        itemMapper partType
+        {
+            RVFBody.MemoryChip = RVFBody.MemoryChip,
+            RVFBody.NeuralRegulator = RVFBody.NeuralRegulator,
+            RVFBody.PainEditor = RVFBody.PainEditor,
+            RVFBody.OpticImplant = RVFBody.OpticImplant,
+            RVFBody.ThreatLens = RVFBody.ThreatLens,
+            RVFBody.ZoomOptic = RVFBody.ZoomOptic,
+            RVFBody.AudioEnhancer = RVFBody.AudioEnhancer,
+            RVFBody.NoiseDampener = RVFBody.NoiseDampener,
+            RVFBody.SecondHeart = RVFBody.SecondHeart,
+            RVFBody.SyntheticHeart = RVFBody.SyntheticHeart,
+            RVFBody.RespiratorLungs = RVFBody.RespiratorLungs,
+            RVFBody.ToxinFilter = RVFBody.ToxinFilter,
+            RVFBody.FiltrationLiver = RVFBody.FiltrationLiver,
+            RVFBody.DialysisKidneys = RVFBody.DialysisKidneys,
+            RVFBody.LoadSpine = RVFBody.LoadSpine,
+            RVFBody.SpinalDampener = RVFBody.SpinalDampener,
+            RVFBody.SubdermalArmour = RVFBody.SubdermalArmour,
+            RVFBody.BoneLacing = RVFBody.BoneLacing,
+            RVFBody.ClottingNanites = RVFBody.ClottingNanites,
+            RVFBody.ChargePort = RVFBody.ChargePort,
+            RVFBody.KineticCore = RVFBody.KineticCore,
+            RVFBody.MetabolicCell = RVFBody.MetabolicCell,
+        }
+    }
+}

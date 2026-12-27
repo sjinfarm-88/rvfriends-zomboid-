@@ -92,3 +92,89 @@ option RVFBody.BlackoutSeconds {
     page = RVFBody,
     translation = RVFBody_BlackoutSeconds,
 }
+
+option RVFBody.BladeLight {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_BladeLight,
+}
+
+option RVFBody.BladeRange {
+    type = integer,
+    default = 16,
+    min = 6,
+    max = 30,
+    page = RVFBody,
+    translation = RVFBody_BladeRange,
+}
+
+option RVFBody.BladeHum {
+    type = boolean,
+    default = true,
+    page = RVFBody,
+    translation = RVFBody_BladeHum,
+}
+
+option RVFBody.AnimalCalm {
+    type = double,
+    default = 1,
+    min = 0,
+    max = 2,
+    page = RVFBody,
+    translation = RVFBody_AnimalCalm,
+}
+
+option RVFBody.AutodocOdds {
+    type = integer,
+    default = 90,
+    min = 5,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocOdds,
+}
+
+option RVFBody.AutodocChance {
+    type = integer,
+    default = 50,
+    min = 0,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocChance,
+}
+
+option RVFBody.AutodocOddsField {
+    type = integer,
+    default = 85,
+    min = 5,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocOddsField,
+}
+
+option RVFBody.AutodocOddsRing {
+    type = integer,
+    default = 95,
+    min = 5,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocOddsRing,
+}
+
+option RVFBody.AutodocCampChance {
+    type = integer,
+    default = 75,
+    min = 0,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocCampChance,
+}
+
+option RVFBody.AutodocLabChance {
+    type = integer,
+    default = 100,
+    min = 0,
+    max = 100,
+    page = RVFBody,
+    translation = RVFBody_AutodocLabChance,
+}

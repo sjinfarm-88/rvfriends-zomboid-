@@ -21,12 +21,12 @@ local SURVIVOR = { "RVFBody.KineticCore", "RVFBody.MetabolicCell", "RVFBody.Char
     "RVFBody.ClottingNanites", "RVFBody.LoadSpine" }
 
 B.ZOMBIE_POOLS = {
-    patient = { chance = 4, items = PATIENT, tiers = { { "crude", 20 }, { "medical", 100 } } },
+    patient = { chance = 4, items = PATIENT, tiers = { { "crude", 20 }, { "replacement", 65 }, { "medical", 100 } } },
     staff = { chance = 2, items = STAFF, tiers = { { "medical", 100 } } },
     soldier = { chance = 3, items = SOLDIER, tiers = { { "prototype", 15 }, { "military", 100 } } },
     militia = { chance = 3, items = SOLDIER, tiers = { { "crude", 30 }, { "military", 100 } } },
     agent = { chance = 10, items = AGENT, tiers = { { "prototype", 40 }, { "military", 100 } } },
-    survivor = { chance = 2, items = SURVIVOR, tiers = { { "crude", 50 }, { "medical", 100 } } },
+    survivor = { chance = 2, items = SURVIVOR, tiers = { { "crude", 50 }, { "replacement", 75 }, { "medical", 100 } } },
 }
 
 B.ZOMBIE_OUTFITS = {
@@ -50,15 +50,16 @@ function B.rollZombieImplant(outfit, scale)
     if not pool or (scale or 0) <= 0 or ZombRand(1000) >= pool.chance * 10 * scale then return nil end
     local fullType = pool.items[ZombRand(#pool.items) + 1]
     if not B.implants[fullType] then return nil end
-    local r, tier = ZombRand(100), nil
+    local r, tier = ZombRand(100), "medical"
     for _, t in ipairs(pool.tiers) do
         if r < t[2] then
             tier = t[1]
             break
         end
     end
+    tier = B.tierOf(B.implants[fullType], tier)
     local cond = 30 + ZombRand(61)
-    local fault = ZombRand(100) < B.ZOMBIE_FAULT_CHANCE and B.FAULTS[ZombRand(#B.FAULTS) + 1] or nil
+    local fault = ZombRand(100) < B.ZOMBIE_FAULT_CHANCE * B.TIERS[tier].faults and B.FAULTS[ZombRand(#B.FAULTS) + 1] or nil
     return { item = fullType, tier = tier, cond = cond, fault = fault }
 end
 

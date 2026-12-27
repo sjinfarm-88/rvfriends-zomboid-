@@ -1,0 +1,38 @@
+module Base
+{
+    sound RVFBodyBladeWakes
+    {
+        category = Item, loop = false, is3D = false,
+        clip { file = media/sound/rvfbody_blade_wakes.ogg, distanceMax = 5, volume = 0.45, }
+    }
+
+    sound RVFBodyBladeWarns
+    {
+        category = Item, loop = false, is3D = false,
+        clip { file = media/sound/rvfbody_blade_warns.ogg, distanceMax = 5, volume = 0.55, }
+    }
+
+    sound RVFBodyAutodocBeep
+    {
+        category = Object, loop = false, is3D = true,
+        clip { file = media/sound/rvfbody_autodoc_beep.ogg, distanceMax = 12, volume = 0.35, }
+    }
+
+    sound RVFBodyAutodocBreath
+    {
+        category = Object, loop = false, is3D = true,
+        clip { file = media/sound/rvfbody_autodoc_breath.ogg, distanceMax = 10, volume = 0.40, }
+    }
+
+    sound RVFBodyAutodocMotor
+    {
+        category = Object, loop = false, is3D = true,
+        clip { file = media/sound/rvfbody_autodoc_motor.ogg, distanceMax = 18, volume = 0.60, }
+    }
+
+    sound RVFBodyAutodocSaw
+    {
+        category = Object, loop = false, is3D = true,
+        clip { file = media/sound/rvfbody_autodoc_saw.ogg, distanceMax = 25, volume = 0.70, }
+    }
+}

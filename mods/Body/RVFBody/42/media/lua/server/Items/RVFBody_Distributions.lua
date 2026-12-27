@@ -14,6 +14,8 @@ local LOOT = {
 local EXTRA_LOOT = {
     AntiRejectionPills = { MedicalClinicDrugs = 1, MedicalStorageDrugs = 2, HospitalRoomShelves = 0.5, StoreShelfMedical = 0.3, TestingLab = 1 },
     BloodBagEmpty = { MedicalClinicTools = 2, MedicalStorageTools = 3, HospitalRoomShelves = 1, ArmyStorageMedical = 2, TestingLab = 1 },
+    Halothane = { MedicalStorageDrugs = 2, MedicalClinicDrugs = 0.6, HospitalRoomShelves = 0.4, ArmyStorageMedical = 1, TestingLab = 0.5 },
+    ImplantManual = { MedicalOfficeBooks = 2, BookstoreMedical = 2, LibraryMedical = 2, UniversityLibraryMedical = 3, LaboratoryBooks = 4, HospitalRoomShelves = 0.1 },
     ImplantRepairKit = { ArmyStorageElectronics = 1, TestingLab = 0.5, MedicalStorageTools = 0.3, ElectronicStoreMisc = 0.3, CrateElectronics = 0.3 },
 }
 
@@ -34,7 +36,7 @@ local function addLoot()
         local list = ProceduralDistributions.list[listName]
         if list and list.items then
             for fullType, def in pairs(RVFBody.implants) do
-                local weight = (def.kind == "bio" and w.bio or w.cyber) * amount
+                local weight = def.legend and 0 or (def.kind == "bio" and w.bio or w.cyber) * amount
                 if weight > 0 then
                     table.insert(list.items, fullType)
                     table.insert(list.items, weight)
@@ -57,7 +59,7 @@ local function rollTier(roomName)
     elseif room:find("lab") then
         return r < 35 and "prototype" or "medical"
     end
-    return r < 15 and "crude" or "medical"
+    return r < 15 and "crude" or r < 60 and "replacement" or "medical"
 end
 
 local function onFill(roomName, containerType, container)
@@ -66,7 +68,7 @@ local function onFill(roomName, containerType, container)
     for i = 0, items:size() - 1 do
         local item = items:get(i)
         local def = RVFBody.implants[item:getFullType()]
-        if def and def.kind == "cyber" and not item:getModData()[RVFBody.TIER_ITEM_KEY] then
+        if def and def.kind == "cyber" and not def.legend and not item:getModData()[RVFBody.TIER_ITEM_KEY] then
             RVFBody.markTier(item, rollTier(roomName))
         end
     end

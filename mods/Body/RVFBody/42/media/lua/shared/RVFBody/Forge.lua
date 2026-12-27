@@ -110,6 +110,11 @@ local function gradeName(item, md)
     return name
 end
 
+local function gradeTooltip(item, g)
+    local warns = B.isElvenWeaponType(item:getFullType()) and g.rank >= B.GRADE_BY_ID.fine.rank
+    return "Tooltip_RVFBody_" .. (warns and "Blade_" or "Grade_") .. g.id
+end
+
 local function gradeTargets(item, g)
     local b = baseStats(item)
     local t = { clc = math.max(1, math.floor(b.clc * g.wear + 0.5)) }
@@ -138,6 +143,7 @@ function B.applyGrade(item, force)
     local md = item:getModData()
     local g = B.GRADE_BY_ID[md.rvfGrade or ""]
     if not g then return false end
+    md.Tooltip = gradeTooltip(item, g)
     local t = gradeTargets(item, g)
     if not force and hasStats(item, t) then return false end
     if not item:isCustomName() then
@@ -163,7 +169,6 @@ function B.setGrade(item, gradeId, maker, given)
     md.rvfGrade = gradeId
     md.rvfMaker = maker or md.rvfMaker
     md.rvfGiven = given or md.rvfGiven
-    md.Tooltip = "Tooltip_RVFBody_Grade_" .. gradeId
     item:setName(gradeName(item, md))
     item:setCustomName(true)
     B.applyGrade(item, true)
