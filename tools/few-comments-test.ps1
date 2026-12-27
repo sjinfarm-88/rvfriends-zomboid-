@@ -384,9 +384,11 @@ $NewCommentCases = @(
     @{ Path = 'forced-by-us.lua'; Before = $null; After = "-- Forced by me: easier to read`nlocal a = 1"; New = @(1) }
     @{ Path = 'forced-essay.lua'; Before = $null; After = "--[[ Forced by the game: next is nil`nand then`na long story ]]`nlocal a = 1"; New = @(1) }
     @{ Path = 'licence-word.lua'; Before = $null; After = "-- the driver's license is checked here`n-- copyright of the map is unclear`nlocal a = 1"; New = @(1, 2) }
+    @{ Path = 'licence-joke.lua'; Before = $null; After = "-- licensed under duress, the loop counts wheels`n-- Forced by RVFBody: it reads this`n-- Forced by the code below: order`nlocal a = 1"; New = @(1, 2, 3) }
+    @{ Path = 'gpl.py'; Before = $null; After = "# This program is under the GNU General Public License`na = 1"; New = @() }
     @{ Path = 'spdx.py'; Before = $null; After = "# SPDX-License-Identifier: MIT`n# Licensed under the MIT License`na = 1"; New = @() }
     @{ Path = 'window.xaml'; Before = $null; After = "<Grid>`n  $markupCommentOpen a note -->`n</Grid>"; New = @(2) }
-    @{ Path = 'behind.sh'; Before = $null; After = "echo hi # note`necho `${a#b} `$# 'it # is' `"a # b`"`ncat <<EOF`n# Heading, isn't it`nEOF`necho x#y`n  # more"; New = @(1, 7) }
+    @{ Path = 'behind.sh'; Before = $null; After = "echo hi &&# note`necho `${a#b} `$# 'it # is' `"a # b`"`ncat <<EOF`n# Heading, isn't it`nEOF`necho x#y`n  # more"; New = @(1, 7) }
     @{ Path = 'link.py'; Before = $null; After = "# https://pzwiki.net/wiki/Mod_structure`na = 1"; New = @() }
     @{ Path = 'licence.lua'; Before = $null; After = "-- Copyright (c) 2026 Someone`nlocal a = 1"; New = @() }
     @{ Path = 'Shown.java'; Before = $null; After = "class Shown {`n    /** Opens the door. */`n    @Deprecated`n    public void open() {}`n    /** Hidden. */`n    private void shut() {}`n}"; New = @(5) }

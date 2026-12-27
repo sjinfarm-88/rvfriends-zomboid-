@@ -62,6 +62,21 @@ class Messages(unittest.TestCase):
         self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then a() end hello() end)')
         self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if not isClient() then return end hello() end)')
 
+    def test_leaving_a_branch_does_not_leave_the_function(self):
+        leaves = 'if isClient() then return end'
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if x then ' + leaves + ' end hello() end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() for i = 1, 2 do ' + leaves + ' end hello() end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() if x then ' + leaves + ' else hello() end end)')
+        self.early(1, a=HELLO + 'Events.OnGameStart.Add(function() repeat ' + leaves + ' until x hello() end)')
+        self.early(0, a=HELLO + 'Events.OnGameStart.Add(function() if x then ' + leaves + ' hello() end end)')
+        self.early(0, a=HELLO + 'Events.OnGameStart.Add(function() if x then y() end ' + leaves + ' hello() end)')
+
+    def test_a_method_of_an_object_made_here(self):
+        maker = 'local C = {}\nfunction C.new() return C end\nfunction C:ask() sendClientCommand("M", "x", {}) end\n'
+        self.early(1, a=maker + 'Events.OnGameStart.Add(function() local o = C.new() o:ask() end)')
+        self.early(1, a=maker + 'Events.OnGameStart.Add(function() local o = C:new() o:ask() end)')
+        self.early(0, a=maker + 'Events.OnGameStart.Add(function() local o = D.new() o:ask() end)')
+
     def test_the_same_name_elsewhere_is_another_function(self):
         sender = 'local Row = {}\nfunction Row:add() sendClientCommand("M", "x", {}) end\nlocal function add() sendClientCommand("M", "x", {}) end'
         self.early(0, a=sender, b='Events.OnGameStart.Add(function() local list = {} list:add(1) add() end)')

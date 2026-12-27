@@ -1,6 +1,6 @@
 # Puts the setup of -Version together in <Base>\download\new from <Base>\app plus only the contents that app lacks.
 # Exit 0: ready and checked. 1: take the whole zip. 2: the connection broke, try again. Lists: tools/changed_files.py.
-param([string]$Base, [string]$Version, [int]$WaitForList = 90)
+param([string]$Base, [string]$Version, [int]$WaitForList = 90, [string]$Models, [string]$Into, [string]$StopFile)
 
 $ErrorActionPreference = 'Stop'
 
@@ -19,7 +19,8 @@ $MinutesToWaitForAnotherRun = 20
 $FirstLine = 'rvfriends-files 1'
 $VersionPattern = '^[0-9]+(\.[0-9]+)+\z'
 $WholePattern = '^whole (?<bytes>[0-9]{1,12})\z'
-$PackPattern = '^pack (?<pack>files-[0-9.]+/[0-9A-Za-z][0-9A-Za-z.-]*)\z'
+$PackPattern = '^pack (?<pack>(files|models)-[0-9.]+/[0-9A-Za-z][0-9A-Za-z.-]*)\z'
+$FromPattern = '^from (?<from>https://github\.com/[0-9A-Za-z][0-9A-Za-z-]*/[0-9A-Za-z._-]+/releases/download)\z'
 $FilePattern = '^file (?<sha>[0-9a-f]{64}) (?<size>[0-9]{1,10}) (?<pack>[0-9]{1,5}) (?<offset>[0-9]{1,12}) (?<stored>[0-9]{1,10}) (?<path>.+)\z'
 $NameWindowsRefuses = '(?i)[\x00-\x1f<>:"\\|?*]|(^|/)(/|\z)|[. ](/|\z)|(^|/)(con|prn|aux|nul|conin\$|conout\$|com[0-9\xb9\xb2\xb3]|lpt[0-9\xb9\xb2\xb3])[ .]*([./]|\z)'
 
@@ -56,6 +57,7 @@ function Show-State([string]$state, [string]$words) {
 }
 
 function Show-Progress {
+    if ($StopFile -and $Clock.ElapsedMilliseconds - $Seen.WrittenAt -ge 250 -and [IO.File]::Exists($StopFile)) { Stop-With 2 'stopped' 'Stopped for now' }
     if ($Clock.ElapsedMilliseconds - $Seen.WrittenAt -ge 250) { try { Write-Seen } catch {} }
 }
 
@@ -64,7 +66,7 @@ function Remove-Folder([string]$path) {
 }
 
 function Stop-With([int]$code, [string]$state, [string]$words) {
-    if ($code -and $Lock) { try { Remove-Folder $New } catch {} }
+    if ($code -and $Lock -and -not $Models) { try { Remove-Folder $New } catch {} }
     Show-State $state $words
     exit $code
 }
@@ -173,7 +175,7 @@ function Read-List([byte[]]$bytes) {
     $sha = Get-Sha (New-Object IO.MemoryStream(, $Utf8.GetBytes($body)))
     if ($text.Substring($bodyLength) -cne "end $sha`n") { Stop-ForWhole 'The list of what changed arrived damaged' }
 
-    $list = @{ Whole = 0L; Files = New-Object Collections.Generic.List[object]; Contents = @{} }
+    $list = @{ Whole = 0L; From = ''; Files = New-Object Collections.Generic.List[object]; Contents = @{} }
     $packs = New-Object Collections.Generic.List[string]
     $paths = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $unpacked = 0L
@@ -190,9 +192,10 @@ function Read-List([byte[]]$bytes) {
         }
         elseif ($line -cmatch $PackPattern) { $packs.Add($Matches.pack) }
         elseif ($line -cmatch $WholePattern) { $list.Whole = [long]$Matches.bytes }
+        elseif ($Models -and $line -cmatch $FromPattern) { $list.From = $Matches.from }
         elseif ($line -cne $FirstLine -and $line -cne "version $Version") { throw "a line it holds is not understood: $line" }
     }
-    if (-not $body.Contains("`nversion $Version`n")) { Stop-ForWhole 'The list of what changed is of another version' }
+    if (-not $Models -and -not $body.Contains("`nversion $Version`n")) { Stop-ForWhole 'The list of what changed is of another version' }
     if (-not $list.Files.Count -or $unpacked -gt $MostSetupBytes) { throw 'its size is not possible' }
     return $list
 }
@@ -285,13 +288,13 @@ function Get-Contents($contents, [long]$whole) {
         $left = 0L
         foreach ($run in $runs) { $left += $run.End - $run.From }
         if ($Seen.All -lt 0) {
-            if ($left -and $left -ge $ShareOfTheWholeWorthIt * $whole) { $Seen.All = 0L; Stop-ForWhole 'Nearly everything changed' }
+            if ($left -and -not $Models -and $left -ge $ShareOfTheWholeWorthIt * $whole) { $Seen.All = 0L; Stop-ForWhole 'Nearly everything changed' }
             $Seen.All = $left
             foreach ($content in $contents) { if ([IO.File]::Exists($content.Part)) { $Seen.All += ([IO.FileInfo]$content.Part).Length } }
         }
         $Seen.Done = $Seen.All - $left
         if (-not $left) { return }
-        Show-State 'get' "Getting $(Format-Size $Seen.All) that changed"
+        Show-State 'get' $(if ($Models) { "Getting $(Format-Size $Seen.All) of models" } else { "Getting $(Format-Size $Seen.All) that changed" })
         $arrivedBefore = $Arrived
         foreach ($run in $runs) {
             if (Receive-Run $run) { continue }
@@ -303,8 +306,9 @@ function Get-Contents($contents, [long]$whole) {
     }
 }
 
-function Write-File($file, $content, [string]$fromApp) {
-    $target = [IO.Path]::Combine($New, $file.Path.Replace('/', [IO.Path]::DirectorySeparatorChar))
+function Get-PathInNew($file) { return [IO.Path]::Combine($New, $file.Path.Replace('/', [IO.Path]::DirectorySeparatorChar)) }
+
+function Write-File([string]$target, $content, [string]$fromApp) {
     [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
     $to = Use-Patiently { [IO.File]::Open($target, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]'Read, Delete') }
     $from = $null
@@ -327,15 +331,42 @@ function Write-File($file, $content, [string]$fromApp) {
     }
 }
 
-function Build-New($list, $inApp) {
-    $files = $list.Files.ToArray()
+function Get-TimeOf([string]$sha) { return [DateTime]::new(2020, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds(2 * [Convert]::ToInt32($sha.Substring(0, 6), 16)) }
+
+function Set-TimeOf([string]$path, [string]$sha) { Use-Patiently { [IO.File]::SetLastWriteTimeUtc($path, (Get-TimeOf $sha)) } }
+
+function Switch-File([string]$fresh, [string]$path) {
+    if ([IO.File]::Exists($path)) {
+        [IO.File]::SetAttributes($path, [IO.FileAttributes]::Normal)
+        [IO.File]::Delete($path)
+    }
+    [IO.File]::Move($fresh, $path)
+}
+
+function Add-File($file, $content, [string]$fromApp) {
+    $path = Get-PathInNew $file
+    if (-not $Models) {
+        Write-File $path $content $fromApp
+        return (Get-ShaOfFile $path) -ceq $file.Sha
+    }
+    $fresh = "$path.rvf-new"
+    try {
+        Write-File $fresh $content $fromApp
+        if ((Get-ShaOfFile $fresh) -cne $file.Sha) { return $false }
+        Set-TimeOf $fresh $file.Sha
+        Use-Patiently { Switch-File $fresh $path }
+        return $true
+    }
+    finally { [IO.File]::Delete($fresh) }
+}
+
+function Build-New($list, $files, $inApp) {
     for ($try = 1; ; $try++) {
         $toGet = @{}
         foreach ($file in $files) { if (-not $inApp.ContainsKey($file.Sha)) { $toGet[$file.Sha] = $list.Contents[$file.Sha] } }
         Get-Contents @($toGet.Values) $list.Whole
         Show-State 'build' 'Putting the new setup together'
-        foreach ($file in $files) { Write-File $file $list.Contents[$file.Sha] $inApp[$file.Sha] }
-        $files = @($files | Where-Object { (Get-ShaOfFile ([IO.Path]::Combine($New, $_.Path))) -cne $_.Sha })
+        $files = @(foreach ($file in $files) { if (-not (Add-File $file $list.Contents[$file.Sha] $inApp[$file.Sha])) { $file } })
         if (-not $files.Count) { break }
         if ($try -ge $TriesForDamagedContents) { Stop-ForWhole "A piece of the update arrived damaged: $($files[0].Path)" }
         foreach ($file in $files) {
@@ -343,17 +374,46 @@ function Build-New($list, $inApp) {
             Use-Patiently { [IO.File]::Delete($list.Contents[$file.Sha].Part) }
         }
     }
+}
+
+function Assert-NoFileTooMany($list) {
     if (([IO.DirectoryInfo]$New).GetFiles('*', [IO.SearchOption]::AllDirectories).Count -ne $list.Files.Count) { throw 'the new setup holds a file too many' }
+}
+
+function Complete-Models {
+    $list = Read-List ([IO.File]::ReadAllBytes($Models))
+    if ($env:RVF_FILES) { $script:Source = $env:RVF_FILES.TrimEnd('/') }
+    elseif ($list.From) { $script:Source = $list.From }
+    else { throw 'its list does not say where they are' }
+    $missing = @(foreach ($file in $list.Files) {
+        $there = [IO.FileInfo](Get-PathInNew $file)
+        if ($there.Exists -and $there.Length -eq $list.Contents[$file.Sha].Size) {
+            if ($there.LastWriteTimeUtc -eq (Get-TimeOf $file.Sha)) { continue }
+            if ((Get-ShaOfFile $there.FullName) -ceq $file.Sha) { Set-TimeOf $there.FullName $file.Sha; continue }
+        }
+        $file
+    })
+    if ($missing.Count) { Build-New $list $missing @{} }
+    Remove-Folder $Download
+    return $missing.Count
 }
 
 try {
     $Base = [IO.Path]::GetFullPath($Base)
     $App = [IO.Path]::Combine($Base, 'app')
-    $Download = [IO.Path]::Combine($Base, 'download')
-    $New = [IO.Path]::Combine($Download, 'new')
+    $Download = [IO.Path]::Combine($Base, $(if ($Models) { 'models' } else { 'download' }))
+    $New = $(if ($Models) { [IO.Path]::GetFullPath($Into) } else { [IO.Path]::Combine($Download, 'new') })
     $Parts = [IO.Path]::Combine($Download, 'parts')
-    $SeenFile = [IO.Path]::Combine($Base, 'get-changes.txt')
+    $SeenFile = [IO.Path]::Combine($Base, $(if ($Models) { 'get-models.txt' } else { 'get-changes.txt' }))
     $Source = 'https://github.com/sjinfarm-88/rvfriends-zomboid-/releases/download'
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+    if ($Models) {
+        Show-State 'look' 'Looking for models that are missing'
+        $Lock = Open-Lock
+        Use-Patiently { [void][IO.Directory]::CreateDirectory($Parts) }
+        $added = Complete-Models
+        Stop-With 0 'done' "$added files, $(Format-Size $Seen.All)"
+    }
     if ($env:RVF_FILES) { $Source = $env:RVF_FILES.TrimEnd('/') }
     elseif ($env:RVF_BRANCH) { Stop-ForWhole 'This PC follows a trial version, which comes as a whole' }
     if ($Version -cnotmatch $VersionPattern) { Stop-ForWhole "This is not a version: $Version" }
@@ -369,10 +429,10 @@ try {
     Use-Patiently { [void][IO.Directory]::CreateDirectory($Parts) }
     Remove-Folder $New
     Use-Patiently { [void][IO.Directory]::CreateDirectory($New) }
-    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 
     $list = Read-List (Get-ListBytes)
-    Build-New $list (Find-InApp $list.Contents)
+    Build-New $list $list.Files.ToArray() (Find-InApp $list.Contents)
+    Assert-NoFileTooMany $list
     Stop-With 0 'done' "$(Format-Size $Seen.All) of changes"
 }
-catch { Stop-ForWhole "Getting only what changed did not work: $($_.Exception.Message)" }
+catch { Stop-ForWhole "$(if ($Models) { 'Getting the models' } else { 'Getting only what changed' }) did not work: $($_.Exception.GetBaseException().Message)" }
