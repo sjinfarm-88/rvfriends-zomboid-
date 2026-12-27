@@ -1913,7 +1913,7 @@ if ($Helper) {
         }
 
         $keep = @{}
-        foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', 'RVF_TEST_GAME', 'RVF_TEST_PLAN') { $keep[$n] = [Environment]::GetEnvironmentVariable($n) }
+        foreach ($n in 'USERPROFILE', 'RVF_BASE', 'RVF_BRANCH', 'RVF_TEST_GAME', 'RVF_TEST_PLAN', 'RVF_TEST_VERSION', 'RVF_FILES') { $keep[$n] = [Environment]::GetEnvironmentVariable($n) }
         try {
             # USERPROFILE is a folder of our own: the setup's Zomboid folder and ZombieBuddy's approvals live under it.
             $env:USERPROFILE = $fakeHome; $env:RVF_BASE = $tmp
@@ -1940,6 +1940,84 @@ if ($Helper) {
             Expect-Line $res 2 "run2|Steam isn't ready yet|steam||Steam wasn't found on this PC*" 'no Steam on the PC: the app says Steam isn''t ready, and why'
             Check ($res.Details -like "*This game folder isn't inside a Steam library*") 'a game folder with no Steam library around it: the setup says so in the details and carries on'
             Check ($res.Details -like "*Installed Trevor's $ADDON mod*") 'the add-on is installed on the first run'
+
+            # ---- an update of a setup that is there: only what changed, the whole download when that can't be had, and a line that is down
+            if ($branch) {
+                $setup = Join-Path $tmp 'app'
+                $filesDir = Join-Path $tmp 'files on GitHub'; $wanted = Join-Path $tmp 'wanted'
+                & git -C $root -c core.autocrlf=false archive --format=zip -o "$wanted.zip" HEAD
+                [IO.Compression.ZipFile]::ExtractToDirectory("$wanted.zip", $wanted)
+                & python (Join-Path $root 'tools\changed_files.py') $filesDir --repo $root | Out-Null
+                $listed = @(Get-ChildItem -LiteralPath $filesDir -Recurse -Filter "$ver.txt")
+                Check ($LASTEXITCODE -eq 0 -and $listed.Count -eq 1) 'the list of this version''s files and their contents were made'
+                function Read-Setup($folder) {
+                    $start = $folder.Length + 1
+                    return (@(Get-ChildItem -LiteralPath $folder -Recurse -File | ForEach-Object { "$(Hash256 $_.FullName) $($_.FullName.Substring($start))" } | Sort-Object) -join "`n")
+                }
+                $wantedSetup = Read-Setup $wanted
+                function Make-Older {
+                    Remove-Item -LiteralPath (Join-Path $setup 'mods\Interface') -Recurse -Force
+                    Put-File (Join-Path $setup 'version.txt') '2026.1.1.1'
+                    Put-File (Join-Path $setup 'gone since.txt') 'an older version had this file'
+                }
+                $portFile = Join-Path $tmp 'files port.txt'; $sentFile = Join-Path $tmp 'files port.sent'
+                function Start-Site($bytesBeforeItBreaks) {
+                    Remove-Item -LiteralPath $portFile, $sentFile -Force -ErrorAction SilentlyContinue
+                    $with = '"' + (Join-Path $root 'tools\test_changed_files.py') + '" --serve "' + $filesDir + '" "' + $portFile + '" ' + $bytesBeforeItBreaks
+                    $started = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList $with -WindowStyle Hidden -PassThru
+                    foreach ($wait in 1..50) { if (Read-All $portFile) { break }; Start-Sleep -Milliseconds 200 }
+                    $env:RVF_FILES = "http://127.0.0.1:$(Read-All $portFile)"
+                    return $started
+                }
+                function Stop-Site($running) { Start-Sleep -Milliseconds 500; Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue; return [long]("0" + (Read-All $sentFile)) }
+                $env:RVF_TEST_VERSION = $ver
+                $site = $null
+                try {
+                    $appLog = Join-Path $tmp 'app-log.txt'
+                    Make-Older
+                    $site = Start-Site 0
+                    $res = Invoke-App 'changes' 'download' $bareGame; $all += $res.Details
+                    $sent = Stop-Site $site
+                    $whole = (Get-Item -LiteralPath "$wanted.zip").Length
+                    Check ($sent -gt 0 -and $sent -lt $whole / 5) "$([math]::Round($sent / 1MB, 1)) MB came instead of $([math]::Round($whole / 1MB, 1))"
+                    Check ((Read-All $appLog) -like '*update: downloaded only what changed: *') 'an update of a setup that is there fetches only what changed'
+                    Check ((Read-Setup $setup) -ceq $wantedSetup) 'and ends with exactly the files of the whole download'
+                    Check (-not (Test-Path -LiteralPath (Join-Path $tmp 'download')) -and -not (Test-Path -LiteralPath (Join-Path $tmp 'app.old'))) 'and leaves nothing of the download behind'
+
+                    $goodList = [IO.File]::ReadAllBytes($listed[0].FullName)
+                    Put-File $listed[0].FullName "rvfriends-files 2`n"
+                    Make-Older
+                    $site = Start-Site 0
+                    $res = Invoke-App 'changeswhole' 'download' $bareGame; $all += $res.Details
+                    Check ((Read-All $appLog) -like '*update: could not get only what changed (code 1)*') 'with a list this setup can''t read, the app says so in its log'
+                    Check ((Read-Setup $setup) -ceq $wantedSetup) 'and takes the whole download instead'
+
+                    [IO.File]::WriteAllBytes($listed[0].FullName, $goodList)
+                    [void](Stop-Site $site)
+                    Make-Older
+                    $olderSetup = Read-Setup $setup
+                    $site = Start-Site ($goodList.Length + 1500000)
+                    $res = Invoke-App 'changesbroken' 'download' $bareGame
+                    [void](Stop-Site $site)
+                    Expect-Line $res 1 "run1|Couldn't get the update|*" 'when the line breaks halfway the app says it couldn''t get the update'
+                    $env:RVF_BRANCH = 'no-such-branch'; $env:RVF_TEST_VERSION = $null
+                    $res = Invoke-App 'changesoffline' 'download' $bareGame
+                    Expect-Line $res 1 "run1|Couldn't get the update|*" 'and again when Try again is pressed with nothing in reach'
+                    Check ((Read-Setup $setup) -ceq $olderSetup) 'both leave the setup as it was'
+                    $env:RVF_BRANCH = $branch; $env:RVF_TEST_VERSION = $ver
+                    $site = Start-Site 0
+                    $res = Invoke-App 'changesresumed' 'download' $bareGame; $all += $res.Details
+                    $sentNow = Stop-Site $site
+                    Check ((Read-Setup $setup) -ceq $wantedSetup) 'with the line back the update arrives'
+                    Check ($sentNow -gt 0 -and $sentNow -lt $sent - 1000000) "and goes on where it stopped: $([math]::Round($sentNow / 1MB, 1)) MB came this time"
+                } finally {
+                    if ($site) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
+                    $env:RVF_BRANCH = $branch
+                    foreach ($n in 'RVF_FILES', 'RVF_TEST_VERSION') { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }
+                    Remove-Item -LiteralPath $setup -Recurse -Force -ErrorAction SilentlyContinue
+                    [IO.Directory]::Move($wanted, $setup)
+                }
+            }
 
             # ---- pretend Steam downloads: ZombieBuddy, True Ballistics (not ours) with a stale backup, Interface (not the version our patch is for)
             [IO.File]::WriteAllText((Join-Path $fakeGame 'ProjectZomboid64.exe'), 'not a real game')

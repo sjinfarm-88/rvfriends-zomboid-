@@ -12,6 +12,7 @@ sealed partial class Flow
     readonly Shell shell;
     readonly Screens screens;
     NotifyIcon notice;
+    string wanted;
 
     public SetupRun Run { get; private set; } = new();
     public bool IsWorking { get; private set; }
@@ -88,7 +89,7 @@ sealed partial class Flow
         var news = new List<Change>();
         try { news = Versions.ReadChanges(await Web.Text(Places.RawUrl + "/CHANGES.txt", VersionSeconds), Versions.Local); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no change notes came: " + e.Message); }
-        await FetchAndSetUp(false, () => screens.Updating(newest, news));
+        await FetchAndSetUp(false, () => screens.Updating(newest, news), newest);
     }
 
     async Task WaitForEarlierRun()
@@ -104,12 +105,12 @@ sealed partial class Flow
         Run.Changed += () => shell.Refresh(Run.Percent);
     }
 
-    async Task FetchAndSetUp(bool undo, Action show = null)
+    async Task FetchAndSetUp(bool undo, Action show = null, string newest = null)
     {
         NewRun();
         (show ?? screens.Working)();
         Run.Enter("get");
-        try { await SetupDownload.Fetch(); }
+        try { await SetupDownload.Fetch(wanted = newest ?? (File.Exists(Places.Installer) ? await NewestVersion(VersionSeconds) : null) ?? wanted, Run); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Run.Say("Download problem: " + e);
@@ -258,7 +259,7 @@ sealed partial class Flow
     {
         Settings.GameFolder = what == "bare" || what == "download" ? "" : AutoTest.GameFolder;
         IsWorking = true;
-        if (what == "download") await FetchAndSetUp(false);
+        if (what == "download") await FetchAndSetUp(false, newest: AutoTest.Version);
         else await SetUp(what == "undo");
         IsWorking = false;
     }
