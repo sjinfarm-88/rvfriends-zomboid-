@@ -36,7 +36,7 @@ Ways to start and things to do.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Careers](mods/Careers/RVFCareers) | 1.0.0 | Three careers: Semi Truck Driver, Nomad and Professor |
+| [RVF Careers](mods/Careers/RVFCareers) | 1.2.0 | Three careers: Semi Truck Driver, Nomad and Professor |
 | [RVF PDA](mods/Careers/RVFPDA) | 1.0.3 | Road missions, career dispatches and trader stock for the Survivor PDA |
 
 ### [Interface](mods/Interface)

@@ -547,6 +547,16 @@
       "why": "The Survivor PDA's card on the screen covered the right end of the compass strip, markers and gear included; Strip.pdaCard reads PRPGE_PlayerCard.card so the strip stops beside it."
     },
     {
+      "fix": "RVFCareers",
+      "file": "media/lua/shared/RVFCareers_Spawn.lua",
+      "target": "MaskaradsSummerCar",
+      "needs": [
+        "MSC\\.EngineDebugRepair\\s*=",
+        "function DebugRepair\\.repairVehicle\\(vehicle\\)"
+      ],
+      "why": "A career's vehicle is made as new through Summer Car's own repair, which returns true for a vehicle whose engine it looks after."
+    },
+    {
       "fix": "RVFUI",
       "file": "media/lua/client/RVFUI/Inventory.lua",
       "target": "ViewpointUI",

@@ -20,6 +20,5 @@ module RVFriendsCareers
         Cost = 0,
         UIName = UI_trait_rvf_longhauler2,
         UIDescription = UI_trait_rvf_longhauler2Desc,
-        MutuallyExclusiveTraits = hydecojobfair:longhauler,
     }
 }

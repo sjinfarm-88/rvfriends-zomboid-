@@ -1,0 +1,10 @@
+VERSION = 1,
+
+option RVFCareers.NomadRig {
+    type = enum,
+    numValues = 8,
+    default = 1,
+    page = RVFCareers,
+    translation = RVFCareers_NomadRig,
+    valueTranslation = RVFCareers_NomadRig,
+}

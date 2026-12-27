@@ -156,12 +156,28 @@ function G.container()
         return item
     end
     function c:getItems() return G.list(self.items) end
+    function c:setExplored(explored) self.explored = explored end
+    function c:Remove(item)
+        for i, one in ipairs(self.items) do
+            if one == item then table.remove(self.items, i) return end
+        end
+    end
+    function c:getContentsWeight() return #self.items end
+    function c:getCapacity() return self.capacity or 1000 end
     function c:types()
         local out = {}
         for i, item in ipairs(self.items) do out[i] = item.fullType end
         return table.concat(out, " ")
     end
     return c
+end
+
+-- What the game does to a new vehicle that has a loot table, once it stands: all containers not searched yet are emptied
+function G.loot(vehicle)
+    for _, part in ipairs(vehicle.parts) do
+        local container = part:getItemContainer()
+        if container and not container.explored then container.items = { G.item("Base.GroceryBag1") } end
+    end
 end
 
 G.bags = { ["Base.Toolbox_Mechanic"] = true, ["Base.Bag_BigHikingBag"] = true, ["Base.Briefcase"] = true,
@@ -183,6 +199,7 @@ end
 function sendAddItemToContainer(container, item) container.sent[#container.sent + 1] = item end
 
 G.traits = {}
+CharacterStat = { FATIGUE = "fatigue" }
 ResourceLocation = { of = function(id) return id end }
 CharacterTrait = { get = function(id) return G.traits[id] end }
 
@@ -206,6 +223,11 @@ function G.player(spec)
     function p:getY() return self.y end
     function p:getPlayerNum() return spec.num or 0 end
     function p:getUsername() return spec.username end
+    function p:getVehicle() return self.vehicle end
+    p.stats = { fatigue = 0 }
+    function p.stats:get(stat) return self[stat] end
+    function p.stats:remove(stat, much) self[stat] = self[stat] - much end
+    function p:getStats() return self.stats end
     function p:hasTrait(t) return self.traits[t] == true end
     function p:getCharacterTraits()
         return {
@@ -223,6 +245,8 @@ function G.part(id, item)
     function part:setInventoryItem(newItem) self.item = newItem end
     function part:getItemContainer() return self.item and self.item.inside or nil end
     function part:isContainer() return false end
+    function part:repair() self.repaired = true end
+    function part:getLuaFunction(name) return name == "init" and "Test.Init" or nil end
     return part
 end
 
@@ -230,9 +254,13 @@ local function vector(x, z)
     return { x = function() return x end, z = function() return z end }
 end
 
+-- G.lacks(fullType): the item types this game does not have
 G.scripts = {}
 function getScriptManager()
-    return { getVehicle = function(_, name) return G.scripts[name] end }
+    return {
+        getVehicle = function(_, name) return G.scripts[name] end,
+        FindItem = function(_, name) return not (G.lacks and G.lacks(name)) and {} or nil end,
+    }
 end
 
 -- long = the body's length; attachments = { name = how far in front of the model }; model = its offset
@@ -278,7 +306,10 @@ function G.vehicle(spec)
         return nil
     end
     function v:transmitPartItem() G.count("transmitPartItem") end
-    function v:repair() G.count("repair") end
+    function v:setRust(rust) self.rust = rust end
+    function v:transmitRust() end
+    function v:setBloodIntensity(side, blood) self.blood = self.blood or {}; self.blood[side] = blood end
+    function v:transmitBlood() end
     function v:transmitModData() G.count("transmitModData") end
     function v:updateSkin() end
     return v
@@ -287,8 +318,9 @@ end
 function instanceItem(fullType) return G.item(fullType) end
 
 G.placed = {}
+G.partsOf = {}
 function addVehicleDebug(script, dir, _, sq)
-    local v = G.vehicle({ script = script, dir = dir, x = sq.x, y = sq.y })
+    local v = G.vehicle({ script = script, dir = dir, x = sq.x, y = sq.y, parts = G.partsOf[script] })
     v.square = sq
     G.placed[#G.placed + 1] = v
     return v
