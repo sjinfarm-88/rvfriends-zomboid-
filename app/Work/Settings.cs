@@ -43,5 +43,6 @@ static class Settings
 
     public static string InviteCode { get => Text(own, "inviteCode"); set => Put(own, "inviteCode", value); }
     public static string PlayedVersion { get => Text(own, "playedVersion"); set => Put(own, "playedVersion", value); }
+    public static string SeenGame { get => Text(own, "seenGame"); set => Put(own, "seenGame", value); }
     public static bool JoinsByItself { get => Flag(own, "joinsByItself"); set => Put(own, "joinsByItself", value); }
 }

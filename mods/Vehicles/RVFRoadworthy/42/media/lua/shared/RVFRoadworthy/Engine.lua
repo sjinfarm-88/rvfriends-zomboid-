@@ -2,6 +2,7 @@ require "RVFRoadworthy/Kinds"
 require "RVFRoadworthy/Cold"
 require "RVFRoadworthy/Exhaust"
 require "RVFRoadworthy/Parts"
+require "RVFRoadworthy/Salvage"
 
 local R = RVFRW
 local Engine = {}
@@ -166,10 +167,14 @@ Engine.CODES = {
     { pid = 1761, fmi = 1, text = "Low exhaust fluid", bad = function(s) return R.Exhaust.isLow(s) end },
 }
 
+function Engine.reports(state, code, now)
+    return state.badSensor == code.pid or code.bad(state, now)
+end
+
 function Engine.lamps(state, now)
     local lamps = { water = (state.fuelWater or 0) >= Engine.LAMP_AT, check = false, stop = false }
     for _, code in ipairs(Engine.CODES) do
-        if code.pid ~= 97 and code.bad(state, now) then
+        if code.pid ~= 97 and Engine.reports(state, code, now) then
             if code.stop then lamps.stop = true elseif Engine.hasComputer(state) then lamps.check = true end
         end
     end

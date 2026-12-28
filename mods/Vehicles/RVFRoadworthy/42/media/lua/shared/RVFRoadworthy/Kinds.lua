@@ -1,7 +1,7 @@
 RVFRW = RVFRW or {}
 local R = RVFRW
 
-R.VERSION = "0.2.3"
+R.VERSION = "0.3.0"
 R.MODULE = "RVFRoadworthy"
 
 R.KINDS = {
@@ -38,6 +38,10 @@ local NAMES = {
     { "^86bounder", "motorhome" }, { "^86econolinerv", "motorhome" }, { "^RollingRefuge", "motorhome" },
     { "^DaleChieftainRV", "motorhome" }, { "^GridRV", "motorhome" }, { "^ConstelarMotorhome", "motorhome" },
 }
+
+function R.icon(name)
+    return getTexture(string.find(name, "^Item_RVF") and "media/textures/" .. name .. ".png" or name)
+end
 
 function R.kindOfName(name, hasAirBrakePart)
     for _, entry in ipairs(NAMES) do

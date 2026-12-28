@@ -60,12 +60,12 @@ local function addEngine(context, player, entry, look)
     local works = Lifts.works(player, entry, look)
     if #works == 0 then return end
     local option = context:addOption(Lifts.name(entry), nil, nil)
-    option.iconTexture = getTexture("Item_RVFRoadworthy_LooseEngine")
+    option.iconTexture = R.icon("Item_RVFRoadworthy_LooseEngine")
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(option, sub)
     for _, offer in ipairs(works) do
         local line = sub:addOption(offer.label, nil, offer.run)
-        line.iconTexture = getTexture(offer.icon)
+        line.iconTexture = R.icon(offer.icon)
         line.notAvailable = offer.why ~= nil
         line.toolTip = ISWorldObjectContextMenu.addToolTip()
         line.toolTip.description = told(offer)
@@ -99,7 +99,7 @@ local function addSlices(menu, player, vehicle)
     local engines, look = Lifts.around(vehicle)
     for _, entry in ipairs(engines) do
         for _, offer in ipairs(Lifts.works(player, entry, look)) do
-            menu:addSlice(offer.label .. "\n" .. Hoist.name(entry.engine.id) .. "\n" .. told(offer), getTexture(offer.icon), not offer.why and offer.run or nil)
+            menu:addSlice(offer.label .. "\n" .. Hoist.name(entry.engine.id) .. "\n" .. told(offer), R.icon(offer.icon), not offer.why and offer.run or nil)
         end
     end
 end

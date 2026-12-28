@@ -15,11 +15,14 @@ Gear.LIFE = {
     light = { Tire = 50000, Brake = 75000, Suspension = 75000, Muffler = 100000 },
     heavy = { Tire = 200000, Brake = 400000, Suspension = 250000, Muffler = 300000 },
 }
-Gear.FRONT, Gear.REAR = 1.4, 0.6
+Gear.FRONT, Gear.REAR, Gear.UNEVEN = 1.4, 0.6, 0.5
 Gear.OFF_ROAD = 4
 Gear.BARE_PADS = 75
 Gear.DRY_HITCH = 1
 Gear.DAYS_A_PSI = 30
+Gear.BATTERY = { fresh = 3, spent = 5, left = 0.15, foundUpTo = 4.5, slack = 0.02 }
+
+local HOURS_A_YEAR = 24 * 365
 
 local function each(kinds, plan)
     local on = {}
@@ -56,6 +59,19 @@ add("hitchPlate", "legs", {
     place = "hitch", hours = { 0.15, 0.3 }, fill = { spring = { "RVFRoadworthy.GreaseTube", 1 } }, xp = 2,
 })
 
+Gear.PATCH = { below = 60, holed = 25, adds = 30, aLevel = 5, most = 90, likeNew = 10 }
+
+local function holed(state) return (state.muffler or 100) <= Gear.PATCH.holed end
+
+R.addService("exhaustPatch", "belts", {
+    name = "Weld a patch on the exhaust", icon = "Item_MetalSheetSmall", gear = true, exact = true, on = {}, manual = "diesel",
+    offered = function(state) return (state.muffler or 100) <= Gear.PATCH.below end,
+    pressing = function(state) return holed(state) and R.OVERDUE or 1 end,
+    source = "https://www.xtool.com/blogs/how-to/how-to-weld-exhaust-pipe (sound metal, tacks, short runs); what a patch adds is our estimate",
+    place = "exhaust", hours = { 0.75, 2 }, tools = { "WeldingMask", "Jack" }, items = { { "Base.SmallSheetMetal", 1 } },
+    fills = { { "Base.BlowTorch", 2 }, { "Base.WeldingRods", 2 } }, skill = "MetalWelding", level = 2, xp = 10, anim = "BlowTorch",
+})
+
 local function chance(odds)
     return ZombRandFloat(0, 1) < odds
 end
@@ -90,8 +106,10 @@ local function pace(part, state, rough, now)
     if part.name == "Brake" then return (state.lining or 0) >= 1 and Gear.BARE_PADS or 1 end
     local by = rough and part.name ~= "Muffler" and Gear.OFF_ROAD or 1
     if part.name ~= "Tire" then return by end
-    if R.SERVICES.tireRotation.on[state.kind] then return by * (part.front and Gear.FRONT or Gear.REAR) end
-    return part.front and by * (1 + Gear.DRY_HITCH * R.State.late(state, "hitchPlate", now)) or by
+    if R.SERVICES.tireRotation.on[state.kind] then 
+        return by * (part.front and Gear.FRONT * (1 + Gear.UNEVEN * R.State.late(state, "tireRotation", now)) or Gear.REAR)
+    end
+    return part.front and state.towing and by * (1 + Gear.DRY_HITCH * R.State.late(state, "hitchPlate", now)) or by
 end
 
 local function wear(vehicle, state, miles, now)
@@ -116,9 +134,50 @@ local function seep(vehicle, minutes)
     end
 end
 
+function Gear.batteryHolds(years)
+    local old = Gear.BATTERY
+    return 1 - (1 - old.left) * math.max(0, math.min(1, (years - old.fresh) / (old.spent - old.fresh)))
+end
+
+local function ageBattery(vehicle, state, now)
+    local part = vehicle:getPartById("Battery")
+    local battery = part and part:getInventoryItem()
+    state.battery = nil
+    if not battery or SandboxVars.VehicleEasyUse then return end
+    local data = battery:getModData()
+    data.RVFMade = data.RVFMade or now - ZombRandFloat(0, Gear.BATTERY.foundUpTo) * HOURS_A_YEAR
+    local years = (now - data.RVFMade) / HOURS_A_YEAR
+    local holds = Gear.batteryHolds(years)
+    state.battery = { years = years, holds = holds }
+    if battery:getCurrentUsesFloat() <= holds + Gear.BATTERY.slack then return end
+    battery:setUsedDelta(holds)
+    vehicle:transmitPartUsedDelta(part)
+end
+
+local function mufflerOf(vehicle, state)
+    local part = Gear.LIFE.light == lives(state.kind) and vehicle:getPartById("Muffler")
+    return part and part:getInventoryItem() and part or nil
+end
+
+function Gear.patch(vehicle, state, level)
+    local part, rules = mufflerOf(vehicle, state), Gear.PATCH
+    if not part then return end
+    local most = level >= rules.likeNew and 100 or rules.most
+    part:setCondition(level >= rules.likeNew and most or math.max(part:getCondition(), math.min(most, part:getCondition() + rules.adds + rules.aLevel * level)))
+    state.muffler = part:getCondition()
+    vehicle:transmitPartCondition(part)
+    vehicle:updatePartStats()
+end
+
 function Gear.step(vehicle, state, miles, minutes, now)
     state.crust = R.State.late(state, "batteryTerminals", now)
-    if not Gear.ours(vehicle) then return end
+    if not Gear.ours(vehicle) then
+        state.battery, state.muffler = nil, nil
+        return
+    end
+    local muffler = mufflerOf(vehicle, state)
+    state.muffler = muffler and muffler:getCondition()
+    ageBattery(vehicle, state, now)
     if miles > 0 then wear(vehicle, state, miles, now) end
     if minutes > 0 then seep(vehicle, minutes) end
 end

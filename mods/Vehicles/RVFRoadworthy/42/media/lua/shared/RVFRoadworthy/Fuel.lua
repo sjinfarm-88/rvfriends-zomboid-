@@ -75,6 +75,7 @@ function Fuel.drained(state)
     state.diesel = nil
 end
 
+
 function Fuel.fluid(fuel)
     return fuel == "diesel" and Fluid.Get(Fuel.DIESEL) or Fluid.Petrol
 end
@@ -98,6 +99,7 @@ function Fuel.pumpOf(object)
     return R.enginesOurs() and object:hasModData() and object:getModData().RVFuel == "diesel" and "diesel" or "petrol"
 end
 
+-- Forced by the game: its fuel actions and texts know only one fuel
 local TEXTS = {
     ContextMenu_VehicleAddGas = "IGUI_RVFRoadworthy_AddDiesel",
     ContextMenu_VehicleSiphonGas = "IGUI_RVFRoadworthy_SiphonDiesel",

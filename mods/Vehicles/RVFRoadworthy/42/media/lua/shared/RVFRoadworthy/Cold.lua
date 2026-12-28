@@ -206,8 +206,8 @@ local function live(square)
     return generator ~= nil and generator:isActivated()
 end
 
-function Cold.outlet(vehicle)
-    local x, y, z, best, nearest = vehicle:getX(), vehicle:getY(), vehicle:getZ(), nil, nil
+function Cold.outletAt(x, y, z)
+    local best, nearest
     local reach = Cold.WARMER.reach
     for dy = -reach, reach do
         for dx = -reach, reach do
@@ -219,6 +219,10 @@ function Cold.outlet(vehicle)
         end
     end
     return best
+end
+
+function Cold.outlet(vehicle)
+    return Cold.outletAt(vehicle:getX(), vehicle:getY(), vehicle:getZ())
 end
 
 function Cold.plugIn(state, vehicle)

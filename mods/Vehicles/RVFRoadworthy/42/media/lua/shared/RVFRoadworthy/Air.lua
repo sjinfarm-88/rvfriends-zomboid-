@@ -18,6 +18,9 @@ Air.TRAILER_VOLUME = 1.2
 Air.TRAILER_FLOW = 1.5
 Air.PRESS = 3
 Air.WATER_FULL_HOURS = 60
+Air.WATER_DUE = 0.5
+Air.DRYER_KEEPS_OUT = 0.9
+Air.TRAILER_WATER = 0.5
 
 local function clamp(x, low, high)
     return math.max(low, math.min(high, x))
@@ -35,12 +38,28 @@ local function leaked(psi, leak, minutes, state)
     return psi * math.exp(-(Air.HEALTHY_LEAK + (leak or 0)) / 100 / room(state) * minutes)
 end
 
+function Air.dryer(state, now)
+    if not R.SERVICES.dryer.on[state.kind] then return 0 end
+    return 1 - R.State.late(state, "dryer", now)
+end
+
+function Air.dampen(state, minutes, dryer, trailer)
+    local wet = minutes / 60 / Air.WATER_FULL_HOURS * (1 - Air.DRYER_KEEPS_OUT * clamp(dryer, 0, 1))
+    state.water = math.min(1, (state.water or 0) + wet)
+    if trailer then trailer.water = math.min(1, (trailer.water or 0) + wet * Air.TRAILER_WATER) end
+end
+
+function Air.waterDue(state)
+    return (state.water or 0) / Air.WATER_DUE
+end
+
 function Air.step(state, minutes, env, trailer)
     if minutes <= 0 then return end
     state.front = leaked(state.front, state.leakFront, minutes, state)
     state.rear = leaked(state.rear, state.leakRear, minutes, state)
     if trailer then Air.feedTrailer(state, trailer, minutes) end
     if not env.running then return end
+    Air.dampen(state, minutes, env.dryer, trailer)
     if math.min(state.front, state.rear) < Air.CUT_IN then state.pumping = true end
     if not state.pumping then return end
     local rate = Air.BUILD_IDLE + (Air.BUILD_DRIVING - Air.BUILD_IDLE) * clamp(env.revs, 0, 1)
@@ -51,7 +70,6 @@ function Air.step(state, minutes, env, trailer)
     air = air - first
     state.front = state.front + air / 2
     state.rear = state.rear + air / 2
-    state.water = clamp((state.water or 0) + minutes / 60 / Air.WATER_FULL_HOURS * (1 - 0.9 * clamp(env.dryer, 0, 1)), 0, 1)
     if math.min(state.front, state.rear) >= Air.CUT_OUT then
         state.pumping = false
         state.purges = (state.purges or 0) + 1
@@ -83,9 +101,9 @@ end
 
 function Air.press(state, trailer, slack)
     local used = Air.PRESS * (slack or 1)
-    state.front = math.max(0, state.front - used)
-    state.rear = math.max(0, state.rear - used)
-    if trailer then trailer.rear = math.max(0, trailer.rear - used) end
+    state.front = math.max(0, state.front - used / room(state))
+    state.rear = math.max(0, state.rear - used / room(state))
+    if trailer then trailer.rear = math.max(0, trailer.rear - used / room(trailer)) end
 end
 
 function Air.valve(state)

@@ -118,7 +118,7 @@ function ISVehicleMenu.showRadialMenuOutside(player, ...)
     outside(player, ...)
     local vehicle = not wasOpen and not player:getVehicle() and ISVehicleMenu.getVehicleToInteractWith(player)
     if vehicle and cold(vehicle) and offered(player, vehicle, "plugIn") then
-        menu:addSlice(R.Menu.jobName("plugIn"), getTexture(ICON .. "EngineWarmer"), R.Menu.start, player, vehicle, "plugIn")
+        menu:addSlice(R.Menu.jobName("plugIn"), R.icon(ICON .. "EngineWarmer"), R.Menu.start, player, vehicle, "plugIn")
     end
 end
 
@@ -134,7 +134,7 @@ function ISVehicleMenu.FillPartMenu(playerIndex, context, slice, vehicle, ...)
     local player, tank = getSpecificPlayer(playerIndex), vehicle:getPartById("GasTank")
     if not tank or not cold(vehicle) or vehicle:isEngineStarted() or tank:getContainerContentAmount() >= tank:getContainerCapacity() then return result end
     if not offered(player, vehicle, "treatFuel") or not R.Fuel.as("diesel", ISVehiclePartMenu.getNearbyFuelPump, vehicle) then return result end
-    local label, picture = getText("IGUI_RVFRoadworthy_FillAndTreat"), getTexture(ICON .. "WinterAdditive")
+    local label, picture = getText("IGUI_RVFRoadworthy_FillAndTreat"), R.icon(ICON .. "WinterAdditive")
     if slice then slice:addSlice(label, picture, fillAndTreat, player, tank) else context:addOption(label, player, fillAndTreat, tank).iconTexture = picture end
     return result
 end

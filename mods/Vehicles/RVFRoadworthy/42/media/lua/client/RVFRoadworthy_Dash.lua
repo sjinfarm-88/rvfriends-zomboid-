@@ -226,6 +226,7 @@ local function towards(now, goal, ms)
     return goal + (now - goal) * math.exp(-ms / NEEDLE_LAG_MS)
 end
 
+-- Forced by the game: its panel makes the key sounds, and none while it is hidden
 local function keySound(self, panel)
     local keyIn = self.vehicle:isKeysInIgnition() and not self.vehicle:isHotwired()
     if panel.wasKeyInIgnition ~= nil and keyIn ~= panel.wasKeyInIgnition then

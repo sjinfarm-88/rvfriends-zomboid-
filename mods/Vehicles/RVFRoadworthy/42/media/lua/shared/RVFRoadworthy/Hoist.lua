@@ -7,11 +7,21 @@ R.Hoist = Hoist
 Hoist.ITEM, Hoist.ENGINE, Hoist.PALLET = "RVFRoadworthy.EngineHoist", "RVFRoadworthy.LooseEngine", "RVFRoadworthy.EnginePallet"
 Hoist.REACH = 8
 
-local HOOK_AHEAD, CHAIN_END, PALLET_TOP, BESIDE, CLEAR = 0.46, 1, 0.12, 1.3, 0.35
+local HOOK_AHEAD, CHAIN_END, PALLET_TOP, BESIDE, CLEAR = 0.46, 1, 0.12, 1.3, 0.6
 local LEVEL = 2.44949
 local KG_A_UNIT = 5
+-- Forced by the game: loose items are drawn half as large again as vehicles
 local LOOSE_SCALE = 2 / 3
-local HEIGHTS = { i4_23 = 0.559, v6_29 = 0.482, v6_30 = 0.486, v6_40 = 0.486, v8_50 = 0.489, d4_39 = 0.667, d8_73 = 0.542 }
+local TILES_PER_METER = 0.84
+Hoist.LIFTED_AT = {
+    i4_23 = { ahead = 0.22, height = 0.56 },
+    v6_29 = { ahead = 0.20, height = 0.62 },
+    v6_30 = { ahead = 0.24, height = 0.62 },
+    v6_40 = { ahead = 0.22, height = 0.55 },
+    v8_50 = { ahead = 0.22, height = 0.575 },
+    d4_39 = { ahead = 0.20, height = 0.645 },
+    d8_73 = { ahead = 0.22, height = 0.56 },
+}
 
 local SMALL_CAR, BIG_CAR = 3700, 4800
 local DIESELS = { { "^StepVan", "d4_39" }, { "^VanAmbulance", "d8_73" } }
@@ -166,12 +176,17 @@ local function open(x, y, z)
     return square and square:isFree(false) and square or nil
 end
 
+-- Forced by the game: a thing laid exactly on a square's edge gets a random place in it
+local function within(at)
+    return math.max(0.001, at - math.floor(at))
+end
+
 local function put(item, x, y, z, height, dx, dy)
     local square = getCell():getGridSquare(math.floor(x), math.floor(y), z)
     item:setWorldXRotation(0)
     item:setWorldYRotation(0)
     item:setWorldZRotation(heading(dx, dy))
-    square:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), height / LEVEL, false)
+    square:AddWorldInventoryItem(item, within(x), within(y), height / LEVEL, false)
     local object = item:getWorldItem()
     object:setIgnoreRemoveSandbox(true)
     object:transmitCompleteItemToClients()
@@ -195,12 +210,11 @@ local function lift(entry)
 end
 
 local function takeAway(entry, look)
+    if entry.on ~= "pallet" then return lift(entry) end
+    local x, y = entry.object:getWorldPosX(), entry.object:getWorldPosY()
     lift(entry)
-    if entry.on ~= "pallet" then return end
     for _, pallet in ipairs(look.pallets) do
-        if near(pallet.object:getWorldPosX(), pallet.object:getWorldPosY(), entry.object:getWorldPosX(), entry.object:getWorldPosY(), 0.3) then
-            return lift(pallet)
-        end
+        if near(pallet.object:getWorldPosX(), pallet.object:getWorldPosY(), x, y, 0.3) then return lift(pallet) end
     end
 end
 
@@ -249,8 +263,10 @@ end
 function Hoist.hang(item, hoist)
     local engine = engineOf(item)
     local x, y, dx, dy = hookOf(hoist)
+    local eyes = Hoist.LIFTED_AT[engine.id]
+    local back = eyes.ahead * TILES_PER_METER
     engine.on, engine.hoist = "hoist", hoist.item:getID()
-    return put(item, x, y, hoist.object:getSquare():getZ(), CHAIN_END - HEIGHTS[engine.id], -dx, -dy)
+    return put(item, x + dx * back, y + dy * back, hoist.object:getSquare():getZ(), CHAIN_END - eyes.height * TILES_PER_METER, -dx, -dy)
 end
 
 local function setDown(entry, look)
@@ -275,6 +291,8 @@ local function setDown(entry, look)
     put(instanceItem(Hoist.PALLET), x, y, z, 0, dx, dy)
     put(entry.item, x, y, z, PALLET_TOP, dx, dy)
 end
+
+Hoist.put, Hoist.takeUp, Hoist.open, Hoist.facing = put, lift, open, facing
 
 function Hoist.bed(look, item)
     local best, most
@@ -302,7 +320,7 @@ end
 
 local function rebuilt(entry)
     local engine = entry.engine
-    engine.condition, engine.miles, engine.hours, engine.work = 100, 0, 0, nil
+    engine.condition, engine.miles, engine.hours, engine.work, engine.without = 100, 0, 0, nil, nil
     entry.item:setCondition(100, false)
     Hoist.showAgain(entry)
 end
@@ -363,7 +381,7 @@ function Hoist.fetch(vehicle, id)
     if not entry then return nil end
     local engine = entry.engine
     takeAway(entry, look)
-    return { id = engine.id, miles = engine.miles, hours = engine.hours, condition = engine.condition }
+    return { id = engine.id, miles = engine.miles, hours = engine.hours, condition = engine.condition, without = engine.without }
 end
 
 function Hoist.stuck(item)

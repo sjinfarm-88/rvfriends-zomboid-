@@ -36,6 +36,7 @@
   "Tooltip_RVFRoadworthy_LooseEngine": "Too heavy to carry. Move it with an engine hoist, onto a pallet or into a truck bed.",
   "Tooltip_RVFRoadworthy_EnginePallet": "Four boards and three stringers, with blocks to keep an engine from tipping over.",
   "Tooltip_RVFRoadworthy_EngineKit": "Pistons, rings, bearings and a full set of gaskets. Mechanics 10 turns a worn engine on a pallet into a fresh one with it.",
+  "Tooltip_RVFRoadworthy_ManualShop": "Jacks, air tools, used parts, and how to use, move and build a two-post lift.",
   "Tooltip_RVFRoadworthy_ManualSwaps": "How to put another engine into a vehicle, from the hoist to the first start.",
   "Tooltip_RVFRoadworthy_ExhaustFluid": "Two and a half gallons for coaches from 2010 on. It goes under the blue cap, never into the diesel.",
   "Tooltip_RVFRoadworthy_WinterAdditive": "Keeps diesel liquid in the cold. One bottle for a full tank.",
@@ -48,5 +49,18 @@
   "Tooltip_RVFRoadworthy_FuelPump": "Sits in the tank of a gasoline engine. With its seal.",
   "Tooltip_RVFRoadworthy_Radiator": "Brass and copper. Can be soldered, too.",
   "Tooltip_RVFRoadworthy_BrushKit": "What wears out inside an alternator or a starter.",
-  "Tooltip_RVFRoadworthy_BrakePads": "Pads for the front and shoes for the rear of a car, pickup, van or motorhome."
+  "Tooltip_RVFRoadworthy_BrakePads": "Pads for the front and shoes for the rear of a car, pickup, van or motorhome.",
+  "Tooltip_RVFRoadworthy_Multimeter": "Tests alternators and starters, on the vehicle or in your bag. Needs Electrical 2. From Electrical 4 it also finds a bad sensor, when a code stays on after the repair.",
+  "Tooltip_RVFRoadworthy_Used": "Used. %1",
+  "Tooltip_RVFRoadworthy_FloorJack": "Lifts a car faster than the jack from its trunk. Carry it or set it down by the vehicle.",
+  "Tooltip_RVFRoadworthy_AirCompressor": "Drives the impact wrench. Needs power within reach of a cord.",
+  "Tooltip_RVFRoadworthy_ImpactWrench": "Spins bolts and wheel nuts off. Needs an air compressor, and it is loud.",
+  "Tooltip_RVFRoadworthy_Creeper": "Rolls you under a vehicle.",
+  "Tooltip_RVFRoadworthy_WorkLight": "Lights up the work, and the ground around it. Needs power within reach of a cord.",
+  "Tooltip_RVFRoadworthy_OilDrain": "Catches old oil and coolant. As good as a bucket, and quicker.",
+  "Tooltip_RVFRoadworthy_TwoPostLift": "Raises cars, pickups and vans. Needs power to go up.",
+  "Tooltip_RVFRoadworthy_TwoPostLiftArms": "The arms of a two-post lift.",
+  "Tooltip_RVFRoadworthy_LiftColumn": "One post of a two-post lift. A lift takes two, with arms and a pump.",
+  "Tooltip_RVFRoadworthy_LiftArms": "The four arms of a two-post lift, with their pads.",
+  "Tooltip_RVFRoadworthy_LiftPump": "The electric pump of a two-post lift."
 }

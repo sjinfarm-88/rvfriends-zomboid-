@@ -92,6 +92,7 @@ for _, step in ipairs({ "exhaust", "fuel", "wiring" }) do work(ranger, state, st
 G.same(open(state), "springs cooling start", "springs and radiator can be left out")
 state.done.engineAir.miles = 90000
 work(ranger, state, "start")
+G.same(state.ran, false, "the new engine has not run yet, so the empty tank lets no air in")
 G.check(state.kind == "dieselpickup" and R.kindOf(ranger) == "dieselpickup" and R.engineOf(state.kind) == Engine, "it is a diesel now, and looked after as one")
 G.check(ranger.block.condition == 85 and not state.swap and refreshed == 2, "with the condition its new engine came with")
 state.miles = 101000
@@ -128,4 +129,33 @@ G.check(state.kind == "pickup" and state.timing == "stops" and not state.heats a
 local needs = {}
 for _, need in ipairs(R.Jobs.needs(Swap.id("d8", "mounts"), "pickup")) do needs[#needs + 1] = need.type .. "x" .. need.count end
 G.same(table.concat(needs, " "), "Base.WeldingMaskx1 Base.MetalBarx4 Base.NutsBoltsx4 Base.BlowTorchx24 Base.WeldingRodsx24", "welding takes a mask, steel, gas and rods")
+
+local IN_THE_GAME = {}
+for name in ([[BakingSoda Bleach BlowTorch Bucket CopperScrap ElectricWire ElectronicsScrap Funnel Hammer Jack LugWrench MetalBar MetalPipe
+    NormalBrake2 NormalSuspension2 NutsBolts Pliers Ratchet RubberHose Saw Screwdriver SheetMetal SmallSheetMetal Soap2 Sponge SteelWool
+    WeldingMask WeldingRods Wrench]]):gmatch("%w+") do IN_THE_GAME["Base." .. name] = true end
+local unknown, pictureless = {}, {}
+function getTexture(name) return name end
+for id, service in pairs(R.SERVICES) do
+    for kind in pairs(R.KINDS) do
+        for _, need in ipairs(service.on and service.on[kind] and R.Jobs.needs(id, kind) or service.swap and R.Jobs.needs(id, "dieselpickup") or {}) do
+            if need.type:find("^Base") and not IN_THE_GAME[need.type] then unknown[#unknown + 1] = id .. " " .. need.type end
+        end
+    end
+    for _, own in ipairs({ service, service.petrol or {} }) do
+        local picture = own.icon and R.icon(own.icon)
+        local file = picture and picture:find("RVF") and io.open("mods/Vehicles/RVFRoadworthy/42/" .. picture, "rb")
+        if picture and picture:find("RVF") and not file then pictureless[#pictureless + 1] = id .. " " .. picture end
+        if file then file:close() end
+    end
+end
+G.same(table.concat(unknown, ", "), "", "no job asks for a tool the game doesn't have")
+G.same(table.concat(pictureless, ", "), "", "our own pictures are asked for by their file, or the game finds none")
+local bare = {}
+for file in io.popen("ls mods/Vehicles/RVFRoadworthy/42/media/lua/client/*.lua"):lines() do
+    for line in io.lines(file) do
+        if line:find('getTexture%("Item_RVF') or line:find("getTexture%([%w%.]*[iI][cC][oO][nN]") then bare[#bare + 1] = file:match("[^/]+$") .. ": " .. line end
+    end
+end
+G.same(table.concat(bare, "\n"), "", "and never past R.icon")
 G.finish()

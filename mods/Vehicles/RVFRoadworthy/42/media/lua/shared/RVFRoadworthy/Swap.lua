@@ -40,7 +40,7 @@ Swap.STEPS = {
     { id = "fit", place = "engine", after = { "mounts", "firewall", "gearbox" }, hoist = "brings", tools = WRENCHES, bolts = 2 },
     { id = "cooling", place = "cooling", after = { "fit" }, optional = true, tools = { "Screwdriver" }, items = { { "Base.RubberHose", 2 } },
         fill = { "RVFRoadworthy.Coolant", 8 } },
-    { id = "exhaust", place = "engine", after = { "fit" }, tools = { "Wrench", "Hacksaw" }, items = { { "Base.MetalPipe", 2 } } },
+    { id = "exhaust", place = "engine", after = { "fit" }, tools = { "Wrench", "Saw" }, items = { { "Base.MetalPipe", 2 } } },
     { id = "fuel", place = "fuel", after = { "fit" }, tools = { "Wrench" }, items = { { "Base.RubberHose", 1 } } },
     { id = "wiring", place = "engine", after = { "fit" }, wire = true, tools = { "Pliers", "Screwdriver" }, items = { { "Base.ElectricWire", 3 } } },
     { id = "start", place = "engine", after = { "fit", "exhaust", "fuel", "wiring" }, tools = WRENCHES },
@@ -214,6 +214,7 @@ local function setCondition(vehicle, condition)
     vehicle:transmitPartCondition(part)
 end
 
+-- Forced by the game: only an engine part in ruins keeps a truck without an engine from starting
 function Swap.keepOff(vehicle, state)
     if Swap.isOut(state) then setCondition(vehicle, 0) end
 end
@@ -228,15 +229,15 @@ local function takeOut(state, vehicle, id)
     local part = vehicle:getPartById("Engine")
     local miles, hours = Swap.age(state)
     state.engine = { id = "none", diesel = R.KINDS[state.kind].diesel, miles = 0, hours = 0, from = { miles = state.miles, hours = state.engineHours } }
-    local condition = part and part:getCondition() or 0
+    local condition, without = part and part:getCondition() or 0, R.Salvage.leaves(state)
     Swap.keepOff(vehicle, state)
     refresh(vehicle)
-    return { id = id, miles = miles, hours = hours, condition = condition }
+    return { id = id, miles = miles, hours = hours, condition = condition, without = without }
 end
 
 local function putIn(state, vehicle, engine)
     state.engine = { id = engine.id, diesel = RVFVehicles.engines[engine.id].fuel == "diesel", miles = engine.miles, hours = engine.hours, from = { miles = state.miles, hours = state.engineHours } }
-    Swap.settle(state, vehicle)
+    Swap.settle(state, vehicle, engine.without)
     setCondition(vehicle, engine.condition)
     refresh(vehicle)
 end
@@ -280,14 +281,16 @@ local FRESH = { "engineOil", "fuelFilter", "coolant", "coolantTest", "gearboxFlu
 local OF_THE_ENGINE = { "beltGone", "splitCoolant", "timing", "timingGone", "airInFuel", "fuelWater", "turboWorn", "engineWear", "oilPsi", "heat",
     "fouled", "fouling", "spoiltFilter", "glowWorn", "shots", "warmer", "pluggedIn", "warmerOn", "sprayed" }
 
-function Swap.settle(state, vehicle)
+function Swap.settle(state, vehicle, without)
     local held = R.Fuel.dieselShare(state)
-    state.kind, state.codes = R.kindOf(vehicle), {}
+    state.kind, state.codes, state.badSensor = R.kindOf(vehicle), {}, nil
     R.Fuel.holds(state, held)
     for _, field in ipairs(OF_THE_ENGINE) do state[field] = nil end
+    state.ran = false
     R.engineOf(state.kind).found(state, vehicle:getScript():getName(), state.engine.id)
     state.fuelWater = state.fuelWater and 0
     R.Parts.cameWith(state, state.engine.miles)
+    R.Salvage.arrives(state, without)
     local now = R.State.now()
     for id, service in pairs(R.SERVICES) do
         if service.engine and service.on[state.kind] and not state.done[id] then

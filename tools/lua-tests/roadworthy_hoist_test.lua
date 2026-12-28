@@ -67,12 +67,13 @@ function G.cell:getGridSquare(x, y, z)
         error("removed twice")
     end
     function square:AddWorldInventoryItem(item, dx, dy, height)
+        if dx == 0 or dy == 0 then error("the game picks a random place for this") end
         local object = { item = item, x = x + dx, y = y + dy, height = height, square = self }
         function object:getItem() return self.item end
         function object:getSquare() return self.square end
         function object:setSquare(to) self.square = to end
-        function object:getWorldPosX() return self.x end
-        function object:getWorldPosY() return self.y end
+        function object:getWorldPosX() return self.square and self.x or error("a lifted thing has no place") end
+        function object:getWorldPosY() return self.square and self.y or error("a lifted thing has no place") end
         function object:setIgnoreRemoveSandbox() end
         function object:transmitCompleteItemToClients() self.sent = true end
         function object:removeFromWorld() end
@@ -111,6 +112,7 @@ function sendAddItemToContainer() end
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy/HoistJob"
+RVFRW.Shop.around = function() return { items = {} } end
 local R = RVFRW
 local State, Swap, Hoist, Jobs = R.State, R.Swap, R.Hoist, R.Jobs
 
@@ -142,6 +144,7 @@ end
 local mechanic = { level = 5, bag = bag(50) }
 function mechanic:getInventory() return self.bag end
 function mechanic:getPerkLevel() return self.level end
+function mechanic:DistToProper() return 3 end
 function mechanic:getVehicle() end
 function mechanic:getDescriptor() return { getForename = function() return "Sam" end } end
 function mechanic:isTimedActionInstant() return false end
@@ -190,9 +193,14 @@ local seen = look(ambulance)
 local engine = seen.engines[1]
 G.check(#seen.engines == 1 and engine.on == "hoist" and engine.engine.id == "d8_73" and engine.engine.miles == 80000 and engine.engine.condition == 70, "it hangs on the hoist with its miles and wear")
 G.same(engine.item.name .. " " .. engine.item.model .. " " .. engine.item.weight, "7.3 diesel V8 engine Base.RVF_Ranger91_d8_73_loose 93", "under its own name, looks and weight")
-G.same(round(crane.object.x) .. " " .. round(crane.object.y) .. " " .. crane.turn, "100.5 97.39 180", "the hoist has rolled up to the nose and faces it")
-G.same(round(engine.object.x) .. " " .. round(engine.object.y) .. " " .. math.floor(engine.item.turn + 0.5) % 360, "100.5 97.85 0", "with the engine under its hook, front end forward")
-G.check(engine.object.height > 0.15 and engine.object.height < 0.3, "in the air")
+G.same(round(crane.object.x) .. " " .. round(crane.object.y) .. " " .. crane.turn, "100.5 97.14 180", "the hoist has rolled up to the nose and faces it")
+G.same(round(engine.object.x) .. " " .. round(engine.object.y) .. " " .. math.floor(engine.item.turn + 0.5) % 360, "100.5 97.78 0", "with the block under its hook, front end forward and the gearbox towards the truck")
+G.check(engine.object.height * 2.44949 > 0.4 and engine.object.height * 2.44949 < 0.6, "in the air")
+local unhooked = {}
+for _, id in ipairs({ "i4_23", "v6_29", "v6_30", "v6_40", "v8_50", "d4_39", "d8_73" }) do
+    if not Hoist.LIFTED_AT[id] then unhooked[#unhooked + 1] = id end
+end
+G.same(table.concat(unhooked, " "), "", "every engine has its lifting eyes")
 G.check(Hoist.stuck(engine.item) and Hoist.stuck(crane) and not Hoist.stuck(newItem(Hoist.ITEM)), "nobody pockets an engine, or a hoist with one on it")
 G.same(Hoist.missing(ambulance, R.SERVICES.pullEngine), "HoistBusy", "one engine at a time")
 
@@ -262,4 +270,5 @@ G.check(#look(boxed).engines == 2 and Hoist.free(look(boxed)) == nil, "and still
 give("Base.NutsBolts", "Base.NutsBolts", "Base.RubberHose")
 G.check(handle("down", Hoist.wanted(look(boxed), "i4_23")) and Hoist.wanted(look(boxed), "i4_23").engine.condition == 100, "with both on pallets the better one goes first")
 G.check(finish(boxed, "refitEngine") and boxed.block.condition == 100 and #look(boxed).engines == 1, "so the car gets the rebuilt engine")
+G.same(#look(boxed).pallets, 1, "and its pallet goes with it")
 G.finish()

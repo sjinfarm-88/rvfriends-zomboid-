@@ -2,7 +2,7 @@ package rvfriends.drivingview;
 
 import me.zed_0xff.zombie_buddy.Patch;
 
-/** ZombieBuddy matches an array parameter only when the advice declares it as Object. */
+/** Forced by ZombieBuddy: it matches an array parameter only when the advice declares it as Object. */
 @Patch(className = "viewpoint.render.CameraClear", methodName = "frame")
 public class Patch_ClearFrame {
     @Patch.OnEnter

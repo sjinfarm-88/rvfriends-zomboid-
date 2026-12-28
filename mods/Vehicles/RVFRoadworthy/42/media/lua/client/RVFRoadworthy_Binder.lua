@@ -11,19 +11,19 @@ local LOG = { x = 211, y = 80, w = 1044, h = 1280 }
 local PAGE = { x = 1304, y = 80, w = 956, h = 1280 }
 local RINGS = { x = 1224, y = 200, w = 112, h = 1040 }
 local STAMP = { x = 480, y = 850, w = 616, h = 200 }
-local TAB = { x = 2254, y = 100, w = 80, h = 198, step = 208 }
+local TAB = { x = 2254, y = 100, w = 80, h = 172, step = 182 }
 local NAME = { x = 58, y = 149, w = 600, h = 70 }
 local MILES = { x = 692, y = 149 }
 local COVER_OF_UNREAD = { x = 1586, y = 280, w = 390, h = 512 }
 local ROWS = { y = 291, h = 57.33, count = 13 }
-local COLUMNS = { day = { 62, 112 }, miles = { 185, 130 }, work = { 324, 344 }, parts = { 681, 150 }, by = { 844, 106 } }
+local COLUMNS = { day = { 62, 106 }, miles = { 185, 122 }, work = { 324, 338 }, parts = { 681, 143 }, by = { 844, 102 } }
 local DUE = { x = 68, y = 1087, w = 440, h = 36, count = 6 }
 local FOOT = { y = 1212, size = 60 }
 
 local PEN, OLD_PEN, PRINT, FADED = { 0.13, 0.2, 0.44 }, { 0.2, 0.18, 0.17 }, { 0.09, 0.1, 0.11 }, { 0.42, 0.44, 0.47 }
 local INK = { 0.93, 0.91, 0.88 }
 
-local MANUALS = { "airBrakes", "trailers", "house", "diesel", "petrol", "swaps" }
+local MANUALS = { "airBrakes", "trailers", "house", "diesel", "petrol", "swaps", "shop" }
 local ALL_ENGINES = { "alternator", "starter", "waterPump", "radiator", "rebuild", "brakePads", "tireRotation", "batteryTerminals" }
 local PAGES = {
     airBrakes = { "airDrain", "brakeAdjust", "linings", "airLines", "cage", "dryer", "chassis", "compressor" },
@@ -34,14 +34,15 @@ local PAGES = {
     petrol = { "petrolOil", "ignition", "petrolFuel", "petrolAir", "petrolCoolant", "petrolBelts", "timingBelt", "gearboxFluid", "gearbox", "petrolDrain", "petrolCodes", "fuelPump" },
     swaps = { "hoistWork", "engineOut", "engineMounts", "firewall", "swapGearbox", "swapSprings", "engineIn", "swapCooling", "swapExhaust", "swapFuel", "swapWiring",
         "firstStart", "engineRebuild" },
+    shop = { "jackStands", "airTools", "underIt", "usedParts", "onTheLift", "boltLift", "weldLift" },
 }
 for _, manual in ipairs({ "diesel", "petrol" }) do
     for _, id in ipairs(ALL_ENGINES) do table.insert(PAGES[manual], id) end
 end
 local PETROL = { engineOil = "petrolOil", fuelFilter = "petrolFuel", engineAir = "petrolAir", coolant = "petrolCoolant", coolantHose = "petrolCoolant", belts = "petrolBelts",
-    drainFuel = "petrolDrain", topUp = "petrolCoolant" }
+    drainFuel = "petrolDrain", topUp = "petrolCoolant", sensor = "petrolCodes" }
 local WINTER = { treatFuel = "winterFuel", clearWax = "winterFuel", fitWarmer = "engineWarmer", plugIn = "engineWarmer", fluidHolder = "startingFluid", sprayFluid = "startingFluid" }
-local WORN = { tapStarter = "starter", rebuildStarter = "rebuild", rebuildAlternator = "rebuild", radiatorSolder = "radiator", topUp = "coolant" }
+local WORN = { tapStarter = "starter", rebuildStarter = "rebuild", rebuildAlternator = "rebuild", radiatorSolder = "radiator", topUp = "coolant", exhaustPatch = "swapExhaust", sensor = "codes" }
 local ELECTRIC = { brakeAdjust = "electricAdjust", linings = "electricLinings", bearings = "greaseBearings" }
 
 local SWAPS = { pullEngine = "engineOut", refitEngine = "engineIn", mountWeld = "engineMounts", swap_out = "engineOut", swap_mounts = "engineMounts",
@@ -62,6 +63,7 @@ end
 
 local function pageOf(id, kind)
     if id == "uncage" then return "cage" end
+    id = R.SERVICES[id].strip or id
     if SWAPS[R.SERVICES[id].words or id] then return SWAPS[R.SERVICES[id].words or id] end
     if R.KINDS[kind].petrol and PETROL[id] then return PETROL[id] end
     return R.KINDS[kind].brakes == "electric" and ELECTRIC[id] or WINTER[id] or WORN[id] or id
@@ -114,7 +116,7 @@ function Binder:drawLog()
     local first = math.max(0, #lines - ROWS.count) - self.scroll
     for row = 1, math.min(ROWS.count, #lines) do self:drawLine(lines[first + row], row - 1) end
     if #lines == 0 then self:hand(text("NothingWritten"), COLUMNS.work[1], ROWS.y + 6, 1.1, OLD_PEN) end
-    local due, good = Rig.due(vehicle, snap)
+    local due, good = Rig.due(vehicle, snap, self.player)
     for i = 1, math.min(DUE.count, #due) do
         self:hand(due[i], DUE.x + ((i - 1) % 2) * (DUE.w + 10), DUE.y + math.floor((i - 1) / 2) * DUE.h, 1, PEN, DUE.w)
     end

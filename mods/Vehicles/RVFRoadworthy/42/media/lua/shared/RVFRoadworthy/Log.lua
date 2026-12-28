@@ -54,7 +54,7 @@ function Log.found(state, now)
     for id, done in pairs(state.done) do
         local plan = R.SERVICES[id].on[state.kind]
         local ago = math.max((now - done.at) / 24, (state.miles - done.miles) / R.FOUND_MILES_A_DAY[state.kind])
-        if plan then log[#log + 1] = { day = math.min(last, Log.today() - floor(ago)), miles = floor(done.miles + 0.5), id = id, by = by } end
+        if plan and done.miles >= 1 then log[#log + 1] = { day = math.min(last, Log.today() - floor(ago)), miles = floor(done.miles + 0.5), id = id, by = by } end
     end
     table.sort(log, function(a, b)
         if a.miles ~= b.miles then return a.miles < b.miles end

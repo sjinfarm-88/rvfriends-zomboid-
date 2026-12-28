@@ -25,6 +25,13 @@ function Read-Port($path) {
     foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
     throw "the program this test talks to had not started after a minute ($path)"
 }
+$arrivedLast = 0
+function Extend-WhileDownloading($until, $seconds) {
+    $arrived = [long](Get-Item -LiteralPath ([IO.Path]::Combine("$env:RVF_BASE", 'download.zip')) -ErrorAction SilentlyContinue).Length
+    if ($arrived -eq $script:arrivedLast) { return $until }
+    $script:arrivedLast = $arrived
+    return (Get-Date).AddSeconds($seconds)
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
@@ -84,12 +91,13 @@ $OUR_JARS = @{
     'mods\Weapons\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
     'mods\Interface\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
-    'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
-    'mods\Vehicles\RVFRoadworthy\42\media\java\client\RVFRoadworthy.jar' = '3c29d1f324a3ad2971e629e8a4218aad398f3a1d42a0a1866700c72795c3398e'
+    'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'ee633a6f886b9e0ba3e9963f3ebcd5cccba07099790b2012d5316f34f26aa21f'
+    'mods\Vehicles\RVFRoadworthy\42\media\java\client\RVFRoadworthy.jar' = '54afa6b8c4642cf5273854da36ff3ac500742fe39fc4831d0681d277892d7aa6'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'f86dcb53f0c30152d534949cb44167e91b5f47e13f9f969c1b7a5bc285355d35'
+    'mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar' = 'ee5851a344bcc30f7d0fbd808ace9f9fed072869aad5e0e81cc1241fa869984c'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'a7e3448273ffa474e07ec4f8459984653ee33fdd2aba27868c9c103a6ad55c82'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -281,6 +289,7 @@ namespace RVFTest {
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
+            $waitUntil = Extend-WhileDownloading $waitUntil $seconds
             $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
             if ($appIds.Count -eq 0) { continue }
             $found.Started = $true
@@ -785,6 +794,7 @@ using System.IO;
 using System.Collections;
 using System.Diagnostics;
 using System.Threading;
+using System.Windows.Forms;
 public static class StandInGame {
     static string Told() {
         string name = "", readerName = "";
@@ -805,9 +815,23 @@ public static class StandInGame {
         ProcessStartInfo child = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "server");
         child.UseShellExecute = false;
         try { Process.Start(child).WaitForExit(20000); } catch (Exception) { }
-        string stop = Path.Combine(dir, "stand-in-stop.txt");
+        string stop = Path.Combine(dir, "stand-in-stop.txt"), window = Path.Combine(dir, "stand-in-window.txt");
+        if (File.Exists(window)) { ShowWindow(stop, File.ReadAllLines(window), Path.Combine(dir, "stand-in-server-stop.txt")); return 0; }
         for (int i = 0; i < 900 && !File.Exists(stop); i++) Thread.Sleep(200);
         return 0;
+    }
+    static void ShowWindow(string stop, string[] how, string serverStop) {
+        Form form = new Form { Text = "Stand-in game", BackColor = System.Drawing.Color.FromArgb(38, 44, 40), StartPosition = FormStartPosition.Manual, Left = 20, Top = 20, Width = 980, Height = 660 };
+        bool quits = false;
+        form.FormClosing += delegate(object sender, FormClosingEventArgs e) {
+            if (how[1] == "deaf" && !quits) { e.Cancel = true; return; }
+            if (how[1] == "saves") File.AppendAllText(how[0], DateTime.Now.ToString("[dd-MM-yy HH:mm:ss.fff]", System.Globalization.CultureInfo.InvariantCulture) + " LOG  : General      f:0 st:9,001> Saving finish\r\n");
+            File.WriteAllText(serverStop, "stop");
+        };
+        System.Windows.Forms.Timer look = new System.Windows.Forms.Timer { Interval = 200 };
+        look.Tick += delegate { if (File.Exists(stop)) { quits = true; form.Close(); } };
+        look.Start();
+        Application.Run(form);
     }
 }
 '@
@@ -1310,7 +1334,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
-            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
+            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
             Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication
@@ -1940,10 +1964,9 @@ if ($Helper) {
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
             if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
             else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
-            $arrived = 0; $until = (Get-Date).AddMinutes(4)
+            $until = (Get-Date).AddMinutes(4)
             while (-not $p.WaitForExit(2000)) {
-                $zipNow = Get-Item -LiteralPath (Join-Path $tmp 'download.zip') -ErrorAction SilentlyContinue
-                if ($zipNow -and $zipNow.Length -ne $arrived) { $arrived = $zipNow.Length; $until = (Get-Date).AddMinutes(4) }
+                $until = Extend-WhileDownloading $until 240
                 if ((Get-Date) -gt $until) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes without a download"; break }
             }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
@@ -2218,10 +2241,13 @@ if ($Helper) {
             $roadworthyHash = $OUR_JARS['mods\Vehicles\RVFRoadworthy\42\media\java\client\RVFRoadworthy.jar']
             $roadworthy = @($am | Where-Object { $_.id -eq 'RVFRoadworthy' })
             Check ($roadworthy.Count -eq 1 -and $roadworthy[0].jar_hash -eq $roadworthyHash -and $roadworthy[0].decision -eq $true -and @($roadworthy[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Roadworthy''s brakes approved, by its exact fingerprint, with no Workshop number'
+            $eavesHash = $OUR_JARS['mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar']
+            $eaves = @($am | Where-Object { $_.id -eq 'RVFRoofEaves' })
+            Check ($eaves.Count -eq 1 -and $eaves[0].jar_hash -eq $eavesHash -and $eaves[0].decision -eq $true -and @($eaves[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Roof Eaves approved, by its exact fingerprint, with no Workshop number'
             $beltsHash = $OUR_JARS['mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar']
             $belts = @($am | Where-Object { $_.id -eq 'RVFSeatBelts' })
             Check ($belts.Count -eq 1 -and $belts[0].jar_hash -eq $beltsHash -and $belts[0].decision -eq $true -and @($belts[0].PSObject.Properties | Where-Object { $_.Name -eq 'workshop_id' }).Count -eq 0) 'ZombieBuddy has RVF Seat Belts approved, by its exact fingerprint, with no Workshop number'
-            Check ($am.Count -eq 14) "the second run added nothing twice ($($am.Count) approvals, 14 expected)"
+            Check ($am.Count -eq 15) "the second run added nothing twice ($($am.Count) approvals, 15 expected)"
             Check ((Read-All ($apprFile + '.pre-rvfriends-backup')) -eq $apprBefore) 'the earlier approvals are backed up'
 
             Check ((Hash256 $tbJar) -eq $tbHash) 'a True Ballistics file that isn''t our old fix was left exactly as it was'
@@ -2350,19 +2376,19 @@ if ($Helper) {
             Check ((Read-All $propsFile) -eq $propsOwn -and -not (Test-Path -LiteralPath ($propsFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($propsFile + '.rvfriends-created'))) 'Viewpoint settings that are already as the setup wants them: the file is not written, and gets no backup'
             Check ((Read-All $jsonFile) -eq (Game-Json '-agentlib:zbNative', '-Djava.awt.headless=true', '-Xms8192m', '-Xmx12288m', '-Dzomboid.steam=1')) 'a player who gave the game more memory than the setup recommends keeps it (-Xmx12288m and -Xms8192m stay)'
             Check ((Hash256 (Join-Path $fakeGame 'ZombieBuddy.jar')) -eq (Hash256 $zbJar) -and $res.Details -like '*Copied ZombieBuddy.jar into the game folder*') 'a newer ZombieBuddy.jar from the Workshop replaces the one in the game folder (the library folder has [ ] in its name)'
-            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 11 of its 13 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 10 of the 12'
+            Expect-Line $res 1 "run1|Steam isn't ready yet|steam||*You chose to approve the server's mods yourself, and 12 of its 14 Java mod files have no answer yet.*" 'a No to "Approve the server''s mods for me", with a Yes for one mod and a No for another already in ZombieBuddy''s own file: the player is told that the game will still ask about 10 of the 12'
             Expect-Line $res 1 "run1|*ZombieBuddy remembers a No for 1 of the server's Java mod files*" 'and that ZombieBuddy remembers a No for one of them'
             Check ((Read-All $apprFile) -eq $apprOwn -and -not (Test-Path -LiteralPath ($apprFile + '.pre-rvfriends-backup')) -and -not (Test-Path -LiteralPath ($apprFile + '.rvfriends-created')) -and $res.Details -notlike '*Approved * Java mod file*') 'after that No the setup left ZombieBuddy''s approvals exactly as they were'
             Check ([IO.File]::ReadAllBytes($heldPng)[24] -eq 8 -and (Read-Pic ($heldPng + '.pre-vp017-backup')) -eq $picOlder) 'the mask picture that was held open before is saved again now, with its backup'
             Check ((Read-Zip $uiJar 'vpui/VP.class') -eq $classAfter -and (Read-Zip $uiJar 'vpui/Other.class') -eq 'another class of the mod' -and $res.Details -like '*Viewpoint - Interface: fix applied to your copy*') 'the Interface fix, tried on a small jar with a patch made for it on the spot: once the jar is free the class in it is the fixed one, and the jar''s other class is as it was'
             Check ((Test-Path -LiteralPath ($uiJar + '.pre-rvfriends-backup')) -and (Hash256 ($uiJar + '.pre-rvfriends-backup')) -eq $uiHash -and -not (Test-Path -LiteralPath ($uiJar + '.rvfriends-new'))) 'the jar as it was before is kept beside it, and no half-made file is left'
             $uiFixed = Hash256 $uiJar
-            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $beltsHash, $roadworthyHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
+            $apprAllYes = '{"formatVersion":2,"mods":[' + ((@($tbHash, $recoilHash, $addonHash, $heldHash, $drivingHash, $scriptFilesHash, $compatHash, $rvfuiHash, $radialHash, $eavesHash, $beltsHash, $roadworthyHash, $uiFixed, (Hash256 $zbJar)) | ForEach-Object { '{"id":"answered in the game","jar_hash":"' + $_ + '","decision":true,"time":"2026-12-01T10:00:00Z"}' }) -join ',') + ']}'
             Put-File $apprFile $apprAllYes
             Check ((Read-All $vehTexMark) -eq '2' -and ("" + (Read-All $gameOptsFile)) -like '*maxTextureSize=4*maxVehicleTextureSize=4*' -and $res.Details -like '*Character and item texture size already 2048 px*') 'a setup after undo raises the vehicle texture size again, and keeps the 2048 px a player has for everything else'
             Put-File $gameOptsFile "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n"
             $res = Invoke-App 'approvedbyhand' 'setup' $fakeGame; $all += $res.Details
-            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 13 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 13 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
+            Check ((@($res.Lines) -join ' ') -notlike '*You chose to approve*' -and $res.Details -like '*all 14 Java mod files on the server list have your Yes*' -and (Read-All $apprFile) -eq $apprAllYes) 'once the player has said Yes to all 14 in the game, the note about approving them is gone, and the approvals are still exactly the player''s own'
             Check ((Read-All $gameOptsFile) -eq "version=1`r`nmaxTextureSize=2`r`nmaxVehicleTextureSize=3`r`n" -and $res.Details -like '*Vehicle texture size left as it is*' -and $res.Details -like '*Character and item texture size left as it is*') 'texture sizes the player lowered in the game stay as they set them'
             Put-File $answerFile 'yes'
 
@@ -2869,6 +2895,13 @@ if ($HostDesk) {
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;RVFFixes'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '110'
+        $forgotten = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $forgotten) '`[warn`] Your server has 1 mod your friends don''t get | LetMeDrive. They are turned away until the friends'' list has it too.') -and @($forgotten.Asks | Where-Object { $_ -clike '*mods LetMeDrive; Workshop items 111. *' }).Count -eq 1) ('a mod on the server''s list that is not on the list friends download is named before hosting: ' + ((Get-Rows $forgotten) -join ' // '))
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;LetMeDrive;RVFFixes;OnlyFriends'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '111', '110'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Your friends get every mod on your list | ') 'with both lists in step (in any order, and with one more on the friends'' side): a good row'
         Put-File $ownMod $ownKept
         Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 

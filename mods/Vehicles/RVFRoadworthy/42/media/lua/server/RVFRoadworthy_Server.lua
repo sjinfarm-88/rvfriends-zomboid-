@@ -3,6 +3,7 @@ if isClient() then return end
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Jobs"
 require "RVFRoadworthy/Codes"
+require "RVFRoadworthy/Lift"
 
 local R = RVFRW
 local State, Air = R.State, R.Air
@@ -103,8 +104,9 @@ end
 
 local function soak(vehicle, state, minutes, now)
     local climate = getClimateManager()
-    if not State.roofLeaks(state, now) or not climate:isRaining() then return end
-    local wetter = 100 * math.min(minutes, 60) / 60 / R.ROOF_SOAKS_HOURS * climate:getRainIntensity()
+    local gap = State.roofGap(state, now)
+    if gap <= 0 or not climate:isRaining() then return end
+    local wetter = gap * 100 * math.min(minutes, 60) / 60 / R.ROOF_SOAKS_HOURS * climate:getRainIntensity()
     for i = 0, vehicle:getPartCount() - 1 do
         local container = vehicle:getPartByIndex(i):getItemContainer()
         local items = container and container:getItems()
@@ -135,7 +137,7 @@ local function stepAir(vehicle, state, running, minutes)
     if math.abs(vehicle:getCurrentSpeedKmHour()) > 10 then revs = math.max(revs, 0.7) end
     local now = State.now()
     local env = { running = running, revs = revs, compressor = 1 - R.WORN_COMPRESSOR_LOSES * State.late(state, "compressor", now),
-        dryer = 1 - State.late(state, "dryer", now) }
+        dryer = Air.dryer(state, now) }
     local steps = running and math.min(30, math.ceil(minutes)) or 1
     for _ = 1, steps do Air.step(state, minutes / steps, env, trailer) end
     if R.KINDS[state.kind].brakes ~= "spring" then return end
@@ -177,9 +179,10 @@ end
 local function stepEngine(vehicle, state, rules, running, minutes, now)
     local tank, engine = vehicle:getPartById("GasTank"), vehicle:getPartById("Engine")
     if tank and tank:getContainerContentAmount() <= 0 then
-        rules.ranDry(state)
+        if running or state.ran ~= false then rules.ranDry(state) end
         state.diesel = nil
     end
+    state.ran = running
     if tank then burnMore(vehicle, state, tank, rules.thirst(state, now), running, minutes) end
     state.towing = vehicle:getVehicleTowing() ~= nil or nil
     state.oilPsi = running and rules.oilPsi(state, (vehicle:getEngineSpeed() - 700) / 1100, engine and engine:getCondition() or 100, now) or nil
@@ -312,7 +315,7 @@ local function lookAtHouses()
     while vehicles:hasNext() do
         local vehicle = vehicles:next()
         local kind = R.kindOf(vehicle)
-        if kind and R.SERVICES.waste.on[kind] then
+        if kind and (R.SERVICES.waste.on[kind] or R.SERVICES.roof.on[kind]) then
             local state = Server.step(vehicle)
             show(vehicle, state)
         end
@@ -322,6 +325,14 @@ end
 function Server.changed(vehicle)
     local state = Server.step(vehicle)
     if state then show(vehicle, state, true) end
+end
+
+function Server.tellLift(vehicle, up)
+    local args = { id = vehicle:getId(), up = up }
+    if not isServer() then return R.Posts.receive(args) end
+    for _, player in ipairs(players()) do
+        if near(player, vehicle) then sendServerCommand(player, R.MODULE, "lift", args) end
+    end
 end
 
 local COMMANDS = {}
@@ -372,6 +383,14 @@ end
 function COMMANDS.cancelSwap(_, vehicle)
     local state = State.of(vehicle)
     if state and R.Swap.cancel(state) then Server.changed(vehicle) end
+end
+
+function COMMANDS.raiseLift(_, vehicle)
+    R.Lift.raise(vehicle)
+end
+
+function COMMANDS.lowerLift(_, vehicle)
+    R.Lift.lower(vehicle)
 end
 
 function Server.command(module, command, player, args)

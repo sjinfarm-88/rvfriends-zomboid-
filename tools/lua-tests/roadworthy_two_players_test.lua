@@ -120,6 +120,7 @@ local function join(name)
     peers[player] = peer
     function player:getX() return self.x end
     function player:getY() return self.y end
+    function player:DistToProper() return 3 end
     function player:isLocalPlayer() return true end
     function player:getPerkLevel() return self.level or 0 end
     function player:isRecipeActuallyKnown() return true end
@@ -137,6 +138,7 @@ local function join(name)
 end
 peers.server.env.require("RVFRoadworthy/State")
 peers.server.load("server/RVFRoadworthy_Server.lua")
+for _, peer in pairs(peers) do peer.env.RVFRW.Shop.around = function() return { items = {} } end end
 
 local function fire(peer, event, ...)
     peers.now = peer
@@ -239,7 +241,7 @@ local function finished(job)
     return job.netAction:getProgress() >= 1
 end
 
-boxOnServer.RVFRoadworthy.lining = 0.8
+boxOnServer.RVFRoadworthy.lining = 0.95
 ann.level, bo.level = 10, 10
 local first = begin(ann, "linings")
 G.same(first.done, 0, "a client can't claim that the work is nearly done")

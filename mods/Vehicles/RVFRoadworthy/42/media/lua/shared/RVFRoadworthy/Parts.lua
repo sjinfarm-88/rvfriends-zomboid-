@@ -64,7 +64,7 @@ add("fuelPump", "ignition", {
 
 local leaks = function(state) return state.radiatorLeak == true end
 add("radiatorSolder", "airLines", {
-    name = "Solder the leaking radiator", icon = "Item_BlowTorch", faulty = leaks, exact = true,
+    name = "Solder the leaking radiator", icon = "Item_BlowTorch", faulty = leaks, exact = true, instead = "radiator",
     source = "https://fatboysoffroad.com/how-to-solder-radiator/",
     place = "cooling", hours = { 1.5, 3 }, tools = { "WeldingMask", "Screwdriver" }, items = { { "Base.CopperScrap", 1 }, { "Base.SteelWool", 1 } },
     fills = { { "Base.BlowTorch", 2 } }, fill = cooled(4), skill = "MetalWelding", level = 4, xp = 12, anim = "BlowTorch",
@@ -86,10 +86,10 @@ add("topUp", "fuelWater", {
     source = "the lamp for low coolant lights at " .. Parts.LOW_COOLANT, place = "cooling", hours = { 0.05, 0.15 }, fill = cooled(3), xp = 1,
 })
 
-for id, worn in pairs({ rebuildAlternator = "altWorn", rebuildStarter = "starterWorn" }) do
-    local offered, pressing = rebuild(worn)
+for id, part in pairs({ rebuildAlternator = "alternator", rebuildStarter = "starter" }) do
+    local offered, pressing = rebuild(R.SERVICES[part].wears)
     add(id, "turbo", {
-        name = id == "rebuildStarter" and "Rebuild the starter" or "Rebuild the alternator", icon = "Item_RVFRoadworthy_BrushKit", exact = true,
+        name = id == "rebuildStarter" and "Rebuild the starter" or "Rebuild the alternator", icon = "Item_RVFRoadworthy_BrushKit", exact = true, instead = part,
         offered = offered, pressing = pressing, source = RICK, place = "engine", hours = { 3, 6 }, tools = { "Wrench", "Ratchet", "Screwdriver" },
         items = { { "RVFRoadworthy.BrushKit", 1 } }, skill = "Electricity", level = 6, xp = 24,
     })

@@ -34,7 +34,7 @@ local function after(hours)
     local rest = math.floor(hours - days * 24 + 0.5)
     return days .. (days == 1 and " day" or " days") .. (rest > 0 and " " .. rest .. " h" or "")
 end
-Board.after = after
+Board.after, Board.MACHINE, Board.GRAFT = after, MACHINE, GRAFT
 
 local function bloodColour(share) return share < Page.BLACKOUT_BELOW and RED or share < Page.TIRES_BELOW and AMBER or GREEN end
 local function soreColour(damage) return damage >= Page.FELT_FROM and RED or AMBER end

@@ -10,6 +10,7 @@ local TU_FLO = "Bendix Tu-Flo 550 compressor, https://manualmachine.com/bendix/t
 local GREAT_DANE = "trailer owner's manual, on the plan page"
 local SEMI = "1990s tractor service books, on the plan page"
 local BENDIX = "Bendix service bulletin, NHTSA number SB-10055257"
+local AD9 = "Bendix AD-9 air dryer, https://static.nhtsa.gov/odi/tsbs/2018/MC-10141424-9999.pdf"
 local DEXTER = "Dexter trailer axle schedule, on the plan page"
 local GM_VAN = "https://www.manualowl.com/am/GMC/1996-Savana%20Van/Manual/580?page=302"
 local TIFFIN = "https://knowledge.tiffinmotorhomes.com"
@@ -25,9 +26,9 @@ R.SERVICES = {
     airDrain = {
         name = "Drain the air tanks", icon = "Item_MetalBucket",
         manual = "airBrakes",
-        on = { semi = { days = 1 }, truck = { days = 1 }, bus = { days = 1 }, armytruck = { days = 1 },
-            semitrailer = { days = 1 }, coach = { days = 180 } },
-        source = A .. " and " .. PREVOST,
+        on = { semi = {}, truck = {}, bus = {}, armytruck = {}, semitrailer = {}, coach = {} },
+        share = function(state) return R.Air.waterDue(state) end,
+        source = A .. " (daily without a dryer), " .. AD9 .. " (every 900 hours, 25,000 miles or 3 months with one), " .. PREVOST,
         place = "tanks",
         hours = { 0.05, 0.1 },
     },
@@ -104,7 +105,7 @@ R.SERVICES = {
         skill = "Mechanics", xp = 1,
     },
     magnets = {
-        name = "Check the brake magnets and wiring", icon = "Item_ElectricWire",
+        name = "Check the brake magnets and wiring", icon = "Item_Wires_Multicolor",
         manual = "trailers",
         on = { camper = { miles = 6000, days = 180 }, bigtrailer = { miles = 6000, days = 180 } },
         source = DEXTER,
@@ -557,15 +558,15 @@ R.OVERDUE = 1.25
 R.OVERDUE_WEAR = 2
 
 R.MANUALS = { airBrakes = "Air Brake Repair", trailers = "Trailer Repair", house = "RV and Coach House Repair",
-    diesel = "Diesel Engine Repair", petrol = "Gasoline Engine Repair", swaps = "Engine Swapping" }
+    diesel = "Diesel Engine Repair", petrol = "Gasoline Engine Repair", swaps = "Engine Swapping", shop = "Shop Work" }
 R.MANUAL_ITEMS = { airBrakes = "ManualAirBrakes", trailers = "ManualTrailers", house = "ManualHouse", diesel = "ManualDiesel",
-    petrol = "ManualPetrol", swaps = "ManualSwaps" }
+    petrol = "ManualPetrol", swaps = "ManualSwaps", shop = "ManualShop" }
 R.FROM_MEMORY = 8
 R.EMPTIES_TANK = { drainFuel = true, swap_fuel = true }
 
 R.JUDGES_WEAR = { roughly = 3, exactly = 5 }
 
-R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8 }
+R.CAREFUL = { level = 5, lasts = 1.25, thrifty = 8, foresees = 10 }
 
 R.HOSE_LEAK_PSI_A_MINUTE = { 3, 10 }
 R.MILES_BETWEEN_SPLIT_HOSES = 60000

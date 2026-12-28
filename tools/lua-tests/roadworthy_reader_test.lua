@@ -1,6 +1,7 @@
 local G = dofile("tools/lua-tests/game.lua")
 
 local ROOT = "mods/Vehicles/RVFRoadworthy/42/media/lua/"
+local ready = false
 local loaded, ms, halo, sent, drawn, up = {}, 0, {}, {}, 0, 0
 function require(name)
     if not name:find("^RVFRoadworthy") or loaded[name] then return end
@@ -11,7 +12,7 @@ function ZombRandFloat(low, high) return (low + high) / 2 end
 function getGameTime() return { getWorldAgeHours = function() return 1000 end } end
 function getTimestampMs() return ms end
 function getText(key, a, b) return key:gsub("IGUI_RVFRoadworthy_", "") .. (a and " " .. a or "") .. (b and " " .. b or "") end
-function getTexture(name) return { split = function(self, x, y) return name .. x .. "," .. y end } end
+function getTexture(name) return { isReady = function() return ready end, split = function(self, x, y) return name .. x .. "," .. y end } end
 function getSoundManager() return { playUISound = function() end } end
 function getTextManager() return { getFontHeight = function() return 20 end } end
 function getPlayerScreenWidth() return 2560 end
@@ -107,6 +108,9 @@ end
 R.Reader.show(player, vehicle)
 local reader = R.openReader
 G.check(up == 1 and reader.height == 720, "the reader opens at half the screen's height")
+reader:prerender()
+G.same(drawn, 0, "while the sheet of letters loads the glass stays empty")
+ready, drawn = true, 0
 reader:prerender()
 G.check(drawn > 40, "letters are drawn: " .. drawn)
 local s = reader.scale

@@ -78,6 +78,7 @@ end
 
 require "RVFRoadworthy_Client"
 dofile(ROOT .. "server/RVFRoadworthy_Server.lua")
+RVFRW.Shop.around = function() return { items = {} } end
 local R = RVFRW
 local Air, State = R.Air, R.State
 
@@ -112,6 +113,12 @@ G.check(tank.front > 100, "sound tanks keep their air over a night: " .. math.fl
 tank.leakFront = 5
 Air.step(tank, 60, { running = false })
 G.check(tank.front < 20 and tank.rear > 100, "a split hose empties its own circuit only")
+local function stops(water)
+    local full, count = { front = 125, rear = 125, water = water }, 0
+    while full.front > 60 do Air.press(full) count = count + 1 end
+    return count
+end
+G.check(stops(0) >= 20 and stops(1) <= stops(0) / 2 + 1, "tanks full of water give half the stops: " .. stops(1) .. " of " .. stops(0))
 
 G.same(Air.springs(60), 0, "spring brakes are off at 60 psi")
 G.same(Air.springs(20), 1, "and fully on at 20")
@@ -130,6 +137,7 @@ local semi, box = vehicle("SemiTruckBox", 1), vehicle("SemiTrailerVan", 2)
 local driver = G.player({ username = "a" })
 driver.vehicle = nil
 function driver:getVehicle() return self.vehicle end
+function driver:DistToProper() return self.away or 3 end
 function driver:isLocalPlayer() return true end
 function driver:getPerkLevel() return self.level or 0 end
 function driver:getDescriptor() return { getForename = function() return "Dee" end } end
@@ -207,6 +215,7 @@ local slack = State.brakeHealth(s, clock.hours)
 G.check(math.abs(best / slack - 1.75) < 0.06, "at twice the interval stopping takes about 75 percent more road")
 G.check(s.lining > 0.09 and s.lining < 0.16, "linings wear over 300,000 miles, faster when neglected: " .. s.lining)
 
+driver.vehicle = nil
 local job = RVFRWJob.new(RVFRWJob, driver, box, "brakeAdjust")
 G.same(job.maxTime, 1.5 * 225 * 50, "a beginner needs 1.5 shop hours for the adjustment, 5.6 minutes on a 90 minute day")
 driver.level = 10
@@ -215,7 +224,7 @@ job:serverStart()
 job.action = { getJobDelta = function() return 0.5 end }
 job:serverStop()
 G.same(s.work.brakeAdjust, 0.5, "stopping halfway keeps the work done so far")
-function driver.inventory:getUsesTypeRecurse() return 5 end
+function driver.inventory:getUsesTypeRecurse() return 20 end
 function driver.inventory:getItemCountRecurse() return 5 end
 function driver.inventory:getFirstTypeRecurse() return nil end
 G.check(job:complete(), "the job completes")
@@ -223,6 +232,21 @@ G.same(State.used(s, "brakeAdjust", clock.hours), 0, "the service counts from no
 G.same(s.work.brakeAdjust, nil, "and no half-done work is left")
 G.same(G.xp.Mechanics, 6, "it teaches mechanics")
 G.same(job:complete(), true, "a job that is never faulty can be done again")
+G.same(G.xp.Mechanics, 6, "but work that nothing asked for teaches nothing")
+s.caged = nil
+for _ = 1, 3 do
+    RVFRWJob.new(RVFRWJob, driver, box, "cage"):complete()
+    s.caged = nil
+end
+G.same(G.xp.Mechanics, 6 + R.SERVICES.cage.xp, "a job of choice teaches once a day")
+local wasUses, wasCount = driver.inventory.getUsesTypeRecurse, driver.inventory.getItemCountRecurse
+function driver.inventory:getUsesTypeRecurse() return 0 end
+function driver.inventory:getItemCountRecurse() return 0 end
+G.same(RVFRWJob.new(RVFRWJob, driver, box, "legs"):complete(), false, "a job doesn't finish when its grease is gone")
+driver.inventory.getUsesTypeRecurse, driver.inventory.getItemCountRecurse = wasUses, wasCount
+driver.away = 5000
+G.same(RVFRWJob.new(RVFRWJob, driver, box, "legs"):complete(), false, "nor when the trailer has been driven off")
+driver.away = nil
 G.same(RVFRWJob.new(RVFRWJob, driver, box, "airLines"):complete(), false, "a sound hose is not replaced")
 
 s.hotHub = true
@@ -270,10 +294,22 @@ clock.rain, bed.done.roof = true, { miles = 0, engineHours = 0, at = clock.hours
 bed.at = clock.hours - 1
 R.Server.step(camper)
 G.same(wet.wetness, 0, "a sound roof keeps the clothes in a camper dry")
-bed.done.roof.at, bed.at = clock.hours - 24 * 500, clock.hours - 1
+bed.done.roof.at, bed.at = clock.hours - 24 * 800, clock.hours - 1
 R.Server.step(camper)
 G.check(wet.wetness > 8 and wet.wetness < 9 and wet.synced, "an old one lets the rain in, soaked after twelve hours")
 G.same(RVFRWJob.new(RVFRWJob, driver, camper, "roof"):isValid(), false, "nobody seals a wet roof")
+wet.wetness, bed.done.roof.at, bed.at = 0, clock.hours - 24 * 365 * 1.1, clock.hours - 1
+R.Server.step(camper)
+G.check(wet.wetness > 0.7 and wet.wetness < 1, "a roof just past its time only drips: " .. wet.wetness)
+wet.wetness, bed.done.roof.at, bed.at = 0, clock.hours - 24 * 800, clock.hours - 1
+local cell = getCell
+function getCell() return { getVehicles = function() return { iterator = function()
+    local left = { camper }
+    return { hasNext = function() return #left > 0 end, next = function() return table.remove(left) end }
+end } end } end
+G.fire("EveryOneMinute")
+getCell = cell
+G.check(wet.wetness > 8, "rain also gets into a camper that nobody drives")
 clock.rain = false
 
 semi.springs = { condition = 80, getCondition = function(self) return self.condition end, setCondition = function(self, v) self.condition = v end,
@@ -329,6 +365,12 @@ for i, line in ipairs(old.log) do
     if line.day > Log.today() - math.floor(clock.hours / 24) or i > 1 and line.day < old.log[i - 1].day or line.miles > old.miles then late = late + 1 end
 end
 G.same(late, 0, "in order, and nothing written after the world ended")
+luck = 0.99
+local early = 0
+for id, done in pairs(State.of(vehicle("SemiTruck", 79)).done) do
+    if done.miles < 0 or (done.engineHours or 0) < 0 then early = early + 1 end
+end
+G.same(early, 0, "nothing was done before the first mile")
 luck = 0.7
 G.same(State.of(vehicle("SemiTrailerVan", 78)).log, nil, "not every owner kept one")
 luck = 0.5
@@ -394,7 +436,7 @@ G.same(R.house(coach).tainted, true, "nobody drinks the bleach")
 clock.hours = clock.hours + 5
 G.same(R.house(coach).tainted, false, "after four hours the water is clean")
 rooms.done.slideSeals.at = clock.hours - 24 * 400
-G.same(State.roofLeaks(rooms, clock.hours), true, "dry slide seals let the rain in as well")
+G.check(State.roofGap(rooms, clock.hours) > 0, "dry slide seals let the rain in as well")
 rooms.done.slideSeals, rooms.v = nil, 1
 State.of(coach)
 G.same(rooms.done.slideSeals.at, clock.hours, "work added by an update counts from that day")
@@ -496,6 +538,19 @@ G.told = nil
 G.fire("OnTick")
 G.same(G.told, nil, "once")
 driver.vehicle, hauler.driver = seat, before
+rig.airInFuel, hauler.engine = nil, false
+fuel.litres = 100
+run(1)
+fuel.litres = 0
+run(5)
+G.same(rig.airInFuel, nil, "a tank emptied while the engine stands lets no air into the pump")
+fuel.litres = 100
+hauler.engine, hauler.stalls = true, 0
+run(1)
+G.same(hauler.stalls, 0, "so filled up again it runs")
+fuel.litres = 0
+run(1)
+G.same(rig.airInFuel, true, "only running dry does")
 fuel.litres, hauler.engine = 50, true
 run(1)
 G.check(not hauler.engine and hauler.stalls == 2, "filling up is not enough, there is air in the lines")
@@ -550,13 +605,40 @@ end
 local sound, worn = fillTime(0), fillTime(1)
 G.check(worn > 2.5 * sound and worn < 3.5 * sound, "a compressor two years overdue fills the tanks in " .. worn .. " minutes instead of " .. sound)
 
+local function hoursToDrain(script, id, late, trailer)
+    local rig = vehicle(script, id)
+    local state = State.of(rig)
+    if state.done.dryer then state.done.dryer.at, state.done.dryer.miles = clock.hours - (late and 24 * 365 * 8 or 0), state.miles end
+    state.front, state.rear, state.leakFront, state.leakRear, state.water = 120, 120, nil, nil, 0
+    if trailer then trailer.water = 0 end
+    local dryer = R.Air.dryer(state, clock.hours)
+    for hour = 1, 2000 do
+        for _ = 1, 20 do Air.step(state, 3, { running = true, revs = 0.7, compressor = 1, dryer = dryer }, trailer) end
+        if State.used(state, "airDrain", clock.hours) >= 1 then return hour, state end
+    end
+    return 2000, state
+end
+local pulled = State.of(vehicle("SemiTrailerVan", 191))
+local dried, wetTruck = hoursToDrain("SemiTruckBox", 192, false, pulled)
+G.check(dried > 200 and dried < 900, "with a good dryer cartridge the tanks ask to be drained after " .. dried .. " engine hours, not every day")
+G.check(State.used(pulled, "airDrain", clock.hours) > 0.3, "some of the water ends up in the trailer")
+local soaked = hoursToDrain("SemiTruckBox", 193, true)
+G.check(soaked < 60, "with a worn out one after " .. soaked .. " hours")
+local army = hoursToDrain("78amgeneralM35A2", 194, false)
+G.check(army < 60, "an army truck has no dryer: " .. army .. " hours")
+clock.hours = clock.hours + 24 * 30
+G.check(State.used(pulled, "airDrain", clock.hours) < 1, "a month in the yard puts no water in")
+State.finish(wetTruck, "airDrain", clock.hours)
+G.same(State.used(wetTruck, "airDrain", clock.hours), 0, "drained, the tanks are dry")
+clock.hours = clock.hours - 24 * 30
+
 local motorhome = vehicle("86bounder", 91)
 local rv = State.of(motorhome)
 rv.done.chassis, rv.done.roof = { miles = rv.miles - 7600, at = clock.hours }, { miles = 0, at = clock.hours - 24 * 366 }
 local due = {}
 for i, entry in ipairs(State.due(rv, clock.hours)) do due[i] = entry.id end
 G.same(table.concat(due, " "), "chassis roof", "a motorhome is greased every 7,500 miles and its roof resealed every year")
-G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.roofLeaks(rv, clock.hours), "it brakes as the game has it, and its roof leaks when late")
+G.check(rv.front == nil and State.brakes(rv, clock.hours).pedal == 1 and State.roofGap(rv, clock.hours) > 0, "it brakes as the game has it, and its roof leaks when late")
 RVFRWJob.new(RVFRWJob, driver, motorhome, "chassis"):complete()
 G.same(rv.log[#rv.log].id .. " " .. #State.due(rv, clock.hours), "chassis 1", "greasing it is written into its log")
 
@@ -594,7 +676,7 @@ local healthy = Petrol.lamps(own, clock.hours)
 G.check(own.kind == "car" and sedan.power == 1000 and math.abs(own.heat - 190) < 8 and not (healthy.oil or healthy.temp or healthy.check), "a serviced car runs warm, at full power, with dark lamps")
 G.check(math.abs(sedan.tank.litres - 36) < 0.01, "and burns no more than the game says")
 local list = {}
-for _, id in ipairs(R.SERVICE_ORDER) do if State.used(own, id, clock.hours) then list[#list + 1] = id end end
+for _, id in ipairs(R.SERVICE_ORDER) do if State.used(own, id, clock.hours) and not R.SERVICES[id].strip then list[#list + 1] = id end end
 G.same(table.concat(list, " "), "engineOil fuelFilter engineAir alternator starter fuelPump ignition waterPump coolant tireRotation batteryTerminals belts gearboxFluid gearbox brakePads", "its list has gasoline work only, and no timing belt where a chain does the job")
 
 own.done.ignition.miles = own.miles - 60000

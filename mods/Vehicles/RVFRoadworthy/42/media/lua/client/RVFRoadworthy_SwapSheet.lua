@@ -109,9 +109,9 @@ local function needs(list, chosen, snap, player, look)
         local hoist = job.state ~= "done" and R.SERVICES[job.id].hoist
         lifts, brings = lifts or hoist and true or false, brings or hoist == "brings"
     end
-    if lifts then out[1] = { name = text("Swap_Hoist"), icon = getTexture("Item_RVFRoadworthy_EngineHoist"), have = #look.hoists > 0 } end
+    if lifts then out[1] = { name = text("Swap_Hoist"), icon = R.icon("Item_RVFRoadworthy_EngineHoist"), have = #look.hoists > 0 } end
     if brings then
-        out[#out + 1] = { name = Hoist.name(chosen.id), icon = getTexture("Item_RVFRoadworthy_LooseEngine"), have = Hoist.wanted(look, chosen.id) ~= nil }
+        out[#out + 1] = { name = Hoist.name(chosen.id), icon = R.icon("Item_RVFRoadworthy_LooseEngine"), have = Hoist.wanted(look, chosen.id) ~= nil }
     end
     for _, skill in ipairs(SKILLS) do
         local wanted, perk = Swap.RECIPES[chosen.recipe].skills[skill[1]], Perks[skill[2]]

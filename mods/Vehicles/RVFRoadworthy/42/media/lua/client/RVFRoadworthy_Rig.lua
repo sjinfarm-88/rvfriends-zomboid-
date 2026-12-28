@@ -66,9 +66,29 @@ local function judge(used, player)
     end
 end
 
+function Rig.used(id, worn, player)
+    local part = R.Salvage.PARTS[id]
+    if not worn then return text("UsedNoWear"), 0, "good" end
+    if part.tested and R.Salvage.hasMeter(player) then
+        local volts = R.Salvage.volts(id, worn)
+        return text("Meter_" .. id, string.format("%.1f", volts)), worn, worn >= R.Parts.FAILS_FROM and "wornout" or worn >= 0.7 and "worn" or "good"
+    end
+    local said, seen, hidden = judge(worn, player)
+    if not hidden and player:getPerkLevel(Perks.Mechanics) >= R.JUDGES_WEAR.exactly then
+        local life = R.SERVICES[id].on.car.life
+        said = text("MilesOf", grouped(worn * life), grouped(life))
+    end
+    return said, seen, hidden or worn >= R.Parts.FAILS_FROM and "wornout" or worn >= 0.7 and "worn" or "good"
+end
+
 local function note(snap, id, player)
     local service = R.SERVICES[id]
+    if service.strip then return Rig.used(service.strip, snap.worn and snap.worn[service.strip], player) end
+    if snap.gone and snap.gone[id] then return text("Missing_part") end
     if id == "airLines" then return text("Loses", grouped(math.max(1, leak(snap)))) end
+    if id == "batteryTerminals" and snap.battery and snap.battery.years >= R.Gear.BATTERY.fresh then
+        return text("OldBattery", tostring(math.floor(snap.battery.years)), tostring(math.floor(snap.battery.holds * 100 + 0.5)))
+    end
     if id == "exhaustFluid" then return text("Note_exhaustFluid", tostring(math.floor(snap.def.level * 100 + 0.5))) end
     if service.offered or service.faulty then return text("Note_" .. R.wordsFor(id)) end
     if service.share then return text("Note_" .. id, tostring(math.floor(math.min(1, id == "waste" and (snap.waste or 0) / R.WASTE_TANK or snap.used[id]) * 100 + 0.5))) end
@@ -85,6 +105,7 @@ local LEAKS = { airLines = true, coolantHose = true, radiator = true, radiatorSo
 
 local function condition(snap, id)
     local service = R.SERVICES[id]
+    if snap.gone and snap.gone[id] then return "missing", 100 end
     if service.faulty then return LEAKS[id] and "leaking" or "failed", 100 end
     if id == "uncage" then return "woundback", 1.1 end
     if service.offered and snap.used[id] < R.SOON then return "offered", -1 end
@@ -104,11 +125,11 @@ local function words(kind, id)
     return own and own[id] and id .. "_" .. R.KINDS[kind].brakes or R.wordsFor(id)
 end
 
-function Rig.work(vehicles, player)
+function Rig.work(vehicles, player, strip)
     local list = {}
     for i, vehicle in ipairs(vehicles) do
         local snap = R.Client.of(vehicle)
-        for _, job in ipairs(Menu.jobs(vehicle, player)) do
+        for _, job in ipairs(Menu.jobs(vehicle, player, nil, strip)) do
             local state, rank = condition(snap, job.id)
             local said, seen, hidden = note(snap, job.id, player)
             list[#list + 1] = {
@@ -170,6 +191,16 @@ function Rig.time(entry)
     return clock(entry.job.minutes), text("ForYou", clock(math.max(1, math.floor(real + 0.5))))
 end
 
+function Rig.tools(entry)
+    local list = {}
+    for i, tool in ipairs(entry.job.tools or {}) do
+        local script = tool.icon and getScriptManager():FindItem(tool.icon)
+        list[i] = { name = text("Tool_" .. tool.id), saves = text("SavesMinutes", tostring(tool.minutes)),
+            icon = script and script:getNormalTexture() or getTexture("media/ui/RVFRoadworthy/rvfr_shop.png") }
+    end
+    return list
+end
+
 function Rig.banked(entry)
     local part = entry.snap.work and entry.snap.work[entry.id] or 0
     return part >= 0.01 and text("PartDone", tostring(math.floor(part * 100))) or nil
@@ -187,33 +218,44 @@ end
 function Rig.needs(entry, player)
     local service, list = R.SERVICES[entry.id], Jobs.needs(entry.id, entry.snap.kind)
     local missing = {}
-    for _, type in ipairs(Jobs.missing(player, entry.id, entry.snap.kind)) do missing[type] = true end
+    for _, type in ipairs(Jobs.missing(player, entry.id, entry.snap.kind, entry.vehicle)) do missing[type] = true end
     for _, need in ipairs(list) do
         local script = getScriptManager():FindItem(need.type)
         need.name = getItemNameFromFullType(need.type) .. (need.count > 1 and not need.partly and " x" .. need.count or "")
         need.icon = script and script:getNormalTexture()
         need.have = not missing[need.type]
+        local instead = need.have and not need.usedUp and player:getInventory():getItemCountRecurse(need.type) == 0 and R.Shop.instead(player, entry.vehicle, entry.id, need.type)
+        if instead then need.said = text("Tool_" .. instead) end
+        local part = need.usedUp and R.Salvage.partOf(need.type)
+        if part and need.have then
+            local _, worn = R.Salvage.best(player:getInventory(), need.type)
+            if worn > 0 then need.said = Rig.used(part, worn, player) end
+        end
     end
     if service.level then
         list[#list + 1] = { name = text("SkillLevel", Menu.skillName(entry.id), tostring(service.level)), have = not Jobs.unskilled(player, entry.id) }
     end
     if service.big and Jobs.level(player, entry.id) < R.FROM_MEMORY then
         local item = R.MANUAL_ITEMS[Jobs.manual(entry.id, entry.snap.kind)]
-        list[#list + 1] = { name = manual(entry), read = true, icon = getTexture("Item_RVFRoadworthy_" .. item), have = not Jobs.untaught(player, entry.id, entry.snap.kind) }
+        list[#list + 1] = { name = manual(entry), read = true, icon = R.icon("Item_RVFRoadworthy_" .. item), have = not Jobs.untaught(player, entry.id, entry.snap.kind) }
     end
     return list
 end
 
 local WORN_IN = 0.1
 
-function Rig.due(vehicle, snap)
+function Rig.due(vehicle, snap, player)
     local list, good = {}, true
+    local foresees = player ~= nil and player:getPerkLevel(Perks.Maintenance) >= R.CAREFUL.foresees
     for id, used in pairs(snap.used) do
+        if R.SERVICES[id].secret then used = player and R.Sensors.seen(player) and used or 0 end
         local service, plan = R.SERVICES[id], R.SERVICES[id].on[snap.kind]
         local when
-        used = service.faulty and 100 or service.offered and used < R.SOON and -1 or used
+        used = service.faulty and used > 0 and 100 or service.offered and used < R.SOON and -1 or used
         if used >= 1 then
             when, good = text("Now"), false
+        elseif plan and plan.life and foresees then
+            when = text("AtMiles", grouped(math.floor((snap.miles + (1 - used) * plan.life) / 100 + 0.5) * 100))
         elseif plan and (plan.life or service.share) then
             when = used >= R.SOON and text("Soon")
         elseif plan then
@@ -230,7 +272,7 @@ function Rig.due(vehicle, snap)
                 when = text("AtMiles", grouped(snap.miles + left("miles")))
             end
         end
-        if when then list[#list + 1] = { rank = used, id = id, words = text("Due_" .. id) .. ": " .. when } end
+        if when and not service.instead then list[#list + 1] = { rank = used, id = id, words = text("Due_" .. id) .. ": " .. when } end
     end
     table.sort(list, function(a, b)
         if a.rank ~= b.rank then return a.rank > b.rank end

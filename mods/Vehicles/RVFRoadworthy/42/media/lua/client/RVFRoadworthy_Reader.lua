@@ -24,8 +24,9 @@ local letters
 
 local function letter(sign)
     if not letters then
-        letters = {}
         local sheet = getTexture("media/ui/RVFRoadworthy/rvfr_reader_letters.png")
+        if not sheet:isReady() then return nil end
+        letters = {}
         for i = 1, #LETTERS do
             local column, row = (i - 1) % CELLS_IN_ROW, math.floor((i - 1) / CELLS_IN_ROW)
             letters[string.sub(LETTERS, i, i)] = sheet:split(column * CELL_W, row * CELL_H, CELL_W, CELL_H)

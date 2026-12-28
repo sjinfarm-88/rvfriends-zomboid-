@@ -1092,6 +1092,8 @@ do
     G.drawn = ""
     G.figure = {}
     hpn:render()
+    local fit, long, brief = RVFUI.Theme.fit, "click a level to set one", "click a level"
+    G.same(fit({ long, brief }, RVFUI.Theme.textWidth(long)) .. "|" .. fit({ long, brief }, RVFUI.Theme.textWidth(long) - 1), long .. "|" .. brief, "a text with a shorter wording takes that before it is cut")
     G.same(#G.figure == 19 and G.figure[5].scale == hpn.figure.scale and G.figure[5].x == hpn.figure.x, true,
         "the Health tab draws its figure the same way, so each part sits where a click finds it")
     G.same(G.drawn:find("Bleeding 1, about 5 min left at this rate", 1, true) ~= nil, true, "the vitals strip carries the countdown")
@@ -1126,6 +1128,16 @@ do
     local step = boardHit("step", "Stitch the deep wound")
     big:onMouseDown(step.x + 2, step.y + 2)
     G.same(dropped and #dropped.items, 2, "Start on a step hands the same things to the game as the plain line")
+    local stamp, halted = getTimestampMs, getTimestampMs()
+    getTimestampMs = function() return halted end
+    big:onMouseDown(step.x + 2, step.y + 2)
+    dropped, halted = nil, halted + 200
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped, nil, "a double click on Start treats once")
+    halted = halted + 600
+    big:onMouseDown(step.x + 3, step.y + 2)
+    G.same(dropped ~= nil, true, "a later click counts again")
+    getTimestampMs = stamp
     dropped = nil
     big:render()
     local thing, chosen = boardHit("thing", "Bandage"), boardHit("card")
@@ -1353,6 +1365,7 @@ function getPlayerMiniMap() return gameMini end
 loaded["ISUI/Maps/ISMiniMap"] = true
 dofile(ROOT .. "RVFUI/MiniMap.lua")
 local Mini = RVFUI.MiniMap
+RVFUI.HubClear = { find = function() return G.pieces or {} end }
 G.same(Mini.nearestLine(player), "Water tower 100 m N    Dollar Sign 2.1 km S", "the minimap lists the two nearest notes")
 local function zed(x, y, z, seen)
     return { getX = function() return x end, getY = function() return y end, getZ = function() return z or 0 end, isDead = function() return false end,
@@ -1376,6 +1389,11 @@ do
     ProjectALife = { Interop = { isNpc = function(z) return z.npc == true end } }
     local mixed = javaList({ zed(105, 100, 0, true), person })
     G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "A-Life people get no zombie dot")
+    RVFUI_zombiesAround = function(list) return list end
+    RVFUI_zombiesSensed = function(list) return list end
+    G.same(#Mini.zombiesNear(player, mixed, "all", 70) .. #Mini.zombiesNear(player, mixed, "visible", 70), "11", "nor when our Java part does the search")
+    G.same(Mini.zombiesNear(player, mixed, "visible", 70)[1].dist, 5, "which also knows how far each one is, for the warning arcs")
+    RVFUI_zombiesAround, RVFUI_zombiesSensed = nil, nil
     ProjectALife = nil
 end
 do
@@ -1494,21 +1512,56 @@ G.drawn = ""
 mp:render()
 G.same(G.drawn:find("|N", 1, true) ~= nil and G.drawn:find("|E", 1, true) ~= nil, true, "compass letters are drawn on the ring")
 G.same(G.drawn:find("|" .. mp.line2, 1, true) ~= nil, true, "and the line under the map")
+do
+    local function piece(x, y, w, h, away)
+        return { getAbsoluteX = function() return mp:getX() + x end, getAbsoluteY = function() return mp:getY() + y end,
+            getWidth = function() return w end, getHeight = function() return h end, isVisible = function() return not away end }
+    end
+    local f, plate = mp.f, {}
+    local realPanel, line = Th.panel, mp.line1
+    Th.panel = function(ui, tex, x, y, w) if ui == mp then plate = { x = x, right = x + w } end end
+    local function drawnWith(...)
+        G.pieces = { ... }
+        mp:readSpan()
+        mp:drawPlate(f)
+        return plate
+    end
+    mp.line1 = "Dixie Highway (Route 31W), Muldraugh"
+    local alone = drawnWith()
+    local alongside = drawnWith(piece(alone.x - 10, f.box - 8, 32, 72))
+    G.same(alongside.x >= alone.x + 22 and alongside.right <= f.box - f.pad, true, "a handle of another mod over the street name: the name moves beside it and stays under the map")
+    G.same(drawnWith(piece(alone.x - 10, f.box - 8, 32, 72, true)).x, alone.x, "a hidden one moves nothing")
+    G.same(drawnWith(piece(alone.x - 10, 10, 32, 72)).x, alone.x, "nor one beside the map, above the name")
+    G.same(drawnWith(piece(alone.right - 10, f.box - 8, 32, 72)).right <= alone.right - 10, true, "one at the right end moves it to the left")
+    G.same(drawnWith(piece(-50, f.box - 8, f.box + 100, 72)).x, alone.x, "one across the whole width leaves it where it was")
+    mp.line1, Th.panel, G.pieces = line, realPanel, nil
+    mp:readSpan()
+end
 G.quads = 0
-mp:drawDots()
-mp:drawPlayer(player)
+mp:drawDots(mp:readLook())
+mp:drawPlayer(player, mp:readLook())
 G.same(G.quads, 3, "one zombie dot, the view cone and your arrow")
+do
+    local asked = {}
+    RVFUI_mapDots = function(_, dots, look, half) asked.dots = #dots .. " " .. look.ex .. " " .. look.sy .. " " .. half end
+    RVFUI_mapTicks = function(_, centre, radius) asked.ticks = centre == mp.f.cx and radius == mp.f.r end
+    G.quads = 0
+    mp:drawDots(mp:readLook())
+    mp:drawBezel(mp.f, mp:readLook())
+    G.same(asked.dots .. " " .. tostring(asked.ticks) .. " " .. G.quads, "1 2 2 3 true 1", "with our Java part the dots and the ring's marks are drawn there, only the heading notch here")
+    RVFUI_mapDots, RVFUI_mapTicks = nil, nil
+end
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "the ring has a mark every 15 degrees between the letters, and the heading notch")
 do
     local apex
     mp.quad = function(_, x1, y1) apex = { x = x1, y = y1 } end
     mp.yaw, mp.facing = 1.2, 1.2
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(math.abs(apex.x - mp.f.cx) < 0.01 and apex.y < mp.f.cy, true, "while the map turns with you the heading notch stays at the top")
     mp.yaw, mp.facing = nil, 0
-    mp:drawBezel(mp.f)
+    mp:drawBezel(mp.f, mp:readLook())
     G.same(apex.x > mp.f.cx and math.abs(apex.y - mp.f.cy) < 0.01, true, "north up, it moves round the ring to where you face")
     mp.quad = nil
 end
@@ -1549,7 +1602,7 @@ mp:prerender()
 mp:render()
 G.same(#G.stencils .. tostring(G.innerStencil), "0true", "square: no circle, the map keeps its own cut")
 G.quads = 0
-mp:drawBezel(mp.f)
+mp:drawBezel(mp.f, mp:readLook())
 G.same(G.quads, 21, "and its bezel gets the same marks along the edge")
 Mini.settings.shape = "round"
 
@@ -1873,6 +1926,9 @@ do
     local Inv = RVFUI.Inventory
     Inv.install()
     G.same(tostring(Inv.installed) .. " " .. tostring(Inv.active()), "nil false", "without Interface the inventory leaves everything alone")
+    local function wornItem(name, hidden) return { name = name, isHidden = function() return hidden end } end
+    local seen = Inv.withoutHidden({ legs = { wornItem("jeans", false) }, other = { wornItem("limb", true), wornItem("limb", true) }, tee = { wornItem("limb", true), wornItem("shirt", false) } })
+    G.same(tostring(seen.other) .. " " .. #seen.legs .. " " .. #seen.tee .. seen.tee[1].name, "nil 1 1shirt", "worn pieces a mod hides from the player get no slot in the inventory")
     local kept = Inv.decode(Inv.encode({ layout = "plain", view = "rows", proximity = true }))
     G.same(kept.layout .. " " .. kept.view .. " " .. tostring(kept.proximity), "plain rows true", "the inventory settings survive saving")
     local odd = Inv.decode({ "layout=other", "view=9" })

@@ -51,8 +51,12 @@ Keyboard = { KEY_ESCAPE = 1, KEY_W = 17 }
 JoypadState = { players = {} }
 local function perk(name) return { getName = function() return name end } end
 Perks = { Mechanics = perk("Mechanics"), Electricity = perk("Electrical"), Maintenance = perk("Maintenance"), MetalWelding = perk("Welding") }
-ISAttachTrailerToVehicle = { new = function() return { maxTime = 100 } end }
-ISDetachTrailerFromVehicle = { new = function() return { maxTime = 100 } end }
+local function coupler(first, second)
+    local class = { start = function() end }
+    function class:new(_, a, b) return setmetatable({ maxTime = 100, [first] = a, [second] = b }, { __index = self }) end
+    return class
+end
+ISAttachTrailerToVehicle, ISDetachTrailerFromVehicle = coupler("vehicleA", "vehicleB"), coupler("vehicle", "attachment")
 local raining = false
 function getClimateManager() return { isRaining = function() return raining end } end
 ISVehicleMenu = {}
@@ -94,22 +98,27 @@ local carries, level, sits = {}, 3, nil
 local player = { x = 0 }
 function player:getPlayerNum() return 0 end
 function player:getVehicle() return sits end
+function player:DistToProper() return 3 end
 function player:isDead() return false end
 function player:getX() return self.x end
 function player:getY() return 0 end
 function player:getPerkLevel() return level end
 local read = {}
+local bag = {}
 function player:isRecipeActuallyKnown(name) return read[name] == true end
 function player:getInventory()
     return {
         getItemCountRecurse = function(_, type) return carries[type] or 0 end,
         getUsesTypeRecurse = function(_, type) return carries[type] or 0 end,
-        getAllTypeRecurse = function() return G.list({}) end,
+        getAllTypeRecurse = function(_, type) return G.list(bag[type] or {}) end,
+        containsTypeRecurse = function(_, type) return (carries[type] or 0) > 0 end,
     }
 end
 
-for _, name in ipairs({ "Kinds", "Air", "Schedule", "Swap", "Hoist", "Log", "Fuel", "Cold", "Exhaust", "Parts", "Engine", "Petrol", "State", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
+for _, name in ipairs({ "Kinds", "Air", "Schedule", "Swap", "Hoist", "Log", "Fuel", "Cold", "Exhaust", "Parts", "Salvage", "Engine", "Petrol", "Sensors", "State", "Shop", "Jobs" }) do dofile(MOD .. "lua/shared/RVFRoadworthy/" .. name .. ".lua") end
 local R = RVFRW
+local near = { items = {} }
+R.Shop.around = function() return near end
 local snaps, started = {}, nil
 R.Client = { of = function(vehicle) return snaps[vehicle] end, ask = function() end, log = function(_, vehicle) return vehicle.state.log end }
 for _, name in ipairs({ "Menu", "Rig", "Sheet", "Binder" }) do dofile(MOD .. "lua/client/RVFRoadworthy_" .. name .. ".lua") end
@@ -162,10 +171,10 @@ end
 local semi = rig("SemiTruck", "SemiTrailerBox")
 local truck, trailer = semi[1].state, semi[2].state
 truck.miles, truck.front, truck.rear, truck.parked, truck.leakRear, truck.lining = 412306, 118, 118, false, 6.2, 0.72
-truck.done = { airDrain = { miles = 412306, at = 4975 }, brakeAdjust = { miles = 412306 - 16870, at = 0 } }
+truck.water, truck.done = 0.52, { brakeAdjust = { miles = 412306 - 16870, at = 0 } }
 trailer.rear, trailer.lining = 112, 0.29
 truck.turboWorn, truck.fuelWater = 0.6, 0.7
-trailer.done = { airDrain = { miles = trailer.miles, at = 4924 }, brakeAdjust = { miles = trailer.miles - 9200, at = 4000 } }
+trailer.water, trailer.done = 0.9, { brakeAdjust = { miles = trailer.miles - 9200, at = 4000 } }
 show(semi)
 
 local order = {}
@@ -175,7 +184,7 @@ G.same(table.concat(order, " "),
 G.check(said["Semi truck + Semi trailer"], "both vehicles are named")
 G.check(said["412,306 miles   Air at 118 psi   Loses 6 psi a minute"], "the headline gives the mileage and the air")
 G.check(said["Semi truck: 16,870 of 15,000 miles"], "a job by distance says how far")
-G.check(said["Semi trailer: Last done 3 days ago, a daily job"], "a daily job says how long ago")
+G.check(said["Semi trailer: Water at 100% of the limit"], "the tanks say how wet they are")
 G.check(said["Semi truck: Getting thin"], "with Mechanics 3 linings say roughly how worn they are")
 level = 5
 sheet.readAt = nil
@@ -200,7 +209,7 @@ carries["Base.Wrench"] = 1
 draw()
 G.same(sheet:chosenEntry().id, "brakeAdjust", "a click on a job shows it")
 G.check(said["Do the work"] and said["1 h 12 min"] and said["About 5 minutes of your own time."], "it can be done now, and says how long it takes")
-truck.done.airDrain.at = 4000
+truck.water = 1
 look(semi)
 draw()
 G.same(sheet:chosenEntry().id .. sheet:chosenEntry().index, "brakeAdjust1", "the shown job stays when the order changes")
@@ -285,14 +294,28 @@ G.check(drawnArt.motorhome and drawnArt.motorhome_chassis and not drawnArt.motor
 sheet:close()
 
 local box = rig("SemiTrailerBox")[1]
-local function coupling(daysAgo)
-    box.state.done.legs.at = 5000 - 24 * daysAgo
-    look({ box })
-    return ISAttachTrailerToVehicle.new(ISAttachTrailerToVehicle, player, semi[1], box).maxTime
+local function started(action)
+    action.action = { setTime = function(_, time) action.told = time end }
+    action:start()
+    return action.told or action.maxTime
 end
-G.same(coupling(10), 100, "coupling takes its usual time with greased landing legs")
-G.same(coupling(400), 400, "and four times as long with dry ones")
-G.same(ISDetachTrailerFromVehicle.new(ISDetachTrailerFromVehicle, player, box).maxTime, 400, "uncoupling too")
+local function coupling(legs, plate, fromTrailer)
+    box.state.done.legs.at = 5000 - 24 * legs
+    snaps = {}
+    local action = ISAttachTrailerToVehicle:new(player, fromTrailer and box or semi[1], fromTrailer and semi[1] or box)
+    look({ semi[1], box })
+    snaps[semi[1]].used.hitchPlate = plate / 90
+    return started(action)
+end
+G.same(coupling(10, 10), 100, "coupling takes its usual time with greased landing legs")
+G.same(coupling(400, 10), 400, "and four times as long with dry ones, even when nobody looked at the trailer before")
+G.same(coupling(10, 400), 200, "a dry fifth wheel sticks and takes twice as long")
+G.same(coupling(400, 10, true), 400, "picked at the trailer it is the same")
+local towing = semi[1].getVehicleTowing
+semi[1].getVehicleTowing = function() return box end
+coupling(400, 10)
+G.same(started(ISDetachTrailerFromVehicle:new(player, semi[1])), 400, "uncoupling too")
+semi[1].getVehicleTowing = towing
 
 snaps = {}
 sheet = R.Sheet.show(player, semi[1])
@@ -387,11 +410,11 @@ R.Sheet.open:onKeyRelease(Keyboard.KEY_ESCAPE)
 G.check(R.Sheet.open and R.Sheet.open.detail == nil and R.Sheet.open.binder == nil, "Esc goes back to the service sheet")
 R.Sheet.open:close()
 
-snaps[semi[1]].used = { airDrain = 0.4, brakeAdjust = 0.5 }
-snaps[semi[1]].since = { airDrain = { miles = 1, days = 0.4 }, brakeAdjust = { miles = 7500, days = 3 } }
+snaps[semi[1]].used = { airDrain = 0.9, brakeAdjust = 0.5 }
+snaps[semi[1]].since = { brakeAdjust = { miles = 7500, days = 3 } }
 snaps[semi[1]].miles = 100000
 local due, good = R.Rig.due(semi[1], snaps[semi[1]])
-G.same(table.concat(due, ", "), "brakes: 107,500 mi, air tanks: tomorrow", "what is next, the most urgent first")
+G.same(table.concat(due, ", "), "air tanks: due soon, brakes: 107,500 mi", "what is next, the most urgent first")
 G.check(good, "nothing waiting: it gets the roadworthy stamp")
 snaps[semi[1]].used.brakeAdjust = 1.1
 due, good = R.Rig.due(semi[1], snaps[semi[1]])
@@ -404,6 +427,21 @@ show(fresh)
 local nextUp = table.concat(R.Rig.due(fresh[1], snaps[fresh[1]]), ", ")
 G.check(nextUp:find("engine oil: 88,900 mi", 1, true) and nextUp:find("coolant: 121,400 mi", 1, true) and nextUp:find("air filter: 113,900 mi", 1, true),
     "right after a service the next one is a whole interval away: " .. nextUp)
+snaps[fresh[1]].used.alternator = 0.5
+local plain = table.concat(R.Rig.due(fresh[1], snaps[fresh[1]], { getPerkLevel = function() return 9 end }), ", ")
+local master = table.concat(R.Rig.due(fresh[1], snaps[fresh[1]], { getPerkLevel = function() return 10 end }), ", ")
+G.check(not plain:find("alternator", 1, true) and master:find("alternator: 141,500 mi", 1, true), "Maintenance 10 sees the next part to fail coming")
+local worn = { used = {}, since = {}, miles = 84000, kind = "car" }
+for id, service in pairs(R.SERVICES) do
+    if not service.offered or service.pressing then worn.used[id] = 1.2 end
+end
+local everything, nameless = R.Rig.due(fresh[1], worn), {}
+for _, words in ipairs(everything) do
+    if words:find("IGUI_", 1, true) or words:find("Due_", 1, true) then nameless[#nameless + 1] = words end
+end
+G.same(table.concat(nameless, ", "), "", "every job that can be due has its words")
+local all = "|" .. table.concat(everything, "|")
+G.check(all:find("|alternator: now", 1, true) and not all:find("ebuild", 1, true) and not all:find("older", 1, true), "a worn part is listed once, not again for mending it")
 sheet:close()
 
 RVFVehicles = { engines = { d8_73 = { fuel = "diesel" } }, factoryEngine = function() return "i4_23" end, refresh = function() end }
@@ -509,4 +547,50 @@ G.check(R.Sheet.open and not R.Sheet.open.cards, "Esc goes back to the service s
 R.Sheet.open:close()
 G.same(table.concat(unknownTexts, " ") .. table.concat(unknownArt, " "), "", "no text or picture is missing from the binder")
 
+carries, level = {}, 5
+local donor = rig("CarNormal")
+local gives = donor[1].state
+gives.altWorn, gives.starterWorn, gives.radiatorLeak = 0.5, 0.9, nil
+show(donor)
+G.check(said["Take parts off"], "a car offers its parts through a button of their own")
+for _, entry in ipairs(sheet.work) do G.check(not R.SERVICES[entry.id].strip, "and keeps them out of the service list: " .. entry.id) end
+sheet:onMouseDown(middle(sheet.stripper))
+draw()
+G.same(#sheet.work, 5, "the button lists the five parts")
+G.check(said["57,500 of 115,000 miles"] and said["Back to service"], "Mechanics 5 reads the miles of a part")
+level = 2
+sheet.readAt = nil
+draw()
+G.check(said["Hard to judge below Mechanics 3"], "nobody else can tell")
+carries["RVFRoadworthy.Multimeter"] = 1
+sheet.readAt = nil
+draw()
+G.check(said["Charges at 14.2 volts"] and said["Battery holds 9.8 volts while it cranks"], "a meter can")
+sheet:onMouseDown(middle(sheet.stripper))
+gives.gone = { starter = true }
+gives.starterWorn = 1
+look(donor)
+sheet.readAt, sheet.chosen = nil, "1alternator"
+bag["RVFRoadworthy.Alternator"] = { { getModData = function() return { RVFWorn = 0.5 } end } }
+carries["RVFRoadworthy.Alternator"] = 1
+draw()
+G.check(said["Missing"] and said["Somebody took it off"], "a part that was taken shows as missing")
+G.check(said["Charges at 14.2 volts"], "a used part in the bag says how good it is")
+G.same(table.concat(unknownTexts, " ") .. table.concat(unknownArt, " "), "", "all of it has its texts and pictures")
+
+sheet:close()
+local slow = rig("CarNormal")
+level, carries = 4, { ["RVFRoadworthy.CarOil"] = 1, ["RVFRoadworthy.CarOilFilter"] = 1, ["Base.Wrench"] = 1 }
+show(slow)
+sheet.chosen, sheet.readAt = "1engineOil", nil
+draw()
+local full = sheet:chosenEntry().job.minutes
+G.check(#sheet.detail.tools == 0 and not sheet:chosenEntry().job.enabled, "an oil change takes its full time without shop tools, and a bucket")
+near = { items = { ["RVFRoadworthy.FloorJack"] = true, ["RVFRoadworthy.OilDrain"] = true }, power = true, shop = true }
+carries["RVFRoadworthy.CarOil"] = 9
+sheet.readAt = nil
+draw()
+G.check(full == 72 and sheet:chosenEntry().job.minutes == 43 and said["43 minutes"] and said["-7 min"] and said["-11 min"], "a floor jack, a drain and a repair shop each take their share off")
+G.check(sheet:chosenEntry().job.enabled and said["oil drain"], "and the drain stands in for the bucket")
+G.same(table.concat(unknownTexts, " "), "", "with all their texts")
 G.finish()

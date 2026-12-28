@@ -1,6 +1,7 @@
 require "TimedActions/ISBaseTimedAction"
 require "RVFRoadworthy/State"
 require "RVFRoadworthy/Hoist"
+require "RVFRoadworthy/Shop"
 
 local R = RVFRW
 local State = R.State
@@ -16,6 +17,8 @@ function Jobs.hours(id, level)
     local range = R.SERVICES[id].hours
     return range[2] - (range[2] - range[1]) * math.min(level, 10) / 10
 end
+
+Jobs.REACH = 12
 
 function Jobs.units(hours)
     return hours * getGameTime():getMinutesPerDay() / 24 * 60 * UNITS_A_SECOND
@@ -76,10 +79,10 @@ local function has(bag, need)
     return bag:getItemCountRecurse(need.type) >= need.count
 end
 
-function Jobs.missing(character, id, kind)
+function Jobs.missing(character, id, kind, vehicle)
     local bag, list = character:getInventory(), {}
     for _, need in ipairs(Jobs.needs(id, kind)) do
-        if not has(bag, need) then list[#list + 1] = need.type end
+        if not has(bag, need) and not (vehicle and not need.usedUp and R.Shop.instead(character, vehicle, id, need.type)) then list[#list + 1] = need.type end
     end
     return list
 end
@@ -127,7 +130,7 @@ function Jobs.useItems(character, id, kind)
             pour(bag, need, need.litres)
         end
         for _ = 1, need.usedUp and not need.fluid and count or 0 do
-            local item = bag:getFirstTypeRecurse(need.type)
+            local item = R.Salvage.partOf(need.type) and R.Salvage.best(bag, need.type) or bag:getFirstTypeRecurse(need.type)
             if item and need.partly then
                 item:UseAndSync()
             elseif item then
@@ -148,6 +151,19 @@ function Jobs.emptyTank(vehicle, state)
     vehicle:transmitPartModData(tank)
 end
 
+function Jobs.teaches(state, id, now)
+    local service = R.SERVICES[id]
+    local chosen = service.offered and not service.pressing
+    if not chosen and not State.word(State.used(state, id, now)) then return false end
+    local taught = {}
+    for other, at in pairs(state.taught or {}) do
+        if now - at < 24 then taught[other] = at end
+    end
+    if taught[id] then return false end
+    taught[id], state.taught = now, taught
+    return true
+end
+
 function Jobs.hoistMissing(vehicle, id)
     if not R.SERVICES[id].hoist then return nil end
     local known = isClient() and R.Client.of(vehicle) or not isClient() and State.of(vehicle)
@@ -160,7 +176,8 @@ end
 
 function Job:isValid()
     return self.vehicle ~= nil and self.vehicle:getSquare() ~= nil and self.character:getVehicle() == nil
-        and #Jobs.missing(self.character, self.job, R.kindOf(self.vehicle)) == 0 and not Jobs.tooWet(self.job) and not Jobs.hoistMissing(self.vehicle, self.job)
+        and self.character:DistToProper(self.vehicle) <= Jobs.REACH
+        and #Jobs.missing(self.character, self.job, R.kindOf(self.vehicle), self.vehicle) == 0 and not Jobs.tooWet(self.job) and not Jobs.hoistMissing(self.vehicle, self.job)
 end
 
 function Job:waitToStart()
@@ -171,9 +188,16 @@ end
 function Job:update()
     self.character:faceThisObject(self.vehicle)
     self.character:setMetabolicTarget(Metabolics.MediumWork)
+    if not self.noise then return end
+    local ms = getTimestampMs()
+    if ms < (self.nextNoise or 0) then return end
+    self.nextNoise = ms + self.noise.every
+    self.character:playSound(self.noise.sound)
+    addSound(self.character, self.character:getX(), self.character:getY(), self.character:getZ(), self.noise.radius, self.noise.radius)
 end
 
 function Job:start()
+    self.noise = R.Shop.noise(self.character, self.vehicle, self.job)
     self:setActionAnim(R.SERVICES[self.job].anim or R.SERVICES[self.job].place == "wheel" and "VehicleWorkOnTire" or "VehicleWorkOnMid")
     if not isClient() then self:serverStart() end
 end
@@ -213,6 +237,7 @@ end
 function Job:serverStart()
     local crew = crewOf(self)
     crew[#crew + 1] = self
+    if R.Shop.lifts(self.character, self.vehicle, self.job) then R.Lift.raise(self.vehicle) end
 end
 
 function Job:serverStop()
@@ -243,19 +268,24 @@ function Job:complete()
     local state = State.of(self.vehicle)
     local service = R.SERVICES[self.job]
     if not self.helped then
+        if not self:isValid() then return false end
         if not state or State.used(state, self.job, State.now()) == nil then return false end
         local takes = R.Swap.takes(state, self.job)
         local engine = takes and R.Hoist.fetch(self.vehicle, takes)
         if takes and not engine then return false end
+        self.teaches = Jobs.teaches(state, self.job, State.now())
+        local change = R.Salvage.before(state, self.job, self.character)
         local parts, by = Jobs.useItems(self.character, self.job, state.kind), firstName(self.character)
         State.finish(state, self.job, State.now(), Jobs.lasts(self.character))
+        R.Salvage.after(state, change, self.character)
         local old = R.Swap.finish(state, self.vehicle, self.job, Jobs.level(self.character, self.job), engine)
         if old then R.Hoist.pulled(self.vehicle, old) end
         if self.job == "tireRotation" then R.Gear.rotate(self.vehicle) end
+        if self.job == "exhaustPatch" then R.Gear.patch(self.vehicle, state, Jobs.level(self.character, self.job)) end
         if self.job == "plugIn" then R.Cold.plugIn(state, self.vehicle) end
         if R.EMPTIES_TANK[R.wordsFor(self.job)] then Jobs.emptyTank(self.vehicle, state) end
         for _, job in ipairs(others) do
-            job.helped = true
+            job.helped, job.teaches = true, self.teaches
             by = by .. " + " .. firstName(job.character)
             if job.netAction then job.netAction:forceComplete() end
         end
@@ -263,7 +293,7 @@ function Job:complete()
         print("[RVFRoadworthy] " .. service.name .. " on " .. self.vehicle:getScript():getName())
         R.Server.changed(self.vehicle)
     end
-    if service.skill then addXp(self.character, Perks[service.skill], service.xp) end
+    if service.skill and self.teaches then addXp(self.character, Perks[service.skill], service.xp) end
     return true
 end
 
@@ -281,6 +311,7 @@ function Job:new(character, vehicle, job, done)
         local state = State.of(vehicle)
         o.done = state and state.work and state.work[job] or 0
     end
-    o.maxTime = math.max(50, Jobs.units(Jobs.hours(job, Jobs.level(character, job)) * (1 - o.done)))
+    local _, saves = R.Shop.helping(character, vehicle, job)
+    o.maxTime = math.max(50, Jobs.units(Jobs.hours(job, Jobs.level(character, job)) * (1 - o.done) * (1 - saves)))
     return o
 end

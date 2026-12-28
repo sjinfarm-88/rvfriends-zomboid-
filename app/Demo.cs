@@ -5,13 +5,30 @@ static class Demo
 {
     public static readonly string[] Names =
     {
-        "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
+        "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "readylast", "cantjoin", "endmod", "endmemory", "endcrash", "endunknown", "endcharacter", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
         "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "hosting",
         "hostfine", "hostlooking", "hostchecks", "hostmore", "hostopen", "hoststart", "hosttests", "hoststeam", "hostloader",
+        "hostnews", "hostguests", "hosttries", "hostsign", "hostguestsign", "hostrestart", "hostslow", "hostsaves", "hoststuck", "hostnosave", "hostworld", "hostworldopen", "hostgoback", "hostgoesback", "hostwentback", "hostkeptworld",
     };
 
     public static bool On, IsHost;
+    public static string LastGame = "";
     public const string Version = "2026.12.23.1", InviteCode = "RVF-SC07-21R3";
+
+    public static readonly Work.JoinCheck Join = new()
+    {
+        Total = 512,
+        Wrong =
+        {
+            new() { Title = "Viewpoint 3D Basebuilding", IsMissing = true, Bytes = 21 << 20 },
+            new() { Title = "Viewpoint KI5 Materials", IsMissing = true, Bytes = 9 << 20 },
+            new() { Title = "Texture Fix (Viewpoint)", IsMissing = true, Bytes = 4 << 20 },
+            new() { Title = "KI5 Disappearing Panels Fix", IsMissing = true, Bytes = 2 << 20 },
+            new() { Title = "Viewpoint Thicker Walls", IsMissing = true, Bytes = 2 << 20 },
+            new() { Title = "Clip Space", Bytes = 1 << 20, Updated = new DateTime(2026, 12, 28) },
+            new() { Title = "Guns of Marz", Bytes = 3 << 20, Updated = new DateTime(2026, 12, 27) },
+        },
+    };
 
     public const string ChangeNotes = @"2026.12.23.1  RVF Radial 1.2.2: every vehicle action is on the wheel
   - You need this update to join: our mods changed, so server and players must have the same versions

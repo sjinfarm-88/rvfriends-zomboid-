@@ -21,19 +21,19 @@ function Clear.isPiece(el, t)
     return false
 end
 
-local function look()
+function Clear.find()
     local list, found = UIManager.getUI(), {}
     for i = 0, list:size() - 1 do
         local el = list:get(i)
         if Clear.isPiece(el, el:getTable()) then found[#found + 1] = el end
     end
-    Clear.pieces = found
+    return found
 end
 
 function Clear.hide(now)
     if now >= Clear.nextLook then
         Clear.nextLook = now + LOOK_MS
-        look()
+        Clear.pieces = Clear.find()
     end
     for _, el in ipairs(Clear.pieces) do
         if el:isVisible() then

@@ -8,7 +8,6 @@ import java.util.Properties;
 
 import zombie.ZomboidFileSystem;
 
-/** How much higher than Viewpoint's own seat position the first-person view sits, kept for each kind of vehicle. */
 final class SeatHeight {
     static final String FILE = "rvfriends-driving-view.properties";
     static final long SETTLED_NANOS = 1_000_000_000L;
@@ -22,7 +21,7 @@ final class SeatHeight {
     private static long askedNanos, changedNanos;
     private static volatile long seatedNanos = System.nanoTime() - 2 * SETTLED_NANOS;
 
-    /** Viewpoint asks on the game's main thread, every frame the player sits in a vehicle. */
+    /** Forced by Viewpoint: it asks on the game's main thread, every frame the player sits in a vehicle. */
     static float raise(String vehicle, long now) {
         if (!vehicle.equals(sittingIn) || now - askedNanos > SETTLED_NANOS) sitDown(vehicle);
         askedNanos = seatedNanos = now;

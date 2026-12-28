@@ -7,11 +7,12 @@ import viewpoint.core.CameraShot;
 import viewpoint.core.Frame;
 import viewpoint.input.FreeCam;
 import viewpoint.platform.GlProgram;
+import viewpoint.render.FrameContext;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
-/** What the patches call. Anything thrown here lands in Viewpoint, which then switches itself off for the session, or
- *  in the game's own update of the player, so a problem ends this add-on instead and leaves both as they were. */
+/** Forced by Viewpoint and the game: what a patch throws switches Viewpoint off for the session, or breaks off the
+ *  game's own update of the player. */
 public final class DrivingView {
     private static final String TAG = "[RVFDrivingView] ";
     private static volatile boolean stopped;
@@ -19,13 +20,14 @@ public final class DrivingView {
     static void loaded(String version) {
         try {
             say(version + " loaded: see through what you tow is " + (Settings.SEE_THROUGH.get() ? "on" : "off")
-                + ", width " + Settings.SEE_THROUGH_WIDTH.get() + "; the look-back key is set up when a game starts.");
+                + ", width " + Settings.SEE_THROUGH_WIDTH.get() + ", hidden while the camera is inside it: "
+                + (Settings.HIDE_AROUND_CAMERA.get() ? "yes" : "no") + "; the look-back key is set up when a game starts.");
         } catch (Throwable problem) {
             stop("loading", problem);
         }
     }
 
-    // From here on: called on the game's main thread, as Viewpoint fills a frame.
+    // Forced by Viewpoint: from here on it calls on the game's main thread, as it fills a frame.
 
     private static String viewpointHeightIn;
 
@@ -50,6 +52,7 @@ public final class DrivingView {
         try {
             LookBack.frameBegins(frame, number, player);
             Towed.frameBegins(player, LookBack.looking());
+            Draws.frameBegins(frame.scene.models, Towed.leftOutNow());
         } catch (Throwable problem) {
             stop("starting a frame", problem);
         }
@@ -88,6 +91,7 @@ public final class DrivingView {
         if (stopped) return;
         try {
             Towed.vehicleBegins(vehicle);
+            Draws.of(vehicle);
         } catch (Throwable problem) {
             stop("marking which vehicle is placed", problem);
         }
@@ -102,16 +106,45 @@ public final class DrivingView {
         }
     }
 
+    public static int drawAdded(Object draws, Matrix4f placed, int flags) {
+        if (stopped) return flags;
+        try {
+            return Draws.flags(draws, placed, flags);
+        } catch (Throwable problem) {
+            stop("leaving what is towed out of the picture", problem);
+            return flags;
+        }
+    }
+
     public static void vehicleEnds() {
         if (stopped) return;
         try {
             Towed.vehicleEnds();
+            Draws.ofNobody();
         } catch (Throwable problem) {
             stop("marking which vehicle is placed", problem);
         }
     }
 
-    // From here on: called on the render thread, as Viewpoint draws a frame.
+    public static void personBegins(IsoGameCharacter person) {
+        if (stopped) return;
+        try {
+            Draws.of(person);
+        } catch (Throwable problem) {
+            stop("marking which person is placed", problem);
+        }
+    }
+
+    public static void personEnds() {
+        if (stopped) return;
+        try {
+            Draws.ofNobody();
+        } catch (Throwable problem) {
+            stop("marking which person is placed", problem);
+        }
+    }
+
+    // Forced by Viewpoint: from here on it calls on the render thread, as it draws a frame.
 
     public static void betweenSteps(float share) {
         if (stopped) return;
@@ -146,6 +179,21 @@ public final class DrivingView {
             SeeThrough.apply(program);
         } catch (Throwable problem) {
             stop("widening the see-through", problem);
+        }
+    }
+
+    private static boolean glassStopped;
+
+    /** Forced by the graphics card: what it refuses to draw shows only as it is drawn. Without its glass, what you tow
+     *  is still left out of the picture. */
+    public static void pictureDone(FrameContext frame) {
+        if (stopped || glassStopped) return;
+        try {
+            Glass.draw(frame);
+        } catch (Throwable problem) {
+            glassStopped = true;
+            say("no glass in place of what you tow until the game restarts, after a problem drawing it: " + problem);
+            problem.printStackTrace(System.out);
         }
     }
 

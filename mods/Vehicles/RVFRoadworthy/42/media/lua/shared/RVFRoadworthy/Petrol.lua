@@ -93,7 +93,7 @@ function Petrol.lamps(state, now)
     if not Petrol.hasComputer(state) then return lamps end
     lamps.check = false
     for _, code in ipairs(Petrol.CODES) do
-        if code.bad(state, now) then lamps.check = true end
+        if Engine.reports(state, code, now) then lamps.check = true end
     end
     return lamps
 end

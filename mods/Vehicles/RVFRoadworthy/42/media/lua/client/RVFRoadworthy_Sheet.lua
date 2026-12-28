@@ -16,6 +16,7 @@ local CALLOUT = { y = 186, w = 300, h = 66, gap = 14, most = 5 }
 local LIST = { x = 80, y = 930, w = 1640, h = 430, top = 56, row = 90, rowW = 780, column = 805, rows = 4 }
 local DETAIL = { x = 1770, y = 70, w = 710, h = 1290, pad = 34, button = 70, picture = 250 }
 local SWAP = { x = 1055, y = 78, w = 330, h = 62 }
+local STRIP = { x = 710, y = 78, w = 330, h = 62 }
 local BINDER = { x = 1400, y = 78, w = 330, h = 62 }
 local TOO_FAR = 12
 local REFRESH_MS = 250
@@ -24,7 +25,7 @@ local BIG_TEXT_FROM = 0.9
 local INK, QUIET = { 0.93, 0.91, 0.88 }, { 0.64, 0.64, 0.61 }
 local PANEL, BUTTON_TEXT = { 0.086, 0.094, 0.102 }, { 0.1, 0.08, 0.03 }
 local RED, AMBER, GREEN = { 0.94, 0.33, 0.25 }, { 0.94, 0.69, 0.3 }, { 0.58, 0.78, 0.52 }
-local COLOURS = { leaking = RED, failed = RED, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET, unknown = QUIET }
+local COLOURS = { leaking = RED, failed = RED, missing = RED, wornout = RED, worn = AMBER, overdue = RED, due = AMBER, woundback = AMBER, soon = AMBER, good = GREEN, offered = QUIET, unknown = QUIET }
 
 local ART = {
     semi = { w = 830, back = 690, tanks = { 527, 487 }, leakFront = { 300, 480 }, leakRear = { 606, 487 }, wheel = { 752, 556 },
@@ -47,10 +48,10 @@ local ART = {
     camper = { w = 860, pin = 30, back = 830, wheel = { 528, 568 },
         roof = { 600, 158 } },
     motorhome = { w = 1000, back = 970, chassis = { 214, 526 }, roof = { 600, 150 },
-        wheel = { 716, 563 }, battery = { 148, 430 }, engine = { 199, 478 }, fuel = { 540, 526 }, cooling = { 94, 478 }, intake = { 224, 412 }, gearbox = { 336, 486 } },
-    car = { w = 850, back = 812, towing = 0.76, wheel = { 640, 558 }, battery = { 152, 493 }, engine = { 196, 512 }, fuel = { 614, 526 }, cooling = { 102, 510 }, intake = { 202, 464 }, gearbox = { 316, 514 } },
-    pickup = { w = 940, back = 912, towing = 0.8, wheel = { 724, 551 }, battery = { 150, 446 }, engine = { 206, 478 }, fuel = { 586, 522 }, cooling = { 104, 478 }, intake = { 220, 418 }, gearbox = { 336, 488 } },
-    van = { w = 930, back = 900, towing = 0.8, wheel = { 716, 553 }, battery = { 150, 452 }, engine = { 204, 486 }, fuel = { 574, 522 }, cooling = { 98, 490 }, intake = { 230, 424 }, gearbox = { 338, 496 } },
+        wheel = { 716, 563 }, battery = { 148, 430 }, engine = { 199, 478 }, fuel = { 540, 526 }, cooling = { 94, 478 }, intake = { 224, 412 }, exhaust = { 608, 557 }, gearbox = { 336, 486 } },
+    car = { w = 850, back = 812, towing = 0.76, wheel = { 640, 558 }, battery = { 152, 493 }, engine = { 196, 512 }, fuel = { 614, 526 }, cooling = { 102, 510 }, intake = { 202, 464 }, exhaust = { 728, 558 }, gearbox = { 316, 514 } },
+    pickup = { w = 940, back = 912, towing = 0.8, wheel = { 724, 551 }, battery = { 150, 446 }, engine = { 206, 478 }, fuel = { 586, 522 }, cooling = { 104, 478 }, intake = { 220, 418 }, exhaust = { 582, 561 }, gearbox = { 336, 488 } },
+    van = { w = 930, back = 900, towing = 0.8, wheel = { 716, 553 }, battery = { 150, 452 }, engine = { 204, 486 }, fuel = { 574, 522 }, cooling = { 98, 490 }, intake = { 230, 424 }, exhaust = { 545, 561 }, gearbox = { 338, 496 } },
     bigtrailer = { w = 900, pin = 30, back = 855, wheel = { 598, 568 } },
 }
 
@@ -135,11 +136,12 @@ local PICTURES = {
     uncage = { "cage", { "Bolt", 462, 22, AMBER }, { "Spring", 462, 232, INK } },
 }
 PICTURES.refitEngine, PICTURES.swap_out, PICTURES.swap_fit = PICTURES.pullEngine, PICTURES.pullEngine, PICTURES.pullEngine
-PICTURES.mountWeld, PICTURES.rebuildStarter = PICTURES.swap_mounts, PICTURES.rebuildAlternator
+for _, id in ipairs(R.Salvage.ORDER) do PICTURES[R.Salvage.PARTS[id].take] = PICTURES[id] end
+PICTURES.mountWeld, PICTURES.rebuildStarter, PICTURES.exhaustPatch, PICTURES.sensor = PICTURES.swap_mounts, PICTURES.rebuildAlternator, PICTURES.swap_exhaust, PICTURES.swap_wiring
 
 local LAYERS = { wheel = "_brakes", chassis = "_chassis", dryer = "_dryer", compressor = "_compressor", legs = "_legs", roof = "_roof", slides = "_slides", waste = "_waste",
     freshTank = "_freshTank", units = "_units", batteries = "_batteries", engine = "_engine", fuel = "_fuel", cooling = "_cooling", intake = "_intake", gearbox = "_gearbox",
-    battery = "_battery", hitch = "_hitch" }
+    battery = "_battery", hitch = "_hitch", exhaust = "_exhaust" }
 
 local function text(key, ...)
     return getText("IGUI_RVFRoadworthy_" .. key, ...)
@@ -195,7 +197,7 @@ end
 
 function Sheet:bar(x, y, w, h, entry)
     self:rounded(x, y, w, h, h / 2, INK, 0.12)
-    if entry.state == "offered" or entry.state == "unknown" then return end
+    if entry.state == "offered" or entry.state == "unknown" or entry.seen == 0 then return end
     self:rounded(x, y, math.max(h, w * math.min(1, entry.seen or entry.rank)), h, h / 2, COLOURS[entry.state], 1)
 end
 
@@ -269,14 +271,14 @@ function Sheet:refresh()
     if self.readAt and ms - self.readAt < REFRESH_MS then return end
     self.readAt = ms
     self.vehicles = Rig.vehicles(self.vehicle)
-    self.work = Rig.work(self.vehicles, self.player)
+    self.work = Rig.work(self.vehicles, self.player, self.strip)
     self.name, self.facts = Rig.headline(self.vehicles)
     local entry = self:chosenEntry()
     if not entry then return end
     self.chosen = entry.key
     self.detail = {
         effect = Rig.effect(entry), needs = Rig.needs(entry, self.player), banked = Rig.banked(entry),
-        practice = Rig.practice(entry, self.player),
+        practice = Rig.practice(entry, self.player), tools = Rig.tools(entry),
     }
     self.detail.steps, self.detail.unread = Rig.steps(entry, self.player)
     self.detail.time, self.detail.real = Rig.time(entry)
@@ -397,7 +399,7 @@ end
 function Sheet:drawWork()
     local s, area = self.scale, self:box(LIST)
     self:panel(area, 0.86)
-    self:write(text("Sorted"), area.x + 34 * s, area.y + 18 * s, self.small, AMBER)
+    self:write(text(self.strip and "Strippable" or "Sorted"), area.x + 34 * s, area.y + 18 * s, self.small, AMBER)
     local shown = LIST.rows * 2
     self.scroll = math.max(0, math.min(self.scroll, math.ceil((#self.work - shown) / 2)))
     if #self.work > shown then
@@ -427,7 +429,7 @@ function Sheet:drawRow(box)
         self:rounded(box.x, box.y, box.w, box.h, 8 * s, INK, 0.07)
     end
     local icon = 60 * s
-    self:drawTextureScaledAspect(getTexture(entry.job.icon), box.x + 12 * s, box.y + (box.h - icon) / 2, icon, icon, 1, 1, 1, 1)
+    self:drawTextureScaledAspect(R.icon(entry.job.icon), box.x + 12 * s, box.y + (box.h - icon) / 2, icon, icon, 1, 1, 1, 1)
     local x, right, thick = box.x + 90 * s, box.x + box.w - 18 * s, math.max(4, 8 * s)
     local gap = math.max(0, (box.h - tall(self.body) - tall(self.small) - thick) / 4)
     local word = text("State_" .. entry.state)
@@ -460,11 +462,37 @@ function Sheet:drawNeed(need, x, y, w)
     self:fill(x, y, math.max(2, 4 * s), h, need.have and GREEN or RED, 1)
     if need.icon then self:drawTextureScaledAspect(need.icon, x + 14 * s, y + 3 * s, h - 6 * s, h - 6 * s, need.have and 1 or 0.45, 1, 1, 1) end
     local had = need.partly and "UsesSome" or need.usedUp and "UsedUp" or need.type and "YouHave" or need.read and "YouRead" or "YouKnow"
-    local word = text(need.have and had or need.type and "Missing" or need.read and "NotRead" or "TooLow")
+    local word = need.said or text(need.have and had or need.type and "Missing" or need.read and "NotRead" or "TooLow")
     local from = x + (need.icon and 26 * s + h or 18 * s)
     self:write(self:short(need.name, self.body, x + w - from - wide(word, self.small) - 30 * s), from, y + (h - tall(self.body)) / 2, self.body, INK)
     self:write(word, x + w - 16 * s, y + (h - tall(self.small)) / 2, self.small, need.have and QUIET or RED, "right")
     return y + h + 6 * s
+end
+
+function Sheet:drawTools(tools, x, y, w)
+    local s = self.scale
+    local h, right = math.max(40 * s, tall(self.small) + 8), x + w
+    local at = x
+    for _, tool in ipairs(tools) do
+        local wideness = h + wide(tool.saves, self.small) + 16 * s
+        if at + wideness > right then at, y = x, y + h + 6 * s end
+        self:rounded(at, y, wideness, h, 6 * s, GREEN, 0.14)
+        self:drawTextureScaledAspect(tool.icon, at + 5 * s, y + 4 * s, h - 8 * s, h - 8 * s, 1, 1, 1, 1)
+        self:write(tool.saves, at + h + 4 * s, y + (h - tall(self.small)) / 2, self.small, GREEN)
+        if inside({ x = at, y = y, w = wideness, h = h }, self:getMouseX(), self:getMouseY()) then self.hint = { tool.name, at, y + h + 4 * s } end
+        at = at + wideness + 8 * s
+    end
+    return y + h
+end
+
+function Sheet:drawHint()
+    local hint, s = self.hint, self.scale
+    self.hint = nil
+    if not hint then return end
+    local w, h = wide(hint[1], self.small) + 20 * s, tall(self.small) + 12 * s
+    local x = math.min(hint[2], self.width - w - 8)
+    self:rounded(x, hint[3], w, h, 6 * s, { 0.03, 0.035, 0.04 }, 1)
+    self:write(hint[1], x + 10 * s, hint[3] + 6 * s, self.small, INK)
 end
 
 function Sheet:drawPicture(entry, x, y, w)
@@ -513,6 +541,7 @@ function Sheet:drawDetail()
     y = self:heading("HowLong", x, y + 18 * s)
     y = self:paragraph(detail.time, x, y, w, self.body, INK)
     y = self:paragraph(detail.banked and detail.real .. " " .. detail.banked or detail.real, x, y, w, self.small, QUIET)
+    if #detail.tools > 0 then y = self:drawTools(detail.tools, x, y + 10 * s, w) end
     if detail.practice then y = self:paragraph(detail.practice, x, y + 6 * s, w, self.small, GREEN) end
     y = self:heading("HowTo", x, y + 22 * s)
     if detail.unread then y = self:paragraph(detail.unread, x, y, w, self.body, INK) end
@@ -555,6 +584,13 @@ function Sheet:swappable()
     return nil
 end
 
+function Sheet:strippable()
+    for _, vehicle in ipairs(self.vehicles) do
+        if #R.Menu.jobs(vehicle, self.player, nil, true) > 0 then return true end
+    end
+    return false
+end
+
 function Sheet:prerender()
     self:layout()
     self:refresh()
@@ -565,7 +601,7 @@ function Sheet:render()
     if not self.work then return end
     local s = self.scale
     local x = self.left + 110 * s
-    self:write(self:short(self.name, self.title, ((self:swappable() and SWAP.x or BINDER.x) - 140) * s), x, self.top + 62 * s, self.title, INK)
+    self:write(self:short(self.name, self.title, ((self:swappable() and STRIP.x or SWAP.x) - 140) * s), x, self.top + 62 * s, self.title, INK)
     self:write(self.facts, x, self.top + 62 * s + tall(self.title) + 4 * s, self.body, QUIET)
     self:arrange()
     for i = #self.vehicles, 1, -1 do
@@ -574,10 +610,12 @@ function Sheet:render()
     self:drawClose()
     self.binder = self:drawTopButton(BINDER, "OpenBinder")
     self.swap = self:swappable() and self:drawTopButton(SWAP, "OpenSwap") or nil
+    self.stripper = (self.strip or self:strippable()) and self:drawTopButton(self.swap and STRIP or SWAP, self.strip and "OpenService" or "OpenStrip") or nil
     if #self.work == 0 then return end
     self:drawCallouts()
     self:drawWork()
     self:drawDetail()
+    self:drawHint()
 end
 
 function Sheet:update()
@@ -596,6 +634,10 @@ function Sheet:onMouseDown(x, y)
     end
     if inside(self.swap, x, y) then
         R.SwapSheet.show(self.player, self:swappable())
+        return true
+    end
+    if inside(self.stripper, x, y) then
+        self.strip, self.scroll, self.chosen, self.readAt = not self.strip, 0, nil, nil
         return true
     end
     for _, list in ipairs({ self.callouts or {}, self.rows or {} }) do
@@ -640,9 +682,10 @@ function Sheet:close()
     if Sheet.open == self then Sheet.open = nil end
 end
 
-function Sheet:new(player, vehicle)
+function Sheet:new(player, vehicle, strip)
     local o = ISUIElement.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
-    o.player, o.vehicle, o.scroll = player, vehicle, 0
+    o.player, o.vehicle, o.scroll, o.strip = player, vehicle, 0, strip
+    -- Forced by Viewpoint Interface: only a window with moveWithMouse frees the cursor
     o.moveWithMouse = true
     return o
 end
@@ -658,6 +701,6 @@ function Sheet.put(window)
     return window
 end
 
-function Sheet.show(player, vehicle)
-    return Sheet.put(Sheet:new(player, vehicle))
+function Sheet.show(player, vehicle, strip)
+    return Sheet.put(Sheet:new(player, vehicle, strip))
 end

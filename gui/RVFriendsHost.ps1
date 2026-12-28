@@ -630,6 +630,20 @@ function Add-DeskModRows($checks, $state) {
     if ($renamed.Count -gt 0) { [void]$checks.Rows.Add((New-DeskRow 'info' "$(Get-DeskCount $renamed.Count 'mod on your list was' 'mods on your list were') renamed, and the game follows" (Get-DeskSome $renamed))) }
     if ($missing.Count + $skipped.Count + $doubles.Count -eq 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' 'No mod on your list is skipped by the game' "All $(Get-DeskNumber $state.Listed.Mods.Count) read the way $gameText reads them.")) }
 }
+function Add-DeskFriendRows($checks, $state) {
+    $lists = $(if ($state.Request.ModsDir) { [IO.Path]::Combine((Split-Path -Parent "$($state.Request.ModsDir)"), 'installer') } else { '' })
+    $lacking = @{}
+    foreach ($kind in @{ Mods = 'playset-mods.txt'; Items = 'playset-items.txt' }.GetEnumerator()) {
+        $file = $(if ($lists) { [IO.Path]::Combine($lists, $kind.Value) } else { '' })
+        if (-not $file -or -not [IO.File]::Exists($file)) { return }
+        $friends = @([IO.File]::ReadAllText($file) -split '[;\r\n]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $lacking[$kind.Key] = @($state.Listed[$kind.Key] | Where-Object { $friends -cnotcontains $_ })
+    }
+    $names = @($(if ($lacking.Mods.Count -gt 0) { $lacking.Mods } else { $lacking.Items | ForEach-Object { "Workshop item $_" } }))
+    if ($names.Count -eq 0) { [void]$checks.Rows.Add((New-DeskRow 'ok' 'Your friends get every mod on your list' '')); return }
+    [void]$checks.Rows.Add((New-DeskRow 'warn' "Your server has $(Get-DeskCount $names.Count 'mod' 'mods') your friends don't get" "$(Get-DeskSome $names). They are turned away until the friends' list has $(if ($names.Count -eq 1) { 'it' } else { 'them' }) too."))
+    [void]$checks.Asks.Add("These are on $($state.ListName) but not on the lists friends download (installer/playset-mods.txt and playset-items.txt): mods $($lacking.Mods -join ', '); Workshop items $($lacking.Items -join ', '). Add them there, at the same places, and release an update.")
+}
 function Add-DeskReviewRows($checks, $state) {
     $review = Get-DeskReviewInfo $state.Request.ReviewDir $state.ListName
     $state.Review = $review
@@ -743,6 +757,7 @@ function Get-DeskChecks($request) {
     $steamKnown = Add-DeskSteamRows $checks $state
     Set-DeskPlace $checks 'steam'
     if (-not $steamKnown -or $state.GameInt -lt 0) { return $checks }
+    Add-DeskFriendRows $checks $state
     Add-DeskModRows $checks $state
     Set-DeskPlace $checks 'mods'
     try { Add-DeskOwnModRows $checks $state } catch { [void]$checks.Rows.Add((New-DeskRow 'warn' 'Our own mods could not be compared with the download' (Get-DeskShort $_.Exception.Message 200))) }

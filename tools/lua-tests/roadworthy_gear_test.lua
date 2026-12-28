@@ -60,7 +60,9 @@ local function new(name)
     function v:getBatteryCharge() return 1 end
     function v:getEngineQuality() return 100 end
     local state = State.of(v)
-    for id in pairs(R.SERVICES) do State.finish(state, id, hours) end
+    for id, service in pairs(R.SERVICES) do
+        if not service.strip then State.finish(state, id, hours) end
+    end
     return v, state
 end
 
@@ -102,7 +104,17 @@ near(left(semi, "TireFrontLeft"), 90, 7, "truck tires last 200,000 miles")
 truck.done.hitchPlate = { at = hours - 24 * 365, miles = truck.miles or 0 }
 reset(semi)
 drive(semi, truck, 20000)
-near(left(semi, "TireFrontLeft"), 80, 9, "a dry fifth wheel doubles the wear of the steering tires")
+near(left(semi, "TireFrontLeft"), 90, 7, "a dry fifth wheel does no harm without a trailer on it")
+truck.towing = true
+reset(semi)
+drive(semi, truck, 20000)
+near(left(semi, "TireFrontLeft"), 80, 9, "with one it doubles the wear of the steering tires")
+truck.towing = nil
+
+reset(car)
+sedan.done.tireRotation = { at = hours, miles = sedan.miles - 12000 }
+drive(car, sedan, 10000)
+near(left(car, "TireFrontLeft"), 58, 9, "tires that are never rotated wear unevenly and lose half as much again")
 
 reset(car)
 car.rough = true
@@ -132,6 +144,55 @@ G.check(sedan.crust > 0 and R.Parts.charging(sedan) < 1, "crusty terminals slow 
 State.finish(sedan, "batteryTerminals", hours)
 Gear.step(car, sedan, 0, 0, hours)
 G.check(sedan.crust == 0 and R.Parts.charging(sedan) == 1, "clean ones do not")
+
+local cell = { left = 1, data = {} }
+function cell:getModData() return self.data end
+function cell:getCurrentUsesFloat() return self.left end
+function cell:setUsedDelta(to) self.left = to end
+local tray, sent = { id = "Battery", item = cell }, 0
+function tray:getInventoryItem() return self.item end
+local other = car.getPartById
+function car:getPartById(id) return id == "Battery" and tray or other(self, id) end
+function car:transmitPartUsedDelta(part) sent = sent + (part == tray and 1 or 0) end
+Gear.step(car, sedan, 0, 0, hours)
+local years = (hours - cell.data.RVFMade) / 8760
+G.check(years >= 0 and years <= 4.5, "a found battery is up to four and a half years old")
+cell.data.RVFMade, cell.left, sent = hours - 2 * 8760, 1, 0
+Gear.step(car, sedan, 0, 0, hours)
+G.check(cell.left == 1 and sent == 0, "a battery of two years holds a full charge")
+cell.data.RVFMade = hours - 4 * 8760
+Gear.step(car, sedan, 0, 0, hours)
+near(cell.left * 1000, 575, 1, "one of four years a little over half")
+Gear.step(car, sedan, 0, 0, hours)
+G.same(sent, 1, "and that is sent once")
+G.same(State.snapshot(sedan, hours, false, State.brakes(sedan, hours)).battery.years, 4, "the sheet knows its age")
+cell.data.RVFMade = hours - 9 * 8760
+Gear.step(car, sedan, 0, 0, hours)
+near(cell.left * 1000, 150, 1, "a very old one next to nothing")
+tray.item = nil
+Gear.step(car, sedan, 0, 0, hours)
+G.same(sedan.battery, nil, "no battery, no age")
+
+local function rust(to)
+    for _, part in ipairs(car.parts) do if part.id == "Muffler" then part.condition = to end end
+    Gear.step(car, sedan, 0, 0, hours)
+    return State.used(sedan, "exhaustPatch", hours)
+end
+G.same(rust(80), nil, "a good exhaust needs no patch")
+G.same(rust(50), 1, "a thin one does")
+G.same(rust(20), R.OVERDUE, "one with holes most of all")
+Gear.patch(car, sedan, 2)
+G.same(left(car, "Muffler"), 60, "a patch from a beginner helps some")
+rust(55)
+Gear.patch(car, sedan, 9)
+G.same(left(car, "Muffler"), 90, "a good welder's a lot")
+rust(5)
+Gear.patch(car, sedan, 10)
+G.same(left(car, "Muffler"), 100, "and a master's holds like a new part")
+Gear.step(car, sedan, 0, 0, hours)
+G.same(State.used(sedan, "exhaustPatch", hours), nil, "then it is off the list")
+Gear.step(semi, truck, 0, 0, hours)
+G.same(State.used(truck, "exhaustPatch", hours), nil, "stacks of trucks are left out")
 
 SandboxVars.RVFRoadworthy.Gear = 2
 reset(car)

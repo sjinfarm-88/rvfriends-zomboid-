@@ -15,9 +15,9 @@ local PARTS = Figure.PARTS
 local HEAD, NECK, GROIN, THIGH_L = 8, 9, 10, 11
 
 Protection.THREATS = {
-    { id = "bite", title = "Bites and blades", bite = true, bullet = false, zombie = "bite", person = "Blade hit from a person" },
-    { id = "scratch", title = "Scratches and blunt", bite = false, bullet = false, zombie = "scratch", person = "Blunt hit from a person" },
-    { id = "bullet", title = "Bullets", bite = false, bullet = true, person = "Bullet from a person" },
+    { id = "bite", title = "Bites and blades", short = "Bites", bite = true, bullet = false, zombie = "bite", person = "Blade hit from a person" },
+    { id = "scratch", title = "Scratches and blunt", short = "Scratches", bite = false, bullet = false, zombie = "scratch", person = "Blunt hit from a person" },
+    { id = "bullet", title = "Bullets", short = "Bullets", bite = false, bullet = true, person = "Bullet from a person" },
 }
 
 function Protection.threat(id)

@@ -36,6 +36,7 @@
   "RVFRoadworthy.LooseEngine": "Engine",
   "RVFRoadworthy.EnginePallet": "Engine Pallet",
   "RVFRoadworthy.EngineKit": "Engine Rebuild Kit",
+  "RVFRoadworthy.ManualShop": "Long Haul Manual: Shop Equipment",
   "RVFRoadworthy.ManualSwaps": "Long Haul Manual: Engine Swaps",
   "RVFRoadworthy.ExhaustFluid": "Diesel Exhaust Fluid",
   "RVFRoadworthy.WinterAdditive": "Winter Fuel Additive",
@@ -48,5 +49,17 @@
   "RVFRoadworthy.FuelPump": "Fuel Pump",
   "RVFRoadworthy.Radiator": "Radiator",
   "RVFRoadworthy.BrushKit": "Brush and Bearing Kit",
-  "RVFRoadworthy.BrakePads": "Brake Pads and Shoes"
+  "RVFRoadworthy.BrakePads": "Brake Pads and Shoes",
+  "RVFRoadworthy.Multimeter": "Multimeter",
+  "RVFRoadworthy.FloorJack": "Floor Jack",
+  "RVFRoadworthy.AirCompressor": "Air Compressor",
+  "RVFRoadworthy.ImpactWrench": "Impact Wrench",
+  "RVFRoadworthy.Creeper": "Creeper",
+  "RVFRoadworthy.WorkLight": "Work Light",
+  "RVFRoadworthy.OilDrain": "Oil Drain",
+  "RVFRoadworthy.TwoPostLift": "Two-Post Lift",
+  "RVFRoadworthy.TwoPostLiftArms": "Two-Post Lift",
+  "RVFRoadworthy.LiftColumn": "Lift Column",
+  "RVFRoadworthy.LiftArms": "Lift Arms",
+  "RVFRoadworthy.LiftPump": "Lift Pump"
 }

@@ -17,7 +17,7 @@ for _, name in ipairs({ "Kinds", "Air", "Schedule" }) do dofile(MOD .. "media/lu
 local scripts = read("media/scripts/RVFRoadworthy_items.txt")
 local names, tips = read("media/lua/shared/Translate/EN/ItemName.json"), read("media/lua/shared/Translate/EN/Tooltip.json")
 
-local MADE_IN_PLAY = { LooseEngine = true, EnginePallet = true }
+local MADE_IN_PLAY = { LooseEngine = true, EnginePallet = true, TwoPostLift = true, TwoPostLiftArms = true, LiftColumn = true, LiftArms = true, LiftPump = true }
 local items, wrong = {}, {}
 local function need(there, what) if not there then wrong[#wrong + 1] = what end end
 for item, body in scripts:gmatch("item (%w+)%s*(%b{})") do

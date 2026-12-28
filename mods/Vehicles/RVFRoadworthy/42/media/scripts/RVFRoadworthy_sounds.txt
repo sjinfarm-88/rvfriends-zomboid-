@@ -12,6 +12,18 @@ module Base
         }
     }
 
+    sound RVFImpactWrench
+    {
+        category = Player,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFImpactWrench.ogg,
+            distanceMax = 30,
+            volume = 0.55,
+        }
+    }
+
     sound RVFAirBrakeSet
     {
         category = Vehicle,
@@ -49,4 +61,39 @@ module Base
         }
     }
 
+    sound RVFLiftUp
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFLiftUp.ogg,
+            distanceMax = 30,
+            volume = 0.5,
+        }
+    }
+
+    sound RVFLiftDown
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFLiftDown.ogg,
+            distanceMax = 22,
+            volume = 0.4,
+        }
+    }
+
+    sound RVFLiftLock
+    {
+        category = Vehicle,
+        is3D = true,
+        clip
+        {
+            file = media/sound/RVFLiftLock.ogg,
+            distanceMax = 30,
+            volume = 0.7,
+        }
+    }
 }

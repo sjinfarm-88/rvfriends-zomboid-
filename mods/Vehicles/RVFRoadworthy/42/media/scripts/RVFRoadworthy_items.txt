@@ -5,6 +5,96 @@ module RVFRoadworthy
         Base
     }
 
+    craftRecipe RVFWeldLiftColumn
+    {
+        timedAction = Welding,
+        time = 1500,
+        SkillRequired = MetalWelding:8,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:60,
+        inputs
+        {
+            item 8 [Base.MetalBar],
+            item 6 [Base.SheetMetal],
+            item 4 [Base.MetalPipe],
+            item 10 [Base.BlowTorch],
+            item 8 [Base.WeldingRods],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 RVFRoadworthy.LiftColumn,
+        }
+    }
+
+    craftRecipe RVFWeldLiftArms
+    {
+        timedAction = Welding,
+        time = 1200,
+        SkillRequired = MetalWelding:8,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:50,
+        inputs
+        {
+            item 8 [Base.MetalBar],
+            item 6 [Base.MetalPipe],
+            item 4 [Base.SmallSheetMetal],
+            item 4 [Base.Screws],
+            item 10 [Base.BlowTorch],
+            item 8 [Base.WeldingRods],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 RVFRoadworthy.LiftArms,
+        }
+    }
+
+    craftRecipe RVFBuildLiftPump
+    {
+        timedAction = MakingElectrical,
+        time = 900,
+        SkillRequired = Electricity:4,
+        Tags = InHandCraft,
+        category = Electrical,
+        xpAward = Electricity:40,
+        inputs
+        {
+            item 2 [Base.Jack],
+            item 4 [Base.EngineParts],
+            item 2 [Base.ElectricWire],
+            item 1 [Base.MetalPipe],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 RVFRoadworthy.LiftPump,
+        }
+    }
+
+    craftRecipe RVFBuildCodeReader
+    {
+        timedAction = MakingElectrical,
+        time = 1500,
+        SkillRequired = Electricity:10,
+        Tags = InHandCraft,
+        category = Electrical,
+        xpAward = Electricity:80,
+        inputs
+        {
+            item 1 [Base.VideoGame],
+            item 8 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 RVFRoadworthy.CodeReader,
+        }
+    }
+
     item GreaseGun
     {
         DisplayCategory = VehicleMaintenance,
@@ -527,6 +617,131 @@ module RVFRoadworthy
         Tooltip = Tooltip_RVFRoadworthy_Alternator,
     }
 
+    item TwoPostLift
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 126.0,
+        Icon = RVFRoadworthy_TwoPostLift,
+        MetalValue = 1200.0,
+        WorldStaticModel = RVFRoadworthy.TwoPostLift,
+        Tooltip = Tooltip_RVFRoadworthy_TwoPostLift,
+    }
+
+    item TwoPostLiftArms
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 34.0,
+        Icon = RVFRoadworthy_TwoPostLiftArms,
+        MetalValue = 300.0,
+        WorldStaticModel = RVFRoadworthy.TwoPostLiftArms,
+        Tooltip = Tooltip_RVFRoadworthy_TwoPostLiftArms,
+    }
+
+    item LiftColumn
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 40.0,
+        Icon = RVFRoadworthy_LiftColumn,
+        MetalValue = 450.0,
+        WorldStaticModel = RVFRoadworthy.LiftColumn,
+        Tooltip = Tooltip_RVFRoadworthy_LiftColumn,
+    }
+
+    item LiftArms
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 34.0,
+        Icon = RVFRoadworthy_LiftArms,
+        MetalValue = 300.0,
+        WorldStaticModel = RVFRoadworthy.LiftArms,
+        Tooltip = Tooltip_RVFRoadworthy_LiftArms,
+    }
+
+    item LiftPump
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 12.0,
+        Icon = RVFRoadworthy_LiftPump,
+        MetalValue = 80.0,
+        WorldStaticModel = RVFRoadworthy.LiftPump,
+        Tooltip = Tooltip_RVFRoadworthy_LiftPump,
+    }
+
+    item FloorJack
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 8.0,
+        Icon = RVFRoadworthy_FloorJack,
+        WorldStaticModel = RVFRoadworthy.FloorJack,
+        Tooltip = Tooltip_RVFRoadworthy_FloorJack,
+    }
+
+    item AirCompressor
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 12.0,
+        Icon = RVFRoadworthy_AirCompressor,
+        WorldStaticModel = RVFRoadworthy.AirCompressor,
+        Tooltip = Tooltip_RVFRoadworthy_AirCompressor,
+    }
+
+    item ImpactWrench
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 2.0,
+        Icon = RVFRoadworthy_ImpactWrench,
+        WorldStaticModel = RVFRoadworthy.ImpactWrench,
+        Tooltip = Tooltip_RVFRoadworthy_ImpactWrench,
+    }
+
+    item Creeper
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 3.0,
+        Icon = RVFRoadworthy_Creeper,
+        WorldStaticModel = RVFRoadworthy.Creeper,
+        Tooltip = Tooltip_RVFRoadworthy_Creeper,
+    }
+
+    item WorkLight
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 3.0,
+        Icon = RVFRoadworthy_WorkLight,
+        WorldStaticModel = RVFRoadworthy.WorkLight,
+        Tooltip = Tooltip_RVFRoadworthy_WorkLight,
+    }
+
+    item OilDrain
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 5.0,
+        Icon = RVFRoadworthy_OilDrain,
+        WorldStaticModel = RVFRoadworthy.OilDrain,
+        Tooltip = Tooltip_RVFRoadworthy_OilDrain,
+    }
+
+    item Multimeter
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = RVFRoadworthy_Multimeter,
+        WorldStaticModel = RVFRoadworthy.Multimeter,
+        Tooltip = Tooltip_RVFRoadworthy_Multimeter,
+    }
+
     item Starter
     {
         DisplayCategory = VehicleMaintenance,
@@ -604,6 +819,20 @@ module RVFRoadworthy
         StaticModel = Book,
         WorldStaticModel = RVFRoadworthy.ManualSwaps,
         Tooltip = Tooltip_RVFRoadworthy_ManualSwaps,
+        OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
+    }
+
+    item ManualShop
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        Weight = 0.9,
+        Icon = RVFRoadworthy_ManualShop,
+        BoredomChange = -10,
+        LearnedRecipes = Shop Work,
+        StaticModel = Book,
+        WorldStaticModel = RVFRoadworthy.ManualShop,
+        Tooltip = Tooltip_RVFRoadworthy_ManualShop,
         OnCreate = ItemCodeOnCreate.onCreateRecipeMagazine,
     }
 
@@ -908,6 +1137,90 @@ module RVFRoadworthy
         scale = 1.0,
     }
 
+    model TwoPostLift
+    {
+        mesh = RVFRoadworthy/TwoPostLift,
+        texture = RVFRoadworthy/TwoPostLift,
+        scale = 1.0,
+    }
+
+    model TwoPostLiftArms
+    {
+        mesh = RVFRoadworthy/TwoPostLiftArms,
+        texture = RVFRoadworthy/TwoPostLiftArms,
+        scale = 1.0,
+    }
+
+    model LiftColumn
+    {
+        mesh = RVFRoadworthy/LiftColumn,
+        texture = RVFRoadworthy/LiftColumn,
+        scale = 1.0,
+    }
+
+    model LiftArms
+    {
+        mesh = RVFRoadworthy/LiftArms,
+        texture = RVFRoadworthy/LiftArms,
+        scale = 1.0,
+    }
+
+    model LiftPump
+    {
+        mesh = RVFRoadworthy/LiftPump,
+        texture = RVFRoadworthy/LiftPump,
+        scale = 1.0,
+    }
+
+    model FloorJack
+    {
+        mesh = RVFRoadworthy/FloorJack,
+        texture = RVFRoadworthy/FloorJack,
+        scale = 1.0,
+    }
+
+    model AirCompressor
+    {
+        mesh = RVFRoadworthy/AirCompressor,
+        texture = RVFRoadworthy/AirCompressor,
+        scale = 1.0,
+    }
+
+    model ImpactWrench
+    {
+        mesh = RVFRoadworthy/ImpactWrench,
+        texture = RVFRoadworthy/ImpactWrench,
+        scale = 1.0,
+    }
+
+    model Creeper
+    {
+        mesh = RVFRoadworthy/Creeper,
+        texture = RVFRoadworthy/Creeper,
+        scale = 1.0,
+    }
+
+    model WorkLight
+    {
+        mesh = RVFRoadworthy/WorkLight,
+        texture = RVFRoadworthy/WorkLight,
+        scale = 1.0,
+    }
+
+    model OilDrain
+    {
+        mesh = RVFRoadworthy/OilDrain,
+        texture = RVFRoadworthy/OilDrain,
+        scale = 1.0,
+    }
+
+    model Multimeter
+    {
+        mesh = RVFRoadworthy/Multimeter,
+        texture = RVFRoadworthy/Multimeter,
+        scale = 1.0,
+    }
+
     model Starter
     {
         mesh = RVFRoadworthy/Starter,
@@ -954,6 +1267,13 @@ module RVFRoadworthy
     {
         mesh = RVFRoadworthy/ManualSwaps,
         texture = RVFRoadworthy/ManualSwaps,
+        scale = 1.0,
+    }
+
+    model ManualShop
+    {
+        mesh = RVFRoadworthy/ManualShop,
+        texture = RVFRoadworthy/ManualShop,
         scale = 1.0,
     }
 }

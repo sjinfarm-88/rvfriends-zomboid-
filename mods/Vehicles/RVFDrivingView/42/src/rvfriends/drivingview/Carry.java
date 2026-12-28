@@ -5,8 +5,8 @@ import java.util.Arrays;
 import viewpoint.core.Frame;
 import viewpoint.render.RenderClock;
 
-/** Viewpoint draws more often than the game steps and places every vehicle between its last steps. This places the
- *  look-back camera with the same sums (SceneDrawer.landed and carried), so it stays fixed to the vehicle as drawn. */
+/** Forced by Viewpoint: it draws more often than the game steps, and places every vehicle between two steps by the
+ *  sums in SceneDrawer.landed and SceneDrawer.carried. */
 final class Carry {
     private static final float[] missed = new float[6];
     private static float shareOfStep = 1f;
@@ -32,7 +32,7 @@ final class Carry {
     static void move(Ride ride, float share, float landing, float landedShare, float kept, float[] eye, float[] direction) {
         if (ride.starts) Arrays.fill(missed, 0f);
         for (int i = 0; i < 6; i++) {
-            float last = ride.last[i], earlier = ride.earlier[i];
+            float last = ride.toStepBefore[i], earlier = ride.toTwoBefore[i];
             float carried = share >= 0f ? last * (1f - share) : last + (earlier - last) * -share;
             if (!Float.isNaN(landing)) missed[i] = last + (last - earlier) * (landing - 1f) + missed[i] * kept - carried;
             float moved = carried + missed[i] * landedShare;
