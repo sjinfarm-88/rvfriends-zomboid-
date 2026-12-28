@@ -108,6 +108,17 @@ if ($ExeParts) {
             $real = (Invoke-Inner 'Workshop' 'Ask' (, $realIds)).GetAwaiter().GetResult()
             Note "the real Workshop, all $($realIds.Count) items: $($real.Count) answered in $($clock.ElapsedMilliseconds) ms, $(@($real | Where-Object { (Read-Field $_ 'Content') -match '^\d{5,}$' }).Count) of them with a number for their files"
         } catch { Note "the real Workshop could not be asked from here: $($_.Exception.GetBaseException().Message)" }
+        try {
+            $valve = Join-Path $partsDir 'steamcmd'; $small = '3619862853'
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$valve.zip" -UseBasicParsing
+            Expand-Archive -LiteralPath "$valve.zip" -DestinationPath $valve
+            $getting = Start-Process -FilePath (Join-Path $valve 'steamcmd.exe') -ArgumentList "+login anonymous +workshop_download_item 108600 $small +quit" -WindowStyle Hidden -PassThru
+            if (-not $getting.WaitForExit(240000)) { $getting.Kill(); throw 'steamcmd took over four minutes' }
+            $written = Join-Path $valve 'steamapps\workshop\appworkshop_108600.acf'
+            if (-not (Test-Path -LiteralPath $written)) { throw "steamcmd ended with code $($getting.ExitCode) and got nothing" }
+            $here = (Invoke-Inner 'JoinCheck' 'Installed' (Read-All $written))[$small]; $there = @($real | Where-Object { (Read-Field $_ 'Id') -eq $small })[0]
+            Check ((Read-Field $here 'Content') -eq (Read-Field $there 'Content')) "Steam's own notes on a real download name the same files as the Workshop does ($(Read-Field $here 'Content') and $(Read-Field $there 'Content'))"
+        } catch { Note "a real Workshop download could not be compared from here: $($_.Exception.GetBaseException().Message)" }
 
         $secret = "C:\Users\Jane Doe\Zomboid\mods`r`njoining 203.0.113.7:16261 as Jane`r`nserver password=hunter2 ok`r`nPassword: hunter3`r`nsteam 76561190000000001 joined`r`nversion=42.23.0 b00a14`r`n$env:USERNAME on $env:COMPUTERNAME`r`n"
         Put-File $console $secret
