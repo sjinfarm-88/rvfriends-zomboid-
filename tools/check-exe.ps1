@@ -99,6 +99,7 @@ if ($ExeParts) {
         Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
         . (Join-Path $PSScriptRoot 'check-ending.ps1')
         . (Join-Path $PSScriptRoot 'check-guests.ps1')
+        . (Join-Path $PSScriptRoot 'check-graphics.ps1')
         . (Join-Path $PSScriptRoot 'check-world-parts.ps1')
         $steamapps = Join-Path $partsDir 'Library\steamapps'
         foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
@@ -473,5 +474,6 @@ if ($ExeHost) {
     . (Join-Path $PSScriptRoot 'check-world.ps1')
     . (Join-Path $PSScriptRoot 'check-join.ps1')
     . (Join-Path $PSScriptRoot 'check-card.ps1')
+    . (Join-Path $PSScriptRoot 'check-graphics-page.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }

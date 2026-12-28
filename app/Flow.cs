@@ -48,7 +48,12 @@ sealed partial class Flow
 
     public void Check() => Do(CheckNow);
     public void Repair() => Do(() => SetUp(false));
-    public void Undo() => Do(() => SetUp(true));
+    public void Undo() => Do(async () =>
+    {
+        try { Graphics.Files.PutBack(); }
+        catch (Exception e) when (Graphics.IsExpected(e)) { Files.Log("graphics: the own settings couldn't be put back: " + e.Message); }
+        await SetUp(true);
+    });
     public void Install(bool approveMods) => Do(async () =>
     {
         Files.TryWrite(Places.InBase("approve-java.txt"), approveMods ? "yes" : "no");

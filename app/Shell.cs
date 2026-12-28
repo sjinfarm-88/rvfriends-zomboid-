@@ -21,7 +21,7 @@ sealed class Screen
     public TaskbarItemProgressState Taskbar = TaskbarItemProgressState.None;
 }
 
-enum Page { Home, Mods, News, Help, Settings, Hosting, World }
+enum Page { Home, Mods, News, Help, Settings, Hosting, World, Graphics }
 
 sealed class Shell : Window
 {
@@ -30,6 +30,7 @@ sealed class Shell : Window
         (Page.Home, "_Home", "M3 11l9-7 9 7v9h-6v-6H9v6H3z"),
         (Page.Mods, "RVF _mods", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),
         (Page.News, "What's _new", "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"),
+        (Page.Graphics, "_Graphics", "M3 5h18v12H3zM8 21h8M12 17v4M6 14l4-4 3 3 2-2 3 3"),
         (Page.Help, "Get he_lp", "M12 3l10 18H2zM12 10v5M12 18v.2"),
         (Page.Settings, "_Settings", "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6"),
         (Page.Hosting, "H_osting", "M4 5h16v6H4zM4 13h16v6H4zM8 8h.2M8 16h.2"),
@@ -124,6 +125,7 @@ sealed class Shell : Window
     {
         if (page == Page.Hosting) Flow.LookAtHosting();
         if (page == Page.World) Flow.LookAtWorld();
+        if (page == Page.Graphics) Pages.Graphics.Look();
         Open(page);
     }
 
