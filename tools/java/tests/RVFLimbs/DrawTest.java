@@ -169,6 +169,11 @@ public class DrawTest {
         same(cut(jacket, shirt, socks, jacket, gloves, noHand), "without LeftHand RightHand by " + own, "gloves over it still cut it as the game does");
         same(cut(vest, vest, over), "whole", "a vest beside a high arm stump is drawn whole");
         same(cut(vest, vest, poncho, over), "without Chest by " + own, "what is worn over the vest still cuts it, by its own masks");
+        String legEnds = "media/textures/Clothes/RVFLimbs/Masks/Half_LLH";
+        ItemVisual shorts = cloth("Test.Shorts", true, skin, skin, 14, 15), leggings = cloth("Test.Leggings", false, skin, skin, 7, 9), overLeg = cloth("RVFLimbs.Worn_Over_LLH", false, "none", legEnds, 8);
+        same(cut(shorts, leggings, shorts, overLeg), "whole", "shorts over a high leg stump keep their hem");
+        same(cut(shorts, leggings, shorts, shirt, overLeg), "without Chest Waist by " + skin, "under a shirt they are cut by the common masks, not by our picture of the stump");
+        same(cut(leggings, leggings, shorts, overLeg), "without LeftFoot Belt Crotch by " + legEnds, "painted leggings under them end with the skin");
         same(cut(suit, suit, noHand), "without LeftHand by " + skin, "a suit with hands of its own loses the empty one");
         same(cut(shirt, shirt, over), "without LeftHand by " + ends, "a painted sleeve ends with the skin");
         same(cut(shirt, shirt, vest, over), "without LeftHand Chest Waist by " + ends, "also under a vest");
