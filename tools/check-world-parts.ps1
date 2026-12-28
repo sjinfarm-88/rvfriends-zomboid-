@@ -60,6 +60,34 @@ foreach ($wdPoint in 1, 2, 3, 4) {
     Remove-Item -LiteralPath $wdWork -Recurse -Force
 }
 
+New-Item -ItemType Directory -Path (Join-Path $wdWork 'old\db') -Force | Out-Null
+Put-File (Join-Path $wdWork 'swapping.txt') 'x'; Put-File (Join-Path $wdWork 'accounts-are-out.txt') ''
+Move-Item -LiteralPath (Join-Path $wdDb 'W.db') -Destination (Join-Path $wdWork 'old\db\W.db')
+$wdLock = [IO.File]::Open((Join-Path $wdWork 'old\db\W.db'), 'Open', 'Read', 'Read')
+Move-Item -LiteralPath (Join-Path $wdDb 'W.db-journal') -Destination (Join-Path $wdWork 'old\db\W.db-journal')
+try { try { $wdCopies.Recover() } catch {} } finally { $wdLock.Dispose() }
+$wdCopies.Recover()
+Check ((Get-WorldTree $wdZomboid) -eq $wdToday) '  the repair itself is stopped by a held file: the next one still brings back the world and all its accounts'
+
+$wdHeld = New-Copies $wdZomboid (Join-Path $wdHome 'held'); [void]$wdHeld.Keep('x')
+Put-Dated (Join-Path $wdDb 'W.db') 'accounts with a new friend' $wdDay.AddDays(4)
+Check ($wdHeld.Keep('y') -and $wdHeld.All().Count -eq 2) '  only the accounts changed: that is a new copy'
+Put-Dated (Join-Path $wdWorld 'players.db') 'an evening later' $wdDay.AddDays(1)
+Check ($wdHeld.Keep('z') -and $wdHeld.All().Count -eq 3) '  a clock that was set back hides no evening: that is a new copy too'
+[IO.File]::SetLastWriteTime((Join-Path $wdWorld 'map\2_2.bin'), [DateTime]'1975-05-05')
+Check ($wdHeld.Keep('odd') -and $wdHeld.All().Count -eq 4) '  a file with a date before 1980 stops nothing'
+Remove-Item -LiteralPath $wdWork -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path (Join-Path $wdWork 'old\db') -Force | Out-Null
+Put-File (Join-Path $wdWork 'swapping.txt') 'x'; Move-Item -LiteralPath $wdWorld -Destination (Join-Path $wdWork 'old\world')
+Put-Dated (Join-Path $wdWorld 'players.db') 'played meanwhile' $wdDay.AddDays(5)
+$wdPlayed = Get-WorldTree $wdZomboid
+$wdHeld.Recover()
+$wdFound = @($wdHeld.All() | Where-Object { $_.Why -like 'Played while*' })
+Check ($wdFound.Count -eq 1 -and $wdFound[0].StaysForever -and (Read-All (Join-Path $wdWorld 'players.db')) -eq 'an evening later') '  a world that was played while a swap was halfway goes into a copy for good, before the one from before comes back'
+Remove-Item -LiteralPath $wdWorld -Recurse -Force
+$wdAlone = $wdHeld.PutBack($wdFound[0])
+Check ((Get-WorldTree $wdZomboid) -eq $wdPlayed -and $wdAlone.StaysForever -and $wdAlone.Files -eq 0) '  and with the world folder gone, going back still copies the accounts of now first'
+
 $wdNow = [DateTime]'2026-12-28T20:00:00'
 $wdMany = @(foreach ($day in 0..99) { foreach ($hour in 1, 5) { New-Copy "$day-$hour" $wdNow.AddDays(-$day).AddHours(-$hour) 30 $false } }) + @(New-Copy 'for good' $wdNow.AddDays(-300) 30 $true)
 $wdList = [Activator]::CreateInstance([Collections.Generic.List`1].MakeGenericType((Get-Inner 'WorldCopy'))); foreach ($copy in $wdMany) { $wdList.Add($copy) }
@@ -67,7 +95,7 @@ function Get-Staying($mostMegabytes) { $gone = @((Invoke-Inner 'WorldCopies' 'To
 $wdStay = Get-Staying 2048
 Check ($wdStay.Count -eq 24 -and @('0-1', '0-5', '1-1', '1-5', '2-1', '13-1', 'for good' | Where-Object { $wdStay -notcontains $_ }).Count -eq 0) "  of 201 copies stay the newest 5, one a day for two weeks, one a week for two months and those for good ($($wdStay -join ' '))"
 Check (((Get-Staying 100) -join ' ') -eq '0-1 0-5 for good') '  with room for three, the oldest go first'
-Check ((Get-Staying 1) -contains '0-1') '  and the newest always stays'
+Check (((Get-Staying 1) -join ' ') -eq '0-1 0-5 for good') '  and the newest two always stay'
 
 $wdGame = Join-Path $wdHome 'game'; $wdZip = Join-Path $wdGame 'backups\startup\backup_1.zip'
 New-Item -ItemType Directory -Path (Split-Path $wdZip) -Force | Out-Null

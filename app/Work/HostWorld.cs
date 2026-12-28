@@ -11,11 +11,12 @@ sealed class WorldView
     public List<WorldCopy> Copies = new();
     public List<Trip> Trips = new();
     public DateTime? SavedAt;
+    public string Fingerprint = "";
     public bool IsInUse;
 
     static readonly TimeSpan SavesUpTo = TimeSpan.FromMinutes(15);
 
-    public WorldCopy Now => Copies.FirstOrDefault(c => c.SavedAt == SavedAt);
+    public WorldCopy Now => Copies.FirstOrDefault(c => c.Fingerprint == Fingerprint);
     public Trip TripOf(WorldCopy copy) => Trips.LastOrDefault(t => t.Started <= copy.SavedAt && copy.SavedAt <= t.Ended + SavesUpTo);
     public List<Trip> TripsAfter(WorldCopy copy) => Trips.Where(t => t.Ended > copy.SavedAt && t != TripOf(copy)).ToList();
 }
@@ -32,7 +33,8 @@ static class HostWorld
     public static WorldView Look()
     {
         var copies = Copies;
-        return new WorldView { Copies = copies.All(), Trips = ReadTrips(), SavedAt = copies.SavedAt, IsInUse = IsInUse };
+        var (savedAt, fingerprint) = copies.Now();
+        return new WorldView { Copies = copies.All(), Trips = ReadTrips(), SavedAt = savedAt, Fingerprint = fingerprint, IsInUse = IsInUse };
     }
 
     public static void TakeOver()
@@ -55,7 +57,7 @@ static class HostWorld
             var began = Stopwatch.StartNew();
             var copies = Copies;
             var copy = copies.Keep(why);
-            copies.ClearOld(DateTime.Now);
+            copies.ClearOld(DateTime.Now, copy);
             if (copy != null) Files.Log($"world: the save of {copy.SavedAt:s} is copied, {copy.Files} files, {copy.Bytes >> 20} MB, looked after in {began.ElapsedMilliseconds} ms ({why})");
             return "";
         }

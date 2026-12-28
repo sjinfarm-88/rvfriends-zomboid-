@@ -5,7 +5,7 @@ namespace RVFriends.Work;
 
 sealed class WorldCopy
 {
-    public string File = "", Why = "", Sha256 = "";
+    public string File = "", Why = "", Sha256 = "", Fingerprint = "";
     public DateTime SavedAt;
     public long Bytes;
     public int Files;
@@ -16,8 +16,10 @@ sealed class WorldCopy
 sealed class WorldCopies
 {
     public const long MostBytes = 2L << 30;
-    const int NewestGames = 5, DaysWithOneEach = 14, DaysWithOneAWeek = 61, FreeSpaceTimesWorld = 2, SecondsAZipRounds = 2;
+    const int NewestGames = 5, DaysWithOneEach = 14, DaysWithOneAWeek = 61, FreeSpaceTimesWorld = 2, SecondsAZipRounds = 2, AlwaysStay = 2;
     const string WorldPart = "world/", AccountsPart = "db/", SettingsPart = "Server/", OneAtATime = @"Local\RVFriendsWorldCopies";
+
+    static readonly DateTime FirstZipTime = new(1980, 1, 1), LastZipTime = new(2107, 12, 31, 23, 59, 58);
 
     readonly string zomboid, server, folder;
 
@@ -36,10 +38,30 @@ sealed class WorldCopies
 
     public bool HasWorld => Directory.Exists(World);
     public bool IsHalfway => File.Exists(SwapNote);
-    public DateTime? SavedAt => HasWorld && WorldFiles is { Length: > 0 } files ? SaveTime(files) : null;
 
-    FileInfo[] WorldFiles => new DirectoryInfo(World).GetFiles("*", SearchOption.AllDirectories);
-    static DateTime SaveTime(FileInfo[] files) => AsAZipKeepsIt(files.Max(f => f.LastWriteTime));
+    sealed class Part
+    {
+        public string Name;
+        public FileInfo File;
+        public bool IsWorld => Name.StartsWith(WorldPart, StringComparison.Ordinal);
+    }
+
+    List<Part> Present() => (HasWorld ? new DirectoryInfo(World).GetFiles("*", SearchOption.AllDirectories) : new FileInfo[0])
+        .Select(f => new Part { Name = WorldPart + f.FullName.Substring(World.Length + 1).Replace('\\', '/'), File = f })
+        .Concat(AccountFiles(Accounts).Select(f => new Part { Name = AccountsPart + Path.GetFileName(f), File = new FileInfo(f) })).ToList();
+
+    public (DateTime? SavedAt, string Fingerprint) Now()
+    {
+        var present = Present();
+        return present.Any(p => p.IsWorld) ? (SaveTime(present), Fingerprint(Lines(present))) : (null, "");
+    }
+
+    static DateTime SaveTime(List<Part> parts) => SaveTime((parts.Any(p => p.IsWorld) ? parts.Where(p => p.IsWorld) : parts).Select(p => p.File.LastWriteTime));
+    static DateTime SaveTime(IEnumerable<DateTime> times) => AsAZipKeepsIt(times.Where(t => t <= DateTime.Now.AddDays(1)).DefaultIfEmpty(DateTime.Now).Max());
+
+    static string Line(string name, long length, DateTime time) => $"{name}|{length}|{AsAZipKeepsIt(time).ToUniversalTime().Ticks}";
+    static IEnumerable<string> Lines(List<Part> parts) => parts.Select(p => Line(p.Name, p.File.Length, p.File.LastWriteTime));
+    static string Fingerprint(IEnumerable<string> lines) => Files.Sha256Of(string.Join("\n", lines.OrderBy(l => l, StringComparer.Ordinal)));
 
     static T Alone<T>(Func<T> work)
     {
@@ -54,9 +76,9 @@ sealed class WorldCopies
     public WorldCopy PutBack(WorldCopy copy) => Alone(() => PutBackAlone(copy));
     public void Recover() => Alone(() => { RecoverAlone(); return true; });
     public int TakeOverGameCopies() => Alone(TakeOverAlone);
-    public void ClearOld(DateTime now) => Alone(() =>
+    public void ClearOld(DateTime now, WorldCopy justMade) => Alone(() =>
     {
-        foreach (var copy in ToClear(All(), now, MostBytes)) Files.TryDelete(copy.File, NoteOf(copy.File));
+        foreach (var copy in ToClear(All(), now, MostBytes).Where(c => c.File != justMade?.File)) Files.TryDelete(copy.File, NoteOf(copy.File));
         return true;
     });
 
@@ -74,41 +96,46 @@ sealed class WorldCopies
                 File = Path.ChangeExtension(note, ".zip"),
                 Why = HostDesk.Text(top, "why"),
                 Sha256 = HostDesk.Text(top, "sha256"),
+                Fingerprint = HostDesk.Text(top, "fingerprint"),
                 SavedAt = HostDesk.Time(top, "saved_at"),
                 Bytes = long.Parse(HostDesk.Text(top, "bytes")),
                 Files = HostDesk.Number(top, "files"),
                 StaysForever = HostDesk.IsTrue(top, "stays_forever"),
             };
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or FormatException or NullReferenceException) { return null; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or FormatException or OverflowException or InvalidCastException or NullReferenceException) { return null; }
     }
 
-    static void WriteNote(WorldCopy copy) => Files.Write(NoteOf(copy.File), new JavaScriptSerializer().Serialize(new
+    static void WriteNote(WorldCopy copy)
     {
-        why = copy.Why, sha256 = copy.Sha256, saved_at = copy.SavedAt.ToString("s"), bytes = copy.Bytes, files = copy.Files, stays_forever = copy.StaysForever,
-    }));
+        var note = new { why = copy.Why, sha256 = copy.Sha256, fingerprint = copy.Fingerprint, saved_at = copy.SavedAt.ToString("s"), bytes = copy.Bytes, files = copy.Files, stays_forever = copy.StaysForever };
+        if (!Files.TrySwapIn(NoteOf(copy.File), new JavaScriptSerializer().Serialize(note))) throw new IOException($"The note beside {Path.GetFileName(copy.File)} couldn't be written.");
+    }
 
-    static DateTime AsAZipKeepsIt(DateTime time) => time.AddTicks(-(time.Ticks % TimeSpan.FromSeconds(SecondsAZipRounds).Ticks));
+    static DateTime AsAZipKeepsIt(DateTime time) => time < FirstZipTime ? FirstZipTime : time > LastZipTime ? LastZipTime : time.AddTicks(-(time.Ticks % TimeSpan.FromSeconds(SecondsAZipRounds).Ticks));
 
     WorldCopy KeepAlone(string why, bool staysForever)
     {
         RecoverAlone();
-        if (!HasWorld) return null;
-        var files = WorldFiles;
-        if (files.Length == 0) return null;
-        var savedAt = SaveTime(files);
-        if (All().FirstOrDefault(c => c.SavedAt == savedAt && c.Files == files.Length && IsWhole(c)) is { } same)
+        var present = Present();
+        if (present.Count == 0 || !staysForever && !present.Any(p => p.IsWorld)) return null;
+        var fingerprint = Fingerprint(Lines(present));
+        if (All().FirstOrDefault(c => c.Fingerprint == fingerprint && IsWhole(c)) is { } same)
         {
             if (staysForever && !same.StaysForever) { same.StaysForever = true; WriteNote(same); }
             return same;
         }
-        NeedRoom(folder, files.Sum(f => f.Length));
-        return Write(why, staysForever, savedAt, zip =>
+        return Write(why, staysForever, present);
+    }
+
+    WorldCopy Write(string why, bool staysForever, List<Part> present)
+    {
+        NeedRoom(folder, present.Sum(p => p.File.Length));
+        return Write(why, staysForever, SaveTime(present), Fingerprint(Lines(present)), zip =>
         {
-            foreach (var file in files) Add(zip, WorldPart + file.FullName.Substring(World.Length + 1).Replace('\\', '/'), file.FullName, file.LastWriteTime);
-            foreach (var file in AccountFiles(Accounts)) Add(zip, AccountsPart + Path.GetFileName(file), file, File.GetLastWriteTime(file));
+            foreach (var part in present) Add(zip, part.Name, part.File.FullName, part.File.LastWriteTime);
             foreach (var file in SettingsFiles) Add(zip, SettingsPart + Path.GetFileName(file), file, File.GetLastWriteTime(file));
-        }, files.Length);
+        }, present.Count(p => p.IsWorld));
     }
 
     static void Add(ZipArchive zip, string name, string path, DateTime time)
@@ -117,15 +144,15 @@ sealed class WorldCopies
         Add(zip, name, from, time);
     }
 
-    static void Add(ZipArchive zip, string name, Stream from, DateTimeOffset time)
+    static void Add(ZipArchive zip, string name, Stream from, DateTime time)
     {
         var entry = zip.CreateEntry(name, CompressionLevel.Fastest);
-        entry.LastWriteTime = time;
+        entry.LastWriteTime = AsAZipKeepsIt(time);
         using var to = entry.Open();
         from.CopyTo(to);
     }
 
-    WorldCopy Write(string why, bool staysForever, DateTime savedAt, Action<ZipArchive> fill, int worldFiles)
+    WorldCopy Write(string why, bool staysForever, DateTime savedAt, string fingerprint, Action<ZipArchive> fill, int worldFiles)
     {
         Directory.CreateDirectory(folder);
         var name = savedAt.ToString("yyyy-MM-dd_HH-mm-ss");
@@ -136,10 +163,13 @@ sealed class WorldCopies
         try
         {
             using (var stream = new FileStream(fresh, FileMode.Create))
-            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create)) fill(zip);
+            {
+                using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, true)) fill(zip);
+                stream.Flush(true);
+            }
             using (var zip = ZipFile.OpenRead(fresh))
                 if (WorldEntries(zip).Count != worldFiles) throw new InvalidDataException("The copy of the world came out incomplete.");
-            var copy = new WorldCopy { File = file, Why = why, SavedAt = savedAt, Bytes = new FileInfo(fresh).Length, Files = worldFiles, Sha256 = Files.Sha256(fresh), StaysForever = staysForever };
+            var copy = new WorldCopy { File = file, Why = why, SavedAt = savedAt, Bytes = new FileInfo(fresh).Length, Files = worldFiles, Sha256 = Files.Sha256(fresh), Fingerprint = fingerprint, StaysForever = staysForever };
             WriteNote(copy);
             File.Move(fresh, file);
             return copy;
@@ -169,7 +199,7 @@ sealed class WorldCopies
         {
             bytes += copy.Bytes;
             isFull |= bytes > mostBytes;
-            if (isFull && copy != mayGo[0]) stay.Remove(copy);
+            if (isFull && mayGo.IndexOf(copy) >= AlwaysStay) stay.Remove(copy);
         }
         return mayGo.Where(c => !stay.Contains(c)).ToList();
     }
@@ -193,7 +223,7 @@ sealed class WorldCopies
             foreach (var file in AccountFiles(Accounts)) File.Move(file, Path.Combine(OldAccounts, Path.GetFileName(file)));
             File.WriteAllText(AccountsAreOutNote, "");
             Directory.CreateDirectory(Path.GetDirectoryName(World));
-            Directory.Move(Path.Combine(fresh, "world"), World);
+            if (copy.Files > 0) Directory.Move(Path.Combine(fresh, "world"), World);
             Directory.CreateDirectory(Accounts);
             foreach (var file in AccountFiles(Path.Combine(fresh, "db"))) File.Move(file, Path.Combine(Accounts, Path.GetFileName(file)));
             File.Delete(SwapNote);
@@ -205,6 +235,7 @@ sealed class WorldCopies
 
     static void Unpack(WorldCopy copy, string into)
     {
+        Directory.CreateDirectory(Path.Combine(into, "world"));
         using var zip = ZipFile.OpenRead(copy.File);
         var root = Path.GetFullPath(into) + Path.DirectorySeparatorChar;
         foreach (var entry in zip.Entries.Where(e => !e.FullName.StartsWith(SettingsPart, StringComparison.Ordinal)))
@@ -221,16 +252,43 @@ sealed class WorldCopies
     void RecoverAlone()
     {
         if (!IsHalfway) return;
+        KeepWhatRecoveringReplaces();
         if (Directory.Exists(OldWorld))
         {
             if (HasWorld) Directory.Move(World, Path.Combine(Work, "half-put-back-" + Guid.NewGuid().ToString("N")));
             Directory.Move(OldWorld, World);
         }
         if (File.Exists(AccountsAreOutNote)) foreach (var file in AccountFiles(Accounts).ToList()) File.Delete(file);
-        foreach (var file in AccountFiles(OldAccounts).ToList()) File.Move(file, Path.Combine(Accounts, Path.GetFileName(file)));
         File.Delete(AccountsAreOutNote);
+        foreach (var file in AccountFiles(OldAccounts).ToList())
+        {
+            var place = Path.Combine(Accounts, Path.GetFileName(file));
+            File.Delete(place);
+            File.Move(file, place);
+        }
         File.Delete(SwapNote);
         Files.Log("world: going back had been cut short, so the world from before it is in place again");
+    }
+
+    void KeepWhatRecoveringReplaces()
+    {
+        var present = Present();
+        var old = new HashSet<string>(AccountFiles(OldAccounts).Select(Path.GetFileName), StringComparer.OrdinalIgnoreCase);
+        var replacesWorld = Directory.Exists(OldWorld) && present.Any(p => p.IsWorld);
+        var replacesAccounts = present.Any(p => !p.IsWorld && (File.Exists(AccountsAreOutNote) || old.Contains(p.File.Name)));
+        var lines = Lines(present.Where(p => p.IsWorld ? replacesWorld : replacesAccounts).ToList()).ToList();
+        if (lines.Count > 0 && !All().Any(c => HoldsAll(c, lines))) Write("Played while going back was cut short", true, present);
+    }
+
+    static bool HoldsAll(WorldCopy copy, List<string> lines)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(copy.File);
+            var held = new HashSet<string>(zip.Entries.Select(e => Line(e.FullName, e.Length, e.LastWriteTime.LocalDateTime)));
+            return lines.All(held.Contains) && IsWhole(copy);
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return false; }
     }
 
     int TakeOverAlone()
@@ -253,14 +311,18 @@ sealed class WorldCopies
         var worldFolder = $"Saves/Multiplayer/{server}/";
         var world = from.Entries.Where(e => Name(e).StartsWith(worldFolder, StringComparison.OrdinalIgnoreCase) && !Name(e).EndsWith("/")).ToList();
         if (world.Count == 0) return false;
-        var savedAt = AsAZipKeepsIt(world.Max(e => e.LastWriteTime).DateTime);
-        if (All().Any(c => c.SavedAt == savedAt)) return false;
+        var parts = world.ToDictionary(e => WorldPart + Name(e).Substring(worldFolder.Length));
+        foreach (var entry in from.Entries.Where(e => Name(e).StartsWith($"db/{server}.db", StringComparison.OrdinalIgnoreCase))) parts[AccountsPart + Name(entry).Split('/').Last()] = entry;
+        var fingerprint = Fingerprint(parts.Select(p => Line(p.Key, p.Value.Length, p.Value.LastWriteTime.LocalDateTime)));
+        if (All().Any(c => c.Fingerprint == fingerprint)) return false;
         NeedRoom(folder, world.Sum(e => e.Length));
-        Write("Copied by the game", false, savedAt, zip =>
+        Write("Copied by the game", false, SaveTime(world.Select(e => e.LastWriteTime.LocalDateTime)), fingerprint, zip =>
         {
-            void Take(ZipArchiveEntry entry, string name) { using var stream = entry.Open(); Add(zip, name, stream, entry.LastWriteTime); }
-            foreach (var entry in world) Take(entry, WorldPart + Name(entry).Substring(worldFolder.Length));
-            foreach (var entry in from.Entries.Where(e => Name(e).StartsWith($"db/{server}.db", StringComparison.OrdinalIgnoreCase))) Take(entry, AccountsPart + Name(entry).Split('/').Last());
+            foreach (var part in parts)
+            {
+                using var stream = part.Value.Open();
+                Add(zip, part.Key, stream, part.Value.LastWriteTime.LocalDateTime);
+            }
         }, world.Count);
         return true;
     }
