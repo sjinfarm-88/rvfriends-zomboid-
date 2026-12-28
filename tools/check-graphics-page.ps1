@@ -1,7 +1,9 @@
 $gpOptions = Join-Path $hsHome 'Zomboid\options.ini'; $gpView = Join-Path $hsHome 'Zomboid\viewpoint-live.properties'; $gpExe = Join-Path $hsGame 'ProjectZomboid64.exe'
 function Test-Sizes($size) { return [regex]::Matches((Read-All $gpOptions), "(?m)^max(Vehicle)?TextureSize=$size\r?$").Count -eq 2 }
+$gpSetup = Join-Path $hsBase 'app\installer\RVFriendsAllInOne.ps1'; $gpSetupWas = [IO.File]::ReadAllBytes($gpSetup)
 $gpBefore = $(if (Test-Path -LiteralPath $gpOptions) { Read-All $gpOptions })
 try {
+    Put-File $gpSetup "param([Parameter(ValueFromRemainingArguments = `$true)]`$rest)`r`nif (Get-Process -Name 'ProjectZomboid64' -ErrorAction SilentlyContinue) { exit 4 }`r`nexit 0`r`n"
     Remove-Item -LiteralPath $gpView -Force -ErrorAction SilentlyContinue
     Put-File $gpOptions "maxTextureSize=4`r`nmaxVehicleTextureSize=4`r`n"
     $win = Start-HostExe
@@ -26,6 +28,7 @@ try {
 } catch { Bad "the check of the page Graphics stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 finally {
     Close-Case
+    [IO.File]::WriteAllBytes($gpSetup, $gpSetupWas)
     Remove-Item -LiteralPath $gpView, "$gpOptions.rvfriends-model-textures", "$gpOptions.rvfriends-vehicle-textures" -Force -ErrorAction SilentlyContinue
     if ($null -ne $gpBefore) { Put-File $gpOptions $gpBefore } else { Remove-Item -LiteralPath $gpOptions -Force -ErrorAction SilentlyContinue }
 }
