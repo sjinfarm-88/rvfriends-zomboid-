@@ -45,6 +45,10 @@ public final class Pairs {
         }
     }
 
+    static boolean isPair(ItemVisual visual) {
+        return pairOf(visual) != Pair.NONE;
+    }
+
     private static Pair pairOf(ItemVisual visual) {
         String type = visual.getItemType();
         if (type == null) return Pair.NONE;
