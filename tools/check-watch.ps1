@@ -38,6 +38,12 @@ function Wait-Sign($seconds) {
 }
 function Test-Unsaid($handle, $like) { return @(Get-PageParts $handle | Where-Object { $_.Current.Name -like $like }).Count -eq 0 }
 
+function Press-Soon($handle, $name) {
+    $until = (Get-Date).AddSeconds(10)
+    do { if (Press-Button $handle $name) { return $true }; Start-Sleep -Milliseconds 300 } while ((Get-Date) -lt $until)
+    return $false
+}
+
 $cantJoin = "New friends can't join until you host again"
 try {
     New-Item -ItemType Directory -Path $wwDir, (Split-Path $wwServerLog) -Force | Out-Null
@@ -84,7 +90,7 @@ try {
     Show-Uia 'the card about updated mods' (Test-Uia $win.Handle)
     $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and (Wait-Sign 0)) { Start-Sleep -Milliseconds 500 }
     Check ($null -eq (Wait-Sign 0)) 'the sign went away by itself'
-    Check ((Press-Button $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
+    Check ((Press-Soon $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
     Check ((Wait-Questions 2 30) -and (Test-Unsaid $win.Handle $cantJoin) -and $null -eq (Wait-Sign 1)) 'and it stays away, with no second sign for the same mod'
     Set-Mod '103' 'Clip Space' '1032' 0
     Check (Wait-Said $win.Handle 'A mod updated since you started' 30) 'the same mod updates once more: the card is back'
@@ -96,7 +102,7 @@ try {
     Save-Screen 'exe-watch-2-card'
 
     Remove-Item -LiteralPath $gameNote -Force
-    Check (Press-Button $win.Handle 'Save and restart') 'Save and restart is pressed'
+    Check (Press-Soon $win.Handle 'Save and restart') 'Save and restart is pressed'
     Check (Wait-ServerGone) 'the game was asked to close as its window''s cross does, and its server saved and ended'
     Check ((Wait-File $wwSetupRan 30) -and (Wait-File $gameNote 90)) 'then the setup gets the new versions, and the game opens again'
     $after = Wait-AppWindow $hsMark $starting 30
@@ -114,14 +120,14 @@ try {
     Start-StandInServer
     [void](Wait-Questions 1 40); Start-Sleep -Seconds 2
     Set-Mod '103' 'Clip Space' '1033' 0
-    Check ((Wait-Said $home1.Handle $cantJoin 40) -and (Press-Button $home1.Handle 'Save and restart')) 'a mod updates, and Save and restart is pressed'
+    Check ((Wait-Said $home1.Handle $cantJoin 40) -and (Press-Soon $home1.Handle 'Save and restart')) 'a mod updates, and Save and restart is pressed'
     $slow = Wait-AppWindow $hsMark 'RV Friends - Please quit the game yourself*' 120
     Check ($slow.Seen -and @(Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' }).Count -eq 1) ('the app ends nothing by force, it asks to quit by hand: ' + (Tell-Window $slow))
     Remove-Item -LiteralPath $gameNote -Force
     Stop-StandIn 'ProjectZomboid64' $hsGame
     $unsaved = Wait-AppWindow $hsMark "RV Friends - Your server's last save wasn't seen*" 60
     Check ($unsaved.Seen -and -not (Test-Path -LiteralPath $gameNote)) ('the server ended without a word about saving: the app says so and starts nothing yet: ' + (Tell-Window $unsaved))
-    Check ((Press-Button $unsaved.Handle 'Host now') -and (Wait-File $gameNote 60)) 'Host now starts the game then'
+    Check ((Press-Soon $unsaved.Handle 'Host now') -and (Wait-File $gameNote 60)) 'Host now starts the game then'
     Close-Case
 
     $env:RVF_WATCH_SECONDS = '900'; $env:RVF_WORKSHOP = ''
