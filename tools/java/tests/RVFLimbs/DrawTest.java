@@ -54,6 +54,7 @@ public class DrawTest {
     public static void main(String[] args) throws Exception {
         pistol = bare(HandWeapon.class);
         aimedGun(true);
+        twoHanded(false);
         body = model(BONES, PARENTS, false);
         String[] mixed = BONES.clone();
         int[] parents = new int[BONES.length];
@@ -106,7 +107,11 @@ public class DrawTest {
         same(gripped("StumpArm_L"), "as the game has it", "left arm lost: the right hand aims as ever");
         same(gripped("HookArm_R", "HookHand_R"), "as the game has it", "a fitted right arm aims as ever");
         aiming = inUse("");
-        same(gripped("StumpArm_R"), "as the game has it", "at rest the pistol stays as the game holds it in the left hand");
+        same(gripped("StumpArm_R"), "held by its grip", "at rest the left hand holds the pistol by its grip");
+        twoHanded(true);
+        same(gripped("StumpArm_R"), "as the game has it", "a two-handed weapon at rest stays as the game has it");
+        twoHanded(false);
+        same(gripped("StumpArm_L"), "as the game has it", "left arm lost: at rest the right hand holds it as ever");
         aiming = inUse("swings");
         same(gripped("StumpArm_R"), "gun on its line, left hand grips it", "the shot itself is held the same way");
         aiming = Set.of("aims", "isLoading");
@@ -260,6 +265,14 @@ public class DrawTest {
         aimed.setBoolean(pistol, yes);
     }
 
+    private static void twoHanded(boolean yes) throws Exception {
+        Item script = new Item();
+        script.twoHandWeapon = yes;
+        Field of = InventoryItem.class.getDeclaredField("scriptItem");
+        of.setAccessible(true);
+        of.set(pistol, script);
+    }
+
     private static Matrix4f bone(float[] at, float[] to, float roll) {
         org.joml.Vector3f x = new org.joml.Vector3f(to).sub(at[0], at[1], at[2]).normalize(), y = new org.joml.Vector3f(0, 1, 0.2f);
         org.joml.Vector3f z = new org.joml.Vector3f(x).cross(y).normalize();
@@ -316,6 +329,8 @@ public class DrawTest {
         org.joml.Matrix4f stray = PZMath.convertMatrix(pose[pose.length - 1], new org.joml.Matrix4f()).transpose(), held = placed(player, "Bip01_Prop2"), aimed = placed(player, "Bip01_Prop1");
         if (held.equals(stray, NEAR)) return "as the game has it";
         if (!heldLikeTheRightHand(player)) return "on the way";
+        int leftHand = List.of(ARM_BONES).indexOf("Bip01_L_Hand");
+        if (placed(player, "Bip01_L_Hand").equals(PZMath.convertMatrix(pose[leftHand], new org.joml.Matrix4f()).transpose(), NEAR)) return "held by its grip";
         org.joml.Vector3f wrist = placed(player, "Bip01_L_Hand").getTranslation(new org.joml.Vector3f()), elbow = placed(player, "Bip01_L_Forearm").getTranslation(new org.joml.Vector3f());
         if (elbowSide(shoulderL, elbowL, wrist).dot(elbowSide(shoulderL, new float[] { elbow.x, elbow.y, elbow.z }, wrist)) < 0.999f) return "the elbow left its side";
         boolean turned = !new org.joml.Matrix4f(held).setTranslation(0, 0, 0).equals(new org.joml.Matrix4f(aimed).setTranslation(0, 0, 0), NEAR);

@@ -11,19 +11,19 @@ import zombie.core.math.PZMath;
 import zombie.core.skinnedmodel.animation.AnimationPlayer;
 import zombie.inventory.types.HandWeapon;
 
-/** The game uses a weapon with the right hand only. With the right arm lost, the left hand grips an aimed gun on its line of fire and moves as the right arm's mirror image for the rest. */
+/** The game uses a weapon with the right hand only. With the right arm lost, the left hand holds it as the right one would, grips an aimed gun on its line of fire and moves as the right arm's mirror image for the rest. */
 public final class Grip {
     private static final String LEFT = "Bip01_L_", RIGHT = "Bip01_R_", GUN_RIGHT = "Bip01_Prop1", GUN_LEFT = "Bip01_Prop2";
-    private static final String[] ARM = { "Clavicle", "UpperArm", "Forearm", "Hand", "Finger0", "Finger1" };
+    private static final String[] ARM = { "Clavicle", "UpperArm", "Forearm", "Hand", "Finger0", "Finger1" }, FINGERS = { "Finger0", "Finger1" };
     private static final String[] RELOADING = { "isLoading", "isUnloading", "isRacking" };
     private static final float SECONDS_TO_GRIP = 0.15f, STRAIGHTEST = 0.999f, MOST_BENT = 1.01f, TINY = 1.0E-5f;
     private static final Map<AnimationPlayer, Hold> holds = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private enum Use { NONE, AIMED, MIRRORED }
+    private enum Use { NONE, CARRIED, AIMED, MIRRORED }
 
-    private record Hold(float aimed, float mirrored) {
+    private record Hold(float held, float aimed, float mirrored) {
         Hold towards(Use use, float step) {
-            return new Hold(moved(aimed, use == Use.AIMED, step), moved(mirrored, use == Use.MIRRORED, step));
+            return new Hold(moved(held, use != Use.NONE, step), moved(aimed, use == Use.AIMED, step), moved(mirrored, use == Use.MIRRORED, step));
         }
 
         private static float moved(float now, boolean up, float step) {
@@ -31,7 +31,7 @@ public final class Grip {
         }
     }
 
-    private static final Hold LET_GO = new Hold(0f, 0f);
+    private static final Hold LET_GO = new Hold(0f, 0f, 0f);
 
     private Grip() {
     }
@@ -49,6 +49,7 @@ public final class Grip {
         holds.put(skeleton, hold);
         LeftArm arm = new LeftArm(skeleton);
         if (!arm.isWhole()) return;
+        arm.closeHand(hold.held);
         if (hold.mirrored > 0) arm.mirrorRightArm(hold.mirrored);
         if (hold.aimed > 0) arm.reachForGun(hold.aimed);
     }
@@ -57,7 +58,7 @@ public final class Grip {
         if (!(player.getPrimaryHandItem() instanceof HandWeapon weapon)) return Use.NONE;
         for (String variable : RELOADING) if (player.getVariableBoolean(variable)) return Use.MIRRORED;
         if (player.isPerformingShoveAnimation()) return Use.MIRRORED;
-        if (!player.isAiming() && !player.isPerformingAttackAnimation()) return Use.NONE;
+        if (!player.isAiming() && !player.isPerformingAttackAnimation()) return weapon.isTwoHandWeapon() ? Use.NONE : Use.CARRIED;
         return weapon.isAimedFirearm() ? Use.AIMED : Use.MIRRORED;
     }
 
@@ -79,8 +80,16 @@ public final class Grip {
         }
 
         void mirrorRightArm(float grip) {
+            holdMirrored(ARM, grip);
+        }
+
+        void closeHand(float grip) {
+            holdMirrored(FINGERS, grip);
+        }
+
+        private void holdMirrored(String[] parts, float grip) {
             Matrix4f heldNow = model(hand).invert().mul(model(weapon));
-            for (String part : ARM) turn(bone(LEFT + part), mirroredLocal(part), grip);
+            for (String part : parts) turn(bone(LEFT + part), mirroredLocal(part), grip);
             Matrix4f held = new Matrix4f().scaling(1, -1, 1).mul(model(bone(RIGHT + "Hand")).invert()).mul(model(bone(GUN_RIGHT))).scale(-1, 1, 1);
             put(weapon, model(parent(weapon)).invert().mul(model(hand)).mul(between(heldNow, held, grip)));
         }
@@ -104,7 +113,7 @@ public final class Grip {
             turn(upperArm, model(parent(upperArm)).invert().mul(newUpper), grip);
             turn(forearm, new Matrix4f(newUpper).invert().mul(newFore), grip);
             turn(hand, new Matrix4f(newFore).invert().mul(newHand), grip);
-            for (String finger : new String[] { "Finger0", "Finger1" }) turn(bone(LEFT + finger), mirroredLocal(finger), grip);
+            for (String finger : FINGERS) turn(bone(LEFT + finger), mirroredLocal(finger), grip);
             Matrix4f held = between(heldNow, newHand.invert().mul(newGun), grip);
             put(weapon, model(parent(weapon)).invert().mul(model(hand)).mul(held));
         }
