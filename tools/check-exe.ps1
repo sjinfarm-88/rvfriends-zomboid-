@@ -75,6 +75,32 @@ if ($ExeParts) {
         [IO.File]::AppendAllText($console, "ne`r`n")
         Check ((Read-Stage) -eq '3 True') 'the first frame above 0 means standing in the world'
 
+        function New-Shown($id, $content, $utc) { $item = [Activator]::CreateInstance((Get-Inner 'WorkshopItem')); foreach ($pair in @{ Id = $id; Title = "Mod $id"; Content = $content; UpdatedUtc = $utc }.GetEnumerator()) { $item.GetType().GetField($pair.Key).SetValue($item, $pair.Value) }; return $item }
+        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, 'Utc'); $watch = [Activator]::CreateInstance((Get-Inner 'ModWatch'))
+        function Get-Updated($started, $items) {
+            $list = [Array]::CreateInstance((Get-Inner 'WorkshopItem'), @($items).Count); for ($i = 0; $i -lt $list.Length; $i++) { $list.SetValue($items[$i], $i) }
+            $found = (Get-Inner 'ModWatch').GetMethod('UpdatedSince').Invoke($watch, @($started, $list))
+            return (@($found | ForEach-Object { Read-Field $_ 'Title' }) -join ',')
+        }
+        $before = $serverStart.AddDays(-3); $early = $serverStart.AddMinutes(-2); $late = $serverStart.AddMinutes(5)
+        Check ((Get-Updated $null @((New-Shown '1' 'a' $before), (New-Shown '2' 'a' $before), (New-Shown '3' 'a' $before))) -eq '') 'mod updates: the first look, before the server starts, only takes note'
+        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'a' $late), (New-Shown '3' 'a' $before))) -eq '') '  a mod that updated before the server started, and one where only the Workshop page changed, are no news'
+        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late.AddMinutes(-1)))) -eq 'Mod 3,Mod 2') '  new files since the server started are, the earliest first'
+        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late), (New-Shown '4' 'x' $late))) -eq 'Mod 2,Mod 3') '  and they stay so; a mod seen for the first time is not'
+        Check ((Get-Updated $late.AddMinutes(1) @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late))) -eq '') '  after hosting again nothing is left of them'
+        $read = Invoke-Inner 'Workshop' 'Read' '{"response":{"result":1,"resultcount":2,"publishedfiledetails":[{"publishedfileid":"3849401991","result":1,"hcontent_file":"5512345678901234567","title":"Clip Space","time_updated":1797195507},{"publishedfileid":"7","result":9}]}}'
+        Check ($read.Count -eq 1 -and (Read-Field $read[0] 'Content') -eq '5512345678901234567' -and (Read-Field $read[0] 'UpdatedUtc').ToString('s') -eq '2026-12-13T20:58:27') "the Workshop's answer is read; an item that was taken down is left out"
+        Put-File (Join-Path $partsHome 'Zomboid\Server\Two words.ini') "Mods=A;B`r`nWorkshopItems=11;22; 33;;11`r`nMap=Muldraugh, KY`r`n"
+        Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
+        Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n"
+        Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log"
+        $realIds = [Collections.Generic.List[string]]@((Read-All (Join-Path $root 'installer\playset-items.txt')) -split '[;\r\n]+' | Where-Object { $_ -match '^\d+$' })
+        try {
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $real = (Invoke-Inner 'Workshop' 'Ask' (, $realIds)).GetAwaiter().GetResult()
+            Note "the real Workshop, all $($realIds.Count) items: $($real.Count) answered in $($clock.ElapsedMilliseconds) ms, $(@($real | Where-Object { (Read-Field $_ 'Content') -match '^\d{5,}$' }).Count) of them with a number for their files"
+        } catch { Note "the real Workshop could not be asked from here: $($_.Exception.GetBaseException().Message)" }
+
         $secret = "C:\Users\Jane Doe\Zomboid\mods`r`njoining 203.0.113.7:16261 as Jane`r`nserver password=hunter2 ok`r`nPassword: hunter3`r`nsteam 76561190000000001 joined`r`nversion=42.23.0 b00a14`r`n$env:USERNAME on $env:COMPUTERNAME`r`n"
         Put-File $console $secret
         Put-File (Join-Path $env:RVF_BASE 'app-log.txt') $secret
@@ -411,5 +437,6 @@ if ($ExeHost) {
         Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) ('the app explains it and starts neither the game nor Steam: ' + (Tell-Window $trouble))
     }
     Close-Case
+    . (Join-Path $PSScriptRoot 'check-watch.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }

@@ -57,6 +57,8 @@ sealed partial class Flow
     async Task CheckNow()
     {
         await WaitForEarlierRun();
+        LookForNewsNowAndThen();
+        if (IsHost && HostNews.Now() != null) { screens.GameRunsAlready(); LookForNews(); return; }
         screens.Checking();
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
 

@@ -785,6 +785,7 @@ using System.IO;
 using System.Collections;
 using System.Diagnostics;
 using System.Threading;
+using System.Windows.Forms;
 public static class StandInGame {
     static string Told() {
         string name = "", readerName = "";
@@ -805,9 +806,23 @@ public static class StandInGame {
         ProcessStartInfo child = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "server");
         child.UseShellExecute = false;
         try { Process.Start(child).WaitForExit(20000); } catch (Exception) { }
-        string stop = Path.Combine(dir, "stand-in-stop.txt");
+        string stop = Path.Combine(dir, "stand-in-stop.txt"), window = Path.Combine(dir, "stand-in-window.txt");
+        if (File.Exists(window)) { ShowWindow(stop, File.ReadAllLines(window), Path.Combine(dir, "stand-in-server-stop.txt")); return 0; }
         for (int i = 0; i < 900 && !File.Exists(stop); i++) Thread.Sleep(200);
         return 0;
+    }
+    static void ShowWindow(string stop, string[] how, string serverStop) {
+        Form form = new Form { Text = "Stand-in game", BackColor = System.Drawing.Color.FromArgb(38, 44, 40), StartPosition = FormStartPosition.Manual, Left = 20, Top = 20, Width = 980, Height = 660 };
+        bool quits = false;
+        form.FormClosing += delegate(object sender, FormClosingEventArgs e) {
+            if (how[1] == "deaf" && !quits) { e.Cancel = true; return; }
+            if (how[1] == "saves") File.AppendAllText(how[0], DateTime.Now.ToString("[dd-MM-yy HH:mm:ss.fff]", System.Globalization.CultureInfo.InvariantCulture) + " LOG  : General      f:0 st:9,001> Saving finish\r\n");
+            File.WriteAllText(serverStop, "stop");
+        };
+        System.Windows.Forms.Timer look = new System.Windows.Forms.Timer { Interval = 200 };
+        look.Tick += delegate { if (File.Exists(stop)) { quits = true; form.Close(); } };
+        look.Start();
+        Application.Run(form);
     }
 }
 '@
@@ -1310,7 +1325,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
-            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
+            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
             Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication

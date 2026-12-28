@@ -5,10 +5,10 @@ namespace RVFriends;
 // Hosting: asks about new tests, waits for Steam, then lets the tested PowerShell part start the game.
 sealed partial class Flow
 {
-    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15;
+    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, GameClosesWithinSeconds = 90;
 
-    bool stopsWaiting, steamIsReadyBySay, watches;
-    int looks;
+    bool stopsWaiting, steamIsReadyBySay, watches, looksForNews;
+    int looks, modsPutOff;
     string lastSeenReport;
 
     public void LookAtHosting()
@@ -146,6 +146,67 @@ sealed partial class Flow
             return;
         }
         Settings.PlayedVersion = Versions.Local;
+        modsPutOff = 0;
+        HostWatch.Start();
         Follow(log, false, start);
     }
+
+    async void LookForNewsNowAndThen()
+    {
+        if (looksForNews || !IsHost) return;
+        looksForNews = true;
+        while (!shell.ClosesForGood)
+        {
+            await Task.Delay(SecondsBetweenLooks * 1000);
+            var isBusyElsewhere = shell.IsActive && shell.Page is not (Page.Home or Page.Hosting);
+            if (!IsWorking && !isBusyElsewhere) LookForNews();
+        }
+    }
+
+    void LookForNews()
+    {
+        var page = shell.Hosting;
+        var news = HostNews.Now();
+        var (count, shownCount) = (news?.Mods.Count ?? 0, page.News?.Mods.Count ?? 0);
+        if (count <= modsPutOff) (news, count) = (null, 0);
+        if (count == shownCount) return;
+        page.News = news;
+        if (count == 0) { page.Redraw(); return; }
+        Files.Log($"host: the app shows that {count} mods were updated since the server started");
+        page.LastSave = HostedServer.LastSave();
+        shell.GoTo(Page.Hosting);
+    }
+
+    public void NotNow()
+    {
+        var page = shell.Hosting;
+        modsPutOff = page.News.Mods.Count;
+        page.News = null;
+        page.Redraw();
+    }
+
+    public void SaveAndRestart() => Do(async () =>
+    {
+        var folder = Steam.GameFolder ?? "";
+        Files.Log("host: Save and restart was pressed");
+        shell.Hosting.News = null;
+        stopsWaiting = false;
+        screens.Restarting(false);
+        var asked = DateTime.Now;
+        Steam.AskGameToClose();
+        while (Steam.IsGameRunning || HostedServer.Of(folder) != null)
+        {
+            if (stopsWaiting) { Files.Log("host: the restart was called off"); screens.Ready(); return; }
+            if ((DateTime.Now - asked).TotalSeconds > GameClosesWithinSeconds) screens.Restarting(true);
+            await Task.Delay(1000);
+        }
+        var saved = HostedServer.LastSave();
+        Files.Log($"host: the game and its server are closed; the server's last save: {saved?.ToString("s") ?? "not found"}");
+        await SetUp(false);
+        if (!screens.IsReady) return;
+        if (saved >= asked.AddSeconds(-1)) await HostNow(false);
+        else screens.HostDidNotSee(saved);
+    });
+
+    public void HostAgain() => Do(() => HostNow(false));
 }

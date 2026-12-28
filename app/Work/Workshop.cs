@@ -1,0 +1,57 @@
+using System.Collections;
+using System.Net;
+using System.Net.Http;
+using System.Web.Script.Serialization;
+
+namespace RVFriends.Work;
+
+sealed class WorkshopItem
+{
+    public string Id = "", Title = "", Content = "";
+    public DateTime UpdatedUtc;
+}
+
+static class Workshop
+{
+    const int ItemsPerQuestion = 100, PatienceSeconds = 30;
+    static readonly DateTime UnixStart = new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    static readonly string Address = Environment.GetEnvironmentVariable("RVF_WORKSHOP") is { Length: > 0 } other ? other : "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/";
+    static readonly Lazy<HttpClient> Client = new(() =>
+    {
+        var client = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate }) { Timeout = TimeSpan.FromSeconds(PatienceSeconds) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("RVFriendsApp");
+        client.DefaultRequestHeaders.ExpectContinue = false;
+        return client;
+    });
+
+    public static async Task<List<WorkshopItem>> Ask(IReadOnlyList<string> ids)
+    {
+        var all = new List<WorkshopItem>();
+        for (var from = 0; from < ids.Count; from += ItemsPerQuestion)
+        {
+            var some = ids.Skip(from).Take(ItemsPerQuestion).ToList();
+            var question = new Dictionary<string, string> { ["itemcount"] = some.Count.ToString() };
+            for (var i = 0; i < some.Count; i++) question[$"publishedfileids[{i}]"] = some[i];
+            using var form = new FormUrlEncodedContent(question);
+            using var answer = await Client.Value.PostAsync(Address, form);
+            answer.EnsureSuccessStatusCode();
+            all.AddRange(Read(await answer.Content.ReadAsStringAsync()));
+        }
+        return all;
+    }
+
+    // Forced by Steam: an item that was taken down or hidden comes with another result than 1 and without details.
+    public static List<WorkshopItem> Read(string json)
+    {
+        var top = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json);
+        if (!top.TryGetValue("response", out var response) || response is not Dictionary<string, object> inside || !inside.TryGetValue("publishedfiledetails", out var details) || details is not ArrayList items)
+            throw new InvalidDataException("the Workshop answered something else than a list of items");
+        return items.OfType<Dictionary<string, object>>().Where(i => HostDesk.Text(i, "result") == "1").Select(i => new WorkshopItem
+        {
+            Id = HostDesk.Text(i, "publishedfileid"),
+            Title = HostDesk.Text(i, "title"),
+            Content = HostDesk.Text(i, "hcontent_file"),
+            UpdatedUtc = UnixStart.AddSeconds(long.Parse(HostDesk.Text(i, "time_updated"))),
+        }).ToList();
+    }
+}
