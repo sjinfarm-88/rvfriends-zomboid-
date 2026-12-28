@@ -76,7 +76,7 @@ if ($ExeParts) {
         Check ((Read-Stage) -eq '3 True') 'the first frame above 0 means standing in the world'
 
         function New-Shown($id, $content, $utc) { $item = [Activator]::CreateInstance((Get-Inner 'WorkshopItem')); foreach ($pair in @{ Id = $id; Title = "Mod $id"; Content = $content; UpdatedUtc = $utc }.GetEnumerator()) { $item.GetType().GetField($pair.Key).SetValue($item, $pair.Value) }; return $item }
-        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, 'Utc'); $watch = [Activator]::CreateInstance((Get-Inner 'ModWatch'))
+        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, [DateTimeKind]::Utc); $watch = [Activator]::CreateInstance((Get-Inner 'ModWatch'))
         function Get-Updated($started, $items) {
             $list = [Array]::CreateInstance((Get-Inner 'WorkshopItem'), @($items).Count); for ($i = 0; $i -lt $list.Length; $i++) { $list.SetValue($items[$i], $i) }
             $found = (Get-Inner 'ModWatch').GetMethod('UpdatedSince').Invoke($watch, @($started, $list))

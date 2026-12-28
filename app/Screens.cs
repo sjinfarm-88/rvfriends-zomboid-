@@ -458,7 +458,7 @@ sealed partial class Screens
             case "problem": Problem("Something went wrong", "A game file is missing (ProjectZomboid64.json). In Steam, right-click Project Zomboid, then Properties, Installed Files, Verify.", Ready); break;
             case "askundo": AskToUndo(); break;
             case "undone": UndoDone(); break;
-            case "hosting" or "hostfine" or "hostlooking" or "hostchecks" or "hostopen" or "hostmore" or "hoststart" or "hosttests" or "hoststeam" or "hostloader": ShowHostDemo(name); break;
+            case { } host when host.StartsWith("host"): ShowHostDemo(host); break;
             default:
                 Ready();
                 shell.Open((Page)Enum.Parse(typeof(Page), name, true));
