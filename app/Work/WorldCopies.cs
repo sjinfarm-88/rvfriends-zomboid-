@@ -10,6 +10,7 @@ sealed class WorldCopy
     public long Bytes;
     public int Files;
     public bool StaysForever;
+    public bool HasWorld => Files > 0;
 }
 
 // Forced by the game: a world folder with its players.db and the accounts in db\<server>.db belong together.
@@ -29,6 +30,7 @@ sealed class WorldCopies
     public string Work => Path.Combine(zomboid, "rvfriends-put-back");
     string SwapNote => Path.Combine(Work, "swapping.txt");
     string AccountsAreOutNote => Path.Combine(Work, "accounts-are-out.txt");
+    string NoWorldNote => Path.Combine(Work, "there-was-no-world.txt");
     string OldWorld => Path.Combine(Work, "old", "world");
     string OldAccounts => Path.Combine(Work, "old", "db");
     string Accounts => Path.Combine(zomboid, "db");
@@ -209,6 +211,7 @@ sealed class WorldCopies
     WorldCopy PutBackAlone(WorldCopy copy)
     {
         RecoverAlone();
+        if (!copy.HasWorld) throw new InvalidDataException("That copy holds only the players' accounts, no world. Nothing was changed.");
         if (!IsWhole(copy)) throw new InvalidDataException("That copy is damaged, so it stays where it is. Nothing was changed.");
         var today = KeepAlone("Before going back", true);
         Files.TryDelete(Work);
@@ -218,6 +221,8 @@ sealed class WorldCopies
         Unpack(copy, fresh);
         if (Directory.Exists(OldWorld) || AccountFiles(OldAccounts).Any()) throw new IOException($"A file in {Work} is held by another program. Nothing was changed.");
         Directory.CreateDirectory(OldAccounts);
+        File.Delete(NoWorldNote);
+        if (!HasWorld) File.WriteAllText(NoWorldNote, "");
         File.WriteAllText(SwapNote, copy.File);
         try
         {
@@ -225,7 +230,7 @@ sealed class WorldCopies
             foreach (var file in AccountFiles(Accounts)) File.Move(file, Path.Combine(OldAccounts, Path.GetFileName(file)));
             File.WriteAllText(AccountsAreOutNote, "");
             Directory.CreateDirectory(Path.GetDirectoryName(World));
-            if (copy.Files > 0) Directory.Move(Path.Combine(fresh, "world"), World);
+            Directory.Move(Path.Combine(fresh, "world"), World);
             Directory.CreateDirectory(Accounts);
             foreach (var file in AccountFiles(Path.Combine(fresh, "db"))) File.Move(file, Path.Combine(Accounts, Path.GetFileName(file)));
             File.Delete(SwapNote);
@@ -255,11 +260,8 @@ sealed class WorldCopies
     {
         if (!IsHalfway) return;
         KeepWhatRecoveringReplaces();
-        if (Directory.Exists(OldWorld))
-        {
-            if (HasWorld) Directory.Move(World, Path.Combine(Work, "half-put-back-" + Guid.NewGuid().ToString("N")));
-            Directory.Move(OldWorld, World);
-        }
+        if (TakesWorldAway) Directory.Move(World, Path.Combine(Work, "half-put-back-" + Guid.NewGuid().ToString("N")));
+        if (Directory.Exists(OldWorld)) Directory.Move(OldWorld, World);
         if (File.Exists(AccountsAreOutNote)) foreach (var file in AccountFiles(Accounts).ToList()) File.Delete(file);
         File.Delete(AccountsAreOutNote);
         foreach (var file in AccountFiles(OldAccounts).ToList())
@@ -272,11 +274,13 @@ sealed class WorldCopies
         Files.Log("world: going back had been cut short, so the world from before it is in place again");
     }
 
+    bool TakesWorldAway => HasWorld && (Directory.Exists(OldWorld) || File.Exists(NoWorldNote));
+
     void KeepWhatRecoveringReplaces()
     {
         var present = Present();
         var old = new HashSet<string>(AccountFiles(OldAccounts).Select(Path.GetFileName), StringComparer.OrdinalIgnoreCase);
-        var replacesWorld = Directory.Exists(OldWorld) && present.Any(p => p.IsWorld);
+        var replacesWorld = TakesWorldAway && present.Any(p => p.IsWorld);
         var replacesAccounts = present.Any(p => !p.IsWorld && (File.Exists(AccountsAreOutNote) || old.Contains(p.File.Name)));
         var lines = Lines(present.Where(p => p.IsWorld ? replacesWorld : replacesAccounts).ToList()).ToList();
         if (lines.Count > 0 && !All().Any(c => HoldsAll(c, lines))) Write("Played while going back was cut short", true, present);

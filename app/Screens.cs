@@ -206,7 +206,7 @@ sealed partial class Screens
     {
         Title = "Ready to play",
         Scene = () => new Scene(Mood.Parked, "Ready to play", $"{ModCount} mods up to date"),
-        Body = () => Page("Everything's ready", PlayButtons(), NotesCard("Good to know"), ReadyFacts()),
+        Body = () => Page("Everything's ready", PlayButtons(), LastGameCard(), NotesCard("Good to know"), ReadyFacts()),
     });
 
     UIElement PlayButtons()
@@ -241,7 +241,7 @@ sealed partial class Screens
         screen.Scene = () => new Scene(Mood.Driving, "On the way", hosting ? "ready for hosting" : "to Trevor's server", StagePercent);
         var whileLoading = hosting ? "The game can look frozen while it loads, so give it time. Your server loads the mods' Java parts too, because you started the game here."
             : "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
-        var inTheWorld = host?.GetsReport == true ? "You can close this window. When you quit the game, its report is on the Hosting page." : "You can close this window. Open it again before the next time you play.";
+        var inTheWorld = host?.GetsReport == true ? "You can close this window. When you quit the game, its report is on the Hosting page." : "You can close this window. If the game stops by itself, it comes back and tells you why.";
         screen.Body = () =>
         {
             var heading = Ui.Heading(StageTitle).Announced();
@@ -410,6 +410,7 @@ sealed partial class Screens
         var run = flow.Run;
         run.Notes.Clear();
         Demo.IsHost = name.StartsWith("host");
+        Demo.LastGame = name == "readylast" ? "The game closed by itself last night at 11:52 PM" : "";
         switch (name)
         {
             case "hosthome": Ready(); break;
@@ -433,12 +434,13 @@ sealed partial class Screens
                 run.Enter("fixes");
                 Updating(Demo.Version, Pages.Changes);
                 break;
-            case "ready": Ready(); break;
+            case "ready" or "readylast": Ready(); break;
             case "readynotes":
                 run.Notes.Add("Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.");
                 Ready();
                 break;
             case "cantjoin": CantJoinYet(Demo.Join); break;
+            case { } ending when ending.StartsWith("end"): ShowEndingDemo(ending); break;
             case "start": Starting(true, StartStage.LoadingMods, 312); break;
             case "inworld": Starting(false, StartStage.InTheWorld, 570); break;
             case "checking": Checking(); break;

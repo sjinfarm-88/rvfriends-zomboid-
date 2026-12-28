@@ -131,6 +131,7 @@ try {
     Check ($after.Seen -and -not (Test-Path -LiteralPath $wwNews) -and @(Get-Watchers).Count -eq 1) ('nothing is left of the old news, and one watcher runs beside the new game: ' + (Tell-Window $after))
 
     Put-File $wwGameWindow "$wwServerLog`r`ndeaf"
+    Leave-Goodbye
     Stop-StandIn 'ProjectZomboid64' $hsGame
     $until = (Get-Date).AddSeconds(20); while ((Get-Date) -lt $until -and @(Get-Watchers).Count -gt 0) { Start-Sleep -Milliseconds 300 }
     Check (@(Get-Watchers).Count -eq 0) 'the watcher ends with its game'

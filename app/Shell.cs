@@ -212,10 +212,10 @@ sealed class Shell : Window
 
     void OnClosing(object sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (ClosesForGood || !Flow.IsWorking || Demo.On) return;
+        if (ClosesForGood || Demo.On || !(Flow.IsWorking || Flow.FollowsGame)) return;
         e.Cancel = true;
         Hide();
-        Flow.WorkOnUnseen();
+        if (Flow.IsWorking) Flow.WorkOnUnseen();
     }
 
     public void ShowInFront()

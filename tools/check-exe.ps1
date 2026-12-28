@@ -97,6 +97,7 @@ if ($ExeParts) {
         Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
         Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n[28-12-26 16:20:00.000] LOG  : Chat f:3> Bob> Saving finish`r`n"
         Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
+        . (Join-Path $PSScriptRoot 'check-ending.ps1')
         . (Join-Path $PSScriptRoot 'check-world-parts.ps1')
         $steamapps = Join-Path $partsDir 'Library\steamapps'
         foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
@@ -296,6 +297,7 @@ if ($ExeHost) {
         if ($box.Count -ne 1) { return $null }
         return $box[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     }
+    function Leave-Goodbye { [IO.File]::AppendAllText($hsConsole, "LOG  : General      f:2> GameThread exited..`r`n") }
     function Close-Case { Reset-HostCase; [void](Wait-NoRunner 60) }
 
     Put-File $hsIni "PVP=false`r`n"
@@ -348,6 +350,7 @@ if ($ExeHost) {
         Put-File (Join-Path $logsDir "${stamp}_DebugLog-server.txt") "[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server`r`n[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish`r`n"
         [IO.File]::WriteAllText($hsConsole, "LOG  : General      f:0> a game with the host desk`r`nLOG  : General      f:1> the world runs`r`n")
         Check (Wait-Said $after.Handle 'You''re in. Have fun!' 30) 'the app follows the game into the world'
+        Leave-Goodbye
         Stop-StandIn 'ProjectZomboid64' $hsGame
         Check (Wait-NoRunner 90) 'the game is quit; the helper writes the report and ends'
         $report = Read-Json (Join-Path $deskDir "games\$session\report.json")
@@ -463,5 +466,6 @@ if ($ExeHost) {
     . (Join-Path $PSScriptRoot 'check-watch.ps1')
     . (Join-Path $PSScriptRoot 'check-world.ps1')
     . (Join-Path $PSScriptRoot 'check-join.ps1')
+    . (Join-Path $PSScriptRoot 'check-card.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }
