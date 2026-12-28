@@ -54,7 +54,8 @@ public class DrawTest {
     private static HandWeapon pistol;
     private static float away, seconds = 1;
     private static int failed, passed;
-    private static AnimationPlayer skeleton;
+    private static AnimationPlayer skeleton, posedPlayer;
+    private static org.joml.Matrix4f[] gamesPose;
     private static Model body, gloveModel, gun;
 
     public static void main(String[] args) throws Exception {
@@ -346,6 +347,23 @@ public class DrawTest {
     }
 
     private static String gripped(String... ours) throws Exception {
+        String seen = posed(ours);
+        Field first = AnimationPlayer.class.getDeclaredField("boneTransformsNeedFirstFrame");
+        first.setAccessible(true);
+        first.setBoolean(posedPlayer, false);
+        Method nextFrame = AnimationPlayer.class.getDeclaredMethod("updateMultiTrackBoneTransforms", float.class);
+        nextFrame.setAccessible(true);
+        nextFrame.invoke(posedPlayer, seconds);
+        for (int i = 0; i < ARM_BONES.length; i++)
+            if (!local(posedPlayer, i).equals(gamesPose[i], NEAR)) return seen + ", but the next frame is mixed with our " + ARM_BONES[i];
+        return seen;
+    }
+
+    private static org.joml.Matrix4f local(AnimationPlayer player, int bone) {
+        return PZMath.convertMatrix(player.getBoneTransform(bone, new Matrix4f()), new org.joml.Matrix4f());
+    }
+
+    private static String posed(String... ours) throws Exception {
         AnimationPlayer player = AnimationPlayer.alloc(model(ARM_BONES, ARM_PARENTS, false));
         float[] shoulderR = { -0.1f, 0.75f, 0 }, elbowR = { -0.13f, 0.68f, 0.11f }, wristR = { -0.03f, 0.72f, 0.2f }, tipR = { 0, 0.72f, 0.26f };
         float[] shoulderL = { 0.1f, 0.75f, 0 }, elbowL = { 0.13f, 0.67f, 0.1f }, wristL = { 0.05f, 0.7f, 0.2f }, tipL = { 0.03f, 0.7f, 0.26f };
@@ -359,6 +377,9 @@ public class DrawTest {
             Matrix4f parent = ARM_PARENTS[i] < 0 ? still : pose[ARM_PARENTS[i]];
             player.boneTransforms[i].set(Matrix4f.mul(pose[i], Matrix4f.invert(parent, null), null));
         }
+        posedPlayer = player;
+        gamesPose = new org.joml.Matrix4f[pose.length];
+        for (int i = 0; i < pose.length; i++) gamesPose[i] = local(player, i);
         Field delta = AnimationPlayer.class.getDeclaredField("boneTransformsTimeDelta");
         delta.setAccessible(true);
         delta.setFloat(player, seconds);

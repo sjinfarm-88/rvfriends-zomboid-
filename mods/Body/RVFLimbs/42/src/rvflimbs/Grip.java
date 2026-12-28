@@ -1,6 +1,7 @@
 package rvflimbs;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import org.joml.Matrix4f;
@@ -19,6 +20,8 @@ public final class Grip {
     private static final String[] RELOADING = { "isLoading", "isUnloading", "isRacking" };
     private static final float SECONDS_TO_GRIP = 0.15f, STRAIGHTEST = 0.999f, MOST_BENT = 1.01f, TINY = 1.0E-5f;
     private static final Map<AnimationPlayer, Hold> holds = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static final Map<AnimationPlayer, Map<Integer, Matrix4f>> gamesOwn = Collections.synchronizedMap(new WeakHashMap<>());
 
     private enum Use { NONE, CARRIED, AIMED, MIRRORED }
 
@@ -47,11 +50,22 @@ public final class Grip {
         else holds.put(skeleton, hold);
         LeftArm arm = new LeftArm(skeleton, held);
         if (!arm.isWhole()) return;
+        gamesOwn.put(skeleton, arm.locals());
         arm.takeOver(Held.placeInHand(held, true));
         if (hold.equals(LET_GO)) return;
         arm.closeHand(hold.held);
         if (hold.mirrored > 0) arm.mirrorRightArm(hold.mirrored);
         if (hold.aimed > 0) arm.reachForGun(hold.aimed);
+    }
+
+    // Forced by the game: it mixes the bones of the last frame into the next one, so a pose left in them would add up.
+    public static void giveBack(AnimationPlayer skeleton) {
+        Map<Integer, Matrix4f> own = gamesOwn.isEmpty() ? null : gamesOwn.remove(skeleton);
+        if (own != null && !skeleton.isBoneTransformsNeedFirstFrame()) own.forEach((bone, local) -> put(skeleton, bone, local));
+    }
+
+    private static void put(AnimationPlayer skeleton, int bone, Matrix4f local) {
+        skeleton.boneTransforms[bone].set(PZMath.convertMatrix(local.transpose(), new org.lwjgl.util.vector.Matrix4f()));
     }
 
     private static Use useOf(IsoPlayer player) {
@@ -79,6 +93,13 @@ public final class Grip {
         boolean isWhole() {
             for (String part : ARM) if (bone(LEFT + part) < 0 || bone(RIGHT + part) < 0) return false;
             return weapon >= 0 && bone(GUN_RIGHT) >= 0;
+        }
+
+        Map<Integer, Matrix4f> locals() {
+            Map<Integer, Matrix4f> out = new HashMap<>();
+            for (String part : ARM) out.put(bone(LEFT + part), local(bone(LEFT + part)));
+            out.put(weapon, local(weapon));
+            return out;
         }
 
         void takeOver(Matrix4f inLeftHand) {
@@ -197,7 +218,7 @@ public final class Grip {
         }
 
         private void put(int bone, Matrix4f local) {
-            skeleton.boneTransforms[bone].set(PZMath.convertMatrix(local.transpose(), new org.lwjgl.util.vector.Matrix4f()));
+            Grip.put(skeleton, bone, local);
         }
 
         private static Matrix4f fromGame(org.lwjgl.util.vector.Matrix4f rows) {
