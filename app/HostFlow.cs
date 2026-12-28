@@ -7,7 +7,9 @@ sealed partial class Flow
 {
     const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, GameClosesWithinSeconds = 90;
 
-    bool stopsWaiting, steamIsReadyBySay, watches, looksForNews;
+    public static readonly bool ClosesTheGame = Environment.GetEnvironmentVariable("RVF_SAVE_AND_RESTART") == "1";
+
+    bool stopsWaiting, steamIsReadyBySay, watches, looksForNews, modsAreOld;
     int looks;
     readonly HashSet<string> putOff = new();
     string lastSeenReport;
@@ -95,6 +97,7 @@ sealed partial class Flow
     {
         var page = shell.Hosting;
         if (Steam.IsGameRunning) { page.GameIsOpen = true; screens.GameRunsAlready(); return; }
+        if (modsAreOld && !await GetNewVersions()) return;
         if (asksAboutTests)
         {
             try { page.Desk = await HostTask.Look(); }
@@ -107,6 +110,13 @@ sealed partial class Flow
         if (!File.Exists(Path.Combine(game, "ZombieBuddy.jar")) || !File.Exists(Path.Combine(game, "zbNative.dll"))) { screens.HostNeedsLoader(); return; }
         if (!await SteamIsReady()) return;
         await StartHosting();
+    }
+
+    async Task<bool> GetNewVersions()
+    {
+        modsAreOld = false;
+        await SetUp(false);
+        return screens.IsReady;
     }
 
     async Task<bool> SteamIsReady()
@@ -181,7 +191,7 @@ sealed partial class Flow
         if (news == null) { if (shell.Page == Page.Hosting) LookAtHosting(); return; }
         Files.Log("host: the app shows what was updated since the server started: " + string.Join(", ", news.Mods.Select(m => m.Title)));
         page.LastSave = HostedServer.LastSave();
-        page.GameIsOpen = true;
+        page.GameIsOpen = modsAreOld = true;
         shell.Open(Page.Hosting);
         if (page.Desk == null && HostTask.IsThere) _ = LoadDesk();
     }
@@ -212,8 +222,7 @@ sealed partial class Flow
         }
         var saved = HostedServer.LastSave();
         Files.Log($"host: the game and its server are closed; the server's last save: {saved?.ToString("s") ?? "not found"}");
-        await SetUp(false);
-        if (!screens.IsReady) return;
+        if (!await GetNewVersions()) return;
         if (saved >= asked.AddSeconds(-1)) await HostNow(false);
         else screens.HostDidNotSee(saved);
     });

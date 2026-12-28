@@ -74,11 +74,12 @@ sealed class Hosting
         return Ui.Warning(
             Ui.Heading("New friends can't join until you host again", 17),
             Ui.Text(mods + ". The friends who are inside can keep playing.", 15),
-            Ui.Actions(Ui.Main("Save _and restart", shell.Flow.SaveAndRestart), Ui.Plain("Not no_w", shell.Flow.NotNow)),
-            Ui.Text("A restart disconnects everyone." + lastStart, 15));
+            Flow.ClosesTheGame ? null : Ui.Text("When it suits you, quit the game and press Host now here. The mods get their new versions first.", 15),
+            Ui.Actions(Flow.ClosesTheGame ? Ui.Main("Save _and restart", shell.Flow.SaveAndRestart) : null, Ui.Plain("Not no_w", shell.Flow.NotNow)),
+            Ui.Text("Hosting again disconnects everyone." + lastStart, 15));
     }
 
-    UIElement SaveCard() => LastSave == null ? null : Ui.Card(Ui.Point(Mark.Ok, "Your world was saved at " + HostWatch.Clock(LastSave.Value), "It saves again when you restart.", true));
+    UIElement SaveCard() => LastSave == null ? null : Ui.Card(Ui.Point(Mark.Ok, "Your world was saved at " + HostWatch.Clock(LastSave.Value), "It saves again when you quit.", true));
 
     UIElement Problem()
     {
