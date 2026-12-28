@@ -9,15 +9,20 @@ import java.util.Set;
 import org.lwjgl.util.vector.Matrix4f;
 import rvflimbs.Held;
 import zombie.asset.Asset;
+import zombie.asset.AssetPath;
 import zombie.characters.IsoPlayer;
 import zombie.core.math.PZMath;
 import zombie.core.skinnedmodel.ModelManager;
 import zombie.core.skinnedmodel.advancedanimation.AnimatedModel;
 import zombie.core.skinnedmodel.advancedanimation.AnimatedModel.AnimatedModelInstanceRenderData;
 import zombie.core.skinnedmodel.animation.AnimationPlayer;
+import zombie.core.skinnedmodel.model.CharacterMask;
 import zombie.core.skinnedmodel.model.Model;
 import zombie.core.skinnedmodel.model.ModelInstance;
+import zombie.core.skinnedmodel.model.ModelInstanceTextureCreator;
 import zombie.core.skinnedmodel.model.SkinningData;
+import zombie.core.skinnedmodel.population.ClothingItem;
+import zombie.core.skinnedmodel.visual.HumanVisual;
 import zombie.core.skinnedmodel.visual.ItemVisual;
 import zombie.core.skinnedmodel.visual.ItemVisuals;
 import zombie.inventory.InventoryItem;
@@ -146,8 +151,83 @@ public class DrawTest {
         twoHanded(true);
         aiming = inUse("");
         same(gripped("StumpArm_R"), "as the game has it", "and at rest a two-handed one with both entries stays as the game has it");
+        clothesAreCut();
         System.out.println("=== draw: " + passed + " passed, " + failed + " failed ===");
         System.exit(failed == 0 ? 0 : 1);
+    }
+
+    private static void clothesAreCut() throws Exception {
+        String own = "media/textures/Clothes/JacketPadded/Masks_Down", skin = "media/textures/Body/Masks", ends = "media/textures/Clothes/RVFLimbs/Masks/Half_LAH";
+        ItemVisual jacket = cloth("Test.Jacket", true, own, own, 3, 5, 12, 13, 14), suit = cloth("Test.Suit", true, skin, skin, 3, 4, 5, 6, 7, 8, 9, 10), vest = cloth("Test.Vest", true, skin, skin, 12, 13);
+        ItemVisual shirt = cloth("Test.Shirt", false, skin, skin, 12, 13), socks = cloth("Test.Socks", false, skin, skin), poncho = cloth("Test.Poncho", true, "none", own, 12);
+        ItemVisual gloves = cloth("Test.Gloves", true, skin, skin, 4, 6), painted = cloth("Test.PaintedGloves", false, skin, skin, 4, 6), shoes = cloth("Test.Shoes", true, skin, skin, 8, 10);
+        ItemVisual noHand = cloth("RVFLimbs.Worn_NoHand_L", false, "none", skin, 4), noFoot = cloth("RVFLimbs.Worn_NoFoot_R", false, "none", skin, 10), over = cloth("RVFLimbs.Worn_Over_LAH", false, "none", ends, 4);
+
+        same(cut(jacket, jacket), "whole", "a jacket with nothing over it is drawn whole");
+        same(cut(jacket, jacket, noHand), "whole", "also beside a lost hand, so the holes in its own masks stay unused");
+        same(cut(jacket, jacket, noHand, noFoot), "whole", "and beside a lost hand and foot");
+        same(cut(jacket, shirt, socks, jacket, gloves, noHand), "without LeftHand RightHand by " + own, "gloves over it still cut it as the game does");
+        same(cut(vest, vest, over), "whole", "a vest beside a high arm stump is drawn whole");
+        same(cut(vest, vest, poncho, over), "without Chest by " + own, "what is worn over the vest still cuts it, by its own masks");
+        String legEnds = "media/textures/Clothes/RVFLimbs/Masks/Half_LLH";
+        ItemVisual shorts = cloth("Test.Shorts", true, skin, skin, 14, 15), leggings = cloth("Test.Leggings", false, skin, skin, 7, 9), overLeg = cloth("RVFLimbs.Worn_Over_LLH", false, "none", legEnds, 8);
+        same(cut(shorts, leggings, shorts, overLeg), "whole", "shorts over a high leg stump keep their hem");
+        same(cut(shorts, leggings, shorts, shirt, overLeg), "without Chest Waist by " + skin, "under a shirt they are cut by the common masks, not by our picture of the stump");
+        same(cut(leggings, leggings, shorts, overLeg), "without LeftFoot Belt Crotch by " + legEnds, "painted leggings under them end with the skin");
+        same(cut(suit, suit, noHand), "without LeftHand by " + skin, "a suit with hands of its own loses the empty one");
+        same(cut(shirt, shirt, over), "without LeftHand by " + ends, "a painted sleeve ends with the skin");
+        same(cut(shirt, shirt, vest, over), "without LeftHand Chest Waist by " + ends, "also under a vest");
+        same(cut(painted, painted, noHand), "without LeftHand by " + skin, "a painted glove goes from the lost hand");
+        same(cut(socks, socks, shoes, noFoot), "without LeftFoot RightFoot by " + skin, "a painted sock stays under its shoe");
+        same(cut(socks, socks, noFoot), "without RightFoot by " + skin, "and goes from the lost foot");
+        same(cut(gloves, gloves, noHand), "without LeftHand by " + skin, "a glove with a model goes from the lost hand");
+        same(cut(shoes, shoes, jacket, noFoot), "without LeftArm RightArm RightFoot Chest Waist Belt by " + own, "so does a shoe from the lost foot");
+        same(cut(null, jacket, noHand), "without LeftArm LeftHand RightArm Chest Waist Belt by " + own, "the skin of the lost hand stays away");
+    }
+
+    private static ItemVisual cloth(String fullType, boolean hasModel, String masks, String masksUnder, Integer... parts) throws Exception {
+        ClothingItem cloth = new ClothingItem(new AssetPath(fullType), null);
+        cloth.maleModel = cloth.femaleModel = hasModel ? "a model" : "";
+        cloth.masksFolder = masks;
+        cloth.underlayMasksFolder = masksUnder;
+        cloth.masks.addAll(List.of(parts));
+        cloth.baseTextures.add("empty");
+        cloth.textureChoices.add("empty");
+        ready(cloth);
+        script(fullType, fullType.endsWith("Gloves") ? ItemBodyLocation.HANDS : fullType.endsWith("Shoes") ? ItemBodyLocation.SHOES : ItemBodyLocation.JACKET).setClothingItemAsset(cloth);
+        ItemVisual visual = new ItemVisual();
+        visual.setItemType(fullType);
+        return visual;
+    }
+
+    private static String cut(ItemVisual asked, ItemVisual... worn) throws Exception {
+        ModelInstance root = new ModelInstance();
+        ItemVisuals all = new ItemVisuals();
+        for (ItemVisual visual : worn) {
+            all.add(visual);
+            if (!visual.getClothingItem().hasModel()) continue;
+            ModelInstance piece = new ModelInstance();
+            piece.setItemVisual(visual);
+            root.sub.add(piece);
+        }
+        ModelInstanceTextureCreator creator = ModelInstanceTextureCreator.alloc();
+        HumanVisual look = new HumanVisual(bare(Holder.class));
+        look.setSkinTextureName("skin");
+        creator.init(look, all, root);
+        Object drawn = read(creator, "chrData");
+        List<?> pieces = (List<?>) read(creator, "itemData");
+        if (asked != null) drawn = pieces.get(worn.length - 1 - List.of(worn).indexOf(asked));
+        CharacterMask mask = (CharacterMask) read(drawn, "mask");
+        if (mask.isAllVisible()) return "whole";
+        List<String> gone = new ArrayList<>();
+        for (CharacterMask.Part part : CharacterMask.Part.leaves()) if (!mask.isPartVisible(part)) gone.add(part.toString());
+        return "without " + String.join(" ", gone) + " by " + read(drawn, "maskFolder");
+    }
+
+    private static Object read(Object of, String name) throws Exception {
+        Field field = of.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(of);
     }
 
     private static <T> T bare(Class<T> type) throws Exception {
@@ -168,16 +248,20 @@ public class DrawTest {
         }
         model.isStatic = isStatic;
         model.tag = new SkinningData(new HashMap<>(), still, still, still, hierarchy, index);
+        ready(model);
+        return model;
+    }
+
+    private static void ready(Asset asset) throws Exception {
         Field state = Asset.class.getDeclaredField("priv");
         state.setAccessible(true);
         Constructor<?> made = state.getType().getDeclaredConstructor(Asset.class);
         made.setAccessible(true);
-        state.set(model, made.newInstance(model));
-        model.onCreated(Asset.State.READY);
-        return model;
+        state.set(asset, made.newInstance(asset));
+        asset.onCreated(Asset.State.READY);
     }
 
-    private static void script(String fullType, ItemBodyLocation place) throws Exception {
+    private static Item script(String fullType, ItemBodyLocation place) throws Exception {
         Item item = new Item();
         item.setBodyLocation(place);
         Field items = ScriptManager.class.getDeclaredField("items");
@@ -185,6 +269,7 @@ public class DrawTest {
         @SuppressWarnings("unchecked")
         ScriptBucketCollection<Item> scripts = (ScriptBucketCollection<Item>) items.get(ScriptManager.instance);
         scripts.getFullTypeToScriptMap().put(fullType, item);
+        return item;
     }
 
     private static ModelInstance wearing(String... ours) throws Exception {
