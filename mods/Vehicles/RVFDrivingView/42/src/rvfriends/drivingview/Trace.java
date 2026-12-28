@@ -39,5 +39,21 @@ final class Trace {
         else if (open == 1f) DrivingView.say(String.format(Locale.ROOT, "see-through open, %.2f wide", Settings.SEE_THROUGH_WIDTH.get()));
     }
 
+    private static boolean glassTold;
+    private static long longestStep;
+
+    static void noGlass() {
+        glassTold = false;
+        longestStep = 0;
+    }
+
+    static void glass(Box body, long took) {
+        if (glassTold) return;
+        longestStep = Math.max(longestStep, took);
+        if (body == null) return;
+        glassTold = true;
+        if (Settings.LOG.get()) DrivingView.say(String.format(Locale.ROOT, "faint glass round %s; its longest step held a frame for %.1f ms", body, longestStep / 1e6));
+    }
+
     private Trace() {}
 }

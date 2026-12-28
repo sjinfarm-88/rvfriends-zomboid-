@@ -51,6 +51,11 @@ final class Box {
         return (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
     }
 
+    Vector3f corner(int number) {
+        return boxToScene.transformPosition(new Vector3f((number & 1) == 0 ? lowX : highX, (number & 2) == 0 ? lowY : highY,
+            (number & 4) == 0 ? lowZ : highZ));
+    }
+
     private static boolean clip(float from, float step, float low, float high, float[] inside) {
         if (Math.abs(step) < 1e-6f) return from >= low && from <= high;
         float enters = (low - from) / step, leaves = (high - from) / step;

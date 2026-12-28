@@ -22,7 +22,9 @@ for mod in $mods; do
     "${BIN}javac" --release 21 -Xlint:all -Xlint:-classfile -Xlint:-options -proc:none -nowarn \
         -cp "$GAME:$ZB:$VIEWPOINT:$TB" -d "$out/classes" @"$out/files" 2>"$out/javac.log" || { cat "$out/javac.log"; failed=1; continue; }
     (cd "$out/classes" && find . -type f | sort | sed 's|^\./||' > ../entries)
-    "${BIN}jar" --create --file "$out/built.jar" --date "$DATE" -C "$out/classes" $(cd "$out/classes" && ls)
+    set --
+    for folder in $(cd "$out/classes" && ls); do set -- "$@" -C "$out/classes" "$folder"; done
+    "${BIN}jar" --create --file "$out/built.jar" --date "$DATE" "$@"
     if cmp -s "$out/built.jar" "$jar"; then
         echo "same   $mod: $jar"
     elif [ "$MODE" = write ]; then

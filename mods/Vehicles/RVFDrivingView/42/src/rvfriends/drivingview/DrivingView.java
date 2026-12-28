@@ -7,6 +7,7 @@ import viewpoint.core.CameraShot;
 import viewpoint.core.Frame;
 import viewpoint.input.FreeCam;
 import viewpoint.platform.GlProgram;
+import viewpoint.render.FrameContext;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
@@ -178,6 +179,21 @@ public final class DrivingView {
             SeeThrough.apply(program);
         } catch (Throwable problem) {
             stop("widening the see-through", problem);
+        }
+    }
+
+    private static boolean glassStopped;
+
+    /** Forced by the graphics card: what it refuses to draw shows only as it is drawn. Without its glass, what you tow
+     *  is still left out of the picture. */
+    public static void pictureDone(FrameContext frame) {
+        if (stopped || glassStopped) return;
+        try {
+            Glass.draw(frame);
+        } catch (Throwable problem) {
+            glassStopped = true;
+            say("no glass in place of what you tow until the game restarts, after a problem drawing it: " + problem);
+            problem.printStackTrace(System.out);
         }
     }
 
