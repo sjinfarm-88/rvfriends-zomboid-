@@ -305,7 +305,7 @@ sealed partial class Screens
 
     const int NamesInALine = 3;
 
-    public void CantJoinYet(JoinCheck check, bool join)
+    public void CantJoinYet(JoinCheck check)
     {
         var showsAll = false;
         const string title = "You can't join yet";
@@ -318,7 +318,7 @@ sealed partial class Screens
             Body = () => Page(title,
                 Ui.Soft("Trevor's server only lets you in with the same mods and versions. One button gets what is missing."),
                 Ui.Card(Group(check.Missing, "is missing", "are missing", showsAll), Group(check.Old, "is an old version", "are an old version", showsAll)),
-                Ui.Actions(Ui.Main("_Get them and play", () => flow.GetThemAndPlay(join)), Ui.Plain(showsAll ? "Show l_ess" : "Show _all", () => { showsAll = !showsAll; Draw(); }), Ui.Plain("Play an_yway", () => flow.PlayAnyway(join)))),
+                Ui.Actions(Ui.Main("_Get them and play", flow.GetThemAndPlay), Ui.Plain(showsAll ? "Show l_ess" : "Show _all", () => { showsAll = !showsAll; Draw(); }), Ui.Plain("Play an_yway", flow.PlayAnyway))),
         });
         Draw();
     }
@@ -438,7 +438,7 @@ sealed partial class Screens
                 run.Notes.Add("Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.");
                 Ready();
                 break;
-            case "cantjoin": CantJoinYet(Demo.Join, true); break;
+            case "cantjoin": CantJoinYet(Demo.Join); break;
             case "start": Starting(true, StartStage.LoadingMods, 312); break;
             case "inworld": Starting(false, StartStage.InTheWorld, 570); break;
             case "checking": Checking(); break;
