@@ -206,7 +206,7 @@ sealed partial class Screens
     {
         Title = "Ready to play",
         Scene = () => new Scene(Mood.Parked, "Ready to play", $"{ModCount} mods up to date"),
-        Body = () => Page("Everything's ready", PlayButtons(), NotesCard("Good to know"), ReadyFacts()),
+        Body = () => Page("Everything's ready", PlayButtons(), LastGameCard(), NotesCard("Good to know"), ReadyFacts()),
     });
 
     UIElement PlayButtons()
@@ -241,7 +241,7 @@ sealed partial class Screens
         screen.Scene = () => new Scene(Mood.Driving, "On the way", hosting ? "ready for hosting" : "to Trevor's server", StagePercent);
         var whileLoading = hosting ? "The game can look frozen while it loads, so give it time. Your server loads the mods' Java parts too, because you started the game here."
             : "Trevor's own PC took about 14 minutes from connecting to standing in the world. The game can look frozen while it loads, so give it time.";
-        var inTheWorld = host?.GetsReport == true ? "You can close this window. When you quit the game, its report is on the Hosting page." : "You can close this window. Open it again before the next time you play.";
+        var inTheWorld = host?.GetsReport == true ? "You can close this window. When you quit the game, its report is on the Hosting page." : "You can close this window. If the game stops by itself, it comes back and tells you why.";
         screen.Body = () =>
         {
             var heading = Ui.Heading(StageTitle).Announced();
@@ -271,7 +271,7 @@ sealed partial class Screens
     IEnumerable<UIElement> StageRows()
     {
         var loading = stage == StartStage.LoadingMods && modsLoaded > 0 ? $"Loading mods: {Math.Min(modsLoaded, ModCount)} of {ModCount}" : $"Loading {ModCount} mods";
-        string[] names = { "Checking for changes", "Opening the game", loading, hosting ? "Main menu, then your server and the world" : "Main menu, then the server and the world", "In the world" };
+        string[] names = { hosting ? "Checking for changes and copying your world" : "Checking for changes", "Opening the game", loading, hosting ? "Main menu, then your server and the world" : "Main menu, then the server and the world", "In the world" };
         return names.Select((name, i) => i < (int)stage || stage == StartStage.InTheWorld
             ? Ui.Point(Mark.DotDone, name).NamedAs(name + ", done")
             : i == (int)stage ? Ui.Point(Mark.DotNow, name, strong: true).NamedAs(name + ", now") : Ui.Point(Mark.Dot, name, colour: "Muted").NamedAs(name + ", waiting"));
@@ -301,6 +301,42 @@ sealed partial class Screens
         if (!IsStarting || (stage, modsLoaded) == (now, loaded)) return;
         (stage, modsLoaded) = (now, loaded);
         shell.Refresh(StagePercent);
+    }
+
+    const int NamesInALine = 3;
+
+    public void CantJoinYet(JoinCheck check)
+    {
+        var showsAll = false;
+        const string title = "You can't join yet";
+        void Draw() => Show("cantjoin", new Screen
+        {
+            Title = title,
+            Scene = () => new Scene(Mood.Trouble, $"{check.Wrong.Count} to fix", $"{check.Total - check.Wrong.Count} of {check.Total} mods are ready"),
+            AsksForSomething = true,
+            Taskbar = TaskbarItemProgressState.Paused,
+            Body = () => Page(title,
+                Ui.Soft("Trevor's server only lets you in with the same mods and versions. One button gets what is missing."),
+                Ui.Card(Group(check.Missing, "is missing", "are missing", showsAll), Group(check.Old, "is an old version", "are an old version", showsAll)),
+                Ui.Actions(Ui.Main("_Get them and play", flow.GetThemAndPlay), Ui.Plain(showsAll ? "Show l_ess" : "Show _all", () => { showsAll = !showsAll; Draw(); }), Ui.Plain("Play an_yway", flow.PlayAnyway))),
+        });
+        Draw();
+    }
+
+    static UIElement Group(List<WrongMod> mods, string one, string more, bool showsAll)
+    {
+        if (mods.Count == 0) return null;
+        var megabytes = mods.Sum(m => m.Bytes) / 1048576.0;
+        var title = (mods.Count == 1 ? "1 mod " + one : $"{mods.Count} mods {more}") + (megabytes < 1 ? "" : $", {megabytes:0} MB");
+        var shown = showsAll || mods.Count <= NamesInALine + 1 ? mods.Count : NamesInALine;
+        var names = mods.Take(shown).Select(m => m.Title + (m.IsMissing || m.Updated == default ? "" : $" (updated {Day(m.Updated)})"));
+        return Ui.Point(Mark.No, title, string.Join(showsAll ? "\n" : ", ", names) + (shown < mods.Count ? $" and {mods.Count - shown} more" : ""), true);
+    }
+
+    static string Day(DateTime when)
+    {
+        var days = ((Demo.On ? new DateTime(2026, 12, 28) : DateTime.Today) - when.Date).Days;
+        return days <= 0 ? "today" : days == 1 ? "yesterday" : "on " + when.ToString("MMMM d", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public void GameRunsAlready() => ShowTrouble("running", "Project Zomboid is already open", "The game is open", "Close it first if you want to start it from here.", Ui.Actions(Ui.Main("_Back", Ready)));
@@ -374,6 +410,7 @@ sealed partial class Screens
         var run = flow.Run;
         run.Notes.Clear();
         Demo.IsHost = name.StartsWith("host");
+        Demo.LastGame = name == "readylast" ? "The game closed by itself last night at 11:52 PM" : "";
         switch (name)
         {
             case "hosthome": Ready(); break;
@@ -397,11 +434,13 @@ sealed partial class Screens
                 run.Enter("fixes");
                 Updating(Demo.Version, Pages.Changes);
                 break;
-            case "ready": Ready(); break;
+            case "ready" or "readylast": Ready(); break;
             case "readynotes":
                 run.Notes.Add("Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.");
                 Ready();
                 break;
+            case "cantjoin": CantJoinYet(Demo.Join); break;
+            case { } ending when ending.StartsWith("end"): ShowEndingDemo(ending); break;
             case "start": Starting(true, StartStage.LoadingMods, 312); break;
             case "inworld": Starting(false, StartStage.InTheWorld, 570); break;
             case "checking": Checking(); break;
@@ -421,7 +460,7 @@ sealed partial class Screens
             case "problem": Problem("Something went wrong", "A game file is missing (ProjectZomboid64.json). In Steam, right-click Project Zomboid, then Properties, Installed Files, Verify.", Ready); break;
             case "askundo": AskToUndo(); break;
             case "undone": UndoDone(); break;
-            case "hosting" or "hostfine" or "hostlooking" or "hostchecks" or "hostopen" or "hostmore" or "hoststart" or "hosttests" or "hoststeam" or "hostloader": ShowHostDemo(name); break;
+            case { } host when host.StartsWith("host"): ShowHostDemo(host); break;
             default:
                 Ready();
                 shell.Open((Page)Enum.Parse(typeof(Page), name, true));

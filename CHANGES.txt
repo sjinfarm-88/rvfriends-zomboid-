@@ -1,7 +1,15 @@
-2026.12.27.13  RVF UI 1.20.2: the street name under the minimap can be read again
+2026.12.28.2  RVF UI 1.20.2: the street name under the minimap can be read again
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
   - Where another mod's button sits under the minimap, such as the brass handle of Ente Base Autosorter, a long street name now moves beside it
   - RVF UI's Java file changed (only its version number), so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.28.1  Hosting: the app says when your server has mods your friends don't get
+  - The checks before hosting compare the server's list with the list friends download, and name what is missing there
+
+2026.12.27.12  Ceiling lamps keep hanging right after a trip deep underground
+  - You can still join without this update
+  - RVF 42.23 Compat 1.4.2: after a visit to a deep basement or laboratory, Ceiling Lights hung its lamps as if every roof were flat, until you restarted the game. Now they keep following sloped roofs
+  - RVF 42.23 Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.27.11  RVF UI 1.20.1: a lighter minimap
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
