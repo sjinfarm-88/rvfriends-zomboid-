@@ -93,11 +93,14 @@ sealed partial class Screens
             Ui.SayAloud(copied);
         }
         var needsTrevor = ending.Kind == EndingKind.Character && !flow.IsHost;
-        var again = ending.IsAboutMods ? Ui.Main(getting, flow.GetThemAndPlay) : gameRuns || needsTrevor ? null : Ui.Main("_Play again", () => flow.Play(!flow.IsHost));
+        var lighter = ending.IsAboutGraphicsLoad && !gameRuns ? shell.Pages.Graphics.OneDown() : null;
+        var again = lighter is { } level ? Ui.Main($"Set {level} _and play", () => { if (shell.Pages.Graphics.Use(level)) flow.Play(!flow.IsHost); else shell.Open(RVFriends.Page.Graphics); })
+            : ending.IsAboutMods ? Ui.Main(getting, flow.GetThemAndPlay) : gameRuns || needsTrevor ? null : Ui.Main("_Play again", () => flow.Play(!flow.IsHost));
         const string copyIt = "_Copy a note for Trevor";
         var copy = flow.IsHost ? null : needsTrevor ? Ui.Main(copyIt, Copy) : Ui.Plain(copyIt, Copy);
         var report = Ui.Plain(flow.IsHost ? "Make a _report" : "_Report for Trevor", () => { shell.Pages.Describe(note); shell.Open(RVFriends.Page.Help); });
-        return Ui.Actions(again, copy, report, Ui.Small("_Back", Ready), copied);
+        var same = lighter == null ? null : Ui.Plain("_Play again", () => flow.Play(!flow.IsHost));
+        return Ui.Actions(again, same, copy, report, Ui.Small("_Back", Ready), copied);
     }
 
     public static string NoteFor(Ending ending, EndingWords words, JoinCheck mods, EndingTime time)

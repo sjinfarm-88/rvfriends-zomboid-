@@ -607,7 +607,9 @@ def serve(folder, port_file, bytes_before_it_breaks):
     port_file.write_text(str(releases.server_address[1]))
     while True:
         time.sleep(0.2)
-        port_file.with_suffix('.sent').write_text(str(releases.bytes_sent))
+        half_written = port_file.with_suffix('.sent-new')
+        half_written.write_text(str(releases.bytes_sent))
+        half_written.replace(port_file.with_suffix('.sent'))
 
 
 if __name__ == '__main__':

@@ -15,13 +15,15 @@ sealed class Pages
     readonly Shell shell;
     string section = "All", openMod = Demo.On ? "RVFRadial" : "", reason = Reasons[0], note = "";
 
-    public Pages(Shell shell) => this.shell = shell;
+    public readonly GraphicsPage Graphics;
+
+    public Pages(Shell shell) => (this.shell, Graphics) = (shell, new GraphicsPage(shell));
 
     public static List<Change> Changes => Versions.ReadChanges(Demo.On ? Demo.ChangeNotes : Files.ReadTrimmed(Places.InSetup("CHANGES.txt")));
 
-    public string TitleOf(Page page) => page switch { Page.Mods => "Our own mods", Page.News => "What's new", Page.Help => "Report a problem", Page.Settings => "Settings", Page.World => "Your world", _ => "Host a game" };
+    public string TitleOf(Page page) => page switch { Page.Mods => "Our own mods", Page.News => "What's new", Page.Help => "Report a problem", Page.Settings => "Settings", Page.World => "Your world", Page.Graphics => "Graphics", _ => "Host a game" };
 
-    public UIElement Build(Page page) => page switch { Page.Mods => ModsPage(), Page.News => NewsPage(), Page.Help => HelpPage(), Page.Settings => SettingsPage(), Page.World => shell.World.Build(), _ => shell.Hosting.Page() };
+    public UIElement Build(Page page) => page switch { Page.Mods => ModsPage(), Page.News => NewsPage(), Page.Help => HelpPage(), Page.Settings => SettingsPage(), Page.World => shell.World.Build(), Page.Graphics => Graphics.Build(), _ => shell.Hosting.Page() };
 
     public Scene SceneFor(Page page) => page == Page.Hosting ? shell.Hosting.Scene() : null;
 

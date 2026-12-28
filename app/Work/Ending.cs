@@ -35,6 +35,7 @@ sealed class Ending
     public bool IsFine => Kind == EndingKind.Fine;
     public bool IsAStop => Kind >= EndingKind.WorldStopped;
     public bool IsAboutMods => Kind is EndingKind.ModMissing or EndingKind.ModsNotReady;
+    public bool IsAboutGraphicsLoad => Kind is EndingKind.PcMemoryFull or EndingKind.GraphicsDriver;
 
     public override string ToString() => $"{Kind}{(Mod == "" ? "" : ", mod " + Mod)}{(File == "" ? "" : ", file " + File)}{(Said == "" ? "" : ", said " + Said)}";
 

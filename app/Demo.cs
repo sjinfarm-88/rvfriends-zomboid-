@@ -6,7 +6,7 @@ static class Demo
     public static readonly string[] Names =
     {
         "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "readylast", "cantjoin", "endmod", "endmemory", "endcrash", "endunknown", "endcharacter", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
-        "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "hosting",
+        "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "graphics", "hosting",
         "hostfine", "hostlooking", "hostchecks", "hostmore", "hostopen", "hoststart", "hosttests", "hoststeam", "hostloader",
         "hostnews", "hostguests", "hosttries", "hostsign", "hostguestsign", "hostrestart", "hostslow", "hostsaves", "hoststuck", "hostnosave", "hostworld", "hostworldopen", "hostgoback", "hostgoesback", "hostwentback", "hostkeptworld",
     };
