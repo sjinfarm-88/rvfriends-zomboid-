@@ -27,11 +27,31 @@ Test-Ending 'the graphics driver' $true '' $null ($enCrash -f 'C  [nvoglv64.dll+
 Test-Ending 'a crash in a mod''s Java code' $true '' $null ($enCrash -f 'J 12 c2 some.aim.Ray$1.shoot()V (22 bytes) @ 0x1') 'Crashed, mod Better Aim'
 Test-Ending 'the world stopped in a mod''s Lua code' $true "$enWorld$enBye" $null $null 'WorldStopped, mod BBB (Better Backpack Bottoms)'
 Test-Ending 'the same, but the next world ran fine' $true "$enWorld[28-12-26 21:42:30.000] LOG  : General f:0> STATE: exit zombie.gameStates.GameLoadingState.`r`n$enBye" $null $null 'Fine'
+$enDied = "ERROR: General      f:9> Unhandled {0} thrown by thread MainThread.`r`nERROR: General      f:9> GameWindow.uncaughtException> Exception thrown`r`n`t{0}: 'void zombie.iso.IsoWorld.x()' at some.aim.Ray.shoot(Ray.java:5). Message: Unhandled {0} thrown by thread MainThread.`r`n`tStack trace:`r`n`t`t{1}`r`n"
+Test-Ending 'an error ends the game, which still says goodbye' $true (($enDied -f 'java.lang.NoSuchMethodError', 'some.aim.Ray.shoot(Ray.java:5)') + $enBye) $null $null 'Crashed, mod Better Aim'
+Test-Ending 'the same for its memory' $true (($enDied -f 'java.lang.OutOfMemoryError', 'zombie.iso.IsoWorld.update(IsoWorld.java:5)') + $enBye) $null $null 'GameMemoryFull'
+Test-Ending 'a full memory long before the end' $true ("java.lang.OutOfMemoryError: Java heap space`r`n" + ("LOG  : General      f:9> on`r`n" * 600)) $null $null 'Unknown'
+$enTick = "`tStack trace:`r`n`t`tzombie.{0}`r`n`t`tzombie.gameStates.IngameState.updateInternal(IngameState.java:2041)`r`n"
+foreach ($enCaller in 'audio.FMODAmbientWalls.update(FMODAmbientWalls.java:70)', 'GameWindow.save(GameWindow.java:1174)') {
+    Test-Ending "an error under $enCaller stops no world" $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException`r`n" + ($enTick -f $enCaller) + $enBye) $null $null 'Fine'
+}
+Test-Ending 'but one after it does' $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException`r`n" + ($enTick -f 'audio.FMODAmbientWalls.update(FMODAmbientWalls.java:70)') + $enWorld + $enBye) $null $null 'WorldStopped, mod BBB (Better Backpack Bottoms)'
+Test-Ending 'a mod named only in the words of the error' $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException: Cannot invoke `"some.aim.Ray.shoot()`" because it is null`r`n" + ($enTick -f 'iso.IsoWorld.update(IsoWorld.java:5)') + $enBye) $null $null 'WorldStopped'
 $enIn = 'RakNet=connection-request-accepted'
 Test-Ending 'a mod is missing' $false "[x] required mod `"VP3DBase`" not found.`r`n[x] Disconnecting`r`n" @($enIn, 'force-disconnect=connect-mod-required') $null 'ModMissing, mod VP3DBase'
 Test-Ending 'nobody answers' $false '' @('RakNet=connection-attempt-failed') $null 'NoAnswer'
 Test-Ending 'the second try got in' $false '' @('RakNet=connection-attempt-failed', $enIn, 'send-packet=player-connect') $null 'Fine'
-Test-Ending 'the character' $false "[x] ReceiveAccessDenied: Error loading player profile.`r`n" @($enIn, 'force-disconnect=x') $null 'Character, said Error loading player profile'
+Test-Ending 'the character' $false '' @($enIn, 'send-packet=player-connect', 'force-disconnect=Error loading player profile.', 'RakNet=disconnection-notification') $null 'Character, said Error loading player profile.'
+$enFull = "[x] ReceiveAccessDenied: The server is full`r`n"; $enClosed = 'RakNet=disconnection-notification'; $enBack = 'force-disconnect=going back to single-player'
+Test-Ending 'the server is full' $false $enFull @($enIn, $enClosed) $null 'TurnedAway, said The server is full'
+Test-Ending 'the same, then Back is pressed on the message' $false $enFull @($enIn, $enClosed, $enBack) $null 'TurnedAway, said The server is full'
+Test-Ending 'full, and the next try is running' $false $enFull @($enIn, $enClosed, $enIn) $null 'Fine'
+Test-Ending 'full, and the next try lacks a mod' $false "$enFull[x] required mod `"VP3DBase`" not found.`r`n[x] Disconnecting`r`n" @($enIn, $enClosed, $enIn, 'force-disconnect=connect-mod-required') $null 'ModMissing, mod VP3DBase'
+Test-Ending 'full, and the next server only closes' $false $enFull @($enIn, $enClosed, $enIn, $enClosed) $null 'ServerClosed'
+Test-Ending 'Back is pressed while joining' $true $enBye @($enIn, 'send-packet=login', $enBack, $enClosed) $null 'Fine'
+Test-Ending 'a mod is missing, then the server list asks around' $false "[x] required mod `"VP3DBase`" not found.`r`n[x] Disconnecting`r`n" @($enIn, 'force-disconnect=connect-mod-required', $enClosed, $enIn, 'force-disconnect=receive-ping', $enClosed) $null 'ModMissing, mod VP3DBase'
+Test-Ending 'banned before anything else' $false '' @('RakNet=connection-banned') $null 'TurnedAway, said You are banned from this server.'
+Test-Ending 'the game itself gives up joining' $false '' @($enIn, 'force-disconnect=lua-force-disconnect') $null 'GameGaveUp'
 Test-Ending 'the connection broke in the world' $true $enBye @($enIn, 'send-packet=player-connect', 'RakNet=connection-lost') $null 'ConnectionLost'
 Test-Ending 'the host PC''s own server log is not taken for it' $true $enBye @('RakNet=new-incoming-connection', 'RakNet=connection-request-accepted', 'RakNet=connection-lost') $null 'Fine'
 

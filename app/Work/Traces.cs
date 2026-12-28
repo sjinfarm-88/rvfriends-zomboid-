@@ -12,7 +12,7 @@ sealed class NewestGame
     public string Name;
     public DateTime StartedUtc, Ended;
 
-    public string When => (Ended.Date == DateTime.Today ? "at " : "last night at ") + Ended.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+    public string When => (Ended.Date == DateTime.Today ? "at " : Ended.Hour >= 18 ? "last night at " : "yesterday at ") + Ended.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
 
     public static NewestGame Newest()
     {
@@ -39,7 +39,9 @@ sealed class Traces
     public static string Logs => Path.Combine(Places.Zomboid, "Logs");
 
     public bool HasRecordOfAStop => JavaCrash != "" || Windows.Count > 0;
-    public bool EndedCleanly => Console.Contains("GameThread exited");
+    public const string MainThreadDied = "thrown by thread MainThread.";
+
+    public bool EndedCleanly => Console.Contains("GameThread exited") && !Console.Contains(MainThreadDied);
 
     public static Traces Collect(DateTime sinceUtc, string gameFolder, bool isOver)
     {

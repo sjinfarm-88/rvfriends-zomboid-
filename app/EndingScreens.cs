@@ -151,6 +151,12 @@ sealed partial class Screens
                 Title = $"{server} turned you away", Sign = "Not let in", What = said == "" ? "The game doesn't say why." : said.Trim(), Sure = said == "" ? "How sure: we only know that it said no." : Certain,
                 Steps = new[] { "Try once more in a minute.", isHost ? "If it happens again, make a report." : "If it happens again, send Trevor the note." },
             },
+            EndingKind.GameGaveUp => new()
+            {
+                Note = "I can't join: my game ended the try itself.",
+                Title = "The game stopped the try to join", Sign = "Not joined", What = "It ended the connection by itself. Its own message in the game says why.", Sure = "How sure: certain that your game ended it. It didn't write down the reason.",
+                Steps = new[] { "Read the message in the game.", isHost ? "Try once more. If it happens again, make a report." : "Try once more. If it happens again, send Trevor the note and that message." },
+            },
             EndingKind.NoAnswer => new()
             {
                 Note = "I can't join: the server doesn't answer my game.",
@@ -160,7 +166,7 @@ sealed partial class Screens
             EndingKind.ServerClosed => new()
             {
                 Note = "I can't join: the server ended the connection before I was in.",
-                Title = "The server closed the door while you were joining", Sign = "Server closed", What = "It ended the connection before you were in.", Sure = "How sure: certain that the server ended it. It gave no reason.",
+                Title = "The server closed the door while you were joining", Sign = "Server closed", What = "It ended the connection before you were in.", Sure = "How sure: certain that the server ended it. Why, this PC can't see.",
                 Steps = isHost ? new[] { OnHostingPage } : new[] { "Ask Trevor if the server was stopped or started again.", "Then try again." },
             },
             EndingKind.ConnectionLost => new()
