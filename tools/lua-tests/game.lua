@@ -33,6 +33,9 @@ function G.count(name)
     G.calls[name] = (G.calls[name] or 0) + 1
 end
 
+G.mods = {}
+function getActivatedMods() return { contains = function(_, id) return G.mods[id] == true end } end
+
 Events = setmetatable({}, { __index = function(events, name)
     local handlers = {}
     G.events[name] = handlers

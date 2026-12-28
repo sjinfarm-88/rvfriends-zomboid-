@@ -1,0 +1,19 @@
+VERSION = 1,
+
+option RVFRoadworthy.Cold
+{
+    type = enum,
+    numValues = 3,
+    default = 2,
+    page = RVFRoadworthy,
+    translation = RVFRoadworthy_Cold,
+}
+
+option RVFRoadworthy.Gear
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    page = RVFRoadworthy,
+    translation = RVFRoadworthy_Gear,
+}

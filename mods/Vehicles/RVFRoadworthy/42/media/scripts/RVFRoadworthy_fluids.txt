@@ -1,0 +1,28 @@
+module Base
+{
+    fluid RVFDiesel
+    {
+        Color = 0.78:0.62:0.16,
+        DisplayName = Fluid_Name_RVFDiesel,
+        Categories
+        {
+            Fuel,
+            Hazardous,
+            Industrial,
+        }
+        Poison
+        {
+            maxEffect = Deadly,
+            minAmount = 1.0,
+            diluteRatio = 0.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Fuel,
+            }
+        }
+    }
+}

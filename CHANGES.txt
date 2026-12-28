@@ -1,3 +1,13 @@
+2026.12.28.5  New mod RVF Roadworthy 0.3.0: vehicles need looking after
+  - You can still join without this update: our server gets the mod a little later, after a test of its own. In your own worlds it works right away
+  - Trucks, buses, coaches and motorhomes, and the trailers behind them, need care at real miles and dates. Air brakes run on real air: the engine builds it, every stop uses some, a split hose loses it, and without air the spring brakes hold the wheels. Trailers with brakes of their own now brake with the vehicle that pulls them
+  - The service sheet (V wheel, or right click on the vehicle) shows a drawing of the vehicle with what is due, what you need, how long it takes and how to do it. Jobs take real shop hours on the game's clock, and two people can share one
+  - A new dashboard for each kind of vehicle, cars too, with every gauge in it. You can switch it off or change its size under Options, Mods
+  - Many repair shops have a two-post lift now that raises cars, vans and pickups. It can be taken apart and set up again where there's power
+  - Manuals to find, and a shop binder with each vehicle's own log
+  - As long as Maskarad's Summer Car is on the list it looks after all engines, as before. Our own engine side (oil, filters, belts, diesel at the pumps, cold starts, engine swaps) stays off while it is
+  - RVF Roadworthy has a Java file, so the setup approves it for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
 2026.12.28.4  RVF Driving View 1.1.0: your trailer turns to faint glass when the camera ends up inside it
   - You can still join without this update
   - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, its walls turn to faint glass and everyone and everything in it is left out of the picture: you see the road and your truck instead of dark inside walls, and light edges still show where the trailer is. Its shadow stays on the road. While the camera is outside it, the see-through opening works as before

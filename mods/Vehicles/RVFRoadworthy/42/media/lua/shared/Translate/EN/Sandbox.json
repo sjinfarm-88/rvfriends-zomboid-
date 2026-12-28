@@ -1,0 +1,12 @@
+{
+  "Sandbox_RVFRoadworthy": "RVF Roadworthy",
+  "Sandbox_RVFRoadworthy_Cold": "Diesels in the cold",
+  "Sandbox_RVFRoadworthy_Cold_tooltip": "Cold starts, warm-up and diesel that turns to wax. Harsh feels 10 °F colder and forgives less.",
+  "Sandbox_RVFRoadworthy_Cold_option1": "Off",
+  "Sandbox_RVFRoadworthy_Cold_option2": "Normal",
+  "Sandbox_RVFRoadworthy_Cold_option3": "Harsh",
+  "Sandbox_RVFRoadworthy_Gear": "Tires, brakes, shocks and exhaust",
+  "Sandbox_RVFRoadworthy_Gear_tooltip": "Real life: they wear by the mile, as long as real ones last, and tires lose about a pound of air a month. The game's own: they wear by the minute, many times faster.",
+  "Sandbox_RVFRoadworthy_Gear_option1": "Real life",
+  "Sandbox_RVFRoadworthy_Gear_option2": "The game's own"
+}
