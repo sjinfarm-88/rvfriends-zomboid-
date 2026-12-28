@@ -3,7 +3,7 @@ package rvfriends.drivingview;
 import me.zed_0xff.zombie_buddy.Patch;
 import viewpoint.core.Frame;
 
-/** ZombieBuddy matches an array parameter only when the advice declares it as Object. */
+/** Forced by ZombieBuddy: it matches an array parameter only when the advice declares it as Object. */
 @Patch(className = "viewpoint.input.ClaimedCamera", methodName = "view")
 public class Patch_ClaimDrawn {
     @Patch.OnExit

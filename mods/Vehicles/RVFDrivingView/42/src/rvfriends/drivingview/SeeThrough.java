@@ -3,8 +3,6 @@ package rvfriends.drivingview;
 import viewpoint.platform.GlProgram;
 import viewpoint.render.CameraClear;
 
-/** Widens the hole Viewpoint cuts between the third-person camera and the player while what they tow is in the way.
- *  A look back, which has no hole, leaves it as it is for when the view returns. Runs on the render thread. */
 final class SeeThrough {
     static final float OPENS_IN_SECONDS = 0.1f;
     static final float LENGTH_THAT_HIDES = 0.6f;
@@ -13,20 +11,21 @@ final class SeeThrough {
     private static final float VIEWPOINTS_EDGE = 0.3f;
 
     private static float open, chestX, chestY, chestZ;
-    private static boolean timed, held;
+    private static boolean timed, heldForLookBack;
     private static long frameNanos;
 
     static void frame(boolean on, boolean models, float[] eye, float x, float y, float z, long now) {
-        held = Carry.lookBackPlacedSinceLastAsked();
-        if (held) {
+        heldForLookBack = Carry.lookBackPlacedSinceLastAsked();
+        if (heldForLookBack) {
             frameNanos = now;
             return;
         }
         chestX = x;
         chestY = y;
         chestZ = z;
-        Box[] towed = on && models && Settings.SEE_THROUGH.get() ? Towed.drawn() : null;
-        float wanted = towed == null || towed.length == 0 ? 0f
+        Box[] towed = Settings.SEE_THROUGH.get() ? Towed.drawn() : Towed.NOTHING;
+        LeftOut.decide(towed, eye[0], eye[1], eye[2]);
+        float wanted = !on || !models || towed.length == 0 ? 0f
             : smooth(shareHidden(towed, eye[0], eye[1], eye[2], x, y, z) / SHARE_HIDDEN_THAT_OPENS);
         float seconds = timed ? Math.min(0.25f, (now - frameNanos) * 1e-9f) : Float.POSITIVE_INFINITY;
         frameNanos = now;
@@ -38,7 +37,7 @@ final class SeeThrough {
     }
 
     static void apply(GlProgram program) {
-        if (held || open == 0f || !program.has("uClearEye")) return;
+        if (heldForLookBack || open == 0f || !program.has("uClearEye")) return;
         float width = width();
         float edge = Math.max(VIEWPOINTS_EDGE, Settings.SEE_THROUGH_SOFT_EDGE.get() * width);
         program.set("uClearChest", chestX, chestY, chestZ, width);
@@ -51,7 +50,6 @@ final class SeeThrough {
         return CameraClear.CHEST_RADIUS + (widest - CameraClear.CHEST_RADIUS) * open;
     }
 
-    /** Of five lines of sight to the player's vehicle (its middle and four points round it), the share a tow blocks. */
     static float shareHidden(Box[] towed, float eyeX, float eyeY, float eyeZ, float x, float y, float z) {
         float alongX = x - eyeX, alongZ = z - eyeZ;
         float flat = (float) Math.sqrt(alongX * alongX + alongZ * alongZ);
@@ -66,7 +64,9 @@ final class SeeThrough {
 
     private static float hidden(Box[] towed, float eyeX, float eyeY, float eyeZ, float x, float y, float z) {
         float longest = 0f;
-        for (Box box : towed) longest = Math.max(longest, box.lengthInside(eyeX, eyeY, eyeZ, x, y, z));
+        for (Box box : towed) {
+            if (!LeftOut.isLeftOut(box)) longest = Math.max(longest, box.lengthInside(eyeX, eyeY, eyeZ, x, y, z));
+        }
         return Math.min(1f, longest / LENGTH_THAT_HIDES);
     }
 

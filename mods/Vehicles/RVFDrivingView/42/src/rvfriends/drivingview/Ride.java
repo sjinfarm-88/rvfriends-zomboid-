@@ -1,18 +1,17 @@
 package rvfriends.drivingview;
 
-/** Where the look-back camera rode at the two game steps before a frame, measured from where it rides in that frame. */
 final class Ride {
     static final float STOREY = 2.4494896f;
 
     final long frame;
     final boolean starts;
-    final float[] last, earlier;
+    final float[] toStepBefore, toTwoBefore;
 
-    Ride(long frame, boolean starts, float[] last, float[] earlier) {
+    Ride(long frame, boolean starts, float[] toStepBefore, float[] toTwoBefore) {
         this.frame = frame;
         this.starts = starts;
-        this.last = last;
-        this.earlier = earlier;
+        this.toStepBefore = toStepBefore;
+        this.toTwoBefore = toTwoBefore;
     }
 
     static Ride between(Place now, Place last, Place earlier) {
@@ -21,7 +20,7 @@ final class Ride {
         return new Ride(now.frame, stepBefore == now, now.to(stepBefore), now.to(twoBefore));
     }
 
-    /** A camera place in the world: squares east and south, storeys up. Scene axes run west, up and north. */
+    /** Forced by the game and Viewpoint: places count squares east and south and storeys up, scenes run west, up and north. */
     static final class Place {
         final long frame;
         final double x, y, z;

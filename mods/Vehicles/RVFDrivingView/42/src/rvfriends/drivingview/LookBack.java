@@ -15,8 +15,7 @@ import viewpoint.platform.KeyBind;
 import zombie.characters.IsoGameCharacter;
 import zombie.vehicles.BaseVehicle;
 
-/** The look-back view. Viewpoint is handed a camera of the kind it centres the world on, beside the vehicle and
- *  facing back, so it draws what that camera faces. The game's main thread runs this. */
+/** Forced by Viewpoint: it draws only what the camera it centres the world on faces, so a look back is such a camera. */
 final class LookBack {
     static final String DEFAULT_KEY = "BACKSLASH";
     static final float TURNED_OUTWARD = (float) Math.toRadians(10);
@@ -25,6 +24,7 @@ final class LookBack {
     static final float LOOKING_ASIDE = (float) Math.toRadians(20);
     static final int LEFT = 1, RIGHT = -1;
     private static final int FRAMES_KEPT = 4;
+    /** Forced by Immersive Driving: it turns the look with the vehicle, but not while the world is centred on a camera. */
     private static final int FRAMES_LOOK_IS_HELD_AFTER = 2;
 
     private static final Glance glance = new Glance();
@@ -68,7 +68,6 @@ final class LookBack {
         return looking;
     }
 
-    /** Ours while looking back, unless another camera is on or it is the player's hearing that asks. */
     static FreeCam.Place centre(FreeCam.Place theirs) {
         centreHooked = true;
         FreeCam.Place ours = centre;
@@ -79,7 +78,6 @@ final class LookBack {
         hearing = asks;
     }
 
-    /** Returns the frame's field of view in radians, or what Viewpoint had (not a number when nobody holds it). */
     static float claim(CameraShot shot, float fieldOfItsHolder) {
         claimHooked = true;
         Frame filled = filling;
@@ -144,7 +142,6 @@ final class LookBack {
         Trace.lookBack(look, side);
     }
 
-    /** No free camera and no other add-on's camera is on, and Viewpoint asks us at both places a look back needs. */
     private static boolean cameraIsFree() {
         if (FreeCam.active) return false;
         ClaimedCamera.capture(askedOfViewpoint);
@@ -159,8 +156,6 @@ final class LookBack {
         return false;
     }
 
-    /** A frame from the player's own eye: where the eye is and which way they look are kept for the next look back.
-     *  For two frames after one the look is put back instead, until what else turns it with the vehicle takes over. */
     private static void ownView(Frame filled, BaseVehicle vehicle) {
         boolean lookIsHeld = lookHeldFor > 0 && vehicle != null && vehicle == eyeIn;
         lookHeldFor = lookIsHeld ? lookHeldFor - 1 : 0;
@@ -180,8 +175,7 @@ final class LookBack {
         }
     }
 
-    /** Turns the player's own look with the vehicle. Viewpoint asks about the camera after everything that turns
-     *  the look as a frame starts, so this is the last word on it. */
+    /** Forced by Viewpoint: it asks for the camera after everything that turns the look as a frame starts. */
     private static void holdLook(float heading) {
         Look.yaw = Look.wrap(heading + lookAside);
         Look.pitch = lookUp;

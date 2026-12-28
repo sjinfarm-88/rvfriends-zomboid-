@@ -55,7 +55,7 @@ Driving in Viewpoint.
 
 | Mod | Version | What it does |
 |---|---|---|
-| [RVF Driving View](mods/Vehicles/RVFDrivingView) | 1.0.3 | See-through trailers, seat height and a look-back key |
+| [RVF Driving View](mods/Vehicles/RVFDrivingView) | 1.1.0 | See-through trailers, seat height and a look-back key |
 | [RVF Wiper Menu](mods/Vehicles/RVFWiperMenu) | 1.0.1 | Windshield wipers and washer on the vehicle menu (V) |
 | [RVF Seat Belts](mods/Vehicles/RVFSeatBelts) | 1.0.0 | Seat belts for every vehicle: buckle up and a crash hurts half as much |
 
