@@ -62,11 +62,10 @@ sealed class GuestCards
             Ui.Heading($"{guest.Name} couldn't join{tries}, last at {HostWatch.Clock(guest.Last.At)}", 17),
             Ui.Text(Reason(guest, Updated), 15),
             isOpen ? Ui.Text(string.Join("\n", guest.Tries.AsEnumerable().Reverse().Select(t => $"{HostWatch.Clock(t.At)}:  {StoryOf(t)}")), 15) : null,
-            Ui.Actions(Ui.Plain($"Copy a message for {guest.Name}", Copy), Ui.Small(isOpen ? "Hide the tries" : "Show the tries", Turn)),
-            answer);
+            Ui.Actions(Ui.Plain($"Copy a message for {guest.Name}", Copy), Ui.Small(isOpen ? "Hide the tries" : "Show the tries", Turn), answer));
     }
 
-    static List<UpdatedMod> UpdatedBefore(JoinTry failed, List<UpdatedMod> updated) => failed.Refusal == "" && failed.Stage == JoinStage.AtTheMods ? updated.Where(m => m.At <= failed.At).ToList() : new();
+    static List<UpdatedMod> UpdatedBefore(JoinTry failed, List<UpdatedMod> updated) => failed.Refusal == "" && failed.Stage is JoinStage.AtTheMods or JoinStage.LoadingMods ? updated.Where(m => m.At <= failed.At).ToList() : new();
 
     static string Names(List<UpdatedMod> mods) => mods.Count switch { 1 => mods[0].Title, 2 => $"{mods[0].Title} or {mods[1].Title}", _ => $"one of {mods.Count} mods" };
 
@@ -76,10 +75,10 @@ sealed class GuestCards
         if (last.Refusal != "") return last.Refusal;
         var likely = UpdatedBefore(last, updated);
         var after = Hosting.Lasted((int)(last.Ended.Value - last.At).TotalSeconds);
+        if (likely.Count > 0) return $"{(last.Stage == JoinStage.AtTheMods ? "Stopped at the mods" : $"Left after {after}, before the mods were through")}. Most likely {Names(likely)}: updated {(likely.Count == 1 ? $"at {HostWatch.Clock(likely[0].At)}, " : "")}after you started hosting.";
         return last.Stage switch
         {
             JoinStage.Asking => "The server said no before it looked at the mods. That happens when it is full.",
-            JoinStage.AtTheMods when likely.Count > 0 => $"Stopped at the mods. Most likely {Names(likely)}: updated {(likely.Count == 1 ? $"at {HostWatch.Clock(likely[0].At)}, " : "")}after you started hosting.",
             JoinStage.AtTheMods => "Stopped at the mods. One is missing or old there. Only their own game knows which one.",
             JoinStage.LoadingMods => $"Left after {after}, while the game was getting or loading the mods. It may have crashed, or they gave up.",
             _ => $"Left after {after}, while the world was loading. It may have crashed, or they gave up.",
@@ -95,7 +94,7 @@ sealed class GuestCards
         {
             JoinStage.InTheWorld => $"was in, for {after} in all",
             JoinStage.LoadingWorld => $"passed the mods, left while the world was loading, after {after}",
-            JoinStage.LoadingMods => $"left while the mods were loading, after {after}",
+            JoinStage.LoadingMods => $"left before the mods were through, after {after}",
             JoinStage.AtTheMods => $"stopped at the mods, after {after}",
             _ => "turned away at the door",
         };
@@ -128,11 +127,11 @@ sealed class GuestCards
             Ui.Actions(Ui.Small(showsInviting ? "Hide" : "Show me how to invite", Turn)));
     }
 
+    public static string HowFar(Guest guest) => guest.Last.Refusal != "" ? "turned away" : guest.Last.Stage switch { JoinStage.AtTheMods => "stopped at the mods", JoinStage.LoadingMods => "left before the mods were through", JoinStage.LoadingWorld => "left while the world was loading", _ => "turned away" };
     public static string SignTitle(Guest guest) => $"{guest.Name} can't get in";
     public static string SignText(Guest guest)
     {
         var count = guest.FailedInARow switch { 2 => "Two", 3 => "Three", var more => $"{more}" };
-        var where = guest.Last.Refusal != "" ? "turned away" : guest.Last.Stage switch { JoinStage.AtTheMods => "stopped at the mods", JoinStage.LoadingMods => "left while the mods were loading", JoinStage.LoadingWorld => "left while the world was loading", _ => "turned away" };
-        return $"{count} tries, {where}. RV Friends has a message you can send.";
+        return $"{count} tries, {HowFar(guest)}. RV Friends has a message you can send.";
     }
 }

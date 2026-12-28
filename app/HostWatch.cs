@@ -76,7 +76,7 @@ static class HostWatch
             }
             if (server != null && GuestSigns.Next(Guests.Now(server), DateTime.Now) is { } stuck)
             {
-                Files.Log($"watch: a friend can't get in, {stuck.FailedInARow} tries: {GuestCards.Reason(stuck, news.Mods)}");
+                Files.Log($"watch: a friend can't get in, {stuck.FailedInARow} tries, {GuestCards.HowFar(stuck)}");
                 ShowSign(game, GuestCards.SignTitle(stuck), GuestCards.SignText(stuck));
             }
             if (server == null || asked.Elapsed < BetweenQuestions) continue;

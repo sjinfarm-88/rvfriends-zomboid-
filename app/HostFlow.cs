@@ -11,7 +11,7 @@ sealed partial class Flow
 
     bool stopsWaiting, steamIsReadyBySay, watches, looksForNews, modsAreOld;
     int looks;
-    int? guestServer;
+    (int? Server, DateTime Invites) guestsOf;
     readonly Stopwatch guestsSeen = Stopwatch.StartNew();
     readonly HashSet<string> putOff = new();
     string lastSeenReport;
@@ -208,8 +208,9 @@ sealed partial class Flow
         var was = cards.Key;
         var game = Steam.GameFolder ?? "";
         var server = await Task.Run(() => HostedServer.Of(game));
-        if (server?.ProcessId != guestServer) cards.WithoutInvite = server == null ? new() : await Task.Run(() => Guests.WithoutInvite());
-        guestServer = server?.ProcessId;
+        var now = (server?.ProcessId, Guests.InvitesChanged);
+        if (now != guestsOf) cards.WithoutInvite = server == null ? new() : await Task.Run(() => Guests.WithoutInvite());
+        guestsOf = now;
         cards.Guests = await Task.Run(() => Guests.Now(server));
         cards.Updated = HostNews.Now()?.Mods ?? new();
         if (cards.Key != was) shell.Hosting.Redraw();

@@ -9,14 +9,17 @@ sealed class GuestSigns
     public static Guest Next(List<Guest> guests, DateTime now)
     {
         var told = Told(now);
-        var stuck = guests.FirstOrDefault(g => g.FailedInARow >= TriesBeforeASign && (now - g.Last.Ended.Value).TotalMinutes <= MinutesATryIsNews && !told.ContainsKey(KeyOf(g)));
+        var stuck = guests.FirstOrDefault(g => g.FailedInARow >= TriesBeforeASign && (now - g.Last.Ended.Value).TotalMinutes <= MinutesATryIsNews && !AsksFor(g).Any(told.ContainsKey));
         if (stuck == null) return null;
-        told[KeyOf(stuck)] = now;
-        Files.TryWrite(FilePath, string.Join("\n", told.Select(t => $"{t.Value:s} {t.Key}")));
-        return stuck;
+        foreach (var key in KeysOf(stuck)) told[key] = now;
+        return Files.TryWrite(FilePath, string.Join("\n", told.Select(t => $"{t.Value:s} {t.Key}"))) ? stuck : null;
     }
 
-    static string KeyOf(Guest guest) => Files.Sha256Of(guest.SteamId == "" ? guest.Name : guest.SteamId);
+    static string OnlyName(Guest guest) => Files.Sha256Of("only the name " + guest.Name);
+    static string NameToo(Guest guest) => Files.Sha256Of("the name too " + guest.Name);
+
+    static string[] KeysOf(Guest guest) => guest.SteamId == "" ? new[] { OnlyName(guest) } : new[] { Files.Sha256Of(guest.SteamId), NameToo(guest) };
+    static string[] AsksFor(Guest guest) => guest.SteamId == "" ? new[] { OnlyName(guest), NameToo(guest) } : new[] { Files.Sha256Of(guest.SteamId), OnlyName(guest) };
 
     static Dictionary<string, DateTime> Told(DateTime now)
     {
