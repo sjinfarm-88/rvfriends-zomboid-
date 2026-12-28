@@ -63,7 +63,7 @@ sealed class Hosting
             ? Ui.Soft("If you started it here, it is ready for hosting. If Steam started it, quit the game first and press Host now: otherwise your server runs without the mods' Java parts.")
             : Ui.Actions(Ui.Main("Host no_w", () => shell.Flow.Play(false)), Ui.Soft("Opens the game. Choose Host there, then RVFriendsSPMP.", 15)),
         HasDesk ? Problem() : null,
-        HasDesk ? WalkAround() : null,
+        HasDesk && (News == null || Checks != null) ? WalkAround() : null,
         HasDesk || Desk?.HasTests == true ? Ui.Columns(2, HasDesk ? LastGameCard() : null, Desk.HasTests ? TestsCard() : null) : null,
         Ui.Columns(2, InviteCard(), GuestsCard()));
 

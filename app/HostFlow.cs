@@ -178,10 +178,12 @@ sealed partial class Flow
         if (news?.Mods.All(m => putOff.Contains(m.Key)) == true) news = null;
         if (news?.Keys == page.News?.Keys) return;
         page.News = news;
-        if (news == null) { page.Redraw(); return; }
+        if (news == null) { if (shell.Page == Page.Hosting) LookAtHosting(); return; }
         Files.Log("host: the app shows what was updated since the server started: " + string.Join(", ", news.Mods.Select(m => m.Title)));
         page.LastSave = HostedServer.LastSave();
-        shell.GoTo(Page.Hosting);
+        page.GameIsOpen = true;
+        shell.Open(Page.Hosting);
+        if (page.Desk == null && HostTask.IsThere) _ = LoadDesk();
     }
 
     public void NotNow()
@@ -190,6 +192,7 @@ sealed partial class Flow
         putOff.UnionWith(page.News.Mods.Select(m => m.Key));
         page.News = null;
         page.Redraw();
+        LookAtHosting();
     }
 
     public void SaveAndRestart() => Do(async () =>
