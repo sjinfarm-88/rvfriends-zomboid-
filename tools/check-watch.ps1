@@ -103,10 +103,13 @@ try {
     Check ((Wait-Said $win.Handle 'When it suits you, quit the game and press Host now here.*' 5) -and (Test-Unsaid $win.Handle 'Save and restart')) 'the card says what to do, and has no Save and restart yet'
 
     Remove-Item -LiteralPath $gameNote -Force
-    Stop-StandIn 'ProjectZomboid64' $hsGame
-    Check (Wait-ServerGone) 'the game is quit by hand, and its server ends'
-    $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and -not (Press-Button $win.Handle 'Host now')) { Start-Sleep -Milliseconds 500 }
-    Check ((Wait-File $wwSetupRan 30) -and (Wait-File $gameNote 60)) 'the page offers Host now again, and that gets the new versions before it starts the game'
+    Get-StandIns | Where-Object { $_.ProcessName -eq 'ProjectZomboid64' } | Stop-Process -Force
+    $pressed = $false; $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and -not $pressed) { $pressed = Press-Button $win.Handle 'Host now'; Start-Sleep -Milliseconds 300 }
+    $saving = Wait-AppWindow $hsMark 'RV Friends - Your server is still saving*' 20
+    Start-Sleep -Seconds 4
+    Check ($pressed -and $saving.Seen -and @(Get-WatchServers).Count -eq 1 -and -not (Test-Path -LiteralPath $wwSetupRan) -and -not (Test-Path -LiteralPath $gameNote)) ('the game is gone, its server still saves: Host now waits for it, and changes nothing yet: ' + (Tell-Window $saving))
+    Put-File $wwServerStop 'stop'
+    Check ((Wait-File $wwSetupRan 30) -and (Wait-File $gameNote 60)) 'the server ends: the new versions come first, and then the game starts'
     Close-Case
 
     $env:RVF_SAVE_AND_RESTART = '1'
