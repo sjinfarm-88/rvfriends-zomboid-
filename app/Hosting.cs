@@ -25,7 +25,9 @@ sealed class Hosting
     public HostNews News;
     public DateTime? LastSave;
 
-    public Hosting(Shell shell) => this.shell = shell;
+    public readonly GuestCards Guests;
+
+    public Hosting(Shell shell) => (this.shell, Guests) = (shell, new GuestCards(Redraw));
 
     List<DeskRow> Problems => Checks == null ? new() : Checks.Rows.Where(r => r.NeedsALook).ToList();
     bool HasDesk => Desk?.HasDesk == true;
@@ -62,6 +64,7 @@ sealed class Hosting
         News != null ? null : GameIsOpen
             ? Ui.Soft("If you started it here, it is ready for hosting. If Steam started it, quit the game first and press Host now: otherwise your server runs without the mods' Java parts.")
             : Ui.Actions(Ui.Main("Host no_w", () => shell.Flow.Play(false)), Ui.Soft("Opens the game. Choose Host there, then RVFriendsSPMP.", 15)),
+        Guests.Build(),
         HasDesk ? Problem() : null,
         HasDesk && (News == null || Checks != null) ? WalkAround() : null,
         HasDesk || Desk?.HasTests == true ? Ui.Columns(2, HasDesk ? LastGameCard() : null, Desk.HasTests ? TestsCard() : null) : null,

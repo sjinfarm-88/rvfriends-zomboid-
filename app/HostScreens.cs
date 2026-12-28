@@ -114,7 +114,9 @@ sealed partial class Screens
         var page = shell.Hosting;
         page.Desk = HostDesk.Read(DemoHost.Desk);
         page.Checks = name == "hostlooking" ? null : HostDesk.ReadChecks(name == "hostfine" ? DemoHost.FineChecks : DemoHost.Checks);
-        page.GameIsOpen = name is "hostopen" or "hostnews";
+        page.GameIsOpen = name is "hostopen" or "hostnews" or "hostguests" or "hosttries";
+        if (name is "hostguests" or "hosttries") page.Guests.Preview(name == "hosttries");
+        else (page.Guests.Guests, page.Guests.WithoutInvite) = (new(), new());
         page.News = name == "hostnews" ? HostNews.Read(DemoHost.News) : null;
         page.LastSave = DemoHost.LastSave;
         page.ShowAllChecks(name == "hostchecks");
@@ -131,6 +133,11 @@ sealed partial class Screens
             case "hostsign":
                 Ready();
                 shell.ShowAlone(CornerSign.Plate(HostWatch.SignTitle(HostNews.Read(DemoHost.News).Mods.Take(1).ToList()), HostWatch.SignText, HostWatch.SignEnd(true)));
+                break;
+            case "hostguestsign":
+                Ready();
+                var stuck = Guests.Read(DemoHost.Guests, "").Single(g => g.Name == "Sam");
+                shell.ShowAlone(CornerSign.Plate(GuestCards.SignTitle(stuck), GuestCards.SignText(stuck), HostWatch.SignEnd(true)));
                 break;
             case "hostloader": HostNeedsLoader(); break;
             case "hostworld" or "hostworldopen":

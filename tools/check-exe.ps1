@@ -98,6 +98,7 @@ if ($ExeParts) {
         Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n[28-12-26 16:20:00.000] LOG  : Chat f:3> Bob> Saving finish`r`n"
         Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
         . (Join-Path $PSScriptRoot 'check-ending.ps1')
+        . (Join-Path $PSScriptRoot 'check-guests.ps1')
         . (Join-Path $PSScriptRoot 'check-world-parts.ps1')
         $steamapps = Join-Path $partsDir 'Library\steamapps'
         foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
@@ -182,6 +183,11 @@ if ($ExeStart) {
             $onBadLine = Use-BadLine $python.Source 'raw.githubusercontent.com 2' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
             Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
             Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub \(try \d\): .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            if (-not $onBadLine.Seen) { Note "its log: $(Read-All (Join-Path $env:RVF_BASE 'app-log.txt'))" }
+            Stop-MarkedApps $exMark
+            $onSilentLine = Use-BadLine $python.Source 'raw.githubusercontent.com 1 1 hold' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 60 }
+            Check $onSilentLine.Seen ('a first start whose first question gets no answer asks again and opens on Welcome: ' + (Tell-Window $onSilentLine))
+            if (-not $onSilentLine.Seen) { Note "its log: $(Read-All (Join-Path $env:RVF_BASE 'app-log.txt'))" }
             Stop-MarkedApps $exMark
             Test-StillDownload $python.Source $exMark (Join-Path $env:RVF_BASE 'app-log.txt') { Start-Marked $got }
             Stop-MarkedApps $exMark

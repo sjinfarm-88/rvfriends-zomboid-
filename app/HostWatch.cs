@@ -74,6 +74,11 @@ static class HostWatch
                 Files.Log($"watch: the server started at {server.Started:HH:mm:ss}; {ids.Count} Workshop items are looked at every {BetweenQuestions.TotalMinutes:0.#} minutes");
                 asked.Restart();
             }
+            if (server != null && GuestSigns.Next(Guests.Now(server), DateTime.Now) is { } stuck)
+            {
+                Files.Log($"watch: a friend can't get in, {stuck.FailedInARow} tries: {GuestCards.Reason(stuck, news.Mods)}");
+                ShowSign(game, GuestCards.SignTitle(stuck), GuestCards.SignText(stuck));
+            }
             if (server == null || asked.Elapsed < BetweenQuestions) continue;
             asked.Restart();
             if (Ask(ids) is not { } items) continue;
@@ -81,7 +86,7 @@ static class HostWatch
             if (fresh.Count == 0) continue;
             news.Save();
             Files.Log("watch: updated since the server started: " + string.Join(", ", fresh.Select(m => $"{m.Title} ({m.At:HH:mm})")));
-            ShowSign(game, fresh);
+            ShowSign(game, SignTitle(fresh), SignText);
         }
     }
 
@@ -95,15 +100,13 @@ static class HostWatch
         }
     }
 
-    static void ShowSign(Process game, List<UpdatedMod> mods)
+    static void ShowSign(Process game, string title, string text)
     {
         if (CornerSign.IsAppInFront) return;
         game.Refresh();
         if (Application.Current == null) Palette.Load(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }.Resources);
-        SignFor(mods, Program.IsOpen).ShowOver(game.MainWindowHandle, SignStays);
+        new CornerSign(title, text, SignEnd(Program.IsOpen)).ShowOver(game.MainWindowHandle, SignStays);
     }
-
-    static CornerSign SignFor(List<UpdatedMod> mods, bool appIsOpen) => new(SignTitle(mods), SignText, SignEnd(appIsOpen));
 
     public const string SignText = "Friends inside can stay. New ones can't join until you host again.";
     public static string SignTitle(List<UpdatedMod> mods) => mods.Count == 1 ? $"{mods[0].Title} was updated at {Clock(mods[0].At)}" : $"{mods.Count} mods were updated, {mods.Last().Title} at {Clock(mods.Last().At)}";
