@@ -13,6 +13,7 @@ sealed class CornerSign : Window
     const uint KeepSize = 0x1, KeepActive = 0x10;
     const double FromLeft = 0.07, FromTop = 0.07;
     static readonly IntPtr OnTop = new(-1);
+    static readonly TimeSpan LooksEvery = TimeSpan.FromMilliseconds(300);
 
     public CornerSign(string title, string text, UIElement last)
     {
@@ -55,16 +56,31 @@ sealed class CornerSign : Window
         };
         var frame = new DispatcherFrame();
         var end = new DispatcherTimer { Interval = time };
-        end.Tick += (_, _) => { end.Stop(); Close(); };
-        Closed += (_, _) => frame.Continue = false;
+        var look = new DispatcherTimer { Interval = LooksEvery };
+        end.Tick += (_, _) => Close();
+        look.Tick += (_, _) => { if (IsAppInFront) Close(); };
+        Closed += (_, _) => { end.Stop(); look.Stop(); frame.Continue = false; };
         Show();
         end.Start();
+        look.Start();
         Dispatcher.PushFrame(frame);
+    }
+
+    public static bool IsAppInFront
+    {
+        get
+        {
+            GetWindowThreadProcessId(GetForegroundWindow(), out var id);
+            try { using var front = Process.GetProcessById(id); return front.ProcessName == Process.GetCurrentProcess().ProcessName; }
+            catch (ArgumentException) { return false; }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     struct Place { public int Left, Top, Right, Bottom; }
 
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr window, int index, int value);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Place place);

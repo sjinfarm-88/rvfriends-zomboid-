@@ -88,8 +88,11 @@ try {
     Check ($null -eq (Wait-Sign 0)) 'the sign went away by itself'
     Check ((Press-Button $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
     Check ((Wait-Questions 2 30) -and (Test-Unsaid $win.Handle $cantJoin) -and $null -eq (Wait-Sign 1)) 'and it stays away, with no second sign for the same mod'
+    (New-Object -ComObject WScript.Shell).AppActivate($win.ProcId) | Out-Null
     Set-Mod '101' 'Guns of Marz' '1013' 0
     Check ((Wait-Said $win.Handle '2 mods updated since you started' 30) -and (Wait-Said $win.Handle 'Clip Space at * Guns of Marz at *' 5)) 'one more mod: the card is back, with both'
+    Start-Sleep -Seconds 1
+    Check ($null -eq (Wait-Sign 2)) 'no sign lies over the card while the app is in front'
     Save-Screen 'exe-watch-2-card'
 
     Remove-Item -LiteralPath $gameNote -Force
