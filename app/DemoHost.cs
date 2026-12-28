@@ -18,6 +18,22 @@ static class DemoHost
 ""skipped"":[""ViewpointVisualFixes""],""copy_text"":""preview""}";
 
     public const string News = @"{""game"":1,""started"":"""",""mods"":[{""title"":""Clip Space"",""at"":""2026-12-28T15:58:27""},{""title"":""Guns of Marz"",""at"":""2026-12-28T16:21:10""}]}";
+    public const string Guests = @"[28-12-26 20:12:01.000] 76561190000000001 ""Robin"" attempting to join.
+[28-12-26 20:12:01.100] 76561190000000001 ""Robin"" allowed to join.
+[28-12-26 20:14:10.000] 76561190000000001 ""Robin"" attempting to join used queue.
+[28-12-26 20:15:41.000] 76561190000000001 ""Robin"" fully connected (1,1,0).
+[28-12-26 20:24:03.000] 76561190000000003 ""Sam"" attempting to join.
+[28-12-26 20:24:03.100] 76561190000000003 ""Sam"" allowed to join.
+[28-12-26 20:24:09.000] Connection disconnect index=2 guid=3 id=76561190000000003.
+[28-12-26 20:27:20.000] 76561190000000003 ""Sam"" attempting to join.
+[28-12-26 20:27:20.100] 76561190000000003 ""Sam"" allowed to join.
+[28-12-26 20:27:25.000] Connection disconnect index=2 guid=3 id=76561190000000003.
+[28-12-26 20:29:50.000] 76561190000000002 ""Alex"" attempting to join.
+[28-12-26 20:29:50.100] 76561190000000002 ""Alex"" allowed to join.
+[28-12-26 20:31:02.000] 76561190000000003 ""Sam"" attempting to join.
+[28-12-26 20:31:02.100] 76561190000000003 ""Sam"" allowed to join.
+[28-12-26 20:31:08.000] Connection disconnect index=2 guid=3 id=76561190000000003.
+";
     public static readonly DateTime LastSave = new(2026, 12, 28, 16, 15, 0);
 
     public const string Desk = @"{""has_desk"":true,""has_tests"":true,""asks_first"":true,

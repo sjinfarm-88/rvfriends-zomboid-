@@ -7,7 +7,7 @@ namespace RVFriends;
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
 sealed partial class Flow
 {
-    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 3, SecondsBetweenTries = 3, NoNewTryAfterSeconds = 15, LooksForWindowsRecord = 4;
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 4, LongestVersionTrySeconds = 16, SecondsBetweenTries = 3, LooksForWindowsRecord = 4;
 
     readonly Shell shell;
     readonly Screens screens;
@@ -74,7 +74,7 @@ sealed partial class Flow
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
 
         var (here, setUp) = (Versions.Local, Versions.SetUp);
-        var newest = await NewestVersion(VersionSeconds, VersionTries);
+        var newest = await NewestVersion(LongestVersionTrySeconds, VersionTries);
         if (newest == null) { screens.Offline(setUp != ""); return; }
         CheckedAt = DateTime.Now;
         Files.Log($"check: GitHub has version {newest}; on this PC: downloaded {Or(here)}, set up {Or(setUp)}");
@@ -87,13 +87,12 @@ sealed partial class Flow
 
     static async Task<string> NewestVersion(int seconds, int tries = 1)
     {
-        var asking = Stopwatch.StartNew();
-        for (var attempt = 1; attempt <= tries && asking.Elapsed.TotalSeconds < NoNewTryAfterSeconds; attempt++)
+        for (var attempt = 1; attempt <= tries; attempt++)
         {
             if (attempt > 1) await Task.Delay(TimeSpan.FromSeconds(SecondsBetweenTries));
             try
             {
-                var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds)).Trim();
+                var version = (await Web.Text(Places.RawUrl + "/version.txt", seconds * attempt / tries)).Trim();
                 if (Versions.IsValid(version)) return version;
                 Files.Log($"check: GitHub gave something that is no version (try {attempt})");
             }

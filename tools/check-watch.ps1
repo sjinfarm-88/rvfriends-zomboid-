@@ -93,6 +93,26 @@ try {
     Check ($null -eq (Wait-Sign 0)) 'the sign went away by itself'
     Check ((Press-Soon $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
     Check ((Wait-Questions 2 30) -and (Test-Unsaid $win.Handle $cantJoin) -and $null -eq (Wait-Sign 1)) 'and it stays away, with no second sign for the same mod'
+    $wwUsers = $wwServerLog.Replace('_DebugLog-server.txt', '_user.txt')
+    function Add-FailedTry {
+        $now = Get-Date; $stamp = { param($time) $time.ToString('[dd-MM-yy HH:mm:ss.fff]') }
+        [IO.File]::AppendAllText($wwUsers, "$(& $stamp $now.AddSeconds(-1)) 76561190000000003 `"Sam`" attempting to join.`r`n$(& $stamp $now.AddSeconds(-1)) 76561190000000003 `"Sam`" allowed to join.`r`n$(& $stamp $now) Connection disconnect index=1 guid=1 id=76561190000000003.`r`n")
+    }
+    (New-Object -ComObject WScript.Shell).AppActivate($gameWindow.ProcId) | Out-Null
+    Add-FailedTry
+    Check ((Wait-Said $win.Handle 'Sam couldn''t join, last at *' 30) -and $null -eq (Wait-Sign 2)) 'a friend is stopped at the mods: the Hosting page says so, and one try is no reason for a sign'
+    Check (Wait-Said $win.Handle 'Stopped at the mods. Most likely Clip Space: updated at *' 5) 'with the mod that was updated since the start as the likely reason'
+    Add-FailedTry
+    $sign = Wait-Sign 20; if ($sign) { Start-Sleep -Milliseconds 900; Save-Screen 'exe-guests-1-sign' }
+    Check ($null -ne $sign -and (Read-All $hsAppLog) -like '*a friend can''t get in, 2 tries*') 'the second try fails too: the sign shows over the game'
+    Check (Wait-Said $win.Handle 'Sam couldn''t join, 2 tries, last at *' 20) 'and the page counts both'
+    Check ((Press-Soon $win.Handle 'Show the tries') -and (Wait-Said $win.Handle '*stopped at the mods, after 1 s*' 5)) 'Show the tries lists them'
+    Show-Uia 'the page with a friend who can''t get in' (Test-Uia $win.Handle); Save-Screen 'exe-guests-2-page'
+    $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and (Wait-Sign 0)) { Start-Sleep -Milliseconds 500 }
+    (New-Object -ComObject WScript.Shell).AppActivate($gameWindow.ProcId) | Out-Null
+    Add-FailedTry
+    Check ((Wait-Said $win.Handle 'Sam couldn''t join, 3 tries*' 20) -and $null -eq (Wait-Sign 4)) 'a third try only shows on the page: one sign for each friend and evening'
+    Check (-not ((Read-All $hsAppLog) -like '*Sam*' -or (Read-All $hsAppLog) -like '*7656119*')) 'the app''s own notes hold no friend''s name or Steam number'
     Set-Mod '103' 'Clip Space' '1032' 0
     Check (Wait-Said $win.Handle 'A mod updated since you started' 30) 'the same mod updates once more: the card is back'
     (New-Object -ComObject WScript.Shell).AppActivate($win.ProcId) | Out-Null

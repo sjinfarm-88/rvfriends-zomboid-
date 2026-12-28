@@ -5,12 +5,14 @@ namespace RVFriends;
 // Hosting: asks about new tests, waits for Steam, then lets the tested PowerShell part start the game.
 sealed partial class Flow
 {
-    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, ClosesWithinSeconds = 90;
+    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, SecondsBetweenGuests = 10, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, ClosesWithinSeconds = 90;
 
     public static readonly bool ClosesTheGame = Environment.GetEnvironmentVariable("RVF_SAVE_AND_RESTART") == "1";
 
     bool stopsWaiting, steamIsReadyBySay, watches, looksForNews, modsAreOld;
     int looks;
+    (int? Server, DateTime Invites) guestsOf;
+    readonly Stopwatch guestsSeen = Stopwatch.StartNew();
     readonly HashSet<string> putOff = new();
     string lastSeenReport;
 
@@ -195,7 +197,23 @@ sealed partial class Flow
             await Task.Delay(SecondsBetweenLooks * 1000);
             var isBusyElsewhere = shell.IsActive && shell.Page is not (Page.Home or Page.Hosting);
             if (!IsWorking && !isBusyElsewhere) LookForNews();
+            if (guestsSeen.Elapsed.TotalSeconds >= SecondsBetweenGuests) await LookForGuests();
         }
+    }
+
+    async Task LookForGuests()
+    {
+        guestsSeen.Restart();
+        var cards = shell.Hosting.Guests;
+        var was = cards.Key;
+        var game = Steam.GameFolder ?? "";
+        var server = await Task.Run(() => HostedServer.Of(game));
+        var now = (server?.ProcessId, Guests.InvitesChanged);
+        if (now != guestsOf) cards.WithoutInvite = server == null ? new() : await Task.Run(() => Guests.WithoutInvite());
+        guestsOf = now;
+        cards.Guests = await Task.Run(() => Guests.Now(server));
+        cards.Updated = HostNews.Now()?.Mods ?? new();
+        if (cards.Key != was) shell.Hosting.Redraw();
     }
 
     void LookForNews()
