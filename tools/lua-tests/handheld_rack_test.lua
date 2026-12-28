@@ -84,6 +84,43 @@ for _, screen in ipairs(SCREENS) do
 end
 S.width, S.height = 2560, 1440
 H.Window.shown:fit()
+
+local lines, drawLine = {}, H.Glass.line
+function H.Glass.line(panel, x1, y1, x2, y2, ...)
+    if panel.isLookedAt and panel.glass.name == "main" then lines[#lines + 1] = { x1, y1, x2, y2 } end
+    drawLine(panel, x1, y1, x2, y2, ...)
+end
+local function side(line, x, y) return (line[3] - line[1]) * (y - line[2]) - (line[4] - line[2]) * (x - line[1]) end
+local function cross(a, b)
+    return side(a, b[1], b[2]) * side(a, b[3], b[4]) < 0 and side(b, a[1], a[2]) * side(b, a[3], a[4]) < 0
+end
+local function lookAtBody(tab, name, count)
+    H.Window.shown:showPage("body", tab)
+    S.wait(2000)
+    lines, H.Window.shown.isLookedAt = {}, true
+    look(H.Window.shown, name, name)
+    G.same(#lines, count, name .. ": every part has its own line")
+    for i = 1, #lines do
+        for j = i + 1, #lines do G.check(not cross(lines[i], lines[j]), name .. ": lines " .. i .. " and " .. j .. " keep apart") end
+    end
+end
+local someWounds, someWorn = S.wounds, S.worn
+S.wearEverything()
+lookAtBody("clothes", "body-clothes-full", 17)
+local clothes = H.Window.shown.model
+G.same(#clothes.rows, #S.worn, "everything worn is in the list")
+for place, part in pairs({ left_ringfinger = "Hand_L", rightwrist = "ForeArm_R", ears = "Head", shortsleeveshirt = "Torso_Upper", underwearbottom = "Groin", underweartop = "Torso_Upper", shortsshort = "Groin", necklace = "Neck", beltextra = "Torso_Lower",
+    ankleholster = "LowerLeg_L", shoulderpadright = "UpperArm_R", back = "Torso_Upper" }) do G.same(H.Worn.partOfPlace("base:" .. place), part, place .. " sits on the right part") end
+for _, shown in ipairs(S.texts) do
+    if shown.text == "LEFT FOOT" then H.Draw.Hits.at(H.Window.shown, (shown.left + shown.right) / 2 - H.Window.shown:getAbsoluteX(), (shown.top + shown.bottom) / 2 - H.Window.shown:getAbsoluteY()).action() end
+end
+look(H.Window.shown, "clothes picked", "body-clothes-picked")
+G.check(H.Window.shown.rowFrom > 1 and H.Window.shown.model.rows[#clothes.rows].isOn, "a press on a part brings its things into the list")
+S.wounds = {}
+for _, kind in ipairs(S.partKinds) do S.wounds[kind[1]] = { cut = true, bleeding = true, scratch = true } end
+lookAtBody("wounds", "body-wounds-full", 17)
+S.wounds, S.worn = someWounds, someWorn
+H.Glass.line = drawLine
 for _, perk in ipairs(H.PERKS) do
     H.SkillPage.selected = perk
     H.Window.shown:showPage("skills", "totals")

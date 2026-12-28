@@ -59,7 +59,7 @@ function Base:isMouseOver() return true end
 function Base:addToUIManager() self.onScreen = true end
 function Base:removeFromUIManager() self.onScreen = false end
 function Base:setCapture() end
-for _, name in ipairs({ "drawRect", "drawRectBorder", "drawLine", "drawPolygon", "setStencilRect", "clearStencilRect", "drawTextureScaled", "drawText",
+for _, name in ipairs({ "drawRect", "drawRectBorder", "drawLine", "drawPolygon", "setStencilRect", "clearStencilRect", "drawTextureScaled", "drawItemIcon", "drawText",
     "drawSubTexture",
     "drawTextRight" }) do
     Base[name] = function(self, ...) record(name, self, ...) end
@@ -174,7 +174,11 @@ S.stats = { HUNGER = 0.22, THIRST = 0.61, FATIGUE = 0.35, ENDURANCE = 0.9, STRES
 local PART_NAMES = { { "Hand_L", "Left Hand" }, { "Hand_R", "Right Hand" }, { "ForeArm_L", "Left Forearm" }, { "ForeArm_R", "Right Forearm" }, { "UpperArm_L", "Left Upper Arm" }, { "UpperArm_R", "Right Upper Arm" },
     { "Torso_Upper", "Upper Torso" }, { "Torso_Lower", "Lower Torso" }, { "Head", "Head" }, { "Neck", "Neck" }, { "Groin", "Groin" }, { "UpperLeg_L", "Left Thigh" }, { "UpperLeg_R", "Right Thigh" },
     { "LowerLeg_L", "Left Shin" }, { "LowerLeg_R", "Right Shin" }, { "Foot_L", "Left Foot" }, { "Foot_R", "Right Foot" } }
-BodyPartType = { ToString = function(kind) return kind[1] end, getDisplayName = function(kind) return kind[2] end, FromIndex = function(i) return S.partKinds[i + 1] end }
+BodyPartType = { ToString = function(kind) return kind[1] end, getDisplayName = function(kind) return kind[2] end, FromIndex = function(i) return S.partKinds[i + 1] end,
+    FromString = function(id)
+        for _, kind in ipairs(S.partKinds) do if kind[1] == id then return kind end end
+        error("no body part " .. tostring(id))
+    end }
 S.wounds, S.partKinds = {}, PART_NAMES
 local bodyParts = {}
 for i, kind in ipairs(PART_NAMES) do
@@ -189,13 +193,13 @@ for i, kind in ipairs(PART_NAMES) do
     bodyParts[i] = part
 end
 S.worn, S.carried = {}, {}
-function S.wear(name, share, isHidden, on)
+function S.wear(name, share, isHidden, on, place)
     local covered = {}
     for i, kind in ipairs(S.partKinds) do
-        if kind[1] == on then covered[1] = { index = function() return i - 1 end } end
+        if on and (kind[1] == on or kind[1]:gsub("_[LR]$", "") == on) then covered[#covered + 1] = { index = function() return i - 1 end } end
     end
     S.worn[#S.worn + 1] = { getItem = function() return { classes = { Clothing = true }, isHidden = function() return isHidden == true end, getCondition = function() return share * 10 end, getConditionMax = function() return 10 end,
-        getDisplayName = function() return name end, getCoveredParts = function() return list(covered) end } end }
+        getDisplayName = function() return name end, getBodyLocation = function() return place or "base:jacket" end, getCoveredParts = function() return list(covered) end } end }
 end
 
 function getGameTime() return clock end

@@ -1,7 +1,9 @@
 require "RVFHandheld/PageKit"
+require "RVFHandheld/Worn"
 
 local H = RVFHandheld
 local Draw, Glass, Pages, Me = H.Draw, H.Glass, H.Pages, H.Me
+local Worn = H.Worn
 local C = Glass.color
 
 local BLOCKS = 16
@@ -25,30 +27,48 @@ local function drawFigure(panel, x, y, w, h)
     panel:drawTextureScaled(pictures[name], left, top, wide, high, 1, 1, 1, 1)
 end
 
-local LABEL_STEP, LABEL_W, LABEL_H, DOT_STEP = 78, 190, 60, 30
+local LABEL_STEP, LABEL_W, LABEL_H = 78, 190, 56
 
-local function placeLabels(marks, left, top, k, y, h)
-    local columns, used = { left = {}, right = {} }, {}
+local function doCross(a, b, edge)
+    local function height(label, at) return label.cy + (label.at + LABEL_H / 2 - label.cy) * (at - label.cx) / (edge - label.cx) end
+    local from = edge > a.cx and math.max(a.cx, b.cx) or math.min(a.cx, b.cx)
+    return (height(a, from) - height(b, from)) * (a.at - b.at) < 0
+end
+
+local function uncross(column, edge)
+    for _ = 1, #column do
+        local isDone = true
+        for i = 1, #column do
+            for j = i + 1, #column do
+                if doCross(column[i], column[j], edge) then column[i].at, column[j].at, isDone = column[j].at, column[i].at, false end
+            end
+        end
+        if isDone then return end
+    end
+end
+
+local function placeLabels(marks, left, top, k, x, y, w, h)
+    local columns = { left = {}, right = {} }
     for _, mark in ipairs(marks) do
         local spot = SPOTS[mark.part] or SPOTS.Torso_Upper
         local side = spot[1] > FIGURE_W / 2 and "right" or spot[1] < FIGURE_W / 2 and "left" or #columns.right < #columns.left and "right" or "left"
-        local shared = used[spot] or 0
-        used[spot] = shared + 1
-        columns[side][#columns[side] + 1] = { mark = mark, side = side, cx = left + spot[1] * k + (side == "right" and 1 or -1) * math.min(shared, 2) * DOT_STEP, cy = top + spot[2] * k }
+        columns[side][#columns[side] + 1] = { mark = mark, side = side, cx = left + spot[1] * k, cy = top + spot[2] * k }
     end
     local labels = {}
-    for _, column in pairs(columns) do
+    for side, column in pairs(columns) do
         table.sort(column, function(a, b) return a.cy < b.cy end)
-        local above = y - LABEL_STEP
+        local step = math.min(LABEL_STEP, h / math.max(1, #column))
+        local above = y - step
         for _, label in ipairs(column) do
-            label.at = math.max(label.cy - LABEL_H / 2, above + LABEL_STEP)
+            label.at = math.max(label.cy - LABEL_H / 2, above + step)
             above = label.at
         end
-        local below = y + h - LABEL_H + LABEL_STEP
+        local below = y + h - LABEL_H + step
         for i = #column, 1, -1 do
-            column[i].at = math.min(column[i].at, below - LABEL_STEP)
+            column[i].at = math.min(column[i].at, below - step)
             below = column[i].at
         end
+        uncross(column, side == "right" and x + w - LABEL_W or x + LABEL_W)
         for _, label in ipairs(column) do labels[#labels + 1] = label end
     end
     return labels
@@ -60,19 +80,20 @@ local function drawMarks(marks, empty)
         local wide = FIGURE_W * k
         local left, top = x + (w - wide) / 2, y + 3
         drawFigure(panel, left, top, wide, h - 6)
-        local labels = placeLabels(marks, left, top, k, y, h)
+        local labels = placeLabels(marks, left, top, k, x, y, w, h)
         for _, label in ipairs(labels) do
-            if label.at >= y then
-                local isRight = label.side == "right"
-                local edge = isRight and x + w - LABEL_W or x + LABEL_W
-                local at, align = isRight and edge + 6 or edge - 6, not isRight and "right" or nil
-                Glass.line(panel, label.cx, label.cy, edge, label.at + LABEL_H / 2, 2, C.ink)
-                Glass.text(panel, "head", 23, label.mark.name:upper(), at, label.at, C.ink, align, LABEL_W - 10)
-                Glass.text(panel, "body", 21, label.mark.state:upper(), at, label.at + 30, label.mark.ink, align, LABEL_W - 10)
-            end
+            local mark, isRight = label.mark, label.side == "right"
+            local edge = isRight and x + w - LABEL_W or x + LABEL_W
+            local at, align = isRight and edge + 6 or edge - 6, not isRight and "right" or nil
+            local ink = (mark.isOn or mark.action and Glass.isOver(panel, isRight and edge or x, label.at, LABEL_W, LABEL_H)) and C.high or C.ink
+            Glass.line(panel, label.cx, label.cy, edge, label.at + LABEL_H / 2, mark.isOn and 3 or 2, ink)
+            Glass.text(panel, "head", 23, mark.name:upper(), at, label.at, ink, align, LABEL_W - 10)
+            Glass.text(panel, "body", 21, mark.state:upper(), at, label.at + 30, mark.ink, align, LABEL_W - 10)
+            if mark.action then Glass.hit(panel, isRight and edge or x, label.at, LABEL_W, LABEL_H, mark.action) end
         end
         for _, label in ipairs(labels) do
-            Glass.disc(panel, label.cx, label.cy, 13, C.ink)
+            local isOn = label.mark.isOn
+            Glass.disc(panel, label.cx, label.cy, isOn and 17 or 13, isOn and C.high or C.ink)
             Glass.disc(panel, label.cx, label.cy, 10, label.mark.ink)
         end
         if #marks == 0 then Glass.text(panel, "head", 25, empty, x + w - 10, y, C.good, "right", 260) end
@@ -181,31 +202,29 @@ local function drawSupplies(player)
     end
 end
 
-local WORN_ON = { "Head", "Neck", "Torso_Upper", "Groin", "UpperLeg_L", "Hand_R", "Foot_L", "LowerLeg_L", "LowerLeg_R", "ForeArm_R", "ForeArm_L", "Hand_L", "Foot_R", "UpperLeg_R" }
-
-local function wornOn(item)
-    local covered, parts = {}, item:getCoveredParts()
-    for i = 0, parts:size() - 1 do covered[BodyPartType.ToString(BodyPartType.FromIndex(parts:get(i):index()))] = true end
-    for _, part in ipairs(WORN_ON) do
-        if covered[part] then return part end
-    end
-    return "Torso_Lower"
+local function percent(share)
+    return tostring(math.floor(share * 100))
 end
 
-local function drawClothes(player)
-    local marks, worn = {}, player:getWornItems()
-    for i = 0, worn:size() - 1 do
-        local item = worn:get(i):getItem()
-        if instanceof(item, "Clothing") and not item:isHidden() then
-            local share = item:getCondition() / math.max(1, item:getConditionMax())
-            marks[#marks + 1] = { part = wornOn(item), name = item:getDisplayName(), state = H.text("Wear", tostring(math.floor(share * 100))), ink = Pages.shareInk(share) }
-        end
+local function clothes(panel)
+    local model, marks, rows = base(panel, drawNeeds, true), {}, {}
+    local things, parts = Worn.things(panel.player)
+    for i, thing in ipairs(things) do
+        local isOn = false
+        for _, part in ipairs(thing.parts) do isOn = isOn or part == panel.wornPart end
+        rows[i] = { item = thing.item, longName = thing.name:upper(), state = H.text("Wear", percent(thing.share)), stateInk = Pages.shareInk(thing.share), isOn = isOn,
+            action = function() panel.wornPart, panel.model = thing.parts[1], nil end }
     end
-    return drawMarks(marks, H.text("WearingNothing"))
+    for i, part in ipairs(parts) do
+        marks[i] = { part = part.id, name = part.name, state = H.count("WornThings", part.count) .. ", " .. percent(part.share) .. "%", ink = Pages.shareInk(part.share), isOn = panel.wornPart == part.id,
+            action = function() panel.wornPart, panel.rowFrom, panel.model = part.id, part.first, nil end }
+    end
+    model.rows, model.draw = rows, drawMarks(marks, H.text("WearingNothing"))
+    return model
 end
 
 Pages.add("body", { icon = "page-body", keys = {
     { id = "wounds", view = function(panel) return base(panel, drawWounds) end }, { id = "needs", view = function(panel) return base(panel, drawNeeds) end },
     { id = "medicine", view = function(panel) return base(panel, function() return drawSupplies(panel.player) end, true) end },
-    { id = "clothes", view = function(panel) return base(panel, function() return drawClothes(panel.player) end, true) end }, { id = "organs", later = "organs", icon = "organs" },
+    { id = "clothes", view = clothes }, { id = "organs", later = "organs", icon = "organs" },
     { id = "treatall", later = "treatall", icon = "want-bandages" }, { id = "history", later = "history", icon = "log" }, { id = "slips", later = "slips", icon = "print" } } })

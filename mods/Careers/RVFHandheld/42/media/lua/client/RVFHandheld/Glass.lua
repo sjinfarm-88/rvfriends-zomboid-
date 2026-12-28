@@ -245,6 +245,31 @@ local function drawIconBox(panel, name, x, y, size, ink)
     Glass.icon(panel, name, x + size / 2, y + size / 2, size * 0.68, ink)
 end
 
+local function drawItemBox(panel, item, x, y, size)
+    Glass.rect(panel, x, y, size, size, C.line, 0.4)
+    local left, top, wide, high = Glass.real(panel, x + 6, y + 6, size - 12, size - 12)
+    panel:drawItemIcon(item, left, top, 1, wide, high)
+end
+
+local function drawRowText(panel, row, left, y, high, wide)
+    local unit = panel.glass.unit
+    if row.longName then
+        local names = Letters.lines("head", 21 * unit, row.longName, wide * unit)
+        if #names > 2 then names[2] = names[2] .. " " .. table.concat(names, " ", 3) end
+        local shown = math.min(2, #names)
+        local text = y + (high - 25 * shown - 24) / 2 - 4
+        for line = 1, shown do Glass.text(panel, "head", 21, names[line], left, text + 25 * (line - 1), C.ink, nil, wide) end
+        Glass.text(panel, "head", 20, row.state, left, text + 25 * shown + 1, row.stateInk, nil, wide)
+        return
+    end
+    local notes = row.note and not row.state and Letters.lines("body", 20 * unit, row.note, wide * unit) or { row.note }
+    local text = y + (high - (row.state and 78 or 34 + 21 * math.min(2, #notes))) / 2
+    Glass.text(panel, "head", 25, row.name, left, text - 5, C.ink, nil, wide)
+    if #notes > 2 then notes[2] = Letters.fit("body", 20 * unit, notes[2] .. " " .. notes[3], wide * unit) end
+    for line = 1, math.min(2, #notes) do Glass.text(panel, "body", 20, notes[line], left, text + 7 + 21 * line, C.sub, nil, wide) end
+    if row.state then Glass.text(panel, "head", 20, row.state, left, text + 49, row.stateInk or C.high, nil, wide) end
+end
+
 local ROW_MOST, ROW_LEAST = 150, 100
 
 function Glass.rowsThatFit(h)
@@ -266,14 +291,9 @@ function Glass.drawRows(panel, rows, h)
         Glass.rect(panel, EDGE, y, ROW_W, high, C.panel, over and 1 or 0.75)
         if row.isOn or over then Glass.frame(panel, EDGE, y, ROW_W, high, 2, C.high, row.isOn and 1 or 0.6) end
         Glass.rect(panel, EDGE, y, 7, high, row.isOn and C.high or C.line)
-        drawIconBox(panel, row.icon, EDGE + 11, y + (high - size) / 2, size, row.iconInk)
-        local left, wide = EDGE + 22 + size, ROW_W - size - 28
-        local notes = row.note and not row.state and Letters.lines("body", 20 * panel.glass.unit, row.note, wide * panel.glass.unit) or { row.note }
-        local text = y + (high - (row.state and 78 or 34 + 21 * math.min(2, #notes))) / 2
-        Glass.text(panel, "head", 25, row.name, left, text - 5, C.ink, nil, wide)
-        if #notes > 2 then notes[2] = Letters.fit("body", 20 * panel.glass.unit, notes[2] .. " " .. notes[3], wide * panel.glass.unit) end
-        for line = 1, math.min(2, #notes) do Glass.text(panel, "body", 20, notes[line], left, text + 7 + 21 * line, C.sub, nil, wide) end
-        if row.state then Glass.text(panel, "head", 20, row.state, left, text + 49, row.stateInk or C.high, nil, wide) end
+        local boxAt = y + (high - size) / 2
+        if row.item then drawItemBox(panel, row.item, EDGE + 11, boxAt, size) else drawIconBox(panel, row.icon, EDGE + 11, boxAt, size, row.iconInk) end
+        drawRowText(panel, row, EDGE + 22 + size, y, high, ROW_W - size - 28)
         if row.action then Glass.hit(panel, EDGE, y, ROW_W, high, row.action) end
     end
     if #rows > fits then

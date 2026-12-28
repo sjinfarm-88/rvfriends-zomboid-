@@ -101,7 +101,11 @@ function Device:addControls()
     box:instantiate()
     box.onTextChange = function() if self.asking and self.asking.onChange then self.asking.onChange(box:getInternalText() or "") end end
     box.onCommandEntered = function() self:enterText() end
-    box.onOtherKey = function(_, key) if key == Keyboard.KEY_ESCAPE then box:unfocus() end end
+    box.onOtherKey = function(_, key)
+        if key ~= Keyboard.KEY_ESCAPE then return end
+        box:unfocus()
+        if self.onClose then self.onClose() end
+    end
     self.box = box
     self.map, self.portrait = H.MapPage.newView(), H.Portrait.new(self.player)
     for _, control in ipairs({ self.map, self.portrait, box }) do
