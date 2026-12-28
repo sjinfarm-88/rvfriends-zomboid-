@@ -84,7 +84,10 @@ function Panel:refresh()
     self:showPlain()
 end
 
-function Panel:onShow() self:rebuild() end
+function Panel:onShow()
+    self.state.sure, self.state.path = nil, nil
+    self:rebuild()
+end
 
 function Panel:layout()
     self.wraps, self.wrapCount = {}, 0
@@ -315,7 +318,9 @@ function Panel:onMouseDown(x, y)
     local state = self.state
     if self.page.click and self.page.click(self, h, x, y) then return true end
     if h.kind == "act" then
+        UI.stopped["page action"] = nil
         UI.guard("page action", self.page.act, self, h.data)
+        state.failed = UI.stopped["page action"]
         self:rebuild()
     elseif h.kind == "button" then
         self.page.press(state, h.data)
@@ -348,6 +353,18 @@ function PartPage.register(page, order)
         onShow = function(panel) panel:onShow() end,
         refresh = function(panel) panel:refresh() end,
     })
+end
+
+function PartPage.dress(page)
+    UI.onTabRegistered(function(def)
+        if def.id ~= page.id or def.dressed then return end
+        page.plain = { create = def.create, layout = def.layout }
+        def.dressed = true
+        def.create = function(player, x, y, w, h) return Panel:new(x, y, w, h, player, page) end
+        def.layout = function(panel) panel:layout() end
+        def.onShow = function(panel) panel:onShow() end
+        def.refresh = function(panel) panel:refresh() end
+    end)
 end
 
 PartPage.register(UI.Protection.page(), 50)

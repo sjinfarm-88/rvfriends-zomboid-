@@ -55,6 +55,12 @@ static class Steam
 
     public static bool IsGameRunning => Process.GetProcessesByName("ProjectZomboid64").Length + Process.GetProcessesByName("ProjectZomboid32").Length > 0;
 
+    public static void AskGameToClose()
+    {
+        foreach (var game in Process.GetProcessesByName("ProjectZomboid64").Concat(Process.GetProcessesByName("ProjectZomboid32")))
+            using (game) Files.Log("host: the game was asked to close: " + (game.CloseMainWindow() ? "yes" : "it has no window that listens"));
+    }
+
     public static bool Open()
     {
         var program = Folder == null ? "" : Path.Combine(Folder, "steam.exe");

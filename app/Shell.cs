@@ -141,6 +141,8 @@ sealed class Shell : Window
         FocusFirst(words, page);
     }
 
+    public void ShowAlone(UIElement picture) => view.Content = new Border { Padding = new Thickness(40), Child = picture };
+
     public void ScrollDown() => view.ScrollToEnd();
 
     void FocusFirst(DependencyObject words, Page page)
