@@ -7,15 +7,18 @@ namespace RVFriends;
 // What happens between opening the app and standing in the game. Each step ends by showing one screen.
 sealed partial class Flow
 {
-    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 3, SecondsBetweenTries = 3, NoNewTryAfterSeconds = 15;
+    const int VersionSeconds = 25, VersionSecondsBeforePlay = 8, GameOpensWithinSeconds = 180, VersionTries = 3, SecondsBetweenTries = 3, NoNewTryAfterSeconds = 15, LooksForWindowsRecord = 4;
 
     readonly Shell shell;
     readonly Screens screens;
     NotifyIcon notice;
     string wanted;
+    int rounds;
+    (NewestGame Game, Ending Ending)? lastGame;
 
     public SetupRun Run { get; private set; } = new();
     public bool IsWorking { get; private set; }
+    public bool FollowsGame { get; private set; }
     public DateTime CheckedAt { get; private set; }
     public bool IsHost => Demo.On ? Demo.IsHost : Places.IsHostPc;
 
@@ -64,6 +67,7 @@ sealed partial class Flow
     {
         await WaitForEarlierRun();
         LookForNewsNowAndThen();
+        await LookAtLastGame();
         if (IsHost) _ = Task.Run(HostWorld.TakeOver);
         if (IsHost && HostNews.Now() != null) { screens.GameRunsAlready(); LookForNews(); return; }
         screens.Checking();
@@ -224,21 +228,103 @@ sealed partial class Flow
 
     async void Follow(GameLog log, bool join, HostStart host = null)
     {
-        var began = Stopwatch.StartNew();
+        var (sinceUtc, round) = (DateTime.UtcNow, ++rounds);
+        FollowsGame = true;
+        try { await FollowUntilItEnds(log, join, host, sinceUtc, () => round == rounds); }
+        catch (Exception e) { Files.Log("ending: " + e); }
+        if (round != rounds) return;
+        FollowsGame = false;
+        if (!IsWorking && !shell.IsVisible) shell.CloseForGood();
+    }
+
+    async Task FollowUntilItEnds(GameLog log, bool join, HostStart host, DateTime sinceUtc, Func<bool> isNewest)
+    {
         screens.Starting(join, StartStage.Opening, 0, host);
         while (!Steam.IsGameRunning)
         {
-            if (began.Elapsed.TotalSeconds > GameOpensWithinSeconds) { screens.GameDidNotOpen(join); return; }
+            if ((DateTime.UtcNow - sinceUtc).TotalSeconds > GameOpensWithinSeconds)
+            {
+                if (!isNewest() || IsWorking || !screens.IsStarting) return;
+                screens.GameDidNotOpen(join);
+                shell.ShowInFront();
+                return;
+            }
             await Task.Delay(1000);
         }
+        var opened = DateTime.Now;
+        var connections = new DateTime();
         while (Steam.IsGameRunning)
         {
             await Task.Run(log.Read);
             var stage = log.InTheWorld ? StartStage.InTheWorld : log.ModsLoaded >= screens.ModCount ? StartStage.Joining : StartStage.LoadingMods;
             screens.FollowStart(stage, log.ModsLoaded);
+            var last = Traces.LastConnectionUtc();
+            if (isNewest() && last > sinceUtc && last != connections)
+            {
+                connections = last;
+                await TellHowItGoes(sinceUtc, () => screens.Starting(join, stage, log.ModsLoaded, host));
+            }
             await Task.Delay(1500);
         }
-        if (!IsWorking && screens.IsStarting) screens.Ready();
+        if (isNewest()) await TellHowItEnded(sinceUtc, new EndingTime(DateTime.Now, DateTime.Now - opened));
+    }
+
+    async Task TellHowItGoes(DateTime sinceUtc, Action showStart)
+    {
+        var ending = await Task.Run(() => Ending.Of(Traces.Collect(sinceUtc, Steam.GameFolder, false)));
+        if (IsWorking || !screens.IsAboutTheGame) return;
+        if (!ending.IsFine) await Tell(ending, new EndingTime(DateTime.Now, null));
+        else if (screens.HasEnded) showStart();
+    }
+
+    async Task TellHowItEnded(DateTime sinceUtc, EndingTime time)
+    {
+        var ending = await Task.Run(() => HowItEnded(sinceUtc));
+        Files.Log("ending: " + ending);
+        Settings.SeenGame = NewestGame.Newest()?.Name ?? Settings.SeenGame;
+        if (IsWorking || !screens.IsAboutTheGame) return;
+        if (ending.IsFine) { screens.Ready(); return; }
+        await Tell(ending, time);
+        shell.ShowInFront();
+    }
+
+    async Task Tell(Ending ending, EndingTime time)
+    {
+        var mods = ending.IsAboutMods ? await JoinCheck.Look() : null;
+        if (!IsWorking) screens.ItEnded(ending, mods, time);
+    }
+
+    static Ending HowItEnded(DateTime sinceUtc)
+    {
+        for (var look = 1; ; look++)
+        {
+            var traces = Traces.Collect(sinceUtc, Steam.GameFolder, true);
+            if (traces.EndedCleanly || traces.HasRecordOfAStop || look == LooksForWindowsRecord) return Ending.Of(traces);
+            Thread.Sleep(SecondsBetweenTries * 1000);
+        }
+    }
+
+    async Task LookAtLastGame()
+    {
+        lastGame = null;
+        if (Steam.IsGameRunning) return;
+        var last = await Task.Run(NewestGame.Newest);
+        if (last == null || last.Name == Settings.SeenGame) return;
+        var traces = await Task.Run(() => Traces.Collect(last.StartedUtc, Steam.GameFolder, true));
+        var ending = traces.Console == "" ? new Ending() : await Task.Run(() => Ending.Of(traces));
+        Files.Log($"last game {last.Name}: {ending}");
+        if (ending.IsFine) Settings.SeenGame = last.Name;
+        else lastGame = (last, ending);
+    }
+
+    public string LastGameWords => Demo.On ? Demo.LastGame : lastGame is var (last, ending) ? $"{(ending.IsAStop ? "The game closed by itself" : "Something went wrong in your last game")} {last.When}" : "";
+
+    public async void SeeLastGame()
+    {
+        if (lastGame is not var (last, ending) || IsWorking) return;
+        lastGame = null;
+        Settings.SeenGame = last.Name;
+        await Tell(ending, new EndingTime(last.Ended, last.Ended - last.StartedUtc.ToLocalTime()));
     }
 
     public void WorkOnUnseen()

@@ -25,6 +25,8 @@ sealed class Pages
 
     public Scene SceneFor(Page page) => page == Page.Hosting ? shell.Hosting.Scene() : null;
 
+    public void Describe(string what) => (reason, note) = (Reasons.Last(), what);
+
     static List<OwnMod> ReadMods()
     {
         if (!Demo.On) return ModList.Read(Places.Setup, Changes);

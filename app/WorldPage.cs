@@ -37,14 +37,14 @@ sealed class WorldPage
         foreach (var copy in View.Copies)
         {
             var words = Words(Title(copy.SavedAt), About(copy));
-            if (copy != now && View.IsInUse) yield return words;
+            if (copy != now && (View.IsInUse || !copy.HasWorld)) yield return words;
             else yield return Ui.Sides(words, copy == now ? Ui.Tag("Now") : Ui.Small("Put back", () => shell.Flow.AskToGoBack(copy)).Named("Put back " + Title(copy.SavedAt)));
         }
     }
 
     static StackPanel Words(string title, string about) => Ui.Stack(0, Ui.Text(title, 16, strong: true), Ui.Soft(about, 15));
 
-    string About(WorldCopy copy) => string.Join(", ", new[] { copy.Why, View.TripOf(copy) is { } trip ? Hosting.Lasted(trip.WorldSeconds) + " played" : "", Megabytes(copy.Bytes), copy.StaysForever ? "stays for good" : "" }.Where(w => w != ""));
+    string About(WorldCopy copy) => string.Join(", ", new[] { copy.Why, copy.HasWorld ? "" : "only the players' accounts, no world", View.TripOf(copy) is { } trip ? Hosting.Lasted(trip.WorldSeconds) + " played" : "", Megabytes(copy.Bytes), copy.StaysForever ? "stays for good" : "" }.Where(w => w != ""));
 
     static string Megabytes(long bytes) => $"{Math.Max(1, bytes >> 20)} MB";
     static string Count(int count, string one, string more) => $"{count} {(count == 1 ? one : more)}";

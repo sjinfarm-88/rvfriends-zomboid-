@@ -87,6 +87,13 @@ Check ($wdFound.Count -eq 1 -and $wdFound[0].StaysForever -and (Read-All (Join-P
 Remove-Item -LiteralPath $wdWorld -Recurse -Force
 $wdAlone = $wdHeld.PutBack($wdFound[0])
 Check ((Get-WorldTree $wdZomboid) -eq $wdPlayed -and $wdAlone.StaysForever -and $wdAlone.Files -eq 0) '  and with the world folder gone, going back still copies the accounts of now first'
+$wdSaid = ''; try { [void]$wdHeld.PutBack($wdAlone) } catch { $wdSaid = $_.Exception.GetBaseException().Message }
+Check ($wdSaid -like '*no world*' -and (Get-WorldTree $wdZomboid) -eq $wdPlayed) "  a copy that holds only accounts takes no world away: $wdSaid"
+New-Item -ItemType Directory -Path (Join-Path $wdWork 'old\db') -Force | Out-Null
+foreach ($wdNote in 'swapping.txt', 'accounts-are-out.txt', 'there-was-no-world.txt') { Put-File (Join-Path $wdWork $wdNote) '' }
+Put-File (Join-Path $wdWork 'old\db\W.db') 'accounts without a world'
+$wdHeld.Recover()
+Check (-not (Test-Path -LiteralPath $wdWorld) -and (Read-All (Join-Path $wdDb 'W.db')) -eq 'accounts without a world' -and -not $wdHeld.IsHalfway) '  going back stopped halfway when there was no world before: the accounts of now do not end up in the world of the copy'
 
 $wdNow = [DateTime]'2026-12-28T20:00:00'
 $wdMany = @(foreach ($day in 0..99) { foreach ($hour in 1, 5) { New-Copy "$day-$hour" $wdNow.AddDays(-$day).AddHours(-$hour) 30 $false } }) + @(New-Copy 'for good' $wdNow.AddDays(-300) 30 $true)

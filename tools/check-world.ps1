@@ -27,6 +27,7 @@ try {
     Put-WorldFile (Join-Path $woWorld 'players.db') 'today' (Get-Date)
     Put-WorldFile (Join-Path $woWorld 'map\2_2.bin') 'a new house' (Get-Date)
     $woToday = Get-HostedTree
+    Leave-Goodbye
     Stop-StandIn 'ProjectZomboid64' $hsGame
     Check ((Wait-Copies 2 40) -and @(Get-CopyNotes)[1].why -eq 'After your game') 'the game closed, and the world was copied again by itself'
 

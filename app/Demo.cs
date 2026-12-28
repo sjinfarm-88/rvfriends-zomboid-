@@ -5,13 +5,14 @@ static class Demo
 {
     public static readonly string[] Names =
     {
-        "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "cantjoin", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
+        "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "readylast", "cantjoin", "endmod", "endmemory", "endcrash", "endunknown", "endcharacter", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
         "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "hosting",
         "hostfine", "hostlooking", "hostchecks", "hostmore", "hostopen", "hoststart", "hosttests", "hoststeam", "hostloader",
         "hostnews", "hostsign", "hostrestart", "hostslow", "hostsaves", "hoststuck", "hostnosave", "hostworld", "hostworldopen", "hostgoback", "hostgoesback", "hostwentback", "hostkeptworld",
     };
 
     public static bool On, IsHost;
+    public static string LastGame = "";
     public const string Version = "2026.12.23.1", InviteCode = "RVF-SC07-21R3";
 
     public static readonly Work.JoinCheck Join = new()
