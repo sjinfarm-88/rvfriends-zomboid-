@@ -31,7 +31,7 @@ sealed class CornerSign : Window
     public static Border Plate(string title, string text, UIElement last) =>
         new Border
         {
-            CornerRadius = new CornerRadius(12), Padding = new Thickness(3), HorizontalAlignment = HorizontalAlignment.Left,
+            CornerRadius = new CornerRadius(12), Padding = new Thickness(3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Child = new Border { CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(3), Padding = new Thickness(16, 12, 18, 10), MaxWidth = 430, Child = Ui.Stack(4, Ui.Text(title, 20, "SignInk", true).Announced(), Ui.Text(text, 16, "SignInk"), last) }
                 .Coloured(Border.BorderBrushProperty, "SignInk"),
         }.Coloured(Border.BackgroundProperty, "Sign");
