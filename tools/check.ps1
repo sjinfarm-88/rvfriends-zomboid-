@@ -2884,6 +2884,13 @@ if ($HostDesk) {
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;RVFFixes'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '110'
+        $forgotten = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $forgotten) '`[warn`] Your server has 1 mod your friends don''t get | LetMeDrive. They are turned away until the friends'' list has it too.') -and @($forgotten.Asks | Where-Object { $_ -clike '*mods LetMeDrive; Workshop items 111. *' }).Count -eq 1) ('a mod on the server''s list that is not on the list friends download is named before hosting: ' + ((Get-Rows $forgotten) -join ' // '))
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;LetMeDrive;RVFFixes;OnlyFriends'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '111', '110'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Your friends get every mod on your list | ') 'with both lists in step (in any order, and with one more on the friends'' side): a good row'
         Put-File $ownMod $ownKept
         Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 

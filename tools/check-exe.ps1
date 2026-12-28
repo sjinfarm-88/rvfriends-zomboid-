@@ -94,6 +94,13 @@ if ($ExeParts) {
         Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
         Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n"
         Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log"
+        $steamapps = Join-Path $partsDir 'Library\steamapps'
+        foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
+        $notes = "`"AppWorkshop`"`n{`n`t`"appid`"`t`t`"108600`"`n`t`"WorkshopItemsInstalled`"`n`t{`n" + (@(@('1', 'aa', 100), @('2', 'bb', 100), @('3', 'cc', 100), @('4', 'dd', 100)) | ForEach-Object { "`t`t`"$($_[0])`"`n`t`t{`n`t`t`t`"size`"`t`t`"5`"`n`t`t`t`"timeupdated`"`t`t`"$($_[2])`"`n`t`t`t`"manifest`"`t`t`"$([int][char]$_[1][0])`"`n`t`t}`n" }) + "`t}`n`t`"WorkshopItemDetails`"`n`t{`n`t`t`"5`"`n`t`t{`n`t`t`t`"manifest`"`t`t`"101`"`n`t`t}`n`t}`n}`n"
+        $wanted = Invoke-Inner 'Workshop' 'Read' ('{"response":{"publishedfiledetails":[' + (@(@('1', 97, 200), @('2', 777, 200), @('3', 99, 100), @('4', 100, 100), @('5', 101, 100)) | ForEach-Object { "{`"publishedfileid`":`"$($_[0])`",`"result`":1,`"hcontent_file`":`"$($_[1])`",`"title`":`"Mod $($_[0])`",`"file_size`":2097152,`"time_updated`":$($_[2])}" }) + ']}}' -replace '\} \{', '},{')
+        $join = Invoke-Inner 'JoinCheck' 'Compare' @($wanted, (Invoke-Inner 'JoinCheck' 'Installed' $notes), (Join-Path $steamapps 'workshop\content\108600'))
+        $told = @(Read-Field $join 'Wrong' | ForEach-Object { "$(Read-Field $_ 'Title') $(if (Read-Field $_ 'IsMissing') { 'missing' } else { 'old' })" }) -join ', '
+        Check ((Read-Field $join 'Total') -eq 5 -and $told -eq 'Mod 2 old, Mod 4 missing, Mod 5 missing') "the join check: a changed Workshop page is no old version, new files are; an item whose folder is gone, or that Steam never had, is missing ($told)"
         $realIds = [Collections.Generic.List[string]]@((Read-All (Join-Path $root 'installer\playset-items.txt')) -split '[;\r\n]+' | Where-Object { $_ -match '^\d+$' })
         try {
             $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -438,5 +445,6 @@ if ($ExeHost) {
     }
     Close-Case
     . (Join-Path $PSScriptRoot 'check-watch.ps1')
+    . (Join-Path $PSScriptRoot 'check-join.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }

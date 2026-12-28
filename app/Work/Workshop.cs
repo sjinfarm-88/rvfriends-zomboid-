@@ -9,6 +9,7 @@ sealed class WorkshopItem
 {
     public string Id = "", Title = "", Content = "";
     public DateTime UpdatedUtc;
+    public long Bytes;
 }
 
 static class Workshop
@@ -23,6 +24,10 @@ static class Workshop
         client.DefaultRequestHeaders.ExpectContinue = false;
         return client;
     });
+
+    public static DateTime Time(string unixSeconds) => UnixStart.AddSeconds(long.TryParse(unixSeconds, out var seconds) ? seconds : 0);
+
+    public static bool IsNoAnswer(Exception e) => e is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or ArgumentException or FormatException;
 
     public static async Task<List<WorkshopItem>> Ask(IReadOnlyList<string> ids)
     {
@@ -51,7 +56,8 @@ static class Workshop
             Id = HostDesk.Text(i, "publishedfileid"),
             Title = HostDesk.Text(i, "title"),
             Content = HostDesk.Text(i, "hcontent_file"),
-            UpdatedUtc = UnixStart.AddSeconds(long.Parse(HostDesk.Text(i, "time_updated"))),
+            UpdatedUtc = Time(HostDesk.Text(i, "time_updated")),
+            Bytes = long.TryParse(HostDesk.Text(i, "file_size"), out var bytes) ? bytes : 0,
         }).ToList();
     }
 }

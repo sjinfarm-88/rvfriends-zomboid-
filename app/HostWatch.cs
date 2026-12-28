@@ -1,4 +1,3 @@
-using System.Net.Http;
 using System.Windows;
 using RVFriends.Look;
 using RVFriends.Work;
@@ -83,7 +82,7 @@ static class HostWatch
     static List<UpdatedMod> Ask(ModWatch watch, DateTime? serverStartedUtc, List<string> ids)
     {
         try { return watch.UpdatedSince(serverStartedUtc, Task.Run(() => Workshop.Ask(ids)).GetAwaiter().GetResult()); }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or ArgumentException or FormatException)
+        catch (Exception e) when (Workshop.IsNoAnswer(e))
         {
             Files.Log("watch: the Workshop gave no answer: " + (e.InnerException ?? e).Message);
             return null;
