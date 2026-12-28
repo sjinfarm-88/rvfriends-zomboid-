@@ -35,6 +35,10 @@ $enTick = "`tStack trace:`r`n`t`tzombie.{0}`r`n`t`tzombie.gameStates.IngameState
 foreach ($enCaller in 'audio.FMODAmbientWalls.update(FMODAmbientWalls.java:70)', 'GameWindow.save(GameWindow.java:1174)') {
     Test-Ending "an error under $enCaller stops no world" $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException`r`n" + ($enTick -f $enCaller) + $enBye) $null $null 'Fine'
 }
+$enSounds = "ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException`r`n" + ($enTick -f 'audio.FMODAmbientWalls.update(FMODAmbientWalls.java:70)')
+$enClock = [Diagnostics.Stopwatch]::StartNew()
+Test-Ending 'ten thousand of them' $true (($enSounds * 10000) + $enBye) $null $null 'Fine'
+Check ($enClock.Elapsed.TotalSeconds -lt 10) "  and that takes $([math]::Round($enClock.Elapsed.TotalSeconds, 1)) seconds"
 Test-Ending 'but one after it does' $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException`r`n" + ($enTick -f 'audio.FMODAmbientWalls.update(FMODAmbientWalls.java:70)') + $enWorld + $enBye) $null $null 'WorldStopped, mod BBB (Better Backpack Bottoms)'
 Test-Ending 'a mod named only in the words of the error' $true ("ERROR: General f:9> IngameState.updateInternal> Exception thrown`r`n`tjava.lang.NullPointerException: Cannot invoke `"some.aim.Ray.shoot()`" because it is null`r`n" + ($enTick -f 'iso.IsoWorld.update(IsoWorld.java:5)') + $enBye) $null $null 'WorldStopped'
 $enIn = 'RakNet=connection-request-accepted'

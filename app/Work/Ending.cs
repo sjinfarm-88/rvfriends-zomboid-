@@ -13,6 +13,7 @@ sealed class Ending
     static readonly Regex OfTheGame = new(@"^(java|javax|jdk|sun|zombie|fmod|se\.krka|org|imgui|gnu|io|astar|jassimp|kotlinx?|okhttp3|okio|oshi|com\.(sun|codahale|fasterxml|google|jcraft|neovisionaries)|de\.(jcm|taimos)|pl\.mjaron|tis\.oxipng|N3D|net\.bytebuddy|me\.zed_0xff)\.", RegexOptions.Compiled);
     static readonly Regex QuotedMethod = new(@"([""'])[\w.$ \[\]]+\([\w.$, \[\]]*\)\1", RegexOptions.Compiled);
     static readonly Regex HarmlessInTheWorld = new(@"(GameWindow\.save|SavefileThumbnail\.createForMP|FMODAmbientWalls\.update)\([^)\n]*\)\.?\s+zombie\.gameStates\.IngameState\.updateInternal\(", RegexOptions.Compiled);
+    static readonly Regex NextFullLine = new(@"\n(?=[^\s])", RegexOptions.Compiled);
     const int LinesThatStillCount = 500;
 
     static readonly HashSet<string> OwnDoing = new() { "exit", "exiting", "exit-saving", "going back to single-player", "lua-connect", "lua-connect-coop", "remote-disconnection-notification", "remote-connection-lost" };
@@ -120,8 +121,8 @@ sealed class Ending
 
     static string IndentedLinesFrom(string text, int from)
     {
-        var end = Regex.Match(text.Substring(from), @"\n(?=[^\s])");
-        return end.Success ? text.Substring(from, end.Index) : text.Substring(from);
+        var end = NextFullLine.Match(text, from);
+        return end.Success ? text.Substring(from, end.Index - from) : text.Substring(from);
     }
 
     static string ModIn(string story, Traces traces)
