@@ -52,6 +52,7 @@ try {
     Put-File $wwServerLog ((Get-Date).AddMinutes(-3).ToString('[dd-MM-yy HH:mm:ss.fff]') + " LOG  : General      f:812 st:9,001> Saving finish`r`n")
     Put-File $wwGameWindow "$wwServerLog`r`nsaves"
     Put-File (Join-Path $hsBase 'app\installer\RVFriendsAllInOne.ps1') "param([Parameter(ValueFromRemainingArguments = `$true)]`$rest)`r`nSet-Content -LiteralPath '$wwSetupRan' -Value 'ran'`r`nexit 0`r`n"
+    Put-File (Join-Path $hsBase 'app\version.txt') $ver
     foreach ($id in '101', '102', '103') { Set-Mod $id "Mod $id" "${id}1" 5000 }
     $wwServer = Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList "`"$(Join-Path $PSScriptRoot 'stand_in_workshop.py')`" `"$wwItems`" `"$wwPort`" `"$wwLog`"" -WindowStyle Hidden -PassThru
     $env:RVF_WORKSHOP = "http://127.0.0.1:$(Read-Port $wwPort)/"; $env:RVF_WATCH_SECONDS = '4'; $env:RVF_WATCH_LOOK_SECONDS = '1'
