@@ -33,14 +33,14 @@ sealed class GraphicsPage
     public UIElement Build()
     {
         var fits = Graphics.FitFor(card);
-        var answer = Ui.Soft(said, 15).Announced();
+        var answer = said == "" ? null : Ui.Soft(said, 15).Announced();
         said = "";
         return Ui.Stack(16,
             Ui.Heading("How should the game look?"),
             Ui.Soft(card == null ? "We couldn't read which graphics card this PC has. Medium is a good start." : card.Words),
             Ui.Columns(3, Levels.Select(l => LevelCard(l, fits)).ToArray()),
             answer,
-            Ui.Actions(hasOwn ? Ui.Plain("Put _my own settings back", PutBack) : null, Ui.Plain("_Leave it as it is", () => shell.GoTo(Page.Home))),
+            Ui.Actions(hasOwn ? Ui.Plain("_Put my own settings back", PutBack) : null, Ui.Plain("Leave it _as it is", () => shell.GoTo(Page.Home))),
             Ui.Soft("Counts from the next start of the game. Your own settings are kept, and one press puts them back. The game's own options can still change everything.", 14));
     }
 
@@ -50,7 +50,19 @@ sealed class GraphicsPage
         var isNow = now == level.Level;
         var head = isNow ? Ui.Sides(name, Ui.Tag("Now")) : fits == level.Level ? Ui.Sides(name, Ui.Tag("Fits this PC")) : name;
         var use = isNow ? null : fits == level.Level ? Ui.Main($"Use {level.Level}", () => Use(level.Level)) : Ui.Plain($"Use {level.Level}", () => Use(level.Level));
-        return Ui.Card(Picture(level.Level), head, isNow && fits == level.Level ? Ui.Soft("Fits this PC", 14) : null, Ui.Text(level.Looks, 15), Ui.Soft(level.Needs, 14), use);
+        var card = Ui.Card(Picture(level.Level), head, isNow && fits == level.Level ? Ui.Soft("Fits this PC", 14) : null, Ui.Text(level.Looks, 15), Ui.Soft(level.Needs, 14));
+        return use == null ? card : WithButtonBelow(card, use);
+    }
+
+    static Border WithButtonBelow(Border card, FrameworkElement button)
+    {
+        var words = card.Child;
+        card.Child = null;
+        DockPanel.SetDock(words, Dock.Top);
+        button.VerticalAlignment = VerticalAlignment.Bottom;
+        button.Margin = new Thickness(0, 10, 0, 0);
+        card.Child = new DockPanel { Children = { words, button } };
+        return card;
     }
 
     static UIElement Picture(GraphicsLevel level)
