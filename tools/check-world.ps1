@@ -2,7 +2,7 @@ $woZomboid = Join-Path $hsHome 'Zomboid'; $woWorld = Join-Path $woZomboid 'Saves
 $woDesk = Join-Path $hsDir 'World Desk'; $woFolder = Join-Path $woDesk 'worlds'; $woPointer = Join-Path $hsBase 'host-desk-folder.txt'
 function Get-HostedTree { return (@(@(Get-ChildItem -LiteralPath $woWorld -Recurse -File) + @(Get-Item -LiteralPath $woDb) | ForEach-Object { "$($_.Name) $(Hash256 $_.FullName)" } | Sort-Object) -join "`n") }
 function Get-CopyNotes { return @(Get-ChildItem -LiteralPath $woFolder -Filter '*.json' -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object { Read-Json $_.FullName }) }
-function Wait-Copies($count, $seconds) { $until = (Get-Date).AddSeconds($seconds); while ((Get-Date) -lt $until -and (Get-CopyNotes).Count -lt $count) { Start-Sleep -Milliseconds 300 }; return ((Get-CopyNotes).Count -eq $count) }
+function Wait-Copies($count, $seconds) { $until = (Get-Date).AddSeconds($seconds); while ((Get-Date) -lt $until -and @(Get-CopyNotes).Count -lt $count) { Start-Sleep -Milliseconds 300 }; return (@(Get-CopyNotes).Count -eq $count) }
 function Open-Page($handle, $name) {
     $item = @(Get-PageParts $handle | Where-Object { $_.Current.Name -eq $name -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.RadioButton' })
     if ($item.Count -ne 1) { return $false }
@@ -23,12 +23,12 @@ try {
 
     $win = Start-HostExe
     Check (Press-Button $win.Handle 'Play or host') 'world copies: Play or host is pressed'
-    Check ((Wait-File $gameNote 60) -and (Get-CopyNotes).Count -eq 1 -and (Get-CopyNotes)[0].why -eq 'Before hosting') 'the world was copied before the game started, into the host desk''s folder'
+    Check ((Wait-File $gameNote 60) -and @(Get-CopyNotes).Count -eq 1 -and @(Get-CopyNotes)[0].why -eq 'Before hosting') 'the world was copied before the game started, into the host desk''s folder'
     Put-WorldFile (Join-Path $woWorld 'players.db') 'today' (Get-Date)
     Put-WorldFile (Join-Path $woWorld 'map\2_2.bin') 'a new house' (Get-Date)
     $woToday = Get-HostedTree
     Stop-StandIn 'ProjectZomboid64' $hsGame
-    Check ((Wait-Copies 2 40) -and (Get-CopyNotes)[1].why -eq 'After your game') 'the game closed, and the world was copied again by itself'
+    Check ((Wait-Copies 2 40) -and @(Get-CopyNotes)[1].why -eq 'After your game') 'the game closed, and the world was copied again by itself'
 
     $home1 = Wait-AppWindow $hsMark 'RV Friends - Ready to play*' 30
     Check ((Open-Page $home1.Handle 'Your world') -and (Wait-Said $home1.Handle 'Yesterday, 5:17 PM' 30) -and (Wait-Said $home1.Handle '2 copies, *' 5)) 'the page Your world lists both'
@@ -40,7 +40,7 @@ try {
     Check (Press-Button $ask.Handle 'Put it back') 'Put it back is pressed'
     $done = Wait-AppWindow $hsMark 'RV Friends - Your world is back at yesterday, 5:17 PM*' 40
     Check ($done.Seen -and (Get-HostedTree) -eq $woYesterday) ('the world is yesterday''s again: ' + (Tell-Window $done))
-    Check ((Get-CopyNotes).Count -eq 2 -and (Get-CopyNotes)[1].stays_forever -eq $true) 'and the copy of today''s world stays for good'
+    Check (@(Get-CopyNotes).Count -eq 2 -and @(Get-CopyNotes)[1].stays_forever -eq $true) 'and the copy of today''s world stays for good'
     Save-Screen 'exe-world-3-done'
 
     Check (Press-Button $done.Handle 'Host now') 'Host now is pressed there'
