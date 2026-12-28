@@ -24,7 +24,10 @@ static class Files
     public static void Write(string path, string text)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path, text, PlainUtf8);
+        using var stream = new FileStream(path, FileMode.Create);
+        var bytes = PlainUtf8.GetBytes(text);
+        stream.Write(bytes, 0, bytes.Length);
+        stream.Flush(true);
     }
 
     public static bool TryWrite(string path, string text)
@@ -61,6 +64,13 @@ static class Files
     public static string Sha256(string path)
     {
         using var stream = OpenShared(path);
+        return Sha256Of(stream);
+    }
+
+    public static string Sha256Of(string text) => Sha256Of(new MemoryStream(PlainUtf8.GetBytes(text)));
+
+    static string Sha256Of(Stream stream)
+    {
         using var hash = SHA256.Create();
         return string.Concat(hash.ComputeHash(stream).Select(b => b.ToString("x2")));
     }

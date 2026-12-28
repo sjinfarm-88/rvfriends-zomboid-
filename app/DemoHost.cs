@@ -32,4 +32,14 @@ static class DemoHost
 {""id"":""fps-recording"",""title"":""Fps recording"",""what"":""Saves the game's fps numbers every 10 seconds from one minute after you are in the world. Drive, visit a town and open the map twice."",""from"":""Raise fps without losing graphics quality"",""state"":""new"",""until"":""2026-12-27"",""sessions_to_go"":1},
 {""id"":""newer-memory-cleaner"",""title"":""Newer memory cleaner"",""what"":""Runs the game with a newer way of tidying Java's memory, to see whether the short freezes get rarer."",""from"":""Java memory and garbage collection"",""state"":""new"",""until"":""2026-12-31"",""sessions_to_go"":1,""changes_the_game"":true},
 {""id"":""server-log"",""title"":""Server network log"",""what"":""Counts what your server sends to each friend while you host."",""from"":""Hosted server and network"",""state"":""off"",""until"":""2026-12-29"",""sessions_to_go"":0}]}";
+
+    static Work.WorldCopy Copy(int day, int hour, int minute, int megabytes, string why, bool staysForever = false) => new() { SavedAt = new DateTime(2026, 12, day, hour, minute, 0), Bytes = (long)megabytes << 20, Why = why, StaysForever = staysForever };
+    static Work.Trip Trip(int day, int hour, int minute, int minutes) => new() { Started = new DateTime(2026, 12, day, hour, minute, 0).AddMinutes(-minutes - 9), Ended = new DateTime(2026, 12, day, hour, minute, 0), WorldSeconds = minutes * 60 };
+
+    public static readonly Work.WorldView World = new()
+    {
+        SavedAt = new DateTime(2026, 12, 28, 16, 15, 0),
+        Copies = { Copy(28, 16, 15, 31, "After your game"), Copy(27, 23, 20, 31, "Before update 2026.12.28.1"), Copy(26, 21, 2, 31, "Before going back", true), Copy(18, 17, 17, 30, "After your game"), Copy(15, 21, 40, 30, "Before update 2026.12.15.2"), Copy(13, 22, 44, 29, "Copied by the game") },
+        Trips = { Trip(13, 22, 44, 80), Trip(18, 17, 17, 175), Trip(26, 21, 2, 96), Trip(27, 23, 20, 210), Trip(28, 16, 15, 185) },
+    };
 }

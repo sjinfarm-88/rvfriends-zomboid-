@@ -164,6 +164,12 @@ sealed partial class Flow
     {
         var log = new GameLog();
         screens.Starting(false, StartStage.Checking, 0, new HostStart());
+        var worldTrouble = await Task.Run(() => HostWorld.Keep("Before hosting"));
+        if (HostWorld.IsHalfway)
+        {
+            screens.Problem("Your world isn't back in its place yet", worldTrouble + " It is safe in " + HostWorld.Copies.Work + ". If you hosted now, the game would make a new world.", () => Play(false));
+            return;
+        }
         HostStart start;
         try { start = await HostTask.Start(shell.Hosting.Checks); }
         catch (Exception e) when (HostTask.IsExpected(e)) { start = new HostStart { Problem = e.Message }; }
@@ -173,6 +179,7 @@ sealed partial class Flow
             screens.Problem("The game couldn't be started", start.Problem, () => Play(false));
             return;
         }
+        start.WorldTrouble = worldTrouble;
         Settings.PlayedVersion = Versions.Local;
         putOff.Clear();
         HostWatch.Start();
@@ -230,4 +237,37 @@ sealed partial class Flow
     });
 
     public void HostAgain() => Do(() => HostNow(false));
+
+    public async void LookAtWorld()
+    {
+        if (Demo.On || !IsHost) return;
+        var view = await Task.Run(HostWorld.Look);
+        shell.World.View = view;
+        shell.World.Redraw();
+    }
+
+    public void AskToGoBack(WorldCopy copy) { if (!IsWorking) screens.AskToGoBack(copy, shell.World.View); }
+
+    public void GoBack(WorldCopy copy) => Do(async () =>
+    {
+        screens.GoingBack(copy);
+        try
+        {
+            if (await Task.Run(() => HostWorld.IsInUse)) { screens.GameRunsAlready(); return; }
+            screens.WentBack(copy, await Task.Run(() => HostWorld.PutBack(copy)));
+        }
+        catch (Exception e) when (HostWorld.IsExpected(e))
+        {
+            Files.Log("world: going back didn't work: " + e);
+            if (HostWorld.IsHalfway) screens.Problem("Your world isn't back in its place yet", $"It is safe in {HostWorld.Copies.Work}. {e.Message}", () => Do(PutWorldInPlace));
+            else screens.DidNotGoBack(e.Message);
+        }
+    });
+
+    async Task PutWorldInPlace()
+    {
+        var trouble = await Task.Run(() => HostWorld.Keep("When you opened RV Friends"));
+        if (HostWorld.IsHalfway) screens.Problem("Your world isn't back in its place yet", $"It is safe in {HostWorld.Copies.Work}. {trouble}", () => Do(PutWorldInPlace));
+        else screens.Ready();
+    }
 }

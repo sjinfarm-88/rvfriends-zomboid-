@@ -20,14 +20,14 @@ sealed class JoinCheck
 
     public static async Task<JoinCheck> Look()
     {
-        var library = Steam.GameFolder is { } game ? Path.GetFullPath(Path.Combine(game, @"..\..")) : "";
-        var notes = Path.Combine(library, @"workshop\appworkshop_108600.acf");
-        var items = Lines(@"installer\playset-items.txt");
-        if (!File.Exists(notes) || items.Count == 0) { Files.Log("play: the mods couldn't be compared: there is no list, or no notes of Steam's"); return null; }
-        var asking = Task.Run(() => Workshop.Ask(items));
-        if (await Task.WhenAny(asking, Task.Delay(TimeSpan.FromSeconds(MostSeconds))) != asking) { Files.Log($"play: the mods weren't compared, the Workshop took longer than {MostSeconds} seconds"); return null; }
         try
         {
+            var library = Steam.GameFolder is { } game ? Path.GetFullPath(Path.Combine(game, @"..\..")) : "";
+            var notes = Path.Combine(library, @"workshop\appworkshop_108600.acf");
+            var items = Lines(@"installer\playset-items.txt");
+            if (!File.Exists(notes) || items.Count == 0) { Files.Log("play: the mods couldn't be compared: there is no list, or no notes of Steam's"); return null; }
+            var asking = Task.Run(() => Workshop.Ask(items));
+            if (await Task.WhenAny(asking, Task.Delay(TimeSpan.FromSeconds(MostSeconds))) != asking) { Files.Log($"play: the mods weren't compared, the Workshop took longer than {MostSeconds} seconds"); return null; }
             var check = Compare(await asking, Installed(File.ReadAllText(notes)), Path.Combine(library, @"workshop\content\108600"));
             var ours = OwnMods();
             check.Total += ours.Count;

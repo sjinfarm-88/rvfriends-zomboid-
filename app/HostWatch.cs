@@ -7,7 +7,7 @@ namespace RVFriends;
 static class HostWatch
 {
     const string Argument = "-HostWatch", OneAtATime = @"Local\RVFriendsHostWatch";
-    const int GameOpensWithinSeconds = 180, OldWatchEndsWithinMilliseconds = 10000;
+    const int GameOpensWithinSeconds = 180, OldWatchEndsWithinMilliseconds = 10000, ServerEndsWithinSeconds = 180;
     static readonly TimeSpan BetweenQuestions = Span("RVF_WATCH_SECONDS", 15 * 60), BetweenLooks = Span("RVF_WATCH_LOOK_SECONDS", 60), SignStays = TimeSpan.FromSeconds(20);
 
     static TimeSpan Span(string variable, int usualSeconds) => TimeSpan.FromSeconds(int.TryParse(Environment.GetEnvironmentVariable(variable), out var seconds) ? seconds : usualSeconds);
@@ -25,14 +25,23 @@ static class HostWatch
         using var only = new Mutex(false, OneAtATime);
         try { if (!only.WaitOne(OldWatchEndsWithinMilliseconds)) return; }
         catch (AbandonedMutexException) { }
+        var hasPlayed = false;
         try
         {
             Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal;
             using var game = WaitForGame();
-            if (game != null) Watch(game);
+            if (game == null) return;
+            hasPlayed = true;
+            Watch(game);
         }
         catch (Exception e) { Files.Log("watch: it stopped: " + e); }
-        finally { HostNews.Clear(); only.ReleaseMutex(); }
+        finally { HostNews.Clear(); only.ReleaseMutex(); if (hasPlayed) KeepWorldOnceItRests(); }
+    }
+
+    static void KeepWorldOnceItRests()
+    {
+        for (var waited = 0; waited < ServerEndsWithinSeconds && HostWorld.IsInUse; waited++) Thread.Sleep(1000);
+        HostWorld.Keep("After your game");
     }
 
     static Process WaitForGame()

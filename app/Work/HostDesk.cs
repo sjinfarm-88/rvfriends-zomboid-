@@ -120,7 +120,7 @@ sealed class HostDesk
 sealed class HostStart
 {
     public bool GetsReport;
-    public string HelperTrouble = "", ReaderTrouble = "", Problem = "";
+    public string HelperTrouble = "", ReaderTrouble = "", Problem = "", WorldTrouble = "";
     public List<string> Running = new(), LeftOut = new();
 
     public static HostStart Read(string json)
