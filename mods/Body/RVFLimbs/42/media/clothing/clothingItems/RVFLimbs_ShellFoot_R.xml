@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\RVFLimbs\Bob_RVFLimbShellFoot_R.fbx</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\RVFLimbs\Kate_RVFLimbShellFoot_R.fbx</m_FemaleModel>
+	<m_GUID>944b89da-3bc3-5fb5-b7f8-fe271779f4fb</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>10</m_Masks>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\rvflimbs\rvflimbshellleg_r</textureChoices>
+</clothingItem>

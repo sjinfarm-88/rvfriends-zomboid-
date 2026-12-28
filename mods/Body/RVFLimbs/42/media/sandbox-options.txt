@@ -1,0 +1,24 @@
+VERSION = 1,
+
+option RVFLimbs.AllowCutting {
+    type = boolean,
+    default = true,
+    page = RVFLimbs,
+    translation = RVFLimbs_AllowCutting,
+}
+
+option RVFLimbs.CutStopsInfection {
+    type = boolean,
+    default = true,
+    page = RVFLimbs,
+    translation = RVFLimbs_CutStopsInfection,
+}
+
+option RVFLimbs.StumpDays {
+    type = integer,
+    default = 10,
+    min = 0,
+    max = 60,
+    page = RVFLimbs,
+    translation = RVFLimbs_StumpDays,
+}
