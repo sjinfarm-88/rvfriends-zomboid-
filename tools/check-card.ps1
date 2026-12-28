@@ -1,12 +1,12 @@
 $caLogs = Join-Path $hsHome 'Zomboid\Logs'; $caNet = Join-Path $caLogs '2026-12-28_20-00_connections.txt'; $caJava = Join-Path $hsGame 'hs_err_pid42.log'
 $caWorkshopBefore = [Environment]::GetEnvironmentVariable('RVF_WORKSHOP'); $caGameExe = Join-Path $hsGame 'ProjectZomboid64.exe'
-$caBye = "[28-12-26 21:43:00.000] LOG  : General      f:9> GameThread exited..`r`n"
+$caBye = "LOG  : General      f:9> GameThread exited..`r`n"
 function Start-FollowedGame($handle) {
     [void](Take-LinkNote 0)
     if (-not (Press-Soon $handle 'Just open the game') -or (Take-LinkNote 30) -notmatch $WANT_LINK_LIKE) { return $false }
     Remove-Item -LiteralPath $gameNote, $caNet, $caJava -Force -ErrorAction SilentlyContinue
     Start-Process -FilePath $caGameExe -WorkingDirectory $hsGame
-    Put-File $hsConsole "[28-12-26 20:00:00.000] LOG  : General      f:0> start`r`n[28-12-26 20:01:00.000] LOG  : General      f:1> the world runs`r`n"
+    Put-File $hsConsole "LOG  : General      f:0> start`r`nLOG  : General      f:1> the world runs`r`n"
     return (Wait-File $gameNote 30)
 }
 function Get-ShownWindows($procId) { return @(Get-ScreenWindows | Where-Object { $_.ProcId -eq $procId -and $_.Title -like 'RV Friends*' }) }
@@ -32,7 +32,7 @@ try {
     $win = Start-HostExe
     Check (Start-FollowedGame $win.Handle) 'the game is started once more'
     Put-File $caNet (@('event="RakNet" message="connection-request-accepted"', 'event="force-disconnect" message="connect-mod-required"') -join "`r`n")
-    [IO.File]::AppendAllText($hsConsole, "[28-12-26 20:02:00.000] LOG  : Multiplayer  f:0> required mod `"VP3DBase`" not found.`r`n[28-12-26 20:02:00.001] LOG  : Multiplayer  f:0> Disconnecting`r`n")
+    [IO.File]::AppendAllText($hsConsole, "LOG  : Multiplayer  f:0> required mod `"VP3DBase`" not found.`r`nLOG  : Multiplayer  f:0> Disconnecting`r`n")
     [IO.File]::SetLastWriteTimeUtc($caNet, [DateTime]::UtcNow)
     $card = Wait-AppWindow $hsMark 'RV Friends - Trevor''s server has a mod you don''t*' 60
     Check ($card.Seen -and (Wait-Said $card.Handle 'VP3DBase is missing' 5)) ('the server refuses over a mod: the card names it while the game is still open: ' + (Tell-Window $card))
