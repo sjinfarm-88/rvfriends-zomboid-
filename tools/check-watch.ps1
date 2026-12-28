@@ -11,7 +11,7 @@ $wwServerLog = Join-Path $hsHome ('Zomboid\Logs\' + (Get-Date).ToString('yyyy-MM
 $wwNews = Join-Path $hsBase 'host-news.json'; $wwGameWindow = Join-Path $hsGame 'stand-in-window.txt'; $wwServerStop = Join-Path $hsGame 'stand-in-server-stop.txt'
 $wwJava = Join-Path $hsGame 'StandInServer.java'; $wwSetupRan = Join-Path $hsBase 'stand-in-setup-ran.txt'
 $wwKeep = @{}
-foreach ($n in 'RVF_WORKSHOP', 'RVF_WATCH_SECONDS', 'RVF_WATCH_LOOK_SECONDS') { $wwKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
+foreach ($n in 'RVF_WORKSHOP', 'RVF_WATCH_SECONDS', 'RVF_WATCH_LOOK_SECONDS', 'RVF_SAVE_AND_RESTART') { $wwKeep[$n] = [Environment]::GetEnvironmentVariable($n) }
 $wwKnown = @{}
 function Set-Mod($id, $title, $content, $minutesAgo) {
     $wwKnown[$id] = @{ title = $title; hcontent_file = "$content"; time_updated = [DateTimeOffset]::UtcNow.AddMinutes(-$minutesAgo).ToUnixTimeSeconds() }
@@ -100,7 +100,25 @@ try {
     Start-Sleep -Seconds 1
     Check ($null -eq (Wait-Sign 2)) 'no sign lies over the card while the app is in front'
     Save-Screen 'exe-watch-2-card'
+    Check ((Wait-Said $win.Handle 'When it suits you, quit the game and press Host now here.*' 5) -and (Test-Unsaid $win.Handle 'Save and restart')) 'the card says what to do, and has no Save and restart yet'
 
+    Remove-Item -LiteralPath $gameNote -Force
+    Stop-StandIn 'ProjectZomboid64' $hsGame
+    Check (Wait-ServerGone) 'the game is quit by hand, and its server ends'
+    $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and -not (Press-Button $win.Handle 'Host now')) { Start-Sleep -Milliseconds 500 }
+    Check ((Wait-File $wwSetupRan 30) -and (Wait-File $gameNote 60)) 'the page offers Host now again, and that gets the new versions before it starts the game'
+    Close-Case
+
+    $env:RVF_SAVE_AND_RESTART = '1'
+    Remove-Item -LiteralPath $wwSetupRan, $wwNews -Force -ErrorAction SilentlyContinue
+    if (@(Get-StandIns | Where-Object { $_.ProcessName -eq 'steam' }).Count -eq 0) { Start-StandInSteam 'login-now'; [void](Wait-File $steamLogin 30) }
+    $win = Start-HostExe
+    Check (Press-Soon $win.Handle 'Play or host') 'with Save and restart switched on, Play or host is pressed'
+    [void](Wait-File $gameNote 60)
+    Start-StandInServer
+    [void](Wait-Questions 1 40); Start-Sleep -Seconds 2
+    Set-Mod '103' 'Clip Space' '1034' 0
+    Check (Wait-Said $win.Handle $cantJoin 40) 'a mod updates, and the card shows'
     Remove-Item -LiteralPath $gameNote -Force
     Check (Press-Soon $win.Handle 'Save and restart') 'Save and restart is pressed'
     Check (Wait-ServerGone) 'the game was asked to close as its window''s cross does, and its server saved and ended'
