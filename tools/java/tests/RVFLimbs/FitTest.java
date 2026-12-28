@@ -37,7 +37,8 @@ public class FitTest {
     private static final String[] BONES = {"Bip01_L_UpperArm", "Bip01_L_Forearm", "Bip01_L_Hand"};
     private static final double[] JOINTS = {0, 270, 520};
     private static final int LENGTH = 600, AROUND = 48, RINGS = 60, THIN = 40, THICK = 50, OVER = 2, PLATE = 25;
-    private static final int CUFF_RINGS = 6, CUFF_AROUND = 24, CUFF = CUFF_RINGS * CUFF_AROUND, FIRST = 100, STEP = 12;
+    private static final int CUFF_RINGS = 6, CUFF_AROUND = 24, CUFF = CUFF_RINGS * CUFF_AROUND, FIRST = 100, STEP = 12, ARM = 1, SKIN_IS_SEEN = 8;
+    private static final double HANGS = Math.toRadians(-60);
     private static int passed, failed;
 
     private static final sun.misc.Unsafe UNSAFE;
@@ -126,7 +127,7 @@ public class FitTest {
         into.put(Arrays.copyOf(name.getBytes(StandardCharsets.US_ASCII), 16));
     }
 
-    private static void tables(Path mesh, float[] points) throws Exception {
+    private static void tables(Path mesh, float[] points, boolean armDown) throws Exception {
         int n = points.length / 3, m = CUFF_AROUND * CUFF_RINGS;
         ByteBuffer fits = ByteBuffer.allocate(16 + n * 12 + 16 + n * 6).order(ByteOrder.LITTLE_ENDIAN);
         fits.putInt(0x46465652).putInt(1).putInt(n).putInt(1);
@@ -134,16 +135,12 @@ public class FitTest {
         name(fits, "thick");
         Files.write(mesh.resolveSibling(mesh.getFileName() + ".fits"), fits.array());
 
-        ByteBuffer feel = ByteBuffer.allocate(32 + n * 2 + m * 37 + 1 + 32 + n * 4).order(ByteOrder.LITTLE_ENDIAN);
-        feel.putInt(0x41465652).putInt(2).putInt(n).putInt(m);
+        ByteBuffer feel = ByteBuffer.allocate(32 + n * 7 + m * 74 + 1 + 32 + 4 + 1 + BONES.length * 64).order(ByteOrder.LITTLE_ENDIAN);
+        feel.putInt(0x41465652).putInt(3).putInt(n).putInt(m);
         name(feel, "thick");
         for (int i = 0; i < n; i++) feel.put((byte) 255);
         for (int i = 0; i < n; i++) feel.put((byte) (i < CUFF ? 255 : 0));
-        float[] place = tube(CUFF_AROUND, CUFF_RINGS, FIRST, STEP, THICK), out = tube(CUFF_AROUND, CUFF_RINGS, 0, 0, MM);
-        for (float p : place) feel.putFloat(p);
-        for (float p : out) feel.putFloat(p);
-        for (int i = 0; i < m; i++) feel.putFloat(1).putFloat(0).putFloat(0);
-        for (int i = 0; i < m; i++) feel.put((byte) 1);
+        feelers(feel, m, 0);
         feel.put((byte) 2);
         name(feel, BONES[0]);
         name(feel, BONES[1]);
@@ -151,7 +148,37 @@ public class FitTest {
         feel.put(new byte[n]);
         for (int i = 0; i < n; i++) feel.put((byte) 1);
         feel.put(new byte[n]);
-        Files.write(mesh.resolveSibling(mesh.getFileName() + ".feel"), feel.array());
+        feel.putInt(armDown ? m : 0);
+        if (armDown) {
+            feelers(feel, m, HANGS);
+            for (int i = 0; i < n; i++) feel.put((byte) 255);
+            feel.put((byte) BONES.length);
+            for (String bone : BONES) {
+                name(feel, bone);
+                for (double way : new double[] {Math.cos(HANGS), -Math.sin(HANGS), 0, 0, Math.sin(HANGS), Math.cos(HANGS), 0, 0, 0, 0, 1, 0}) feel.putFloat((float) way);
+            }
+        }
+        Files.write(mesh.resolveSibling(mesh.getFileName() + ".feel"), Arrays.copyOf(feel.array(), feel.position()));
+    }
+
+    private static void feelers(ByteBuffer into, int m, double turn) {
+        float[] place = tube(CUFF_AROUND, CUFF_RINGS, FIRST, STEP, THICK), out = tube(CUFF_AROUND, CUFF_RINGS, 0, 0, MM);
+        for (float[] all : new float[][] {place, out}) for (int i = 0; i < m; i++) turned(into, all[i * 3], all[i * 3 + 1], all[i * 3 + 2], turn);
+        for (int i = 0; i < m; i++) turned(into, 1, 0, 0, turn);
+        for (int i = 0; i < m; i++) into.put((byte) (ARM | SKIN_IS_SEEN));
+    }
+
+    private static void turned(ByteBuffer into, double x, double y, double z, double turn) {
+        into.putFloat((float) (Math.cos(turn) * x - Math.sin(turn) * y)).putFloat((float) (Math.sin(turn) * x + Math.cos(turn) * y)).putFloat((float) z);
+    }
+
+    private static int[] cuffFaces() {
+        int[] faces = new int[(CUFF_RINGS - 1) * CUFF_AROUND * 6];
+        for (int i = 0, t = 0; i < CUFF - CUFF_AROUND; i++) {
+            int next = i % CUFF_AROUND == CUFF_AROUND - 1 ? i + 1 - CUFF_AROUND : i + 1;
+            for (int corner : new int[] {i, next, i + CUFF_AROUND, next, next + CUFF_AROUND, i + CUFF_AROUND}) faces[t++] = corner;
+        }
+        return faces;
     }
 
     private static <T> T scene(Class<T> type, float[] points, SkinnedShape skin) throws Exception {
@@ -183,7 +210,7 @@ public class FitTest {
             if (skin != null) vertices.setElement(v, 4, skin.uv[v * 2], skin.uv[v * 2 + 1]);
         }
         set(mesh, "vertices", vertices);
-        set(mesh, "elements", skin == null ? new int[0] : skin.triangles);
+        set(mesh, "elements", skin == null ? cuffFaces() : skin.triangles);
         T scene = bare(type);
         set(scene, "skeleton", skeleton);
         set(scene, "skinnedMesh", mesh);
@@ -198,7 +225,7 @@ public class FitTest {
     private static VertexArray load(String mesh, Path file) throws Exception {
         Object task = bare(FileTask_LoadMesh.class);
         ModelMesh into = bare(ModelMesh.class);
-        set(into, "path", new AssetPath("media/models_X/Skinned/RVFLimbs/" + mesh + ".fbx"));
+        set(into, "path", new AssetPath("media\\models_X\\Skinned\\RVFLimbs\\" + mesh));
         set(task, "mesh", into);
         set(task, "fileName", file + ".fbx");
         Object scene = scene(Class.forName("zombie.core.skinnedmodel.model.jassimp.ProcessedAiScene"), limb(), null);
@@ -237,8 +264,8 @@ public class FitTest {
         ((Map<String, SkinnedShape>) field(OtherBodies.class, "skinInFile").get(null)).put("/a/slim/man.x", arm(THIN));
         body("maleModel", "/a/slim/man.x");
         Path file = dir.resolve("Bob_RVFLimbTestArm_L");
-        tables(file, limb());
-        VertexArray cuff = load("Bob_RVFLimbTestArm_L", file);
+        tables(file, limb(), true);
+        VertexArray cuff = load("Bob_RVFLimbTestArm_L.fbx", file);
         double least = 999, most = 0, slid = 0, held = 1, bent = 0;
         for (int i = 0; i < CUFF; i++) {
             double r = Math.hypot(at(cuff, i, 1), at(cuff, i, 2));
@@ -255,8 +282,28 @@ public class FitTest {
         check(slid < 1, String.format("it doesn't slide along the arm: %.2f mm", slid));
         check(held > .99, "it bends with the bone the skin under it follows");
         check(bent < .01 && at(cuff, CUFF, 1) < THICK, String.format("a hard plate moves in and keeps its shape: %.3f mm", bent));
-        check(untouched(load("Bob_RVFLimbTestArm_L~m_slim", file)), "the copy for one of our own bodies stays as it was made");
-        check(untouched(load("Bob_RVFLimbOther_L", dir.resolve("Bob_RVFLimbOther_L"))), "a limb without a feel table stays as it is in the file");
+        check(untouched(load("Bob_RVFLimbTestArm_L.fbx#rvf.m_slim", file)), "the copy RVF Body Model fits to one of our own bodies is left to it");
+        check(untouched(load("Bob_RVFLimbOther_L.fbx", dir.resolve("Bob_RVFLimbOther_L"))), "a limb without a feel table stays as it is in the file");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void cornerIsCovered(Path dir) throws Exception {
+        int row = 13, col = 3, corner = (AROUND + 1) * row + col, height = THIN + 8, quad = CUFF_AROUND * 2 + 1;
+        double turn = 2 * Math.PI * col / AROUND;
+        SkinnedShape elbow = arm(THIN);
+        elbow.points[corner * 3 + 1] = (float) (height * Math.cos(turn) / MM);
+        elbow.points[corner * 3 + 2] = (float) (height * Math.sin(turn) / MM);
+        ((Map<String, SkinnedShape>) field(OtherBodies.class, "skinInFile").get(null)).put("/a/bony/man.x", elbow);
+        body("maleModel", "/a/bony/man.x");
+        Path file = dir.resolve("Bob_RVFLimbBonyArm_L");
+        tables(file, limb(), false);
+        VertexArray cuff = load("Bob_RVFLimbBonyArm_L.fbx", file);
+        double y = 0, z = 0;
+        for (int i : new int[] {quad + 1, quad + CUFF_AROUND}) {
+            y += at(cuff, i, 1) / 2;
+            z += at(cuff, i, 2) / 2;
+        }
+        check(Math.hypot(y, z) > height - .5, String.format("the cuff rises over a bony corner between its points, %d mm from the middle: %.1f", height, Math.hypot(y, z)));
     }
 
     private static void skinEnds() {
@@ -313,6 +360,7 @@ public class FitTest {
             dressedWhileLoading(dir);
         } else {
             cuffCloses(dir);
+            cornerIsCovered(dir);
             skinEnds();
         }
         System.out.println("=== fit: " + passed + " passed, " + failed + " failed ===");
