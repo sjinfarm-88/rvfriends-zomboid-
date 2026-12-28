@@ -82,7 +82,7 @@ foreach ($k in @($ZIP_HOLDS.Keys | Sort-Object)) { if (-not $zipSeen.ContainsKey
 # Other authors' jars never go in. ZombieBuddy approves a jar by its SHA-256, so each of ours is pinned here.
 $OUR_JARS = @{
     'mods\Weapons\RVFTBFreezeFix\42\media\java\RVFTBFreezeFix.jar' = 'd3be5744eb88fddd1705b1d572004eb832de31ea000a8f2b3f260aa8323fc50e'
-    'mods\Body\RVFLimbs\42\media\java\client\RVFLimbs.jar' = '709846c6a933a05c155909a3804e859293ba8649767515af76d9f7dd8a591084'
+    'mods\Body\RVFLimbs\42\media\java\client\RVFLimbs.jar' = 'eb5b557bd1cd0e707c8bc574f6b11d3fc2bf83499f8d00ec7383085b847d2fa2'
     'mods\Interface\RVFHeldItemsFix\42\media\java\client\RVFHeldItemsFix.jar' = '2808bbd4725c5096fbc4af0081c8d1b79118e56befc038b8eb38d019da00f359'
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
