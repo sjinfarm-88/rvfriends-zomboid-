@@ -11,7 +11,7 @@ import zombie.inventory.types.HandWeapon;
 import zombie.scripting.objects.ItemReplacement;
 import zombie.scripting.objects.ModelAttachment;
 
-/** What a lost hand would hold is drawn in the hand that is left. The item stays the primary or secondary one, so it still works. */
+/** What a lost hand would hold is drawn in the hand that is left. The item stays the primary or secondary one, so it still works. A model's file can turn it for each hand; a weapon in the left hand keeps the right hand's turn. */
 public final class Held {
     private static final String RIGHT = "Bip01_Prop1", LEFT = "Bip01_Prop2";
     private static final Set<IsoGameCharacter> swapped = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -30,7 +30,6 @@ public final class Held {
         return weapon != null && LEFT.equals(weapon.parentBoneName) && holder.getPrimaryHandItem() instanceof HandWeapon ? weapon : null;
     }
 
-    /** A model's file can hold an entry for each hand that turns the model in it. A weapon the left hand uses as the right one would keeps the right hand's entry. */
     public static ModelAttachment entry(ModelInstance model, Object id, ModelAttachment entry) {
         if (!LEFT.equals(id) || model.character == null || weaponInLeft(model.character) != model) return entry;
         return model.modelScript == null ? null : model.modelScript.getAttachmentById(RIGHT);
