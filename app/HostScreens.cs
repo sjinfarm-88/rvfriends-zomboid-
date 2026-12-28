@@ -7,6 +7,7 @@ namespace RVFriends;
 // What Home shows on the host PC between pressing Host now and standing in the world.
 sealed partial class Screens
 {
+
     static UIElement HostSteps() => Ui.Card("When you see the main menu",
         Ui.Text("1.  Choose Host.", 15),
         Ui.Text("2.  Pick RVFriendsSPMP and start it.", 15),
@@ -65,6 +66,43 @@ sealed partial class Screens
         });
     }
 
+    public void Restarting(bool isSlow)
+    {
+        var title = isSlow ? "Please quit the game yourself" : "Closing the game";
+        Show("hostrestart", new Screen
+        {
+            Title = title,
+            Scene = () => new Scene(Mood.Driving, "Pit stop", isSlow ? "waiting for the game" : "your server saves", 20),
+            AsksForSomething = true,
+            Taskbar = System.Windows.Shell.TaskbarItemProgressState.Indeterminate,
+            Body = () => Page(title,
+                Ui.Soft(isSlow ? "It didn't close when we asked. Quit to the desktop from the game's own menu, and the rest goes by itself." : "It closes the same way as when you quit, so your server saves first."),
+                Ui.Stack(6,
+                    Ui.Point(Mark.DotNow, "The game closes and your server saves", strong: true).NamedAs("The game closes and your server saves, now"),
+                    Ui.Point(Mark.Dot, "The mods get their new versions", colour: "Muted").NamedAs("The mods get their new versions, waiting"),
+                    Ui.Point(Mark.Dot, "The game opens again, ready for hosting", colour: "Muted").NamedAs("The game opens again, ready for hosting, waiting")),
+                Ui.Actions(Ui.Plain("_Don't open it again", flow.CancelHosting))),
+        });
+    }
+
+    public void HostWaitsForServer(bool isSlow)
+    {
+        var title = isSlow ? "Your server is still running" : "Your server is still saving";
+        Show("hostsaves", new Screen
+        {
+            Title = title,
+            Scene = () => new Scene(Mood.Driving, "Pit stop", "your server saves", 20),
+            AsksForSomething = true,
+            Taskbar = System.Windows.Shell.TaskbarItemProgressState.Indeterminate,
+            Body = () => Page(title,
+                Ui.Soft(isSlow ? "The game is closed, but its server didn't end. Give it a few more minutes. If this stays, restart the PC and host again: the app doesn't end a server that may still be saving." : "The game is closed, and its server needs a moment longer to save. The rest goes by itself."),
+                Ui.Actions(Ui.Plain("_Don't host now", flow.CancelHosting))),
+        });
+    }
+
+    public void HostDidNotSee(DateTime? lastSave) => ShowTrouble("hostnosave", "Your server's last save wasn't seen", "Look first", "The mods are up to date, but the server's log doesn't say that it saved when the game closed. " + (lastSave == null ? "No save is in its log at all." : $"The last one in it is from {HostWatch.Clock(lastSave.Value)}.") + " If you host now, the world goes on from there.",
+        () => new UIElement[] { Ui.Actions(Ui.Main("Host no_w", flow.HostAgain), Ui.Plain("_Back", Ready)) });
+
     static UIElement TestCard(HostTest test) => Ui.Card(test.Title,
         Ui.Text(test.What, 15),
         test.ChangesTheGame ? Ui.Point(Mark.Look, "It also changes how the game runs while it is on") : null,
@@ -75,13 +113,24 @@ sealed partial class Screens
         var page = shell.Hosting;
         page.Desk = HostDesk.Read(DemoHost.Desk);
         page.Checks = name == "hostlooking" ? null : HostDesk.ReadChecks(name == "hostfine" ? DemoHost.FineChecks : DemoHost.Checks);
-        page.GameIsOpen = name == "hostopen";
+        page.GameIsOpen = name is "hostopen" or "hostnews";
+        page.News = name == "hostnews" ? HostNews.Read(DemoHost.News) : null;
+        page.LastSave = DemoHost.LastSave;
         page.ShowAllChecks(name == "hostchecks");
         switch (name)
         {
             case "hoststart": Starting(false, StartStage.LoadingMods, 208, new HostStart { GetsReport = true, Running = { "Java memory log" } }); break;
             case "hosttests": HostAsksAboutTests(page.Desk.Tests.Where(t => t.State == "new").ToList()); break;
             case "hoststeam": HostWaitsForSteam(true); break;
+            case "hostrestart": Restarting(false); break;
+            case "hostslow": Restarting(true); break;
+            case "hostsaves": HostWaitsForServer(false); break;
+            case "hoststuck": HostWaitsForServer(true); break;
+            case "hostnosave": HostDidNotSee(DemoHost.LastSave); break;
+            case "hostsign":
+                Ready();
+                shell.ShowAlone(CornerSign.Plate(HostWatch.SignTitle(HostNews.Read(DemoHost.News).Mods.Take(1).ToList()), HostWatch.SignText, HostWatch.SignEnd(true)));
+                break;
             case "hostloader": HostNeedsLoader(); break;
             default:
                 Ready();

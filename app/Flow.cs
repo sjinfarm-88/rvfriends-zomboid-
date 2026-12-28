@@ -57,6 +57,8 @@ sealed partial class Flow
     async Task CheckNow()
     {
         await WaitForEarlierRun();
+        LookForNewsNowAndThen();
+        if (IsHost && HostNews.Now() != null) { screens.GameRunsAlready(); LookForNews(); return; }
         screens.Checking();
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
 
@@ -176,7 +178,7 @@ sealed partial class Flow
     async void CarryOnWhenGameCloses(bool undo)
     {
         var waitingFor = Run;
-        while (Steam.IsGameRunning) await Task.Delay(2000);
+        while (Steam.IsGameRunning || HostedServer.IsRunning) await Task.Delay(2000);
         if (Run == waitingFor && !IsWorking) Do(() => SetUp(undo));
     }
 
