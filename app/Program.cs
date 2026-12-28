@@ -22,6 +22,7 @@ static class Program
 
         if (After("-ListDemos") is { } list) { File.WriteAllLines(list, Demo.Names); return 0; }
         if (Has("-Background")) { Notices.CheckAndTell(); return 0; }
+        if (HostWatch.IsAskedFor(arguments)) { HostWatch.Run(); return 0; }
 
         Palette.Forced = After("-Theme") ?? "";
         var pictures = After("-Shot") ?? "";
@@ -50,8 +51,7 @@ static class Program
     {
         Settings.Load();
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-        app.Resources.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(new Uri("/RVFriends;component/look/theme.xaml", UriKind.Relative)));
-        Palette.Apply(app.Resources);
+        Palette.Load(app.Resources);
         var shell = new Shell();
         app.MainWindow = shell;
         if (tryOut)
@@ -94,6 +94,16 @@ static class Program
         foreach (var name in undo ? new[] { UndoName, WakeName } : new[] { WakeName })
             if (EventWaitHandle.TryOpenExisting(name, out var other)) using (other) other.Set();
         return false;
+    }
+
+    public static bool IsOpen
+    {
+        get
+        {
+            var isThere = Mutex.TryOpenExisting(OneAtATime, out var held);
+            held?.Dispose();
+            return isThere;
+        }
     }
 
     public static void LetGo()

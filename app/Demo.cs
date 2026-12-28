@@ -8,6 +8,7 @@ static class Demo
         "welcome", "install", "models", "modelsleft", "update", "ready", "hosthome", "readynotes", "start", "inworld", "checking", "steam", "later", "nogame", "gameopen", "noopen",
         "offline", "nointernet", "problem", "askundo", "undone", "mods", "news", "help", "settings", "hosting",
         "hostfine", "hostlooking", "hostchecks", "hostmore", "hostopen", "hoststart", "hosttests", "hoststeam", "hostloader",
+        "hostnews", "hostsign", "hostrestart", "hostslow", "hostsaves", "hoststuck", "hostnosave",
     };
 
     public static bool On, IsHost;
