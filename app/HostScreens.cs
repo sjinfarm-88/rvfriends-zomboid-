@@ -7,7 +7,6 @@ namespace RVFriends;
 // What Home shows on the host PC between pressing Host now and standing in the world.
 sealed partial class Screens
 {
-    bool restartIsSlow;
 
     static UIElement HostSteps() => Ui.Card("When you see the main menu",
         Ui.Text("1.  Choose Host.", 15),
@@ -70,8 +69,6 @@ sealed partial class Screens
 
     public void Restarting(bool isSlow)
     {
-        if (isSlow && restartIsSlow) return;
-        restartIsSlow = isSlow;
         var title = isSlow ? "Please quit the game yourself" : "Closing the game";
         Show("hostrestart", new Screen
         {
@@ -86,6 +83,21 @@ sealed partial class Screens
                     Ui.Point(Mark.Dot, "The mods get their new versions", colour: "Muted").NamedAs("The mods get their new versions, waiting"),
                     Ui.Point(Mark.Dot, "The game opens again, ready for hosting", colour: "Muted").NamedAs("The game opens again, ready for hosting, waiting")),
                 Ui.Actions(Ui.Plain("Don't open it a_gain", flow.CancelHosting))),
+        });
+    }
+
+    public void HostWaitsForServer(bool isSlow)
+    {
+        var title = isSlow ? "Your server is still running" : "Your server is still saving";
+        Show("hostsaves", new Screen
+        {
+            Title = title,
+            Scene = () => new Scene(Mood.Driving, "Pit stop", "your server saves", 20),
+            AsksForSomething = isSlow,
+            Taskbar = System.Windows.Shell.TaskbarItemProgressState.Indeterminate,
+            Body = () => Page(title,
+                Ui.Soft(isSlow ? "The game is closed, but its server didn't end. Give it a few more minutes. If this stays, restart the PC and host again: the app doesn't end a server that may still be saving." : "The game is closed, and its server needs a moment longer to save. The rest goes by itself."),
+                Ui.Actions(Ui.Plain("_Don't host now", flow.CancelHosting))),
         });
     }
 
@@ -113,6 +125,8 @@ sealed partial class Screens
             case "hoststeam": HostWaitsForSteam(true); break;
             case "hostrestart": Restarting(false); break;
             case "hostslow": Restarting(true); break;
+            case "hostsaves": HostWaitsForServer(false); break;
+            case "hoststuck": HostWaitsForServer(true); break;
             case "hostnosave": HostDidNotSee(DemoHost.LastSave); break;
             case "hostsign":
                 Ready();
