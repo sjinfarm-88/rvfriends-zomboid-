@@ -8,7 +8,8 @@ sealed partial class Flow
     const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, GameClosesWithinSeconds = 90;
 
     bool stopsWaiting, steamIsReadyBySay, watches, looksForNews;
-    int looks, modsPutOff;
+    int looks;
+    readonly HashSet<string> putOff = new();
     string lastSeenReport;
 
     public void LookAtHosting()
@@ -146,7 +147,7 @@ sealed partial class Flow
             return;
         }
         Settings.PlayedVersion = Versions.Local;
-        modsPutOff = 0;
+        putOff.Clear();
         HostWatch.Start();
         Follow(log, false, start);
     }
@@ -167,12 +168,11 @@ sealed partial class Flow
     {
         var page = shell.Hosting;
         var news = HostNews.Now();
-        var (count, shownCount) = (news?.Mods.Count ?? 0, page.News?.Mods.Count ?? 0);
-        if (count <= modsPutOff) (news, count) = (null, 0);
-        if (count == shownCount) return;
+        if (news?.Mods.All(m => putOff.Contains(m.Key)) == true) news = null;
+        if (news?.Keys == page.News?.Keys) return;
         page.News = news;
-        if (count == 0) { page.Redraw(); return; }
-        Files.Log($"host: the app shows that {count} mods were updated since the server started");
+        if (news == null) { page.Redraw(); return; }
+        Files.Log("host: the app shows what was updated since the server started: " + string.Join(", ", news.Mods.Select(m => m.Title)));
         page.LastSave = HostedServer.LastSave();
         shell.GoTo(Page.Hosting);
     }
@@ -180,7 +180,7 @@ sealed partial class Flow
     public void NotNow()
     {
         var page = shell.Hosting;
-        modsPutOff = page.News.Mods.Count;
+        putOff.UnionWith(page.News.Mods.Select(m => m.Key));
         page.News = null;
         page.Redraw();
     }

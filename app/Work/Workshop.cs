@@ -13,7 +13,7 @@ sealed class WorkshopItem
 
 static class Workshop
 {
-    const int ItemsPerQuestion = 100, PatienceSeconds = 30;
+    const int ItemsPerQuestion = 100, PatienceSeconds = 30, ClocksAgreeWithinSeconds = 60;
     static readonly DateTime UnixStart = new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     static readonly string Address = Environment.GetEnvironmentVariable("RVF_WORKSHOP") is { Length: > 0 } other ? other : "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/";
     static readonly Lazy<HttpClient> Client = new(() =>
@@ -23,6 +23,12 @@ static class Workshop
         client.DefaultRequestHeaders.ExpectContinue = false;
         return client;
     });
+
+    public static TimeSpan PcClockAhead { get; private set; }
+
+    public static DateTime Time(string unixSeconds) => UnixStart.AddSeconds(long.TryParse(unixSeconds, out var seconds) ? seconds : 0);
+
+    public static bool IsNoAnswer(Exception e) => e is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or ArgumentException or FormatException;
 
     public static async Task<List<WorkshopItem>> Ask(IReadOnlyList<string> ids)
     {
@@ -35,6 +41,8 @@ static class Workshop
             using var form = new FormUrlEncodedContent(question);
             using var answer = await Client.Value.PostAsync(Address, form);
             answer.EnsureSuccessStatusCode();
+            var ahead = DateTime.UtcNow - (answer.Headers.Date?.UtcDateTime ?? DateTime.UtcNow);
+            PcClockAhead = Math.Abs(ahead.TotalSeconds) > ClocksAgreeWithinSeconds ? ahead : TimeSpan.Zero;
             all.AddRange(Read(await answer.Content.ReadAsStringAsync()));
         }
         return all;
@@ -43,7 +51,9 @@ static class Workshop
     // Forced by Steam: an item that was taken down or hidden comes with another result than 1 and without details.
     public static List<WorkshopItem> Read(string json)
     {
-        var top = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json);
+        Dictionary<string, object> top;
+        try { top = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json) ?? new(); }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or InvalidCastException) { throw new InvalidDataException("the Workshop's answer couldn't be read", e); }
         if (!top.TryGetValue("response", out var response) || response is not Dictionary<string, object> inside || !inside.TryGetValue("publishedfiledetails", out var details) || details is not ArrayList items)
             throw new InvalidDataException("the Workshop answered something else than a list of items");
         return items.OfType<Dictionary<string, object>>().Where(i => HostDesk.Text(i, "result") == "1").Select(i => new WorkshopItem
@@ -51,7 +61,7 @@ static class Workshop
             Id = HostDesk.Text(i, "publishedfileid"),
             Title = HostDesk.Text(i, "title"),
             Content = HostDesk.Text(i, "hcontent_file"),
-            UpdatedUtc = UnixStart.AddSeconds(long.Parse(HostDesk.Text(i, "time_updated"))),
+            UpdatedUtc = Time(HostDesk.Text(i, "time_updated")),
         }).ToList();
     }
 }

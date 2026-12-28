@@ -55,22 +55,20 @@ try {
     if (-not $win.Seen) { throw 'the app did not open' }
     Check (Press-Button $win.Handle 'Play or host') 'mod updates: Play or host is pressed'
     [void](Wait-File $gameNote 60)
-    Check ((Wait-File $wwLog 30) -and @(Get-Watchers).Count -eq 1) 'one watcher runs beside the game, and it asked the Workshop before the server started'
+    Start-Sleep -Seconds 5
+    Check (@(Get-Watchers).Count -eq 1 -and -not (Test-Path -LiteralPath $wwLog)) 'one watcher runs beside the game, and asks nothing before the server starts'
     Set-Mod '101' 'Mod 101' '1012' 0
     Start-Sleep -Seconds 2
     Start-StandInServer
     Check ((Wait-Questions 1 40) -and -not (Test-Path -LiteralPath $wwNews)) 'the server starts: from then on the watcher asks now and then, and a mod that updated just before the server started is no news'
     $gameWindow = @(Get-ScreenWindows | Where-Object { $_.Title -eq 'Stand-in game' })[0]
-    Start-Sleep -Seconds 2
-    Set-Mod '102' 'Mod 102' '1021' -0.1
-    Check ((Wait-Questions 2 30) -and -not (Test-Path -LiteralPath $wwNews) -and -not (Wait-Sign 1)) 'somebody only changes the Workshop page of a mod: no news either'
     (New-Object -ComObject WScript.Shell).AppActivate($gameWindow.ProcId) | Out-Null
     Start-Sleep -Milliseconds 700
     $frontBefore = @(Get-ScreenWindows | Where-Object { $_.Front })[0]
 
-    Set-Mod '103' 'Clip Space' '1032' 0
+    Set-Mod '103' 'Clip Space' '1031' 0
     $sign = Wait-Sign 30
-    Check ($null -ne $sign) 'a mod gets a new version: the sign shows over the game'
+    Check ($null -ne $sign) 'a mod gets a new time on the Workshop: the sign shows over the game'
     if ($sign) {
         Start-Sleep -Milliseconds 1200
         $edges = [RVFTest.Spot]::Edges($sign.Handle); $gameEdges = [RVFTest.Spot]::Edges($gameWindow.Handle)
@@ -88,6 +86,8 @@ try {
     Check ($null -eq (Wait-Sign 0)) 'the sign went away by itself'
     Check ((Press-Button $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
     Check ((Wait-Questions 2 30) -and (Test-Unsaid $win.Handle $cantJoin) -and $null -eq (Wait-Sign 1)) 'and it stays away, with no second sign for the same mod'
+    Set-Mod '103' 'Clip Space' '1032' 0
+    Check (Wait-Said $win.Handle 'A mod updated since you started' 30) 'the same mod updates once more: the card is back'
     (New-Object -ComObject WScript.Shell).AppActivate($win.ProcId) | Out-Null
     Set-Mod '101' 'Guns of Marz' '1013' 0
     Check ((Wait-Said $win.Handle '2 mods updated since you started' 30) -and (Wait-Said $win.Handle 'Clip Space at * Guns of Marz at *' 5)) 'one more mod: the card is back, with both'
@@ -110,7 +110,7 @@ try {
     Put-File $wwServerLog ((Get-Date).AddMinutes(-9).ToString('[dd-MM-yy HH:mm:ss.fff]') + " LOG  : General      f:812 st:9,001> Saving finish`r`n")
     $home1 = Wait-AppWindow $hsMark 'RV Friends - Ready to play*' 30
     Check (Press-Button $home1.Handle 'Play or host') 'once more Play or host, now with a game that does not close when it is asked to'
-    [void](Wait-File $gameNote 60); [void](Wait-Questions 1 30)
+    [void](Wait-File $gameNote 60)
     Start-StandInServer
     [void](Wait-Questions 1 40); Start-Sleep -Seconds 2
     Set-Mod '103' 'Clip Space' '1033' 0
@@ -141,7 +141,7 @@ try {
         Start-StandInServer
         Start-Sleep -Seconds 8
         $cost = Measure-Watcher 60
-        if ($between -eq 900) { $lookCost = $cost.Cpu / 60; Note ("what the watcher costs: 60 looks at the server in 60 s took $([math]::Round($cost.Cpu)) ms of one processor core ($([math]::Round($lookCost, 1)) ms a look, one a minute in a real game); memory $($cost.Own) MB of its own, $($cost.Whole) MB in all; $([math]::Round($cost.All)) ms since its start, with the first question to the real Workshop") }
+        if ($between -eq 900) { $lookCost = $cost.Cpu / 60; Note ("what the watcher costs: 60 looks at the server in 60 s took $([math]::Round($cost.Cpu)) ms of one processor core ($([math]::Round($lookCost, 1)) ms a look, one a minute in a real game); memory $($cost.Own) MB of its own, $($cost.Whole) MB in all; $([math]::Round($cost.All)) ms since its start") }
         else { Note ("  with a question to the real Workshop every $between s: $([math]::Round($cost.Cpu)) ms in 60 s, so about $([math]::Round(($cost.Cpu - 60 * $lookCost) / (60 / $between))) ms a question (one in 15 minutes in a real game); memory $($cost.Own) MB of its own, $($cost.Whole) MB in all") }
         Close-Case
         Put-File $wwServerStop 'stop'; [void](Wait-ServerGone)
