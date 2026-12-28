@@ -43,6 +43,7 @@ local CLICK_SLOP = 3
 local TILT = 0.75
 local AHEAD = 0.22
 local LOOK_SPAN = 100
+local PLATE_GAP, PLATE_LEAST = 4, 0.5
 local TURN_EASE_MS = 100
 local CIRCLE = "media/ui/circle.png"
 local GEAR = Float.GEAR
@@ -414,6 +415,23 @@ function Panel:readLines(player, now)
     self.line2 = Mini.secondLine(player, s.line2, x, y)
 end
 
+function Mini.freeSpan(f, pieces, x, y, height)
+    local left, right = f.pad, f.box - f.pad
+    for _, el in ipairs(pieces) do
+        local from, top = el:getAbsoluteX() - x, el:getAbsoluteY() - y
+        local to = from + el:getWidth()
+        if el:isVisible() and to > left and from < right and top < height and top + el:getHeight() > f.box then
+            if from + to < f.box then left = math.max(left, to + PLATE_GAP) else right = math.min(right, from - PLATE_GAP) end
+        end
+    end
+    if right - left < f.box * PLATE_LEAST then return f.pad, f.box - f.pad end
+    return left, right
+end
+
+function Panel:readSpan()
+    self.plateLeft, self.plateRight = Mini.freeSpan(self.f or self:measure(), UI.HubClear.find(), self:getX(), self:getY(), self:getHeight())
+end
+
 function Panel:noteChange(now)
     Float.noteContent(self, #self.dots .. "|" .. tostring(self.line1) .. "|" .. tostring(self.line2), now)
 end
@@ -449,6 +467,7 @@ function Panel:tick(now)
     if not self.linesAt or now - self.linesAt >= LINES_MS then
         self.linesAt = now
         UI.guard("the lines under the minimap", self.readLines, self, player, now)
+        UI.guard("room for the lines under the minimap", self.readSpan, self)
         self:noteChange(now)
     end
 end
@@ -817,8 +836,9 @@ function Panel:drawPlate(f)
     local padX, padY = sz(10), sz(4)
     local widest = 0
     for _, line in ipairs(lines) do widest = math.max(widest, Theme.textWidth(line.text, self.rvfFont)) end
-    local w = math.min(f.box - f.pad * 2, widest + padX * 2)
-    local x, top = (f.box - w) / 2, f.box + sz(4)
+    local left, right = self.plateLeft or f.pad, self.plateRight or f.box - f.pad
+    local w = math.min(right - left, widest + padX * 2)
+    local x, top = math.max(left, math.min(right - w, (f.box - w) / 2)), f.box + sz(4)
     Theme.panel(self, Theme.tex.inner, x, top, w, padY * 2 + #lines * (self.fontH + 1), 0.86, C.glass)
     for i, line in ipairs(lines) do
         local text = Theme.fit(line.text, w - padX * 2, self.rvfFont)

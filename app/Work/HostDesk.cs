@@ -105,7 +105,7 @@ sealed class HostDesk
 
     public static Dictionary<string, object> Parse(string json) => new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json);
 
-    static IEnumerable<Dictionary<string, object>> Items(Dictionary<string, object> from, string name) =>
+    public static IEnumerable<Dictionary<string, object>> Items(Dictionary<string, object> from, string name) =>
         from.TryGetValue(name, out var list) && list is ArrayList items ? items.OfType<Dictionary<string, object>>() : Enumerable.Empty<Dictionary<string, object>>();
 
     public static List<string> Words(Dictionary<string, object> from, string name) =>
@@ -113,14 +113,14 @@ sealed class HostDesk
 
     public static string Text(Dictionary<string, object> from, string name) => from.TryGetValue(name, out var value) ? Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) : "";
     public static bool IsTrue(Dictionary<string, object> from, string name) => from.TryGetValue(name, out var value) && value is true;
-    static int Number(Dictionary<string, object> from, string name) => from.TryGetValue(name, out var value) && value is int number ? number : 0;
-    static DateTime Time(Dictionary<string, object> from, string name) => DateTime.TryParse(Text(from, name), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var time) ? time : default;
+    public static int Number(Dictionary<string, object> from, string name) => from.TryGetValue(name, out var value) && value is int number ? number : 0;
+    public static DateTime Time(Dictionary<string, object> from, string name) => DateTime.TryParse(Text(from, name), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var time) ? time : default;
 }
 
 sealed class HostStart
 {
     public bool GetsReport;
-    public string HelperTrouble = "", ReaderTrouble = "", Problem = "";
+    public string HelperTrouble = "", ReaderTrouble = "", Problem = "", WorldTrouble = "";
     public List<string> Running = new(), LeftOut = new();
 
     public static HostStart Read(string json)

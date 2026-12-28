@@ -75,6 +75,56 @@ if ($ExeParts) {
         [IO.File]::AppendAllText($console, "ne`r`n")
         Check ((Read-Stage) -eq '3 True') 'the first frame above 0 means standing in the world'
 
+        function New-Shown($id, $content, $utc) { $item = [Activator]::CreateInstance((Get-Inner 'WorkshopItem')); foreach ($pair in @{ Id = $id; Title = "Mod $id"; Content = $content; UpdatedUtc = $utc }.GetEnumerator()) { $item.GetType().GetField($pair.Key).SetValue($item, $pair.Value) }; return $item }
+        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, [DateTimeKind]::Utc); $news = [Activator]::CreateInstance((Get-Inner 'HostNews'))
+        function Get-Fresh($started, $items) {
+            $list = [Array]::CreateInstance((Get-Inner 'WorkshopItem'), @($items).Count); for ($i = 0; $i -lt $list.Length; $i++) { $list.SetValue(@($items)[$i], $i) }
+            $fresh = (Get-Inner 'HostNews').GetMethod('Learn').Invoke($news, @($started, $list))
+            return (@($fresh | ForEach-Object { Read-Field $_ 'Title' }) -join ',') + ' of ' + (@((Read-Field $news 'Mods') | ForEach-Object { Read-Field $_ 'Title' }) -join ',')
+        }
+        $early = $serverStart.AddMinutes(-2); $late = $serverStart.AddMinutes(5)
+        Check ((Get-Fresh $serverStart @((New-Shown '1' 'a' $early), (New-Shown '2' 'a' $serverStart))) -eq ' of ') 'mod updates: what updated before the server started is no news'
+        Check ((Get-Fresh $serverStart @((New-Shown '1' 'a' $early), (New-Shown '2' 'a' $late), (New-Shown '3' 'a' $late.AddMinutes(-1)))) -eq 'Mod 2,Mod 3 of Mod 3,Mod 2') '  what updated since is, also when the first answer comes late, and the earliest stands first'
+        Check ((Get-Fresh $serverStart @((New-Shown '2' 'a' $late))) -eq ' of Mod 3,Mod 2') '  it is news once, and stays when an answer leaves a mod out'
+        Check ((Get-Fresh $serverStart @((New-Shown '3' 'a' $late.AddMinutes(9)))) -eq 'Mod 3 of Mod 2,Mod 3') '  a mod that updates once more is news again, and stands there once'
+        foreach ($cut in '', 'null', '"busy"', '[]', '<html>busy</html>', '{"response":{}}', '{"response":{"publishedfiledetails":[{"publishedfil') {
+            $said = $null; try { [void](Invoke-Inner 'Workshop' 'Read' $cut) } catch { $said = $_.Exception; while ($said.InnerException -and $said -isnot [IO.InvalidDataException]) { $said = $said.InnerException } }
+            Check ($said -is [IO.InvalidDataException]) "  '$cut' in place of the Workshop's list counts as no answer"
+        }
+        $read = Invoke-Inner 'Workshop' 'Read' '{"response":{"result":1,"resultcount":2,"publishedfiledetails":[{"publishedfileid":"3849401991","result":1,"hcontent_file":"5512345678901234567","title":"Clip Space","time_updated":1797195507},{"publishedfileid":"7","result":9}]}}'
+        Check ($read.Count -eq 1 -and (Read-Field $read[0] 'Content') -eq '5512345678901234567' -and (Read-Field $read[0] 'UpdatedUtc').ToString('s') -eq '2026-12-13T20:58:27') "the Workshop's answer is read; an item that was taken down is left out"
+        Put-File (Join-Path $partsHome 'Zomboid\Server\Two words.ini') "Mods=A;B`r`nWorkshopItems=11;22; 33;;11`r`nMap=Muldraugh, KY`r`n"
+        Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
+        Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n[28-12-26 16:20:00.000] LOG  : Chat f:3> Bob> Saving finish`r`n"
+        Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
+        . (Join-Path $PSScriptRoot 'check-ending.ps1')
+        . (Join-Path $PSScriptRoot 'check-guests.ps1')
+        . (Join-Path $PSScriptRoot 'check-world-parts.ps1')
+        $steamapps = Join-Path $partsDir 'Library\steamapps'
+        foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
+        $notes = "`"AppWorkshop`"`n{`n`t`"appid`"`t`t`"108600`"`n`t`"WorkshopItemsInstalled`"`n`t{`n" + (@(@('1', 'zz', 50), @('1', 'aa', 100), @('2', 'bb', 100), @('3', 'cc', 100), @('4', 'dd', 100)) | ForEach-Object { "`t`t`"$($_[0])`"`n`t`t{`n`t`t`t`"size`"`t`t`"5`"`n`t`t`t`"timeupdated`"`t`t`"$($_[2])`"`n`t`t`t`"manifest`"`t`t`"$([int][char]$_[1][0])`"`n`t`t}`n" }) + "`t}`n`t`"WorkshopItemDetails`"`n`t{`n`t`t`"5`"`n`t`t{`n`t`t`t`"manifest`"`t`t`"101`"`n`t`t}`n`t}`n}`n"
+        $wanted = Invoke-Inner 'Workshop' 'Read' ('{"response":{"publishedfiledetails":[' + (@(@('1', 97, 200), @('2', 777, 200), @('3', 99, 100), @('4', 100, 100), @('5', 101, 100)) | ForEach-Object { "{`"publishedfileid`":`"$($_[0])`",`"result`":1,`"hcontent_file`":`"$($_[1])`",`"title`":`"Mod $($_[0])`",`"file_size`":2097152,`"time_updated`":$($_[2])}" }) + ']}}' -replace '\} \{', '},{')
+        $join = Invoke-Inner 'JoinCheck' 'Compare' @($wanted, (Invoke-Inner 'JoinCheck' 'Installed' $notes), (Join-Path $steamapps 'workshop\content\108600'))
+        $told = @(Read-Field $join 'Wrong' | ForEach-Object { "$(Read-Field $_ 'Title') $(if (Read-Field $_ 'IsMissing') { 'missing' } else { 'old' })" }) -join ', '
+        Check ((Read-Field $join 'Total') -eq 5 -and $told -eq 'Mod 2 old, Mod 4 missing, Mod 5 missing') "the join check: a changed Workshop page is no old version, new files are; an item whose folder is gone, or that Steam never had, is missing ($told)"
+        $realIds = [Collections.Generic.List[string]]@((Read-All (Join-Path $root 'installer\playset-items.txt')) -split '[;\r\n]+' | Where-Object { $_ -match '^\d+$' })
+        try {
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $real = (Invoke-Inner 'Workshop' 'Ask' (, $realIds)).GetAwaiter().GetResult()
+            Note "the real Workshop, all $($realIds.Count) items: $($real.Count) answered in $($clock.ElapsedMilliseconds) ms, $(@($real | Where-Object { (Read-Field $_ 'Content') -match '^\d{5,}$' }).Count) of them with a number for their files"
+        } catch { Note "the real Workshop could not be asked from here: $($_.Exception.GetBaseException().Message)" }
+        try {
+            $valve = Join-Path $partsDir 'steamcmd'; $small = '3619862853'
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$valve.zip" -UseBasicParsing
+            Expand-Archive -LiteralPath "$valve.zip" -DestinationPath $valve
+            $getting = Start-Process -FilePath (Join-Path $valve 'steamcmd.exe') -ArgumentList "+login anonymous +workshop_download_item 108600 $small +quit" -WindowStyle Hidden -PassThru
+            if (-not $getting.WaitForExit(240000)) { $getting.Kill(); throw 'steamcmd took over four minutes' }
+            $written = Join-Path $valve 'steamapps\workshop\appworkshop_108600.acf'
+            if (-not (Test-Path -LiteralPath $written)) { throw "steamcmd ended with code $($getting.ExitCode) and got nothing" }
+            $here = (Invoke-Inner 'JoinCheck' 'Installed' (Read-All $written))[$small]; $there = @($real | Where-Object { (Read-Field $_ 'Id') -eq $small })[0]
+            Check ((Read-Field $here 'Content') -eq (Read-Field $there 'Content')) "Steam's own notes on a real download name the same files as the Workshop does ($(Read-Field $here 'Content') and $(Read-Field $there 'Content'))"
+        } catch { Note "a real Workshop download could not be compared from here: $($_.Exception.GetBaseException().Message)" }
+
         $secret = "C:\Users\Jane Doe\Zomboid\mods`r`njoining 203.0.113.7:16261 as Jane`r`nserver password=hunter2 ok`r`nPassword: hunter3`r`nsteam 76561190000000001 joined`r`nversion=42.23.0 b00a14`r`n$env:USERNAME on $env:COMPUTERNAME`r`n"
         Put-File $console $secret
         Put-File (Join-Path $env:RVF_BASE 'app-log.txt') $secret
@@ -133,6 +183,11 @@ if ($ExeStart) {
             $onBadLine = Use-BadLine $python.Source 'raw.githubusercontent.com 2' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 90 }
             Check $onBadLine.Seen ('a first start on a line that refuses twice still opens on Welcome: ' + (Tell-Window $onBadLine))
             Check ([regex]::Matches("" + (Read-All (Join-Path $env:RVF_BASE 'app-log.txt')), 'no version came from GitHub \(try \d\): .*503').Count -eq 2) 'and its log says why the first two tries failed'
+            if (-not $onBadLine.Seen) { Note "its log: $(Read-All (Join-Path $env:RVF_BASE 'app-log.txt'))" }
+            Stop-MarkedApps $exMark
+            $onSilentLine = Use-BadLine $python.Source 'raw.githubusercontent.com 1 1 hold' { Start-Marked $got; Wait-AppWindow $exMark 'RV Friends - Welcome*' 60 }
+            Check $onSilentLine.Seen ('a first start whose first question gets no answer asks again and opens on Welcome: ' + (Tell-Window $onSilentLine))
+            if (-not $onSilentLine.Seen) { Note "its log: $(Read-All (Join-Path $env:RVF_BASE 'app-log.txt'))" }
             Stop-MarkedApps $exMark
             Test-StillDownload $python.Source $exMark (Join-Path $env:RVF_BASE 'app-log.txt') { Start-Marked $got }
             Stop-MarkedApps $exMark
@@ -248,6 +303,7 @@ if ($ExeHost) {
         if ($box.Count -ne 1) { return $null }
         return $box[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     }
+    function Leave-Goodbye { [IO.File]::AppendAllText($hsConsole, "LOG  : General      f:2> GameThread exited..`r`n") }
     function Close-Case { Reset-HostCase; [void](Wait-NoRunner 60) }
 
     Put-File $hsIni "PVP=false`r`n"
@@ -300,6 +356,7 @@ if ($ExeHost) {
         Put-File (Join-Path $logsDir "${stamp}_DebugLog-server.txt") "[17-12-26 21:31:01.000] LOG  : General      f:0 st:9,000> Host user disconnected, stopping the server`r`n[17-12-26 21:31:02.000] LOG  : General      f:0 st:9,001> Saving finish`r`n"
         [IO.File]::WriteAllText($hsConsole, "LOG  : General      f:0> a game with the host desk`r`nLOG  : General      f:1> the world runs`r`n")
         Check (Wait-Said $after.Handle 'You''re in. Have fun!' 30) 'the app follows the game into the world'
+        Leave-Goodbye
         Stop-StandIn 'ProjectZomboid64' $hsGame
         Check (Wait-NoRunner 90) 'the game is quit; the helper writes the report and ends'
         $report = Read-Json (Join-Path $deskDir "games\$session\report.json")
@@ -411,5 +468,10 @@ if ($ExeHost) {
         Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) ('the app explains it and starts neither the game nor Steam: ' + (Tell-Window $trouble))
     }
     Close-Case
+    Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
+    . (Join-Path $PSScriptRoot 'check-watch.ps1')
+    . (Join-Path $PSScriptRoot 'check-world.ps1')
+    . (Join-Path $PSScriptRoot 'check-join.ps1')
+    . (Join-Path $PSScriptRoot 'check-card.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }

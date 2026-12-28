@@ -41,6 +41,12 @@ static class Palette
     static bool IsDark => Forced == "dark" || Forced == ""
         && Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 0;
 
+    public static void Load(ResourceDictionary resources)
+    {
+        resources.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(new Uri("/RVFriends;component/look/theme.xaml", UriKind.Relative)));
+        Apply(resources);
+    }
+
     public static void Apply(ResourceDictionary resources)
     {
         foreach (var colour in Colours)

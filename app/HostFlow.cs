@@ -5,10 +5,15 @@ namespace RVFriends;
 // Hosting: asks about new tests, waits for Steam, then lets the tested PowerShell part start the game.
 sealed partial class Flow
 {
-    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15;
+    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, SecondsBetweenGuests = 10, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, ClosesWithinSeconds = 90;
 
-    bool stopsWaiting, steamIsReadyBySay, watches;
+    public static readonly bool ClosesTheGame = Environment.GetEnvironmentVariable("RVF_SAVE_AND_RESTART") == "1";
+
+    bool stopsWaiting, steamIsReadyBySay, watches, looksForNews, modsAreOld;
     int looks;
+    (int? Server, DateTime Invites) guestsOf;
+    readonly Stopwatch guestsSeen = Stopwatch.StartNew();
+    readonly HashSet<string> putOff = new();
     string lastSeenReport;
 
     public void LookAtHosting()
@@ -94,6 +99,8 @@ sealed partial class Flow
     {
         var page = shell.Hosting;
         if (Steam.IsGameRunning) { page.GameIsOpen = true; screens.GameRunsAlready(); return; }
+        if (HostedServer.IsRunning && !await IsOver(() => HostedServer.IsRunning, screens.HostWaitsForServer)) return;
+        if (modsAreOld && !await GetNewVersions()) return;
         if (asksAboutTests)
         {
             try { page.Desk = await HostTask.Look(); }
@@ -106,6 +113,29 @@ sealed partial class Flow
         if (!File.Exists(Path.Combine(game, "ZombieBuddy.jar")) || !File.Exists(Path.Combine(game, "zbNative.dll"))) { screens.HostNeedsLoader(); return; }
         if (!await SteamIsReady()) return;
         await StartHosting();
+    }
+
+    async Task<bool> IsOver(Func<bool> stillRuns, Action<bool> show)
+    {
+        stopsWaiting = false;
+        show(false);
+        var began = Stopwatch.StartNew();
+        var isSlow = false;
+        while (stillRuns())
+        {
+            if (stopsWaiting) { Files.Log("host: the wait for the game and its server was called off"); screens.Ready(); return false; }
+            if (!isSlow && began.Elapsed.TotalSeconds > ClosesWithinSeconds) show(isSlow = true);
+            await Task.Delay(500);
+        }
+        return true;
+    }
+
+    async Task<bool> GetNewVersions()
+    {
+        modsAreOld = false;
+        shell.Open(Page.Home);
+        await SetUp(false);
+        return screens.IsReady;
     }
 
     async Task<bool> SteamIsReady()
@@ -136,6 +166,12 @@ sealed partial class Flow
     {
         var log = new GameLog();
         screens.Starting(false, StartStage.Checking, 0, new HostStart());
+        var worldTrouble = await Task.Run(() => HostWorld.Keep("Before hosting"));
+        if (HostWorld.IsHalfway)
+        {
+            screens.Problem("Your world isn't back in its place yet", worldTrouble + " It is safe in " + HostWorld.Copies.Work + ". If you hosted now, the game would make a new world.", () => Play(false));
+            return;
+        }
         HostStart start;
         try { start = await HostTask.Start(shell.Hosting.Checks); }
         catch (Exception e) when (HostTask.IsExpected(e)) { start = new HostStart { Problem = e.Message }; }
@@ -145,7 +181,111 @@ sealed partial class Flow
             screens.Problem("The game couldn't be started", start.Problem, () => Play(false));
             return;
         }
+        start.WorldTrouble = worldTrouble;
         Settings.PlayedVersion = Versions.Local;
+        putOff.Clear();
+        HostWatch.Start();
         Follow(log, false, start);
+    }
+
+    async void LookForNewsNowAndThen()
+    {
+        if (looksForNews || !IsHost) return;
+        looksForNews = true;
+        while (!shell.ClosesForGood)
+        {
+            await Task.Delay(SecondsBetweenLooks * 1000);
+            var isBusyElsewhere = shell.IsActive && shell.Page is not (Page.Home or Page.Hosting);
+            if (!IsWorking && !isBusyElsewhere) LookForNews();
+            if (guestsSeen.Elapsed.TotalSeconds >= SecondsBetweenGuests) await LookForGuests();
+        }
+    }
+
+    async Task LookForGuests()
+    {
+        guestsSeen.Restart();
+        var cards = shell.Hosting.Guests;
+        var was = cards.Key;
+        var game = Steam.GameFolder ?? "";
+        var server = await Task.Run(() => HostedServer.Of(game));
+        var now = (server?.ProcessId, Guests.InvitesChanged);
+        if (now != guestsOf) cards.WithoutInvite = server == null ? new() : await Task.Run(() => Guests.WithoutInvite());
+        guestsOf = now;
+        cards.Guests = await Task.Run(() => Guests.Now(server));
+        cards.Updated = HostNews.Now()?.Mods ?? new();
+        if (cards.Key != was) shell.Hosting.Redraw();
+    }
+
+    void LookForNews()
+    {
+        var page = shell.Hosting;
+        var news = HostNews.Now();
+        if (news?.Mods.All(m => putOff.Contains(m.Key)) == true) news = null;
+        if (news?.Keys == page.News?.Keys) return;
+        page.News = news;
+        if (news == null) { if (shell.Page == Page.Hosting) LookAtHosting(); return; }
+        Files.Log("host: the app shows what was updated since the server started: " + string.Join(", ", news.Mods.Select(m => m.Title)));
+        page.LastSave = HostedServer.LastSave();
+        page.GameIsOpen = modsAreOld = true;
+        shell.Open(Page.Hosting);
+        if (page.Desk == null && HostTask.IsThere) _ = LoadDesk();
+    }
+
+    public void NotNow()
+    {
+        var page = shell.Hosting;
+        putOff.UnionWith(page.News.Mods.Select(m => m.Key));
+        page.News = null;
+        page.Redraw();
+        LookAtHosting();
+    }
+
+    public void SaveAndRestart() => Do(async () =>
+    {
+        Files.Log("host: Save and restart was pressed");
+        shell.Hosting.News = null;
+        var asked = DateTime.Now;
+        Steam.AskGameToClose();
+        if (!await IsOver(() => Steam.IsGameRunning || HostedServer.IsRunning, screens.Restarting)) return;
+        var saved = HostedServer.LastSave();
+        Files.Log($"host: the game and its server are closed; the server's last save: {saved?.ToString("s") ?? "not found"}");
+        if (!await GetNewVersions()) return;
+        if (saved >= asked.AddSeconds(-1)) await HostNow(false);
+        else screens.HostDidNotSee(saved);
+    });
+
+    public void HostAgain() => Do(() => HostNow(false));
+
+    public async void LookAtWorld()
+    {
+        if (Demo.On || !IsHost) return;
+        var view = await Task.Run(HostWorld.Look);
+        shell.World.View = view;
+        shell.World.Redraw();
+    }
+
+    public void AskToGoBack(WorldCopy copy) { if (!IsWorking) screens.AskToGoBack(copy, shell.World.View); }
+
+    public void GoBack(WorldCopy copy) => Do(async () =>
+    {
+        screens.GoingBack(copy);
+        try
+        {
+            if (await Task.Run(() => HostWorld.IsInUse)) { screens.GameRunsAlready(); return; }
+            screens.WentBack(copy, await Task.Run(() => HostWorld.PutBack(copy)));
+        }
+        catch (Exception e) when (HostWorld.IsExpected(e))
+        {
+            Files.Log("world: going back didn't work: " + e);
+            if (HostWorld.IsHalfway) screens.Problem("Your world isn't back in its place yet", $"It is safe in {HostWorld.Copies.Work}. {e.Message}", () => Do(PutWorldInPlace));
+            else screens.DidNotGoBack(e.Message);
+        }
+    });
+
+    async Task PutWorldInPlace()
+    {
+        var trouble = await Task.Run(() => HostWorld.Keep("When you opened RV Friends"));
+        if (HostWorld.IsHalfway) screens.Problem("Your world isn't back in its place yet", $"It is safe in {HostWorld.Copies.Work}. {trouble}", () => Do(PutWorldInPlace));
+        else screens.Ready();
     }
 }

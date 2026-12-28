@@ -96,7 +96,7 @@ $OUR_JARS = @{
     'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'f86dcb53f0c30152d534949cb44167e91b5f47e13f9f969c1b7a5bc285355d35'
     'mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar' = 'ee5851a344bcc30f7d0fbd808ace9f9fed072869aad5e0e81cc1241fa869984c'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = 'ec008e91f2b2e109eed7b82ecdc6d57a72e8e67ce1f49f43db3209a29581dc48'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '75f27e54a8e8e832ea658b33e8256e9670c2a293c861ae29c87135ac51c9ecc1'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = 'a7e3448273ffa474e07ec4f8459984653ee33fdd2aba27868c9c103a6ad55c82'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -793,6 +793,7 @@ using System.IO;
 using System.Collections;
 using System.Diagnostics;
 using System.Threading;
+using System.Windows.Forms;
 public static class StandInGame {
     static string Told() {
         string name = "", readerName = "";
@@ -813,9 +814,23 @@ public static class StandInGame {
         ProcessStartInfo child = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "server");
         child.UseShellExecute = false;
         try { Process.Start(child).WaitForExit(20000); } catch (Exception) { }
-        string stop = Path.Combine(dir, "stand-in-stop.txt");
+        string stop = Path.Combine(dir, "stand-in-stop.txt"), window = Path.Combine(dir, "stand-in-window.txt");
+        if (File.Exists(window)) { ShowWindow(stop, File.ReadAllLines(window), Path.Combine(dir, "stand-in-server-stop.txt")); return 0; }
         for (int i = 0; i < 900 && !File.Exists(stop); i++) Thread.Sleep(200);
         return 0;
+    }
+    static void ShowWindow(string stop, string[] how, string serverStop) {
+        Form form = new Form { Text = "Stand-in game", BackColor = System.Drawing.Color.FromArgb(38, 44, 40), StartPosition = FormStartPosition.Manual, Left = 20, Top = 20, Width = 980, Height = 660 };
+        bool quits = false;
+        form.FormClosing += delegate(object sender, FormClosingEventArgs e) {
+            if (how[1] == "deaf" && !quits) { e.Cancel = true; return; }
+            if (how[1] == "saves") File.AppendAllText(how[0], DateTime.Now.ToString("[dd-MM-yy HH:mm:ss.fff]", System.Globalization.CultureInfo.InvariantCulture) + " LOG  : General      f:0 st:9,001> Saving finish\r\n");
+            File.WriteAllText(serverStop, "stop");
+        };
+        System.Windows.Forms.Timer look = new System.Windows.Forms.Timer { Interval = 200 };
+        look.Tick += delegate { if (File.Exists(stop)) { quits = true; form.Close(); } };
+        look.Start();
+        Application.Run(form);
     }
 }
 '@
@@ -1318,7 +1333,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
-            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
+            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
             Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication
@@ -2876,6 +2891,13 @@ if ($HostDesk) {
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;RVFFixes'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '110'
+        $forgotten = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $forgotten) '`[warn`] Your server has 1 mod your friends don''t get | LetMeDrive. They are turned away until the friends'' list has it too.') -and @($forgotten.Asks | Where-Object { $_ -clike '*mods LetMeDrive; Workshop items 111. *' }).Count -eq 1) ('a mod on the server''s list that is not on the list friends download is named before hosting: ' + ((Get-Rows $forgotten) -join ' // '))
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;LetMeDrive;RVFFixes;OnlyFriends'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '111', '110'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Your friends get every mod on your list | ') 'with both lists in step (in any order, and with one more on the friends'' side): a good row'
         Put-File $ownMod $ownKept
         Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 

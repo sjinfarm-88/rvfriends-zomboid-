@@ -22,13 +22,18 @@ sealed class Hosting
     public HostDesk Desk;
     public DeskChecks Checks;
     public bool GameIsOpen;
+    public HostNews News;
+    public DateTime? LastSave;
 
-    public Hosting(Shell shell) => this.shell = shell;
+    public readonly GuestCards Guests;
+
+    public Hosting(Shell shell) => (this.shell, Guests) = (shell, new GuestCards(Redraw));
 
     List<DeskRow> Problems => Checks == null ? new() : Checks.Rows.Where(r => r.NeedsALook).ToList();
     bool HasDesk => Desk?.HasDesk == true;
 
-    string Title => GameIsOpen ? "Project Zomboid is open"
+    string Title => News != null ? News.Mods.Count == 1 ? "A mod updated since you started" : $"{News.Mods.Count} mods updated since you started"
+        : GameIsOpen ? "Project Zomboid is open"
         : !HasDesk ? "Host a game"
         : Checks == null ? "Walking around the coach..."
         : Problems.Count == 0 ? Unchecked == 0 ? "Good to go" : Unchecked == Stations.Length ? "Nothing checked yet" : "No problems found"
@@ -37,7 +42,7 @@ sealed class Hosting
     public Scene Scene()
     {
         if (!HasDesk) return null;
-        var (top, low) = GameIsOpen ? ("On the road", "the game is open")
+        var (top, low) = News != null ? (News.Mods.Count == 1 ? "1 mod updated" : $"{News.Mods.Count} mods updated", "since you started") : GameIsOpen ? ("On the road", "the game is open")
             : Checks == null ? ("One moment", "checking")
             : Problems.Count == 0 ? Unchecked == 0 ? ("Good to go", $"{Checks.Rows.Count} checks are fine") : (Unchecked == Stations.Length ? "Not checked" : "No problems", $"{Stations.Length - Unchecked} of {Stations.Length} stops checked")
             : ($"{Problems.Count} to look at", $"{Checks.Rows.Count - Problems.Count} of {Checks.Rows.Count} are fine");
@@ -54,13 +59,30 @@ sealed class Hosting
 
     public UIElement Page() => Ui.Stack(16,
         Ui.Heading(Title).Announced(),
-        GameIsOpen
+        News != null ? NewsCard() : null,
+        News != null ? SaveCard() : null,
+        News != null ? null : GameIsOpen
             ? Ui.Soft("If you started it here, it is ready for hosting. If Steam started it, quit the game first and press Host now: otherwise your server runs without the mods' Java parts.")
             : Ui.Actions(Ui.Main("Host no_w", () => shell.Flow.Play(false)), Ui.Soft("Opens the game. Choose Host there, then RVFriendsSPMP.", 15)),
+        Guests.Build(),
         HasDesk ? Problem() : null,
-        HasDesk ? WalkAround() : null,
+        HasDesk && (News == null || Checks != null) ? WalkAround() : null,
         HasDesk || Desk?.HasTests == true ? Ui.Columns(2, HasDesk ? LastGameCard() : null, Desk.HasTests ? TestsCard() : null) : null,
         Ui.Columns(2, InviteCard(), GuestsCard()));
+
+    UIElement NewsCard()
+    {
+        var mods = string.Join(", ", News.Mods.Select(m => $"{m.Title} at {HostWatch.Clock(m.At)}"));
+        var lastStart = Desk?.Last is { WorldSeconds: > 0 } game ? $" Your last start took {Lasted(game.WorldAfterSeconds)}, so tell them first." : " Tell them first.";
+        return Ui.Warning(
+            Ui.Heading("New friends can't join until you host again", 17),
+            Ui.Text(mods + ". The friends who are inside can keep playing.", 15),
+            Flow.ClosesTheGame ? null : Ui.Text("When it suits you, quit the game and press Host now here. The mods get their new versions first.", 15),
+            Ui.Actions(Flow.ClosesTheGame ? Ui.Main("Save _and restart", shell.Flow.SaveAndRestart) : null, Ui.Plain("Not no_w", shell.Flow.NotNow)),
+            Ui.Text("Hosting again disconnects everyone." + lastStart, 15));
+    }
+
+    UIElement SaveCard() => LastSave == null ? null : Ui.Card(Ui.Point(Mark.Ok, "Your world was saved at " + HostWatch.Clock(LastSave.Value), "It saves again when you quit.", true));
 
     UIElement Problem()
     {
