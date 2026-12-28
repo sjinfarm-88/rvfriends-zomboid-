@@ -444,6 +444,7 @@ if ($ExeHost) {
         Check ($trouble.Seen -and -not (Test-Path -LiteralPath $gameNote) -and @(Get-StandIns).Count -eq 0) ('the app explains it and starts neither the game nor Steam: ' + (Tell-Window $trouble))
     }
     Close-Case
+    Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
     . (Join-Path $PSScriptRoot 'check-watch.ps1')
     . (Join-Path $PSScriptRoot 'check-join.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
