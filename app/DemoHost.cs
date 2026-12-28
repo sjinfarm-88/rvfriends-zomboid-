@@ -17,6 +17,9 @@ static class DemoHost
 {""place"":""mods"",""glyph"":""warn"",""text"":""The mod review is due"",""more"":""It last ran Mon 21 Dec, 6:25 PM. 12 mods on your list changed since then, 3 of them with Java files.""}],
 ""skipped"":[""ViewpointVisualFixes""],""copy_text"":""preview""}";
 
+    public const string News = @"{""game"":1,""started"":"""",""mods"":[{""title"":""Clip Space"",""at"":""2026-12-28T15:58:27""},{""title"":""Guns of Marz"",""at"":""2026-12-28T16:21:10""}]}";
+    public static readonly DateTime LastSave = new(2026, 12, 28, 16, 15, 0);
+
     public const string Desk = @"{""has_desk"":true,""has_tests"":true,""asks_first"":true,
 ""last_game"":{""started"":""2026-12-22T19:04:11"",""game_seconds"":8220,""world_after_seconds"":398,""world_seconds"":7790,""kept_logs"":"""",""copy_text"":""preview"",""rows"":[
 {""glyph"":""ok"",""text"":""It ended cleanly"",""more"":""The game's log ends with its own goodbye line.""},

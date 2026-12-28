@@ -25,6 +25,13 @@ function Read-Port($path) {
     foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
     throw "the program this test talks to had not started after a minute ($path)"
 }
+$arrivedLast = 0
+function Extend-WhileDownloading($until, $seconds) {
+    $arrived = [long](Get-Item -LiteralPath ([IO.Path]::Combine("$env:RVF_BASE", 'download.zip')) -ErrorAction SilentlyContinue).Length
+    if ($arrived -eq $script:arrivedLast) { return $until }
+    $script:arrivedLast = $arrived
+    return (Get-Date).AddSeconds($seconds)
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
@@ -86,10 +93,10 @@ $OUR_JARS = @{
     'mods\Weapons\RVFRecoil\42\media\java\client\RVFRecoil.jar' = 'ab6b97911090aa569c83f09376ab13dbb65e6291d9c6e156096529e45a604316'
     'mods\Vehicles\RVFDrivingView\42\media\java\client\RVFDrivingView.jar' = 'f725c48e3626fb4611e65a1e702525b958c7b86a014efba62d4ee049a7e085e5'
     'mods\Fixes\RVFScriptFiles\42\media\java\RVFScriptFiles.jar' = '2c3f6d51ec68e578ba26c506f343605481ed7539b32d2e1eb1e428b3490e094b'
-    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'd98ff7a06f3f0b44e59a8e6361cbdaacb1de56665cfa13846cac76fb1614ca97'
+    'mods\Fixes\RVFCompat\42\media\java\RVFCompat.jar' = 'f86dcb53f0c30152d534949cb44167e91b5f47e13f9f969c1b7a5bc285355d35'
     'mods\Fixes\RVFRoofEaves\42\media\java\client\RVFRoofEaves.jar' = 'ee5851a344bcc30f7d0fbd808ace9f9fed072869aad5e0e81cc1241fa869984c'
     'mods\Vehicles\RVFSeatBelts\42\media\java\RVFSeatBelts.jar' = '0de9ea8dad1937a2b90f8588ca82c1a319af40db4b4f46b9282b724380567443'
-    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '6735a153ba3c606f71377014c461a65e7c6ed69266f3de32cc394b79a2656fb8'
+    'mods\Interface\RVFUI\42\media\java\client\RVFUI.jar' = '75f27e54a8e8e832ea658b33e8256e9670c2a293c861ae29c87135ac51c9ecc1'
     'mods\Interface\RVFRadial\42\media\java\client\RVFRadial.jar' = '86bf0dc3dea96fcd64056b214953130f1b860038e6408bfafd3854414d89565f'
     'gui\RVFriendsHostAgent.jar' = 'ceb92de7d36a65b6efbfaaf858952d088b4912d3dacc654027c9c32621c09558'
 }
@@ -281,6 +288,7 @@ namespace RVFTest {
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
+            $waitUntil = Extend-WhileDownloading $waitUntil $seconds
             $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
             if ($appIds.Count -eq 0) { continue }
             $found.Started = $true
@@ -785,6 +793,7 @@ using System.IO;
 using System.Collections;
 using System.Diagnostics;
 using System.Threading;
+using System.Windows.Forms;
 public static class StandInGame {
     static string Told() {
         string name = "", readerName = "";
@@ -805,9 +814,23 @@ public static class StandInGame {
         ProcessStartInfo child = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "server");
         child.UseShellExecute = false;
         try { Process.Start(child).WaitForExit(20000); } catch (Exception) { }
-        string stop = Path.Combine(dir, "stand-in-stop.txt");
+        string stop = Path.Combine(dir, "stand-in-stop.txt"), window = Path.Combine(dir, "stand-in-window.txt");
+        if (File.Exists(window)) { ShowWindow(stop, File.ReadAllLines(window), Path.Combine(dir, "stand-in-server-stop.txt")); return 0; }
         for (int i = 0; i < 900 && !File.Exists(stop); i++) Thread.Sleep(200);
         return 0;
+    }
+    static void ShowWindow(string stop, string[] how, string serverStop) {
+        Form form = new Form { Text = "Stand-in game", BackColor = System.Drawing.Color.FromArgb(38, 44, 40), StartPosition = FormStartPosition.Manual, Left = 20, Top = 20, Width = 980, Height = 660 };
+        bool quits = false;
+        form.FormClosing += delegate(object sender, FormClosingEventArgs e) {
+            if (how[1] == "deaf" && !quits) { e.Cancel = true; return; }
+            if (how[1] == "saves") File.AppendAllText(how[0], DateTime.Now.ToString("[dd-MM-yy HH:mm:ss.fff]", System.Globalization.CultureInfo.InvariantCulture) + " LOG  : General      f:0 st:9,001> Saving finish\r\n");
+            File.WriteAllText(serverStop, "stop");
+        };
+        System.Windows.Forms.Timer look = new System.Windows.Forms.Timer { Interval = 200 };
+        look.Tick += delegate { if (File.Exists(stop)) { quits = true; form.Close(); } };
+        look.Start();
+        Application.Run(form);
     }
 }
 '@
@@ -1310,7 +1333,7 @@ Write-Output 'the stand-in step that takes six seconds ran'
         try {
             New-Item -ItemType Directory -Path (Join-Path $hsDir 'copy'), $hsBase, $hsHome, $hsGame, $hsLink, (Join-Path $hsDir 'No Steam Here') -Force | Out-Null
             Copy-Item -LiteralPath $appFile, (Join-Path $root 'gui\RVFriendsHost.ps1'), (Join-Path $root 'gui\rvfriends.ico') -Destination (Join-Path $hsDir 'copy')
-            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication
+            Add-Type -TypeDefinition $gameSource -OutputAssembly (Join-Path $hsGame 'ProjectZomboid64.exe') -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing
             Add-Type -TypeDefinition $steamSource -OutputAssembly (Join-Path $hsSteam 'steam.exe') -OutputType WindowsApplication
             Add-Type -TypeDefinition $linkSource -OutputAssembly $linkExe -OutputType WindowsApplication
             Add-Type -TypeDefinition $exitHolderSource -OutputAssembly $hsExitHolder -OutputType WindowsApplication
@@ -1940,10 +1963,9 @@ if ($Helper) {
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
             if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
             else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
-            $arrived = 0; $until = (Get-Date).AddMinutes(4)
+            $until = (Get-Date).AddMinutes(4)
             while (-not $p.WaitForExit(2000)) {
-                $zipNow = Get-Item -LiteralPath (Join-Path $tmp 'download.zip') -ErrorAction SilentlyContinue
-                if ($zipNow -and $zipNow.Length -ne $arrived) { $arrived = $zipNow.Length; $until = (Get-Date).AddMinutes(4) }
+                $until = Extend-WhileDownloading $until 240
                 if ((Get-Date) -gt $until) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes without a download"; break }
             }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
@@ -2869,6 +2891,13 @@ if ($HostDesk) {
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;RVFFixes'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '110'
+        $forgotten = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $forgotten) '`[warn`] Your server has 1 mod your friends don''t get | LetMeDrive. They are turned away until the friends'' list has it too.') -and @($forgotten.Asks | Where-Object { $_ -clike '*mods LetMeDrive; Workshop items 111. *' }).Count -eq 1) ('a mod on the server''s list that is not on the list friends download is named before hosting: ' + ((Get-Rows $forgotten) -join ' // '))
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;LetMeDrive;RVFFixes;OnlyFriends'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '111', '110'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Your friends get every mod on your list | ') 'with both lists in step (in any order, and with one more on the friends'' side): a good row'
         Put-File $ownMod $ownKept
         Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 
