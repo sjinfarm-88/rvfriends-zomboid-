@@ -303,6 +303,42 @@ sealed partial class Screens
         shell.Refresh(StagePercent);
     }
 
+    const int NamesInALine = 3;
+
+    public void CantJoinYet(JoinCheck check)
+    {
+        var showsAll = false;
+        const string title = "You can't join yet";
+        void Draw() => Show("cantjoin", new Screen
+        {
+            Title = title,
+            Scene = () => new Scene(Mood.Trouble, $"{check.Wrong.Count} to fix", $"{check.Total - check.Wrong.Count} of {check.Total} mods are ready"),
+            AsksForSomething = true,
+            Taskbar = TaskbarItemProgressState.Paused,
+            Body = () => Page(title,
+                Ui.Soft("Trevor's server only lets you in with the same mods and versions. One button gets what is missing."),
+                Ui.Card(Group(check.Missing, "is missing", "are missing", showsAll), Group(check.Old, "is an old version", "are an old version", showsAll)),
+                Ui.Actions(Ui.Main("_Get them and play", flow.GetThemAndPlay), Ui.Plain(showsAll ? "Show l_ess" : "Show _all", () => { showsAll = !showsAll; Draw(); }), Ui.Plain("Play an_yway", flow.PlayAnyway))),
+        });
+        Draw();
+    }
+
+    static UIElement Group(List<WrongMod> mods, string one, string more, bool showsAll)
+    {
+        if (mods.Count == 0) return null;
+        var megabytes = mods.Sum(m => m.Bytes) / 1048576.0;
+        var title = (mods.Count == 1 ? "1 mod " + one : $"{mods.Count} mods {more}") + (megabytes < 1 ? "" : $", {megabytes:0} MB");
+        var shown = showsAll || mods.Count <= NamesInALine + 1 ? mods.Count : NamesInALine;
+        var names = mods.Take(shown).Select(m => m.Title + (m.IsMissing || m.Updated == default ? "" : $" (updated {Day(m.Updated)})"));
+        return Ui.Point(Mark.No, title, string.Join(showsAll ? "\n" : ", ", names) + (shown < mods.Count ? $" and {mods.Count - shown} more" : ""), true);
+    }
+
+    static string Day(DateTime when)
+    {
+        var days = ((Demo.On ? new DateTime(2026, 12, 28) : DateTime.Today) - when.Date).Days;
+        return days <= 0 ? "today" : days == 1 ? "yesterday" : "on " + when.ToString("MMMM d", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     public void GameRunsAlready() => ShowTrouble("running", "Project Zomboid is already open", "The game is open", "Close it first if you want to start it from here.", Ui.Actions(Ui.Main("_Back", Ready)));
 
     public void GameDidNotOpen(bool join) => ShowTrouble("noopen", "The game didn't open", "The game didn't open", "Steam was asked three minutes ago. Look at Steam: it may be updating the game or asking something.",
@@ -402,6 +438,7 @@ sealed partial class Screens
                 run.Notes.Add("Viewpoint - Interface: the author has updated this mod since our fix was made, so the fix was skipped. Tell Trevor.");
                 Ready();
                 break;
+            case "cantjoin": CantJoinYet(Demo.Join); break;
             case "start": Starting(true, StartStage.LoadingMods, 312); break;
             case "inworld": Starting(false, StartStage.InTheWorld, 570); break;
             case "checking": Checking(); break;

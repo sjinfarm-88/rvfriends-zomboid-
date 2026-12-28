@@ -97,12 +97,30 @@ if ($ExeParts) {
         Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
         Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n[28-12-26 16:20:00.000] LOG  : Chat f:3> Bob> Saving finish`r`n"
         Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
+        $steamapps = Join-Path $partsDir 'Library\steamapps'
+        foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
+        $notes = "`"AppWorkshop`"`n{`n`t`"appid`"`t`t`"108600`"`n`t`"WorkshopItemsInstalled`"`n`t{`n" + (@(@('1', 'zz', 50), @('1', 'aa', 100), @('2', 'bb', 100), @('3', 'cc', 100), @('4', 'dd', 100)) | ForEach-Object { "`t`t`"$($_[0])`"`n`t`t{`n`t`t`t`"size`"`t`t`"5`"`n`t`t`t`"timeupdated`"`t`t`"$($_[2])`"`n`t`t`t`"manifest`"`t`t`"$([int][char]$_[1][0])`"`n`t`t}`n" }) + "`t}`n`t`"WorkshopItemDetails`"`n`t{`n`t`t`"5`"`n`t`t{`n`t`t`t`"manifest`"`t`t`"101`"`n`t`t}`n`t}`n}`n"
+        $wanted = Invoke-Inner 'Workshop' 'Read' ('{"response":{"publishedfiledetails":[' + (@(@('1', 97, 200), @('2', 777, 200), @('3', 99, 100), @('4', 100, 100), @('5', 101, 100)) | ForEach-Object { "{`"publishedfileid`":`"$($_[0])`",`"result`":1,`"hcontent_file`":`"$($_[1])`",`"title`":`"Mod $($_[0])`",`"file_size`":2097152,`"time_updated`":$($_[2])}" }) + ']}}' -replace '\} \{', '},{')
+        $join = Invoke-Inner 'JoinCheck' 'Compare' @($wanted, (Invoke-Inner 'JoinCheck' 'Installed' $notes), (Join-Path $steamapps 'workshop\content\108600'))
+        $told = @(Read-Field $join 'Wrong' | ForEach-Object { "$(Read-Field $_ 'Title') $(if (Read-Field $_ 'IsMissing') { 'missing' } else { 'old' })" }) -join ', '
+        Check ((Read-Field $join 'Total') -eq 5 -and $told -eq 'Mod 2 old, Mod 4 missing, Mod 5 missing') "the join check: a changed Workshop page is no old version, new files are; an item whose folder is gone, or that Steam never had, is missing ($told)"
         $realIds = [Collections.Generic.List[string]]@((Read-All (Join-Path $root 'installer\playset-items.txt')) -split '[;\r\n]+' | Where-Object { $_ -match '^\d+$' })
         try {
             $clock = [Diagnostics.Stopwatch]::StartNew()
             $real = (Invoke-Inner 'Workshop' 'Ask' (, $realIds)).GetAwaiter().GetResult()
             Note "the real Workshop, all $($realIds.Count) items: $($real.Count) answered in $($clock.ElapsedMilliseconds) ms, $(@($real | Where-Object { (Read-Field $_ 'Content') -match '^\d{5,}$' }).Count) of them with a number for their files"
         } catch { Note "the real Workshop could not be asked from here: $($_.Exception.GetBaseException().Message)" }
+        try {
+            $valve = Join-Path $partsDir 'steamcmd'; $small = '3619862853'
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$valve.zip" -UseBasicParsing
+            Expand-Archive -LiteralPath "$valve.zip" -DestinationPath $valve
+            $getting = Start-Process -FilePath (Join-Path $valve 'steamcmd.exe') -ArgumentList "+login anonymous +workshop_download_item 108600 $small +quit" -WindowStyle Hidden -PassThru
+            if (-not $getting.WaitForExit(240000)) { $getting.Kill(); throw 'steamcmd took over four minutes' }
+            $written = Join-Path $valve 'steamapps\workshop\appworkshop_108600.acf'
+            if (-not (Test-Path -LiteralPath $written)) { throw "steamcmd ended with code $($getting.ExitCode) and got nothing" }
+            $here = (Invoke-Inner 'JoinCheck' 'Installed' (Read-All $written))[$small]; $there = @($real | Where-Object { (Read-Field $_ 'Id') -eq $small })[0]
+            Check ((Read-Field $here 'Content') -eq (Read-Field $there 'Content')) "Steam's own notes on a real download name the same files as the Workshop does ($(Read-Field $here 'Content') and $(Read-Field $there 'Content'))"
+        } catch { Note "a real Workshop download could not be compared from here: $($_.Exception.GetBaseException().Message)" }
 
         $secret = "C:\Users\Jane Doe\Zomboid\mods`r`njoining 203.0.113.7:16261 as Jane`r`nserver password=hunter2 ok`r`nPassword: hunter3`r`nsteam 76561190000000001 joined`r`nversion=42.23.0 b00a14`r`n$env:USERNAME on $env:COMPUTERNAME`r`n"
         Put-File $console $secret
@@ -196,7 +214,7 @@ if ($ExeStart) {
         $unseen = @(Get-ScreenWindows | Where-Object { $_.ProcId -eq $first.ProcId -and $_.Title -like 'RV Friends*' })
         Check (-not $process.HasExited -and $unseen.Count -eq 0) "closing the window during the setup hides it and the setup carries on (it said: $($worked.Title))"
         $until = (Get-Date).AddSeconds(150)
-        while ((Get-Date) -lt $until -and ("" + (Read-All $exLog)) -notlike '*setup: ended with code*') { Start-Sleep -Seconds 1 }
+        while ((Get-Date) -lt $until -and ("" + (Read-All $exLog)) -notlike '*setup: ended with code*') { Start-Sleep -Seconds 1; $until = Extend-WhileDownloading $until 150 }
         Check (("" + (Read-All $exLog)) -like '*setup: ended with code 3*') 'the setup ran to its end without a window (code 3: no game on this PC)'
         Start-Process -FilePath $exHome
         $back = Wait-AppWindow $exMark "RV Friends - We couldn't find Project Zomboid*" 60
@@ -442,5 +460,6 @@ if ($ExeHost) {
     Close-Case
     Put-File (Join-Path $hsGame 'zbNative.dll') 'stand-in for zbNative.dll'
     . (Join-Path $PSScriptRoot 'check-watch.ps1')
+    . (Join-Path $PSScriptRoot 'check-join.ps1')
     Note ("the app's own notes:`r`n" + (Read-All $hsAppLog))
 }

@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['app/**', '.github/workflows/app.yml']
   pull_request:
-    paths: ['app/**', 'gui/**', 'installer/**', 'mods/mods.json', 'tools/check.ps1', 'tools/check-exe.ps1', 'tools/check-watch.ps1', 'tools/stand_in_workshop.py', '.github/workflows/app.yml']
+    paths: ['app/**', 'gui/**', 'installer/**', 'mods/mods.json', 'tools/check.ps1', 'tools/check-exe.ps1', 'tools/check-watch.ps1', 'tools/check-join.ps1', 'tools/stand_in_workshop.py', '.github/workflows/app.yml']
 permissions:
   contents: read
 concurrency:

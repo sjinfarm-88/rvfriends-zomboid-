@@ -53,6 +53,12 @@ sealed partial class Flow
     });
     public void FetchAgain() => Do(() => FetchAndSetUp(false));
     public void Play(bool join) => Do(() => PlayNow(join));
+    public void PlayAnyway() => Do(() => PlayNow(true, false));
+    public void GetThemAndPlay() => Do(async () =>
+    {
+        await SetUp(false);
+        if (screens.IsReady) await PlayNow(true, false);
+    });
 
     async Task CheckNow()
     {
@@ -182,7 +188,7 @@ sealed partial class Flow
         if (Run == waitingFor && !IsWorking) Do(() => SetUp(undo));
     }
 
-    async Task PlayNow(bool join)
+    async Task PlayNow(bool join, bool comparesMods = true)
     {
         if (IsHost)
         {
@@ -199,6 +205,7 @@ sealed partial class Flow
             await Update(newest);
             if (!screens.IsReady) return;
         }
+        if (join && comparesMods && await JoinCheck.Look() is { Wrong.Count: > 0 } check) { screens.CantJoinYet(check); return; }
         var address = join && Settings.JoinsByItself ? Invite.Address(Settings.InviteCode) : null;
         var log = new GameLog();
         Files.Log("play: Steam is asked to start the game" + (address == null ? "" : " and to join the server"));

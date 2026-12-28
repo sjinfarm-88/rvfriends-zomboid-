@@ -25,6 +25,13 @@ function Read-Port($path) {
     foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
     throw "the program this test talks to had not started after a minute ($path)"
 }
+$arrivedLast = 0
+function Extend-WhileDownloading($until, $seconds) {
+    $arrived = [long](Get-Item -LiteralPath ([IO.Path]::Combine("$env:RVF_BASE", 'download.zip')) -ErrorAction SilentlyContinue).Length
+    if ($arrived -eq $script:arrivedLast) { return $until }
+    $script:arrivedLast = $arrived
+    return (Get-Date).AddSeconds($seconds)
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
@@ -281,6 +288,7 @@ namespace RVFTest {
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
+            $waitUntil = Extend-WhileDownloading $waitUntil $seconds
             $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
             if ($appIds.Count -eq 0) { continue }
             $found.Started = $true
@@ -1955,10 +1963,9 @@ if ($Helper) {
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
             if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
             else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
-            $arrived = 0; $until = (Get-Date).AddMinutes(4)
+            $until = (Get-Date).AddMinutes(4)
             while (-not $p.WaitForExit(2000)) {
-                $zipNow = Get-Item -LiteralPath (Join-Path $tmp 'download.zip') -ErrorAction SilentlyContinue
-                if ($zipNow -and $zipNow.Length -ne $arrived) { $arrived = $zipNow.Length; $until = (Get-Date).AddMinutes(4) }
+                $until = Extend-WhileDownloading $until 240
                 if ((Get-Date) -gt $until) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes without a download"; break }
             }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }
@@ -2884,6 +2891,13 @@ if ($HostDesk) {
         Check ((Find-Row (Get-Rows $olderCopy) '`[warn`] 1 mod of ours on this PC differs from the download | RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs). The setup leaves the host''s own copies as they are.') -and @($olderCopy.Asks | Where-Object { $_ -clike '*RVFFixes (1.9.1 here, 1.10.0 in the download, 1 file differs): 42/mod.info. Install the download''s copies*' }).Count -eq 1) ('the host''s own copy of a mod of ours that is older than the download: a warning naming both versions and the file, and an ask (' + ((Get-Rows $olderCopy) -join ' // ') + ')')
         Put-DeskFile @('home', 'Zomboid', 'mods', 'RVFFixes', '42', 'mod.info') 'name=RV Friends Fixes', 'id=RVFFixes', 'modversion=1.10.0'
         Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Our mods match the download | All 1 of ours on your list are the same as in the app''s copy.') 'the same copy as the download, a backup beside it left out: a good row'
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;RVFFixes'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '110'
+        $forgotten = Get-DeskChecks $withDownload
+        Check ((Find-Row (Get-Rows $forgotten) '`[warn`] Your server has 1 mod your friends don''t get | LetMeDrive. They are turned away until the friends'' list has it too.') -and @($forgotten.Asks | Where-Object { $_ -clike '*mods LetMeDrive; Workshop items 111. *' }).Count -eq 1) ('a mod on the server''s list that is not on the list friends download is named before hosting: ' + ((Get-Rows $forgotten) -join ' // '))
+        Put-DeskFile @('app', 'installer', 'playset-mods.txt') 'Layers;LetMeDrive;RVFFixes;OnlyFriends'
+        Put-DeskFile @('app', 'installer', 'playset-items.txt') '111', '110'
+        Check (Find-Row (Get-Rows (Get-DeskChecks $withDownload)) '`[ok`] Your friends get every mod on your list | ') 'with both lists in step (in any order, and with one more on the friends'' side): a good row'
         Put-File $ownMod $ownKept
         Remove-Item -LiteralPath ($ownMod + '.pre-rvf-backup') -Force
 
