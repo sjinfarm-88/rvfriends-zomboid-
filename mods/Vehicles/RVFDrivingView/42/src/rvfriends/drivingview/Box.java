@@ -1,5 +1,7 @@
 package rvfriends.drivingview;
 
+import java.util.Locale;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -66,7 +68,8 @@ final class Box {
 
     @Override
     public String toString() {
-        return String.format(java.util.Locale.ROOT, "%.2f x %.2f x %.2f", highX - lowX, highY - lowY, highZ - lowZ);
+        Vector3f from = corner(0);
+        return String.format(Locale.ROOT, "%.2f x %.2f x %.2f", from.distance(corner(1)), from.distance(corner(2)), from.distance(corner(4)));
     }
 
     static final class Builder {
