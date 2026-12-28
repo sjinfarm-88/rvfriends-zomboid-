@@ -12,6 +12,8 @@ sealed class HostedServer
     public int ProcessId;
     public DateTime Started;
 
+    public static bool IsRunning => Steam.GameFolder is { } folder && Of(folder) != null;
+
     public static HostedServer Of(string gameFolder)
     {
         var java = Path.Combine(gameFolder, @"jre64\bin\java.exe");

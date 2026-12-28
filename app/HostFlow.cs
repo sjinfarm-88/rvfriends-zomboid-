@@ -5,7 +5,7 @@ namespace RVFriends;
 // Hosting: asks about new tests, waits for Steam, then lets the tested PowerShell part start the game.
 sealed partial class Flow
 {
-    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, GameClosesWithinSeconds = 90;
+    const int LoginLooksInARow = 3, SecondsBetweenLooks = 2, AskWhenOpenedSeconds = 45, AskWhenOpenSeconds = 15, ClosesWithinSeconds = 90;
 
     public static readonly bool ClosesTheGame = Environment.GetEnvironmentVariable("RVF_SAVE_AND_RESTART") == "1";
 
@@ -97,6 +97,7 @@ sealed partial class Flow
     {
         var page = shell.Hosting;
         if (Steam.IsGameRunning) { page.GameIsOpen = true; screens.GameRunsAlready(); return; }
+        if (HostedServer.IsRunning && !await IsOver(() => HostedServer.IsRunning, screens.HostWaitsForServer)) return;
         if (modsAreOld && !await GetNewVersions()) return;
         if (asksAboutTests)
         {
@@ -110,6 +111,21 @@ sealed partial class Flow
         if (!File.Exists(Path.Combine(game, "ZombieBuddy.jar")) || !File.Exists(Path.Combine(game, "zbNative.dll"))) { screens.HostNeedsLoader(); return; }
         if (!await SteamIsReady()) return;
         await StartHosting();
+    }
+
+    async Task<bool> IsOver(Func<bool> stillRuns, Action<bool> show)
+    {
+        stopsWaiting = false;
+        show(false);
+        var began = Stopwatch.StartNew();
+        var isSlow = false;
+        while (stillRuns())
+        {
+            if (stopsWaiting) { Files.Log("host: the wait for the game and its server was called off"); screens.Ready(); return false; }
+            if (!isSlow && began.Elapsed.TotalSeconds > ClosesWithinSeconds) show(isSlow = true);
+            await Task.Delay(500);
+        }
+        return true;
     }
 
     async Task<bool> GetNewVersions()
@@ -200,19 +216,11 @@ sealed partial class Flow
 
     public void SaveAndRestart() => Do(async () =>
     {
-        var folder = Steam.GameFolder ?? "";
         Files.Log("host: Save and restart was pressed");
         shell.Hosting.News = null;
-        stopsWaiting = false;
-        screens.Restarting(false);
         var asked = DateTime.Now;
         Steam.AskGameToClose();
-        while (Steam.IsGameRunning || HostedServer.Of(folder) != null)
-        {
-            if (stopsWaiting) { Files.Log("host: the restart was called off"); screens.Ready(); return; }
-            if ((DateTime.Now - asked).TotalSeconds > GameClosesWithinSeconds) screens.Restarting(true);
-            await Task.Delay(1000);
-        }
+        if (!await IsOver(() => Steam.IsGameRunning || HostedServer.IsRunning, screens.Restarting)) return;
         var saved = HostedServer.LastSave();
         Files.Log($"host: the game and its server are closed; the server's last save: {saved?.ToString("s") ?? "not found"}");
         if (!await GetNewVersions()) return;

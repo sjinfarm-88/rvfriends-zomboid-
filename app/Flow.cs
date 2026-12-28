@@ -184,7 +184,7 @@ sealed partial class Flow
     async void CarryOnWhenGameCloses(bool undo)
     {
         var waitingFor = Run;
-        while (Steam.IsGameRunning) await Task.Delay(2000);
+        while (Steam.IsGameRunning || HostedServer.IsRunning) await Task.Delay(2000);
         if (Run == waitingFor && !IsWorking) Do(() => SetUp(undo));
     }
 
