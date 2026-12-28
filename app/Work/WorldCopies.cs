@@ -63,6 +63,8 @@ sealed class WorldCopies
     static IEnumerable<string> Lines(List<Part> parts) => parts.Select(p => Line(p.Name, p.File.Length, p.File.LastWriteTime));
     static string Fingerprint(IEnumerable<string> lines) => Files.Sha256Of(string.Join("\n", lines.OrderBy(l => l, StringComparer.Ordinal)));
 
+    public static bool IsExpected(Exception e) => e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException;
+
     static T Alone<T>(Func<T> work)
     {
         using var only = new Mutex(false, OneAtATime);
@@ -288,7 +290,7 @@ sealed class WorldCopies
             var held = new HashSet<string>(zip.Entries.Select(e => Line(e.FullName, e.Length, e.LastWriteTime.LocalDateTime)));
             return lines.All(held.Contains) && IsWhole(copy);
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return false; }
+        catch (Exception e) when (IsExpected(e)) { return false; }
     }
 
     int TakeOverAlone()
@@ -299,7 +301,7 @@ sealed class WorldCopies
         foreach (var file in Directory.GetFiles(folderOfGame, "backup_*.zip"))
         {
             try { if (TakeOver(file)) taken++; }
-            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { Files.Log($"world: {Path.GetFileName(file)} of the game couldn't be taken over: {e.Message}"); }
+            catch (Exception e) when (IsExpected(e)) { Files.Log($"world: {Path.GetFileName(file)} of the game couldn't be taken over: {e.Message}"); }
         }
         return taken;
     }

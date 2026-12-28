@@ -28,7 +28,7 @@ static class HostWorld
     public static WorldCopies Copies => new(Places.Zomboid, HostedServer.UsualName, Path.Combine(Folder, "worlds"));
     public static bool IsInUse => Steam.IsGameRunning || HostedServer.Of(Steam.GameFolder ?? "") != null;
     public static bool IsHalfway => Copies.IsHalfway;
-    public static bool IsExpected(Exception e) => e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException;
+    public static bool IsExpected(Exception e) => WorldCopies.IsExpected(e);
 
     public static WorldView Look()
     {

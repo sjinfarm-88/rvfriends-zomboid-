@@ -104,7 +104,9 @@ foreach ($pair in @(@('Saves/Multiplayer/W/players.db', 'me'), @('Saves/Multipla
     $entry = $wdMade.CreateEntry($pair[0]); $entry.LastWriteTime = $wdDay; $writer = New-Object IO.StreamWriter($entry.Open()); $writer.Write($pair[1]); $writer.Dispose()
 }
 $wdMade.Dispose()
+$wdBytes = [IO.File]::ReadAllBytes($wdZip); $wdText = [Text.Encoding]::GetEncoding('iso-8859-1').GetString($wdBytes)
+$wdBytes[$wdText.LastIndexOf('players.db')] = [byte][char]'|'; [IO.File]::WriteAllBytes((Join-Path $wdGame 'backups\startup\backup_0.zip'), $wdBytes)
 $wdTaken = New-Copies $wdGame (Join-Path $wdHome 'taken')
-Check ($wdTaken.TakeOverGameCopies() -eq 1 -and $wdTaken.TakeOverGameCopies() -eq 0) '  a copy the game had made itself is taken into the list, once'
+Check ($wdTaken.TakeOverGameCopies() -eq 1 -and $wdTaken.TakeOverGameCopies() -eq 0) '  a copy the game had made itself is taken into the list, once, and a damaged one beside it is passed over'
 [void]$wdTaken.PutBack($wdTaken.All()[0])
 Check ((Get-WorldTree $wdGame) -eq $wdFirst) '  and it can be put back like the others'
