@@ -20,7 +20,7 @@ final class TowedBody {
         RVFTowedShape.models(mark, TowedBody::keepTheLargest);
         if (largest == 0f) return null;
         if (body != measured) measure();
-        if (!walls.isDone()) return null;
+        if (body != measured || !walls.isDone()) return null;
         BodyWalls found = walls.join();
         builder.clear(0);
         builder.add(placed, found.low, found.high);
@@ -37,8 +37,10 @@ final class TowedBody {
     }
 
     private static void measure() {
-        measured = body;
         float[] triangles = RVFTowedShape.triangles(body);
+        boolean stillLoading = triangles.length == 0;
+        if (stillLoading) return;
+        measured = body;
         Vector3f low = new Vector3f(body.minXyz), high = new Vector3f(body.maxXyz);
         walls = CompletableFuture.supplyAsync(() -> new BodyWalls(triangles, low, high));
     }

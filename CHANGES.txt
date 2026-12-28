@@ -1,8 +1,13 @@
-2026.12.27.12  RVF Driving View 1.1.0: your trailer turns to faint glass when the camera ends up inside it
+2026.12.27.14  RVF Driving View 1.1.0: your trailer turns to faint glass when the camera ends up inside it
   - You can still join without this update
   - In third person, when the camera ends up inside a trailer or anything else you tow, such as the closed box behind a semi, its walls turn to faint glass and everyone and everything in it is left out of the picture: you see the road and your truck instead of dark inside walls, and light edges still show where the trailer is. Its shadow stays on the road. While the camera is outside it, the see-through opening works as before
   - Two settings for it, in Viewpoint's settings under RVF: "Hide what you tow when the camera is inside it" (on), and "Faint glass where what you tow is hidden" for how strong the glass is (0 for none, up to 2)
   - RVF Driving View's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
+
+2026.12.27.12  Ceiling lamps keep hanging right after a trip deep underground
+  - You can still join without this update
+  - RVF 42.23 Compat 1.4.2: after a visit to a deep basement or laboratory, Ceiling Lights hung its lamps as if every roof were flat, until you restarted the game. Now they keep following sloped roofs
+  - RVF 42.23 Compat's Java file changed, so the setup approves the new one for ZombieBuddy (if you approve the mods yourself, the game asks once)
 
 2026.12.27.11  RVF UI 1.20.1: a lighter minimap
   - You need this update to join: our Lua mods changed, so server and players must have the same versions
